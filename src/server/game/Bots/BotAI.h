@@ -18,6 +18,7 @@
 #ifndef TRINITYCORE_BOT_AI_H
 #define TRINITYCORE_BOT_AI_H
 
+#include "BotTurn.h"
 #include "BotEncounterCover.h"
 #include "ObjectGuid.h"
 #include "BotAssistRules.h"
@@ -423,6 +424,8 @@ public:
     /// `Spell::prepare` started a bot's cast: records the cast site the cast-end check and
     /// the autorepeat shots name, then runs `NoteFacingCastStart`.
     static void NoteCastPrepared(Spell const* spell);
+    /// Ends the wait of every bot on \a map for its next turn (`WaitsForTurn`): something began that a bot may answer.
+    static void WakeBots(Map const* map);
     /// A spell of \a caster hit \a target (an aura applied, or a heal): when \a caster is a bot holding a group cooldown
     /// order and the spell is that cooldown, or was cast by it (\a castId or \a originalCastId is the cooldown's cast),
     /// the order's outcome. A non-bot caster or a bot with no order returns at once.
@@ -2620,6 +2623,13 @@ private:
     /// When the quest controller's next action is due (its own throttle, reported by `BotQuestMgr::UpdateBot`;
     /// 0: none pending), so the quest layer between slow ticks still acts on the controller's cadence.
     uint32 _questNextActionMs = 0;
+    BotTurn _turn;                  // the bot's last whole update in a dungeon
+    uint32 _turnSkippedMs = 0;      // the time of the updates left out since
+    uint32 _turnGcdSpell = 0;       // the last spell the bot began: its global cooldown is the bot's
+    /// Whether this map update leaves the bot's layers out: the map updates more often than Bot.AI.IntervalMs, and since the last
+    /// whole update no enemy began or landed a cast, no member was struck low, and the bot's cast, global cooldown and rotation
+    /// wait did not end.
+    bool WaitsForTurn(uint32 diff);
     /// The same for the Prey goal's controller.
     uint32 _preyNextActionMs = 0;
     uint32 _preyQuestCredit = 0;                // questing: the kill credit a Prey hunt is played for, 0 = none

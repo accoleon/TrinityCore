@@ -435,6 +435,11 @@ namespace
     }
 }
 
+uint32 BotRotationMgr::NextActionMs(Player const* bot)
+{
+    return StateFor(bot).NextActionMs;
+}
+
 void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 {
     BotPerf::Scope const perfScope(BotPerf::Id::RotationUpdateBot);

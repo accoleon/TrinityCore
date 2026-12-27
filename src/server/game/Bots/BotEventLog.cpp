@@ -43,7 +43,8 @@
 
 namespace
 {
-    constexpr auto FLUSH_MS = std::chrono::milliseconds(250);
+    // Rows of one bot that share a commit share the index pages it writes, so a longer wait costs less for the same rows.
+    constexpr auto FLUSH_MS = std::chrono::milliseconds(1000);
     constexpr size_t MAX_QUEUED = 200000;
 
     int64 NowMs()
@@ -581,7 +582,9 @@ bool BotEventLog::Open(std::string const& path, int32 maxAgeDays, int32 keepFile
     }
 
     sqlite3_busy_timeout(_db, 2000);    // a reader's checkpoint, never another writer
-    if (!Exec(_db, "PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;")
+    // Every bot's rows go to a place of their own in each index, so a commit writes many pages again and again: the pages
+    // stay in the cache (64 MiB) and are copied into the file once in 16000 WAL pages.
+    if (!Exec(_db, "PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA cache_size=-65536; PRAGMA wal_autocheckpoint=16000;")
         || !Exec(_db, SCHEMA_SQL)
         || !Exec(_db, Trinity::StringFormat("PRAGMA user_version = {}", SCHEMA_VERSION).c_str()))
     {

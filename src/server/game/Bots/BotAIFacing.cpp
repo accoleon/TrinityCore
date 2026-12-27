@@ -209,8 +209,20 @@ void BotAI::NoteFacingCastCheck(Spell const* spell)
     ai->_faceHold.Jumped = true;
 }
 
+namespace
+{
+    // A creature's cast with a cast time begins or ends: the bots of its map look at once.
+    void WakeForCast(Spell const* spell)
+    {
+        Unit const* const caster = spell->GetCaster() ? spell->GetCaster()->ToUnit() : nullptr;
+        if (caster && caster->IsCreature() && caster->GetMap() && (spell->GetCastTime() > 0 || spell->GetSpellInfo()->IsChanneled()))
+            BotAI::WakeBots(caster->GetMap());
+    }
+}
+
 void BotAI::NoteFacingCastEnd(Spell const* spell, char const* outcome)
 {
+    WakeForCast(spell);
     BotAI* const ai = BotAIOfCaster(spell);
     if (!ai || !ai->_faceHold.Active || ai->_faceHold.CastId != spell->m_castId)
         return;
@@ -863,9 +875,12 @@ BotCastSite BotCastSiteScope::Current() { return tlCastSite; }
 
 void BotAI::NoteCastPrepared(Spell const* spell)
 {
+    WakeForCast(spell);
     BotAI* const ai = BotAIOfCaster(spell);
     if (!ai)
         return;
+    if (spell->GetSpellInfo()->StartRecoveryTime)
+        ai->_turnGcdSpell = spell->GetSpellInfo()->Id;
     BotCastSite const site = BotCastSiteScope::Current();
     // A client stands (CMSG_STAND_STATE_CHANGE) before it casts from a seat; a bot has no client, so
     // stand here, ahead of cast(), so the Standing-interrupt food aura ends and procs (not while sitting) fire.

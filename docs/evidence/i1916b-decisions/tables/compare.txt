@@ -1,0 +1,27 @@
+base keys 14 start spread s 0.3
+ window end, key second  -17  ticks  49589  ms of processor time per bot and second: ai_update 3.28 ai_instance_party 1.43 rotation_update_bot 0.75 rotation_dsl 0.40 rotation_cast_issue 0.05 dungeon_update_bot 0.34 hazard_scan 0.24 | cores% cooldown_plan 3.0 map_dungeon 55 log 0.2; calls ai 318381 scans 51383
+ window end, key second   42  ticks  42431  ms of processor time per bot and second: ai_update 8.44 ai_instance_party 3.77 rotation_update_bot 1.81 rotation_dsl 0.87 rotation_cast_issue 0.13 dungeon_update_bot 1.74 hazard_scan 0.55 | cores% cooldown_plan 5.8 map_dungeon 160 log 0.9; calls ai 426600 scans 105775
+ window end, key second  107  ticks  16146  ms of processor time per bot and second: ai_update 17.02 ai_instance_party 8.65 rotation_update_bot 5.16 rotation_dsl 2.62 rotation_cast_issue 1.44 dungeon_update_bot 1.37 hazard_scan 1.43 | cores% cooldown_plan 5.1 map_dungeon 306 log 4.0; calls ai 373680 scans 84713
+ window end, key second  171  ticks  25508  ms of processor time per bot and second: ai_update 16.15 ai_instance_party 8.17 rotation_update_bot 4.14 rotation_dsl 1.87 rotation_cast_issue 0.85 dungeon_update_bot 1.90 hazard_scan 1.29 | cores% cooldown_plan 5.5 map_dungeon 270 log 3.4; calls ai 412200 scans 249483
+ window end, key second  231  ticks  25933  ms of processor time per bot and second: ai_update 13.57 ai_instance_party 6.63 rotation_update_bot 3.08 rotation_dsl 1.36 rotation_cast_issue 0.57 dungeon_update_bot 2.13 hazard_scan 1.22 | cores% cooldown_plan 5.7 map_dungeon 232 log 2.6; calls ai 384984 scans 222343
+candidate keys 14 start spread s 6.0
+ window end, key second  -18  ticks  48861  ms of processor time per bot and second: ai_update 2.30 ai_instance_party 0.90 rotation_update_bot 0.57 rotation_dsl 0.40 rotation_cast_issue 0.03 dungeon_update_bot 0.19 hazard_scan 0.13 | cores% cooldown_plan 0.7 map_dungeon 43 log 0.1; calls ai 292908 scans 25854
+ window end, key second   42  ticks  48945  ms of processor time per bot and second: ai_update 4.99 ai_instance_party 2.07 rotation_update_bot 1.29 rotation_dsl 0.87 rotation_cast_issue 0.11 dungeon_update_bot 1.01 hazard_scan 0.24 | cores% cooldown_plan 1.4 map_dungeon 112 log 0.3; calls ai 415380 scans 46281
+ window end, key second  105  ticks  33357  ms of processor time per bot and second: ai_update 10.15 ai_instance_party 4.46 rotation_update_bot 3.78 rotation_dsl 2.40 rotation_cast_issue 1.19 dungeon_update_bot 0.72 hazard_scan 0.78 | cores% cooldown_plan 1.4 map_dungeon 231 log 1.8; calls ai 407610 scans 51939
+ window end, key second  169  ticks  38067  ms of processor time per bot and second: ai_update 8.91 ai_instance_party 3.91 rotation_update_bot 3.03 rotation_dsl 1.80 rotation_cast_issue 0.78 dungeon_update_bot 0.83 hazard_scan 0.62 | cores% cooldown_plan 1.4 map_dungeon 197 log 1.3; calls ai 414890 scans 60649
+ window end, key second  233  ticks  43213  ms of processor time per bot and second: ai_update 6.90 ai_instance_party 2.93 rotation_update_bot 1.99 rotation_dsl 1.25 rotation_cast_issue 0.47 dungeon_update_bot 1.07 hazard_scan 0.53 | cores% cooldown_plan 1.2 map_dungeon 159 log 1.1; calls ai 416920 scans 73293
+damage done, millions      base 550.31 candidate 561.34  p 0.202
+casts                      base 705.50 candidate 726.36  p 0.178
+hazard avoid rows          base 248.93 candidate 249.79  p 0.945
+damage taken, millions     base 39.96 candidate 42.62  p 0.229
+Rotten Ground hits         base 1.00 candidate 1.57  p 0.436
+ms left at a step out      base 964.27 candidate 963.26  p 0.845
+interrupts cast            base 23.50 candidate 26.71  p 0.013
+interrupts landed          base 21.93 candidate 24.50  p 0.034
+second gather cleared, s   base 181.02 candidate 179.97  p 0.793
+deaths                     base 0.00 candidate 0.14  p 0.470
+class 1 casts a minute 35.7 -> 36.8 p 0.310; thousand damage a second 518.8 -> 519.7 p 0.944
+class 2 casts a minute 25.4 -> 25.2 p 0.753; thousand damage a second 127.4 -> 129.5 p 0.755
+class 4 casts a minute 34.9 -> 35.5 p 0.715; thousand damage a second 616.6 -> 592.5 p 0.089
+class 6 casts a minute 46.1 -> 48.3 p 0.032; thousand damage a second 375.7 -> 389.8 p 0.291
+class 7 casts a minute 27.2 -> 28.6 p 0.087; thousand damage a second 562.8 -> 613.8 p 0.013

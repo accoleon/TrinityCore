@@ -1,0 +1,198 @@
+samples 55191 outside root 104696
+-- inclusive
+100.00% BotAI::UpdateAI
+ 42.56% BotAI::UpdateInstanceParty
+ 30.34% BotRotationMgr::UpdateBot
+ 17.08% BotRotationMgr::RunDslRotation
+ 15.49% BotAI::UpdatePartyAssist
+ 11.03% BotHazard::CollectShared
+ 10.70% BotAI::AssistEngageTarget
+  9.13% BotAI::NoteRootAndStrikes
+  8.26% Spell::prepare
+  8.19% BotAI::UpdateCombatPosture
+  8.07% Spell::_cast
+  7.55% BotDungeonMgr::UpdateBot
+  7.17% ScanWorld
+  6.69% BotRotationDsl::Evaluate
+  6.42% Spell::handle_immediate
+  6.39% BotQuestMgr::UpdateBot
+  6.37% BotRotationDsl::Program::EarlyMatch
+  5.83% WorldObject::IsValidAttackTarget
+  5.80% [libc.so.6]
+  5.56% Spell::cast
+  4.82% Spell::TargetInfo::DoDamageAndTriggers
+  4.64% BotAI::UpdateCombatHazardAvoidance
+  4.56% Unit::TriggerAurasProcOnEvent
+  4.54% Unit::ProcSkillsAndAuras
+  4.47% BotEncounter::ActivePolicy
+  4.30% BotRotationDsl::GateValue
+  4.18% BotEncounter::EngagedBosses
+  4.17% void BIH::intersectRay<VMAP::MapRayCallback>
+  3.61% ApplyToBot
+  3.41% Map::isInLineOfSight
+  3.05% BotAI::UpdateEncounterSoak
+  3.04% [libstdc++.so.6.0.33]
+  3.04% VMAP::VMapManager::isInLineOfSight
+  3.01% WorldObject::FindNearestCreature
+  3.00% BotHazard::GetCreatureHazardRadius
+  3.00% void Cell::VisitAllObjects<Trinity::CreatureLastSearcher<Trinity::NearestCreatureEntryWithLiveStateInObjectRan
+  2.98% VMAP::StaticMapTree::isInLineOfSight
+  2.97% std::_Hashtable<ObjectGuid, std::pair<ObjectGuid const, Creature*>, std::allocator<std::pair<ObjectGuid const,
+  2.95% Map::GetCreature
+  2.88% Aura::TriggerProcOnEvent
+  2.85% BotAI::ResolvePartyAssistTarget
+  2.83% WorldObject::GetReactionTo
+  2.80% BotAI::ResolveTankThreatPick
+  2.77% BotRotationMgr::PressPurge
+  2.69% BotAI::TankPackFacing
+  2.58% VMAP::ModelInstance::intersectRay
+  2.56% BotHazard::GetCarriedArea
+  2.53% [[vdso]]
+  2.51% decltype
+  2.49% BotAI::IsAssistTargetInReach
+  2.45% WorldObject::CanSeeOrDetect
+  2.39% BotAI::UpdateChainGatherAssist
+  2.38% BotAI::BuildTankThreatView
+  2.33% AuraEffect::HandleProc
+  2.29% PhaseShift::CanSee
+  2.28% Unit::GetProcAurasTriggeredOnEvent
+  2.22% BotQuestMgr::TickStepAction
+  2.19% Unit::GetAuraApplication
+  2.17% BotPullerOrders::UpdatePuller
+  2.10% CriteriaHandler::UpdateCriteria
+  2.02% BotPullApproachOrders::StandOwns
+  2.00% void Cell::Visit<Trinity::CreatureLastSearcher<Trinity::NearestCreatureEntryWithLiveStateInObjectRangeCheck>, 
+  2.00% Player::UpdateCriteria
+  1.99% Aura::GetProcEffectMask
+  1.97% BotDungeonMgr::ClearOfUnengaged
+  1.94% BotPullApproachOrders::Stand
+  1.81% BotRotationDetail::AcquireTimeline
+  1.78% Unit::GetAura
+  1.76% BotPullerOrders::PullerFightPack
+  1.76% BotAI::AssistHoldsForThreat
+  1.73% BotAI::PickMeleeDpsAngle
+  1.72% Spell::TargetInfo::DoTargetSpellHit
+  1.70% Spell::DoSpellEffectHit
+  1.70% TerrainInfo::GetStaticHeight
+  1.64% BotAI::FaceForAction
+  1.61% BotAI::ResolveCombatPosture
+  1.58% BotQuestMgr::MoveToArriving
+  1.55% BotLfgMgr::IsPartyTank
+  1.53% BotLfgMgr::GetRole
+  1.49% BotAI::UpdateCombatFacing
+  1.48% VMAP::VMapManager::getHeight
+  1.45% VMAP::StaticMapTree::getHeight
+  1.43% BotQuestMgr::DoKill
+  1.42% BotPrepOrders::LogCohesion
+  1.40% Aura::CallScriptEffectProcHandlers
+  1.40% BotAI::ClassifyForTank
+  1.39% BotPrepOrders::PartyGathered
+  1.37% BotRotationMgr::ProjectedHealthPct
+  1.37% Spell::CallScriptEffectHandlers
+  1.33% lfg::LFGMgr::GetRoles
+  1.33% SpellMgr::GetSpellProcEntry
+  1.32% VMAP::WorldModel::IntersectRay
+  1.31% BotDungeonDetail::WaitsHostile
+  1.31% void BIH::intersectRay<VMAP::GModelRayCallback>
+  1.30% ThreatManager::GetCurrentVictim
+  1.29% BotPullChainOrders::OwnsMovement
+  1.26% CriteriaHandler::CanUpdateCriteria
+  1.25% BuildTimeline
+  1.25% Player::HasSpell
+  1.24% ThreatReference::ShouldBeOffline
+  1.23% BotPullApproachOrders::Execute
+  1.23% BotSteer::EyesMeet
+  1.22% BotRotationMgr::RunGuardOrders
+  1.22% BotQuestMgr::UpdateActivity
+  1.18% [libm.so.6]
+  1.18% BotQuestMgr::TickStepTravel
+  1.17% SpellMgr::GetSpellInfo
+  1.15% BotRotationMgr::UnitFor
+  1.14% BotHazard::GetFightArea
+  1.14% std::_Function_handler<bool 
+  1.13% BotAI::TrackCombat
+  1.12% BotSteer::EyeZ
+  1.12% BotSteer::MoveTo
+  1.11% BotRotationMgr::ResolvePartyHealTarget
+  1.10% BotAI::StrikeFromHeldSpot
+  1.03% WorldObject::IsFriendlyTo
+  1.02% BotAI::MeleeGateHolds
+  1.02% BotDungeonMgr::UpdatePack
+  1.02% BotWayOrders::Owns
+  1.02% QuestObjectiveCriteriaMgr::CanUpdateCriteriaTree
+  1.01% BotRotationMgr::StrategyRangedPosture
+  0.99% RogueSubtlety::CastRepeat
+  0.96% BotRotationMgr::TimelineViewOf
+  0.95% BotControllerRef::OfInstance
+  0.93% AuraEffect::HandleProcTriggerSpellAuraProc
+  0.92% BotShelterOrders::EnderArea
+  0.92% std::_Hashtable<ObjectGuid, std::pair<ObjectGuid const, ThreatReference*>, std::allocator<std::pair<ObjectGuid
+  0.91% WorldObject::CanDetect
+  0.91% BotControllerRef::OfObject
+  0.90% BotAI::DropSightBlockedVictim
+-- self
+  3.30% [libc.so.6]
+  3.04% [libstdc++.so.6.0.33]
+  2.97% std::_Hashtable<ObjectGuid, std::pair<ObjectGuid const, Creature*>, std::allocator<std::pair<ObjectGuid const,
+  2.84% BotHazard::GetCreatureHazardRadius
+  2.53% [[vdso]]
+  2.44% BotRotationDsl::Evaluate
+  2.29% PhaseShift::CanSee
+  1.90% Unit::GetAuraApplication
+  1.72% void BIH::intersectRay<VMAP::MapRayCallback>
+  1.33% SpellMgr::GetSpellProcEntry
+  1.30% BotEncounter::EngagedBosses
+  1.27% void Cell::Visit<Trinity::CreatureLastSearcher<Trinity::NearestCreatureEntryWithLiveStateInObjectRangeCheck>, 
+  1.26% lfg::LFGMgr::GetRoles
+  1.25% Player::HasSpell
+  1.18% [libm.so.6]
+  1.11% SpellMgr::GetSpellInfo
+  0.99% BotHazard::GetCarriedArea
+  0.96% ScanWorld
+  0.95% void BIH::intersectRay<VMAP::GModelRayCallback>
+  0.93% BotRotationMgr::PressPurge
+  0.92% std::_Hashtable<ObjectGuid, std::pair<ObjectGuid const, ThreatReference*>, std::allocator<std::pair<ObjectGuid
+  0.82% BotAI::UpdateAI
+  0.79% G3D::CollisionDetection::collisionLocationForMovingPointFixedAABox
+  0.76% void Map::Visit<Trinity::WorldObjectListSearcher<DynamicObjectCheck>, TypeListContainer<GridRefManagerContaine
+  0.76% BotQuestMgr::UpdateActivity
+  0.73% BotRunRef::OfBot
+  0.70% CriteriaHandler::UpdateCriteria
+  0.67% std::_Hashtable<ConditionId, std::pair<ConditionId const, std::shared_ptr<std::vector<Condition, std::allocato
+  0.63% BotRotationDetail::ExprAsksGate
+  0.62% BotQuestMgr::GetCombatContext
+  0.50% ObjectMgr::GetQuestTemplate
+  0.49% operator new
+  0.47% WorldObject::GetReactionTo
+  0.44% BotRotationDsl::DoNotDispelAuraOn
+  0.43% BotAI::UpdateCombatHazardAvoidance
+  0.42% WorldObject::IsValidAttackTarget
+  0.41% BotAI::NoteLedgeDrop
+  0.40% std::_Function_handler<bool 
+  0.39% BotTimeline::Evaluate
+  0.39% ObjectMgr::GetCreatureTemplate
+  0.39% void Cell::VisitCircle<Trinity::CreatureLastSearcher<Trinity::NearestCreatureEntryWithLiveStateInObjectRangeCh
+  0.37% Unit::GetCharmerOrOwnerGUID
+  0.37% BotRotationMgr::SelectRotationSpec
+  0.37% VMAP::IntersectTriangle
+  0.37% QuestObjectiveCriteriaMgr::CanUpdateCriteriaTree
+  0.37% VMAP::ModelInstance::intersectRay
+  0.36% BotRotationMgr::ResolveStrategyForGuid
+  0.36% Unit::GetOwnerGUID
+  0.35% Aura::GetProcEffectMask
+  0.34% WorldObject::CanDetect
+  0.34% BotDungeonMgr::ClearOfUnengaged
+  0.34% BotFightMgr::Tick
+  0.33% BotDungeonMgr::CreditKillBook
+  0.32% BotRotationMgr::RefreshInterruptRanks
+  0.31% BotPackFacing::Score
+  0.31% std::_Hashtable<ObjectGuid, std::pair<ObjectGuid const, BotHealPredict::Entry>, std::allocator<std::pair<Objec
+  0.29% Unit::GetTotalAuraModifier
+  0.29% Map::IsDungeon
+  0.29% WorldObject::CheckPrivateObjectOwnerVisibility
+  0.28% Player::GetSpellModValues
+  0.28% Creature::GetSpawnTrackingStateDataForPlayer
+  0.28% BotEncounter::ActivePolicy
+  0.28% WorldObject::CanSeeOrDetect
+  0.27% BotRotationMgr::UpdateBot
+  0.26% BotTargetPlan::Lane::OpenOrderOf

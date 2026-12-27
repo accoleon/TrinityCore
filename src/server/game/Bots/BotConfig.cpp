@@ -237,6 +237,7 @@ namespace
         c.Loot.Enabled = sConfigMgr->GetBoolDefault("Bot.Loot.Enabled", true);
         c.Loot.Money = sConfigMgr->GetBoolDefault("Bot.Loot.Money", true);
         c.OmniumFolio.DefaultBuild = sConfigMgr->GetBoolDefault("Bot.OmniumFolio.DefaultBuild", true);
+        c.AI.IntervalMs = sConfigMgr->GetIntDefault("Bot.AI.IntervalMs", 0, true);
         c.Perf.Enable = sConfigMgr->GetBoolDefault("Bot.Perf.Enable", false, true);
         c.Perf.WindowSeconds = sConfigMgr->GetIntDefault("Bot.Perf.WindowSeconds", 60, true);
         c.Problems.LevelStallMinutes = sConfigMgr->GetIntDefault("Bot.Problems.LevelStallMinutes", 60);

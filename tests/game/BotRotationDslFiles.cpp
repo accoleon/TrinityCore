@@ -135,7 +135,18 @@ namespace
         /// Parsed programs with an interrupt rule, and those whose `InterruptRules` differ from the full walk.
         uint32 Kicking = 0;
         uint32 InterruptIndexMismatch = 0;
+        uint32 GateBitsMismatch = 0;
     };
+
+    // The gate of every node, by a full walk.
+    void CollectGates(BotRotationDsl::Expr const& expr, std::set<uint32>& gates)
+    {
+        if (expr.Type == BotRotationDsl::Expr::Kind::Gate)
+            gates.insert(expr.Gate);
+        for (BotRotationDsl::Expr const* const arg : expr.Args)
+            if (arg)
+                CollectGates(*arg, gates);
+    }
 
     void ParseOne(fs::path const& root, fs::path const& file, BotRotationDsl::ParseMode mode, Tally& tally)
     {
@@ -166,6 +177,17 @@ namespace
                 }
                 if (!walked.empty())
                     ++tally.Kicking;
+                // The gate tests that skip a tree by its gate bits answer as the full walk does.
+                for (BotRotationDsl::Rule const& rule : program.Rules())
+                    for (BotRotationDsl::Expr const* const expr : { rule.Guard, rule.Action.TargetExpr })
+                        if (expr)
+                        {
+                            std::set<uint32> gates;
+                            CollectGates(*expr, gates);
+                            for (uint32 gate = 0; gate < 512; ++gate)
+                                if (BotRotationDetail::ExprReferencesGate(*expr, gate) != gates.contains(gate))
+                                    ++tally.GateBitsMismatch;
+                        }
                 continue;
             }
             if (error.find("'empower") != std::string::npos
@@ -214,6 +236,7 @@ TEST_CASE("Every rotation file parses with the engine parser", "[BotRotationDsl]
     CHECK(shared.Errors == 0);
     CHECK(targeting.Errors == 0);
     CHECK(rotations.InterruptIndexMismatch + shared.InterruptIndexMismatch + targeting.InterruptIndexMismatch == 0);
+    CHECK(rotations.GateBitsMismatch + shared.GateBitsMismatch + targeting.GateBitsMismatch == 0);
     // Most native rows carry a kick (their own or the shared kit's).
     CHECK(rotations.Kicking >= 20);
 }

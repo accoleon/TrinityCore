@@ -283,10 +283,13 @@ std::string FormatLine(char const* name, uint32_t online, uint32_t windowSeconds
     double const totalUs = static_cast<double>(s.TotalNs) / 1000.0;
     double const meanUs = s.Calls ? totalUs / static_cast<double>(s.Calls) : 0.0;
     double const corePct = elapsedSeconds > 0.0 ? totalUs / (elapsedSeconds * 1e6) * 100.0 : 0.0;
-    return Trinity::StringFormat("BOTPERF {} bots={} window_s={} calls={} acted={} total_us={} mean_us={:.3f} p50_us={} p95_us={} p99_us={} max_us={} core_pct={:.4f}",
+    std::string line = Trinity::StringFormat("BOTPERF {} bots={} window_s={} calls={} acted={} total_us={} mean_us={:.3f} p50_us={} p95_us={} p99_us={} max_us={} core_pct={:.4f}",
         name, online, windowSeconds, s.Calls, s.Acted, s.TotalNs / 1000, meanUs,
         PercentileUpperUs(s, 0.50), PercentileUpperUs(s, 0.95), PercentileUpperUs(s, 0.99),
         s.MaxNs / 1000, corePct);
+    if (s.CpuNs)
+        line += Trinity::StringFormat(" cpu_us={}", s.CpuNs / 1000);
+    return line;
 }
 
 // One BOTPERF window of one timer as a Debug.perf.window event: the fields FormatLine prints.
@@ -385,6 +388,16 @@ void Update(uint32_t onlineBots)
 
     std::lock_guard<std::mutex> lock(s_lastMutex);
     s_lastLines = std::move(lines);
+}
+
+uint64_t ThreadCpuNs()
+{
+#ifdef __linux__
+    timespec cpu{};
+    if (!clock_gettime(CLOCK_THREAD_CPUTIME_ID, &cpu))
+        return static_cast<uint64_t>(cpu.tv_sec) * 1'000'000'000 + static_cast<uint64_t>(cpu.tv_nsec);
+#endif
+    return 0;
 }
 
 ThreadUse CurrentThreadUse()

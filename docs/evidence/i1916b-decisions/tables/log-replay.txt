@@ -1,0 +1,11 @@
+bench.cpp, 1835572 rows of i1903wi-dive wave 2 (event_row and the typed tables), one transaction per interval of their own time; loaded host.
+settings beside WAL and synchronous=NORMAL              interval  processor s  wall s  longest transaction
+none (base)                                              250 ms    15.27        59.40   3569 ms
+cache 64 MiB                                             250 ms    16.12        44.91   3705 ms
+cache 64 MiB, checkpoint at 16000 pages                  250 ms    10.00        18.95    328 ms
+checkpoint at 16000 pages                                250 ms    10.35        19.20    270 ms
+cache 64 MiB, checkpoint at 16000 pages, mmap 1 GiB      250 ms    10.58        19.40    305 ms
+cache 64 MiB, checkpoint at 16000 pages                  1000 ms    6.91        10.19    280 ms
+cache 64 MiB, checkpoint at 16000 pages                  2000 ms    5.46         8.24    275 ms
+the same without the index event_kind                    250 ms     7.99        12.60    482 ms
+the same without any index                               250 ms     1.76         2.19    113 ms

@@ -74,10 +74,62 @@ BotAI::~BotAI()
         me->ClearUnitState(UNIT_STATE_FOCUSING);
 }
 
+namespace
+{
+    // One counter for many instances: a shared one only wakes a bot that could have waited.
+    std::array<std::atomic<uint32>, 1024> g_wakes{};
+
+    std::atomic<uint32>& WakesOf(Map const* map)
+    {
+        return g_wakes[map->GetInstanceId() % g_wakes.size()];
+    }
+}
+
+void BotAI::WakeBots(Map const* map)
+{
+    if (map->IsDungeon())
+        WakesOf(map).fetch_add(1, std::memory_order_relaxed);
+}
+
+bool BotAI::WaitsForTurn(uint32 diff)
+{
+    int32 const interval = sBotConfig->AI.IntervalMs;
+    if (interval <= 0 || !me->IsInWorld() || !me->GetMap()->IsDungeon())
+        return false;
+    Map const* const map = me->GetMap();
+    SpellInfo const* const last = _turnGcdSpell ? sSpellMgr->GetSpellInfo(_turnGcdSpell, DIFFICULTY_NONE) : nullptr;
+    BotTurn turn;
+    // The bots of a map take their turns in the same update, so they share what a tick finds once; the maps take turns.
+    turn.Slot = (GameTime::GetGameTimeMS() + map->GetInstanceId() * 7) / uint32(interval);
+    turn.Wakes = WakesOf(map).load(std::memory_order_relaxed);
+    turn.Ms = getMSTime();
+    turn.NextActionMs = BotRotationMgr::NextActionMs(me);
+    turn.Casting = me->IsNonMeleeSpellCast(false, false, true);
+    turn.OnGcd = last && me->GetSpellHistory()->HasGlobalCooldown(last);
+    turn.Alive = me->IsAlive();
+    if (!BotTurn::Due(_turn, turn))
+    {
+        _turnSkippedMs += diff;
+        _turn.OnGcd = turn.OnGcd;
+        return true;
+    }
+    _turn = turn;
+    return false;
+}
+
 void BotAI::UpdateAI(uint32 diff)
 {
-    // Declared before the facing tail so the whole tick, the tail included, is inside it.
+    // Declared first so the whole tick, the facing tail and an update left out included, is inside it.
     BotPerf::Scope const perfTick(BotPerf::Id::AIUpdate);
+    if (WaitsForTurn(diff))
+    {
+        // The swing after this update reads the facing.
+        UpdateFaceHold();
+        UpdateCombatFacing();
+        return;
+    }
+    diff += std::exchange(_turnSkippedMs, 0);
+    BotPerf::CountActed(BotPerf::Id::AIUpdate);
     // The combat facing controller runs last, on every return path below, so the facing
     // it sets is the one `Player::Update`'s `DoMeleeAttackIfReady` reads right after this tick.
     struct CombatFacingTail

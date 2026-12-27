@@ -268,6 +268,8 @@ void BotAI::NoteHealDone(HealInfo const& healInfo, bool crit, bool periodic)
 
 void BotAI::NoteDamageDone(Unit* attacker, Unit* victim, uint32 amount, uint32 absorbed, uint32 damageType, SpellInfo const* spellInfo, bool killed, bool crit)
 {
+    if (victim && victim->IsPlayer() && victim->GetMap() && (killed || victim->HealthBelowPct(50)))
+        WakeBots(victim->GetMap());
     sBotRotationMgr->NoteDamageDealt(attacker, victim, amount);
     if (!victim)
         return;

@@ -4838,6 +4838,8 @@ bool InterferenceRefuses(Player* bot, Unit const* target)
 // `interruptible_caster` are pointer gates carried on the action's `TargetExpr`.
 bool ExprReferencesGate(BotRotationDsl::Expr const& expr, uint32 gate)
 {
+    if (!expr.MayReferenceGate(gate))
+        return false;
     if (expr.Type == BotRotationDsl::Expr::Kind::Gate && expr.Gate == gate)
         return true;
 
@@ -4850,6 +4852,8 @@ bool ExprReferencesGate(BotRotationDsl::Expr const& expr, uint32 gate)
 
 bool ExprAsksGate(BotRotationDsl::Expr const& expr, uint32 gate, bool negated)
 {
+    if (!expr.MayReferenceGate(gate))
+        return false;
     if (expr.Type == BotRotationDsl::Expr::Kind::Gate && expr.Gate == gate)
         return !negated;
 

@@ -457,6 +457,9 @@ struct BotRotationState
 class TC_GAME_API BotRotationMgr : private BotRotationDsl::TargetSource
 {
 public:
+    /// The getMSTime from which the bot's rotation walks its rules again.
+    static uint32 NextActionMs(Player const* bot);
+
     /// Synthetic `bot_rotation_strategies.spec_id` base for the pre-specialization class
     /// baseline rotation (one per class: `BASELINE_SPEC_BASE + class`). Real
     /// ChrSpecialization ids are in the low thousands, so the range cannot

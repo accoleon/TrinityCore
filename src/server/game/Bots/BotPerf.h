@@ -37,7 +37,9 @@
  * resets all timers and logs one line per timer that had calls on the `bots.perf` logger:
  *
  *   BOTPERF <name> bots=<online> window_s=<n> calls=<n> acted=<n> total_us=<n> mean_us=<x>
- *           p50_us=<x> p95_us=<x> p99_us=<x> max_us=<n> core_pct=<..>
+ *           p50_us=<x> p95_us=<x> p99_us=<x> max_us=<n> core_pct=<..> [cpu_us=<n>]
+ *
+ * `cpu_us` is the processor time of the timers `TimesCpu` names; every other duration is wall time.
  *
  * Percentiles are nearest-rank (ceil(p * N), N = the histogram's own total) log2 bucket upper bounds
  * CAPPED AT max_us (bucket i covers [2^i, 2^(i+1)) us, bucket 0 also takes sub-microsecond calls, the last
@@ -257,8 +259,34 @@ namespace BotPerf
         uint64_t Acted = 0;
         uint64_t TotalNs = 0;
         uint64_t MaxNs = 0;
+        uint64_t CpuNs = 0;
         std::array<uint64_t, NBUCKETS> Hist{};
     };
+
+    /// The timers that also add up the processor time of their thread: wide spans only, since each reading of the
+    /// thread's clock is a system call.
+    constexpr bool TimesCpu(Id id)
+    {
+        switch (id)
+        {
+            case Id::AIUpdate:
+            case Id::AIInstanceParty:
+            case Id::RotationUpdateBot:
+            case Id::RotationDsl:
+            case Id::RotationCastIssue:
+            case Id::DungeonUpdateBot:
+            case Id::CooldownPlan:
+            case Id::HazardScan:
+            case Id::MapUpdateDungeon:
+            case Id::EventLogWrite:
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    /// Processor time of the calling thread in ns; 0 where the platform has no such clock.
+    uint64_t ThreadCpuNs();
 
     struct Timer
     {
@@ -266,6 +294,7 @@ namespace BotPerf
         std::atomic<uint64_t> Acted{0};
         std::atomic<uint64_t> TotalNs{0};
         std::atomic<uint64_t> MaxNs{0};
+        std::atomic<uint64_t> CpuNs{0};
         std::array<std::atomic<uint64_t>, NBUCKETS> Hist{};
 
         /// log2(us) bucket of a duration given in nanoseconds.
@@ -301,6 +330,7 @@ namespace BotPerf
             s.Acted = Acted.exchange(0, std::memory_order_relaxed);
             s.TotalNs = TotalNs.exchange(0, std::memory_order_relaxed);
             s.MaxNs = MaxNs.exchange(0, std::memory_order_relaxed);
+            s.CpuNs = CpuNs.exchange(0, std::memory_order_relaxed);
             for (int i = 0; i < NBUCKETS; ++i)
                 s.Hist[i] = Hist[i].exchange(0, std::memory_order_relaxed);
             return s;
@@ -382,6 +412,8 @@ namespace BotPerf
             if (IsEnabled())
             {
                 _timer = &g_timers[static_cast<std::size_t>(id)];
+                if (TimesCpu(id))
+                    _cpuStart = ThreadCpuNs();
                 _start = std::chrono::steady_clock::now();
             }
         }
@@ -392,6 +424,8 @@ namespace BotPerf
             if (IsEnabled())
             {
                 _timer = &MapTimer(mapId, kind);
+                if (kind == 1)
+                    _cpuStart = ThreadCpuNs();
                 _start = std::chrono::steady_clock::now();
             }
         }
@@ -409,6 +443,8 @@ namespace BotPerf
                 std::chrono::steady_clock::time_point const now = std::chrono::steady_clock::now();
                 uint64_t const ns = static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(now - _start).count());
                 _timer->Record(ns);
+                if (_cpuStart)
+                    _timer->CpuNs.fetch_add(ThreadCpuNs() - _cpuStart, std::memory_order_relaxed);
                 if (ns >= STALL_PART_NS)
                     NoteLongScope(_timer, _start, ns);
                 _timer = nullptr;
@@ -420,6 +456,7 @@ namespace BotPerf
 
     private:
         Timer* _timer = nullptr;
+        uint64_t _cpuStart = 0;         // 0 = this timer does not read the processor time
         std::chrono::steady_clock::time_point _start;
     };
 

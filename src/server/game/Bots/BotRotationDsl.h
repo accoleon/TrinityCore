@@ -218,6 +218,11 @@ namespace BotRotationDsl
         uint32 Gate = 0;      // a `GateId` value
         DerivedSpell Derived = DerivedSpell::None;  // a `Derived` node's spell
         std::vector<Expr const*> Args;
+        uint64 GateBits = 0;  // `GateBit` of every gate in this tree, set by `Program::New`
+
+        static constexpr uint64 GateBit(uint32 gate) { return uint64(1) << (gate % 64); }
+        /// False: no node of this tree is \a gate. True: one may be.
+        bool MayReferenceGate(uint32 gate) const { return (GateBits & GateBit(gate)) != 0; }
     };
 
     /// The aggregate sets `any(<set>, <expr>)` / `count(<set>, <expr>)` iterate -
@@ -452,7 +457,16 @@ namespace BotRotationDsl
         std::vector<uint32> _interruptRules;
         uint32 _derivedRefs = 0;
         bool _hasInterruptRule = false;
-        Expr* New(Expr expr) { _pool.push_back(std::make_unique<Expr>(std::move(expr))); return _pool.back().get(); }
+        /// The arguments of a node are made before it and never change, so its gate bits are theirs and its own.
+        Expr* New(Expr expr)
+        {
+            expr.GateBits = expr.Type == Expr::Kind::Gate ? Expr::GateBit(expr.Gate) : 0;
+            for (Expr const* const arg : expr.Args)
+                if (arg)
+                    expr.GateBits |= arg->GateBits;
+            _pool.push_back(std::make_unique<Expr>(std::move(expr)));
+            return _pool.back().get();
+        }
     };
 
     /// Parse one rotation's text. On failure \a error is "line N: <what>", the

@@ -1761,48 +1761,39 @@ std::vector<BotHazard::Hazard> BotHazard::CollectShared(Player* bot, float searc
     int64 const now = GameTime::GetGameTimeMS();
     std::erase_if(t_scanCache, [now](ScanCacheEntry const& entry) { return entry.TickMs != now; });
 
+    // A scan covers a member near its centre. A member too far from every scan of the tick makes one round itself, which its own
+    // later questions and the members beside it read.
     ObjectGuid const groupGuid = group->GetGUID();
-    ScanCacheEntry* entry = nullptr;
-    for (ScanCacheEntry& candidate : t_scanCache)
-        if (candidate.MapId == map->GetId() && candidate.InstanceId == map->GetInstanceId() && candidate.Group == groupGuid)
-        {
-            entry = &candidate;
-            break;
-        }
-
     float const reach = searchRange + SHARED_SCAN_SPREAD;
-    if (!entry)
+    bool scanned = false;
+    for (ScanCacheEntry const& entry : t_scanCache)
     {
-        ScanCacheEntry fresh;
-        fresh.MapId = map->GetId();
-        fresh.InstanceId = map->GetInstanceId();
-        fresh.Group = groupGuid;
-        fresh.TickMs = now;
-        fresh.CentreX = bot->GetPositionX();
-        fresh.CentreY = bot->GetPositionY();
-        fresh.Range = reach;
-        ScanWorld(bot, bot, reach, fresh.Scan);
-        g_scansRun.fetch_add(1, std::memory_order_relaxed);
-        t_scanCache.push_back(std::move(fresh));
-        ApplyToBot(bot, t_scanCache.back().Scan, searchRange, true, hazards);
-        return hazards;
-    }
-
-    float const dx = bot->GetPositionX() - entry->CentreX;
-    float const dy = bot->GetPositionY() - entry->CentreY;
-    if (entry->Range >= reach && dx * dx + dy * dy <= SHARED_SCAN_SPREAD * SHARED_SCAN_SPREAD)
-    {
+        if (entry.InstanceId != map->GetInstanceId() || entry.MapId != map->GetId() || entry.Group != groupGuid)
+            continue;
+        scanned = true;
+        float const dx = bot->GetPositionX() - entry.CentreX;
+        float const dy = bot->GetPositionY() - entry.CentreY;
+        if (entry.Range < reach || dx * dx + dy * dy > SHARED_SCAN_SPREAD * SHARED_SCAN_SPREAD)
+            continue;
         g_scansReused.fetch_add(1, std::memory_order_relaxed);
-        ApplyToBot(bot, entry->Scan, searchRange, true, hazards);
+        ApplyToBot(bot, entry.Scan, searchRange, true, hazards);
         return hazards;
     }
 
-    // Too far from the cache's centre: this member scans for itself.
-    SharedScan own;
-    ScanWorld(bot, bot, searchRange, own);
+    ScanCacheEntry fresh;
+    fresh.MapId = map->GetId();
+    fresh.InstanceId = map->GetInstanceId();
+    fresh.Group = groupGuid;
+    fresh.TickMs = now;
+    fresh.CentreX = bot->GetPositionX();
+    fresh.CentreY = bot->GetPositionY();
+    fresh.Range = reach;
+    ScanWorld(bot, bot, reach, fresh.Scan);
     g_scansRun.fetch_add(1, std::memory_order_relaxed);
-    g_scansOwn.fetch_add(1, std::memory_order_relaxed);
-    ApplyToBot(bot, own, 0.0f, true, hazards);
+    if (scanned)
+        g_scansOwn.fetch_add(1, std::memory_order_relaxed);
+    t_scanCache.push_back(std::move(fresh));
+    ApplyToBot(bot, t_scanCache.back().Scan, searchRange, true, hazards);
     return hazards;
 }
 
