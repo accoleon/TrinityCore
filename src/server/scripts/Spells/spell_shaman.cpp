@@ -1623,6 +1623,8 @@ struct areatrigger_sha_earthquake : AreaTriggerAI
                 if (earthquake->GetPeriod() > 0)
                     _period = Milliseconds(earthquake->GetPeriod());
 
+        _refreshTimer = _period;
+
         if (creatingSpell)
             if (float const* damageMultiplier = std::any_cast<float>(&creatingSpell->m_customArg))
                 _damageMultiplier = *damageMultiplier;
@@ -1633,16 +1635,17 @@ struct areatrigger_sha_earthquake : AreaTriggerAI
         _refreshTimer -= Milliseconds(diff);
         while (_refreshTimer <= 0s)
         {
-            // The shaman stays the tick's original caster: its critical strike chance and damage are the shaman's.
-            if (Unit* caster = at->GetCaster())
-                caster->CastSpell(at->GetPosition(), at->GetSpellId() == SPELL_SHAMAN_EARTHQUAKE_OVERLOAD ? SPELL_SHAMAN_EARTHQUAKE_OVERLOAD_TICK : SPELL_SHAMAN_EARTHQUAKE_TICK,
-                    CastSpellExtraArgsInit{
-                        .TriggerFlags = TRIGGERED_FULL_MASK,
-                        .CustomArg = ShamanEarthquakeTick{ .AreaTrigger = at->GetGUID(), .DamageMultiplier = _damageMultiplier }
-                    });
-
+            Strike();
             _refreshTimer += _period;
         }
+    }
+
+    // An area trigger whose duration ends is removed without a last OnUpdate: the strike due at the end is dealt here.
+    void OnRemove() override
+    {
+        Milliseconds const remaining(at->GetDuration());
+        if (remaining >= 0ms && remaining < _period && _refreshTimer <= remaining)
+            Strike();
     }
 
     // Each target can only be stunned once by each earthquake - keep track of who we already stunned
@@ -1652,7 +1655,18 @@ struct areatrigger_sha_earthquake : AreaTriggerAI
     }
 
 private:
-    Milliseconds _refreshTimer = 0s;
+    void Strike() const
+    {
+        // The shaman stays the tick's original caster: its critical strike chance and damage are the shaman's.
+        if (Unit* caster = at->GetCaster())
+            caster->CastSpell(at->GetPosition(), at->GetSpellId() == SPELL_SHAMAN_EARTHQUAKE_OVERLOAD ? SPELL_SHAMAN_EARTHQUAKE_OVERLOAD_TICK : SPELL_SHAMAN_EARTHQUAKE_TICK,
+                CastSpellExtraArgsInit{
+                    .TriggerFlags = TRIGGERED_FULL_MASK,
+                    .CustomArg = ShamanEarthquakeTick{ .AreaTrigger = at->GetGUID(), .DamageMultiplier = _damageMultiplier }
+                });
+    }
+
+    Milliseconds _refreshTimer = 1s;
     Milliseconds _period = 1s;
     GuidUnorderedSet _stunnedUnits;
     float _damageMultiplier = 1.0f;

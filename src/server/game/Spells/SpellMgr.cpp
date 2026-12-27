@@ -3914,6 +3914,12 @@ void SpellMgr::LoadSpellInfoCorrections()
         spellInfo->AttributesEx3 |= SPELL_ATTR3_DOT_STACKING_RULE;
     });
 
+    // Arcanoweave Insight: every wearer of the lining gives it to an ally, and those of different wearers stand side by side.
+    ApplySpellFix({ 1229746 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->AttributesEx3 |= SPELL_ATTR3_DOT_STACKING_RULE;
+    });
+
     // Deep Wounds: "If this effect is reapplied, any remaining damage will be added to the new Deep Wounds." The client data
     // carries no rolling periodic attribute.
     ApplySpellFix({ 262115 }, [](SpellInfo* spellInfo)

@@ -23,7 +23,8 @@ include _kits/lust.dsl 32182 80000000
 include _shared/recovery.dsl
 include _shared/racials.dsl
 # On-use trinkets go with Ascendance 114050 (aura 1219480) on any pack and wait for it; the damage potion goes with
-# Ascendance or the party's raid haste, whichever comes first (SimulationCraft's midnight Elemental list).
+# Ascendance or the party's raid haste, whichever comes first (SimulationCraft's midnight Elemental list). Both are used just before the
+# Ascendance cast below, so its Lava Bursts and the Meteor carry them; these two rows take what became ready during it.
 when is_in_instance and in_combat and carries(damage_potion) > 0 and (has_aura(1219480) or (not knows(114050) and boss_fight) or has_aura(2825) or has_aura(32182) or has_aura(80353) or has_aura(390386) or has_aura(264667)) -> use_item damage_potion
 when in_combat and victim and (has_aura(1219480) or not knows(114050)) -> use_trinket
 include _shared/leaving_shaman.dsl
@@ -89,12 +90,17 @@ when knows(79206) and ready(79206) and in_combat and victim and is_moving and wa
 when knows(191634) and ready(191634) and in_combat and victim and not boss_near(191634) and pack_stacked(8, 60) and (encounter_in_progress or not burst_waits(191634)) and not own_aura_up(191634) -> cast 191634
 when knows(443454) and ready(443454) and in_combat and victim and not boss_near(443454) and pack_stacked(8, 60) and (encounter_in_progress or not burst_waits(443454)) and not own_aura_up(443454) -> cast 443454
 when knows(1259471) and knows(470411) and ready(470411) and victim and in_combat and target_enemies_within(10) >= 2 and not has_aura(260734) and knows(114050) and ready(114050) and not boss_near(114050) and pack_stacked(8, 60) and not has_aura(1219480) and (has_aura(191634) or not knows(191634) or cd_remaining(191634) > 15000) -> cast 470411 victim
+# The trinket and the potion are off the global cooldown: they are used while the one before Ascendance runs, once Ancestral Swiftness and Voltaic
+# Blaze are out.
+when knows(114050) and ready(114050) and in_combat and victim and not boss_near(114050) and pack_stacked(8, 60) and not has_aura(1219480) and (has_aura(191634) or not knows(191634) or cd_remaining(191634) > 15000) and (not knows(443454) or not ready(443454)) and (target_enemies_within(10) < 2 or not knows(1259471) or not ready(470411) or has_aura(260734)) -> use_trinket
+when is_in_instance and carries(damage_potion) > 0 and knows(114050) and ready(114050) and in_combat and victim and not boss_near(114050) and pack_stacked(8, 60) and not has_aura(1219480) and (has_aura(191634) or not knows(191634) or cd_remaining(191634) > 15000) and (not knows(443454) or not ready(443454)) and (target_enemies_within(10) < 2 or not knows(1259471) or not ready(470411) or has_aura(260734)) -> use_item damage_potion
 when knows(114050) and ready(114050) and in_combat and victim and not boss_near(114050) and pack_stacked(8, 60) and not has_aura(1219480) and (has_aura(191634) or not knows(191634) or cd_remaining(191634) > 15000) -> cast 114050
 # With the class set (1296626) the end of Stormkeeper gives Flowing Elements and its free spender: its Chain Lightnings go out before the
 # spenders while the Maelstrom they bring still fits.
 when knows(188443) and ready(188443) and in_combat and has_aura(1296626) and has_aura(191634) and target_enemies_within(10) >= 3 and max_power(11) - power(11) >= 45 -> cast 188443
-# Two and more targets. Earthquake (462620 at the target, 61882 at a place) from five, and from three with an Ancestor at the shaman's side
-# (447244), who repeats it as a Chain Lightning and Elemental Blast as a Lava Burst. Elemental Blast at two, and up to four without an
+# Three and more targets; two keep the one-target priority below, with Purging Flames' Lava Burst and Voltaic Blaze from here.
+# Earthquake (462620 at the target, 61882 at a place) from five, and from three with an Ancestor at the shaman's side
+# (447244), who repeats it as a Chain Lightning and Elemental Blast as a Lava Burst. Elemental Blast at three and four without an
 # Ancestor: with its critical strike, haste or mastery it is worth more there than Earthquake for the same Maelstrom. In an encounter, where
 # the boss is worth more than the creatures round him, it goes up to four with one too.
 # Earthquake is aimed at the enemy with the most others in its 8 yd, whichever the shaman's target is (an escorted caster, a creature on its
@@ -102,19 +108,18 @@ when knows(188443) and ready(188443) and in_combat and has_aura(1296626) and has
 when knows(462620) and ready(462620) and in_combat and affordable(462620) and pull_gather != 1 and not encounter_in_progress and enemy_cluster_count(8, 37) >= 5 -> cast 462620 enemy_cluster(8, 37)
 when knows(462620) and ready(462620) and in_combat and affordable(462620) and (target_enemies_within(10) >= 5 or (target_enemies_within(10) >= 3 and (not knows(117014) or (has_aura(447244) and not encounter_in_progress)))) -> cast 462620
 when knows(61882) and ready(61882) and in_combat and affordable(61882) and (target_enemies_within(10) >= 5 or (target_enemies_within(10) >= 3 and (not knows(117014) or (has_aura(447244) and not encounter_in_progress)))) -> cast 61882
-when knows(117014) and ready(117014) and in_combat and affordable(117014) and target_enemies_within(10) >= 2 and (target_enemies_within(10) == 2 or (target_enemies_within(10) < 5 and (encounter_in_progress or not has_aura(447244))) or (not knows(462620) and not knows(61882))) -> cast 117014
+when knows(117014) and ready(117014) and in_combat and affordable(117014) and target_enemies_within(10) >= 3 and ((target_enemies_within(10) < 5 and (encounter_in_progress or not has_aura(447244))) or (not knows(462620) and not knows(61882))) -> cast 117014
 # Purging Flames' Lava Burst strikes every enemy with the shaman's Flame Shock: with Lava Surge, or before the next Voltaic Blaze renews the buff.
 when knows(51505) and ready(51505) and in_combat and target_enemies_within(10) >= 2 and has_aura(1259491) and (has_aura(77762) or cd_remaining(470057) < 2000) -> cast 51505
 # Voltaic Blaze on cooldown with Purging Flames 1259471, on a running-out Flame Shock without.
 when knows(470411) and ready(470411) and victim and in_combat and target_enemies_within(10) >= 2 and not has_aura(260734) and (knows(1259471) or target_aura_remaining(188389) <= 5400) -> cast 470411 victim
-# Stormbringer (no Ancestral Swiftness 443454) keeps Lightning Bolt and Tempest at two targets.
-when knows(188443) and ready(188443) and in_combat and (target_enemies_within(10) >= 3 or (target_enemies_within(10) >= 2 and knows(443454))) -> cast 188443
+when knows(188443) and ready(188443) and in_combat and target_enemies_within(10) >= 3 -> cast 188443
 # A target that stands alone is no reason to leave the pack out: Voltaic Blaze, Purging Flames' Lava Burst and Chain Lightning go to the
 # pack as Earthquake does.
 when knows(1259471) and knows(470411) and ready(470411) and in_combat and not has_aura(260734) and pull_gather != 1 and not encounter_in_progress and enemy_cluster_count(8, 37) >= 5 -> cast 470411 enemy_cluster(8, 37)
 when knows(51505) and ready(51505) and in_combat and has_aura(1259491) and (has_aura(77762) or cd_remaining(470057) < 2000) and pull_gather != 1 and not encounter_in_progress and enemy_cluster_count(8, 37) >= 5 -> cast 51505 enemy_cluster(8, 37)
 when knows(188443) and ready(188443) and in_combat and pull_gather != 1 and not encounter_in_progress and enemy_cluster_count(8, 37) >= 5 -> cast 188443 enemy_cluster(8, 37)
-# One target. The Maelstrom spenders go out free, near the Maelstrom cap or under Master of the Elements (the buff a Lava Burst leaves); otherwise
+# One and two targets. The Maelstrom spenders go out free, near the Maelstrom cap or under Master of the Elements (the buff a Lava Burst leaves); otherwise
 # Lava Burst opens the buff, and the filler spends it.
 when knows(117014) and ready(117014) and in_combat and affordable(117014) and (has_aura(1300222) or max_power(11) - power(11) < 15 or has_aura(260734)) -> cast 117014
 when knows(8042) and ready(8042) and in_combat and affordable(8042) and not knows(117014) and (has_aura(1300222) or max_power(11) - power(11) < 15 or has_aura(260734)) -> cast 8042
@@ -123,6 +128,8 @@ when knows(470411) and ready(470411) and victim and in_combat and not has_aura(2
 # Voltaic Blaze outside Ascendance beats a Lightning Bolt.
 when knows(470057) and knows(470411) and ready(470411) and victim and in_combat and not has_aura(1219480) and not has_aura(260734) -> cast 470411 victim
 include _kits/buff_nolevel.dsl 462757
+# Chain Lightning is the filler at two targets; Stormbringer (no Ancestral Swiftness 443454) keeps Lightning Bolt and Tempest there.
+when knows(188443) and ready(188443) and in_combat and target_enemies_within(10) == 2 and knows(443454) -> cast 188443
 when knows(188196) and ready(188196) and in_combat -> cast 188196
 # On the move the cast-time spells above are skipped and the walk goes on to the instants below them: Lava Burst under
 # Lava Surge (77762 makes it instant) is cast even with Master of the Elements up, then Flame Shock (470411, Voltaic Blaze

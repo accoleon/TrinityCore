@@ -1,0 +1,30 @@
+Elemental Shaman, damage in thousands a combat second (mplus-compare audit, log VqtQ1w4mBkYLD68A#29).
+i1903zzu: +21, before. i1903zzw/zzx/zzy/zzz: +22, builds without this branch's corrections. i1903zab: +22, with them.
+
+ability                               log     zzu     zzw     zzx     zzy     zzz  mean+22     zab  /mean  /log
+77478    Earthquake                 116.9   120.8   134.3   130.2   133.6   126.9    131.2   125.5   0.96  1.07
+447425   [pet] Chain Lightning       51.1    51.1    58.1    54.5    58.4    52.7     55.9    53.5   0.96  1.05
+285452   Lava Burst                  44.8    39.3    39.7    39.1    39.7    39.6     39.5    41.3   1.04  0.92
+117014   Elemental Blast             32.0    20.0    16.8    17.5    17.7    18.1     17.5    17.5   1.00  0.55
+447419   [pet] Lava Burst            29.3    25.4    26.8    24.6    26.9    25.5     25.9    25.8   0.99  0.88
+298765   Earthquake Overload         29.1    36.1    39.1    37.7    40.3    37.6     38.7    36.2   0.94  1.24
+188443   Chain Lightning             26.2    21.5    21.7    22.1    22.0    22.0     21.9    21.2   0.97  0.81
+1259101  Voltaic Blaze               26.1    22.6    23.2    22.6    23.2    23.0     23.0    23.6   1.03  0.90
+269005   [pet] Stormfury             25.6    19.0    19.5    19.0    19.0    18.7     19.1    19.3   1.01  0.75
+45297    Chain Lightning Overload    24.2    21.0    21.9    21.5    21.8    21.4     21.6    21.5   0.99  0.89
+285466   Lava Burst Overload         23.2    19.5    19.4    19.1    19.7    19.4     19.4    20.1   1.04  0.87
+188389   Flame Shock                 18.5    15.4    16.2    15.9    16.2    15.8     16.0    16.4   1.02  0.89
+120588   Elemental Blast Overload     6.4     4.9     4.0     4.2     4.2     4.4      4.2     4.2   0.99  0.66
+117588   [pet] Meteor                 6.2     4.3     4.4     4.3     4.4     4.3      4.4     5.2   1.20  0.83
+188196   Lightning Bolt               6.0     5.2     5.1     5.2     5.4     5.3      5.2     5.2   0.99  0.88
+57984    [pet] Fire Blast             5.7     4.7     4.4     4.3     4.4     4.4      4.4     4.6   1.05  0.80
+1310209  Void Eruption                2.9     3.4     3.5     3.5     3.6     3.5      3.5     3.5   1.00  1.20
+465717   [pet] Elemental Blast        2.9     2.8     3.0     2.8     3.1     2.9      3.0     2.8   0.96  0.98
+45284    Lightning Bolt Overload      2.7     2.3     2.3     2.3     2.2     2.3      2.3     2.4   1.03  0.89
+157331   [pet] Wind Gust              1.7     1.8     1.8     1.9     1.9     1.8      1.8     1.8   0.96  1.06
+118297   [pet] Immolate               1.0     0.8     0.7     0.7     0.7     0.7      0.7     0.7   1.05  0.74
+157348   [pet] Call Lightning         1.0     0.8     0.8     0.8     0.8     0.8      0.8     0.8   0.99  0.83
+1286970  Rune of Unleashed Fire       0.9     0.9     0.9     0.9     0.9     0.9      0.9     0.9   1.01  1.02
+196840   Frost Shock                  0.1     1.8     2.0     1.9     1.9     2.0      2.0     2.0   1.00 20.66
+
+Whole specialization (log 484.8): 445.9k zzu, 470.2k zzw, 457.0k zzx, 472.2k zzy, 454.4k zzz, 456.4k zab
