@@ -1111,7 +1111,7 @@ void BotRotationMgr::RunDefensiveOrders(Player* bot)
     SpellCastResult result;
     {
         BotCastSiteScope const castSite(BotCastSite::Rotation);
-        result = bot->CastSpell(bot, cast->Id);
+        result = CastOrdered(bot, bot, cast, "defensive_order");
         // A cast of its own that outlasts the wait for the hit is broken for it.
         if (result == SPELL_FAILED_SPELL_IN_PROGRESS)
         {
@@ -1119,7 +1119,7 @@ void BotRotationMgr::RunDefensiveOrders(Player* bot)
             if (castLeftMs && BotDefensivePlan::BreaksOwnCast(castLeftMs, due->DeadlineMs, now, BotDefensivePlan::Config().MinLeadMs))
             {
                 bot->InterruptNonMeleeSpells(false);
-                result = bot->CastSpell(bot, cast->Id);
+                result = CastOrdered(bot, bot, cast, "defensive_order");
             }
         }
     }
@@ -1157,14 +1157,14 @@ void BotRotationMgr::RunHealthReturn(Player* bot)
     SpellCastResult result;
     {
         BotCastSiteScope const castSite(BotCastSite::Rotation);
-        result = bot->CastSpell(bot, spell);
+        result = CastOrdered(bot, bot, info, "health_return");
         if (result == SPELL_FAILED_SPELL_IN_PROGRESS)
         {
             uint32 const castLeftMs = OwnCastLeftMs(bot);
             if (!landMs || BotDefensivePlan::BreaksOwnCast(castLeftMs, landMs, now, BotDefensivePlan::Config().MinLeadMs))
             {
                 bot->InterruptNonMeleeSpells(false);
-                result = bot->CastSpell(bot, spell);
+                result = CastOrdered(bot, bot, info, "health_return");
             }
         }
     }
@@ -1238,12 +1238,12 @@ void BotRotationMgr::AnswerThrows(Player* bot)
         {
             BotCastSiteScope const castSite(BotCastSite::Rotation);
             SpellInfo const* const button = sSpellMgr->GetSpellInfo(answer.Spell, DIFFICULTY_NONE);
-            uint32 const cast = button ? CastOf(bot, button)->Id : answer.Spell;
-            SpellCastResult result = bot->CastSpell(bot, cast);
+            SpellInfo const* const cast = CastOf(bot, button);
+            SpellCastResult result = CastOrdered(bot, bot, cast, "throw_answer");
             if (result == SPELL_FAILED_SPELL_IN_PROGRESS && breaks)
             {
                 bot->InterruptNonMeleeSpells(false);
-                result = bot->CastSpell(bot, cast);
+                result = CastOrdered(bot, bot, cast, "throw_answer");
             }
             if (result == SPELL_CAST_OK)
             {

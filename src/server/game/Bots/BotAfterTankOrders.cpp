@@ -377,7 +377,7 @@ void BotAfterTankOrders::Act(Player* bot)
         SpellCastResult result;
         {
             BotCastSiteScope const castSite(BotCastSite::Rotation);
-            result = bot->CastSpell(bot, spell);
+            result = sBotRotationMgr->CastOrdered(bot, bot, info, "after_tank");
         }
         if (result == SPELL_CAST_OK)
             BotEvent("Combat", "rotation", "after_tank_cast").Bot(bot).Str("what", what).Str("task", Rules::TaskName(task)).UInt("spell", spell)

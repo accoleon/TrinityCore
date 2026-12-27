@@ -229,6 +229,7 @@ struct BotRotationState
         /// from the aura its triggered spell applies to the target - matched by this cast id, never by health.
         ObjectGuid TriggerCastId;
         bool TriggeredAuraOnly = false;
+        char const* OrderedBy = nullptr;  // the order the cast carried out (null: the rotation's own)
     };
 
     /// An aura a triggered spell of the bot applied (`Spell::DoSpellEffectHit` ->
@@ -1576,7 +1577,13 @@ private:
     /// Queue the ground-truth check for one accepted rotation cast. \a site is
     /// the emitting `__FILE_NAME__ ":" __LINE__` literal captured at the cast call.
     void QueueCastVerification(Player* bot, Unit* target, uint32 spellId, SpellInfo const* spellInfo, char const* site, uint64 healthBefore,
-        int32 powerBefore = -1, int32 runesBefore = -1, int64 poolBefore = -1);
+        int32 powerBefore = -1, int32 runesBefore = -1, int64 poolBefore = -1, char const* orderedBy = nullptr);
+
+public:
+    /// Casts \a info at \a target for an order and queues the same check as a rotation cast's: its row names the order (\a orderedBy, a literal). A
+    /// cast whose own row already counts as one (a heal ahead of a blow, the lust) does not come through here.
+    SpellCastResult CastOrdered(Player* bot, Unit* target, SpellInfo const* info, char const* orderedBy);
+private:
 
     /// Resolve the checks that came due for \a bot and log each one: the effect landed (a health
     /// delta, or the aura), or it did not - naming the spell, the target and the `file:line` that

@@ -660,7 +660,7 @@ void BotRotationMgr::RunFullHeal(Player* bot)
             if (CastLeftMs(bot))
                 bot->InterruptNonMeleeSpells(false);
             BotCastSiteScope const castSite(BotCastSite::Rotation);
-            SpellCastResult const shut = bot->CastSpell(bot, immunity);
+            SpellCastResult const shut = CastOrdered(bot, bot, shell, "immunity_first");
             BotEvent("Combat", "rotation", "immunity_first").Bot(bot).Str("what", shut == SPELL_CAST_OK ? "cast" : "refused").UInt("spell", immunity)
                 .UInt("result", uint32(shut)).UInt("before", button->Id).Real("hp_pct", healthPct).Emit();
             if (shut == SPELL_CAST_OK)
@@ -689,7 +689,7 @@ void BotRotationMgr::RunFullHeal(Player* bot)
         SpellCastResult result;
         {
             BotCastSiteScope const castSite(BotCastSite::Rotation);
-            result = bot->CastSpell(target, info->Id);
+            result = CastOrdered(bot, target, info, "full_heal");
         }
         BotEvent("Combat", "rotation", "full_heal").Bot(bot).Str("what", result == SPELL_CAST_OK ? "cast" : "refused").UInt("spell", button->Id)
             .UInt("result", uint32(result)).Str("target", target->GetName()).UInt("target_guid", target->GetGUID().GetCounter()).Real("hp_pct", healthPct)
@@ -730,7 +730,7 @@ void BotRotationMgr::PressExternalOrder(Player* bot)
     SpellCastResult result;
     {
         BotCastSiteScope const castSite(BotCastSite::Rotation);
-        result = bot->CastSpell(target, info->Id);
+        result = CastOrdered(bot, target, info, "external_order");
     }
     if (result != SPELL_CAST_OK)
     {
@@ -792,11 +792,11 @@ void BotRotationMgr::RunLastAnswer(Player* bot)
         {
             BotCastSiteScope const castSite(BotCastSite::Rotation);
             SpellInfo const* const info = CastOf(bot, button);
-            result = bot->CastSpell(bot, info->Id);
+            result = CastOrdered(bot, bot, info, "last_answer");
             if (result == SPELL_FAILED_SPELL_IN_PROGRESS)
             {
                 bot->InterruptNonMeleeSpells(false);
-                result = bot->CastSpell(bot, info->Id);
+                result = CastOrdered(bot, bot, info, "last_answer");
             }
         }
         if (result == SPELL_CAST_OK || StateFor(bot).RefusalLogged.Due((uint64(button->Id) << 8) | 68u))
@@ -942,12 +942,12 @@ void BotRotationMgr::RunGuardOrders(Player* bot)
         SpellCastResult result;
         {
             BotCastSiteScope const castSite(BotCastSite::Rotation);
-            uint32 const cast = CastOf(bot, info)->Id;
-            result = bot->CastSpell(at, cast);
+            SpellInfo const* const cast = CastOf(bot, info);
+            result = CastOrdered(bot, at, cast, "guard_plan");
             if (result == SPELL_FAILED_SPELL_IN_PROGRESS && breaks)
             {
                 bot->InterruptNonMeleeSpells(false);
-                result = bot->CastSpell(at, cast);
+                result = CastOrdered(bot, at, cast, "guard_plan");
             }
         }
         if (result != SPELL_CAST_OK)
@@ -1137,7 +1137,7 @@ bool BotRotationMgr::CastAssignedDispel(Player* bot, uint32 spell, Unit* bearer,
     SpellCastResult result;
     {
         BotCastSiteScope const castSite(BotCastSite::Rotation);
-        result = bot->CastSpell(bearer, spell);
+        result = CastOrdered(bot, bearer, info, "dispel_order");
     }
     if (result != SPELL_CAST_OK)
         return false;
@@ -1535,7 +1535,7 @@ bool BotRotationMgr::RunAftercare(Player* bot)
         SpellCastResult result;
         {
             BotCastSiteScope const castSite(BotCastSite::Rotation);
-            result = bot->CastSpell(patient, heal.Spell);
+            result = CastOrdered(bot, patient, sSpellMgr->GetSpellInfo(heal.Spell, DIFFICULTY_NONE), "aftercare");
         }
         BotEvent("Combat", "rotation", "aftercare").Bot(bot).Str("what", result == SPELL_CAST_OK ? "cast" : "refused").UInt("spell", heal.Spell)
             .Str("target", patient->GetName()).UInt("cast_ms", heal.CastMs).Real("hp_pct", healthPct).Real("loss_pct", lossPct)

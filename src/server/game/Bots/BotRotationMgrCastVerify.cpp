@@ -67,6 +67,7 @@
 #include "ThreatManager.h"
 #include "Timer.h"
 #include <algorithm>
+#include <bit>
 #include <limits>
 #include <cmath>
 #include <cstring>
@@ -225,8 +226,14 @@ namespace
 
 }
 
+namespace
+{
+    /// Names the order a checked cast carried out.
+    BotEvent& Ordered(BotEvent& event, char const* by) { return by ? event.Str("ordered_by", by) : event; }
+}
+
 void BotRotationMgr::QueueCastVerification(Player* bot, Unit* target, uint32 spellId, SpellInfo const* spellInfo, char const* site, uint64 healthBefore,
-    int32 powerBefore, int32 runesBefore, int64 poolBefore)
+    int32 powerBefore, int32 runesBefore, int64 poolBefore, char const* orderedBy)
 {
     // Every early return names its reason, so an accepted rotation cast always reaches a result line.
     char const* skipReason = nullptr;
@@ -255,7 +262,7 @@ void BotRotationMgr::QueueCastVerification(Player* bot, Unit* target, uint32 spe
     }
     if (skipReason)
     {
-        BotEvent("Combat", "rotation", "cast_unverified").Bot(bot).Span(sBotQuestMgr->GetCombatContext(bot).Attempt, sBotQuestMgr->GetCombatContext(bot).Trip)
+        Ordered(BotEvent("Combat", "rotation", "cast_unverified").Bot(bot).Span(sBotQuestMgr->GetCombatContext(bot).Attempt, sBotQuestMgr->GetCombatContext(bot).Trip), orderedBy)
             .UInt("spell", spellId).Str("site", site).Str("why", skipReason).Int("power_before", powerBefore).Int("runes_before", runesBefore).Emit();
         return;
     }
@@ -281,7 +288,7 @@ void BotRotationMgr::QueueCastVerification(Player* bot, Unit* target, uint32 spe
     if (queue.size() >= 16)
     {
         // The oldest pending check is discarded to make room; it says so instead of vanishing.
-        BotEvent("Combat", "rotation", "cast_unverified").Bot(bot).Span(sBotQuestMgr->GetCombatContext(bot).Attempt, sBotQuestMgr->GetCombatContext(bot).Trip)
+        Ordered(BotEvent("Combat", "rotation", "cast_unverified").Bot(bot).Span(sBotQuestMgr->GetCombatContext(bot).Attempt, sBotQuestMgr->GetCombatContext(bot).Trip), queue.front().OrderedBy)
             .UInt("spell", queue.front().SpellId).Str("site", queue.front().Site).Str("why", "dropped_unchecked_queue_full").Emit();
         queue.pop_front();
     }
@@ -291,7 +298,19 @@ void BotRotationMgr::QueueCastVerification(Player* bot, Unit* target, uint32 spe
     bool const positive = spellInfo->IsPositive() && !bot->IsValidAttackTarget(target);
     queue.push_back(PendingCast{ target->GetGUID(), spellId, healthBefore,
         positive, getMSTime(), delay, site, bot->GetDistance(target), castGuid, castMs, 0, nullptr, powerBefore, runesBefore, poolBefore,
-        triggerCastId, triggeredAuraOnly });
+        triggerCastId, triggeredAuraOnly, orderedBy });
+}
+
+SpellCastResult BotRotationMgr::CastOrdered(Player* bot, Unit* target, SpellInfo const* info, char const* orderedBy)
+{
+    uint64 const healthBefore = target->GetHealth();
+    int32 const powerBefore = int32(bot->GetPower(bot->GetPowerType()));
+    int32 const runesBefore = bot->GetClass() == CLASS_DEATH_KNIGHT ? int32(std::popcount(bot->GetRunesState())) : -1;
+    int64 const poolBefore = info->Id == BotTankTools::DEFER_CLEAR_SPELL ? BotTankTools::DeferredPool(bot) : -1;
+    SpellCastResult const result = bot->CastSpell(target, info->Id);
+    if (result == SPELL_CAST_OK)
+        QueueCastVerification(bot, target, info->Id, info, orderedBy, healthBefore, powerBefore, runesBefore, poolBefore, orderedBy);
+    return result;
 }
 
 namespace
@@ -730,14 +749,14 @@ void BotRotationMgr::VerifyPendingCasts(Player* bot)
             if (BotCastCancelSite(cancel->Site) == BotCastCancelSite::CastEnd)
             {
                 Unit const* const target = ObjectAccessor::GetUnit(*bot, pending.Target);
-                BotEvent("Combat", "rotation", "cast_unverified").Bot(bot).Span(sBotQuestMgr->GetCombatContext(bot).Attempt, sBotQuestMgr->GetCombatContext(bot).Trip)
+                Ordered(BotEvent("Combat", "rotation", "cast_unverified").Bot(bot).Span(sBotQuestMgr->GetCombatContext(bot).Attempt, sBotQuestMgr->GetCombatContext(bot).Trip), pending.OrderedBy)
                     .UInt("spell", pending.SpellId).Str("site", pending.Site).Str("why", "failed_cast_end")
                     .Str("cancel_site", BotCastCancelSiteName(cancel->Site)).Str("result", rn ? std::string(rn) : std::to_string(uint32(cancel->Result)))
                     .UInt("cast_ms", cancel->CastMs).Bool("moving", cancel->Moving).Real("distance", target ? bot->GetDistance(target) : -1.0f)
                     .Real("cast_distance", pending.CastDistance).Bool("caster_dead", cancel->CasterDead).Emit();
                 continue;
             }
-            BotEvent("Combat", "rotation", "cast_unverified").Bot(bot).Span(sBotQuestMgr->GetCombatContext(bot).Attempt, sBotQuestMgr->GetCombatContext(bot).Trip)
+            Ordered(BotEvent("Combat", "rotation", "cast_unverified").Bot(bot).Span(sBotQuestMgr->GetCombatContext(bot).Attempt, sBotQuestMgr->GetCombatContext(bot).Trip), pending.OrderedBy)
                 .UInt("spell", pending.SpellId).Str("site", pending.Site).Str("why", "cancelled_by_core")
                 .Str("cancel_site", BotCastCancelSiteName(cancel->Site)).Str("result", rn ? std::string(rn) : std::to_string(uint32(cancel->Result)))
                 .UInt("left_ms", cancel->LeftMs).UInt("cast_ms", cancel->CastMs).Bool("moving", cancel->Moving)
@@ -748,7 +767,7 @@ void BotRotationMgr::VerifyPendingCasts(Player* bot)
         Unit* const target = ObjectAccessor::GetUnit(*bot, pending.Target);
         if (!target)
         {
-            BotEvent("Combat", "rotation", "cast_unverified").Bot(bot).Span(sBotQuestMgr->GetCombatContext(bot).Attempt, sBotQuestMgr->GetCombatContext(bot).Trip)
+            Ordered(BotEvent("Combat", "rotation", "cast_unverified").Bot(bot).Span(sBotQuestMgr->GetCombatContext(bot).Attempt, sBotQuestMgr->GetCombatContext(bot).Trip), pending.OrderedBy)
                 .UInt("spell", pending.SpellId).Str("site", pending.Site).Str("why", "target_gone").Emit();
             continue;
         }
@@ -760,8 +779,8 @@ void BotRotationMgr::VerifyPendingCasts(Player* bot)
         {
             int64 const poolAfter = BotTankTools::DeferredPool(bot);
             bool const cleared = pending.PoolBefore > 0 && poolAfter * 4 <= pending.PoolBefore * 3;
-            BotEvent("Combat", "rotation", cleared ? "cast_verified" : "cast_unverified")
-                .Bot(bot).Span(sBotQuestMgr->GetCombatContext(bot).Attempt, sBotQuestMgr->GetCombatContext(bot).Trip)
+            Ordered(BotEvent("Combat", "rotation", cleared ? "cast_verified" : "cast_unverified")
+                .Bot(bot).Span(sBotQuestMgr->GetCombatContext(bot).Attempt, sBotQuestMgr->GetCombatContext(bot).Trip), pending.OrderedBy)
                 .UInt("spell", pending.SpellId).UInt("target_entry", target->GetEntry()).Str("target", target->GetName())
                 .Int("pool_from", pending.PoolBefore).Int("pool_to", poolAfter).Str("site", pending.Site)
                 .Str("why", cleared ? "" : (pending.PoolBefore > 0 ? "the deferred damage did not drop by a quarter" : "no deferred damage at the cast"))
@@ -779,8 +798,8 @@ void BotRotationMgr::VerifyPendingCasts(Player* bot)
             if (triggeredAura)
                 TakeObservedMiss(state, pending.Target, pending.SpellId);
             SpellMissInfo const coreMiss = triggeredAura ? SPELL_MISS_NONE : TakeObservedMiss(state, pending.Target, pending.SpellId);
-            BotEvent("Combat", "rotation", triggeredAura ? "cast_verified" : "cast_unverified")
-                .Bot(bot).Span(sBotQuestMgr->GetCombatContext(bot).Attempt, sBotQuestMgr->GetCombatContext(bot).Trip)
+            Ordered(BotEvent("Combat", "rotation", triggeredAura ? "cast_verified" : "cast_unverified")
+                .Bot(bot).Span(sBotQuestMgr->GetCombatContext(bot).Attempt, sBotQuestMgr->GetCombatContext(bot).Trip), pending.OrderedBy)
                 .UInt("spell", pending.SpellId).UInt("target_entry", target->GetEntry()).Str("target", target->GetName())
                 .UInt("triggered_aura", triggeredAura ? *triggeredAura : 0).Bool("aura", bool(triggeredAura)).Str("site", pending.Site)
                 .Str("why", triggeredAura ? std::string() : coreMiss != SPELL_MISS_NONE
@@ -806,7 +825,7 @@ void BotRotationMgr::VerifyPendingCasts(Player* bot)
             // so leaving it queued lets the next check for the same (target, spellId) read it back
             // as this later cast's reason. The record is per cast, so both branches resolve it.
             TakeObservedMiss(state, pending.Target, pending.SpellId);
-            BotEvent("Combat", "rotation", "cast_verified").Bot(bot).Span(sBotQuestMgr->GetCombatContext(bot).Attempt, sBotQuestMgr->GetCombatContext(bot).Trip)
+            Ordered(BotEvent("Combat", "rotation", "cast_verified").Bot(bot).Span(sBotQuestMgr->GetCombatContext(bot).Attempt, sBotQuestMgr->GetCombatContext(bot).Trip), pending.OrderedBy)
                 .UInt("spell", pending.SpellId).UInt("target_entry", target->GetEntry()).Str("target", target->GetName())
                 .UInt("hp_from", pending.HealthBefore).UInt("hp_to", healthAfter).Bool("aura", auraLanded).Bool("heal_landed", healLanded).Str("site", pending.Site)
                 .Real("cast_distance", pending.CastDistance).Real("read_distance", bot->GetDistance(target)).UInt("deferrals", pending.Deferrals)
@@ -836,7 +855,7 @@ void BotRotationMgr::VerifyPendingCasts(Player* bot)
             why = "the core applied nothing measurable (no health change and no aura)";
 
 
-        BotEvent("Combat", "rotation", "cast_unverified").Bot(bot).Span(sBotQuestMgr->GetCombatContext(bot).Attempt, sBotQuestMgr->GetCombatContext(bot).Trip)
+        Ordered(BotEvent("Combat", "rotation", "cast_unverified").Bot(bot).Span(sBotQuestMgr->GetCombatContext(bot).Attempt, sBotQuestMgr->GetCombatContext(bot).Trip), pending.OrderedBy)
             .UInt("spell", pending.SpellId).UInt("target_entry", target->GetEntry()).Str("site", pending.Site).Str("why", why)
             .UInt("hp_from", pending.HealthBefore).UInt("hp_to", healthAfter)
             .UInt("read_ms", getMSTimeDiff(pending.EnqueueMs, now)).UInt("deferrals", pending.Deferrals).Emit();
