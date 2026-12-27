@@ -289,15 +289,16 @@ namespace BotBurstPlan
                 bool const gathered = facts.Gathered || (again && facts.Remains == PackIs::Gathered);
                 if (gathered && !state.PackMs)
                     state.PackMs = std::max(facts.NowMs, 1u);
-                // What is left of the log's distance to the stand counts from the gathered pack, which must still be there.
-                int32 const fromPackMs = FromPackMs(plan.Windows[i]);
+                // The first window of a stand opens with the gathered pack. A later one holds the cooldowns that come back after it: it opens at its distance to
+                // the stand, counted from the gathered pack, which must still be there.
+                int32 const fromPackMs = again ? FromPackMs(plan.Windows[i]) : std::min(FromPackMs(plan.Windows[i]), 0);
                 bool const opens = gathered && Reached(state.PackMs + std::max(fromPackMs, 0), facts.NowMs)
-                    && (state.Stood || plan.Windows[i].LeadMs || Reached(state.AnchoredMs + plan.Windows[i].AnchorMs, facts.NowMs));
+                    && (!again || state.Stood || plan.Windows[i].LeadMs || Reached(state.AnchoredMs + plan.Windows[i].AnchorMs, facts.NowMs));
                 // A pack gathered faster than the logged one opens the window first: what does not wait for it keeps its own time.
                 if (!state.Stood && (opens || Reached(state.AnchoredMs + plan.Windows[i].AnchorMs, facts.NowMs)))
                 {
                     state.Stood = true;
-                    state.StartMs = state.AnchoredMs + plan.Windows[i].AnchorMs;
+                    state.StartMs = opens && !again && !plan.Windows[i].LeadMs ? facts.NowMs : state.AnchoredMs + plan.Windows[i].AnchorMs;
                     changes.push_back({ i, Event::Stood, state.StartMs });
                 }
                 if (!opens)
