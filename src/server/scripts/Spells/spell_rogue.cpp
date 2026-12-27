@@ -2341,6 +2341,29 @@ namespace RogueSubtlety
         return InShadowDance(caster) || caster->HasStealthAura();
     }
 
+    // The unit a delayed strike is cast at. Black Powder's clone strikes round the rogue. Secret Technique's and Shuriken Storm's clones
+    // strike the place their target stood at: one that died in the meantime is replaced by the living enemy nearest to it in the strike's radius.
+    static Unit* DelayedStrikeTarget(Unit* caster, ObjectGuid primary, uint32 spellId)
+    {
+        if (spellId == CloneBlackPowder)
+            return caster;
+        Unit* target = ObjectAccessor::GetUnit(*caster, primary);
+        if (!target || target->IsAlive())
+            return target;
+        if (spellId != SecretTechniqueClone && spellId != CloneSecretTechnique && spellId != CloneShurikenStorm)
+            return nullptr;
+        SpellInfo const* strike = sSpellMgr->AssertSpellInfo(spellId, DIFFICULTY_NONE);
+        float distance = strike->GetEffect(EFFECT_0).CalcRadius(caster, SpellTargetIndex::TargetB).Max;
+        Unit* nearest = nullptr;
+        for (auto const& [guid, ref] : caster->GetCombatManager().GetPvECombatRefs())
+            if (Unit* enemy = ref->GetOther(caster); enemy->IsAlive() && enemy->GetExactDist(target) <= distance && caster->IsValidAttackTarget(enemy))
+            {
+                distance = enemy->GetExactDist(target);
+                nearest = enemy;
+            }
+        return nearest;
+    }
+
     static void CastStrike(Unit* caster, Unit* target, uint32 spellId, int32 comboPoints, Milliseconds delay = 0ms, bool repeatsCoupDeGrace = false)
     {
         Strike const strike{ .ComboPoints = comboPoints, .Primary = target->GetGUID(), .RepeatsCoupDeGrace = repeatsCoupDeGrace };
@@ -2351,8 +2374,9 @@ namespace RogueSubtlety
         }
         caster->m_Events.AddEventAtOffset([caster, spellId, strike]()
         {
-            Unit* victim = ObjectAccessor::GetUnit(*caster, strike.Primary);
-            if (victim && victim->IsAlive() && caster->IsAlive())
+            if (!caster->IsAlive())
+                return;
+            if (Unit* victim = DelayedStrikeTarget(caster, strike.Primary, spellId))
                 caster->CastSpell(victim, spellId, CastSpellExtraArgs(StrikeFlags).SetCustomArg(strike));
         }, delay);
     }

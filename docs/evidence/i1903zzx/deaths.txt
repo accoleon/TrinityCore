@@ -1,0 +1,61 @@
+## Deaths of each key
+
+The first wipe: from the first death of the run of deaths (each 30 s or less after the one before) to the one that left no member alive.
+
+| key | level | set | read to s | deaths | deaths at s | first wipe at s | killing blows |
+|---|---|---|---|---|---|---|---|
+| aa | +22 | i1903zzx | 1910 | 0 | - | - | - |
+| ab | +22 | i1903zzx | 1137 | 5 | 821, 823, 825, 827, 828 | - | Avatar of Determination Pulverize x1, Frigid Mauler melee x1, Frostfang melee x1, Glacial Revenant melee x1, Territorial Matriarch melee x1 |
+| ac | +22 | i1903zzx | 1945 | 3 | 110, 111, 250 | - | Spirit of Hunger Feast of Misery x2, Keen-Eyed Striker Razor Dive x1 |
+| ad | +22 | i1903zzx | 1882 | 3 | 82, 208, 1818 | - | Nalorakk Echoing Maul x1, Spirit of Hunger Feast of Misery x1, Thornclaw Gatherer Rotten Supplies x1 |
+| ae | +22 | i1903zzx | 1841 | 1 | 947 | - | Avatar of Determination Pulverize x1 |
+| af | +22 | i1903zzx | 1899 | 1 | 855 | - | Avatar of Determination Pulverize x1 |
+| ag | +22 | i1903zzx | 1677 | 2 | 136, 1610 | - | Keen-Eyed Striker Razor Dive x1, Loa Speaker Nanea Earthquake x1 |
+| ah | +22 | i1903zzx | 1858 | 0 | - | - | - |
+| ai | +22 | i1903zzx | 1230 | 6 | 1072, 1088, 1089, 1090, 1116, 1179 | - | Glacial Revenant Cryo Surge x2, Avatar of Determination Glacial Tomb x1, Avatar of Determination Pulverize x1, Terra Rumbler Rumbling Ward x1, The Winter Squall Harsh Winter x1 |
+| aj | +22 | i1903zzx | 1922 | 0 | - | - | - |
+| ak | +22 | i1903zzx | 951 | 5 | 99, 101, 104, 104, 105 | 99-105 | Thornclaw Gatherer melee x4, Territorial Matriarch melee x1 |
+| al | +22 | i1903zzx | 1976 | 1 | 1486 | - | Grizzled Warbringer melee x1 |
+| am | +22 | i1903zzx | 1838 | 0 | - | - | - |
+| an | +22 | i1903zzx | 1880 | 0 | - | - | - |
+
+## Deaths
+
+| key | s | member | group of deaths | place | alive | killing blow | lost in 8 s (of maximum health) | party | ready, not pressed |
+|---|---|---|---|---|---|---|---|---|---|
+| ab +22 | 821 | DeathKnight-Blood | starts, wipe | snow field | 14 | Frostfang melee, pull 29, in the gather | Frostfang melee x21 44 %, Frigid Mauler melee x11 41 % | - | - |
+| ab +22 | 823 | Shaman-Elemental | follows, wipe | snow field | 13 | Frigid Mauler melee, pull 30, in the gather | Frigid Mauler melee x2 115 %, Terra Rumbler melee x1 41 % | tank dead 2 s | Earth Elemental, Stoneform |
+| ab +22 | 825 | Rogue-Subtlety | follows, wipe | snow field | 11 | Avatar of Determination Pulverize, pull 28, in the gather | Avatar of Determination Pulverize x1 76 %, Avatar of Determination Glacial Tomb x3 53 % | tank dead 4 s | Stoneform |
+| ab +22 | 827 | Warrior-Arms | follows, wipe | snow field | 10 | Glacial Revenant melee, pull 27, in the gather | Frostfang melee x4 48 %, Territorial Matriarch melee x2 30 % | - | Stoneform |
+| ab +22 | 828 | Paladin-Holy | follows | snow field | 10 | Territorial Matriarch melee, pull 23, in the gather | Avatar of Determination Pulverize x1 59 %, Terra Rumbler Rumbling Ward x4 44 % | - | Stoneform |
+| ac +22 | 110 | Paladin-Holy | starts | first gather | 14 | Spirit of Hunger Feast of Misery, pull 9, in the gather | Keen-Eyed Striker Razor Dive x8 148 %, Spirit of Hunger Feast of Misery x4 63 % | - | - |
+| ac +22 | 111 | Rogue-Subtlety | follows | first gather | 14 | Spirit of Hunger Feast of Misery, pull 9, in the gather | Spirit of Hunger Feast of Misery x5 86 %, Keen-Eyed Striker Razor Dive x3 57 % | healer dead 1 s | - |
+| ac +22 | 250 | Shaman-Elemental | starts | second gather | 8 | Keen-Eyed Striker Razor Dive, pull 10, in the gather | Keen-Eyed Striker Razor Dive x9 157 %, Spirit of Hunger Feast of Misery x3 51 % | - | - |
+| ad +22 | 82 | Shaman-Elemental | starts | first gather | 14 | Spirit of Hunger Feast of Misery, pull 9, in the gather | Keen-Eyed Striker Razor Dive x8 151 %, Spirit of Hunger Feast of Misery x5 103 % | - | Earth Elemental |
+| ad +22 | 208 | Shaman-Elemental | starts | second gather | 8 | Thornclaw Gatherer Rotten Supplies, pull 12, in the gather | Spirit of Hunger Feast of Misery x5 86 %, Keen-Eyed Striker Razor Dive x6 84 % | - | healer's Blessing of Sacrifice |
+| ad +22 | 1818 | Shaman-Elemental | starts | Nalorakk | 1 | Nalorakk Echoing Maul, boss | Nalorakk Echoing Maul x1 76 %, Echo of Nalorakk Echoing Fury x1 30 % | - | Earth Elemental, Stoneform, healer's Blessing of Sacrifice |
+| ae +22 | 947 | Shaman-Elemental | starts | ridge | 8 | Avatar of Determination Pulverize, pull 33, in the gather | Avatar of Determination Pulverize x1 80 %, Avatar of Determination Glacial Tomb x3 40 % | - | Earth Elemental, Stoneform |
+| af +22 | 855 | Rogue-Subtlety | starts | snow field | 9 | Avatar of Determination Pulverize, pull 28, in the gather | Avatar of Determination Pulverize x1 92 %, Avatar of Determination Glacial Tomb x3 52 % | - | Cloak of Shadows, Evasion, Stoneform |
+| ag +22 | 136 | Rogue-Subtlety | starts | second gather | 8 | Keen-Eyed Striker Razor Dive, pull 10, in the gather | Keen-Eyed Striker Razor Dive x9 128 % | - | - |
+| ag +22 | 1610 | Warrior-Arms | starts | Loa Speaker Nanea | 2 | Loa Speaker Nanea Earthquake, pull 40, outside the gather | Volatile Totem Volatile Flames x6 92 %, Loa Speaker Nanea Earthquake x1 58 % | - | Stoneform, healer's Blessing of Protection |
+| ai +22 | 1072 | Paladin-Holy | starts, wipe | ridge | 8 | Terra Rumbler Rumbling Ward, pull 33, in the gather | The Winter Squall Harsh Winter x4 53 %, Terra Rumbler Rumbling Ward x5 37 % | - | Divine Shield, Stoneform |
+| ai +22 | 1088 | Rogue-Subtlety | follows, wipe | ridge | 8 | Glacial Revenant Cryo Surge, pull 33, in the gather | The Winter Squall Harsh Winter x2 52 %, Terra Rumbler Rumbling Ward x3 47 % | - | Stoneform |
+| ai +22 | 1089 | Shaman-Elemental | follows, wipe | ridge | 10 | The Winter Squall Harsh Winter, pull 34, in the gather | Terra Rumbler Rumbling Ward x4 46 %, The Winter Squall Harsh Winter x2 31 % | - | Earth Elemental, Stoneform |
+| ai +22 | 1090 | Warrior-Arms | follows, wipe | ridge | 8 | Glacial Revenant Cryo Surge, pull 33, in the gather | The Winter Squall Harsh Winter x3 52 %, Glacial Revenant Cryo Surge x3 50 % | - | Stoneform |
+| ai +22 | 1116 | Rogue-Subtlety | follows | ridge | 8 | Avatar of Determination Glacial Tomb, pull 33, in the gather | Avatar of Determination Pulverize x1 96 %, Avatar of Determination Glacial Tomb x4 65 % | - | Crimson Vial, Stoneform |
+| ai +22 | 1179 | Paladin-Holy | starts | ridge | 7 | Avatar of Determination Pulverize, pull 33, in the gather | Avatar of Determination Glacial Tomb x4 93 %, Avatar of Determination Pulverize x1 76 % | - | Stoneform |
+| ak +22 | 99 | DeathKnight-Blood | starts, wipe | first gather | 12 | Thornclaw Gatherer melee, pull 1, in the gather | Keen-Eyed Striker melee x15 72 %, Thornclaw Gatherer melee x24 68 % | - | - |
+| ak +22 | 101 | Shaman-Elemental | follows, wipe | first gather | 12 | Thornclaw Gatherer melee, pull 3, in the gather | Keen-Eyed Striker melee x3 67 %, Thornclaw Gatherer melee x3 62 % | tank dead 2 s | - |
+| ak +22 | 104 | Warrior-Arms | follows, wipe | first gather | 12 | Thornclaw Gatherer melee, pull 1, in the gather | Keen-Eyed Striker melee x2 132 %, Thornclaw Gatherer melee x2 66 % | tank dead 5 s | Stoneform |
+| ak +22 | 104 | Paladin-Holy | follows, wipe | first gather | 12 | Thornclaw Gatherer melee, pull 6, in the gather | Keen-Eyed Striker Razor Dive x8 124 %, Thornclaw Gatherer melee x2 79 % | tank dead 5 s | - |
+| ak +22 | 105 | Rogue-Subtlety | follows | first gather | 12 | Territorial Matriarch melee, pull 7, in the gather | Territorial Matriarch melee x2 96 %, Keen-Eyed Striker Razor Dive x3 57 % | tank dead 6 s, healer dead 1 s | Crimson Vial |
+| al +22 | 1486 | Paladin-Holy | starts | stairs and causeway | 10 | Grizzled Warbringer melee, pull 39, in the gather | Grizzled Warbringer melee x2 99 %, Grizzled Warbringer Melee x1 26 % | - | Divine Shield, Lay on Hands, Stoneform |
+
+Wipes:
+
+| key | s | place | deaths in the 40 s before | first of them |
+|---|---|---|---|---|
+| ab +22 | 827 | snow field | 4 | DeathKnight-Blood at 821 s to Frostfang melee |
+| ai +22 | 1090 | ridge | 4 | Paladin-Holy at 1072 s to Terra Rumbler Rumbling Ward |
+| ak +22 | 104 | first gather | 4 | DeathKnight-Blood at 99 s to Thornclaw Gatherer melee |
+

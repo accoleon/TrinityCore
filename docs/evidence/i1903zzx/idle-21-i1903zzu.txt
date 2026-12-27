@@ -1,0 +1,64 @@
+log 22980036: second 0 is the start of the key's timer, fight second 8.7 (the fight's 1481.7 s less the clear time's 1518.0 s without 45 s for deaths)
+== Combat time without an action, over the fight and inside each cooldown, and the casts our log leaves out
+source: reference VqtQ1w4mBkYLD68A#29: Casts and DamageDone/Friendlies, seconds 0-1473
+source: ours i1903zzu: every cast and Combat.damage.done; 14 parties, run
+source: idle = combat seconds outside the 1.2 s, or the cast bar, of an action; action = a cast, but no cooldown or defensive cast between two actions of the reference (it shares no global cooldown); inside = the 20 s after the cooldown's cast; no cast row = hits of ours without a cast within 0.6 s, of an ability that strikes at its cast in 90% of the reference's hits and has under 60% of its casts a minute in our log: counted as actions
+
+-- idle share of combat
+spec               reference  ours  ratio
+DeathKnight-Blood       0.07  0.08   1.17
+Paladin-Holy            0.17  0.10   0.61
+Rogue-Subtlety          0.32  0.29   0.90
+Shaman-Elemental        0.29  0.24   0.85
+Warrior-Arms            0.13  0.17   1.33
+
+-- idle share of the seconds after a cooldown
+spec               cooldown                    reference  ours
+Shaman-Elemental   Ghost Wolf                       0.29  0.39
+DeathKnight-Blood  Death's Advance                  0.13  0.22
+DeathKnight-Blood  Death's Caress                   0.08  0.15
+Warrior-Arms       Heroic Leap                      0.17  0.23
+Warrior-Arms       Slam                             0.04  0.10
+Warrior-Arms       Avatar                           0.02  0.08
+Rogue-Subtlety     Voracious Heart of Ula'tek       0.20  0.22
+Warrior-Arms       Defensive Stance                 0.05  0.07
+Rogue-Subtlety     Shadow Blades                    0.20  0.21
+Warrior-Arms       Sweeping Strikes                 0.13  0.15
+Shaman-Elemental   Frost Shock                      0.20  0.21
+Warrior-Arms       Spell Reflection                 0.06  0.07
+DeathKnight-Blood  Lichborne                        0.03  0.05
+Shaman-Elemental   Spiritwalker's Grace             0.17  0.18
+DeathKnight-Blood  Dancing Rune Weapon              0.05  0.06
+DeathKnight-Blood  Voracious Heart of Ula'tek       0.05  0.06
+Paladin-Holy       Avenging Wrath                   0.04  0.04
+Rogue-Subtlety     Shadowstep                       0.27  0.27
+DeathKnight-Blood  Mind Freeze                      0.05  0.05
+DeathKnight-Blood  Raise Dead                       0.06  0.05
+Paladin-Holy       Sacred Weapon                    0.07  0.06
+Paladin-Holy       Holy Bulwark                     0.07  0.06
+DeathKnight-Blood  Dark Command                     0.08  0.06
+DeathKnight-Blood  Death Grip                       0.09  0.07
+Rogue-Subtlety     Goremaw's Bite                   0.23  0.20
+Rogue-Subtlety     Kick                             0.32  0.30
+DeathKnight-Blood  Anti-Magic Shell                 0.11  0.08
+Shaman-Elemental   Stormkeeper                      0.18  0.14
+Paladin-Holy       Cleanse                          0.09  0.05
+Shaman-Elemental   Spirit Walk                      0.26  0.22
+Shaman-Elemental   Astral Shift                     0.20  0.16
+Paladin-Holy       Divine Steed                     0.18  0.13
+Shaman-Elemental   Ascendance                       0.21  0.16
+Shaman-Elemental   Freightrunner's Flask            0.21  0.15
+Paladin-Holy       Soulcoiler Ritual Vessel         0.14  0.08
+Rogue-Subtlety     Shiv                             0.34  0.28
+Paladin-Holy       Divine Protection                0.14  0.07
+Paladin-Holy       Blessing of Freedom              0.13  0.01
+Rogue-Subtlety     Crimson Vial                     0.34  0.22
+Rogue-Subtlety     Sprint                           0.49  0.27
+
+-- our hits with no cast row (counted as actions)
+spec               ability               hits without a cast  cast rows
+DeathKnight-Blood  Infliction of Sorrow                 3073          0
+Rogue-Subtlety     Secret Technique                      125        875
+Rogue-Subtlety     Shuriken Storm                         35       3675
+Warrior-Arms       Mortal Strike                        2950       1492
+

@@ -1,0 +1,12 @@
+Corrections of build 8483afc475a, read before (i1903zzu, +21) and after (i1903zzx, +22).
+
+1. Shadow Clones' area strikes after the death of their target (spell_rogue.cpp, DelayedStrikeTarget)
+   Secret Technique with Ancient Arts spent and no clone strike at all: 19 of 811 before, 7 of about 914 after; with more than one
+   creature struck 13 before, 2 after (at 845.5 s and 820.7 s of two keys: 21 and 23 struck, cause not found).
+   The commit message counts 35 of 811. 16 of those had both ordinary clones and lacked the Ancient Arts clone alone, which is a chance per
+   stored combo point taken, so they are no loss of this defect.
+   Black Powder with Ancient Arts spent and no clone strike: 35 of 1735 before, 7 of 1937 after, two creatures struck on average.
+   Source: the reference log has the casts of 282449 aimed at the environment, not at a creature.
+2. Goremaw's Bite waits for Secret Technique outside Shadow Blades (261_subtlety.dsl)
+   Uses without a Secret Technique in the next 12 s, outside Shadow Blades: 102 of 413 before, 54 of 385 after. mplus-compare cooldowns
+   (Secret Technique beside it): 0.53 before, 0.49 after, 0.71 in the log. The echo a combat second: 22.3k before, 23.2k after, 32.0k in the log.

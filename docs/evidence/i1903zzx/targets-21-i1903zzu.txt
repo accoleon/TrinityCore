@@ -1,0 +1,148 @@
+log 22980036: second 0 is the start of the key's timer, fight second 8.7 (the fight's 1481.7 s less the clear time's 1518.0 s without 45 s for deaths)
+== What each spec casts by the number of creatures in the fight, and what a cast deals there
+source: reference VqtQ1w4mBkYLD68A#29: Casts and DamageDone/Friendlies, seconds 0-1473
+source: ours i1903zzu: every cast and Combat.damage.done; 14 parties, run
+source: creatures = those the other four strike within 2 s of the cast; share = of the spec's listed casts at that number; listed = damages, and cast 0.5 times a minute or more by either side
+
+-- DeathKnight-Blood: share of the casts by creatures in the fight, reference / ours
+ability               1            2            3-4          5-6          7-9          10+
+Death Strike          0.24 / 0.25  0.26 / 0.25  0.26 / 0.28  0.24 / 0.30  0.27 / 0.32  0.30 / 0.34
+Heart Strike          0.22 / 0.22  0.23 / 0.25  0.20 / 0.21  0.15 / 0.18  0.13 / 0.18  0.12 / 0.18
+Blood Boil            0.16 / 0.22  0.14 / 0.20  0.17 / 0.22  0.13 / 0.21  0.15 / 0.20  0.14 / 0.18
+Vampiric Strike       0.14 / 0.15  0.11 / 0.14  0.13 / 0.14  0.16 / 0.16  0.15 / 0.16  0.17 / 0.17
+Infliction of Sorrow  0.14 / 0.00  0.11 / 0.00  0.13 / 0.00  0.16 / 0.00  0.14 / 0.00  0.15 / 0.00
+Marrowrend            0.04 / 0.04  0.08 / 0.05  0.06 / 0.05  0.08 / 0.05  0.09 / 0.05  0.06 / 0.04
+Death and Decay       0.05 / 0.08  0.05 / 0.08  0.04 / 0.07  0.06 / 0.08  0.06 / 0.08  0.04 / 0.07
+Death's Caress        0.02 / 0.04  0.01 / 0.03  0.01 / 0.02  0.01 / 0.03  0.00 / 0.02  0.01 / 0.01
+
+-- DeathKnight-Blood: damage a cast by creatures in the fight, reference / ours
+ability               1            2            3-4          5-6          7-9          10+
+Death Strike          124k / 127k  178k / 147k  222k / 212k  271k / 278k  335k / 265k  326k / 303k
+Heart Strike          26k / 28k    35k / 47k    64k / 78k    118k / 211k  227k / 211k  271k / 266k
+Blood Boil            33k / 37k    65k / 56k    82k / 101k   222k / 263k  323k / 374k  878k / 868k
+Vampiric Strike       36k / 38k    62k / 60k    89k / 93k    241k / 200k  229k / 234k  306k / 276k
+Infliction of Sorrow  15k / -      22k / -      26k / -      45k / -      44k / -      50k / -
+Marrowrend            20k / 17k    15k / 14k    19k / 17k    17k / 17k    19k / 17k    18k / 18k
+Death and Decay       23k / 18k    34k / 25k    61k / 38k    96k / 77k    147k / 111k  314k / 248k
+Death's Caress        4k / 5k      - / 4k       - / 4k       - / 5k       - / 5k       - / 6k
+
+-- Paladin-Holy: share of the casts by creatures in the fight, reference / ours
+ability                  1            2            3-4          5-6          7-9          10+
+Shield of the Righteous  0.42 / 0.38  0.32 / 0.37  0.38 / 0.36  0.42 / 0.33  0.40 / 0.39  0.39 / 0.37
+Judgment                 0.25 / 0.20  0.35 / 0.20  0.28 / 0.20  0.18 / 0.14  0.22 / 0.17  0.26 / 0.18
+Holy Shock               0.24 / 0.32  0.30 / 0.36  0.26 / 0.36  0.27 / 0.42  0.21 / 0.32  0.19 / 0.31
+Hammer of Wrath          0.06 / 0.07  0.03 / 0.04  0.04 / 0.05  0.12 / 0.05  0.09 / 0.07  0.10 / 0.09
+Sacred Weapon            0.04 / 0.03  0.00 / 0.03  0.04 / 0.03  0.01 / 0.04  0.08 / 0.05  0.06 / 0.06
+
+-- Paladin-Holy: damage a cast by creatures in the fight, reference / ours
+ability                  1            2          3-4        5-6          7-9          10+
+Shield of the Righteous  30k / 28k    44k / 37k  58k / 58k  126k / 101k  176k / 141k  412k / 400k
+Judgment                 49k / 47k    33k / 44k  44k / 48k  43k / 56k    46k / 56k    54k / 62k
+Holy Shock               19k / 28k    29k / 22k  26k / 23k  29k / 17k    16k / 21k    20k / 21k
+Hammer of Wrath          97k / 102k   - / 101k   - / 111k   110k / 107k  118k / 120k  99k / 139k
+Sacred Weapon            131k / 132k  - / 142k   - / 166k   - / 444k     502k / 511k  821k / 880k
+
+-- Rogue-Subtlety: share of the casts by creatures in the fight, reference / ours
+ability           1            2            3-4          5-6          7-9          10+
+Shuriken Storm    0.01 / 0.00  0.26 / 0.25  0.37 / 0.37  0.56 / 0.40  0.50 / 0.39  0.53 / 0.39
+Black Powder      0.00 / 0.00  0.09 / 0.28  0.15 / 0.37  0.20 / 0.39  0.33 / 0.45  0.33 / 0.43
+Eviscerate        0.38 / 0.38  0.28 / 0.15  0.15 / 0.05  0.05 / 0.03  0.01 / 0.01  0.00 / 0.01
+Backstab          0.31 / 0.33  0.14 / 0.15  0.06 / 0.06  0.03 / 0.04  0.02 / 0.03  0.01 / 0.03
+Secret Technique  0.11 / 0.06  0.09 / 0.04  0.11 / 0.06  0.10 / 0.05  0.08 / 0.06  0.09 / 0.06
+Shadowstrike      0.17 / 0.16  0.12 / 0.07  0.11 / 0.05  0.05 / 0.02  0.02 / 0.01  0.01 / 0.01
+Goremaw's Bite    0.02 / 0.02  0.01 / 0.02  0.04 / 0.03  0.01 / 0.03  0.02 / 0.03  0.02 / 0.03
+Shadow Blades     0.01 / 0.01  0.00 / 0.01  0.01 / 0.01  0.01 / 0.01  0.02 / 0.02  0.01 / 0.02
+Shuriken Toss     0.00 / 0.04  0.00 / 0.04  0.00 / 0.02  0.00 / 0.03  0.00 / 0.00  0.00 / 0.01
+
+-- Rogue-Subtlety: damage a cast by creatures in the fight, reference / ours
+ability           1            2            3-4          5-6           7-9            10+
+Shuriken Storm    - / -        33k / 47k    35k / 61k    71k / 118k    117k / 173k    156k / 246k
+Black Powder      - / -        89k / 62k    93k / 102k   298k / 213k   447k / 342k    610k / 509k
+Eviscerate        82k / 71k    76k / 68k    85k / 55k    118k / 70k    - / 53k        - / 53k
+Backstab          33k / 31k    27k / 28k    31k / 25k    - / 20k       - / 18k        - / 23k
+Secret Technique  248k / 419k  285k / 468k  440k / 643k  697k / 1033k  1141k / 1804k  1969k / 3255k
+Shadowstrike      127k / 109k  108k / 101k  87k / 76k    69k / 86k     - / 85k        - / 92k
+Goremaw's Bite    181k / 168k  - / 223k     399k / 310k  - / 491k      577k / 433k    595k / 543k
+Shadow Blades     - / 898k     - / 890k     - / 1200k    - / 2148k     - / 2877k      - / 4649k
+Shuriken Toss     - / 3k       - / 2k       - / 2k       - / 2k        - / 2k         - / 2k
+
+-- Shaman-Elemental: share of the casts by creatures in the fight, reference / ours
+ability          1            2            3-4          5-6          7-9          10+
+Lava Burst       0.34 / 0.35  0.44 / 0.23  0.25 / 0.19  0.19 / 0.16  0.16 / 0.15  0.14 / 0.15
+Chain Lightning  0.00 / 0.00  0.15 / 0.29  0.29 / 0.35  0.35 / 0.30  0.35 / 0.31  0.36 / 0.30
+Voltaic Blaze    0.12 / 0.11  0.12 / 0.15  0.16 / 0.15  0.20 / 0.16  0.15 / 0.13  0.14 / 0.14
+Earthquake       0.00 / 0.00  0.00 / 0.00  0.05 / 0.05  0.08 / 0.24  0.26 / 0.34  0.35 / 0.35
+Lightning Bolt   0.36 / 0.28  0.13 / 0.07  0.02 / 0.03  0.00 / 0.01  0.00 / 0.00  0.00 / 0.00
+Elemental Blast  0.18 / 0.15  0.13 / 0.13  0.23 / 0.16  0.18 / 0.02  0.05 / 0.00  0.00 / 0.00
+Frost Shock      0.00 / 0.11  0.02 / 0.12  0.00 / 0.09  0.00 / 0.11  0.02 / 0.06  0.02 / 0.06
+
+-- Shaman-Elemental: damage a cast by creatures in the fight, reference / ours
+ability          1            2            3-4          5-6          7-9           10+
+Lava Burst       222k / 199k  201k / 242k  329k / 374k  720k / 598k  1071k / 768k  804k / 889k
+Chain Lightning  - / -        130k / 135k  269k / 234k  365k / 451k  670k / 568k   671k / 808k
+Voltaic Blaze    78k / 72k    143k / 125k  189k / 186k  373k / 293k  410k / 397k   430k / 435k
+Earthquake       - / -        - / -        - / 351k     551k / 514k  933k / 819k   1624k / 1640k
+Lightning Bolt   71k / 73k    85k / 57k    - / 65k      - / 74k      - / 69k       - / 42k
+Elemental Blast  427k / 371k  417k / 353k  372k / 362k  423k / 383k  480k / 411k   - / 461k
+Frost Shock      - / 31k      - / 28k      - / 30k      - / 22k      - / 30k       - / 29k
+
+-- Warrior-Arms: share of the casts by creatures in the fight, reference / ours
+ability           1            2            3-4          5-6          7-9          10+
+Mortal Strike     0.29 / 0.18  0.29 / 0.17  0.32 / 0.10  0.26 / 0.05  0.30 / 0.03  0.32 / 0.02
+Execute           0.28 / 0.31  0.20 / 0.28  0.22 / 0.23  0.19 / 0.23  0.22 / 0.26  0.23 / 0.27
+Overpower         0.14 / 0.12  0.18 / 0.09  0.14 / 0.17  0.16 / 0.21  0.15 / 0.19  0.13 / 0.21
+Cleave            0.03 / 0.05  0.06 / 0.11  0.11 / 0.24  0.24 / 0.28  0.21 / 0.30  0.21 / 0.30
+Heroic Strike     0.08 / 0.15  0.14 / 0.14  0.07 / 0.06  0.00 / 0.01  0.00 / 0.01  0.00 / 0.00
+Charge            0.06 / 0.03  0.03 / 0.05  0.03 / 0.06  0.06 / 0.06  0.02 / 0.04  0.02 / 0.03
+Bladestorm        0.03 / 0.04  0.05 / 0.04  0.04 / 0.04  0.03 / 0.05  0.03 / 0.06  0.05 / 0.06
+Colossus Smash    0.03 / 0.04  0.03 / 0.05  0.02 / 0.04  0.03 / 0.03  0.04 / 0.05  0.04 / 0.04
+Heroic Leap       0.02 / 0.02  0.03 / 0.02  0.01 / 0.03  0.01 / 0.03  0.01 / 0.02  0.01 / 0.01
+Spell Reflection  0.03 / 0.03  0.00 / 0.02  0.00 / 0.02  0.02 / 0.03  0.01 / 0.04  0.00 / 0.04
+Slam              0.01 / 0.04  0.00 / 0.02  0.03 / 0.01  0.00 / 0.01  0.01 / 0.01  0.00 / 0.01
+
+-- Warrior-Arms: damage a cast by creatures in the fight, reference / ours
+ability           1            2            3-4           5-6          7-9            10+
+Mortal Strike     118k / 215k  163k / 241k  161k / 265k   143k / 285k  123k / 359k    156k / 495k
+Execute           128k / 119k  183k / 169k  206k / 202k   265k / 235k  240k / 226k    245k / 253k
+Overpower         118k / 114k  111k / 140k  158k / 179k   200k / 188k  179k / 181k    250k / 203k
+Cleave            48k / 37k    - / 68k      193k / 114k   220k / 198k  312k / 280k    547k / 445k
+Heroic Strike     163k / 132k  186k / 184k  184k / 193k   - / 243k     - / 279k       - / 594k
+Charge            1k / 2k      - / 2k       - / 2k        1k / 2k      - / 2k         - / 2k
+Bladestorm        554k / 471k  - / 562k     1011k / 834k  - / 1519k    2981k / 2189k  4350k / 3955k
+Colossus Smash    21k / 30k    - / 44k      - / 64k       - / 132k     201k / 187k    298k / 315k
+Heroic Leap       0k / 2k      - / 2k       - / 2k        - / 3k       - / 6k         - / 7k
+Spell Reflection  164k / 0k    - / 0k       - / 0k        - / 0k       - / 0k         - / 0k
+Slam              47k / 55k    - / 95k      - / 171k      - / 265k     - / 211k       - / 328k
+
+-- the dealers' targeted casts on a creature's entry while it lives beside another, % per log and ours  [an even split: its share of the living creatures]
+creature                        22980036  even split  ours  even split, ours
+Nalorakk 246404                       93          26    98                31
+The Hoardmonger 241812                93          21    96                24
+Volatile Totem 272074                 87          45    78                58
+The Winter Squall 250478              84          11    76                13
+Sentinel of Winter 244100             77          31    36                27
+Spirit of Hunger 245855               72           9    68                 9
+Avatar of Determination 241869        72          13    64                17
+Loa Speaker Nanea 244889              62          45    22                42
+Magma Totem 248666                    53          11    58                12
+Grizzled Warbringer 245146            43          34    92                35
+Earthwhisper Tender 241814            36          13    18                15
+Fractured Shivercore 244759           33          48    94                49
+Stormbound Mystic 245139              25          21     4                22
+Terra Rumbler 241911                  17          15    17                17
+Territorial Matriarch 241808          15          16    22                15
+Frigid Mauler 241872                  14          31     9                30
+Thornclaw Gatherer 241813             10          40    11                41
+Keen-Eyed Striker 241816               6          26     6                24
+Starvation Effigy 245567               3           8    76                 9
+Ruthless Totemcaller 245143            2          26     5                27
+Glacial Revenant 241876                2           8     1                13
+Frostfang 241874                       2          41    10                40
+Curious Yearling 241809                1          26     5                27
+Bonded Beasttamer 245145               0          36     1                37
+Loyal Saberfang 245190                 0          23     9                23
+Glacial Tomb 246591                    0          26    63                31
+
+-- pairs the logs agree on: of the casts on either while both live, % on the first (casts); 3 logs or more, each 10 points off an even split
+aimed at  beside  22980036  ours
+

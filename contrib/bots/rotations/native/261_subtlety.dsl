@@ -78,8 +78,9 @@ when knows(315496) and ready(315496) and not in_combat and not movement_is_mount
 # The cooldowns go out one after the other: Goremaw's Bite, Shadow Dance, Shadow Blades, the trinket and the potion above, Secret Technique.
 # `burst_waits` keeps one for the stand ahead of the party, `off_pack` until the rogue stands at the pack; once the first is out neither the
 # rows nor the burst plan hold the others (BotBurstPlan::BurstBegun).
-# Goremaw's Bite 426591 on cooldown, before Shadow Dance; Shadow Blades that are seconds away get it.
-when knows(426591) and ready(426591) and victim and in_combat and affordable(426591) and (has_aura(121471) or (not burst_waits(426591) and not off_pack(8) and (cd_remaining(121471) == 0 or cd_remaining(121471) >= 10000 or burst_waits(121471)))) -> cast 426591 victim
+# Goremaw's Bite 426591 before Shadow Dance; Shadow Blades that are seconds away get it. Its 14 s repeat a share of the finishers' damage, so
+# outside Shadow Blades it waits for a Secret Technique that is back within them: 8 s leave time for its Dance and its builder.
+when knows(426591) and ready(426591) and victim and in_combat and affordable(426591) and (has_aura(121471) or (not burst_waits(426591) and not off_pack(8) and (cd_remaining(121471) == 0 or cd_remaining(121471) >= 10000 or burst_waits(121471)) and (not knows(280719) or cd_remaining(280719) <= 8000 or burst_waits(280719)))) -> cast 426591 victim
 # Shadow Dance 185313 at full combo points when Secret Technique is ready, or during Shadow Blades, the second one right after the first; not
 # while Shadow Blades are less than 10 s from ready or from their planned press. Outside Shadow Blades it waits for the finisher Ancient Arts readies, which the builders
 # below bring, unless too few points are stored for them to. It costs no global cooldown and never goes out during one (`ready` of Eviscerate 196819), which would take from its seconds.
