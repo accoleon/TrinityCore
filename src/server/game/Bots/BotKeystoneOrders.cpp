@@ -734,9 +734,9 @@ void BotKeystoneOrders::Plan(BotInstanceController& controller, InstanceMap* map
                 }
             }
 
-            // A staged party's key goes in once the stage has placed every party.
+            // A staged party's key goes in once the stage has placed every party and the client has its camera.
             if (waiting.empty() && sBotStageMgr->HoldsKeys())
-                waiting = "the stage to place the other parties";
+                waiting = "the stage to place the other parties or the client to take the camera";
 
             // The leader's ready check: ordered once the party is gathered and prepared; started when its order fired.
             for (uint64 const id : lane.OpenIds(KeystoneStep::ReadyCheck))

@@ -74,6 +74,8 @@ namespace
     constexpr uint32 SLOW_LINE_MS = 50;
     /// How long a talent wait gives a state a spec change may still settle before it fails the line.
     constexpr uint32 TALENT_SETTLE_MS = 5000;
+    /// How long a staged key waits after the client has taken its camera: the recording starts in it.
+    constexpr uint32 CAMERA_KEY_DELAY_MS = 25000;
 
     uint32 _tickLogins = 0;
     uint32 _tickLines = 0;
@@ -493,6 +495,8 @@ void BotStageMgr::Update(uint32 /*diff*/)
 
     if (!_cameras.empty())
         UpdateCameras();
+    else if (_cameraHoldsKeys.load(std::memory_order_relaxed) && getMSTimeDiff(_camerasTakenMs, getMSTime()) >= CAMERA_KEY_DELAY_MS)
+        _cameraHoldsKeys.store(false, std::memory_order_relaxed);
 
     if (!_run)
         return;
@@ -2941,6 +2945,7 @@ void BotStageMgr::Execute(BotStageAction const& action, Lane& lane)
                     camera->RemoveAurasDueToSpell(lfg::LFG_SPELL_DUNGEON_DESERTER);
                     camera->RemoveAurasDueToSpell(lfg::LFG_SPELL_DUNGEON_COOLDOWN);
                     _cameras[camera->GetGUID()] = CameraHandover{ camera->GetName(), action.CameraSelf, 0 };
+                    _cameraHoldsKeys.store(true, std::memory_order_relaxed);
                     cameraNote = Trinity::StringFormat("; camera '{}' on game account {}{}{}", camera->GetName(), camera->GetSession()->GetAccountId(),
                         deserter ? ", deserter cleared" : "", cooldown ? ", dungeon cooldown cleared" : "");
                     if (leftGroup)
@@ -3190,6 +3195,7 @@ void BotStageMgr::UpdateCameras()
                 TC_LOG_INFO("bots", "Stage camera '{}': self-bot not turned on: {}", player->GetName(), error);
         }
         itr = _cameras.erase(itr);
+        _camerasTakenMs = now;
     }
 }
 

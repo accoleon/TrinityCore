@@ -238,8 +238,9 @@ public:
     static bool ClickSpawn(class Player* leader, uint64 spawnId, std::string& reply);
 
     /// Whether the keystone runs of the stage's parties wait: the first begins when every party of the stage is placed, since placing
-    /// a party holds the world up for those that play. Read by the maps' threads.
-    bool HoldsKeys() const { return _holdsKeys.load(std::memory_order_relaxed); }
+    /// a party holds the world up for those that play. They also wait for a staged camera until the client has had it for a while, so a
+    /// recording holds the key's start. Read by the maps' threads.
+    bool HoldsKeys() const { return _holdsKeys.load(std::memory_order_relaxed) || _cameraHoldsKeys.load(std::memory_order_relaxed); }
 
     /// The bot-state audit's count: nothing is torn down here; `kept` is the camera entry held on purpose.
     std::size_t CountBotState(ObjectGuid guid, std::size_t& kept) const;
@@ -363,6 +364,8 @@ private:
     /// Whether a member of the group block \a action is given a keystone of the block's instance map by the stage file's `keystone` line.
     bool StageKeystone(BotStageAction const& action) const;
     std::atomic<bool> _holdsKeys = false;
+    std::atomic<bool> _cameraHoldsKeys = false;
+    uint32 _camerasTakenMs = 0;         // when the client took the last staged camera
     /// Kills (else sets DONE) each listed encounter on the leader's instance map, in order; names each in `reply`.
     /// Then clears the trash on the way to the next boss (`ClearPathTrash`) and sets the lane's placement.
     /// Without \a pathTrash the way stays as it is and the party's place is the last cleared boss's.
