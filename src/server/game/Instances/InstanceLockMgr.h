@@ -273,6 +273,12 @@ public:
     std::pair<InstanceResetTimePoint, InstanceResetTimePoint> UpdateInstanceLockExtensionForPlayer(ObjectGuid const& playerGuid, MapDb2Entries const& entries, bool extended);
 
     /**
+       @brief Deletes a lock no boss kill made permanent, once its instance no longer uses it
+       @param instanceLock The lock; a permanent one stays
+    */
+    void DeleteTemporaryInstanceLock(InstanceLock const* instanceLock);
+
+    /**
        @brief Resets instances that match given filter - for use in GM commands
        @param playerGuid Guid of player whose locks will be removed
        @param mapId (Optional) Map id of instance locks to reset

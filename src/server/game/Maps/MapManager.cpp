@@ -152,6 +152,17 @@ GarrisonMap* MapManager::CreateGarrison(uint32 mapId, uint32 instanceId, Player*
 - create the instance if it's not created already
 - the player is not actually added to the instance (only in InstanceMap::Add)
 */
+namespace
+{
+    /// Whether \a map is the keystone run of \a group (of a player without a group: nullptr). A run has no instance lock; its own party finds it by
+    /// its most recent instance, another party never enters it.
+    bool IsKeystoneRunOf(Map const* map, Group const* group)
+    {
+        InstanceMap const* const instance = map ? map->ToInstanceMap() : nullptr;
+        return instance && instance->IsMythicPlus() && instance->GetOwningGroup() == group;
+    }
+}
+
 Map* MapManager::CreateMap(uint32 mapId, Player* player, Optional<uint32> lfgDungeonsId /*= {}*/)
 {
     if (!player)
@@ -211,6 +222,15 @@ Map* MapManager::CreateMap(uint32 mapId, Player* player, Optional<uint32> lfgDun
             }
         }
 
+        uint32 const recentInstanceId = group ? group->GetRecentInstanceId(mapId) : player->GetRecentInstanceId(mapId);
+        Map* const recentInstance = !raidFinderRun && recentInstanceId ? FindMap_i(mapId, recentInstanceId) : nullptr;
+        bool const keystoneRun = IsKeystoneRunOf(recentInstance, group);
+        if (keystoneRun)
+        {
+            newInstanceId = recentInstanceId;
+            map = recentInstance;
+        }
+
         if (raidFinderRun && !map)
         {
             newInstanceId = GenerateInstanceId();
@@ -227,7 +247,7 @@ Map* MapManager::CreateMap(uint32 mapId, Player* player, Optional<uint32> lfgDun
                 GetTeamIdForTeam(sCharacterCache->GetCharacterTeamByGuid(instanceOwnerGuid)), group, lfgDungeonsId);
             group->SetRecentInstance(mapId, instanceOwnerGuid, newInstanceId);
         }
-        else if (raidFinderRun)
+        else if (raidFinderRun || keystoneRun)
             ;
         else if (instanceLock)
         {
@@ -251,11 +271,12 @@ Map* MapManager::CreateMap(uint32 mapId, Player* player, Optional<uint32> lfgDun
         }
 
         // it is possible that the save exists but the map doesn't
-        if (!raidFinderRun)
+        if (!raidFinderRun && !keystoneRun)
             map = FindMap_i(mapId, newInstanceId);
 
-        // is is also possible that instance id is already in use by another group for boss-based locks
-        if (!raidFinderRun && !entries.IsInstanceIdBound() && instanceLock && map && map->ToInstanceMap()->GetInstanceLock() != instanceLock)
+        // is is also possible that instance id is already in use by another group for boss-based locks, or by a keystone run the lock was given up for
+        if (!raidFinderRun && !keystoneRun && instanceLock && map && map->ToInstanceMap()->GetInstanceLock() != instanceLock
+            && (!entries.IsInstanceIdBound() || map->IsMythicPlus()))
         {
             newInstanceId = GenerateInstanceId();
             instanceLock->SetInstanceId(newInstanceId);
@@ -329,6 +350,10 @@ uint32 MapManager::FindInstanceIdForPlayer(uint32 mapId, Player const* player) c
         ObjectGuid instanceOwnerGuid = group ? group->GetRecentInstanceOwner(mapId) : player->GetGUID();
         InstanceLock* instanceLock = sInstanceLockMgr.FindActiveInstanceLock(instanceOwnerGuid, entries);
         uint32 newInstanceId = 0;
+        uint32 const recentInstanceId = group ? group->GetRecentInstanceId(mapId) : player->GetRecentInstanceId(mapId);
+        if (recentInstanceId && IsKeystoneRunOf(FindMap(mapId, recentInstanceId), group))
+            return recentInstanceId;
+
         if (instanceLock)
             newInstanceId = instanceLock->GetInstanceId();
         else if (!entries.MapDifficulty->HasResetSchedule()) // Try finding instance id for normal dungeon
@@ -340,7 +365,7 @@ uint32 MapManager::FindInstanceIdForPlayer(uint32 mapId, Player const* player) c
         Map* map = FindMap(mapId, newInstanceId);
 
         // is is possible that instance id is already in use by another group for boss-based locks
-        if (!entries.IsInstanceIdBound() && instanceLock && map && map->ToInstanceMap()->GetInstanceLock() != instanceLock)
+        if (instanceLock && map && map->ToInstanceMap()->GetInstanceLock() != instanceLock && (!entries.IsInstanceIdBound() || map->IsMythicPlus()))
             return 0;
 
         return newInstanceId;

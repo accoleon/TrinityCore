@@ -266,7 +266,11 @@ InstanceLock* InstanceLockMgr::CreateInstanceLockForNewInstance(ObjectGuid const
 
     instanceLock->SetIsNew(true);
 
-    _temporaryInstanceLocksByPlayer[playerGuid][entries.GetKey()].reset(instanceLock);
+    {
+        std::scoped_lock guard(_locksMutex);
+
+        _temporaryInstanceLocksByPlayer[playerGuid][entries.GetKey()].reset(instanceLock);
+    }
     TC_LOG_DEBUG("instance.locks", "[{}-{} | {}-{}] Created new temporary instance lock for {} in instance {}",
         entries.Map->ID, entries.Map->MapName[sWorld->GetDefaultDbcLocale()],
         uint32(entries.MapDifficulty->DifficultyID), DB2Manager::GetDifficultyName(entries.MapDifficulty->GetDifficultyID()),
@@ -472,6 +476,21 @@ std::pair<InstanceResetTimePoint, InstanceResetTimePoint> InstanceLockMgr::Updat
     }
 
     return { InstanceResetTimePoint::min(), InstanceResetTimePoint::min() };
+}
+
+void InstanceLockMgr::DeleteTemporaryInstanceLock(InstanceLock const* instanceLock)
+{
+    std::scoped_lock guard(_locksMutex);
+
+    for (auto playerItr = _temporaryInstanceLocksByPlayer.begin(); playerItr != _temporaryInstanceLocksByPlayer.end(); ++playerItr)
+    {
+        if (!std::erase_if(playerItr->second, [instanceLock](PlayerLockMap::value_type const& lock) { return lock.second.get() == instanceLock; }))
+            continue;
+
+        if (playerItr->second.empty())
+            _temporaryInstanceLocksByPlayer.erase(playerItr);
+        return;
+    }
 }
 
 void InstanceLockMgr::ResetInstanceLocksForPlayer(ObjectGuid const& playerGuid, Optional<uint32> mapId, Optional<Difficulty> difficulty,

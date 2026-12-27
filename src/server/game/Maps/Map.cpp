@@ -3597,6 +3597,14 @@ void InstanceMap::StartChallengeMode(std::unique_ptr<ChallengeModeRun> run)
     i_spawnMode = DIFFICULTY_MYTHIC_KEYSTONE;
     i_challengeModeRun = std::move(run);
 
+    // Mythic Keystone has no lockout: the lock of the difficulty the party walked in on would lead its owner's next party into this run
+    if (i_instanceLock)
+    {
+        i_instanceLock->SetInUse(false);
+        sInstanceLockMgr.DeleteTemporaryInstanceLock(std::exchange(i_instanceLock, nullptr));
+        i_instanceExpireEvent.reset();
+    }
+
     // creatures spawned on the previous difficulty take the Mythic Keystone difficulty's tuning and stats, then the run's scaling
     std::vector<Creature*> creatures;
     for (auto const& [guid, creature] : GetObjectsStore().Data.FindContainer<Creature>())
