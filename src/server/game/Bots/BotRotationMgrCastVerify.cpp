@@ -230,10 +230,34 @@ namespace
 {
     /// Names the order a checked cast carried out.
     BotEvent& Ordered(BotEvent& event, char const* by) { return by ? event.Str("ordered_by", by) : event; }
+
+    char const* SecondPowerField(Player const* bot) { return bot->GetClass() == CLASS_DEATH_KNIGHT ? "runes_before" : "points_before"; }
+}
+
+int32 BotRotationMgr::SecondPower(Player const* bot)
+{
+    switch (bot->GetClass())
+    {
+        case CLASS_DEATH_KNIGHT:
+            return int32(std::popcount(bot->GetRunesState()));
+        case CLASS_ROGUE:
+        case CLASS_DRUID:
+            return bot->GetPower(POWER_COMBO_POINTS);
+        case CLASS_PALADIN:
+            return bot->GetPower(POWER_HOLY_POWER);
+        case CLASS_MONK:
+            return bot->GetPower(POWER_CHI);
+        case CLASS_WARLOCK:
+            return bot->GetPower(POWER_SOUL_SHARDS);
+        case CLASS_EVOKER:
+            return bot->GetPower(POWER_ESSENCE);
+        default:
+            return -1;
+    }
 }
 
 void BotRotationMgr::QueueCastVerification(Player* bot, Unit* target, uint32 spellId, SpellInfo const* spellInfo, char const* site, uint64 healthBefore,
-    int32 powerBefore, int32 runesBefore, int64 poolBefore, char const* orderedBy)
+    int32 powerBefore, int32 secondPowerBefore, int64 poolBefore, char const* orderedBy)
 {
     // Every early return names its reason, so an accepted rotation cast always reaches a result line.
     char const* skipReason = nullptr;
@@ -263,7 +287,7 @@ void BotRotationMgr::QueueCastVerification(Player* bot, Unit* target, uint32 spe
     if (skipReason)
     {
         Ordered(BotEvent("Combat", "rotation", "cast_unverified").Bot(bot).Span(sBotQuestMgr->GetCombatContext(bot).Attempt, sBotQuestMgr->GetCombatContext(bot).Trip), orderedBy)
-            .UInt("spell", spellId).Str("site", site).Str("why", skipReason).Int("power_before", powerBefore).Int("runes_before", runesBefore).Emit();
+            .UInt("spell", spellId).Str("site", site).Str("why", skipReason).Int("power_before", powerBefore).Int(SecondPowerField(bot), secondPowerBefore).Emit();
         return;
     }
 
@@ -297,7 +321,7 @@ void BotRotationMgr::QueueCastVerification(Player* bot, Unit* target, uint32 spe
     // strike's DUMMY effect, Chaos Strike): its outcome on that target is the health it removes.
     bool const positive = spellInfo->IsPositive() && !bot->IsValidAttackTarget(target);
     queue.push_back(PendingCast{ target->GetGUID(), spellId, healthBefore,
-        positive, getMSTime(), delay, site, bot->GetDistance(target), castGuid, castMs, 0, nullptr, powerBefore, runesBefore, poolBefore,
+        positive, getMSTime(), delay, site, bot->GetDistance(target), castGuid, castMs, 0, nullptr, powerBefore, secondPowerBefore, poolBefore,
         triggerCastId, triggeredAuraOnly, orderedBy });
 }
 
@@ -305,11 +329,11 @@ SpellCastResult BotRotationMgr::CastOrdered(Player* bot, Unit* target, SpellInfo
 {
     uint64 const healthBefore = target->GetHealth();
     int32 const powerBefore = int32(bot->GetPower(bot->GetPowerType()));
-    int32 const runesBefore = bot->GetClass() == CLASS_DEATH_KNIGHT ? int32(std::popcount(bot->GetRunesState())) : -1;
+    int32 const secondPowerBefore = SecondPower(bot);
     int64 const poolBefore = info->Id == BotTankTools::DEFER_CLEAR_SPELL ? BotTankTools::DeferredPool(bot) : -1;
     SpellCastResult const result = bot->CastSpell(target, info->Id);
     if (result == SPELL_CAST_OK)
-        QueueCastVerification(bot, target, info->Id, info, orderedBy, healthBefore, powerBefore, runesBefore, poolBefore, orderedBy);
+        QueueCastVerification(bot, target, info->Id, info, orderedBy, healthBefore, powerBefore, secondPowerBefore, poolBefore, orderedBy);
     return result;
 }
 
@@ -785,7 +809,7 @@ void BotRotationMgr::VerifyPendingCasts(Player* bot)
                 .Int("pool_from", pending.PoolBefore).Int("pool_to", poolAfter).Str("site", pending.Site)
                 .Str("why", cleared ? "" : (pending.PoolBefore > 0 ? "the deferred damage did not drop by a quarter" : "no deferred damage at the cast"))
                 .UInt("read_ms", getMSTimeDiff(pending.EnqueueMs, now))
-                .Int("power_before", pending.PowerBefore).Int("runes_before", pending.RunesBefore).Emit();
+                .Int("power_before", pending.PowerBefore).Int(SecondPowerField(bot), pending.SecondPowerBefore).Emit();
             continue;
         }
 
@@ -806,7 +830,7 @@ void BotRotationMgr::VerifyPendingCasts(Player* bot)
                     ? Trinity::StringFormat("the core's hit result for this cast was {} - a legitimate no-effect, not a silent no-op", SpellMissInfoName(coreMiss))
                     : std::string("no aura from the cast's triggered spell on the target"))
                 .UInt("read_ms", getMSTimeDiff(pending.EnqueueMs, now)).UInt("deferrals", pending.Deferrals)
-                .Int("power_before", pending.PowerBefore).Int("runes_before", pending.RunesBefore).Emit();
+                .Int("power_before", pending.PowerBefore).Int(SecondPowerField(bot), pending.SecondPowerBefore).Emit();
             continue;
         }
 
@@ -831,7 +855,7 @@ void BotRotationMgr::VerifyPendingCasts(Player* bot)
                 .Real("cast_distance", pending.CastDistance).Real("read_distance", bot->GetDistance(target)).UInt("deferrals", pending.Deferrals)
                 .Str("deferred_by", pending.Deferrals ? (pending.DeferredBy ? pending.DeferredBy : "the cast's end") : "")
                 .UInt("read_ms", getMSTimeDiff(pending.EnqueueMs, now))
-                .Int("power_before", pending.PowerBefore).Int("runes_before", pending.RunesBefore).Emit();
+                .Int("power_before", pending.PowerBefore).Int(SecondPowerField(bot), pending.SecondPowerBefore).Emit();
             continue;
         }
 

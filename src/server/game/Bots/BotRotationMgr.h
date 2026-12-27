@@ -223,7 +223,7 @@ struct BotRotationState
         uint32 Deferrals = 0;         // re-reads deferred while the cast was still running
         char const* DeferredBy = nullptr; // what the last deferral waited for (cast end, missile, charge)
         int32 PowerBefore = -1;       // the bot's primary power before the cast (Runic Power x10 for a Death Knight)
-        int32 RunesBefore = -1;       // a Death Knight's ready runes before the cast (-1 for every other class)
+        int32 SecondPowerBefore = -1; // `SecondPower` before the cast
         int64 PoolBefore = -1;        // the bot's Stagger pool before a Purifying Brew (-1: the check reads health and aura)
         /// A cast whose only effects are scripted dummies / triggers aimed at an ally (Renewing Mist 115151) is read
         /// from the aura its triggered spell applies to the target - matched by this cast id, never by health.
@@ -1572,8 +1572,10 @@ private:
 
     /// Queue the ground-truth check for one accepted rotation cast. \a site is
     /// the emitting `__FILE_NAME__ ":" __LINE__` literal captured at the cast call.
+        /// What finishers spend beside the primary power: a Death Knight's ready runes, combo points, Holy Power, Chi, soul shards, essence; -1 without one.
+        static int32 SecondPower(Player const* bot);
     void QueueCastVerification(Player* bot, Unit* target, uint32 spellId, SpellInfo const* spellInfo, char const* site, uint64 healthBefore,
-        int32 powerBefore = -1, int32 runesBefore = -1, int64 poolBefore = -1, char const* orderedBy = nullptr);
+        int32 powerBefore = -1, int32 secondPowerBefore = -1, int64 poolBefore = -1, char const* orderedBy = nullptr);
 
 public:
     /// Casts \a info at \a target for an order and queues the same check as a rotation cast's: its row names the order (\a orderedBy, a literal). A

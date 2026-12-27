@@ -1890,7 +1890,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         uint64 const casterHealthBefore = bot->GetHealth();
         // The resource the cast spends, read before it (the cast's verification line carries it).
         int32 const powerBeforeCast = int32(bot->GetPower(bot->GetPowerType()));
-        int32 const runesBeforeCast = bot->GetClass() == CLASS_DEATH_KNIGHT ? int32(std::popcount(bot->GetRunesState())) : -1;
+        int32 const secondPowerBeforeCast = SecondPower(bot);
         // A cast that clears a pool of deferred damage moves no health and applies no aura: its outcome is the pool, read before it.
         int64 const poolBeforeCast = castId == BotTankTools::DEFER_CLEAR_SPELL ? BotTankTools::DeferredPool(bot) : -1;
 
@@ -2176,7 +2176,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             }
 
             // Queue the ground-truth check for this accepted cast.
-            QueueCastVerification(bot, castTarget, castId, castInfo, BOT_ROTATION_SITE, healthBeforeCast, powerBeforeCast, runesBeforeCast, poolBeforeCast);
+            QueueCastVerification(bot, castTarget, castId, castInfo, BOT_ROTATION_SITE, healthBeforeCast, powerBeforeCast, secondPowerBeforeCast, poolBeforeCast);
             return true;
         }
 
