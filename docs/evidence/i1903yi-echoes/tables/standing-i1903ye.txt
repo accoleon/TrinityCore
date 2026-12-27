@@ -1,0 +1,30 @@
+ability                 specialization  hits   own  ext group  none  lowest health, median / worst: with, none   loss % median with, none   deaths with, none
+Echoing Maul            Arms              62    54    3    10     6  58/42, 36/35   42, 64   0, 0
+Echoing Maul            Blood              1     1    0     0     0  79/79, -/-   21, -   0, 0
+Echoing Maul            Elemental         67     8    2     8    49  62/32, 44/20   40, 56   0, 0
+Echoing Maul            Holy              69    23    3    12    39  51/34, 44/14   49, 56   0, 0
+Echoing Maul            Subtlety          60    60    0    14     0  78/33, -/-   22, -   0, 0
+Overwhelming Onslaught  Arms              84    12    1    47    32  81/55, 65/43   30, 54   0, 0
+Overwhelming Onslaught  Blood             84    66    1    47    10  100/62, 99/64   0, 1   0, 0
+Overwhelming Onslaught  Elemental         84    12    0    47    31  74/37, 53/0   35, 68   0, 1
+Overwhelming Onslaught  Holy              84     1    2    47    37  79/45, 64/8   30, 53   0, 0
+Overwhelming Onslaught  Subtlety          84    84    0    47     0  87/65, -/-   20, -   0, 0
+
+fights: party, result, seconds, deaths, seconds of screams, charge plans of a running Echo with the tank held
+  ura kill 210.827 0 [] 0
+  urb kill 177.423 1 [60, 61, 62] 11
+  urc kill 182.82 0 [] 0
+  urd kill 197.684 0 [] 0
+  ure kill 190.222 0 [] 0
+  urf kill 198.034 0 [] 0
+  urg kill 195.887 0 [] 0
+  urh kill 181.507 0 [] 0
+  uri kill 208.539 0 [] 0
+  urj kill 193.924 0 [] 0
+  urk kill 194.575 0 [] 0
+  url kill 184.04 0 [] 0
+  urm kill 203.75 0 [] 0
+  urn kill 180.539 0 [] 0
+median kill 194.2495
+deaths
+  ('urb', 'Elemental', 88.0, 1297793)

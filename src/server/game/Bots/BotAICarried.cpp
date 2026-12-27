@@ -62,22 +62,18 @@ namespace
     std::mutex g_chargePlanLock;
     std::unordered_map<ObjectGuid, ChargePlan> g_chargePlans;   // by group
 
-    /// Whether the party's tank can leave what it holds to block a charge: something is on it, and nothing on it swings
-    /// (a boss that stands still through its charge phase).
-    bool TankFreeToBlock(Player const* tank)
-    {
-        Creature const* const held = tank->GetVictim() ? tank->GetVictim()->ToCreature() : nullptr;
-        return held && !held->CanMelee() && std::none_of(tank->getAttackers().begin(), tank->getAttackers().end(), [](Unit const* attacker)
-        {
-            Creature const* const creature = attacker->ToCreature();
-            return creature && creature->CanMelee();
-        });
-    }
-
     Unit* SummonerOf(Creature* creature)
     {
         TempSummon* const summon = creature ? creature->ToTempSummon() : nullptr;
         return summon ? summon->GetSummonerUnit() : nullptr;
+    }
+
+    /// Whether the party's tank can leave what it holds to block a charge \a summoner sends: that one swings at nobody (a boss that stands
+    /// still through its charge phase). What else swings at the tank follows it to the target and does not hold it.
+    bool TankFreeToBlock(Unit const* summoner)
+    {
+        Creature const* const sender = summoner ? summoner->ToCreature() : nullptr;
+        return !sender || !sender->CanMelee();
     }
 
     /// The charge row's creatures around \a bot: those that run while their summoner carries the row's aura, and the still ones
@@ -158,7 +154,7 @@ BotChargePlan::Member BotAI::ChargeMember(Player* member, Player* tank, uint32 h
     if (!member->HasUnitState(UNIT_STATE_ROOT | UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING))
         view.Speed = member->GetSpeed(MOVE_RUN);
     view.First = member == tank;
-    view.Free = member != tank || TankFreeToBlock(tank);
+    view.Free = member != tank || TankFreeToBlock(SummonerOf(runner));
     view.Health = member->GetHealthPct() / 100.0f;
     if (hitSpell && runner)
         view.HitLoss = sBotRotationMgr->HitHealthPct(runner, hitSpell, member) / 100.0f;

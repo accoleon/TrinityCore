@@ -1,0 +1,105 @@
+=== with the change, i1903yi ny.$
+ability                 specialization  hits   own  ext group  none  lowest health, median / worst: with, none   loss % median with, none   deaths with, none
+Echoing Maul            Arms              69    64    1     5     5  60/46, 43/34   40, 57   0, 0
+Echoing Maul            Elemental         58    15    0     4    41  82/50, 48/35   18, 55   0, 0
+Echoing Maul            Holy              59    31    0     7    25  63/35, 45/23   37, 55   0, 0
+Echoing Maul            Subtlety          66    66    0     6     0  73/53, -/-   27, -   0, 0
+Overwhelming Onslaught  Arms              84     8    1    52    28  74/48, 63/39   45, 53   0, 0
+Overwhelming Onslaught  Blood             84    59    0    52    10  100/66, 100/88   0, 0   0, 0
+Overwhelming Onslaught  Elemental         84     9    1    51    29  66/37, 51/40   53, 67   0, 0
+Overwhelming Onslaught  Holy              84     7    1    52    28  77/44, 72/32   39, 54   0, 0
+Overwhelming Onslaught  Subtlety          84    84    1    52     0  85/61, -/-   24, -   0, 0
+
+fights: party, result, seconds, deaths, seconds of screams, charge plans of a running Echo with the tank held
+  nya kill 200.269 0 [] 0
+  nyb kill 194.916 0 [] 0
+  nyc kill 184.991 0 [] 0
+  nyd kill 198.11 0 [] 0
+  nye kill 192.835 0 [] 0
+  nyf kill 185.259 0 [] 0
+  nyg kill 194.975 0 [] 0
+  nyh kill 196.45 0 [] 0
+  nyi kill 199.643 0 [] 0
+  nyj kill 187.834 0 [] 0
+  nyk kill 186.357 0 [] 0
+  nyl kill 187.314 0 [] 0
+  nym kill 189.797 0 [] 0
+  nyn kill 190.386 0 [] 0
+median kill 191.6105
+deaths
+=== with the change, i1903yi nw.$
+ability                 specialization  hits   own  ext group  none  lowest health, median / worst: with, none   loss % median with, none   deaths with, none
+Echoing Maul            Arms              72    68    3    10     4  46/11, 26/17   54, 74   0, 0
+Echoing Maul            Elemental         65    12    0     7    48  62/40, 47/17   38, 61   0, 0
+Echoing Maul            Holy              70    33    1    13    29  61/26, 41/8   39, 59   0, 0
+Echoing Maul            Subtlety          69    68    3    12     1  58/39, 0/0   42, 100   0, 1
+Overwhelming Onslaught  Arms              90     3    0    35    53  70/44, 54/25   50, 66   0, 0
+Overwhelming Onslaught  Blood             90    64    0    35    14  100/55, 100/59   0, 0   0, 0
+Overwhelming Onslaught  Elemental         90    13    0    36    41  69/38, 47/34   49, 75   0, 0
+Overwhelming Onslaught  Holy              90    10    2    35    45  76/40, 65/31   39, 58   0, 0
+Overwhelming Onslaught  Subtlety          90    87    3    35     1  76/49, 33/33   40, 99   0, 0
+
+fights: party, result, seconds, deaths, seconds of screams, charge plans of a running Echo with the tank held
+  nwa kill 443.37 1 [] 0
+  nwb kill 396.978 0 [] 0
+  nwc kill 388.502 0 [] 0
+  nwd kill 415.764 0 [] 0
+  nwe kill 422.323 0 [] 0
+  nwf kill 428.279 0 [] 0
+  nwg kill 427.409 0 [] 0
+median kill 422.323
+deaths
+  ('nwa', 'Subtlety', 164.0, 1242887)
+=== without the change, i1903yib ny.$
+ability                 specialization  hits   own  ext group  none  lowest health, median / worst: with, none   loss % median with, none   deaths with, none
+Echoing Maul            Arms              64    58    1    10     6  59/41, 45/7   41, 55   0, 0
+Echoing Maul            Blood              1     1    0     0     0  83/83, -/-   15, -   0, 0
+Echoing Maul            Elemental         65    14    0     9    47  72/48, 49/27   28, 55   0, 0
+Echoing Maul            Holy              63    22    1    10    34  66/31, 46/20   34, 54   0, 0
+Echoing Maul            Subtlety          63    63    2    11     0  77/54, -/-   23, -   0, 0
+Overwhelming Onslaught  Arms              84    10    2    45    35  79/49, 64/45   42, 55   0, 0
+Overwhelming Onslaught  Blood             84    62    0    45    10  100/63, 95/79   0, 5   0, 0
+Overwhelming Onslaught  Elemental         84     9    1    45    31  74/36, 52/19   51, 69   0, 0
+Overwhelming Onslaught  Holy              84    13    0    45    33  75/47, 69/40   35, 53   0, 0
+Overwhelming Onslaught  Subtlety          84    84    0    45     0  86/59, -/-   23, -   0, 0
+
+fights: party, result, seconds, deaths, seconds of screams, charge plans of a running Echo with the tank held
+  nya kill 186.65 0 [] 0
+  nyb kill 183.155 0 [] 0
+  nyc kill 200.197 0 [] 0
+  nyd kill 206.183 0 [] 0
+  nye kill 181.867 0 [] 0
+  nyf kill 194.815 0 [] 0
+  nyg kill 187.626 0 [] 0
+  nyh kill 184.059 0 [] 0
+  nyi kill 187.513 0 [] 0
+  nyj kill 189.011 0 [] 0
+  nyk kill 193.392 0 [] 3
+  nyl kill 196.919 0 [] 0
+  nym kill 197.057 0 [] 0
+  nyn kill 190.924 0 [] 0
+median kill 189.9675
+deaths
+=== without the change, i1903yib nw.$
+ability                 specialization  hits   own  ext group  none  lowest health, median / worst: with, none   loss % median with, none   deaths with, none
+Echoing Maul            Arms              65    59    3    11     4  47/17, 32/27   53, 68   0, 0
+Echoing Maul            Blood              1     1    0     0     0  77/77, -/-   23, -   0, 0
+Echoing Maul            Elemental         73    17    0     9    52  55/42, 43/17   40, 63   0, 0
+Echoing Maul            Holy              70    32    1     6    34  58/20, 44/15   42, 56   0, 0
+Echoing Maul            Subtlety          61    58    3     9     3  57/18, 8/5   43, 92   0, 0
+Overwhelming Onslaught  Arms              89     6    0    32    53  65/31, 50/27   52, 68   0, 0
+Overwhelming Onslaught  Blood             89    65    0    32    13  100/60, 100/70   0, 0   0, 0
+Overwhelming Onslaught  Elemental         89    11    2    32    45  67/36, 48/29   48, 75   0, 0
+Overwhelming Onslaught  Holy              89    11    2    32    46  75/37, 69/28   42, 60   0, 0
+Overwhelming Onslaught  Subtlety          89    89    0    32     0  73/36, -/-   41, -   0, 0
+
+fights: party, result, seconds, deaths, seconds of screams, charge plans of a running Echo with the tank held
+  nwa kill 394.203 0 [] 0
+  nwb kill 395.006 0 [] 6
+  nwc kill 444.752 0 [] 0
+  nwd kill 415.988 0 [62, 65] 11
+  nwe kill 422.837 0 [] 8
+  nwf kill 420.785 0 [] 9
+  nwg kill 408.818 0 [60, 61, 63] 11
+median kill 415.988
+deaths

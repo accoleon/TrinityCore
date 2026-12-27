@@ -1,0 +1,6 @@
+# unit tests of b4ef378c58f, whole suite
+All tests passed (1847743 assertions in 1962 test cases)
+tests exit 0
+# tidy gate --base 1fcb03fa0b15 --tip b4ef378c58f
+tidy: 1 of 1 TU(s) compared in 63 s, 0 checked at the base: 0 new, 11 existing, 0 suppressed
+tidy exit 0
