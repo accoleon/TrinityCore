@@ -556,12 +556,10 @@ bool BotRotationMgr::GuardSpellHeld(Player* bot, uint32 spell, Player* saved) co
         return false;
     if (!BotBurstOrders::GuardKeptMs(bot, Action::Spell, spell))
     {
-        // A long defensive the party's guard plan does not name is one its reference run did without, and one of three minutes comes at the
-        // plan's moments: both wait for a death that is near.
+        // A defensive of three minutes comes at the plan's moments, and otherwise waits for a death that is near.
         SpellInfo const* const info = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE);
         uint32 const recoveryMs = info ? std::max(info->RecoveryTime, info->CategoryRecoveryTime) : 0;
-        std::optional<bool> const named = recoveryMs >= LONG_DEFENSIVE_MS ? BotBurstOrders::GuardNames(bot, spell) : std::nullopt;
-        if (!named || (*named && recoveryMs < LONGEST_DEFENSIVE_MS))
+        if (recoveryMs < LONGEST_DEFENSIVE_MS || !BotBurstOrders::GuardNames(bot, spell))
             return false;
         BotRotationDsl::Program const* const program = RotationProgramOf(bot);
         if (!program)
