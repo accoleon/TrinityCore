@@ -162,13 +162,14 @@ namespace
     }
 
     /// The threat a cast adds on its target (\a beside: on another creature it reaches). At least one: any damage turns a creature nobody has struck.
-    float Adds(Player* bot, Unit* target, SpellInfo const* info, bool beside)
+    /// With \a most it is counted at the most it has done.
+    float Adds(Player* bot, Unit* target, SpellInfo const* info, bool beside, bool most = false)
     {
         if (!info)
             return 1.0f;
         std::optional<CastModel> const model = ModelOf(SpecOf(bot), info->Id);
         Learned const* const learned = model ? (beside ? &model->Beside : &model->Target) : nullptr;
-        float const damage = learned && learned->Count ? learned->Next() * PowerOf(bot) : ComputedCrit(bot, target, info);
+        float const damage = learned && learned->Count ? (most ? learned->Most() : learned->Next()) * PowerOf(bot) : ComputedCrit(bot, target, info);
         // As the core weighs it (`ThreatManager::CalculateModifiedThreat`).
         SpellThreatEntry const* const entry = sSpellMgr->GetSpellThreatEntry(info->Id);
         return std::max(1.0f, damage * (entry ? entry->pctMod : 1.0f) * bot->GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_THREAT, info->GetSchoolMask()));
@@ -271,8 +272,9 @@ namespace
         }
     }
 
-    /// Judges a cast on every creature it reaches, the first of them its target, and notes what is kept back.
-    bool Allowed(Reader& reader, Player* bot, std::vector<Creature*> const& creatures, std::vector<float> const& adds, float landSec, uint32 spell, char const* kind, bool log)
+    /// Judges a cast on every creature it reaches, the first of them its target, and notes what is kept back. On one whose blow kills the member the cast
+    /// counts as the \a most it does, with a weapon blow beside it.
+    bool Allowed(Reader& reader, Player* bot, std::vector<Creature*> const& creatures, std::vector<float> const& adds, std::vector<float> const& most, float landSec, uint32 spell, char const* kind, bool log)
     {
         uint32 turned = 0;
         float blows = 0.0f;
@@ -296,11 +298,19 @@ namespace
                 joined.push_back({ .Guid = creatures[i]->GetGUID(), .Victim = victim->GetGUID(), .Entry = creatures[i]->GetEntry(), .Health = float(creatures[i]->GetHealth()), .OnTank = true });
                 foe = &joined.back();
             }
-            Strike const strike = StrikeOf(*reader.Shown, *foe, *reader.Me, bot, creatures[i], adds[i], landSec);
-            if (Judge(*foe, strike) != Verdict::Turns)
+            Strike strike = StrikeOf(*reader.Shown, *foe, *reader.Me, bot, creatures[i], std::max(adds[i], most[i]) + reader.Me->Light, landSec);
+            Verdict const mostly = Judge(*foe, strike);
+            strike.Adds = adds[i];
+            Verdict const verdict = Judge(*foe, strike);
+            // One that kills the member is not taken over from another member either: it is the tank's to take.
+            bool const takes = verdict == Verdict::Relieves && strike.Adds >= Room(*foe, strike) && strike.LeftMs < TANK_IDLE_MS;
+            if (mostly != Verdict::Turns && verdict != Verdict::Turns && !takes)
+                continue;
+            float const blow = BlowShare(bot, creatures[i]);
+            if (blow < DEADLY_SHARE && verdict != Verdict::Turns)
                 continue;
             ++turned;
-            blows += BlowShare(bot, creatures[i]);
+            blows += blow;
             priority = foe->Priority;
             kept.emplace_back(foe, strike.Adds);
             if (!first)
@@ -524,15 +534,19 @@ bool BotThreatPictures::CastAllowed(Player* bot, Unit* target, SpellInfo const* 
             BESIDE_YD + BotAreaReach::INSTANT_MARGIN_YD, LandSec(bot, target, info) + BotAreaReach::PROC_LOOK_SEC))
         return false;
     std::vector<float> adds = { Adds(bot, target, info, false) };
+    std::vector<float> most = { Adds(bot, target, info, false, true) };
+    // One that runs in is there when the cast lands.
+    float const landSec = LandSec(bot, target, info);
     if (beside)
         for (Foe const& foe : reader.Shown->Foes)
             if (Creature* const other = foe.Guid != creature->GetGUID() ? ObjectAccessor::GetCreature(*bot, foe.Guid) : nullptr;
-                other && other->GetExactDist2d(creature) - other->GetCombatReach() <= besideYd)
+                other && other->GetExactDist2d(creature) - other->GetCombatReach() <= besideYd + (other->isMoving() ? other->GetSpeed(MOVE_RUN) * landSec : 0.0f))
             {
                 creatures.push_back(other);
                 adds.push_back(Adds(bot, other, info, true));
+                most.push_back(Adds(bot, other, info, true, true));
             }
-    return Allowed(reader, bot, creatures, adds, LandSec(bot, target, info), info->Id, "cast", true);
+    return Allowed(reader, bot, creatures, adds, most, landSec, info->Id, "cast", true);
 }
 
 bool BotThreatPictures::AreaAllowed(Player* bot, std::vector<Creature*> const& creatures, uint32 spellId, char const* kind, bool log)
@@ -543,11 +557,15 @@ bool BotThreatPictures::AreaAllowed(Player* bot, std::vector<Creature*> const& c
     if (!reader || reader.Me->Tank)
         return true;
     SpellInfo const* const info = sSpellMgr->GetSpellInfo(spellId, bot->GetMap()->GetDifficultyID());
-    std::vector<float> adds;
+    std::vector<float> adds, most;
     adds.reserve(creatures.size());
+    most.reserve(creatures.size());
     for (Creature* const creature : creatures)
+    {
         adds.push_back(Adds(bot, creature, info, true));
-    return Allowed(reader, bot, creatures, adds, info ? float(info->CalcCastTime()) / 1000.0f : 0.0f, spellId, kind, log);
+        most.push_back(Adds(bot, creature, info, true, true));
+    }
+    return Allowed(reader, bot, creatures, adds, most, info ? float(info->CalcCastTime()) / 1000.0f : 0.0f, spellId, kind, log);
 }
 
 bool BotThreatPictures::Holds(Player* bot, Unit* target, bool held)
@@ -558,7 +576,8 @@ bool BotThreatPictures::Holds(Player* bot, Unit* target, bool held)
     Reader reader(bot);
     if (!reader || reader.Me->Tank)
         return false;
-    return !Allowed(reader, bot, { creature }, { reader.Me->Light * (held ? 2.0f : 1.0f) }, 0.0f, 0, "target", !held);
+    std::vector<float> const adds = { reader.Me->Light * (held ? 2.0f : 1.0f) };
+    return !Allowed(reader, bot, { creature }, adds, adds, 0.0f, 0, "target", !held);
 }
 
 Unit* BotThreatPictures::Instead(Player* bot, Unit* except)

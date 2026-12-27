@@ -18,6 +18,7 @@
 #include "BotDungeonMgrInternal.h"
 #include "BotBoonOrders.h"
 #include "BotFloorOrders.h"
+#include "BotForcesOrders.h"
 #include "BotGateOrders.h"
 #include "BotInstanceLog.h"
 #include "BotPullChainRules.h"
@@ -480,7 +481,7 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
         if (firstInTick)
         {
             BotPerf::Scope const completionScope(BotPerf::Id::DungeonCompletion);
-            UpdateCompletion(bot, run, now);
+            UpdateCompletion(*controller, bot, run, now);
         }
     }
 
@@ -1097,7 +1098,7 @@ bool BotDungeonMgr::FullClear(Player* bot, uint32& outDone, uint32& outTotal, ui
     return (decided - done) <= excluded;
 }
 
-void BotDungeonMgr::UpdateCompletion(Player* bot, Run& run, uint32 now)
+void BotDungeonMgr::UpdateCompletion(BotInstanceController& controller, Player* bot, Run& run, uint32 now)
 {
     uint32 done = 0;
     uint32 total = 0;
@@ -1130,6 +1131,10 @@ void BotDungeonMgr::UpdateCompletion(Player* bot, Run& run, uint32 now)
                 excluded, total, run.MapId, EventSummonedText(run.MapId)));
             return;
         }
+
+        // A keystone is complete with its enemy forces: the party goes on for those that are missing.
+        if (BotForcesOrders::GoesOn(controller, run, bot))
+            return;
 
         EnterEnding(bot, run, now, Trinity::StringFormat(
             "the run's own book declared the dungeon a *full clear* - every boss encounter the map's instance script knows "

@@ -699,7 +699,34 @@ std::optional<bool> BotPullerOrders::PullerGuideWalk(BotInstanceController& cont
         party.PullSkip.clear();
     }
     if (!step)
-        return std::nullopt;
+    {
+        // The guide's bosses are dead: what gives the missing enemy forces is pulled from the route.
+        if (!BotForcesOrders::GoesOn(controller, run, bot))
+            return std::nullopt;
+        switch (BotPrepOrders::PartyHolds(controller, bot, run, now, /*beforeWalk=*/true, movementOverridden))
+        {
+            case BotPrepOrders::Decision::Advance:
+                break;
+            case BotPrepOrders::Decision::Hold:
+                BotInstanceLog::Because("party");
+                return false;
+            case BotPrepOrders::Decision::Left:
+                return true;
+        }
+        uint32 refused = 0;
+        if (!BotCrossOrders::IsCrossing(bot))
+            target = PickRoutePull(controller, bot, run, density, pack, refused);
+        if (target)
+        {
+            AnchorForPick(bot, movementOverridden);
+            picker = Picker::Route;
+            return std::nullopt;
+        }
+        BotInstanceLog::Because("forces");
+        if (!BotCrossOrders::IsCrossing(bot))
+            sBotDungeonMgr->HoldAnchor(bot, movementOverridden);
+        return false;
+    }
 
     // The run asks its *party hold* before it walks. A
     // real player who cannot follow stops the march where it stands -

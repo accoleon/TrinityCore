@@ -433,6 +433,33 @@ bool BotPassageOrders::LeadsPast(Run const& run, Creature const* creature)
     });
 }
 
+bool BotPassageOrders::GiveUp(BotInstanceController& controller, Player* tank, Run const& run, std::vector<Creature*> const& pack, bool judge, uint32& beforePull)
+{
+    beforePull = 0;
+    Party& party = PartyOf(controller, run);
+    std::vector<Passage> const passages = PassagesOf(run);
+    auto const holds = [](Passage const& passage, Creature const* creature)
+        { return std::find(passage.Spawns.begin(), passage.Spawns.end(), creature->GetSpawnId()) != passage.Spawns.end(); };
+    auto const ofPack = [&](Passage const& passage) { return std::any_of(pack.begin(), pack.end(), [&](Creature const* creature) { return holds(passage, creature); }); };
+    std::vector<uint32> given;
+    for (Passage const& passage : passages)
+    {
+        if (!ofPack(passage) || !Open(tank, party, passage))
+            continue;
+        if (party.Now.Of.Id == passage.Id)
+            return false;
+        for (Creature const* const creature : PassedOf(tank->GetMap(), passage))
+            if (std::find(pack.begin(), pack.end(), creature) == pack.end() && std::none_of(passages.begin(), passages.end(), [&](Passage const& other)
+                { return other.Id != passage.Id && other.BeforePull == passage.BeforePull && !ofPack(other) && holds(other, creature) && Open(tank, party, other); }))
+                return false;
+        given.push_back(passage.Id);
+        beforePull = beforePull ? std::min(beforePull, passage.BeforePull) : passage.BeforePull;
+    }
+    if (!judge)
+        party.Over.insert(given.begin(), given.end());
+    return true;
+}
+
 bool BotPassageOrders::OnWay(Player* tank, Run const& run, Party& party, Passage const& passage, BotDungeonRoute::Pull const* next)
 {
     constexpr uint32 ASK_MS = 1000;

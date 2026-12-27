@@ -27,6 +27,7 @@
 #include "BotInstanceController.h"
 #include "BotOrderEmit.h"
 #include "BotPassageOrders.h"
+#include "ChallengeModeRun.h"
 #include "Creature.h"
 #include "CreatureGroups.h"
 #include "GameObject.h"
@@ -480,7 +481,9 @@ void BotForcesOrders::PlanRun(BotInstanceController& controller, InstanceMap* ma
     }
     if (!party.OffMs)
         party.OffMs = now ? now : 1;
-    if (getMSTimeDiff(party.OffMs, now) < STANDS_MS || (party.PlannedMs && getMSTimeDiff(party.PlannedMs, now) < PLAN_AGAIN_MS))
+    // A boss's death changes what the party can walk to: the shortage is looked at again at once.
+    if (getMSTimeDiff(party.OffMs, now) < STANDS_MS
+        || (party.PlannedMs && party.WalksKilled == survey.Killed && party.ToMeasure.empty() && getMSTimeDiff(party.PlannedMs, now) < PLAN_AGAIN_MS))
         return;
     if (!Measure(party, survey, run, tank))
         return;
@@ -590,6 +593,28 @@ bool BotForcesOrders::Measure(Party& party, Survey const& survey, Run& run, Play
             for (auto const& [yd, k] : near)
                 pairs.insert(std::minmax(i, k));
         }
+        // Places that stand close together are each other's nearest: every such cluster is joined to the others by its shortest gap.
+        std::vector<std::size_t> cluster(party.Spots.size());
+        for (std::size_t i = 0; i < cluster.size(); ++i)
+            cluster[i] = i;
+        auto const join = [&cluster](std::size_t a, std::size_t b)
+        {
+            std::replace(cluster.begin(), cluster.end(), std::size_t(cluster[b]), std::size_t(cluster[a]));
+        };
+        for (auto const& [a, b] : pairs)
+            join(a, b);
+        std::map<std::pair<std::size_t, std::size_t>, std::pair<float, std::pair<std::size_t, std::size_t>>> gaps;
+        for (std::size_t i = 0; i < party.Spots.size(); ++i)
+            for (std::size_t k = i + 1; k < party.Spots.size(); ++k)
+                if (float const yd = std::hypot(party.Spots[k].X - party.Spots[i].X, party.Spots[k].Y - party.Spots[i].Y, party.Spots[k].Z - party.Spots[i].Z);
+                    cluster[i] != cluster[k] && yd <= WALK_MAX_YD)
+                {
+                    auto const [at, fresh] = gaps.try_emplace(std::minmax(cluster[i], cluster[k]), yd, std::pair(i, k));
+                    if (!fresh && yd < at->second.first)
+                        at->second = { yd, { i, k } };
+                }
+        for (auto const& [clusters, gap] : gaps)
+            pairs.insert(gap.second);
         party.ToMeasure.assign(pairs.begin(), pairs.end());
     }
     for (uint32 n = 0; n < WALKS_A_TICK && !party.ToMeasure.empty(); ++n)
@@ -733,6 +758,9 @@ void BotForcesOrders::Add(BotInstanceController& controller, Party& party, Surve
         if (Player const* const member = reference.GetSource(); member && member->GetMap() == tank->GetMap())
             partyHealth += double(member->GetMaxHealth());
     double const speed = std::max(1.0f, tank->GetSpeed(MOVE_RUN));
+    auto const& standing = tank->GetMap()->GetCreatureBySpawnIdStore();
+    bool const carryWaits = std::any_of(standing.begin(), standing.end(), [&](auto const& of)
+        { return of.second && of.second->IsInWorld() && of.second->IsAlive() && BotCarryOrders::Waits(run, of.second); });
 
     for (std::vector<Creature*> const& pack : PacksOf(tank))
     {
@@ -764,11 +792,33 @@ void BotForcesOrders::Add(BotInstanceController& controller, Party& party, Surve
             refuse(own, forces, "unreachable");
             continue;
         }
-        // The route's passage goes past them: fetched for their forces, they would be fought where the party left them behind.
+        // The route's passage goes past them. One still ahead is given up for them, and they are fought before the pull it leads to.
+        // Behind the party they are gone back for once no creature waits on the way to be carried into a boss.
+        std::optional<std::size_t> beforeStop;
         if (std::any_of(own.begin(), own.end(), [&](Creature const* creature) { return BotPassageOrders::LeadsPast(run, creature); }))
         {
-            refuse(own, forces, "passage");
-            continue;
+            uint32 beforePull = 0;
+            if (!BotPassageOrders::GiveUp(controller, tank, run, own, true, beforePull))
+            {
+                refuse(own, forces, "passage");
+                continue;
+            }
+            if (beforePull)
+            {
+                for (std::size_t k = 0; k < stops.size() && !beforeStop; ++k)
+                    if (of[k] && !of[k]->Of->Added && of[k]->Of->Number == beforePull)
+                        beforeStop = k;
+                if (!beforeStop)
+                {
+                    refuse(own, forces, "passage");
+                    continue;
+                }
+            }
+            else if (carryWaits)
+            {
+                refuse(own, forces, "behind_carry");
+                continue;
+            }
         }
         if ((planned && !linked) || std::any_of(own.begin(), own.end(), [&](Creature const* creature) { return BotCarryOrders::Waits(run, creature); }))
         {
@@ -805,7 +855,7 @@ void BotForcesOrders::Add(BotInstanceController& controller, Party& party, Surve
         rule.LostSec = heal > 0.0 ? lost * partyHealth / heal : 0.0;
         for (std::size_t k = 0; k < stops.size(); ++k)
         {
-            if (!of[k] || (linked ? *linked != k : way(k + 1, stops.size() + 1) < 0.0 || way(k + 1, stops.size() + 1) > JOIN_YD))
+            if (!of[k] || beforeStop || (linked ? *linked != k : way(k + 1, stops.size() + 1) < 0.0 || way(k + 1, stops.size() + 1) > JOIN_YD))
                 continue;
             double hostSec = 0.0, bothSec = 0.0;
             std::vector<Creature*> both(of[k]->Living);
@@ -814,7 +864,9 @@ void BotForcesOrders::Add(BotInstanceController& controller, Party& party, Surve
             bool const fits = BotGatherCapacity::FitsBeside(controller, tank, run, {}, both, bothSec);
             rule.Joins.push_back({ k, std::max(0.0, bothSec - hostSec), fits });
         }
-        Place const place = BotForcesRules::PlaceOf(rule, stops, way, speed, ADDED_RANGE_YD);
+        Place place = BotForcesRules::PlaceOf(rule, stops, way, speed, ADDED_RANGE_YD);
+        if (place.Possible && beforeStop)
+            place.Before = *beforeStop;
         if (!place.Possible)
             refuse(own, forces, "no_way");
         else
@@ -835,6 +887,8 @@ void BotForcesOrders::Add(BotInstanceController& controller, Party& party, Surve
             refuse(choice.Creatures, choice.Forces, Trinity::StringFormat("{:.0f}s", choice.At.CostSec));
             continue;
         }
+        if (uint32 beforePull = 0; std::any_of(choice.Creatures.begin(), choice.Creatures.end(), [&](Creature const* creature) { return BotPassageOrders::LeadsPast(run, creature); }))
+            BotPassageOrders::GiveUp(controller, tank, run, choice.Creatures, false, beforePull);
         Survey::PullView const* const stop = choice.At.Before < stops.size() ? of[choice.At.Before] : nullptr;
         Fetch fetch;
         fetch.Number = ++party.NextNumber;
@@ -882,6 +936,27 @@ void BotForcesOrders::Add(BotInstanceController& controller, Party& party, Surve
             .UInt("stops", stops.size()).UInt("walks", party.Walks.size()).Str("chosen", chosen).Str("refused", refused)
             .Str("given_up", survey.GivenUp).Real("x", tank->GetPositionX()).Real("y", tank->GetPositionY()).Emit();
     party.Refused = std::move(refused);
+    party.NothingLeft = picks.empty() && stops.empty();
+}
+
+bool BotForcesOrders::GoesOn(BotInstanceController& controller, Run const& run, Player* bot)
+{
+    auto const itr = controller.ForcesState().Parties.find(run.Group);
+    InstanceMap* const map = bot->GetMap()->ToInstanceMap();
+    ChallengeModeRun const* const challenge = map ? map->GetChallengeModeRun() : nullptr;
+    if (!challenge || itr == controller.ForcesState().Parties.end() || !itr->second.Read)
+        return false;
+    Party& party = itr->second;
+    if (party.Last.Have >= party.Last.Need || challenge->GetElapsedMs() >= challenge->GetTimeLimitMs() || (party.Last.Short() && party.NothingLeft))
+        return false;
+    if (!party.WentOn)
+    {
+        party.WentOn = true;
+        RunRow("forces", "plan", bot, run.Group, run.InstanceId).Str("result", "goes_on").UInt("have", party.Last.Have).UInt("need", party.Last.Need)
+            .UInt("planned", party.Last.Planned()).UInt("missing", party.Last.Short()).UInt("elapsed_ms", challenge->GetElapsedMs())
+            .UInt("limit_ms", challenge->GetTimeLimitMs()).Emit();
+    }
+    return true;
 }
 
 void BotForcesOrders::Leave(BotInstanceController& controller, Party& party, Survey const& survey, Run& run, Player* tank, uint32 /*now*/)

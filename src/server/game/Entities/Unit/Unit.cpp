@@ -1195,9 +1195,9 @@ bool Unit::HasBreakableByDamageCrowdControlAura(Unit const* excludeCasterChannel
 
     if (killed)
     {
-        // a tapped creature that dies of its own periodic damage is its tapper's kill
+        // a tapped creature that dies of its own periodic damage or of its own reflected spell is its tapper's kill
         Unit* killer = attacker;
-        if (attacker == victim && damagetype == DOT && victim->IsCreature())
+        if (attacker == victim && (damagetype == DOT || BotEncounterReport::ReflectorOf(attacker, victim)) && victim->IsCreature())
             for (ObjectGuid const& tapperGuid : victim->ToCreature()->GetTapList())
                 if (Player* tapper = ObjectAccessor::GetPlayer(*victim, tapperGuid))
                 {

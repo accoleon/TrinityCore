@@ -168,7 +168,7 @@ namespace
     /// An interrupt of a longer range walks at most this far to have the caster in it.
     constexpr float BOT_KICK_RANGED_STEP_YD = 6.0f;
     /// ... and this far to a grave cast.
-    constexpr float BOT_KICK_RANGED_GRAVE_STEP_YD = 20.0f;
+    constexpr float BOT_KICK_RANGED_GRAVE_STEP_YD = 28.0f;
     /// What a caster's casts cost is read by others this long after the planner's last reading.
     constexpr uint32 BOT_KICK_CASTER_READ_MS = 3000;
     /// A walk longer than this is made only past no creature that waits and to no ground area.

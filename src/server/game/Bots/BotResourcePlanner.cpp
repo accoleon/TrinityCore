@@ -997,6 +997,15 @@ namespace BotDefensivePlan
         return KeptForFight(spell, own, nowMs, leadMs);
     }
 
+    namespace
+    {
+        /// What \a defensive does about the hit of \a need; `Unknown` for a hit it was not weighed on.
+        Effect EffectOn(Defensive const& defensive, Need const& need)
+        {
+            return defensive.WeighedSpell && defensive.WeighedSpell == need.Spell && defensive.WeighedCaster == need.Caster ? defensive.Weighed : Effect::Unknown;
+        }
+    }
+
     std::vector<Order> PlanDefensives(Snapshot const& snapshot, Lane& lane, Config const& config)
     {
         std::vector<Order> out;
@@ -1082,18 +1091,29 @@ namespace BotDefensivePlan
                     passed(Trinity::StringFormat("not_ready({})", defensive.ReadyInMs));
                     continue;
                 }
-                able.emplace_back(&defensive, fireAt);
-                worths.push_back(defensive.WorthPct);
-                bars.push_back(defensive.BarPct);
-                if (!best || defensive.RecoveryMs < best->RecoveryMs
-                    || (defensive.RecoveryMs == best->RecoveryMs && defensive.Spell < best->Spell))
+                if (!need.Planned && EffectOn(defensive, need) == Effect::Nothing)
                 {
-                    best = &defensive;
-                    bestFireAt = fireAt;
+                    passed("no_effect");
+                    continue;
                 }
+                able.emplace_back(&defensive, fireAt);
             }
             if (need.OwnStanding)
                 continue;
+            // One that answers the hit alone goes before one that only eases it.
+            if (!need.Planned && std::any_of(able.begin(), able.end(), [&](auto const& one) { return EffectOn(*one.first, need) == Effect::Answers; }))
+                std::erase_if(able, [&](auto const& one) { return EffectOn(*one.first, need) == Effect::Eases; });
+            for (auto const& [defensive, fireAt] : able)
+            {
+                worths.push_back(defensive->WorthPct);
+                bars.push_back(defensive->BarPct);
+                if (!best || defensive->RecoveryMs < best->RecoveryMs
+                    || (defensive->RecoveryMs == best->RecoveryMs && defensive->Spell < best->Spell))
+                {
+                    best = defensive;
+                    bestFireAt = fireAt;
+                }
+            }
             if (std::optional<std::size_t> const fittest = BotDefensiveValue::Fittest(need.ProjectedPct, worths, bars))
                 std::tie(best, bestFireAt) = able[*fittest];
             if (!best)

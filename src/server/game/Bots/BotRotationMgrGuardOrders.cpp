@@ -1202,10 +1202,97 @@ bool BotRotationMgr::RunDeadlyDispel(Player* bot, bool casting)
     return spell && CastAssignedDispel(bot, spell, bearer, "deadly");
 }
 
+namespace
+{
+    /// A damage dealer that a timed blow kills through the healing it gets, with no defensive of its own left, heals itself before it lands.
+    bool HealsItself(Player* bot, bool casting)
+    {
+        /// It leaves the heal to the healer until this long before the last moment for its own casts.
+        constexpr int64 HEALER_FIRST_MS = 1000;
+        /// Its own heals go out when they give this share of what is missing in time: the healer's fill the rest.
+        constexpr float OWN_SHARE = 0.8f;
+        Group const* const group = bot->GetGroup();
+        BotRotationDsl::Program const* const program = RotationProgramOf(bot);
+        if (!program || !group || group->GetMembersCount() > PARTY_MEMBERS || !bot->IsInCombat() || sBotLfgMgr->IsPartyTank(bot) || !CanAct(bot)
+            || bot->GetHealthPct() >= HEALED_PCT)
+            return false;
+        uint32 const now = GameTime::GetGameTimeMS();
+        int64 landInMs = 0;
+        float missing = 0.0f;
+        {
+            BotControllerRef const controller = BotControllerRef::OfObject(bot);
+            if (!controller)
+                return false;
+            for (BotOrder::Order const& order : controller->OrderBoard().Of(BotOrder::OrderKind::Blow))
+            {
+                if (order.Target != bot->GetGUID() || !BotOrder::IsUnfired(order.State) || order.Blow.Short <= 0.0f || !BotOrder::After(order.Blow.LandMs, now))
+                    continue;
+                if (int64 const inMs = BotOrder::Diff(order.Blow.LandMs, now); !landInMs || inMs < landInMs)
+                {
+                    landInMs = inMs;
+                    missing = order.Blow.Short;
+                }
+            }
+        }
+        if (!landInMs)
+            return false;
+        for (BotDefensivePlan::Defensive const& own : OwnDefensivesOf(bot, SelfDeadlySpellsOf(*program), now))
+            if (!own.StandsUntilMs && int64(own.ReadyInMs) < landInMs)
+                return false;
+        SpellInfo const* best = nullptr;
+        float most = 0.0f;
+        uint32 bestMs = 0;
+        std::vector<Player*> const on = { bot };
+        for (SpellInfo const* const info : HealsOf(bot))
+        {
+            uint32 const castMs = HealCastMs(bot, info);
+            if (int64(castMs + BLOW.LandSlackMs) > landInMs || (castMs && BotAI::LeavesOnFoot(bot) && BotAI::CastHoldsInPlace(bot, info)))
+                continue;
+            if (float const heals = HealAmounts(bot, info, bot, on, castMs, uint32(landInMs)).front(); heals > most)
+            {
+                best = info;
+                most = heals;
+                bestMs = castMs;
+            }
+        }
+        if (!best)
+            return false;
+        int64 const needMs = int64(std::ceil(missing * OWN_SHARE / most)) * int64(std::max(bestMs, BLOW.GcdMs)) + int64(BLOW.LandSlackMs);
+        if (landInMs < needMs || landInMs > needMs + HEALER_FIRST_MS)
+            return false;
+        if (casting)
+        {
+            Spell const* const current = bot->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+            // A cast that ends in time for the heal goes on.
+            if (!current || CastSaves(bot) || current->GetSpellInfo()->Id == best->Id || int64(CastLeftMs(bot) + bestMs + BLOW.LandSlackMs) <= landInMs)
+                return false;
+            BotEvent("Combat", "rotation", "blow_heal").Bot(bot).Str("what", "drops_cast").UInt("spell", current->GetSpellInfo()->Id).UInt("cast_left_ms", CastLeftMs(bot))
+                .UInt("land_in_ms", uint32(landInMs)).Emit();
+            bot->InterruptNonMeleeSpells(false);
+            return true;
+        }
+        if (BotAI::GlobalCooldownBars(bot, best))
+            return true;
+        float const orderedPct = bot->GetHealthPct();
+        SpellCastResult result;
+        {
+            BotCastSiteScope const castSite(BotCastSite::Rotation);
+            result = bot->CastSpell(bot, best->Id);
+        }
+        if (result != SPELL_CAST_OK)
+            return false;
+        BotEvent("Combat", "rotation", "blow_heal").Bot(bot).Str("what", "own_cast").UInt("spell", best->Id).Str("target", bot->GetName()).UInt("cast_ms", bestMs)
+            .UInt("land_in_ms", uint32(landInMs)).Real("short", missing).Real("heals", most).Real("hp_pct", orderedPct).Bool("kept", false).Emit();
+        return true;
+    }
+}
+
 bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
 {
     if (!bot->IsAlive())
         return false;
+    if (!IsPartyHealer(bot))
+        return HealsItself(bot, casting);
     if (Group const* const group = bot->GetGroup(); group && group->GetMembersCount() <= PARTY_MEMBERS && IsPartyHealer(bot))
         PartyStrikeInMs(bot, BLOW.KeepMs);
     if (!CanAct(bot))
@@ -1277,7 +1364,8 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
                 : BotBlowHeal::TakenIn(amounts[i], float(members[i]->GetHealth()), float(members[i]->GetMaxHealth()), runs[i], castMs);
             for (std::size_t k = 0; k < amounts.size(); ++k)
             {
-                if (kept && !falls[k])
+                // One in after the strike that kills its member gives it nothing.
+                if ((kept && !falls[k]) || (falls[k] && castMs && castMs + BLOW.LandSlackMs > lands[k]))
                     amounts[k] = 0.0f;
                 if (runs[k] > 0.0f || members[k]->GetHealthPct() >= HEALED_PCT)
                 {

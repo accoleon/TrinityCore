@@ -1366,7 +1366,7 @@ private:
     /// completion is the fallback (a map with no boss list) and the clock for the
     /// grace that bounds a full clear that never comes, so a boss the party cannot
     /// reach cannot hold the instance for ever either.
-    void UpdateCompletion(Player* bot, Run& run, uint32 now);
+    void UpdateCompletion(BotInstanceController& controller, Player* bot, Run& run, uint32 now);
 
     /// One event-summoned boss of a map: the creature entry and the source that
     /// summons it (a script path and class, a `smart_scripts` row, or the reason

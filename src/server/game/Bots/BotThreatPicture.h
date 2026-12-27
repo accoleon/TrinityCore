@@ -40,6 +40,8 @@ namespace BotThreatPicture
     /// The blows of a priority target a member takes until the tank has it, and the share of its health they may take together.
     inline constexpr float PRIORITY_BLOWS = 2.0f;
     inline constexpr float PRIORITY_SHARE = 0.6f;
+    /// A blow that takes this share of a member's health kills it as a critical strike.
+    inline constexpr float DEADLY_SHARE = 0.5f;
     /// A creature on which the tank wins no threat for this long is not left to it any more. The picture shows the tank's threat, not whether the tank comes.
     inline constexpr uint32 TANK_IDLE_MS = 6000;
 
@@ -197,11 +199,12 @@ namespace BotThreatPicture
         return a.TankYd < b.TankYd;
     }
 
-    /// The average of what a cast does and how far it strays, the last ones weighing most.
+    /// The average of what a cast does and how far it strays, the last ones weighing most, and the most it did, which fades slowly.
     struct Learned
     {
         float Mean = 0.0f;
         float Stray = 0.0f;
+        float Highest = 0.0f;
         uint32 Count = 0;
 
         void Note(float amount)
@@ -210,9 +213,14 @@ namespace BotThreatPicture
             float const off = amount - Mean;
             Mean += off * weight;
             Stray += (std::abs(off) - Stray) * weight;
+            Highest = std::max(amount, Highest + (Mean - Highest) * FADES);
         }
         /// What the next one is counted as: a proc that comes with every other cast is in it.
         float Next() const { return Mean + Stray; }
+        /// What it may do where being wrong once kills.
+        float Most() const { return std::max(Next(), Highest); }
+
+        static constexpr float FADES = 0.02f;
     };
 }
 

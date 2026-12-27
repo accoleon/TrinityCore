@@ -70,6 +70,8 @@ namespace
 {
     /// The reach a lasting ground hazard is searched round a raiser.
     constexpr float BOT_BATTLE_RES_HAZARD_SEARCH_YD = 15.0f;
+    /// A defensive that leaves its member less than this of its health only eases a hit: the hit may be a fifth harder than foreseen.
+    constexpr float BOT_DEFENSIVE_SURE_PCT = 20.0f;
     /// A tank above this health leaves a declared hit of this much of its maximum health to the short mitigation its rotation casts for it.
     constexpr float BOT_DEFENSIVE_ANSWERED_HEALTH_PCT = 40.0f;
     /// A prison that lands within this is one to press a defensive ahead of.
@@ -755,6 +757,18 @@ void BotRotationMgr::PlanDefensiveOrders(BotInstanceController& controller, Map*
                     if (list && view.Present && view.DeadlyStaying && view.StayingByAbility && view.StayingDriver >= 0)
                     {
                         BotTimeline::Entry const& driver = list->Entries[uint32(view.StayingDriver)];
+                        // What each defensive that is ready changes about it: one that takes nothing off the hit is no answer to it.
+                        for (BotDefensivePlan::Defensive& own : member.Defensives)
+                        {
+                            BotTimeline::View after;
+                            if (own.ReadyInMs || own.StandsUntilMs
+                                || !ProtectionEffect(player, player, CastOf(player, sSpellMgr->GetSpellInfo(own.Spell, DIFFICULTY_NONE)), 0, after))
+                                continue;
+                            own.WeighedCaster = driver.Caster;
+                            own.WeighedSpell = driver.SpellId;
+                            own.Weighed = !after.DeadlyStaying && after.StayingLowestPct >= BOT_DEFENSIVE_SURE_PCT ? BotDefensivePlan::Effect::Answers
+                                : after.StayingLowestPct > view.StayingLowestPct + 0.5f ? BotDefensivePlan::Effect::Eases : BotDefensivePlan::Effect::Nothing;
+                        }
                         for (BotTimeline::Member const& projected : list->Members)
                         {
                             if (projected.Guid != member.Guid)

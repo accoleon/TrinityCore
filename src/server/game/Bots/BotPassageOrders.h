@@ -83,6 +83,10 @@ public:
     static bool OpenBefore(BotInstanceController& controller, Player* tank, Run const& run, uint32 pull);
     /// Whether a passage of \a run's route leads past \a creature, before or behind the party.
     static bool LeadsPast(Run const& run, Creature const* creature);
+    /// Gives up the passages still ahead of \a tank that lead past \a pack, which is fought instead: \a beforePull is the first pull they lead
+    /// to, 0 when each is behind the party. False when one is under way or leads past other creatures no other open passage leads past. With
+    /// \a judge only nothing changes.
+    static bool GiveUp(BotInstanceController& controller, Player* tank, Run const& run, std::vector<Creature*> const& pack, bool judge, uint32& beforePull);
     /// Whether the next thing of the party is a passage near \a tank: the puller stands until the lane walks it.
     static bool HoldsPuller(BotInstanceController& controller, Player* tank, Run const& run, uint32 now);
 

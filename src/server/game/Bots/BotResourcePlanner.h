@@ -212,6 +212,9 @@ namespace BotDefensivePlan
     using BotOrder::OrderState;
     using BotOrder::Reason;
 
+    /// What a defensive does about a hit: it keeps the member alive alone, takes less off it, or nothing.
+    enum class Effect : uint8 { Unknown, Nothing, Eases, Answers };
+
     struct Defensive
     {
         uint32 Spell = 0;
@@ -224,6 +227,9 @@ namespace BotDefensivePlan
         bool MoreHealth = false;        // it gives health and takes nothing off a hit (`Share`: what that is worth): another defensive goes beside it
         float WorthPct = 0.0f;          // what it takes off all that is expected while it stands, % of the maximum health (`BotDefensiveValue`; 0: not known)
         float BarPct = 0.0f;            // ... and the loss from which it is worth its recovery
+        ObjectGuid WeighedCaster;       // the predicted hit it was weighed on
+        uint32 WeighedSpell = 0;
+        Effect Weighed = Effect::Unknown;
     };
 
     /// One predicted hit on a member.

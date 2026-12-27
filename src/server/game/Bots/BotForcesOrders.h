@@ -45,7 +45,8 @@ class Player;
 /// (`BotForcesRules::Cover`). A pack costs the walk to it from the party's place or from a place the party still goes to, before
 /// that place's own fight, its own projected fight or what it adds to a route pull's (`BotGatherCapacity::FitsBeside`), and the
 /// healing its damage takes longer than the fight (`BotGatherCapacity::PullCost`). It never comes before its own part of the
-/// route nor after the last boss. A pack chosen becomes a pull of the run's route (`BotDungeonRoute::Compose`), so the pickers,
+/// route nor after the last boss while one is left. A pack a passage (`BotPassageOrders`) leads past is one of them: ahead, the passage is
+/// given up for it; behind, the party goes back once no creature waits to be carried into a boss. A pack chosen becomes a pull of the run's route (`BotDungeonRoute::Compose`), so the pickers,
 /// the gathers, the overlap and the lust plan take it as any other; its order stays on the board until it is dead.
 ///
 /// Too much, with `Bot.Dungeon.ForcesLeaveOut`: a pack of the route not started yet is left standing when the rest still reaches the need with
@@ -104,6 +105,8 @@ public:
         std::vector<Fetch> Fetches;
         std::unordered_set<uint64> LeftOut;
         std::string Refused;            // the refusals of the last plan row
+        bool NothingLeft = false;       // the last plan found no pack for what is missing, and the route has no place left
+        bool WentOn = false;            // the run goes on after its last boss (`GoesOn`)
         // The walks between the route's pulls, the guide's points and the packs, measured a few a tick.
         std::vector<Spot> Spots;
         std::map<std::pair<std::size_t, std::size_t>, Walk> Walks;
@@ -133,6 +136,9 @@ public:
     /// With \a judge only nothing changes.
     static WayTake TakeWay(BotInstanceController& controller, Run& run, Player* tank, std::vector<Creature*> const& blockers, Creature* target,
         bool judge, uint32& taken, bool& fits, char const*& why);
+    /// Whether a keystone run whose bosses are dead goes on: enemy forces are missing, its timer runs, and the route's living creatures or
+    /// a pack the lane can still add give them.
+    static bool GoesOn(BotInstanceController& controller, Run const& run, Player* bot);
     /// The controller's tick, once a second.
     static void Plan(BotInstanceController& controller, InstanceMap* map);
 
