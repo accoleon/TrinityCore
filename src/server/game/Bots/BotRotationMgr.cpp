@@ -1126,6 +1126,9 @@ namespace BotRotationDsl
         // `burst_in_ms(spell)`: the ms until the bot's next press of the spell in its party's burst plan, 0 while its window is there, -1 when
         // none is known (`BotBurstOrders::PressInMs`).
         { "burst_in_ms",             G_BurstInMs,            false, 1 },
+        // `boss_near(spell)`: an encounter boss's first blow comes within a small part of the spell's cooldown, so the use is worth keeping for it
+        // (`BotBurstOrders::BossNear`).
+        { "boss_near",               G_BossNear,             false, 1 },
         // The bot fights a boss: its instance's encounter is in progress, or its victim is a boss creature or
         // (outside a raid) has ten times the bot's maximum health.
         { "boss_fight",              G_BossFight,            false },
@@ -3806,6 +3809,8 @@ namespace BotRotationDsl
                         : BotBurstOrders::PressInMs(bot, uint32(EvalNumber(*node.Args[0], ctx, element)));
                     return Value::Num(inMs ? int32(*inMs) : -1);
                 }
+                case G_BossNear:
+                    return Value::Num(!node.Args.empty() && BotBurstOrders::BossNear(bot, uint32(EvalNumber(*node.Args[0], ctx, element))) ? 1 : 0);
                 case G_BossFight:           return Value::Num(InBossFight(bot, ctx.UnitFor(TargetKind::Victim)) ? 1 : 0);
                 case G_EncounterInProgress:
                 {

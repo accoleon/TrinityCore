@@ -49,7 +49,7 @@ when in_combat and knows(118038) and ready(118038) and group_members < 10 and no
 include _kits/defend_hp.dsl 184364 10 35
 # Stances and defensives as the +24 reference Arms (Rq8vjW6TXLaMwYPA#1) uses them: Defensive Stance 386208 while the tank draws
 # a chained gather and no creature is in reach, Battle Stance 386164 back once three are in reach or the pack stacks
-# and outside a gather; Defensive Stance also through a raid damage window (`raid_cooldown_window`) unless Die by the Sword
+# and outside a gather; in a raid Defensive Stance also through a raid damage window (`raid_cooldown_window`) unless Die by the Sword
 # 118038 is up, and no Battle Stance inside the window; Spell Reflection 23920 ahead of a hit of a quarter of its health
 # (Feast of Misery, Razor Dive, Frozen Tempest, Echoing Maul: its presses follow the hits, 23 s apart at the closest), pressed
 # as the first hit is about to land, so its 5 s also cover the hits that follow (Spoiled Supplies' waves 2.2 s apart: the
@@ -57,17 +57,18 @@ include _kits/defend_hp.dsl 184364 10 35
 # Impending Victory 202168 at half health (once, 114.3 s).
 # In a gather it is the stance of the walk: with three creatures in reach the Warrior is fighting the pack and takes Battle Stance.
 when knows(386208) and ready(386208) and pull_gather == 1 and enemies_within(8) == 0 and not has_aura(386208) -> cast 386208 self
-when knows(386208) and ready(386208) and in_combat and raid_cooldown_window and not has_aura(118038) and not has_aura(386208) -> cast 386208 self
-# In a party of five Defensive Stance is worn for the damage the timeline has ahead (`stance_due`): the logged Arms change to it up to 3 s before a
-# strike of 40 percent and more, or several of 20 (Earthquake, Primal Echo, Volatile Flames, Echoing Maul), and leave it when nothing follows.
+when knows(386208) and ready(386208) and in_combat and group_members >= 10 and raid_cooldown_window and not has_aura(118038) and not has_aura(386208) -> cast 386208 self
+# In a party of five Defensive Stance is worn for the damage the timeline has ahead (`stance_due`): up to 3 s before
+# hits that go on and take 40 percent and more (Volatile Flames), or in danger, and left when nothing follows. A single blow the warrior outlives
+# is the healing's: the stance takes a tenth of the warrior's damage while it is worn.
 when knows(386208) and ready(386208) and in_combat and group_members < 10 and stance_due(386208) and not has_aura(118038) and not has_aura(386208) -> cast 386208 self
 # A hit already aimed at the warrior (a mark it carries): Spell Reflection as it is about to land.
 when in_combat and knows(23920) and ready(23920) and not has_aura(23920) and marked_hit_pct(1200) >= 40 -> cast 23920 self
 # Defensive Stance also while periodic damage on the warrior takes 60 percent or more of its health until it ends or is dispelled.
 when knows(386208) and ready(386208) and in_combat and group_members < 10 and aura_loss_pct(0) >= 60 and not has_aura(386208) -> cast 386208 self
-# Battle Stance waits when a raid damage hit lands within 7.5 s: the change would leave Defensive Stance recovering (6 s) at the hit.
+# In a raid Battle Stance waits when a raid damage hit lands within 7.5 s: the change would leave Defensive Stance recovering (6 s) at the hit.
 # `raid_damage_ms` sees the hit until its cast begins, `party_hit_ms(60)` while the boss casts it.
-when knows(386164) and ready(386164) and not has_aura(386164) and not raid_cooldown_window and not stance_due(386208) and (group_members < 10 or marked_hit_pct(5000) == 0) and (enemies_within(8) >= 3 or (pull_gather != 1 and pack_stacked(8, 60))) and aura_loss_pct(0) < 30 and (raid_damage_ms < 0 or raid_damage_ms > 7500) and (party_hit_ms(60) < 0 or party_hit_ms(60) > 7500) -> cast 386164 self
+when knows(386164) and ready(386164) and not has_aura(386164) and (group_members < 10 or not raid_cooldown_window) and not stance_due(386208) and (group_members < 10 or marked_hit_pct(5000) == 0) and (enemies_within(8) >= 3 or (pull_gather != 1 and pack_stacked(8, 60))) and aura_loss_pct(0) < 30 and (group_members < 10 or ((raid_damage_ms < 0 or raid_damage_ms > 7500) and (party_hit_ms(60) < 0 or party_hit_ms(60) > 7500))) -> cast 386164 self
 # A burst of throws that can be reflected (Spoiled Supplies: the hit turned back deals its whole damage to the boss) has the first call:
 # the press comes as its first throw starts, and no other hit takes one that would leave it recovering (23 s) at the next burst. The
 # reference has a press at five of its six bursts and reflects a throw with each.
@@ -92,13 +93,14 @@ when knows(845) and knows(772) and ready(845) and in_combat and victim and affor
 # creatures round the target stand round the warrior too. Once Avatar or Colossus Smash is up nothing but that reach holds the others.
 # Avatar 107574 costs no global cooldown and goes out in the moment before Colossus Smash 167105; it waits for one that is back within 9 s.
 # The three are aligned: one that is ready waits for another that is back within a tenth of its own cooldown (Wowhead, "Aligning Cooldowns":
-# a delay up to 10 to 15 percent of the cooldown): Bladestorm and Avatar 9 s, Colossus Smash 5 s.
-when knows(107574) and ready(107574) and in_combat and victim and target_enemies_within(8) >= 3 and (has_aura(107574) or target_aura(208086) or pack_stacked(8, 70)) and enemies_within(8) * 3 >= target_enemies_within(8) * 2 and target_distance <= 5 and not has_aura(107574) and (ready(167105) or target_aura(208086) or cd_remaining(167105) > 9000 or (not knows(167105) and not knows(262161))) -> cast 107574 self
+# a delay up to 10 to 15 percent of the cooldown): Bladestorm and Avatar 9 s, Colossus Smash 5 s. Each is kept as long for an encounter boss
+# whose fight is about to begin (`boss_near`), and opens it with the raid haste.
+when knows(107574) and ready(107574) and in_combat and not boss_near(107574) and victim and target_enemies_within(8) >= 3 and (has_aura(107574) or target_aura(208086) or pack_stacked(8, 70)) and enemies_within(8) * 3 >= target_enemies_within(8) * 2 and target_distance <= 5 and not has_aura(107574) and (ready(167105) or target_aura(208086) or cd_remaining(167105) > 9000 or (not knows(167105) and not knows(262161))) -> cast 107574 self
 when knows(228920) and ready(228920) and in_combat and victim and target_enemies_within(8) >= 3 -> cast 228920 victim
-when knows(167105) and ready(167105) and in_combat and victim and target_enemies_within(8) >= 3 and (has_aura(107574) or target_aura(208086) or pack_stacked(8, 70)) and enemies_within(8) * 3 >= target_enemies_within(8) * 2 and not (knows(107574) and cd_remaining(107574) > 0 and cd_remaining(107574) <= 5000) -> cast 167105 victim
+when knows(167105) and ready(167105) and in_combat and not boss_near(167105) and victim and target_enemies_within(8) >= 3 and (has_aura(107574) or target_aura(208086) or pack_stacked(8, 70)) and enemies_within(8) * 3 >= target_enemies_within(8) * 2 and not (knows(107574) and cd_remaining(107574) > 0 and cd_remaining(107574) <= 5000) -> cast 167105 victim
 when knows(262161) and ready(262161) and in_combat and victim and target_enemies_within(8) >= 3 -> cast 262161 victim
 when knows(845) and ready(845) and in_combat and victim and target_enemies_within(8) >= 3 and affordable(845) and aura_stacks(334783) >= 3 and target_distance <= 8 -> cast 845 victim
-when knows(227847) and ready(227847) and in_combat and victim and target_enemies_within(8) >= 3 and (has_aura(107574) or target_aura(208086) or pack_stacked(8, 70)) and enemies_within(8) * 3 >= target_enemies_within(8) * 2 and target_distance <= 10 and not (knows(107574) and cd_remaining(107574) > 0 and cd_remaining(107574) <= 9000) and not (knows(167105) and cd_remaining(167105) > 0 and cd_remaining(167105) <= 9000) -> cast 227847 victim
+when knows(227847) and ready(227847) and in_combat and not boss_near(227847) and victim and target_enemies_within(8) >= 3 and (has_aura(107574) or target_aura(208086) or pack_stacked(8, 70)) and enemies_within(8) * 3 >= target_enemies_within(8) * 2 and target_distance <= 10 and not (knows(107574) and cd_remaining(107574) > 0 and cd_remaining(107574) <= 9000) and not (knows(167105) and cd_remaining(167105) > 0 and cd_remaining(167105) <= 9000) -> cast 227847 victim
 when knows(163201) and ready(163201) and in_combat and victim and target_enemies_within(8) >= 3 and aura_stacks(52437) >= 2 and affordable(163201) -> cast 163201 victim
 when knows(845) and ready(845) and in_combat and victim and target_enemies_within(8) >= 3 and affordable(845) and target_distance <= 8 -> cast 845 victim
 when knows(7384) and ready(7384) and in_combat and victim and target_enemies_within(8) >= 3 and charges(7384) >= 2 -> cast 7384 victim
@@ -117,9 +119,9 @@ when knows(772) and not knows(845) and ready(772) and in_combat and victim and a
 # Avatar, Colossus Smash and Bladestorm go out on cooldown. On one or two creatures outside a boss fight the first of them waits for a larger
 # fight that begins before it would be back (`burst_waits`: the guide delays a cooldown only to strike several targets with it), and for the
 # rest of a pack that is still being drawn.
-when knows(107574) and ready(107574) and in_combat and (encounter_in_progress or target_enemies_within(8) >= 3 or has_aura(107574) or target_aura(208086) or not burst_waits(107574)) and (has_aura(107574) or target_aura(208086) or (pack_stacked(8, 70) and (encounter_in_progress or enemies_within(8) * 3 >= enemies_within(40)))) and victim and target_distance <= 10 and not has_aura(107574) and (ready(167105) or target_aura(208086) or cd_remaining(167105) > 9000 or (not knows(167105) and not knows(262161))) -> cast 107574 self
+when knows(107574) and ready(107574) and in_combat and not boss_near(107574) and (encounter_in_progress or target_enemies_within(8) >= 3 or has_aura(107574) or target_aura(208086) or not burst_waits(107574)) and (has_aura(107574) or target_aura(208086) or (pack_stacked(8, 70) and (encounter_in_progress or enemies_within(8) * 3 >= enemies_within(40)))) and victim and target_distance <= 10 and not has_aura(107574) and (ready(167105) or target_aura(208086) or cd_remaining(167105) > 9000 or (not knows(167105) and not knows(262161))) -> cast 107574 self
 when knows(228920) and ready(228920) and in_combat and victim -> cast 228920 victim
-when knows(167105) and ready(167105) and in_combat and (encounter_in_progress or target_enemies_within(8) >= 3 or has_aura(107574) or target_aura(208086) or not burst_waits(167105)) and (has_aura(107574) or target_aura(208086) or (pack_stacked(8, 70) and (encounter_in_progress or enemies_within(8) * 3 >= enemies_within(40)))) and enemies_within(8) >= 1 and victim and not (knows(107574) and cd_remaining(107574) > 0 and cd_remaining(107574) <= 5000) -> cast 167105 victim
+when knows(167105) and ready(167105) and in_combat and not boss_near(167105) and (encounter_in_progress or target_enemies_within(8) >= 3 or has_aura(107574) or target_aura(208086) or not burst_waits(167105)) and (has_aura(107574) or target_aura(208086) or (pack_stacked(8, 70) and (encounter_in_progress or enemies_within(8) * 3 >= enemies_within(40)))) and enemies_within(8) >= 1 and victim and not (knows(107574) and cd_remaining(107574) > 0 and cd_remaining(107574) <= 5000) -> cast 167105 victim
 when knows(262161) and ready(262161) and in_combat and victim -> cast 262161 victim
 when knows(436358) and ready(436358) and in_combat and victim and target_aura(208086) -> cast 436358 victim
 # The execute phase: Heroic Strike ahead of Bladestorm.
@@ -127,7 +129,7 @@ when knows(1464) and ready(1464) and in_combat and victim and has_aura(1269391) 
 when knows(163201) and ready(163201) and in_combat and victim and not (target_hp_pct < 20 or (knows(281001) and target_hp_pct < 35)) and aura_stacks(52437) >= 2 and affordable(163201) -> cast 163201 victim
 # Each Sudden Death Execute gives the next Bladestorm one more strike (Imminent Demise 445606, up to three).
 when knows(163201) and ready(163201) and in_combat and victim and not (target_hp_pct < 20 or (knows(281001) and target_hp_pct < 35)) and target_distance <= 8 and ready(227847) and target_aura(208086) and aura_stacks(445606) < 3 and has_aura(52437) and affordable(163201) -> cast 163201 victim
-when knows(227847) and ready(227847) and in_combat and (encounter_in_progress or target_enemies_within(8) >= 3 or has_aura(107574) or target_aura(208086) or not burst_waits(227847)) and (has_aura(107574) or target_aura(208086) or (pack_stacked(8, 70) and (encounter_in_progress or enemies_within(8) * 3 >= enemies_within(40)))) and enemies_within(8) >= 1 and victim and target_distance <= 10 and not (knows(107574) and cd_remaining(107574) > 0 and cd_remaining(107574) <= 9000) and not (knows(167105) and cd_remaining(167105) > 0 and cd_remaining(167105) <= 9000) -> cast 227847 victim
+when knows(227847) and ready(227847) and in_combat and not boss_near(227847) and (encounter_in_progress or target_enemies_within(8) >= 3 or has_aura(107574) or target_aura(208086) or not burst_waits(227847)) and (has_aura(107574) or target_aura(208086) or (pack_stacked(8, 70) and (encounter_in_progress or enemies_within(8) * 3 >= enemies_within(40)))) and enemies_within(8) >= 1 and victim and target_distance <= 10 and not (knows(107574) and cd_remaining(107574) > 0 and cd_remaining(107574) <= 9000) and not (knows(167105) and cd_remaining(167105) > 0 and cd_remaining(167105) <= 9000) -> cast 227847 victim
 when knows(1464) and ready(1464) and in_combat and victim and has_aura(1269391) and affordable(1464) -> cast 1464 victim
 # Mortal Strike at two stacks of Executioner's Precision 386633 in the execute phase; in a Mythic+ build only during Colossus Smash.
 when knows(12294) and ready(12294) and in_combat and victim and (target_hp_pct < 20 or (knows(281001) and target_hp_pct < 35)) and aura_stacks(386633) >= 2 and (target_aura(208086) or not keystone_running) and affordable(12294) -> cast 12294 victim

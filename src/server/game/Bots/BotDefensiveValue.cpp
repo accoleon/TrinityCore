@@ -196,8 +196,18 @@ namespace BotDefensiveValue
         constexpr uint32 STEP_MS = 500;
         float const taken = worn ? 1.0f - stance.Share : 1.0f;
         for (uint32 fromMs = 0; fromMs <= (worn ? changeMs : 0); fromMs += STEP_MS)
-            if (float const loss = LossPct(outlook, fromMs, BLOW_MS, &stance); loss >= BLOW_PCT * taken || (endangered && loss * stance.Share >= LEAST_WORTH_PCT * taken))
+        {
+            float loss = 0.0f, heaviest = 0.0f;
+            Walk(outlook, fromMs, BLOW_MS, [&](Incoming const& hit, float pct)
+            {
+                if (!stance.Answers(hit))
+                    return;
+                loss += pct;
+                heaviest = std::max(heaviest, pct);
+            });
+            if ((loss >= BLOW_PCT * taken && heaviest * 2.0f <= loss) || (endangered && loss * stance.Share >= LEAST_WORTH_PCT * taken))
                 return true;
+        }
         return false;
     }
 

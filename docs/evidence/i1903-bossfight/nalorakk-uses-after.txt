@@ -1,0 +1,93 @@
+log 22980036: second 0 is the start of the key's timer, fight second 8.7 (the fight's 1481.7 s less the clear time's 1518.0 s without 45 s for deaths)
+== The uses of each cooldown on the clock of the window
+source: reference VqtQ1w4mBkYLD68A#29: Casts/Friendlies, boss 246404: first blow 1291.4 s, end 1472.9 s (181.6 s); ours wave: every cast that landed, 11 parties
+source: cooldown = cast at most 1.25 times a minute by the reference over its fight; negative = seconds before the window, from 120 s on; ours: the median second of the first, second, … use and the uses a party in the window
+source: ours has no end of the boss, and is in no figure of this window: wave run 2 aa (the boss does not die)
+source: ours has no end of the boss, and is in no figure of this window: wave run 2 ak (the boss does not die)
+
+-- DeathKnight-Blood
+cooldown                    ref uses, key  ref uses at           ref last before  ours uses a party  ours uses at    ours last before  parties
+Anti-Magic Shell                       11                                    -66               1.82  28 80                        -37        7
+Anti-Magic Zone                         0                                      -               0.45                               -95        1
+Dancing Rune Weapon                    13  5 96                              -93               2.64  4 94 183                     -94       11
+Death Grip                             19  0 23 41 168                        -9               0.18                               -72       11
+Death's Advance                        24  47 113 149                       -102               0.00                               -29       11
+Death's Caress                         19  82 120 179                        -54               2.82  61 125 147 172                -4       11
+Defensive Stance                        6  15 40 80 104 145 170                -               0.00                                 -        0
+Gorefiend's Grasp                       5                     4                -               0.00                                 -        0
+Icebound Fortitude                      4                     3                -               0.73              90               -40       11
+Lichborne                               8  6 114                               -               2.64  3 93 183                     -82       10
+Liquid Luster                           4                     6                -               1.00               7                 -        0
+Mind Freeze                            27                                     -7               2.00  10 30                        -52       11
+Raise Dead                              8  1 170                               -               1.91  32 151                       -88       11
+Voracious Heart of Ula'tek             13  5 96                              -93               2.64  4 95 183                     -94       11
+
+-- Paladin-Holy
+cooldown                  ref uses, key  ref uses at           ref last before  ours uses a party  ours uses at       ours last before  parties
+Aura Mastery                          4                   149                -               1.36                 19               -10        4
+Avenging Wrath                       13  2 101                             -89               2.27  89 179                           -1       10
+Beacon of Faith                       3                   175                -               0.00                                    -        0
+Beacon of Light                       1                                      -               0.09                                    -        0
+Blessing of Protection                2                                      -               1.00                 35                 -        0
+Blessing of Sacrifice                 3                                      -               0.64                118               -73        4
+Defensive Stance                      6  15 42 81 107 145 169                -               0.00                                    -        0
+Divine Protection                     8  98 162                           -116               3.36  8 96 138                        -41       11
+Divine Shield                         2                                      -               0.18                                  -45        3
+Divine Steed                         23                    25              -36               4.64  13 69 103 153 195               -16       11
+Holy Bulwark                         25  19 82 128                         -49               3.45  24 90 137                       -49       11
+Lay on Hands                          2                                      -               0.82                 74               -73        3
+Liquid Luster                         5                     2                -               1.00                  2                 -        0
+Sacred Weapon                        23  4 42 104                         -103               3.73  24 80 132 169                   -37       11
+Soulcoiler Ritual Vessel              7                    40                -               1.55  39 167                          -82       10
+
+-- Rogue-Subtlety
+cooldown                               ref uses, key  ref uses at              ref last before  ours uses a party  ours uses at              ours last before  parties
+Cloak of Shadows                                   4                      138              -66               1.00                       138               -47       10
+Concentrated Silvermoon Health Potion              1                                         -               0.36                                         -50        2
+Crimson Vial                                       7                       82              -59               2.64  73 123 196                             -93        6
+Defensive Stance                                   6  16 40 80 105 144 170                   -               0.00                                           -        0
+Evasion                                            4                      124                -               1.09                       100               -52        2
+Goremaw's Bite                                    24  3 50 117 167                         -86               4.27  3 50 117 164                           -70       10
+Kick                                              21                       16              -62               1.27                        18               -50       11
+Light's Potential                                  5                      116                -               1.00                       116                 -        0
+Shadow Blades                                     13  5 118                                -85               2.27  4 117                                 -114        7
+Shadowstep                                        22  23 35 75 88 114 153 179              -57               6.64  8 74 89 114 153 178                    -44       11
+Shiv                                               6                                         -               1.91  19 67                                   -4        3
+Shuriken Toss                                      0                                         -               4.00  8 73 99                                 -8       11
+Sprint                                            13                       49              -97               2.91  48 112 161                             -13       10
+Tricks of the Trade                                5                                        -7               5.45  22 52 82 113 143 174 198                -8        9
+Vanish                                             3                                         -               2.00  35 156                                 -92       10
+Voracious Heart of Ula'tek                        13  5 118                                -85               2.27  4 117                                 -114        7
+
+-- Shaman-Elemental
+cooldown                               ref uses, key  ref uses at           ref last before  ours uses a party  ours uses at      ours last before  parties
+Ascendance                                        12  3 124                               -               2.00  40 169                         -79       10
+Astral Shift                                       7  7 162                               -               2.09  6 106                          -95        9
+Concentrated Silvermoon Health Potion              1                   161                -               0.27                                 -39        1
+Defensive Stance                                   6  15 42 79 104 147 172                -               0.00                                   -        0
+Freightrunner's Flask                             12  3 123                               -               2.00  40 169                         -79       10
+Ghost Wolf                                        24  31 35 141 146                     -57               4.82  30 70 96 137 200               -37        6
+Heroism                                            3                     2                -               1.00                 2                 -        0
+Skyfury                                            4                                    -20               0.09                                 -88        1
+Spirit Walk                                        9  27 92                               -               3.00  58 121 189                      -5       11
+Spiritwalker's Grace                              11  3 96                              -87               2.73  6 98 185                      -106       10
+Stormkeeper                                       27  6 45 95 136                       -45               4.82  1 50 94 135 185                -70       11
+Wind Rush Totem                                    5                    69                -               0.00                                   -        0
+
+-- Warrior-Arms
+cooldown                               ref uses, key  ref uses at           ref last before  ours uses a party  ours uses at                     ours last before  parties
+Avatar                                            17  11 75 136                         -56               3.73  15 81 143 187                                 -59       11
+Battle Shout                                       2                                      -               0.09                                                -87        1
+Battle Stance                                      2                                      -               9.00  10 22 47 86 111 132 152 166 177                -3       11
+Concentrated Silvermoon Health Potion              2                                      -               0.36                                                -44        3
+Defensive Stance                                   8  15 41 80 104 145 170                -               9.18  7 19 43 83 108 129 148 163 173                -49       11
+Die by the Sword                                   5                                      -               1.82  34 151                                        -75        9
+Heroic Leap                                       15                    73              -43               5.27  22 73 103 142 177                             -13       11
+Impending Victory                                  3                                      -               1.00                              163               -95        1
+Liquid Luster                                      5                     6                -               0.91                                3                 0        1
+Rallying Cry                                       1                                      -               1.00                               42                 -        0
+Slam                                              13                   134              -65               3.45  38 91 96 113                                  -81        9
+Spell Reflection                                  14  8 73 99 139 162                   -39               6.45  7 32 72 98 139 161                            -49       11
+Storm Bolt                                         3                    24                -               0.09                                                  -        0
+Sweeping Strikes                                  28  26 59                              -4               2.91  19 51 80                                      -13       11
+

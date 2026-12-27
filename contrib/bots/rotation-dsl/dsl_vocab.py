@@ -254,6 +254,7 @@ GATES.update({
     "burst_waits_for_stand":       ("bool", 0),   # the party keeps a ready 90 s major cooldown for a stand: the pack does not stand yet, or a later fight is worth the wait
     "burst_waits":                 ("bool", 1),   # arg = spell id; the same with that spell's cooldown
     "burst_in_ms":                 ("int", 1),    # arg = spell id; ms until the bot's next press of it in the party's burst plan, 0 while its window is there, -1 when none is known
+    "boss_near":                   ("bool", 1),   # arg = spell id; an encounter boss's first blow comes within 15 percent of the spell's recovery: it is kept for him
     "boss_fight":                  ("bool", 0),   # in combat with an encounter in progress, a boss victim, or (outside a raid) a victim of 10x the bot's health
     "keystone_running":            ("bool", 0),   # the bot's map runs a Mythic Keystone (its challenge mode past the countdown)
     "keystone_start_ms":           ("int", 0),    # the time left of a Mythic Keystone's countdown before the timer starts, 0 outside it

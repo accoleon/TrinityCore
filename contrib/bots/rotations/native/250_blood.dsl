@@ -14,9 +14,12 @@ out_of_melee_rotation 1
 
 include _shared/recovery.dsl
 include _shared/racials.dsl
-# The shared trinket and potion rows for a tank, both kept for Dancing Rune Weapon 49028 unless that is more than 25 s away.
+# The shared trinket and potion rows for a tank. The trinket goes with every Dancing Rune Weapon 49028 that is cast and never without it:
+# Gift of the San'layn 434153 stands only then, while procs raise the rune weapons' own buff 81256 too. The potion is kept for one that is no more than
+# 25 s away.
 when in_combat and (not knows(49028) or has_aura(81256) or cd_remaining(49028) > 25000) and (pull_gather == 0 or stand_ms > 0) and carries(damage_potion) > 0 and not potion_waits_for_lust and (boss_fight or stand_ms > 0 or (keystone_running and (has_aura(2825) or has_aura(32182) or has_aura(80353) or has_aura(390386) or has_aura(264667)))) -> use_item damage_potion
-when in_combat and (not knows(49028) or has_aura(81256) or cd_remaining(49028) > 25000) and not burst_waits_for_stand and (pull_gather == 0 or stand_ms > 0) and (boss_fight or (is_in_instance and group_members <= 5 and (enemies_within(10) >= 4 or (victim and target_enemies_within(10) >= 4)))) -> use_trinket
+when in_combat and knows(49028) and (has_aura(434153) or (has_aura(81256) and cd_remaining(49028) >= 75000)) and enemies_within(8) >= 1 -> use_trinket
+when in_combat and not knows(49028) and not burst_waits_for_stand and (pull_gather == 0 or stand_ms > 0) and (boss_fight or (is_in_instance and group_members <= 5 and (enemies_within(10) >= 4 or (victim and target_enemies_within(10) >= 4)))) -> use_trinket
 include _shared/leaving_death_knight.dsl
 
 # Item 1033: Anti-Magic Zone when Bot.Timeline.GroupCooldownMembers members are projected deadly, one per window (party claim); healers have the first call.
@@ -101,8 +104,8 @@ when in_combat and knows(47541) and self_hp_pct > 75 and power(6) >= 750 and uns
 #    (not while the Dancing Rune Weapon buff 81256 is up: rank III is cast after it ends).
 # Dancing Rune Weapon opens Gift of the San'layn (every Heart Strike a Vampiric Strike) and goes out on cooldown (both guides). A creature about to run into the reach of a ready Blood Boil without a
 # strike goes first: a global cooldown spent as it arrives leaves it to the first heal or area strike of another member. On the gather walk it is
-# kept for the stand unless the projection is deadly.
-when in_combat and knows(49028) and enemies_within(8) >= 1 and (self_deadly or self_hp_pct <= 40 or not ready(50842) or not unstruck_enemy(0, 16)) and (pull_gather != 1 or self_deadly or self_hp_pct <= 40) and ready(49028) -> cast 49028
+# kept for the stand, and right before a boss for his fight, unless the projection is deadly.
+when in_combat and knows(49028) and enemies_within(8) >= 1 and (self_deadly or self_hp_pct <= 40 or not ready(50842) or not unstruck_enemy(0, 16)) and ((pull_gather != 1 and not boss_near(49028)) or self_deadly or self_hp_pct <= 40) and ready(49028) -> cast 49028
 # Blood Boil opens the window: each rune weapon puts its own Blood Plague on the creatures it strikes.
 when in_combat and pull_gather != 1 and knows(50842) and self_aura_remaining(434153) >= 8500 and enemies_within(10) >= 1 and ready(50842) -> cast 50842
 # The ghoul stands beside the tank while it draws a gather (`BotPullApproachOrders::PetStays`): it is raised at the stand.

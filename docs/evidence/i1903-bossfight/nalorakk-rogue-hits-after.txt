@@ -1,0 +1,28 @@
+log 22980036: second 0 is the start of the key's timer, fight second 8.7 (the fight's 1481.7 s less the clear time's 1518.0 s without 45 s for deaths)
+== The spread of the hits that are not critical, reference against ours
+source: reference VqtQ1w4mBkYLD68A#29 DamageDone/Friendlies, boss 246404: first blow 1291.4 s, end 1472.9 s (181.6 s)
+source: ours wave: damage_done without the critical flag, 11 parties, boss:246404; pets apart
+source: up / down: Shadow Dance 185422 stands on the player at the hit
+source: after mitigation: the median share of a plain hit's unmitigated amount that lands (armor, the creature's own reductions), the log alone
+source: ours has no end of the boss, and is in no figure of this window: wave run 2 aa (the boss does not die)
+source: ours has no end of the boss, and is in no figure of this window: wave run 2 ak (the boss does not die)
+
+-- Rogue-Subtlety
+spell    ability                                side       hits  5% below  10% below  25% below  50% below  75% below  90% below  95% below  after mitigation
+196819   Eviscerate, down                       reference     7     30341      30341      32580      37025      49985      52801      52801              0.91
+196819   Eviscerate, down                       ours        153     24121      26518      29740      31427      34358      38007      43931                 -
+196819   Eviscerate, up                         reference    17     44960      45304      48434      51811      90166     100315     143361              0.91
+196819   Eviscerate, up                         ours        151     41674      42533      44692      49281      72491      84567     114911                 -
+282449   Secret Technique, down                 reference     0         -          -          -          -          -          -          -              1.10
+282449   Secret Technique, down                 ours          8     24187      24187      33498      42444      66024      67627      67627                 -
+282449   Secret Technique, up                   reference    20     55434      55765      56685      68701     101633     117066     141301              1.10
+282449   Secret Technique, up                   ours        222     49727      51570      55507      91131     110771     138925     178401                 -
+441144   Unseen Blade, down                     reference     4     25673      25673      26547      27074      28828      28828      28828              0.91
+441144   Unseen Blade, down                     ours        165     19527      20668      22129      22810      23818      28665      31692                 -
+441144   Unseen Blade, up                       reference    10     30649      30732      30948      38100      42669      51849      51849              0.91
+441144   Unseen Blade, up                       ours        158     26679      26946      27334      27934      37465      43792      46530                 -
+1269560  Secret Technique (Ancient Arts), down  reference     0         -          -          -          -          -          -          -              1.10
+1269560  Secret Technique (Ancient Arts), down  ours          5     95415      95415      99055     101572     128175     130510     130510                 -
+1269560  Secret Technique (Ancient Arts), up    reference    10    149942     151305     170107     172357     211825     284488     284488              1.10
+1269560  Secret Technique (Ancient Arts), up    ours         94    137089     142880     155325     165231     197703     237442     255855                 -
+

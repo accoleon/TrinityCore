@@ -84,8 +84,8 @@ when knows(633) and self_level >= 14 and ready(633) and in_combat -> cast 633 fi
 # step 5: 31884 Avenging Wrath / 216331 Avenging Crusader, on cooldown in combat (retail Holy casts Avenging Wrath
 # 0.52 times per minute, on its cooldown). Item 1118: no Tyr's Deliverance 200652 row (no talent tree carries it).
 # A Lightsmith in a party casts it once the pack the tank draws stands (`pack_stacked`) and an enemy is in reach: most of what Avenging Wrath adds to its damage comes from the Shields of the Righteous
-# (Blessing of the Forge) cast in its 18 seconds.
-when knows(31884) and ready(31884) and in_combat and not has_aura(31884) and (group_members < 3 or group_members >= 10 or not knows(432459) or encounter_in_progress or (enemies_within(8) >= 1 and pack_stacked(8, 60)) or group_lowest_hp_pct <= 40) -> cast 31884 self
+# (Blessing of the Forge) cast in its 18 seconds. It is kept for a boss whose fight is about to begin, unless a member is low.
+when knows(31884) and ready(31884) and in_combat and not has_aura(31884) and (not boss_near(31884) or group_lowest_hp_pct <= 40) and (group_members < 3 or group_members >= 10 or not knows(432459) or encounter_in_progress or (enemies_within(8) >= 1 and pack_stacked(8, 60)) or group_lowest_hp_pct <= 40) -> cast 31884 self
 when knows(216331) and self_level >= 10 and ready(216331) and in_combat and not has_aura(216331) -> cast 216331 self
 # Item 1073: the Midnight dungeon priority of the Method and Maxroll Holy Paladin guides. The paladin
 # stands in melee the whole pull (`posture melee`). Heal rows come first while a member's projected

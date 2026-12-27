@@ -78,19 +78,21 @@ include _kits/buff.dsl 462757 10
 # Maelstrom is power(11). Auras: Stormkeeper 191634, Master of the Elements 260734, Purging Flames 1259491, Lava Surge 77762, the class set's
 # Flowing Elements 1300219 and its free spender 1300222. Flame Shock 470411 is Voltaic Blaze while the talent overrides it.
 # Spiritwalker's Grace (79206) on the move: Lightning Bolt, Lava Burst and the spenders are cast while moving for 15 s.
-when knows(79206) and ready(79206) and in_combat and victim and is_moving and not has_aura(79206) -> cast 79206 self
+when knows(79206) and ready(79206) and in_combat and victim and is_moving and not boss_near(79206) and not has_aura(79206) -> cast 79206 self
 # Stormkeeper on cooldown, Ascendance right after it (or by itself while Stormkeeper is more than 15 s away), Ancestral Swiftness on cooldown behind them.
+# Each waits for a boss whose fight is about to begin (`boss_near`).
 # Ascendance is kept while the tank still draws the pack (`pack_stacked`): its Flame Shocks and Lava Bursts go to the enemies in reach at the cast.
-when knows(191634) and ready(191634) and in_combat and victim and not own_aura_up(191634) -> cast 191634
-when knows(114050) and ready(114050) and in_combat and victim and pack_stacked(8, 60) and not has_aura(1219480) and (has_aura(191634) or not knows(191634) or cd_remaining(191634) > 15000) -> cast 114050
-when knows(443454) and ready(443454) and in_combat and victim and not own_aura_up(443454) -> cast 443454
-# Two and more targets. Earthquake (462620 at the target, 61882 at a place) from three, Elemental Blast at two.
+when knows(191634) and ready(191634) and in_combat and victim and not boss_near(191634) and not own_aura_up(191634) -> cast 191634
+when knows(114050) and ready(114050) and in_combat and victim and not boss_near(114050) and pack_stacked(8, 60) and not has_aura(1219480) and (has_aura(191634) or not knows(191634) or cd_remaining(191634) > 15000) -> cast 114050
+when knows(443454) and ready(443454) and in_combat and victim and not boss_near(443454) and not own_aura_up(443454) -> cast 443454
+# Two and more targets. Earthquake (462620 at the target, 61882 at a place) from three, Elemental Blast at two; in an encounter, where the boss
+# is worth more than the creatures round him, Elemental Blast up to four.
 # Earthquake is aimed at the enemy with the most others in its 8 yd, whichever the shaman's target is (an escorted caster, a creature on its
 # way in); while the tank draws a gather, and in an encounter, it stays on the target.
 when knows(462620) and ready(462620) and in_combat and affordable(462620) and pull_gather != 1 and not encounter_in_progress and enemy_cluster_count(8, 37) >= 5 -> cast 462620 enemy_cluster(8, 37)
-when knows(462620) and ready(462620) and in_combat and affordable(462620) and target_enemies_within(10) >= 3 -> cast 462620
-when knows(61882) and ready(61882) and in_combat and affordable(61882) and target_enemies_within(10) >= 3 -> cast 61882
-when knows(117014) and ready(117014) and in_combat and affordable(117014) and target_enemies_within(10) >= 2 and (target_enemies_within(10) == 2 or (not knows(462620) and not knows(61882))) -> cast 117014
+when knows(462620) and ready(462620) and in_combat and affordable(462620) and target_enemies_within(10) >= 3 and (not encounter_in_progress or not knows(117014) or target_enemies_within(10) >= 5) -> cast 462620
+when knows(61882) and ready(61882) and in_combat and affordable(61882) and target_enemies_within(10) >= 3 and (not encounter_in_progress or not knows(117014) or target_enemies_within(10) >= 5) -> cast 61882
+when knows(117014) and ready(117014) and in_combat and affordable(117014) and target_enemies_within(10) >= 2 and (target_enemies_within(10) == 2 or (encounter_in_progress and target_enemies_within(10) < 5) or (not knows(462620) and not knows(61882))) -> cast 117014
 # Purging Flames' Lava Burst strikes every enemy with the shaman's Flame Shock: with Lava Surge, or before the next Voltaic Blaze renews the buff.
 when knows(51505) and ready(51505) and in_combat and target_enemies_within(10) >= 2 and has_aura(1259491) and (has_aura(77762) or cd_remaining(470057) < 2000) -> cast 51505
 # Voltaic Blaze on cooldown with Purging Flames 1259471, on a running-out Flame Shock without.

@@ -198,10 +198,10 @@ namespace BotDefensiveValue
     std::optional<Choice> Choose(Facts const& facts, Outlook const& outlook, std::vector<Effect> const& options, Track const& track, Verdict* verdict = nullptr,
         Ahead const& ahead = { });
 
-    /// Whether a member stands in \a stance, which costs it damage of its own for as long as it stands and can be changed again after \a changeMs: for the
-    /// heavy blow of `BLOW_PCT` that asks for a defensive, and in danger (\a endangered) for all that makes one worth a press. It goes on before that
-    /// lands, and one that is \a worn is left only when none begins before the change back is over. What \a outlook expects under a worn stance is
-    /// smaller by its share already.
+    /// Whether a member stands in \a stance, which costs it damage of its own for as long as it stands and can be changed again after \a changeMs: for
+    /// hits that go on and take `BLOW_PCT` within `BLOW_MS`, none of them more than half of it, and in danger (\a endangered) for all that makes one
+    /// worth a press. A single blow that leaves the member out of danger is the healing's to answer. It goes on before that lands, and one that is
+    /// \a worn is left only when none begins before the change back is over. What \a outlook expects under a worn stance is smaller by its share already.
     bool WearsStance(Outlook const& outlook, Effect const& stance, bool worn, bool endangered, uint32 changeMs);
 
     /// A defensive that keeps its caster's health and gives it back at the second press takes a blow off whole, and nothing of what comes after it:

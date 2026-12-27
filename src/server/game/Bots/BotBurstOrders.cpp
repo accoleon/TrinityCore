@@ -400,14 +400,20 @@ namespace
         }
     }
 
-    double StartsInSec(BotBurstOrders::PartyState const& party, BotBurstOrders::Track const& track, std::size_t window, uint32 now)
+    /// The seconds until the anchor of \a window happens; negative: not known, or behind the party.
+    double AnchorsInSec(BotBurstOrders::PartyState const& party, BotBurstOrders::Track const& track, std::size_t window, uint32 now)
     {
         auto const it = track.AnchorInSec.find(uint32(window));
         double const inSec = it == track.AnchorInSec.end() ? -1.0
             : std::max(0.0, it->second - getMSTimeDiff(party.ProjectedMs, now) / 1000.0);
         BotBurstPlan::Window const& of = track.Plan->Windows[window];
         double const carriedInSec = of.At == BotBurstPlan::Anchor::Boss && of.AnchorId == party.CarriedBoss ? party.CarriedInSec : -1.0;
-        return BotBurstPlan::StartsInSec(of, track.Progress[window], BotBurstPlan::BossInSec(inSec, carriedInSec), now);
+        return BotBurstPlan::BossInSec(inSec, carriedInSec);
+    }
+
+    double StartsInSec(BotBurstOrders::PartyState const& party, BotBurstOrders::Track const& track, std::size_t window, uint32 now)
+    {
+        return BotBurstPlan::StartsInSec(track.Plan->Windows[window], track.Progress[window], AnchorsInSec(party, track, window, now), now);
     }
 
     /// Whether \a member is a damage dealer.
@@ -1236,6 +1242,27 @@ bool BotBurstOrders::KeptForSoak(Player const* bot, uint32 spell)
     return false;
 }
 
+bool BotBurstOrders::BossNear(Player const* bot, uint32 spell)
+{
+    BotControllerRef const controller = ControllerOf(bot);
+    PartyState const* const party = controller ? PartyOf(*controller, bot->GetGroup()->GetGUID(), Kind::Burst) : nullptr;
+    SpellInfo const* const info = party ? sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE) : nullptr;
+    InstanceScript const* const instance = info ? bot->GetInstanceScript() : nullptr;
+    if (!instance || instance->IsEncounterInProgress())
+        return false;
+    Track const& track = party->Of(Kind::Burst);
+    uint32 const now = getMSTime();
+    double const recoverySec = CooldownOf(track, bot, Action::Spell, spell).Sec;
+    for (std::size_t i = 0; i < track.Plan->Windows.size(); ++i)
+    {
+        BotBurstPlan::Progress const& progress = track.Progress[i];
+        if (track.Plan->Windows[i].At == BotBurstPlan::Anchor::Boss && progress.At == BotBurstPlan::Phase::Ahead && !progress.Again
+            && BotBurstPlan::KeptForBoss(AnchorsInSec(*party, track, i, now), recoverySec))
+            return true;
+    }
+    return false;
+}
+
 std::optional<bool> BotBurstOrders::GuardNames(Player const* bot, uint32 spell)
 {
     BotControllerRef const controller = ControllerOf(bot);
@@ -1294,6 +1321,28 @@ uint32 BotBurstOrders::PlannedId(Player const* bot, uint32 spell, uint32 cast)
     return !PlansPress(plan, spec, Action::Spell, spell) && PlansPress(plan, spec, Action::Spell, cast) ? cast : spell;
 }
 
+namespace
+{
+    /// The windows ahead of \a bot's party that name a damage potion for the bot's specialization.
+    uint32 PotionWindowsAhead(BotInstanceController& controller, Player const* bot)
+    {
+        BotBurstOrders::PartyState const* const party = PartyOf(controller, bot->GetGroup()->GetGUID(), Kind::Burst);
+        if (!party)
+            return 0;
+        BotBurstOrders::Track const& track = party->Of(Kind::Burst);
+        uint32 const spec = SpecOf(bot);
+        uint32 ahead = 0;
+        for (std::size_t i = 0; i < track.Plan->Windows.size(); ++i)
+        {
+            std::vector<BotBurstPlan::Step> const& steps = track.Plan->Windows[i].Steps;
+            if (track.Progress[i].At == BotBurstPlan::Phase::Ahead && !track.Progress[i].Again && track.AnchorInSec.count(uint32(i))
+                && std::any_of(steps.begin(), steps.end(), [&](BotBurstPlan::Step const& step) { return step.Spec == spec && step.What == Action::DamagePotion; }))
+                ++ahead;
+        }
+        return ahead;
+    }
+}
+
 std::optional<bool> BotBurstOrders::Holds(Player const* bot, Action what, uint32 spell)
 {
     BotControllerRef const controller = ControllerOf(bot);
@@ -1311,6 +1360,8 @@ std::optional<bool> BotBurstOrders::Holds(Player const* bot, Action what, uint32
     if (kept && BotBurstPlan::BurstBegun(what, spell, bot->HasAura(AURA_SHADOW_BLADES), bot->HasAura(AURA_GOREMAWS_BITE), bot->HasAura(AURA_SHADOW_DANCE),
         *keptMs, CONFIG.EarlyMs))
         return false;
+    if (!kept && what == Action::DamagePotion)
+        return BotBurstPlan::KeepsPotions(BotConsumables::Count(bot, BotConsumables::Category::DamagePotion), PotionWindowsAhead(*controller, bot));
     return kept;
 }
 

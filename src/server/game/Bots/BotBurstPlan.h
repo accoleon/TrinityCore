@@ -287,6 +287,16 @@ namespace BotBurstPlan
     /// begins in \a bossInSec (negative: not known, or behind the party), before the immunity is back from a use now (\a recoverySec).
     constexpr bool KeptForCircle(bool fought, double bossInSec, double recoverySec) { return fought || (bossInSec >= 0.0 && bossInSec < recoverySec); }
 
+    /// Whether a cooldown that goes out whenever it is ready waits for a boss whose fight begins in \a bossInSec (negative: not known, or behind the
+    /// party): the guides delay one by up to 15 percent of its recovery for a fight that is worth more. It opens the boss fight then, with the
+    /// raid haste, in place of the end of the pack before it.
+    constexpr double BOSS_WAIT_SHARE = 0.15;
+    constexpr bool KeptForBoss(double bossInSec, double recoverySec) { return bossInSec >= 0.0 && bossInSec <= recoverySec * BOSS_WAIT_SHARE; }
+
+    /// Whether a member that carries \a carried damage potions keeps them all for the \a ahead windows of its plan that still name one: a potion
+    /// drunk between two windows would be missing at the last.
+    constexpr bool KeepsPotions(uint32 carried, uint32 ahead) { return ahead && carried <= ahead; }
+
     /// Whether the fight now is safe without a cooldown it could still spend, before a gather of \a ahead creatures: at most half as many still \a fighting, or a
     /// gather whose projection, made without a hold, \a passes. The projection is made as a gather begins and says nothing of its last creatures.
     constexpr bool SafeWithout(std::size_t fighting, std::size_t ahead, bool passes) { return fighting * 2 <= ahead || passes; }
@@ -325,8 +335,8 @@ namespace BotBurstPlan
                 return what == Action::Trinket || what == Action::DamagePotion || (what == Action::Spell && (spell == 191634 || spell == 443454 || spell == 114050));
             case 71:    // Arms: Colossus Smash, Avatar, Bladestorm
                 return what == Action::Spell && (spell == 167105 || spell == 107574 || spell == 227847);
-            case 250:   // Blood: Dancing Rune Weapon, Raise Dead
-                return what == Action::Spell && (spell == 49028 || spell == 46585);
+            case 250:   // Blood: Dancing Rune Weapon, Raise Dead, and the trinket that goes with Dancing Rune Weapon
+                return what == Action::Trinket || (what == Action::Spell && (spell == 49028 || spell == 46585));
             default:
                 return false;
         }
