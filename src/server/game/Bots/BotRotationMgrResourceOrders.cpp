@@ -16,12 +16,13 @@
  */
 
 #include "BotBurstOrders.h"
-#include "BotRoutePhase.h"
+#include "BotPerf.h"
 #include "BotRotationMgr.h"
 #include "BotAfterTankOrders.h"
 #include "BotConfig.h"
 #include "BotConsumables.h"
 #include "BotDungeonMgr.h"
+#include "BotRoutePhase.h"
 #include "BotAI.h"
 #include "BotEventLog.h"
 #include "BotExternalPlanner.h"
@@ -654,6 +655,7 @@ std::string BotRotationMgr::DefensivesReadyJson(Player* member) const
 
 void BotRotationMgr::PlanDefensiveOrders(BotInstanceController& controller, Map* map)
 {
+    BotPerf::Scope const perf(BotPerf::Id::ControllerPlanDefensive);
     BotDefensivePlan::Lane lane = controller.DefensiveLane();
     BotDefensivePlan::Config const config;
     uint32 const now = GameTime::GetGameTimeMS();
