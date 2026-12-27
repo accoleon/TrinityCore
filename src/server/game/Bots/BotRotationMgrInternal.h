@@ -467,6 +467,9 @@ namespace BotRotationDetail
     /// hurts the party, 4 damage, 5 the rest.
     int OpenCastKickDanger(SpellInfo const* info, bool channel, std::string& reason);
     bool IsCastBarSource(BotTimeline::Entry const& entry);
+    /// The heaviest hit within \a withinMs that a boss's script is more likely than not to draw \a member for (`BotCooldownBoard::DrawnWindows`), at its
+    /// hardest roll and after the reductions that stand, in percent of the member's maximum health.
+    float DrawnAheadPct(Player const* member, uint32 withinMs);
 
     /// One enemy periodic damage aura effect on a member: a damage, percent damage or leech aura, or one whose tick casts a spell that
     /// deals a hit (`PeriodicTickHit`; its tick is that spell's hit by the aura's caster). \a Amount is one tick on the member

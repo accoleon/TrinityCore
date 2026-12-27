@@ -2535,6 +2535,29 @@ Player* BotRotationMgr::ReflectorOf(Spell const* cast)
     return BotRotationDetail::ReadyInMs(member, sSpellMgr->AssertSpellInfo(SpellReflection, DIFFICULTY_NONE)) == 0 ? member : nullptr;
 }
 
+float BotRotationDetail::DrawnAheadPct(Player const* member, uint32 withinMs)
+{
+    Group const* const group = member->GetGroup();
+    BotControllerRef const controller = group ? BotControllerRef::OfObject(member) : BotControllerRef();
+    if (!controller || sBotLfgMgr->IsPartyTank(member))
+        return 0.0f;
+    auto const windows = controller->CooldownBoard().DrawnWindows.find(group->GetGUID());
+    if (windows == controller->CooldownBoard().DrawnWindows.end())
+        return 0.0f;
+    uint32 const now = GameTime::GetGameTimeMS();
+    float heaviest = 0.0f;
+    for (BotCooldownBoard::ThrowWindow const& window : windows->second)
+    {
+        int64 const inMs = BotCooldownPlan::Diff(window.Burst.StartMs, now);
+        Unit const* const caster = ObjectAccessor::GetUnit(*member, window.Caster);
+        SpellInfo const* const hit = sSpellMgr->GetSpellInfo(window.HitSpell, DIFFICULTY_NONE);
+        if (inMs < 0 || inMs > int64(withinMs) || window.Burst.Chance < 0.5f || !caster || !hit)
+            continue;
+        heaviest = std::max(heaviest, window.Unreduced * HardestRollShareOf(member, caster, hit) * WindowTakenShare(member, caster, window.HitSpell, window.Burst.StartMs, 0, now));
+    }
+    return heaviest * 100.0f / float(std::max<uint64>(1, member->GetMaxHealth()));
+}
+
 bool BotRotationMgr::Reflectable(Player* bot, uint32 withinMs) const
 {
     // Every spell counts by its chance to be aimed at the bot: a cast bar's target is known, a throw is drawn among several members.

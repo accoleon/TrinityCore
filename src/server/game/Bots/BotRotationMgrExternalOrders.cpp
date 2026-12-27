@@ -424,10 +424,12 @@ namespace
         return leavesPct && *leavesPct < floorPct;
     }
 
-    /// The health \a caster is left with by all that is expected at it over that stretch, at \a projectedPct at most.
-    float LeftAheadPct(Player const* caster, float projectedPct)
+    /// The health \a caster is left with by all that is expected at it over that stretch, at \a projectedPct at most, and by the boss's hit it is
+    /// likely drawn for while the redirect \a info stands.
+    float LeftAheadPct(Player const* caster, SpellInfo const* info, float projectedPct)
     {
-        return std::min(projectedPct, caster->GetHealthPct() - BotDefensiveOrders::AheadPctOf(caster, BotDefensiveValue::WEIGHED_MS));
+        return std::min({ projectedPct, caster->GetHealthPct() - BotDefensiveOrders::AheadPctOf(caster, BotDefensiveValue::WEIGHED_MS),
+            caster->GetHealthPct() - BotRotationDetail::DrawnAheadPct(caster, uint32(std::max<int32>(0, info->GetDuration()))) });
     }
 }
 
@@ -442,7 +444,7 @@ bool BotRotationMgr::RedirectFells(Player* caster, Player const* member, SpellIn
     if (caster->IsImmunedToDamage(SPELL_SCHOOL_MASK_ALL))
         return false;
     BotTimeline::View const own = TimelineViewOf(caster);
-    float const ownPct = LeftAheadPct(caster, own.Present ? own.StayingLowestPct : caster->GetHealthPct());
+    float const ownPct = LeftAheadPct(caster, info, own.Present ? own.StayingLowestPct : caster->GetHealthPct());
     float const handedPct = std::max(HandedAheadPct(caster, member, info), std::max(0.0f, savedPct) * float(member->GetMaxHealth()) / float(std::max<uint64>(1, caster->GetMaxHealth())));
     return BotExternalPlan::CasterFalls(caster->GetHealthPct(), ownPct, handedPct, endPct, floorPct.value_or(float(sBotTimeline->DeadlyFloorPct())));
 }
@@ -462,7 +464,7 @@ bool BotRotationMgr::RedirectPressFells(Player* caster, Player* member, SpellInf
         return false;
     float const handedPct = std::max(HandedAheadPct(caster, member, info), std::max(0.0f, after.StayingLowestPct - view.StayingLowestPct) * float(member->GetMaxHealth())
         / float(std::max<uint64>(1, caster->GetMaxHealth())));
-    return BotExternalPlan::PressFells(caster->GetHealthPct(), LeftAheadPct(caster, own.StayingLowestPct), handedPct, RedirectEndPct(caster, info),
+    return BotExternalPlan::PressFells(caster->GetHealthPct(), LeftAheadPct(caster, info, own.StayingLowestPct), handedPct, RedirectEndPct(caster, info),
         float(sBotTimeline->DeadlyFloorPct()));
 }
 
