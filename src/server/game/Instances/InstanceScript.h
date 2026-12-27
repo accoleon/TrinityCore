@@ -277,6 +277,9 @@ class TC_GAME_API InstanceScript : public ZoneScript
         // The milliseconds until the instance's script makes \a boss attackable, for the bot framework's pre-pull countdown;
         // 0 when it is attackable or the script knows no moment.
         virtual uint32 GetBotBossAttackableInMs(Creature const* /*boss*/) const { return 0; }
+        // The milliseconds until \a creature's script summons creatures into its fight, for the bot framework; below 0 when it summons none or
+        // no moment is known.
+        virtual int32 GetBotNextSummonInMs(Creature const* /*creature*/) const { return -1; }
         // The doors that shut while the encounter \a id is in progress.
         GuidSet const* GetDoorsShutInProgress(uint32 id) const { return id < bosses.size() ? &bosses[id].door[static_cast<uint8>(EncounterDoorBehavior::OpenWhenNotInProgress)] : nullptr; }
         void UpdateCombatResurrection(uint32 diff);

@@ -24,6 +24,7 @@
 #include "BotHealerReach.h"
 #include "BotPaceRules.h"
 #include "BotPassageOrders.h"
+#include "BotPassageRules.h"
 #include "BotPullApproachOrders.h"
 #include "BotPullChainOrders.h"
 #include "BotPullChainRules.h"
@@ -526,6 +527,106 @@ bool BotAI::UsePaceAbility(Player* bot, uint32 spell, float x, float y, float z)
     return ai && !BotPassageOrders::CastUncovers(bot) && ai->UseWalkAbility(x, y, z, "travel", false, nullptr, spell) != 0;
 }
 
+namespace
+{
+    /// The milliseconds until \a bot has \a row again: its cooldown, or the next charge with none banked.
+    uint32 WalkAbilityWaitMs(Player* bot, WalkAbility const& row)
+    {
+        uint32 const cast = WalkAbilityCastSpell(bot, row);
+        SpellInfo const* const info = cast ? sSpellMgr->GetSpellInfo(cast, bot->GetMap()->GetDifficultyID()) : nullptr;
+        if (!info)
+            return std::numeric_limits<uint32>::max();
+        int64 leftMs = duration_cast<Milliseconds>(bot->GetSpellHistory()->GetRemainingCooldown(info)).count();
+        if (!bot->GetSpellHistory()->HasCharge(info->ChargeCategoryId))
+            leftMs = std::max<int64>(leftMs, bot->GetSpellHistory()->GetChargeRecoveryRemaining(info->ChargeCategoryId));
+        return uint32(std::clamp<int64>(leftMs, 0, std::numeric_limits<uint32>::max()));
+    }
+
+    /// Whether \a row is a speed ability (\a leap: a leap) a passage counts on and \a bot has it, ready within \a withinMs.
+    bool PassageRow(Player* bot, WalkAbility const& row, bool leap, uint32 withinMs = 0)
+    {
+        if (row.Kind != (leap ? WalkAbilityKind::PointLeap : WalkAbilityKind::SelfSpeed) || row.Use == WalkUse::Urgent
+            || (row.Forms && !(row.Forms & (uint64(1) << bot->GetShapeshiftForm()))))
+            return false;
+        return WalkAbilityReady(bot, row) || (withinMs && bot->HasSpell(row.Spell) && (!row.NeedsSpell || bot->HasSpell(row.NeedsSpell))
+            && WalkAbilityWaitMs(bot, row) <= withinMs);
+    }
+
+    /// The spell that carries the row's speed: Divine Steed casts another one on the paladin.
+    SpellInfo const* PassageSpell(Player* bot, WalkAbility const& row)
+    {
+        constexpr uint32 SPELL_DIVINE_STEED = 190784, SPELL_DIVINE_STEED_SPEED = 221883;
+        uint32 const spell = WalkAbilityCastSpell(bot, row);
+        return sSpellMgr->GetSpellInfo(spell == SPELL_DIVINE_STEED ? SPELL_DIVINE_STEED_SPEED : spell, bot->GetMap()->GetDifficultyID());
+    }
+}
+
+bool BotAI::UsePassageAbility(Player* bot, bool leap, float minSec, float x, float y, float z)
+{
+    BotAI* const ai = bot ? dynamic_cast<BotAI*>(bot->GetAI()) : nullptr;
+    if (!ai || (!leap && BotPaceOrders::EffectRate(bot) >= BotPaceRules::SPED_UP_RATE))
+        return false;
+    auto const lasts = [&](WalkAbility const& row)
+    {
+        SpellInfo const* const info = PassageSpell(bot, row);
+        return info && (info->CalcDuration(bot) < 0 || info->CalcDuration(bot) / 1000.0f >= minSec);
+    };
+    for (WalkAbility const& row : WalkAbilities)
+        if (PassageRow(bot, row, leap) && (leap || lasts(row)) && ai->UseWalkAbility(x, y, z, "passage", false, nullptr, row.Spell))
+            return true;
+    return false;
+}
+
+std::vector<uint32> BotAI::PassageWaits(Player* bot)
+{
+    std::vector<uint32> waits;
+    for (WalkAbility const& row : WalkAbilities)
+        for (bool const leap : { false, true })
+            if (!PassageRow(bot, row, leap) && PassageRow(bot, row, leap, std::numeric_limits<uint32>::max()))
+                waits.push_back(WalkAbilityWaitMs(bot, row));
+    return waits;
+}
+
+std::pair<float, float> BotAI::PassageAllySpeed(Player* bot, uint32 withinMs)
+{
+    constexpr uint32 SPELL_DEATHS_ADVANCE = 48265, SPELL_VAMPIRIC_SPEED = 434028, SPELL_VAMPIRIC_SPEED_ALLIES = 434029;
+    if (!bot->HasSpell(SPELL_VAMPIRIC_SPEED) || std::none_of(std::begin(WalkAbilities), std::end(WalkAbilities), [&](WalkAbility const& row)
+        { return row.Spell == SPELL_DEATHS_ADVANCE && PassageRow(bot, row, false, withinMs); }))
+        return { 0.0f, 0.0f };
+    SpellInfo const* const info = sSpellMgr->GetSpellInfo(SPELL_VAMPIRIC_SPEED_ALLIES, bot->GetMap()->GetDifficultyID());
+    if (!info)
+        return { 0.0f, 0.0f };
+    float share = 0.0f;
+    for (SpellEffectInfo const& effect : info->GetEffects())
+        if (effect.IsAura(SPELL_AURA_MOD_INCREASE_SPEED))
+            share = std::max(share, float(effect.CalcValue(bot)) / 100.0f);
+    return { share, std::max(0, info->CalcDuration(bot)) / 1000.0f };
+}
+
+BotPassageRules::Gain BotAI::PassageGain(Player* bot, uint32 withinMs)
+{
+    BotPassageRules::Gain gain;
+    for (WalkAbility const& row : WalkAbilities)
+    {
+        if (PassageRow(bot, row, true, withinMs))
+            gain.LeapYd = std::max(gain.LeapYd, row.RangeYd * 0.9f);
+        if (!PassageRow(bot, row, false, withinMs))
+            continue;
+        SpellInfo const* const info = PassageSpell(bot, row);
+        if (!info)
+            continue;
+        float share = 0.0f;
+        for (SpellEffectInfo const& effect : info->GetEffects())
+            if (effect.IsAura(SPELL_AURA_MOD_INCREASE_SPEED) || effect.IsAura(SPELL_AURA_MOD_SPEED_ALWAYS))
+                share = std::max(share, float(effect.CalcValue(bot)) / 100.0f);
+        if (int32 const lasts = info->CalcDuration(bot); lasts > 0)
+            gain.SpeedSec = std::max(gain.SpeedSec, lasts / 1000.0f * share);
+        else if (lasts < 0)
+            gain.Rate = std::max(gain.Rate, 1.0f + share);
+    }
+    return gain;
+}
+
 bool BotAI::BeyondHealer(Player* bot, float x, float y)
 {
     Group const* const group = bot->GetGroup();
@@ -684,6 +785,13 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
     }
     if (_walkAbilityMs && getMSTimeDiff(_walkAbilityMs, now) < WalkAbilityRetryMs)
         return 0;
+    // On a passage, from the walk to its start on, only its own casts are made: the way under a concealment takes them all.
+    bool const passage = !strcmp(why, "passage");
+    if (!passage && BotPassageOrders::HoldsBot(me))
+    {
+        NoteWalkGate("passage");
+        return 0;
+    }
     // A victim off its floor is not jumped to: one that hovers or stands perched over the floor under it (the bot would
     // land in the air beside it). A charge or teleport to a victim standing on a floor lands on that floor; a dash or leap
     // toward a victim on another level (a ledge above or below) has its landing checked (floor, sight, a walk about as long
@@ -958,7 +1066,7 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
                 refused = "strike";
             else if (row.Kind == WalkAbilityKind::PointLeap && BotHazard::ChargeMeetsTouch(me, lx, ly))
                 refused = "touch";
-            else if (BotWayOrders::Wakes(me, lx, ly, lz))
+            else if (!passage && BotWayOrders::Wakes(me, lx, ly, lz))   // a passage leaps outside every reach of its creatures
                 refused = "wakes_unpulled";
             else if (!tank && !LeapStrikeAllowed(me, row.Spell, lx, ly, lz))
                 refused = "strikes_unheld";

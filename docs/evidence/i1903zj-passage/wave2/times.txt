@@ -1,0 +1,20 @@
+ag up=(42.9, 5) first=167.9 n=8 last=263.2 nanea=269.1 nal=389.4 deaths=[295.0]
+ad up=(37.5, 1) first=62.8 n=8 last=142.1 nanea=159.7 nal=297.1 deaths=[]
+af up=(38.2, 1) first=63.5 n=8 last=145.5 nanea=160.4 nal=292.2 deaths=[]
+ae up=(38.4, 1) first=63.8 n=8 last=147.0 nanea=164.6 nal=305.4 deaths=[]
+aa up=(37.4, 1) first=62.7 n=8 last=144.0 nanea=162.6 nal=321.7 deaths=[]
+ab up=(37.5, 1) first=62.9 n=8 last=140.2 nanea=159.6 nal=295.2 deaths=[]
+ai up=(37.9, 1) first=108.5 n=8 last=189.4 nanea=206.1 nal=350.5 deaths=[]
+al up=(44.1, 1) first=69.5 n=8 last=148.4 nanea=165.3 nal=306.9 deaths=[297.4]
+an up=(38.9, 1) first=64.2 n=8 last=146.8 nanea=162.1 nal=289.8 deaths=[]
+ak up=(44.1, 1) first=73.7 n=8 last=155.4 nanea=171.3 nal=310.8 deaths=[]
+am up=(38.4, 1) first=63.8 n=8 last=137.6 nanea=154.6 nal=284.0 deaths=[]
+ac up=(36.5, 1) first=61.8 n=8 last=141.0 nanea=156.7 nal=285.9 deaths=[]
+ah up=(37.9, 1) first=63.3 n=8 last=150.0 nanea=167.1 nal=310.0 deaths=[]
+aj up=(38.3, 1) first=63.7 n=8 last=149.8 nanea=167.5 nal=285.6 deaths=[]
+first 14 (63.75, 61.8, 167.9)
+last 14 (146.9, 137.6, 263.2)
+nanea 14 (163.6, 154.6, 269.1)
+nal 14 (301.25, 284.0, 389.4)
+first-last 81.5
+deaths 2 in 14

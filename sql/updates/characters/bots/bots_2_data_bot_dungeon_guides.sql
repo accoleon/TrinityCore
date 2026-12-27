@@ -75,7 +75,7 @@ SET @s := IF(@c = 0, 'ALTER TABLE `bot_dungeon_pull_chain` ADD COLUMN `route` IN
 PREPARE stmt FROM @s;
 EXECUTE stmt;
 DEALLOCATE PREPARE stmt;
--- Den of Nalorakk (instance map 2825): dungeon_guides/den-of-nalorakk.guide sha256 1d01d7ed2c5d3a941a1d6a6f1634ef610cce50a077819b59d3a2db516079a79c
+-- Den of Nalorakk (instance map 2825): dungeon_guides/den-of-nalorakk.guide sha256 7e730ba7081fa48fc5a907ab0c0a92a417afb72c79f8eba4abf83090a1a87bee
 DELETE FROM bot_guide_step_path WHERE step_id >= 1002825000 AND step_id < 1002826000;
 DELETE FROM bot_guide_step WHERE id >= 1002825000 AND id < 1002826000;
 DELETE FROM bot_dungeon_guide WHERE instance_map = 2825;
@@ -275,7 +275,6 @@ INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUE
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,14370,2,4895.4,-4858,-55,'','the log''s tank stands at (4895, -4858) from 1218 to 1303 s; first hit 1217 s');
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,15330,2,4747,-4882.4,-27.8,'','the log''s tank stands at (4747, -4882) from 1131 to 1192 s; first hit 1125 s');
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,15350,2,4815.7,-4867.9,-55.5,'','the log''s tank stands at (4816, -4868) from 1201 to 1250 s; first hit 1199 s');
-INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,16360,2,0,0,0,'','the log''s party leaves the packs alive; they stand on the way');
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,16380,2,4872,-4857.5,-54.2,'','the log''s tank stands at (4872, -4857) from 1100 to 1155 s; first hit 1097 s');
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,16410,1,4999.5,-4826,-23.3,'','the logs'' tanks run the carried pack round by the north edge, 52 yd inside the Vine Door');
 INSERT INTO bot_dungeon_lust (map_id,difficulty_id,route,pull,comment) VALUES (2825,8,0,7,'Spirit of Hunger: the reference Bloodlust at 34.3 s');
@@ -1886,11 +1885,6 @@ INSERT INTO `bot_dungeon_pull_chain` (`map_id`, `route`, `chain`, `ordinal`, `sp
 (2825, 15, 15350, 7, 12197005, 245190),
 (2825, 15, 15350, 8, 12197006, 245143),
 (2825, 15, 15350, 9, 12197007, 245143),
-(2825, 16, 16360, 0, 11000483, 245146),
-(2825, 16, 16360, 1, 11000642, 245143),
-(2825, 16, 16360, 2, 11000643, 245190),
-(2825, 16, 16360, 3, 11000644, 245143),
-(2825, 16, 16360, 4, 11000645, 245145),
 (2825, 16, 16380, 0, 11000470, 245139),
 (2825, 16, 16380, 1, 12197004, 245145),
 (2825, 16, 16380, 2, 12197005, 245190),

@@ -41,6 +41,7 @@
 #include "SpellAuraEffects.h"
 #include "SpellHistory.h"
 #include "SpellInfo.h"
+#include "SpellMgr.h"
 #include "SpellScript.h"
 #include "StringFormat.h"
 #include "TemporarySummon.h"
@@ -56,6 +57,8 @@
 #include <algorithm>
 #include <any>
 #include <array>
+#include <deque>
+#include <limits>
 #include <optional>
 #include <span>
 #include <unordered_map>
@@ -500,6 +503,8 @@ struct npc_den_of_nalorakk_loa_speaker_nanea : public ScriptedAI
         _nextTryMs = _engagedAt;
         _earthquakeDueMs = _engagedAt + 6000;
         _totemDueMs = _engagedAt + 13400;
+        _healths.clear();
+        _falls = false;
         TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: Loa Speaker Nanea {} engaged, trial abilities scheduled", me->GetGUID().ToString());
     }
 
@@ -554,6 +559,20 @@ struct npc_den_of_nalorakk_loa_speaker_nanea : public ScriptedAI
         _events.ScheduleEvent(EVENT_NANEA_RECOVER, 10500ms);
     }
 
+    uint32 GetData(uint32 id) const override
+    {
+        if (!_engagedAt || _beaten || !me->IsEngaged())
+            return 0;
+        if (id == DATA_NANEA_BEATEN_IN_MS)
+            return _falls ? std::clamp<uint32>(BeatenInMs(), 1, FALLS_MS) : 0;
+        if (id != DATA_NANEA_TOTEMS_IN_MS)
+            return 0;
+        if (Spell const* const spell = me->GetCurrentSpell(CURRENT_GENERIC_SPELL); spell && spell->GetSpellInfo()->Id == SPELL_NANEA_VOLATILE_TOTEM)
+            return uint32(std::max(spell->GetTimer(), 1));
+        SpellInfo const* const totem = sSpellMgr->GetSpellInfo(SPELL_NANEA_VOLATILE_TOTEM, me->GetMap()->GetDifficultyID());
+        return uint32(std::max<int32>(int32(_totemDueMs - GameTime::GetGameTimeMS()), 1)) + (totem ? totem->CalcCastTime() : 0);
+    }
+
     void UpdateAI(uint32 diff) override
     {
         _events.Update(diff);
@@ -568,6 +587,13 @@ struct npc_den_of_nalorakk_loa_speaker_nanea : public ScriptedAI
             return;
 
         uint32 const now = GameTime::GetGameTimeMS();
+        if (_healths.empty() || now - _healths.back().first >= HEALTH_SAMPLE_MS)
+        {
+            _healths.emplace_back(now, me->GetHealth());
+            while (now - _healths.front().first > HEALTH_WINDOW_MS)
+                _healths.pop_front();
+            _falls = _falls || BeatenInMs() <= FALLS_MS;
+        }
         bool const looks = now >= _nextTryMs;
         if (looks)
             _nextTryMs = DenOfNalorakkRecast::NextTry(_lastBeginMs, now);
@@ -644,8 +670,25 @@ struct npc_den_of_nalorakk_loa_speaker_nanea : public ScriptedAI
     }
 
 private:
+    // Her health is read this often and over this long. Her defeat is near once she has this long at the damage she takes; it stays near when that
+    // falls off.
+    static constexpr uint32 HEALTH_SAMPLE_MS = 500;
+    static constexpr uint32 HEALTH_WINDOW_MS = 5000;
+    static constexpr uint32 FALLS_MS = 5000;
+
+    /// The milliseconds to her defeat at the damage of the last HEALTH_WINDOW_MS; the most there are while that is not known.
+    uint32 BeatenInMs() const
+    {
+        uint32 const overMs = _healths.empty() ? 0 : _healths.back().first - _healths.front().first;
+        if (overMs + 2 * HEALTH_SAMPLE_MS < HEALTH_WINDOW_MS || _healths.back().second >= _healths.front().second)
+            return std::numeric_limits<uint32>::max();
+        return uint32(std::min(double(me->GetHealth()) * overMs / double(_healths.front().second - _healths.back().second), 1.0e9));
+    }
+
     EventMap _events;
     SummonList summons;
+    std::deque<std::pair<uint32, uint64>> _healths;     // game time ms, her health then
+    bool _falls = false;
     GuidVector _earthquakeTargets;      // of the last Earthquake begun
     uint32 _engagedAt = 0;
     uint32 _lastBeginMs = 0;

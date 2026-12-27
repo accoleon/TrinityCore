@@ -33,6 +33,7 @@
 #include <memory>
 #include "PlayerAI.h"
 
+namespace BotPassageRules { struct Gain; }
 class BotInstanceController;
 #include <memory>
 #include <string>
@@ -1231,6 +1232,15 @@ public:
     static bool UsePullWalkAbility(Player* bot, Unit* target);
     /// \a bot spends the movement ability \a spell on its walk to the point between two pulls (`BotPaceOrders`). True when it was cast.
     static bool UsePaceAbility(Player* bot, uint32 spell, float x, float y, float z);
+    /// \a bot's walk past creatures its party does not fight (`BotPassageOrders`), toward (\a x, \a y, \a z): it casts a ready speed ability of its
+    /// own that lasts \a minSec seconds or without an end, or with \a leap a ready leap. True once one is cast.
+    static bool UsePassageAbility(Player* bot, bool leap, float minSec, float x, float y, float z);
+    /// What \a bot's ready abilities give it on such a walk.
+    static BotPassageRules::Gain PassageGain(Player* bot, uint32 withinMs = 0);
+    /// The milliseconds until each of those abilities is ready again, of those on cooldown.
+    static std::vector<uint32> PassageWaits(Player* bot);
+    /// The speed one of those abilities of \a bot gives its allies too, ready within \a withinMs: its share and seconds, 0 with none.
+    static std::pair<float, float> PassageAllySpeed(Player* bot, uint32 withinMs);
     /// Whether \a spell is a movement ability a walk to a point can spend, a \a jump (dash, teleport, leap) or a \a group speed.
     static bool PaceAbilityKind(uint32 spell, bool& jump, bool& group);
     /// The party tank's walk of a chained gather to \a x, \a y, \a z ahead of the creatures it drew: its speed and dash

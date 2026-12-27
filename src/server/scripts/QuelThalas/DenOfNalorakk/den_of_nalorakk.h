@@ -125,6 +125,10 @@ enum DenOfNalorakkMisc
     ACTION_NANEA_START_TRIAL       = 1,
     ACTION_NALORAKK_TRIAL_PASSED   = 2,
 
+    // What Loa Speaker Nanea's script answers in her trial
+    DATA_NANEA_BEATEN_IN_MS        = 1,      // to her defeat at the damage she takes, once that is near; 0 before
+    DATA_NANEA_TOTEMS_IN_MS        = 2,      // to her next Volatile Totems
+
     DISPLAY_LOA_SPEAKER_NANEA      = 138584,
 
     // The Harsh Winds gauntlet in Enduring Winter (docs/reference/den-of-nalorakk-harsh-winds.md)

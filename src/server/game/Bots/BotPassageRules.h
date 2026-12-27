@@ -29,9 +29,11 @@
 /// creatures it does not fight, who may walk on and who waits, and how a passage ends.
 namespace BotPassageRules
 {
-    /// The means of a guide's passage: the way itself is clear of every creature (`Walk`), a member conceals the party (`Conceal`), or a
-    /// member holds one creature under a crowd control and the way is clear of the others (`Hold`). With none left the pack is pulled.
-    enum class Means : uint8 { Walk, Conceal, Hold };
+    /// The means of a guide's passage: the way itself is clear of every creature (`Walk`), a member conceals the party (`Conceal`), a
+    /// member holds one creature under a crowd control and the way is clear of the others (`Hold`), or a member lets one creature notice it
+    /// and drops out of its sight once the others are past, while the way is clear of the rest (`Lure`): a creature that fights notices nobody
+    /// else, and it goes back to its place. With none left the pack is pulled.
+    enum class Means : uint8 { Walk, Conceal, Hold, Lure };
     inline char const* MeansName(Means means)
     {
         switch (means)
@@ -39,6 +41,7 @@ namespace BotPassageRules
             case Means::Walk:    return "walk";
             case Means::Conceal: return "conceal";
             case Means::Hold:    return "hold";
+            case Means::Lure:    return "lure";
         }
         return "none";
     }
@@ -47,6 +50,30 @@ namespace BotPassageRules
     constexpr uint32 COOLDOWN_WAIT_MS = 20000;
     /// The concealment outlasts the walk by this.
     constexpr uint32 CONCEAL_RESERVE_MS = 2000;
+    /// The same where the walk's time counts each member's own speed and its speed abilities.
+    constexpr uint32 COVERED_RESERVE_MS = 500;
+    /// On such a walk a member waits only for the one that casts the concealment, this far ahead of it, and that one for the last member: the
+    /// concealment reaches 30 yd.
+    constexpr float COVER_AHEAD_YD = 14.0f;
+    /// A cast takes the concealment off its caster for up to half a second: on the walk one is made only this far before a reach, a sped-up
+    /// member's yards of that time with a margin, and a leap only over a stretch that is longer than its shortest.
+    constexpr float UNCOVERED_YD = 10.0f;
+    constexpr float LEAP_LEAST_YD = 15.0f;
+    /// A member whose concealment a cast took walks no nearer than this to the next creature's reach until it is covered again.
+    constexpr float UNCOVERED_STOP_YD = 3.0f;
+    /// A speed ability that lasts at least this long is cast before the concealment is laid, a shorter one on the way's open stretch.
+    constexpr float LONG_SPEED_SEC = 8.0f;
+    /// The member that lured a creature drops out of its sight when a cast of the creature that strikes more than its victim has this long left:
+    /// a tick of the controller and one of the member. Struck by it, the whole party is in the fight.
+    constexpr uint32 LURE_CAST_LEAD_MS = 300;
+    /// It is this much farther from the creature than the creature sees through what hides it: both move between the reading and the cast.
+    constexpr float HIDDEN_MARGIN_YD = 1.0f;
+    /// A lured creature that still fights this long after that saw the member all the same.
+    constexpr uint32 LURE_FAILS_MS = 500;
+    /// Of a party's speed that one member's cast gives before the concealment, this much is over before the walk begins.
+    constexpr float LAYS_SEC = 0.5f;
+    /// The seconds a leap over a stretch of the way takes.
+    constexpr float LEAP_SEC = 1.0f;
     /// A member this far ahead of the last one waits for it, so that the party stays inside the concealment's radius.
     constexpr float AHEAD_YD = 8.0f;
     /// The puller waits for the party at this distance from the way's first point or nearer; the members follow behind it and are near while
@@ -141,6 +168,107 @@ namespace BotPassageRules
     }
     inline float LengthOf(std::vector<Point> const& way) { return way.empty() ? 0.0f : YardsTo(way, way.size() - 1); }
 
+    /// Whether \a passed would notice a member at (\a x, \a y) that is not concealed.
+    inline bool NoticedAt(std::vector<Passed> const& passed, float x, float y)
+    {
+        return std::any_of(passed.begin(), passed.end(), [&](Passed const& creature) { return std::hypot(creature.X - x, creature.Y - y) < creature.Radius; });
+    }
+
+    /// What a way under a concealment asks of it. \a CoverYd: from the way's first point to where it leaves the reach of the last of the
+    /// passed; \a OpenYd: its longest stretch between two reaches, where a member may leap.
+    struct Cover
+    {
+        float CoverYd = 0.0f;
+        float OpenYd = 0.0f;
+    };
+    inline Cover CoverOf(std::vector<Point> const& way, std::vector<Passed> const& passed)
+    {
+        constexpr float STEP_YD = 0.5f;
+        Cover cover;
+        float yd = 0.0f, open = 0.0f;
+        for (std::size_t i = 1; i < way.size(); ++i)
+        {
+            float const leg = YardsTo(way, i) - YardsTo(way, i - 1);
+            uint32 const steps = std::max<uint32>(1, uint32(leg / STEP_YD));
+            for (uint32 n = 1; n <= steps; ++n)
+            {
+                float const at = float(n) / float(steps);
+                yd += leg / float(steps);
+                if (NoticedAt(passed, way[i - 1].X + (way[i].X - way[i - 1].X) * at, way[i - 1].Y + (way[i].Y - way[i - 1].Y) * at))
+                {
+                    // The stretch before the first reach is walked before anybody is near.
+                    if (cover.CoverYd > 0.0f)
+                        cover.OpenYd = std::max(cover.OpenYd, open);
+                    cover.CoverYd = yd;
+                    open = 0.0f;
+                }
+                else
+                    open += leg / float(steps);
+            }
+        }
+        return cover;
+    }
+
+    /// The clear stretch of a way before a member: where it ends, the point of the way the member walks to from there, and its yards.
+    struct Stretch
+    {
+        Point To;
+        std::size_t Next = 0;
+        float Yd = 0.0f;
+    };
+
+    /// How far a member at (\a x, \a y) on its walk to the point \a next may go along \a way unseen: to the last point, at most \a yd on, before a
+    /// reach of \a passed or a jump. It ends at (\a x, \a y) itself where the member is in a reach.
+    inline Stretch ClearAhead(std::vector<Point> const& way, std::size_t next, float x, float y, float z, std::vector<Passed> const& passed, float yd)
+    {
+        constexpr float STEP_YD = 1.0f;
+        Stretch clear{ { x, y, z }, next, 0.0f };
+        Point from = clear.To;
+        for (float before = 0.0f; next < way.size() && before < yd && !way[next].Jump; from = way[next++])
+        {
+            float const leg = std::sqrt((way[next].X - from.X) * (way[next].X - from.X) + (way[next].Y - from.Y) * (way[next].Y - from.Y)
+                + (way[next].Z - from.Z) * (way[next].Z - from.Z));
+            for (float along = 0.0f; along <= std::min(leg, yd - before); along += STEP_YD)
+            {
+                float const share = leg > 0.0f ? along / leg : 0.0f;
+                Point const step{ from.X + (way[next].X - from.X) * share, from.Y + (way[next].Y - from.Y) * share, from.Z + (way[next].Z - from.Z) * share };
+                if (NoticedAt(passed, step.X, step.Y))
+                    return clear;
+                clear = { step, next, before + along };
+            }
+            before += leg;
+        }
+        return clear;
+    }
+
+    /// What a member's ready abilities give on such a walk: \a Rate times its speed from an ability without an end, \a SpeedSec seconds saved by
+    /// its best one that ends, and a leap of \a LeapYd yards.
+    struct Gain
+    {
+        float Rate = 1.0f;
+        float SpeedSec = 0.0f;
+        float LeapYd = 0.0f;
+    };
+
+    /// The milliseconds a member that runs \a speed yards a second takes for \a yd of a way with a ready speed ability that saves \a speedSec
+    /// seconds and a leap of \a leapYd yards over a stretch of \a openYd.
+    inline uint32 CoveredMs(float yd, float speed, float speedSec, float leapYd, float openYd)
+    {
+        float const leaps = std::min(leapYd, openYd) / speed - LEAP_SEC;
+        return uint32(std::max(0.0f, yd / speed - speedSec - std::max(0.0f, leaps)) * 1000.0f);
+    }
+
+    /// The seconds an ally's speed effect of \a share for \a sec seconds saves a member that runs \a rate times its speed anyway: of two such
+    /// effects the stronger one counts.
+    constexpr float AllySavesSec(float share, float sec, float rate) { return sec * (std::max(rate, 1.0f + share) / rate - 1.0f); }
+
+    /// Whether the member that lured a creature drops out of its sight now: the others are out of the reach of the creature's place and the
+    /// creature would not see the member (\a hidden), or its cast on more than its victim is about to end (\a castLeftMs, below 0: none runs).
+    constexpr bool DropsLure(bool othersPast, bool hidden, int32 castLeftMs)
+    {
+        return (othersPast && hidden) || (castLeftMs >= 0 && castLeftMs <= int32(LURE_CAST_LEAD_MS));
+    }
+
     /// The point of \a way at which a concealment is laid that lasts \a lastsMs: the first from which it outlasts the rest of the walk at \a speed,
     /// when the way up to there is clear of \a passed. The party walks to it uncovered. 0 (the start) when none is, too.
     inline std::size_t CoverFrom(std::vector<Point> const& way, std::vector<Passed> const& passed, float speed, uint32 lastsMs)
@@ -188,7 +316,13 @@ namespace BotPassageRules
     }
 
     /// Whether a member at \a own yards waits for the last one, at \a last.
-    inline bool WaitsForLast(float own, float last) { return own - last > AHEAD_YD; }
+    inline bool WaitsForLast(float own, float last, float aheadYd = AHEAD_YD) { return own - last > aheadYd; }
+
+    /// Whether a passage past \a spawns lies behind a party that has passed \a passed: it led past all of them.
+    inline bool LedPast(std::vector<uint64> const& passed, std::vector<uint64> const& spawns)
+    {
+        return std::all_of(spawns.begin(), spawns.end(), [&](uint64 spawn) { return std::find(passed.begin(), passed.end(), spawn) != passed.end(); });
+    }
 
     /// What one means row of a passage offers now.
     struct Offer
@@ -196,9 +330,11 @@ namespace BotPassageRules
         Means Kind = Means::Walk;
         bool Tried = false;             // it failed at this passage already
         bool Caster = false;            // a living member has the ability
-        uint32 ReadyMs = 0;             // until its cooldown ends
+        uint32 ReadyMs = 0;             // until its cooldown ends, and those of the speed abilities the walk needs
+        uint32 WaitMs = COOLDOWN_WAIT_MS;   // it is waited for at most this long
         uint32 LastsMs = 0;             // how long the concealment lasts
         uint32 WalkMs = 0;              // the party's walk
+        uint32 ReserveMs = CONCEAL_RESERVE_MS;  // the concealment outlasts it by this
         bool Clear = false;             // the way is clear of the creatures that are left awake
     };
 
@@ -211,11 +347,11 @@ namespace BotPassageRules
         {
             if (!offer.Caster)
                 return "nobody";
-            if (offer.ReadyMs > COOLDOWN_WAIT_MS)
+            if (offer.ReadyMs > offer.WaitMs)
                 return "cooldown";
         }
         if (offer.Kind == Means::Conceal)
-            return offer.LastsMs < offer.WalkMs + CONCEAL_RESERVE_MS ? "too_short" : "";
+            return offer.LastsMs < offer.WalkMs + offer.ReserveMs ? "too_short" : "";
         return offer.Clear ? "" : "way_closed";
     }
 
@@ -277,6 +413,7 @@ namespace BotPassageRules
         Means With = Means::Walk;
         uint32 StepMs = 0;              // since the step began
         uint32 WalkMs = 0;              // the walk's own time
+        uint32 WaitMs = COOLDOWN_WAIT_MS;   // the bound of the wait for the means' cooldowns
         bool Awake = false;             // a creature the party passes is in combat
         bool Fights = false;            // a member is
         bool Dead = false;              // a member died since the passage began
@@ -287,6 +424,7 @@ namespace BotPassageRules
         bool Unsettled = false;         // at the start: a member is still damaged, and the party waits (`WaitsForHurt`)
         bool Taken = false;             // the means took effect: every member is concealed, the creature is held
         bool Exposed = false;           // walking: the concealment or the hold is over
+        bool Lured = false;             // walking: a creature still fights the member that lured it
     };
 
     /// What becomes of the passage: it goes on, takes its next step, or ends.
@@ -307,9 +445,9 @@ namespace BotPassageRules
             case Step::Take:
                 if (now.With == Means::Walk || now.Taken)
                     return Result::Next;
-                return now.StepMs >= TAKES_MS + COOLDOWN_WAIT_MS ? Result::TooLong : Result::Going;
+                return now.StepMs >= TAKES_MS + now.WaitMs ? Result::TooLong : Result::Going;
             case Step::Walk:
-                if (now.Members && now.Placed == now.Members)
+                if (now.Members && now.Placed == now.Members && !now.Lured)
                     return Result::Passed;
                 if (now.Exposed)
                     return Result::Unconcealed;

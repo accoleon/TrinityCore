@@ -1570,6 +1570,11 @@ void BotAI::UpdateChainGatherAssist()
     // At the stand (`PullGatherPhase` 2) and during the draw a melee member waits for the creatures still running to the puller: a
     // chase out to one spends its gap closers and area strikes away from the pack.
     bool const closing = posture == CombatPosture::Melee && (drawing || sBotDungeonMgr->PullGatherPhase(me) == 2);
+    bool const healerAttacked = healer && std::any_of(me->getAttackers().begin(), me->getAttackers().end(), [this](Unit const* unit)
+    {
+        Creature const* const creature = unit ? unit->ToCreature() : nullptr;
+        return creature && creature->IsAlive() && !creature->IsControlledByPlayer() && !creature->IsSessile() && creature->GetVictim() == me;
+    });
     auto const gathered = [&](Unit* unit)
     {
         BotAssistRules::GatheredView view;
@@ -1590,7 +1595,7 @@ void BotAI::UpdateChainGatherAssist()
         bool const inMelee = posture == CombatPosture::Melee && me->IsWithinMeleeRange(creature);
         view.Waited = closing && ((!inMelee && attacked && BotStandOpener::WaitsForCreature(attacksTank, creature->isMoving(),
             creature->GetExactDist2d(attacked) - creature->GetCombatReach(), ChainStackLeaveYards))
-            || BotStandOpener::HealerLetsCome(healer, attacked == me, inMelee));
+            || BotStandOpener::HealerLetsCome(healer, healerAttacked, inMelee));
         if (!view.Drawn || view.Waited)
             return BotAssistRules::GatheredOf(view);
         view.InReach = posture == CombatPosture::Melee ? inMelee || BotPullChainOrders::FightReach(me, creature) : me->GetDistance(creature) <= reach;

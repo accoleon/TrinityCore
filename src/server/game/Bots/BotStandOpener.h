@@ -61,11 +61,11 @@ namespace BotStandOpener
         return attacksTank && moving && yd > stackYd;
     }
 
-    /// Whether the healer lets a creature that attacks it come while the gather is drawn and stacked: it goes on to the puller, and strikes
-    /// the creature once that is in its melee reach (\a inMelee). A walk out to it ends among the creatures nobody holds.
-    inline bool HealerLetsCome(bool healer, bool attacksHealer, bool inMelee)
+    /// Whether the healer strikes no creature out of its melee reach (\a inMelee) while one goes for it (\a attacked) as the gather is drawn and
+    /// stacked: it goes on to the puller. A walk out to that one or to another ends before the puller, among the creatures nobody holds.
+    inline bool HealerLetsCome(bool healer, bool attacked, bool inMelee)
     {
-        return healer && attacksHealer && !inMelee;
+        return healer && attacked && !inMelee;
     }
 
     /// Whether a member goes for the creature its order names instead of its own pick: the order is to strike (\a focus) a creature the party kills

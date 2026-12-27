@@ -21,6 +21,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <limits>
 #include <vector>
 
 /// Pure rules of the carry lane (`BotCarryOrders`).
@@ -146,6 +147,39 @@ namespace BotCarryRules
     {
         return (!summoner && !summoned) || SummonsNoMore(summoned, nextMs, killSec)
             || (!summoned && nextMs >= 0 && awaySec >= 0.0 && awaySec * 1000.0 <= double(nextMs));
+    }
+
+    /// A member that strikes a creature the puller leaves: its damage a second, and the seconds it reaches it while it follows the puller.
+    struct Striker
+    {
+        double PerSec = 0.0;
+        double ReachSec = 0.0;
+    };
+
+    /// The seconds a member at \a yd reaches a creature that runs \a creatureYdS yards a second after the puller, from as far as \a reachYd: a \a melee
+    /// one runs beside it at \a memberYdS, one that casts stands.
+    inline double ReachSec(bool melee, float yd, float reachYd, float memberYdS, float creatureYdS)
+    {
+        float const awayYdS = melee ? creatureYdS - memberYdS : creatureYdS;
+        return awayYdS > 0.0f ? double(std::max(0.0f, reachYd - yd) / awayYdS) : std::numeric_limits<double>::infinity();
+    }
+
+    /// The seconds until \a strikers have dealt \a health; below 0 when it is out of their reach before.
+    inline double DownBehindPuller(double health, std::vector<Striker> strikers)
+    {
+        std::sort(strikers.begin(), strikers.end(), [](Striker const& a, Striker const& b) { return a.ReachSec < b.ReachSec; });
+        double rate = 0.0, at = 0.0;
+        for (Striker const& striker : strikers)
+            rate += striker.PerSec;
+        for (Striker const& striker : strikers)
+        {
+            if (rate > 0.0 && health <= rate * (striker.ReachSec - at))
+                return at + health / rate;
+            health -= rate * (striker.ReachSec - at);
+            at = striker.ReachSec;
+            rate -= striker.PerSec;
+        }
+        return -1.0;
     }
 
     /// The walk left to the boss from where its pack is fought until the boss can be pulled (the Mythic+ logs: 40 to 52 yd, the

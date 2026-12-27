@@ -48,9 +48,10 @@ public:
     struct MeansRow
     {
         BotPassageRules::Means Kind = BotPassageRules::Means::Walk;
-        uint32 Spell = 0;               // the concealment a member casts
-        uint64 HoldSpawn = 0;           // the creature a member holds
-        uint32 TurnSpell = 0;           // cast on the walk by the member that conceals the party: it turns the creatures to `Turn`
+        uint32 Spell = 0;               // the concealment a member casts; of a lure what takes the member out of the creature's sight
+        uint64 HoldSpawn = 0;           // the creature a member holds or lures
+        uint32 TurnSpell = 0;           // cast on the walk by the member that conceals the party: it turns the creatures to `Turn`; of a lure what
+                                        // keeps the member from the creature's blows, its own spell or another member's
         BotPassageRules::Point Turn;
     };
     struct Passage
@@ -95,7 +96,8 @@ public:
     static bool Underway(BotInstanceController& controller, Run const& run);
     /// Whether (\a x, \a y) lies behind creatures of \a run's route that \a bot has passed and that still stand there without a fight.
     static bool PassedBefore(BotInstanceController& controller, Player const* bot, Run const& run, float x, float y);
-    /// Whether \a bot's passage lays a concealment or walks under it: a cast of its own would take it off.
+    /// Whether \a bot's passage lays a concealment or walks under it, which a cast of its own would take off, or lures a creature, whose fight
+    /// a cast on the member that lures it would share.
     static bool CastUncovers(Player const* bot);
 
     struct MemberWalk
@@ -123,6 +125,13 @@ public:
         uint32 TryMs = 0;               // the caster's last try
         bool Cast = false;
         bool Turned = false;            // the creatures were turned away from the way
+        bool Leaps = false;             // the concealment lasts for the walk only with the members' speed abilities and leaps
+        bool Sped = false;              // and those it needs are ready: the concealment may be laid
+        uint32 WaitMs = BotPassageRules::COOLDOWN_WAIT_MS;  // the means' cooldowns are waited for this long
+        ObjectGuid Guard;               // the member that casts the lure's `TurnSpell`
+        uint32 NoticedMs = 0;           // the lured creature fights since then
+        bool DropDue = false;           // it is to drop out of the creature's sight
+        uint32 DroppedMs = 0;           // the member dropped out of its sight then
         std::set<std::size_t> Tried;
         uint32 PlacedMs = 0;            // everybody stands at the start since then
         bool Settles = false;           // the wait for a member's damage is in the log
@@ -163,9 +172,13 @@ private:
     static void QuietSummons(Player* bot, Active& active);
     static void ReleaseSummons(Map* map, Active& active);
     static void Turn(Player* bot, Run const& run, Active& active, uint32 now);
+    /// The member that lures walks to the creature until it notices it, on along the way, and drops out of its sight. True while it moves by this.
+    static bool Lure(Player* bot, Run const& run, Active& active, uint32 now);
     /// Every member's place round \a point of the way: the start, or where the means takes effect.
     static void Place(Active& active, std::size_t point);
     static void Begin(BotInstanceController& controller, Player* tank, Run const& run, Party& party, Passage const& passage, uint32 now);
+    /// The creatures of \a passage no other open passage to the same pull leads past.
+    static std::vector<uint64> OwnSpawnsOf(BotInstanceController& controller, Player* tank, Run const& run, Passage const& passage);
     static bool Choose(BotInstanceController& controller, Player* tank, Run const& run, Party& party, uint32 now);
     static void Advance(BotInstanceController& controller, Player* tank, Run& run, Party& party, uint32 now);
     static void End(BotInstanceController& controller, Player* tank, Run& run, Party& party, BotPassageRules::Result result, uint32 now);

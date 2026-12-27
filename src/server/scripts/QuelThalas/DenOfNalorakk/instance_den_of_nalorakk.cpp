@@ -135,9 +135,8 @@ constexpr uint32 WINDS_TICK_MS   = 250;
 constexpr BotShelterEdge WINDS_EDGE = { 0.45399f, 0.89101f, -2978.3f };
 // Reported as Nalorakk's time to attackable while Nanea's intro runs: longer than any pre-pull countdown.
 constexpr uint32 INTRO_WAIT_MS   = 60000;
-// The length of the conversation after Nanea's defeat, and her health at which the bot framework is told of it.
+// The length of the conversation after Nanea's defeat.
 constexpr uint32 NANEA_DEFEATED_MS = 25000;
-constexpr float NANEA_NEARLY_BEATEN_PCT = 10.0f;
 // The length of Nanea's intro lines, from a member's arrival to her first attack.
 constexpr uint32 NANEA_INTRO_MS  = 10200;
 
@@ -846,13 +845,22 @@ public:
             // Nanea is nearly beaten: the conversation after her defeat follows.
             if (_nalorakkTrial == TRIAL_NANEA_FIGHT)
             {
-                Creature const* const nanea = instance->GetCreature(_naneaArena);
-                return nanea && nanea->IsInCombat() && nanea->GetHealthPct() <= NANEA_NEARLY_BEATEN_PCT ? NANEA_DEFEATED_MS : 0;
+                Creature* const nanea = instance->GetCreature(_naneaArena);
+                uint32 const beatenInMs = nanea && nanea->IsAIEnabled() ? nanea->AI()->GetData(DATA_NANEA_BEATEN_IN_MS) : 0;
+                return beatenInMs ? beatenInMs + NANEA_DEFEATED_MS : 0;
             }
             if (!_nalorakkAttackableAt)
                 return 0;
             int32 const left = int32(_nalorakkAttackableAt - GameTime::GetGameTimeMS());
             return left > 0 ? uint32(left) : 0;
+        }
+
+        int32 GetBotNextSummonInMs(Creature const* creature) const override
+        {
+            if (creature->GetGUID() != _naneaArena || !creature->IsAIEnabled())
+                return -1;
+            uint32 const ms = creature->AI()->GetData(DATA_NANEA_TOTEMS_IN_MS);
+            return ms ? int32(ms) : -1;
         }
 
         // The cycle's clock and the shelter patches, read by the bot framework: the same constants and patches the

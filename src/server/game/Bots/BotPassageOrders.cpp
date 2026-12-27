@@ -18,16 +18,19 @@
 
 #include "BotPassageOrders.h"
 #include "BotAI.h"
+#include "BotAIInternal.h"
 #include "BotCarryOrders.h"
 #include "BotCrossOrders.h"
 #include "BotDungeonMgrInternal.h"
 #include "BotGuideMgr.h"
 #include "BotForcesOrders.h"
+#include "BotGatherCapacity.h"
 #include "BotGroupEvent.h"
 #include "BotHoldOrders.h"
 #include "BotIds.h"
 #include "BotInstanceController.h"
 #include "BotOrderEmit.h"
+#include "BotPaceOrders.h"
 #include "BotPatrolRules.h"
 #include "BotPrepOrders.h"
 #include "BotPullApproachOrders.h"
@@ -43,6 +46,7 @@
 #include "ObjectAccessor.h"
 #include "Pet.h"
 #include "Player.h"
+#include "Spell.h"
 #include "SpellAuraEffects.h"
 #include "SpellAuras.h"
 #include "SpellHistory.h"
@@ -50,6 +54,7 @@
 #include "SpellMgr.h"
 #include "StringFormat.h"
 #include "Totem.h"
+#include "Vehicle.h"
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -170,7 +175,7 @@ namespace
     {
         float speed = 7.0f;
         for (Player const* const member : members)
-            speed = std::min(speed, member->GetSpeed(MOVE_RUN));
+            speed = std::min(speed, BotPaceOrders::SteadySpeed(member));
         return std::max(1.0f, speed);
     }
 
@@ -239,6 +244,106 @@ namespace
             });
     }
 
+    bool SelfOnly(SpellInfo const* info) { return info->GetMaxRange(true) <= 0.0f; }
+
+    /// Whether \a unit is \a lured or rides on it.
+    bool OfLured(Unit const* unit, Creature const* lured)
+    {
+        return lured && unit && (unit == lured || unit->GetVehicleBase() == lured);
+    }
+
+    /// Whether \a member fights anything but \a lured.
+    bool FightsBeside(Player const* member, Creature const* lured)
+    {
+        auto const& refs = member->GetCombatManager().GetPvECombatRefs();
+        return member->IsInCombat() && std::any_of(refs.begin(), refs.end(), [&](auto const& ref) { return !OfLured(ref.second->GetOther(member), lured); });
+    }
+
+    /// Whether \a member bears a lasting aura of a healer that ticks or procs: each tick is a cast of the healer on it.
+    bool BearsHealersAura(Player const* member)
+    {
+        for (auto const& [id, application] : member->GetAppliedAuras())
+        {
+            Aura const* const aura = application->GetBase();
+            Player const* const caster = aura->GetCaster() ? aura->GetCaster()->ToPlayer() : nullptr;
+            // An aura of the healer on itself that reaches its party casts nothing on the others.
+            if (!caster || caster == member || aura->GetOwner() != member || !sBotRotationMgr->IsPartyHealer(caster))
+                continue;
+            for (AuraEffect const* const effect : aura->GetAuraEffects())
+                if (effect && (effect->GetPeriod() > 0 || effect->GetSpellEffectInfo().TriggerSpell))
+                    return true;
+        }
+        return false;
+    }
+
+    /// The member of \a members that has \a spell and the least of its cooldown left, \a first before the others.
+    Player* ReadiestOf(std::vector<Player*> const& members, SpellInfo const* info, Player* first)
+    {
+        Player* best = nullptr;
+        for (Player* const member : members)
+            if (info && member->IsAlive() && member->HasSpell(info->Id) && (!best || ReadyMs(member, info) < ReadyMs(best, info)
+                || (member == first && ReadyMs(member, info) == ReadyMs(best, info))))
+                best = member;
+        return best;
+    }
+
+    /// The time left of a cast of \a lured or its rider that strikes more than its victim; below 0 with none.
+    int32 StrikesPartyInMs(Map* map, Creature const* lured)
+    {
+        int32 leftMs = -1;
+        auto const read = [&leftMs](Unit const* unit)
+        {
+            if (Spell const* const cast = unit ? unit->GetCurrentSpell(CURRENT_GENERIC_SPELL) : nullptr;
+                cast && cast->GetTimer() > 0 && !cast->GetSpellInfo()->NeedsExplicitUnitTarget())
+                leftMs = leftMs < 0 ? cast->GetTimer() : std::min(leftMs, cast->GetTimer());
+        };
+        read(lured);
+        if (Vehicle const* const vehicle = lured->GetVehicleKit())
+            for (auto const& [index, seat] : vehicle->Seats)
+                read(map->GetCreature(seat.Passenger.Guid));
+        return leftMs;
+    }
+
+    /// The distance from which \a creature sees \a member through the stealth \a hides gives it (`WorldObject::CanDetectStealthOf`).
+    float SeesThroughYd(Creature const* creature, Player* member, SpellInfo const* hides)
+    {
+        int32 stealth = 0;
+        for (SpellEffectInfo const& effect : hides->GetEffects())
+            if (effect.IsAura(SPELL_AURA_MOD_STEALTH))
+                stealth += int32(effect.CalcValue(member));
+        // A spell whose stealth is another spell's hides at any distance but the nearest.
+        if (!stealth)
+            return creature->GetCombatReach();
+        int32 const detects = 30 + int32(creature->GetLevelForTarget(member) - 1) * 5 + creature->m_stealthDetect.GetValue(STEALTH_GENERAL) - stealth;
+        return creature->GetCombatReach() + std::max(0, detects) * 0.3f;
+    }
+
+    /// The time the slowest of \a members takes under a concealment \a caster lays, with the speed abilities they have ready within \a withinMs:
+    /// each its own, and what another's gives it.
+    uint32 CoveredWalkMs(std::vector<Player*> const& members, Player const* caster, Passage const& passage, std::vector<BotPassageRules::Passed> const& reaches,
+        uint32 withinMs)
+    {
+        BotPassageRules::Cover const cover = BotPassageRules::CoverOf(passage.Way, reaches);
+        std::vector<std::pair<float, float>> shares;
+        for (Player* const member : members)
+            shares.push_back(BotAI::PassageAllySpeed(member, withinMs));
+        uint32 ms = 0;
+        for (Player* const member : members)
+        {
+            // The one that casts it walks in its own stealth when it is over.
+            if (member == caster && member->HasSpell(SPELL_STEALTH))
+                continue;
+            BotPassageRules::Gain const gain = BotAI::PassageGain(member, withinMs);
+            float allySec = 0.0f;
+            for (std::size_t i = 0; i < members.size(); ++i)
+                if (members[i] != member)
+                    allySec = std::max(allySec, BotPassageRules::AllySavesSec(shares[i].first, std::max(0.0f, shares[i].second - BotPassageRules::LAYS_SEC), gain.Rate));
+            ms = std::max(ms, BotPassageRules::CoveredMs(cover.CoverYd, BotPaceOrders::SteadySpeed(member) * gain.Rate, gain.SpeedSec + allySec, gain.LeapYd,
+                cover.OpenYd));
+        }
+        return ms;
+    }
+
     BotEvent Row(char const* type, Player const* bot, Run const& run, Passage const& passage)
     {
         BotEvent ev = RunRow("passage", type, bot, run.Group, run.InstanceId);
@@ -289,12 +394,13 @@ uint32 BotPassageOrders::LoadTable()
             Field* const fields = result->Fetch();
             std::string const kind = fields[4].GetString();
             MeansRow means;
-            means.Kind = kind == "conceal" ? Means::Conceal : kind == "hold" ? Means::Hold : Means::Walk;
+            means.Kind = kind == "conceal" ? Means::Conceal : kind == "hold" ? Means::Hold : kind == "lure" ? Means::Lure : Means::Walk;
             means.Spell = fields[5].GetUInt32();
             means.HoldSpawn = fields[6].GetUInt64();
             means.TurnSpell = fields[7].GetUInt32();
             means.Turn = { fields[8].GetFloat(), fields[9].GetFloat(), fields[10].GetFloat() };
-            if (Passage* const passage = find(fields); passage && (means.Kind != Means::Conceal || means.Spell) && (means.Kind != Means::Hold || means.HoldSpawn))
+            if (Passage* const passage = find(fields); passage && ((means.Kind != Means::Conceal && means.Kind != Means::Lure) || means.Spell)
+                && ((means.Kind != Means::Hold && means.Kind != Means::Lure) || means.HoldSpawn))
                 passage->Means.push_back(means);
         } while (result->NextRow());
     for (auto& [mapId, passages] : fresh)
@@ -567,10 +673,11 @@ bool BotPassageOrders::Choose(BotInstanceController& controller, Player* tank, R
     Active& active = party.Now;
     std::vector<Player*> const members = MembersOf(tank);
     std::vector<Creature*> const passed = PassedOf(tank->GetMap(), active.Of);
-    uint32 const walkMs = WalkMs(members, active.Of);
+    uint32 walkMs = WalkMs(members, active.Of);
     std::vector<BotPassageRules::Offer> offers;
     std::vector<ObjectGuid> casters;
     std::vector<std::size_t> covers;
+    std::vector<ObjectGuid> guards;
     std::string answers;
     for (std::size_t i = 0; i < active.Of.Means.size(); ++i)
     {
@@ -580,11 +687,12 @@ bool BotPassageOrders::Choose(BotInstanceController& controller, Player* tank, R
         offer.Tried = active.Tried.count(i) != 0;
         offer.WalkMs = walkMs;
         ObjectGuid caster;
+        ObjectGuid guard;
         std::size_t cover = 0;
         std::vector<BotPassageRules::Passed> awake;
         Creature* held = nullptr;
         for (Creature* const creature : passed)
-            if (row.Kind == Means::Hold && creature->GetSpawnId() == row.HoldSpawn)
+            if ((row.Kind == Means::Hold || row.Kind == Means::Lure) && creature->GetSpawnId() == row.HoldSpawn)
                 held = creature;
             else
                 awake.push_back({ creature->GetPositionX(), creature->GetPositionY(), AggroRadius(creature, tank) });
@@ -602,6 +710,62 @@ bool BotPassageOrders::Choose(BotInstanceController& controller, Player* tank, R
             if (!caster.IsEmpty() && walkMs + BotPassageRules::CONCEAL_RESERVE_MS > offer.LastsMs)
                 cover = BotPassageRules::CoverFrom(active.Of.Way, ReachesOf(tank, passed), SpeedOf(members), offer.LastsMs);
             offer.WalkMs = WalkMs(members, active.Of, cover);
+            if (!caster.IsEmpty() && offer.WalkMs + offer.ReserveMs > offer.LastsMs)
+            {
+                offer.ReserveMs = BotPassageRules::COVERED_RESERVE_MS;
+                // With the abilities that are ready, or once those are that it takes: the wait is worth less than the fight it spares.
+                std::vector<uint32> waits{ 0 };
+                for (Player* const member : members)
+                    for (uint32 const wait : BotAI::PassageWaits(member))
+                        waits.push_back(wait);
+                std::sort(waits.begin(), waits.end());
+                std::vector<BotPassageRules::Passed> const reaches = ReachesOf(tank, passed);
+                Player const* const conceals = ObjectAccessor::GetPlayer(tank->GetMap(), caster);
+                for (uint32 const wait : waits)
+                {
+                    uint32 const ms = CoveredWalkMs(members, conceals, active.Of, reaches, wait);
+                    bool const lasts = ms + offer.ReserveMs <= offer.LastsMs;
+                    if (!wait || lasts)
+                        offer.WalkMs = ms;
+                    if (!lasts)
+                        continue;
+                    if (wait)
+                    {
+                        std::vector<uint64> const own = OwnSpawnsOf(controller, tank, run, active.Of);
+                        std::vector<Creature*> pack = passed;
+                        std::erase_if(pack, [&](Creature const* creature) { return std::find(own.begin(), own.end(), creature->GetSpawnId()) == own.end(); });
+                        double killSec = 0.0;
+                        BotGatherCapacity::FitsBeside(controller, tank, run, {}, pack, killSec);
+                        if (killSec > 0.0)
+                            offer.WaitMs = uint32(killSec * 1000.0);
+                        offer.ReadyMs = std::max(offer.ReadyMs, wait);
+                    }
+                    break;
+                }
+                walkMs = offer.WalkMs;
+            }
+        }
+        else if (row.Kind == Means::Lure && held && !offer.Tried)
+        {
+            // Neither a healer lures nor a member that bears a healer's aura that goes on casting on it: that would bring the healer into the fight.
+            std::vector<Player*> others;
+            std::copy_if(members.begin(), members.end(), std::back_inserter(others), [](Player* member)
+                { return !sBotRotationMgr->IsPartyHealer(member) && !BearsHealersAura(member); });
+            if (Player* const lures = ReadiestOf(others, sSpellMgr->GetSpellInfo(row.Spell, DIFFICULTY_NONE), nullptr))
+            {
+                offer.ReadyMs = ReadyMs(lures, sSpellMgr->GetSpellInfo(row.Spell, DIFFICULTY_NONE));
+                SpellInfo const* const info = row.TurnSpell ? sSpellMgr->GetSpellInfo(row.TurnSpell, DIFFICULTY_NONE) : nullptr;
+                Player* const guards = ReadiestOf(info && SelfOnly(info) ? std::vector<Player*>{ lures } : members, info, lures);
+                if (!row.TurnSpell || guards)
+                    caster = lures->GetGUID();
+                if (guards)
+                {
+                    guard = guards->GetGUID();
+                    offer.ReadyMs = std::max(offer.ReadyMs, ReadyMs(guards, info));
+                    if (info->ExcludeTargetAuraSpell && lures->HasAura(info->ExcludeTargetAuraSpell))
+                        caster.Clear();
+                }
+            }
         }
         else if (row.Kind == Means::Hold && held && !offer.Tried)
         {
@@ -615,13 +779,20 @@ bool BotPassageOrders::Choose(BotInstanceController& controller, Player* tank, R
         offers.push_back(offer);
         casters.push_back(caster);
         covers.push_back(cover);
+        guards.push_back(guard);
     }
     std::size_t const pick = BotPassageRules::PickMeans(offers);
     bool const found = pick < offers.size();
     active.Means = pick;
     active.Caster = found ? casters[pick] : ObjectGuid::Empty;
+    active.Guard = found ? guards[pick] : ObjectGuid::Empty;
+    active.NoticedMs = active.DroppedMs = 0;
+    active.DropDue = false;
     active.Held = ObjectGuid::Empty;
     active.Cast = active.Turned = false;
+    active.Leaps = found && offers[pick].Kind == Means::Conceal && offers[pick].ReserveMs == BotPassageRules::COVERED_RESERVE_MS;
+    active.Sped = false;
+    active.WaitMs = found ? std::max(offers[pick].WaitMs, BotPassageRules::COOLDOWN_WAIT_MS) : BotPassageRules::COOLDOWN_WAIT_MS;
     active.From = found ? covers[pick] : 0;
     active.Nears = false;
     Player const* const caster = active.Caster.IsEmpty() ? nullptr : ObjectAccessor::GetPlayer(tank->GetMap(), active.Caster);
@@ -646,8 +817,14 @@ void BotPassageOrders::Advance(BotInstanceController& controller, Player* tank, 
     reading.At = active.At;
     reading.With = means.Kind;
     reading.StepMs = getMSTimeDiff(active.StepMs, now);
+    reading.WaitMs = active.WaitMs;
     reading.WalkMs = WalkMs(members, active.Of, active.At == Step::Gather ? 0 : active.From);
-    reading.Awake = std::any_of(passed.begin(), passed.end(), [](Creature const* creature) { return creature->IsInCombat(); });
+    Creature* lured = nullptr;
+    if (means.Kind == Means::Lure && active.At != Step::Gather)
+        for (Creature* const creature : passed)
+            if (creature->GetSpawnId() == means.HoldSpawn)
+                lured = creature;
+    reading.Awake = std::any_of(passed.begin(), passed.end(), [&](Creature const* creature) { return creature != lured && creature->IsInCombat(); });
     reading.Members = uint32(active.Members.size());
     bool concealed = true;
     uint32 seen = 0;
@@ -657,7 +834,7 @@ void BotPassageOrders::Advance(BotInstanceController& controller, Player* tank, 
         if (walk == active.Members.end())
             continue;
         ++seen;
-        reading.Fights = reading.Fights || member->IsInCombat();
+        reading.Fights = reading.Fights || (lured ? FightsBeside(member, lured) : member->IsInCombat());
         reading.Dead = reading.Dead || !member->IsAlive();
         concealed = concealed && Concealed(member);
         for (Creature const* const creature : passed)
@@ -714,6 +891,14 @@ void BotPassageOrders::Advance(BotInstanceController& controller, Player* tank, 
                 }
     }
 
+    if (active.At == Step::Take && means.Kind == Means::Conceal && active.Leaps && !active.Sped)
+        if (SpellInfo const* const info = sSpellMgr->GetSpellInfo(means.Spell, DIFFICULTY_NONE); info && caster && !ReadyMs(caster, info))
+        {
+            uint32 const walkMs = CoveredWalkMs(members, caster, active.Of, ReachesOf(tank, passed), 0);
+            active.Sped = walkMs + BotPassageRules::COVERED_RESERVE_MS <= uint32(std::max(0, info->GetMaxDuration()));
+            if (active.Sped)
+                Row("sped", tank, run, active.Of).UInt("walk_ms", walkMs).UInt("ms", reading.StepMs).Emit();
+        }
     if (active.At != Step::Gather && means.Kind == Means::Conceal)
     {
         reading.Taken = active.Cast && concealed;
@@ -723,7 +908,17 @@ void BotPassageOrders::Advance(BotInstanceController& controller, Player* tank, 
             std::vector<BotPassageRules::Passed> awake;
             for (Creature* const creature : passed)
                 awake.push_back({ creature->GetPositionX(), creature->GetPositionY(), AggroRadius(creature, tank) });
-            reading.Exposed = BotPassageRules::WalksExposed(true, BotPassageRules::WayClear(active.Of.Way, awake));
+            // A member on the way's last yards, beyond every reach, needs no concealment, nor does one in its own.
+            bool const clear = BotPassageRules::WayClear(active.Of.Way, awake) || std::all_of(members.begin(), members.end(), [&](Player const* member)
+            {
+                auto const walk = active.Members.find(member->GetGUID());
+                if (Concealed(member) || walk == active.Members.end())
+                    return true;
+                std::vector<Point> left{ { member->GetPositionX(), member->GetPositionY(), member->GetPositionZ() } };
+                left.insert(left.end(), active.Of.Way.begin() + walk->second.Next, active.Of.Way.end());
+                return BotPassageRules::WayClear(left, awake);
+            });
+            reading.Exposed = BotPassageRules::WalksExposed(true, clear);
         }
     }
     else if (active.At != Step::Gather && means.Kind == Means::Hold)
@@ -736,6 +931,39 @@ void BotPassageOrders::Advance(BotInstanceController& controller, Player* tank, 
         // The member's control failed: the next means is tried from here.
         if (active.At == Step::Take && active.Cast && reading.Exposed)
             reading.StepMs = std::numeric_limits<uint32>::max();
+    }
+
+    else if (active.At != Step::Gather && means.Kind == Means::Lure)
+    {
+        bool const fights = lured && lured->IsInCombat();
+        if (fights && !active.NoticedMs)
+        {
+            active.NoticedMs = std::max<uint32>(1, now);
+            Row("noticed", caster ? caster : tank, run, active.Of).UInt("ms", getMSTimeDiff(active.StepMs, now))
+                .Real("yd", caster ? caster->GetExactDist2d(lured) : -1.0f).Emit();
+        }
+        reading.Taken = active.NoticedMs != 0;
+        reading.Lured = active.At == Step::Walk && (fights || !active.DroppedMs);
+        // It saw the member through what should have hidden it, or never lost sight of it: a fight like any other.
+        reading.Awake = reading.Awake || (fights && active.DroppedMs && getMSTimeDiff(active.DroppedMs, now) >= BotPassageRules::LURE_FAILS_MS);
+        if (active.At == Step::Walk && lured && caster && !active.DroppedMs)
+        {
+            Position const& home = lured->GetHomePosition();
+            bool const past = std::all_of(members.begin(), members.end(), [&](Player const* member)
+            {
+                auto const walk = active.Members.find(member->GetGUID());
+                return walk == active.Members.end() || ((member == caster || walk->second.Next + 1 == active.Of.Way.size())
+                    && member->GetExactDist2d(home) > AggroRadius(lured, member));
+            });
+            SpellInfo const* const hides = sSpellMgr->GetSpellInfo(means.Spell, DIFFICULTY_NONE);
+            bool const hidden = hides && caster->GetExactDist(lured) > SeesThroughYd(lured, caster, hides) + BotPassageRules::HIDDEN_MARGIN_YD;
+            int32 const castLeftMs = StrikesPartyInMs(tank->GetMap(), lured);
+            bool const due = BotPassageRules::DropsLure(past, hidden, castLeftMs);
+            if (due && !active.DropDue)
+                Row("drop", caster, run, active.Of).Bool("past", past).Bool("hidden", hidden).Int("cast_left_ms", castLeftMs)
+                    .Real("yd", caster->GetExactDist(lured)).UInt("ms", getMSTimeDiff(active.NoticedMs, now)).Emit();
+            active.DropDue = active.DropDue || due;
+        }
     }
 
     Result const result = BotPassageRules::Judge(reading);
@@ -795,13 +1023,30 @@ void BotPassageOrders::Advance(BotInstanceController& controller, Player* tank, 
     End(controller, tank, run, party, result, now);
 }
 
+std::vector<uint64> BotPassageOrders::OwnSpawnsOf(BotInstanceController& controller, Player* tank, Run const& run, Passage const& passage)
+{
+    std::vector<uint64> spawns = passage.Spawns;
+    Party const& party = PartyOf(controller, run);
+    for (Passage const& other : PassagesOf(run))
+        if (other.Id != passage.Id && other.BeforePull == passage.BeforePull && Open(tank, party, other))
+            std::erase_if(spawns, [&](uint64 spawn) { return std::find(other.Spawns.begin(), other.Spawns.end(), spawn) != other.Spawns.end(); });
+    return spawns;
+}
+
 char const* BotPassageOrders::GivePull(BotInstanceController& controller, Player* tank, Run& run, Passage const& passage, Result result)
 {
-    if (!BotPassageRules::BecomesPull(result, OnPull(run, passage)))
+    // Those another passage to the same pull leads past are left to it. The rest, and one that was to be lured, stand on the way.
+    std::vector<uint64> const spawns = OwnSpawnsOf(controller, tank, run, passage);
+    if (spawns.empty())
+        return "";
+    bool const onWay = spawns.size() < passage.Spawns.size()
+        || std::any_of(passage.Means.begin(), passage.Means.end(), [](MeansRow const& row) { return row.Kind == Means::Lure; });
+    if (!BotPassageRules::BecomesPull(result, onWay || OnPull(run, passage)))
         return "";
     // The pack stands on the only way: it becomes a pull of the run before the one the passage led to. One that waits for a boss it is carried into
     // waits no more, or the party would stand before it for good.
-    std::vector<Creature*> const passed = PassedOf(tank->GetMap(), passage);
+    std::vector<Creature*> passed = PassedOf(tank->GetMap(), passage);
+    std::erase_if(passed, [&](Creature const* creature) { return std::find(spawns.begin(), spawns.end(), creature->GetSpawnId()) == spawns.end(); });
     if (std::any_of(passed.begin(), passed.end(), [&run](Creature const* creature) { return BotCarryOrders::Waits(run, creature); }))
         BotCarryOrders::EndsFor(run, tank, passed, "passage_failed");
     Creature* target = nullptr;
@@ -838,6 +1083,10 @@ void BotPassageOrders::End(BotInstanceController& controller, Player* tank, Run&
     std::vector<Creature*> const passed = PassedOf(tank->GetMap(), active.Of);
     if (BotPassageRules::EndsForGood(result, active.At, std::any_of(passed.begin(), passed.end(), [](Creature const* creature) { return creature->IsInCombat(); })))
         party.Over.insert(active.Of.Id);
+    if (result == Result::Passed)
+        for (Passage const& other : PassagesOf(run))
+            if (other.BeforePull == active.Of.BeforePull && BotPassageRules::LedPast(active.Of.Spawns, other.Spawns))
+                party.Over.insert(other.Id);
     char const* const pull = GivePull(controller, tank, run, active.Of, result);
     char const* const means = active.Means < active.Of.Means.size() ? BotPassageRules::MeansName(active.Of.Means[active.Means].Kind) : "pull";
     BotOrder::Board& board = controller.OrderBoard();
@@ -933,7 +1182,8 @@ bool BotPassageOrders::CastUncovers(Player const* bot)
         return false;
     for (auto const& [group, party] : controller->PassageState().Parties)
         if (party.Walks && party.Now.At != Step::Gather && party.Now.Members.count(bot->GetGUID()))
-            return party.Now.Means < party.Now.Of.Means.size() && party.Now.Of.Means[party.Now.Means].Kind == Means::Conceal;
+            return party.Now.Means < party.Now.Of.Means.size() && (party.Now.Of.Means[party.Now.Means].Kind == Means::Conceal
+                || party.Now.Of.Means[party.Now.Means].Kind == Means::Lure);
     return false;
 }
 
@@ -976,11 +1226,63 @@ void BotPassageOrders::ReleaseSummons(Map* map, Active& active)
     active.Summons.clear();
 }
 
+bool BotPassageOrders::Lure(Player* bot, Run const& run, Active& active, uint32 now)
+{
+    MeansRow const& means = active.Of.Means[active.Means];
+    if (means.Kind != Means::Lure)
+        return false;
+    Player* const lures = ObjectAccessor::GetPlayer(bot->GetMap(), active.Caster);
+    SpellInfo const* const guard = means.TurnSpell ? sSpellMgr->GetSpellInfo(means.TurnSpell, DIFFICULTY_NONE) : nullptr;
+    SpellInfo const* const drop = sSpellMgr->GetSpellInfo(means.Spell, DIFFICULTY_NONE);
+    if (!lures || !drop)
+        return false;
+    // Nobody goes before the spell that ends it is ready, and the guard is laid on the member first.
+    if (active.At == Step::Take && !active.NoticedMs && !lures->GetSpellHistory()->IsReady(drop))
+        return false;
+    if (active.At == Step::Take && guard && !active.Cast)
+    {
+        if (bot->GetGUID() == active.Guard && bot->GetSpellHistory()->IsReady(guard) && !bot->GetSpellHistory()->HasGlobalCooldown(guard))
+        {
+            SpellCastResult const result = bot->CastSpell(SelfOnly(guard) ? bot : lures, guard->Id);
+            active.Cast = result == SPELL_CAST_OK;
+            Row("cast", bot, run, active.Of).UInt("spell", guard->Id).UInt("result", uint32(result)).UInt("ms", getMSTimeDiff(active.SinceMs, now)).Emit();
+        }
+        return false;
+    }
+    if (bot != lures)
+        return false;
+    if (active.At == Step::Take)
+    {
+        // It has to be seen: it walks up to the creature.
+        bot->RemoveAurasByType(SPELL_AURA_MOD_STEALTH);
+        for (Creature const* const creature : PassedOf(bot->GetMap(), active.Of))
+            if (creature->GetSpawnId() == means.HoldSpawn)
+                BotSteer::MoveTo(bot, creature->GetPositionX(), creature->GetPositionY(), creature->GetPositionZ(), "passage");
+        return true;
+    }
+    if (active.DropDue && !active.DroppedMs)
+    {
+        // Shadowmeld takes a standing caster only, and ends with its next step.
+        bot->GetMotionMaster()->MoveIdle();
+        bot->StopMoving();
+        SpellCastResult const result = bot->CastSpell(bot, means.Spell);
+        if (result == SPELL_CAST_OK)
+            active.DroppedMs = std::max<uint32>(1, now);
+        Row("cast", bot, run, active.Of).UInt("spell", means.Spell).UInt("result", uint32(result)).UInt("ms", getMSTimeDiff(active.NoticedMs, now))
+            .Real("health_pct", bot->GetHealthPct()).Emit();
+        return true;
+    }
+    // It stands until the creature has turned back.
+    if (active.DroppedMs && bot->IsInCombat())
+        return true;
+    return false;
+}
+
 /// The concealing member turns the creatures away from the way as soon as the spell reaches the guide's point.
 void BotPassageOrders::Turn(Player* bot, Run const& run, Active& active, uint32 now)
 {
     MeansRow const& means = active.Of.Means[active.Means];
-    if (!means.TurnSpell || active.Turned || bot->GetGUID() != active.Caster || !bot->HasSpell(means.TurnSpell))
+    if (means.Kind != Means::Conceal || !means.TurnSpell || active.Turned || bot->GetGUID() != active.Caster || !bot->HasSpell(means.TurnSpell))
         return;
     SpellInfo const* const info = sSpellMgr->GetSpellInfo(means.TurnSpell, DIFFICULTY_NONE);
     if (!info || !bot->GetSpellHistory()->IsReady(info) || bot->GetSpellHistory()->HasGlobalCooldown(info)
@@ -1023,6 +1325,12 @@ bool BotPassageOrders::Execute(BotInstanceController& controller, Player* bot, R
     };
 
     std::vector<Point> const& way = active.Of.Way;
+    if (active.At != Step::Gather && Lure(bot, run, active, now))
+        return true;
+    bool const conceals = active.Of.Means[active.Means].Kind == Means::Conceal;
+    // Speed is cast before the concealment is laid, which a cast of the member's own takes off for half a second.
+    if (active.At == Step::Take && conceals && active.Leaps && active.Sped && bot->GetGUID() != active.Caster)
+        BotAI::UsePassageAbility(bot, false, BotPassageRules::LONG_SPEED_SEC, way.back().X, way.back().Y, way.back().Z);
     if (active.At != Step::Walk)
     {
         // From the start to where the means takes effect: point by point along the way.
@@ -1040,7 +1348,7 @@ bool BotPassageOrders::Execute(BotInstanceController& controller, Player* bot, R
         }
         stand();
         MeansRow const& means = active.Of.Means[active.Means];
-        if (active.At != Step::Take || means.Kind != Means::Conceal || bot->GetGUID() != active.Caster || active.Cast
+        if (active.At != Step::Take || means.Kind != Means::Conceal || bot->GetGUID() != active.Caster || active.Cast || (active.Leaps && !active.Sped)
             || (active.TryMs && getMSTimeDiff(active.TryMs, now) < TRY_MS))
             return true;
         active.TryMs = std::max<uint32>(1, now);
@@ -1069,7 +1377,47 @@ bool BotPassageOrders::Execute(BotInstanceController& controller, Player* bot, R
         if (Player const* const member = ObjectAccessor::GetPlayer(bot->GetMap(), guid); member && member->IsAlive())
             last = std::min(last, BotPassageRules::ProgressOf(way, other.Next, member->GetPositionX(), member->GetPositionY()));
     Point const& next = way[walk.Next];
-    walk.Waits = BotPassageRules::WaitsForLast(mine, last);
+    // Past a lured creature nobody waits for anybody, and the one it follows runs ahead.
+    bool const lures = active.Of.Means[active.Means].Kind == Means::Lure;
+    walk.Waits = !lures && BotPassageRules::WaitsForLast(mine, last, active.Leaps ? BotPassageRules::COVER_AHEAD_YD : BotPassageRules::AHEAD_YD);
+    if (active.Leaps && bot->GetGUID() != active.Caster)
+        if (auto const with = active.Members.find(active.Caster); with != active.Members.end())
+            if (Player const* const conceal = ObjectAccessor::GetPlayer(bot->GetMap(), active.Caster))
+                walk.Waits = BotPassageRules::WaitsForLast(mine, BotPassageRules::ProgressOf(way, with->second.Next, conceal->GetPositionX(),
+                    conceal->GetPositionY()), BotPassageRules::COVER_AHEAD_YD);
+    if (conceals && !walk.Waits && !next.Jump && active.Leaps)
+    {
+        std::vector<BotPassageRules::Passed> reaches;
+        for (Creature* const creature : PassedOf(bot->GetMap(), active.Of))
+            reaches.push_back({ creature->GetPositionX(), creature->GetPositionY(), AggroRadius(creature, bot) + 1.0f });
+        float const leapYd = BotAI::PassageGain(bot).LeapYd;
+        BotPassageRules::Stretch clear = BotPassageRules::ClearAhead(way, walk.Next, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(),
+            reaches, std::max(leapYd, BotPassageRules::UNCOVERED_YD + 1.0f));
+        if (clear.Yd >= BotPassageRules::UNCOVERED_YD)
+            BotAI::UsePassageAbility(bot, false, 0.0f, way.back().X, way.back().Y, way.back().Z);
+        // A landing out of its sight is refused: a member that has yards to spare to the next reach walks on until it sees it, one that has none
+        // leaps as far as it sees.
+        auto const seen = [bot](Point const& at) { return bot->IsWithinLOS(at.X, at.Y, EncounterSpotFloor(bot, at.X, at.Y) + 2.0f); };
+        if (leapYd > 0.0f && clear.Yd < leapYd - 2.0f)
+            for (float yd = clear.Yd; !seen(clear.To) && yd >= BotPassageRules::LEAP_LEAST_YD; yd -= 2.0f)
+                clear = BotPassageRules::ClearAhead(way, walk.Next, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), reaches, yd);
+        if (leapYd > 0.0f && clear.Yd >= BotPassageRules::LEAP_LEAST_YD && seen(clear.To) && BotAI::UsePassageAbility(bot, true, 0.0f, clear.To.X, clear.To.Y, clear.To.Z))
+        {
+            // It walks on from where it lands, not back to the points it leapt over.
+            walk.Next = clear.Next;
+            walk.SentTo = 0;
+            return true;
+        }
+        // A cast took its concealment: while the party's lasts, it stands short of the next reach until that covers it again.
+        Player const* const conceal = ObjectAccessor::GetPlayer(bot->GetMap(), active.Caster);
+        if (conceal && conceal != bot && conceal->HasAura(active.Of.Means[active.Means].Spell) && !Concealed(bot)
+            && clear.Yd < BotPassageRules::UNCOVERED_STOP_YD)
+        {
+            stand();
+            walk.SentTo = 0;
+            return true;
+        }
+    }
     if (walk.Waits || bot->GetExactDist2d(next.X, next.Y) <= BotPassageRules::REACHED_YD)
     {
         stand();

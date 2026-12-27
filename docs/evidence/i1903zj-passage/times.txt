@@ -1,0 +1,43 @@
+== seconds from the end of Sentinel of Winter's fight (or the key's start in a staged set): i1903zj
+ab up=(37.5, 1) first=68.3 n=8 last=150.9 nanea=183.7 nal=306.2 deaths=[76.9]
+aa up=(37.3, 1) first=67.9 n=8 last=155.8 nanea=172.5 nal=281.4 deaths=[]
+ae up=(38.4, 1) first=111.3 n=8 last=200.9 nanea=218.6 nal=323.0 deaths=[]
+ad up=(43.5, 1) first=73.6 n=13 last=151.6 nanea=169.7 nal=None deaths=[287.0, 287.0, 287.0, 287.0]
+ah up=(44.1, 1) first=120.4 n=8 last=196.6 nanea=213.3 nal=320.4 deaths=[]
+al up=(38.1, 1) first=108.4 n=8 last=197.7 nanea=216.3 nal=344.6 deaths=[]
+ac up=(37.6, 1) first=63.8 n=8 last=142.2 nanea=160.8 nal=278.9 deaths=[]
+ag up=(43.7, 1) first=111.5 n=8 last=196.7 nanea=212.9 nal=320.6 deaths=[]
+af up=(38.1, 1) first=105.6 n=8 last=195.4 nanea=211.3 nal=326.5 deaths=[]
+ai up=(38.7, 5) first=110.4 n=8 last=192.2 nanea=209.9 nal=321.6 deaths=[]
+aj up=(44.4, 1) first=108.9 n=8 last=192.4 nanea=207.6 nal=323.8 deaths=[]
+ak up=(39.1, 1) first=65.2 n=8 last=147.7 nanea=170.3 nal=292.0 deaths=[]
+am up=(38.4, 1) first=68.5 n=13 last=148.3 nanea=162.5 nal=305.9 deaths=[299.8]
+an up=(44.7, 1) first=114.1 n=8 last=193.2 nanea=209.9 nal=331.7 deaths=[]
+first 14 (107.0, 63.8, 120.4)
+last 14 (192.3, 142.2, 200.9)
+nanea 14 (208.75, 160.8, 218.6)
+nal 13 (320.6, 278.9, 344.6)
+first-last 82.55
+deaths 6 in 14
+
+== stored set i1903yx (full runs, code before the passage)
+ac up=(30.3, 5) first=110.1 n=8 last=191.8 nanea=206.5 nal=359.9 deaths=[]
+af up=(34.4, 5) first=113.9 n=8 last=193.4 nanea=208.6 nal=344.9 deaths=[]
+ag up=(31.9, 5) first=109.1 n=8 last=187.2 nanea=206.1 nal=341.5 deaths=[]
+aa up=(36.2, 5) first=108.8 n=8 last=187.2 nanea=204.4 nal=327.6 deaths=[]
+ab up=(34.7, 5) first=112.7 n=8 last=197.4 nanea=206.9 nal=351.7 deaths=[]
+ae up=(34.1, 5) first=105.0 n=8 last=195.0 nanea=215.3 nal=349.0 deaths=[]
+ai up=(37.1, 5) first=121.3 n=8 last=201.7 nanea=217.2 nal=353.1 deaths=[]
+ad up=(31.6, 5) first=110.9 n=8 last=192.1 nanea=210.8 nal=356.7 deaths=[]
+an up=(32.4, 5) first=109.6 n=8 last=192.2 nanea=212.6 nal=348.8 deaths=[]
+ah up=(35.3, 5) first=105.8 n=8 last=179.0 nanea=193.5 nal=324.8 deaths=[]
+aj up=(32.1, 5) first=113.7 n=8 last=203.3 nanea=221.3 nal=344.1 deaths=[]
+al up=(31.7, 5) first=112.1 n=8 last=192.7 nanea=209.9 nal=337.7 deaths=[]
+am up=(35.1, 5) first=111.3 n=8 last=193.9 nanea=210.2 nal=343.1 deaths=[]
+ak up=(35.3, 5) first=114.1 n=8 last=199.7 nanea=214.5 nal=344.1 deaths=[]
+first 14 (111.1, 105.0, 121.3)
+last 14 (193.05, 179.0, 203.3)
+nanea 14 (210.05, 193.5, 221.3)
+nal 14 (344.5, 324.8, 359.9)
+first-last 81.45
+deaths 0 in 14

@@ -31,6 +31,7 @@
 #include "InstanceScript.h"
 #include "BotKeystoneOrders.h"
 #include "BotOrderEmit.h"
+#include "BotPaceOrders.h"
 #include "BotPassageOrders.h"
 #include "BotPullApproach.h"
 #include "BotPullApproachOrders.h"
@@ -276,9 +277,11 @@ namespace
             if (!creature->IsAlive())
                 continue;
             out.Summoned = out.Summoned || BotInstanceController::IsKillFirst(creature->GetMapId(), creature->GetEntry());
-            if (!BotPullApproachOrders::SummonsKillFirst(creature))
+            InstanceScript const* const script = creature->GetInstanceScript();
+            int32 const scriptMs = script ? script->GetBotNextSummonInMs(creature) : -1;
+            if (scriptMs < 0 && !BotPullApproachOrders::SummonsKillFirst(creature))
                 continue;
-            int32 const ms = BotPullApproachOrders::NextSummonMs(creature);
+            int32 const ms = scriptMs >= 0 ? scriptMs : BotPullApproachOrders::NextSummonMs(creature);
             timed = timed && ms >= 0;
             out.NextMs = !out.Summoner ? ms : std::min(out.NextMs, ms);
             out.Summoner = true;
@@ -286,6 +289,47 @@ namespace
         if (!timed)
             out.NextMs = -1;
         return out;
+    }
+
+    /// Whether the \a tank's next walk fetches the pack of a boss that its script makes attackable soon.
+    template <typename Run>
+    bool FetchesForComingBoss(Player* tank, Run const& run)
+    {
+        return std::any_of(run.Carry.Ready.begin(), run.Carry.Ready.end(), [&](auto const& ready)
+        {
+            Creature const* const boss = ready.second.IsEmpty() || run.Carry.Done.count(ready.first) ? nullptr : ObjectAccessor::GetCreature(*tank, ready.second);
+            InstanceScript const* const script = boss ? boss->GetInstanceScript() : nullptr;
+            return script && BotCarryRules::ComesSoon(script->GetBotBossAttackableInMs(boss));
+        });
+    }
+
+    /// The seconds until the damage dealers have \a creature dead once the \a tank leaves, by their shares of the \a perSec it takes now
+    /// (`BotCarryRules::DownBehindPuller`); below 0 when they do not. One that goes for the tank runs after it, out of the reach of those that stand.
+    double DownWithoutTank(Player* tank, Creature const* creature, double perSec)
+    {
+        bool const follows = creature->GetVictim() == tank && !creature->IsSessile() && !creature->HasUnitState(UNIT_STATE_ROOT);
+        std::vector<BotCarryRules::Striker> strikers;
+        double all = 0.0;
+        float const awayYdS = std::min(creature->GetSpeed(MOVE_RUN), BotPaceOrders::FootSpeed(tank));
+        for (GroupReference const& reference : tank->GetGroup()->GetMembers())
+        {
+            Player* const member = reference.GetSource();
+            BotAI const* const ai = member && member->IsInMap(tank) && member->IsAlive() ? dynamic_cast<BotAI const*>(member->GetAI()) : nullptr;
+            double const rate = ai ? double(ai->FightDamageRate()) : 0.0;
+            all += rate;
+            // The healer goes with the tank.
+            if (rate <= 0.0 || member == tank || sBotRotationMgr->IsPartyHealer(member))
+                continue;
+            BotAI::CombatPosture const posture = BotAI::ResolveCombatPosture(member);
+            bool const melee = posture == BotAI::CombatPosture::Melee;
+            strikers.push_back({ rate, !follows ? std::numeric_limits<double>::infinity() : BotCarryRules::ReachSec(melee, member->GetDistance(creature),
+                melee ? NOMINAL_MELEE_RANGE : BotAI::PostureReach(member, posture), BotPaceOrders::FootSpeed(member), awayYdS) });
+        }
+        if (all <= 0.0)
+            return -1.0;
+        for (BotCarryRules::Striker& striker : strikers)
+            striker.PerSec *= perSec / all;
+        return BotCarryRules::DownBehindPuller(double(creature->GetHealth()), std::move(strikers));
     }
 }
 
@@ -829,6 +873,8 @@ void BotPrepOrders::UpdateLeftover(BotInstanceController& controller, InstanceMa
     left.Overrun = BotDungeonPrepRules::Overruns(uint32(std::count_if(fighting.begin(), fighting.end(),
         [&](Creature const* creature) { return creature->GetSpawnId() && run.Pull.AddsSeen.count(creature->GetGUID()); })), run.Deaths - run.Pull.DeathsBefore);
 
+    // What the tank leaves for the pack of a boss that comes soon stands far from where it is by then: it has to be dead without its strikes.
+    bool const fetches = FetchesForComingBoss(tank, run);
     std::map<ObjectGuid, Party::LeftoverSample> samples;
     double healthSum = 0.0, deathSec = 0.0;
     for (Creature* const creature : fighting)
@@ -849,7 +895,10 @@ void BotPrepOrders::UpdateLeftover(BotInstanceController& controller, InstanceMa
         if (sample.Samples < LEFTOVER_SAMPLES || sample.Rate <= 0.0)
             deathSec = -1.0;
         else if (deathSec >= 0.0)
-            deathSec = std::max(deathSec, double(sample.Health) / sample.Rate);
+        {
+            double const sec = fetches ? DownWithoutTank(tank, creature, sample.Rate) : double(sample.Health) / sample.Rate;
+            deathSec = sec < 0.0 ? -1.0 : std::max(deathSec, sec);
+        }
         samples.emplace(creature->GetGUID(), sample);
     }
     left.DeathSec = deathSec;

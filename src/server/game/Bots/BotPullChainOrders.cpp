@@ -488,10 +488,12 @@ bool BotPullChainOrders::AheadToStand(Player* bot, Player* tank, Run& run)
 
 namespace
 {
-    /// Whether a creature the puller left for the pack of a boss still fights \a bot.
+    /// Whether a creature the puller left for the pack of a boss still fights \a bot. The healer goes after the puller once it outlived what it
+    /// was projected to (`Leftover`), the damage dealers strike it until it is dead (`Finish`).
     bool LeftoverFights(Player const* bot, BotInstanceController::Run const& run)
     {
-        return bot->GetGroup() && std::any_of(run.Pull.Leftover.begin(), run.Pull.Leftover.end(), [bot](ObjectGuid const& guid)
+        std::set<ObjectGuid> const& left = sBotRotationMgr->IsPartyHealer(bot) ? run.Pull.Leftover : run.Pull.Finish;
+        return bot->GetGroup() && std::any_of(left.begin(), left.end(), [bot](ObjectGuid const& guid)
         {
             Creature const* const creature = ObjectAccessor::GetCreature(*bot, guid);
             return creature && creature->IsAlive() && BotDungeonMgr::FightsParty(creature, bot->GetGroup());
