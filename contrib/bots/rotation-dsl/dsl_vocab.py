@@ -375,7 +375,6 @@ GATES.update({
     # until the damage has landed, and for the bot's next cooldown 45 s after its last one unless two members are at 40 % or less
     "group_cooldown_claimed":      ("bool", 0),
     "defensive_held":              ("bool", 0),   # the rule's own defensive is kept for the party's next raid damage window
-    "stance_due":                  ("bool", 1),   # arg = spell id; the damage expected at the bot in a party of five asks for that stance of its own
     # what the enemy periodic damage on the bot of dispel type N (0: any) takes until it ends or is expected dispelled (% of its
     # maximum health), and the lowest health % all of it leaves the bot
     "aura_loss_pct":               ("int",  1),

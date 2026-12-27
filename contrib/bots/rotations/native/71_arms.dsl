@@ -47,22 +47,13 @@ when in_combat and knows(118038) and ready(118038) and group_members < 10 and no
 when in_combat and knows(97462) and ready(97462) and group_members < 10 and not group_cooldown_claimed and count(party_members, alive and hp_pct <= 70) >= 2 and count(party_members, alive and role != tank and projected_loss_pct(4000) >= 20) >= 2 -> cast 97462
 when in_combat and knows(118038) and ready(118038) and group_members < 10 and not has_aura(118038) and projected_loss_pct(3000) >= 25 and count(party_members, alive and role != tank and projected_loss_pct(4000) >= 20) >= 2 and not defensive_held -> cast 118038 self
 include _kits/defend_hp.dsl 184364 10 35
-# Battle Stance 386164 is the stance of the Arms Warrior; Defensive Stance 386208 takes a tenth of its damage and the critical strikes of
-# the other. In a party of five it is worn for the damage ahead that would leave the warrior near death without it (`stance_due`), and Battle
-# Stance is back as soon as that is over. In a raid it goes with a raid damage window (`raid_cooldown_window`) unless Die by the Sword
-# 118038 is up, and no Battle Stance inside the window. Spell Reflection 23920 goes ahead of a hit of a quarter of its health
+# The Arms Warrior stands in Battle Stance 386164 always; Defensive Stance is not used. Spell Reflection 23920 goes ahead of a hit of a quarter of its health
 # (Feast of Misery, Razor Dive, Frozen Tempest, Echoing Maul: its presses follow the hits, 23 s apart at the closest), pressed
 # as the first hit is about to land, so its 5 s also cover the hits that follow (Spoiled Supplies' waves 2.2 s apart: the
 # reference presses it 1.0 to 2.0 s after the cast, the first wave lands at 1.1 s);
 # Impending Victory 202168 at half health (once, 114.3 s).
-when knows(386208) and ready(386208) and in_combat and group_members >= 10 and raid_cooldown_window and not has_aura(118038) and not has_aura(386208) -> cast 386208 self
-when knows(386208) and ready(386208) and in_combat and group_members < 10 and stance_due(386208) and not has_aura(118038) and not has_aura(386208) -> cast 386208 self
 # A hit already aimed at the warrior (a mark it carries): Spell Reflection as it is about to land.
 when in_combat and knows(23920) and ready(23920) and not has_aura(23920) and marked_hit_pct(1200) >= 40 -> cast 23920 self
-when knows(386164) and ready(386164) and not has_aura(386164) and group_members < 10 and not stance_due(386208) -> cast 386164 self
-# In a raid Battle Stance waits when a raid damage hit lands within 7.5 s: the change would leave Defensive Stance recovering (6 s) at the hit.
-# `raid_damage_ms` sees the hit until its cast begins, `party_hit_ms(60)` while the boss casts it.
-when knows(386164) and ready(386164) and not has_aura(386164) and group_members >= 10 and not raid_cooldown_window and not stance_due(386208) and marked_hit_pct(5000) == 0 and (enemies_within(8) >= 3 or (pull_gather != 1 and pack_stacked(8, 60))) and aura_loss_pct(0) < 30 and (raid_damage_ms < 0 or raid_damage_ms > 7500) and (party_hit_ms(60) < 0 or party_hit_ms(60) > 7500) -> cast 386164 self
 # A burst of throws that can be reflected (Spoiled Supplies: the hit turned back deals its whole damage to the boss) has the first call:
 # the press comes as its first throw starts, and no other hit takes one that would leave it recovering (23 s) at the next burst. The
 # reference has a press at five of its six bursts and reflects a throw with each.
@@ -72,7 +63,7 @@ when in_combat and victim and knows(202168) and ready(202168) and self_hp_pct <=
 # step 2: 6673 Battle Shout
 when knows(6673) and self_level >= 10 and ready(6673) and any(party_members, hp_pct > 0 and distance <= 40 and not has_aura(6673)) and not weapon_imbued(6673) and not poison_class_up(6673) and not heal_not_needed(6673) and not dot_still_running(6673) -> cast 6673
 # Battle Stance 386164 (lasts until cancelled): +3% critical strike chance and +3% critical damage of the Arms strikes.
-when knows(386164) and not has_aura(386164) and not has_aura(386208) and ready(386164) -> cast 386164 self
+when knows(386164) and not has_aura(386164) and ready(386164) -> cast 386164 self
 # Cleave is a cone round the warrior's own reach (8 yd): the cast at a victim past it goes off and may strike nothing.
 # Three or more enemies within 8 yd of the target: the Wowhead guide's Slayer list for several targets, line by line: Sweeping Strikes on
 # cooldown (its stacks add up), Cleave early for Rend, Avatar, Colossus Smash, Cleave at three stacks of Collateral Damage, Bladestorm,

@@ -187,8 +187,6 @@ namespace BotRotationDsl
         G_AssignedGroupCooldownSpell,
         // The rule's own defensive is held for the party's next raid damage window (BotRotationMgr::DefensiveHeldForWindow)
         G_DefensiveHeld,
-        // The damage ahead of the bot asks for the stance of the argument (BotDefensiveOrders::WearsStance)
-        G_StanceDue,
         // The periodic damage already on the bot, counted to its end or its expected dispel (BotRotationMgr::AuraLossOf)
         G_AuraLossPct, G_AuraLowestPct,
         // The physical part of the projected loss, and of a declared hit on the bot
