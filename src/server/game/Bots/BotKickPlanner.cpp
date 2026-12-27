@@ -624,6 +624,10 @@ namespace BotKickPlan
     /// A predicted cast that costs this many times as much as an open one keeps its kicker from it.
     static constexpr float OVERDUE_COST = 2.0f;
 
+    /// The ranks (`Need::Danger`) of a cast that kills a member and of one that heals the enemies.
+    static constexpr uint8 DEADLY_DANGER = 1;
+    static constexpr uint8 HEAL_DANGER = 2;
+
     /// Whether a predicted cast due at \a dueMs that costs \a cost gives its kicker to an open one that costs \a openCost: it is
     /// overdue, and it costs less than twice as much.
     /// A grave damage cast (\a danger 4 and more) is waited for longer: its caster's walk, lockout and lesser casts hold it back, and it
@@ -643,10 +647,12 @@ namespace BotKickPlan
 
     /// Whether an open heal or control (\a openDanger 1 to 3) of \a openCost goes before a damage cast that has not begun: that one may never come,
     /// or come when another interrupt is back. One that gives nothing back does not, nor does one before a cast that costs the party several
-    /// members. A deadly damage cast (\a openDanger 1) goes by its cost against a grave one.
+    /// members. A deadly damage cast (\a openDanger 1) goes by its cost against a grave one, and before every heal that has not begun.
     static bool OpenHealFirst(uint8 openDanger, float openCost, uint8 expectedDanger, float expectedCost, Config const& config)
     {
         constexpr float PARTY_COST = 3.0f;
+        if (openDanger == DEADLY_DANGER && expectedDanger == HEAL_DANGER)
+            return true;
         return openDanger && openDanger <= config.HealerMaxDanger && expectedDanger > config.HealerMaxDanger && CostStep(openCost) > 0
             && CostStep(expectedCost) < CostStep(PARTY_COST) && !DearerThanDeadly(openDanger, openCost, expectedCost);
     }
@@ -728,10 +734,20 @@ namespace BotKickPlan
         std::vector<Need const*> needs;
         for (Need const& need : snapshot.Needs)
             needs.push_back(&need);
-        std::stable_sort(needs.begin(), needs.end(), [](Need const* a, Need const* b)
+        // A cast that runs and kills a member goes before every heal of the enemies.
+        float healCost = -1.0f;
+        for (Need const& need : snapshot.Needs)
+            if (need.Danger == HEAL_DANGER)
+                healCost = std::max(healCost, need.Cost);
+        auto const priority = [healCost](Need const* need)
         {
-            int64 const costA = CostStep(a->Cost);
-            int64 const costB = CostStep(b->Cost);
+            bool const kills = need->Danger == DEADLY_DANGER && !need->CastId.IsEmpty();
+            return CostStep(need->Cost) > CostStep(healCost) || !kills ? CostStep(need->Cost) : CostStep(healCost) + 1;
+        };
+        std::stable_sort(needs.begin(), needs.end(), [&priority](Need const* a, Need const* b)
+        {
+            int64 const costA = priority(a);
+            int64 const costB = priority(b);
             if (costA != costB)
                 return costA > costB;
             return a->Danger != b->Danger ? a->Danger < b->Danger : Diff(a->EndMs, b->EndMs) < 0;

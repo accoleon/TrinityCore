@@ -1828,6 +1828,44 @@ BotShelterPlan::DrawPause BotShelterOrders::DrawPauses(Player* tank, bool fights
     return pause;
 }
 
+namespace
+{
+    /// Where a melee member with its place at \a spot in shelter \a index strikes a target at \a target: inside its own shelter, else inside one whose
+    /// ground joins that, to which it walks without leaving the two.
+    std::optional<BotShelterPlan::Point> StrikeFrom(BotShelterState const& state, BotShelterPlan::View const& view, int32 index, BotShelterPlan::Point spot,
+        BotShelterPlan::Point target, float reachYd)
+    {
+        constexpr float STEP_YD = 0.5f;
+        BotShelterEllipse const& own = state.shelters[index];
+        if (std::optional<BotShelterPlan::Point> const strike = BotShelterPlan::StrikeSpot(own, BotShelterPlan::ShapesFor(view, index), spot, target, reachYd))
+            return strike;
+        std::optional<BotShelterPlan::Point> best;
+        float bestYd = 0.0f;
+        for (std::size_t i = 0; i < state.shelters.size(); ++i)
+        {
+            BotShelterEllipse const& other = state.shelters[i];
+            if (int32(i) == index || !InEllipse(other, target.first, target.second, -reachYd))
+                continue;
+            std::optional<BotShelterPlan::Point> const strike = BotShelterPlan::StrikeSpot(other, BotShelterPlan::ShapesFor(view, int32(i)), spot, target, reachYd);
+            if (!strike)
+                continue;
+            float const yd = std::hypot(strike->first - spot.first, strike->second - spot.second);
+            bool covered = !best || yd < bestYd;
+            for (float walked = 0.0f; covered && walked < yd; walked += STEP_YD)
+            {
+                float const x = spot.first + (strike->first - spot.first) * walked / yd, y = spot.second + (strike->second - spot.second) * walked / yd;
+                covered = InEllipse(own, x, y, INSIDE_MARGIN_YD) || InEllipse(other, x, y, INSIDE_MARGIN_YD);
+            }
+            if (covered)
+            {
+                best = strike;
+                bestYd = yd;
+            }
+        }
+        return best;
+    }
+}
+
 bool BotShelterOrders::MemberSpot(Player* member, Unit* target, float& x, float& y, float& z)
 {
     if (!member || !member->IsAlive())
@@ -1855,8 +1893,7 @@ bool BotShelterOrders::MemberSpot(Player* member, Unit* target, float& x, float&
         if (!GoalOf(order->Shelter, x, y, z))
             return false;
         if (!order->Shelter.Wait && std::size_t(order->Shelter.Index) < state.shelters.size())
-            if (std::optional<BotShelterPlan::Point> const strike = BotShelterPlan::StrikeSpot(state.shelters[order->Shelter.Index],
-                BotShelterPlan::ShapesFor(ViewOf(member, state), order->Shelter.Index), { x, y },
+            if (std::optional<BotShelterPlan::Point> const strike = StrikeFrom(state, ViewOf(member, state), order->Shelter.Index, { x, y },
                 { target->GetPositionX(), target->GetPositionY() }, member->GetMeleeRange(target)); strike && *strike != BotShelterPlan::Point{ x, y })
             {
                 std::tie(x, y) = *strike;
@@ -1935,7 +1972,7 @@ bool BotShelterOrders::WindMeets(Player* tank, Unit* target, uint32 stayMs /*= 0
         : BotShelterPlan::EntersTooLate(turnInReach, neededMs, CalmMs(state), state.msUntilWind);
 }
 
-bool BotShelterOrders::CalmHolds(Player* tank, std::vector<Position> const& way, uint32 neededMs)
+bool BotShelterOrders::CalmHolds(Player* tank, std::vector<Position> const& way, uint32 neededMs, uint32 endMs)
 {
     PartyRef const ref(tank);
     BotShelterState state;
@@ -1948,7 +1985,7 @@ bool BotShelterOrders::CalmHolds(Player* tank, std::vector<Position> const& way,
     int32 to = -1;
     if (ShelterYdFrom(tank, state, IdleOf(tank, ref.RunOf(), nullptr), way.back().GetPositionX(), way.back().GetPositionY(), way.back().GetPositionZ(), yd, to))
         shelterMs = WalkMs(tank, yd) + PullSlackMs(state, to);
-    return !ref->Seek && !BotShelterPlan::Leave(neededMs + BotShelterPlan::EndLeadMs(shelterMs, AWAY_LEAD_MS), CalmMs(state), state.msUntilWind).Hold;
+    return !ref->Seek && !BotShelterPlan::Leave(neededMs + (endMs ? endMs : BotShelterPlan::EndLeadMs(shelterMs, AWAY_LEAD_MS)), CalmMs(state), state.msUntilWind).Hold;
 }
 
 bool BotShelterOrders::LegEntersTooLate(Player* tank, Unit* target, float reachYd, uint32 now)

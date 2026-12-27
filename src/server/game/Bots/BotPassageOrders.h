@@ -60,6 +60,7 @@ public:
         uint32 Route = 0;
         uint32 Id = 0;
         uint32 BeforePull = 0;
+        uint32 CalmMs = 0;              // what has to be left of the time without the dungeon's hazard at the way's end (0: the walk to a shelter)
         std::vector<BotPassageRules::Point> Way;
         std::vector<uint64> Spawns;
         std::vector<MeansRow> Means;

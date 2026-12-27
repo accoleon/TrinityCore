@@ -2136,7 +2136,7 @@ std::optional<BotAI::BurnStrike> BotAI::BurnStrikeOf(Creature const* creature)
 
 uint32 BotAI::BurnerDiesInMs(Creature const* creature, std::vector<Player*> const& members)
 {
-    BotHealPredict::Window const window = sBotHealPredict->Read(creature->GetGUID());
+    BotHealPredict::Window const window = sBotHealPredict->Read(creature);
     uint32 const measuredMs = BotHealProjectMath::LifetimeMs(float(creature->GetHealth()), float(window.Damage - std::min(window.Damage, window.FirstDamage)), window.CoveredMs);
     if (measuredMs != UINT32_MAX)
         return measuredMs;

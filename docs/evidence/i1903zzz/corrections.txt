@@ -1,0 +1,81 @@
+Passage 1 of route log-22980036: seconds from its gathering to the next stand
+===== zzu
+1 gather 739 take +[40.586] hazard [3.646] done +51 stand +54.9 passed
+2 gather 876 take +[4.358] hazard [] done +14 stand +18.4 passed
+3 gather 771 take +[33.514] hazard [0.101] done +44 stand +47.8 passed
+4 gather 751 take +[4.359] hazard [] done +14 stand +91.6 passed
+5 gather 798 take +[1.013] hazard [] done +13 stand +54.2 passed
+6 gather 756 take +[26.523] hazard [0.11] done +37 stand +41.8 passed
+7 gather 753 take +[4.99] hazard [] done +16 stand +48.7 passed
+8 gather 811 take +[4.26] hazard [] done +14 stand +18.4 passed
+9 gather 788 take +[38.221] hazard [1.231] done +48 stand +52.5 passed
+10 gather 762 take +[39.321] hazard [2.653] done +49 stand +53.6 passed
+11 gather 853 take +[32.003] hazard [0.1] done +42 stand +46.3 passed
+12 gather 805 take +[7.63] hazard [] done +17 stand +97.5 passed
+13 gather 842 take +[40.609] hazard [3.629] done +51 stand +54.9 passed
+14 gather 790 take +[4.149] hazard [] done +14 stand +89.4 passed
+mean gather->stand 55.0
+===== zzz
+1 gather 894 take +[4.435] hazard [] done +14 stand +19.0 passed
+2 gather 1247 take +[40.222] hazard [0.101] done +50 stand +138.6 passed
+3 gather 805 take +[37.892] hazard [0.102] done +48 stand +53.2 passed
+4 gather 849 take +[32.007] hazard [0.1] done +42 stand +46.3 passed
+5 gather 859 take +[33.183] hazard [0.101] done +43 stand +47.5 passed
+6 gather 910 take +[4.465] hazard [] done +14 stand +18.6 passed
+7 gather 858 take +[37.28] hazard [0.1] done +47 stand +51.6 passed
+8 gather 878 take +[4.4] hazard [] done +14 stand +18.5 passed
+9 gather 872 take +[34.515] hazard [0.102] done +45 stand +48.8 passed
+10 gather 839 take +[22.105] hazard [0.1] done +32 stand +36.2 passed
+11 gather 863 take +[35.073] hazard [0.101] done +45 stand +49.3 passed
+12 gather 881 take +[21.747] hazard [0.1] done +32 stand +35.9 passed
+13 gather 910 take +[30.573] hazard [0.11] done +41 stand +45.9 passed
+14 gather 836 take +[41.021] hazard [0.1] done +51 stand +55.3 passed
+mean gather->stand 47.5
+
+Second gather: begin, first pack engaged, stand, seconds of healer_wait, trail_wait, of it for spawn 11000565, patrol hold; one value a key aa to an
+zzt
+  b     mean 94.8 median 101.8 [113, 92, 109, 115, 0, 105, 107, 91, 108, 115, 99, 91, 85, 98]
+  eng   mean 113.8 median 112.9 [147, 103, 144, 146, 0, 146, 114, 103, 147, 125, 106, 103, 97, 112]
+  st    mean 137.1 median 139.4 [174, 127, 169, 170, 0, 175, 130, 127, 171, 151, 145, 127, 119, 134]
+  heal  mean 4.5 median 4.9 [8, 6, 6, 4, 0, 9, 0, 0, 4, 6, 13, 0, 0, 6]
+  trail mean 1.7 median 0.0 [0, 0, 0, 0, 0, 0, 0, 6, 0, 2, 5, 6, 6, 0]
+  t565  mean 1.7 median 0.0 [0, 0, 0, 0, 0, 0, 0, 6, 0, 2, 5, 6, 6, 0]
+  pat   mean 8.4 median 0.0 [20, 0, 25, 17, 0, 29, 0, 0, 27, 0, 0, 0, 0, 0]
+zzu
+  b     mean 102.5 median 101.4 [98, 97, 83, 93, 115, 105, 89, 90, 106, 90, 118, 114, 124, 112]
+  eng   mean 120.6 median 111.2 [107, 108, 98, 106, 145, 114, 100, 102, 148, 100, 146, 145, 146, 122]
+  st    mean 142.7 median 129.1 [126, 127, 115, 122, 173, 132, 123, 117, 173, 126, 164, 178, 175, 148]
+  heal  mean 3.1 median 0.4 [1, 1, 0, 0, 8, 0, 0, 0, 4, 0, 0, 15, 7, 8]
+  trail mean 1.0 median 0.0 [0, 0, 1, 0, 0, 0, 7, 0, 0, 6, 0, 0, 0, 0]
+  t565  mean 1.0 median 0.0 [0, 0, 1, 0, 0, 0, 7, 0, 0, 6, 0, 0, 0, 0]
+  pat   mean 6.6 median 0.0 [0, 0, 0, 0, 18, 0, 0, 0, 30, 0, 15, 18, 12, 0]
+zzz
+  b     mean 116.6 median 119.3 [113, 137, 91, 108, 125, 96, 122, 119, 114, 120, 100, 132, 132, 122]
+  eng   mean 127.8 median 129.8 [125, 144, 103, 119, 139, 110, 140, 129, 122, 131, 108, 144, 143, 132]
+  st    mean 160.4 median 158.3 [158, 163, 130, 158, 167, 207, 170, 158, 150, 153, 136, 169, 171, 156]
+  heal  mean 6.3 median 6.1 [9, 3, 6, 15, 7, 1, 10, 8, 6, 4, 2, 5, 8, 4]
+  trail mean 1.3 median 0.0 [2, 0, 0, 2, 0, 9, 0, 0, 0, 0, 6, 0, 0, 0]
+  t565  mean 1.3 median 0.0 [2, 0, 0, 2, 0, 9, 0, 0, 0, 0, 6, 0, 0, 0]
+  pat   mean 0.4 median 0.0 [0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0]
+
+Price and count of the ordered kicks (1297696 Healing Breeze, 1241214 Earth Bolt)
+===== zzt 3
+1297696 n 321 cost p10 0.00 median 0.50 p90 1.45 zero 88
+1241214 n 836 cost p10 0.46 median 0.55 p90 1.23 zero 2
+===== zzu 5
+1297696 n 299 cost p10 0.00 median 0.19 p90 0.90 zero 153
+1241214 n 831 cost p10 0.43 median 0.52 p90 1.22 zero 3
+===== zzz 3
+1297696 n 323 cost p10 1.00 median 2.89 p90 8.06 zero 0
+1241214 n 861 cost p10 0.46 median 0.59 p90 1.56 zero 9
+
+Patrol 11000565 engaged in the second gather
+===== zzt
+ak patrol [(143.3, 'Gloushorniak', False)] spirits [(128.3, 11000625, True), (143.3, 11000565, False)] stands [43, 145]
+===== zzu
+===== zzz
+af patrol [(130.2, 'Brouvleltraf', False)] spirits [(130.2, 11000565, False)] stands [35, 130, 207]
+
+Harsh Winds: samples farther than 8 yd from the target, of all (6 Death Knight, 4 Rogue, 1 Warrior): zzu, zzz
+{6: (91, 1242), 4: (110, 1225), 1: (115, 1197)}
+{6: (91, 1284), 4: (114, 1272), 1: (85, 1223)}

@@ -752,17 +752,9 @@ void BotHealPredict::Update(uint32 diff)
             size_t kept = 0;
             {
                 std::lock_guard<std::mutex> lock(_lock);
-                for (auto it = _entries.begin(); it != _entries.end();)
-                {
-                    if (now - it->second.LastMs > WINDOW_MS)
-                    {
-                        it = _entries.erase(it);
-                        ++pruned;
-                    }
-                    else
-                        ++it;
-                }
-                kept = _entries.size();
+                auto const idle = [now](auto const& entry) { return now - entry.second.LastMs > WINDOW_MS; };
+                pruned = std::erase_if(_entries, idle) + std::erase_if(_creatureEntries, idle);
+                kept = _entries.size() + _creatureEntries.size();
             }
             if (pruned)
                 BotEvent("Debug", "heal", "prune").By("framework").UInt("pruned", pruned).UInt("idle_ms", uint32(WINDOW_MS)).UInt("kept", kept).Emit();
@@ -815,7 +807,7 @@ void BotHealPredict::Add(Unit const* unit, uint64 damage, uint64 heal, uint64 sh
     uint32 const index = slot % BUCKETS;
 
     std::lock_guard<std::mutex> lock(_lock);
-    Entry& entry = _entries[unit->GetGUID()];
+    Entry& entry = unit->IsPlayer() ? _entries[unit->GetGUID()] : _creatureEntries[{ unit->GetInstanceId(), unit->GetGUID() }];
 
     // 5 s without an event: the window starts over, so its covered time is counted from this event.
     if (!entry.LastMs || now - entry.LastMs > WINDOW_MS)
@@ -950,16 +942,26 @@ std::vector<BotHealPredict::Thrown> BotHealPredict::ThrownAt(ObjectGuid member) 
 
 BotHealPredict::Window BotHealPredict::Read(ObjectGuid guid) const
 {
+    std::lock_guard<std::mutex> lock(_lock);
+    auto const itr = _entries.find(guid);
+    return itr == _entries.end() ? Window() : ReadEntry(itr->second);
+}
+
+BotHealPredict::Window BotHealPredict::Read(Unit const* unit) const
+{
+    if (unit->IsPlayer())
+        return Read(unit->GetGUID());
+    std::lock_guard<std::mutex> lock(_lock);
+    auto const itr = _creatureEntries.find({ unit->GetInstanceId(), unit->GetGUID() });
+    return itr == _creatureEntries.end() ? Window() : ReadEntry(itr->second);
+}
+
+BotHealPredict::Window BotHealPredict::ReadEntry(Entry const& entry)
+{
     Window window;
     uint32 const now = GameTime::GetGameTimeMS();
     uint32 const slot = now / BUCKET_MS;
 
-    std::lock_guard<std::mutex> lock(_lock);
-    auto const itr = _entries.find(guid);
-    if (itr == _entries.end())
-        return window;
-
-    Entry const& entry = itr->second;
     // The longer share history, decayed to now (it is read even when the window is empty).
     if (entry.ShareLongMs)
     {

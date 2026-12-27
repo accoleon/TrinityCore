@@ -372,6 +372,7 @@ uint32 BotPassageOrders::LoadTable()
             passage.Route = fields[2].GetUInt32();
             passage.Id = fields[3].GetUInt32();
             passage.BeforePull = fields[4].GetUInt32();
+            passage.CalmMs = fields[5].GetUInt32() * 1000;
             fresh[fields[0].GetUInt32()].push_back(std::move(passage));
         } while (result->NextRow());
     if (PreparedQueryResult result = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_DUNGEON_PASSAGE_POINTS)))
@@ -895,7 +896,7 @@ void BotPassageOrders::Advance(BotInstanceController& controller, Player* tank, 
         std::vector<Position> way;
         for (Point const& point : active.Of.Way)
             way.emplace_back(point.X, point.Y, point.Z);
-        reading.Hazard = !active.Nears && !BotShelterOrders::CalmHolds(tank, way, reading.WalkMs + (means.Kind == Means::Walk ? 0 : BotPassageRules::TAKE_NEEDS_MS));
+        reading.Hazard = !active.Nears && !BotShelterOrders::CalmHolds(tank, way, reading.WalkMs + (means.Kind == Means::Walk ? 0 : BotPassageRules::TAKE_NEEDS_MS), active.Of.CalmMs);
         if (reading.Hazard)
             active.HazardMs += getMSTimeDiff(active.TickMs ? active.TickMs : active.StepMs, now);
         active.TickMs = now;

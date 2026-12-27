@@ -121,7 +121,10 @@ public:
     static constexpr uint32 SHARE_LONG_MS = 20000;
     static constexpr uint32 FORECAST_SCORE_MS = 20000;
     static constexpr uint32 SCORED_KEEP_MS = 25000;
+    /// The window of the player \a guid.
     Window Read(ObjectGuid guid) const;
+    /// The window of \a unit. Copies of an instance hold creatures of the same guid: a creature's window is its own copy's.
+    Window Read(Unit const* unit) const;
 
     // --- predicted enemy casts -------------------------------------------------------
 
@@ -314,9 +317,12 @@ private:
     void Add(Unit const* unit, uint64 damage, uint64 heal, uint64 shareApplied = 0, uint64 absorbed = 0, uint8 shareKind = SHARE_PHYSICAL,
         bool ownHeal = false, bool recordHeal = false);
 
+    static Window ReadEntry(Entry const& entry);
+
     uint32 _predictMs = 0;
     mutable std::mutex _lock;
-    std::unordered_map<ObjectGuid, Entry> _entries;   // bot-state: teardown BotHealPredict::Forget
+    std::unordered_map<ObjectGuid, Entry> _entries;   // the players' windows; bot-state: teardown BotHealPredict::Forget
+    std::map<std::pair<uint32, ObjectGuid>, Entry> _creatureEntries;   // (instance id, creature); idle ones erased by Update; under _lock
     // Both under `_lock`. What each player was last dealt per creature entry and spell, at a damage factor of 1 and before its passing damage taken auras.
     std::unordered_map<ObjectGuid, std::map<std::pair<uint32, uint32>, std::vector<float>>> _ownHits;   // bot-state: teardown BotHealPredict::Forget
     std::unordered_map<ObjectGuid, std::vector<Thrown>> _thrown;    // bot-state: teardown BotHealPredict::Forget

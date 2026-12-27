@@ -41,6 +41,7 @@
 #include <algorithm>
 #include <cmath>
 #include <set>
+#include <utility>
 
 namespace
 {
@@ -164,17 +165,14 @@ namespace
         return std::min(tail, PASS_TAIL_MAX_YD);
     }
 
-    /// The course of a party to the fight of \a pack at \a place, \a fightSec long; \a walks: the tank walks from where it is over \a ahead and the packs.
-    BotPatrolRules::GatherCourse CourseOf(Player const* tank, std::vector<Creature*> const& pack, Position const& place, float fightSec, bool walks,
-        std::vector<Position> const& ahead = {})
+    /// The course of a party to the fight of \a pack at \a place, \a fightSec long; \a walks: the tank walks from where it is over the packs.
+    BotPatrolRules::GatherCourse CourseOf(Player const* tank, std::vector<Creature*> const& pack, Position const& place, float fightSec, bool walks)
     {
         BotPatrolRules::GatherCourse course;
         course.TailYd = walks ? GATHER_TAIL_YD : 0.0f;
         course.FightSec = fightSec;
         if (walks)
             course.Add(tank->GetPositionX(), tank->GetPositionY(), tank->GetPositionZ());
-        for (Position const& at : ahead)
-            course.Add(at.GetPositionX(), at.GetPositionY(), at.GetPositionZ());
         for (Creature const* const creature : pack)
             if (course.Way.empty() || creature->GetExactDist2d(course.Way.back().X, course.Way.back().Y) > GATHER_WAY_STEP_YD || creature == pack.front())
             {
@@ -719,6 +717,46 @@ void BotPatrolOrders::PlaceParty(Player* tank, BotDungeonMgr::Run& run, Pass con
         .Real("draw_yd", drawYd).Emit();
 }
 
+namespace
+{
+    /// The course of a walk that draws its packs one after the other: \a ahead to the next one (\a legs from \a next on), then over each later leg's
+    /// own planned way, and to the fight at \a place.
+    BotPatrolRules::GatherCourse DrawCourse(Player const* tank, auto const& legs, std::size_t next, std::vector<Position> const& ahead,
+        Position const& place)
+    {
+        BotPatrolRules::GatherCourse course;
+        course.TailYd = GATHER_TAIL_YD;
+        course.FightSec = WATCH_UNKNOWN_SEC;
+        course.Add(tank->GetPositionX(), tank->GetPositionY(), tank->GetPositionZ());
+        for (Position const& at : ahead)
+            course.Add(at.GetPositionX(), at.GetPositionY(), at.GetPositionZ());
+        bool led = false;
+        for (std::size_t i = next; i < legs.size(); ++i)
+        {
+            auto const& leg = legs[i];
+            std::vector<ObjectGuid> guids{ leg.Target };
+            guids.insert(guids.end(), leg.Members.begin(), leg.Members.end());
+            bool walked = i == next;
+            for (ObjectGuid const& guid : guids)
+            {
+                Creature const* const creature = ObjectAccessor::GetCreature(*tank, guid);
+                if (!creature || !creature->IsAlive())
+                    continue;
+                if (!std::exchange(walked, true))
+                    for (BotPullApproach::WalkPoint const& at : leg.Waypoints)
+                        course.Add(at.X, at.Y, at.Z);
+                if (led && creature->GetExactDist2d(course.Way.back().X, course.Way.back().Y) <= GATHER_WAY_STEP_YD)
+                    continue;
+                course.Add(creature->GetPositionX(), creature->GetPositionY(), creature->GetPositionZ());
+                if (!std::exchange(led, true))
+                    course.LeadYd = course.Yards();
+            }
+        }
+        course.Add(place.GetPositionX(), place.GetPositionY(), place.GetPositionZ());
+        return course;
+    }
+}
+
 bool BotPatrolOrders::DrawHolds(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, std::vector<Position> const& ahead, uint32 now,
     std::vector<Position>& taken)
 {
@@ -775,7 +813,7 @@ bool BotPatrolOrders::DrawHolds(BotInstanceController& controller, Player* tank,
     Position const place = !run.Pull.WalkGather ? pack.front()->GetPosition()
         : run.Chain.StandKind == BotDungeonMgr::ChainStandKind::Party ? run.Chain.StandPos : run.Chain.FightPos;
     return PullWaits(controller.PatrolState().Gathers[run.Group], tank, run, pack, "draw", now, GATHER_WAIT_MS,
-        [&] { return CourseOf(tank, pack, place, WATCH_UNKNOWN_SEC, true, ahead); });
+        [&] { return DrawCourse(tank, run.Pull.WalkLegs, run.Pull.WalkLegIdx, ahead, place); });
 }
 
 bool BotPatrolOrders::BackHolds(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, uint32 now)

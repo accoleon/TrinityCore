@@ -1206,9 +1206,9 @@ namespace
     KickFight ReadKickFight(std::vector<Player*> const& members)
     {
         KickFight fight;
-        auto const rate = [](ObjectGuid guid)
+        auto const rate = [](Unit const* unit)
         {
-            BotHealPredict::Window const window = sBotHealPredict->Read(guid);
+            BotHealPredict::Window const window = sBotHealPredict->Read(unit);
             uint64 const damage = window.FromFirstEvent ? window.Damage - std::min(window.Damage, window.FirstDamage) : window.Damage;
             return window.CoveredMs >= 1000 ? double(damage) * 1000.0 / double(window.CoveredMs) : 0.0;
         };
@@ -1219,14 +1219,14 @@ namespace
                 continue;
             fight.Members.push_back(member);
             if (sBotHealPredict->IsIncomingEnabled())
-                fight.LossPerSec += rate(member->GetGUID()) / double(std::max<uint64>(1, member->GetMaxHealth()));
+                fight.LossPerSec += rate(member) / double(std::max<uint64>(1, member->GetMaxHealth()));
             for (auto const& [guid, reference] : member->GetCombatManager().GetPvECombatRefs())
                 if (Creature* const enemy = reference->GetOther(member)->ToCreature(); enemy && enemy->IsAlive()
                     && !enemy->IsControlledByPlayer() && seen.insert(guid).second)
                 {
                     fight.Enemies.push_back(enemy);
                     if (sBotHealPredict->IsIncomingEnabled())
-                        fight.PartyDps += fight.Rates[guid] = rate(guid);
+                        fight.PartyDps += fight.Rates[guid] = rate(enemy);
                 }
         }
         return fight;
@@ -1570,7 +1570,7 @@ void BotRotationMgr::PlanKickOrders(BotInstanceController& controller, Map* map)
                 // A SmartAI caster the party's damage (its last 5 s) kills before the cast is due starts no cast to kick.
                 if (need.Timer && sBotHealPredict->IsIncomingEnabled())
                 {
-                    BotHealPredict::Window const window = sBotHealPredict->Read(caster->GetGUID());
+                    BotHealPredict::Window const window = sBotHealPredict->Read(caster);
                     uint64 const damage = window.FromFirstEvent ? window.Damage - std::min(window.Damage, window.FirstDamage) : window.Damage;
                     if (window.CoveredMs >= 1000 && damage
                         && double(caster->GetHealth()) * double(window.CoveredMs) < double(damage) * double(due))
@@ -3522,7 +3522,7 @@ bool BotRotationMgr::PressPurge(Player* bot, uint32 /*nowMs*/)
         if (Creature* const enemy = reference->GetOther(bot)->ToCreature(); enemy && enemy->IsAlive() && !enemy->IsControlledByPlayer()
             && !BotRotationDsl::DoNotDispelAuraOn(enemy, DISPEL_MAGIC))
         {
-            BotHealPredict::Window const window = sBotHealPredict->Read(guid);
+            BotHealPredict::Window const window = sBotHealPredict->Read(enemy);
             double const rate = window.CoveredMs >= 1000 ? double(window.Damage) * 1000.0 / double(window.CoveredMs) : 0.0;
             if (double const healing = PurgeableHealing(enemy, rate); healing > 0.0)
                 bearers.push_back({ enemy, healing });

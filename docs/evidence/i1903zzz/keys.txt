@@ -1,0 +1,106 @@
+## Totals
+
+| key | set | finished | in time | median s | deaths | wipes | boss kills | median forces | median s: The Hoardmonger / Sentinel of Winter / Nalorakk | mean s: fight / draw / walk / wait / recover |
+|---|---|---|---|---|---|---|---|---|---|---|
+| +21 | zzu | 14/14 | 14 | 1708 | 0 | 0 | 42 | 729 | 220 / 227 / 212 | 1498 / 65 / 97 / 53 / 0 |
+| +21 | zzt | 12/14 | 12 | 1736 | 11 | 2 | 38 | 729 | 223 / 217 / 211 | 1449 / 67 / 86 / 50 / 5 |
+| +22 | i1903zzz | 11/14 | 11 | 1854 | 16 | 1 | 38 | 729 | 250 / 251 / 230 | 1594 / 60 / 93 / 51 / 9 |
+
+## Keys of i1903zzz
+
+| key | level | result | deaths | wipes at s | bosses killed at s (fight s) | forces | longest without a fight (s) | where it stood |
+|---|---|---|---|---|---|---|---|---|
+| aa | +22 | 1852 s, in time | 1 | - | 563 (250) / 1311 (252) / 1837 (228) | 729/729 | 34 from 1311, walk to the stairs (4661, -4894) |  |
+| ab | +22 | not timed, out of reach at 1125 s | 5 | 789 | 577 (267) / not reached / not reached | 380/729 | 80 from 1247, snow field (4487, -5443) | snow field, pull 28 |
+| ac | +22 | 1828 s, in time | 1 | - | 520 (238) / 1255 (250) / 1813 (235) | 729/729 | 53 from 804, snow field (4494, -5421) |  |
+| ad | +22 | 1905 s, in time | 0 | - | 530 (242) / 1323 (252) / 1905 (238) | 729/729 | 46 from 849, snow field (4493, -5419) |  |
+| ae | +22 | 1845 s, in time | 0 | - | 559 (250) / 1309 (247) / 1845 (222) | 729/729 | 47 from 859, snow field (4493, -5419) |  |
+| af | +22 | 1893 s, in time | 0 | - | 567 (240) / 1365 (259) / 1893 (219) | 754/729 | 42 from 1365, walk to the stairs (4661, -4894) |  |
+| ag | +22 | 1869 s, in time | 0 | - | 565 (256) / 1316 (254) / 1869 (232) | 729/729 | 51 from 858, snow field (4493, -5417) |  |
+| ah | +22 | 1839 s, in time | 0 | - | 555 (247) / 1301 (247) / 1839 (219) | 729/729 | 33 from 1301, walk to the stairs (4662, -4893) |  |
+| ai | +22 | not timed, out of reach at 1882 s | 3 | - | 581 (256) / 1330 (254) / in the fight at the end | 729/729 | 49 from 872, snow field (4493, -5417) | Nalorakk, pull 41 |
+| aj | +22 | 1845 s, in time | 1 | - | 541 (245) / 1276 (239) / 1830 (231) | 729/729 | 36 from 839, snow field (4493, -5418) |  |
+| ak | +22 | 1854 s, in time | 1 | - | 535 (245) / 1316 (249) / 1839 (230) | 729/729 | 49 from 863, snow field (4493, -5419) |  |
+| al | +22 | 1859 s, in time | 0 | - | 580 (255) / 1321 (249) / 1859 (228) | 729/729 | 36 from 881, snow field (4493, -5418) |  |
+| am | +22 | not timed, out of reach at 1897 s | 2 | - | 616 (316) / 1372 (261) / not reached | 729/729 | 46 from 910, snow field (4493, -5417) | Nalorakk, pull 41 |
+| an | +22 | 1883 s, in time | 2 | - | 547 (254) / 1292 (251) / 1853 (233) | 729/729 | 55 from 836, snow field (4493, -5418) |  |
+
+| set | level | keys |
+|---|---|---|
+| zzu | +21 | aa 1669, 0 d; ab 1763, 0 d; ac 1704, 0 d; ad 1682, 0 d; ae 1712, 0 d; af 1667, 0 d; ag 1664, 0 d; ah 1723, 0 d; ai 1698, 0 d; aj 1672, 0 d; ak 1764, 0 d; al 1749, 0 d; am 1786, 0 d; an 1725, 0 d |
+| zzt | +21 | aa 1790, 0 d; ab 1641, 0 d; ac 1751, 0 d; ad 1668, 0 d; ae no, 202 forces, 5 d, 1 w; af 1684, 0 d; ag 1725, 0 d; ah 1663, 0 d; ai 1766, 0 d; aj 1698, 0 d; ak no, 729 forces, 6 d, 1 w; al 1747, 0 d; am 1785, 0 d; an 1753, 0 d |
+## Seconds per place, +21
+
+Mean over the keys that finished the place (seconds out of combat; creatures alive; keys when not all).
+
+| place | log +21 | zzu | zzt |
+|---|---|---|---|
+| start | 16 (15; 0.0) | 15 (15; 0.0) | 15 (15; 0.0) |
+| first gather | 97 (8; 9.7) | 105 (15; 10.2) | 128 (21; 9.6) |
+| second gather | 86 (14; 6.3) | 112 (22; 6.1) | 125 (25; 5.9) |
+| third gather | 40 (0; 5.3) | 52 (4; 5.2) | 54 (6; 5.2) |
+| The Hoardmonger | 206 (0; 2.1) | 220 (0; 1.7) | 225 (0; 1.7; 13 keys) |
+| walk to the valley | 21 (20; 0.0) | 21 (20; 0.1) | 20 (19; 0.1; 13 keys) |
+| valley | 104 (13; 8.7) | 105 (11; 9.8) | 105 (11; 10.0; 13 keys) |
+| snow field | 165 (12; 11.9) | 203 (42; 9.5) | 202 (42; 9.4; 13 keys) |
+| ridge | 114 (0; 5.9) | 156 (3; 5.5) | 156 (2; 5.5; 13 keys) |
+| Sentinel of Winter | 185 (0; 3.1) | 227 (0; 2.7) | 221 (0; 2.7; 13 keys) |
+| walk to the stairs | 64 (63; 0.0) | 66 (65; 0.0) | 68 (63; 0.1; 13 keys) |
+| stairs and causeway | 75 (0; 6.2) | 96 (18; 5.0) | 93 (16; 5.2; 13 keys) |
+| Loa Speaker Nanea | 119 (23; 1.4) | 123 (0; 2.4) | 129 (0; 2.4; 13 keys) |
+| Nalorakk | 182 (0; 2.2) | 211 (0; 2.4) | 206 (0; 2.4; 12 keys) |
+
+## Seconds per place, +22
+
+Mean over the keys that finished the place (seconds out of combat; creatures alive; keys when not all).
+
+| place | log +22 | i1903zzz |
+|---|---|---|
+| start | 12 (11; 0.0) | 15 (15; 0.0) |
+| first gather | 103 (16; 8.4) | 113 (9; 10.7) |
+| second gather | 96 (21; 3.8) | 134 (29; 5.7) |
+| third gather | 66 (0; 5.6) | 44 (0; 5.5) |
+| The Hoardmonger | 192 (0; 2.3) | 254 (0; 1.8) |
+| walk to the valley | 18 (16; 0.1) | 24 (24; 0.0) |
+| valley | 111 (15; 8.8) | 115 (14; 10.0) |
+| snow field | 189 (26; 10.1) | 209 (43; 9.9; 13 keys) |
+| ridge | 134 (0; 6.5) | 158 (0; 5.8; 13 keys) |
+| Sentinel of Winter | 179 (0; 3.5) | 250 (0; 2.7; 13 keys) |
+| walk to the stairs | 55 (55; 0.0) | 67 (66; 0.0; 13 keys) |
+| stairs and causeway | 109 (8; 5.8) | 109 (20; 5.1; 13 keys) |
+| Loa Speaker Nanea | 102 (9; 1.9) | 143 (0; 2.4; 13 keys) |
+| Nalorakk | 191 (0; 3.0) | 228 (0; 2.3; 11 keys) |
+
+Largest losses of i1903zzz against the +22 log: Sentinel of Winter +72 s (+0 s of it out of combat); The Hoardmonger +62 s (+0 s of it out of combat); Loa Speaker Nanea +41 s (-9 s of it out of combat); second gather +38 s (+8 s of it out of combat); Nalorakk +37 s (+0 s of it out of combat).
+
+## Seconds out of combat
+
+Mean per key.
+
+| key | set | all | walk | draw | hold: healers | wait, no cause named | server stall | recover | hold: walk | passage | shelter | hold: pull | gate use | patrol |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| +21 | zzu | 215 | 97 | 65 | 7 | 14 | 8 | - | 11 | 6 | 4 | 1 | 2 | - |
+| +21 | zzt | 208 | 86 | 67 | 5 | 14 | 9 | 5 | 8 | 7 | 3 | - | 4 | - |
+| +22 | i1903zzz | 213 | 93 | 60 | 12 | 11 | 10 | 9 | 7 | 6 | 3 | 1 | 1 | 0 |
+
+Fight seconds outside boss fights with 4 creatures or fewer, by the planner's last answer to whether the next pull is brought to that fight (mean per key):
+
+| key | set | all | boss_closed | gathers | jailer | none_left | a pull comes | passage | member_health | walks to the next pull | shelter | fought | left_lives | fought_short |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| +21 | zzu | 254 | 63 | 44 | 26 | 26 | 14 | 11 | 7 | 22 | 14 | 3 | - | 6 |
+| +21 | zzt | 276 | 62 | 47 | 25 | 20 | 12 | 10 | 7 | 23 | 15 | 5 | 5 | 7 |
+| +22 | i1903zzz | 279 | 70 | 49 | 29 | 24 | 18 | 17 | 13 | 9 | 8 | 6 | 5 | 5 |
+
+The same of i1903zzz per place:
+
+| key | place | seconds | answers |
+|---|---|---|---|
+| +22 | Loa Speaker Nanea | 101 | boss_closed 70, gathers 11, member_health 8, fought_short 3, walks to the next pull 3, summoner 2 |
+| +22 | snow field | 49 | passage 17, shelter 8, fought 6, left_lives 5, walks to the next pull 4, a pull comes 3 |
+| +22 | ridge | 45 | jailer 29, a pull comes 9, gathers 7, member_held 1 |
+| +22 | second gather | 26 | none_left 11, gathers 10, a pull comes 2, recovery 1, member_health 1, no_pack 1 |
+| +22 | stairs and causeway | 25 | none_left 13, member_health 4, opener 3, tank_health 2, fought_short 1, no_pack 1 |
+| +22 | first gather | 16 | gathers 6, a pull comes 3, chance_50%_over_20%_damage 1, chance_46%_over_20%_damage 1, far 1, chance_42%_over_20%_damage 1 |
+| +22 | valley | 8 | gathers 6, far 1, walks to the next pull 1, no_pack 0, dead 0 |
+| +22 | third gather | 7 | gathers 6, a pull comes 1 |
+

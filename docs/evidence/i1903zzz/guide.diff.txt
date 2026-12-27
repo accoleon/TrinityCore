@@ -1,0 +1,11 @@
+--- a/dungeon_guides/den-of-nalorakk.guide
++++ b/dungeon_guides/den-of-nalorakk.guide
+@@ -1001,7 +1001,7 @@
+ route keystone/log-22980036 34 spawn 12195087 | reference first hit 747 s, 50 forces: The Winter Squall x1
+ route keystone/log-22980036 35 spawn 12195083,12195080,12195081,12195079,12195082 into 244100 keys 20 | reference first hit 818-823 s, 33 forces: Frigid Mauler x2, Frostfang x3; fought until 924 s, the boss is pulled at 848 s
+ lust route log-22980036/30 | the log's Heroism at 635 s, 10 s after the first hit
+-passage keystone/log-22980036 1 before 31 spawn 12195069,12195070,12195062,12195063,12195064 way 4478 -5511 98.3 way 4479.5 -5494 97.2 way 4484 -5478 97.5 way 4490 -5456 98.6 way 4493 -5447 98.4 by conceal 114018 | the log's party leaves the snow field under Shroud of Concealment at 723 s and never fights the two Glacial Revenants and the three Frostfangs
++passage keystone/log-22980036 1 before 31 spawn 12195069,12195070,12195062,12195063,12195064 way 4478 -5511 98.3 way 4479.5 -5494 97.2 way 4484 -5478 97.5 way 4490 -5456 98.6 way 4493 -5447 98.4 calm 17 by conceal 114018 | the log's party leaves the snow field under Shroud of Concealment at 723 s and never fights the two Glacial Revenants and the three Frostfangs
+ # route log-22980036: Paladin-Holy casts Burn Incense at 457 s
+ kill 244100 4587.81 -5210.61 2514 | Sentinel of Winter
+ tip EVERYONE Raging Squall lands where each player stands when the 3 second cast begins, and leaves a wandering tornado there. Stack up before the cast, then walk out of the spot together.

@@ -127,7 +127,7 @@ namespace
     /// When \a enemy is dead at the rate it loses health now.
     uint32 DiesInMs(Unit const* enemy)
     {
-        BotHealPredict::Window const window = sBotHealPredict->Read(enemy->GetGUID());
+        BotHealPredict::Window const window = sBotHealPredict->Read(enemy);
         return BotHealProjectMath::LifetimeMs(float(enemy->GetHealth()), float(window.Damage - std::min(window.Damage, window.FirstDamage)), window.CoveredMs);
     }
 

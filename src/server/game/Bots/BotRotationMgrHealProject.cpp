@@ -1072,7 +1072,7 @@ namespace BotRotationDetail
                 uint32 toBandMs = 0;
                 if (uint32(hpPct) > maxPct)
                 {
-                    BotHealPredict::Window const window = sBotHealPredict->Read(creature->GetGUID());
+                    BotHealPredict::Window const window = sBotHealPredict->Read(creature);
                     if (!window.Damage || !window.CoveredMs)
                         continue;
                     float const drain = float(window.Damage) * 100.0f / float(std::max<uint64>(1, creature->GetMaxHealth()))
