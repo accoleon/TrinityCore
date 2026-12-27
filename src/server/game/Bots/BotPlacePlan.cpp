@@ -350,7 +350,7 @@ float BotPlacePlan::CostOf(Party const& party, std::size_t index, float x, float
     return cost;
 }
 
-std::vector<BotPlacePlan::Place> BotPlacePlan::Assign(Party const& party, Config const& config, UsableFn const& usable)
+std::vector<BotPlacePlan::Place> BotPlacePlan::Assign(Party const& party, Config const& config, UsableFn const& usable, CutOffFn const& cutOff)
 {
     std::size_t const count = std::min(party.Members.size(), MAX_MEMBERS);
     Places places;
@@ -461,6 +461,8 @@ std::vector<BotPlacePlan::Place> BotPlacePlan::Assign(Party const& party, Config
                 break;
             auto const [x, y] = spots[pick.Spot];
             if (std::any_of(missed.begin(), missed.end(), [x, y](std::pair<float, float> const& spot) { return Yd(x, y, spot.first, spot.second) < 3.0f; }))
+                continue;
+            if (!missed.empty() && cutOff && cutOff(index, x, y))
                 continue;
             ++query;
             float pathYd = Yd(member.X, member.Y, x, y);

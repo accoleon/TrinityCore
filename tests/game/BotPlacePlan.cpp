@@ -233,6 +233,26 @@ TEST_CASE("Places: a refused place and one no walk leads to are passed over", "[
     CHECK(Assign(party, Rules, [](std::size_t, float, float, float&) { return false; }).empty());
 }
 
+TEST_CASE("Places: a member at the edge of a deck gets a place on the deck, past the many places over the edge", "[botplace]")
+{
+    // The deck lies south of the member; every place north of it, the nearest among them, is a floor below. The others' strikes lie on its south side.
+    Party party = Fight();
+    party.Members[4].X = 0.0f;
+    party.Members[4].Y = 0.0f;
+    party.Dangers = { Ground(0.0f, 0.0f, 2.5f, 3.0f), Ground(3.0f, -5.5f, 2.5f, 3.0f), Ground(-1.0f, -6.0f, 2.5f, 3.0f), Ground(-5.0f, -3.5f, 2.5f, 3.0f) };
+    auto const onDeck = [](std::size_t member, float, float y, float&) { return member != 4 || y <= 0.0f; };
+    CHECK_FALSE(Of(Assign(party, Rules, onDeck), 4));       // the count of queries ends over the edge
+    std::vector<Place> const places = Assign(party, Rules, onDeck, [](std::size_t member, float, float y) { return member == 4 && y > 0.0f; });
+    REQUIRE(Of(places, 4));
+    CHECK(Of(places, 4)->Y <= 0.0f);
+    CHECK_FALSE(Of(places, 4)->Late);
+    // Where nothing leads anywhere there is no place, and the queries do not grow.
+    uint32 asked = 0;
+    CHECK_FALSE(Of(Assign(party, Rules, [&asked](std::size_t member, float, float, float&) { asked += member == 4; return false; },
+        [](std::size_t, float, float) { return true; }), 4));
+    CHECK(asked == 1);
+}
+
 TEST_CASE("Places: a member another order owns stays, and one on its way to a good place gets no other", "[botplace]")
 {
     Party party = Fight();

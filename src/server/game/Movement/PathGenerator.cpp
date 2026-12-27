@@ -71,6 +71,8 @@ static constexpr float FAR_FROM_POLY_YD = 7.0f;
 // between its two points.
 static constexpr float REACH_SLACK_YD = 5.0f;
 static constexpr std::size_t REACH_POLYS = 512;
+// The same for the ground collected once for many ends.
+static constexpr std::size_t JOINED_POLYS = 2048;
 // The most polygons of a part of the navmesh that is searched whole from the end's side.
 static constexpr std::size_t SMALL_PART_POLYS = 1024;
 
@@ -123,6 +125,23 @@ namespace
                             return true;
             }
         return false;
+    }
+
+    PathSearchRules::Box BoxOfPoly(dtNavMesh const* navMesh, dtPolyRef ref)
+    {
+        dtMeshTile const* tile = nullptr;
+        dtPoly const* poly = nullptr;
+        navMesh->getTileAndPolyByRefUnsafe(ref, &tile, &poly);
+        PathSearchRules::Box box{ FLT_MAX, FLT_MAX, -FLT_MAX, -FLT_MAX };
+        for (int i = 0; i < int(poly->vertCount); ++i)
+        {
+            float const* const vertex = &tile->verts[poly->verts[i] * VERTEX_SIZE];
+            box.MinX = std::min(box.MinX, vertex[2]);
+            box.MaxX = std::max(box.MaxX, vertex[2]);
+            box.MinY = std::min(box.MinY, vertex[0]);
+            box.MaxY = std::max(box.MaxY, vertex[0]);
+        }
+        return box;
     }
 
     template <typename Next>
@@ -2066,27 +2085,53 @@ bool PathGenerator::MayReachWithin(float destX, float destY, float destZ, float 
         G3D::Vector3 const& far = startYd > FAR_FROM_POLY_YD ? start : dest;
         return player->CanFly() || player->IsFalling() || player->GetMap()->IsUnderWater(player->GetPhaseShift(), far.x, far.y, far.z);
     }
-    auto const boxOf = [this](dtPolyRef ref)
-    {
-        dtMeshTile const* tile = nullptr;
-        dtPoly const* poly = nullptr;
-        _navMesh->getTileAndPolyByRefUnsafe(ref, &tile, &poly);
-        PathSearchRules::Box box{ FLT_MAX, FLT_MAX, -FLT_MAX, -FLT_MAX };
-        for (int i = 0; i < int(poly->vertCount); ++i)
-        {
-            float const* const vertex = &tile->verts[poly->verts[i] * VERTEX_SIZE];
-            box.MinX = std::min(box.MinX, vertex[2]);
-            box.MaxX = std::max(box.MaxX, vertex[2]);
-            box.MinY = std::min(box.MinY, vertex[0]);
-            box.MaxY = std::max(box.MaxY, vertex[0]);
-        }
-        return box;
-    };
+    auto const boxOf = [this](dtPolyRef ref) { return BoxOfPoly(_navMesh, ref); };
     auto const eachNext = [this](dtPolyRef ref, auto&& next) { EachNextPoly(_navMesh, _filter, ref, next); };
     PathSearchRules::Reach const reach = PathSearchRules::ReachesWithin(startPoly, endPoly, PathSearchRules::Spot{ start.x, start.y },
         PathSearchRules::Spot{ dest.x, dest.y }, maxYd + REACH_SLACK_YD, REACH_POLYS, boxOf, eachNext);
     // A liquid polygon on the way: the search may cross it (RetryAcrossLiquid).
     return reach != PathSearchRules::Reach::No || _filter.LiquidMet();
+}
+
+PathGenerator::JoinedGround PathGenerator::JoinedGroundWithin(float maxYd)
+{
+    JoinedGround ground;
+    Player const* const player = _source->ToPlayer();
+    G3D::Vector3 const start = PositionToVector3(_source->GetPosition());
+    if (!player || _polyLength || _useRaycast || !_navMesh || !_navMeshQuery || player->HasUnitState(UNIT_STATE_IGNORE_PATHFINDING) || !HaveTile(start))
+        return ground;
+    SetStartPosition(start);
+    UpdateFilter();
+    _filter.ForgetLiquid();
+    float startYd = 0.0f;
+    float const startPoint[VERTEX_SIZE] = { start.y, start.z, start.x };
+    dtPolyRef const startPoly = GetPolyByLocation(startPoint, &startYd);
+    if (startPoly == INVALID_POLYREF || startYd > FAR_FROM_POLY_YD || _filter.LiquidMet())
+        return ground;
+    ground.Polys = PathSearchRules::JoinedWithin(startPoly, PathSearchRules::Spot{ start.x, start.y }, maxYd + REACH_SLACK_YD, JOINED_POLYS,
+        [this](dtPolyRef ref) { return BoxOfPoly(_navMesh, ref); }, [this](dtPolyRef ref, auto&& next) { EachNextPoly(_navMesh, _filter, ref, next); });
+    // A search may cross a liquid polygon that this one asked about and refused (RetryAcrossLiquid).
+    ground.Known = !ground.Polys.empty() && !_filter.LiquidMet();
+    return ground;
+}
+
+bool PathGenerator::MayBeJoined(JoinedGround const& ground, float destX, float destY, float destZ)
+{
+    G3D::Vector3 const dest(destX, destY, destZ);
+    if (!ground.Known || !Trinity::IsValidMapCoord(destX, destY, destZ) || !HaveTile(dest))
+        return true;
+    _filter.ForgetLiquid();
+    float endYd = 0.0f;
+    float const endPoint[VERTEX_SIZE] = { dest.y, dest.z, dest.x };
+    dtPolyRef const endPoly = GetPolyByLocation(endPoint, &endYd);
+    if (endPoly == INVALID_POLYREF || _filter.LiquidMet())
+        return true;
+    if (endYd > FAR_FROM_POLY_YD)
+    {
+        Player const* const player = _source->ToPlayer();
+        return player->CanFly() || player->IsFalling() || player->GetMap()->IsUnderWater(player->GetPhaseShift(), dest.x, dest.y, dest.z);
+    }
+    return ground.Polys.contains(endPoly);
 }
 
 bool PathGenerator::EndIsCutOff(G3D::Vector3 const& start, G3D::Vector3 const& end) const

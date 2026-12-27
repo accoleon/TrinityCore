@@ -2655,6 +2655,13 @@ BotHazard::EscapeChoice BotHazard::ChooseEscapeSpot(EscapeQuery const& query)
             float const angle = float(2.0 * M_PI) * float(i) / float(RING_ANGLES);
             consider(cx + std::cos(angle) * radius, cy + std::sin(angle) * radius, EscapeKind::Ring, 0.0f);
         }
+    if (query.OwnRings && query.HasVictim)
+        for (float const radius : { 3.0f, 6.0f, 9.0f, 12.0f })
+            for (uint32 i = 0; i < RING_ANGLES; ++i)
+            {
+                float const angle = float(2.0 * M_PI) * float(i) / float(RING_ANGLES);
+                consider(query.BotX + std::cos(angle) * radius, query.BotY + std::sin(angle) * radius, EscapeKind::Ring, 0.0f);
+            }
 
     std::stable_sort(ranked.begin(), ranked.end(), [](auto const& left, auto const& right) { return left.first < right.first; });
     for (auto const& entry : ranked)

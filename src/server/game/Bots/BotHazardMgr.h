@@ -717,6 +717,9 @@ namespace BotHazard
         // every spot that is, and the rings reach out to TOWARD_IMPACT_RING_YD, past a field of impacts.
         bool TowardImpact = false;
         float Clearance = COMBAT_SPOT_CLEARANCE;
+        // Rings round the bot are offered beside the victim's: a bot that fights at range and stands close to its victim has the nearest
+        // of the victim's rings past a wall or a drop on one side and far off on the other.
+        bool OwnRings = false;
         bool HasPrimary = false;        // today's point, offered as the first candidate
         EscapeKind PrimaryKind = EscapeKind::Straight;
         float PrimaryX = 0.0f;

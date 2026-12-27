@@ -79,7 +79,7 @@ namespace
         {
             BotEvent("Combat", "avoid", "hazard").Bot(bot).Str("what", "no_spot").Str("source", source).Str("spell", spell)
                 .UInt("aura_spell_id", hazard.AuraSpellId).UInt("aura_trigger_spell_id", hazard.AuraTriggerSpellId).Real("radius", hazard.Radius).UInt("candidates", candidates).UInt("safe", safe).UInt("relaxed_safe", relaxedSafe)
-            .UInt("rejected_move", rejects.Move).UInt("rejected_path", rejects.Path).UInt("rejected_long", rejects.Long).UInt("rejected_floor", rejects.Floor)
+            .UInt("rejected_move", rejects.Move).UInt("rejected_path", rejects.Path).UInt("cut_off", rejects.CutOff).UInt("rejected_long", rejects.Long).UInt("rejected_floor", rejects.Floor)
             .UInt("rejected_los", rejects.Los).UInt("rejected_late", rejects.Late)
             .UInt("rejected_liquid", rejects.Liquid).UInt("rejected_strike", rejects.Strike).Emit();
             return;
@@ -89,7 +89,7 @@ namespace
             .UInt("entry", hold.Victim->GetEntry()).Str("source", source).Str("spell", spell).Real("radius", hazard.Radius)
             .Real("limit_yd", hold.Limit).Bool("in_melee", hold.InMelee).Str("chosen", "refused")
             .UInt("candidates", candidates).UInt("safe", safe).UInt("relaxed_safe", relaxedSafe)
-            .UInt("rejected_move", rejects.Move).UInt("rejected_path", rejects.Path).UInt("rejected_long", rejects.Long).UInt("rejected_floor", rejects.Floor)
+            .UInt("rejected_move", rejects.Move).UInt("rejected_path", rejects.Path).UInt("cut_off", rejects.CutOff).UInt("rejected_long", rejects.Long).UInt("rejected_floor", rejects.Floor)
             .UInt("rejected_los", rejects.Los).UInt("rejected_late", rejects.Late).UInt("rejected_liquid", rejects.Liquid).UInt("rejected_strike", rejects.Strike).Bool("point", hazard.HasPoint).Real("bot_z", bot->GetPositionZ())
             .UInt("path_type", rejects.PathType).Real("path_x", rejects.PathX).Real("path_y", rejects.PathY).Real("path_z", rejects.PathZ)
             .Real("path_end_x", rejects.EndX).Real("path_end_y", rejects.EndY).Real("path_end_z", rejects.EndZ).Emit();
@@ -1062,6 +1062,16 @@ bool BotAI::UpdateCombatHazardAvoidance()
         return BotHazard::WalkMeetsWanderer(me, hazards, spotX, spotY) || std::any_of(_hazardBlockedSpots.begin(), _hazardBlockedSpots.end(), [spotX, spotY](BlockedEscapeSpot const& spot)
             { return std::hypot(spot.X - spotX, spot.Y - spotY) < BOT_HAZARD_BLOCKED_SPOT_YD; });
     };
+    // Once a path was refused, the spots nothing leads to are passed over at no cost to the count of paths.
+    EscapeGround ground(me, ESCAPE_GROUND_YD);
+    auto const cutOff = [&ground](SpotRejects& rejects, float spotX, float spotY)
+    {
+        if (!rejects.Path || !ground.CutOff(spotX, spotY))
+            return false;
+        ++rejects.Path;
+        ++rejects.CutOff;
+        return true;
+    };
 
     // An encounter walk (`EncounterMoveTo`) whose end lies out of every ground area and beyond the field the bot stands in
     // crosses it once: when every hazard the bot stands in is a lasting ground area (not a line, an arc, a mover or an
@@ -1418,6 +1428,8 @@ bool BotAI::UpdateCombatHazardAvoidance()
                 continue;
             if (queries >= BOT_HAZARD_SPOT_QUERIES * BOT_HAZARD_GATE_REFUSALS_PER_QUERY)
                 break;
+            if (cutOff(rejects, spot.X, spot.Y))
+                continue;
             uint32 const gateRefused = rejects.Move;
             float spotPathYd = 0.0f;
             bool const usable = EscapeSpotUsable(me, hold, spot.X, spot.Y, pickedZ, &rejects, &spotPathYd);
@@ -1484,6 +1496,8 @@ bool BotAI::UpdateCombatHazardAvoidance()
                     continue;
                 if (closeQueries >= BOT_HAZARD_SPOT_QUERIES * BOT_HAZARD_GATE_REFUSALS_PER_QUERY)
                     break;
+                if (cutOff(rejects, spot.Spot.X, spot.Spot.Y))
+                    continue;
                 uint32 const gateRefused = rejects.Move;
                 float spotPathYd = 0.0f;
                 bool const usable = EscapeSpotUsable(me, spot.OfVictim ? hold : VictimHold(), spot.Spot.X, spot.Spot.Y, pickedZ, &rejects, &spotPathYd);
@@ -1575,6 +1589,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
             // once every spot of the first choice is late.
             if (candidate->HasPoint || (castArea && hasLate))
             {
+                relaxed.OwnRings = true;
                 relaxed.PreferMin = 0.0f;
                 relaxed.HasPreferArc = false;
             }
@@ -1616,6 +1631,8 @@ bool BotAI::UpdateCombatHazardAvoidance()
                     continue;
                 if (relaxedQueries >= BOT_HAZARD_SPOT_QUERIES * (candidate->HasPoint ? 4 : 2) * BOT_HAZARD_GATE_REFUSALS_PER_QUERY)
                     break;
+                if (cutOff(rejects, spot.X, spot.Y))
+                    continue;
                 uint32 const gateRefused = rejects.Move;
                 float spotPathYd = 0.0f;
                 bool const usable = EscapeSpotUsable(me, relaxedHold, spot.X, spot.Y, pickedZ, &rejects, &spotPathYd);
@@ -1690,9 +1707,11 @@ bool BotAI::UpdateCombatHazardAvoidance()
                 uint32 leastQueries = 0;
                 for (size_t i = 0; i < least.size(); ++i)
                 {
+                    BotHazard::EscapeSpot const& spot = least[i];
+                    if (cutOff(rejects, spot.X, spot.Y))
+                        continue;
                     if (leastQueries++ >= BOT_HAZARD_SPOT_QUERIES * 2)
                         break;
-                    BotHazard::EscapeSpot const& spot = least[i];
                     if (!EscapeSpotUsable(me, relaxedHold, spot.X, spot.Y, pickedZ))
                         continue;
                     threat = candidate;

@@ -243,6 +243,21 @@ bool ChaseMovementGenerator::Update(Unit* owner, uint32 diff)
                 owner->UpdateAllowedPositionZ(x, y, z);
 
             bool success = _path->CalculatePath(x, y, z, owner->CanFly());
+            // A player bot's spot round the target that no walk reaches (over a gap in the floor, past a ledge): an incomplete
+            // path of one polygon ends at the raw spot (PathGenerator::BuildPointPath), through the gap. In range the bot
+            // stays where it is; out of range it walks towards the target itself.
+            if (success && !shortenPath && owner->GetTypeId() == TYPEID_PLAYER && !owner->CanFly()
+                && (_path->GetPathType() & PATHFIND_INCOMPLETE))
+            {
+                if (!moveToward)
+                {
+                    owner->StopMoving();
+                    return true;
+                }
+                target->GetPosition(x, y, z);
+                shortenPath = true;
+                success = _path->CalculatePath(x, y, z, false);
+            }
             // Trace (DEBUG, logger mmaps.chasedrop): a chase whose destination or path drops more than 8 yd below the mover.
             if (sLog->ShouldLog("mmaps.chasedrop", LOG_LEVEL_DEBUG))
             {

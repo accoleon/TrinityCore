@@ -43,6 +43,7 @@
 #include "MovementDefines.h"
 #include "MovementGenerator.h"
 #include "PathGenerator.h"
+#include "PathSearchRules.h"
 #include "Player.h"
 #include "SpellAuraEffects.h"
 #include "SpellInfo.h"
@@ -153,17 +154,13 @@ namespace
     // bearings reads a floor within FALL_SEAM_DROP_YD of its feet.
     constexpr float FALL_SEAM_YD = 0.6f;
     constexpr float FALL_SEAM_DROP_YD = 1.5f;
-    bool OnFloorSeam(Map* map, PhaseShift const& phaseShift, float x, float y, float z)
+    // Over a liquid only a floor above its surface (\a liquidZ) counts.
+    bool OnFloorSeam(Map* map, PhaseShift const& phaseShift, float x, float y, float z, float liquidZ = INVALID_HEIGHT)
     {
-        for (uint32 i = 0; i < 8; ++i)
+        return PathSearchRules::StandsOverCrack(x, y, z, FALL_SEAM_YD, FALL_SEAM_DROP_YD, std::max(liquidZ, INVALID_HEIGHT), [&](float px, float py)
         {
-            float const a = float(i) * float(M_PI) / 4.0f;
-            float const g = map->GetHeight(phaseShift, x + std::cos(a) * FALL_SEAM_YD, y + std::sin(a) * FALL_SEAM_YD,
-                z + FALL_PROBE_LIFT_YD, true, FALL_PROBE_LIFT_YD + FALL_SEAM_DROP_YD);
-            if (g > INVALID_HEIGHT && std::fabs(g - z) <= FALL_SEAM_DROP_YD)
-                return true;
-        }
-        return false;
+            return map->GetHeight(phaseShift, px, py, z + FALL_PROBE_LIFT_YD, true, FALL_PROBE_LIFT_YD + FALL_SEAM_DROP_YD);
+        });
     }
     // A bot that would fall (hover / off_mesh) with a standable, meshed surface within FALL_LIFT_REACH_YD above
     // its feet is under that surface, not over the ground the probe found: a walking spline's line ran under a bridge deck
@@ -2410,13 +2407,15 @@ struct SteerRun
             // path starts from the polygon below and the walk carries the bot down; a bot on a ramp, bridge or model surface
             // reads that surface as its ground and stays. Asked only inside that height band.
             bool offMesh = false;
-            bool const hover = ground > INVALID_HEIGHT && bz - land > FALL_MIN_YD
-                && !OnFloorSeam(bot->GetMap(), bot->GetPhaseShift(), bx, by, bz);
+            // A floor a body's width away holds the bot whichever fall would be next: every kind asks it first.
+            bool const above = ground > INVALID_HEIGHT && bz - land > (overWater ? WATER_HOVER_YD : FALL_OFFMESH_MIN_YD);
+            bool const held = above && OnFloorSeam(bot->GetMap(), bot->GetPhaseShift(), bx, by, bz, overWater ? liquid.level : INVALID_HEIGHT);
+            bool const hover = above && !held && bz - land > FALL_MIN_YD;
             // Over water nothing holds the bot above the liquid (the ground under it lies below the surface): a bot left
             // higher than WATER_HOVER_YD (a knockback that ended over a lake) falls to the surface, where it can dive. The
             // surface polygon lies within PathGenerator's 7 yd, so the off-mesh probe does not see this hover.
-            bool const waterHover = !hover && overWater && bz - land > WATER_HOVER_YD;
-            if (!hover && !waterHover && ground > INVALID_HEIGHT && bz - land > FALL_OFFMESH_MIN_YD)
+            bool const waterHover = !hover && !held && overWater && bz - land > WATER_HOVER_YD;
+            if (above && !held && !hover && !waterHover && bz - land > FALL_OFFMESH_MIN_YD)
             {
                 PathGenerator probe(bot);
                 probe.CalculatePath(x, y, z, false);

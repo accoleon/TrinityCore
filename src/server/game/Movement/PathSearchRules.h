@@ -118,6 +118,30 @@ namespace PathSearchRules
         return Reach::No;
     }
 
+    /// The polygons joined to \a start by ways that go no farther than \a maxYd from \a from; none when there are more than \a maxPolys.
+    /// No way of at most \a maxYd leads to a polygon outside them.
+    template <typename Ref, typename BoxOf, typename EachNext>
+    std::unordered_set<Ref> JoinedWithin(Ref start, Spot from, float maxYd, std::size_t maxPolys, BoxOf&& boxOf, EachNext&& eachNext)
+    {
+        std::unordered_set<Ref> joined{ start };
+        std::vector<Ref> open{ start };
+        for (std::size_t i = 0; i < open.size(); ++i)
+        {
+            Ref const at = open[i];     // a copy: the vector grows below
+            eachNext(at, [&](Ref next)
+            {
+                if (!joined.contains(next) && YardsTo(boxOf(next), from) <= maxYd)
+                {
+                    joined.insert(next);
+                    open.push_back(next);
+                }
+            });
+            if (open.size() > maxPolys)
+                return {};
+        }
+        return joined;
+    }
+
     /// Whether \a start is joined to \a end, asked from \a end: No when \a end lies on a part of at most \a maxPolys polygons without \a start.
     /// \a whole answers whether everything that leads to a polygon is known (no tile beside it is missing, no one-way link lands on it).
     template <typename Ref, typename Whole, typename EachNext>
@@ -143,6 +167,22 @@ namespace PathSearchRules
                 return Reach::Unknown;
         }
         return Reach::No;
+    }
+
+    /// Whether a body at (\a x, \a y, \a z) whose own point reads no floor stands over a crack narrower than itself: a point
+    /// \a aroundYd away in any of eight bearings reads a floor (\a floorAt(x, y)) within \a dropYd of its feet and above
+    /// \a above (the surface of the liquid under it: a bed holds nobody up).
+    template <typename FloorAt>
+    bool StandsOverCrack(float x, float y, float z, float aroundYd, float dropYd, float above, FloorAt&& floorAt)
+    {
+        for (int i = 0; i < 8; ++i)
+        {
+            float const bearing = float(i) * 0.78539816f;
+            float const floor = floorAt(x + std::cos(bearing) * aroundYd, y + std::sin(bearing) * aroundYd);
+            if (floor > above && std::fabs(floor - z) <= dropYd)
+                return true;
+        }
+        return false;
     }
 }
 

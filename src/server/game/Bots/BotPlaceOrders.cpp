@@ -51,6 +51,7 @@
 #include "Timer.h"
 #include <algorithm>
 #include <cmath>
+#include <deque>
 
 namespace
 {
@@ -428,6 +429,9 @@ void BotPlaceOrders::PlanParty(BotInstanceController& controller, ObjectGuid gro
     plan.Sleepers = BotWayOrders::SleepersOf(asker ? asker : players.front());
 
     std::vector<float> floors(players.size(), 0.0f);
+    std::deque<BotAIDetail::EscapeGround> grounds;
+    for (Player* const player : players)
+        grounds.emplace_back(player, BotAIDetail::ESCAPE_GROUND_YD);
     std::vector<BotPlacePlan::Place> const places = BotPlacePlan::Assign(plan, config, [&](std::size_t index, float x, float y, float& pathYd)
     {
         Player* const player = players[index];
@@ -447,7 +451,7 @@ void BotPlaceOrders::PlanParty(BotInstanceController& controller, ObjectGuid gro
             return false;
         floors[index] = z;
         return true;
-    });
+    }, [&grounds](std::size_t index, float x, float y) { return grounds[index].CutOff(x, y); });
     party.Dangers = std::move(plan.Dangers);
 
     for (BotPlacePlan::Place const& place : places)

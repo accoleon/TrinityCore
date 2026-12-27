@@ -232,6 +232,7 @@ namespace BotPerf
         PathSearch,             // PathGenerator::CalculatePath of a bot, every search of one call (map threads); acted = the path is incomplete or none
         PathWide,               // PathGenerator::SearchLongPath, one call; acted = it reached the end
         EscapeSpot,             // EscapeSpotUsable, one spot; acted = refused without a path search (PathGenerator::MayReachWithin)
+        EscapeCutOff,           // EscapeGround::CutOff, one spot, the first of a search with its flood; acted = nothing leads to it
         HazardAvoid,            // BotAI::UpdateCombatHazardAvoidance, one bot update: every spot it asks
         PlacePlan,              // BotPlaceOrders::PlanParty, one party: the danger map and the places (map threads)
         FloorRound,             // BotPullApproachOrders::FloorRound, one search over the floor; acted = it found a way

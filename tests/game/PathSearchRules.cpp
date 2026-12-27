@@ -88,6 +88,30 @@ TEST_CASE("PathSearchRules: an end behind a wall is refused from the squares rou
     REQUIRE(floor.Within(from, to, 51.0f, 4) == Reach::Unknown);
 }
 
+TEST_CASE("PathSearchRules: the floor round a start is collected once for every end", "[PathSearchRules]")
+{
+    Squares floor;
+    // A wall two squares north of 5050 that runs over 41 columns.
+    for (int column = 30; column <= 70; ++column)
+        floor.Walls.insert(5200 + column);
+    auto const joined = [&floor](float maxYd, std::size_t maxPolys)
+    {
+        return JoinedWithin(5050, Spot{ 505.0f, 505.0f }, maxYd, maxPolys, &Squares::BoxOf, [&floor](int square, auto&& next) { floor.Next(square, next); });
+    };
+    std::unordered_set<int> const near = joined(40.0f, 512);
+    CHECK(near.contains(5150));
+    CHECK(near.contains(4750));
+    CHECK_FALSE(near.contains(5350));       // past the wall
+    CHECK_FALSE(near.contains(4050));       // farther than the walk
+    // Whatever it leaves out lies farther than the walk or no walk of that length leads to it.
+    for (int square = 4500; square < 5600; ++square)
+        if (!near.contains(square) && !floor.Walls.contains(square) && YardsTo(Squares::BoxOf(square), { 505.0f, 505.0f }) <= 40.0f)
+            REQUIRE(floor.Within(5050, square, 40.0f) == Reach::No);
+    // A longer walk goes round the wall, and more polygons than the count are not known.
+    CHECK(joined(260.0f, 4096).contains(5350));
+    CHECK(joined(260.0f, 100).empty());
+}
+
 TEST_CASE("PathSearchRules: a small part of the floor is known from its own side", "[PathSearchRules]")
 {
     Squares floor;
@@ -134,4 +158,17 @@ TEST_CASE("PathSearchRules: an older corridor is kept only between two ends that
     REQUIRE(kept(corridor, 13, 11).empty());
     REQUIRE(kept(corridor, 20, 13).empty());
     REQUIRE(kept({}, 10, 11).empty());
+}
+
+TEST_CASE("PathSearchRules: a body beside a floor's edge stands on it, over a liquid only on a floor above the surface", "[PathSearchRules]")
+{
+    // The deck stops at y -4851.3, the stairs' landing starts at y -4849.1, the ground between lies 7 yd lower under water.
+    auto const floorAt = [](float /*x*/, float y) { return y < -4851.3f ? -54.0f : y > -4849.1f ? -54.15f : -61.02f; };
+    float const water = -60.17f;
+    CHECK(PathSearchRules::StandsOverCrack(4868.43f, -4849.22f, -54.14f, 0.6f, 1.5f, water, floorAt));
+    CHECK_FALSE(PathSearchRules::StandsOverCrack(4868.43f, -4850.2f, -54.14f, 0.6f, 1.5f, water, floorAt));
+    // A bot 1 yd over a shallow lake: the bed half a yard under the surface does not hold it.
+    auto const bed = [](float, float) { return -0.5f; };
+    CHECK_FALSE(PathSearchRules::StandsOverCrack(0.0f, 0.0f, 1.0f, 0.6f, 1.5f, 0.0f, bed));
+    CHECK(PathSearchRules::StandsOverCrack(0.0f, 0.0f, 1.0f, 0.6f, 1.5f, -200000.0f, bed));
 }

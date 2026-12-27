@@ -202,6 +202,10 @@ namespace BotPlacePlan
     /// Whether member \a member can walk to (\a x, \a y) and fight from there; \a pathYd receives the walk.
     using UsableFn = std::function<bool(std::size_t member, float x, float y, float& pathYd)>;
 
+    /// Whether nothing leads member \a member to (\a x, \a y), past a wall or a drop: asked once a place was refused, and no query of `UsableFn`'s
+    /// count.
+    using CutOffFn = std::function<bool(std::size_t member, float x, float y)>;
+
     struct Place
     {
         std::size_t Member = 0;
@@ -250,7 +254,7 @@ namespace BotPlacePlan
         BotHazard::EscapeQuery const& query, Config const& config, bool& late);
 
     /// The places of the members that need one, in the order they were given.
-    std::vector<Place> Assign(Party const& party, Config const& config, UsableFn const& usable);
+    std::vector<Place> Assign(Party const& party, Config const& config, UsableFn const& usable, CutOffFn const& cutOff = {});
 }
 
 #endif // TRINITYCORE_BOT_PLACE_PLAN_H

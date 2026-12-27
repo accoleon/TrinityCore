@@ -304,6 +304,45 @@ namespace BotAIDetail
         });
     }
 
+    namespace
+    {
+        /// The two heights a spot's floor is searched at (`EscapeSpotUsable`); whether they differ.
+        bool EscapeSpotFloors(Player* bot, float x, float y, float& z, float& highZ)
+        {
+            float const rise = std::min(std::hypot(x - bot->GetPositionX(), y - bot->GetPositionY()), BOT_HAZARD_SPOT_MAX_RISE_YD);
+            highZ = bot->GetPositionZ() + rise;
+            bot->UpdateAllowedPositionZ(x, y, highZ);
+            z = bot->GetPositionZ();
+            bot->UpdateAllowedPositionZ(x, y, z);
+            return std::fabs(highZ - z) > 1.0f;
+        }
+
+        float EscapePathMaxYd(float straightYd)
+        {
+            return straightYd * BOT_HAZARD_SPOT_PATH_RATIO + BOT_HAZARD_SPOT_PATH_SLACK;
+        }
+    }
+
+    bool EscapeGround::CutOff(float x, float y)
+    {
+        if (_bot->GetExactDist2d(x, y) > _farthestYd)
+            return false;
+        BotPerf::Scope const perfScope(BotPerf::Id::EscapeCutOff);
+        if (!_path)
+        {
+            _path.emplace(_bot);
+            _ground = _path->JoinedGroundWithin(EscapePathMaxYd(_farthestYd));
+        }
+        if (!_ground.Known)
+            return false;
+        float z = 0.0f, highZ = 0.0f;
+        bool const twoFloors = EscapeSpotFloors(_bot, x, y, z, highZ);
+        if (_path->MayBeJoined(_ground, x, y, z) || (twoFloors && _path->MayBeJoined(_ground, x, y, highZ)))
+            return false;
+        BotPerf::CountActed(BotPerf::Id::EscapeCutOff);
+        return true;
+    }
+
     /// The world's say on a geometry-safe spot: a walkable path of sane length, and for a
     /// bot fighting at range a line of sight to its victim from there. `z` receives the spot's floor. In a
     /// dungeon run, a spot inside an un-engaged hostile's aggro radius is no spot (`BotDungeonMgr::MemberMoveAllowed`,
@@ -318,14 +357,10 @@ namespace BotAIDetail
         // 30 yd down beside the Grizzled Warbringer camp in the Den of Nalorakk - and its path is incomplete. A spot is
         // first asked at the floor found from as high as a walkable slope can rise over the straight distance; the floor
         // from the bot's own height is the fallback when that one has no complete path.
-        float const rise = std::min(std::hypot(x - bot->GetPositionX(), y - bot->GetPositionY()), BOT_HAZARD_SPOT_MAX_RISE_YD);
-        float highZ = bot->GetPositionZ() + rise;
-        bot->UpdateAllowedPositionZ(x, y, highZ);
-        z = bot->GetPositionZ();
-        bot->UpdateAllowedPositionZ(x, y, z);
-        bool const twoFloors = std::fabs(highZ - z) > 1.0f;
+        float highZ = 0.0f;
+        bool const twoFloors = EscapeSpotFloors(bot, x, y, z, highZ);
         float const straight = std::hypot(x - bot->GetPositionX(), y - bot->GetPositionY());
-        float const maxPathYd = straight * BOT_HAZARD_SPOT_PATH_RATIO + BOT_HAZARD_SPOT_PATH_SLACK;
+        float const maxPathYd = EscapePathMaxYd(straight);
         // Behind a wall or over a drop no path within the limit leads to the spot at either height, and the search for one is the
         // longest there is: the polygons round the bot answer it. The gate below is asked at one height, so both heights must
         // answer it the same.

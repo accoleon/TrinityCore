@@ -830,6 +830,52 @@ TEST_CASE("Bot hazard escape: the spots asked first lie on every side", "[BotHaz
     REQUIRE(none.empty());
 }
 
+TEST_CASE("Bot hazard escape: a ranged bot beside its victim is offered the short steps round itself", "[BotHazard]")
+{
+    // Den of Nalorakk: a Shaman on the north edge of a deck, its victim 5 yd south; a spear comes down on each member. North of -4851 is another floor.
+    BotHazard::EscapeQuery query;
+    query.BotX = 4881.71f;
+    query.BotY = -4851.62f;
+    query.HasVictim = true;
+    query.VictimX = 4880.28f;
+    query.VictimY = -4856.41f;
+    query.HoldLimit = 44.0f;
+    for (auto const& [x, y] : { std::pair(4881.71f, -4851.62f), std::pair(4882.89f, -4856.37f), std::pair(4888.97f, -4855.55f), std::pair(4884.76f, -4856.87f),
+        std::pair(4877.88f, -4853.82f) })
+    {
+        BotHazard::EscapeShape spear;
+        spear.X = x;
+        spear.Y = y;
+        spear.Radius = 2.5f;
+        spear.StrikesInSec = 3.0f;
+        query.Shapes.push_back(spear);
+    }
+    auto const search = [&query]
+    {
+        std::vector<BotHazard::EscapeSpot> spots = BotHazard::ChooseEscapeSpot(query).Safe;
+        BotHazard::SpreadSpots(spots, 6.0f);
+        return spots;
+    };
+    auto const nearestOnDeck = [](std::vector<BotHazard::EscapeSpot> const& spots)
+    {
+        float yd = 1000.0f;
+        for (BotHazard::EscapeSpot const& spot : spots)
+            if (spot.Y < -4851.7f)
+                yd = std::min(yd, spot.Travel);
+        return yd;
+    };
+    auto const firstOnDeck = [](std::vector<BotHazard::EscapeSpot> const& spots)
+        { return std::find_if(spots.begin(), spots.end(), [](BotHazard::EscapeSpot const& spot) { return spot.Y < -4851.7f; }) - spots.begin(); };
+    std::vector<BotHazard::EscapeSpot> const victims = search();
+    query.OwnRings = true;
+    std::vector<BotHazard::EscapeSpot> const both = search();
+    INFO("round the victim: " << victims.size() << " spots, the first on the deck is number " << firstOnDeck(victims) << ", the nearest " << nearestOnDeck(victims)
+        << " yd; with the bot's rings: " << both.size() << ", " << firstOnDeck(both) << ", " << nearestOnDeck(both));
+    CHECK(both.size() > victims.size());
+    CHECK(nearestOnDeck(both) < nearestOnDeck(victims));
+    CHECK(nearestOnDeck(both) <= 9.1f);
+}
+
 TEST_CASE("Bot hazard escape: the best spots out of lasting ground are asked first, then every other side", "[BotHazard]")
 {
     std::vector<BotHazard::EscapeSpot> spots;

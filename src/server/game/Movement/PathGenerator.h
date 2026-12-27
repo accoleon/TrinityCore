@@ -256,6 +256,16 @@ class TC_GAME_API PathGenerator
         // it may (the path has to be searched). Asked of a player's generator before its first path; it costs a few dozen polygons
         // where the search for an end behind a wall costs the whole node pool several times.
         bool MayReachWithin(float destX, float destY, float destZ, float maxYd);
+        // The same question for many ends round one start: the polygons joined to the owner's place within \a maxYd, collected once, and
+        // whether an end lies off them, so that MayReachWithin answers false for it with any limit of at most \a maxYd. MayBeJoined answers
+        // true for every end when the polygons are not known.
+        struct JoinedGround
+        {
+            bool Known = false;
+            std::unordered_set<dtPolyRef> Polys;
+        };
+        JoinedGround JoinedGroundWithin(float maxYd);
+        bool MayBeJoined(JoinedGround const& ground, float destX, float destY, float destZ);
         // Whether \a end lies on a small part of the navmesh (SMALL_PART_POLYS) that nothing joins to \a start: no search, however wide,
         // reaches it.
         bool EndIsCutOff(G3D::Vector3 const& start, G3D::Vector3 const& end) const;

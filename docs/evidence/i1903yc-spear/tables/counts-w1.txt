@@ -1,0 +1,36 @@
+# hits of 1247030 on any member (run, place, hits, killed)
+# damage kinds with no spell (falls) and deaths on the map, run 5
+0
+# steers from the crack 4868.43 -4849.22 (run, type, caller, rows, members)
+4|blocked|chase_short|4|2
+4|floor_exit|chase_short|4|2
+4|leg|hazard|8|2
+4|leg|passage|2|1
+5|blocked|chase_short|23|22
+5|floor_exit|chase_short|23|22
+5|leg|hazard|34|17
+# Group.floor leave (run, why, ground, rows)
+4|blocked|closed_part|4861.0|-4850.0|2
+4|blocked|closed_part|4865.0|-4850.0|1
+4|blocked|closed_part|4867.0|-4850.0|1
+4|blocked|closed_part|4868.0|-4850.0|1
+4|blocked|closed_part|4868.0|-4849.0|1
+5|blocked|closed_part|4861.0|-4850.0|2
+5|blocked|closed_part|4863.0|-4850.0|2
+5|blocked|closed_part|4864.0|-4850.0|1
+5|blocked|closed_part|4865.0|-4850.0|3
+5|blocked|closed_part|4866.0|-4850.0|3
+5|blocked|closed_part|4867.0|-4849.0|2
+5|blocked|closed_part|4868.0|-4849.0|10
+# cost a 60 s window, 194 bots
+1798338160892|{"timer":"hazard_avoid","bots":194,"window_s":60,"calls":245111,"acted":0,"total_us":4482078,"mean_us":18.28591420213699,"p50_us":4,"p95_us":128,"p99_us":128,"max_us":2809,"core_pct":7.46963321778548}
+1798338220892|{"timer":"hazard_avoid","bots":194,"window_s":60,"calls":379651,"acted":0,"total_us":6413980,"mean_us":16.894411533223934,"p50_us":4,"p95_us":128,"p99_us":128,"max_us":4097,"core_pct":10.689967055}
+1798338220892|{"timer":"place_plan","bots":194,"window_s":60,"calls":20,"acted":0,"total_us":2016,"mean_us":100.80460000000001,"p50_us":128,"p95_us":233,"p99_us":233,"max_us":233,"core_pct":0.0033601533333333334}
+1798338280897|{"timer":"escape_spot","bots":194,"window_s":60,"calls":2978,"acted":338,"total_us":78664,"mean_us":26.415057421087976,"p50_us":32,"p95_us":64,"p99_us":128,"max_us":534,"core_pct":0.13109799513365775}
+1798338280897|{"timer":"escape_cut_off","bots":194,"window_s":60,"calls":19829,"acted":17787,"total_us":64259,"mean_us":3.240697715467245,"p50_us":4,"p95_us":8,"p99_us":16,"max_us":250,"core_pct":0.10709251883207786}
+1798338280897|{"timer":"hazard_avoid","bots":194,"window_s":60,"calls":387811,"acted":0,"total_us":4443208,"mean_us":11.457148611050227,"p50_us":4,"p95_us":64,"p99_us":128,"max_us":3242,"core_pct":7.404853443103793}
+1798338280897|{"timer":"place_plan","bots":194,"window_s":60,"calls":3352,"acted":0,"total_us":386367,"mean_us":115.26482547732697,"p50_us":64,"p95_us":512,"p99_us":2048,"max_us":3096,"core_pct":0.6439032314512366}
+1798338340897|{"timer":"escape_spot","bots":194,"window_s":60,"calls":4969,"acted":1152,"total_us":111508,"mean_us":22.440796941034414,"p50_us":32,"p95_us":64,"p99_us":128,"max_us":1722,"core_pct":0.18584720000000002}
+1798338340897|{"timer":"escape_cut_off","bots":194,"window_s":60,"calls":1440,"acted":1259,"total_us":5900,"mean_us":4.097908333333334,"p50_us":4,"p95_us":16,"p99_us":32,"max_us":45,"core_pct":0.00983498}
+1798338340897|{"timer":"hazard_avoid","bots":194,"window_s":60,"calls":401805,"acted":0,"total_us":4442293,"mean_us":11.055844760518161,"p50_us":8,"p95_us":64,"p99_us":128,"max_us":3860,"core_pct":7.40382284}
+1798338340897|{"timer":"place_plan","bots":194,"window_s":60,"calls":5811,"acted":0,"total_us":519596,"mean_us":89.41610084322836,"p50_us":64,"p95_us":256,"p99_us":1024,"max_us":2656,"core_pct":0.8659949366666666}

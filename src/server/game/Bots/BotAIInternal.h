@@ -30,6 +30,7 @@
 #include "DB2Structure.h"
 #include "Vehicle.h"
 #include <mutex>
+#include <optional>
 #include <unordered_map>
 #include <unordered_set>
 #include "BotPerf.h"
@@ -423,6 +424,7 @@ namespace BotAIDetail
     {
         uint32 Move = 0;    // inside an un-engaged hostile's aggro radius (dungeon run)
         uint32 Path = 0;    // no complete path
+        uint32 CutOff = 0;  // of them, those refused by `EscapeGround::CutOff`: they cost the search no path
         uint32 Long = 0;    // the path is much longer than the straight line
         uint32 Los = 0;     // no line of sight to the victim from the spot (ranged)
         uint32 Late = 0;    // a usable spot the bot cannot reach before the cast lands
@@ -459,6 +461,24 @@ namespace BotAIDetail
 
     bool EscapeSpotUsable(Player* bot, VictimHold const& hold, float x, float y, float& z, SpotRejects* rejects = nullptr,
         float* pathYd = nullptr);
+
+    /// The ground the walks out of one danger can use, for a search that asks about many spots round the bot. A spot past a drop or a wall
+    /// has no way to it from anywhere here, and all spots of one side can be such spots: \a CutOff names them without a path search, so the
+    /// search's count of paths is left for the other sides.
+    constexpr float ESCAPE_GROUND_YD = 30.0f;
+    class EscapeGround
+    {
+    public:
+        /// \a farthestYd: the straight distance of the farthest spot that is asked about; one farther off is never cut off.
+        EscapeGround(Player* bot, float farthestYd) : _bot(bot), _farthestYd(farthestYd) { }
+        bool CutOff(float x, float y);
+
+    private:
+        Player* _bot;
+        float _farthestYd;
+        std::optional<PathGenerator> _path;
+        PathGenerator::JoinedGround _ground;
+    };
 
     float AngleOffDeg(float a, float b);
 
