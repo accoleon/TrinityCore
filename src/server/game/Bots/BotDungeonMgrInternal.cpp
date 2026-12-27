@@ -190,8 +190,12 @@ namespace BotDungeonDetail
     /// A creature in combat walks no path (its chase holds it).
     uint32 PatrolPathOf(Creature* creature)
     {
-        if (!creature || creature->IsInCombat() || creature->IsEngaged())
-            return 0;
+        return creature && !creature->IsInCombat() && !creature->IsEngaged() ? WalkPathOf(creature) : 0;
+    }
+
+    /// The path it walks out of combat, also while it fights.
+    uint32 WalkPathOf(Creature* creature)
+    {
         Creature const* walker = creature;
         if (CreatureGroup const* const formation = creature->GetFormation())
             if (Creature const* const leader = formation->GetLeader())

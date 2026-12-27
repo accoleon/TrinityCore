@@ -1,0 +1,6 @@
+The set was played on build 80c8f6f7ca56. The last commit (a patrol of less than a quarter of the gather's health does not end the draw) came after it and is compiled, not played.
+
+errand walk round a patrol's walk   Travel.carry.round off_walk: dungeon_gate 39 rows in 10 keys; no Spirit of Hunger outside a pull joined (3 joins in 2 keys of i1903zzm, 0 in i1903zzk without it)
+patrol fought first                 no Spirit joined, so its case was not met; it ended two draws for a nearly dead Thornclaw Gatherer 11000603 (c 204.7 s share 0.006, n 229.5 s share 0.029), the third gather began again 8.9 s and 10.3 s later; see joined.txt for the narrowed rule on every join of six sets
+healer keeps Lay on Hands           no row shows the choice between itself and another falling member; not shown
+tank strikes what it has no threat on   Group.pull.chain strike_untouched 56 rows in 14 keys, first blow 0.4 s after; no healer death by a creature's melee blow

@@ -165,7 +165,7 @@ namespace BotBlowHeal
         bool LivesFull = false;         // it lives through the same hits at full health
     };
     /// The member that takes a heal to full now: one that dies without it, with this much of its health or less, so that most of the heal goes in. The
-    /// tank before the others, then the lowest. While the tank is threatened only it and the healer itself take the heal. Nothing when all live.
+    /// tank before the others, then the healer itself, then the lowest. While the tank is threatened only it and the healer itself take the heal. Nothing when all live.
     constexpr float FULL_HEAL_PCT = 50.0f;
     /// A member other than the tank at this much of its health or less that known hits kill within `NearMs` takes it too, when it lives through them at
     /// full health (`Falling::LivesFull`): after the hits there is nobody left to heal.

@@ -333,11 +333,12 @@ namespace BotPullApproach
     /// all that fights and the \a undrawn creatures still to draw, is past \a limit. Drawing nobody more is all it can still do about them.
     /// Joined creatures of less than JOINED_SHARE of the gather's health (\a healthShare, both as they stand) never do: a stray creature, or the last ones
     /// of the fight before it that came along, change little of a gather the guide plans, and a gather in parts loses its stand and the haste.
-    /// A \a patrol does whatever its share: it is a pack of its own that no plan of the gather holds.
+    /// A \a patrol does whatever its share: it is a pack of its own that no plan of the gather holds. Before anything of the gather is drawn (\a drew) it
+    /// of JOINED_SHARE does at any chance: the party fights it where it is and draws the gather after it. A nearly dead one of the pull before comes along.
     constexpr double JOINED_SHARE = 0.25;
-    constexpr bool StopsForJoined(std::size_t joined, std::size_t undrawn, double healthShare, double chance, double limit, bool patrol = false)
+    constexpr bool StopsForJoined(std::size_t joined, std::size_t undrawn, double healthShare, double chance, double limit, bool patrol = false, bool drew = true)
     {
-        return joined > 0 && undrawn > 0 && (patrol || healthShare >= JOINED_SHARE) && chance > limit;
+        return joined > 0 && undrawn > 0 && (patrol || healthShare >= JOINED_SHARE) && ((patrol && !drew && healthShare >= JOINED_SHARE) || chance > limit);
     }
     /// Whether that ends the gather where the puller stands, to be decided again beside what joined: nothing of it is drawn yet (\a drew), and
     /// the walk to its stand leads through the packs it leaves out.

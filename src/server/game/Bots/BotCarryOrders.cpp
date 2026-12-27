@@ -79,6 +79,9 @@ namespace
     constexpr float CARRY_ROUND_FLOOR_YD = 10.0f;
     /// A member's last round answer is kept this long while it and its walk's target moved no farther than this.
     constexpr uint32 CARRY_ROUND_KEEP_MS = 1000;
+    /// The seconds of a patrol's walk an errand's way goes round, and how far apart its places are read.
+    constexpr float ERRAND_WALK_SEC = 60.0f;
+    constexpr float ERRAND_WALK_APART_YD = 8.0f;
     constexpr float CARRY_ROUND_KEEP_YD = 2.0f;
     /// A member goes on to the point of a way it found for this long, though no way is found from a place on it.
     constexpr uint32 CARRY_ROUND_WAY_MS = 6000;
@@ -739,6 +742,17 @@ bool BotCarryOrders::WaypointRound(Player* bot, float x, float y, float z, float
                 waiters.push_back({ { end.x, end.y, radius, spawnId }, end.z });
             }
         }
+    // An errand goes round the walk of a patrol too, where the floor leaves room for it.
+    std::vector<Waiter> walks;
+    if (all && entry->PullRoute.KeyLevel)
+        for (auto const& [spawnId, creature] : bot->GetMap()->GetCreatureBySpawnIdStore())
+        {
+            uint32 const path = creature && creature->IsInWorld() && creature->IsAlive() && creature->HasReactState(REACT_AGGRESSIVE)
+                && bot->GetExactDist2d(creature) <= BOT_DUNGEON_ROAM_SEARCH_YARDS && IsFightableHostile(bot, creature) ? PatrolPathOf(creature) : 0;
+            if (path)
+                for (BotPatrolRules::TrackPoint const& place : BotPatrolRules::Spread(PatrolTrackOf(creature, path, ERRAND_WALK_SEC), ERRAND_WALK_APART_YD))
+                    walks.push_back({ { place.X, place.Y, AggroRadius(creature, bot) + CARRY_ROUND_MARGIN_YD, spawnId }, place.Z });
+        }
     std::vector<BotPullApproach::Threat> threats;
     for (Waiter const& w : waiters)
         threats.push_back(w.Disk);
@@ -760,7 +774,7 @@ bool BotCarryOrders::WaypointRound(Player* bot, float x, float y, float z, float
             .UInt("points", points).UInt("enter", uint32(at)).Real("to_x", x).Real("to_y", y)
             .Real("way_x", wx).Real("way_y", wy).UInt("nearest_spawn", nearestSpawn).Real("nearest_rim_yd", nearestYd).Emit();
     };
-    if (threats.empty())
+    if (threats.empty() && walks.empty())
         return keep(false);
 
     // The path the walk follows (BotSteer::WalkedPath: the wider search's way when the production path is cut short): the
@@ -786,6 +800,42 @@ bool BotCarryOrders::WaypointRound(Player* bot, float x, float y, float z, float
                 nearestSpawn = uint32(w.Disk.Id);
             }
         }
+    if (!walks.empty())
+    {
+        std::size_t const standing = waiters.size();
+        waiters.insert(waiters.end(), walks.begin(), walks.end());
+        BotPullApproach::Point const here{ bot->GetPositionX(), bot->GetPositionY() };
+        std::vector<BotPullApproach::Threat> disks = onFloor(std::min(bot->GetPositionZ(), z), std::max(bot->GetPositionZ(), z));
+        waiters.resize(standing);
+        for (BotPullApproach::Threat& disk : disks)
+            disk.Radius = std::min(disk.Radius, std::max(0.0f, std::hypot(disk.X - here.first, disk.Y - here.second) - 0.1f));
+        bool meets = false;
+        for (std::size_t i = 0; i + 1 < points.size() && !meets; ++i)
+            meets = BotPullApproach::FirstOnSegment({ points[i].x, points[i].y }, { points[i + 1].x, points[i + 1].y }, disks) >= 0;
+        // The last point of the path within the search's range that lies off them all.
+        std::size_t last = points.size();
+        while (meets && last-- > 1)
+            if (std::hypot(points[last].x - here.first, points[last].y - here.second) <= LONE_WALK_FLOOR_YD
+                && std::ranges::none_of(disks, [&](BotPullApproach::Threat const& disk) { return std::hypot(points[last].x - disk.X, points[last].y - disk.Y) <= disk.Radius; }))
+                break;
+        if (meets && last > 0 && last < points.size())
+        {
+            BotPullApproach::RoundWay const way = BotPullApproachOrders::FloorRound(bot, { points[last].x, points[last].y }, disks);
+            for (BotPullApproach::WalkPoint const& p : way.Waypoints)
+                if (way.Found && std::hypot(p.X - here.first, p.Y - here.second) > CARRY_ROUND_REACHED_YD)
+                {
+                    wx = p.X;
+                    wy = p.Y;
+                    wz = p.Z;
+                    row("off_walk", uint32(way.Waypoints.size()), last);
+                    return keep(true, now ? now : 1);
+                }
+        }
+        if (meets)
+            row("on_walk", uint32(points.size()), last);
+        if (threats.empty())
+            return keep(false);
+    }
     auto const inside = [&](G3D::Vector3 const& p)
     {
         for (Waiter const& w : waiters)

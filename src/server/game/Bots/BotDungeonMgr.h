@@ -634,6 +634,7 @@ private:
             uint32 WalkLegIdx = 0;
             uint64 WalkOrder = 0;           // the open pull-walk order of the current leg (0: none)
             bool WalkTimed = false;         // its way was chosen by where the patrols will be (`BotPatrolOrders::DrawHolds`), not by where they are
+            bool WalkTaken = false;         // ... and by `BotPatrolOrders::DrawHolds`, which looks at the patrols on it again itself
             uint32 WalkTimedMs = 0;         // the last look at the patrols the way of a gather's leg meets
             uint32 WalkHoldSinceMs = 0;     // the current leg has had no way round since then (0: it has one)
             BotPullApproach::ClosedFor LeftAloneCloses;     // creatures the logs leave alone close the way to the pull; outlasts the plan

@@ -467,11 +467,19 @@ namespace BotExternalPlan
                 });
             });
         };
+        auto const rank = [&](Need const* need)
+        {
+            Member const* const member = snapshot.FindMember(need->Target);
+            return snapshot.FindAgent(need->Target) || (member && member->Tank);
+        };
         std::stable_sort(ordered.begin(), ordered.end(), [&](Need const* a, Need const* b)
         {
             if (a->Kind != b->Kind)
                 return a->Kind == NeedKind::Deadly;
             if (bool const first = answered(a); first != answered(b))
+                return first;
+            // A healer answers its own fall before that of another member that is no tank: with it falls everyone it heals.
+            if (bool const first = rank(a); first != rank(b))
                 return first;
             return After(b->SinceMs, a->SinceMs);
         });
@@ -559,6 +567,12 @@ namespace BotExternalPlan
                         continue;
                     // The caster meets its own hit first, whatever its external was planned or asked for.
                     if ((external.Redirects && (drained ? agent.Dies : agent.Falls)) || (effect && (drained ? effect->CasterDies : effect->CasterFalls)))
+                    {
+                        casterFalls = true;
+                        continue;
+                    }
+                    // Nor does it give the heal it needs itself away, but to the tank.
+                    if (external.FullHeal && external.SelfOk && agent.Bot != need->Target && !member->Tank && agent.Falls)
                     {
                         casterFalls = true;
                         continue;

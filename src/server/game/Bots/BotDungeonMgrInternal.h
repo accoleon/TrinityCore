@@ -182,6 +182,7 @@ namespace BotDungeonDetail
         ObjectGuid const& group, uint32 instanceId);
 
     uint32 PatrolPathOf(Creature* creature);
+    uint32 WalkPathOf(Creature* creature);
 
 
 

@@ -180,7 +180,7 @@ namespace BotBlowHeal
             Falling const& one = members[i];
             if (!one.Dies || one.HealthPct > (one.LivesFull ? BLOW_HEAL_PCT : FULL_HEAL_PCT) || (threatened && !one.Tank && !one.Self))
                 continue;
-            if (!best || std::make_tuple(!one.Tank, one.HealthPct) < std::make_tuple(!members[*best].Tank, members[*best].HealthPct))
+            if (!best || std::make_tuple(!one.Tank, !one.Self, one.HealthPct) < std::make_tuple(!members[*best].Tank, !members[*best].Self, members[*best].HealthPct))
                 best = i;
         }
         return best;
