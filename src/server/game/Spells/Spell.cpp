@@ -2784,6 +2784,8 @@ void Spell::TargetInfo::PreprocessTarget(Spell* spell)
     // Need init unitTarget by default unit (can changed in code on reflect)
     spell->unitTarget = unit;
 
+    spell->m_hitTargetCrit = IsCrit;
+
     // Reset damage/healing counter
     spell->m_damage = Damage;
     spell->m_healing = Healing;

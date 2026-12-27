@@ -112,10 +112,10 @@ enum ShamanSpells
     SPELL_SHAMAN_FIRE_NOVA_DAMAGE               = 333977,
     SPELL_SHAMAN_FIRE_NOVA_ENABLER              = 466622,
     SPELL_SHAMAN_FLAME_SHOCK                    = 188389,
-    SPELL_SHAMAN_INFERNO_ARC                    = 1259047,
     SPELL_SHAMAN_FLAMETONGUE_ATTACK             = 10444,
     SPELL_SHAMAN_FLAMETONGUE_WEAPON_ENCHANT     = 334294,
     SPELL_SHAMAN_FLAMETONGUE_WEAPON_AURA        = 319778,
+    SPELL_SHAMAN_FLAMETONGUE_WEAPON_FIRE_DAMAGE = 382028,
     SPELL_SHAMAN_FORCEFUL_WINDS_PROC            = 262652,
     SPELL_SHAMAN_FORCEFUL_WINDS_TALENT          = 262647,
     SPELL_SHAMAN_FROST_SHOCK                    = 196840,
@@ -300,6 +300,9 @@ struct ShamanStormkeeperOverload
 {
     float DamagePct = 0.0f;
 };
+
+// The Flame Shock that another spell applies (Voltaic Blaze, Ascendance): it generates no Maelstrom.
+struct ShamanAppliedFlameShock { };
 
 static void ApplyCastEffectiveness(Spell const* spell, float& pctMod)
 {
@@ -1585,6 +1588,13 @@ void LavaBurst(Unit* caster, Unit* target, std::any const& share)
         }, 400ms + Milliseconds(150 * i));
 }
 
+// The Maelstrom a Lava Burst that a spell fires gives, energized as Lava Burst (51505).
+void EnergizeLavaBurst(Unit* caster, int32 maelstrom)
+{
+    if (maelstrom > 0 && caster->HasAura(SPELL_SHAMAN_MAELSTROM_CONTROLLER))
+        caster->EnergizeBySpell(caster, sSpellMgr->AssertSpellInfo(SPELL_SHAMAN_LAVA_BURST, DIFFICULTY_NONE), maelstrom, POWER_MAELSTROM);
+}
+
 // The percent of an Overload's damage Earth Shock, Elemental Blast and Earthquake deal (Mountains Will Fall's effect 0).
 float MountainsWillFallPct(Unit const* caster)
 {
@@ -2026,11 +2036,39 @@ class spell_sha_flametongue_weapon : public SpellScript
 };
 
 // 319778  - Flametongue - SPELL_SHAMAN_FLAMETONGUE_WEAPON_AURA
+// The imbue adds Fire damage to the weapon attacks; for Elemental it raises the damage of the Fire spells instead (382028), which
+// lasts as long as the imbue and has no duration of its own: only a permanent aura follows Enhanced Imbues.
 class spell_sha_flametongue_weapon_aura : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_SHAMAN_FLAMETONGUE_ATTACK });
+        return ValidateSpellInfo({ SPELL_SHAMAN_FLAMETONGUE_ATTACK, SPELL_SHAMAN_FLAMETONGUE_WEAPON_FIRE_DAMAGE });
+    }
+
+    bool IsElemental() const
+    {
+        Player const* shaman = GetUnitOwner()->ToPlayer();
+        return shaman && shaman->GetPrimarySpecialization() == ChrSpecialization::ShamanElemental;
+    }
+
+    void HandleApply(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/) const
+    {
+        if (IsElemental())
+            GetTarget()->CastSpell(GetTarget(), SPELL_SHAMAN_FLAMETONGUE_WEAPON_FIRE_DAMAGE, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .TriggeringAura = aurEff,
+                .SpellValueOverrides = { { SPELLVALUE_DURATION, -1 } }
+            });
+    }
+
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        GetTarget()->RemoveAurasDueToSpell(SPELL_SHAMAN_FLAMETONGUE_WEAPON_FIRE_DAMAGE);
+    }
+
+    bool CheckProc(ProcEventInfo& /*eventInfo*/) const
+    {
+        return !IsElemental();
     }
 
     void HandleEffectProc(AuraEffect const* aurEff, ProcEventInfo const& eventInfo)
@@ -2045,6 +2083,9 @@ class spell_sha_flametongue_weapon_aura : public AuraScript
 
     void Register() override
     {
+        AfterEffectApply += AuraEffectApplyFn(spell_sha_flametongue_weapon_aura::HandleApply, EFFECT_0, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_sha_flametongue_weapon_aura::HandleRemove, EFFECT_0, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
+        DoCheckProc += AuraCheckProcFn(spell_sha_flametongue_weapon_aura::CheckProc);
         OnEffectProc += AuraEffectProcFn(spell_sha_flametongue_weapon_aura::HandleEffectProc, EFFECT_0, SPELL_AURA_DUMMY);
     }
 };
@@ -2969,6 +3010,8 @@ class spell_sha_lava_burst : public SpellScript
         if (int32(targets.size()) > maxTargets)
             targets.resize(maxTargets);
 
+        // "Reduced Maelstrom generation": the client data names no amount
+        static constexpr int32 PURGING_FLAMES_MAELSTROM = 2;
         float const pct = float(purgingFlames->GetAmount());
         for (WorldObject* target : targets)
         {
@@ -2976,6 +3019,7 @@ class spell_sha_lava_burst : public SpellScript
                 .SetTriggerFlags(TRIGGERED_FULL_MASK)
                 .SetTriggeringSpell(GetSpell())
                 .SetCustomArg(ShamanCastEffectiveness{ .Pct = pct }));
+            ShamanElementalOverload::EnergizeLavaBurst(caster, PURGING_FLAMES_MAELSTROM);
             ShamanElementalOverload::LavaBurst(caster, target->ToUnit(), ShamanCastEffectiveness{ .Pct = pct });
         }
     }
@@ -3025,40 +3069,6 @@ class spell_sha_lava_crit_chance : public SpellScript
     {
         OnCalcCritChance += SpellOnCalcCritChanceFn(spell_sha_lava_crit_chance::CalcCritChance);
         CalcDamage += SpellCalcDamageFn(spell_sha_lava_crit_chance::AddCritChanceDamage);
-    }
-};
-
-// 188196 - Lightning Bolt
-// 45284 - Lightning Bolt Overload
-// 188443 - Chain Lightning
-// 45297 - Chain Lightning Overload
-// 117014 - Elemental Blast
-// 120588 - Elemental Blast Overload
-// Inferno Arc (1259047): these deal its effect 0 percent more damage to a target carrying the shaman's Flame Shock. The
-// talent's client data carries only a flat points modifier, so the script applies the percent.
-class spell_sha_inferno_arc : public SpellScript
-{
-    bool Validate(SpellInfo const* /*spellInfo*/) override
-    {
-        return ValidateSpellEffect({ { SPELL_SHAMAN_INFERNO_ARC, EFFECT_0 } }) && ValidateSpellInfo({ SPELL_SHAMAN_FLAME_SHOCK });
-    }
-
-    void CalcInfernoArc(SpellEffectInfo const& /*spellEffectInfo*/, Unit const* victim, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
-    {
-        Unit* caster = GetCaster();
-        if (!victim)
-            return;
-
-        AuraEffect const* infernoArc = caster->GetAuraEffect(SPELL_SHAMAN_INFERNO_ARC, EFFECT_0);
-        if (!infernoArc || !victim->HasAura(SPELL_SHAMAN_FLAME_SHOCK, caster->GetGUID()))
-            return;
-
-        pctMod *= 1.0f + float(infernoArc->GetAmount()) / 100.0f;
-    }
-
-    void Register() override
-    {
-        CalcDamage += SpellCalcDamageFn(spell_sha_inferno_arc::CalcInfernoArc);
     }
 };
 
@@ -4895,6 +4905,21 @@ class spell_sha_unrelenting_storms : public SpellScript
     }
 };
 
+// 188389 - Flame Shock
+class spell_sha_flame_shock_energize : public SpellScript
+{
+    void PreventEnergize(SpellEffIndex effIndex)
+    {
+        if (std::any_cast<ShamanAppliedFlameShock>(&GetSpell()->m_customArg))
+            PreventHitDefaultEffect(effIndex);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_sha_flame_shock_energize::PreventEnergize, EFFECT_3, SPELL_EFFECT_ENERGIZE);
+    }
+};
+
 // 470057 - Voltaic Blaze
 class spell_sha_voltaic_blaze : public SpellScript
 {
@@ -4931,7 +4956,10 @@ class spell_sha_voltaic_blaze : public SpellScript
 
             targets.Targets->Update(caster);
 
-            caster->CastSpell(targets, SPELL_SHAMAN_FLAME_SHOCK, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+            caster->CastSpell(targets, SPELL_SHAMAN_FLAME_SHOCK, CastSpellExtraArgsInit{
+                .TriggerFlags = TRIGGERED_FULL_MASK,
+                .CustomArg = ShamanAppliedFlameShock{}
+            });
         }, 500ms);
     }
 
@@ -5358,6 +5386,14 @@ float OwnerSpellCrit(Unit const* owner)
     if (Player const* player = owner->ToPlayer())
         return *player->m_activePlayerData->SpellCritPercentage;
     return 0.0f;
+}
+
+// A summon's critical strikes take the summoner's critical strike damage auras on top of the summon's own.
+float OwnerCritDamageMod(Unit const* summon, SpellInfo const* spellInfo)
+{
+    TempSummon const* tempSummon = summon->ToTempSummon();
+    Unit const* owner = tempSummon ? tempSummon->GetSummonerUnit() : nullptr;
+    return owner ? owner->GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_CRIT_DAMAGE_BONUS, spellInfo->GetSchoolMask()) : 1.0f;
 }
 
 // The summoner's current enemy: the target the summon was last given, else the summoner's victim or selection once it fights: a
@@ -6194,7 +6230,7 @@ class spell_sha_ascendance_elemental : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellEffect({ { SPELL_SHAMAN_ASCENDANCE_ELEMENTAL_AURA, EFFECT_9 } })
+        return ValidateSpellEffect({ { SPELL_SHAMAN_ASCENDANCE_ELEMENTAL_AURA, EFFECT_9 }, { SPELL_SHAMAN_LAVA_BURST, EFFECT_1 } })
             && ValidateSpellInfo({ SPELL_SHAMAN_FLAME_SHOCK, SPELL_SHAMAN_LAVA_BURST_DAMAGE });
     }
 
@@ -6235,12 +6271,14 @@ class spell_sha_ascendance_elemental : public SpellScript
             Unit* unit = target->ToUnit();
             caster->CastSpell(unit, SPELL_SHAMAN_FLAME_SHOCK, CastSpellExtraArgsInit{
                 .TriggerFlags = TRIGGERED_FULL_MASK,
-                .TriggeringSpell = GetSpell()
+                .TriggeringSpell = GetSpell(),
+                .CustomArg = ShamanAppliedFlameShock{}
             });
             caster->CastSpell(unit, SPELL_SHAMAN_LAVA_BURST_DAMAGE, CastSpellExtraArgs()
                 .SetTriggerFlags(TRIGGERED_FULL_MASK)
                 .SetTriggeringSpell(GetSpell())
                 .SetCustomArg(AscendanceLavaBurstArg{ .DamagePct = lavaBurstPct }));
+            ShamanElementalOverload::EnergizeLavaBurst(caster, lavaBurst->GetEffect(EFFECT_1).CalcValueAsInt(caster));
             ShamanElementalOverload::LavaBurst(caster, unit, AscendanceLavaBurstArg{ .DamagePct = lavaBurstPct });
         }
     }
@@ -6370,6 +6408,7 @@ class spell_sha_ancestor_lava_burst : public SpellScript
                 pctMod *= 1.0f + ShamanSummons::OwnerSpellCrit(owner) / 100.0f;
                 if (AuraEffect const* elementalFury = owner->GetAuraEffect(SPELL_SHAMAN_ELEMENTAL_FURY, EFFECT_0))
                     pctMod *= (2.0f + elementalFury->GetAmount() / 100.0f) / 2.0f;
+                pctMod *= ShamanSummons::OwnerCritDamageMod(summon, GetSpellInfo());
             }
         }
     }
@@ -6394,12 +6433,29 @@ class spell_sha_ancestor_chain_lightning : public SpellScript
         Unit const* owner = summon ? summon->GetSummonerUnit() : nullptr;
         AuraEffect const* elementalFury = owner ? owner->GetAuraEffect(SPELL_SHAMAN_ELEMENTAL_FURY, EFFECT_0) : nullptr;
         if (elementalFury && IsHitCrit())
-            SetHitDamage(int32(GetHitDamage() * (2.0f + elementalFury->GetAmount() / 100.0f) / 2.0f));
+            SetHitDamage(int32(GetHitDamage() * (2.0f + elementalFury->GetAmount() / 100.0f) / 2.0f
+                * ShamanSummons::OwnerCritDamageMod(summon, GetSpellInfo())));
     }
 
     void Register() override
     {
         OnHit += SpellHitFn(spell_sha_ancestor_chain_lightning::HandleHit);
+    }
+};
+
+// 57984 - Fire Blast, 117588 - Meteor, 118297 - Immolate, 157331 - Wind Gust, 157348 - Call Lightning, 269005 - Stormfury: the
+// elemental's critical strikes take the shaman's critical strike damage.
+class spell_sha_elemental_critical_damage : public SpellScript
+{
+    void HandleHit()
+    {
+        if (IsHitCrit())
+            SetHitDamage(int32(GetHitDamage() * ShamanSummons::OwnerCritDamageMod(GetCaster(), GetSpellInfo())));
+    }
+
+    void Register() override
+    {
+        OnHit += SpellHitFn(spell_sha_elemental_critical_damage::HandleHit);
     }
 };
 
@@ -8686,7 +8742,6 @@ void AddSC_shaman_spell_scripts()
     RegisterSpellScript(spell_sha_item_t18_elemental_4p_bonus);
     RegisterSpellScript(spell_sha_lava_burst);
     RegisterSpellScript(spell_sha_lava_crit_chance);
-    RegisterSpellScript(spell_sha_inferno_arc);
     RegisterSpellScript(spell_sha_lava_lash);
     RegisterSpellScript(spell_sha_lava_surge);
     RegisterSpellScript(spell_sha_lava_surge_proc);
@@ -8740,6 +8795,7 @@ void AddSC_shaman_spell_scripts()
     RegisterSpellScript(spell_sha_unlimited_power);
     RegisterSpellScript(spell_sha_undulation_passive);
     RegisterSpellScript(spell_sha_unrelenting_storms);
+    RegisterSpellScript(spell_sha_flame_shock_energize);
     RegisterSpellScript(spell_sha_voltaic_blaze);
     RegisterSpellScript(spell_sha_voltaic_blaze_aura);
     RegisterSpellScript(spell_sha_voltaic_blaze_nature_damage);
@@ -8779,6 +8835,7 @@ void AddSC_shaman_spell_scripts()
     RegisterSpellScript(spell_sha_lively_totems_restoration);
     RegisterSpellScript(spell_sha_ancestor_lava_burst);
     RegisterSpellScript(spell_sha_ancestor_chain_lightning);
+    RegisterSpellScript(spell_sha_elemental_critical_damage);
     RegisterCreatureAI(npc_sha_ancestor);
     RegisterCreatureAI(npc_sha_elemental_guardian);
     RegisterCreatureAI(npc_sha_earth_elemental);

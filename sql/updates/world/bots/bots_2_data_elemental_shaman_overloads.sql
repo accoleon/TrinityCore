@@ -11,7 +11,6 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (192106, 'spell_sha_lightning_shield_capacitor'),
 (285466, 'spell_sha_ascendance_lava_burst_damage'),
 (298765, 'spell_sha_earthquake_tick'),
-(298765, 'spell_sha_inferno_arc'),
 (298765, 'spell_sha_mastery_elemental_overload_proc'),
 (381725, 'spell_sha_mastery_elemental_overload_proc'),
 (447425, 'spell_sha_ancestor_chain_lightning'),
