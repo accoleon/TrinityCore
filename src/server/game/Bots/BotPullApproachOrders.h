@@ -137,6 +137,8 @@ public:
     /// \a radiusYd: how far that cast strikes round the jailer itself, 0 for one that strikes elsewhere.
     /// \a spellId: that cast.
     static int32 JailerStrikesMs(Creature const* jailer, float* radiusYd = nullptr, uint32* spellId = nullptr);
+    /// How far from \a jailer \a member, held where it is, stands as the jailer's next strike begins: a jailer goes to its victim until then.
+    static float JailerStrikeYd(Creature const* jailer, Player const* member);
     /// The strike round itself a jailer of \a member lands while the prison it lands first may still hold that one.
     struct PrisonStrike
     {

@@ -7128,6 +7128,19 @@ int32 BotPullApproachOrders::JailerStrikesMs(Creature const* jailer, float* radi
     return next;
 }
 
+float BotPullApproachOrders::JailerStrikeYd(Creature const* jailer, Player const* member)
+{
+    float const yd = member->GetExactDist2d(jailer);
+    uint32 spell = 0;
+    int32 const strikesMs = jailer->GetVictim() == member ? JailerStrikesMs(jailer, nullptr, &spell) : -1;
+    SpellInfo const* const info = strikesMs >= 0 ? sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE) : nullptr;
+    if (!info || jailer->HasUnitState(UNIT_STATE_ROOT | UNIT_STATE_STUNNED))
+        return yd;
+    // It stands for the cast; a strike under way has no walk left.
+    float const walkYd = jailer->GetSpeed(MOVE_RUN) * float(std::max(0, strikesMs - int32(info->CalcCastTime()))) / 1000.0f;
+    return std::max(std::min(yd, jailer->GetMeleeRange(member)), yd - walkYd);
+}
+
 namespace
 {
     /// The jailers that fight \a bot's party; none for a raid.

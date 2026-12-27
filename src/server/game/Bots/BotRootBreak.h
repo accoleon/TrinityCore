@@ -168,10 +168,11 @@ namespace BotRootBreak
     constexpr uint32 EXPOSED_WALK_MS = 3000;
     /// A strike this near finds the prison still standing when nobody ends it.
     constexpr int32 CLEAR_MS = 10000;
-    /// Whether the jailer's strike catches \a member where it is held unless its prison ends within \a leadMs. The tank stands in the strike in any case.
+    /// Whether the jailer's strike catches \a member where it is held unless its prison ends within \a leadMs. A tank it stuns
+    /// avoids no swing of its pack and presses nothing.
     constexpr bool Caught(Prisoner const& member, int32 strikeMs, int32 leadMs)
     {
-        return member.Held && member.InStrike && !member.Tank && strikeMs >= 0 && strikeMs <= leadMs;
+        return member.Held && member.InStrike && strikeMs >= 0 && strikeMs <= leadMs;
     }
 
     /// Below this health a member ends its prison itself.
@@ -189,7 +190,7 @@ namespace BotRootBreak
     /// or stands outside its shelter and the way is short.
     inline bool WalksTo(Prisoner const& member, uint32 walkMs, int32 strikeMs)
     {
-        if (!member.Held || member.Freed || member.Tank)
+        if (!member.Held || member.Freed)
             return false;
         if (member.InStrike && strikeMs >= 0 && strikeMs <= CLEAR_MS)
             return int32(walkMs) + LastCastMs(member) <= strikeMs;
@@ -241,12 +242,12 @@ namespace BotRootBreak
             spent[release.Caster] = true;
             out.push_back({ release.Caster, target, release.Spell, both });
         };
-        // Whom a cast for others frees first: one with no cast of its own, in the strike, the healer, a member that fights at range (its prison stands
-        // away from the others), a melee member, the tank last: it stands at the jailer in any case.
+        // Whom a cast for others frees first: the tank in the strike, then one with no cast of its own, in the strike, the healer, a member that fights at range (its prison stands
+        // away from the others), a melee member, a tank no strike threatens last.
         auto const worth = [&](std::size_t i)
         {
             Prisoner const& member = members[i];
-            return (member.Held ? 32 : 0) + (ownCast(i) ? 0 : 16) + (member.Tank ? 0 : 8) + (member.InStrike || member.Exposed ? 4 : 0) + (member.Healer ? 2 : member.Melee ? 0 : 1);
+            return (member.Held ? 32 : 0) + (member.Held && member.Tank && member.InStrike ? 64 : 0) + (ownCast(i) ? 0 : 16) + (member.Tank ? 0 : 8) + (member.InStrike || member.Exposed ? 4 : 0) + (member.Healer ? 2 : member.Melee ? 0 : 1);
         };
         auto const best = [&](Release const& release, bool self)
         {
@@ -287,7 +288,11 @@ namespace BotRootBreak
                 else if (target < members.size())
                     answer(release, target);
             }
-        own(Cost::Moves, [](Prisoner const& member) { return (member.Held ? member.InStrike : member.Walks) && !member.Tank; });
+        own(Cost::Moves, [&](Prisoner const& member)
+        {
+            // A tank strikes nothing meanwhile: only when nobody else frees it in time.
+            return member.Tank ? Caught(member, strikeMs, ImmunityMs(member)) : member.Held ? member.InStrike : member.Walks;
+        });
         own(Cost::Immunity, [&](Prisoner const& member)
         {
             uint32 left = 0;
@@ -295,7 +300,8 @@ namespace BotRootBreak
                 left += other.Held && !other.Freed && other.PrisonPct > NEARLY_BROKEN_PCT ? 1 : 0;
             return member.Held && (left > DEALERS_BREAK || Caught(member, strikeMs, ImmunityMs(member)));
         });
-        own(Cost::Life, [&](Prisoner const& member) { return Caught(member, strikeMs, LIFE_MS); });
+        // A tank under an immunity loses its pack to the others.
+        own(Cost::Life, [&](Prisoner const& member) { return !member.Tank && Caught(member, strikeMs, LIFE_MS); });
         return out;
     }
 

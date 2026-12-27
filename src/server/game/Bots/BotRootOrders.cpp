@@ -309,9 +309,10 @@ void BotRootOrders::Plan(BotInstanceController& controller, Map* map)
                 {
                     float yd = 0.0f;
                     int32 const ms = BotPullApproachOrders::JailerStrikesMs(jailer, &yd);
-                    prisoner.InStrike = ms >= 0 && yd > 0.0f && member->GetExactDist2d(jailer) <= yd + member->GetCombatReach();
+                    float const atYd = BotPullApproachOrders::JailerStrikeYd(jailer, member);
+                    prisoner.InStrike = ms >= 0 && yd > 0.0f && atYd <= yd + member->GetCombatReach();
                     if (prisoner.InStrike)
-                        prisoner.LeaveMs = uint32((yd + member->GetCombatReach() - member->GetExactDist2d(jailer)) / std::max(member->GetSpeed(MOVE_RUN), 1.0f) * 1000.0f);
+                        prisoner.LeaveMs = uint32((yd + member->GetCombatReach() - atYd) / std::max(member->GetSpeed(MOVE_RUN), 1.0f) * 1000.0f);
                     if (ms >= 0 && (strikeMs < 0 || ms < strikeMs))
                         strikeMs = ms;
                 }
@@ -445,9 +446,10 @@ void BotRootOrders::Act(Player* bot)
     {
         float yd = 0.0f;
         strikeMs = BotPullApproachOrders::JailerStrikesMs(jailer, &yd);
-        inStrike = strikeMs >= 0 && yd > 0.0f && target->GetExactDist2d(jailer) <= yd + target->GetCombatReach();
+        float const atYd = BotPullApproachOrders::JailerStrikeYd(jailer, target);
+        inStrike = strikeMs >= 0 && yd > 0.0f && atYd <= yd + target->GetCombatReach();
         if (inStrike)
-            leaveMs = uint32((yd + target->GetCombatReach() - target->GetExactDist2d(jailer)) / std::max(target->GetSpeed(MOVE_RUN), 1.0f) * 1000.0f);
+            leaveMs = uint32((yd + target->GetCombatReach() - atYd) / std::max(target->GetSpeed(MOVE_RUN), 1.0f) * 1000.0f);
     }
     constexpr uint32 DispelGcdMs = 1500;
     if (info->StartRecoveryTime && Rules::DispelFirst(DispelGcdMs, inStrike, strikeMs, leaveMs) && sBotRotationMgr->DeadlyDispelWaits(bot))
