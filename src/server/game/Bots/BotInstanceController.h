@@ -198,6 +198,8 @@ struct BotKickBoard
     std::map<ObjectGuid, StopOrder> Stops;                           // bot-state: owner BotKickBoard
     /// The enemy cast instances a bot's stop was refused on, with the bot: another member's stop is asked for them.
     std::set<std::pair<ObjectGuid, ObjectGuid>> StopsRefused;        // bot-state: owner BotKickBoard
+    /// The enemy cast instances under a stop that is cast and has not taken hold yet, with when it does (getMSTime()): nothing else is ordered on them.
+    std::map<ObjectGuid, uint32> StopsUnderWay;                      // bot-state: owner BotKickBoard
 
     /// Keyed by creature: until when no other stop is ordered for one that comes at a member; and the bot whose stop of it failed.
     std::map<ObjectGuid, uint32> LooseUntil;                         // bot-state: owner BotKickBoard

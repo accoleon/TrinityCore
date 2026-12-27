@@ -564,6 +564,21 @@ namespace BotKickPlan
         return Diff(order.Kick.EndMs, snapshot.NowMs) >= int64(wait) + int64(config.StallMs);
     }
 
+    uint32 KickerAbleMs(Snapshot const& snapshot, Order const& order, Config const& config)
+    {
+        Kicker const* const kicker = snapshot.FindKicker(order.Bot);
+        Reach const* const reach = snapshot.FindReach(order.Bot, order.Target);
+        if (!kicker || !kicker->Alive || order.Kick.Blocked || !reach || (!reach->InRange && !StepsIn(*reach, order.Kick.Cost)))
+            return UINT32_MAX;
+        return std::max(kicker->CooldownLeftMs ? kicker->CooldownLeftMs + config.ReadyMarginMs : 0u, reach->InRange ? 0u : reach->TravelMs);
+    }
+
+    bool StopBeforeKick(float cost, uint32 leftMs, uint32 stopMs, uint32 ableMs, Config const& config)
+    {
+        uint32 const neededMs = stopMs + config.MinRemainingMs;
+        return cost >= GRAVE_COST && ableMs && leftMs >= neededMs && ableMs > leftMs - neededMs;
+    }
+
     float StopWorth(std::vector<StopCast> const& covers, bool area)
     {
         constexpr float ALONE_COST = 0.6f;

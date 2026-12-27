@@ -993,7 +993,7 @@ void BotRotationMgr::PlanBlowOrders(BotInstanceController& controller, Map* map)
             BotTimeline::Target const* on = nullptr;
             for (BotTimeline::Entry const& entry : list->Entries)
                 if (std::string_view const source = entry.Source; entry.SpellId && entry.Chance >= 100 && (source == "cast_bar" || source == "boss_event"
-                    || entry.Burns() || entry.Bearer == member.Guid))
+                    || entry.Burns() || entry.Flies() || entry.Bearer == member.Guid))
                     for (BotTimeline::Target const& target : entry.Targets)
                         if (target.Member == member.Guid && target.SplitOver <= 1 && target.ImpactMs > ageMs && !target.OnAura
                             && target.HitAt(0) * 100.0f >= BLOW.MinPct * float(member.MaxHealth) && (!on || target.ImpactMs < on->ImpactMs))

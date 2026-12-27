@@ -956,6 +956,35 @@ TEST_CASE("Kick planner: an area stop is used where more casts run than interrup
     REQUIRE(mixed < StopWorth({ { 0.5f, false }, { 0.5f, false } }, true));
 }
 
+TEST_CASE("Kick planner: a slow stop goes before an interrupt that would leave it too late", "[botkick]")
+{
+    Config const config;
+    // A cast of four seconds, a stop that takes 2.1 seconds: it can wait for 1550 ms at the most.
+    CHECK_FALSE(StopBeforeKick(3.0f, 4000, 2100, 0, config));                       // the interrupt is able now
+    CHECK_FALSE(StopBeforeKick(3.0f, 4000, 2100, 1500, config));
+    CHECK(StopBeforeKick(3.0f, 4000, 2100, 2250, config));
+    CHECK(StopBeforeKick(3.0f, 4000, 2100, UINT32_MAX, config));                    // nobody reaches the caster
+    CHECK_FALSE(StopBeforeKick(3.0f, 2400, 2100, UINT32_MAX, config));              // the stop is too late itself
+    CHECK_FALSE(StopBeforeKick(0.5f, 4000, 2100, UINT32_MAX, config));              // a lesser cast waits for its interrupt
+
+    Snapshot snapshot = Base();
+    Order order;
+    order.Bot = Guid(1);
+    order.Target = Shivercore;
+    CHECK(KickerAbleMs(snapshot, order, config) == 0);
+    snapshot.Kickers[0].CooldownLeftMs = 1950;
+    CHECK(KickerAbleMs(snapshot, order, config) == 1950 + config.ReadyMarginMs);
+    for (Reach& reach : snapshot.Reaches)
+        reach.InRange = false;
+    CHECK(KickerAbleMs(snapshot, order, config) == UINT32_MAX);
+    for (Reach& reach : snapshot.Reaches)
+    {
+        reach.StepIn = true;
+        reach.TravelMs = 3000;
+    }
+    CHECK(KickerAbleMs(snapshot, order, config) == 3000);
+}
+
 TEST_CASE("Kick planner: interrupts run short with two casters or more", "[botkick]")
 {
     std::vector<uint32> const party = { 15000, 15000, 15000, 15000 };

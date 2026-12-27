@@ -78,6 +78,8 @@ public:
 
     /// The source of the strikes a creature makes on the whole party for as long as it lives.
     static constexpr char const* BURN_SOURCE = "burn";
+    /// The source of an entry that is a spell on its way to a member: its cast is over.
+    static constexpr char const* FLYING_SOURCE = "flying";
 
     /// One entry's damage on one member.
     struct Target
@@ -142,7 +144,7 @@ public:
         std::string CasterName;
         uint32 SpellId = 0;             // 0 = a melee swing stream
         std::string SpellName;
-        char const* Source = "";        // cast_bar | update_ic | health_pct | boss_event | carried | stuck | burn | melee
+        char const* Source = "";        // cast_bar | update_ic | health_pct | boss_event | carried | stuck | burn | flying | melee
         uint32 EventId = 0;
         int32 TargetKind = 4;           // PredictTarget
         float MaxDist = 0.0f;
@@ -173,6 +175,7 @@ public:
         std::vector<Target> Targets;
 
         bool Burns() const { return std::string_view(Source) == BURN_SOURCE; }
+        bool Flies() const { return std::string_view(Source) == FLYING_SOURCE; }
         /// Of \a windowMs from \a ageMs after the build on, the part before a melee stream's creature is dead.
         uint32 SwingWindowMs(uint32 ageMs, uint32 windowMs) const { return EndMs == UINT32_MAX ? windowMs : std::min(windowMs, EndMs > ageMs ? EndMs - ageMs : 0u); }
     };
@@ -284,7 +287,8 @@ public:
         bool CountedIn(Member const& member) const;
         /// The share (0..1) of a hit of \a entry the protection takes away; a null entry (an aura's tick with no entry)
         /// counts the reduction of every school only. \a counted: the hit's amount has the damage taken auras off already, so
-        /// only the resisted, avoided and redirected parts are left.
+        /// only the resisted, avoided and redirected parts are left. A hit that flies has taken its reductions as it left: of those begun
+        /// after that an immunity alone counts.
         float ReductionOf(Entry const* entry, bool counted = false) const;
     };
     /// One group cooldown claimed for a window.

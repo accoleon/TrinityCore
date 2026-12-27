@@ -187,6 +187,8 @@ void BotAI::FillKill(EvKill& k, Player* bot, Unit* attacker)
     BotAI* const ai = this;
     k = EvKill();
     k.Valid = true;
+    if (sBotEventLog->Enabled())
+        k.Ready = sBotRotationMgr->DefensivesReadyJson(bot);
     bool const killer = attacker && attacker != bot;
     if (killer)
     {
@@ -665,7 +667,7 @@ void BotAI::TrackCombat(uint32 now)
             .Str("via", viaSpirit ? "spirit_of_redemption" : "kill").UInt("spirit_ms", viaSpirit ? getMSTimeDiff(_evSpiritMs, now) : 0)
             .Str("guide", ctx.Guide).Int("step", ctx.Step).UInt("quest_id", ctx.QuestId)
             .UInt("dungeon_map", me->GetMap() && me->GetMap()->IsDungeon() ? me->GetMapId() : 0)
-            .Json("ready", sBotEventLog->Enabled() ? sBotRotationMgr->DefensivesReadyJson(me) : "null").Emit();
+            .Json("ready", sBotEventLog->Enabled() ? k.Ready.empty() ? sBotRotationMgr->DefensivesReadyJson(me) : k.Ready : "null").Emit();
     };
 
     // The death edge.

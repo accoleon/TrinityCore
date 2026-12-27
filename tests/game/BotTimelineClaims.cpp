@@ -97,6 +97,24 @@ TEST_CASE("Timeline claims: a protection counts for the hits it works on", "[bot
     CHECK(area.ReductionOf(&leech.Entries[0]) == 0.0f);
 }
 
+TEST_CASE("Timeline claims: a hit in flight has taken its reductions, an immunity still stops it", "[bottimeline]")
+{
+    BotTimeline::Entry flying;
+    flying.SpellId = 1;
+    flying.SchoolMask = 8;
+    flying.Source = BotTimeline::FLYING_SOURCE;
+    BotTimeline::ExternalClaim wall = Claim(10000);
+    wall.ReducePct = 0.4f;
+    wall.SplitPct = 0.3f;
+    CHECK(wall.ReductionOf(&flying) == Catch::Approx(0.3f));
+    BotTimeline::ExternalClaim shield = Claim(10000);
+    shield.ReducePct = 1.0f;
+    shield.Immunity = true;
+    CHECK(shield.ReductionOf(&flying) == Catch::Approx(1.0f));
+    flying.Source = "cast_bar";
+    CHECK(wall.ReductionOf(&flying) == Catch::Approx(0.7f));
+}
+
 TEST_CASE("Timeline claims: two own defensives multiply and end with their auras", "[bottimeline]")
 {
     BotTimeline::List const leech = FiveTicks(false);

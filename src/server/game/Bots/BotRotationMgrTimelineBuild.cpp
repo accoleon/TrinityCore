@@ -1094,6 +1094,42 @@ namespace
             }
         }
 
+        // (e) The spells on their way to a member: their casts are over, and their hits have taken the member's reductions as they left.
+        if (predict)
+            for (Player* const member : members)
+                for (BotHealPredict::Thrown const& thrown : sBotHealPredict->ThrownAt(member->GetGUID()))
+                {
+                    SpellInfo const* const info = sSpellMgr->GetSpellInfo(thrown.Spell, map->GetDifficultyID());
+                    Unit* const caster = ObjectAccessor::GetUnit(*member, thrown.Caster);
+                    if (!info || !caster)
+                        continue;
+                    bool learned = false;
+                    float const damage = UnreducedHitDamage(caster, info, member, nullptr, learned) * thrown.Share;
+                    if (damage <= 0.0f)
+                        continue;
+                    TL::Entry entry;
+                    entry.Caster = caster->GetGUID();
+                    entry.CasterEntry = caster->GetEntry();
+                    entry.CasterName = caster->GetName();
+                    entry.SpellId = info->Id;
+                    entry.SpellName = (*info->SpellName)[LOCALE_enUS];
+                    entry.Source = TL::FLYING_SOURCE;
+                    entry.TargetKind = PT_CAST_BAR;
+                    entry.LandMs = thrown.LandMs - now;
+                    entry.SchoolMask = info->GetSchoolMask();
+                    entry.Pierces = info->HasAttribute(SPELL_ATTR0_NO_IMMUNITIES);
+                    TL::Target target;
+                    target.Member = member->GetGUID();
+                    target.Name = member->GetName();
+                    target.Share = 1.0f;
+                    target.ImpactMs = target.TickStartMs = entry.LandMs;
+                    target.HitDamage = target.HitUnreduced = target.TotalUnreduced = damage;
+                    target.Learned = learned;
+                    target.SumHits();
+                    entry.Targets.push_back(std::move(target));
+                    list->Entries.push_back(std::move(entry));
+                }
+
         // The survival projection of every member over the horizon.
         uint32 const survivalMs = sBotTimeline->HorizonMs();
         uint32 const windowMs = sBotTimeline->HealWindowMs();

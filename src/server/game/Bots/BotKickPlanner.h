@@ -292,6 +292,13 @@ namespace BotKickPlan
     /// their interrupts back, which counts for a part of their cost.
     float StopWorth(std::vector<StopCast> const& covers, bool area);
 
+    /// How long until the kicker of \a order can kick its cast: its interrupt back and the caster in its reach; UINT32_MAX when it does not get there.
+    uint32 KickerAbleMs(Snapshot const& snapshot, Order const& order, Config const& config);
+
+    /// Whether a stop that takes hold \a stopMs after its order goes on a cast of \a cost with \a leftMs left although an interrupt is ordered on
+    /// it: the cast is grave, and that interrupt is not able (\a ableMs) before the stop would come too late.
+    bool StopBeforeKick(float cost, uint32 leftMs, uint32 stopMs, uint32 ableMs, Config const& config);
+
     /// The new orders for the needs no open order covers. Needs are taken by cost, then by danger, then by end; each goes to the
     /// kicker of its group that stands in range (of those, a non-healer before the healer, then, while a needed caster stands
     /// where only a longer interrupt reaches it, the shortest interrupt reach, then the least interrupt time fired or landed in

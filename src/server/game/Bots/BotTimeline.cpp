@@ -293,6 +293,7 @@ float BotTimeline::ExternalClaim::ReductionOf(Entry const* entry, bool counted /
 {
     if (Immunity && entry && entry->Pierces)
         return std::clamp(SplitPct, 0.0f, 1.0f);
+    counted = counted || (entry && entry->Flies() && !Immunity);
     float kept = counted ? 1.0f : 1.0f - ReducePct;
     if (entry)
     {

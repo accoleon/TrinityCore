@@ -123,6 +123,8 @@ namespace
 {
     /// A creature that has not opened an interruptible cast for this long counts as no caster of the fight.
     constexpr uint32 BOT_KICK_CASTER_FORGET_MS = 20000;
+    /// The creatures' next update after a stop takes hold: the cast it covers is over by then.
+    constexpr uint32 STOP_HOLD_SLACK_MS = 200;
     constexpr int64 BOT_KICK_STEP_IN_MIN_LEFT_MS = BOT_INTERRUPT_MIN_REMAINING_MS;   // arrive with this much of the cast left
     constexpr float BOT_KICK_AFFIX_STEP_IN_YD = 25.0f;                               // a melee kicker walks this far to a keystone affix caster
     // A tank steps in only this far: a step beside it moves the pack it holds by no more than its own melee reach (the
@@ -1659,6 +1661,14 @@ void BotRotationMgr::PlanKickOrders(BotInstanceController& controller, Map* map)
                     snapshot.OpenCasts.push_back(spell->m_castId);
     }
 
+    // A cast a slow stop takes hold of before its end is left to it.
+    std::erase_if(kickBoard.StopsUnderWay, [now](auto const& stop) { return BotKickPlan::After(now, stop.second + STOP_HOLD_SLACK_MS); });
+    std::erase_if(snapshot.Needs, [&](BotKickPlan::Need const& need)
+    {
+        auto const stop = kickBoard.StopsUnderWay.find(need.CastId);
+        return !need.CastId.IsEmpty() && stop != kickBoard.StopsUnderWay.end() && BotKickPlan::After(need.EndMs, stop->second);
+    });
+
     // A cast its target turns back with Spell Reflection is left to finish.
     std::erase_if(snapshot.Needs, [&](BotKickPlan::Need const& need)
     {
@@ -2034,6 +2044,8 @@ namespace
     constexpr uint32 STOP_AFFIX_WINDOW_MS = 2000;
     /// At most this many stops are ordered per party per pass.
     constexpr uint32 STOP_ORDERS_PER_PASS = 3;
+    /// A stop that takes hold this long after its cast or later is a slow one: it cannot wait for the interrupt it stands in for.
+    constexpr uint32 STOP_SLOW_MS = 1000;
     /// A stop of a creature that comes at a member is cast within this, and a member whose stop of it failed is not asked again for this long.
     constexpr uint32 LOOSE_STOP_MS = 1500;
     constexpr uint32 LOOSE_REFUSED_MS = 4000;
@@ -2508,7 +2520,7 @@ void BotRotationMgr::PlanStopOrders(BotInstanceController& controller, Map* map,
         if (!group)
             continue;
 
-        struct Open { BotKickPlan::Need const* Need; Unit* Caster; bool Affix; bool Waits; bool Held; };
+        struct Open { BotKickPlan::Need const* Need; Unit* Caster; bool Affix; bool Waits; bool Held; uint32 AbleMs; };
         std::vector<Open> open;
         for (BotKickPlan::Need const& need : needs)
         {
@@ -2530,9 +2542,9 @@ void BotRotationMgr::PlanStopOrders(BotInstanceController& controller, Map* map,
             {
                 return kicker.Group == groupGuid && kicker.Alive && kicker.KickSpell && !BotKickPlan::After(now + kicker.CooldownLeftMs, lastWindow);
             });
-            open.push_back({ &need, caster, IsAffixCast(need.CasterEntry, need.Spell), kickLater || !need.Channel, held });
+            open.push_back({ &need, caster, IsAffixCast(need.CasterEntry, need.Spell), kickLater || !need.Channel, held, held ? BotKickPlan::KickerAbleMs(snapshot, *latest, config) : 0 });
         }
-        bool const allHeld = std::all_of(open.begin(), open.end(), [](Open const& o) { return o.Held; });
+        bool const allHeld = std::all_of(open.begin(), open.end(), [](Open const& o) { return o.Held && (!o.AbleMs || o.Need->Cost < BOT_KICK_GRAVE_COST); });
         if (allHeld && unheld.empty())
             continue;
         // By cost, then by end: a single-target stop takes the first open cast it reaches.
@@ -2594,6 +2606,31 @@ void BotRotationMgr::PlanStopOrders(BotInstanceController& controller, Map* map,
         }
         if (allHeld)
             continue;
+        auto const stopMsOf = [](Player* member, StopAbility const& ability, SpellInfo const* info)
+        {
+            return uint32(std::max<int32>(0, info->CalcCastTime())) + ability.DelayMs
+                + uint32(std::max<int64>(0, member->GetSpellHistory()->GetRemainingGlobalCooldown(info).count()));
+        };
+        // Whether the slow stop \a slow goes on a cast an interrupt is ordered on: that interrupt is not able in time, and no quick stop that
+        // could still come later stands ready.
+        auto const beforeKick = [&](Open const& o, StopAbility const& slow, uint32 stopMs)
+        {
+            if (!o.Held || slow.DelayMs < STOP_SLOW_MS
+                || !BotKickPlan::StopBeforeKick(o.Need->Cost, uint32(std::max<int64>(0, BotKickPlan::Diff(o.Need->EndMs, now))), stopMs, o.AbleMs, config))
+                return false;
+            return std::none_of(members.begin(), members.end(), [&](Player* member)
+            {
+                return std::any_of(table.begin(), table.end(), [&](StopAbility const& quick)
+                {
+                    if (quick.DelayMs >= STOP_SLOW_MS || !readyStop(member, quick) || kickBoard.StopsRefused.count({ o.Need->CastId, member->GetGUID() }))
+                        return false;
+                    SpellInfo const* const info = sSpellMgr->GetSpellInfo(quick.Spell, DIFFICULTY_NONE);
+                    SpellInfo const* const hold = sSpellMgr->GetSpellInfo(quick.HoldSpell ? quick.HoldSpell : quick.Spell, DIFFICULTY_NONE);
+                    return member->GetDistance(o.Caster) <= (quick.Area ? quick.Radius - STOP_RADIUS_MARGIN_YD : std::max(info->GetMaxRange(false, member), quick.Radius))
+                        && member->IsWithinLOSInMap(o.Caster) && holds(member, quick, hold, o.Caster, o.Need->Cost);
+                });
+            });
+        };
         std::vector<float> dearer;
         for (BotKickPlan::Need const* const need : unheld)
             if (need->Group == groupGuid)
@@ -2613,6 +2650,7 @@ void BotRotationMgr::PlanStopOrders(BotInstanceController& controller, Map* map,
                 float WalkYd = 0.0f;
                 Unit* Target = nullptr;
                 std::vector<std::size_t> Covers;
+                std::set<std::size_t> Early;    // of Covers, those it goes on although an interrupt is ordered on them
                 bool Healer = false;
             };
             Pick best;
@@ -2620,7 +2658,7 @@ void BotRotationMgr::PlanStopOrders(BotInstanceController& controller, Map* map,
             {
                 std::vector<BotKickPlan::StopCast> casts;
                 for (std::size_t i : pick.Covers)
-                    casts.push_back({ open[i].Need->Cost, open[i].Held });
+                    casts.push_back({ open[i].Need->Cost, open[i].Held && !pick.Early.count(i) });
                 return BotKickPlan::StopWorth(casts, pick.Ability->Area);
             };
             auto const cost = [&worth](Pick const& pick) { return std::lround(worth(pick) * 10.0f); };
@@ -2652,8 +2690,7 @@ void BotRotationMgr::PlanStopOrders(BotInstanceController& controller, Map* map,
                         continue;
                     SpellInfo const* const info = sSpellMgr->GetSpellInfo(ability.Spell, DIFFICULTY_NONE);
                     SpellInfo const* const hold = sSpellMgr->GetSpellInfo(ability.HoldSpell ? ability.HoldSpell : ability.Spell, DIFFICULTY_NONE);
-                    uint32 const castMs = uint32(std::max<int32>(0, info->CalcCastTime())) + ability.DelayMs
-                        + uint32(std::max<int64>(0, member->GetSpellHistory()->GetRemainingGlobalCooldown(info).count()));
+                    uint32 const castMs = stopMsOf(member, ability, info);
                     auto const refused = [&](Open const& o)
                     {
                         return kickBoard.StopsRefused.count({ o.Need->CastId, member->GetGUID() }) != 0
@@ -2702,12 +2739,14 @@ void BotRotationMgr::PlanStopOrders(BotInstanceController& controller, Map* map,
                                 if (s == 0 && !member->IsWithinLOSInMap(o.Caster))
                                     continue;
                                 pick.Covers.push_back(i);
+                                if (beforeKick(o, ability, walkMs + castMs))
+                                    pick.Early.insert(i);
                             }
                             if (pick.Covers.empty() || worth(pick) <= 0.0f)
                                 continue;
                             // Other casts: once one that no kick takes is due, and every cast open round the bot goes with it.
                             if (std::none_of(pick.Covers.begin(), pick.Covers.end(), [&](std::size_t i)
-                                { return open[i].Affix || (!open[i].Held && due(open[i], walkMs + castMs)); }))
+                                { return open[i].Affix || ((!open[i].Held || pick.Early.count(i)) && due(open[i], walkMs + castMs)); }))
                                 continue;
                             // Affix casts: only once the first of them is in the stop's window.
                             bool affixOnly = true;
@@ -2792,7 +2831,7 @@ void BotRotationMgr::PlanStopOrders(BotInstanceController& controller, Map* map,
             BotEvent("Group", "controller", "stop_order").By("framework").Str("bot", best.Bot->GetName()).UInt("spell", stop.Spell)
                 .Bool("area", stop.Area).UInt("covers", uint32(best.Covers.size())).UInt("affix_casts", affix).Real("walk_yd", best.WalkYd)
                 .Str("casts", casts).UInt("end_in_ms", uint32(std::max<int64>(0, BotKickPlan::Diff(lastEnd, now))))
-                .UInt("instance_id", map->GetInstanceId()).Emit();
+                .UInt("before_kick", uint32(best.Early.size())).UInt("instance_id", map->GetInstanceId()).Emit();
 
             members.erase(std::remove(members.begin(), members.end(), best.Bot), members.end());
             std::vector<Open> rest;
@@ -3312,6 +3351,13 @@ bool BotRotationMgr::ExecuteStopOrder(Player* bot, uint32 nowMs)
         BotEncounter::SetTacticTarget(bot, nullptr);
     if (fired)
     {
+        for (StopAbility const& ability : StopTable())
+            if (ability.Spell == stop.Spell && ability.DelayMs >= STOP_SLOW_MS)
+            {
+                BotBoardRef<BotKickBoard> const kickBoard = KickBoardOf(bot);
+                for (ObjectGuid const& cast : stop.Casts)
+                    kickBoard->StopsUnderWay[cast] = nowMs + ability.DelayMs;
+            }
         drop("cast", true);
         return true;
     }

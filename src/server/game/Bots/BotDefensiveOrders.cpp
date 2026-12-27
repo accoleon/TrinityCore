@@ -199,6 +199,7 @@ namespace
             bool const melee = entry && !entry->SpellId;
             Value::Incoming hit{ event.Ms - ageMs, event.Amount * pct, melee ? 1u : entry ? entry->SchoolMask : Value::ALL_SCHOOLS, melee, entry && entry->AreaHit };
             hit.Burns = entry && entry->Burns();
+            hit.Flies = entry && entry->Flies();
             // Damage already on the member ticks on; a cast is not known to come again.
             if (!entry)
                 out.Streams.push_back({ 0, hit.Pct * 1000.0f / float(std::max<uint32>(1000, sBotTimeline->HorizonMs())), hit.Schools, false, false });

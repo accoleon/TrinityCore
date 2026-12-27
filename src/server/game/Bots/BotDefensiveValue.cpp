@@ -23,6 +23,8 @@ namespace BotDefensiveValue
 {
     float Effect::TakesOff(Incoming const& hit) const
     {
+        if (hit.Flies)
+            return hit.Schools & Schools && Share >= 1.0f ? 1.0f : HealthShare;
         float left = hit.Schools & Schools ? 1.0f - Share : 1.0f;
         if (hit.Area)
             left *= 1.0f - AreaShare;

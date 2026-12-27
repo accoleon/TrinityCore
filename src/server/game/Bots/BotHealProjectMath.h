@@ -115,16 +115,32 @@ namespace BotHealProjectMath
         return inRange ? std::min(1.0f, float(std::max<uint32>(targets, 1)) / float(inRange)) : 0.0f;
     }
 
-    /// The share of a chained cast at a unit at \a first that the member \a self of \a others takes: every member the jumps reach, each
-    /// at most \a jumpYd from the unit before, when there are \a jumps for all of them, and an even part when there are fewer.
-    inline float ChainJumpShare(std::pair<float, float> first, std::vector<std::pair<float, float>> const& others, std::size_t self,
-        uint32 jumps, float jumpYd)
+    /// A unit a chained cast may jump from or to: its middle and its combat reach.
+    struct ChainUnit
+    {
+        float X = 0.0f;
+        float Y = 0.0f;
+        float Z = 0.0f;
+        float Reach = 0.0f;
+    };
+
+    /// Whether a jump of \a jumpYd goes from \a from to \a to: it is measured between their edges (`WorldObject::IsWithinDist`).
+    inline bool JumpReaches(ChainUnit const& from, ChainUnit const& to, float jumpYd)
+    {
+        return std::hypot(to.X - from.X, to.Y - from.Y, to.Z - from.Z) < jumpYd + from.Reach + to.Reach;
+    }
+
+    /// The share of a chained cast at \a first that the member \a self of \a others takes: every member the jumps reach, each
+    /// at most \a jumpYd from the unit before (\a fromFirst: from the first one), when there are \a jumps for all of them, and an even
+    /// part when there are fewer.
+    inline float ChainJumpShare(ChainUnit const& first, std::vector<ChainUnit> const& others, std::size_t self, uint32 jumps, float jumpYd,
+        bool fromFirst = false)
     {
         std::vector<bool> reached(others.size(), false);
-        std::vector<std::pair<float, float>> from{ first };
-        for (std::size_t at = 0; at < from.size(); ++at)
+        std::vector<ChainUnit> from{ first };
+        for (std::size_t at = 0; at < (fromFirst ? 1 : from.size()); ++at)
             for (std::size_t i = 0; i < others.size(); ++i)
-                if (!reached[i] && std::hypot(others[i].first - from[at].first, others[i].second - from[at].second) <= jumpYd)
+                if (!reached[i] && JumpReaches(from[at], others[i], jumpYd))
                 {
                     reached[i] = true;
                     from.push_back(others[i]);

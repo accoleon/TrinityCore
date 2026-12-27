@@ -47,6 +47,19 @@ namespace
     }
 }
 
+TEST_CASE("Defensive value: a hit in flight has taken its reductions", "[botdefensivevalue]")
+{
+    Outlook flight;
+    flight.Hits = { { 800, 50.0f, 8, false, true } };
+    flight.Hits[0].Flies = true;
+    CHECK(WorthPct(flight, Bark) == 0.0f);
+    CHECK(WorthPct(flight, Feint) == 0.0f);
+    CHECK(WorthPct(flight, Pact) == Catch::Approx(40.0f));
+    CHECK(WorthPct(flight, Effect{ .Share = 1.0f, .DurationMs = 8000 }) == Catch::Approx(50.0f));
+    CHECK(WorthPct(flight, Effect{ .Share = 1.0f, .Schools = 1, .DurationMs = 8000 }) == 0.0f);
+    CHECK(WorthPct(flight, Effect{ .HealthShare = 0.2f, .DurationMs = 8000 }) == Catch::Approx(10.0f));
+}
+
 TEST_CASE("Defensive value: what a defensive takes off all that lands while it stands", "[botdefensivevalue]")
 {
     // The pack's swings go on past the horizon.

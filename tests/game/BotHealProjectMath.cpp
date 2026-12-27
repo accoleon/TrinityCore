@@ -211,22 +211,31 @@ TEST_CASE("The hits certain to land count whole, the others by how such forecast
 TEST_CASE("A chained cast strikes the members its jumps reach", "[BotHealProjectMath]")
 {
     using BotHealProjectMath::ChainJumpShare;
+    using BotHealProjectMath::ChainUnit;
     // A member that a grave hit may jump to counts on it once nobody holds the cast.
     CHECK(BotHealProjectMath::StruckShare(0.5f, true, 0.95f) == 1.0f);
     CHECK(BotHealProjectMath::StruckShare(0.5f, false, 0.95f) == 0.5f);
     CHECK(BotHealProjectMath::StruckShare(0.5f, true, 0.4f) == 0.5f);
     CHECK(BotHealProjectMath::StruckShare(0.0f, true, 0.95f) == 0.0f);
-    std::vector<std::pair<float, float>> const near = { { 3.0f, 0.0f }, { 0.0f, 5.0f } };
+    std::vector<ChainUnit> const near = { { 3.0f, 0.0f }, { 0.0f, 5.0f } };
     // Two jumps for two members in reach: both are struck in full.
     CHECK(ChainJumpShare({ 0.0f, 0.0f }, near, 0, 2, 10.0f) == 1.0f);
     CHECK(ChainJumpShare({ 0.0f, 0.0f }, near, 1, 2, 10.0f) == 1.0f);
     // One jump for the two of them.
     CHECK(ChainJumpShare({ 0.0f, 0.0f }, near, 0, 1, 10.0f) == 0.5f);
     // The second jump starts at the member the first one struck; out of that reach nobody is.
-    std::vector<std::pair<float, float>> const line = { { 8.0f, 0.0f }, { 16.0f, 0.0f }, { 40.0f, 0.0f } };
+    std::vector<ChainUnit> const line = { { 8.0f, 0.0f }, { 16.0f, 0.0f }, { 40.0f, 0.0f } };
     CHECK(ChainJumpShare({ 0.0f, 0.0f }, line, 1, 2, 10.0f) == 1.0f);
     CHECK(ChainJumpShare({ 0.0f, 0.0f }, line, 2, 2, 10.0f) == 0.0f);
     CHECK(ChainJumpShare({ 0.0f, 0.0f }, {}, 0, 2, 10.0f) == 0.0f);
+    // From the first one alone, the second member stands too far off.
+    CHECK(ChainJumpShare({ 0.0f, 0.0f }, line, 1, 2, 10.0f, true) == 0.0f);
+    CHECK(ChainJumpShare({ 0.0f, 0.0f }, line, 0, 2, 10.0f, true) == 1.0f);
+    // A jump is measured between the edges of the two, and in height as well.
+    ChainUnit const player{ 0.0f, 0.0f, 0.0f, 1.5f };
+    CHECK(ChainJumpShare(player, { { 11.4f, 0.0f, 0.0f, 1.5f } }, 0, 2, 10.0f) == 1.0f);
+    CHECK(ChainJumpShare(player, { { 13.1f, 0.0f, 0.0f, 1.5f } }, 0, 2, 10.0f) == 0.0f);
+    CHECK(ChainJumpShare(player, { { 11.4f, 0.0f, 8.0f, 1.5f } }, 0, 2, 10.0f) == 0.0f);
 }
 
 TEST_CASE("Between two hits of one cast a member is healed, beside what it was healed for before the first", "[BotHealProjectMath]")

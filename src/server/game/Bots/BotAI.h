@@ -2578,6 +2578,7 @@ private:
         uint32 Map = 0;
         float X = 0.0f, Y = 0.0f, Z = 0.0f;
         bool Instance = false;
+        std::string Ready;               // the defensives, read before the death takes the auras that bar one
     };
     EvKill _evKill;
     EvKill _evSpiritKill;                // the hit Spirit of Redemption absorbed; kept while the aura lasts

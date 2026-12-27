@@ -42,6 +42,7 @@ namespace BotDefensiveValue
         bool Area = false;              // area avoidance lowers it
         uint32 EndMs = UINT32_MAX;      // a stream: its creature is dead by then
         bool Burns = false;             // of a creature that burns the party while it lives
+        bool Flies = false;             // it has left its caster with the member's reductions taken: an immunity stops it, no other reduction does
     };
 
     struct Outlook

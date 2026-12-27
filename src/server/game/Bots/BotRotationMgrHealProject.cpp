@@ -398,24 +398,32 @@ namespace BotRotationDetail
     float ChainShare(SpellInfo const* info, Unit const* first, Unit const* member, Group const* group)
     {
         int32 targets = 0;
+        bool fromFirst = false;
         for (SpellEffectInfo const& effect : info->GetEffects())
-            if (CarriesDamage(effect))
-                targets = std::max(targets, effect.ChainTargets);
+            if (CarriesDamage(effect) && effect.ChainTargets > targets)
+            {
+                targets = effect.ChainTargets;
+                fromFirst = effect.EffectAttributes.HasFlag(SpellEffectAttributes::ChainFromInitialTarget);
+            }
         if (targets <= 1 || !first || !group || first == member)
             return 0.0f;
-        std::vector<std::pair<float, float>> others;
+        auto const at = [](Unit const* unit)
+        {
+            return BotHealProjectMath::ChainUnit{ unit->GetPositionX(), unit->GetPositionY(), unit->GetPositionZ(), unit->GetCombatReach() };
+        };
+        std::vector<BotHealProjectMath::ChainUnit> others;
         std::size_t self = 0;
         for (GroupReference const& reference : group->GetMembers())
             if (Unit const* const unit = reference.GetSource(); unit && unit != first && unit->IsAlive() && unit->GetMap() == first->GetMap())
             {
                 if (unit == member)
                     self = others.size() + 1;
-                others.emplace_back(unit->GetPositionX(), unit->GetPositionY());
+                others.push_back(at(unit));
             }
         if (!self)
             return 0.0f;
-        return BotHealProjectMath::ChainJumpShare({ first->GetPositionX(), first->GetPositionY() }, others, self - 1, uint32(targets - 1),
-            info->DmgClass == SPELL_DAMAGE_CLASS_RANGED ? 7.5f : info->DmgClass == SPELL_DAMAGE_CLASS_MELEE ? 5.0f : 10.0f);
+        return BotHealProjectMath::ChainJumpShare(at(first), others, self - 1, uint32(targets - 1),
+            info->DmgClass == SPELL_DAMAGE_CLASS_RANGED ? 7.5f : info->DmgClass == SPELL_DAMAGE_CLASS_MELEE ? 5.0f : 10.0f, fromFirst);
     }
 
     bool ComingCastUnheld(Unit const* caster, uint32 spellId)
