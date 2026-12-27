@@ -1,0 +1,28 @@
+### zzk.db run 3
+Arc begun:
+93
+Arc hits:
+4|1798379240355|Flarnisarkad|0|0|1008844|immune
+4|1798379240355|Dorkiasad|0|0|1923182|deflect
+4|1798379240356|Gloushorniad|839560|839560|244140|normal
+### zzm.db run 3
+Arc begun:
+96
+Arc hits:
+5|1798382254027|Brouvleltrae|865095|619425|380715|normal
+5|1798382254027|Flarnisarkae|931497|862260|0|normal
+5|1798382254027|Gloushorniae|708251|409246|516994|normal
+2|1798382394529|Gloushorniab|697504|621882|302218|normal
+2|1798382394529|Dorkiasab|839661|839661|922219|normal
+2|1798382394529|Seichelnimab|865113|678118|275702|normal
+### zzp.db run 3
+Arc begun:
+102
+Arc hits:
+14|1798385442944|Gloushornian|847371|569499|356741|normal
+
+zzp, key an: the kick orders of the cast that landed (ms to the landing)
+-5083|order|{"order_id":2042,"kind":"kick","bot":"Dorkiasan","party":14,"target_guid":673,"target_entry":245139,"spell":1297778,"spell_name":"Arc Lightning","state":"issued","reason":"","attempt":0,"replaces":0,"caster_guid":673,"caster_entry":245139,"cast_id":0,"kick_spell":47528,"rank":1,"cost":3.7590014934539795,"ordinal":1,"step_in":false,"due_in_ms":731,"end_in_ms":4731}
+-5073|order|{"order_id":2042,"kind":"kick","bot":"Dorkiasan","party":14,"target_guid":673,"target_entry":245139,"spell":1297778,"spell_name":"Arc Lightning","state":"accepted","reason":"","attempt":0,"replaces":0,"caster_guid":673,"caster_entry":245139,"cast_id":0,"kick_spell":47528,"rank":1,"cost":3.7590014934539795,"ordinal":1,"step_in":false,"due_in_ms":721,"end_in_ms":4721}
+-1648|kick_refused|{"why":"tank_no_step_in","caster_guid":673,"spell":1297778,"cast_id":136461,"order_id":2042,"after_ms":3435,"left_ms":1641,"had_victim":true}
+-1648|order|{"order_id":2042,"kind":"kick","bot":"Dorkiasan","party":14,"target_guid":673,"target_entry":245139,"spell":1297778,"spell_name":"Arc Lightning","state":"refused","reason":"range","attempt":0,"replaces":0,"caster_guid":673,"caster_entry":245139,"cast_id":136461,"kick_spell":47528,"rank":1,"cost":3.7590014934539795,"ordinal":1,"step_in":false,"due_in_ms":-2419,"end_in_ms":1641}

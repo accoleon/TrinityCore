@@ -25,6 +25,7 @@
 #include "ObjectGuid.h"
 #include <algorithm>
 #include <map>
+#include <optional>
 #include <set>
 #include <string>
 #include <utility>
@@ -221,6 +222,7 @@ namespace BotDefensivePlan
         uint32 ReadyInMs = 0;           // 0: ready now
         uint32 DurationMs = 0;          // its aura's length (0: none in its data)
         uint32 RecoveryMs = 0;          // its cooldown
+        uint32 AgainInMs = 0;           // when it is ready again after a press now: its cooldown, sooner with another charge
         uint32 StandsUntilMs = 0;       // its aura stands on the member until then (0: not standing)
         float Share = 0.0f;             // the share of a party-wide hit its aura takes away
         bool SpellHits = true;          // its aura answers a spell aimed at the member (not only area hits or melee swings)
@@ -296,8 +298,8 @@ namespace BotDefensivePlan
         std::vector<BurstWindow> raid = {}, bool form = false, uint32 firstMs = 0);
 
     /// Whether casting \a spell now would leave it recovering at a window of \a uses the fight is expected to reach: false once that window is
-    /// \a leadMs away.
-    bool KeptForFight(uint32 spell, std::vector<FightUse> const& uses, uint32 nowMs, uint32 leadMs);
+    /// \a leadMs away. \a againInMs: when the spell is ready again after that cast (`Defensive::AgainInMs`), without it the use's own recovery.
+    bool KeptForFight(uint32 spell, std::vector<FightUse> const& uses, uint32 nowMs, uint32 leadMs, std::optional<uint32> againInMs = {});
 
     /// A member and its cooldown that guards the party from magic alone (Anti-Magic Zone).
     struct GuardHolder

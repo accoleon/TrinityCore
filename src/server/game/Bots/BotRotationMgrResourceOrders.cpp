@@ -593,6 +593,10 @@ std::vector<BotDefensivePlan::Defensive> BotRotationDetail::OwnDefensivesOf(Play
         SpellInfo const* const auraInfo = sSpellMgr->GetSpellInfo(BotDefensiveAura::Of(castSpell), DIFFICULTY_NONE);
         defensive.DurationMs = StandsMs(auraInfo ? auraInfo : info, member);
         defensive.RecoveryMs = SpellRecoveryMs(info, member);
+        defensive.AgainInMs = defensive.RecoveryMs;
+        if (uint32 const category = info->ChargeCategoryId)
+            if (SpellHistory const* const history = member->GetSpellHistory(); history->GetMaxCharges(category) > 1 && history->GetCharges(category) > 0)
+                defensive.AgainInMs = history->GetCharges(category) > 1 ? 0 : uint32(std::max<int32>(0, history->GetChargeRecoveryRemaining(category)));
         // A guard plan that names Earth Elemental calls it at its own moments: no other order counts on it.
         if (spell == EARTH_ELEMENTAL && BotBurstOrders::GuardNames(member, spell).value_or(false))
             defensive.ReadyInMs = std::max(defensive.ReadyInMs, defensive.RecoveryMs);
@@ -1289,18 +1293,52 @@ bool BotRotationMgr::DefensiveOrderHolds(Player* bot) const
     return controller && controller->DefensiveLane().Holds(bot->GetGUID(), GameTime::GetGameTimeMS());
 }
 
+namespace
+{
+    /// The defensive with a cost that \a bot meets a heavy hit aimed at it with, and how long until it is pressed; 0 when there is none.
+    std::pair<uint32, uint32> MarkedDefensiveOf(Player* bot)
+    {
+        constexpr uint32 MARK_MS = 5000, PRESS_MS = 1500;
+        constexpr float MARK_PCT = 40.0f;
+        BotRotationDsl::Program const* const program = bot->IsInCombat() ? RotationProgramOf(bot) : nullptr;
+        if (!program)
+            return { };
+        for (uint32 const spell : SelfDeadlySpellsOf(*program))
+        {
+            SpellInfo const* const info = bot->HasSpell(spell) ? sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE) : nullptr;
+            if (!info || bot->HasAura(BotDefensiveAura::Of(spell)))
+                continue;
+            // Mana for one is always left.
+            if (std::ranges::none_of(info->CalcPowerCost(bot, info->GetSchoolMask()), [](SpellPowerCost const& cost) { return cost.Amount > 0 && cost.Power != POWER_MANA; }))
+                continue;
+            uint32 landsMs = 0;
+            for (BotDefensivePlan::DeclaredHit const& hit : sBotRotationMgr->DeclaredRandomHits(bot))
+                if (hit.Own && hit.Pct >= MARK_PCT && hit.InMs <= MARK_MS && (!landsMs || hit.InMs < landsMs))
+                    landsMs = std::max<uint32>(1, hit.InMs);
+            uint32 const pressMs = landsMs > PRESS_MS ? landsMs - PRESS_MS : 0;
+            return landsMs && RemainingMs(bot, info) <= pressMs ? std::pair(spell, pressMs) : std::pair<uint32, uint32>();
+        }
+        return { };
+    }
+}
+
 uint32 BotRotationMgr::DefensiveLeftShort(Player* bot, SpellInfo const* cast) const
 {
     uint32 spell = 0;
     uint32 inMs = 0;
     {
         BotControllerRef const controller = BotControllerRef::OfObject(bot);
-        BotOrder::Order const* const order = controller ? controller->DefensiveLane().AcceptedOrderOf(bot->GetGUID()) : nullptr;
-        if (!order || order->Spell == cast->Id)
-            return 0;
-        spell = order->Spell;
-        inMs = uint32(std::max<int64>(0, BotOrder::Diff(order->Defense.FireAtMs, GameTime::GetGameTimeMS())));
+        if (BotOrder::Order const* const order = controller ? controller->DefensiveLane().AcceptedOrderOf(bot->GetGUID()) : nullptr)
+        {
+            spell = order->Spell;
+            inMs = uint32(std::max<int64>(0, BotOrder::Diff(order->Defense.FireAtMs, GameTime::GetGameTimeMS())));
+        }
     }
+    // A hit already aimed at the bot is met without an order too, once the first of its own defensives that costs something is ready.
+    if (!spell)
+        std::tie(spell, inMs) = MarkedDefensiveOf(bot);
+    if (!spell || spell == cast->Id)
+        return 0;
     SpellInfo const* const info = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE);
     if (!info)
         return 0;

@@ -162,10 +162,14 @@ namespace BotBlowHeal
         bool Tank = false;
         bool Self = false;
         bool Threatened = false;        // of the tank: its loss ahead outruns its healing
+        bool LivesFull = false;         // it lives through the same hits at full health
     };
     /// The member that takes a heal to full now: one that dies without it, with this much of its health or less, so that most of the heal goes in. The
     /// tank before the others, then the lowest. While the tank is threatened only it and the healer itself take the heal. Nothing when all live.
     constexpr float FULL_HEAL_PCT = 50.0f;
+    /// A member other than the tank at this much of its health or less that known hits kill within `NearMs` takes it too, when it lives through them at
+    /// full health (`Falling::LivesFull`): after the hits there is nobody left to heal.
+    constexpr float BLOW_HEAL_PCT = 80.0f;
     /// Whether the healer's own immunity goes before the heal to full it would cast on itself (\a onItself): it is \a ready, and the heal
     /// \a bars it. The immunity ends the loss, the healer heals itself behind it, and the heal is left for another member. Not for a tank,
     /// whose creatures would go for the party.

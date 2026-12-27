@@ -19,7 +19,7 @@ include _kits/kick.dsl 1766 6
 # A hit already aimed at the rogue (a mark it carries): Feint as it is about to land, Cloak of Shadows and then Evasion when Feint is not back.
 when in_combat and knows(1966) and ready(1966) and not has_aura(1966) and affordable(1966) and marked_hit_pct(1500) >= 40 -> cast 1966
 when in_combat and knows(31224) and ready(31224) and not has_aura(1966) and marked_hit_pct(900) >= 60 -> cast 31224
-when in_combat and knows(5277) and ready(5277) and not has_aura(1966) and not has_aura(31224) and marked_hit_pct(700) >= 60 -> cast 5277
+when in_combat and knows(5277) and ready(5277) and not has_aura(1966) and not has_aura(31224) and marked_physical_pct(700) >= 60 -> cast 5277
 include _kits/defend_deadly.dsl 5277 21
 include _kits/defend_hp.dsl 5277 21 35
 # Cloak of Shadows takes a magic debuff that would cost 60 percent or more of the rogue's health off it at once: one application

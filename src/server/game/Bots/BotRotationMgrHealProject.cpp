@@ -246,7 +246,7 @@ namespace BotRotationDetail
     }
 
     /// One hit of \a caster's \a info on \a member - the learned store's average for the
-    /// creature's entry, spell and difficulty once it has seen the spell land, else the SpellInfo
+    /// creature's entry, spell and difficulty once it has seen the spell land, by what it dealt this member before (`MemberHitShare`), else the SpellInfo
     /// estimate: the school-damage effects as `Spell::EffectSchoolDMG` computes them for this caster
     /// (the cast's own `Spell` when there is one), the weapon effects from the caster's weapon
     /// damage, scaled like `Unit::DealDamageMods` and lowered by what the member always takes less (`DamageTakenBy`), so both are
@@ -265,7 +265,7 @@ namespace BotRotationDetail
                 ChallengeModeRun::GetDamageFactor(caster), average, hits))
             {
                 learned = true;
-                return average;
+                return average * sBotHealPredict->MemberHitShare(member->GetGUID(), caster->GetEntry(), info->Id, uint8(caster->GetMap()->GetDifficultyID()));
             }
         }
 

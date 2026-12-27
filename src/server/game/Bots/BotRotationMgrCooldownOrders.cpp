@@ -2244,8 +2244,9 @@ bool BotRotationMgr::DefensiveHeldForWindow(Player* bot, uint32 spell) const
     in.HitAhead = !view.Present || view.Driver >= 0;
     // The timeline counts every expected throw, so a projection alone does not spend a planned defensive on a member with more than
     // half its health. Low health with no hit or periodic loss ahead of it is the healer's to raise, not the defensive's to guard.
-    if (BotDefensivePlan::KeepsPlanned(in)
-        && BotDefensivePlan::KeptForFight(spell, FightPlanOf(bot, throws, turns, defensives, now), now, in.LeadMs))
+    auto const own = std::find_if(defensives.begin(), defensives.end(), [&](BotDefensivePlan::Defensive const& one) { return one.Spell == spell; });
+    if (BotDefensivePlan::KeepsPlanned(in) && BotDefensivePlan::KeptForFight(spell, FightPlanOf(bot, throws, turns, defensives, now), now, in.LeadMs,
+        own != defensives.end() ? std::optional<uint32>(own->AgainInMs) : std::nullopt))
         return true;
     return BotDefensivePlan::HeldForWindow(spell, defensives, std::move(windows), in);
 }

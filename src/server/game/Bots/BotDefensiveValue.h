@@ -249,6 +249,8 @@ namespace BotDefensiveValue
     /// health already. One that is only left low is weighed like any other: the healing answers most of those. A tank with a plan of its gather is in danger
     /// when that projection takes all it has before the next answer: the loss of the last seconds has been answered already.
     constexpr float DIES_PCT = 10.0f, HALF_PCT = 50.0f;
+    /// ... or as much as the hardest roll of \a heaviestPct, the largest hit among them, takes over what is expected of it, when that is more.
+    float DiesPct(float heaviestPct);
     bool InDanger(Facts const& facts, Outlook const& outlook);
     /// ... or a blow of `HEAVY_PCT` and more anywhere up to the horizon takes it there: nothing is kept back from it, though it is early to press.
     constexpr float HEAVY_PCT = 20.0f;

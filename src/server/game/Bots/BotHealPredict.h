@@ -153,8 +153,11 @@ public:
     void OnEnemySpellHit(Unit const* attacker, Unit const* victim, SpellInfo const* spell, uint64 amount);
     /// The learned average per hit and the hit count; false while the key was never seen.
     bool Learned(uint32 entry, uint32 spellId, uint8 difficulty, double factor, float& average, uint32& hits) const;
-    /// The hardest hit of \a entry's \a spellId expected on \a member over the learned average (`BotHealProjectMath::HardestRoll`): a factor
-    /// on any reading of that average.
+    /// What a hit of \a entry's \a spellId deals \a member over the learned average, which mixes every specialization it struck
+    /// (`BotHealProjectMath::MemberMean`): 1 while it has not struck the member.
+    float MemberHitShare(ObjectGuid member, uint32 entry, uint32 spellId, uint8 difficulty) const;
+    /// The hardest hit of \a entry's \a spellId expected on \a member over the one it expects (`BotHealProjectMath::HardestRoll` over
+    /// `MemberMean`): a factor on any reading of that.
     float HardestRollShare(ObjectGuid member, uint32 entry, uint32 spellId, uint8 difficulty) const;
 
     /// A creature's spell on its way to a player.

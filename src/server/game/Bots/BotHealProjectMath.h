@@ -327,18 +327,23 @@ namespace BotHealProjectMath
     /// The hits of the shared mean a member's own few are weighed against.
     constexpr float HIT_SHARED_WEIGHT = 2.0f;
 
-    /// The hardest a hit is expected to land on one member: \a shared is its mean over everybody it struck, \a own what it last dealt this
-    /// member (its armor and Versatility are in them).
-    inline float HardestRoll(float shared, std::vector<float> const& own)
+    /// What a hit is expected to deal one member: \a shared is its mean over everybody it struck, \a own what it last dealt this member (its
+    /// armor and Versatility are in them).
+    inline float MemberMean(float shared, std::vector<float> const& own)
     {
         float sum = shared * HIT_SHARED_WEIGHT;
+        for (float const hit : own)
+            sum += hit;
+        return sum / (HIT_SHARED_WEIGHT + float(own.size()));
+    }
+
+    /// The hardest a hit is expected to land on one member (`MemberMean`).
+    inline float HardestRoll(float shared, std::vector<float> const& own)
+    {
         float largest = 0.0f;
         for (float const hit : own)
-        {
-            sum += hit;
             largest = std::max(largest, hit);
-        }
-        return std::max(largest, sum / (HIT_SHARED_WEIGHT + float(own.size())) * HIT_ROLL_SPREAD);
+        return std::max(largest, MemberMean(shared, own) * HIT_ROLL_SPREAD);
     }
 
     /// Whether the next hit of \a hitPct (% of maximum health, on the health scale), if it falls on a member at \a nowPct, kills it.

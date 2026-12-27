@@ -892,6 +892,23 @@ std::size_t BotHealPredict::CountBotState(ObjectGuid guid, std::size_t& kept) co
     return _entries.count(guid) + _ownHits.count(guid) + _thrown.count(guid) + _struck.count(guid);
 }
 
+float BotHealPredict::MemberHitShare(ObjectGuid member, uint32 entry, uint32 spellId, uint8 difficulty) const
+{
+    float shared = 0.0f;
+    {
+        std::shared_lock<std::shared_mutex> lock(_learnedLock);
+        if (auto const row = _learned.find(LearnedKey(entry, spellId, difficulty)); row != _learned.end() && row->second.Hits)
+            shared = float(row->second.Average.Total);
+    }
+    if (shared <= 0.0f)
+        return 1.0f;
+    std::lock_guard<std::mutex> lock(_lock);
+    if (auto const hits = _ownHits.find(member); hits != _ownHits.end())
+        if (auto const own = hits->second.find({ entry, spellId }); own != hits->second.end())
+            return BotHealProjectMath::MemberMean(shared, own->second) / shared;
+    return 1.0f;
+}
+
 float BotHealPredict::HardestRollShare(ObjectGuid member, uint32 entry, uint32 spellId, uint8 difficulty) const
 {
     float shared = 0.0f;
@@ -905,7 +922,7 @@ float BotHealPredict::HardestRollShare(ObjectGuid member, uint32 entry, uint32 s
     std::lock_guard<std::mutex> lock(_lock);
     if (auto const hits = _ownHits.find(member); hits != _ownHits.end())
         if (auto const own = hits->second.find({ entry, spellId }); own != hits->second.end())
-            return BotHealProjectMath::HardestRoll(shared, own->second) / shared;
+            return BotHealProjectMath::HardestRoll(shared, own->second) / BotHealProjectMath::MemberMean(shared, own->second);
     return BotHealProjectMath::HIT_ROLL_SPREAD;
 }
 

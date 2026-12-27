@@ -85,6 +85,7 @@
 #include <cmath>
 #include <limits>
 #include <mutex>
+#include <optional>
 #include <map>
 #include <unordered_map>
 #include <set>
@@ -230,9 +231,24 @@ namespace
         return yards;
     }
 
-    /// How long \a bot is under way over \a walkYd to its kick on \a caster, its gap closers pressed on the way.
+    /// How long the leap or charge \a bot is in still lasts, when it ends within \a standYd of \a caster.
+    std::optional<uint32> LeapLeftMs(Unit const* caster, Player const* bot, float standYd)
+    {
+        constexpr float SLACK_YD = 1.0f;
+        if (!bot->HasUnitState(UNIT_STATE_JUMPING | UNIT_STATE_CHARGING) || !bot->movespline->Initialized() || bot->movespline->Finalized())
+            return std::nullopt;
+        G3D::Vector3 const end = bot->movespline->FinalDestination();
+        if (caster->GetExactDist2d(end.x, end.y) > standYd + SLACK_YD)
+            return std::nullopt;
+        return uint32(std::max<int32>(0, bot->movespline->timeRemaining()));
+    }
+
+    /// How long \a bot is under way over \a walkYd to its kick on \a caster, its gap closers pressed on the way. In a leap to the caster it is
+    /// there when that ends.
     uint32 KickTravelMs(Unit const* caster, Player const* bot, float walkYd, float cost)
     {
+        if (std::optional<uint32> const leapMs = LeapLeftMs(caster, bot, std::max(0.0f, bot->GetExactDist2d(caster) - walkYd)))
+            return *leapMs;
         constexpr uint32 PressMs = 500;
         // A shorter walk is made on foot: a gap closer has a least distance.
         constexpr float LeastYd = 10.0f;
@@ -262,18 +278,39 @@ namespace
 
     float TankStepInYards(float cost) { return cost >= BOT_KICK_GRAVE_COST ? BOT_KICK_TANK_GRAVE_STEP_IN_YD : BOT_KICK_TANK_STEP_IN_YD; }
 
+    /// The farthest place from \a caster, \a fromYd or less from its centre on the straight way to \a bot, that sees it: a corner between them is
+    /// passed long before the caster is reached. The caster's own place when none does.
+    float SightStandYd(Player const* bot, Unit const* caster, float fromYd)
+    {
+        constexpr float STEP_YD = 3.0f;
+        constexpr float ON_CASTER_YD = 0.5f;
+        float const wholeYd = std::max(0.1f, bot->GetExactDist2d(caster));
+        float const angle = caster->GetAbsoluteAngle(bot);
+        for (float yd = fromYd; yd > STEP_YD; yd -= STEP_YD)
+        {
+            float const z = caster->GetPositionZ() + (bot->GetPositionZ() - caster->GetPositionZ()) * std::min(1.0f, yd / wholeYd);
+            if (caster->IsWithinLOS(caster->GetPositionX() + yd * std::cos(angle), caster->GetPositionY() + yd * std::sin(angle), z, LINEOFSIGHT_ALL_CHECKS,
+                VMAP::ModelIgnoreFlags::M2))
+                return yd;
+        }
+        return ON_CASTER_YD;
+    }
+
     /// The distance from \a caster's centre at which a walk that ends in the reach of \a bot's \a kick ends. Within reach already, what is missing
-    /// is the line of sight: the walk ends on the caster itself.
+    /// is the line of sight: a ranged kicker walks until it has it, a melee one onto the caster.
     float KickStandYd(Player* bot, SpellInfo const* kick, Unit* caster)
     {
         constexpr float ON_CASTER_YD = 0.5f;
+        constexpr float SIGHT_STEP_YD = 1.0f;
         float const reach = KickReachYd(bot, kick, caster);
+        bool const ranged = kick->GetMaxRange(false, bot) > 8.0f;
         if (bot->GetDistance(caster) <= reach)
-            return ON_CASTER_YD;
+            return ranged ? SightStandYd(bot, caster, bot->GetExactDist2d(caster) - SIGHT_STEP_YD) : ON_CASTER_YD;
         float const centreYd = kick->GetMaxRange(false, bot) <= 8.0f ? bot->GetMeleeRange(caster) - 1.0f
             : bot->GetCombatReach() + caster->GetCombatReach() + reach - 1.0f;
         // The reach runs in three dimensions: to a caster on a slope or a step above it the bot walks closer.
-        return BotCasterEscort::StandLevelYd(centreYd, bot->GetPositionZ() - caster->GetPositionZ());
+        float const levelYd = BotCasterEscort::StandLevelYd(centreYd, bot->GetPositionZ() - caster->GetPositionZ());
+        return ranged ? SightStandYd(bot, caster, std::min(levelYd, bot->GetExactDist2d(caster))) : levelYd;
     }
 
     /// How far \a bot walks before its \a kick reaches \a caster.
@@ -1885,7 +1922,8 @@ void BotRotationMgr::ExecuteKickOrders(Player* bot, uint32 nowMs)
                 itr = kickBoard->StepIn.insert_or_assign(bot->GetGUID(), fresh).first;
                 begin = true;
             }
-            if (begin || GetMSTimeDiffToNow(itr->second.LastMoveMs) >= 300)
+            // A leap to the caster carries the bot there: no walk is laid over it.
+            if (!LeapLeftMs(caster, bot, KickStandYd(bot, kick, caster)) && (begin || GetMSTimeDiffToNow(itr->second.LastMoveMs) >= 300))
             {
                 itr->second.LastMoveMs = nowMs;
                 move = true;

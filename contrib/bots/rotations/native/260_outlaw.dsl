@@ -37,12 +37,12 @@ when in_combat and knows(31224) and ready(31224) and aura_loss_pct(1) >= 60 and 
 # Crimson Vial 185311 on a hurt rogue (a heal over 4 s, 30 s cooldown, off the raid damage plan): the reference Outlaw casts it
 # 0.9 to 6.5 s after The Hoardmonger's third to sixth bellow.
 when in_combat and knows(185311) and ready(185311) and not has_aura(185311) and self_hp_pct <= 60 and affordable(185311) and not burner_first(10) -> cast 185311 self
-# A hit already aimed at the rogue (a mark it carries): Feint as it is about to land, Cloak of Shadows and then Evasion when Feint is
+# A hit already aimed at the rogue (a mark it carries): Feint as it is about to land, Cloak of Shadows and then Evasion (a physical hit) when Feint is
 # not back. The reference rogues have Feint up at 31 of 34 Echoing Maul marks. The two rows below leave Feint alone while it would run
 # out before the next hit at members picked at random and not be back for it.
 when in_combat and knows(1966) and ready(1966) and not has_aura(1966) and affordable(1966) and marked_hit_pct(1500) >= 40 -> cast 1966
 when in_combat and knows(31224) and ready(31224) and not has_aura(1966) and marked_hit_pct(900) >= 60 -> cast 31224
-when in_combat and knows(5277) and ready(5277) and not has_aura(1966) and not has_aura(31224) and marked_hit_pct(700) >= 60 -> cast 5277
+when in_combat and knows(5277) and ready(5277) and not has_aura(1966) and not has_aura(31224) and marked_physical_pct(700) >= 60 -> cast 5277
 # Feint 1966 while the tank draws a chained gather and creatures attack the rogue (the tagger brings its tags to the stand:
 # the +24 reference Outlaw, Rq8vjW6TXLaMwYPA#1, Feints 3.4 s before its first stand), or on a hurt rogue.
 when in_combat and knows(1966) and ready(1966) and not has_aura(1966) and affordable(1966) and ((pull_gather == 1 and attackers >= 2) or self_hp_pct <= 50) and (random_hit_ms < 5500 or random_hit_ms > 12000) and not defensive_held -> cast 1966

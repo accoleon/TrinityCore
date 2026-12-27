@@ -188,13 +188,17 @@ namespace
         return out;
     }
 
-    /// The cast of \a entry is taken by a living kicker: the controller holds an open order on it.
+    /// The cast of \a entry is taken by a living kicker: the controller holds an open order on it. One not carried out this shortly before the
+    /// cast ends is not counted on.
     bool KickOrdered(BotInstanceController& controller, Player const* player, BotTimeline::Entry const& entry)
     {
+        constexpr int64 LATE_MS = 1000;
         if (!entry.SpellId || !entry.Interruptible)
             return false;
+        uint32 const now = getMSTime();
         for (BotKickPlan::Order const& order : controller.KickLane().Orders())
-            if (order.Target == entry.Caster && order.Spell == entry.SpellId && BotKickPlan::IsOpen(order.State))
+            if (order.Target == entry.Caster && order.Spell == entry.SpellId && BotKickPlan::IsOpen(order.State)
+                && (!BotKickPlan::IsUnfired(order.State) || BotKickPlan::Diff(order.Kick.EndMs, now) > LATE_MS))
                 if (Player const* const kicker = ObjectAccessor::GetPlayer(*player, order.Bot); kicker && kicker->IsAlive())
                     return true;
         return false;
@@ -669,7 +673,7 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
                 planned(own, effect, false);
             facts.Covered = facts.Covered || (effect.AbsorbPct <= 0.0f && BotOrder::Diff(own.StandsUntilMs, nowMs) > int64(Value::CHAIN_MS));
         }
-        else if (!own.ReadyInMs && !BotDefensivePlan::KeptForFight(own.Spell, member.Fight, nowMs, BotDefensivePlan::Config().LeadMs))
+        else if (!own.ReadyInMs && !BotDefensivePlan::KeptForFight(own.Spell, member.Fight, nowMs, BotDefensivePlan::Config().LeadMs, own.AgainInMs))
         {
             options.push_back(effect);
             ready.push_back(own);

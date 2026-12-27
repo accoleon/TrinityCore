@@ -16,6 +16,7 @@
  */
 
 #include "BotDefensiveValue.h"
+#include "BotHealProjectMath.h"
 #include <algorithm>
 #include <cmath>
 #include <numeric>
@@ -292,11 +293,18 @@ namespace BotDefensiveValue
         return std::max(bar, least) * float(WeighedMs(effect)) / float(WEIGHED_MS);
     }
 
+    float DiesPct(float heaviestPct) { return std::max(DIES_PCT, heaviestPct * (BotHealProjectMath::HIT_ROLL_SPREAD - 1.0f)); }
+
     bool InDanger(Facts const& facts, Outlook const& outlook)
     {
         if (facts.Gathers)
             return facts.HealthPct + facts.ShortHealPct <= facts.ReachesPct;
-        return facts.HealthPct <= HALF_PCT || facts.HealthPct - std::max(LossPct(outlook, 0, BLOW_MS), facts.LostPct) <= DIES_PCT;
+        float const loss = std::max(LossPct(outlook, 0, BLOW_MS), facts.LostPct);
+        float heaviest = 0.0f;
+        for (Incoming const& hit : outlook.Hits)
+            if (hit.Ms < BLOW_MS)
+                heaviest = std::max(heaviest, hit.Pct);
+        return facts.HealthPct <= HALF_PCT || facts.HealthPct - loss <= DiesPct(heaviest);
     }
 
     bool Opens(Facts const& facts, bool blowAhead)
@@ -308,11 +316,14 @@ namespace BotDefensiveValue
 
     bool BlowAhead(Facts const& facts, Outlook const& outlook)
     {
-        float blows = 0.0f;
+        float blows = 0.0f, heaviest = 0.0f;
         for (Incoming const& hit : outlook.Hits)
             if (hit.Pct >= HEAVY_PCT && hit.Ms < outlook.EndMs)
+            {
                 blows += hit.Pct;
-        return blows > 0.0f && facts.HealthPct - blows <= DIES_PCT;
+                heaviest = std::max(heaviest, hit.Pct);
+            }
+        return blows > 0.0f && facts.HealthPct - blows <= DiesPct(heaviest);
     }
 
     float GoingPct(float lostPct, std::vector<Struck> const& struck)

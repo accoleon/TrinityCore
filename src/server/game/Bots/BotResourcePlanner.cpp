@@ -816,11 +816,11 @@ namespace BotDefensivePlan
         return until;
     }
 
-    bool KeptForFight(uint32 spell, std::vector<FightUse> const& uses, uint32 nowMs, uint32 leadMs)
+    bool KeptForFight(uint32 spell, std::vector<FightUse> const& uses, uint32 nowMs, uint32 leadMs, std::optional<uint32> againInMs)
     {
         for (FightUse const& use : uses)
             if (use.Spell == spell && !use.PastEnd && After(use.StartMs, nowMs))
-                return After(use.AtMs, nowMs + leadMs) && After(nowMs + use.RecoveryMs, use.AtMs);
+                return After(use.AtMs, nowMs + leadMs) && After(nowMs + againInMs.value_or(use.RecoveryMs), use.AtMs);
         return false;
     }
 
@@ -1069,7 +1069,7 @@ namespace BotDefensivePlan
                 }
                 // One kept for a later window of the fight still answers a hit that kills without it, and any answers for a planned one that failed.
                 if (need.Planned && (byWorth || !refused.count(need.Planned)) ? defensive.Spell != need.Planned
-                    : need.ProjectedPct > 0.0f && KeptForFight(defensive.Spell, member->Fight, now, config.LeadMs))
+                    : need.ProjectedPct > 0.0f && KeptForFight(defensive.Spell, member->Fight, now, config.LeadMs, defensive.AgainInMs))
                 {
                     passed(need.Planned ? "other_planned" : "kept");
                     continue;
