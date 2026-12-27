@@ -80,7 +80,6 @@ namespace
     constexpr uint32 PRISON_LOOK_MS = BotShelterPlan::PRISON_HELD_MS + PRISON_WALK_MAX_MS + BotShelterPlan::PRISON_SPARE_MS;
     constexpr uint32 FREES_HOLD_MS = 700;   // a member breaking a prison first is asked again every tick; its shelter order takes over this long after the last
     constexpr uint32 AWAY_LEAD_MS = 10000;  // the lead of a party at the end of a walk that led it away from its shelter
-    constexpr uint32 FIGHTS_LEAD_MS = 18000;    // the same where the shelter next to that end lies behind creatures nobody has pulled: they are fought first
     constexpr uint32 ENTER_SLACK_MS = 1000; // a member waiting before a pack on the way to its shelter goes in this long before it must
 
     char const* PhaseName(BotShelterState::Phase phase)
@@ -291,19 +290,6 @@ namespace
             }
         }
         return outIndex >= 0;
-    }
-
-    /// Whether the walk from \a from to the shelter \a index of \a state draws no idle creature (\a idle).
-    bool WakesNobody(Player* bot, BotShelterState const& state, BotShelterPlan::IdleReach const& idle, Position const& from, int32 index)
-    {
-        BotShelterEllipse const& e = state.shelters[index];
-        PathGenerator path(bot);
-        if (!path.CalculatePath(from.GetPositionX(), from.GetPositionY(), from.GetPositionZ(), e.X, e.Y, GroundZ(bot, e.X, e.Y, from.GetPositionZ()), false))
-            return false;
-        std::vector<BotShelterPlan::Point> points;
-        for (G3D::Vector3 const& point : path.GetPath())
-            points.emplace_back(point.x, point.y);
-        return BotShelterPlan::Draws(idle, { e.X, e.Y }, points) == 0;
     }
 
     /// The walked yards from \a tank to \a target before the way leaves the hazard's reach, and where it does; none when \a target stands
@@ -1960,11 +1946,9 @@ bool BotShelterOrders::CalmHolds(Player* tank, std::vector<Position> const& way,
     uint32 shelterMs = 0;
     float yd = 0.0f;
     int32 to = -1;
-    BotShelterPlan::IdleReach const idle = IdleOf(tank, ref.RunOf(), nullptr);
-    if (ShelterYdFrom(tank, state, idle, way.back().GetPositionX(), way.back().GetPositionY(), way.back().GetPositionZ(), yd, to))
+    if (ShelterYdFrom(tank, state, IdleOf(tank, ref.RunOf(), nullptr), way.back().GetPositionX(), way.back().GetPositionY(), way.back().GetPositionZ(), yd, to))
         shelterMs = WalkMs(tank, yd) + PullSlackMs(state, to);
-    uint32 const leadMs = to >= 0 && !WakesNobody(tank, state, idle, way.back(), to) ? FIGHTS_LEAD_MS : BotShelterPlan::EndLeadMs(shelterMs, AWAY_LEAD_MS);
-    return !ref->Seek && !BotShelterPlan::Leave(neededMs + leadMs, CalmMs(state), state.msUntilWind).Hold;
+    return !ref->Seek && !BotShelterPlan::Leave(neededMs + BotShelterPlan::EndLeadMs(shelterMs, AWAY_LEAD_MS), CalmMs(state), state.msUntilWind).Hold;
 }
 
 bool BotShelterOrders::LegEntersTooLate(Player* tank, Unit* target, float reachYd, uint32 now)
