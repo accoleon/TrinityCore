@@ -19,6 +19,7 @@
 #define TRINITYCORE_BOT_AI_H
 
 #include "BotTurn.h"
+#include "BotThreatPictures.h"
 #include "BotEncounterCover.h"
 #include "ObjectGuid.h"
 #include "BotAssistRules.h"
@@ -224,6 +225,9 @@ public:
     /// One `Combat.damage.done` row per hit a bot (or its pet or guardian) deals (`Unit::DealDamage`): the applied
     /// amount, the figure `BotCombatMetrics::OnDamage` adds to `dealt` for the bot itself. A non-bot attacker returns after the owner lookup.
     static void NoteDamageDone(Unit* attacker, Unit* victim, uint32 amount, uint32 absorbed, uint32 damageType, SpellInfo const* spellInfo, bool killed, bool crit);
+    /// What the bot's last casts and its running effects struck, summed for the threat picture (`BotThreatPictures`).
+    std::array<BotThreatCast, 2>& ThreatCasts() { return _threatCasts; }
+    BotThreatRunning& ThreatRunning() { return _threatRunning; }
     /// A hit the victim's shields ate whole: its `Combat.damage.done` row (amount 0), and nothing else NoteDamageDone counts.
     static void NoteDamageAbsorbed(Unit* attacker, Unit* victim, uint32 absorbed, uint32 damageType, SpellInfo const* spellInfo, bool crit);
     /// A bot's aura listed in `Bot.EventLog.TrackedAuras` applied or removed: one `Combat.metrics.aura` row (`what` apply /
@@ -1397,6 +1401,9 @@ private:
     /// nobody engaged with the enemy keeps the wait-for-attack grace it had.
     /// @return true while the bot must hold its swing on `target`.
     bool AssistHoldsForThreat(Unit* target, Player* anchor);
+    /// Strikes another creature while the lightest strike would turn \a target on this bot (`BotThreatPictures::Instead`); false: none is there, and the
+    /// attack stops.
+    bool StrikeInstead(Unit* target);
 
     /// Stop the swing the assist itself started, without letting go of the
     /// target it picked (`UpdatePartyAssist`'s ceiling does exactly this and
@@ -1868,8 +1875,9 @@ private:
     bool _assistThreatHold = false;
     /// When the hold was last logged (`BOT_ASSIST_HOLD_RELOG_MS`).
     uint32 _assistHoldLogMs = 0;
-    /// Since when the target's pack has been waiting for the tank's first strike (`BotAssistRules::WaitsForTankStrike`; 0: not).
-    uint32 _tankStrikeWaitSinceMs = 0;
+    /// The last two casts, whose hits are still summed.
+    std::array<BotThreatCast, 2> _threatCasts;
+    BotThreatRunning _threatRunning;
     /// The posture the last fight-posture line named (0xFF =
     /// nothing logged yet) and when - so a change logs at once and a lasting
     /// posture re-states itself on the `BOT_COMBAT_POSTURE_RELOG_MS` interval.

@@ -94,6 +94,7 @@ char const* Name(Id id)
         case Id::ApproachPlan:          return "approach_plan";
         case Id::ApproachPlanFull:      return "approach_plan_full";
         case Id::WalkAbility:           return "walk_ability";
+        case Id::ThreatPicture:         return "threat_picture";
         case Id::AIUpdate:              return "ai_update";
         case Id::AIPrelude:             return "ai_prelude";
         case Id::AISpecTalent:          return "ai_spec_talent";

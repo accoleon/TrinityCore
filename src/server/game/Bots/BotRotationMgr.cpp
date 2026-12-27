@@ -41,6 +41,7 @@
 #include "BotGatherCapacity.h"
 #include "BotGatherKit.h"
 #include "BotPickUpRules.h"
+#include "BotThreatPictures.h"
 #include "BotStandOpener.h"
 #include "BotTankFacing.h"
 #include "BotWayOrders.h"
@@ -2627,12 +2628,13 @@ namespace BotRotationDsl
 
         /// `unstruck_enemy(beyond, range)`: of the creatures that fight a member of the party, \a beyond yd (reach to reach) or more from the
         /// bot and within \a range yd and sight of it, the one it strikes first (`BotPickUpRules::StrikesFirst`) among those it has no threat
-        /// on worth a strike (`BotStandOpener::HoldsByStrike`). Creatures under a control that damage breaks and
+        /// on worth a strike (`BotStandOpener::HoldsByStrike`) or on which members keep damage back (`BotThreatPictures::ClaimOf`). Creatures under a control that damage breaks and
         /// those the party kills first wherever they stand are left out.
         Unit* FindUnstruckEnemy(Player* bot, float beyond, float range)
         {
             Unit* best = nullptr;
             BotPickUpRules::Unstruck bestFacts;
+            BotThreatPicture::Claim bestClaim;
             for (Unit* unit : FightingEnemiesWithin(bot, range))
             {
                 Creature* const creature = unit->ToCreature();
@@ -2640,14 +2642,19 @@ namespace BotRotationDsl
                     || bot->GetDistance(creature) < beyond || bot->GetExactDist2d(creature) > range
                     || BotInstanceController::IsKillFirst(creature->GetMapId(), creature->GetEntry()))
                     continue;
-                if (BotStandOpener::HoldsByStrike(creature->GetThreatManager().GetThreat(bot, true), creature->GetMaxHealth(),
+                BotThreatPicture::Claim const claim = BotThreatPictures::ClaimOf(bot, creature);
+                if (claim.Wanted <= 0.0f && BotStandOpener::HoldsByStrike(creature->GetThreatManager().GetThreat(bot, true), creature->GetMaxHealth(),
                     creature->IsDungeonBoss() || creature->isWorldBoss()))
                     continue;
-                BotPickUpRules::Unstruck const facts{ .Shoots = !creature->CanMelee(), .TankYd = bot->GetExactDist2d(creature) };
-                if ((best && !BotPickUpRules::StrikesFirst(facts, bestFacts)) || !bot->IsWithinLOSInMap(creature))
+                // One that shoots from where it stands never comes into the area strikes; of the others the one more damage waits for goes first.
+                BotPickUpRules::Unstruck const facts{ .Shoots = !creature->CanMelee(), .TankYd = claim.TankYd };
+                bool const first = claim.Priority != bestClaim.Priority || facts.Shoots == bestFacts.Shoots
+                    ? BotThreatPicture::StrikesFirst(claim, bestClaim) : BotPickUpRules::StrikesFirst(facts, bestFacts);
+                if ((best && !first) || !bot->IsWithinLOSInMap(creature))
                     continue;
                 best = creature;
                 bestFacts = facts;
+                bestClaim = claim;
             }
             return best;
         }

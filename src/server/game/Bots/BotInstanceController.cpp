@@ -16,6 +16,7 @@
  */
 
 #include "BotInstanceController.h"
+#include "BotThreatPictures.h"
 #include "BotConfig.h"
 #include "BotAI.h"
 #include "BotBoonOrders.h"
@@ -626,6 +627,9 @@ void BotInstanceController::Update(InstanceMap* map, uint32 /*diff*/)
     }
 
     uint32 const now = getMSTime();
+    // The threat picture is read by the planners below and by every member until the next one.
+    if (map)
+        BotThreatPictures::Build(*this, map);
     // The pull plans first: the planners' orders below are linked to them.
     if (map)
         BotPullPlanOrders::Update(*this, map);

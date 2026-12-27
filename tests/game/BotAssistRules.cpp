@@ -125,17 +125,6 @@ TEST_CASE("BotAssistRules: a member whose place is held strikes what it reaches 
     CHECK(HeldSpotPick({ gatherer, matriarch }) == 0);
 }
 
-TEST_CASE("BotAssistRules: a damage dealer waits for the tank's first strike on a pack that ran at the tank", "[bots][assist]")
-{
-    CHECK(WaitsForTankStrike(true, 3, 3, 0, 3000));
-    CHECK(WaitsForTankStrike(true, 2, 3, 2999, 3000));
-    CHECK_FALSE(WaitsForTankStrike(true, 3, 3, 3000, 3000));    // the window is over
-    CHECK_FALSE(WaitsForTankStrike(true, 0, 3, 0, 3000));       // the tank struck them all
-    CHECK_FALSE(WaitsForTankStrike(true, 1, 10, 0, 3000));      // one arrival at a held pack
-    CHECK_FALSE(WaitsForTankStrike(false, 3, 3, 0, 3000));      // the target attacks a member
-    CHECK_FALSE(WaitsForTankStrike(true, 1, 1, 0, 0));          // no window configured
-}
-
 TEST_CASE("BotAssistRules: a target that cannot be struck is left only for another one in reach", "[bots][assist]")
 {
     CHECK(SetsAside(false, false, true));

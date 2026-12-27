@@ -17,6 +17,7 @@
 // BotRotationMgr: the rotation DSL walk (RunDslRotation), derived spells and the conjure log.
 
 #include "BotBurstOrders.h"
+#include "BotThreatPictures.h"
 #include "BotRotationMgr.h"
 #include "BotConfig.h"
 #include "BotPerf.h"
@@ -1493,6 +1494,13 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             noteGate("only_tank_opens", "target", 68, castId, gateSpell, rule.Line, castTarget);
             continue;
         }
+        // ... nor on one that this cast would turn on the member: another row, or another creature, takes its place.
+        if (castTarget != bot && !orderedKick && !orderedCast && (!castInfo->IsPositive() || SpellNeedsEnemyTarget(castInfo))
+            && !BotThreatPictures::CastAllowed(bot, castTarget, castInfo))
+        {
+            noteGate("threat", "turns", 81, castId, gateSpell, rule.Line, castTarget);
+            continue;
+        }
         // A member on its way to a gate's spawn away from the puller strikes only what attacks it.
         if (castTarget != bot && !orderedKick && !orderedCast && (!castInfo->IsPositive() || SpellNeedsEnemyTarget(castInfo))
             && !BotGateOrders::AttackAllowed(bot, castTarget))
@@ -1910,6 +1918,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             linkSpot = BotRotationDsl::AllyLinkSpot(*action.TargetExpr, ctx);
         else if (rule.Guard && ExprReferencesGate(*rule.Guard, BotRotationDsl::G_GroupCooldownClaimed))
             linkSpot = PartyZoneSpot(bot, castInfo);
+        BotThreatPictures::NoteCast(bot, castTarget, castInfo, false);
         SpellCastResult const result = linkSpot ? bot->CastSpell(*linkSpot, castId, CastSpellExtraArgs(castFlags)) : castId == spellId
             ? bot->CastSpell(static_cast<WorldObject*>(castTarget), spellId)
             : bot->CastSpell(static_cast<WorldObject*>(castTarget), castId, CastSpellExtraArgs(castFlags));
@@ -1925,7 +1934,10 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                 .Bool("mounted", bot->IsMounted()).Bool("resting", sBotQuestMgr->IsResting(bot)).Real("hp", bot->GetHealthPct()).Emit();
         }
         if (result == SPELL_CAST_OK)
+        {
             NoteConjureCast(bot, spellId);
+            BotThreatPictures::NoteCast(bot, castTarget, castInfo, true);
+        }
         // A raid haste spell or a cooldown of a minute or more cast in an instance: whether it was a boss fight and
         // whether the pre-pull phase's opener row cast it (the cooldown reserve's and the opener's measure).
         if (result == SPELL_CAST_OK && bot->GetMap() && bot->GetMap()->Instanceable())

@@ -90,6 +90,7 @@ namespace BotPerf
         ApproachPlan,           // BotTargetMgr PlanLanes, one call (map threads); acted = a full plan (past the Bot.Approach.LaneRefreshMs early return)
         ApproachPlanFull,       // the full plans of ApproachPlan alone: their own mean / p95 / max
         WalkAbility,            // BotAI::UseWalkAbility, one call (map threads); acted = it read the walk's navmesh path
+        ThreatPicture,          // BotThreatPictures::Build, one party's picture
         AIUpdate,               // BotAI::UpdateAI, whole body incl. the combat facing tail (map threads): one bot tick
         AIPrelude,              // BotAI::UpdateAI from the face hold to the `.bots moveto` gate: combat/sight/fight-walk tracking, activity, surface
         AISpecTalent,           // BotSpecMgr::UpdateBot + BotTalentMgr::UpdateBot

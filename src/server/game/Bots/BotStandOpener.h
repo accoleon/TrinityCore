@@ -80,8 +80,6 @@ namespace BotStandOpener
     /// The tank's threat on a creature, percent of the creature's maximum health, from which the tank has struck it (aggro by
     /// proximity and a taunt on a fresh creature leave none).
     inline constexpr float TANK_STRUCK_PCT = 0.5f;
-    /// A creature this near the tank (yards, its reach taken off) is in the tank's next area hits.
-    inline constexpr float TANK_REACH_YD = 12.0f;
 
     inline bool Struck(float tankThreatPct)
     {
@@ -103,78 +101,10 @@ namespace BotStandOpener
         return !attacksTank || (!healer && Struck(tankThreatPct));
     }
 
-    /// Whether a member other than the tank waits before it opens on a pack creature: it is only flagged for the fight (the puller
-    /// chose it and has not reached it, \a engaged false), or it runs after the tank (\a attacksTank, \a moving), \a tankYd
-    /// yards behind, and the tank has not struck it (\a tankThreatPct): the first hit would turn it on the member.
-    inline bool WaitsForTank(bool engaged, bool attacksTank, bool moving, float tankYd, float tankThreatPct)
-    {
-        return !engaged || (attacksTank && moving && tankYd > TANK_REACH_YD && !Struck(tankThreatPct));
-    }
-
     /// Whether a creature's first hit is the tank's at all: one that attacks on sight, and a \a boss that stands until it is struck (\a defensive).
     constexpr bool TankOpens(bool aggressive, bool defensive, bool boss)
     {
         return aggressive || (defensive && boss);
-    }
-
-    /// The tank's threat on a boss, percent of the tank's own maximum health, from which its first strike or taunt has landed: the first contact
-    /// leaves a few points, one strike several percent.
-    inline constexpr float BOSS_STRUCK_PCT = 1.0f;
-
-    inline bool BossStruck(float tankThreat, uint64 tankMaxHealth)
-    {
-        return tankMaxHealth && 100.0f * tankThreat >= BOSS_STRUCK_PCT * float(tankMaxHealth);
-    }
-
-    /// How long the members leave a boss whose fight has begun to the tank's first strike.
-    inline constexpr uint32 BOSS_STRIKE_WAIT_MS = 3000;
-
-    /// Whether a member other than the tank waits before it opens on a boss whose fight has begun, by the tank's missile that still flies or by
-    /// a member's area damage on the pack beside it: the boss turns on whoever damages it before the tank does, and one swing takes most of a
-    /// damage dealer's health. \a struck: `BossStruck`; \a onOtherTank: another tank of the group holds it. Bounded by \a waitedMs.
-    constexpr bool WaitsForBossStrike(bool struck, bool onOtherTank, uint32 waitedMs)
-    {
-        return !struck && !onOtherTank && waitedMs < BOSS_STRIKE_WAIT_MS;
-    }
-
-    /// A blow that takes this share of a member's health is a heavy one.
-    inline constexpr float HEAVY_BLOW_SHARE = 0.5f;
-    /// How long the members leave a heavy hitter to the tank's first strike, from the first moment one of them would have struck it.
-    inline constexpr uint32 HEAVY_WAIT_MS = 8000;
-
-    /// Whether a member's damage stays off a creature that attacks the tank (\a attacksTank) and that the tank has not struck
-    /// (\a tankThreatPct), its area damage included: any damage turns it on the member, and its blow takes \a blowShare of that member's
-    /// health. Bounded by \a waitedMs, so a creature the tank does not come to is killed all the same.
-    inline bool LeavesToTank(bool attacksTank, float tankThreatPct, float blowShare, uint32 waitedMs)
-    {
-        return attacksTank && !Struck(tankThreatPct) && blowShare >= HEAVY_BLOW_SHARE && waitedMs < HEAVY_WAIT_MS;
-    }
-
-    /// How long a member's area damage leaves lighter creatures that run at the tank to its first strike: they are beside it by then.
-    inline constexpr uint32 ARRIVAL_WAIT_MS = 4000;
-
-    /// Whether a member's area damage waits for creatures the tank has not struck: one alone is no danger, but the area turns all of them on the
-    /// member at once, and a blow of each takes \a blowShares of its health together. \a waitedMs since a member first left the last of them.
-    inline bool AreaWaits(float blowShares, uint32 waitedMs)
-    {
-        return blowShares >= HEAVY_BLOW_SHARE && waitedMs < ARRIVAL_WAIT_MS;
-    }
-
-    /// Whether a creature the tank has not struck counts for that sum: it attacks the tank (\a onTank), or it still runs at another member than the
-    /// one that strikes (\a onOther, \a reaches its victim). One that already swings at another member is relieved of it by any damage.
-    constexpr bool TurnsOnStriker(bool onTank, bool onOther, bool reaches)
-    {
-        return onTank || (onOther && !reaches);
-    }
-
-    /// The share of its health in blows from which the healer leaves creatures to the tank's first strike: it strikes for damage alone, and what
-    /// turns on it takes its casts as well.
-    inline constexpr float HEALER_BLOW_SHARE = 0.2f;
-
-    /// Whether the healer's own strike or area waits for creatures on the tank that the tank has not struck (\a blowShares, \a waitedMs as `AreaWaits`).
-    constexpr bool HealerLeaves(float blowShares, uint32 waitedMs)
-    {
-        return blowShares >= HEALER_BLOW_SHARE && waitedMs < ARRIVAL_WAIT_MS;
     }
 
     /// How long the healer keeps a heal that reaches the tank back for the tank's first strike on what runs at it, and the health from which the tank
@@ -187,7 +117,7 @@ namespace BotStandOpener
     /// \a falls: one of them dies without the heal.
     constexpr bool HealWaits(float blowShares, float lowestPct, bool falls, uint32 waitedMs)
     {
-        return blowShares >= HEAVY_BLOW_SHARE && lowestPct >= HEAL_WAIT_PCT && !falls && waitedMs < HEAL_WAIT_MS;
+        return blowShares > 0.0f && lowestPct >= HEAL_WAIT_PCT && !falls && waitedMs < HEAL_WAIT_MS;
     }
 }
 

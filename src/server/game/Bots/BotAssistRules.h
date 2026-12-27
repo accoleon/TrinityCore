@@ -54,15 +54,6 @@ namespace BotAssistRules
         return memberHit && !view.HasVictim && !view.Ordered && !KilledWhileIdle(view);
     }
 
-    /// Whether a damage dealer waits for the tank's first strike: its target attacks the tank (\a onTank) and of the creatures
-    /// that do so beside it (\a pack, the target included) more than half carry no strike of the tank (\a unstruck, `BotStandOpener::HoldsByStrike`). A tank that
-    /// pulled by walking in holds nothing: the first damage of another member turns the pack on it. Bounded by \a limitMs, so a
-    /// tank that cannot strike leaves nobody idle.
-    constexpr bool WaitsForTankStrike(bool onTank, uint32 unstruck, uint32 pack, uint32 waitedMs, uint32 limitMs)
-    {
-        return onTank && unstruck * 2 > pack && waitedMs < limitMs;
-    }
-
     /// Whether a creature in combat with the party answers it. One with a threat list fights from the first threat on: until then it is only
     /// flagged for the fight by the member that chose it from afar, and it stands or walks its patrol, attacks nobody and never evades.
     constexpr bool AnswersFight(bool hasThreatList, bool engaged)

@@ -1,0 +1,7 @@
+== i1903xh: 28 keys | threat_turned 200, threat_kept 503, threat_instead 517, threat_handed 54, heal_waits 46, threat_aside 93
+  kept, by kind {'target': 249, 'rotation_area': 70, 'cast': 183, 'leap_area': 1} by spec {65: 87, 71: 145, 261: 124, 262: 147}
+  kept with no threat of the tank at all 183 | adds over room p50 2.52 | creatures turned p50/p90 1 1 | blows p50 0.67
+  by creature [('Thornclaw Gatherer', 96), ('Nalorakk', 75), ('Loa Speaker Nanea', 65), ('The Hoardmonger', 37), ('Keen-Eyed Striker', 36), ('Stormbound Mystic', 35)] by spell [((65, 0), 65), ((71, 0), 64), ((262, 0), 63), ((261, 0), 57), ((262, 470057), 42), ((71, 845), 38), ((261, 197835), 28), ((71, 281000), 24), ((261, 280719), 19), ((71, 7384), 15)]
+  instead: on the same target 205 on another 312 after ms p50/p90 75 883
+  left the tank for a member 200 by spec {262: 31, 65: 147, 71: 14, 261: 8} | tank had no threat 98 | a cast at that creature within 2 s 23 | threat over the tank's p50 3.9
+  turned: added in fact over foreseen, casts at the creature p50 0.0 | spells [((65, 0), 87), ((65, 415091), 23), ((262, 57994), 11), ((65, 432472), 7), ((65, 275773), 6), ((65, 432459), 5), ((65, 20473), 5), ((262, 51505), 4), ((262, 188443), 4), ((65, 85673), 4)]

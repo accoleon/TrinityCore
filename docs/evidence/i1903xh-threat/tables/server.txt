@@ -1,0 +1,14 @@
+world tick windows wholly in round two's play (distinct rows, 141 bots of which 140 in keys):
+BOTPERF world_tick bots=141 window_s=60 calls=23810 acted=0 total_us=43662689 mean_us=1833.796 p50_us=128 p95_us=16384 p99_us=16384 max_us=52615 core_pct=72.7711
+BOTPERF world_tick bots=142 window_s=60 calls=3600 acted=0 total_us=59439518 mean_us=16510.977 p50_us=16384 p95_us=65536 p99_us=65536 max_us=4835950 core_pct=99.0593
+BOTPERF world_tick bots=142 window_s=60 calls=9902 acted=0 total_us=55191769 mean_us=5573.800 p50_us=512 p95_us=32768 p99_us=32768 max_us=112693 core_pct=91.9802
+BOTPERF world_tick bots=143 window_s=60 calls=1152 acted=0 total_us=60005634 mean_us=52088.224 p50_us=65536 p95_us=131072 p99_us=262144 max_us=382801 core_pct=99.9944
+BOTPERF world_tick bots=143 window_s=60 calls=1620 acted=0 total_us=59978634 mean_us=37023.849 p50_us=32768 p95_us=131072 p99_us=262144 max_us=523997 core_pct=99.6985
+BOTPERF world_tick bots=143 window_s=60 calls=2408 acted=0 total_us=59725559 mean_us=24802.973 p50_us=32768 p95_us=65536 p99_us=131072 max_us=335553 core_pct=99.4879
+
+world_tick stalls in play:
+count 89 longest ms 4835 wall ms 22069 cpu ms 168
+2026-12-27T00:04:43.898339278Z BOTPERF_STALL map_update map=2444 end_ms=335489325 wall_ms=4835 cpu_ms=3 queued_ms=2 waits=48 preempted=4 players=4835 longest=ai_update:4834,quest_update_bot:4834,sync_db_direct_write:4834
+2026-12-27T00:04:43.898443856Z BOTPERF_STALL world_maps end_ms=335489326 wall_ms=4835 cpu_ms=2 queued_ms=1 waits=97 preempted=0 wait_workers=4835
+2026-12-27T00:04:43.898452422Z BOTPERF_MAPS end_ms=335489326 wall_ms=4835 maps=30 threads=8 sum_ms=4922 2444:0@0=4835 2825:12@3=8 2825:8@1=8 2825:9@1=7 2825:7@0=6 2825:10@1=5 2825:11@1=4 2825:6@0=4
+2026-12-27T00:04:43.898548063Z BOTPERF_STALL world_tick end_ms=335489326 wall_ms=4835 cpu_ms=3 queued_ms=1 waits=97 preempted=0 maps=4835 longest=world_maps:4835

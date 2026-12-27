@@ -1,0 +1,16 @@
+== first: gathers logs 46, base 33, new 29
+  blows at others              mean logs 0.63 base 1.27 new 0.72 | median 0.00 0.00 0.00 | p 0.398
+  seconds on others            mean logs 2.60 base 8.03 new 4.36 | median 0.00 0.00 0.00 | p 0.328
+  party damage/s M             mean logs 2.49 base 2.29 new 2.50 | median 2.65 2.40 2.57 | p 0.357
+  first blow to last death s   mean logs 151.84 base 151.57 new 121.09 | median 98.38 88.73 97.05 | p 0.148
+  a dealer's idle s            mean logs 15.63 base 11.90 new 11.91 | median 13.74 5.02 10.34 | p 0.997
+  blows at healer              mean logs 0.13 base 0.91 new 0.34 | median 0.00 0.00 0.00 | p 0.350
+  blows at dealers             mean logs 0.50 base 0.36 new 0.38 | median 0.00 0.00 0.00 | p 1.000
+== stairs: gathers logs 26, base 28, new 32
+  blows at others              mean logs 0.00 base 0.68 new 0.34 | median 0.00 0.00 0.00 | p 0.194
+  seconds on others            mean logs 0.00 base 2.77 new 0.86 | median 0.00 0.00 0.00 | p 0.021
+  party damage/s M             mean logs 1.77 base 2.14 new 2.07 | median 1.77 1.95 1.90 | p 0.592
+  first blow to last death s   mean logs 148.70 base 73.71 new 64.22 | median 137.22 66.51 64.75 | p 0.349
+  a dealer's idle s            mean logs 6.85 base 1.61 new 1.47 | median 3.94 0.66 0.02 | p 0.879
+  blows at healer              mean logs 0.00 base 0.21 new 0.28 | median 0.00 0.00 0.00 | p 0.850
+  blows at dealers             mean logs 0.00 base 0.46 new 0.06 | median 0.00 0.00 0.00 | p 0.022

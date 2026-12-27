@@ -18,6 +18,7 @@
 #ifndef TRINITYCORE_BOT_DUNGEON_MGR_H
 #define TRINITYCORE_BOT_DUNGEON_MGR_H
 
+#include "BotThreatPicture.h"
 #include "BotAreaReach.h"
 #include "BotCarryRules.h"
 #include "BotCorridorRules.h"
@@ -907,8 +908,6 @@ private:
             /// Per member, the last answer of `ProcOpenAllowed` and the hold it belongs to.
             struct ProcHold { ObjectGuid Target; uint32 TestMs = 0; bool Allowed = true; BotAreaReach::Hold Hold; };
             std::map<ObjectGuid, ProcHold> ProcHolds;   // bot-state: owner Run
-            /// When a member first left a heavy hitter to the tank's first strike (`BotStandOpener::LeavesToTank`).
-            std::map<ObjectGuid, uint32> LeftToTankMs;   // bot-state: owner Run
             /// Per healer, since when it keeps a heal back for the tank's first strike and when it last asked (`HealWaitsForTank`).
             std::map<ObjectGuid, std::pair<uint32, uint32>> HealHeldMs;   // bot-state: owner Run
             /// Creatures a member's or a member's pet's spell opened on outside the pack (one
@@ -962,6 +961,9 @@ private:
             bool FightEnds = false;
         };
         GateState Gates;
+
+        /// Who fights the party, whom it attacks and each member's threat on it (`BotThreatPictures::Build`).
+        BotThreatPicture::Picture Threat;   // bot-state: owner Run
 
         /// The keystone start of a run on Mythic difficulty, decided by the controller (`BotKeystoneOrders`): `KeyPhase` is
         /// a `KeystonePhase`,
