@@ -1094,8 +1094,9 @@ bool BotBoonOrders::Execute(BotInstanceController& controller, Player* bot, Run&
         return finish(false);
 
     // The cast begins at the spawn, after the form: a hit projected to land in it would break it. One that comes soon is waited for, before a
-    // later one the user fights on. No hit keeps it from the walk there.
-    if (float const yd = std::hypot(spawn.X - bot->GetPositionX(), spawn.Y - bot->GetPositionY()); bot->IsInCombat() && yd <= std::max(BOON_FORM_YARDS, BOON_USE_YARDS))
+    // later one the user fights on. No hit keeps it from the walk there. A use on the way has no later moment: its cast begins at once, and one a hit
+    // breaks is begun again.
+    if (float const yd = std::hypot(spawn.X - bot->GetPositionX(), spawn.Y - bot->GetPositionY()); !order->Boon.Passing && bot->IsInCombat() && yd <= std::max(BOON_FORM_YARDS, BOON_USE_YARDS))
     {
         using BotDungeonPrepRules::BoonCast;
         bool const meets = BoonMeets(boon, bot, live);
