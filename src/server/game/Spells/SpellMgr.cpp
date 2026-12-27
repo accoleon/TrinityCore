@@ -5801,6 +5801,15 @@ void SpellMgr::LoadSpellInfoCorrections()
         spellInfo->AttributesEx |= SPELL_ATTR1_NO_REFLECTION;
     });
 
+    // Deathmark: the damage its caster deals more is on the marked enemy, not on the enemy's party
+    ApplySpellFix({ 360194 }, [](SpellInfo* spellInfo)
+    {
+        ApplySpellEffectFix(spellInfo, EFFECT_1, [](SpellEffectInfo* spellEffectInfo)
+        {
+            spellEffectInfo->Effect = SPELL_EFFECT_APPLY_AURA;
+        });
+    });
+
     DB2HotfixGenerator summonProperties(sSummonPropertiesStore);
     summonProperties.ApplyHotfix(121, [](SummonPropertiesEntry* properties)
     {
@@ -6294,6 +6303,30 @@ void SpellMgr::LoadSpellInfoTargetCaps()
     ApplySpellFix({ 319175, 319190, 1269565 }, [](SpellInfo* spellInfo)
     {
         spellInfo->_LoadSqrtTargetLimit(8, 0, 319175, EFFECT_3, {}, {});
+    });
+
+    // Fan of Knives: "Deals reduced damage beyond $s3 targets"
+    ApplySpellFix({ 51723 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->_LoadSqrtTargetLimit(5, 0, 51723, EFFECT_2, {}, {});
+    });
+
+    // Crimson Tempest: "Deals reduced damage beyond $s4 targets"
+    ApplySpellFix({ 1247227 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->_LoadSqrtTargetLimit(5, 0, 1247227, EFFECT_3, {}, {});
+    });
+
+    // Caustic Spatter: "reduced beyond $421976s2 targets"
+    ApplySpellFix({ 421979 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->_LoadSqrtTargetLimit(5, 0, 421976, EFFECT_1, {}, {});
+    });
+
+    // Mass Casualty, its area damage
+    ApplySpellFix({ 1273061 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->_LoadSqrtTargetLimit(8, 0, 1273061, EFFECT_1, {}, {});
     });
 
     // Cloak of Shadows, its school immunity: the harmful magic already on the rogue ends with it

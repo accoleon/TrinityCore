@@ -9,58 +9,83 @@ out_of_melee_rotation 0
 
 include _shared/recovery.dsl
 include _shared/racials.dsl
-include _shared/trinkets.dsl
+# The trinket and the damage potion go out with Deathmark 360194 on the target, always; a rogue without it uses both on bosses.
+when in_combat and is_in_instance and victim and (target_aura_remaining(360194) > 0 or (not knows(360194) and boss_fight)) and carries(damage_potion) > 0 -> use_item damage_potion
+when in_combat and victim and (target_aura_remaining(360194) > 0 or (not knows(360194) and boss_fight)) -> use_trinket
 include _shared/leaving_rogue.dsl
+# Cloak of Shadows ends a magic root.
+include _kits/break_root.dsl 31224
 
-# step 0: 1766 Kick
+# Kick 1766
 include _kits/kick.dsl 1766 6
-# step 1: 5277 Evasion
-# Item 1033: the personal defensive on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold row below.
-# A hit already aimed at the rogue (a mark it carries): Feint as it is about to land, Cloak of Shadows and then Evasion when Feint is not back.
+# Defensives on the bot's own deadly projection, ahead of the health threshold: Feint 1966 first (it comes back in 15 s), then Cloak of Shadows
+# 31224 (a magic leech is not dodged), then Evasion 5277. Feint lasts 6 s: a projection ahead of a declared hit at random members leaves it for
+# that hit's mark.
+when knows(1966) and self_level >= 10 and ready(1966) and in_combat and self_deadly and not has_aura(1966) and (random_hit_ms < 5500 or random_hit_ms > 12000) and not defensive_held -> cast 1966 self
+include _kits/defend_deadly.dsl 31224 58
+include _kits/defend_deadly.dsl 5277 21
+include _kits/defend_hp.dsl 5277 21 35
+# Cloak of Shadows takes a magic debuff that would cost 60 percent or more of the rogue's health off it at once, one application fewer for the
+# healer's cure (`BotDispelPlan::Config::SelfCureLossPct`). Held for a raid damage window that needs it.
+when in_combat and knows(31224) and ready(31224) and aura_loss_pct(1) >= 60 and not defensive_held -> cast 31224
+# Crimson Vial 185311 on a hurt rogue, and against periodic damage nobody will dispel that would leave a quarter of the health or less.
+when (knows(185311) and ready(185311) and not has_aura(185311) and ((in_combat and self_hp_pct <= 60) or (group_members < 10 and aura_loss_pct(0) > 0 and aura_lowest_pct <= 25)) and affordable(185311)) and not burner_first(10) -> cast 185311 self
+# A hit already aimed at the rogue (a mark it carries): Feint as it is about to land, Cloak of Shadows and then Evasion (a physical hit) when
+# Feint is not back. The two rows below leave Feint alone while it would run out before the next hit at members picked at random.
 when in_combat and knows(1966) and ready(1966) and not has_aura(1966) and affordable(1966) and marked_hit_pct(1500) >= 40 -> cast 1966
 when in_combat and knows(31224) and ready(31224) and not has_aura(1966) and marked_hit_pct(900) >= 60 -> cast 31224
 when in_combat and knows(5277) and ready(5277) and not has_aura(1966) and not has_aura(31224) and marked_physical_pct(700) >= 60 -> cast 5277
-include _kits/defend_deadly.dsl 5277 21
-include _kits/defend_hp.dsl 5277 21 35
-# Cloak of Shadows takes a magic debuff that would cost 60 percent or more of the rogue's health off it at once: one application
-# fewer for the healer's cure, which the dispel plan spends on another bearer meanwhile
-# (`BotDispelPlan::Config::SelfCureLossPct`). Held for a raid damage window that needs it.
-when in_combat and knows(31224) and ready(31224) and aura_loss_pct(1) >= 60 and not defensive_held -> cast 31224
+# Feint while the tank draws a chained gather and creatures attack the rogue, or on a hurt rogue.
+when in_combat and knows(1966) and ready(1966) and not has_aura(1966) and affordable(1966) and ((pull_gather == 1 and attackers >= 2) or self_hp_pct <= 50) and (random_hit_ms < 5500 or random_hit_ms > 12000) and not defensive_held -> cast 1966
+# Feint on a party-wide hit that lands on the rogue, as the first of its hits is about to land, so that its 6 s cover those that follow.
+when in_combat and knows(1966) and ready(1966) and not has_aura(1966) and affordable(1966) and group_members < 10 and projected_loss_pct(1200) >= 10 and projected_loss_pct(3000) >= 20 and count(party_members, alive and role != tank and projected_loss_pct(4000) >= 20) >= 2 and (random_hit_ms < 5500 or random_hit_ms > 12000) and not defensive_held -> cast 1966
 # Shiv 5938 on an enraged enemy in melee reach: it removes the enrage.
 include _kits/soothe_enrage.dsl 5938
-# step 2: 2823 Deadly Poison
-include _kits/buff.dsl 2823 13
-# step 3: 381664 Amplifying Poison
-include _kits/buff.dsl 381664 10
-# step 4: 8679 Wound Poison
-include _kits/buff.dsl 8679 23
-# step 5: 315584 Instant Poison
-include _kits/buff.dsl 315584 10
-# step 6: 381637 Atrophic Poison
-include _kits/buff.dsl 381637 10
-# step 7: 5761 Numbing Poison
-include _kits/buff.dsl 5761 54
-# step 8: 3408 Crippling Poison
-include _kits/buff.dsl 3408 10
-# step 9: 360194 Deathmark
-include _kits/buff.dsl 360194 10
-# step 10: 385627 Kingsbane
-include _kits/buff.dsl 385627 10
-# step 11: 196819 Eviscerate
-when knows(196819) and self_level >= 10 and ready(196819) and in_combat and power(4) >= max_power(4) - 1 and not own_aura_up(196819) and not weapon_imbued(196819) and not poison_class_up(196819) and not heal_not_needed(196819) and not dot_still_running(196819) -> cast 196819
-# step 12: 315496 Slice and Dice
-when knows(315496) and self_level >= 9 and ready(315496) and in_combat and power(4) >= max_power(4) - 1 and not own_aura_up(315496) and not weapon_imbued(315496) and not poison_class_up(315496) and not heal_not_needed(315496) and not dot_still_running(315496) -> cast 315496
-# step 13: 1943 Rupture
-when knows(1943) and self_level >= 13 and ready(1943) and in_combat and power(4) >= max_power(4) - 1 and not own_aura_up(1943) and not weapon_imbued(1943) and not poison_class_up(1943) and not heal_not_needed(1943) and not dot_still_running(1943) -> cast 1943
-# step 14: 8676 Ambush
-include _kits/buff.dsl 8676 7
-# step 15: 703 Garrote
-include _kits/buff.dsl 703 11
-# step 16: 1247227 Crimson Tempest
-when knows(1247227) and self_level >= 10 and ready(1247227) and victim and in_combat and power(4) >= max_power(4) - 1 and target_enemies_within(10) >= 2 -> cast 1247227 victim
-# step 17: 51723 Fan of Knives
-include _kits/buff.dsl 51723 19
-# step 18: 1752 Sinister Strike
-include _kits/buff.dsl 1752 10
-# step 19: 185565 Poisoned Knife
-include _kits/buff.dsl 185565 29
+# The weapon poisons, applied out of combat only (they last an hour). One lethal and one non-lethal poison, two of each with Dragon-Tempered
+# Blades 381801: Deadly Poison 2823 and Amplifying Poison 381664, then Wound Poison 8679 and Instant Poison 315584 for a rogue without them;
+# Atrophic Poison 381637 and Crippling Poison 3408, then Numbing Poison 5761.
+when knows(2823) and self_level >= 13 and ready(2823) and not in_combat and not own_aura_up(2823) and (knows(381801) or not poison_class_up(2823)) -> cast 2823
+when knows(381664) and self_level >= 10 and ready(381664) and not in_combat and not own_aura_up(381664) and (knows(381801) or not poison_class_up(381664)) -> cast 381664
+when knows(8679) and self_level >= 23 and ready(8679) and not in_combat and not own_aura_up(8679) and not poison_class_up(8679) -> cast 8679
+when knows(315584) and self_level >= 10 and ready(315584) and not in_combat and not own_aura_up(315584) and not poison_class_up(315584) -> cast 315584
+when knows(381637) and self_level >= 10 and ready(381637) and not in_combat and not own_aura_up(381637) and (knows(381801) or not poison_class_up(381637)) -> cast 381637
+when knows(3408) and self_level >= 10 and ready(3408) and not in_combat and not own_aura_up(3408) and (knows(381801) or not poison_class_up(3408)) -> cast 3408
+when knows(5761) and self_level >= 54 and ready(5761) and not in_combat and not own_aura_up(5761) and not poison_class_up(5761) -> cast 5761
+# Tricks of the Trade 57934 on the tank on cooldown, within 30 yd: a cast the core refuses for sight or range ends the walk before every row below.
+when knows(57934) and ready(57934) and group_tank and count(party_members, role == tank and distance <= 30) >= 1 and in_combat and not target_aura(57934) -> cast 57934 group_tank
+
+# The Deathstalker priority of the stored Assassination guide, its open points after SimulationCraft's midnight Assassination list. Combo points
+# are power(4), energy is power(3). Garrote is 703, Rupture 1943, Envenom 32645 (its buff has the same id), Crimson Tempest 1247227, Deathstalker's Mark
+# 457129, Darkest Night 457280, Improved Garrote 392403 in stealth and 392401 for 6 s after it. A finisher goes out at five combo points, with
+# Darkest Night at the most the rogue can hold.
+# The cooldowns: Deathmark 360194, then Kingsbane 385627, then Vanish 1856 for an Improved Garrote. `burst_waits` keeps one for the stand ahead of the
+# party, `off_pack` until the rogue stands at the pack.
+# Deathmark on a target with both bleeds while Envenom runs, Kingsbane ready with it; in a pack once half of it has the Rupture.
+when knows(360194) and ready(360194) and victim and in_combat and not burst_waits(360194) and not off_pack(8) and target_aura_remaining(703) > 0 and target_aura_remaining(1943) > 0 and self_aura_remaining(32645) > 2000 and (not knows(385627) or cd_remaining(385627) <= 2000) and (enemies_within(10) <= 1 or count(nearby_enemies, has_my_aura(1943)) * 2 >= count(nearby_enemies, hp_pct > 0)) -> cast 360194 victim
+# Kingsbane right after Deathmark, or by itself when Deathmark is not back for the next one either.
+when knows(385627) and ready(385627) and victim and in_combat and affordable(385627) and target_aura_remaining(703) > 0 and target_aura_remaining(1943) > 0 and has_aura(32645) and (target_aura_remaining(360194) > 0 or (not burst_waits(385627) and not off_pack(8) and (enemies_within(10) <= 1 or count(nearby_enemies, has_my_aura(1943)) * 2 >= count(nearby_enemies, hp_pct > 0)) and (not knows(360194) or cd_remaining(360194) > 52000 or burst_waits(360194)))) -> cast 385627 victim
+# Vanish for Improved Garrote during Deathmark, or while Deathmark is far away; in a group, whose tank keeps the enemies.
+when knows(1856) and ready(1856) and knows(381632) and victim and in_combat and is_in_instance and group_members >= 3 and not (has_aura(392401) or has_aura(392403) or has_aura(1784) or has_aura(11327)) and target_distance <= 5 and affordable(703) and not off_pack(8) and (target_aura_remaining(360194) > 0 or not knows(360194) or cd_remaining(360194) >= 60000) -> cast 1856 self
+# Mark for Death 1293340 takes the marks left on another enemy over to the target.
+when knows(1293340) and ready(1293340) and victim and in_combat and affordable(1293340) and target_aura_remaining(457129) == 0 and target_hp_pct >= 20 and any(nearby_enemies, has_my_aura(457129)) -> cast 1293340 victim
+
+# Garrote with Improved Garrote, which leaves it no cooldown, then on the target as it runs out.
+when knows(703) and ready(703) and victim and in_combat and affordable(703) and (has_aura(392401) or has_aura(392403) or has_aura(1784) or has_aura(11327)) and target_aura_remaining(703) <= 20000 -> cast 703 victim
+when knows(703) and ready(703) and victim and in_combat and affordable(703) and power(4) < max_power(4) and not dot_still_running(703) -> cast 703 victim
+# Rupture on the target, not during Darkest Night, whose finisher takes no mark, unless no enemy has one: the opener.
+when knows(1943) and ready(1943) and victim and in_combat and affordable(1943) and power(4) >= 5 and not dot_still_running(1943) and (not has_aura(457280) or not any(nearby_enemies, has_my_aura(1943))) -> cast 1943 victim
+# Envenom: in a pack at once; on one target in the last 2 s of its buff, during Deathmark, or before the energy runs over.
+when knows(32645) and ready(32645) and victim and in_combat and affordable(32645) and ((not has_aura(457280) and power(4) >= 5) or (has_aura(457280) and power(4) >= max_power(4))) and (enemies_within(10) >= 2 or self_aura_remaining(32645) <= 2000 or target_aura_remaining(360194) > 0 or power_pct(3) >= 70) -> cast 32645 victim
+
+# Builders. Crimson Tempest while an enemy round the rogue lacks a bleed another one has with time left; its energy is waited for.
+when knows(1247227) and ready(1247227) and victim and in_combat and affordable(1247227) and ((not has_aura(457280) and power(4) <= 4) or (has_aura(457280) and power(4) < max_power(4))) and enemies_within(10) >= 2 and ((any(nearby_enemies, has_my_aura(1943, 5000)) and any(nearby_enemies, not has_my_aura(1943, 1000))) or (any(nearby_enemies, has_my_aura(703, 5000)) and any(nearby_enemies, not has_my_aura(703, 1000)))) -> cast 1247227
+when knows(1247227) and ready(1247227) and victim and in_combat and not affordable(1247227) and target_distance <= 8 and ((not has_aura(457280) and power(4) <= 4) or (has_aura(457280) and power(4) < max_power(4))) and enemies_within(10) >= 2 and ((any(nearby_enemies, has_my_aura(1943, 5000)) and any(nearby_enemies, not has_my_aura(1943, 1000))) or (any(nearby_enemies, has_my_aura(703, 5000)) and any(nearby_enemies, not has_my_aura(703, 1000)))) -> noop
+# Fan of Knives 51723 from two enemies round the rogue, and on one for the last combo point of Darkest Night.
+when knows(51723) and ready(51723) and victim and in_combat and affordable(51723) and ((not has_aura(457280) and power(4) <= 4) or (has_aura(457280) and power(4) < max_power(4))) and (enemies_within(10) >= 2 or (enemies_within(10) == 1 and has_aura(457280) and power(4) == max_power(4) - 1)) -> cast 51723
+# One target: Shiv 5938 on cooldown, then Mutilate 1329.
+when knows(5938) and ready(5938) and victim and in_combat and affordable(5938) and target_distance <= 5 and (enemies_within(10) <= 1 or not knows(51723)) and ((not has_aura(457280) and power(4) <= 4) or (has_aura(457280) and power(4) < max_power(4))) -> cast 5938 victim
+when knows(1329) and ready(1329) and victim and in_combat and affordable(1329) and target_distance <= 5 and (enemies_within(10) <= 1 or not knows(51723)) and ((not has_aura(457280) and power(4) <= 4) or (has_aura(457280) and power(4) < max_power(4))) -> cast 1329 victim
+# Shadowstep 36554 back to a boss, or to the next target of its fight, before any Poisoned Knife: it costs no global cooldown.
+when knows(36554) and ready(36554) and victim and encounter_in_progress and target_distance > 8 and target_distance <= 25 -> cast 36554 victim
+# Poisoned Knife 185565 only out of melee; on the way to a pack only with the energy full, which the area attacks there are worth more of.
+when knows(185565) and ready(185565) and victim and in_combat and affordable(185565) and target_distance > 8 and power(4) < max_power(4) and (target_enemies_within(10) <= 1 or power(3) >= max_power(3) - 10) -> cast 185565 victim

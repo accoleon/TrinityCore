@@ -23,6 +23,7 @@
 
 #include "ScriptMgr.h"
 #include "CellImpl.h"
+#include "CombatManager.h"
 #include "Containers.h"
 #include "GameTime.h"
 #include "GridNotifiersImpl.h"
@@ -201,6 +202,262 @@ static float DamageBeforeArmor(Unit* rogue, Unit* victim, SpellInfo const* spell
     constexpr uint32 probe = 1000000;
     uint32 const reduced = Unit::CalcArmorReducedDamage(rogue, victim, probe, spellInfo, attackType);
     return reduced ? dealt * float(probe) / float(reduced) : dealt;
+}
+
+// Assassination's shared mechanics: the poisons and bleeds on an enemy, Deathstalker's Mark, and what counts them.
+namespace RogueAssassination
+{
+    static constexpr uint32 Garrote = 703;
+    static constexpr uint32 Rupture = 1943;
+    static constexpr uint32 Envenom = 32645;
+    static constexpr uint32 Shadowstep = 36554;
+    static constexpr uint32 MutilateMainHand = 5374;
+    static constexpr uint32 MutilateOffHand = 27576;
+    static constexpr uint32 FanOfKnives = 51723;
+    static constexpr uint32 FanOfKnivesEnergize = 234278;
+    static constexpr uint32 ThrownPrecision = 381629;
+    static constexpr uint32 Deathmark = 360194;
+    static constexpr uint32 FinishTheJobTalent = 1249809;
+    static constexpr uint32 FinishTheJob = 1249810;
+    static constexpr uint32 LingeringDarknessTalent = 457056;
+    static constexpr uint32 LingeringDarkness = 457273;
+    static constexpr uint32 Kingsbane = 385627;
+    static constexpr uint32 KingsbaneRamp = 394095;
+    static constexpr uint32 ImplacableEnergy = 1265385;
+    static constexpr uint32 ImplacableEnergize = 1298870;
+    static constexpr uint32 ImplacableStrikesTalent = 1265387;
+    static constexpr uint32 ImplacableStrikes = 1265787;
+    static constexpr uint32 ImplacableStrikeNature = 1265794;
+    static constexpr uint32 ImplacableStrikePhysical = 1265795;
+    static constexpr uint32 InspiringStrike = 1250036;
+    static constexpr uint32 EnvenomSet = 1296590;
+    static constexpr uint32 PoisonSet = 1296591;
+    static constexpr uint32 PoisonBombTalent = 255544;
+    static constexpr uint32 PoisonBombPool = 255545;
+    static constexpr uint32 PoisonBombDamage = 255546;
+    static constexpr uint32 LethalDose = 381640;
+    static constexpr uint32 ZoldyckRecipe = 381798;
+    static constexpr uint32 ScentOfBloodTalent = 381799;
+    static constexpr uint32 ScentOfBlood = 394080;
+    static constexpr uint32 ShroudedSuffocation = 385478;
+    static constexpr uint32 DragonTemperedBlades = 381801;
+    static constexpr uint32 CausticSpatterTalent = 421975;
+    static constexpr uint32 CausticSpatter = 421976;
+    static constexpr uint32 CausticSpatterDamage = 421979;
+    static constexpr uint32 DeathstalkersMarkTalent = 457052;
+    static constexpr uint32 DeathstalkersMark = 457129;
+    static constexpr uint32 DeathstalkersMarkDamage = 457157;
+    static constexpr uint32 QuietusCeleris = 1273017;
+    static constexpr uint32 UnshakeableDriveTalent = 1248774;
+    static constexpr uint32 UnshakeableDrive = 1248775;
+    static constexpr uint32 MassCasualtyTalent = 1273035;
+    static constexpr uint32 MassCasualty = 1273061;
+    static constexpr uint32 Shadewalker = 457057;
+    static constexpr uint32 DarkestNightTalent = 457058;
+    static constexpr uint32 DarkestNight = 457280;
+    static constexpr uint32 HuntThemDownDamage = 457193;
+    static constexpr uint32 SingularFocusDamage = 457236;
+
+    static constexpr std::array<uint32, 3> LethalPoisonEffects = { SPELL_ROGUE_DEADLY_POISON_DEBUFF, SPELL_ROGUE_AMPLIFYING_POISON_DEBUFF, SPELL_ROGUE_WOUND_POISON_DEBUFF };
+    static constexpr std::array<uint32, 3> NonLethalPoisonEffects = { SPELL_ROGUE_ATROPHIC_POISON_DEBUFF, SPELL_ROGUE_CRIPPLING_POISON_DEBUFF, SPELL_ROGUE_NUMBING_POISON_DEBUFF };
+    static constexpr std::array<uint32, 4> DamageOverTimeEffects = { Garrote, Rupture, Deathmark, Kingsbane };
+
+    // On the cast of a poison that is applied by another application of it, or by an effect that applies poisons without a chance: Deathmark does
+    // not repeat it.
+    struct UnrepeatedPoison { };
+
+    static float AuraAmount(Unit const* caster, uint32 spellId, SpellEffIndex effect)
+    {
+        AuraEffect const* aurEff = caster->GetAuraEffect(spellId, effect);
+        return aurEff ? float(aurEff->GetAmount()) : 0.0f;
+    }
+
+    static std::size_t CountAuras(Unit const* target, ObjectGuid caster, std::span<uint32 const> spells)
+    {
+        return std::ranges::count_if(spells, [&](uint32 spellId) { return target->HasAura(spellId, caster); });
+    }
+
+    static bool IsPoisoned(Unit const* target, ObjectGuid caster)
+    {
+        return CountAuras(target, caster, LethalPoisonEffects) || CountAuras(target, caster, NonLethalPoisonEffects);
+    }
+
+    // The units the rogue fights that carry an aura of the rogue's.
+    static std::vector<Unit*> EnemiesWith(Unit* rogue, uint32 spellId)
+    {
+        std::vector<Unit*> enemies;
+        auto add = [&](CombatReference const* ref)
+        {
+            if (Unit* enemy = ref->GetOther(rogue); enemy->HasAura(spellId, rogue->GetGUID()))
+                enemies.push_back(enemy);
+        };
+        for (auto const& [guid, ref] : rogue->GetCombatManager().GetPvECombatRefs())
+            add(ref);
+        for (auto const& [guid, ref] : rogue->GetCombatManager().GetPvPCombatRefs())
+            add(ref);
+        return enemies;
+    }
+
+    // Scent of Blood 381799: EFFECT_0 percent Agility per enemy with the rogue's Rupture, a stack of 394080 each, for as long as the longest runs.
+    static void UpdateScentOfBlood(Unit* rogue)
+    {
+        float const perEnemy = AuraAmount(rogue, ScentOfBloodTalent, EFFECT_0);
+        int32 enemies = 0;
+        int32 duration = 0;
+        if (perEnemy > 0.0f)
+            for (Unit const* enemy : EnemiesWith(rogue, Rupture))
+            {
+                ++enemies;
+                duration = std::max(duration, enemy->GetAura(Rupture, rogue->GetGUID())->GetDuration());
+            }
+        SpellInfo const* buffInfo = sSpellMgr->AssertSpellInfo(ScentOfBlood, DIFFICULTY_NONE);
+        int32 const stacks = std::min(int32(enemies * perEnemy), int32(buffInfo->StackAmount));
+        if (stacks <= 0 || duration <= 0)
+        {
+            rogue->RemoveAurasDueToSpell(ScentOfBlood);
+            return;
+        }
+        Aura* buff = rogue->GetAura(ScentOfBlood);
+        if (!buff)
+        {
+            rogue->CastSpell(rogue, ScentOfBlood, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+            buff = rogue->GetAura(ScentOfBlood);
+        }
+        if (!buff)
+            return;
+        if (buff->GetStackAmount() != stacks)
+            buff->SetStackAmount(uint8(stacks));
+        buff->SetMaxDuration(std::max(duration, buff->GetMaxDuration()));
+        buff->SetDuration(duration);
+    }
+
+    // Venomous Wounds 79134: EFFECT_0 energy for a bleed, divided by the bleeds that share it to the power of EFFECT_2 percent.
+    static float VenomousWoundsEnergy(Unit const* rogue, float bleeds)
+    {
+        return AuraAmount(rogue, SPELL_ROGUE_VENOMOUS_WOUNDS, EFFECT_0) / std::pow(std::max(1.0f, bleeds), AuraAmount(rogue, SPELL_ROGUE_VENOMOUS_WOUNDS, EFFECT_2) / 100.0f);
+    }
+
+    // Lethal Dose 381640: EFFECT_0 percent for each of the rogue's lethal poisons and damage over time effects on the target.
+    static float LethalDoseFactor(Unit const* rogue, Unit const* target)
+    {
+        float const pct = AuraAmount(rogue, LethalDose, EFFECT_0);
+        if (pct <= 0.0f)
+            return 1.0f;
+        return 1.0f + pct / 100.0f * float(CountAuras(target, rogue->GetGUID(), LethalPoisonEffects) + CountAuras(target, rogue->GetGUID(), DamageOverTimeEffects));
+    }
+
+    // Zoldyck Recipe 381798: EFFECT_0 percent against a target below EFFECT_1 percent health.
+    static float ZoldyckRecipeFactor(Unit const* rogue, Unit const* target)
+    {
+        float const pct = AuraAmount(rogue, ZoldyckRecipe, EFFECT_0);
+        return pct > 0.0f && target->HealthBelowPct(int32(AuraAmount(rogue, ZoldyckRecipe, EFFECT_1))) ? 1.0f + pct / 100.0f : 1.0f;
+    }
+
+    // Lethal Dose is for the weapon poisons and the Nature and Bleed damage over time abilities; Zoldyck Recipe also for the other Nature damage.
+    static constexpr bool HasLethalDose(uint32 spellId)
+    {
+        switch (spellId)
+        {
+            case Envenom:
+            case ImplacableStrikeNature:
+            case DeathstalkersMarkDamage:
+            case MassCasualty:
+            case HuntThemDownDamage:
+                return false;
+            default:
+                return true;
+        }
+    }
+
+    static float TargetFactor(Unit const* rogue, Unit const* target, uint32 spellId)
+    {
+        return ZoldyckRecipeFactor(rogue, target) * (HasLethalDose(spellId) ? LethalDoseFactor(rogue, target) : 1.0f);
+    }
+
+    // Applies the weapon poisons the rogue carries without a chance.
+    static void ApplyWeaponPoisons(Unit* rogue, Unit* target, bool lethalOnly)
+    {
+        for (auto const& [poison, effect] : PoisonAuraToDebuff)
+            if ((!lethalOnly || IsLethalPoison(poison)) && target->IsAlive() && rogue->HasAura(poison))
+                rogue->CastSpell(target, effect, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetCustomArg(UnrepeatedPoison{}));
+    }
+
+    static void SpatterCaustic(Unit* rogue, Unit* target)
+    {
+        if (rogue->HasAura(CausticSpatterTalent))
+            rogue->CastSpell(target, CausticSpatter, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+    }
+
+    static Unit* MarkedEnemy(Unit* rogue)
+    {
+        std::vector<Unit*> const marked = EnemiesWith(rogue, DeathstalkersMark);
+        return marked.empty() ? nullptr : marked.front();
+    }
+
+    static void GainDarkestNight(Unit* rogue)
+    {
+        if (rogue->IsAlive() && rogue->HasAura(DarkestNightTalent))
+            rogue->CastSpell(rogue, DarkestNight, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+    }
+
+    // Takes an application of Deathstalker's Mark off the target: its damage, Unshakeable Drive, Mass Casualty, Shadewalker, and Darkest Night
+    // with the last one.
+    static void ConsumeMark(Unit* rogue, Unit* target)
+    {
+        Aura* mark = target->GetAura(DeathstalkersMark, rogue->GetGUID());
+        if (!mark)
+            return;
+        bool const last = mark->GetStackAmount() <= 1;
+        mark->ModStackAmount(-1);
+        CastSpellExtraArgs const args(TRIGGERED_FULL_MASK);
+        if (last)
+            GainDarkestNight(rogue);
+        if (rogue->HasAura(UnshakeableDriveTalent))
+            rogue->CastSpell(rogue, UnshakeableDrive, args);
+        if (AuraEffect const* shadewalker = rogue->GetAuraEffect(Shadewalker, EFFECT_0))
+            if (SpellInfo const* shadowstep = sSpellMgr->GetSpellInfo(Shadowstep, DIFFICULTY_NONE))
+            {
+                Milliseconds const change(shadewalker->GetAmountAsInt());
+                if (shadowstep->ChargeCategoryId)
+                    rogue->GetSpellHistory()->ModifyChargeRecoveryTime(shadowstep->ChargeCategoryId, change);
+                else
+                    rogue->GetSpellHistory()->ModifyCooldown(shadowstep, change);
+            }
+        if (rogue->HasAura(MassCasualtyTalent))
+            rogue->CastSpell(rogue, MassCasualty, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetCustomArg(target->GetGUID()));
+        if (target->IsAlive())
+            rogue->CastSpell(target, DeathstalkersMarkDamage, args);
+    }
+
+    static void CastMark(Unit* rogue, Unit* target, int32 stacks)
+    {
+        rogue->CastSpell(target, DeathstalkersMark, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellMod(SPELLVALUE_AURA_STACK, stacks)
+            .AddSpellMod(SPELLVALUE_DURATION, -1));
+    }
+
+    // Marks the target while the rogue has no mark on an enemy. Quietus Celeris 1273017: EFFECT_0 in EFFECT_1 to consume an application at once.
+    static void ApplyMarks(Unit* rogue, Unit* target, int32 stacks)
+    {
+        if (stacks <= 0 || !target->IsAlive() || !rogue->HasAura(DeathstalkersMarkTalent) || MarkedEnemy(rogue))
+            return;
+        CastMark(rogue, target, stacks);
+        if (float const of = AuraAmount(rogue, QuietusCeleris, EFFECT_1); of > 0.0f && roll_chance(AuraAmount(rogue, QuietusCeleris, EFFECT_0) / of * 100.0f))
+            ConsumeMark(rogue, target);
+    }
+
+    // The poisons of a class the weapons carry: one, and Dragon-Tempered Blades 381801's EFFECT_0 more. The one that ends first makes room.
+    static void TrimWeaponPoisons(Unit* rogue, bool lethal, uint32 newest)
+    {
+        std::vector<Aura*> others;
+        for (auto const& [poison, effect] : PoisonAuraToDebuff)
+            if (poison != newest && IsLethalPoison(poison) == lethal)
+                if (Aura* aura = rogue->GetAura(poison))
+                    others.push_back(aura);
+        std::ranges::sort(others, { }, [](Aura const* aura) { return aura->GetDuration(); });
+        std::size_t const limit = 1 + std::size_t(AuraAmount(rogue, DragonTemperedBlades, EFFECT_0)) - (newest ? 1 : 0);
+        for (std::size_t i = 0; i + limit < others.size(); ++i)
+            others[i]->Remove();
+    }
 }
 
 // Called by 2094 - Blind
@@ -588,26 +845,106 @@ static void TriggerCutToTheChase(Unit* caster, Spell const* spell, Optional<int3
 }
 
 // 32645 - Envenom
+// Its damage and its buff's duration count the combo points. Amplifying Poison 381664: EFFECT_1 stacks on the target are consumed for EFFECT_0
+// percent damage. Applied while it runs, Inspiring Strike 1250036 raises the buff's all damage effects; the class set 1296590 does so always.
 class spell_rog_envenom : public SpellScript
 {
-    void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit* /*victim*/, int32& /*damage*/, int32& flatMod, float& pctMod) const
+    bool Validate(SpellInfo const* spellInfo) override
     {
-        pctMod *= GetSpell()->GetPowerTypeCostAmount(POWER_COMBO_POINTS).value_or(0);
+        using namespace RogueAssassination;
+        return ValidateSpellInfo({ ImplacableEnergize, PoisonBombPool, PoisonBombDamage, CausticSpatter })
+            && ValidateSpellEffect({ { spellInfo->Id, EFFECT_9 }, { SPELL_ROGUE_AMPLIFYING_POISON, EFFECT_1 }, { PoisonBombPool, EFFECT_0 } });
+    }
+
+    int32 ComboPoints() const
+    {
+        return GetSpell()->GetPowerTypeCostAmount(POWER_COMBO_POINTS).value_or(0);
+    }
+
+    Aura* AmplifyingPoison(Unit const* target) const
+    {
+        Aura* aura = target->GetAura(SPELL_ROGUE_AMPLIFYING_POISON_DEBUFF, GetCaster()->GetGUID());
+        SpellInfo const* poison = sSpellMgr->AssertSpellInfo(SPELL_ROGUE_AMPLIFYING_POISON, DIFFICULTY_NONE);
+        return aura && aura->GetStackAmount() >= poison->GetEffect(EFFECT_1).CalcValueAsInt() ? aura : nullptr;
+    }
+
+    void HandleBeforeCast()
+    {
+        _wasActive = GetCaster()->HasAura(GetSpellInfo()->Id);
+    }
+
+    void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit* victim, int32& /*damage*/, int32& flatMod, float& pctMod) const
+    {
+        pctMod *= ComboPoints();
+        if (AmplifyingPoison(victim))
+            AddPct(pctMod, sSpellMgr->AssertSpellInfo(SPELL_ROGUE_AMPLIFYING_POISON, DIFFICULTY_NONE)->GetEffect(EFFECT_0).CalcValue());
 
         if (AuraEffect const* t5 = GetCaster()->GetAuraEffect(SPELL_ROGUE_T5_2P_SET_BONUS, EFFECT_0))
             flatMod += t5->GetAmountAsInt();
     }
 
-    void HandleCutToTheChase()
+    void HandleHit()
     {
-        TriggerCutToTheChase(GetCaster(), GetSpell());
+        using namespace RogueAssassination;
+        Unit* target = GetHitUnit();
+        if (!target || target == GetCaster())
+            return;
+        _target = target;
+        if (Aura* amplifying = AmplifyingPoison(target))
+            amplifying->ModStackAmount(-sSpellMgr->AssertSpellInfo(SPELL_ROGUE_AMPLIFYING_POISON, DIFFICULTY_NONE)->GetEffect(EFFECT_1).CalcValueAsInt());
+        SpatterCaustic(GetCaster(), target);
+    }
+
+    void HandleAfterCast()
+    {
+        using namespace RogueAssassination;
+        Unit* caster = GetCaster();
+        int32 const comboPoints = ComboPoints();
+        TriggerCutToTheChase(caster, GetSpell());
+
+        if (Aura* buff = caster->GetAura(GetSpellInfo()->Id, caster->GetGUID()))
+        {
+            buff->SetMaxDuration(comboPoints * IN_MILLISECONDS);
+            buff->SetDuration(comboPoints * IN_MILLISECONDS);
+            float const allDamage = (_wasActive ? AuraAmount(caster, InspiringStrike, EFFECT_0) : 0.0f) + AuraAmount(caster, EnvenomSet, EFFECT_1);
+            for (SpellEffIndex effect : { EFFECT_7, EFFECT_8, EFFECT_9 })
+                if (AuraEffect* aurEff = buff->GetEffect(effect))
+                    aurEff->ChangeAmount(allDamage);
+        }
+
+        if (!_target)
+            return;
+        if (int32 const energy = int32(AuraAmount(caster, ImplacableEnergy, EFFECT_1)) * comboPoints; energy > 0)
+            caster->CastSpell(caster, ImplacableEnergize, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellBP0(energy));
+        BreakPoisonBomb(caster, comboPoints);
+    }
+
+    // Poison Bomb 255544: EFFECT_0 tenths of a percent per combo point for a pool at the target that strikes EFFECT_1 times over 255545's duration.
+    void BreakPoisonBomb(Unit* caster, int32 comboPoints) const
+    {
+        using namespace RogueAssassination;
+        if (!roll_chance(AuraAmount(caster, PoisonBombTalent, EFFECT_0) / 10.0f * comboPoints))
+            return;
+        int32 const pulses = int32(AuraAmount(caster, PoisonBombTalent, EFFECT_1));
+        Milliseconds const duration(sSpellMgr->AssertSpellInfo(PoisonBombPool, DIFFICULTY_NONE)->GetDuration());
+        for (int32 pulse = 1; pulse <= pulses; ++pulse)
+            caster->m_Events.AddEventAtOffset([caster, center = _target->GetPosition()]()
+            {
+                if (caster->IsAlive())
+                    caster->CastSpell(center, PoisonBombDamage, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+            }, duration * pulse / pulses);
     }
 
     void Register() override
     {
+        BeforeCast += SpellCastFn(spell_rog_envenom::HandleBeforeCast);
         CalcDamage += SpellCalcDamageFn(spell_rog_envenom::CalculateDamage);
-        AfterCast += SpellCastFn(spell_rog_envenom::HandleCutToTheChase);
+        OnHit += SpellHitFn(spell_rog_envenom::HandleHit);
+        AfterCast += SpellCastFn(spell_rog_envenom::HandleAfterCast);
     }
+
+    Unit* _target = nullptr;
+    bool _wasActive = false;
 };
 
 // 198031 - Honor Among Thieves
@@ -633,7 +970,7 @@ class spell_rog_honor_among_thieves : public AuraScript
     }
 };
 
-// Called by 1784 - Stealth
+// Called by 1784 - Stealth, 11327 - Vanish
 class spell_rog_improved_garrote : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -669,13 +1006,17 @@ class spell_rog_improved_garrote : public AuraScript
 
     void HandleEffectRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
     {
+        // Vanish that runs out goes over into Stealth.
+        if (GetTarget()->HasAura(m_scriptSpellId == SPELL_ROGUE_VANISH_AURA ? SPELL_ROGUE_STEALTH : SPELL_ROGUE_VANISH_AURA))
+            return;
         HandleBuff(SPELL_ROGUE_IMPROVED_GARROTE_AFTER_STEALTH, SPELL_ROGUE_IMPROVED_GARROTE_STEALTH);
     }
 
     void Register() override
     {
-        AfterEffectApply += AuraEffectApplyFn(spell_rog_improved_garrote::HandleEffectApply, EFFECT_1, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
-        AfterEffectRemove += AuraEffectRemoveFn(spell_rog_improved_garrote::HandleEffectRemove, EFFECT_1, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
+        SpellEffIndex const effect = m_scriptSpellId == SPELL_ROGUE_VANISH_AURA ? EFFECT_0 : EFFECT_1;
+        AfterEffectApply += AuraEffectApplyFn(spell_rog_improved_garrote::HandleEffectApply, effect, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_rog_improved_garrote::HandleEffectRemove, effect, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
     }
 };
 
@@ -715,6 +1056,11 @@ class spell_rog_improved_garrote_damage : public AuraScript
         DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_rog_improved_garrote_damage::CalculateBonus, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE);
         DoEffectCalcDamageAndHealing += AuraEffectCalcDamageFn(spell_rog_improved_garrote_damage::CalculateDamage, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE);
     }
+
+public:
+    // Crimson Tempest's copy keeps the bonus of the Garrote it repeats.
+    float GetBonus() const { return _pctMod; }
+    void SetBonus(float bonus) { _pctMod = bonus; }
 
 private:
     float _pctMod = 1.0f;
@@ -1197,7 +1543,7 @@ class spell_rog_rupture : public AuraScript
         return ValidateSpellInfo({ SPELL_ROGUE_VENOMOUS_WOUNDS });
     }
 
-    void OnEffectRemoved(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    void OnEffectRemoved(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/)
     {
         if (GetTargetApplication()->GetRemoveMode() != AURA_REMOVE_BY_DEATH)
             return;
@@ -1211,19 +1557,29 @@ class spell_rog_rupture : public AuraScript
         if (!auraVenomousWounds)
             return;
 
-        // Venomous Wounds: if unit dies while being affected by rupture, regain energy based on remaining duration
-        Optional<SpellPowerCost> cost = GetSpellInfo()->CalcPowerCost(POWER_ENERGY, false, caster, GetSpellInfo()->GetSchoolMask(), nullptr);
-        if (!cost)
+        // Venomous Wounds: the energy of the ticks the Rupture of a dying unit had left, at the rate of half the bleeds on poisoned enemies.
+        using namespace RogueAssassination;
+        if (aurEff->GetPeriod() <= 0)
             return;
+        float bleeds = GetTarget()->HasAura(Garrote, caster->GetGUID()) ? 2.0f : 1.0f;
+        for (uint32 bleed : { Garrote, Rupture })
+            for (Unit const* enemy : EnemiesWith(caster, bleed))
+                if (enemy != GetTarget() && IsPoisoned(enemy, caster->GetGUID()))
+                    bleeds += 1.0f;
+        caster->ModifyPower(POWER_ENERGY, int32(aura->GetDuration() / aurEff->GetPeriod() * VenomousWoundsEnergy(caster, bleeds / 2.0f)));
+    }
 
-        float pct = float(aura->GetDuration()) / float(aura->GetMaxDuration());
-        int32 extraAmount = float(cost->Amount) * pct;
-        caster->ModifyPower(POWER_ENERGY, extraAmount);
+    void HandleScentOfBlood(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        if (Unit* caster = GetCaster())
+            RogueAssassination::UpdateScentOfBlood(caster);
     }
 
     void Register() override
     {
         OnEffectRemove += AuraEffectRemoveFn(spell_rog_rupture::OnEffectRemoved, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectApply += AuraEffectApplyFn(spell_rog_rupture::HandleScentOfBlood, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE, AURA_EFFECT_HANDLE_REAL_OR_REAPPLY_MASK);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_rog_rupture::HandleScentOfBlood, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE, AURA_EFFECT_HANDLE_REAL);
     }
 };
 
@@ -1722,18 +2078,33 @@ class spell_rog_vanish_aura : public AuraScript
 };
 
 // 79134 - Venomous Wounds
+// A tick of Garrote or Rupture on a poisoned target; the energy is shared by the same bleed on every poisoned enemy, and its fractions are kept.
 class spell_rog_venomous_wounds : public AuraScript
 {
-    void HandleProc(AuraEffect* aurEff, ProcEventInfo& /*eventInfo*/)
+    bool CheckProc(ProcEventInfo& eventInfo)
     {
-        int32 extraEnergy = aurEff->GetAmountAsInt();
-        GetTarget()->ModifyPower(POWER_ENERGY, extraEnergy);
+        return eventInfo.GetSpellInfo() && eventInfo.GetActionTarget() && RogueAssassination::IsPoisoned(eventInfo.GetActionTarget(), GetTarget()->GetGUID());
+    }
+
+    void HandleProc(AuraEffect* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        using namespace RogueAssassination;
+        Unit* rogue = GetTarget();
+        std::vector<Unit*> const enemies = EnemiesWith(rogue, eventInfo.GetSpellInfo()->Id);
+        _energy += VenomousWoundsEnergy(rogue, float(std::ranges::count_if(enemies, [rogue](Unit const* enemy) { return IsPoisoned(enemy, rogue->GetGUID()); })));
+        int32 const energy = int32(_energy);
+        _energy -= energy;
+        if (energy > 0)
+            rogue->ModifyPower(POWER_ENERGY, energy);
     }
 
     void Register() override
     {
-        OnEffectProc += AuraEffectProcFn(spell_rog_venomous_wounds::HandleProc, EFFECT_1, SPELL_AURA_DUMMY);
+        DoCheckProc += AuraCheckProcFn(spell_rog_venomous_wounds::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_rog_venomous_wounds::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
     }
+
+    float _energy = 0.0f;
 };
 
 // 2098 - Dispatch
@@ -3377,8 +3748,10 @@ class spell_rog_cold_blooded_killer : public AuraScript
     bool CheckProc(ProcEventInfo& eventInfo)
     {
         SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
-        // Shuriken Storm's combo points come from its own energize spell.
-        return spellInfo && (spellInfo->Id == SPELL_ROGUE_SHURIKEN_STORM_DAMAGE || std::ranges::any_of(spellInfo->GetEffects(), [](SpellEffectInfo const& effect)
+        // Shuriken Storm's, Fan of Knives' and Mutilate's combo points come from another spell than the strike.
+        using namespace RogueAssassination;
+        return spellInfo && (spellInfo->Id == SPELL_ROGUE_SHURIKEN_STORM_DAMAGE || spellInfo->Id == FanOfKnives || spellInfo->Id == MutilateMainHand
+            || spellInfo->Id == MutilateOffHand || std::ranges::any_of(spellInfo->GetEffects(), [](SpellEffectInfo const& effect)
         {
             return effect.IsEffect(SPELL_EFFECT_ENERGIZE) && effect.MiscValue == POWER_COMBO_POINTS && effect.BasePoints > 0.0f;
         }));
@@ -4179,8 +4552,714 @@ class spell_rog_shroud_of_concealment : public AuraScript
     }
 };
 
+// 703 - Garrote
+// Shrouded Suffocation 385478: EFFECT_1 more combo points from Stealth. Deathstalker's Mark 457052: EFFECT_0 applications on the target.
+class spell_rog_garrote : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        using namespace RogueAssassination;
+        return ValidateSpellInfo({ DeathstalkersMark, DeathstalkersMarkDamage, UnshakeableDrive, MassCasualty, DarkestNight })
+            && ValidateSpellEffect({ { ShroudedSuffocation, EFFECT_1 } });
+    }
+
+    bool Load() override
+    {
+        // The cast itself ends Stealth.
+        Unit const* caster = GetCaster();
+        _stealthed = caster->HasAura(SPELL_ROGUE_STEALTH) || caster->HasAura(SPELL_ROGUE_VANISH_AURA) || caster->HasStealthAura();
+        return true;
+    }
+
+    void HandleAfterHit()
+    {
+        using namespace RogueAssassination;
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!target || target == caster)
+            return;
+        if (_stealthed && caster->HasAura(ShroudedSuffocation))
+        {
+            SpellInfo const* talent = sSpellMgr->AssertSpellInfo(ShroudedSuffocation, DIFFICULTY_NONE);
+            caster->EnergizeBySpell(caster, talent, talent->GetEffect(EFFECT_1).CalcValueAsInt(caster), POWER_COMBO_POINTS);
+        }
+        ApplyMarks(caster, target, int32(AuraAmount(caster, DeathstalkersMarkTalent, EFFECT_0)));
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_rog_garrote::HandleAfterHit);
+    }
+
+    bool _stealthed = false;
+};
+
+// 1943 - Rupture
+// The spell's own duration ends at five combo points; each one above adds its share too.
+class spell_rog_rupture_duration : public SpellScript
+{
+    void HandleBeforeHit(SpellMissInfo /*missInfo*/)
+    {
+        if (Unit const* target = GetHitUnit())
+            if (Aura const* running = target->GetAura(GetSpellInfo()->Id, GetCaster()->GetGUID()))
+                _remaining = running->GetDuration();
+    }
+
+    void HandleAfterHit()
+    {
+        Aura* aura = GetHitAura();
+        int32 const comboPoints = GetSpell()->GetPowerTypeCostAmount(POWER_COMBO_POINTS).value_or(0);
+        SpellDurationEntry const* entry = GetSpellInfo()->DurationEntry;
+        if (!aura || !entry)
+            return;
+        if (int32 const duration = entry->Duration + entry->DurationPerResource * comboPoints; duration > entry->MaxDuration)
+        {
+            // A refresh keeps up to three tenths of the new duration.
+            int32 const refreshed = duration + std::min(_remaining, CalculatePct(duration, 30));
+            aura->SetMaxDuration(refreshed);
+            aura->SetDuration(refreshed);
+        }
+        // Scent of Blood lasts as long as the Rupture, whose duration is final now.
+        RogueAssassination::UpdateScentOfBlood(GetCaster());
+    }
+
+    void Register() override
+    {
+        BeforeHit += BeforeSpellHitFn(spell_rog_rupture_duration::HandleBeforeHit);
+        AfterHit += SpellHitFn(spell_rog_rupture_duration::HandleAfterHit);
+    }
+
+    int32 _remaining = 0;
+};
+
+// 1329 - Mutilate, 8676 - Ambush
+// Unshakeable Drive 1248775: both strikes of a cast use one stack.
+class spell_rog_unshakeable_drive : public SpellScript
+{
+    void HandleBeforeCast()
+    {
+        _driven = GetCaster()->HasAura(RogueAssassination::UnshakeableDrive);
+    }
+
+    void HandleAfterCast()
+    {
+        if (_driven)
+            if (Aura* drive = GetCaster()->GetAura(RogueAssassination::UnshakeableDrive))
+                drive->ModStackAmount(-1);
+    }
+
+    void Register() override
+    {
+        BeforeCast += SpellCastFn(spell_rog_unshakeable_drive::HandleBeforeCast);
+        AfterCast += SpellCastFn(spell_rog_unshakeable_drive::HandleAfterCast);
+    }
+
+    bool _driven = false;
+};
+
+// 51723 - Fan of Knives
+// One combo point per cast. Thrown Precision 381629: a critical strike applies the weapon poisons, besides their own chance.
+class spell_rog_fan_of_knives : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ RogueAssassination::FanOfKnivesEnergize });
+    }
+
+    void HandleAfterHit()
+    {
+        using namespace RogueAssassination;
+        Unit* target = GetHitUnit();
+        if (target && IsHitCrit() && GetCaster()->HasAura(ThrownPrecision))
+            ApplyWeaponPoisons(GetCaster(), target, false);
+    }
+
+    void HandleAfterCast()
+    {
+        if (GetUnitTargetCountForEffect(EFFECT_0) > 0)
+            GetCaster()->CastSpell(GetCaster(), RogueAssassination::FanOfKnivesEnergize, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_rog_fan_of_knives::HandleAfterHit);
+        AfterCast += SpellCastFn(spell_rog_fan_of_knives::HandleAfterCast);
+    }
+};
+
+// 1247227 - Crimson Tempest
+// Copies the longest Rupture and the longest Garrote among the enemies hit onto the EFFECT_1 of them that have the least of it left.
+class spell_rog_crimson_tempest : public SpellScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ RogueAssassination::Garrote, RogueAssassination::Rupture }) && ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
+    }
+
+    void HandleAfterHit()
+    {
+        if (Unit* target = GetHitUnit(); target && target != GetCaster() && target->IsAlive())
+            _targets.push_back(target);
+    }
+
+    void CopyBleed(uint32 spellId)
+    {
+        Unit* caster = GetCaster();
+        auto remaining = [spellId, rogue = caster->GetGUID()](Unit const* target)
+        {
+            Aura const* aura = target->GetAura(spellId, rogue);
+            return aura ? aura->GetDuration() : 0;
+        };
+        std::ranges::stable_sort(_targets, { }, remaining);
+        Aura const* source = _targets.back()->GetAura(spellId, caster->GetGUID());
+        if (!source)
+            return;
+        std::size_t const copies = std::min(_targets.size() - 1, std::size_t(GetEffectInfo(EFFECT_1).CalcValueAsInt(caster)));
+        for (std::size_t i = 0; i < copies; ++i)
+        {
+            Unit* target = _targets[i];
+            if (!target->IsAlive())
+                continue;
+            Aura* copy = target->GetAura(spellId, caster->GetGUID());
+            if (!copy)
+                copy = caster->AddAura(spellId, target);
+            if (!copy)
+                continue;
+            copy->SetMaxDuration(source->GetMaxDuration());
+            copy->SetDuration(source->GetDuration());
+            auto const* sourceBonus = source->GetScript<spell_rog_improved_garrote_damage>();
+            if (auto* copyBonus = copy->GetScript<spell_rog_improved_garrote_damage>(); sourceBonus && copyBonus)
+                copyBonus->SetBonus(sourceBonus->GetBonus());
+        }
+    }
+
+    void HandleAfterCast()
+    {
+        if (_targets.size() < 2)
+            return;
+        CopyBleed(RogueAssassination::Rupture);
+        CopyBleed(RogueAssassination::Garrote);
+        RogueAssassination::UpdateScentOfBlood(GetCaster());
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_rog_crimson_tempest::HandleAfterHit);
+        AfterCast += SpellCastFn(spell_rog_crimson_tempest::HandleAfterCast);
+    }
+
+    std::vector<Unit*> _targets;
+};
+
+// 385627 - Kingsbane
+// Implacable 1265387: 1265787 names the number of strikes and the time between them; each one applies the lethal poisons on the weapons.
+class spell_rog_kingsbane_strike : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        using namespace RogueAssassination;
+        return ValidateSpellInfo({ CausticSpatter, ImplacableStrikeNature, ImplacableStrikePhysical }) && ValidateSpellEffect({ { ImplacableStrikes, EFFECT_1 } });
+    }
+
+    void HandleHit()
+    {
+        if (Unit* target = GetHitUnit(); target && target != GetCaster())
+            RogueAssassination::SpatterCaustic(GetCaster(), target);
+    }
+
+    void HandleAfterHit()
+    {
+        using namespace RogueAssassination;
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!target || target == caster || !caster->HasAura(ImplacableStrikesTalent))
+            return;
+        caster->CastSpell(target, ImplacableStrikes, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+        SpellInfo const* strikes = sSpellMgr->AssertSpellInfo(ImplacableStrikes, DIFFICULTY_NONE);
+        int32 const count = strikes->GetEffect(EFFECT_0).CalcValueAsInt(caster);
+        for (int32 strike = 1; strike <= count; ++strike)
+            caster->m_Events.AddEventAtOffset([caster, victim = target->GetGUID()]()
+            {
+                Unit* target = ObjectAccessor::GetUnit(*caster, victim);
+                if (!caster->IsAlive() || !target || !target->IsAlive())
+                    return;
+                caster->CastSpell(target, ImplacableStrikeNature, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+                caster->CastSpell(target, ImplacableStrikePhysical, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+                ApplyWeaponPoisons(caster, target, true);
+            }, Milliseconds(strikes->GetEffect(EFFECT_1).ApplyAuraPeriod) * strike);
+    }
+
+    void Register() override
+    {
+        OnHit += SpellHitFn(spell_rog_kingsbane_strike::HandleHit);
+        AfterHit += SpellHitFn(spell_rog_kingsbane_strike::HandleAfterHit);
+    }
+};
+
+// 385627 - Kingsbane
+class spell_rog_kingsbane_aura : public AuraScript
+{
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        if (Unit* caster = GetCaster())
+            caster->RemoveAurasDueToSpell(RogueAssassination::KingsbaneRamp);
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_rog_kingsbane_aura::HandleRemove, EFFECT_3, SPELL_AURA_PERIODIC_DAMAGE, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// 2818 - Deadly Poison, 8680 - Wound Poison, 383414 - Amplifying Poison, 315585 - Instant Poison
+// An application on a target with the rogue's Kingsbane raises its damage (394095); one on a target with the rogue's Deathmark is applied
+// again. The class set 1296591 strikes a second time with Wound Poison.
+class spell_rog_lethal_poison_application : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ RogueAssassination::KingsbaneRamp });
+    }
+
+    void HandleAfterHit()
+    {
+        using namespace RogueAssassination;
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!target || target == caster)
+            return;
+        if (target->HasAura(Kingsbane, caster->GetGUID()))
+            caster->CastSpell(caster, KingsbaneRamp, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+        if (std::any_cast<UnrepeatedPoison>(&GetSpell()->m_customArg))
+            return;
+        int32 const again = (target->HasAura(Deathmark, caster->GetGUID()) ? 1 : 0)
+            + (GetSpellInfo()->Id == SPELL_ROGUE_WOUND_POISON_DEBUFF && caster->HasAura(PoisonSet) ? 1 : 0);
+        for (int32 i = 0; i < again && target->IsAlive(); ++i)
+            caster->CastSpell(target, GetSpellInfo()->Id, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetCustomArg(UnrepeatedPoison{}));
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_rog_lethal_poison_application::HandleAfterHit);
+    }
+};
+
+// 360194 - Deathmark
+// Its EFFECT_2 energy comes in equal parts with the ticks. Finish the Job 1249810 lasts as long as it does, Lingering Darkness 457273 follows it.
+class spell_rog_deathmark : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        using namespace RogueAssassination;
+        return ValidateSpellInfo({ FinishTheJob, LingeringDarkness }) && ValidateSpellEffect({ { spellInfo->Id, EFFECT_2 } });
+    }
+
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        using namespace RogueAssassination;
+        if (Unit* caster = GetCaster(); caster && caster->HasAura(FinishTheJobTalent))
+            caster->CastSpell(caster, FinishTheJob, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+    }
+
+    void HandlePeriodic(AuraEffect const* aurEff)
+    {
+        Unit* caster = GetCaster();
+        AuraEffect const* energy = GetEffect(EFFECT_2);
+        if (caster && energy && aurEff->GetTotalTicks())
+            caster->EnergizeBySpell(caster, GetSpellInfo(), energy->GetAmountAsInt() / int32(aurEff->GetTotalTicks()), POWER_ENERGY);
+    }
+
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        using namespace RogueAssassination;
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+        caster->RemoveAurasDueToSpell(FinishTheJob);
+        if (caster->IsAlive() && caster->HasAura(LingeringDarknessTalent))
+            caster->CastSpell(caster, LingeringDarkness, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_rog_deathmark::HandleApply, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE, AURA_EFFECT_HANDLE_REAL_OR_REAPPLY_MASK);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_rog_deathmark::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_rog_deathmark::HandleRemove, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// 113780 - Deadly Poison, 8680 - Wound Poison, 383414 - Amplifying Poison, 315585 - Instant Poison, 32645 - Envenom, 385627 - Kingsbane,
+// 255546 - Poison Bomb, 1265794 - Implacable, 457157 - Deathstalker's Mark, 457193 - Hunt Them Down, 1273061 - Mass Casualty
+// Lethal Dose 381640 and Zoldyck Recipe 381798
+class spell_rog_assassination_target_damage : public SpellScript
+{
+    void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit* victim, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        pctMod *= RogueAssassination::TargetFactor(GetCaster(), victim, GetSpellInfo()->Id);
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_rog_assassination_target_damage::CalculateDamage);
+    }
+};
+
+// 703 - Garrote, 1943 - Rupture, 2818 - Deadly Poison, 360194 - Deathmark, 385627 - Kingsbane
+// Lethal Dose 381640 and Zoldyck Recipe 381798
+class spell_rog_assassination_target_periodic_damage : public AuraScript
+{
+    void CalculateDamage(AuraEffect const* /*aurEff*/, Unit const* victim, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (Unit const* caster = GetCaster())
+            pctMod *= RogueAssassination::TargetFactor(caster, victim, GetId());
+    }
+
+    void Register() override
+    {
+        DoEffectCalcDamageAndHealing += AuraEffectCalcDamageFn(spell_rog_assassination_target_periodic_damage::CalculateDamage,
+            m_scriptSpellId == RogueAssassination::Kingsbane ? EFFECT_3 : EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE);
+    }
+};
+
+// 14190 - Seal Fate
+// The attacks that generate combo points; Mutilate's points belong to its cast and Fan of Knives' to their own spell, but their strikes count.
+class spell_rog_seal_fate : public AuraScript
+{
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        using namespace RogueAssassination;
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        if (!spellInfo || spellInfo->Id == 185565) // Poisoned Knife
+            return false;
+        return spellInfo->Id == MutilateMainHand || spellInfo->Id == MutilateOffHand || spellInfo->Id == FanOfKnives
+            || std::ranges::any_of(spellInfo->GetEffects(), [](SpellEffectInfo const& effect)
+            {
+                return effect.IsEffect(SPELL_EFFECT_ENERGIZE) && effect.MiscValue == POWER_COMBO_POINTS && effect.BasePoints > 0.0f;
+            });
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_rog_seal_fate::CheckProc);
+    }
+};
+
+// 421976 - Caustic Spatter
+// EFFECT_0 percent of the rogue's Nature damage on the target splashes to the enemies near it.
+class spell_rog_caustic_spatter : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ RogueAssassination::CausticSpatterDamage });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        using namespace RogueAssassination;
+        DamageInfo const* damageInfo = eventInfo.GetDamageInfo();
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        return damageInfo && spellInfo && damageInfo->GetDamage() && (damageInfo->GetSchoolMask() & SPELL_SCHOOL_MASK_NATURE)
+            && eventInfo.GetActor() && eventInfo.GetActor()->GetGUID() == GetCasterGUID()
+            && spellInfo->Id != CausticSpatterDamage && spellInfo->Id != SingularFocusDamage;
+    }
+
+    void HandleProc(AuraEffect* aurEff, ProcEventInfo& eventInfo)
+    {
+        if (int32 const splash = int32(CalculatePct(float(eventInfo.GetDamageInfo()->GetDamage()), float(aurEff->GetAmount()))); splash > 0)
+            eventInfo.GetActor()->CastSpell(GetTarget(), RogueAssassination::CausticSpatterDamage, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellBP0(splash));
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_rog_caustic_spatter::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_rog_caustic_spatter::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// 421979 - Caustic Spatter
+class spell_rog_caustic_spatter_damage : public SpellScript
+{
+    void FilterTargets(std::list<WorldObject*>& targets) const
+    {
+        targets.remove(GetExplTargetWorldObject());
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_rog_caustic_spatter_damage::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ENEMY);
+    }
+};
+
+// 2823 - Deadly Poison, 8679 - Wound Poison, 315584 - Instant Poison, 381664 - Amplifying Poison
+// 3408 - Crippling Poison, 5761 - Numbing Poison, 381637 - Atrophic Poison
+class spell_rog_weapon_poison : public SpellScript
+{
+    void HandleAfterCast()
+    {
+        RogueAssassination::TrimWeaponPoisons(GetCaster(), IsLethalPoison(GetSpellInfo()->Id), GetSpellInfo()->Id);
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_rog_weapon_poison::HandleAfterCast);
+    }
+};
+
+// 381801 - Dragon-Tempered Blades
+class spell_rog_dragon_tempered_blades : public AuraScript
+{
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        for (bool lethal : { true, false })
+            RogueAssassination::TrimWeaponPoisons(GetTarget(), lethal, 0);
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_rog_dragon_tempered_blades::HandleRemove, EFFECT_0, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// 32645 - Envenom, 1943 - Rupture, 408 - Kidney Shot
+// Deathstalker's Mark 457052: a finisher of EFFECT_1 or more combo points consumes an application on its target, none while Darkest Night
+// 457280 waits. Envenom with that many uses Darkest Night: a critical strike with EFFECT_1 percent damage that marks the target anew.
+class spell_rog_deathstalker_finisher : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        using namespace RogueAssassination;
+        return ValidateSpellInfo({ DeathstalkersMark, DeathstalkersMarkDamage, UnshakeableDrive, MassCasualty })
+            && ValidateSpellEffect({ { DarkestNight, EFFECT_3 }, { DeathstalkersMarkTalent, EFFECT_1 } });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(RogueAssassination::DeathstalkersMarkTalent);
+    }
+
+    void HandleBeforeCast()
+    {
+        using namespace RogueAssassination;
+        _spendsEnough = GetSpell()->GetPowerTypeCostAmount(POWER_COMBO_POINTS).value_or(0) >= int32(AuraAmount(GetCaster(), DeathstalkersMarkTalent, EFFECT_1));
+        _darkestNight = GetCaster()->HasAura(DarkestNight);
+    }
+
+    bool UsesDarkestNight() const { return _darkestNight && _spendsEnough && GetSpellInfo()->Id == RogueAssassination::Envenom; }
+
+    void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (UsesDarkestNight())
+            AddPct(pctMod, RogueAssassination::AuraAmount(GetCaster(), RogueAssassination::DarkestNight, EFFECT_1));
+    }
+
+    void CalculateCrit(Unit const* /*victim*/, float& critChance)
+    {
+        if (UsesDarkestNight())
+            critChance += RogueAssassination::AuraAmount(GetCaster(), RogueAssassination::DarkestNight, EFFECT_3);
+    }
+
+    void HandleAfterHit()
+    {
+        if (Unit* target = GetHitUnit(); target && target != GetCaster())
+            _target = target;
+    }
+
+    void HandleAfterCast()
+    {
+        using namespace RogueAssassination;
+        Unit* caster = GetCaster();
+        if (!_target || !_spendsEnough)
+            return;
+        if (UsesDarkestNight())
+        {
+            int32 const stacks = int32(AuraAmount(caster, DarkestNight, EFFECT_2));
+            caster->RemoveAurasDueToSpell(DarkestNight);
+            ApplyMarks(caster, _target, stacks);
+        }
+        else if (!_darkestNight)
+            ConsumeMark(caster, _target);
+    }
+
+    void Register() override
+    {
+        BeforeCast += SpellCastFn(spell_rog_deathstalker_finisher::HandleBeforeCast);
+        if (m_scriptSpellId == RogueAssassination::Envenom)
+        {
+            CalcDamage += SpellCalcDamageFn(spell_rog_deathstalker_finisher::CalculateDamage);
+            OnCalcCritChance += SpellOnCalcCritChanceFn(spell_rog_deathstalker_finisher::CalculateCrit);
+        }
+        AfterHit += SpellHitFn(spell_rog_deathstalker_finisher::HandleAfterHit);
+        AfterCast += SpellCastFn(spell_rog_deathstalker_finisher::HandleAfterCast);
+    }
+
+    Unit* _target = nullptr;
+    bool _spendsEnough = false;
+    bool _darkestNight = false;
+};
+
+// 457129 - Deathstalker's Mark
+class spell_rog_deathstalkers_mark : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ RogueAssassination::DarkestNight });
+    }
+
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        if (GetTargetApplication()->GetRemoveMode() == AURA_REMOVE_BY_DEATH)
+            if (Unit* caster = GetCaster())
+                RogueAssassination::GainDarkestNight(caster);
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_rog_deathstalkers_mark::HandleRemove, EFFECT_0, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// 1293340 - Mark for Death
+class spell_rog_mark_for_death : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ RogueAssassination::DeathstalkersMark });
+    }
+
+    SpellCastResult CheckMark()
+    {
+        Unit const* marked = RogueAssassination::MarkedEnemy(GetCaster());
+        return marked && marked != GetExplTargetUnit() ? SPELL_CAST_OK : SPELL_FAILED_BAD_TARGETS;
+    }
+
+    void HandleDummy(SpellEffIndex /*effIndex*/)
+    {
+        using namespace RogueAssassination;
+        Unit* caster = GetCaster();
+        Unit* marked = MarkedEnemy(caster);
+        if (!marked || marked == GetHitUnit())
+            return;
+        int32 const stacks = marked->GetAura(DeathstalkersMark, caster->GetGUID())->GetStackAmount();
+        marked->RemoveAurasDueToSpell(DeathstalkersMark, caster->GetGUID());
+        CastMark(caster, GetHitUnit(), stacks);
+    }
+
+    void Register() override
+    {
+        OnCheckCast += SpellCheckCastFn(spell_rog_mark_for_death::CheckMark);
+        OnEffectHitTarget += SpellEffectFn(spell_rog_mark_for_death::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
+// 1273061 - Mass Casualty
+// EFFECT_0 percent of the mark's damage on the other enemies with the rogue's Rupture.
+class spell_rog_mass_casualty : public SpellScript
+{
+    void FilterTargets(std::list<WorldObject*>& targets) const
+    {
+        ObjectGuid const* marked = std::any_cast<ObjectGuid>(&GetSpell()->m_customArg);
+        targets.remove_if([marked, rogue = GetCaster()->GetGUID()](WorldObject const* object)
+        {
+            Unit const* unit = object->ToUnit();
+            return !unit || (marked && unit->GetGUID() == *marked) || !unit->HasAura(RogueAssassination::Rupture, rogue);
+        });
+    }
+
+    void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        pctMod *= RogueAssassination::AuraAmount(GetCaster(), RogueAssassination::MassCasualtyTalent, EFFECT_0) / 100.0f;
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_rog_mass_casualty::FilterTargets, EFFECT_0, TARGET_UNIT_SRC_AREA_ENEMY);
+        CalcDamage += SpellCalcDamageFn(spell_rog_mass_casualty::CalculateDamage);
+    }
+};
+
+// 457054 - Hunt Them Down
+class spell_rog_hunt_them_down : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ RogueAssassination::HuntThemDownDamage });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        return eventInfo.GetActionTarget() && eventInfo.GetActionTarget()->HasAura(RogueAssassination::DeathstalkersMark, GetTarget()->GetGUID());
+    }
+
+    void HandleProc(AuraEffect* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        GetTarget()->CastSpell(eventInfo.GetActionTarget(), RogueAssassination::HuntThemDownDamage, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_rog_hunt_them_down::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_rog_hunt_them_down::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// 457055 - Singular Focus
+class spell_rog_singular_focus : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ RogueAssassination::SingularFocusDamage });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        using namespace RogueAssassination;
+        DamageInfo const* damageInfo = eventInfo.GetDamageInfo();
+        return damageInfo && damageInfo->GetDamage() && eventInfo.GetActionTarget() && eventInfo.GetActionTarget() != GetTarget()
+            && (!eventInfo.GetSpellInfo() || eventInfo.GetSpellInfo()->Id != SingularFocusDamage)
+            && !eventInfo.GetActionTarget()->HasAura(DeathstalkersMark, GetTarget()->GetGUID());
+    }
+
+    void HandleProc(AuraEffect* aurEff, ProcEventInfo& eventInfo)
+    {
+        using namespace RogueAssassination;
+        Unit* marked = MarkedEnemy(GetTarget());
+        if (!marked || !marked->IsAlive())
+            return;
+        if (int32 const damage = int32(CalculatePct(float(eventInfo.GetDamageInfo()->GetDamage()), float(aurEff->GetAmount()))); damage > 0)
+            GetTarget()->CastSpell(marked, SingularFocusDamage, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellBP0(damage));
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_rog_singular_focus::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_rog_singular_focus::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
 void AddSC_rogue_spell_scripts()
 {
+    RegisterSpellScript(spell_rog_garrote);
+    RegisterSpellScript(spell_rog_rupture_duration);
+    RegisterSpellScript(spell_rog_unshakeable_drive);
+    RegisterSpellScript(spell_rog_fan_of_knives);
+    RegisterSpellScript(spell_rog_crimson_tempest);
+    RegisterSpellScript(spell_rog_kingsbane_strike);
+    RegisterSpellScript(spell_rog_kingsbane_aura);
+    RegisterSpellScript(spell_rog_lethal_poison_application);
+    RegisterSpellScript(spell_rog_deathmark);
+    RegisterSpellScript(spell_rog_assassination_target_damage);
+    RegisterSpellScript(spell_rog_assassination_target_periodic_damage);
+    RegisterSpellScript(spell_rog_seal_fate);
+    RegisterSpellScript(spell_rog_caustic_spatter);
+    RegisterSpellScript(spell_rog_caustic_spatter_damage);
+    RegisterSpellScript(spell_rog_weapon_poison);
+    RegisterSpellScript(spell_rog_dragon_tempered_blades);
+    RegisterSpellScript(spell_rog_deathstalker_finisher);
+    RegisterSpellScript(spell_rog_deathstalkers_mark);
+    RegisterSpellScript(spell_rog_mark_for_death);
+    RegisterSpellScript(spell_rog_mass_casualty);
+    RegisterSpellScript(spell_rog_hunt_them_down);
+    RegisterSpellScript(spell_rog_singular_focus);
     RegisterSpellScript(spell_rog_shroud_of_concealment);
     RegisterSpellScript(spell_rog_danse_macabre);
     RegisterSpellScript(spell_rog_subtlety_generator);
