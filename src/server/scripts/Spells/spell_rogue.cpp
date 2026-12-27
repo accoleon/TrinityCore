@@ -3860,6 +3860,28 @@ class spell_rog_nimble_flurry : public AuraScript
     }
 };
 
+// 315585 - Instant Poison
+// Shadow Blades 121471 repeats the poison's hits.
+class spell_rog_instant_poison_damage : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ RogueSubtlety::ShadowBladesStrike });
+    }
+
+    void HandleAfterHit() const
+    {
+        Unit* target = GetHitUnit();
+        if (int32 const damage = GetHitDamage(); target && damage > 0)
+            RogueSubtlety::RepeatInShadowBlades(GetCaster(), target, GetSpellInfo(), damage);
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_rog_instant_poison_damage::HandleAfterHit);
+    }
+};
+
 // 121471 - Shadow Blades (the auto attacks and Goremaw's Bite's bleed; the abilities' hits come from their own scripts)
 // Cloud Cover 441429: its smoke cloud lasts 441587's duration and its Smokescreen EFFECT_1 ms more.
 class spell_rog_shadow_blades : public AuraScript
@@ -4171,6 +4193,7 @@ void AddSC_rogue_spell_scripts()
     RegisterSpellScript(spell_rog_nimble_flurry_copy);
     RegisterSpellScript(spell_rog_nimble_flurry);
     RegisterSpellScript(spell_rog_instant_poison);
+    RegisterSpellScript(spell_rog_instant_poison_damage);
     RegisterSpellScript(spell_rog_shadow_blades);
     RegisterSpellScript(spell_rog_shadow_techniques);
     RegisterSpellScript(spell_rog_lingering_shadow);

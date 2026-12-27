@@ -208,6 +208,14 @@ namespace
         return ev;
     }
 
+    /// Why an open use ends before its cast (\a why), with where its user and the puller stand.
+    void EmitGivenUp(Order const& order, Player const* user, Player const* puller, Run const& run, char const* why)
+    {
+        BoonRow("given_up", user, run).UInt("order_id", order.Id).UInt("spawn", order.Boon.SpawnId).Str("why", why).UInt("attackers", user->getAttackers().size())
+            .Real("yd", user->GetExactDist2d(order.Boon.X, order.Boon.Y)).Real("puller_yd", puller ? puller->GetExactDist2d(order.Boon.X, order.Boon.Y) : -1.0f)
+            .UInt("walk_ms", order.Boon.WalkMs).Emit();
+    }
+
     /// The living members of \a group on \a map.
     std::vector<Player*> LivingOn(Group* group, Map const* map)
     {
@@ -738,6 +746,7 @@ void BotBoonOrders::Plan(BotInstanceController& controller, InstanceMap* map)
             if (Player const* const user = ObjectAccessor::GetPlayer(map, open->Bot); user && BotDungeonPrepRules::PassingBoonEnds(open->Boon.Passing,
                 open->Boon.FiredMs != 0, !user->getAttackers().empty() || run.Chain.StandAtMs != 0, getMSTimeDiff(open->IssuedMs, now), open->Boon.WalkMs))
             {
+                EmitGivenUp(*open, user, puller, run, run.Chain.StandAtMs ? "stand" : !user->getAttackers().empty() ? "attacked" : "time");
                 board.SetState(*open, OrderState::Cancelled, Reason::WindowClosed, now);
                 run.Gates.BoonPassMissed = open->Boon.SpawnKey;
                 run.Gates.BoonRetryMs = now + BOON_RETRY_MS;
@@ -798,6 +807,7 @@ void BotBoonOrders::Plan(BotInstanceController& controller, InstanceMap* map)
                 && !BotDungeonPrepRules::FetchGoesOn(open->Boon.Fetch && !open->Boon.Passing, BotPullApproachOrders::DrawsGather(puller),
                     run.Chain.StandAtMs != 0, !user->getAttackers().empty()))
             {
+                EmitGivenUp(*open, user, puller, run, "way");
                 board.SetState(*open, OrderState::Cancelled, Reason::WindowClosed, now);
                 open = nullptr;
             }
@@ -805,6 +815,7 @@ void BotBoonOrders::Plan(BotInstanceController& controller, InstanceMap* map)
         if (open && !open->Boon.FiredMs && open->Boon.Fetch && !open->Boon.Passing)
             if (Player* const user = ObjectAccessor::GetPlayer(map, open->Bot); user && !WalkKeepsHealer(user, puller, spawn.X, spawn.Y))
             {
+                EmitGivenUp(*open, user, puller, run, "puller_out_of_reach");
                 board.SetState(*open, OrderState::Cancelled, Reason::WindowClosed, now);
                 open = nullptr;
             }
@@ -812,6 +823,7 @@ void BotBoonOrders::Plan(BotInstanceController& controller, InstanceMap* map)
         if (open && !open->Boon.FiredMs)
             if (Player* const user = ObjectAccessor::GetPlayer(map, open->Bot); user && LeavesFight(user, spawn.X, spawn.Y))
             {
+                EmitGivenUp(*open, user, puller, run, "leaves_fight");
                 board.SetState(*open, OrderState::Cancelled, Reason::WindowClosed, now);
                 run.Gates.BoonRetryMs = now + BOON_RETRY_MS;
                 open = nullptr;
@@ -821,6 +833,7 @@ void BotBoonOrders::Plan(BotInstanceController& controller, InstanceMap* map)
             if (Player* const user = ObjectAccessor::GetPlayer(map, open->Bot); user && open->Bot != run.Tank
                 && std::hypot(spawn.X - user->GetPositionX(), spawn.Y - user->GetPositionY()) > BOON_ARRIVE_YARDS && BotGateOrders::NeedsHealerAt(user, spawn.X, spawn.Y))
             {
+                EmitGivenUp(*open, user, puller, run, "harmed");
                 board.SetState(*open, OrderState::Cancelled, Reason::WindowClosed, now);
                 open = nullptr;
             }

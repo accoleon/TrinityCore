@@ -1,0 +1,60 @@
+['spec', 'ref dmg', 'ref cs', 'ref /cs', 'ours dmg/party', 'ours cs/party', 'ours /cs', 'ratio /cs', 'tgt/s ref', 'tgt/s ours', 'ref /s 7+ tgt', 'ours /s 7+ tgt', 'ratio 7+ tgt']
+['spell', 'ability', 'ref cpm', 'ref hit/c', 'ref %', 'ref dmg/hit', 'ref crit%', 'ref /cs', 'ours cpm', 'ours hit/c', 'ours %', 'ours dmg/hit', 'ours /cs', 'ratio', 'lost /cs', 'flag', 'ours crit%', 'ref plain hit', 'ours plain hit', 'plain ratio'] [319175, 'Black Powder', 25.281406127731298, 16.428571428571427, 14.36597413503967, 70602.95652173914, 51.30434782608696, 488734.12387889007, None, None, None, None, None, 0.0, 488734.12387889007, 'MISSING', None, 43979.357142857145, None, None]
+(37, 16.613, 56.5, [15.375, None, 3745266.2, None, None])
+(136, 16.933999999999997, 42.9, [9.75, None, 2681275.9375, None, None])
+(240, 16.795999999999992, 27.8, [5.4375, None, 3592815.0, None, None])
+(352, 16.845000000000027, 11.0, [1.0, None, None, None, None])
+(484, 16.459000000000003, 48.4, [13.6875, None, 3023619.0, None, None])
+(628, 16.946000000000026, 42.1, [18.75, None, 2631721.4375, None, None])
+(762, 16.712000000000103, 35.8, [9.0, None, 2239000.0, None, None])
+(852, 16.954000000000065, 26.4, [6.625, None, 1593228.4, None, None])
+(944, 16.957000000000107, 9.7, [1.6875, None, None, None, None])
+(1105, 16.620999999999867, 38.8, [7.75, None, 2585710.3333333335, None, None])
+(1206, 16.87799999999993, 6.2, [1.0, None, None, None, None])
+(1296, 16.86200000000008, 24.2, [5.4375, None, None, None, None])
+(1409, 16.94100000000003, 11.5, [1.0, None, None, None, None])
+windows 13 196 dmg/window 29.32991669230769 22.375153535714286
+  459497 Nimble Flurry                      ref     3854k  226.8h  0.00c | ours     2985k  204.9h  0.00c | 0.77 perhit 0.86
+  319175 Black Powder                       ref     3852k   53.6h  5.46c | ours     2742k   40.6h  4.37c | 0.71 perhit 0.94
+  279043 Shadow Blades                      ref     3724k  345.4h  0.00c | ours     2807k  240.1h  0.00c | 0.75 perhit 1.08
+ 1309309 Goremaw's Bite (Echo)              ref     2442k   33.2h  0.00c | ours     1740k   31.9h  0.00c | 0.71 perhit 0.74
+  282449 Secret Technique                   ref     2378k   15.3h  2.00c | ours     2051k   14.6h  0.00c | 0.86 perhit 0.90
+ 1269560 Secret Technique (Ancient Arts)    ref     2163k    7.8h  0.00c | ours     1579k    6.2h  0.00c | 0.73 perhit 0.92
+  386081 Lingering Shadow                   ref     1762k  104.1h  0.00c | ours     1202k   76.1h  0.00c | 0.68 perhit 0.93
+  319190 Black Powder (Shadowed Finishers)  ref     1677k   53.3h  0.00c | ours     1127k   39.3h  0.00c | 0.67 perhit 0.91
+  197835 Shuriken Storm                     ref     1573k   37.9h  3.77c | ours     1199k   32.1h  3.42c | 0.76 perhit 0.90
+ 1269565 Black Powder (Ancient Arts)        ref     1509k   22.4h  0.00c | ours     1417k   20.9h  0.00c | 0.94 perhit 1.01
+ 1264397 Lashe Macabre                      ref      667k    9.0h  0.00c | ours      546k    8.3h  0.00c | 0.82 perhit 0.89
+ 1269205 Eviscerate (Ancient Arts)          ref      619k    2.2h  0.00c | ours      400k    1.9h  0.00c | 0.65 perhit 0.74
+  280720 Secret Technique                   ref      469k    8.0h  0.00c | ours      364k    7.2h  0.00c | 0.78 perhit 0.87
+  196819 Eviscerate                         ref      347k    2.2h  2.23c | ours      223k    1.6h  1.61c | 0.64 perhit 0.87
+  426593 Goremaw's Bite                     ref      338k   20.2h  0.00c | ours      276k   18.6h  0.00c | 0.82 perhit 0.88
+  441144 Unseen Blade                       ref      262k    4.3h  0.00c | ours      274k    4.5h  0.00c | 1.05 perhit 1.01
+       0 Melee                              ref      239k   41.6h  0.00c | ours      215k   37.6h  0.00c | 0.90 perhit 1.00
+  462243 Eviscerate (Coup de Grace)         ref      230k    1.2h  0.00c | ours      172k    1.0h  0.00c | 0.75 perhit 0.83
+  185438 Shadowstrike                       ref      171k    1.5h  1.46c | ours      124k    1.3h  1.24c | 0.73 perhit 0.84
+  328082 Eviscerate (Shadowed Finishers)    ref      157k    2.2h  0.00c | ours       93k    1.6h  0.00c | 0.59 perhit 0.81
+ 1305374 Devour Morsel                      ref      149k    7.0h  0.00c | ours      140k    7.1h  0.00c | 0.94 perhit 0.93
+  462241 Eviscerate (Coup de Grace)         ref      125k    1.2h  0.00c | ours       87k    1.1h  0.00c | 0.69 perhit 0.73
+  462248 Eviscerate (Coup de Grace)         ref      110k    1.2h  0.00c | ours       73k    1.0h  0.00c | 0.66 perhit 0.76
+  462242 Eviscerate (Coup de Grace)         ref      107k    1.2h  0.00c | ours       91k    1.1h  0.00c | 0.85 perhit 0.90
+ 1310209 Void Eruption                      ref       76k   10.4h  0.00c | ours       82k   12.5h  0.00c | 1.08 perhit 0.90
+  315585 Instant Poison                     ref       74k   59.1h  0.00c | ours       57k   52.3h  0.00c | 0.77 perhit 0.86
+  426592 Goremaw's Bite                     ref       65k    0.5h  0.00c | ours       90k    0.7h  0.00c | 1.39 perhit 1.01
+  462247 Eviscerate (Coup de Grace)         ref       60k    1.2h  0.00c | ours       38k    1.1h  0.00c | 0.63 perhit 0.68
+  462244 Eviscerate (Coup de Grace)         ref       45k    1.2h  0.00c | ours       39k    1.1h  0.00c | 0.87 perhit 0.94
+ 1269336 Shadowstrike                       ref       38k    0.5h  0.00c | ours       32k    0.3h  0.00c | 0.86 perhit 1.27
+ 1305395 Breath of Corruption               ref       14k    0.5h  0.00c | ours       27k    0.9h  0.00c | 1.88 perhit 1.06
+ 1286970 Rune of Unleashed Fire             ref       14k    2.5h  0.00c | ours       15k    2.7h  0.00c | 1.06 perhit 0.98
+185313 1.5384615384615385 1.7908163265306123
+280719 1.0 1.0051020408163265
+319175 5.461538461538462 4.36734693877551
+197835 3.769230769230769 3.4183673469387754
+196819 2.230769230769231 1.6122448979591837
+441776 1.1538461538461537 1.1071428571428572
+185438 1.4615384615384615 1.239795918367347
+53 0.23076923076923078 0.24489795918367346
+426591 0.23076923076923078 0.5459183673469388
+1966 0.46153846153846156 0.7908163265306123
+36554 0.15384615384615385 0.04081632653061224
+1766 0.5384615384615384 0.49489795918367346

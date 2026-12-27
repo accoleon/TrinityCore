@@ -1,0 +1,43 @@
+===== zzu run 5
+Shadow Blades strikes and poison hits in {279043: 11323, 315585: 2408, 'blades': 28}
+Bladestorm {}
+boon ('pick', 24)
+boon ('use', 25)
+incense landed [(11000454, 1)]
+killed (21,)
+===== zai run 3
+Shadow Blades strikes and poison hits in {279043: 13752, 315585: 2401, 'blades': 28}
+Bladestorm {}
+boon ('given_up', 14)
+boon ('pick', 25)
+boon ('use', 31)
+  given_up 11000454 leaves_fight attackers 0 yd 11.0 tank yd 40.9
+  given_up 11000454 leaves_fight attackers 0 yd 8.0 tank yd 42.2
+  given_up 11000454 leaves_fight attackers 0 yd 14.6 tank yd 40.6
+  given_up 11000454 leaves_fight attackers 0 yd 9.4 tank yd 40.5
+  given_up 11000454 leaves_fight attackers 0 yd 8.6 tank yd 41.0
+  given_up 11000454 leaves_fight attackers 0 yd 11.9 tank yd 41.7
+  given_up 11000454 leaves_fight attackers 0 yd 7.5 tank yd 40.6
+  given_up 11000454 leaves_fight attackers 0 yd 10.7 tank yd 41.1
+  given_up 11000454 leaves_fight attackers 0 yd 9.2 tank yd 40.5
+  given_up 11000454 leaves_fight attackers 0 yd 8.6 tank yd 41.5
+  given_up 11000454 way attackers 0 yd 15.8 tank yd 36.1
+  given_up 11000612 way attackers 0 yd 17.6 tank yd 39.2
+  given_up 11000612 time attackers 0 yd 0 tank yd 28.6
+  given_up 11000612 time attackers 0 yd 0 tank yd 33.0
+incense landed [(11000454, 1), (11000612, 9)]
+killed (2,)
+zzu 14 {'Colossus Smash casts': 56, 'Bladestorm': 96, 'inside': 53, 'far': 27, 'first Bladestorm s sum': 369, 'next within 15 s': 16} damage per party M mean 117.5 sd 4.1
+zai 14 {'Colossus Smash casts': 55, 'Bladestorm': 88, 'inside': 53, 'far': 25, 'first Bladestorm s sum': 381, 'next within 15 s': 10} damage per party M mean 112.7 sd 6.9
+50622 M per key 22.44 21.51 hits 683 650
+446005 M per key 22.33 21.44 hits 304 295
+260798 M per key 7.68 7.03 hits 59 55
+315961 M per key 9.61 9.03 hits 339 319
+1269383 M per key 5.08 4.65 hits 26 24
+845 M per key 12.83 12.46 hits 319 316
+12294 M per key 3.72 3.4 hits 37 34
+7384 M per key 4.93 4.7 hits 46 46
+1300660 M per key 4.4 4.21 hits 309 300
+445579 M per key 4.02 4.18 hits 45 45
+262115 M per key 2.65 2.49 hits 419 406
+1310209 M per key 1.27 1.14 hits 180 158
