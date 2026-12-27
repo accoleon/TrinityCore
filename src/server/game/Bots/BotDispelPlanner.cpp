@@ -555,6 +555,19 @@ namespace BotDispelPlan
             return cures <= others.size();
         }
 
+        /// Whether \a need is a bleed that the healer heals: its bearer stands well, no other member bears a bleed as heavy, and another member that
+        /// can act heals it from where it stands.
+        bool HealersBleed(Need const& need, std::vector<Need*> const& needs, Snapshot const& snapshot, Config const& config)
+        {
+            if (need.Type != TYPE_BLEED || need.HitRisk >= 1.0f || need.LeftPct + need.LossPct <= config.HealersBleedPct)
+                return false;
+            if (std::ranges::any_of(needs, [&](Need const* other)
+                { return other->Party == need.Party && other->Type == TYPE_BLEED && other->Bearer != need.Bearer && WorthOwnCure(*other, config); }))
+                return false;
+            return std::ranges::any_of(snapshot.Agents, [&](Agent const& agent)
+                { return agent.Healer && agent.Party == need.Party && agent.Alive && agent.CanAct && agent.Bot != need.Bearer && DistanceTo(agent, need.Bearer) >= 0.0f; });
+        }
+
         bool LeftToSelf(Need const& need, uint32 now, Config const& config)
         {
             return need.SelfCure && Diff(now, need.SinceMs) < int64(config.SelfCureMs);
@@ -790,7 +803,7 @@ namespace BotDispelPlan
                 }
 
             // The bearer's own long cooldown, when no healer's cure is left for this need.
-            if (Agent const* const self = snapshot.FindAgent(need->Bearer); self && self->Alive && !need->OpenMs && WorthOwnCure(*need, config)
+            if (Agent const* const self = snapshot.FindAgent(need->Bearer); self && self->Alive && !need->OpenMs && WorthOwnCure(*need, config) && !HealersBleed(*need, ordered, snapshot, config)
                 && std::find(failed.begin(), failed.end(), self->Bot) == failed.end() && std::find(busy.begin(), busy.end(), self->Bot) == busy.end())
                 if (Dispeller const* const own = OwnCureFor(*self, need->Type); own && OwnCureNow(*need, ordered, snapshot, lane, config, busy, planned, failed))
                 {

@@ -74,6 +74,8 @@ namespace BotBlowHeal
     /// Whether the \a certain damage kills a member within `NearMs`, with the healing under way among the beats and \a next, the healer's next
     /// heal on it, counted. \a certain and \a next in one time order are not needed.
     TC_GAME_API bool DiesSoon(float health, float max, float absorb, std::vector<Beat> certain, std::optional<Beat> next, Config const& config);
+    /// The same with the ms until that death; nothing when the member lives that long.
+    TC_GAME_API std::optional<uint32> DiesInMs(float health, float max, float absorb, std::vector<Beat> certain, std::optional<Beat> next, Config const& config);
 
     /// The part of a heal of \a amount that a member at \a health of \a max takes in when it lands after \a castMs, with damage of
     /// \a perSec running until then.
@@ -88,6 +90,11 @@ namespace BotBlowHeal
 
     /// Which of the members are healed first, by the ms until their blows \a landMs: the first one's and those together with it.
     TC_GAME_API std::vector<bool> FirstOf(std::vector<uint32> const& landMs, Config const& config);
+
+    struct Heal;
+    /// Leaves in \a shorts the members that fall before the healer's heal after the next one lands, in \a afterNextMs: the others have that one. Unchanged when
+    /// none of them falls so soon, or none that does is helped by one of \a heals in time.
+    TC_GAME_API void KeepUrgent(std::vector<float>& shorts, std::vector<uint32> const& landMs, std::vector<Heal> const& heals, uint32 afterNextMs, Config const& config);
 
     struct Standing
     {
@@ -163,13 +170,21 @@ namespace BotBlowHeal
         bool Self = false;
         bool Threatened = false;        // of the tank: its loss ahead outruns its healing
         bool LivesFull = false;         // it lives through the same hits at full health
+        bool Saved = false;             // the healer's next heal, cast on it, keeps it alive
+        bool Answers = false;           // it has a defensive of its own ready that takes something off the hits
+        uint32 DeadMs = 0;              // until it is dead (0: at any moment)
     };
     /// The member that takes a heal to full now: one that dies without it, with this much of its health or less, so that most of the heal goes in. The
-    /// tank before the others, then the healer itself, then the lowest. While the tank is threatened only it and the healer itself take the heal. Nothing when all live.
+    /// tank before the others, then those the healer's next heal does not save: the healer itself, then the first to die. While the tank is threatened only
+    /// it and the healer itself take the heal. Nothing when all live.
     constexpr float FULL_HEAL_PCT = 50.0f;
-    /// A member other than the tank at this much of its health or less that known hits kill within `NearMs` takes it too, when it lives through them at
-    /// full health (`Falling::LivesFull`): after the hits there is nobody left to heal.
+    /// A member other than the tank at this much of its health or less takes it too when known hits kill it within `LAST_MOMENT_MS`, it lives through them
+    /// at full health (`Falling::LivesFull`), the healer's next heal does not save it, and nobody else dies or stands at `FALLS_PCT` or less. Until
+    /// that moment it may walk out of the hits, be healed or press what it has.
     constexpr float BLOW_HEAL_PCT = 80.0f;
+    constexpr uint32 LAST_MOMENT_MS = 600;
+    /// A member with an answer of its own ready (`Falling::Answers`) has it pressed until this long before its death.
+    constexpr uint32 OWN_ANSWER_MS = 300;
     /// Whether the healer's own immunity goes before the heal to full it would cast on itself (\a onItself): it is \a ready, and the heal
     /// \a bars it. The immunity ends the loss, the healer heals itself behind it, and the heal is left for another member. Not for a tank,
     /// whose creatures would go for the party.

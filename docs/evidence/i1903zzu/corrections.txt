@@ -1,0 +1,149 @@
+Lay on Hands (Combat.rotation.full_heal, what = cast; the presses before the key's start are in the counts)
+set        casts  above half health  another member died within 7 s
+i1903zzo   50     0                  0
+i1903zzp   68     18                 1
+i1903zzr   58     12                 2
+i1903zzu   59     0                  0
+The branch above half health never fired: the wave shows what its absence does, not that its last-moment condition picks well.
+
+Casts after the key's start (dead_in_ms: 0 = at any moment). Nobody died in any key, so nobody within a cooldown; ae 728.2 is the near one (deaths.txt).
+key  s  target  hp  dead_in_ms  saved  answers
+aa  160.3  Flarnisarkaa  24.0  1880  0  0
+aa  527.4  Dorkiasaa  44.0  1988  0  0
+ab  46.9  Dorkiasab  46.0  1458  0  1
+ab  622.3  Dorkiasab  39.0  550  0  0
+ab  737.9  Dorkiasab  9.0  1994  0  0
+ab  1372.2  Dorkiasab  38.0  1884  0  0
+ab  1598.5  Dorkiasab  30.0  8  0  0
+ac  577.9  Dorkiasac  25.0  0  0  0
+ac  716.6  Dorkiasac  48.0  1990  0  0
+ac  1306.7  Brouvleltrac  22.0  0  0  0
+ad  74.7  Dorkiasad  26.0  0  0  0
+ad  541.0  Dorkiasad  48.0  1599  0  0
+ad  691.4  Dorkiasad  30.0  0  0  0
+ad  871.0  Brouvleltrad  44.0  1710  0  0
+ad  1610.4  Flarnisarkad  15.0  0  0  0
+ae  82.2  Dorkiasae  30.0  0  0  0
+ae  728.2  Dorkiasae  50.0  1952  0  0
+ae  932.4  Brouvleltrae  50.0  1996  0  0
+ae  1538.3  Gloushorniae  27.0  0  0  0
+ae  1703.9  Flarnisarkae  28.0  0  0  0
+af  132.4  Dorkiasaf  36.0  1990  0  1
+af  516.7  Dorkiasaf  43.0  1979  0  1
+af  642.1  Dorkiasaf  32.0  1994  0  1
+af  920.0  Flarnisarkaf  11.0  0  0  0
+af  1282.9  Gloushorniaf  41.0  904  0  0
+ag  394.6  Gloushorniag  38.0  8  0  0
+ag  544.4  Dorkiasag  19.0  0  0  1
+ah  70.9  Dorkiasah  28.0  1068  0  0
+ah  567.7  Gloushorniah  29.0  0  0  0
+ah  719.0  Dorkiasah  18.0  0  0  0
+ah  1568.8  Dorkiasah  38.0  8  0  0
+ai  72.8  Dorkiasai  48.0  1772  0  0
+ai  352.6  Gloushorniai  28.0  0  0  0
+ai  475.3  Brouvleltrai  30.0  1995  0  0
+ai  686.3  Dorkiasai  48.0  1275  0  1
+ai  895.7  Gloushorniai  42.0  1964  0  0
+ai  1328.2  Brouvleltrai  47.0  1675  0  0
+aj  35.3  Dorkiasaj  34.0  1974  0  0
+aj  140.1  Dorkiasaj  39.0  1646  0  0
+aj  573.1  Dorkiasaj  21.0  0  0  0
+aj  708.9  Dorkiasaj  41.0  1728  0  0
+aj  1461.9  Dorkiasaj  32.0  1972  0  1
+aj  1600.1  Gloushorniaj  15.0  11  0  0
+ak  396.3  Gloushorniak  21.0  0  0  0
+ak  618.6  Dorkiasak  48.0  1994  1  1
+ak  753.7  Dorkiasak  30.0  1940  0  1
+al  71.8  Dorkiasal  33.0  447  0  0
+al  188.9  Gloushornial  41.0  183  0  0
+al  582.1  Dorkiasal  43.0  1996  0  0
+al  715.2  Dorkiasal  36.0  1998  0  1
+al  1652.0  Dorkiasal  25.0  0  0  0
+am  492.8  Gloushorniam  20.0  3  0  1
+am  646.2  Dorkiasam  20.0  0  0  0
+am  1706.6  Seichelnimam  38.0  44  0  0
+an  68.7  Dorkiasan  39.0  1770  0  0
+an  588.4  Dorkiasan  34.0  1769  0  0
+an  707.7  Dorkiasan  39.0  1740  0  0
+an  821.3  Flarnisarkan  19.0  999  0  0
+an  928.4  Flarnisarkan  30.0  910  0  0
+
+The next heal: blow_heal casts of the healer on itself, with another non-tank 20 points lower and at 50 % or less
+i1903zzg 15 of 626, zzk 16 of 610, zzm 32 of 643, zzo 42 of 559, zzp 44 of 723, zzr 19 of 604, zzu 23 of 584
+Not lower than in i1903zzr: the count does not show the correction. No event of its own marks where it changed the choice.
+
+Glacial Tomb: seconds to freedom
+set       holds  mean  >3 s  >5 s  >8 s  Pulverize inside  died inside
+i1903zzo   526   2.08   140   25   2   0   1
+i1903zzr   565   2.34   192   37   3   2   1
+i1903zzu   551   2.22   174   26   4   0   0
+
+By specialization and by what: holds, mean s, longest s
+-- i1903zzo
+65|Blessing of Freedom|4|0.73|1.0
+65|Blessing of Freedom both|64|0.7|4.2
+65|broken|46|3.08|5.6
+71|Bladestorm|33|0.8|1.8
+71|Charge|2|0.08|0.1
+71|broken|52|2.59|5.5
+250|Blessing of Freedom by 65|55|0.67|4.2
+250|broken|50|2.23|5.7
+261|Blessing of Freedom by 65|9|0.86|1.4
+261|Cloak of Shadows|15|0.14|1.0
+261|Vanish|4|0.33|1.0
+261|broken|77|3.2|8.1
+261|died|1|6.52|6.5
+262|Blessing of Freedom by 65|3|3.25|9.2
+262|Spirit Walk|25|1.4|4.2
+262|broken|86|3.35|6.8
+-- i1903zzr
+65|Blessing of Freedom both|68|0.82|5.3
+65|Divine Shield|1|1.46|1.5
+65|broken|50|3.52|7.4
+71|Bladestorm|32|0.98|3.8
+71|Blessing of Freedom by 65|5|1.23|2.2
+71|Charge|1|0.12|0.1
+71|broken|58|2.97|6.3
+250|Blessing of Freedom by 65|58|0.68|1.9
+250|broken|54|2.5|5.8
+261|Blessing of Freedom by 65|5|0.48|1.1
+261|Cloak of Shadows|10|0.09|0.1
+261|Vanish|6|0.06|0.1
+261|broken|95|3.23|6.6
+261|died|1|10.0|10.0
+262|Blessing of Freedom by 65|9|4.68|11.8
+262|Spirit Walk|29|1.29|6.3
+262|broken|83|3.64|13.0
+-- i1903zzu
+65|Blessing of Freedom|3|0.79|1.1
+65|Blessing of Freedom both|62|0.76|7.7
+65|broken|51|3.57|10.9
+71|Bladestorm|31|1.07|2.8
+71|Blessing of Freedom by 65|3|1.35|2.3
+71|Charge|1|2.98|3.0
+71|broken|59|2.91|4.6
+250|Blessing of Freedom by 65|53|0.74|7.7
+250|broken|54|2.26|4.8
+261|Blessing of Freedom by 65|7|0.63|1.2
+261|Cloak of Shadows|16|1.67|13.7
+261|Vanish|3|0.08|0.1
+261|broken|89|3.36|9.0
+262|Blessing of Freedom by 65|5|2.5|5.8
+262|Spirit Walk|45|0.55|4.2
+262|broken|69|3.62|9.8
+Log side: a tomb lives 4.2 s (3.1 to 5.6) in the stored logs, 26.1 tombs a key; ours in i1903zzr 3.0 s (2.2 to 3.8), 38.4 a key.
+In 30 logged waves: Cloak of Shadows 2 of 22 Rogue holds, Vanish 1, Bladestorm 10 of 19 Warriors, Spirit Walk 3, Divine Shield 1 of 6.
+
+Tombs over 8 s in i1903zzu
+ak 916.2 Rogue 13.7 s  freed by Cloak of Shadows once held_ms 13566; the Shaman's casts on the tomb were refused with result 158
+ah 929.4 healer 10.9 s the other four were free by 934.2; Warrior and Rogue dropped tombs or creatures as "out of the reach of the chained pull's
+                       wait point" (934.20, 937.7) and only the Shaman struck the last tomb. Divine Shield was ready: it is Cost::Life, which LASTING_MS does not reach
+aa 894.4 Shaman 9.8 s, af 912.0 Rogue 9.0 s: broken, nothing of their own ready in the wave's list
+
+Stoneform 20594 on Razor Dive 1238439, members other than the tank
+set       presses  before 125 s  of them alone  dives 125-215 s  met by a press in the 120 s before  bearer below 25 % within 10 s
+i1903zzo  106      51            20             89               76                                  2
+i1903zzp  109      52            17             93               72                                  4
+i1903zzr  101      51            23             86               72                                  4
+i1903zzu  95       47            9              88               65                                  0
+The logged Dwarfs do not press it in the key.

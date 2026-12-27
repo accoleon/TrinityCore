@@ -76,7 +76,7 @@ namespace BotRootBreak
     {
         Free,       // it has no better use
         Damage,     // a damage cooldown that also ends the root: it is worth as much here as anywhere
-        Immunity,   // an immunity with other uses: for a wave that leaves the damage dealers more prisons than they break, and as the strike comes
+        Immunity,   // an immunity with other uses: at once before a strike this wave does not outlast, otherwise only for a prison that lasts
         Life,       // what saves its caster from the worst hit: only as the strike comes and nothing else ends the prison
         Moves,      // it also throws its caster across the ground: only out of a strike
         Form        // a change of form: not for a tank, whose form is its armor
@@ -110,6 +110,7 @@ namespace BotRootBreak
         float HealthPct = 100.0f;
         float PrisonPct = 100.0f;   // what is left of the prison's health
         uint32 LeaveMs = 0;         // InStrike: its walk out of the strike
+        uint32 HeldMs = 0;          // how long its prison stands
     };
 
     /// A member a spell for others does not reach from where its caster stands, and the caster's walk to where it does.
@@ -153,21 +154,20 @@ namespace BotRootBreak
 
     /// A prison with less left is broken before a cast at it has gone out.
     constexpr float NEARLY_BROKEN_PCT = 20.0f;
-    /// The prisons the damage dealers break before the jailer's strike lands.
-    constexpr uint32 DEALERS_BREAK = 2;
     /// The strike is this near when a member spends what saves its life on it.
     constexpr int32 LIFE_MS = 4500;
     /// The last moment a cast still brings \a member out of the jailer's strike: the cast and the walk.
     inline int32 LastCastMs(Prisoner const& member) { return int32(member.LeaveMs + BotTurn::LengthMs()); }
-    /// An immunity waits for the member's last step before that: until then the party breaks most of the prisons, and what it did not break by then
-    /// holds its member as the strike lands.
-    inline int32 ImmunityMs(Prisoner const& member) { return int32(member.LeaveMs + LastStepMs()); }
+    /// A tank's cast that moves it waits for its last step before that: until then the party breaks most of the prisons.
+    inline int32 TankMovesMs(Prisoner const& member) { return int32(member.LeaveMs + LastStepMs()); }
     /// A cast that is away this long misses the prisons that come meanwhile: it waits for a strike its caster would not leave otherwise.
     constexpr uint32 LONG_RECOVERY_MS = 45000;
     /// The longest walk to a prisoner outside its shelter that no strike threatens.
     constexpr uint32 EXPOSED_WALK_MS = 3000;
     /// A strike this near finds the prison still standing when nobody ends it.
     constexpr int32 CLEAR_MS = 10000;
+    /// A prison that stands this long is one the party does not get to: its member ends it itself.
+    constexpr uint32 LASTING_MS = 4000;
     /// Whether the jailer's strike catches \a member where it is held unless its prison ends within \a leadMs. A tank it stuns
     /// avoids no swing of its pack and presses nothing.
     constexpr bool Caught(Prisoner const& member, int32 strikeMs, int32 leadMs)
@@ -177,13 +177,13 @@ namespace BotRootBreak
 
     /// Below this health a member ends its prison itself.
     constexpr float LOW_HEALTH_PCT = 50.0f;
-    /// Whether a member's own cast that costs nothing ends its prison now. One with a long recovery waits as what saves a life does: the party breaks most prisons,
-    /// and a prison without a strike costs its member little. It does not wait outside the member's shelter, at low health, or away from the party: there nobody
-    /// breaks the prison or heals the member, and its damage alone kills.
+    /// Whether a member's own cast that costs nothing ends its prison now. One with a long recovery waits for a prison the jailer's strike follows (`CLEAR_MS`): the party
+    /// breaks most of the others, and a prison without a strike costs its member little. It does not wait outside the member's shelter, at low health, or away from the party: there nobody
+    /// breaks the prison or heals the member, and its damage alone kills. Nor for a prison the party has not broken by `LASTING_MS`.
     constexpr bool SpendsOwn(uint32 recoveryMs, Prisoner const& member, int32 strikeMs)
     {
         return recoveryMs < LONG_RECOVERY_MS || !member.Held || member.Exposed || member.Alone || member.HealthPct <= LOW_HEALTH_PCT
-            || Caught(member, strikeMs, LIFE_MS);
+            || member.HeldMs >= LASTING_MS || Caught(member, strikeMs, CLEAR_MS);
     }
 
     /// Whether the caster of a freeing spell walks \a walkMs to \a member, which the spell does not reach: the member is freed in time to leave the jailer's strike,
@@ -198,7 +198,7 @@ namespace BotRootBreak
     }
 
     /// The casts that answer the prisons now, one for each caster and each prisoner at most. First the one that frees two, then every prisoner's own
-    /// cooldown, then the ones for others, then the immunities while more prisons are left than the damage dealers break or the strike is about to land on their caster. One kept for later frees nobody. \a strikeMs: until the
+    /// cooldown, then the ones for others, then the immunities (`Cost::Immunity`). One kept for later frees nobody. \a strikeMs: until the
     /// jailer's next strike lands (-1: not known). A cast for others goes to a prisoner its caster has to walk to (`WalksTo`) when that one needs it more
     /// than every member in reach. A member held by slows is answered after the prisoners and by what costs little: no immunity.
     inline std::vector<Answer> Answers(std::vector<Prisoner> members, std::vector<Release> const& releases, int32 strikeMs)
@@ -291,15 +291,9 @@ namespace BotRootBreak
         own(Cost::Moves, [&](Prisoner const& member)
         {
             // A tank strikes nothing meanwhile: only when nobody else frees it in time.
-            return member.Tank ? Caught(member, strikeMs, ImmunityMs(member)) : member.Held ? member.InStrike : member.Walks;
+            return member.Tank ? Caught(member, strikeMs, TankMovesMs(member)) : member.Held ? member.InStrike : member.Walks;
         });
-        own(Cost::Immunity, [&](Prisoner const& member)
-        {
-            uint32 left = 0;
-            for (Prisoner const& other : members)
-                left += other.Held && !other.Freed && other.PrisonPct > NEARLY_BROKEN_PCT ? 1 : 0;
-            return member.Held && (left > DEALERS_BREAK || Caught(member, strikeMs, ImmunityMs(member)));
-        });
+        own(Cost::Immunity, [&](Prisoner const& member) { return member.Held && (member.HeldMs >= LASTING_MS || Caught(member, strikeMs, CLEAR_MS)); });
         // A tank under an immunity loses its pack to the others.
         own(Cost::Life, [&](Prisoner const& member) { return !member.Tank && Caught(member, strikeMs, LIFE_MS); });
         return out;

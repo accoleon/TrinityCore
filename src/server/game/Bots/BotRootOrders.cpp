@@ -297,8 +297,11 @@ void BotRootOrders::Plan(BotInstanceController& controller, Map* map)
             prisoner.Attacked = !member->getAttackers().empty();
             if (!prisoner.Held && prisoner.Slowed)
                 prisoner.Freed = EndsSoon(controller, member);
+            if (!prisoner.Held)
+                party.HeldSinceMs.erase(member->GetGUID());
             if (prisoner.Held)
             {
+                prisoner.HeldMs = getMSTimeDiff(party.HeldSinceMs.try_emplace(member->GetGUID(), now).first->second, now);
                 prisoner.PrisonPct = PrisonPct(member);
                 prisoner.Freed = EndsSoon(controller, member);
                 prisoner.HealthPct = member->GetHealthPct();
@@ -389,6 +392,7 @@ void BotRootOrders::Plan(BotInstanceController& controller, Map* map)
             BotEvent("Group", "controller", "root_order").Bot(caster).By("framework").UInt("spell", answer.Spell).Str("name", NameOf(answer.Spell))
                 .Str("target", target->GetName()).Bool("both", answer.Both).UInt("after_ms", getMSTimeDiff(party.SinceMs, now)).Int("strike_ms", strikeMs)
                 .Bool("in_strike", prisoners[answer.Target].InStrike).Bool("slowed", prisoners[answer.Target].Slowed).Real("prison_pct", prisoners[answer.Target].PrisonPct)
+                .UInt("held_ms", prisoners[answer.Target].HeldMs)
                 .UInt("instance_id", map->GetInstanceId()).Emit();
         }
         // The caster holds its place on the prisoner's side until its cast is out.

@@ -92,11 +92,32 @@ namespace BotBlowHeal
 
     bool DiesSoon(float health, float max, float absorb, std::vector<Beat> certain, std::optional<Beat> next, Config const& config)
     {
+        return DiesInMs(health, max, absorb, std::move(certain), next, config).has_value();
+    }
+
+    std::optional<uint32> DiesInMs(float health, float max, float absorb, std::vector<Beat> certain, std::optional<Beat> next, Config const& config)
+    {
         if (next)
             certain.push_back({ next->Ms, -next->Amount });
         std::stable_sort(certain.begin(), certain.end(), [](Beat const& a, Beat const& b) { return a.Ms < b.Ms; });
         std::optional<std::size_t> const last = DrainedBy(health, max, absorb, certain, config);
-        return last && certain[*last].Ms <= config.NearMs;
+        return last && certain[*last].Ms <= config.NearMs ? std::optional<uint32>(certain[*last].Ms) : std::nullopt;
+    }
+
+    void KeepUrgent(std::vector<float>& shorts, std::vector<uint32> const& landMs, std::vector<Heal> const& heals, uint32 afterNextMs, Config const& config)
+    {
+        std::vector<float> urgent = shorts;
+        bool any = false;
+        for (std::size_t i = 0; i < shorts.size(); ++i)
+        {
+            if (shorts[i] > 0.0f && landMs[i] <= afterNextMs)
+                any = any || std::ranges::any_of(heals, [&](Heal const& heal)
+                    { return heal.Target == i && heal.Amounts[i] > 0.0f && heal.CastMs + config.LandSlackMs <= landMs[i]; });
+            else
+                urgent[i] = 0.0f;
+        }
+        if (any)
+            shorts = std::move(urgent);
     }
 
     bool KeepsForStrike(uint32 strikeInMs, uint32 chargesLeft, uint32 backInMs, uint32 recoveryMs, Config const& config)
@@ -139,7 +160,8 @@ namespace BotBlowHeal
             }
             if (given <= 0.0f || (heal.Kept && !saved))
                 continue;
-            given = std::max(given, float(heal.Target == self ? 2 : 1) * heal.Restores);
+            if (heal.Target < shorts.size() && shorts[heal.Target] > 0.0f)
+                given = std::max(given, float(heal.Target == self ? 2 : 1) * heal.Restores);
             std::tuple<uint32, bool, float> const worth = { saved, !heal.Kept, given / float(std::max(heal.CastMs, config.GcdMs)) };
             if (!best || worth > bestWorth)
             {
@@ -178,9 +200,18 @@ namespace BotBlowHeal
         for (std::size_t i = 0; i < members.size(); ++i)
         {
             Falling const& one = members[i];
-            if (!one.Dies || one.HealthPct > (one.LivesFull ? BLOW_HEAL_PCT : FULL_HEAL_PCT) || (threatened && !one.Tank && !one.Self))
+            if (!one.Dies || (threatened && !one.Tank && !one.Self) || (one.Answers && !one.Tank && one.DeadMs > OWN_ANSWER_MS))
                 continue;
-            if (!best || std::make_tuple(!one.Tank, !one.Self, one.HealthPct) < std::make_tuple(!members[*best].Tank, !members[*best].Self, members[*best].HealthPct))
+            if (one.HealthPct > FULL_HEAL_PCT)
+            {
+                bool othersFall = false;
+                for (std::size_t k = 0; k < members.size(); ++k)
+                    othersFall = othersFall || (k != i && (members[k].Dies || members[k].HealthPct <= FALLS_PCT));
+                if (!one.LivesFull || one.Saved || one.HealthPct > BLOW_HEAL_PCT || one.DeadMs > LAST_MOMENT_MS || othersFall)
+                    continue;
+            }
+            auto const order = [](Falling const& member) { return std::make_tuple(!member.Tank, member.Saved, !member.Self || member.Saved, member.DeadMs, member.HealthPct); };
+            if (!best || order(one) < order(members[*best]))
                 best = i;
         }
         return best;

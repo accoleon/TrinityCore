@@ -48,7 +48,8 @@
 /// A cure that reaches nobody but its caster (`Dispeller::OwnOnly`: Stoneform) has a cooldown of minutes: its bearer is ordered to it for a need
 /// that is worth it (`WorthOwnCure`) when no healer's cure is left for that need: none covers the type (a bleed), none is ready within
 /// `OwnCureWaitMs`, or as many other bearers with such a need and no own cure wait for the ones that are. So the healers' cures go to the
-/// bearers that cannot help themselves, and a light aura never takes the own cure.
+/// bearers that cannot help themselves, and a light aura never takes the own cure. A bleed on one member alone is healed until its bearer has
+/// `HealersBleedPct` of its health left: the own cure is kept for one that comes with other damage.
 ///
 /// The needs are served by the auras whose own ticks kill the bearer unless it is healed, then by stacks that lower maximum health (`EXPOSED_STACKS` more on an exposed bearer, which also goes first of the single ones; of two alike the one that carries the pack), then the bearers whose auras' own damage takes `HeavyLossPct` or more
 /// until they end, the one with the least health left once a cure spent on another is back (`Need::UnservedPct`) first, then by age. An order
@@ -253,6 +254,7 @@ namespace BotDispelPlan
         uint32 SelfCureMs = 600;        // ... and how long it has for it; within `GraceMs`, so the rows' own walk waits too
         uint32 LandMs = 700;            // an order's expected time from the plan to the aura's end
         uint32 LateMs = 1000;           // an order that has not removed the aura this long after it was issued is late
+        float HealersBleedPct = 60.0f;  // a bleed on one member alone is the healer's to heal while its bearer has more health than this
         uint32 OwnCureWaitMs = 1000;    // a healer's cure back within this is waited for before the bearer spends its own
         /// While a burst of throws lands, a healer's global cooldown gives a member about this much, % of its maximum health: an aura that takes
         /// less until the burst is over is cured after it.

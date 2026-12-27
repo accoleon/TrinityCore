@@ -91,6 +91,9 @@ namespace
     constexpr uint32 LONGEST_HEAL_RECOVERY_MS = 60000;
     // How long a look at the strikes ahead holds.
     constexpr uint32 STRIKE_LOOK_MS = 250;
+    // The global cooldown of a heal without haste, and the shortest one haste leaves.
+    constexpr float WHOLE_GCD_MS = 1500.0f;
+    constexpr float LEAST_GCD_MS = 750.0f;
     constexpr uint32 SPELL_SPIRIT_LINK_TOTEM = 98008;
     constexpr uint32 SPELL_ANTI_MAGIC_ZONE = 51052;
     // A Lightsmith's Holy Power in a party goes to Word of Glory, which heals the one member for more than Light of Dawn gives it.
@@ -263,26 +266,28 @@ namespace
     /// The heaviest of the hits counts with its hardest roll.
     /// \a deferred: of a hit only what reaches the member's health counts, the rest with the ticks of its pool.
     /// \a full: asked for the member at its full health, by the known hits alone.
-    bool Dies(Player* member, bool deferred = false, bool full = false)
+    /// \a healed: the healer's next heal goes to it, whoever stands lower.
+    /// The ms until then, 0 for a death at any moment; nothing when it lives.
+    std::optional<uint32> DeadInMs(Player* member, bool deferred, bool full, bool healed)
     {
         constexpr uint32 UNKICKED_MS = 1000;
         constexpr float ROLL_PCT = (BotHealProjectMath::HIT_ROLL_SPREAD - 1.0f) * 100.0f;
         if (!member || !member->IsAlive())
-            return false;
+            return std::nullopt;
         if (!full && FallsNow(member))
-            return true;
+            return 0;
         // Outside a fight no forecast is kept for it: what is on it decides.
         if (!full && !member->IsInCombat())
             if (std::optional<uint32> const deadMs = PeriodicDeathMs(member); deadMs && *deadMs <= BLOW.NearMs)
-                return true;
+                return deadMs;
         BotTimeline::ListPtr list;
         BotTimeline::View const view = sBotRotationMgr->TimelineViewOf(member, nullptr, &list);
         uint32 const now = GameTime::GetGameTimeMS();
         if (!list || !view.Present || !view.DeadlyStaying || view.StayingLowestPct > ROLL_PCT)
-            return false;
+            return std::nullopt;
         auto const projected = std::find_if(list->Members.begin(), list->Members.end(), [&](BotTimeline::Member const& one) { return one.Guid == member->GetGUID(); });
         if (projected == list->Members.end())
-            return false;
+            return std::nullopt;
 
         uint32 const ageMs = now - list->BuiltMs;
         // A stun that lands within `NearMs` takes every later answer: what it holds the member for is judged before it, and all swings of it land.
@@ -291,7 +296,7 @@ namespace
         if (stunned)
             blow.NearMs = std::max(blow.NearMs, projected->HelplessMs - ageMs);
         if (BotOrder::Diff(list->BuiltMs + view.StayingCrossMs, now) > int64(blow.NearMs))
-            return false;
+            return std::nullopt;
         auto const landsWhole = [&](uint32 ms) { return stunned && ms >= projected->HelplessFromMs && ms < projected->HelplessMs; };
         bool const melee = member->GetHealthPct() <= MELEE_DEATH_PCT;
         std::vector<BotBlowHeal::Beat> beats;
@@ -323,17 +328,19 @@ namespace
         AddHealsUnderWay(*list, *projected, ageMs, healer && healer->GetCurrentSpell(CURRENT_GENERIC_SPELL), beats);
         float const max = float(std::max<uint64>(1, member->GetMaxHealth()));
         float const health = full ? max : float(member->GetHealth());
-        if (!BotBlowHeal::DiesSoon(health, max, absorb, beats, std::nullopt, blow))
-            return false;
+        std::optional<uint32> const deadMs = BotBlowHeal::DiesInMs(health, max, absorb, beats, std::nullopt, blow);
+        if (!deadMs)
+            return std::nullopt;
         // The healer has one next heal: it is the member's that is lowest.
-        if (!healer || full || std::any_of(list->Members.begin(), list->Members.end(), [&](BotTimeline::Member const& other)
+        if (!healer || full || (!healed && std::any_of(list->Members.begin(), list->Members.end(), [&](BotTimeline::Member const& other)
             {
                 Player const* const one = other.Guid != member->GetGUID() ? ObjectAccessor::GetPlayer(*member, other.Guid) : nullptr;
                 return one && one->IsAlive() && one->GetHealthPct() < member->GetHealthPct();
-            }))
-            return true;
-        return BotBlowHeal::DiesSoon(health, max, absorb, std::move(beats), NextHeal(healer, member), blow);
+            })))
+            return deadMs;
+        return BotBlowHeal::DiesInMs(health, max, absorb, std::move(beats), NextHeal(healer, member), blow);
     }
+    bool Dies(Player* member, bool deferred = false, bool full = false) { return DeadInMs(member, deferred, full, false).has_value(); }
 
     /// Whether \a member dies without its own defensive of \a recoveryMs. The longest one of a tank that defers its damage waits for a death its health
     /// shows: counted whole, the swings of a pack kill such a tank on every pull.
@@ -354,6 +361,14 @@ namespace
             if (own.Spell != spell && (tank || BotDefensiveOrders::LastWorthOf(member, own.Spell) > 0.0f) && (own.StandsUntilMs || (!own.ReadyInMs && !BotBurstOrders::GuardKeptMs(member, Action::Spell, own.Spell))))
                 return true;
         return false;
+    }
+
+    /// Whether \a member can press a defensive of its own now that takes something off what is ahead.
+    bool AnswersItself(Player* member)
+    {
+        BotRotationDsl::Program const* const program = CanAct(member) ? RotationProgramOf(member) : nullptr;
+        return program && std::ranges::any_of(OwnDefensivesOf(member, SelfDeadlySpellsOf(*program), GameTime::GetGameTimeMS()), [&](BotDefensivePlan::Defensive const& own)
+            { return !own.StandsUntilMs && !own.ReadyInMs && BotDefensiveOrders::LastWorthOf(member, own.Spell) > 0.0f; });
     }
 
     /// Whether \a spell of \a bot is one its plans keep for a moment: an own defensive, an external or group cooldown, or a spell the guard plan names.
@@ -664,8 +679,12 @@ void BotRotationMgr::RunFullHeal(Player* bot)
             facts[i].Reach = one == bot || bot->IsWithinDistInMap(one, info->GetMaxRange(true, bot));
             facts[i].Sight = one == bot || bot->IsWithinLOSInMap(one);
             facts[i].Targets = one == bot || !InterferenceRefuses(bot, one);
-            facts[i].Dies = Dies(one);
+            std::optional<uint32> const deadMs = DeadInMs(one, false, false, false);
+            facts[i].Dies = deadMs.has_value();
             falling[i].Dies = casts && !facts[i].Bars && facts[i].Reach && facts[i].Sight && facts[i].Targets && facts[i].Dies;
+            falling[i].DeadMs = deadMs.value_or(0);
+            falling[i].Saved = falling[i].Dies && !DeadInMs(one, false, false, true);
+            falling[i].Answers = falling[i].Dies && !(one == bot && ImmunityBarredBy(bot, *program, info)) && AnswersItself(one);
             falling[i].LivesFull = falling[i].Dies && falling[i].HealthPct > BotBlowHeal::FULL_HEAL_PCT && !falling[i].Tank && !Dies(one, false, true);
         }
         bool const threatened = std::ranges::any_of(falling, [](BotBlowHeal::Falling const& one) { return one.Tank && one.Threatened; });
@@ -726,7 +745,8 @@ void BotRotationMgr::RunFullHeal(Player* bot)
         }
         BotEvent("Combat", "rotation", "full_heal").Bot(bot).Str("what", result == SPELL_CAST_OK ? "cast" : "refused").UInt("spell", button->Id)
             .UInt("result", uint32(result)).Str("target", target->GetName()).UInt("target_guid", target->GetGUID().GetCounter()).Real("hp_pct", healthPct)
-            .Bool("tank", falling[*pick].Tank).UInt("cast_left_ms", castLeftMs).Emit();
+            .Bool("tank", falling[*pick].Tank).UInt("cast_left_ms", castLeftMs).UInt("dead_in_ms", falling[*pick].DeadMs).Bool("saved", falling[*pick].Saved)
+            .Bool("answers", falling[*pick].Answers).Emit();
         if (result == SPELL_CAST_OK)
             OnTimelineExternalCast(bot, target, button, false);
         return;
@@ -1516,6 +1536,9 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
     for (std::size_t i = 0; i < firstShorts.size(); ++i)
         if (!first[i])
             firstShorts[i] = 0.0f;
+    // The next heal goes to a member that falls before the one after it, the healer itself no sooner than the others.
+    uint32 const gcdMs = uint32(std::max(LEAST_GCD_MS, WHOLE_GCD_MS * float(bot->m_unitData->ModSpellHaste)));
+    BotBlowHeal::KeepUrgent(firstShorts, lands, heals, std::max(BLOW.NearMs, gcdMs + fastestMs + BLOW.LandSlackMs), BLOW);
     while (!heals.empty())
     {
         std::optional<std::size_t> best = BotBlowHeal::Pick(firstShorts, heals, landMs, BLOW, self);
@@ -1525,7 +1548,10 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
         if (!best)
             break;
         BotBlowHeal::Heal const heal = heals[*best];
-        if (lossPoints > 0.0f && BotBlowHeal::DispelFirst(lossPoints, heal, shorts, lands, removed, BLOW) && CastAssignedDispel(bot, dispel, bearer, "before_blow_heal"))
+        // A member about to fall by whatever strikes it has the heal before a bearer that stands well has the dispel.
+        bool const healFirst = members[heal.Target]->GetHealthPct() <= BotBlowHeal::FALLS_PCT && members[heal.Target] != bearer && bearer
+            && bearer->GetHealthPct() > BotBlowHeal::FULL_HEAL_PCT;
+        if (lossPoints > 0.0f && !healFirst && BotBlowHeal::DispelFirst(lossPoints, heal, shorts, lands, removed, BLOW) && CastAssignedDispel(bot, dispel, bearer, "before_blow_heal"))
             return true;
         SpellInfo const* const info = sSpellMgr->GetSpellInfo(heal.Spell, DIFFICULTY_NONE);
         // It waits for the global cooldown: another cast now would take the heal's time.

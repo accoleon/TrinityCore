@@ -58,6 +58,7 @@ public:
         std::map<ObjectGuid, Order> Orders;                 // bot-state: owner Party - by caster
         std::set<std::pair<ObjectGuid, uint32>> Failed;     // bot-state: owner Party - casts that were refused or freed nobody in this wave
         std::map<ObjectGuid, Walk> Walks;                   // bot-state: owner Party - by caster
+        std::map<ObjectGuid, uint32> HeldSinceMs;           // bot-state: owner Party - the members a prison holds, and since when
     };
     struct State
     {
