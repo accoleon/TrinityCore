@@ -890,11 +890,6 @@ uint32 BotLfgMgr::GetSeatDungeon(ObjectGuid guid) const
     return selected.size() == 1 ? *selected.begin() : 0;
 }
 
-uint32 BotLfgMgr::ProposalAnswerDelayMs(ObjectGuid guid)
-{
-    return uint32(guid.GetCounter()) % 800;
-}
-
 uint32 BotLfgMgr::RecordCoveringExpansion(uint32 expansion)
 {
     if (expansion >= MAX_EXPANSIONS)
@@ -2421,19 +2416,14 @@ void BotLfgMgr::AnswerProposal(Player* bot)
 
     // Deferred by design: this runs from the bot's own AI tick, never from inside
     // LFGMgr's proposal/queue iteration, so UpdateProposal sees a settled table.
-    // The first sighting only starts the per-bot stagger.
     uint32 const now = getMSTime();
     SeenProposal& seen = _seenProposals[guid];
     if (seen.Id != proposalId)
     {
         seen.Id = proposalId;
-        seen.SeenMs = now;
         seen.TalentWaitMs = 0;
         return;
     }
-
-    if (getMSTimeDiff(seen.SeenMs, now) < ProposalAnswerDelayMs(guid))
-        return;
 
     // The proposal is accepted once the bot's talent change has applied: out of combat that is this update's or the
     // next one's talent pass (`BotAI::UpdateAI`), well inside the proposal's time. A change still due after
@@ -2490,14 +2480,12 @@ void BotLfgMgr::OnProposalReceived(ObjectGuid guid, uint32 proposalId)
 
     // Never answered here: this runs inside `LFGMgr::Update`'s proposal iteration,
     // where the proposals table must not be touched. Recording the sighting is what
-    // the per-bot poll does one tick later, so the answer's stagger
-    // (`ProposalAnswerDelayMs`) counts from the send; the deferred answer in
+    // the per-bot poll does one tick later; the deferred answer in
     // `AnswerProposal` does the answering.
     SeenProposal& seen = _seenProposals[guid];
     if (seen.Id != proposalId)
     {
         seen.Id = proposalId;
-        seen.SeenMs = getMSTime();
     }
 }
 

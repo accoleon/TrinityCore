@@ -303,8 +303,7 @@ public:
     /// called from `LFGMgr::Update` at the moment `SendLfgUpdateProposal` would
     /// reach a real client, for every candidate of a new proposal. A server-side
     /// bot has no socket to answer with, so this is where its manager learns of the
-    /// proposal at the send, so
-    /// the answer's stagger (`ProposalAnswerDelayMs`) counts from the send. It
+    /// proposal at the send. It
     /// never answers here: the proposal table is mid-iteration. Only a bot's guid is
     /// recorded; a real player's own client answers for them.
     void OnProposalReceived(ObjectGuid guid, uint32 proposalId);
@@ -817,11 +816,6 @@ private:
     /// from `_deferredSpecRestore`). @return true when nothing is left to retry.
     bool TryRestoreSpec(Player* bot, uint32 specId, std::string const& why);
 
-    /// Milliseconds a bot waits before it answers a proposal it has just seen;
-    /// deterministic per bot so a party answers spread over the window instead of
-    /// in one tick (the reference's `bot_id % 800`).
-    static uint32 ProposalAnswerDelayMs(ObjectGuid guid);
-
     /// A bot this manager queued, and what for: the handshake paths and the
     /// status command read the role, the fill books coverage by dungeon, and
     /// `QueueParty` only ever owns the entries it tagged itself.
@@ -952,7 +946,6 @@ private:
     struct SeenProposal
     {
         uint32 Id = 0;
-        uint32 SeenMs = 0;
         /// When the answer began waiting for the bot's talent change to apply (0 = it has not waited).
         uint32 TalentWaitMs = 0;
     };

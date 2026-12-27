@@ -204,12 +204,9 @@ public:
         /// resurrection is *actually possible* - the capability test
         /// (`BotAI::ResolveRezWait`: an alive group member that carries a resurrection
         /// spell at all within `Bot.CorpseRecovery.RezReachYards` of the corpse, not the
-        /// reference's alive-healer-class list) - and the release jitter is the
-        /// reference's own ("instant release was a robot tell"), 3 s plus a
-        /// deterministic per-bot slice of 4 s.
+        /// reference's alive-healer-class list).
         int32 GroupRezWaitMs = 0; // Bot.CorpseRecovery.GroupRezWaitMs
         bool InDungeons = false; // Bot.CorpseRecovery.InDungeons
-        int32 ReleaseJitterMs = 0; // Bot.CorpseRecovery.ReleaseJitterMs
         int32 ReleaseStallMs = 0; // Bot.CorpseRecovery.ReleaseStallMs
         float RezReachYards = 0.0f; // Bot.CorpseRecovery.RezReachYards
     } CorpseRecovery;
