@@ -1,0 +1,37 @@
+-- Rogue-Subtlety
+spell    ability                          side       hits   5% below  10% below  25% below  50% below  75% below  90% below  95% below  after mitigation
+0        Melee                            reference    518         0          0          0       2073       3399       4138       5046              0.91
+0        Melee                            ours        4977      1418       1484       1594       2853       3234       4317       5019                 -
+53       Backstab                         reference     13      8957       9539      10414      11027      12007      12074      14366              0.91
+53       Backstab                         ours         175      8858       9454      10512      11069      11382      12236      13571                 -
+185438   Shadowstrike                     reference     17     30936      34423      38456      39081      60236      67027      67308              0.91
+185438   Shadowstrike                     ours          86     19055      23943      35695      37058      40453      60952      62511                 -
+196819   Eviscerate                       reference     30     34578      35338      36680      47135      51490      96717     124066              0.91
+196819   Eviscerate                       ours         251     26730      29459      31996      41920      58132      85750     111871                 -
+197835   Shuriken Storm                   reference     76      3292       3697       4249       5116      13698      16914      17583              0.91
+197835   Shuriken Storm                   ours        1601      3178       3378       3868       4177       6609      14215      16615                 -
+279043   Shadow Blades                    reference   1423       173        332       1422       8462      15324      28242      41112              1.00
+279043   Shadow Blades                    ours       14900      1479       1871       3791       9177      14730      25209      33464                 -
+282449   Secret Technique                 reference     93     59134      60033      60894      75811      94473     120576     151352              1.10
+282449   Secret Technique                 ours        1569     28136      36333      48863      56093      85304     105821     116604                 -
+319175   Black Powder                     reference    260     17577      19413      23457      30785      43738      48892      62710              0.91
+319175   Black Powder                     ours        4534     14671      16060      17928      22554      36121      45341      52802                 -
+328082   Eviscerate (Shadowed Finishers)  reference     22     14666      14986      16619      22711      33437      40529      42714              1.10
+328082   Eviscerate (Shadowed Finishers)  ours         255     11749      12652      13556      15448      21530      37095      48940                 -
+386081   Lingering Shadow                 reference   1659      1110       1628       3361       6585      11774      20646      25538              1.00
+386081   Lingering Shadow                 ours       21933       693       1145       2171       4475       8824      16770      23076                 -
+426593   Goremaw's Bite                   reference    110      7798       8667       9515      13570      15549      16810      16998              1.30
+426593   Goremaw's Bite                   ours        1563      5574       6974       8093      11210      13306      13941      14251                 -
+441144   Unseen Blade                     reference     48     26388      26726      29631      32492      40937      50527      55980              0.91
+441144   Unseen Blade                     ours         694     20667      21319      22617      26462      29086      39470      45210                 -
+459497   Nimble Flurry                    reference   3091       820        972       1607       2987       6162      32081      55890              0.82
+459497   Nimble Flurry                    ours       49955       746        898       1527       2839       5662      22225      31608                 -
+462241   Eviscerate (Coup de Grace)       reference     10     22732      25763      26014      38473      60421      80478      80478              0.91
+462241   Eviscerate (Coup de Grace)       ours         147     17488      18515      20085      26357      34317      52556      57393                 -
+462243   Eviscerate (Coup de Grace)       reference      7     46217      46217      51853      70653      78903     129090     129090              0.91
+462243   Eviscerate (Coup de Grace)       ours         154     34579      36563      39951      51758      68623     100611     118854                 -
+1269560  Secret Technique (Ancient Arts)  reference     50    109429     111519     136493     152993     182426     226039     227802              1.10
+1269560  Secret Technique (Ancient Arts)  ours         707     68036      73705      94616     117804     151066     171175     201999                 -
+1309309  Goremaw's Bite (Echo)            reference    194      3540       4441      11509      30844      86116     153714     278696              1.00
+1309309  Goremaw's Bite (Echo)            ours        4341      1990       2987       7474      20465      44150      92193     131783                 -
+

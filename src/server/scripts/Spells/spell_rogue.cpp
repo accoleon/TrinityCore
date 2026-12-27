@@ -994,30 +994,46 @@ class spell_rog_prey_on_the_weak : public AuraScript
 };
 
 // 470347 - Supercharger
-// Adrenaline Rush supercharges EFFECT_0 combo points; a damaging finisher consumes one to act as if it spent EFFECT_1
-// (+ Forced Induction 470668's EFFECT_0) more combo points.
+// Adrenaline Rush and Shadow Dance supercharge EFFECT_0 combo points; a damaging finisher consumes one to act as if it spent
+// EFFECT_1 (+ Forced Induction 470668's EFFECT_0) more combo points. Each supercharged point is an aura of its own on the rogue,
+// the last one is consumed first.
 class spell_rog_supercharger : public AuraScript
 {
+    static constexpr std::array<uint32, 7> SuperchargedPoints = { 470398, 470406, 470409, 470412, 470414, 470415, 470416 };
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo(SuperchargedPoints);
+    }
+
 public:
-    void Charge() { _charged = GetEffect(EFFECT_0) ? GetEffect(EFFECT_0)->GetAmountAsInt() : 0; }
+    void Charge()
+    {
+        std::size_t const points = GetEffect(EFFECT_0) ? std::max(GetEffect(EFFECT_0)->GetAmountAsInt(), 0) : 0;
+        for (std::size_t i = 0; i < std::min(points, SuperchargedPoints.size()); ++i)
+            GetUnitOwner()->CastSpell(GetUnitOwner(), SuperchargedPoints[i], CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+    }
 
     int32 Consume()
     {
-        if (_charged <= 0)
+        Unit* owner = GetUnitOwner();
+        auto const last = std::find_if(SuperchargedPoints.rbegin(), SuperchargedPoints.rend(), [owner](uint32 spellId) { return owner->HasAura(spellId); });
+        if (last == SuperchargedPoints.rend())
             return 0;
-        --_charged;
+        owner->RemoveAurasDueToSpell(*last);
         int32 bonus = GetEffect(EFFECT_1) ? GetEffect(EFFECT_1)->GetAmountAsInt() : 0;
-        if (AuraEffect const* forcedInduction = GetUnitOwner()->GetAuraEffect(470668, EFFECT_0))
+        if (AuraEffect const* forcedInduction = owner->GetAuraEffect(470668, EFFECT_0))
             bonus += forcedInduction->GetAmountAsInt();
         return bonus;
     }
 
-    int32 Charged() const { return _charged; }
+    int32 Charged() const
+    {
+        Unit const* owner = GetUnitOwner();
+        return int32(std::count_if(SuperchargedPoints.begin(), SuperchargedPoints.end(), [owner](uint32 spellId) { return owner->HasAura(spellId); }));
+    }
 
     void Register() override { }
-
-private:
-    int32 _charged = 0;
 };
 
 // The extra combo points a damaging finisher acts as if it spent, consuming one supercharged combo point.
@@ -2255,6 +2271,7 @@ namespace RogueSubtlety
     static constexpr uint32 Shadowcraft = 426594;
     static constexpr uint32 FindWeaknessTalent = 91023;
     static constexpr uint32 FindWeakness = 1264521;
+    static constexpr uint32 PerforatedVeins = 382518;
     static constexpr uint32 ImprovedBackstab = 319949;
     static constexpr uint32 ImprovedShurikenStorm = 319951;
     static constexpr uint32 ShurikenStormRank2 = 1279401;
@@ -2293,6 +2310,8 @@ namespace RogueSubtlety
     static constexpr Milliseconds CloneDelay = 200ms;
     static constexpr Milliseconds FinisherCloneDelay = 400ms;
     static constexpr Milliseconds RestoreDelay = 100ms;
+    // Goremaw's Bite's echo follows a finisher's strike, not the strikes that land with it: Shadowed Finishers' part, Secret Technique's second clone.
+    static constexpr Milliseconds EchoInterval = 150ms;
     static constexpr float NimbleFlurryRange = 10.0f;
 
     // The strikes proc like the attack they belong to; what they may proc is their attribute's say (SPELL_ATTR3_NOT_A_PROC).
@@ -2460,13 +2479,14 @@ namespace RogueSubtlety
             CastRepeat(caster, victim, ShadowBladesStrike, damage * pct / 100.0f * ShadowRepeatFactor(caster, source));
     }
 
-    // Lingering Shadow 385960: a percent per stack again as Shadow, for Backstab and Shuriken Storm; with the class set 1296593 at its
+    // Lingering Shadow 385960: a percent per stack again as Shadow, for Backstab, Shuriken Storm and their Shadow Clones; with the class set 1296593 at its
     // EFFECT_0 percent for Eviscerate, Coup de Grace and Black Powder.
     static float LingeringEffectiveness(Unit const* caster, uint32 spellId)
     {
         switch (spellId)
         {
             case Backstab:
+            case CloneBackstab:
             case ShurikenStorm:
             case CloneShurikenStorm:
                 return 1.0f;
@@ -2528,11 +2548,10 @@ namespace RogueSubtlety
             if (float const effectiveness = LingeringEffectiveness(caster, spellInfo->Id); effectiveness > 0.0f && victim->IsAlive())
                 CastRepeat(caster, victim, LingeringShadowStrike, damage * lingering->GetStackAmount() / 100.0f * effectiveness * ShadowRepeatFactor(caster, spellInfo));
 
-        // Goremaw's Bite: EFFECT_0 percent of a finisher's damage again as Shadow.
+        // Goremaw's Bite: EFFECT_0 percent of what a finisher dealt, after the target's armor and Fazed, again as Shadow.
         if (comboPoints > 0)
             if (float const pct = AuraPct(caster, GoremawsBiteBuff, EFFECT_0); pct > 0.0f)
-                EchoGoremawsBite(caster, DamageBeforeArmor(caster, victim, spellInfo, spellInfo->GetSchoolMask(), BASE_ATTACK, float(damage))
-                    * pct / 100.0f * ShadowRepeatFactor(caster, spellInfo), firstHit);
+                EchoGoremawsBite(caster, damage * pct / 100.0f * ShadowRepeatFactor(caster, spellInfo), firstHit);
     }
 
     // Shadowed Finishers 382511: with Find Weakness up a finisher strikes again as Shadow.
@@ -3673,35 +3692,60 @@ class spell_rog_grappling_hook : public SpellScript
     }
 };
 
-// 426593 - Goremaw's Bite
+// 1264521 - Find Weakness: effect 2, the damage of the attacks that generate combo points, is the talent Perforated Veins 382518.
+class spell_rog_find_weakness : public AuraScript
+{
+    void CalcPerforatedVeins(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool const& /*canBeRecalculated*/) const
+    {
+        Unit const* rogue = GetCaster();
+        if (!rogue || !rogue->HasAura(RogueSubtlety::PerforatedVeins))
+            amount = 0;
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_rog_find_weakness::CalcPerforatedVeins, EFFECT_2, SPELL_AURA_ADD_PCT_MODIFIER);
+    }
+};
+
+// 426593 - Goremaw's Bite: the bleed's critical chance leaves out the rogue's critical strike rating, it has the base chance and the
+// percents of its passives and talents.
 class spell_rog_goremaws_bite_bleed : public AuraScript
 {
     void CalcCritChance(AuraEffect const* /*aurEff*/, Unit const* /*victim*/, float& critChance)
     {
-        critChance = SubtletyRules::GoremawsBiteTickCritPct;
+        if (Unit const* rogue = GetCaster())
+            critChance = BaseCritPct + rogue->GetTotalAuraModifier(SPELL_AURA_MOD_CRIT_PCT);
     }
 
     void Register() override
     {
         DoEffectCalcCritChance += AuraEffectCalcCritChanceFn(spell_rog_goremaws_bite_bleed::CalcCritChance, EFFECT_ALL, SPELL_AURA_PERIODIC_DAMAGE);
     }
+
+    static constexpr float BaseCritPct = 5.0f;
 };
 
-// 1309274 - Goremaw's Bite: the echo gathers what the finishers' hits add, and goes out whole at the first hit of each strike. What the
-// other hits of the last strike added ends with the buff.
+// 1309274 - Goremaw's Bite: the echo gathers what the finishers' hits add, and goes out whole at the first hit of a strike, at most once per
+// EchoInterval. What the hits after the last echo added ends with the buff.
 class spell_rog_goremaws_bite_pool : public AuraScript
 {
 public:
     float Add(float damage, bool release)
     {
         _pool += damage;
-        return release ? std::exchange(_pool, 0.0f) : 0.0f;
+        TimePoint const now = GameTime::Now();
+        if (!release || now < _next)
+            return 0.0f;
+        _next = now + RogueSubtlety::EchoInterval;
+        return std::exchange(_pool, 0.0f);
     }
 
 private:
     void Register() override { }
 
     float _pool = 0.0f;
+    TimePoint _next;
 };
 
 void RogueSubtlety::EchoGoremawsBite(Unit* caster, float damage, bool firstHit)
@@ -4096,6 +4140,7 @@ void AddSC_rogue_spell_scripts()
     RegisterSpellScript(spell_rog_subtlety_generator);
     RegisterSpellScript(spell_rog_subtlety_finisher);
     RegisterSpellScript(spell_rog_subtlety_strike);
+    RegisterSpellScript(spell_rog_find_weakness);
     RegisterSpellScript(spell_rog_goremaws_bite_bleed);
     RegisterSpellScript(spell_rog_goremaws_bite_pool);
     RegisterSpellScript(spell_rog_goremaws_bite_echo);

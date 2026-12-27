@@ -3477,6 +3477,15 @@ void SpellMgr::LoadSpellInfoCorrections()
 {
     uint32 oldMSTime = getMSTime();
 
+    // Shadow Blades: its strike deals the script's share of another hit, its own attack power share is not added to that
+    ApplySpellFix({ 279043 }, [](SpellInfo* spellInfo)
+    {
+        ApplySpellEffectFix(spellInfo, EFFECT_0, [](SpellEffectInfo* spellEffectInfo)
+        {
+            spellEffectInfo->BonusCoefficientFromAP = 0.0f;
+        });
+    });
+
     // Nature's Swiftness (Restoration): the cooldown starts when the next spell consumes the buff
     ApplySpellFix({ 378081 }, [](SpellInfo* spellInfo)
     {

@@ -4860,12 +4860,24 @@ void Unit::RemoveAurasOnEvade()
 
 void Unit::RemoveAllAurasOnDeath()
 {
+    // An aura that a remaining one brings along (Deepening Shadows 185314) stays with it: nothing applies it again after the death.
+    auto const remains = [this](Aura const* aura)
+    {
+        if (aura->IsPassive() || aura->IsDeathPersistent())
+            return true;
+        for (AuraType type : { SPELL_AURA_LINKED, SPELL_AURA_LINKED_2 })
+            for (AuraEffect const* link : GetAuraEffectsByType(type))
+                if (link->GetSpellEffectInfo().TriggerSpell == aura->GetId() && (link->GetBase()->IsPassive() || link->GetBase()->IsDeathPersistent()))
+                    return true;
+        return false;
+    };
+
     // used just after dieing to remove all visible auras
     // and disable the mods for the passive ones
     for (AuraApplicationMap::iterator iter = m_appliedAuras.begin(); iter != m_appliedAuras.end();)
     {
         Aura const* aura = iter->second->GetBase();
-        if (!aura->IsPassive() && !aura->IsDeathPersistent())
+        if (!remains(aura))
             _UnapplyAura(iter, AURA_REMOVE_BY_DEATH);
         else
             ++iter;
@@ -4874,7 +4886,7 @@ void Unit::RemoveAllAurasOnDeath()
     for (AuraMap::iterator iter = m_ownedAuras.begin(); iter != m_ownedAuras.end();)
     {
         Aura* aura = iter->second;
-        if (!aura->IsPassive() && !aura->IsDeathPersistent())
+        if (!remains(aura))
             RemoveOwnedAura(iter, AURA_REMOVE_BY_DEATH);
         else
             ++iter;
