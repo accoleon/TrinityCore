@@ -51,8 +51,8 @@ public:
         Kind Is = Kind::Gather;
         std::string Name;
         uint32 Chain = 0;               // `bot_dungeon_pull_chain.chain`; 0: the route pulls of Pulls
-        std::set<uint32> Pulls;         // bot-state: static - the route pulls of a gather
-        std::set<uint64> Spawns;        // bot-state: static - and their creatures
+        std::set<uint32> Pulls;         // the route pulls of a gather
+        std::set<uint64> Spawns;        // and their creatures
         uint32 Boss = 0;
         Position Place;                 // where the tank stops and fights a gather
     };

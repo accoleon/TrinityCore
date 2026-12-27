@@ -179,6 +179,8 @@ namespace
 
     /// How far a boon spawn may lie from the puller for the party's healer to walk to it: its heals still reach the fight from there.
     constexpr float BOON_HEALER_YARDS = 40.0f;
+    constexpr float BOON_HEALTHY_PCT = 70.0f;       // a member at this health lives through a use's cast without a heal
+    constexpr float BOON_WALK_ON_YARDS = 15.0f;     // and a healer walks this far in about two seconds
 
     /// Whether \a member may walk to a spawn at \a x, \a y while the party goes on: the healer only where its heals reach \a puller.
     bool WalkKeepsHealer(Player* member, Player const* puller, float x, float y)
@@ -186,7 +188,8 @@ namespace
         return !sBotRotationMgr->IsPartyHealer(member) || (puller && puller->GetExactDist2d(x, y) <= BOON_HEALER_YARDS);
     }
 
-    /// Whether the party's healer \a member would leave a member that fights without its heals at a spawn at \a x, \a y.
+    /// Whether the party's healer \a member would leave a member that fights without its heals at a spawn at \a x, \a y. It heals no one during
+    /// the use's own cast: a healthy member a few yards out of its reach is back in it as the healer walks on.
     bool LeavesFight(Player* member, float x, float y)
     {
         Group const* const group = member->GetGroup();
@@ -195,7 +198,8 @@ namespace
         float const healYd = sBotRotationMgr->HealRange(member);
         for (GroupReference const& reference : group->GetMembers())
             if (Player const* const other = reference.GetSource(); other && other != member && other->IsInWorld() && other->IsAlive()
-                && other->GetMap() == member->GetMap() && other->IsInCombat() && other->GetExactDist2d(x, y) > healYd)
+                && other->GetMap() == member->GetMap() && other->IsInCombat()
+                && other->GetExactDist2d(x, y) > healYd + (other->GetHealthPct() >= BOON_HEALTHY_PCT ? BOON_WALK_ON_YARDS : 0.0f))
                 return true;
         return false;
     }
