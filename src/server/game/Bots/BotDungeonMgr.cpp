@@ -339,6 +339,10 @@ uint32 BotDungeonMgr::PullStandMs(Player* bot) const
         return 0;
 
     Run const& r = *entry;
+    // Where the guide marks the route's phases, the stand of the present gather answers.
+    if (r.MapId == bot->GetMapId() && !r.Wipe && !r.Ending)
+        if (BotRoutePhase::PartyState const* const phase = BotRoutePhase::Of(*entry.Controller(), r.Group); phase && phase->Gathers())
+            return phase->Stands() ? std::max<uint32>(1, getMSTimeDiff(phase->StandMs, getMSTime())) : 0;
     // `StandAtMs` is set by a guide stand alone; the chain's `StandKind` ends with its gather, the fight at the stand goes on.
     if (r.MapId != bot->GetMapId() || !BotPullChainRules::Stacks({ r.Chain.ChainGathering, r.Chain.ChainFighting, r.Wipe, r.Ending }, r.Chain.StandAtMs))
         return 0;

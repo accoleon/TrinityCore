@@ -16,6 +16,7 @@
  */
 
 #include "BotBurstOrders.h"
+#include "BotRoutePhase.h"
 #include "BotRotationMgr.h"
 #include "BotAfterTankOrders.h"
 #include "BotConfig.h"
@@ -209,6 +210,7 @@ namespace
 
 void BotRotationMgr::PlanResourceOrders(BotInstanceController& controller, Map* map)
 {
+    BotRoutePhase::Plan(controller, map);
     BotAfterTankOrders::Plan(controller, map);
     PlanLooseStops(controller, map);
     PlanTankRelief(controller, map);

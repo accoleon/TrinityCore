@@ -395,9 +395,11 @@ namespace
         for (uint32 const boss : bosses)
             party.Bosses.try_emplace(boss, now);
         party.Fighting = pulls;
+        BotRoutePhase::PartyState const* const phase = BotRoutePhase::Of(controller, group->GetGUID());
+        bool const marked = phase && phase->Gathers();
         BotBurstPlan::Standing standing;
-        standing.Held = run.Chain.StandAtMs != 0;
-        standing.Stands = fresh && schedule->second.Stands && !(run.Chain.ChainGathering && !run.Chain.StandAtMs && !run.Pull.WalkCollapseMs);
+        standing.Held = marked ? phase->Stands() : run.Chain.StandAtMs != 0;
+        standing.Stands = marked ? phase->Stands() : fresh && schedule->second.Stands && !(run.Chain.ChainGathering && !run.Chain.StandAtMs && !run.Pull.WalkCollapseMs);
         standing.RestMs = fresh && schedule->second.BurstRestMs ? std::max(1u, getMSTimeDiff(schedule->second.BurstRestMs, now)) : 0;
         standing.RestMaxMs = uint32(BotLustSchedule::Config().BurstRestMaxSec * 1000.0);
         ReadPack(party, map, group, run, fresh ? schedule->second.Fighting : std::set<ObjectGuid>(), standing.Held || standing.Stands, now);
@@ -414,6 +416,14 @@ namespace
         party.Gathering = standing.Gather;
         party.Gathering.insert(pulls.begin(), pulls.end());
         standing.Fighting = std::move(pulls);
+        if (marked)
+        {
+            // The guide marks the gather the party is at: its route pulls stand with it, those away or dead as a part of it, and no other gather does.
+            if (phase->Stands() && !party.Fighting.empty())
+                for (uint32 const pull : phase->Now().Pulls)
+                    (party.Fighting.count(pull) ? party.Stands : party.Parts).try_emplace(pull, phase->StandMs);
+            return;
+        }
         // The stand's moment is when the tank took it, unless the party waited there for more of the gather.
         uint32 const sinceMs = run.Chain.StandAtMs && getMSTimeDiff(run.Chain.StandAtMs, now) < STAND_FRESH_MS ? run.Chain.StandAtMs : now;
         for (uint32 const pull : BotBurstPlan::StandingPulls(standing))
@@ -891,7 +901,7 @@ namespace
     }
 
     /// The projected time of the anchor of each of \a track's windows that start before it.
-    std::map<std::size_t, uint32> Coming(BotBurstOrders::Track const& track, BotInstanceController::Run const& run,
+    std::map<std::size_t, uint32> Coming(BotInstanceController& controller, BotBurstOrders::Track const& track, BotInstanceController::Run const& run,
         Player* tank, uint32 now)
     {
         std::map<std::size_t, uint32> coming;
@@ -904,6 +914,7 @@ namespace
                     gather.insert(pull.Number);
         std::map<uint32, std::optional<uint32>> bosses;
         std::optional<uint32> standMs;
+        BotRoutePhase::PartyState const* const phase = BotRoutePhase::Of(controller, run.Group);
         for (std::size_t i = 0; i < track.Plan->Windows.size(); ++i)
         {
             BotBurstPlan::Window const& window = track.Plan->Windows[i];
@@ -923,6 +934,9 @@ namespace
             }
             else if (gather.count(window.AnchorId))
             {
+                // The window's route pull is the one the log fights at that moment of the draw: before the tank goes for it the window lies ahead.
+                if (phase && !phase->Drawn.count(window.AnchorId))
+                    continue;
                 if (!standMs)
                     standMs = now + uint32(std::max(0.0f, BotPullApproachOrders::PullerStandSec(tank, run)) * 1000.0f);
                 coming[i] = *standMs;
@@ -940,7 +954,7 @@ namespace
         BotOrder::Board& board = controller.OrderBoard();
         facts.WaitsForPack = kind == Kind::Burst;
         if (kind == Kind::Guard && !facts.Wiped)
-            facts.Coming = Coming(track, run, tank, now);
+            facts.Coming = Coming(controller, track, run, tank, now);
         bool opened = false;
         for (BotBurstPlan::Change const& change : BotBurstPlan::Advance(plan, track.Progress, facts, CONFIG))
         {

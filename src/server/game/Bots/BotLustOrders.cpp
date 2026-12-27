@@ -318,8 +318,11 @@ Creature const* BotLustOrders::Update(BotInstanceController& controller, Map* ma
     state.EvalMs = now ? now : 1;
 
     double const readyInSec = ReadyInSec(members);
-    bool const drawing = run->Chain.ChainId && run->Chain.ChainGathering && !run->Chain.StandAtMs && !run->Pull.WalkCollapseMs;
-    bool const stands = bossPull || (!drawing && ((double(near) >= STAND_SHARE * double(fighting.size()) && nearHealth >= STAND_SHARE * allHealth)
+    // The guide's marks say whether the party draws or stands; without them how near what fights stands to the tank does.
+    BotRoutePhase::PartyState const* const phase = BotRoutePhase::Of(controller, group->GetGUID());
+    bool const marked = phase && phase->Gathers();
+    bool const drawing = marked ? phase->Draws() : run->Chain.ChainId && run->Chain.ChainGathering && !run->Chain.StandAtMs && !run->Pull.WalkCollapseMs;
+    bool const stands = bossPull || (marked ? phase->Stands() : !drawing && ((double(near) >= STAND_SHARE * double(fighting.size()) && nearHealth >= STAND_SHARE * allHealth)
         || getMSTimeDiff(state.JoinedMs, now) >= SETTLE_MS));
     if (stands && state.BurstSettles)
         state.BurstStandMs = !boss && fighting.size() >= BotLustSchedule::Config().BurstGatherCreatures ? std::max(now, 1u) : 0;

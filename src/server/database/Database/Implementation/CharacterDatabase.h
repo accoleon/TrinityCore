@@ -856,6 +856,8 @@ enum CharacterDatabaseStatements : uint32
     CHAR_SEL_BOT_DUNGEON_GUARD,
     // Bots (local): their strike plans, the kinds of creature each damage dealer strikes in turn (`bot_dungeon_strike`).
     CHAR_SEL_BOT_DUNGEON_STRIKE,
+    // Bots (local): the phases of the keystone routes in their order (`bot_dungeon_phase`).
+    CHAR_SEL_BOT_DUNGEON_PHASE,
     // Bots (local): the guide's chained pulls (`bot_dungeon_pull_chain`): the spawns one pull gathers.
     CHAR_SEL_BOT_DUNGEON_PULL_CHAINS,
     // Bots (local): the guide's chained gather stands (`bot_dungeon_chain_stand`).

@@ -25,6 +25,7 @@
 #include "BotPaceOrders.h"
 #include "BotQuestMgrInternal.h"
 #include "BotSpawnIndex.h"
+#include "BotRoutePhase.h"
 #include "BotStrikeOrder.h"
 #include "BotTankTools.h"
 #include "BotThreatPictures.h"
@@ -389,6 +390,8 @@ void BotMgr::Initialize()
     BotBurstOrders::Load();
     // And their strike plans (`bot_dungeon_strike`), followed by its target lane.
     BotStrikeOrder::Load();
+    // And their phases (`bot_dungeon_phase`), of which each instance controller holds the one its party is in.
+    BotRoutePhase::Load();
     // The guides' named keystone routes (`bot_dungeon_route`), one of which a party follows by its tank's specialization.
     BotInstanceController::LoadNamedRoutes();
     // The encounter policies of the guides (`bot_encounter`); `.bots encounter reload` re-runs this at runtime.

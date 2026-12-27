@@ -1031,6 +1031,7 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     PrepareStatement(CHAR_SEL_BOT_DUNGEON_BURST, "SELECT map_id, route, `window`, anchor, anchor_id, anchor_s, spec, step, action, spell, offset_ms FROM bot_dungeon_burst ORDER BY map_id, route, `window`, spec, step", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_DUNGEON_GUARD, "SELECT map_id, route, `window`, anchor, anchor_id, anchor_ms, spec, step, action, spell, offset_ms, target_spec FROM bot_dungeon_guard ORDER BY map_id, route, `window`, spec, step", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_DUNGEON_STRIKE, "SELECT map_id, route, spec, pull, last_pull, entry, lasts_ms, to_death FROM bot_dungeon_strike ORDER BY map_id, route, spec, pull, step", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_SEL_BOT_DUNGEON_PHASE, "SELECT map_id, route, kind, name, chain, pulls, entry, x, y, z FROM bot_dungeon_phase ORDER BY map_id, route, ordinal", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_DUNGEON_GATES, "SELECT map_id, boss_entry, use_type, use_entry, gossip_menu_id, gossip_option_id, ws_id, ws_value FROM bot_dungeon_gate", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_DUNGEON_GATE_STAGES, "SELECT map_id, boss_entry, use_type, use_entry, part, ws_id, ws_value, wakes, calls_entry, guard_entry FROM bot_dungeon_gate_stage", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_DUNGEON_PASSAGES, "SELECT map_id, difficulty_id, route, passage, before_pull, calm_s FROM bot_dungeon_passage", CONNECTION_SYNCH);
