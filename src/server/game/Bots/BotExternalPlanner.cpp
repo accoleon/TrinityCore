@@ -520,7 +520,7 @@ namespace BotExternalPlan
             bool const drained = member->Drained && need->Kind == NeedKind::Deadly;
             bool const falls = drained || fallsWithin(config.LateMs);
             // A member that falls soon takes an external kept for a raid damage window too.
-            bool const takesKept = drained || fallsWithin(config.KeptLateMs);
+            bool const fallsSoon = fallsWithin(config.KeptLateMs);
             bool kept = false;
             struct Pick { Agent const* Agent; External const* External; uint32 LastOrderedMs; bool Answers; };
             std::vector<Pick> picks;
@@ -552,7 +552,7 @@ namespace BotExternalPlan
                         || std::find(external.Barred.begin(), external.Barred.end(), need->Target) != external.Barred.end())
                         continue;
                     bool const planned = member->PlannedSpell == external.Spell && member->PlannedBot == agent.Bot;
-                    if (external.KeptForMs && !planned && !takesKept)
+                    if (external.KeptForMs && !planned && !fallsSoon && (!drained || external.KeptForGuard))
                     {
                         kept = true;
                         continue;

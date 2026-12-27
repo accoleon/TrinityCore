@@ -48,6 +48,7 @@ namespace BotDefensiveOrders
         bool Open = false;              // the member is in danger: none is held
         std::vector<std::pair<uint32, float>> Losses;   // bot-state: owner MemberState - when and how much health it lost, percent, over `LOST_MS`
         float HealthPct = -1.0f;        // at the last plan (negative: none)
+        std::vector<uint32> GuardKept;  // bot-state: owner MemberState - the long ones the guard plan needs later, while the member lives without them
         std::vector<uint32> Held;       // bot-state: owner MemberState - the ready ones kept back, as last reported
         uint32 HeldMs = 0;
         uint8 Verdict = 0;

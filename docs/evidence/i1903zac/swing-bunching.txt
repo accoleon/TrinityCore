@@ -1,0 +1,17 @@
+Swings on the tank, first gather (35-100 s), counted with `mplus-compare survival --window` over bins of 0.1 s for the logs and from damage_taken for ours.
+"sum" is the largest unmitigated sum in one bin.
+
+side                   mean a bin  variance/mean  most in 0.1 s  largest sum 0.1 s
+i1903zzw               0.557       2.16           15             1.96M
+i1903zzy               0.546       1.99           13             2.08M
+22980036 (+22)         0.50        1.29           4              1.37M
+26968381 (+24)         0.44        1.38           7              0.96M
+27263458 (+24)         0.42        1.80           4              0.60M
+24953478 (+20)         0.32        1.46           5              0.53M
+Most in 0.5 s: ours 15 and 14, logs 5-10. Most in 1.0 s: ours 17 and 17, logs 5-15; largest 1 s sum ours 3.72M and 3.02M, 22980036 3.01M.
+
+After a stun the logs release the pack at once too: 27177711 about 680 s, no swing for 2 s, then 18 in one 0.1 s bin and 16 two seconds later;
+22980036 about 666 s, no swing, then 8 and 9, then 12.
+Time between two swings of one creature, ours, ms p25/p50/p75: Gatherer 2004/2009/2402, Striker 2002/2007/2199, Matriarch 2006/2200/2405, Frostfang
+2002/2006/2100, Yearling 2003/2008/2299, Tender 2006/2379/4050, Spirit 2400/2403/2408. The logs' was not read: no subcommand gives it.
+Shockwave casts: i1903zzw 106 and i1903zzy 110 in 14 keys; 22980036 one in its key, the other logs 0-3.

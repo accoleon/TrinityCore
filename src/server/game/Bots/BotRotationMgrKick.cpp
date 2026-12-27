@@ -3175,6 +3175,8 @@ void BotRotationMgr::PlanTankRelief(BotInstanceController& controller, Map* map)
         Pick best;
         for (Player* const member : members)
         {
+            if (!BotTankRelief::StunDue(relief.Defers, facts.NowPct))
+                break;
             if (!member->IsInCombat() || member->HasUnitState(UNIT_STATE_CONTROLLED) || kickBoard.Stops.count(member->GetGUID())
                 || controller.BattleResLane().AcceptedOrderOf(member->GetGUID()))
                 continue;

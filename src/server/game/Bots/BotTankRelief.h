@@ -96,6 +96,12 @@ namespace BotTankRelief
     constexpr uint32 SPELL_LEG_SWEEP = 119381, SPELL_SHADOWFURY = 30283;
     constexpr bool TakesStun(uint32 spell) { return spell != SPELL_LEG_SWEEP && spell != SPELL_SHADOWFURY; }
 
+    /// Whether a tank at \a nowPct is relieved by a stun. The creatures' swings that come ready under it land together at its end, which costs a tank
+    /// that takes them whole more than the stun spares it, unless it is so low that the seconds without swings are what it is healed in. One that
+    /// defers its damage (\a defers) takes the release over time.
+    constexpr float STUN_NOW_PCT = 35.0f;
+    constexpr bool StunDue(bool defers, float nowPct) { return defers || nowPct <= STUN_NOW_PCT; }
+
     /// Whether an area stun that takes \a covers of \a attackers relieves the tank.
     constexpr bool StunRelieves(uint32 covers, uint32 attackers) { return covers > 0 && float(covers) >= STUN_SHARE * float(attackers); }
 

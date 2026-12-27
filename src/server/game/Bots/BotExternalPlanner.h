@@ -87,6 +87,7 @@ namespace BotExternalPlan
         bool Redirects = false;         // its caster takes the damage it takes off the member
         bool Pacifies = false;          // the member cannot strike under it
         uint32 KeptForMs = 0;           // `RaidUse`: the raid damage window it is kept for (0: free)
+        bool KeptForGuard = false;      // ... by the guard plan's next use: a member that a bleed drains gets it only when it falls soon
 
         Effect const* On(ObjectGuid target) const;
     };

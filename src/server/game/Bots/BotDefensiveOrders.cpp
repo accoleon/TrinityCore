@@ -16,6 +16,7 @@
  */
 
 #include "BotDefensiveOrders.h"
+#include "BotBurstOrders.h"
 #include "BotBurstPlan.h"
 #include "BotDefensiveAura.h"
 #include "BotDungeonRoute.h"
@@ -633,6 +634,12 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
     std::vector<BotDefensivePlan::Defensive> ready;
     std::vector<Value::Planned> longs;
     std::vector<int32> longOf;      // by option: its place in `longs` (negative: an absorb)
+    // A defensive that takes this long to come back is kept for the guard plan's moment of it. Its place in `longs`, and the ms until that moment.
+    constexpr uint32 GUARD_KEPT_RECOVERY_MS = 120000;
+    std::map<std::size_t, uint32> guardMs;
+    state.GuardKept.clear();
+    // A member without a gather's plan gives it up when the next blows leave it next to nothing.
+    bool const lasts = healthPct - std::max(Value::LossPct(near, 0, Value::BLOW_MS), facts.LostPct) > Value::DIES_PCT;
     auto const planned = [&](BotDefensivePlan::Defensive const& own, Value::Effect const& effect, bool free)
     {
         MemberState::Recovery& recovery = state.Recoveries[own.Spell];
@@ -659,6 +666,13 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
         Value::Effect effect = EffectOf(player, own.Spell);
         effect.DurationMs = own.DurationMs;
         effect.RecoveryMs = own.RecoveryMs;
+        std::optional<uint32> const guardInMs = own.RecoveryMs >= GUARD_KEPT_RECOVERY_MS && !own.StandsUntilMs && !own.ReadyInMs
+            ? BotBurstOrders::GuardKeptMs(controller, player, BotBurstPlan::Action::Spell, own.Spell) : std::nullopt;
+        if (guardInMs && *guardInMs && !facts.Gathers && lasts)
+        {
+            state.GuardKept.push_back(own.Spell);
+            continue;
+        }
         for (BotDefensivePlan::Defensive& listed : member.Defensives)
             if (listed.Spell == own.Spell)
             {
@@ -679,7 +693,15 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
             ready.push_back(own);
             longOf.push_back(effect.AbsorbPct <= 0.0f ? int32(longs.size()) : -1);
             if (effect.AbsorbPct <= 0.0f)
+            {
                 planned(own, effect, false);
+                if (guardInMs && facts.Gathers)
+                {
+                    // The others are planned round it.
+                    guardMs[longs.size() - 1] = *guardInMs;
+                    longs.back().ReadySec = std::max(longs.back().ReadySec, (*guardInMs + 999) / 1000);
+                }
+            }
         }
         else if (effect.AbsorbPct <= 0.0f)
             planned(own, effect, false);
@@ -752,6 +774,12 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
                 Value::Effect const& takes = longs[std::size_t(at)].Takes;
                 ahead.Goes.push_back(false);
                 ahead.Kept.push_back(!gather.front().Faces && takes.Share <= 0.0f && takes.HealthShare <= 0.0f);
+                continue;
+            }
+            if (auto const guard = at >= 0 ? guardMs.find(std::size_t(at)) : guardMs.end(); guard != guardMs.end())
+            {
+                ahead.Goes.push_back(!guard->second && gather.front().Pct > 0.0f);
+                ahead.Kept.push_back(guard->second != 0);
                 continue;
             }
             ahead.Goes.push_back(at >= 0 && uses[std::size_t(at)].Now && gather.front().Pct > 0.0f);
@@ -886,7 +914,7 @@ bool BotDefensiveOrders::Holds(Player const* bot, uint32 spell)
 {
     BotControllerRef const controller = BotControllerRef::OfObject(bot);
     MemberState const* const plan = controller ? PlanOf(*controller, bot) : nullptr;
-    if (plan && spell && plan->KeptButton == spell)
+    if (plan && spell && (plan->KeptButton == spell || std::find(plan->GuardKept.begin(), plan->GuardKept.end(), spell) != plan->GuardKept.end()))
         return true;
     return plan && !plan->Open && plan->Spell != spell && std::find(plan->Decides.begin(), plan->Decides.end(), spell) != plan->Decides.end();
 }

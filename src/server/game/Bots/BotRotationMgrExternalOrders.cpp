@@ -620,7 +620,10 @@ void BotRotationMgr::PlanExternalOrders(BotInstanceController& controller, Map* 
                         // The guard plan's next use keeps it the same way.
                         if (Player const* const healer = external.KeptForMs ? nullptr : ObjectAccessor::GetPlayer(map, agent.Bot))
                             if (std::optional<uint32> const keptMs = BotBurstOrders::GuardKeptMs(controller, healer, BotBurstPlan::Action::Spell, external.Spell))
+                            {
                                 external.KeptForMs = std::max<uint32>(1, *keptMs);
+                                external.KeptForGuard = true;
+                            }
                     }
             // One that also keeps the aura of touch circles off its member goes out while such circles wait, unless a cure of one member after
             // another answers them.
