@@ -1,0 +1,7 @@
+quest problem rows of the Highgora bots by round and build: quest, reason: bots
+r0 | base | 26209 objective_no_credit: dl | 51341 prereq_missing: el,ej | 86739 objective_no_credit: aj,ai | 87394 mechanic_skip: al,ak | 90619 mechanic_skip: bi,bj,bk,bl | 90620 step_break_offs: bj
+r0 | cand | 26209 objective_no_credit: dj | 51341 prereq_missing: el,ej | 86739 objective_no_credit: aj,ak,ai | 87394 mechanic_skip: al | 87395 objective_no_credit: al | 90619 mechanic_skip: bj,bi
+r1 | base | 26209 objective_no_credit: di,dk,dj,dl | 51341 prereq_missing: ej,el | 86739 objective_no_credit: aj,ai | 87394 mechanic_skip: al,ak | 90619 mechanic_skip: bi,bj,bk | 90620 mechanic_skip: bk
+r1 | cand | 26209 objective_no_credit: di | 51341 prereq_missing: el,ej | 86739 objective_no_credit: ai | 87394 mechanic_skip: al,aj,ak | 90616 step_kills_bot: bk | 90619 mechanic_skip: bi,bj
+r2 | base | 26209 objective_no_credit: di,dk,dj | 51341 prereq_missing: el,ej | 86739 objective_no_credit: al,ai | 87394 mechanic_skip: aj,ak | 87395 objective_no_credit: aj | 90616 step_kills_bot: bl | 90619 mechanic_skip: bj,bi,bk
+r2 | cand | 26209 objective_no_credit: dj,dl | 51341 prereq_missing: el,ej | 70123 step_kills_bot: fk | 86739 objective_no_credit: ak | 87394 mechanic_skip: al,aj,ai | 90616 step_kills_bot: bl | 90619 mechanic_skip: bj
