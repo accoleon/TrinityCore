@@ -221,6 +221,13 @@ namespace BotBlowHeal
     {
         if (!HealsAll(0, { tank }, config))
             return false;
+        // The heals go in the order in which the members fall, as long as they reach the tank too.
+        uint32 othersMs = 0;
+        for (Dying const& one : others)
+            othersMs += std::max(one.HealMs, config.GcdMs);
+        if (!others.empty() && std::ranges::all_of(others, [&](Dying const& one) { return one.DeadMs < tank.DeadMs; })
+            && HealsAll(0, others, config) && HealsAll(othersMs, { tank }, config))
+            return false;
         if (HealsAll(std::max(tank.HealMs, config.GcdMs), others, config))
             return true;
         Dying const& first = *std::min_element(others.begin(), others.end(), [](Dying const& a, Dying const& b) { return a.DeadMs < b.DeadMs; });

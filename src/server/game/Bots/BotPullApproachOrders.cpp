@@ -41,6 +41,7 @@
 #include "BotWayOrders.h"
 #include "BotPullChainRules.h"
 #include "BotPullLead.h"
+#include "BotBoonOrders.h"
 #include "BotPullerOrders.h"
 #include "BotRotationMgr.h"
 #include "BotRotationMgrInternal.h"
@@ -4012,7 +4013,7 @@ bool BotPullApproachOrders::WaitsForHealer(BotOrder::Board& board, Player* tank,
     {
         /// How long the place of a wait stays free of a patrol.
         constexpr float FREE_SEC = 8.0f;
-        view.Held = BotWayOrders::HealerHeld(tank, run);
+        view.Held = BotWayOrders::HealerHeld(tank, run) || BotBoonOrders::HoldsBot(healer);
         view.Noticed = !waiting && BotPullLead::Waits(view)
             && !BotWayOrders::StandsUnnoticed(tank, tank->GetPositionX(), tank->GetPositionY(), tank->GetPositionZ(), FREE_SEC, tank->GetCombatReach());
     }

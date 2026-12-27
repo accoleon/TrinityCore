@@ -186,6 +186,20 @@ namespace
         return !sBotRotationMgr->IsPartyHealer(member) || (puller && puller->GetExactDist2d(x, y) <= BOON_HEALER_YARDS);
     }
 
+    /// Whether the party's healer \a member would leave a member that fights without its heals at a spawn at \a x, \a y.
+    bool LeavesFight(Player* member, float x, float y)
+    {
+        Group const* const group = member->GetGroup();
+        if (!group || !sBotRotationMgr->IsPartyHealer(member))
+            return false;
+        float const healYd = sBotRotationMgr->HealRange(member);
+        for (GroupReference const& reference : group->GetMembers())
+            if (Player const* const other = reference.GetSource(); other && other != member && other->IsInWorld() && other->IsAlive()
+                && other->GetMap() == member->GetMap() && other->IsInCombat() && other->GetExactDist2d(x, y) > healYd)
+                return true;
+        return false;
+    }
+
     BotEvent BoonRow(char const* type, Player const* actor, Run const& run)
     {
         BotEvent ev("Group", "boon", type);
@@ -794,6 +808,14 @@ void BotBoonOrders::Plan(BotInstanceController& controller, InstanceMap* map)
                 board.SetState(*open, OrderState::Cancelled, Reason::WindowClosed, now);
                 open = nullptr;
             }
+        // Nor does it use one from which its heals do not reach a member that fights.
+        if (open && !open->Boon.FiredMs)
+            if (Player* const user = ObjectAccessor::GetPlayer(map, open->Bot); user && LeavesFight(user, spawn.X, spawn.Y))
+            {
+                board.SetState(*open, OrderState::Cancelled, Reason::WindowClosed, now);
+                run.Gates.BoonRetryMs = now + BOON_RETRY_MS;
+                open = nullptr;
+            }
         // So does one that harmful effects take the health of, before a spawn out of the healer's reach.
         if (open && !open->Boon.FiredMs)
             if (Player* const user = ObjectAccessor::GetPlayer(map, open->Bot); user && open->Bot != run.Tank
@@ -828,6 +850,7 @@ void BotBoonOrders::Plan(BotInstanceController& controller, InstanceMap* map)
                     run.Gates.BoonPassMissed == spawn.Key))
                     continue;
                 if (BotIds::IsRealPlayer(member) || BotCrossOrders::IsCrossing(member) || !controller.HasMember(member->GetGUID())
+                    || LeavesFight(member, spawn.X, spawn.Y)
                     || (member->GetGUID() != run.Tank && !BotGateOrders::FitForErrand(member, spawn.X, spawn.Y))
                     || ((atStand || fetch) && !StandUser(controller, run, boon, member, live))
                     || (fetch && !passing && !WalkKeepsHealer(member, puller, spawn.X, spawn.Y)) || (atStand && run.Chain.StandAtMs && !inFight(member))

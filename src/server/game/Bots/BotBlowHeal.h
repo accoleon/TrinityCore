@@ -231,7 +231,7 @@ namespace BotBlowHeal
     TC_GAME_API bool HealsAll(uint32 startMs, std::vector<Dying> members, Config const& config);
 
     /// Whether the healer's next heal goes on its falling \a tank before the \a others that die without one: they are all healed in time after it, or
-    /// the tank does not live until the heal after the first of them. A tank that no heal reaches in time gives way: the others live by theirs.
+    /// the tank does not live until the heal after the first of them. A tank that lives until every other has had its heal has the next one after them. A tank that no heal reaches in time gives way: the others live by theirs.
     TC_GAME_API bool TankFirst(Dying const& tank, std::vector<Dying> const& others, Config const& config);
 
     /// Whether a heal under way on the falling tank, in \a castLeftMs, is kept over a blow on another member in \a landMs: every heal that lands before it.

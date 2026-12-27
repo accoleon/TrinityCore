@@ -1071,7 +1071,7 @@ namespace BotDefensivePlan
                 if (need.Planned && (byWorth || !refused.count(need.Planned)) ? defensive.Spell != need.Planned
                     : need.ProjectedPct > 0.0f && KeptForFight(defensive.Spell, member->Fight, now, config.LeadMs))
                 {
-                    passed("kept");
+                    passed(need.Planned ? "other_planned" : "kept");
                     continue;
                 }
                 uint32 lead = defensive.Spell == need.Planned ? std::max(config.LeadMs, need.PlannedLeadMs) : config.LeadMs;

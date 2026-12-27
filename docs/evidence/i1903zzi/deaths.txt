@@ -1,0 +1,49 @@
+Deaths up to the second a key was given up (al 724 s, an 985 s): party|s|member|spec|killer
+ad|138.7|Flarnisarkad|261|Spirit of Hunger
+ad|141.1|Gloushorniad|65|Keen-Eyed Striker
+ad|162.5|Gloushorniad|65|Keen-Eyed Striker
+ad|164.7|Brouvleltrad|262|Keen-Eyed Striker
+ad|165.3|Seichelnimad|71|Spirit of Hunger
+ad|184.6|Dorkiasad|250|Territorial Matriarch
+al|148.4|Gloushornial|65|Spirit of Hunger
+al|150.4|Flarnisarkal|261|Spirit of Hunger
+al|150.7|Seichelnimal|71|Keen-Eyed Striker
+al|192.8|Dorkiasal|250|Spirit of Hunger
+al|193.2|Brouvleltral|262|Keen-Eyed Striker
+al|193.8|Gloushornial|65|Spirit of Hunger
+an|179.8|Seichelniman|71|Keen-Eyed Striker
+an|194.0|Brouvleltran|262|Keen-Eyed Striker
+an|194.6|Gloushornian|65|Thornclaw Gatherer
+an|199.2|Seichelniman|71|Spirit of Hunger
+an|200.2|Flarnisarkan|261|Spirit of Hunger
+an|207.0|Dorkiasan|250|Thornclaw Gatherer
+
+== i1903zzg: Spirit of Hunger 11000565 joins the fight (party|s|victim)
+ac|160.3|Dorkiasac
+
+== wave: Spirit of Hunger 11000565 joins the fight (party|s|victim)
+ad|127.2|Gloushorniad
+af|152.2|Brouvleltraf
+an|162.4|Dorkiasan
+al|127.1|Dorkiasal
+
+ad: the healer goes on through the patrol's reach
+122.58|Gloushorniad|Group.way.round|{"group":"Party-0-000000000004","instance_id":4,"result":"back","walk":"point","spawn_id":11000565,"entry":245855,"patrol":true,"radius_yd":19.5,"at_yd":7,"creature_yd":22.598007202148438,"goal_x":4167.44384765625,"goal_y":-5150.01611328125,"way_x":4186.6318359375,"way_y":-5163.2236328125,"in_combat":true,"ms":0}
+124.83|Gloushorniad|Group.way.round|{"group":"Party-0-000000000004","instance_id":4,"result":"walks_on","walk":"point","spawn_id":11000565,"entry":245855,"patrol":true,"radius_yd":19.5,"at_yd":0,"creature_yd":33.8852424621582,"goal_x":4167.44384765625,"goal_y":-5150.01611328125,"way_x":4186.6318359375,"way_y":-5163.2236328125,"in_combat":true,"ms":2245}
+125.81|Gloushorniad|Group.way.round|{"group":"Party-0-000000000004","instance_id":4,"result":"gave_up","walk":"point","spawn_id":11000565,"entry":245855,"patrol":true,"radius_yd":19.5,"at_yd":0,"creature_yd":26.60292625427246,"goal_x":4187.66552734375,"goal_y":-5149.255859375,"way_x":0,"way_y":0,"in_combat":true,"ms":0}
+127.18|Dorkiasad|Group.pull.engaged|{"group":"Party-0-000000000004","instance_id":4,"entry":245855,"name":"Spirit of Hunger","spawn_id":11000565,"guid":"Creature-0-1-2825-0-245855-00000000BB","victim":"Gloushorniad","in_pack":false,"x":4174.3876953125,"y":-5135.82763671875}
+
+ad: Razor Dive on the Rogue before it
+122.68|Flarnisarkad|DMG|Keen-Eyed Striker|1238439|periodic|141504|abs|0|hp|380053|862260
+123.69|Flarnisarkad|DMG|Keen-Eyed Striker|1238439|periodic|141504|abs|0|hp|706627|862260
+124.68|Flarnisarkad|DMG|Keen-Eyed Striker|1238439|periodic|130183|abs|17245|hp|732077|862260
+125.68|Flarnisarkad|DMG|Keen-Eyed Striker|1238439|periodic|147428|abs|0|hp|584649|861580
+
+al, an: the puller's own way meets the patrol
+123.76|Dorkiasal|Group.pull.patrol_round|{"group":"Party-0-00000000000C","instance_id":12,"result":"takes","leg":2,"entry":245855,"spawn_id":11000565,"patrol_yd":21.9680118560791,"meet_sec":1,"clear_yd":-0.7441539764404297,"way_yd":72.8576431274414,"round_clear_yd":0.12912559509277344,"round_yd":81.96757507324219,"waypoints":"(4191.3,-5131.7,98.8) (4176.3,-5107.7,95.4) (4134.3,-5086.7,96.8)"}
+124.69|Dorkiasal|Group.pull.patrol_round|{"group":"Party-0-00000000000C","instance_id":12,"result":"takes","leg":2,"entry":245855,"spawn_id":11000565,"patrol_yd":20.390153884887695,"meet_sec":1,"clear_yd":-0.6350631713867188,"way_yd":76.73561096191406,"round_clear_yd":0.8028278350830078,"round_yd":66.08736419677734,"waypoints":"(4183.8,-5115.4,97.8) (4174.8,-5109.4,95.8) (4141.8,-5088.4,96.2)"}
+162.08|Dorkiasan|Group.pull.patrol_walk|{"group":"Party-0-00000000000E","instance_id":14,"result":"too_long","leg":3,"spawn_id":11000565,"way_yd":70.90078735351562,"round_yd":159.03659057617188,"waypoints":"(4181.5,-5114.7,97.4) (4184.5,-5117.7,98.3) (4187.5,-5120.7,98.9) (4190.5,-5123.7,99.2) (4193.5,-5126.7,98.9) (4196.5,-5129.7,98.9) (4199.5,-5132.7,100.8) (4202.5,-5135.7,102.2) (4205.5,-5135.7,101.3) (4208.5,-5138.7,101.0) (4211.5,-5141.7,99.4) (4211.5,-5144.7,99.5) (4211.5,-5147.7,99.5) (4214.5,-5150.7,99.7) (4214.5,-5153.7,99.7)
+162.08|Dorkiasan|Group.pull.patrol_round|{"group":"Party-0-00000000000E","instance_id":14,"result":"no_better","leg":3,"entry":245855,"spawn_id":11000565,"patrol_yd":16.3987979888916,"meet_sec":0.5,"clear_yd":-1.2570304870605469,"way_yd":70.90078735351562,"round_clear_yd":-1.3523921966552734,"round_yd":58.03217697143555,"waypoints":"(4181.5,-5120.7,98.4) (4172.5,-5132.7,97.7) (4157.5,-5135.7,98.4) (4139.5,-5132.7,99.7)"}
+
+af: the patrol comes to the Shaman
+152.18|Dorkiasaf|Group.pull.add|{"group":"Party-0-000000000006","instance_id":6,"pull_n":2,"entry":245855,"name":"Spirit of Hunger","spawn_id":11000565,"link":"none","tank_yd":46.69370651245117,"nearest_member_yd":9.628496170043945,"pack_yd":42.292030334472656,"x":4175.10009765625,"y":-5137.2783203125,"victim":"Brouvleltraf"}

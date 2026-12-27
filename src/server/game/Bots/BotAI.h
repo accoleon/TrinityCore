@@ -1230,6 +1230,8 @@ public:
     /// The party tank's pull approach to \a target (a dungeon pull or a chain gather): a ready gap closer or leap
     /// (`UseWalkAbility`, why `pull`); true when one carried the tank.
     static bool UsePullWalkAbility(Player* bot, Unit* target);
+    /// \a bot's walk to the \a caster of a cast that kills a member: a ready gap closer, or a speed ability on the way; true when a gap closer carried it.
+    static bool UseKickWalkAbility(Player* bot, Unit* caster);
     /// \a bot spends the movement ability \a spell on its walk to the point between two pulls (`BotPaceOrders`). True when it was cast.
     static bool UsePaceAbility(Player* bot, uint32 spell, float x, float y, float z);
     /// \a bot's walk past creatures its party does not fight (`BotPassageOrders`), toward (\a x, \a y, \a z): it casts a ready speed ability of its

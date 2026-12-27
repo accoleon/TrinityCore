@@ -844,7 +844,8 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
         ax = pathPoints.back().x;
         ay = pathPoints.back().y;
     };
-    bool const escapes = (urgent && !chase) || escape || !strcmp(why, "hazard_escape") || !strcmp(why, "cover");
+    bool const escapes = (urgent && !chase) || escape || !strcmp(why, "hazard_escape") || !strcmp(why, "cover")
+        || !strcmp(why, "kick");
     auto const refusedLanding = [&](float landX, float landY, float landZ) { return RefusedLanding(landX, landY, landZ, chase ? target : nullptr, escapes); };
     // The drawn creatures at the gathering tank's heels and round it (`GATHER_*`).
     bool const gatherDrawn = gather && me->IsInCombat();
@@ -1277,6 +1278,14 @@ bool BotAI::UsePullWalkAbility(Player* bot, Unit* target)
         || bot->GetExactDist2d(target) - target->GetCombatReach() < FIGHT_WALK_MIN_YD)
         return false;
     return ai->UseWalkAbility(target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), "pull", false, target) == 2;
+}
+
+bool BotAI::UseKickWalkAbility(Player* bot, Unit* caster)
+{
+    BotAI* const ai = bot && caster ? dynamic_cast<BotAI*>(bot->GetAI()) : nullptr;
+    if (!ai || sBotLfgMgr->IsPartyTank(bot))
+        return false;
+    return ai->UseWalkAbility(caster->GetPositionX(), caster->GetPositionY(), caster->GetPositionZ(), "kick", true, caster) == 2;
 }
 
 BotAI::WandererWay BotAI::WalkPastWanderers(float& x, float& y) const

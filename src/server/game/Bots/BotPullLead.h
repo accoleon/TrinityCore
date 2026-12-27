@@ -67,7 +67,7 @@ namespace BotPullLead
         bool Waiting = false;
         float HealerYd = 0.0f;
         float ApartYdS = 0.0f;      // how fast the two part (below 0: the healer closes up)
-        bool Held = false;          // a patrol holds the healer's way to the puller
+        bool Held = false;          // a patrol, or its use of a boon, holds the healer on its way to the puller
         bool Noticed = false;       // a creature nobody has pulled comes to notice the puller where it is
         bool Hurt = false;          // the healer, or a member behind the puller, is hurt or dies of its auras
         float PullerPct = 100.0f;

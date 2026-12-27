@@ -81,6 +81,7 @@
 #include "ThreatManager.h"
 #include "Timer.h"
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <limits>
 #include <mutex>
@@ -215,6 +216,32 @@ namespace
         return cost >= BOT_KICK_GRAVE_COST && caster->IsCreature() && sBotRotationMgr->RepeatsHeal(caster->ToCreature());
     }
 
+    /// The yards \a bot's ready gap closers take off its walk to a cast of \a cost that kills a member: Shadowstep, Charge, Heroic Leap. Each is
+    /// pressed in the fight alone, at a caster that fights (`BotAI::UseKickWalkAbility`).
+    float KickGapCloserYd(Unit const* caster, Player const* bot, float cost)
+    {
+        constexpr std::array<std::pair<uint32, float>, 3> Closers = { { { 36554, 25.0f }, { 100, 25.0f }, { 6544, 30.0f } } };
+        if (cost < BOT_KICK_GRAVE_COST || !bot->IsInCombat() || !caster->IsInCombat() || sBotLfgMgr->IsPartyTank(bot))
+            return 0.0f;
+        float yards = 0.0f;
+        for (auto const& [spell, yd] : Closers)
+            if (SpellInfo const* const info = bot->HasSpell(spell) ? sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE) : nullptr; info && bot->GetSpellHistory()->IsReady(info))
+                yards += yd;
+        return yards;
+    }
+
+    /// How long \a bot is under way over \a walkYd to its kick on \a caster, its gap closers pressed on the way.
+    uint32 KickTravelMs(Unit const* caster, Player const* bot, float walkYd, float cost)
+    {
+        constexpr uint32 PressMs = 500;
+        // A shorter walk is made on foot: a gap closer has a least distance.
+        constexpr float LeastYd = 10.0f;
+        float const speed = std::max(1.0f, bot->GetSpeed(MOVE_RUN));
+        uint32 const onFootMs = uint32(walkYd / speed * 1000.0f);
+        float const closerYd = walkYd >= LeastYd ? KickGapCloserYd(caster, bot, cost) : 0.0f;
+        return closerYd > 0.0f ? std::min(onFootMs, PressMs + uint32(std::max(0.0f, walkYd - closerYd) / speed * 1000.0f)) : onFootMs;
+    }
+
     /// How far \a bot's melee kick steps in to \a caster: Bot.Timeline.KickStepInYards, farther to a keystone affix caster
     /// (its cast is long), to an open heal and to a cast of \a cost the party cannot take; the walk's time is still checked
     /// against the cast's end.
@@ -225,7 +252,7 @@ namespace
             return BOT_KICK_HEAL_AHEAD_YD;
         if (cost >= BOT_KICK_DEAR_COST)
             yards = std::max(yards, BOT_KICK_STAND_STEP_IN_YD);
-        yards = BotKickPlan::StepInYd(cost, yards, BOT_KICK_GRAVE_STEP_IN_YD);
+        yards = BotKickPlan::StepInYd(cost, yards, BOT_KICK_GRAVE_STEP_IN_YD + KickGapCloserYd(caster, bot, cost));
         if (CastsKickableHeal(caster, bot))
             yards = std::max(yards, BOT_KICK_HEAL_STEP_IN_YD);
         if (caster->IsCreature() && BotRotationMgr::IsAffixCaster(caster->GetEntry()))
@@ -258,6 +285,7 @@ namespace
     /// The reasons of its own that keep a member from a walk to a cast that is not grave.
     constexpr char const* OWN_BURST = "burst_due";
     constexpr char const* OWN_HEALER = "beyond_healer";
+    constexpr char const* OWN_DOOR = "boss_door";
 
     /// Whether \a bot, out of its \a kick's reach of \a caster, walks until it has it: the planner that orders the walk and the bot that makes it
     /// both ask here, with the cost of the caster's dearest cast. \a castCost: what the cast it walks to costs, which a reason of its own is
@@ -305,13 +333,14 @@ namespace
             if (BotAI::BeyondHealer(bot, bot->GetPositionX() + std::cos(angle) * walkYd, bot->GetPositionY() + std::sin(angle) * walkYd))
                 why = OWN_HEALER;
         }
-        // The pull that begins shuts the boss's door behind the party: a member outside it stays there for the whole fight.
-        if (why.empty() && bot->GetMap()->IsDungeon())
+        // The pull that begins shuts the boss's door behind the party: a member outside it stays there for the whole fight. The puller waits at the
+        // door for one that is out for a grave cast.
+        if (why.empty() && ownReasons && bot->GetMap()->IsDungeon())
         {
             float const walkYd = KickStepInWalkYd(bot, kick, caster);
             float const angle = bot->GetAbsoluteAngle(caster);
             if (BotBossFloorOrders::StepsOut(bot, bot->GetPositionX() + std::cos(angle) * walkYd, bot->GetPositionY() + std::sin(angle) * walkYd, bot->GetPositionZ()))
-                why = "boss_door";
+                why = OWN_DOOR;
         }
         return why.empty();
     }
@@ -384,8 +413,7 @@ namespace BotRotationDetail
             why = "touch_at_step_in";
             return KICK_NONE;
         }
-        float const speed = std::max(1.0f, bot->GetSpeed(MOVE_RUN));
-        int64 const travelMs = int64(walkYd / speed * 1000.0f);
+        int64 const travelMs = KickTravelMs(caster, bot, walkYd, castCost);
         if (remainingMs - travelMs < InterruptLeastMs())
         {
             why = Trinity::StringFormat("too_late_to_arrive(travel {} ms of {})", travelMs, remainingMs);
@@ -1010,7 +1038,7 @@ namespace
         }
         if (!MayStepIn(bot, kick, caster, cost, 0.0f, reach.Why))
         {
-            if (reach.Why != OWN_BURST && reach.Why != OWN_HEALER)
+            if (reach.Why != OWN_BURST && reach.Why != OWN_HEALER && reach.Why != OWN_DOOR)
                 return reach;
             reach.GraveOnly = true;
             if (std::string why; !MayStepIn(bot, kick, caster, cost, BOT_KICK_GRAVE_COST, why))
@@ -1027,7 +1055,6 @@ namespace
         }
         float const distance = reach.DistanceYd;
         float const walkYd = KickStepInWalkYd(bot, kick, caster);
-        float const speed = std::max(1.0f, bot->GetSpeed(MOVE_RUN));
         // A long walk, or one of a member that is not in the fight yet, that would wake a pack the party has not pulled is not made.
         if ((distance > sBotTimeline->KickStepInYards() || !bot->GetVictim()) && bot->GetMap()->IsDungeon()
             && !sBotDungeonMgr->MemberMoveAllowed(bot, caster->GetPositionX(), caster->GetPositionY(), caster->GetPositionZ(), "kick_step_in"))
@@ -1045,7 +1072,7 @@ namespace
             return reach;
         }
         reach.StepIn = true;
-        reach.TravelMs = uint32(walkYd / speed * 1000.0f);
+        reach.TravelMs = KickTravelMs(caster, bot, walkYd, cost);
         reach.Ground = BotAI::WalkMeetsGround(bot, toX, toY)
             || (bot->IsInCombat() && bot->GetMap()->IsDungeon() && BotHazard::WalkMeetsWanderer(bot, BotHazard::CollectShared(bot, BotHazard::SEARCH_RANGE), toX, toY));
         return reach;
@@ -1109,6 +1136,9 @@ namespace
             BotKickPlan::Config const config = KickPlanConfig();
             if (why == "caster_immune")
                 return Reason::Immune;
+            // The boss's door is a reason that stays: another kicker is asked at once.
+            if (why == OWN_DOOR)
+                return Reason::Range;
             float const range = kick->GetMaxRange(false, bot);
             if (bot->GetDistance(caster) <= (range > BOT_KICK_SHORT_KICK_RANGE
                     ? range + BotKickPlan::StepInYd(cost, BOT_KICK_RANGED_STEP_YD, BOT_KICK_RANGED_GRAVE_STEP_YD) : KickStepInYardsFor(caster, bot, cost))
@@ -1901,7 +1931,8 @@ void BotRotationMgr::ExecuteKickOrders(Player* bot, uint32 nowMs)
                 {
                     if (way == BotAI::WandererWay::Round)
                         bot->UpdateAllowedPositionZ(toX, toY, toZ);
-                    bot->GetMotionMaster()->MovePoint(0, toX, toY, toZ);
+                    if (way == BotAI::WandererWay::Round || active->Kick.Cost < BOT_KICK_GRAVE_COST || !BotAI::UseKickWalkAbility(bot, caster))
+                        bot->GetMotionMaster()->MovePoint(0, toX, toY, toZ);
                 }
             }
         }
