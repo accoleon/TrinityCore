@@ -28,8 +28,7 @@
 #include <initializer_list>
 #include <vector>
 
-/// The death and wipe recovery decisions of a dungeon run (`BotRecoveryOrders`), on plain values so they are tested
-/// offline: the wipe latch, a dead member's release or wait, the cleared route the party walked, the run-back along it, the regroup
+/// The death and wipe recovery decisions of a dungeon run (`BotRecoveryOrders`), on plain values: the wipe latch, a dead member's release or wait, the cleared route the party walked, the run-back along it, the regroup
 /// point and the resume test.
 namespace BotRecoveryRules
 {

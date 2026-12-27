@@ -27,7 +27,7 @@
 
 /// Where the bearers of auras that land an area round them, and leave a creature that strikes the same area again, take them
 /// (`BotPositionOrders`, a `bot_hazard_spell_area` aura row with a `gather_entry` that has a reach row). All the bearers of one cast
-/// are placed together, on plain values so it is tested offline.
+/// are placed together, on plain values.
 ///
 /// A spot lies out of every other bearer's area, of every standing creature's and of every member that carries none, as they are
 /// when the area lands: `Gap` over the area's radius for the yards the bearers stop short. Among those, the bearers get the spots

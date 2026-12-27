@@ -22,7 +22,7 @@
 #include <tuple>
 #include <vector>
 
-/// The party assist's rules for a creature that attacks nobody, on plain values so they are tested offline.
+/// The party assist's rules for a creature that attacks nobody, on plain values.
 namespace BotAssistRules
 {
     /// A creature as the assist reads it.

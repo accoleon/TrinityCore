@@ -31,7 +31,7 @@
 /// fight cannot be made shorter by a smaller pull), a pull the party is projected not to outlast `ForcedWeight` times, a pull the guide names
 /// (`lust route N`) `NamedWeight` times. A later fight counts less the further away it is.
 ///
-/// Plain numbers in, no world read: `BotLustOrders` fills them, tests/game/BotLustSchedule.cpp checks them.
+/// Plain numbers in, no world read: `BotLustOrders` fills them.
 namespace BotLustSchedule
 {
     struct Config

@@ -29,7 +29,7 @@
 #include <utility>
 #include <vector>
 
-/// The decisions of the enemy forces lane (`BotForcesOrders`) on plain values, so they are tested offline: whether what a
+/// The decisions of the enemy forces lane (`BotForcesOrders`) on plain values,: whether what a
 /// keystone run has and still plans to kill reaches its need, where a pack off the route costs the party the least time, which
 /// packs cover what is missing, and which packs of the route it can leave standing.
 namespace BotForcesRules

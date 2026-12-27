@@ -30,7 +30,6 @@
 namespace BotDefensiveValue
 {
     constexpr uint32 ALL_SCHOOLS = 127;
-    constexpr uint32 MAGIC_SCHOOLS = 126;
 
     /// One hit expected at the member, or a stream of them (`Pct` a second), before the defensive that is weighed.
     struct Incoming

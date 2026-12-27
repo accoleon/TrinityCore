@@ -24,7 +24,7 @@
 
 /// The free functions behind a tank's gather kit: the enemy cluster a targeted area spell is aimed at
 /// (`enemy_cluster` in the rotation DSL) and the pacing of the gather walk's dashes and speed spells
-/// (BotAIEncounterWalk.cpp). tests/game/BotGatherKit.cpp checks them offline.
+/// (BotAIEncounterWalk.cpp).
 namespace BotGatherKit
 {
     struct Point

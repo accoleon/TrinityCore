@@ -78,10 +78,6 @@ namespace BotHazard
     constexpr float MIN_RADIUS = 2.0f;
     /// A creature's periodic triggered area at least this wide is raid-wide damage, not a shape to leave.
     constexpr float ROOM_WIDE_RADIUS = 40.0f;
-    // How far outside a front arc the escape point is aimed, on top of the
-    // arc's own half angle - the caster must not have to turn for the bot to be
-    // back in it.
-    constexpr float CONE_MARGIN = 0.44f;        // ~25 degrees
     // The closest a front-arc escape point may sit to the caster's centre: a
     // target inside the caster's own body is hit by the cone whatever its
     // bearing (`WorldObjectSpellConeTargetCheck` bypasses the arc test there).
@@ -512,14 +508,6 @@ namespace BotHazard
     // Rings: angles per ring, and the ring radii as fractions of the hold limit (or yards around the bot).
     constexpr uint32 RING_ANGLES = 24;
 
-    /// The point a distance rule counts: a hazard counts for a bot whose centre-to-centre distance is within
-    /// `effectiveRadius + margin`. `effectiveRadius` is the hazard's radius plus the bot's and the source's
-    /// combat reach, which is exactly what `WorldObject::GetDistance` (what `Worst` measures) takes off.
-    inline bool InsideTrigger(float centreDistance, float effectiveRadius, float margin)
-    {
-        return centreDistance <= effectiveRadius + margin;
-    }
-
     /// Whether a front arc of \a halfAngle hits a target \a offAngle off its centre bearing, \a distance from the caster's
     /// centre: inside the caster's body (\a bodyRadius, `Unit::IsWithinBoundaryRadius`) it hits whatever the bearing.
     inline bool FrontArcHits(float offAngle, float halfAngle, float distance, float bodyRadius)
@@ -532,7 +520,7 @@ namespace BotHazard
     {
         float X = 0.0f;
         float Y = 0.0f;
-        float Radius = 0.0f;            // EFFECTIVE radius (see InsideTrigger)
+        float Radius = 0.0f;            // EFFECTIVE radius: the hazard's plus the bot's and the source's reach
         bool Frontal = false;
         float HalfAngle = 0.0f;
         float Facing = 0.0f;

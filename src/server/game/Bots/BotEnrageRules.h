@@ -23,8 +23,8 @@
 #include <cstddef>
 #include <vector>
 
-/// When a party takes a stacking enrage off an enemy, free of units: the offline tests, the projected fights of
-/// `BotGatherProjection` and the live plan (`BotRotationMgr::EnrageTarget`) run the same code.
+/// When a party takes a stacking enrage off an enemy, free of units: the projected fights of `BotGatherProjection`
+/// and the live plan (`BotRotationMgr::EnrageTarget`) run the same code.
 ///
 /// A removal takes every stack off and comes back after its cooldown, and creatures that die beside the enraged one add stacks to it. One
 /// spent on the first stack leaves all the later ones standing until the next: the removal waits for the deaths that are near.

@@ -320,8 +320,6 @@ namespace BotPositionPlan
         bool Planned(ObjectGuid party) const;
         /// The newest walk-out order \a bot holds for \a caster's cast \a castId (any state), null when none.
         Order const* WalkOutOf(ObjectGuid bot, ObjectGuid caster, ObjectGuid castId) const;
-        /// The newest open walk-out order \a bot holds, null when none.
-        Order const* OpenWalkOutOf(ObjectGuid bot) const;
         /// The newest spread or stack order \a bot holds for the aura \a castId on \a bearer (any state), null when none.
         Order const* AreaOrderOf(ObjectGuid bot, ObjectGuid bearer, ObjectGuid castId) const;
         /// The newest open stack order \a bot holds as a member of another's stack, null when none.

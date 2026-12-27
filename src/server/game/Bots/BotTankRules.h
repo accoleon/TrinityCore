@@ -27,7 +27,7 @@
 #include <vector>
 
 /// The free functions behind a tank's description of its own tools (`BotTankTools`): the reach it draws from, and what its own
-/// heals and shields leave of a projected loss. tests/game/BotTankRules.cpp checks them offline.
+/// heals and shields leave of a projected loss.
 namespace BotTankRules
 {
     /// The reach a tank's draw is planned with when its rotation names no ability for the gather walk.

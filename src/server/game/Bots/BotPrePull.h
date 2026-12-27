@@ -22,8 +22,7 @@
 #include <algorithm>
 #include <string_view>
 
-/// The arithmetic of a boss pull's pre-pull phase and of the cooldown reserve before it, free of the game objects so it
-/// is tested alone. `BotPrepOrders::PrePullHolds` runs the countdown, the `prepull_opener` and `boss_reserve` gates of
+/// The arithmetic of a boss pull's pre-pull phase and of the cooldown reserve before it, free of the game objects. `BotPrepOrders::PrePullHolds` runs the countdown, the `prepull_opener` and `boss_reserve` gates of
 /// `BotRotationMgr` ask these.
 namespace BotPrePull
 {

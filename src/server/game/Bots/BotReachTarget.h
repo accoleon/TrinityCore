@@ -23,8 +23,7 @@
 #include <vector>
 
 /// The enemy a melee damage dealer strikes while its own target is out of its reach (a walk out of a damaging area, the way to a
-/// new target): a player takes the creature beside it for those strikes. Free of units, so the offline tests run the server's own
-/// arithmetic.
+/// new target): a player takes the creature beside it for those strikes. Free of units.
 namespace BotReachTarget
 {
     struct Enemy

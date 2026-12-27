@@ -394,15 +394,6 @@ namespace BotPositionPlan
         return found;
     }
 
-    Order const* Lane::OpenWalkOutOf(ObjectGuid bot) const
-    {
-        Order const* found = nullptr;
-        for (Order const& order : WalkOuts())
-            if (order.Bot == bot && IsOpen(order.State))
-                found = &order;
-        return found;
-    }
-
     Order const* Lane::StandOf(ObjectGuid bot) const
     {
         Order const* found = nullptr;

@@ -23,7 +23,7 @@
 #include <cmath>
 #include <vector>
 
-/// The floor decisions of a bot in an instance, on plain values so they are tested offline: whether a small step ends where a
+/// The floor decisions of a bot in an instance, on plain values: whether a small step ends where a
 /// path leads back to the floor it leaves (`BotFloor`), and how a member leaves a piece of ground with no way off
 /// (`BotFloorOrders`). A closed part is a connected part of the navmesh of fewer than `CLOSED_PART_POLYS` polygons.
 namespace BotFloorRules
