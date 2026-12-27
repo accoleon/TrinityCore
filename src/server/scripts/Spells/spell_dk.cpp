@@ -1265,6 +1265,92 @@ class spell_dk_death_pact : public AuraScript
     }
 };
 
+// 89832 - Death Strike Enabler - SPELL_DK_DEATH_STRIKE_ENABLER
+// The damage taken in the last 5 sec, shown to the player by Coagulating Blood 463730: a stack for each percent of maximum health.
+class spell_dk_death_strike_enabler : public AuraScript
+{
+    // Amount of seconds we calculate damage over
+    constexpr static uint8 LAST_SECONDS = 5;
+    constexpr static uint32 SPELL_COAGULATING_BLOOD = 463730;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_COAGULATING_BLOOD });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        return eventInfo.GetDamageInfo() != nullptr;
+    }
+
+    void Update(AuraEffect* /*aurEff*/)
+    {
+        // Move backwards all datas by one from [23][0][0][0][0] -> [0][23][0][0][0]
+        std::move_backward(_damagePerSecond.begin(), std::next(_damagePerSecond.begin(), LAST_SECONDS - 1), _damagePerSecond.end());
+        _damagePerSecond[0] = 0;
+        Show();
+    }
+
+    void HandleCalcAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& canBeRecalculated)
+    {
+        canBeRecalculated = true;
+        amount = BloodDeathKnightRules::DeathStrikeDamage(_damagePerSecond);
+    }
+
+    // "All damage taken" is what the other absorbs prevented too; the own Blood Shield takes its part back through DiscountShield.
+    void HandleProc(AuraEffect* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        _damagePerSecond[0] += int64(eventInfo.GetDamageInfo()->GetDamage()) + eventInfo.GetDamageInfo()->GetAbsorb();
+        Show();
+    }
+
+    void Show()
+    {
+        Unit* target = GetUnitOwner();
+        double const damage = BloodDeathKnightRules::DeathStrikeDamage(_damagePerSecond);
+        if (damage <= 0.0 || !target->IsAlive())
+        {
+            target->RemoveAurasDueToSpell(SPELL_COAGULATING_BLOOD);
+            return;
+        }
+
+        Aura* shown = target->GetAura(SPELL_COAGULATING_BLOOD, target->GetGUID());
+        if (!shown)
+        {
+            target->CastSpell(target, SPELL_COAGULATING_BLOOD, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+            shown = target->GetAura(SPELL_COAGULATING_BLOOD, target->GetGUID());
+        }
+        if (!shown)
+            return;
+        uint8 const stacks = uint8(std::clamp(damage * 100.0 / double(std::max<uint64>(target->GetMaxHealth(), 1)), 1.0, 255.0));
+        if (shown->GetStackAmount() != stacks)
+            shown->SetStackAmount(stacks);
+        if (AuraEffect* amount = shown->GetEffect(EFFECT_0))
+            amount->ChangeAmount(damage);
+    }
+
+public:
+    void DiscountShield(uint32 absorbed) { _damagePerSecond[0] -= absorbed; }
+
+    // A Death Strike that heals from the damage taken uses it up.
+    void Spend()
+    {
+        _damagePerSecond.fill(0);
+        Show();
+    }
+
+private:
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_dk_death_strike_enabler::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_dk_death_strike_enabler::HandleProc, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY);
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_dk_death_strike_enabler::HandleCalcAmount, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY);
+        OnEffectUpdatePeriodic += AuraEffectUpdatePeriodicFn(spell_dk_death_strike_enabler::Update, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY);
+    }
+
+    std::array<int64, LAST_SECONDS> _damagePerSecond = { };
+};
+
 // 49998 - Death Strike
 class spell_dk_death_strike : public SpellScript
 {
@@ -1290,6 +1376,10 @@ class spell_dk_death_strike : public SpellScript
             SpellEffectValue heal = CalculatePct(enabler->CalculateAmount(GetCaster()), GetEffectInfo(EFFECT_1).CalcValue(GetCaster()));
             // minimum 7.0% of maximum health.
             SpellEffectValue pctOfMaxHealth = CalculatePct(GetEffectInfo(EFFECT_2).CalcValue(GetCaster()), caster->GetMaxHealth());
+            // the minimum heal leaves the damage taken to the next Death Strike
+            if (heal >= pctOfMaxHealth)
+                if (spell_dk_death_strike_enabler* taken = enabler->GetBase()->GetScript<spell_dk_death_strike_enabler>())
+                    taken->Spend();
             heal = std::max(heal, pctOfMaxHealth);
 
             caster->CastSpell(caster, SPELL_DK_DEATH_STRIKE_HEAL, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellMod(SPELLVALUE_BASE_POINT0, heal));
@@ -1321,51 +1411,6 @@ class spell_dk_death_strike : public SpellScript
 
 private:
     mutable int32 _additional = 0;
-};
-
-// 89832 - Death Strike Enabler - SPELL_DK_DEATH_STRIKE_ENABLER
-class spell_dk_death_strike_enabler : public AuraScript
-{
-    // Amount of seconds we calculate damage over
-    constexpr static uint8 LAST_SECONDS = 5;
-
-    bool CheckProc(ProcEventInfo& eventInfo)
-    {
-        return eventInfo.GetDamageInfo() != nullptr;
-    }
-
-    void Update(AuraEffect* /*aurEff*/)
-    {
-        // Move backwards all datas by one from [23][0][0][0][0] -> [0][23][0][0][0]
-        std::move_backward(_damagePerSecond.begin(), std::next(_damagePerSecond.begin(), LAST_SECONDS - 1), _damagePerSecond.end());
-        _damagePerSecond[0] = 0;
-    }
-
-    void HandleCalcAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& canBeRecalculated)
-    {
-        canBeRecalculated = true;
-        amount = BloodDeathKnightRules::DeathStrikeDamage(_damagePerSecond);
-    }
-
-    // "All damage taken" is what the other absorbs prevented too; the own Blood Shield takes its part back through DiscountShield.
-    void HandleProc(AuraEffect* /*aurEff*/, ProcEventInfo& eventInfo)
-    {
-        _damagePerSecond[0] += int64(eventInfo.GetDamageInfo()->GetDamage()) + eventInfo.GetDamageInfo()->GetAbsorb();
-    }
-
-public:
-    void DiscountShield(uint32 absorbed) { _damagePerSecond[0] -= absorbed; }
-
-private:
-    void Register() override
-    {
-        DoCheckProc += AuraCheckProcFn(spell_dk_death_strike_enabler::CheckProc);
-        OnEffectProc += AuraEffectProcFn(spell_dk_death_strike_enabler::HandleProc, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY);
-        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_dk_death_strike_enabler::HandleCalcAmount, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY);
-        OnEffectUpdatePeriodic += AuraEffectUpdatePeriodicFn(spell_dk_death_strike_enabler::Update, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY);
-    }
-
-    std::array<int64, LAST_SECONDS> _damagePerSecond = { };
 };
 
 // 85948 - Festering Strike
@@ -1555,9 +1600,11 @@ class spell_dk_grip_of_the_dead_snare : public SpellScript
     }
 };
 
-// Called by 206930 - Heart Strike
+// Called by 206930 - Heart Strike, 433895 - Vampiric Strike, which replaces it: Runic Power for each enemy struck
 class spell_dk_heartbreaker : public SpellScript
 {
+    static constexpr uint32 SPELL_VAMPIRIC_STRIKE = 433895;
+
     bool Validate(SpellInfo const* /*spell*/) override
     {
         return ValidateSpellInfo({ SPELL_DK_HEARTBREAKER_TALENT, SPELL_DK_HEARTBREAKER_ENERGIZE });
@@ -1577,7 +1624,10 @@ class spell_dk_heartbreaker : public SpellScript
 
     void Register() override
     {
-        OnEffectHitTarget += SpellEffectFn(spell_dk_heartbreaker::HandleEnergize, EFFECT_0, SPELL_EFFECT_DUMMY);
+        if (m_scriptSpellId == SPELL_VAMPIRIC_STRIKE)
+            OnEffectHitTarget += SpellEffectFn(spell_dk_heartbreaker::HandleEnergize, EFFECT_4, SPELL_EFFECT_SCHOOL_DAMAGE);
+        else
+            OnEffectHitTarget += SpellEffectFn(spell_dk_heartbreaker::HandleEnergize, EFFECT_0, SPELL_EFFECT_DUMMY);
     }
 };
 
@@ -2347,7 +2397,7 @@ class spell_dk_necrotic_coil : public SpellScript
 
 // 433901 - Vampiric Strike (San'layn passive): "Your Death Coil, Epidemic and Death Strike have a 25% chance to make your next Scourge Strike/Clawing Shadows
 // become Vampiric Strike." The DB2 effect is a proc-trigger with no trigger spell, so the proc is cast here: 25% (EFFECT_0 amount) grants 433899, an infinite
-// OVERRIDE_ACTIONBAR_SPELLS buff that spell_dk_vampiric_strike spends. Matching by spell id, not family mask: Death Strike and Necrotic Coil share mask bits with 433895.
+// OVERRIDE_ACTIONBAR_SPELLS buff that spell_dk_vampiric_strike spends. Nothing is rolled while Gift of the San'layn 434153 replaces the strike anyway. Matching by spell id, not family mask: Death Strike and Necrotic Coil share mask bits with 433895.
 class spell_dk_vampiric_strike_passive : public AuraScript
 {
     static constexpr uint32 SPELL_PROC_BUFF = 433899;
@@ -2356,6 +2406,7 @@ class spell_dk_vampiric_strike_passive : public AuraScript
     static constexpr uint32 SPELL_GRAVEYARD_DAMAGE = 383313;
     static constexpr uint32 SPELL_SHADOWSTRIKE = 1242172;
     static constexpr uint32 SPELL_SHADOW = 1242178;
+    static constexpr uint32 SPELL_GIFT_OF_THE_SANLAYN = 434153;
 
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
@@ -2365,7 +2416,7 @@ class spell_dk_vampiric_strike_passive : public AuraScript
     bool CheckProc(ProcEventInfo& eventInfo)
     {
         SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
-        if (!spellInfo)
+        if (!spellInfo || GetTarget()->HasAura(SPELL_GIFT_OF_THE_SANLAYN))
             return false;
         switch (spellInfo->Id)
         {
@@ -3105,7 +3156,7 @@ class spell_dk_voracious : public SpellScript
     }
 };
 
-// 206967 - Will of the Necropolis
+// 206967 - Will of the Necropolis: reduces the part of each hit that is taken below effect 2 percent of maximum health.
 class spell_dk_will_of_the_necropolis : public AuraScript
 {
     bool Validate(SpellInfo const* spellInfo) override
@@ -3125,9 +3176,9 @@ class spell_dk_will_of_the_necropolis : public AuraScript
         if (!damageReduction || !healthLimit)
             return;
 
-        Unit* target = GetTarget();
-        if (target->HealthBelowPct(healthLimit->GetAmount()))
-            absorbAmount = CalculatePct(dmgInfo.GetDamage(), damageReduction->GetAmount());
+        Unit const* target = GetTarget();
+        absorbAmount = uint32(CalculatePct(BloodDeathKnightRules::DamageBelow(dmgInfo.GetDamage(), target->GetHealth(), target->GetMaxHealth(), healthLimit->GetAmount()),
+            damageReduction->GetAmount()));
     }
 
     void Register() override
@@ -3760,6 +3811,105 @@ class spell_dk_thrill_of_blood : public AuraScript
     void Register() override
     {
         DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_dk_thrill_of_blood::CalcMastery, EFFECT_2, SPELL_AURA_MASTERY);
+    }
+};
+
+// 276079 - Death's Reach: killing an enemy that yields experience or honor (spell_proc) resets the cooldown of Death Grip.
+class spell_dk_deaths_reach : public AuraScript
+{
+    static constexpr uint32 SPELL_DEATH_GRIP = 49576;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_DEATH_GRIP });
+    }
+
+    void HandleProc(ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+        GetTarget()->GetSpellHistory()->ResetCharges(sSpellMgr->AssertSpellInfo(SPELL_DEATH_GRIP, DIFFICULTY_NONE)->ChargeCategoryId);
+        TC_LOG_DEBUG("spells.dk", "Death's Reach: {} Death Grip reset", GetTarget()->GetName());
+    }
+
+    void Register() override
+    {
+        OnProc += AuraProcFn(spell_dk_deaths_reach::HandleProc);
+    }
+};
+
+// 49039 - Lichborne: with Vampiric Aura 434100, 434105 for as long as it lasts, which doubles the talent's Leech and shares it with nearby allies.
+class spell_dk_lichborne_vampiric_aura : public AuraScript
+{
+    static constexpr uint32 SPELL_VAMPIRIC_AURA_TALENT = 434100;
+    static constexpr uint32 SPELL_VAMPIRIC_AURA = 434105;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_VAMPIRIC_AURA });
+    }
+
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Unit* target = GetTarget();
+        if (target->HasAura(SPELL_VAMPIRIC_AURA_TALENT))
+            target->CastSpell(target, SPELL_VAMPIRIC_AURA, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+    }
+
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        GetTarget()->RemoveAurasDueToSpell(SPELL_VAMPIRIC_AURA);
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_dk_lichborne_vampiric_aura::HandleApply, EFFECT_0, SPELL_AURA_MOD_LEECH, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_dk_lichborne_vampiric_aura::HandleRemove, EFFECT_0, SPELL_AURA_MOD_LEECH, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// 434105 - Vampiric Aura
+//  31915 - AreaTriggerCreatePropertiesId: up to effect 1 allies inside have the death knight's Leech from the talent as 434107.
+struct at_dk_vampiric_aura : AreaTriggerAI
+{
+    using AreaTriggerAI::AreaTriggerAI;
+
+    static constexpr uint32 SPELL_VAMPIRIC_AURA_TALENT = 434100;
+    static constexpr uint32 SPELL_VAMPIRIC_AURA = 434105;
+    static constexpr uint32 SPELL_VAMPIRIC_AURA_ALLY = 434107;
+
+    void OnUnitEnter(Unit* /*unit*/) override { Share(); }
+
+    void OnUnitExit(Unit* unit, AreaTriggerExitReason reason) override
+    {
+        unit->RemoveAurasDueToSpell(SPELL_VAMPIRIC_AURA_ALLY, at->GetCasterGuid());
+        if (reason != AreaTriggerExitReason::ByExpire)
+            Share();
+    }
+
+    void Share() const
+    {
+        Unit* deathKnight = at->GetCaster();
+        AuraEffect const* talent = deathKnight ? deathKnight->GetAuraEffect(SPELL_VAMPIRIC_AURA_TALENT, EFFECT_0) : nullptr;
+        AuraEffect const* allies = deathKnight ? deathKnight->GetAuraEffect(SPELL_VAMPIRIC_AURA, EFFECT_1) : nullptr;
+        if (!talent || !allies)
+            return;
+
+        int32 room = allies->GetSpellEffectInfo().CalcValueAsInt(deathKnight);
+        std::vector<Unit*> waiting;
+        for (ObjectGuid const& guid : at->GetInsideUnits())
+        {
+            Unit* ally = ObjectAccessor::GetUnit(*at, guid);
+            if (!ally || !ally->IsPlayer() || ally == deathKnight || !ally->IsInRaidWith(deathKnight))
+                continue;
+            if (ally->HasAura(SPELL_VAMPIRIC_AURA_ALLY, deathKnight->GetGUID()))
+                --room;
+            else if (ally->IsAlive())
+                waiting.push_back(ally);
+        }
+        for (Unit* ally : waiting)
+            if (room-- > 0)
+                deathKnight->CastSpell(ally, SPELL_VAMPIRIC_AURA_ALLY, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
+                    .AddSpellMod(SPELLVALUE_BASE_POINT0, talent->GetSpellEffectInfo().CalcValue(deathKnight)));
     }
 };
 
@@ -5874,12 +6024,15 @@ class spell_dk_scourge_strike_plagues : public SpellScript
 // spell's description).
 static void SummonBloodBeast(Unit* owner)
 {
+    static constexpr uint32 SPELL_BLOOD_BEAST_SHOWN = 460605;
     using namespace spell_dk_lord_of_the_dead_impl;
     if (!owner->HasAura(SPELL_THE_BLOOD_IS_LIFE))
         return;
     for (TempSummon* beast : OwnedSummons(owner, NPC_BLOOD_BEAST))
         beast->UnSummon();
     SpellCastResult const result = owner->CastSpell(owner->GetPosition(), SPELL_SUMMON_BLOOD_BEAST, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+    // shows the player how long the beast stays
+    owner->CastSpell(owner, SPELL_BLOOD_BEAST_SHOWN, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
     for (TempSummon* beast : OwnedSummons(owner, NPC_BLOOD_BEAST))
         ApplyPetCritMastery(owner, beast);
     TC_LOG_DEBUG("spells.dk", "The Blood is Life: {} summoned a Blood Beast, result {}", owner->GetName(), uint32(result));
@@ -6671,6 +6824,8 @@ void AddSC_deathknight_spell_scripts()
     RegisterSpellScript(spell_dk_vestigial_shell);
     RegisterSpellScript(spell_dk_voracious);
     RegisterSpellScript(spell_dk_will_of_the_necropolis);
+    RegisterSpellScript(spell_dk_lichborne_vampiric_aura);
+    RegisterSpellScript(spell_dk_deaths_reach);
     RegisterSpellScript(spell_dk_death_strike_heal);
     RegisterSpellScript(spell_dk_blood_shield);
     RegisterSpellScript(spell_dk_bone_shield);
@@ -6692,4 +6847,5 @@ void AddSC_deathknight_spell_scripts()
     RegisterSpellScript(spell_dk_thrill_of_blood);
 
     RegisterAreaTriggerAI(at_dk_death_and_decay);
+    RegisterAreaTriggerAI(at_dk_vampiric_aura);
 }

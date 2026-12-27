@@ -75,7 +75,8 @@ public:
     /// Brewmaster's Stagger takes more of a physical hit than of a magic one.
     void OnDamage(Unit const* victim, uint64 damage, uint64 absorbed = 0, bool selfTick = false, bool physical = true);
     /// Healing \a target really received (the effective gain, overheal excluded).
-    void OnHeal(Unit const* target, uint64 heal, bool own = false);
+    /// \a record: a heal from the damage the target took, which uses that record up (`BotTankTools::RECORD_HEAL`).
+    void OnHeal(Unit const* target, uint64 heal, bool own = false, bool record = false);
     /// A heal of \a player on itself, overheal included: it belongs to the cast it began within (`BotTankRules::OwnHeals`),
     /// a later one of the cast's own \a spell (a heal over time) to the last cast of it.
     void OnOwnHeal(Player const* player, uint64 amount, uint32 spell);
@@ -95,6 +96,7 @@ public:
         uint64 Damage = 0;
         uint64 Heal = 0;
         uint64 OwnHeal = 0;         // the part of Heal the player gave itself
+        uint64 RecordHeal = 0;      // the part of OwnHeal that came from a record of damage taken
         uint32 Hits = 0;
         uint32 CoveredMs = 0;
         /// The window starts at its first event (it is younger than 5 s), and that
@@ -104,6 +106,7 @@ public:
         uint64 FirstDamage = 0;
         uint64 FirstHeal = 0;
         uint64 FirstOwnHeal = 0;
+        uint64 FirstRecordHeal = 0;
         /// The health share's two sums (`BotHealProjectMath::HealthShare`): the damage applied from hits other than the
         /// member's own periodic damage, and the absorbed part of those hits; per school kind (`SHARE_PHYSICAL`,
         /// `SHARE_OTHER`) over the window, and over the member's longer history (`ShareLong*`: sums decayed with a
@@ -280,6 +283,7 @@ private:
         std::array<uint64, BUCKETS> Damage = { };
         std::array<uint64, BUCKETS> Heal = { };
         std::array<uint64, BUCKETS> OwnHeal = { };
+        std::array<uint64, BUCKETS> RecordHeal = { };
         std::array<uint32, BUCKETS> Hits = { };
         std::array<std::array<uint64, 2>, BUCKETS> ShareApplied = { };
         std::array<std::array<uint64, 2>, BUCKETS> Absorbed = { };
@@ -300,11 +304,12 @@ private:
         uint64 FirstDamage = 0;
         uint64 FirstHeal = 0;
         uint64 FirstOwnHeal = 0;
+        uint64 FirstRecordHeal = 0;
         BotTankRules::OwnHeals OwnCasts;
     };
 
     void Add(Unit const* unit, uint64 damage, uint64 heal, uint64 shareApplied = 0, uint64 absorbed = 0, uint8 shareKind = SHARE_PHYSICAL,
-        bool ownHeal = false);
+        bool ownHeal = false, bool recordHeal = false);
 
     uint32 _predictMs = 0;
     mutable std::mutex _lock;

@@ -44,6 +44,12 @@ namespace BloodDeathKnightRules
         return double(std::max<std::int64_t>(std::accumulate(perSecond.begin(), perSecond.end(), std::int64_t(0)), 0));
     }
 
+    /// The part of \a damage a unit at \a health takes below \a limitPct percent of \a maxHealth.
+    inline double DamageBelow(double damage, double health, double maxHealth, double limitPct)
+    {
+        return std::clamp(damage - (health - maxHealth * limitPct / 100.0), 0.0, damage);
+    }
+
     /// The most a Blood Shield can hold.
     inline double CapShield(double shield, double maxHealth, double capPct)
     {

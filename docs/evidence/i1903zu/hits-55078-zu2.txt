@@ -1,0 +1,13 @@
+log VqtQ1w4mBkYLD68A#29: second 0 is the start of the key's timer, fight second 8.7 (the fight's 1481.7 s less the clear time's 1518.0 s without 45 s for deaths)
+== The spread of the hits that are not critical, reference against ours
+source: reference VqtQ1w4mBkYLD68A#29 DamageDone/Friendlies, seconds 0-480
+source: ours zu2: damage_done without the critical flag, 12 parties, 0-480; pets apart
+source: after mitigation: the median share of a plain hit's unmitigated amount that lands (armor, the creature's own reductions), the log alone
+
+-- DeathKnight-Blood
+spell  ability             side       hits   5% below  10% below  25% below  50% below  75% below  90% below  95% below  after mitigation
+55078  Blood Plague        reference    475      3031       3334       4189       4876       5617       6335       7058              1.08
+55078  Blood Plague        ours       20749      1826       1881       2020       2453       4093       5138       5845                 -
+55078  [pet] Blood Plague  reference   1046      1187       1264       1584       1783       2507       2947       3092              1.05
+55078  [pet] Blood Plague  ours        3181      1767       1823       1950       2256       2453       2722       2928                 -
+

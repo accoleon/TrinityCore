@@ -1,0 +1,158 @@
+log 22980036: second 0 is the start of the key's timer, fight second 8.7 (the fight's 1481.7 s less the clear time's 1518.0 s without 45 s for deaths)
+== Every ability's casts per minute per spec, reference against ours
+source: reference VqtQ1w4mBkYLD68A#29: Casts/Friendlies (type cast, the same ability within 250 ms once), seconds 0-480
+source: ours i1903zza: rotation, heal, cooldown, kick, item, lust, chain and walk casts (the same spell within 0.35 s once); 14 parties, 0-480
+source: cpm = casts per minute of the window; never cast = the reference casts it and ours never does; abilities of the same name merge; hits = its damage events a minute; triggered = the log's casts hold those a talent triggers, the hits compare
+headline: abilities the reference casts and ours never does 14
+
+-- DeathKnight-Blood: casts per minute (reference 8.0 min; ours 112.0 party-min)
+spell    ability                               ref cpm  ours cpm  ratio  ref hits  ours hits  flag
+49998    Death Strike                             14.9      14.2   0.95      32.8       33.1
+50842    Blood Boil                               9.50      10.4   1.10      79.4       91.1
+206930   Heart Strike                             9.38      9.62   1.03      26.2       34.8
+433895   Vampiric Strike                          8.00      7.96   1.00      26.2       25.1
+434144   Infliction of Sorrow                     7.50      0.00   0.00      20.4       24.8  triggered
+43265    Death and Decay                          2.88      4.31   1.50     180.6      212.8
+195182   Marrowrend                               4.12      2.22   0.54      4.12       2.21
+195292   Death's Caress                           1.00      2.35   2.35      1.00       2.45
+55233    Vampiric Blood                           1.38      1.33   0.97      0.00       0.00
+47528    Mind Freeze                              1.25      1.38   1.10      0.00       0.00
+48265    Death's Advance                          1.25      0.81   0.65      0.00       0.00
+49576    Death Grip                               0.75      0.51   0.68      0.00       0.00
+49028    Dancing Rune Weapon                      0.62      0.62   0.99      0.00       0.00
+1297761  Voracious Heart of Ula'tek               0.62      0.62   0.99      0.00       0.00
+48707    Anti-Magic Shell                         0.62      0.58   0.93      0.00       0.00
+56222    Dark Command                             0.38      0.79   2.10      0.00       0.00
+49039    Lichborne                                0.38      0.62   1.64      0.00       0.00
+46585    Raise Dead                               0.38      0.50   1.33      0.00       0.00
+48792    Icebound Fortitude                       0.12      0.43   3.43      0.00       0.00
+1295132  Liquid Luster                            0.25      0.25   1.00      0.00       0.00
+212552   Wraith Walk                              0.25      0.00   0.00      0.00       0.00  never cast
+108199   Gorefiend's Grasp                        0.12      0.11   0.86      0.25       0.00
+51052    Anti-Magic Zone                          0.00      0.21      -      0.00       0.00  ours-only
+47541    Death Coil                               0.00      0.21      -      0.00       0.21  ours-only
+61999    Raise Ally                               0.12      0.00   0.00      0.00       0.00  never cast
+1295247  Concentrated Silvermoon Health Potio     0.00      0.07      -      0.00       0.00  ours-only
+
+-- Paladin-Holy: casts per minute (reference 8.0 min; ours 112.0 party-min)
+spell    ability                   ref cpm  ours cpm  ratio  ref hits  ours hits  flag
+19750    Flash of Light               8.88      6.69   0.75      0.00       0.00
+415091   Shield of the Righteous      5.75      7.31   1.27      27.2       33.8
+85673    Word of Glory                3.75      6.95   1.85      0.00       0.00
+20473    Holy Shock                   2.62      7.34   2.80      1.50       5.34
+275773   Judgment                     3.50      3.83   1.09      3.50       3.83
+82326    Holy Light                   3.62      3.41   0.94      0.00       0.00
+1241413  Hammer of Wrath              1.12      1.56   1.39      1.12       1.55
+190784   Divine Steed                 1.12      1.38   1.22      0.00       0.00
+432459   Holy Bulwark                 1.00      1.05   1.05      0.00       0.00
+4987     Cleanse                      1.00      0.97   0.97      0.00       0.00
+432472   Sacred Weapon                0.88      0.99   1.13      55.0       71.5
+498      Divine Protection            0.38      0.90   2.40      0.00       0.00
+31884    Avenging Wrath               0.50      0.62   1.25      0.00       0.00
+1291894  Soulcoiler Ritual Vessel     0.38      0.50   1.33      0.00       0.00
+1239490  Placing Offering             0.75      0.00   0.00      0.00       0.00  never cast
+1295132  Liquid Luster                0.25      0.25   1.00      0.00       0.00
+31821    Aura Mastery                 0.12      0.34   2.71      0.00       0.00
+6940     Blessing of Sacrifice        0.12      0.33   2.64      0.00       0.00
+1022     Blessing of Protection       0.12      0.25   2.00      0.00       0.00
+633      Lay on Hands                 0.12      0.23   1.86      0.00       0.00
+20594    Stoneform                    0.00      0.32      -      0.00       0.00  ours-only
+642      Divine Shield                0.12      0.17   1.36      0.00       0.00
+1044     Blessing of Freedom          0.25      0.00   0.00      0.00       0.00  never cast
+1271538  Burn Incense                 0.25      0.00   0.00      0.00       0.00  never cast
+1291791  Drink                        0.00      0.13      -      0.00       0.00  ours-only
+156910   Beacon of Faith              0.12      0.00   0.00      0.00       0.00  never cast
+53563    Beacon of Light              0.12      0.00   0.00      0.00       0.00  never cast
+853      Hammer of Justice            0.00      0.01      -      0.00       0.00  ours-only
+
+-- Rogue-Subtlety: casts per minute (reference 8.0 min; ours 112.0 party-min)
+spell    ability                               ref cpm  ours cpm  ratio  ref hits  ours hits  flag
+319175   Black Powder                             7.38      8.54   1.16      68.8       76.2
+197835   Shuriken Storm                           7.12      8.31   1.17      61.0       70.5
+196819   Eviscerate                               7.38      7.05   0.96      7.38       7.04
+53       Backstab                                 5.50      6.89   1.25      7.38       9.79
+185438   Shadowstrike                             4.00      2.39   0.60      5.62       3.58
+441776   Coup de Grace                            2.25      2.72   1.21      0.00       0.00
+185313   Shadow Dance                             2.50      2.44   0.97      0.00       0.00
+1966     Feint                                    2.12      2.67   1.26      0.00       0.00
+282449   Secret Technique                         2.00      2.18   1.09      34.5       37.4
+36554    Shadowstep                               0.75      1.54   2.06      0.00       0.00
+1224098  Tricks of the Trade                      0.25      1.70   6.79      0.00       0.00
+426591   Goremaw's Bite                           0.88      1.03   1.17      17.4       19.2
+2983     Sprint                                   0.62      0.71   1.13      0.00       0.00
+1766     Kick                                     0.50      0.74   1.48      0.00       0.00
+185311   Crimson Vial                             0.38      0.77   2.05      0.00       0.00
+114014   Shuriken Toss                            0.00      1.05      -      0.00       1.22  ours-only
+121471   Shadow Blades                            0.50      0.50   1.00     177.9      139.4
+1297761  Voracious Heart of Ula'tek               0.50      0.50   1.00      0.00       0.00
+5938     Shiv                                     0.38      0.50   1.33      0.38       0.50
+1784     Stealth                                  0.75      0.00   0.00      0.00       0.00  never cast
+1856     Vanish                                   0.12      0.50   4.00      0.00       0.00
+5277     Evasion                                  0.12      0.38   3.00      0.00       0.00
+1236616  Light's Potential                        0.25      0.25   1.00      0.00       0.00
+31224    Cloak of Shadows                         0.12      0.29   2.36      0.00       0.00
+6770     Sap                                      0.38      0.00   0.00      0.00       0.00  never cast
+20594    Stoneform                                0.00      0.29      -      0.00       0.00  ours-only
+315496   Slice and Dice                           0.00      0.19      -      0.00       0.00  ours-only
+1295247  Concentrated Silvermoon Health Potio     0.12      0.05   0.43      0.00       0.00
+1239001  Gather Berries                           0.12      0.00   0.00      0.00       0.00  never cast
+2094     Blind                                    0.00      0.02      -      0.00       0.00  ours-only
+1231411  Recuperate                               0.00      0.01      -      0.00       0.00  ours-only
+
+-- Shaman-Elemental: casts per minute (reference 8.0 min; ours 112.0 party-min)
+spell    ability                               ref cpm  ours cpm  ratio  ref hits  ours hits  flag
+51505    Lava Burst                               7.88      8.63   1.10      21.9       22.3
+188443   Chain Lightning                          6.75      6.47   0.96      31.6       29.6
+61882    Earthquake                               4.38      6.54   1.50     236.8      320.4
+470057   Voltaic Blaze                            4.50      4.94   1.10      17.5       17.8
+188196   Lightning Bolt                           4.38      4.81   1.10      4.38       4.76
+117014   Elemental Blast                          4.00      2.79   0.70      4.00       2.74
+443454   Ancestral Swiftness                      1.50      1.57   1.05      0.00       0.00
+191634   Stormkeeper                              1.25      1.28   1.02      0.00       0.00
+57994    Wind Shear                               1.12      1.08   0.96      0.00       0.00
+2645     Ghost Wolf                               0.50      0.83   1.66      0.00       0.00
+58875    Spirit Walk                              0.38      0.82   2.19      0.00       0.00
+79206    Spiritwalker's Grace                     0.50      0.62   1.23      0.00       0.00
+114050   Ascendance                               0.50      0.50   1.00      0.00       0.00
+1250533  Freightrunner's Flask                    0.50      0.50   1.00      0.00       0.00
+108271   Astral Shift                             0.38      0.50   1.33      0.00       0.00
+1236616  Light's Potential                        0.25      0.25   1.00      0.00       0.00
+192077   Wind Rush Totem                          0.38      0.00   0.00      0.00       0.00  never cast
+20594    Stoneform                                0.00      0.34      -      0.00       0.00  ours-only
+383013   Poison Cleansing Totem                   0.12      0.21   1.64      0.00       0.00
+192058   Capacitor Totem                          0.00      0.26      -      0.00       0.00  ours-only
+32182    Heroism                                  0.12      0.12   1.00      0.00       0.00
+198103   Earth Elemental                          0.12      0.06   0.50      0.00       0.00
+370      Purge                                    0.12      0.00   0.00      0.00       0.00  never cast
+462854   Skyfury                                  0.12      0.00   0.00      0.00       0.00  never cast
+51886    Cleanse Spirit                           0.00      0.11      -      0.00       0.00  ours-only
+1295247  Concentrated Silvermoon Health Potio     0.00      0.09      -      0.00       0.00  ours-only
+
+-- Warrior-Arms: casts per minute (reference 8.0 min; ours 112.0 party-min)
+spell    ability                               ref cpm  ours cpm  ratio  ref hits  ours hits  flag
+281000   Execute                                  10.6      9.82   0.92      15.6       14.4
+12294    Mortal Strike                            12.6      3.27   0.26      14.6       11.6  triggered
+845      Cleave                                   6.12      7.60   1.24      44.2       51.1
+7384     Overpower                                7.12      6.46   0.91      9.75       10.2
+1269383  Heroic Strike                            1.75      2.56   1.46      7.00       6.50
+446035   Bladestorm                               1.50      1.83   1.22      97.1      103.2
+126664   Charge                                   1.12      1.88   1.67      2.12       1.78
+167105   Colossus Smash                           1.38      1.48   1.08      7.50       8.56
+386208   Defensive Stance                         0.25      2.40   9.61      0.00       0.00
+386164   Battle Stance                            0.25      2.37   9.46      0.00       0.00
+260708   Sweeping Strikes                         1.00      1.12   1.12      0.00       0.00
+6552     Pummel                                   1.38      0.51   0.37      0.00       0.00
+23920    Spell Reflection                         0.62      1.22   1.96      0.25       0.00
+52174    Heroic Leap                              0.75      0.94   1.25      0.00       1.48
+107574   Avatar                                   0.62      0.71   1.14      0.00       0.00
+1464     Slam                                     0.12      0.97   7.79      3.75       7.94
+118038   Die by the Sword                         0.38      0.49   1.31      0.00       0.00
+1295132  Liquid Luster                            0.25      0.25   1.00      0.00       0.00
+202168   Impending Victory                        0.25      0.21   0.86      0.38       0.24
+97462    Rallying Cry                             0.12      0.25   2.00      0.00       0.00
+20594    Stoneform                                0.00      0.26      -      0.00       0.00  ours-only
+46968    Shockwave                                0.00      0.16      -      0.00       1.85  ours-only
+6673     Battle Shout                             0.12      0.00   0.00      0.00       0.00  never cast
+107570   Storm Bolt                               0.00      0.03      -      0.00       0.03  ours-only
+1295247  Concentrated Silvermoon Health Potio     0.00      0.02      -      0.00       0.00  ours-only
+

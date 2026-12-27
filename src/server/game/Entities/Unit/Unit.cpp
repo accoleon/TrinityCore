@@ -36,6 +36,7 @@
 #include "BotTimeline.h"
 #include "BotRotationMgr.h"
 #include "BotSteer.h"
+#include "BotTankTools.h"
 #include "CellImpl.h"
 #include "CharacterCache.h"
 #include "CharmInfo.h"
@@ -6990,7 +6991,8 @@ void Unit::SetCharm(Unit* charm, bool apply)
 
     // The healer's projected-health window: the effective gain, overheal excluded.
     if (gain > 0 && sBotHealPredict->IsEnabled() && victim->IsPlayer())
-        sBotHealPredict->OnHeal(victim, uint64(gain), healer == victim);
+        sBotHealPredict->OnHeal(victim, uint64(gain), healer == victim,
+            healer == victim && healInfo.GetSpellInfo() && healInfo.GetSpellInfo()->Id == BotTankTools::RECORD_HEAL);
     if (addhealth && healer == victim && sBotHealPredict->IsEnabled())
         if (Player const* const player = victim->ToPlayer())
             sBotHealPredict->OnOwnHeal(player, addhealth, healInfo.GetSpellInfo() ? healInfo.GetSpellInfo()->Id : 0);

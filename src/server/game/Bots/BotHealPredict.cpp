@@ -784,11 +784,11 @@ void BotHealPredict::Update(uint32 diff)
     FlushLearned(false);
 }
 
-void BotHealPredict::OnHeal(Unit const* target, uint64 heal, bool own)
+void BotHealPredict::OnHeal(Unit const* target, uint64 heal, bool own, bool record)
 {
     if (!IsEnabled() || !target || !target->IsPlayer() || !heal)
         return;
-    Add(target, 0, heal, 0, 0, SHARE_PHYSICAL, own);
+    Add(target, 0, heal, 0, 0, SHARE_PHYSICAL, own, record);
 }
 
 void BotHealPredict::OnOwnHeal(Player const* player, uint64 amount, uint32 spell)
@@ -808,7 +808,7 @@ std::vector<BotTankRules::OwnHeals::Row> BotHealPredict::OwnHealsOf(ObjectGuid g
 }
 
 void BotHealPredict::Add(Unit const* unit, uint64 damage, uint64 heal, uint64 shareApplied, uint64 absorbed, uint8 shareKind,
-    bool ownHeal)
+    bool ownHeal, bool recordHeal)
 {
     uint32 const now = GameTime::GetGameTimeMS();
     uint32 const slot = now / BUCKET_MS;
@@ -850,6 +850,7 @@ void BotHealPredict::Add(Unit const* unit, uint64 damage, uint64 heal, uint64 sh
         entry.FirstDamage += damage;
         entry.FirstHeal += heal;
         entry.FirstOwnHeal += ownHeal ? heal : 0;
+        entry.FirstRecordHeal += recordHeal ? heal : 0;
     }
 
     if (entry.Slot[index] != slot)
@@ -858,6 +859,7 @@ void BotHealPredict::Add(Unit const* unit, uint64 damage, uint64 heal, uint64 sh
         entry.Damage[index] = 0;
         entry.Heal[index] = 0;
         entry.OwnHeal[index] = 0;
+        entry.RecordHeal[index] = 0;
         entry.Hits[index] = 0;
         entry.ShareApplied[index] = { };
         entry.Absorbed[index] = { };
@@ -868,6 +870,7 @@ void BotHealPredict::Add(Unit const* unit, uint64 damage, uint64 heal, uint64 sh
     entry.Damage[index] += damage;
     entry.Heal[index] += heal;
     entry.OwnHeal[index] += ownHeal ? heal : 0;
+    entry.RecordHeal[index] += recordHeal ? heal : 0;
     if (damage)
         ++entry.Hits[index];
     entry.LastMs = now;
@@ -961,6 +964,7 @@ BotHealPredict::Window BotHealPredict::Read(ObjectGuid guid) const
         window.Damage += entry.Damage[i];
         window.Heal += entry.Heal[i];
         window.OwnHeal += entry.OwnHeal[i];
+        window.RecordHeal += entry.RecordHeal[i];
         window.Hits += entry.Hits[i];
         for (uint8 kind : { SHARE_PHYSICAL, SHARE_OTHER })
         {
@@ -979,6 +983,7 @@ BotHealPredict::Window BotHealPredict::Read(ObjectGuid guid) const
         window.FirstDamage = std::min(entry.FirstDamage, window.Damage);
         window.FirstHeal = std::min(entry.FirstHeal, window.Heal);
         window.FirstOwnHeal = std::min(entry.FirstOwnHeal, window.OwnHeal);
+        window.FirstRecordHeal = std::min(entry.FirstRecordHeal, window.RecordHeal);
     }
     return window;
 }

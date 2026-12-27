@@ -8,8 +8,8 @@ INSERT INTO `spell_proc` (`SpellId`, `SpellFamilyName`, `SpellFamilyMask0`, `Spe
 (433106, 10, 0, 0, 87312, 7, 1, 1027, 0, 0, 100),
 (469434, 10, 1073741824, 1024, 16384, 2, 2, 0, 0, 1, 100);
 
-DELETE FROM `spell_script_names` WHERE `spell_id` IN (19750, 82326, 414019, 433106, 469434, 1244878, 1245368);
-DELETE FROM `spell_script_names` WHERE (`spell_id`, `ScriptName`) IN ((26573, 'spell_pal_divine_guidance_consecration'), (275773, 'spell_pal_greater_judgment'));
+DELETE FROM `spell_script_names` WHERE `spell_id` IN (19750, 82326, 414019, 433106, 469434, 1244878, 1245368, 1310389);
+DELETE FROM `spell_script_names` WHERE (`spell_id`, `ScriptName`) IN ((26573, 'spell_pal_divine_guidance_consecration'), (275773, 'spell_pal_greater_judgment'), (1241413, 'spell_pal_greater_judgment'));
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (19750, 'spell_pal_holy_light_heals'),
 (26573, 'spell_pal_divine_guidance_consecration'),
@@ -18,5 +18,7 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (414019, 'spell_pal_greater_judgment_shield'),
 (433106, 'spell_pal_divine_guidance'),
 (469434, 'spell_pal_selfless_healer_holy'),
+(1241413, 'spell_pal_greater_judgment'),
 (1244878, 'spell_pal_beacon_of_the_savior'),
-(1245368, 'spell_pal_beacon_of_the_savior_absorb');
+(1245368, 'spell_pal_beacon_of_the_savior_absorb'),
+(1310389, 'spell_pal_divine_guidance_heal');

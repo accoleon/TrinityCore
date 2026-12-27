@@ -29,6 +29,7 @@
 #include "BotRotationMgr.h"
 #include "BotRotationMgrInternal.h"
 #include "BotTankRelief.h"
+#include "BotTankTools.h"
 #include "BotTimeline.h"
 #include "GameTime.h"
 #include "Creature.h"
@@ -438,21 +439,6 @@ namespace
         return out;
     }
 
-    /// What Death Strike gives \a player back when it presses it now, percent of its maximum health (0: it cannot).
-    float ReadyHealPct(Player* player)
-    {
-        constexpr uint32 DEATH_STRIKE = 49998, DEATH_STRIKE_ENABLER = 89832;
-        SpellInfo const* const info = player->HasSpell(DEATH_STRIKE) ? sSpellMgr->GetSpellInfo(DEATH_STRIKE, DIFFICULTY_NONE) : nullptr;
-        AuraEffect* const taken = info ? player->GetAuraEffect(DEATH_STRIKE_ENABLER, EFFECT_0, player->GetGUID()) : nullptr;
-        if (!taken || !player->GetVictim() || !player->IsWithinMeleeRange(player->GetVictim()))
-            return 0.0f;
-        for (SpellPowerCost const& price : info->CalcPowerCost(player, info->GetSchoolMask()))
-            if (price.Amount > 0 && player->GetPower(price.Power) < price.Amount)
-                return 0.0f;
-        double const share = double(info->GetEffect(EFFECT_1).CalcValue(player)) / 100.0, least = double(info->GetEffect(EFFECT_2).CalcValue(player));
-        return float(std::max(least, double(taken->CalculateAmount(player)) * share * 100.0 / double(std::max<uint64>(1, player->GetMaxHealth()))));
-    }
-
     /// Orders \a player's defensive that returns its health: up right before a heavy blow of \a outlook, taken back once that has landed.
     void PlanKept(Player const* player, Value::Outlook const& outlook, BotDefensiveOrders::MemberState& state, uint32 nowMs)
     {
@@ -589,7 +575,7 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
     facts.LostPct = GoingLossPct(player, facts.LostPct, !facts.Gathers);
     if (facts.Gathers)
     {
-        facts.ShortHealPct = ReadyHealPct(player);
+        facts.ShortHealPct = BotTankTools::RecordHealPct(player);
         auto const [physical, other] = HealthSharesOf(sBotHealPredict->Read(player->GetGUID()), float(std::max<uint64>(1, player->GetMaxHealth())));
         for (Value::Incoming const& hit : near.Hits)
             if (hit.Ms < Value::BLOW_MS && hit.Ms < near.EndMs)

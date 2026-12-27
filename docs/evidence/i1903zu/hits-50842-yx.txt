@@ -1,0 +1,13 @@
+log VqtQ1w4mBkYLD68A#29: second 0 is the start of the key's timer, fight second 8.7 (the fight's 1481.7 s less the clear time's 1518.0 s without 45 s for deaths)
+== The spread of the hits that are not critical, reference against ours
+source: reference VqtQ1w4mBkYLD68A#29 DamageDone/Friendlies, seconds 0-480
+source: ours yx: damage_done without the critical flag, 14 parties, 0-480; pets apart
+source: after mitigation: the median share of a plain hit's unmitigated amount that lands (armor, the creature's own reductions), the log alone
+
+-- DeathKnight-Blood
+spell  ability           side       hits  5% below  10% below  25% below  50% below  75% below  90% below  95% below  after mitigation
+50842  Blood Boil        reference   408     10612      11301      13792      17551      19565      23037      23869              1.10
+50842  Blood Boil        ours       7022     10323      11516      14507      18827      22202      26763      28590                 -
+50842  [pet] Blood Boil  reference   344      3804       3969       5075       6476       8362       8990      10429              1.05
+50842  [pet] Blood Boil  ours       7424      4074       4468       6103       7661       9828      12626      16495                 -
+

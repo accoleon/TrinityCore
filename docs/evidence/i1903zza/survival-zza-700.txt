@@ -1,0 +1,67 @@
+log 22980036: second 0 is the start of the key's timer, fight second 8.7 (the fight's 1481.7 s less the clear time's 1518.0 s without 45 s for deaths)
+== Tank survival: damage taken, avoidance, absorbs, the deferred-damage pool, healing received
+source: reference VqtQ1w4mBkYLD68A#29 DeathKnight-Blood (actor 891): DamageTaken/Friendlies and Healing/Friendlies events, seconds 0-700
+source: ours i1903zza: the DeathKnight-Blood tank's Combat.damage.taken and Combat.damage.stagger_cleared, the members' Combat.heal.done on the tank; 14 parties, 0-700, cut at the tank's death; rates per alive second pooled over the parties
+source: units: after armor and damage-taken modifiers, before absorbs (Warcraft Logs amount + absorbed, ours `original`); no deferred-damage pool for this spec
+headline: effective loss ref /s 790.6; effective loss ours /s -800.2
+
+-- DeathKnight-Blood: per second of the window (reference 700 s; ours 9800 tank-alive s over 14 parties)
+term                                                            reference  ours    ratio
+effective health loss /s (health lost + pool growth - healing)      790.6  -800.2  -1.01
+health removed /s (pool ticks included)                            152.2k  106.3k   0.70
+incoming after mitigation /s                                       308.0k  232.8k   0.76
+healing received /s (effective)                                    151.4k  107.1k   0.71
+absorbs other than the pool /s                                     155.3k  126.5k   0.81
+melee swings per s                                                   2.46    1.97   0.80
+share of swings avoided                                              0.56    0.56   0.99
+
+-- Healing received by spell, per second
+spell                                  reference  ours
+Death Strike                               79.4k   44.9k
+Blood Plague                               21.7k   12.7k
+Leech                                      19.0k   12.1k
+Flash of Light                            6307.8  7958.2
+Word of Glory                             4403.4  9372.8
+Holy Light                                5286.8  3943.5
+Vampiric Strike                           3231.0  1327.6
+Beacon of Light                           1533.4  2591.9
+Rune of Sanguination                      1586.5  1426.4
+Hammer and Anvil                          1220.4  1499.3
+Divine Guidance                           1400.5  1140.1
+Holy Shock                                 356.4  1939.9
+Lay on Hands                               211.1  1802.3
+Concentrated Silvermoon Health Potion      941.1   813.0
+Lightforged Blessing                      1085.4   480.2
+
+-- Absorbs other than the pool, per second
+spell                   reference  ours
+Blood Shield                65.0k   56.0k
+Umbilicus Eternus           43.3k   26.3k
+Holy Bulwark                13.6k   23.7k
+Frost Shield                10.4k  6867.1
+Greater Judgment           5362.9  2954.8
+Soulcoil Barrier           3212.3  4510.1
+Anti-Magic Shell           5399.9   356.1
+Will of the Necropolis     4661.1   763.3
+Beacon of the Savior       1529.1  1856.6
+Glistening Radiance        1214.8  2044.2
+
+-- Incoming damage by source creature and ability, per second
+source | ability                    reference  ours
+Territorial Matriarch | Melee           89.3k   52.8k
+Thornclaw Gatherer | Melee              47.8k   58.0k
+Keen-Eyed Striker | Melee               31.6k   27.2k
+The Hoardmonger | Melee                 16.3k   19.5k
+Frostfang | Melee                       26.4k  8304.7
+Frostfang | Frostbite                   14.0k  4059.4
+The Hoardmonger | Hearty Bellow        7811.4   10.0k
+Earthwhisper Tender | Melee            5899.1   11.9k
+Curious Yearling | Melee               8938.6  8691.1
+Frigid Mauler | Melee                   14.4k  2765.9
+The Hoardmonger | Toxic Spores         6287.4  6942.5
+The Hoardmonger | Ravenous Bellow      5184.0  5782.6
+The Hoardmonger | Spoiled Supplies     5561.6  4932.5
+Spirit of Hunger | Melee               3286.0  5873.5
+Spirit of Hunger | Feast of Misery     3354.0  2330.0
+note: ours: 1303 of 8520 landed swings came from behind the tank (`front` false)
+

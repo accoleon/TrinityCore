@@ -5433,6 +5433,13 @@ void SpellMgr::LoadSpellInfoCorrections()
         spellInfo->AttributesEx15 |= SPELL_ATTR15_AURA_HAS_SEPARATE_STACK_DURATIONS;
     });
 
+    // Transfusion (San'layn, on a rune weapon): "Multiple applications may overlap" - each Vampiric Strike's stack falls off at the end of its own
+    // duration (DB2 SpellMisc has no Attributes15 bit for it)
+    ApplySpellFix({ 1265577 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->AttributesEx15 |= SPELL_ATTR15_AURA_HAS_SEPARATE_STACK_DURATIONS;
+    });
+
     // Ironfur (Guardian): each cast is its own stack that falls off at the end of its own duration (retail combat logs
     // show a removebuffstack per expired cast). A cast does not renew the stacks already up, so the armor follows the
     // casts of the last few seconds rather than climbing to the stack cap (DB2 SpellMisc has no Attributes15 bit for it)

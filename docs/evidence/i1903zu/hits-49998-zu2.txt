@@ -1,0 +1,13 @@
+log VqtQ1w4mBkYLD68A#29: second 0 is the start of the key's timer, fight second 8.7 (the fight's 1481.7 s less the clear time's 1518.0 s without 45 s for deaths)
+== The spread of the hits that are not critical, reference against ours
+source: reference VqtQ1w4mBkYLD68A#29 DamageDone/Friendlies, seconds 0-480
+source: ours zu2: damage_done without the critical flag, 12 parties, 0-480; pets apart
+source: after mitigation: the median share of a plain hit's unmitigated amount that lands (armor, the creature's own reductions), the log alone
+
+-- DeathKnight-Blood
+spell  ability             side       hits  5% below  10% below  25% below  50% below  75% below  90% below  95% below  after mitigation
+49998  Death Strike        reference   177     21407      27609      53861      69152      89998     119741     134517              0.74
+49998  Death Strike        ours       2027     27762      34407      45782      59990      78084     103352     116785                 -
+49998  [pet] Death Strike  reference   131      6931       9099      10834      15758      21246      29000      33807              0.74
+49998  [pet] Death Strike  ours       1408      6577       7627       9506      13275      18405      24205      28425                 -
+

@@ -1868,8 +1868,12 @@ float BotRotationMgr::ProjectedHealthPct(Player const* bot, Unit* member, HealPr
             BotTankTools::OwnHeal const ready = BotTankTools::ReadyHeal(tank);
             ownHealSpell = ready.Spell;
             ownHealPct = ready.Pct;
+            // A heal from the damage taken used its record up: the past ones are no rate, the next one counts by the record that stands now.
+            float const perHeal = 100.0f / maxHealth / windowS * lookAheadS;
+            uint64 const record = window.RecordHeal - window.FirstRecordHeal;
+            healGain = std::max(0.0f, healGain - float(record) * perHeal);
             if (ready.Spell)
-                healGain = BotTankRules::HealGainPct(healGain, float(window.OwnHeal - window.FirstOwnHeal) * 100.0f / maxHealth / windowS * lookAheadS,
+                healGain = BotTankRules::HealGainPct(healGain, ready.FromRecord ? 0.0f : float(window.OwnHeal - window.FirstOwnHeal - record) * perHeal,
                     ready.Pct, loss);
         }
         projected = std::clamp(nowPct - loss + healGain, 0.0f, 100.0f);

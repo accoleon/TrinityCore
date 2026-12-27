@@ -1,0 +1,67 @@
+log 22980036: second 0 is the start of the key's timer, fight second 8.7 (the fight's 1481.7 s less the clear time's 1518.0 s without 45 s for deaths)
+== Tank survival: damage taken, avoidance, absorbs, the deferred-damage pool, healing received
+source: reference VqtQ1w4mBkYLD68A#29 DeathKnight-Blood (actor 891): DamageTaken/Friendlies and Healing/Friendlies events, seconds 0-480
+source: ours i1903zza: the DeathKnight-Blood tank's Combat.damage.taken and Combat.damage.stagger_cleared, the members' Combat.heal.done on the tank; 14 parties, 0-480, cut at the tank's death; rates per alive second pooled over the parties
+source: units: after armor and damage-taken modifiers, before absorbs (Warcraft Logs amount + absorbed, ours `original`); no deferred-damage pool for this spec
+headline: effective loss ref /s 2369.2; effective loss ours /s -788.0
+
+-- DeathKnight-Blood: per second of the window (reference 480 s; ours 6720 tank-alive s over 14 parties)
+term                                                            reference  ours    ratio
+effective health loss /s (health lost + pool growth - healing)     2369.2  -788.0  -0.33
+health removed /s (pool ticks included)                            114.9k   86.2k   0.75
+incoming after mitigation /s                                       221.8k  201.7k   0.91
+healing received /s (effective)                                    112.5k   87.0k   0.77
+absorbs other than the pool /s                                     106.9k  115.5k   1.08
+melee swings per s                                                   1.60    1.67   1.04
+share of swings avoided                                              0.56    0.57   1.01
+
+-- Healing received by spell, per second
+spell                 reference  ours
+Death Strike              64.6k   37.7k
+Leech                     14.0k   10.2k
+Blood Plague              13.8k  9433.4
+Flash of Light           4661.2  6004.4
+Word of Glory            2260.5  6244.9
+Holy Light               1363.8  3511.3
+Beacon of Light          1192.8  2779.7
+Vampiric Strike          2489.6  1287.9
+Rune of Sanguination     2313.7  1243.9
+Hammer and Anvil         1046.3  1424.8
+Divine Guidance          1157.3  1011.1
+Holy Shock                231.2  1324.3
+Lightforged Blessing      786.7   477.0
+Blood Draw                311.1   715.4
+Sacred Weapon             568.5   434.0
+
+-- Absorbs other than the pool, per second
+spell                   reference  ours
+Blood Shield                47.1k   51.8k
+Umbilicus Eternus           25.9k   21.5k
+Holy Bulwark               9140.0   23.2k
+Frost Shield               8362.8  6992.2
+Soulcoil Barrier           4684.6  4366.4
+Greater Judgment           3943.6  2923.6
+Anti-Magic Shell           2742.3   233.1
+Beacon of the Savior       1110.2  1740.7
+Will of the Necropolis     2052.2   426.1
+Glistening Radiance         546.3  1808.6
+
+-- Incoming damage by source creature and ability, per second
+source | ability                      reference  ours
+Territorial Matriarch | Melee             56.6k   41.0k
+Thornclaw Gatherer | Melee                44.3k   46.5k
+Keen-Eyed Striker | Melee                 35.0k   27.3k
+The Hoardmonger | Melee                   23.7k   22.8k
+The Hoardmonger | Hearty Bellow           11.4k   10.9k
+The Hoardmonger | Toxic Spores           9169.2  8108.0
+The Hoardmonger | Ravenous Bellow        7560.1  8432.9
+Earthwhisper Tender | Melee              5227.5  9894.0
+Curious Yearling | Melee                 7314.4  7327.5
+The Hoardmonger | Spoiled Supplies       8110.7  6269.7
+Spirit of Hunger | Melee                 4792.1  8565.6
+Spirit of Hunger | Feast of Misery       4891.2  3397.9
+The Hoardmonger | Bonespiked             2222.6   282.6
+Thornclaw Gatherer | Rotten Supplies      873.1   353.1
+Thornclaw Gatherer | Rotten Ground        662.5    86.3
+note: ours: 614 of 4851 landed swings came from behind the tank (`front` false)
+

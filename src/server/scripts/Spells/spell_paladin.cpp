@@ -405,12 +405,8 @@ namespace Paladin1169
         Trinity::UnitListSearcher searcher(center, enemies, check);
         Cell::VisitAllObjects(center, searcher, check.Range);
 
-        if (enemies.empty())
-        {
-            return;
-        }
-
-        int32 const share = total / int32(enemies.size());
+        // the heal does not need an enemy there
+        int32 const share = enemies.empty() ? 0 : total / int32(enemies.size());
         for (Unit* enemy : enemies)
             paladin->CastSpell(enemy, SPELL_DIVINE_GUIDANCE_DAMAGE, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellMod(SPELLVALUE_BASE_POINT0, share));
 
@@ -6213,7 +6209,8 @@ class spell_pal_tower_of_radiance : public AuraScript
     }
 };
 
-// 275773 - Judgment (Holy). Greater Judgment (231644): the judged enemy's next <shield> damage dealt is prevented (414019 on it).
+// 275773 - Judgment (Holy), 1241413 - Hammer of Wrath (Holy), which replaces it. Greater Judgment (231644): the judged enemy's next <shield> damage
+// dealt is prevented (414019 on it); what is left of the last one adds to it.
 class spell_pal_greater_judgment : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -6228,6 +6225,8 @@ class spell_pal_greater_judgment : public SpellScript
         if (!target || !TalentAmount(caster, SPELL_GREATER_JUDGMENT, EFFECT_0))
             return;
 
+        AuraEffect const* const standing = target->GetAuraEffect(SPELL_GREATER_JUDGMENT_SHIELD, EFFECT_0, caster->GetGUID());
+        double const left = standing ? std::max<double>(standing->GetAmount(), 0.0) : 0.0;
         Aura* shield = caster->AddAura(SPELL_GREATER_JUDGMENT_SHIELD, target);
         AuraEffect* effect = shield ? shield->GetEffect(EFFECT_0) : nullptr;
         // The Infusion of Light this Judgment spends is still on the paladin. The shield rolls its own critical strike.
@@ -6235,7 +6234,7 @@ class spell_pal_greater_judgment : public SpellScript
         Player const* const player = caster->ToPlayer();
         bool const critical = player && roll_chance(*player->m_activePlayerData->SpellCritPercentage);
         if (effect)
-            effect->ChangeAmount(HolyPaladinRules::GreaterJudgmentShield(effect->GetAmount(), infusion ? infusion->GetAmount() : 0.0, critical));
+            effect->ChangeAmount(left + HolyPaladinRules::GreaterJudgmentShield(effect->GetAmount(), infusion ? infusion->GetAmount() : 0.0, critical));
         TC_LOG_DEBUG("spells.paladin", "Greater Judgment: {} Judgment on {}: 414019 held {} shield {} infusion {} critical {}", caster->GetName(), target->GetName(),
             target->HasAura(SPELL_GREATER_JUDGMENT_SHIELD, caster->GetGUID()) ? 1 : 0, effect ? effect->GetAmountAsInt() : -1, infusion ? 1 : 0, critical ? 1 : 0);
     }
@@ -6302,6 +6301,24 @@ class spell_pal_divine_guidance : public AuraScript
     {
         DoCheckProc += AuraCheckProcFn(spell_pal_divine_guidance::CheckProc);
         OnProc += AuraProcFn(spell_pal_divine_guidance::HandleProc);
+    }
+};
+
+// 1310389 - Divine Guidance (heal): injured allies only.
+class spell_pal_divine_guidance_heal : public SpellScript
+{
+    void FilterTargets(std::list<WorldObject*>& targets) const
+    {
+        targets.remove_if([](WorldObject const* target)
+        {
+            Unit const* unit = target->ToUnit();
+            return !unit || unit->IsFullHealth();
+        });
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_pal_divine_guidance_heal::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ALLY);
     }
 };
 
@@ -7243,13 +7260,15 @@ namespace HolyLightsmith
 
     double MissingHealth(Unit const* unit) { return HolyPaladinRules::MissingHealth(unit->GetHealthPct()); }
 
-    /// Reflection of Radiance 1271466: each strike or heal of a Sacred Weapon, whatever the targets, and each hit a Holy Bulwark absorbs has effect 0
-    /// percent to ready Awakening.
-    void ReflectionOfRadiance(Unit* paladin)
+    /// Reflection of Radiance 1271466: each target a Sacred Weapon strikes or heals and each hit a Holy Bulwark absorbs has effect 0 percent to ready
+    /// Awakening. Returns whether it did.
+    bool ReflectionOfRadiance(Unit* paladin)
     {
         AuraEffect const* reflection = paladin->GetAuraEffect(SPELL_REFLECTION_OF_RADIANCE, EFFECT_0);
-        if (reflection && paladin->HasAura(Paladin1169::SPELL_HOLY_PALADIN_PASSIVE) && roll_chance(float(reflection->GetAmount())))
-            paladin->CastSpell(paladin, SPELL_AWAKENING_READY, Triggered());
+        if (!reflection || !paladin->HasAura(Paladin1169::SPELL_HOLY_PALADIN_PASSIVE) || !roll_chance(float(reflection->GetAmount())))
+            return false;
+        paladin->CastSpell(paladin, SPELL_AWAKENING_READY, Triggered());
+        return true;
     }
 
     /// The shockwave around \a center: Holy heals injured allies, the other specializations strike the enemies there.
@@ -7781,9 +7800,9 @@ class spell_pal_sacred_weapon_strike : public SpellScript
             AddPct(pctMod, effectInfo.IsEffect(SPELL_EFFECT_HEAL) ? 100 : 50);
     }
 
-    void HandleAfterCast()
+    void HandleHit()
     {
-        HolyLightsmith::ReflectionOfRadiance(GetCaster());
+        _readied = _readied || HolyLightsmith::ReflectionOfRadiance(GetCaster());
     }
 
     void Register() override
@@ -7792,8 +7811,11 @@ class spell_pal_sacred_weapon_strike : public SpellScript
             CalcDamage += SpellCalcDamageFn(spell_pal_sacred_weapon_strike::CalcSingleTarget);
         else
             CalcHealing += SpellCalcHealingFn(spell_pal_sacred_weapon_strike::CalcSingleTarget);
-        AfterCast += SpellCastFn(spell_pal_sacred_weapon_strike::HandleAfterCast);
+        AfterHit += SpellHitFn(spell_pal_sacred_weapon_strike::HandleHit);
     }
+
+    /// one strike readies one Awakening at most
+    bool _readied = false;
 };
 
 // 414193 - Awakening: spent by the Judgment it empowers.
@@ -8012,8 +8034,10 @@ class spell_pal_authoritative_rebuke : public AuraScript
 // 1241866 - Glistening Radiance: what is left of the last one adds up to effect 1 of the talent, in percent of maximum health.
 class spell_pal_glistening_radiance_absorb : public AuraScript
 {
-    void CapAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/)
+    void CapAmount(AuraEffect const* aurEff, SpellEffectValue& amount, bool& /*canBeRecalculated*/)
     {
+        // the client data does not mark the effect as one whose points add up
+        amount += std::max<SpellEffectValue>(aurEff->GetAmount(), 0);
         Unit* paladin = GetCaster();
         if (AuraEffect const* cap = paladin ? paladin->GetAuraEffect(HolyLightsmith::SPELL_GLISTENING_RADIANCE, EFFECT_1) : nullptr)
             amount = HolyPaladinRules::GlisteningAbsorb(amount, double(GetUnitOwner()->GetMaxHealth()), cap->GetAmount());
@@ -8252,6 +8276,7 @@ void AddSC_paladin_spell_scripts()
     RegisterSpellScript(spell_pal_greater_judgment_shield);
     RegisterSpellScript(spell_pal_divine_guidance);
     RegisterSpellScript(spell_pal_divine_guidance_consecration);
+    RegisterSpellScript(spell_pal_divine_guidance_heal);
     RegisterSpellScript(spell_pal_punishment);
     RegisterSpellScript(spell_pal_group_heal_cap);
     RegisterSpellScriptWithArgs(spell_pal_proc_from_spells, "spell_pal_templar_strikes_proc", std::vector<uint32>{});

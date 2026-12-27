@@ -47,10 +47,11 @@ include _kits/kick_pvp.dsl 47528 15
 
 # Item 1033: the wall on the bot's own deadly projection (any source; skipped when a claimed external lifts it above the floor), ahead of the HP-threshold wall below.
 # A boss cast that takes half the tank's health or more (`tank_hit_ms`): Vampiric Blood is kept for it from 25 s before and cast within 6 s of
-# it, Icebound Fortitude answers the one Vampiric Blood is not back for, and a Death Strike puts Blood Shield up just before it.
+# it, Icebound Fortitude answers the one Vampiric Blood is not back for, and a Death Strike puts Blood Shield up just before it: from a record
+# of damage above the minimum heal or for health to restore, with the Runic Power for a second one left for what the hit takes.
 when in_combat and knows(55233) and tank_hit_ms(50) >= 0 and tank_hit_ms(50) <= 6000 and not has_aura(55233) and not has_aura(48792) and ready(55233) -> cast 55233
 when in_combat and knows(48792) and tank_hit_ms(50) >= 0 and tank_hit_ms(50) <= 2500 and not has_aura(55233) and not has_aura(48792) and not ready(55233) and ready(48792) -> cast 48792
-when victim and knows(49998) and tank_hit_ms(50) >= 0 and tank_hit_ms(50) <= 3000 and ready(49998) and affordable(49998) -> cast 49998 victim
+when victim and knows(49998) and tank_hit_ms(50) >= 0 and tank_hit_ms(50) <= 2000 and (aura_stacks(463730) >= 22 or self_hp_pct <= 90) and (power(6) >= 750 or self_hp_pct <= 60) and ready(49998) and affordable(49998) -> cast 49998 victim
 when in_combat and knows(48792) and self_deadly and (tank_hit_ms(50) < 0 or self_hp_pct <= 40) and not has_aura(55233) and not has_aura(48792) and ready(48792) -> cast 48792
 # Above half health Vampiric Blood is kept for an enrage about to come (`enrage_surge_ms(200)`); Dancing Rune Weapon answers the projection until then.
 when in_combat and knows(55233) and self_deadly and (tank_hit_ms(50) < 0 or tank_hit_ms(50) >= 25000 or self_hp_pct <= 40) and not has_aura(48792) and not has_aura(55233) and ready(55233) and (self_hp_pct <= 50 or enrage_surge_ms(200) <= 0 or enrage_surge_ms(200) >= 25000) -> cast 55233
@@ -72,11 +73,15 @@ when in_combat and knows(48707) and attackers >= 1 and pull_gather != 1 and self
 # Lichborne heals by leech: below 90 percent health, with Dancing Rune Weapon or at 40 percent. Dancing Rune Weapon goes for its damage as the pack stands.
 when in_combat and knows(49039) and attackers >= 1 and pull_gather != 1 and (has_aura(434153) or (self_hp_pct <= 90 and (has_aura(81256) or self_hp_pct <= 40 or not knows(49028)))) and not has_aura(49039) and ready(49039) -> cast 49039
 when in_combat and knows(48743) and self_hp_pct <= 50 and not has_aura(48743) and ready(48743) -> cast 48743
-# Death Strike heals a share of the last 5 s of damage: it is kept for health to restore, or for Runic Power at 75 and more (both guides; the
-# logged +24 player heals 214k with each).
-when victim and knows(49998) and self_hp_pct <= 75 and ready(49998) and affordable(49998) -> cast 49998 victim
+# Death Strike heals a share of the damage of the last 5 s, and that heal uses the record up; Coagulating Blood 463730 holds a stack for each
+# percent of maximum health in it. Below 22 stacks it is the minimum heal, 7 percent, which leaves the record. So below 75 percent health it is
+# pressed once the record is worth it, with 75 Runic Power (a second one stays available), or at 60 percent whatever the record says: the next
+# hits may kill (both guides: to prevent death, for needed healing, or above 75 Runic Power).
+when victim and knows(49998) and self_hp_pct <= 75 and (self_hp_pct <= 60 or aura_stacks(463730) >= 30 or power(6) >= 750) and ready(49998) and affordable(49998) -> cast 49998 victim
 # With the victim out of reach (the walk to the next creatures, a victim running in) Death Strike goes to the creatures that follow.
-when in_combat and victim_distance > 5 and knows(49998) and self_hp_pct <= 75 and enemy_cluster_count(5, 7) >= 1 and ready(49998) and affordable(49998) -> cast 49998 enemy_cluster(5, 7)
+when in_combat and victim_distance > 5 and knows(49998) and self_hp_pct <= 75 and (self_hp_pct <= 60 or aura_stacks(463730) >= 30 or power(6) >= 750) and enemy_cluster_count(5, 7) >= 1 and ready(49998) and affordable(49998) -> cast 49998 enemy_cluster(5, 7)
+# Hurt and without the Runic Power for it, Runes become Runic Power first (Heart Strike gives more with each creature it hits), unless no Bone Shield stands.
+when victim and knows(206930) and (self_hp_pct <= 60 or (pull_gather == 1 and self_hp_pct <= 75)) and not affordable(49998) and has_aura(195181) and ready(206930) and affordable(206930) -> cast 206930 victim
 
 # The opening of a stand comes before the short cooldowns, for the threat on every creature before the damage dealers' burst: Blood Boil on
 # a creature in its reach that no strike holds yet, Death and Decay under a pack (its ticks strike the creatures that run in later: in the
@@ -97,7 +102,7 @@ when in_combat and pull_gather == 1 and knows(195292) and unstruck_enemy(8, 30, 
 # where it runs (the ground's first tick comes at once), Heart Strike or Death Strike in reach, Death Coil at range where the Runic Power for a Death Strike is left.
 when in_combat and knows(43265) and charges(43265) >= 2 and unstruck_enemy(8, 30, 1) and ready(43265) and affordable(43265) -> cast_at 43265 at unstruck_enemy(8, 30, 1)
 when in_combat and knows(206930) and unstruck_enemy(0, 3, 1) and ready(206930) and affordable(206930) -> cast 206930 unstruck_enemy(0, 3, 1)
-when in_combat and knows(49998) and unstruck_enemy(0, 3, 1) and ready(49998) and affordable(49998) -> cast 49998 unstruck_enemy(0, 3, 1)
+when in_combat and knows(49998) and power(6) >= 750 and unstruck_enemy(0, 3, 1) and ready(49998) and affordable(49998) -> cast 49998 unstruck_enemy(0, 3, 1)
 when in_combat and knows(47541) and self_hp_pct > 75 and power(6) >= 750 and unstruck_enemy(8, 30, 1) and ready(47541) and affordable(47541) -> cast 47541 unstruck_enemy(8, 30, 1)
 
 # 5. Short cooldowns: Dancing Rune Weapon 49028, Raise Dead 46585, Reaper's Mark 439843, Consumption 1263824
@@ -113,8 +118,10 @@ when in_combat and pull_gather != 1 and knows(46585) and enemies_within(8) >= 1 
 when victim and knows(439843) and ready(439843) and affordable(439843) -> cast 439843 victim
 when victim and knows(1263824) and enemies_within(8) >= 1 and not has_aura(81256) and ready(1263824) -> cast 1263824 victim
 
-# Death Strike from 75 Runic Power on, first in both guides' lists: two of them stay available and the next Heart Strikes waste nothing.
-when victim and pull_gather != 1 and knows(49998) and power(6) >= 750 and ready(49998) and affordable(49998) -> cast 49998 victim
+# Death Strike from 75 Runic Power on, first in both guides' lists: two of them stay available. At full health it waits for a record that makes a
+# Blood Shield against the next hits (40 stacks), or for Runic Power about to be lost: 20 short of the maximum, 36 in Gift of the San'layn 434153,
+# which gives Runic Power by itself (SimulationCraft's lists).
+when victim and pull_gather != 1 and knows(49998) and power(6) >= 750 and (self_hp_pct <= 90 or aura_stacks(463730) >= 40 or max_power(6) - power(6) < 200 or (has_aura(434153) and max_power(6) - power(6) < 360)) and ready(49998) and affordable(49998) -> cast 49998 victim
 
 # 5b. Gift of the San'layn 434153 (the cast Dancing Rune Weapon): Heart Strike is Vampiric Strike. The guides' list for the window: five charges
 #     of Bone Shield (a Marrowrend gives three more for each rune weapon), a free Death and Decay on Crimson Scourge 81141 while its Visceral
@@ -161,18 +168,19 @@ when victim and knows(206930) and has_aura(433899) and ready(206930) and afforda
 when in_combat and pull_gather != 1 and knows(50842) and charges(50842) >= 2 and enemies_within(10) >= 1 and ready(50842) -> cast 50842
 
 # 10. Spender before the builder: Death Strike while Essence of the Blood Queen
-#     has under 8 sec left (each Death Strike has a chance at a Vampiric Strike, which renews it).
-when victim and knows(49998) and has_aura(433925) and self_aura_remaining(433925) < 8000 and ready(49998) and affordable(49998) -> cast 49998 victim
+#     has under 8 sec left (each Death Strike has a chance at a Vampiric Strike, which renews it), before Coagulopathy 391481 runs out, and at
+#     less than 40 Runic Power short of the maximum (SimulationCraft's San'layn list).
+when victim and knows(49998) and ((has_aura(433925) and self_aura_remaining(433925) < 8000) or (pull_gather != 1 and has_aura(391481) and self_aura_remaining(391481) < 2000) or (pull_gather != 1 and max_power(6) - power(6) < 400) or max_power(6) - power(6) < 200) and ready(49998) and affordable(49998) -> cast 49998 victim
 
 # 11. Core builder: Heart Strike 206930 at 2+ ready Runes (on the gather walk at 4+, when fewer than three come back: the rest are for
 #     the next pack's Death and Decay and Death's Caress and for the stand), Rune Strike 316239 before it is bought.
 when victim and knows(206930) and power(5) >= 2 and (pull_gather != 1 or power(5) >= 4) and ready(206930) and affordable(206930) -> cast 206930 victim
 when victim and knows(316239) and not knows(206930) and ready(316239) and affordable(316239) -> cast 316239 victim
 
-# 14. Filler: Blood Boil (on the gather walk as above), Heart Strike's last Rune, Death Strike when hurt or at 75 Runic Power (on the gather walk only when hurt).
+# 14. Filler: Blood Boil (on the gather walk as above), Heart Strike's last Rune, Death Strike when hurt, with a record that is worth it or at 75 Runic Power.
 when in_combat and pull_gather != 1 and knows(50842) and enemies_within(10) >= 1 and ready(50842) -> cast 50842
 when victim and pull_gather != 1 and knows(206930) and ready(206930) and affordable(206930) -> cast 206930 victim
-when victim and (self_hp_pct <= 90 or (pull_gather != 1 and power(6) >= 750)) and knows(49998) and ready(49998) and affordable(49998) -> cast 49998 victim
+when victim and self_hp_pct <= 90 and (aura_stacks(463730) >= 30 or power(6) >= 750) and knows(49998) and ready(49998) and affordable(49998) -> cast 49998 victim
 
 # 15. Swing.
 when in_combat -> start_attack victim else current_target

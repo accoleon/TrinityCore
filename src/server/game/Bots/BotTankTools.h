@@ -77,8 +77,16 @@ namespace BotTankTools
     {
         uint32 Spell = 0;
         float Pct = 0.0f;
+        bool FromRecord = false;    // it heals from the damage taken: \a Pct is what it gives now, not the average of its last casts
     };
     OwnHeal ReadyHeal(Player* tank);
+
+    /// Death Strike heals from the damage its bearer took in the last seconds, a record the heal uses up.
+    constexpr uint32 RECORD_STRIKE = 49998;
+    constexpr uint32 RECORD_HEAL = 45470;
+    /// What a Death Strike pressed now gives \a tank back, percent of its maximum health, from the record that stands and with the bonuses to
+    /// its healing received. 0 when it does not know it, cannot pay for it or has no victim in reach.
+    float RecordHealPct(Player* tank);
 
     /// What is left of the absorbs \a tank put on itself, percent of its maximum health: those for physical hits only and those for
     /// every hit. None for a tank that defers its damage.

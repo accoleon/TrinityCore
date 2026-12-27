@@ -279,9 +279,13 @@ BotTankTools::OwnHeal BotTankTools::ReadyHeal(Player* tank)
     OwnHeal best;
     if (!tank || DefersDamage(tank) || tank->HasUnitState(UNIT_STATE_LOST_CONTROL))
         return best;
+    if (float const pct = RecordHealPct(tank); pct > 0.0f)
+        best = { RECORD_STRIKE, pct, true };
     double const maxHealth = double(std::max<uint64>(1, tank->GetMaxHealth()));
     for (BotTankRules::OwnHeals::Row const& row : sBotHealPredict->OwnHealsOf(tank->GetGUID()))
     {
+        if (row.Spell == RECORD_STRIKE)
+            continue;
         float const pct = float(row.Heal * 100.0 / maxHealth);
         if (pct <= best.Pct || !tank->HasSpell(row.Spell))
             continue;
@@ -291,6 +295,20 @@ BotTankTools::OwnHeal BotTankTools::ReadyHeal(Player* tank)
         best = { row.Spell, pct };
     }
     return best;
+}
+
+float BotTankTools::RecordHealPct(Player* tank)
+{
+    constexpr uint32 RECORD = 89832;
+    SpellInfo const* const strike = tank->HasSpell(RECORD_STRIKE) ? sSpellMgr->GetSpellInfo(RECORD_STRIKE, DIFFICULTY_NONE) : nullptr;
+    SpellInfo const* const heal = strike ? sSpellMgr->GetSpellInfo(RECORD_HEAL, DIFFICULTY_NONE) : nullptr;
+    AuraEffect* const taken = heal ? tank->GetAuraEffect(RECORD, EFFECT_0, tank->GetGUID()) : nullptr;
+    if (!taken || !tank->GetVictim() || !tank->IsWithinMeleeRange(tank->GetVictim()) || !tank->GetSpellHistory()->IsReady(strike) || !CanPay(tank, strike))
+        return 0.0f;
+    double const maxHealth = double(std::max<uint64>(1, tank->GetMaxHealth()));
+    double const fromRecord = double(taken->CalculateAmount(tank)) * double(strike->GetEffect(EFFECT_1).CalcValue(tank)) / 100.0;
+    double const least = maxHealth * double(strike->GetEffect(EFFECT_2).CalcValue(tank)) / 100.0;
+    return float(double(tank->SpellHealingBonusTaken(tank, heal, int32(std::max(fromRecord, least)), HEAL)) * 100.0 / maxHealth);
 }
 
 void BotTankTools::BuildTauntNames()

@@ -1,0 +1,11 @@
+log VqtQ1w4mBkYLD68A#29: second 0 is the start of the key's timer, fight second 8.7 (the fight's 1481.7 s less the clear time's 1518.0 s without 45 s for deaths)
+== The spread of the hits that are not critical, reference against ours
+source: reference VqtQ1w4mBkYLD68A#29 DamageDone/Friendlies, seconds 0-480
+source: ours yx: damage_done without the critical flag, 14 parties, 0-480; pets apart
+source: after mitigation: the median share of a plain hit's unmitigated amount that lands (armor, the creature's own reductions), the log alone
+
+-- Paladin-Holy
+spell   ability          side       hits  5% below  10% below  25% below  50% below  75% below  90% below  95% below  after mitigation
+433808  Divine Guidance  reference    99      1439       1439       2879       6149       7368       8148      40082              1.00
+433808  Divine Guidance  ours       2183      1586       1734       2862       4921       8526      18386      27128                 -
+

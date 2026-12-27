@@ -1,0 +1,208 @@
+Queries (sqlite3) over the stored archives, 0-480 and 0-700 s; zu ends at 480 s. A death can have two killed rows of one moment.
+.mode column
+.headers on
+create temp table k as select m.guid g, r.started_ms t0, r.id r from keystone_run r join keystone_member m on m.keystone_run=r.id where m.spec=250;
+create temp table m as select m.guid g, r.started_ms t0 from keystone_run r join keystone_member m on m.keystone_run=r.id;
+create temp table w(hi); insert into w values(480),(700);
+create temp table h as select h.guid g,(h.t-k.t0)/1000.0 t, h.amount a, h.effective e, h.amount*100.0/h.target_max_hp raw, h.effective*100.0/h.target_max_hp eff, (h.target_hp-h.effective)*100.0/h.target_max_hp hp0,
+ (select case when a.what=0 then 0 else a.stacks end from member_aura a where a.guid=h.guid and a.spell=463730 and a.t<=h.t-1 and a.t>h.t-8000 order by a.t desc,a.id desc limit 1) st,
+ (select json_extract(v.payload,'$.power_before')/10 from event_row v where v.guid=h.guid and v.type='cast_verified' and v.t between h.t and h.t+800 and json_extract(v.payload,'$.spell')=49998 limit 1) rp
+ from heal_done h join k on k.g=h.guid where h.spell=45470 and h.source is null and (h.t-k.t0) between 0 and 700000;
+select hi, (select count(*) from k) keys, count(*)*1.0/(select count(*) from k) ds_key, sum(e)/1000.0/hi/(select count(*) from k) eff_k_s, sum(a-e)/1000.0/hi/(select count(*) from k) wasted_k_s, sum(e)*1.0/sum(a) landed, avg(eff<0.5) zero from w join h on t<hi group by hi;
+select hi, case when hp0<50 then 'a <50' when hp0<75 then 'b 50-75' when hp0<90 then 'c 75-90' when hp0<99.5 then 'd 90-99' else 'e full' end b, count(*) n, round(avg(raw),1) raw, round(avg(eff),1) eff, round(avg(st)) st, round(avg(rp)) rp from w join h on t<hi group by 1,2;
+select hi, case when st is null then 'none' when st<10 then '00-09' when st<22 then '10-21' when st<40 then '22-39' when st<70 then '40-69' else '70+' end b, count(*) n, round(avg(raw),1) raw, round(avg(eff),1) eff, round(avg(hp0)) hp0, round(avg(rp)) rp, round(avg(eff<0.5),2) zero from w join h on t<hi group by 1,2;
+select hi, count(*)*1.0/(select count(*) from k) hits_below30_key, sum(health_removed>0)*1.0/(select count(*) from k) reaching_health, count(distinct d.guid) keys_with from w join k join damage_taken d on d.guid=k.g and d.t between k.t0 and k.t0+hi*1000 where d.hp*100.0/d.max_hp<30 group by hi;
+select d.guid, count(*) n, sum(d.killed) killed from k join damage_taken d on d.guid=k.g and d.t between k.t0 and k.t0+700000 where d.hp*100.0/d.max_hp<30 group by 1;
+create temp table s as select k.g, (s.t-k.t0)/1000.0 t, s.hp*100.0/s.max_hp hp, min(lead(s.t) over (partition by s.guid order by s.t)-s.t,1000)/1000.0 dt from k join member_sample s on s.guid=k.g and s.t between k.t0 and k.t0+700000;
+select hi, sum(dt)/(select count(*) from k) sec_below40_key, max(t) last from w join s on t<hi and 1 where hp<40 and hp>0 group by hi;
+select max(t) sampled_to from s;
+select hi, sum(d.killed and d.guid in (select g from k)) tank_deaths, sum(d.killed) party_deaths from w join m join damage_taken d on d.guid=m.g and d.t between m.t0 and m.t0+hi*1000 group by hi;
+select hi, round(sum(d.amount)/1000.0/hi/(select count(*) from k)) tank_kdps from w join k join damage_done d on d.guid=k.g and d.t between k.t0 and k.t0+hi*1000 group by hi;
+=== yx
+hi   keys        ds_key             eff_k_s            wasted_k_s            landed                zero
+---  ----  ------------------  ------------------  ------------------  -------------------  -------------------
+480    14  107.28571428571429  39.901812946428571  62.305430952380952  0.39040102662325421  0.49667110519307589
+700    14  152.92857142857142  42.462855918367346  64.131764795918372  0.39835833772685408  0.48435310602522186
+hi      b      n    raw   eff   st   rp
+---  -------  ----  ----  ----  --  ----
+480  a <50      34  47.3  42.6      69.0
+480  b 50-75   268  31.4  25.3      71.0
+480  c 75-90   227  23.2  15.4      82.0
+480  d 90-99   227  20.7   5.2      87.0
+480  e full    746  18.6   0.0      84.0
+700  a <50      67  52.5  44.9      65.0
+700  b 50-75   409  34.9  26.3      69.0
+700  c 75-90   316  24.0  15.2      82.0
+700  d 90-99   312  21.1   5.1      87.0
+700  e full   1037  19.1   0.0      85.0
+hi    b     n    raw   eff  hp0    rp   zero
+---  ----  ----  ----  ---  ----  ----  ----
+480  none  1502  22.6  8.6  89.0  82.0   0.5
+700  none  2141  24.2  9.4  88.0  81.0  0.48
+hi    hits_below30_key    reaching_health    keys_with
+---  ------------------  ------------------  ---------
+480  1.2857142857142858  1.2857142857142858          7
+700  4.8571428571428568  4.7857142857142856         12
+guid  n   killed
+----  --  ------
+  96   3       0
+ 101   1       0
+ 111   7       3
+ 121   4       1
+ 126   2       0
+ 131   5       0
+ 136   8       0
+ 141   7       1
+ 146   4       0
+ 151   4       0
+ 156  13       1
+ 161  10       1
+hi     sec_below40_key     last
+---  -------------------  -------
+480  0.35792857142857143  434.336
+700   1.0007142857142857  695.837
+sampled_to
+----------
+   699.946
+hi   tank_deaths  party_deaths
+---  -----------  ------------
+480            1             3
+700            7            13
+hi   tank_kdps
+---  ---------
+480      254.0
+700      250.0
+=== zu
+hi   keys        ds_key             eff_k_s        wasted_k_s        landed                zero
+---  ----  ------------------  ------------------  ----------  -------------------  -------------------
+480    12  111.66666666666667  34.710357986111113    54.83665  0.38762163881002865  0.53955223880597014
+700    12              114.25  24.274361785714287  38.0221125  0.38965867754221906  0.53610503282275712
+hi      b      n   raw   eff    st    rp
+---  -------  ---  ----  ----  ----  ----
+480  a <50     31  38.3  36.2  87.0  61.0
+480  b 50-75  216  27.2  23.6  62.0  70.0
+480  c 75-90  147  20.0  14.5  43.0  82.0
+480  d 90-99  223  17.7   4.9  32.0  86.0
+480  e full   723  15.8   0.0  26.0  86.0
+700  a <50     31  38.3  36.2  87.0  61.0
+700  b 50-75  225  26.7  23.2  61.0  70.0
+700  c 75-90  152  19.8  14.3  42.0  82.0
+700  d 90-99  228  17.6   4.9  32.0  86.0
+700  e full   735  15.8   0.0  26.0  85.0
+hi     b     n   raw   eff    hp0    rp   zero
+---  -----  ---  ----  ----  -----  ----  ----
+480  00-09  282  13.1   0.8   99.0  84.0  0.87
+480  10-21  238  13.8   2.3   97.0  82.0  0.65
+480  22-39  311  13.9   5.3   92.0  83.0  0.48
+480  40-69  321  20.6  10.7   84.0  79.0  0.35
+480  70+    180  41.3  19.9   76.0  81.0   0.3
+480  none     8  11.2   0.0  100.0  87.0   1.0
+700  00-09  290  13.1   0.9   98.0  84.0  0.86
+700  10-21  241  13.8   2.3   97.0  82.0  0.64
+700  22-39  320  13.8   5.3   92.0  83.0  0.48
+700  40-69  329  20.5  10.6   84.0  79.0  0.35
+700  70+    183  40.9  19.9   76.0  81.0   0.3
+700  none     8  11.2   0.0  100.0  87.0   1.0
+hi   hits_below30_key   reaching_health  keys_with
+---  -----------------  ---------------  ---------
+480  4.166666666666667             3.25          9
+700  4.166666666666667             3.25          9
+guid  n   killed
+----  --  ------
+  96   4       0
+ 106   4       0
+ 111   2       0
+ 116   1       0
+ 131   4       0
+ 136   1       0
+ 141   1       0
+ 146   3       0
+ 151  30       1
+hi     sec_below40_key     last
+---  -------------------  -------
+480  0.70883333333333332  479.083
+700  0.70883333333333332  479.083
+sampled_to
+----------
+   490.755
+hi   tank_deaths  party_deaths
+---  -----------  ------------
+480            1             2
+700            1             2
+hi   tank_kdps
+---  ---------
+480      242.0
+700      167.0
+=== zza
+hi   keys        ds_key             eff_k_s            wasted_k_s            landed                zero
+---  ----  ------------------  ------------------  ------------------  -------------------  -------------------
+480    14  113.57142857142857  37.705633184523812  48.354342261904762  0.43813204673751238  0.48679245283018868
+700    14  165.42857142857142  44.932918061224491  48.808483775510204  0.47932842032256134  0.45164075993091535
+hi      b      n    raw   eff    st     rp
+---  -------  ----  ----  ----  -----  ----
+480  a <50      41  36.8  35.6   87.0  74.0
+480  b 50-75   257  25.0  22.6   59.0  74.0
+480  c 75-90   257  17.4  13.8   38.0  90.0
+480  d 90-99   261  16.7   5.2   31.0  95.0
+480  e full    774  15.2   0.0   24.0  96.0
+700  a <50     101  42.0  39.1  100.0  74.0
+700  b 50-75   446  25.7  22.9   61.0  75.0
+700  c 75-90   369  18.1  14.1   41.0  90.0
+700  d 90-99   354  17.7   5.1   34.0  95.0
+700  e full   1046  15.8   0.0   26.0  96.0
+hi     b     n   raw   eff    hp0    rp    zero
+---  -----  ---  ----  ----  -----  -----  ----
+480  00-09  302  13.1   1.0   99.0   96.0  0.85
+480  10-21  289  13.9   2.7   97.0   95.0  0.62
+480  22-39  405  13.9   5.6   92.0   93.0  0.44
+480  40-69  433  20.5  12.3   83.0   85.0  0.28
+480  70+    154  38.8  22.7   72.0   81.0  0.22
+480  none     7  12.2   0.0  100.0  101.0   1.0
+700  00-09  400  13.2   1.1   98.0   95.0  0.83
+700  10-21  365  13.8   2.8   97.0   95.0  0.61
+700  22-39  543  13.9   6.0   91.0   92.0  0.42
+700  40-69  655  20.4  12.5   82.0   85.0  0.27
+700  70+    342  40.6  24.2   70.0   81.0  0.22
+700  none    11  11.6   0.0  100.0   96.0   1.0
+hi    hits_below30_key    reaching_health    keys_with
+---  ------------------  ------------------  ---------
+480  2.8571428571428572                 2.5         12
+700  8.2142857142857135  6.6428571428571432         13
+guid  n   killed
+----  --  ------
+  96  24       1
+ 101   2       0
+ 106   6       2
+ 111   7       0
+ 116  23       2
+ 121  13       0
+ 126   5       0
+ 131  12       0
+ 141   4       0
+ 146   1       0
+ 151   8       0
+ 156   8       0
+ 161   2       0
+hi     sec_below40_key     last
+---  -------------------  -------
+480  0.75057142857142856  434.543
+700   1.7129285714285716  693.629
+sampled_to
+----------
+   699.727
+hi   tank_deaths  party_deaths
+---  -----------  ------------
+480            0             0
+700            5             5
+hi   tank_kdps
+---  ---------
+480      245.0
+700      255.0
+=== log, from wcl-ref events of 45470, 49998 and 463730: stacks of 463730 held 0.05 s before the cast, effective heal
+stacks  strikes to 480 s  mean effective heal  under 10k   strikes to 700 s  mean effective heal  under 10k
+00-09   22                 83.6k               13          26                 70.7k               17
+10-21    9                 26.5k                8          15                 15.9k               14
+22-39   28                146.8k                8          36                144.8k               11
+40-69   31                210.9k               10          49                186.6k               17
+70+     29                630.1k                3          65                602.3k               11
+all    119                 64.6k a second      42         191                                     70
