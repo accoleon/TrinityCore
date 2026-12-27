@@ -1,0 +1,89 @@
+## Deaths of each key
+
+The first wipe: from the first death of the run of deaths (each 30 s or less after the one before) to the one that left no member alive.
+
+| key | level | set | read to s | deaths | deaths at s | first wipe at s | killing blows |
+|---|---|---|---|---|---|---|---|
+| aa | +21 | i1903zzu | 1669 | 0 | - | - | - |
+| ab | +21 | i1903zzu | 1763 | 0 | - | - | - |
+| ac | +21 | i1903zzu | 1704 | 0 | - | - | - |
+| ad | +21 | i1903zzu | 1682 | 0 | - | - | - |
+| ae | +21 | i1903zzu | 1712 | 0 | - | - | - |
+| af | +21 | i1903zzu | 1667 | 0 | - | - | - |
+| ag | +21 | i1903zzu | 1664 | 0 | - | - | - |
+| ah | +21 | i1903zzu | 1723 | 0 | - | - | - |
+| ai | +21 | i1903zzu | 1698 | 0 | - | - | - |
+| aj | +21 | i1903zzu | 1672 | 0 | - | - | - |
+| ak | +21 | i1903zzu | 1764 | 0 | - | - | - |
+| al | +21 | i1903zzu | 1749 | 0 | - | - | - |
+| am | +21 | i1903zzu | 1786 | 0 | - | - | - |
+| an | +21 | i1903zzu | 1725 | 0 | - | - | - |
+| aa | +22 | i1903zzw | 1827 | 0 | - | - | - |
+| ab | +22 | i1903zzw | 950 | 5 | 84, 84, 85, 85, 86 | 84-86 | Earthwhisper Tender melee x1, Keen-Eyed Striker Razor Dive x1, Keen-Eyed Striker melee x1, Spirit of Hunger melee x1, Territorial Matriarch melee x1 |
+| ac | +22 | i1903zzw | 1923 | 0 | - | - | - |
+| ad | +22 | i1903zzw | 1060 | 5 | 94, 96, 96, 97, 98 | 94-98 | Keen-Eyed Striker melee x3, Thornclaw Gatherer melee x2 |
+| ae | +22 | i1903zzw | 1447 | 0 | - | - | - |
+| af | +22 | i1903zzw | 1916 | 0 | - | - | - |
+| ag | +22 | i1903zzw | 951 | 5 | 100, 103, 105, 106, 106 | 100-106 | Keen-Eyed Striker melee x2, Thornclaw Gatherer melee x2, Territorial Matriarch melee x1 |
+| ah | +22 | i1903zzw | 935 | 6 | 182, 206, 230, 237, 250, 291 | 291 | Keen-Eyed Striker Razor Dive x3, Spirit of Hunger Feast of Misery x1, Spirit of Hunger melee x1, Thornclaw Gatherer Rotten Supplies x1 |
+| ai | +22 | i1903zzw | 1859 | 0 | - | - | - |
+| aj | +22 | i1903zzw | 1927 | 0 | - | - | - |
+| ak | +22 | i1903zzw | 878 | 10 | 94, 195, 215, 220, 735, 739, 739, 741, 746, 749 | 735-749 | Thornclaw Gatherer melee x4, Keen-Eyed Striker Razor Dive x3, Earthwhisper Tender melee x1, Spirit of Hunger Feast of Misery x1, Territorial Matriarch melee x1 |
+| al | +22 | i1903zzw | 1860 | 0 | - | - | - |
+| am | +22 | i1903zzw | 1821 | 0 | - | - | - |
+| an | +22 | i1903zzw | 935 | 6 | 83, 96, 99, 102, 103, 103 | 83-103 | Keen-Eyed Striker Razor Dive x4, Keen-Eyed Striker melee x1, Territorial Matriarch melee x1 |
+
+## Deaths
+
+| key | s | member | group of deaths | place | alive | killing blow | lost in 8 s (of maximum health) | party | ready, not pressed |
+|---|---|---|---|---|---|---|---|---|---|
+| ab +22 | 84 | DeathKnight-Blood | starts, wipe | first gather | 15 | Keen-Eyed Striker melee, pull 7, in the gather | Thornclaw Gatherer melee x24 90 %, Territorial Matriarch melee x6 41 % | - | - |
+| ab +22 | 84 | Paladin-Holy | follows, wipe | first gather | 15 | Keen-Eyed Striker Razor Dive, pull 7, in the gather | Keen-Eyed Striker Razor Dive x5 84 %, Spirit of Hunger Feast of Misery x5 83 % | tank dead 0 s | Divine Shield |
+| ab +22 | 85 | Shaman-Elemental | follows, wipe | first gather | 15 | Territorial Matriarch melee, pull 7, in the gather | Territorial Matriarch melee x1 72 %, Spirit of Hunger Feast of Misery x5 68 % | tank dead 1 s, healer dead 0 s | Earth Elemental |
+| ab +22 | 85 | Rogue-Subtlety | follows | first gather | 15 | Earthwhisper Tender melee, pull 2, in the gather | Spirit of Hunger Feast of Misery x5 87 %, Earthwhisper Tender melee x1 35 % | tank dead 1 s, healer dead 1 s | Stoneform |
+| ab +22 | 86 | Warrior-Arms | follows | first gather | 15 | Spirit of Hunger melee, pull 9, in the gather | Spirit of Hunger melee x1 70 %, Spirit of Hunger Feast of Misery x5 56 % | tank dead 2 s, healer dead 1 s | Stoneform |
+| ad +22 | 94 | DeathKnight-Blood | starts, wipe | first gather | 13 | Thornclaw Gatherer melee, pull 5, in the gather | Thornclaw Gatherer melee x22 72 %, Keen-Eyed Striker melee x14 57 % | - | - |
+| ad +22 | 96 | Shaman-Elemental | follows, wipe | first gather | 13 | Thornclaw Gatherer melee, pull 6, in the gather | Keen-Eyed Striker Razor Dive x8 134 %, Thornclaw Gatherer melee x2 65 % | tank dead 2 s | - |
+| ad +22 | 96 | Warrior-Arms | follows, wipe | first gather | 13 | Keen-Eyed Striker melee, pull 5, in the gather | Keen-Eyed Striker Razor Dive x7 120 %, Keen-Eyed Striker melee x1 37 % | tank dead 2 s | - |
+| ad +22 | 97 | Paladin-Holy | follows | first gather | 13 | Keen-Eyed Striker melee, pull 7, in the gather | Keen-Eyed Striker melee x2 58 %, Thornclaw Gatherer melee x1 45 % | tank dead 2 s | - |
+| ad +22 | 98 | Rogue-Subtlety | follows | first gather | 12 | Keen-Eyed Striker melee, pull 8, in the gather | Thornclaw Gatherer melee x1 56 %, Keen-Eyed Striker melee x2 35 % | tank dead 4 s, healer dead 2 s | Crimson Vial, Stoneform |
+| ag +22 | 100 | DeathKnight-Blood | starts, wipe | first gather | 11 | Keen-Eyed Striker melee, pull 7, in the gather | Thornclaw Gatherer melee x16 133 %, Keen-Eyed Striker melee x11 73 % | - | - |
+| ag +22 | 103 | Shaman-Elemental | follows, wipe | first gather | 9 | Thornclaw Gatherer melee, pull 3, in the gather | Thornclaw Gatherer melee x3 113 %, Keen-Eyed Striker melee x2 87 % | tank dead 3 s | Earth Elemental |
+| ag +22 | 105 | Warrior-Arms | follows, wipe | first gather | 9 | Keen-Eyed Striker melee, pull 7, in the gather | Territorial Matriarch melee x1 57 %, Thornclaw Gatherer melee x2 28 % | tank dead 5 s | - |
+| ag +22 | 106 | Paladin-Holy | follows | first gather | 8 | Thornclaw Gatherer melee, pull 2, in the gather | Territorial Matriarch melee x1 49 %, Thornclaw Gatherer melee x2 46 % | tank dead 5 s | - |
+| ag +22 | 106 | Rogue-Subtlety | follows | first gather | 8 | Territorial Matriarch melee, pull 7, in the gather | Territorial Matriarch melee x1 68 %, Thornclaw Gatherer melee x1 23 % | tank dead 6 s, healer dead 0 s | Crimson Vial |
+| ah +22 | 182 | Warrior-Arms | starts | second gather | 9 | Keen-Eyed Striker Razor Dive, pull 10, in the gather | Keen-Eyed Striker Razor Dive x8 134 %, Spirit of Hunger Feast of Misery x5 75 % | - | - |
+| ah +22 | 206 | Rogue-Subtlety | follows, wipe | second gather | 9 | Spirit of Hunger Feast of Misery, pull 12, in the gather | Thornclaw Gatherer Rotten Ground x4 80 %, Spirit of Hunger Feast of Misery x4 30 % | - | - |
+| ah +22 | 230 | Rogue-Subtlety | follows, wipe | second gather | 9 | Thornclaw Gatherer Rotten Supplies, pull 13, in the gather | Keen-Eyed Striker Razor Dive x8 89 %, Spirit of Hunger Feast of Misery x1 28 % | - | - |
+| ah +22 | 237 | Paladin-Holy | follows, wipe | second gather | 8 | Keen-Eyed Striker Razor Dive, pull 10, in the gather | Keen-Eyed Striker Razor Dive x8 140 %, Spirit of Hunger Feast of Misery x5 95 % | - | - |
+| ah +22 | 250 | Shaman-Elemental | follows | second gather | 9 | Keen-Eyed Striker Razor Dive, pull 10, in the gather | Keen-Eyed Striker Razor Dive x8 137 %, Thornclaw Gatherer Rotten Supplies x2 26 % | healer dead 13 s | - |
+| ah +22 | 291 | DeathKnight-Blood | starts | second gather | 2 | Spirit of Hunger melee, pull 12, in the gather | Spirit of Hunger Feast of Misery x4 101 %, Keen-Eyed Striker melee x8 66 % | healer dead 54 s | - |
+| ak +22 | 94 | Rogue-Subtlety | starts | first gather | 12 | Keen-Eyed Striker Razor Dive, pull 8, in the gather | Keen-Eyed Striker Razor Dive x9 171 % | - | - |
+| ak +22 | 195 | Paladin-Holy | starts, wipe | second gather | 8 | Keen-Eyed Striker Razor Dive, pull 10, in the gather | Keen-Eyed Striker Razor Dive x8 112 %, Spirit of Hunger Feast of Misery x4 72 % | - | - |
+| ak +22 | 215 | Shaman-Elemental | follows, wipe | second gather | 6 | Keen-Eyed Striker Razor Dive, pull 10, in the gather | Keen-Eyed Striker Razor Dive x5 98 %, Thornclaw Gatherer Rotten Supplies x1 0 % | healer dead 19 s | Earth Elemental |
+| ak +22 | 220 | Warrior-Arms | follows, wipe | second gather | 6 | Spirit of Hunger Feast of Misery, pull 12, in the gather | Spirit of Hunger Feast of Misery x3 45 %, Keen-Eyed Striker Razor Dive x2 38 % | healer dead 25 s | Stoneform |
+| ak +22 | 735 | DeathKnight-Blood | starts, wipe | valley | 13 | Thornclaw Gatherer melee, pull 16, in the gather | Thornclaw Gatherer melee x21 125 %, Territorial Matriarch melee x5 102 % | - | - |
+| ak +22 | 739 | Shaman-Elemental | follows, wipe | valley | 13 | Thornclaw Gatherer melee, pull 16, in the gather | Thornclaw Gatherer melee x2 85 %, Keen-Eyed Striker melee x2 82 % | tank dead 4 s | Earth Elemental |
+| ak +22 | 739 | Warrior-Arms | follows, wipe | valley | 13 | Territorial Matriarch melee, pull 19, in the gather | Earthwhisper Tender melee x2 73 %, Territorial Matriarch melee x2 66 % | tank dead 4 s | Stoneform |
+| ak +22 | 741 | Rogue-Subtlety | follows | valley | 13 | Earthwhisper Tender melee, pull 20, in the gather | Thornclaw Gatherer melee x1 44 %, Territorial Matriarch melee x1 32 % | tank dead 6 s | Crimson Vial |
+| ak +22 | 746 | DeathKnight-Blood | follows | valley | 13 | Thornclaw Gatherer melee, pull 16, in the gather | Thornclaw Gatherer melee x4 45 %, Territorial Matriarch melee x2 22 % | - | - |
+| ak +22 | 749 | Paladin-Holy | follows | valley | 13 | Thornclaw Gatherer melee, pull 16, in the gather | Territorial Matriarch melee x5 106 %, Thornclaw Gatherer melee x18 66 % | tank dead 3 s | Stoneform |
+| an +22 | 83 | Paladin-Holy | starts, wipe | first gather | 14 | Keen-Eyed Striker Razor Dive, pull 5, in the gather | Keen-Eyed Striker Razor Dive x9 112 %, Spirit of Hunger Feast of Misery x5 66 % | - | - |
+| an +22 | 96 | Paladin-Holy | follows, wipe | first gather | 13 | Keen-Eyed Striker Razor Dive, pull 7, in the gather | Keen-Eyed Striker Razor Dive x6 114 % | - | - |
+| an +22 | 99 | Shaman-Elemental | follows, wipe | first gather | 13 | Keen-Eyed Striker Razor Dive, pull 7, in the gather | Keen-Eyed Striker Razor Dive x6 102 %, Thornclaw Gatherer Rotten Supplies x2 37 % | healer dead 4 s | - |
+| an +22 | 102 | DeathKnight-Blood | follows, wipe | first gather | 13 | Keen-Eyed Striker melee, pull 8, in the gather | Thornclaw Gatherer melee x23 71 %, Keen-Eyed Striker melee x15 58 % | healer dead 7 s | - |
+| an +22 | 103 | Warrior-Arms | follows | first gather | 13 | Keen-Eyed Striker Razor Dive, pull 5, in the gather | Keen-Eyed Striker Razor Dive x6 102 %, Thornclaw Gatherer Rotten Supplies x1 17 % | tank dead 0 s, healer dead 7 s | - |
+| an +22 | 103 | Rogue-Subtlety | follows | first gather | 13 | Territorial Matriarch melee, pull 4, in the gather | Thornclaw Gatherer melee x1 68 %, Thornclaw Gatherer Rotten Supplies x2 35 % | tank dead 1 s, healer dead 7 s | Crimson Vial |
+
+Wipes:
+
+| key | s | place | deaths in the 40 s before | first of them |
+|---|---|---|---|---|
+| ab +22 | 85 | first gather | 3 | DeathKnight-Blood at 84 s to Keen-Eyed Striker melee |
+| ad +22 | 96 | first gather | 3 | DeathKnight-Blood at 94 s to Thornclaw Gatherer melee |
+| ag +22 | 105 | first gather | 3 | DeathKnight-Blood at 100 s to Keen-Eyed Striker melee |
+| ah +22 | 238 | second gather | 3 | Rogue-Subtlety at 206 s to Spirit of Hunger Feast of Misery |
+| ak +22 | 221 | second gather | 3 | Paladin-Holy at 195 s to Keen-Eyed Striker Razor Dive |
+| ak +22 | 739 | valley | 3 | DeathKnight-Blood at 735 s to Thornclaw Gatherer melee |
+| an +22 | 102 | first gather | 4 | Paladin-Holy at 83 s to Keen-Eyed Striker Razor Dive |
+

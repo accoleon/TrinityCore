@@ -1,0 +1,74 @@
+## Totals
+
+| key | set | finished | in time | median s | deaths | wipes | boss kills | median forces | median s: The Hoardmonger / Sentinel of Winter / Nalorakk | mean s: fight / draw / walk / wait / recover |
+|---|---|---|---|---|---|---|---|---|---|---|
+| +21 | i1903zzu | 14/14 | 14 | 1708 | 0 | 0 | 42 | 729 | 220 / 227 / 212 | 1498 / 65 / 97 / 53 / 0 |
+| +22 | i1903zzw | 6/14 | 5 | 1860 | 37 | 7 | 27 | 654 | 249 / 248 / 237 | 1276 / 58 / 60 / 35 / 20 |
+
+## Keys of i1903zzw
+
+| key | level | result | deaths | wipes at s | bosses killed at s (fight s) | forces | longest without a fight (s) | where it stood |
+|---|---|---|---|---|---|---|---|---|
+| aa | +22 | 1827 s, in time | 0 | - | 532 (246) / 1289 (265) / 1827 (230) | 729/729 | 45 from 1289, walk to the stairs (4658, -4896) |  |
+| ab | +22 | not timed, out of reach at 950 s | 5 | 85 | 881 (249) / not reached / not reached | 202/729 | 39 from 1654, valley (4659, -4894) | valley, pull 16 |
+| ac | +22 | 1923 s, over time | 0 | - | 532 (247) / 1364 (286) / 1923 (238) | 729/729 | 37 from 1364, walk to the stairs (4661, -4894) |  |
+| ad | +22 | not timed, out of reach at 1060 s | 5 | 96 | 822 (257) / not reached / not reached | 283/729 | 49 from 98, first gather (4288, -4999) | snow field, pull 22 |
+| ae | +22 | not timed, out of reach at 1447 s | 0 | - | 589 (242) / in the fight at the end / not reached | 580/729 | 86 from 913, snow field (4476, -5421) | Sentinel of Winter, pull 35 |
+| af | +22 | 1916 s, in time | 0 | - | 560 (254) / 1370 (248) / 1916 (237) | 729/729 | 37 from 897, snow field (4493, -5417) |  |
+| ag | +22 | not timed, out of reach at 951 s | 5 | 105 | 828 (252) / not reached / not reached | 223/729 | 83 from 106, first gather (4298, -5058) | valley, pull 16 |
+| ah | +22 | not timed, out of reach at 935 s | 6 | 238 | 905 (259) / not reached / not reached | 209/729 | 80 from 1250, valley (4476, -5418) | valley, pull 16 |
+| ai | +22 | 1859 s, in time | 0 | - | 553 (244) / 1307 (248) / 1859 (249) | 729/729 | 40 from 1307, walk to the stairs (4659, -4895) |  |
+| aj | +22 | not timed, out of reach at 1927 s | 0 | - | 614 (239) / 1400 (283) / not reached | 729/729 | 42 from 334, third gather (4250, -5233) | Nalorakk, pull 41 |
+| ak | +22 | not timed, out of reach at 878 s | 10 | 221, 739 | 619 (230) / not reached / not reached | 236/729 | 75 from 278, second gather (4267, -5184) | valley, pull 19 |
+| al | +22 | 1860 s, in time | 0 | - | 577 (248) / 1320 (242) / 1860 (236) | 729/729 | 38 from 1320, walk to the stairs (4664, -4892) |  |
+| am | +22 | 1821 s, in time | 0 | - | 535 (250) / 1282 (242) / 1821 (227) | 729/729 | 38 from 848, snow field (4493, -5418) |  |
+| an | +22 | not timed, out of reach at 935 s | 6 | 102 | 857 (254) / not reached / not reached | 209/729 | 50 from 1149, valley (4494, -5421) | valley, pull 16 |
+
+| set | level | keys |
+|---|---|---|
+| i1903zzu | +21 | aa 1669, 0 d; ab 1763, 0 d; ac 1704, 0 d; ad 1682, 0 d; ae 1712, 0 d; af 1667, 0 d; ag 1664, 0 d; ah 1723, 0 d; ai 1698, 0 d; aj 1672, 0 d; ak 1764, 0 d; al 1749, 0 d; am 1786, 0 d; an 1725, 0 d |
+
+## Seconds per place, +21
+
+Mean over the keys that finished the place (seconds out of combat; creatures alive; keys when not all).
+
+| place | log +21 | i1903zzu |
+|---|---|---|
+| start | 16 (15; 0.0) | 15 (15; 0.0) |
+| first gather | 97 (8; 9.7) | 105 (15; 10.2) |
+| second gather | 86 (14; 6.3) | 112 (22; 6.1) |
+| third gather | 40 (0; 5.3) | 52 (4; 5.2) |
+| The Hoardmonger | 206 (0; 2.1) | 220 (0; 1.7) |
+| walk to the valley | 21 (20; 0.0) | 21 (20; 0.1) |
+| valley | 104 (13; 8.7) | 105 (11; 9.8) |
+| snow field | 165 (12; 11.9) | 203 (42; 9.5) |
+| ridge | 114 (0; 5.9) | 156 (3; 5.5) |
+| Sentinel of Winter | 185 (0; 3.1) | 227 (0; 2.7) |
+| walk to the stairs | 64 (63; 0.0) | 66 (65; 0.0) |
+| stairs and causeway | 75 (0; 6.2) | 96 (18; 5.0) |
+| Loa Speaker Nanea | 119 (23; 1.4) | 123 (0; 2.4) |
+| Nalorakk | 182 (0; 2.2) | 211 (0; 2.4) |
+
+## Seconds per place, +22
+
+Mean over the keys that finished the place (seconds out of combat; creatures alive; keys when not all).
+
+| place | log +22 | i1903zzw |
+|---|---|---|
+| start | 12 (11; 0.0) | 15 (15; 0.0) |
+| first gather | 103 (16; 8.4) | 199 (28; 8.5) |
+| second gather | 96 (21; 3.8) | 156 (27; 5.5) |
+| third gather | 66 (0; 5.6) | 54 (3; 5.3) |
+| The Hoardmonger | 192 (0; 2.3) | 248 (0; 1.7) |
+| walk to the valley | 18 (16; 0.1) | 26 (26; 0.0) |
+| valley | 111 (15; 8.8) | 123 (12; 10.2; 9 keys) |
+| snow field | 189 (26; 10.1) | 217 (37; 10.1; 8 keys) |
+| ridge | 134 (0; 6.5) | 169 (2; 5.7; 8 keys) |
+| Sentinel of Winter | 179 (0; 3.5) | 258 (0; 2.8; 7 keys) |
+| walk to the stairs | 55 (55; 0.0) | 68 (67; 0.0; 7 keys) |
+| stairs and causeway | 109 (8; 5.8) | 103 (19; 5.0; 7 keys) |
+| Loa Speaker Nanea | 102 (9; 1.9) | 140 (0; 2.3; 7 keys) |
+| Nalorakk | 191 (0; 3.0) | 236 (0; 2.2; 6 keys) |
+
+Largest losses of i1903zzw against the +22 log: first gather +96 s (+12 s of it out of combat); Sentinel of Winter +79 s (+0 s of it out of combat); second gather +60 s (+6 s of it out of combat); The Hoardmonger +55 s (+0 s of it out of combat); Nalorakk +44 s (+0 s of it out of combat).
+

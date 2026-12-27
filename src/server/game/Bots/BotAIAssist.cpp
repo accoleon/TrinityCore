@@ -1584,6 +1584,13 @@ void BotAI::UpdateChainGatherAssist()
         Creature const* const creature = unit ? unit->ToCreature() : nullptr;
         return creature && creature->IsAlive() && !creature->IsControlledByPlayer() && !creature->IsSessile() && creature->GetVictim() == me;
     });
+    // A prison on a member is struck until it breaks wherever the puller's walk has taken the wait point: a melee member goes to it.
+    auto const frees = [&](Unit const* unit)
+    {
+        constexpr float PRISON_WALK_YD = 40.0f;
+        Creature const* const creature = unit ? unit->ToCreature() : nullptr;
+        return creature && !healer && me->GetExactDist2d(creature) <= PRISON_WALK_YD && BotPullChainOrders::HoldsMember(me, creature);
+    };
     auto const gathered = [&](Unit* unit)
     {
         BotAssistRules::GatheredView view;
@@ -1607,7 +1614,7 @@ void BotAI::UpdateChainGatherAssist()
             || BotStandOpener::HealerLetsCome(healer, healerAttacked, inMelee));
         if (!view.Drawn || view.Waited)
             return BotAssistRules::GatheredOf(view);
-        view.InReach = posture == CombatPosture::Melee ? inMelee || BotPullChainOrders::FightReach(me, creature) : me->GetDistance(creature) <= reach;
+        view.InReach = posture == CombatPosture::Melee ? inMelee || frees(creature) || BotPullChainOrders::FightReach(me, creature) : me->GetDistance(creature) <= reach;
         view.InSight = view.InReach && me->IsWithinLOSInMap(creature);
         view.MayOpen = view.InSight && sBotDungeonMgr->OpenAllowed(me, creature, "chain_assist");
         return BotAssistRules::GatheredOf(view);
@@ -1619,7 +1626,7 @@ void BotAI::UpdateChainGatherAssist()
     // picks below, which are made among the creatures that attack a member, finds it.
     Creature* ordered = _targetOrder.Accepted ? ObjectAccessor::GetCreature(*me, _targetOrder.Target) : nullptr;
     if (ordered && (!ordered->IsAlive() || IsSetAside(ordered->GetGUID()) || CarriesNoDamageMark(ordered) || !me->IsValidAttackTarget(ordered) || !me->IsWithinLOSInMap(ordered)
-        || (posture == CombatPosture::Melee ? !me->IsWithinMeleeRange(ordered) && !BotPullChainOrders::FightReach(me, ordered)
+        || (posture == CombatPosture::Melee ? !me->IsWithinMeleeRange(ordered) && !frees(ordered) && !BotPullChainOrders::FightReach(me, ordered)
                                             : me->GetDistance(ordered) > reach)
         || !BotStandOpener::TakesOrder(sBotDungeonMgr->PullGatherPhase(me) == 2,
             BotOrder::TargetRole(_targetOrder.Role) == BotOrder::TargetRole::Focus, BotInstanceController::IsKillFirst(me->GetMapId(), ordered->GetEntry()),
@@ -1699,8 +1706,11 @@ void BotAI::UpdateChainGatherAssist()
     }
     FaceForAction(me, target);
     // A melee member walks to the party's fight within the wait point's fight reach and takes its place there.
-    if (posture == CombatPosture::Melee && BotPullChainOrders::FightReach(me, target))
+    if (posture == CombatPosture::Melee && (frees(target) || BotPullChainOrders::FightReach(me, target)))
         UpdateCombatPosture(target, ResolveInstanceTank(target));
+    // A caster whose casts at the prison a cloud between the two refuses goes to where they land.
+    else if (posture == CombatPosture::Ranged && frees(target) && !BotShelterOrders::HoldsMember(me))
+        UpdateInterferenceClose(target);
 }
 
 namespace

@@ -1787,7 +1787,10 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                     float const yd = member->GetExactDist(unit);
                     bool const summoner = party.Summoner && unit == priorityEnemy;
                     bool const seen = member->IsWithinLOSInMap(unit);
-                    bool const ownSpot = seen && yd - unit->GetCombatReach() <= reachYd;
+                    // A caster in or out of a cloud the prison is on the other side of has no cast at it from its place.
+                    ObjectGuid cloud;
+                    bool const barred = dealer.Ranged && prison(unit) && ai->InterferenceBetween(unit, cloud) != 0;
+                    bool const ownSpot = seen && !barred && yd - unit->GetCombatReach() <= reachYd;
                     bool const alone = BotTargetPlan::LeftAlone(packStands && party.Trash, unit->IsCreature() && !unit->ToCreature()->GetSpawnId(), killedFirst(unit));
                     if (dealer.Role == BotTargetPlan::MemberRole::Dealer && BotTargetPlan::LeavesPack(packFirst || alone,
                             packTank && packTank->GetExactDist2d(unit) - unit->GetCombatReach() > StandSummonerYards, dealer.Ranged, ownSpot, killedFirst(unit),
@@ -1850,7 +1853,7 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                     float strikeWalkYd = -1.0f;
                     if (!fromSpot && dealer.Role == BotTargetPlan::MemberRole::Dealer
                         && walkedTo.count(unit->GetGUID()))
-                        strikeWalkYd = dealer.Ranged ? BotStrikeWalk::WalkYd(yd - unit->GetCombatReach(), reachYd, [&](float walkedYd) { return SeesAfter(member, unit, walkedYd); })
+                        strikeWalkYd = barred ? std::max(0.0f, yd - unit->GetCombatReach()) : dealer.Ranged ? BotStrikeWalk::WalkYd(yd - unit->GetCombatReach(), reachYd, [&](float walkedYd) { return SeesAfter(member, unit, walkedYd); })
                             : std::max(0.0f, yd - unit->GetCombatReach() - reachYd);
                     bool const frees = dealer.Held && !dealer.Rooted && !fromSpot && dealer.Role == BotTargetPlan::MemberRole::Dealer && prison(unit)
                         && BotShelterOrders::TimeToFree(member, unit, dealer.RatePerSec);

@@ -242,12 +242,16 @@ namespace
         return nullptr;
     }
 
-    /// Whether a place of a walk counts: the creature is still out of combat, not let go, and sees the member there.
-    auto CountsFor(Player* bot, Member const& member, uint32 now)
+    /// Whether a place of a walk counts: the creature is still out of combat, not let go, and sees the member there. On the way the guide's corridor marks
+    /// (\a marked) a patrol counts by its own reach, without the margin: nobody is turned back from that way for less.
+    auto CountsFor(Player* bot, Member const& member, uint32 now, std::vector<BotCorridorRules::Stretch> const& marked = {})
     {
-        return [bot, &member, now](Body const& body, BotPatrolRules::TrackPoint const& at, BotWayRules::Step const& step)
+        return [bot, &member, now, marked](Body const& body, BotPatrolRules::TrackPoint const& at, BotWayRules::Step const& step)
         {
             if (std::find(member.LetGo.begin(), member.LetGo.end(), body.Id) != member.LetGo.end() && getMSTimeDiff(member.LetGoMs, now) < BotWayRules::LET_GO_MS)
+                return false;
+            if (body.Walks() && !marked.empty() && std::hypot(at.X - step.X, at.Y - step.Y) > body.ReachYd + BotWayRules::PASSED_YD
+                && BotCorridorRules::OutsideYd(marked, step.X, step.Y) <= BotCorridorRules::SLACK_YD)
                 return false;
             Creature const* const creature = CreatureOf(bot, body.Id);
             return creature && !creature->IsInCombat() && bot->GetMap()->isInLineOfSight(bot->GetPhaseShift(), at.X, at.Y, at.Z + 2.0f,
@@ -750,7 +754,7 @@ bool BotWayOrders::Owns(Player* bot)
         return true;
     if (bodies.empty())
         return own ? Release(bot, run, member, "clear") : false;
-    auto const counts = CountsFor(bot, member, now);
+    auto const counts = CountsFor(bot, member, now, puller ? std::vector<BotCorridorRules::Stretch>() : BotRouteView::StretchesTo(run, 0));
     float const speed = SpeedOf(bot);
 
     std::vector<BotWayRules::Step> way;

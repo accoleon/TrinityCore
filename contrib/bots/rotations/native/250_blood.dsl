@@ -110,7 +110,8 @@ when in_combat and knows(47541) and self_hp_pct > 75 and power(6) >= 750 and uns
 # strike goes first: a global cooldown spent as it arrives leaves it to the first heal or area strike of another member. On the gather walk and
 # in its waits (`gather_in_ms`) it is kept for the pack closing up at the stand: it parries nothing of a pack that runs behind the tank. There it goes at
 # 40 percent health with neither Vampiric Blood nor Icebound Fortitude to answer. Right before a boss it is kept for his fight, unless the projection is deadly.
-when in_combat and knows(49028) and enemies_within(8) >= 1 and (self_deadly or self_hp_pct <= 40 or not ready(50842) or not unstruck_enemy(0, 16)) and ((gather_in_ms <= 1500 and (not boss_near(49028) or self_deadly or self_hp_pct <= 40)) or (self_hp_pct <= 40 and not ready(55233) and not has_aura(55233) and not has_aura(48792))) and ready(49028) -> cast 49028
+# The buff 81256 a rune cast brings (Dance of Midnight) is the same one, and a second cast of it does not add its time to the first: the ability waits for its end.
+when in_combat and knows(49028) and enemies_within(8) >= 1 and (self_deadly or self_hp_pct <= 40 or not ready(50842) or not unstruck_enemy(0, 16)) and ((gather_in_ms <= 1500 and (not boss_near(49028) or self_deadly or self_hp_pct <= 40)) or (self_hp_pct <= 40 and not ready(55233) and not has_aura(55233) and not has_aura(48792))) and (self_aura_remaining(81256) <= 2000 or self_deadly or self_hp_pct <= 40) and ready(49028) -> cast 49028
 # Blood Boil opens the window: each rune weapon puts its own Blood Plague on the creatures it strikes.
 when in_combat and pull_gather != 1 and knows(50842) and self_aura_remaining(434153) >= 8500 and enemies_within(10) >= 1 and ready(50842) -> cast 50842
 # The ghoul stands beside the tank while it draws a gather (`BotPullApproachOrders::PetStays`): it is raised at the stand.

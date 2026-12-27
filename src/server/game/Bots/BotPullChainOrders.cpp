@@ -1295,6 +1295,15 @@ bool BotPullChainOrders::OwnsMovement(Player* bot)
     order.Chain.Y = wait.GetPositionY();
     order.Chain.Z = wait.GetPositionZ();
     order.Chain.AtPoint = Rules::AtWait(waitYd);
+    // One that strikes a prison on a member stays at it: melee beside it, a caster on the walk to where its casts at it land.
+    if (Creature const* const prison = bot->GetVictim() && !puller && !sBotRotationMgr->IsPartyHealer(bot) ? bot->GetVictim()->ToCreature() : nullptr;
+        prison && HoldsMember(bot, prison))
+    {
+        BotAI const* const ai = dynamic_cast<BotAI const*>(bot->GetAI());
+        ObjectGuid source;
+        if (BotAI::ResolveCombatPosture(bot) == BotAI::CombatPosture::Melee || (ai && ai->InterferenceBetween(prison, source)))
+            return true;
+    }
     // A melee member fighting a creature of the party's fight within the fight reach of the wait point: its combat
     // posture places it (UpdateChainGatherAssist).
     if (Unit* const victim = bot->GetVictim(); victim && !sBotDungeonMgr->HealerKeepsUpWithDraw(bot) && BotAI::ResolveCombatPosture(bot) == BotAI::CombatPosture::Melee

@@ -43,7 +43,7 @@ namespace BotPullLead
     /// The longest one wait lasts, and all of a gather's: the creatures drawn strike the puller meanwhile.
     constexpr uint32 WAIT_MS = 6000;
     constexpr uint32 WAITS_MS = 12000;
-    /// After a wait the puller walks at least this long.
+    /// After a wait the puller walks at least this long, unless the healer's way is held: that one falls behind by the second.
     constexpr uint32 AGAIN_MS = 4000;
     /// From this health on the puller does not wait.
     constexpr float HEALTHY_PCT = 60.0f;
@@ -96,7 +96,7 @@ namespace BotPullLead
             return false;
         if (view.Waiting)
             return (low || view.Held || view.HealerYd > (healthy ? HEALTHY_CLOSED_YD : CLOSED_YD)) && view.WaitMs < waitMs && view.WaitsMs + view.WaitMs < waitsMs;
-        if ((view.HealerYd <= BEGIN_YD && !low) || view.WaitsMs >= waitsMs || (view.SinceMs && view.SinceMs < AGAIN_MS))
+        if ((view.HealerYd <= BEGIN_YD && !low) || view.WaitsMs >= waitsMs || (!view.Held && view.SinceMs && view.SinceMs < AGAIN_MS))
             return false;
         if (low || far)
             return !view.Noticed;

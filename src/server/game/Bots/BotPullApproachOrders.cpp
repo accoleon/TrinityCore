@@ -509,6 +509,9 @@ namespace
         return target->HasReactState(REACT_AGGRESSIVE) && !IsEncounterBoss(target) ? AggroRadius(target, tank) - NOTICED_YD : 0.0f;
     }
 
+    /// What `LegWay::Tried` says of a way along the corridor's own line (`BotCorridorRules::Line`).
+    constexpr char const* CORRIDOR_LINE = "corridor line";
+
     /// The way from \a from to \a to inside the run's corridor up to route pull \a pull (`BotRouteView::StretchesTo`), round the creatures of
     /// \a threats. Not found, and nothing tried, where the run has no corridor or the walk sets out far from it.
     LegWay CorridorWay(Player* tank, Run& run, G3D::Vector3 const& from, G3D::Vector3 const& to, std::vector<BotPullApproach::Threat> const& threats, uint32 pull,
@@ -544,7 +547,7 @@ namespace
             way.Found = true;
             way.Waypoints = round.Waypoints;
             way.Length = round.Length;
-            way.Tried = slackYd > 0.0f ? "corridor" : "corridor line";
+            way.Tried = slackYd > 0.0f ? "corridor" : CORRIDOR_LINE;
             way.Corridor = true;
             return way;
         }
@@ -3694,7 +3697,9 @@ namespace
             reachYd = round.ReachYd;
         }
         float const nowYd = yardsOf(now), wayYd = found.Found ? yardsOf(lineOf(found.Waypoints, reachYd)) : 0.0f;
-        bool const takes = BotPullApproach::KeepsOffWalk(true, found.Found, wayYd, nowYd);
+        // The line of the guide's corridor is the way the route goes, however much longer than the one through the patrol's walk.
+        bool const marked = found.Found && found.Corridor && found.Tried == CORRIDOR_LINE;
+        bool const takes = marked || BotPullApproach::KeepsOffWalk(true, found.Found, wayYd, nowYd);
         RunRow("pull", "patrol_walk", tank, run.Group, run.InstanceId).Str("result", takes ? "takes" : found.Found ? "too_long" : "none").UInt("leg", run.Pull.WalkLegIdx)
             .UInt("spawn_id", uint32(walks[on].Id)).Real("way_yd", nowYd).Real("round_yd", wayYd).Str("waypoints", WaypointText(found.Waypoints)).Str("tried", found.Tried).Emit();
         if (!takes)
