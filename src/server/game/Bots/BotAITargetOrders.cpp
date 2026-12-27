@@ -1578,8 +1578,9 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                         .UInt("kill_first_away", killFirstAway).Bool("tank", standTank != nullptr).UInt("instance_id", map->GetInstanceId()).Emit();
                 }
             }
-            // One whose shield strikes the party comes after the guide's list, from the stand on.
-            if (BotInstanceController::Run const* const fightRun = controller.FindRun(groupGuid); !fightRun || !fightRun->Chain.ChainGathering || fightRun->Chain.StandAtMs)
+            // One whose shield strikes the party comes after the guide's list, from the stand on, while neither the stack's priority enemy nor a
+            // strike order names what the dealers strike.
+            if (BotInstanceController::Run const* const fightRun = controller.FindRun(groupGuid); !priorityEnemy && strikes.empty() && (!fightRun || !fightRun->Chain.ChainGathering || fightRun->Chain.StandAtMs))
                 for (Creature* const creature : fighters)
                     if (WardOf(creature) > 0.0)
                     {

@@ -43,6 +43,9 @@
 /// An enemy the dungeon's guide names (`Focus`, a `focus` line) is struck from the moment it stands in the stack until it is dead, two alike ones in turn
 /// (`Level`), beside a single other enemy too: after one that ends the hazard and while no summoner is among them, before one that the deaths of others enrage.
 ///
+/// One with a shield that strikes the party until it breaks (`Ward`) comes after those: its creature puts the shield up again and again, and a strike the shield
+/// takes shortens nobody's life. The area damage of the stand wears it down meanwhile.
+///
 /// An enemy that heals the others makes the party deal that damage again: the seconds this takes cost what all of the enemies cost in them (`HealCost`).
 /// An enemy that summons kill-first creatures costs what its next summons do until the area damage of the stand has them dead (`SummonCost`): much
 /// when a summon outlives its first cast on the whole party (a Spirit of Hunger's Starvation Effigy), next to nothing when it is dead soon after it
@@ -256,7 +259,7 @@ namespace BotPriorityEnemy
     /// enrage does once it carries the enrage: until then a member with an order of its own (`BotStrikeOrder`) follows that.
     inline bool HasFirst(std::vector<Enemy> const& enemies)
     {
-        return FocusPick(enemies, -1) >= 0 || std::any_of(enemies.begin(), enemies.end(), [](Enemy const& enemy) { return enemy.Ends || enemy.Ward > 0.0; })
+        return FocusPick(enemies, -1) >= 0 || std::any_of(enemies.begin(), enemies.end(), [](Enemy const& enemy) { return enemy.Ends; })
             || (enemies.size() >= MIN_ENEMIES && std::any_of(enemies.begin(), enemies.end(), [](Enemy const& enemy) { return enemy.Enraged >= RAGE_FIRST; }));
     }
 
@@ -280,17 +283,11 @@ namespace BotPriorityEnemy
     }
 
     /// The index of the enemy to strike, \a held being the one struck now (-1: none); -1 below `MIN_ENEMIES`, but for two alike ones (`Level`). \a partyPerSec: `Worth`'s. However few
-    /// the enemies are, one whose ward stands comes first, then one that `Ends` the hazard. Next comes one the guide names (`FocusPick`), however few the enemies
-    /// are, unless a summoner is among them. Of three and more one that the deaths of others enrage comes next
+    /// the enemies are, one that `Ends` the hazard comes first, then one the guide names (`FocusPick`) unless a summoner is among them, then one whose ward stands.
+    /// Of three and more one that the deaths of others enrage comes next
     /// (`RagingPick`), unless a summoner is among them (`Summoners`).
     inline int Pick(std::vector<Enemy> const& enemies, int held, double partyPerSec = 0.0)
     {
-        int warded = -1;
-        for (int i = 0; i < int(enemies.size()); ++i)
-            if (enemies[std::size_t(i)].Ward > 0.0 && (warded < 0 || i == held))
-                warded = i;
-        if (warded >= 0)
-            return warded;
         bool const ends = std::any_of(enemies.begin(), enemies.end(), [](Enemy const& enemy) { return enemy.Ends; });
         auto const summoned = [&]()
         {
@@ -300,6 +297,12 @@ namespace BotPriorityEnemy
         if (!ends)
             if (int const named = FocusPick(enemies, held); named >= 0 && !summoned())
                 return Level(enemies, named);
+        int warded = -1;
+        for (int i = 0; i < int(enemies.size()); ++i)
+            if (enemies[std::size_t(i)].Ward > 0.0 && (warded < 0 || i == held))
+                warded = i;
+        if (warded >= 0 && !ends)
+            return warded;
         if (enemies.size() < MIN_ENEMIES && !ends)
         {
             if (enemies.size() != 2 || !Alike(enemies[0], enemies[1]))

@@ -64,13 +64,12 @@ namespace BotBurstPlan
         uint32 SoonMs = 1500;           // a spell that is back this soon keeps its place before the member's next one
         uint32 MergeMs = 15000;         // two stands' windows closer than this are one stand of the party
         uint32 EarlyOpenMs = 15000;     // a window opened before its anchor waits this long out of combat past the anchor's projected time for it
-        // When a pack is gathered: a long cooldown is for a whole pack at high health, not for its first creatures nor for its last health.
-        double PackShare = 0.8;         // this share of the creatures in the fight and still to be drawn stands at the tank
-        // The last ones of a pack that is drawn whole, slowed or held on their way, are not waited for once this share of it is there and the first
-        // share holds for those at the tank and those that come to it within this time: the first seconds of the burst strike as many as a later one.
-        uint32 PackSoonMs = 3000;
-        double PackShareLate = 0.65;
-        double PackLeft = 0.35;         // and they are this share of the most the pack counted
+        // When a pack is gathered (`BurstWaitSec`): the first strikes of a burst last this long, the seconds of Shadow Dance, and the soonest of its
+        // cooldowns is back after this time.
+        double BurstSec = 8.0;
+        double BurstBackSec = 20.0;
+        // A long cooldown is for a pack at high health, not for its last creatures nor for its last health.
+        double PackLeft = 0.35;         // the creatures at the tank are this share of the most the pack counted
         double PackHealth = 0.45;       // with this mean share of their health
         uint32 ComeMs = 10000;          // the damage dealers come to the pack this long from its stand on, before the window opens
         uint32 StepGapMs = 3000;        // a member's next cooldown follows the one before it at a gathered pack by no more than this once it is ready
@@ -191,12 +190,20 @@ namespace BotBurstPlan
         uint32 Most = 0;                // the most that Fighting and Undrawn came to in this gather, or since its last creature died (`Follows`)
         double Health = 0.0;            // the mean share of their health the creatures at the tank have left
         uint32 StoodMs = 0;             // how long the stand has lasted
-        uint32 Soon = 0;                // of those not at the tank yet, the ones that walk up and are there within `Config::PackSoonMs`
+        double WaitSec = 0.0;           // the burst strikes more when it begins this much later (`BurstWaitSec`; 0: now is best)
         bool Boss = false;              // a boss is at the tank: it is worth the burst by itself, whatever is left of the creatures before it
         uint32 Bosses = 0;              // the bosses in the fight, at the tank or not
     };
-    /// Whether a creature \a yd from the tank that moves at \a speed yards a second is within \a atYd of it before `Config::PackSoonMs` is over.
-    TC_GAME_API bool ComesSoon(float yd, float speed, float atYd, Config const& config);
+    /// One creature of the fight as a burst at the tank finds it.
+    struct Struck
+    {
+        double InSec = 0.0;             // it is in the reach of the party's strikes then (0: now)
+        double LifeSec = 0.0;           // and dead then, by what it loses a second (0: not known)
+    };
+    /// The seconds after which a burst on \a pack is worth most, 0: now. A burst is worth the seconds each creature is struck in its first
+    /// `Config::BurstSec`: from its arrival to its death. Each second of waiting brings its cooldowns back a second later, which costs that share
+    /// of `Config::BurstBackSec` of its worth. The burst begins as one of the creatures arrives, or now.
+    TC_GAME_API double BurstWaitSec(std::vector<Struck> const& pack, Config const& config);
     /// Whether what fights now is the next pack in the same fight and not the rest of the one that stood first at \a stoodMs (0: none did): the
     /// longest there of its creatures came at \a cameMs, once the drawn ones had stood `Config::GapMs`.
     TC_GAME_API bool Follows(uint32 cameMs, uint32 stoodMs, Config const& config);

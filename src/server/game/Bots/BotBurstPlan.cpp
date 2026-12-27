@@ -351,9 +351,26 @@ namespace BotBurstPlan
         return "unknown";
     }
 
-    bool ComesSoon(float yd, float speed, float atYd, Config const& config)
+    double BurstWaitSec(std::vector<Struck> const& pack, Config const& config)
     {
-        return speed > 0.0f && (yd - atYd) * 1000.0f <= speed * float(config.PackSoonMs);
+        auto const worth = [&](double begin)
+        {
+            double struck = 0.0;
+            for (Struck const& creature : pack)
+            {
+                double const end = creature.LifeSec > 0.0 ? std::min(begin + config.BurstSec, creature.LifeSec) : begin + config.BurstSec;
+                struck += std::max(0.0, end - std::max(begin, creature.InSec));
+            }
+            return struck * std::max(0.0, 1.0 - begin / config.BurstBackSec);
+        };
+        double best = 0.0, most = worth(0.0);
+        for (Struck const& creature : pack)
+            if (double const now = worth(creature.InSec); now > most || (now == most && creature.InSec < best))
+            {
+                most = now;
+                best = creature.InSec;
+            }
+        return best;
     }
 
     bool Follows(uint32 cameMs, uint32 stoodMs, Config const& config)
@@ -363,10 +380,7 @@ namespace BotBurstPlan
 
     PackIs Gathers(Pack const& pack, Config const& config)
     {
-        double const at = double(pack.At), all = double(pack.Fighting + pack.Undrawn);
-        bool const whole = at >= config.PackShare * all;
-        bool const restIsFar = !pack.Undrawn && at >= config.PackShareLate * all && at >= config.PackShare * double(pack.At + pack.Soon);
-        if (!pack.Stands || !pack.At || (!whole && !restIsFar))
+        if (!pack.Stands || !pack.At || pack.WaitSec > 0.0)
             return PackIs::Away;
         if (!pack.Boss && double(pack.At) < config.PackLeft * double(pack.Most))
             return PackIs::Few;

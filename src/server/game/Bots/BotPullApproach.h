@@ -388,12 +388,13 @@ namespace BotPullApproach
     constexpr float FETCH_SLACK_YD = 2.0f;
     constexpr float DrawEndYd(bool fetches, float tauntYd) { return fetches && tauntYd > FETCH_NEAR_YD - FETCH_SLACK_YD ? FETCH_NEAR_YD - FETCH_SLACK_YD : tauntYd; }
 
-    /// Whether the puller draws a creature that stands alone (\a alone) as it comes past it and not from range: another pack of the gather waits
-    /// \a nextYd behind it, \a turnDeg off the way to it. Drawn from range the creature comes back toward the puller and stands for its first cast on the
-    /// way they came, behind the pull it is to be fought in.
+    /// Whether the puller draws a creature as it comes past it and not from range: it stands alone or with its pack round it (\a together, each within
+    /// BESIDE_PACK_YD), and another pack of the gather waits \a nextYd behind it, \a turnDeg off the way to it. Drawn from range the creatures come back
+    /// toward the puller, stand for their first casts on the way they came, and follow it to the stand that much later.
+    constexpr float BESIDE_PACK_YD = 10.0f;
     constexpr float BESIDE_NEXT_YD = 30.0f;
     constexpr float BESIDE_TURN_DEG = 60.0f;
-    constexpr bool DrawsBeside(bool alone, float nextYd, float turnDeg) { return alone && nextYd >= BESIDE_NEXT_YD && turnDeg <= BESIDE_TURN_DEG; }
+    constexpr bool DrawsBeside(bool together, float nextYd, float turnDeg) { return together && nextYd >= BESIDE_NEXT_YD && turnDeg <= BESIDE_TURN_DEG; }
 
     /// Whether the puller of a drawn pack pulls a caster of it to itself on the walk to the stand: the creature stands for its cast (\a casts)
     /// TRAIL_PULL_YD or more behind (\a yd). Left to its casts it falls out of the pull's range and comes to the stand half a minute after

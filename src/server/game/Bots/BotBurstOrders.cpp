@@ -17,6 +17,7 @@
 
 #include "BotBurstOrders.h"
 #include "BotAI.h"
+#include "BotAIInternal.h"
 #include "BotCarryOrders.h"
 #include "BotConsumables.h"
 #include "BotDungeonMgr.h"
@@ -223,6 +224,16 @@ namespace
         }
     }
 
+    /// The seconds until \a creature, drawn and \a yd short of the reach of the strikes at the tank, is in it: a hold or a cast on it ends first.
+    /// Nothing for one that stands where it is.
+    std::optional<double> ComesInSec(Creature* creature, float yd)
+    {
+        uint32 const standsMs = std::max(BotRotationDetail::HelplessMs(creature), BotRotationDetail::MeleeHoldMs(creature, true));
+        if (BotAIDetail::HoldsItsGround(creature) || (!standsMs && !creature->isMoving()))
+            return std::nullopt;
+        return standsMs / 1000.0 + yd / std::max(1.0f, creature->GetSpeed(MOVE_RUN));
+    }
+
     /// The pack of the party's gather: its creatures in the fight, and those of a gather under way that are not. What a creature summoned in the fight
     /// does says nothing of the pack.
     void ReadPack(BotBurstOrders::PartyState& party, Map* map, Group* group, BotInstanceController::Run const& run, std::set<ObjectGuid> const& fighting, bool stands, uint32 now)
@@ -248,9 +259,10 @@ namespace
         party.AtPack.clear();
         Player const* const tank = ObjectAccessor::GetPlayer(map, run.Tank);
         double health = 0.0;
+        std::vector<BotBurstPlan::Struck> strikes;
         for (ObjectGuid const& guid : fighting)
         {
-            Creature const* const creature = map->GetCreature(guid);
+            Creature* const creature = map->GetCreature(guid);
             if (!creature || !creature->IsAlive() || !BotDungeonMgr::FightsParty(creature, group)
                 || (!creature->GetSpawnId() && std::find(run.Pack.begin(), run.Pack.end(), guid) == run.Pack.end()))
                 continue;
@@ -264,12 +276,19 @@ namespace
                 party.CarriedBoss = into;
             if (!tank || !tank->IsAlive())
                 continue;
-            if (float const yd = tank->GetExactDist2d(creature); yd > PACK_YD)
+            BotThreatPicture::Foe const* const foe = [&]()
             {
-                if (creature->isMoving() && BotBurstPlan::ComesSoon(yd, creature->GetSpeed(MOVE_RUN), PACK_YD, CONFIG))
-                    ++party.Pack.Soon;
+                auto const at = std::ranges::find(run.Threat.Foes, guid, &BotThreatPicture::Foe::Guid);
+                return at == run.Threat.Foes.end() ? nullptr : &*at;
+            }();
+            double const lifeSec = foe && foe->LossPerSec > 0.0f ? double(creature->GetHealth()) / foe->LossPerSec : 0.0;
+            if (float const yd = tank->GetExactDist2d(creature) - creature->GetCombatReach(); yd > PACK_YD)
+            {
+                if (std::optional<double> const inSec = ComesInSec(creature, yd - PACK_YD))
+                    strikes.push_back({ *inSec, lifeSec });
                 continue;
             }
+            strikes.push_back({ 0.0, lifeSec });
             party.AtPack.insert(guid);
             party.Pack.Boss |= BotDungeonDetail::IsEncounterBoss(creature);
             health += double(creature->GetHealthPct()) / 100.0;
@@ -277,7 +296,12 @@ namespace
         if (run.Chain.ChainGathering)
             for (ObjectGuid const& guid : run.Pack)
                 if (Creature const* const creature = map->GetCreature(guid); creature && creature->IsAlive() && !BotDungeonMgr::FightsParty(creature, group))
+                {
                     ++party.Pack.Undrawn;
+                    // The tank fetches it: there and back.
+                    if (tank && tank->IsAlive())
+                        strikes.push_back({ 2.0 * tank->GetExactDist2d(creature) / std::max(1.0f, tank->GetSpeed(MOVE_RUN)), 0.0 });
+                }
         if (!party.Pack.Undrawn && BotBurstPlan::Follows(cameMs, party.PackStoodMs, CONFIG))
         {
             most = 0;
@@ -292,6 +316,7 @@ namespace
         party.Pack.Stands = stands;
         party.Pack.StoodMs = party.PackStandMs ? getMSTimeDiff(party.PackStandMs, now) : 0;
         party.Pack.At = uint32(party.AtPack.size());
+        party.Pack.WaitSec = BotBurstPlan::BurstWaitSec(strikes, CONFIG);
         party.Pack.Most = std::max(most, party.Pack.Fighting + party.Pack.Undrawn);
         party.Pack.Health = party.AtPack.empty() ? 0.0 : health / double(party.AtPack.size());
     }
@@ -498,7 +523,7 @@ namespace
             .UInt("window", window.Number).Str("anchor", BotBurstPlan::AnchorName(window.At)).UInt("anchor_id", window.AnchorId)
             .Real("anchor_s", window.AnchorMs / 1000.0).Real("lead_s", window.LeadMs / 1000.0).UInt("opening", progress.Openings).Bool("early", progress.Early)
             .Str("pack", BotBurstPlan::PackName(BotBurstPlan::Gathers(party.Pack, CONFIG))).Bool("stands", party.Pack.Stands).UInt("at_tank", party.Pack.At)
-            .UInt("fighting", party.Pack.Fighting).UInt("undrawn", party.Pack.Undrawn).UInt("most", party.Pack.Most).Real("pack_hp", party.Pack.Health).UInt("stood_ms", party.Pack.StoodMs).UInt("soon", party.Pack.Soon).Bool("boss", party.Pack.Boss)
+            .UInt("fighting", party.Pack.Fighting).UInt("undrawn", party.Pack.Undrawn).UInt("most", party.Pack.Most).Real("pack_hp", party.Pack.Health).UInt("stood_ms", party.Pack.StoodMs).Real("wait_s", party.Pack.WaitSec).Bool("boss", party.Pack.Boss)
             .Int("late_ms", progress.StartMs ? BotOrder::Diff(now, progress.StartMs) : 0).Emit();
     }
 

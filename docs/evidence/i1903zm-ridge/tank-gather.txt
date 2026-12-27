@@ -1,0 +1,50 @@
+== The tank's gather: casts per category, walk speed, first damage to the stand
+headline: walk speed ref yd/s 11.0; walk speed ours yd/s 7.23; mitigation/control ref /s 0.08; mitigation/control ours /s 0.11; Anti-Magic Shell as the pack lands 5/28; Dancing Rune Weapon as the pack lands 16/28; Icebound Fortitude as the pack lands 4/28; Lichborne as the pack lands 4/28; Vampiric Blood as the pack lands 10/28; any of them as the pack lands 24/28
+
+-- Casts per second of the gather by category (reference 13.25 s; ours 298 party-s over 14 parties)
+category            reference /s  ours /s  ratio
+tag/damage                  0.91     0.90   0.99
+mobility                    0.15     0.06   0.38
+mitigation/control          0.08     0.11   1.42
+other                       0.08     0.04   0.49
+
+-- Walk
+term                              reference  ours (median)  ratio
+tank speed median yd/s                 11.0           7.23   0.66
+gather length s (begin to stand)       13.2           14.8   1.12
+first damage to stand s                   -           14.8      -
+tank health % at the stand                -           87.4      -
+
+-- Casts per second by spell
+spell                       category            reference /s  ours /s  ours per party
+Blood Boil                  tag/damage                  0.23     0.23            5.00
+Death Strike                tag/damage                  0.15     0.17            3.57
+Death's Advance             mobility                    0.15     0.06            1.21
+Marrowrend                  tag/damage                  0.08     0.13            2.71
+Vampiric Strike             tag/damage                  0.08     0.12            2.50
+Heart Strike                tag/damage                  0.08     0.08            1.64
+Infliction of Sorrow        tag/damage                  0.15     0.00            0.00
+Death's Caress              tag/damage                  0.08     0.07            1.43
+Death and Decay             tag/damage                  0.08     0.06            1.36
+Vampiric Blood              mitigation/control          0.08     0.01            0.29
+Harsh Winds                 other                       0.08     0.00            0.00
+Mind Freeze                 mitigation/control          0.00     0.03            0.71
+Icebound Fortitude          mitigation/control          0.00     0.03            0.64
+Dark Command                tag/damage                  0.00     0.03            0.57
+Dancing Rune Weapon         mitigation/control          0.00     0.02            0.43
+Lichborne                   other                       0.00     0.02            0.36
+Death Grip                  tag/damage                  0.00     0.02            0.36
+Raise Dead                  other                       0.00     0.01            0.21
+Anti-Magic Shell            mitigation/control          0.00     0.01            0.21
+Death Coil                  other                       0.00     0.01            0.14
+Voracious Heart of Ula'tek  other                       0.00     0.00            0.07
+
+-- Reference cast timeline (s of the log's clock)
+t      spell                       category
+733.8  Death's Caress              tag/damage
+734.4  Death's Advance             mobility
+735.2  Blood Boil                  tag/damage
+736.1  Heart Strike                tag/damage
+737.1  Death Strike                tag/damage
+738.0  Vampiric Strike             tag/damage
+738.0  Infliction of Sorrow        tag/damage

@@ -1518,31 +1518,31 @@ namespace
     /// Whether and how a pack was drawn from the walk.
     enum class Drew : uint8 { No, Stays, RunsIn };
 
-    /// The puller draws the leg's creature on its walk (\a stops: from where it stands then): a pull on the pack's caster, else what
-    /// `BotTankRules::DrawsWith` names. `BotTankRules::RunsIn`: whether it goes on into the pack.
     /// Whether the puller draws the creature of the gather's leg \a index beside it (`BotPullApproach::DrawsBeside`); not where the walk up to it
     /// wakes others.
     bool DrawnBeside(Player* tank, Run& run, std::size_t index, Creature const* target)
     {
         if (!run.PullRoute.KeyLevel || !run.Pull.WalkGather || index >= run.Pull.WalkLegs.size() || target->IsInCombat())
             return false;
-        bool const alone = std::ranges::none_of(run.Pull.WalkLegs[index].Members, [&](ObjectGuid const& guid)
+        bool const together = std::ranges::none_of(run.Pull.WalkLegs[index].Members, [&](ObjectGuid const& guid)
         {
             Creature const* const member = ObjectAccessor::GetCreature(*tank, guid);
-            return member && member->IsAlive() && member->GetVehicleBase() != target;
+            return member && member->IsAlive() && member->GetVehicleBase() != target && member->GetExactDist2d(target) > BotPullApproach::BESIDE_PACK_YD;
         });
         Creature const* next = nullptr;
-        for (std::size_t i = index + 1; alone && !next && i < run.Pull.WalkLegs.size(); ++i)
+        for (std::size_t i = index + 1; together && !next && i < run.Pull.WalkLegs.size(); ++i)
             if (Creature const* const creature = ObjectAccessor::GetCreature(*tank, run.Pull.WalkLegs[i].Target); creature && creature->IsAlive() && !creature->IsInCombat())
                 next = creature;
         if (!next)
             return false;
         float const turn = std::fabs(Position::NormalizeOrientation(target->GetAbsoluteAngle(next) - tank->GetAbsoluteAngle(target)));
         float const turnDeg = std::min(turn, 2.0f * float(M_PI) - turn) * 180.0f / float(M_PI);
-        return BotPullApproach::DrawsBeside(alone, target->GetExactDist2d(next), turnDeg)
+        return BotPullApproach::DrawsBeside(together, target->GetExactDist2d(next), turnDeg)
             && !WayWakes(tank, run, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ());
     }
 
+    /// The puller draws the leg's creature on its walk (\a stops: from where it stands then): a pull on the pack's caster, else what
+    /// `BotTankRules::DrawsWith` names. `BotTankRules::RunsIn`: whether it goes on into the pack.
     Drew RangedDraw(Player* tank, Run& run, Creature* target, WalkLeg& leg, uint32 now, bool stops)
     {
         if (tank->IsNonMeleeSpellCast(false) || (leg.DrawFailedMs && getMSTimeDiff(leg.DrawFailedMs, now) < leg.DrawRetryMs))
