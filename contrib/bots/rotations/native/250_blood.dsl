@@ -60,7 +60,8 @@ when in_combat and knows(55233) and self_deadly and (tank_hit_ms(50) < 0 or tank
 #    the stand it is kept for it. As the pack closes up Dancing Rune Weapon opens, and Vampiric Blood follows over its last 4 s, or at 70 percent health.
 when in_combat and knows(48792) and self_hp_pct <= 35 and not has_aura(55233) and ready(48792) -> cast 48792
 when in_combat and knows(55233) and (tank_hit_ms(50) < 0 or tank_hit_ms(50) >= 25000 or self_hp_pct <= 40) and ((attackers >= 1 and gather_in_ms <= 1500) or (attackers >= 4 and gather_in_ms >= 20000) or self_hp_pct <= 60) and (self_hp_pct <= 70 or gather_in_ms >= 20000 or (self_aura_remaining(434153) < 4000 and (not knows(49028) or not ready(49028) or boss_near(49028)))) and not has_aura(55233) and (not has_aura(48792) or self_hp_pct <= 40) and ready(55233) -> cast 55233
-# Anti-Magic Shell 48707 (it returns Runic Power for what it absorbs) nearly on cooldown while the pack is on the tank, Death Pact 48743
+# Anti-Magic Shell 48707 (it returns Runic Power for what it absorbs) while the pack is on the tank and its casts and ticks that are not physical
+# are worth a tenth of the tank's health over the shell's time (`magic_loss_pct`): against swings alone it does nothing. Death Pact 48743
 # at half health: the logged +24 player casts them 18 and 7 times in 30 minutes, at 60-100 and 32-65 percent health.
 # A boss cast that is not physical and takes half the tank's health or more (`magic_tank_hit_ms`) gets Anti-Magic Shell instead: kept for it, cast just before it.
 # On a boss whose circles leave a magic aura on whoever steps in (`touch_shell_ms`: the time to the next such step, else to the boss's next
@@ -68,7 +69,7 @@ when in_combat and knows(55233) and (tank_hit_ms(50) < 0 or tank_hit_ms(50) >= 2
 # them and walks out of the front of such a boss's magic hit, which the shell's absorb is too small for besides.
 when in_combat and knows(48707) and touch_shell_ms(48707) >= 0 and touch_shell_ms(48707) <= 400 and not has_aura(48707) and ready(48707) -> cast 48707
 when in_combat and knows(48707) and magic_tank_hit_ms(50) >= 0 and magic_tank_hit_ms(50) <= 3000 and (touch_shell_ms(48707) < 0 or touch_shell_ms(48707) >= 40000) and not has_aura(48707) and ready(48707) -> cast 48707
-when in_combat and knows(48707) and attackers >= 1 and pull_gather != 1 and self_hp_pct <= 90 and magic_tank_hit_ms(50) < 0 and (touch_shell_ms(48707) < 0 or touch_shell_ms(48707) >= 40000) and not has_aura(48707) and ready(48707) -> cast 48707
+when in_combat and knows(48707) and attackers >= 1 and pull_gather != 1 and magic_loss_pct(5000) >= 10 and magic_tank_hit_ms(50) < 0 and (touch_shell_ms(48707) < 0 or touch_shell_ms(48707) >= 40000) and not has_aura(48707) and ready(48707) -> cast 48707
 # Lichborne heals by leech: below 90 percent health, with Dancing Rune Weapon or at 40 percent. Dancing Rune Weapon goes for its damage as the pack stands.
 when in_combat and knows(49039) and attackers >= 1 and pull_gather != 1 and (has_aura(434153) or (self_hp_pct <= 90 and (has_aura(81256) or self_hp_pct <= 40 or not knows(49028)))) and not has_aura(49039) and ready(49039) -> cast 49039
 when in_combat and knows(48743) and self_hp_pct <= 50 and not has_aura(48743) and ready(48743) -> cast 48743
@@ -120,9 +121,9 @@ when victim and knows(439843) and ready(439843) and affordable(439843) -> cast 4
 when victim and knows(1263824) and enemies_within(8) >= 1 and not has_aura(81256) and ready(1263824) -> cast 1263824 victim
 
 # Death Strike from 75 Runic Power on, first in both guides' lists: two of them stay available. At full health it waits for a record that makes a
-# Blood Shield against the next hits (40 stacks), or for Runic Power about to be lost: 20 short of the maximum, 36 in Gift of the San'layn 434153,
+# Blood Shield against the next hits (40 stacks), unless three or more creatures strike a tank without any Blood Shield 77535, or for Runic Power about to be lost: 20 short of the maximum, 36 in Gift of the San'layn 434153,
 # which gives Runic Power by itself (SimulationCraft's lists).
-when victim and pull_gather != 1 and knows(49998) and power(6) >= 750 and (self_hp_pct <= 90 or aura_stacks(463730) >= 40 or max_power(6) - power(6) < 200 or (has_aura(434153) and max_power(6) - power(6) < 360)) and ready(49998) and affordable(49998) -> cast 49998 victim
+when victim and pull_gather != 1 and knows(49998) and power(6) >= 750 and (self_hp_pct <= 90 or (not has_aura(77535) and attackers >= 3) or aura_stacks(463730) >= 40 or max_power(6) - power(6) < 200 or (has_aura(434153) and max_power(6) - power(6) < 360)) and ready(49998) and affordable(49998) -> cast 49998 victim
 
 # 5b. Gift of the San'layn 434153 (the cast Dancing Rune Weapon): Heart Strike is Vampiric Strike. The guides' list for the window: five charges
 #     of Bone Shield (a Marrowrend gives three more for each rune weapon), a free Death and Decay on Crimson Scourge 81141 while its Visceral

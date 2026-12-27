@@ -383,6 +383,7 @@ GATES.update({
     # the physical damage due on the bot within N ms (swings, attackers walking in, bleeds; % of its maximum health before absorbs), and
     # `marked_hit_pct` over the physical hits only
     "physical_loss_pct":           ("int",  1),
+    "magic_loss_pct":              ("int",  1),
     "marked_physical_pct":         ("int",  1),
     # how long the longest harmful aura an enemy channels on the bot still runs (0: none)
     "hostile_channel_ms":          ("int",  0),

@@ -192,7 +192,7 @@ namespace BotRotationDsl
         // The periodic damage already on the bot, counted to its end or its expected dispel (BotRotationMgr::AuraLossOf)
         G_AuraLossPct, G_AuraLowestPct,
         // The physical part of the projected loss, and of a declared hit on the bot
-        G_PhysicalLossPct, G_MarkedPhysicalPct,
+        G_PhysicalLossPct, G_MagicLossPct, G_MarkedPhysicalPct,
         // An enemy's channel on the bot
         G_HostileChannelMs
     };

@@ -1,0 +1,105 @@
+Tank and healer observables at +22: i1903zzx (Rogue and Warrior changes only) and i1903zzy. The queries stand below the results.
+######## i1903zzx
+ x    n   min
+----  --  ---
+keys  14  451
+x        per_min                rp
+--  ------------------  ------------------
+DS  14.549131009201592  90.402320298555893
+   x       n            bs                  rem             rp_before           rp_below_35
+--------  ----  -------------------  -----------------  ------------------  -------------------
+hard .5s  2395  0.53820459290187894  21.90384227776697  67.354947807933201  0.11106471816283925
+ x        below40_min          below20_min      purg
+----  -------------------  -------------------  ----
+dips  0.69830508424478155  0.12635996762524618     4
+        x          outcome   n
+-----------------  -------  ---
+magic under shell  immune    87
+magic under shell  normal   293
+magic under shell  reflect   88
+  x               site              n        met_none
+-----  --------------------------  ---  -------------------
+shell  BotRotationMgrDsl.cpp:2177   55  0.74545454545454548
+shell  defensive_order             173  0.26589595375722541
+shell  guard_plan                   17  0.35294117647058826
+    x               ams             blood_shield         umbilicus            bulwark           frost_shield
+----------  -------------------  ------------------  ------------------  ------------------  ------------------
+absorb k/s  0.92545157246851295  53.960042502763848  29.003576467399462  23.206566181180833  6.5452336170422498
+    x            nm               k_s               raw_k_s              landed
+---------  --------------  ------------------  ------------------  -------------------
+tank heal  Death Strike    40.154946656511562  94.881786481655965  0.42321027191319743
+tank heal  Flash of Light  6.3494563233077166  12.685942239307009  0.50051121182265179
+tank heal  Holy Light      2.9490242830605151  5.9551249570764053  0.49520779233292561
+tank heal  Leech           10.545938905177337  13.703184721941936  0.76959766062927515
+tank heal  Word of Glory   8.2783649862589073  9.9744548915975564  0.82995663183885571
+    x              fol                  hs                 wog                judg                hl
+----------  ------------------  ------------------  ------------------  ----------------  ------------------
+healer cpm  4.6398493375375489  7.8010653697059889  3.5691148750288835  4.28293785003466  1.4564648899962587
+     x              share
+-----------  -------------------
+healer mana  0.91945431707926983
+######## i1903zzy
+ x    n   min
+----  --  ---
+keys  14  444
+x        per_min                rp
+--  ------------------  ------------------
+DS  14.618550843563476  88.863293586851427
+   x       n            bs                  rem              rp_before           rp_below_35
+--------  ----  -------------------  ------------------  ------------------  -------------------
+hard .5s  2140  0.56635514018691591  22.282732593038968  65.498271028037379  0.11401869158878504
+ x       below40_min          below20_min      purg
+----  ------------------  -------------------  ----
+dips  0.6859473857364401  0.14393650061354807     3
+        x          outcome   n
+-----------------  -------  ---
+magic under shell  immune    95
+magic under shell  normal   248
+  x               site              n        met_none
+-----  --------------------------  ---  -------------------
+shell  BotRotationMgrDsl.cpp:2177    7  0.42857142857142855
+shell  defensive_order             162  0.24691358024691357
+shell  guard_plan                   15                  0.6
+    x              ams             blood_shield         umbilicus            bulwark           frost_shield
+----------  ------------------  ------------------  ------------------  ------------------  ------------------
+absorb k/s  1.1330757419729818  52.835596516151945  27.836760527633729  23.246488595974778  6.7205310162355501
+    x            nm               k_s               raw_k_s              landed
+---------  --------------  ------------------  ------------------  -------------------
+tank heal  Death Strike    36.471153457262908  93.422380611513475  0.39038989606702623
+tank heal  Flash of Light  6.4616966417552817  26.424846798524246  0.24453109193110437
+tank heal  Holy Light      2.9598615075976547  6.4615569408860667   0.4580724947061709
+tank heal  Leech           9.8526996583869568  13.248082617752146  0.74370759472654191
+tank heal  Word of Glory   8.1005325987873871  9.7726435636338582  0.82889880778331448
+    x              fol                  hs                 wog                 judg                 hl
+----------  ------------------  ------------------  ------------------  ------------------  ------------------
+healer cpm  5.6832427664130627  7.1158607490822829  3.5309422806761011  4.3428341044493957  1.5900485302152889
+     x              share
+-----------  -------------------
+healer mana  0.90763518625633421
+
+Queries (k = keystone runs x members):
+.mode column
+.headers on
+create temp table tk as select * from k where spec=250;
+create temp table hk as select * from k where spec=65;
+select 'keys' x,count(*) n,sum(el)/60000 min from tk;
+create temp table ds as select tk.g,e.t,json_extract(payload,'$.power_before')/10.0 rp from tk join event_row e on e.guid=g and e.t between t0 and t0+el where type in ('cast_verified','cast_unverified') and json_extract(payload,'$.spell')=49998;
+select 'DS' x, count(*)*60000.0/(select sum(el) from tk) per_min, avg(rp) rp from ds;
+create temp table pw as select tk.g,e.t,json_extract(payload,'$.spell') sp,json_extract(payload,'$.power_before')/10.0 rp from tk join event_row e on e.guid=g and e.t between t0 and t0+el where type in ('cast_verified','cast_unverified') and json_extract(payload,'$.power_before') is not null;
+create index pwi on pw(g,t);
+create temp table h as select g,d.t/500 b,min(d.t) t,sum(original*100.0/max_hp) o,sum(health_removed*100.0/max_hp) rem,max(coalesce(absorbs like '%77535%',0)) bs,min(hp*100.0/max_hp) hp, max(coalesce(absorbs like '%114556%',0)) purg from tk join damage_taken d on d.guid=g and d.t between t0 and t0+el and original>0 group by 1,2;
+select 'hard .5s' x,count(*) n,avg(bs) bs,avg(rem) rem,avg((select rp from pw where pw.g=h.g and pw.t<h.t order by pw.t desc limit 1)) rp_before, avg((select rp from pw where pw.g=h.g and pw.t<h.t order by pw.t desc limit 1)<35) rp_below_35 from h where o>=30;
+select 'dips' x,sum(hp<40)*60000.0/(select sum(el) from tk) below40_min,sum(hp<20)*60000.0/(select sum(el) from tk) below20_min,(select count(distinct g||':'||(b/20)) from h where purg) purg from h;
+select 'magic under shell' x,outcome,count(*) n from (select tk.g,a.t t,(select min(b.t) from member_aura b where b.guid=tk.g and b.spell=48707 and b.what=2 and b.t>=a.t) e from tk join member_aura a on a.guid=tk.g and a.spell=48707 and a.what=0 and a.t between t0 and t0+el) c join damage_taken d on d.guid=c.g and d.t between c.t and c.e and d.school not in(0,1) group by 2;
+create temp table am as select tk.g,e.t,json_extract(payload,'$.site') site from tk join event_row e on e.guid=g and e.t between t0 and t0+el where type in ('cast_verified','cast_unverified') and json_extract(payload,'$.spell')=48707;
+select 'shell' x,site,count(*) n,avg((select count(*) from damage_taken d where d.guid=g and d.school not in(0,1) and d.t between am.t-100 and am.t+6900)=0) met_none from am group by 2;
+with j(g,t,a) as (select tk.g,d.t,','||absorbs from tk join damage_taken d on d.guid=g and d.t between t0 and t0+el and absorbs is not null)
+select 'absorb k/s' x, 
+ sum(case when instr(a,',48707:') then cast(substr(a,instr(a,',48707:')+7) as int) end)*1.0/(select sum(el) from tk) ams,
+ sum(case when instr(a,',77535:') then cast(substr(a,instr(a,',77535:')+7) as int) end)*1.0/(select sum(el) from tk) blood_shield,
+ sum(case when instr(a,',391527:') then cast(substr(a,instr(a,',391527:')+8) as int) end)*1.0/(select sum(el) from tk) umbilicus,
+ sum(case when instr(a,',432607:') then cast(substr(a,instr(a,',432607:')+8) as int) end)*1.0/(select sum(el) from tk) bulwark,
+ sum(case when instr(a,',207203:') then cast(substr(a,instr(a,',207203:')+8) as int) end)*1.0/(select sum(el) from tk) frost_shield from j;
+select 'tank heal' x, case hd.spell when 45470 then 'Death Strike' when 19750 then 'Flash of Light' when 85673 then 'Word of Glory' when 82326 then 'Holy Light' when 20473 then 'Holy Shock' when 143924 then 'Leech' end nm, sum(effective)*1.0/(select sum(el) from tk) k_s, sum(amount)*1.0/(select sum(el) from tk) raw_k_s, sum(effective)*1.0/sum(amount) landed from k join heal_done hd on hd.guid=k.g and hd.t between t0 and t0+el join unit u on u.id=hd.target and u.low in (select g from tk) where hd.spell in (45470,19750,85673,82326,143924) group by 2;
+select 'healer cpm' x, sum(sp=19750)*60000.0/(select sum(el) from hk) fol, sum(sp=20473)*60000.0/(select sum(el) from hk) hs,sum(sp=85673)*60000.0/(select sum(el) from hk) wog,sum(sp=275773)*60000.0/(select sum(el) from hk) judg,sum(sp=82326)*60000.0/(select sum(el) from hk) hl from (select json_extract(payload,'$.spell') sp from hk join event_row e on e.guid=g and e.t between t0 and t0+el where type in ('cast_verified','cast_unverified'));
+select 'healer mana' x, avg(json_extract(payload,'$.power_before'))/250000 share from hk join event_row e on e.guid=g and e.t between t0 and t0+el where type in ('cast_verified','cast_unverified') and json_extract(payload,'$.power_before')>100000;

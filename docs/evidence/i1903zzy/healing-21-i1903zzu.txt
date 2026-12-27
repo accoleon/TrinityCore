@@ -1,0 +1,157 @@
+log 22980036: second 0 is the start of the key's timer, fight second 8.7 (the fight's 1481.7 s less the clear time's 1518.0 s without 45 s for deaths)
+== Healing and absorbs by the player that gives them and the spell, reference against ours
+source: reference VqtQ1w4mBkYLD68A#29: Healing/Friendlies (heal and absorbed, pets on their owner), seconds 0-1473
+source: ours i1903zzu: heal_done (effective) and damage_taken.absorbs; 14 parties, run
+source: per second of the window, on players only; abilities of one name merge
+
+-- DeathKnight-Blood: heals given, per second
+spell    ability                                reference  ours    ratio
+         all                                        91.3k   52.1k   0.57
+45470    Death Strike                               57.2k   31.3k   0.55
+143924   Leech                                      14.3k  8725.5   0.61
+55078    Blood Plague                               13.7k  9192.4   0.67
+434422   Vampiric Strike                           2207.3  1160.0   0.53
+326808   Rune of Sanguination                      2191.6   741.9   0.34
+434273   The Blood is Life                          647.0   115.7   0.18
+1295247  Concentrated Silvermoon Health Potion      447.3   323.4   0.72
+374606   Blood Draw                                 436.5   388.8   0.89
+1287908  Rune of Self-Mending                       216.6    26.6   0.12
+1287665  Rune of Lingering                           0.00   106.4      -
+1286721  Rune of Void-Touched Orbs                   0.00    80.4      -
+1231418  Recuperate                                  0.00    18.5      -
+
+-- Paladin-Holy: heals given, per second
+spell    ability                 reference  ours    ratio
+         all                        109.2k   95.0k   0.87
+19750    Flash of Light              33.0k   17.9k   0.54
+85673    Word of Glory               15.8k   24.9k   1.57
+53652    Beacon of Light             17.3k   15.0k   0.86
+82326    Holy Light                  13.2k   10.2k   0.77
+1310389  Divine Guidance            4842.7  3897.1   0.80
+433722   Hammer and Anvil           4269.9  4626.6   1.08
+469435   Selfless Healer            3306.2  2007.5   0.61
+1265595  Brought to Light           3283.0  1708.5   0.52
+407467   Lightforged Blessing       3261.1  2113.6   0.65
+25914    Holy Shock                 2869.6  2130.1   0.74
+143924   Leech                      2651.7  2246.8   0.85
+633      Lay on Hands                463.3  2361.4   5.10
+441590   Sacred Weapon              1839.3  1594.7   0.87
+85222    Light of Dawn              1061.7  1764.8   1.66
+199423   Holy Ritual                 317.2  1097.6   3.46
+469413   A Just Reward               544.5   747.8   1.37
+1263002  Rune of Unleashed Fire      503.1    0.00   0.00
+447246   Sacred Word                 157.0   457.5   2.91
+447250   Radiant Aura                 12.9   252.1   19.6
+1287665  Rune of Lingering           194.9    0.00   0.00
+1287908  Rune of Self-Mending         88.3    10.8   0.12
+1239276  Lesser Weapon                58.6    36.4   0.62
+1231418  Recuperate                   0.00    27.7      -
+
+-- Rogue-Subtlety: heals given, per second
+spell    ability                                reference  ours    ratio
+         all                                        11.4k  6459.2   0.57
+143924   Leech                                     5317.7  3035.0   0.57
+428488   Exhilarating Execution                    4053.1  1758.3   0.43
+426605   Slice and Dice                             925.1   655.4   0.71
+185311   Crimson Vial                               439.5   793.0   1.80
+1295247  Concentrated Silvermoon Health Potion      264.2   143.9   0.54
+1263002  Rune of Unleashed Fire                     181.3    0.00   0.00
+1287908  Rune of Self-Mending                       132.1    62.3   0.47
+1287665  Rune of Lingering                           72.3    0.00   0.00
+1231418  Recuperate                                  0.00    11.5      -
+
+-- Shaman-Elemental: heals given, per second
+spell    ability                                reference  ours    ratio
+         all                                       6536.9  4824.4   0.74
+31616    Nature's Guardian                         2421.0  1129.6   0.47
+143924   Leech                                     2040.2  1686.7   0.83
+379      Earth Shield                              1567.9  1411.0   0.90
+1295247  Concentrated Silvermoon Health Potion      294.4   204.5   0.69
+8004     Healing Surge                               0.00   217.7      -
+1287908  Rune of Self-Mending                       213.5    81.5   0.38
+53652    Beacon of Light                             0.00    76.8      -
+1231418  Recuperate                                  0.00    9.83      -
+1263002  Rune of Unleashed Fire                      0.00    4.79      -
+1287665  Rune of Lingering                           0.00    1.90      -
+
+-- Warrior-Arms: heals given, per second
+spell    ability                                reference  ours    ratio
+         all                                        16.5k  7985.6   0.48
+383104   Fueled by Violence                        8659.2  2370.5   0.27
+143924   Leech                                     4148.6  3127.4   0.75
+445630   Death Drive                               1432.0   797.6   0.56
+382551   Pain and Gain                             1168.1   900.5   0.77
+202166   Impending Victory                          618.6   536.9   0.87
+1295247  Concentrated Silvermoon Health Potion      512.1   225.3   0.44
+1231418  Recuperate                                  0.00    27.4      -
+
+-- DeathKnight-Blood: absorbs that stopped damage on it, per second
+spell    ability                 reference  ours    ratio
+         all                        114.7k  112.9k   0.98
+77535    Blood Shield                49.4k   48.5k   0.98
+391527   Umbilicus Eternus           27.3k   24.6k   0.90
+432607   Holy Bulwark                12.4k   22.6k   1.83
+207203   Frost Shield               8282.0  6310.9   0.76
+414019   Greater Judgment           4738.3  2132.9   0.45
+1307578  Soulcoil Barrier           2805.6  3217.5   1.15
+48707    Anti-Magic Shell           3189.9   397.7   0.12
+206967   Will of the Necropolis     2557.0   352.4   0.14
+1241866  Glistening Radiance        1486.0  1885.9   1.27
+1245369  Beacon of the Savior       1444.8  1485.0   1.03
+0        Melee                        0.00   883.5      -
+1239002  Lesser Bulwark              590.3   335.1   0.57
+114556   Purgatory                   384.2    31.6   0.08
+157128   Saved by the Light          171.8   162.4   0.95
+
+-- Paladin-Holy: absorbs that stopped damage on it, per second
+spell    ability               reference  ours    ratio
+         all                       12.5k   13.1k   1.05
+432607   Holy Bulwark             7807.8  8892.1   1.14
+1307578  Soulcoil Barrier         1692.6  1896.3   1.12
+1245369  Beacon of the Savior      938.8   586.7   0.62
+1277443  Armory of Light           904.1   737.0   0.82
+414019   Greater Judgment          604.4   614.2   1.02
+1241866  Glistening Radiance       429.6   295.6   0.69
+157128   Saved by the Light         60.3    43.9   0.73
+1239002  Lesser Bulwark             14.8    0.95   0.06
+
+-- Rogue-Subtlety: absorbs that stopped damage on it, per second
+spell    ability                 reference  ours    ratio
+         all                         12.2k  8985.8   0.74
+428488   Exhilarating Execution     3702.0  3174.0   0.86
+432607   Holy Bulwark               2438.7  1131.8   0.46
+1307578  Soulcoil Barrier           1680.4  1765.6   1.05
+1267220  Danger Sense               1576.3  1034.9   0.66
+1245369  Beacon of the Savior       1154.5   601.7   0.52
+414019   Greater Judgment           1095.3   709.7   0.65
+1241866  Glistening Radiance         316.0   233.9   0.74
+1239002  Lesser Bulwark              115.3   209.3   1.81
+0        Melee                        0.00    84.1      -
+157128   Saved by the Light           74.9    40.7   0.54
+
+-- Shaman-Elemental: absorbs that stopped damage on it, per second
+spell    ability               reference  ours    ratio
+         all                      6865.8  8627.8   1.26
+1241866  Glistening Radiance      1991.8  2359.9   1.18
+1307578  Soulcoil Barrier         1681.8  2181.2   1.30
+432607   Holy Bulwark              828.6  1464.7   1.77
+1245369  Beacon of the Savior      989.5   706.4   0.71
+414019   Greater Judgment          893.6   815.2   0.91
+0        Melee                      0.00   661.1      -
+157128   Saved by the Light        284.3   221.0   0.78
+1239002  Lesser Bulwark            196.3   218.3   1.11
+
+-- Warrior-Arms: absorbs that stopped damage on it, per second
+spell    ability                     reference  ours    ratio
+         all                            8033.6   10.6k   1.32
+1241866  Glistening Radiance            2413.8  2460.5   1.02
+1307578  Soulcoil Barrier               1858.7  2200.3   1.18
+414019   Greater Judgment               1136.3  1854.5   1.63
+432607   Holy Bulwark                   1297.4  1236.6   0.95
+1287955  Rune of Void-Tainted Shell      243.4   974.0   4.00
+386208   Defensive Stance                 0.00   774.5      -
+1245369  Beacon of the Savior            698.4   455.0   0.65
+157128   Saved by the Light              230.1   179.0   0.78
+1239002  Lesser Bulwark                  155.4   221.3   1.42
+0        Melee                            0.00   213.3      -
+
