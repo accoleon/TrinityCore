@@ -1003,6 +1003,7 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
             char const* const refusedCharge = dist > info->GetMaxRange(false, me) ? "range_far"
                 : dist < info->GetMinRange(false) ? "range_near" : !me->IsWithinLOSInMap(target) ? "los"
                 : !me->IsValidAttackTarget(target) ? "invalid_target"
+                : BotFloor::DoorBetween(me, target) ? "door"
                 : BotEncounter::ActiveNoGo(me, noGo) && BotEncounter::InsideNoGo(noGo, landX, landY, me->GetCombatReach()) ? "landing_no_go"
                 : BotHazard::ChargeMeetsWanderer(me, landX, landY, target) ? "wanderer"
                 : BotHazard::ChargeMeetsStrike(me, landX, landY, tank ? nullptr : target) ? "strike"

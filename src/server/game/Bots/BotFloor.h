@@ -35,6 +35,9 @@ namespace BotFloor
     /// breaks the floor there) round it, the nearest side first. Null with \a x, \a y, \a z set, or why the bot's own side was refused.
     TC_GAME_API char const* StepBeside(Player* bot, Unit const* target, float yd, float& x, float& y, float& z);
 
+    /// Whether a closed door of an instance stands on the straight line from \a bot to \a target.
+    TC_GAME_API bool DoorBetween(Player const* bot, Unit const* target);
+
     /// The navmesh part under a position: none within reach, a closed one or an open one.
     enum class Ground { None, Closed, Open };
     TC_GAME_API Ground GroundAt(Player* bot, float x, float y, float z);

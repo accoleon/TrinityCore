@@ -962,6 +962,8 @@ public:
     /// Whether \a bot is on its way out of a hazard, or to the place its controller ordered, so that a cast that holds it in place would stop that walk and be cancelled
     /// by it. A held bot walks nowhere yet, and casts.
     static bool LeavesOnFoot(Player const* bot);
+    /// Whether \a bot walks over the edge that keeps a heal or a dispel from a member (`UpdateDispelCrossing`).
+    static bool WalksToHeal(Player const* bot);
     /// Whether \a bot fights a boss encounter: \a victim is a dungeon or world boss, or the instance has an
     /// encounter in progress.
     static bool InBossEncounter(Player const* bot, Unit const* victim);

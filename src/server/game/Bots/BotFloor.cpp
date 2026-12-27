@@ -145,6 +145,12 @@ BotFloor::Ground BotFloor::GroundAt(Player* bot, float x, float y, float z)
     return part.Ran && part.Complete ? Ground::Closed : Ground::Open;
 }
 
+bool BotFloor::DoorBetween(Player const* bot, Unit const* target)
+{
+    auto const at = [](Unit const* unit) { return G3D::Vector3(unit->GetPositionX(), unit->GetPositionY(), unit->GetPositionZ()); };
+    return bot->GetMap()->GetClosedDoorOnSegment(bot->GetPhaseShift(), at(bot), at(target)) != nullptr;
+}
+
 bool BotFloor::SamePart(Player* bot, float ax, float ay, float az, float bx, float by, float bz)
 {
     dtNavMeshQuery const* const query = BotSteer::NavQuery(bot->GetMap(), bot->GetPhaseShift(), ax, ay);

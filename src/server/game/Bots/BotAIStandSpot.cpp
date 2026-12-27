@@ -381,6 +381,12 @@ bool BotAI::CanCross(Unit const* other, ObjectGuid source, ObjectGuid striker /*
     return !EncounterSpotHazardAhead(me, hazards, nullptr, me->GetPositionX() + std::cos(angle) * yd, me->GetPositionY() + std::sin(angle) * yd, AheadMs);
 }
 
+bool BotAI::WalksToHeal(Player const* bot)
+{
+    BotAI const* const ai = bot ? dynamic_cast<BotAI const*>(bot->GetAI()) : nullptr;
+    return ai && !ai->_crossingToward.IsEmpty() && ai->MoveOwnerLive() == MoveOwner::Stand;
+}
+
 bool BotAI::UpdateDispelCrossing()
 {
     BotDispelPlan::Crossing crossing;

@@ -370,6 +370,9 @@ namespace
             if (BotAI::BeyondHealer(bot, bot->GetPositionX() + std::cos(angle) * walkYd, bot->GetPositionY() + std::sin(angle) * walkYd))
                 why = OWN_HEALER;
         }
+        // Once the door is shut the way out has no way back, whatever the cast costs.
+        if (why.empty() && BotFloor::DoorBetween(bot, caster))
+            why = OWN_DOOR;
         // The pull that begins shuts the boss's door behind the party: a member outside it stays there for the whole fight. The puller waits at the
         // door for one that is out for a grave cast.
         if (why.empty() && ownReasons && bot->GetMap()->IsDungeon())
@@ -1943,6 +1946,8 @@ void BotRotationMgr::ExecuteKickOrders(Player* bot, uint32 nowMs)
         // out of its pack does not turn round for a cast: another member kicks it.
         if (BotPullApproachOrders::OnReliefRun(bot))
             blocked = "relief_run";
+        else if (BotFloor::DoorBetween(bot, caster))
+            blocked = OWN_DOOR;
         else if (BotHazard::StepMeetsStrike(bot, x, y))
             blocked = "strike_on_the_way";
         else if (BotAI::MayMoveBot(bot, MoveOwner::Kick, "kick_step_in") && (!ai || ai->ClaimMove(MoveOwner::Kick, "kick_step_in", nowMs + 600)) && move)

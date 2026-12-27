@@ -1483,6 +1483,9 @@ bool BotShelterOrders::Execute(BotInstanceController& controller, Player* bot, R
     // for threat keeps the victim and runs no posture). A hazard escape outranks the shelter.
     if (movementOverridden)
         return false;
+    // Its walk to a member no heal or dispel reaches from the shelter goes on; the shelter takes it back afterwards.
+    if (BotAI::WalksToHeal(bot))
+        return true;
     // The walk would take a member that raises another out of the raise's reach before the cast ends.
     if (Spell const* const cast = inside ? nullptr : bot->GetCurrentSpell(CURRENT_GENERIC_SPELL); cast && cast->getState() == SPELL_STATE_PREPARING
         && (cast->GetSpellInfo()->HasEffect(SPELL_EFFECT_RESURRECT) || cast->GetSpellInfo()->HasEffect(SPELL_EFFECT_RESURRECT_WITH_AURA))

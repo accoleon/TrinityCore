@@ -1,0 +1,19 @@
+Seven deaths in five of 14 keys (telemetry run 3; seconds of the key).
+
+ab 1546.0 Rogue, Overwhelming Onslaught 1297793 (75 % a hit, no barrier). It stood at (4954.1,-4848.2), outside door 581781.
+   The boss pull began at 1522.45 (pull 14, Nalorakk), the kick order for Arc Lightning on Stormbound Mystic was issued at 1522.70,
+   Shadowstep went out at 1523.69 with the door still open, first damage on Nalorakk at 1524.77. The exception of BotBossFloorOrders::StepsOut
+   for a grave cast (MayStepIn) still held although the pull was under way.
+ae 1119.8 Rogue, Raging Squall 1235641 (58 % and 42 % in one instant). Its chase to the Sentinel of Winter was led across six squalls
+   (avoid.hazard walk_cross, areas 6, 1116.24 and 1117.13).
+ae 1726.5 Rogue, Echoing Fury 1243408 (20 % at 1725.04, 45 % at 1726.34, 43 % at 1726.45). After its own Echo it was ordered out of the way
+   (block_clear, 13.4 then 12.3 yd) and two running Echoes met it.
+ai 859.2 Shaman, Rumbling Ward 1296519 (5 % at the end), 30 % from second 834. The healer was 72 to 87 yd away: at 812-815 s, drawn into combat at
+   the wait point, its shelter order changed from waiting (via hazard) to shelters 111 and 83 yd back (via idle, in_time false). It ran there
+   and the party began the next draw without it.
+aj 165.9 Rogue, Razor Dive 1238439 with Feast of Misery 1238725, 13 to 20 % each a second. Lay on Hands went to the healer at 67.6 % at 161.98;
+   Word of Glory at 163.52 and Holy Shock at 164.95 went to the healer at 48 and 44 % as the Rogue was at 37 and 11 %.
+aj 928.1 Rogue, Glacial Tomb 1241464 (17 to 25 % each 2 s) from 920 s, never freed; Pulverize 1240280 took 62 % at 925.82 inside it.
+   Lay on Hands (healer to the Rogue at 74 %, 890.6 s) recovering.
+am 834.7 Warrior, Harsh Winds 1252825 after Cryo Surge 1239871 (17 to 24 % a second). Lay on Hands went to the Shaman at 75.8 % at 829.03,
+   5.7 s before.

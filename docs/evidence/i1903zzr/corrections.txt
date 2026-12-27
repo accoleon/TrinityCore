@@ -1,0 +1,16 @@
+correction                                            what the 14 keys show
+no gap closer or kick walk through a closed door      does not cover the case: in ab the door was still open when the Rogue left (deaths.txt)
+the shelter leaves the walk to a member to be healed   crossing moves installed again without a yard walked: 0 of 14 (i1903zzo 3 of 21, i1903zzp 0, i1903zzm not counted)
+the tank strikes The Winter Squall at the stand       tank picks "its death ends the hazard" in 13 of 14 keys (not am); tank damage on her 3.08 M a key of 20.4 M
+                                                      (i1903zzo 2.03, i1903zzp 2.31, log 4.5); its share of the first 15 s 13.9 % (11.7, 14.3): unchanged;
+                                                      her life 42.1 s in the mean (45.2, 47.4, log 25.6): no larger than the spread between keys
+the healer finishes a heal with 1 s or less left      one cancel by a carried area, with 1280 ms left (outside the rule); the rule's case did not show itself
+
+Life of The Winter Squall, s
+i1903zzr aa 29.9 ab 53.3 ac 28.4 ad 36.9 ae 53.6 af 41.6 ag 53.4 ah 44.8 ai 52.4 aj 34.9 ak 38.9 al 41.6 am 38.4 an 40.6
+i1903zzo aa 39.2 ab 54.3 ac 54.2 ad 46.9 ae 58.4 af 38.6 ag 50.9 ah 34.7 ai 43.2 aj 43.5 ak 59.5 al 35.6 am 37.1 an 36.9
+i1903zzp aa 53.1 ab 54.1 ac 75.6 ad 54.6 ae 49.4 af 45.8 ag 44.5 ah 37.1 ai 43.4 aj 35.9 ak 38.2 al 46.3 am 48.3 an 37.8
+
+Lay on Hands above half health: 12 casts here, 18 in i1903zzp. Another member died within 7 s in 3 of the 30
+(here aj 162.0, am 829.0; i1903zzp ai 149.7). i1903zzo and i1903zzm had none.
+Echoing Maul 1242887 on the Rogue: 63 hits, mean 27 % of its health, most 56 %, none above 90 %.

@@ -1079,6 +1079,7 @@ bool BotAI::MoveToCarriedSpot()
 {
     constexpr float CARRIED_SPOT_ARRIVED_YD = 0.5f;   // under the chooser's shortest step
     constexpr int32 CARRIED_CAST_GRACE_MS = 500;
+    constexpr int32 CARRIED_HEAL_GRACE_MS = 1000;
 
     // From below the spot the search for its floor ends under the room, and the walk leads away from it.
     float z = std::max(me->GetPositionZ(), _carriedZ);
@@ -1122,6 +1123,10 @@ bool BotAI::MoveToCarriedSpot()
         for (CurrentSpellTypes const slot : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
         {
             Spell* const spell = me->GetCurrentSpell(slot);
+            // The healer finishes a heal that is nearly done: the walk begins with it in.
+            bool const heals = spell && slot == CURRENT_GENERIC_SPELL && spell->GetSpellInfo()->IsPositive() && sBotRotationMgr->IsPartyHealer(me);
+            if (heals && spell->GetTimer() <= CARRIED_HEAL_GRACE_MS)
+                return true;
             if (!spell || me->CanCastSpellWhileMoving(spell->GetSpellInfo()) || spell->GetTimer() <= CARRIED_CAST_GRACE_MS)
                 continue;
             BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "cancel_cast").UInt("spell", spell->GetSpellInfo()->Id)

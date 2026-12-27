@@ -22,6 +22,7 @@
 #include "BotGatherCapacity.h"
 #include "BotPickUpRules.h"
 #include "BotPullApproachOrders.h"
+#include "BotShelterOrders.h"
 #include "BotStandOpener.h"
 
 namespace
@@ -794,6 +795,14 @@ BotAI::AssistPick BotAI::ResolveTankThreatPick(Player* anchor, Unit* current)
         // Beside the damage dealers' priority enemy the tank strikes the one with the most health left, which would be left at the end.
         if (best && BotAssistRules::TankIsFree(rank(*best) > 0, curInReach && cur->Hold == TankHold::Slipping) && PartyPriorityEnemy())
         {
+            // The one whose death ends the hazard the party shelters from is struck by all of them.
+            if (ObjectGuid const ender = BotShelterOrders::EnderOf(me->GetMap()); !ender.IsEmpty() && PartyPriorityEnemy()->GetGUID() == ender)
+                for (TankThreatEntry const& entry : view)
+                    if (entry.Mob->GetGUID() == ender && me->IsWithinMeleeRange(entry.Mob))
+                    {
+                        take(entry, me, "its death ends the hazard, at the gather's stand");
+                        return pick;
+                    }
             TankThreatEntry const* healthiest = nullptr;
             for (TankThreatEntry const& entry : view)
                 if (me->IsWithinMeleeRange(entry.Mob) && (!healthiest || entry.Mob->GetHealth() > healthiest->Mob->GetHealth()))
