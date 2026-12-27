@@ -1,0 +1,64 @@
+== snow field gathers: begin, end, how, drawn, left, tank lowest pct from damage rows
+1 | 625.0 | 23 | 699.0 | gathered | 19/0 | 40 | 58
+2 | 655.0 | 23 | 726.0 | gathered | 20/0 | 30 | 31
+3 | 628.0 | 23 | 693.0 | gathered | 23/0 | 48 | 66
+4 | 869.0 | 23 | 944.0 | tank_health | 21/0 | 0 | 0
+5 | 685.0 | 23 | 756.0 | gathered | 21/0 | 24 | 47
+6 | 659.0 | 23 | 722.0 | gathered | 21/0 | 14 | 70
+7 | 618.0 | 23 | 691.0 | gathered | 20/0 | 35 | 39
+8 | 680.0 | 23 | 732.0 | shelter | 14/9 | 16 | 59
+9 | 680.0 | 23 | 713.0 | tank_health | 13/10 | 23 | 43
+10 | 627.0 | 23 | 691.0 | gathered | 22/0 | 47 | 66
+11 | 628.0 | 23 | 694.0 | gathered | 22/0 | 29 | 35
+12 | 651.0 | 23 | 716.0 | tank_health | 17/2 | 22 | 26
+13 | 616.0 | 23 | 686.0 | gathered | 22/0 | 42 | 57
+14 | 672.0 | 23 | 747.0 | tank_health | 20/0 | 21 | 43
+== first begin to the last of the creatures of chain dead
+1 | 625.0 | 23 | 23 | 155.0
+2 | 655.0 | 23 | 23 | 151.0
+3 | 628.0 | 23 | 23 | 164.0
+4 | 869.0 | 23 | 23 | 170.0
+5 | 685.0 | 25 | 25 | 229.0
+6 | 659.0 | 23 | 23 | 179.0
+7 | 618.0 | 23 | 23 | 165.0
+8 | 680.0 | 23 | 23 | 353.0
+9 | 680.0 | 23 | 23 | 343.0
+10 | 627.0 | 23 | 23 | 145.0
+11 | 628.0 | 23 | 23 | 167.0
+12 | 651.0 | 23 | 23 | 208.0
+13 | 616.0 | 23 | 23 | 165.0
+14 | 672.0 | 23 | 23 | 177.0
+== stops, waits
+4 | 939.0 | stop | tank_health | 16220 | 10/11 | 13.0 | 
+8 | 732.0 | stop | tank_health | 16220 | 5/10 | 20.0 | 
+8 | 732.0 | stop | shelter | 16220 | 10/10 | 20.0 | 
+9 | 713.0 | stop | tank_health | 16220 | 5/10 | 23.0 | 
+9 | 763.0 | stop | shelter | 1073741850 | 0/1 | 100.0 | 
+12 | 716.0 | stop | tank_health | 16220 | 10/11 | 22.0 | 
+14 | 739.0 | stop | tank_health | 16220 | 10/11 | 22.0 | 
+== broken gathers of all chains
+2 | 16010 | 40.0 | gathered | 17 | 1 | 
+8 | 16220 | 732.0 | shelter | 14 | 9 | 
+9 | 16220 | 713.0 | tank_health | 13 | 10 | 
+10 | 16010 | 38.0 | gathered | 17 | 1 | 
+12 | 16220 | 716.0 | tank_health | 17 | 2 | 
+12 | 16310 | 891.0 | shelter | 7 | 1 | 
+14 | 16010 | 50.0 | gathered | 17 | 1 | 
+== deaths
+4 | 621 | Dorkiasad | {"cause":"creature","env_type":0,"killer_entry":241813,"killer_guid":"Creature-0-1-2825-0-241813-000000007F","killer_name":"Thornclaw Gatherer","killer_level":9
+4 | 623 | Brouvleltrad | {"cause":"creature","env_type":0,"killer_entry":241813,"killer_guid":"Creature-0-1-2825-0-241813-000000008D","killer_name":"Thornclaw Gatherer","killer_level":9
+4 | 624 | Seichelnimad | {"cause":"creature","env_type":0,"killer_entry":241808,"killer_guid":"Creature-0-1-2825-0-241808-0000000078","killer_name":"Territorial Matriarch","killer_level
+4 | 630 | Dorkiasad | {"cause":"creature","env_type":0,"killer_entry":241808,"killer_guid":"Creature-0-1-2825-0-241808-0000000077","killer_name":"Territorial Matriarch","killer_level
+4 | 635 | Gloushorniad | {"cause":"creature","env_type":0,"killer_entry":241816,"killer_guid":"Creature-0-1-2825-0-241816-000000008B","killer_name":"Keen-Eyed Striker","killer_level":90
+4 | 637 | Flarnisarkad | {"cause":"creature","env_type":0,"killer_entry":241814,"killer_guid":"Creature-0-1-2825-0-241814-000000008A","killer_name":"Earthwhisper Tender","killer_level":
+5 | 185 | Brouvleltrae | {"cause":"creature","env_type":0,"killer_entry":241816,"killer_guid":"Creature-0-1-2825-0-241816-00000000BF","killer_name":"Keen-Eyed Striker","killer_level":90
+5 | 211 | Flarnisarkae | {"cause":"creature","env_type":0,"killer_entry":245855,"killer_guid":"Creature-0-1-2825-0-245855-00000000E5","killer_name":"Spirit of Hunger","killer_level":91,
+8 | 1129 | Brouvleltrah | {"cause":"creature","env_type":0,"killer_entry":250478,"killer_guid":"Creature-0-1-2825-0-250478-000000006C","killer_name":"The Winter Squall","killer_level":90
+9 | 1803 | Seichelnimai | {"cause":"creature","env_type":0,"killer_entry":246404,"killer_guid":"Creature-0-1-2825-0-246404-0000000339","killer_name":"Nalorakk","killer_level":92,"killer_
+== distinct end_by
+ |  | 21
+despawned |  | 754
+evaded | no_hostiles | 2
+evaded | other | 31
+killed |  | 2500
+yielded |  | 74

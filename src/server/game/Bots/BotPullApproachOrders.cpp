@@ -4023,6 +4023,59 @@ bool BotPullApproachOrders::WaitsForHealer(BotOrder::Board& board, Player* tank,
     return true;
 }
 
+bool BotPullApproachOrders::HealthReached(Player* tank, Run const& run)
+{
+    Player* const healer = StandHealer(tank);
+    if (!healer || !run.Pull.WalkCarryBoss.IsEmpty() || !run.Chain.ContactMs || !tank->IsInCombat() || run.Pull.WalkCollapseMs || tank->HasUnitState(UNIT_STATE_JUMPING)
+        || !healer->IsWithinDistInMap(tank, sBotRotationMgr->HealRange(healer)) || !healer->IsWithinLOSInMap(tank))
+        return false;
+    // Any wait under way has its place already.
+    return run.Pull.Jail.Wait != BotPullJail::Wait::None || BotWayOrders::StandsUnnoticed(tank, tank->GetPositionX(), tank->GetPositionY(), tank->GetPositionZ(),
+        float(BotPullApproach::HEALTH_WAIT_MS) / 1000.0f, tank->GetCombatReach());
+}
+
+bool BotPullApproachOrders::WaitsForHealth(BotOrder::Board& board, Player* tank, Run& run, float summonerYd, uint32 now)
+{
+    auto& jail = run.Pull.Jail;
+    bool const waiting = jail.Wait == BotPullJail::Wait::Health;
+    if (!waiting && jail.Wait != BotPullJail::Wait::None)
+        return false;
+    if (waiting)
+        jail.HeldMs += jail.TickMs ? getMSTimeDiff(jail.TickMs, now) : 0;
+    BotPullApproach::HealthView view;
+    view.Waiting = waiting;
+    view.HealthPct = tank->GetHealthPct();
+    view.SummonerYd = summonerYd;
+    view.Draws = !run.Pull.WalkRegroup && run.Pull.WalkLegIdx < run.Pull.WalkLegs.size();
+    view.Reached = (waiting || BotPullApproach::StopsDraw(view.HealthPct, summonerYd)) && HealthReached(tank, run);
+    view.WaitMs = waiting ? getMSTimeDiff(jail.HealthSinceMs, now) : 0;
+    view.LowMs = run.Pull.WalkLowMs ? getMSTimeDiff(run.Pull.WalkLowMs, now) : 0;
+    view.WaitsMs = jail.HealthMs;
+    bool const waits = BotPullApproach::WaitsForHealth(view);
+    if (waiting || waits)
+        jail.TickMs = now;
+    if (waits != waiting)
+        RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", waits ? "health_wait" : "health_wait_end").UInt("chain", run.Chain.ChainId)
+            .UInt("leg", run.Pull.WalkLegIdx).UInt("legs", run.Pull.WalkLegs.size()).UInt("low_ms", view.LowMs).UInt("wait_ms", view.WaitMs).UInt("waits_ms", view.WaitsMs).Bool("reached", view.Reached)
+            .Real("tank_hp_pct", view.HealthPct).Real("seconds", getMSTimeDiff(run.Chain.ChainStartMs, now) / 1000.0).Emit();
+    if (!waits)
+    {
+        if (waiting)
+        {
+            jail.Wait = BotPullJail::Wait::None;
+            jail.HealthMs += view.WaitMs;
+        }
+        return false;
+    }
+    if (!waiting)
+    {
+        StopsOnWay(board, tank, run, false, "pull_health_wait", now);
+        jail.Wait = BotPullJail::Wait::Health;
+        jail.HealthSinceMs = now ? now : 1;
+    }
+    return true;
+}
+
 bool BotPullApproachOrders::WaitsForMember(BotOrder::Board& board, Player* tank, Run& run, uint32 now)
 {
     auto& jail = run.Pull.Jail;
@@ -4271,8 +4324,9 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
         else if (!run.Pull.WalkLowMs)
             run.Pull.WalkLowMs = now ? now : 1;
         uint32 const lowMs = run.Pull.WalkLowMs ? getMSTimeDiff(run.Pull.WalkLowMs, now) : 0;
+        bool const stands = run.Pull.WalkLowMs && run.Pull.Jail.HealthMs < BotPullApproach::HEALTH_WAITS_MS && HealthReached(tank, run);
         char const* const stop = BotPullChainRules::GatherSpent(BotPullChainOrders::ClockOf(run, now)) ? "timeout"
-            : BotPullApproach::EndsDraw(tank->GetHealthPct(), summonerYd, lowMs) ? "tank_health"
+            : BotPullApproach::EndsDrawStanding(stands, tank->GetHealthPct(), summonerYd, lowMs) ? "tank_health"
             : StopsForJoined(controller, tank, run, now) ? "joined" : nullptr;
         if (stop && !run.Pull.WalkRegroup && run.Pull.WalkLegIdx < run.Pull.WalkLegs.size())
         {
@@ -4307,7 +4361,7 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
             auto const first = run.Pull.WalkLegs.begin() + run.Pull.WalkLegIdx, leg = run.Pull.WalkLegs.begin() + summonerLeg;
             std::rotate(first, leg, leg + 1);
         }
-        if (PausesInGather(board, tank, run, now) || SeeksInGather(board, tank, run, now) || WaitsForMember(board, tank, run, now) || WaitsForHealer(board, tank, run, now) || WaitsForTrail(board, tank, run, now))
+        if (PausesInGather(board, tank, run, now) || SeeksInGather(board, tank, run, now) || WaitsForHealth(board, tank, run, summonerYd, now) || WaitsForMember(board, tank, run, now) || WaitsForHealer(board, tank, run, now) || WaitsForTrail(board, tank, run, now))
             return;
     }
     else if (BringsBoss(run))
@@ -4439,6 +4493,8 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
             if (left)
                 RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", "straggler_left").UInt("chain", run.Chain.ChainId)
                     .UInt("left", left).Real("seconds", getMSTimeDiff(run.Chain.ChainStartMs, now) / 1000.0).Emit();
+            if (left && run.Pull.WalkCarryBoss.IsEmpty())
+                run.Chain.ChainsDone.erase(run.Chain.GuideChain);
             if (!stragglers.empty())
             {
                 RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", "pack_drawn").Str("why", done).UInt("chain", run.Chain.ChainId)

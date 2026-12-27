@@ -288,6 +288,35 @@ namespace BotPullApproach
     {
         return StopsDraw(healthPct, summonerYd) && (healthPct < STOP_LAST_PCT || lowMs >= STOP_HOLD_MS);
     }
+    /// Where its healer reaches it, low health ends the draw of a gather's puller only when nothing brings it back. It walks on through a dip that is
+    /// answered within `STOP_HOLD_MS`: of the pack that runs behind it fewer creatures strike than of one it stands in. From then on it stands
+    /// with what it drew (`BotPullJail::Wait::Health`) while its heals, its defensives and the healer answer and the party strikes the pack, and the
+    /// draw goes on from `HEALTH_ON_PCT`. Health that stays below `STOP_PCT` for `HEALTH_WAIT_MS` ends the draw.
+    constexpr float HEALTH_ON_PCT = 70.0f;
+    constexpr uint32 HEALTH_WAIT_MS = 8000;
+    constexpr uint32 HEALTH_WAITS_MS = 3 * HEALTH_WAIT_MS;  // all such waits of one gather
+    struct HealthView
+    {
+        bool Draws = false;         // it has drawn creatures and has some left to draw
+        bool Reached = false;       // its healer reaches it and no patrol comes by
+        bool Waiting = false;       // it stands already
+        float HealthPct = 100.0f;
+        float SummonerYd = -1.0f;   // `StopsDraw`
+        uint32 LowMs = 0;           // its health has been below `STOP_PCT` this long
+        uint32 WaitMs = 0;          // this wait
+        uint32 WaitsMs = 0;         // the gather's ended ones
+    };
+    constexpr bool WaitsForHealth(HealthView const& view)
+    {
+        if (!view.Draws || !view.Reached || view.WaitsMs + view.WaitMs >= HEALTH_WAITS_MS)
+            return false;
+        return view.Waiting ? view.HealthPct < HEALTH_ON_PCT && view.WaitMs < HEALTH_WAIT_MS : StopsDraw(view.HealthPct, view.SummonerYd) && view.LowMs >= STOP_HOLD_MS;
+    }
+    /// Whether the draw of a puller that \a stands with its pack for whatever wait, or could for its health, ends: `EndsDraw` for any other.
+    constexpr bool EndsDrawStanding(bool stands, float healthPct, float summonerYd, uint32 lowMs)
+    {
+        return stands ? StopsDraw(healthPct, summonerYd) && lowMs >= HEALTH_WAIT_MS : EndsDraw(healthPct, summonerYd, lowMs);
+    }
 
     /// Whether the puller stops drawing because \a joined creatures that are no part of the gather fight along: \a chance, of a death in the fight of
     /// all that fights and the \a undrawn creatures still to draw, is past \a limit. Drawing nobody more is all it can still do about them.

@@ -1133,6 +1133,10 @@ void BotPullChainOrders::End(Player* bot, Run& run, uint32 now, char const* reas
         }
         kept.push_back(guid);
     }
+    // What a gather leaves standing is no part of a chain that is done: the next commit on it gathers the rest as one, at the chain's stand.
+    bool const resumes = Rules::Resumes(dropped, run.Chain.ContactMs != 0, bot->IsAlive() && !run.Wipe && !run.Ending);
+    if (resumes)
+        run.Chain.ChainsDone.erase(run.Chain.GuideChain);
     uint32 joined = 0;
     if (group)
         for (GroupReference const& reference : group->GetMembers())
@@ -1161,7 +1165,7 @@ void BotPullChainOrders::End(Player* bot, Run& run, uint32 now, char const* reas
     run.Spot.HoldOpenedMs = 0;
     RunRow("pull", "chain", bot, run.Group, run.InstanceId).Str("result", reason).UInt("chain", run.Chain.ChainId).UInt("pull_n", run.Pulls)
         .Real("seconds", run.Chain.ChainStartMs ? getMSTimeDiff(run.Chain.ChainStartMs, now) / 1000.0 : 0.0).UInt("pack", run.Pack.size())
-        .UInt("alive", alive).UInt("dropped", dropped).UInt("joined", joined).UInt("skipped", run.Chain.ChainSkipped.size())
+        .UInt("alive", alive).UInt("dropped", dropped).UInt("joined", joined).UInt("skipped", run.Chain.ChainSkipped.size()).Bool("resumes", resumes)
         .Real("tank_hp_pct", bot->GetHealthPct()).Real("stop_yd", bot->GetExactDist2d(run.Chain.ChainStopX, run.Chain.ChainStopY))
         .Real("wait_yd", run.Chain.ChainTrail.empty() ? -1.0f : bot->GetExactDist2d(run.Chain.ChainWait)).UInt("trail", uint32(run.Chain.ChainTrail.size()))
         .UInt("wait_idx", run.Chain.ChainWaitIdx).Emit();

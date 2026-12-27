@@ -284,6 +284,10 @@ private:
     static bool PausesInGather(BotOrder::Board& board, Player* tank, BotDungeonMgr::Run& run, uint32 now);
     /// Whether the puller stands on its way with what it drew until the party's healer closed up (`BotPullLead`, `BotPullJail::Wait::Healer`).
     static bool WaitsForHealer(BotOrder::Board& board, Player* tank, BotDungeonMgr::Run& run, uint32 now);
+    /// Whether \a tank, low on the way of its gather, can stand for its health: its healer reaches it, and no patrol comes by.
+    static bool HealthReached(Player* tank, BotDungeonMgr::Run const& run);
+    /// Whether the puller stands with what it drew until its health is back (`BotPullApproach::WaitsForHealth`, `BotPullJail::Wait::Health`).
+    static bool WaitsForHealth(BotOrder::Board& board, Player* tank, BotDungeonMgr::Run& run, float summonerYd, uint32 now);
     /// Whether the puller stands on its way because a prison holds a member away from it, until that one is free and near again (`BotHeldMember`,
     /// `BotPullJail::Wait::Member`).
     static bool WaitsForMember(BotOrder::Board& board, Player* tank, BotDungeonMgr::Run& run, uint32 now);

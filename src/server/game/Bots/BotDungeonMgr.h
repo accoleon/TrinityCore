@@ -651,6 +651,8 @@ private:
                 uint32 HazardCheckMs = 0;
                 bool HazardMeets = false;
                 Position CoverPos;          // where the puller waits out an instance hazard (`Wait::Cover`)
+                uint32 HealthSinceMs = 0;   // the wait for the puller's own health under way (`Wait::Health`)
+                uint32 HealthMs = 0;        // the gather's ended ones
                 uint32 HealerSinceMs = 0;   // the wait for the healer under way (`Wait::Healer`)
                 uint32 HealerEndMs = 0;     // when the last one ended (0: none was)
                 uint32 HealerMs = 0;        // the gather's ended ones

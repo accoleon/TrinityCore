@@ -507,6 +507,9 @@ namespace BotPullChainRules
     /// Whether a gather that ends is gathered again by the next pull of one of its creatures: its pull was let go (\a letGo) before any of it
     /// fought the party (\a contact), so its packs still stand as the route gathers them.
     constexpr bool GathersAgain(bool letGo, bool contact) { return letGo && !contact; }
+    /// ... or it drew a part of its creatures (\a contact) and left \a left of them standing, in a run that goes on (\a goesOn). Each such gather
+    /// fights some of them, so it ends.
+    constexpr bool Resumes(uint32 left, bool contact, bool goesOn) { return left != 0 && contact && goesOn; }
 
     // ---- the orders -------------------------------------------------------------------------------------------------
 

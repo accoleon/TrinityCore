@@ -246,6 +246,15 @@ namespace
         return out;
     }
 
+    /// Whether \a tank draws a gather and stands between two of its creatures, or for one that follows, for a moment only.
+    bool WalksOn(BotInstanceController& controller, Player const* tank)
+    {
+        Group const* const group = tank->GetGroup();
+        auto const* const run = group ? controller.FindRun(group->GetGUID()) : nullptr;
+        return run && run->Tank == tank->GetGUID() && run->Pull.WalkGather && run->Chain.ChainGathering && !run->Pull.WalkCollapseMs
+            && (run->Pull.Jail.Wait == BotPullJail::Wait::None || run->Pull.Jail.Wait == BotPullJail::Wait::Trail);
+    }
+
     /// Reads the time until \a player's party meets the nearest pull ahead of it on its route, with \a fightLeftSec of this fight to go.
     Value::Ahead AheadOf(BotInstanceController& controller, Player const* player, Group const* group, float fightLeftSec)
     {
@@ -428,11 +437,12 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
 
     // A pack that chases a tank on the move does not reach it, and what walks at another member is the tank's to take.
     bool const tank = sBotLfgMgr->IsPartyTank(player);
-    Value::Outlook outlook = OutlookOf(controller, player, *list, *projected, nowMs - list->BuiltMs, tank && !player->isMoving(), false);
+    bool const walks = player->isMoving() || (tank && WalksOn(controller, player));
+    Value::Outlook outlook = OutlookOf(controller, player, *list, *projected, nowMs - list->BuiltMs, tank && !walks, false);
     if (fightLeftSec >= 0.0f)
         outlook.EndMs = std::max<uint32>(uint32(fightLeftSec * 1000.0f), outlook.HorizonMs);
     // A creature that walks at any other member strikes it unless the tank takes it: that is a danger, and no measure of the stretch.
-    Value::Outlook const near = OutlookOf(controller, player, *list, *projected, nowMs - list->BuiltMs, !tank || !player->isMoving(), false);
+    Value::Outlook const near = OutlookOf(controller, player, *list, *projected, nowMs - list->BuiltMs, !tank || !walks, false);
     PlanKept(player, near, state, nowMs);
     state.Near = near;
     // An external that stands against other schools than those that hurt the member (Blessing of Protection under a magic effect) covers nothing.

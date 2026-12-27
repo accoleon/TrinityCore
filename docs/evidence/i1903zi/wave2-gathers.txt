@@ -1,0 +1,60 @@
+== snow field gathers: begin, end, how, drawn, left, tank lowest pct from damage rows
+1 | 652.0 | 23 | 727.0 | gathered | 22/0 | 72 | 73
+2 | 620.0 | 23 | 689.0 | gathered | 19/0 | 0 | 0
+3 | 682.0 | 23 | 753.0 | gathered | 20/0 | 41 | 41
+4 | 617.0 | 23 | 690.0 | gathered | 19/0 | 3 | 35
+5 | 642.0 | 23 | 710.0 | gathered | 19/0 | 21 | 34
+6 | 729.0 | 23 | 801.0 | gathered | 22/0 | 40 | 53
+7 | 625.0 | 23 | 698.0 | gathered | 19/0 | 22 | 26
+8 | 629.0 | 23 | 701.0 | gathered | 19/0 | 0 | 22
+9 | 637.0 | 23 | 704.0 | gathered | 20/0 | 34 | 38
+10 | 638.0 | 23 | 712.0 | gathered | 21/0 | 38 | 50
+11 | 666.0 | 23 | 744.0 | gathered | 19/0 | 28 | 48
+12 | 666.0 | 23 | 747.0 | gathered | 20/0 | 0 | 10
+13 | 710.0 | 23 | 784.0 | wipe | 0/22 | 0 | 0
+14 | 623.0 | 23 | 695.0 | gathered | 20/0 | 33 | 55
+== first begin to the last of the creatures of chain dead
+1 | 652.0 | 23 | 23 | 156.0
+2 | 620.0 | 23 | 23 | 167.0
+3 | 682.0 | 25 | 23 | 179.0
+4 | 617.0 | 23 | 23 | 150.0
+5 | 642.0 | 23 | 23 | 166.0
+6 | 729.0 | 23 | 23 | 178.0
+7 | 625.0 | 25 | 23 | 180.0
+8 | 629.0 | 23 | 23 | 170.0
+9 | 637.0 | 23 | 23 | 162.0
+10 | 638.0 | 23 | 23 | 156.0
+11 | 666.0 | 24 | 24 | 303.0
+12 | 666.0 | 23 | 23 | 167.0
+13 | 710.0 | 31 | 9 | 277.0
+14 | 623.0 | 23 | 23 | 169.0
+== stops, waits
+2 | 682.0 | health_wait |  | 16220 | 10/11 | 0.0 | 0
+2 | 682.0 | health_wait_end |  | 16220 | 10/11 | 94.0 | 201
+== broken gathers of all chains
+5 | 16010 | 39.0 | gathered | 17 | 1 | 1
+6 | 16010 | 38.0 | gathered | 17 | 1 | 1
+11 | 16010 | 38.0 | gathered | 17 | 1 | 1
+13 | 16010 | 44.0 | gathered | 17 | 1 | 1
+13 | 16220 | 784.0 | wipe | 0 | 22 | 0
+== deaths
+1 | 859 | Flarnisarkaa | {"cause":"creature","env_type":0,"killer_entry":241911,"killer_guid":"Creature-0-1-2825-0-241911-000000012D","killer_name":"Terra Rumbler","killer_level":90,"ki
+1 | 896 | Gloushorniaa | {"cause":"creature","env_type":0,"killer_entry":241911,"killer_guid":"Creature-0-1-2825-0-241911-000000012D","killer_name":"Terra Rumbler","killer_level":90,"ki
+1 | 899 | Brouvleltraa | {"cause":"creature","env_type":0,"killer_entry":250478,"killer_guid":"Creature-0-1-2825-0-250478-000000006C","killer_name":"The Winter Squall","killer_level":90
+1 | 911 | Seichelnimaa | {"cause":"creature","env_type":0,"killer_entry":250478,"killer_guid":"Creature-0-1-2825-0-250478-000000006C","killer_name":"The Winter Squall","killer_level":90
+8 | 158 | Flarnisarkah | {"cause":"creature","env_type":0,"killer_entry":241816,"killer_guid":"Creature-0-1-2825-0-241816-00000000C3","killer_name":"Keen-Eyed Striker","killer_level":90
+13 | 496 | Brouvleltram | {"cause":"creature","env_type":0,"killer_entry":241812,"killer_guid":"Creature-0-1-2825-0-241812-00000000F3","killer_name":"The Hoardmonger","killer_level":92,"
+13 | 544 | Brouvleltram | {"cause":"creature","env_type":0,"killer_entry":241812,"killer_guid":"Creature-0-1-2825-0-241812-00000000F3","killer_name":"The Hoardmonger","killer_level":92,"
+13 | 774 | Dorkiasam | {"cause":"creature","env_type":0,"killer_entry":241809,"killer_guid":"Creature-0-1-2825-0-241809-0000000104","killer_name":"Curious Yearling","killer_level":90,
+13 | 775 | Seichelnimam | {"cause":"creature","env_type":0,"killer_entry":241874,"killer_guid":"Creature-0-1-2825-0-241874-0000000116","killer_name":"Frostfang","killer_level":90,"killer
+13 | 777 | Brouvleltram | {"cause":"creature","env_type":0,"killer_entry":241876,"killer_guid":"Creature-0-1-2825-0-241876-0000000113","killer_name":"Glacial Revenant","killer_level":90,
+13 | 778 | Dorkiasam | {"cause":"creature","env_type":0,"killer_entry":241874,"killer_guid":"Creature-0-1-2825-0-241874-0000000116","killer_name":"Frostfang","killer_level":90,"killer
+13 | 779 | Flarnisarkam | {"cause":"creature","env_type":0,"killer_entry":241874,"killer_guid":"Creature-0-1-2825-0-241874-00000000FA","killer_name":"Frostfang","killer_level":90,"killer
+13 | 783 | Gloushorniam | {"cause":"creature","env_type":0,"killer_entry":241874,"killer_guid":"Creature-0-1-2825-0-241874-00000000FA","killer_name":"Frostfang","killer_level":90,"killer
+== distinct end_by
+ |  | 107
+despawned |  | 231
+evaded | no_hostiles | 2
+evaded | other | 25
+killed |  | 1642
+yielded |  | 1

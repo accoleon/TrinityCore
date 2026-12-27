@@ -70,7 +70,8 @@ namespace BotPullJail
         Cover,      // an instance hazard interrupts the draw: the puller waits it out with what it drew (`BotShelterPlan::PausesDraw`); no answer of `Decide`
         Healer,     // the healer is out of reach behind: the puller stands until it closed up (`BotPullLead::Waits`); no answer of `Decide`
         Member,     // a member is held away from the party: the puller goes no farther until it is back (`BotHeldMember::Waits`); no answer of `Decide`
-        Trail       // a drawn creature far behind would cut past creatures nobody has pulled (`BotTrailWait::Waits`); no answer of `Decide`
+        Trail,      // a drawn creature far behind would cut past creatures nobody has pulled (`BotTrailWait::Waits`); no answer of `Decide`
+        Health      // the puller's health is low: it stands until it is back (`BotPullApproach::WaitsForHealth`); no answer of `Decide`
     };
 
     inline char const* WaitName(Wait wait)
@@ -86,6 +87,7 @@ namespace BotPullJail
             case Wait::Healer: return "healer";
             case Wait::Member: return "member";
             case Wait::Trail:  return "trail";
+            case Wait::Health: return "health";
         }
         return "?";
     }
