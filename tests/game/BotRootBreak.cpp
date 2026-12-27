@@ -23,7 +23,7 @@ TEST_CASE("Root break: a cooldown waits until the walk out has to begin", "[BotR
 {
     constexpr uint32 WALK_MS = 2000;
     REQUIRE_FALSE(BotRootBreak::Due(true, 4000, WALK_MS, 10000));
-    REQUIRE(BotRootBreak::Due(true, int32(WALK_MS + BotRootBreak::REACTION_MS), WALK_MS, 10000));
+    REQUIRE(BotRootBreak::Due(true, int32(WALK_MS + BotRootBreak::LastStepMs()), WALK_MS, 10000));
     REQUIRE(BotRootBreak::Due(true, 1000, WALK_MS, 10000));
 }
 
@@ -31,7 +31,7 @@ TEST_CASE("Root break: nothing to end or nothing to leave", "[BotRootBreak]")
 {
     REQUIRE_FALSE(BotRootBreak::Due(false, 1000, 2000, 10000));
     REQUIRE_FALSE(BotRootBreak::Due(true, -1, 2000, 10000));
-    REQUIRE_FALSE(BotRootBreak::Due(true, BotRootBreak::TOO_LATE_MS - 1, 2000, 10000));
+    REQUIRE_FALSE(BotRootBreak::Due(true, int32(BotTurn::LengthMs()) - 1, 2000, 10000));
 }
 
 TEST_CASE("Root break: a root that ends in time by itself keeps the cooldown", "[BotRootBreak]")
@@ -45,13 +45,13 @@ TEST_CASE("Root break: the heal under way gives way to the freeing cast the stri
 {
     using BotRootBreak::FinishesHeal;
     // The strike lands 1.2 s from now, the heal has 0.9 s left: after it the member no longer gets out.
-    REQUIRE_FALSE(FinishesHeal(930, true, 1188));
-    REQUIRE_FALSE(FinishesHeal(930, true, 2900));
-    REQUIRE(FinishesHeal(930, true, 2930));
+    REQUIRE_FALSE(FinishesHeal(930, true, 1188, 1000));
+    REQUIRE_FALSE(FinishesHeal(930, true, 1900, 1000));
+    REQUIRE(FinishesHeal(930, true, 1930 + int32(BotTurn::LengthMs()), 1000));
     // Outside the strike, with none known, or with one too near to leave the heal is worth more.
-    REQUIRE(FinishesHeal(930, false, 1188));
-    REQUIRE(FinishesHeal(930, true, -1));
-    REQUIRE(FinishesHeal(930, true, 400));
+    REQUIRE(FinishesHeal(930, false, 1188, 1000));
+    REQUIRE(FinishesHeal(930, true, -1, 1000));
+    REQUIRE(FinishesHeal(930, true, 400, 1000));
 }
 
 TEST_CASE("Root break: a member rooted outside its shelter", "[BotRootBreak]")
@@ -64,9 +64,9 @@ TEST_CASE("Root break: a member rooted outside its shelter", "[BotRootBreak]")
     REQUIRE(DueForShelter(false, 3500, 2000, -1));
     // The root ends in time by itself.
     REQUIRE_FALSE(DueForShelter(false, 3500, 2000, 400));
-    // Under the hazard every root but the last moment of one is ended.
+    // Under the hazard every root is ended that outlasts the cast to end it.
     REQUIRE(DueForShelter(true, 0, 2000, 5000));
-    REQUIRE_FALSE(DueForShelter(true, 0, 2000, 1500));
+    REQUIRE_FALSE(DueForShelter(true, 0, 2000, 1000));
 }
 
 namespace
@@ -179,9 +179,9 @@ TEST_CASE("Root break: an immunity frees its caster before a strike the party le
     members[0].Held = members[1].Held = members[4].Held = false;
     std::vector<Release> const cloak = { Own(3, 31224, Cost::Immunity) };
     // The party still breaks both prisons in time, and with no strike coming the cooldown is kept.
-    REQUIRE(Answers(members, cloak, BotRootBreak::IMMUNITY_MS + 1).empty());
+    REQUIRE(Answers(members, cloak, BotRootBreak::ImmunityMs(members[3]) + 1).empty());
     REQUIRE(Answers(members, cloak, -1).empty());
-    REQUIRE(Answers(members, cloak, BotRootBreak::IMMUNITY_MS).size() == 1);
+    REQUIRE(Answers(members, cloak, BotRootBreak::ImmunityMs(members[3])).size() == 1);
     // Out of the strike it waits for its prison to break.
     members[3].InStrike = false;
     REQUIRE(Answers(members, cloak, 2000).empty());
@@ -197,8 +197,8 @@ TEST_CASE("Root break: a nearly broken prison is not waited for as the strike la
     members[0].Held = members[1].Held = members[4].Held = false;
     members[3].PrisonPct = 14.0f;
     std::vector<Release> const cloak = { Own(3, 31224, Cost::Immunity) };
-    REQUIRE(Answers(members, cloak, BotRootBreak::IMMUNITY_MS).empty());
-    REQUIRE(Answers(members, cloak, BotRootBreak::LAST_CAST_MS).size() == 1);
+    REQUIRE(Answers(members, cloak, BotRootBreak::ImmunityMs(members[3])).empty());
+    REQUIRE(Answers(members, cloak, BotRootBreak::LastCastMs(members[3])).size() == 1);
 }
 
 TEST_CASE("Root break: what saves a life waits for the strike", "[BotRootBreak]")
@@ -311,11 +311,11 @@ TEST_CASE("BotRootBreak: a deadly dispel takes the global cooldown before the ca
 {
     using BotRootBreak::DispelFirst;
     // Nothing strikes the prisoner, or late enough that it walks out after the dispel.
-    CHECK(DispelFirst(1500, false, 800));
-    CHECK(DispelFirst(1500, true, -1));
-    CHECK(DispelFirst(1500, true, 3500));
+    CHECK(DispelFirst(1500, false, 800, 1000));
+    CHECK(DispelFirst(1500, true, -1, 1000));
+    CHECK(DispelFirst(1500, true, 2500 + int32(BotTurn::LengthMs()), 1000));
     // It would still stand in the strike.
-    CHECK_FALSE(DispelFirst(1500, true, 3400));
+    CHECK_FALSE(DispelFirst(1500, true, 2500, 1000));
 }
 
 TEST_CASE("Root break: the caster of a freeing spell walks to the prisoner an area's edge keeps from it", "[BotRootBreak]")
@@ -334,8 +334,8 @@ TEST_CASE("Root break: the caster of a freeing spell walks to the prisoner an ar
     CHECK(answers[0].Target == 4);
     CHECK(answers[0].Walks);
     // The walk, the cast and the member's way out fit before the strike.
-    CHECK(Answers(members, { freedom }, 1000 + BotRootBreak::LAST_CAST_MS).size() == 1);
-    CHECK(Answers(members, { freedom }, 999 + BotRootBreak::LAST_CAST_MS).empty());
+    CHECK(Answers(members, { freedom }, 1000 + BotRootBreak::LastCastMs(members[3])).size() == 1);
+    CHECK(Answers(members, { freedom }, 999 + BotRootBreak::LastCastMs(members[3])).empty());
     // Nobody walks for a prison no strike follows, unless it holds its member outside its shelter and the way is short.
     CHECK(Answers(members, { freedom }, BotRootBreak::CLEAR_MS + 1).empty());
     CHECK(Answers(members, { freedom }, -1).empty());

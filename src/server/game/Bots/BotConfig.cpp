@@ -16,6 +16,7 @@
  */
 
 #include "BotConfig.h"
+#include "BotTurn.h"
 #include "ClientlessReceiver.h"
 #include "Config.h"
 #include "RaceMask.h"
@@ -145,7 +146,6 @@ namespace
         c.CorpseRecovery.Enabled = sConfigMgr->GetBoolDefault("Bot.CorpseRecovery.Enabled", true);
         c.CorpseRecovery.GroupRezWaitMs = sConfigMgr->GetIntDefault("Bot.CorpseRecovery.GroupRezWaitMs", 90000);
         c.CorpseRecovery.InDungeons = sConfigMgr->GetBoolDefault("Bot.CorpseRecovery.InDungeons", true);
-        c.CorpseRecovery.ReleaseJitterMs = sConfigMgr->GetIntDefault("Bot.CorpseRecovery.ReleaseJitterMs", 4000);
         c.CorpseRecovery.ReleaseStallMs = sConfigMgr->GetIntDefault("Bot.CorpseRecovery.ReleaseStallMs", 20000);
         c.CorpseRecovery.RezReachYards = sConfigMgr->GetFloatDefault("Bot.CorpseRecovery.RezReachYards", 150.0f);
         c.Debug.CombatMetrics = sConfigMgr->GetBoolDefault("Bot.Debug.CombatMetrics", false);
@@ -238,6 +238,7 @@ namespace
         c.Loot.Money = sConfigMgr->GetBoolDefault("Bot.Loot.Money", true);
         c.OmniumFolio.DefaultBuild = sConfigMgr->GetBoolDefault("Bot.OmniumFolio.DefaultBuild", true);
         c.AI.IntervalMs = sConfigMgr->GetIntDefault("Bot.AI.IntervalMs", 0, true);
+        BotTurn::SetLength(uint32(std::max({ c.AI.IntervalMs, sConfigMgr->GetIntDefault("MapUpdateInterval", 10, true), 1 })));
         c.Perf.Enable = sConfigMgr->GetBoolDefault("Bot.Perf.Enable", false, true);
         c.Perf.WindowSeconds = sConfigMgr->GetIntDefault("Bot.Perf.WindowSeconds", 60, true);
         c.Problems.LevelStallMinutes = sConfigMgr->GetIntDefault("Bot.Problems.LevelStallMinutes", 60);

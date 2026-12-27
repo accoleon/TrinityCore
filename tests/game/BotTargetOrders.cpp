@@ -51,7 +51,6 @@ namespace
         Config Cfg = []
         {
             Config config;
-            config.ReactionSec = 3.0f;
             config.Margin = 1.3f;
             return config;
         }();
@@ -1669,7 +1668,7 @@ TEST_CASE("BotTargetPlan: a dealer on its way into shelter breaks a prison first
 
 TEST_CASE("BotTargetPlan: a prison has every dealer, before the enemy that holds the member", "[BotTargetOrders]")
 {
-    REQUIRE(LeaveStrikeSec(12.0f, 5.0f, 7.0f) == LEAVE_REACT_SEC + 1.0f);
+    REQUIRE(LeaveStrikeSec(12.0f, 5.0f, 7.0f) == BotTurn::LengthSec() + 1.0f);
     REQUIRE(LeaveStrikeSec(12.0f, 13.0f, 7.0f) == 0.0f);
     REQUIRE(LeaveStrikeSec(0.0f, 5.0f, 7.0f) == 0.0f);
 

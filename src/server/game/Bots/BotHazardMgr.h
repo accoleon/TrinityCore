@@ -576,9 +576,6 @@ namespace BotHazard
         float ExtraWalkYd = 0.0f;       // added to the walk out: how far off the point the charge may really land
     };
 
-    /// The time a charging bot needs beside the charge and the walk: its next decision after it lands, and the landing time's slack.
-    constexpr float CHARGE_LEAVE_REACT_SEC = 0.8f;
-
     /// Whether a charge may land in the strikes among \a shapes (`StrikesInSec`): some spot in the victim's reach lies outside
     /// every one of them and of the round areas that last, COMBAT_SPOT_CLEARANCE off, and the walk there from the landing
     /// ends before the first strike the bot lands in or walks through. The bot fights on the way out; the walk round the
@@ -601,11 +598,11 @@ namespace BotHazard
 
     char const* GetEscapeKindName(EscapeKind kind);
 
-    /// The longest escape walk (yards) that ends before an effect landing in \a leftMs, at \a speed yards a second and with
-    /// \a reactionMs lost before it starts.
-    constexpr float EscapeBudgetYd(float speed, int32 leftMs, int32 reactionMs)
+    /// The longest escape walk (yards) that ends before an effect landing in \a leftMs, at \a speed yards a second and begun
+    /// \a startMs from now.
+    constexpr float EscapeBudgetYd(float speed, int32 leftMs, int32 startMs)
     {
-        return leftMs > reactionMs ? speed * float(leftMs - reactionMs) / 1000.0f : 0.0f;
+        return leftMs > startMs ? speed * float(leftMs - startMs) / 1000.0f : 0.0f;
     }
 
     /// Whether a bot that starts at (\a fromX, \a fromY) now toward (\a toX, \a toY) at \a speed yards a second is outside \a shape, the

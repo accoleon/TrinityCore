@@ -263,8 +263,6 @@ namespace
 
 namespace BotRotationDetail
 {
-    constexpr uint32 BOT_KICK_REACTION_MS = 250;
-
     /// Whether \a bot's move may take it out of its interrupt's reach of \a caster while it holds the kick: it is not when the
     /// reach has the yards to spare, nor while the bot chases the caster itself.
     bool MovesOutOfKick(Player* bot, Unit* caster)
@@ -297,17 +295,8 @@ namespace BotRotationDetail
                     if (spell->m_spellInfo && spell->m_spellInfo->CanBeInterrupted(bot, caster))
                     {
                         uint32 const castMs = uint32(std::max<int32>(0, spell->GetCastTime()));
-                        // An order given in the middle of a cast is carried out after the time a player takes to read it.
-                        // Near the cast's end it is carried out at once.
-                        uint32 const age = sBotRotationMgr->KickOrderAgeMs(bot, caster);
-                        if (age && age < BOT_KICK_REACTION_MS
-                            && int64(spell->GetRemainingCastTime()) > BOT_INTERRUPT_MIN_REMAINING_MS + int64(BOT_KICK_REACTION_MS))
-                            return 0;
                         bool const channel = spell->getState() == SPELL_STATE_CHANNELING;
-                        uint32 hold = BotKickPlan::KickHoldMs(castMs, channel, MovesOutOfKick(bot, caster));
-                        // Whatever it does, a player reads the cast bar first.
-                        if (!channel && castMs > BOT_INTERRUPT_MIN_REMAINING_MS + 2 * BOT_KICK_REACTION_MS)
-                            hold = std::max(hold, BOT_KICK_REACTION_MS);
+                        uint32 const hold = BotKickPlan::KickHoldMs(castMs, channel, MovesOutOfKick(bot, caster));
                         if (hold)
                             return int64(castMs - hold);
                     }

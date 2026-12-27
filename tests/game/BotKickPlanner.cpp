@@ -118,7 +118,7 @@ TEST_CASE("Kick planner: an open cast goes to the first kicker in rank", "[botki
     REQUIRE(plan.size() == 1);
     REQUIRE(plan[0].Bot == Guid(1));
     REQUIRE(plan[0].Kick.CastId == Guid(11));
-    REQUIRE(plan[0].Kick.DeadlineMs == Now + 2500 - 350);
+    REQUIRE(plan[0].Kick.DeadlineMs == Now + 2500 - Config().MinRemainingMs);
 }
 
 TEST_CASE("Kick planner: a kicker whose interrupt is not back in time is passed over", "[botkick]")
@@ -142,7 +142,7 @@ TEST_CASE("Kick planner: a kicker out of reach is passed over; a step-in arrives
     far.Bot = Guid(1);
     far.Caster = Shivercore;
     far.StepIn = true;
-    far.TravelMs = 2800;
+    far.TravelMs = 3001 - 2 * BotTurn::LengthMs();
     Reach near = far;
     near.Bot = Guid(2);
     near.TravelMs = 800;
@@ -404,12 +404,12 @@ TEST_CASE("Kick board: an unanswered order is refused{unknown}; a gone cast canc
     REQUIRE(board.Find(a)->Target == Shivercore2);
     boardOrders.Ack(a, OrderReason::None, Now + 10);
 
-    snapshot.NowMs = Now + 400;
+    snapshot.NowMs = Now + 599;
     snapshot.OpenCasts = { Guid(21) };   // Shivercore's cast ended
     board.Sweep(snapshot, Config());
     REQUIRE(board.Find(b)->State == OrderState::Cancelled);
     REQUIRE(board.Find(b)->Why == OrderReason::CastEnded);
-    REQUIRE(board.Find(a)->State == OrderState::Expired);   // deadline Now + 250
+    REQUIRE(board.Find(a)->State == OrderState::Expired);   // its deadline is a turn before Now + 600
 
     Snapshot fresh = Base();
     fresh.Needs = { OpenCast(Shivercore, 13, 2500) };
@@ -827,8 +827,8 @@ TEST_CASE("Kick planner: an open cast whose kicker left its reach goes to a memb
         PlanInto(snapshot, board);
         REQUIRE(Kicks(board).back().Bot == Guid(2));
         AcceptAll(boardOrders);
-        // The second one has the time to read it: the cast does not change hands again.
-        for (uint32 at : { 2000u, 2100u })
+        // The second one has its turn first: the cast does not change hands again.
+        for (uint32 at : { 1900u + BotTurn::LengthMs(), 1899u + 2 * BotTurn::LengthMs() })
         {
             snapshot.NowMs = Now + at;
             PlanInto(snapshot, board);
@@ -992,12 +992,12 @@ TEST_CASE("Kick planner: an area stop is used where more casts run than interrup
 TEST_CASE("Kick planner: a slow stop goes before an interrupt that would leave it too late", "[botkick]")
 {
     Config const config;
-    // A cast of four seconds, a stop that takes 2.1 seconds: it can wait for 1550 ms at the most.
+    // A cast of four seconds, a stop that takes 2.1 seconds: it can wait for 1875 ms at the most.
     CHECK_FALSE(StopBeforeKick(3.0f, 4000, 2100, 0, config));                       // the interrupt is able now
     CHECK_FALSE(StopBeforeKick(3.0f, 4000, 2100, 1500, config));
     CHECK(StopBeforeKick(3.0f, 4000, 2100, 2250, config));
     CHECK(StopBeforeKick(3.0f, 4000, 2100, UINT32_MAX, config));                    // nobody reaches the caster
-    CHECK_FALSE(StopBeforeKick(3.0f, 2400, 2100, UINT32_MAX, config));              // the stop is too late itself
+    CHECK_FALSE(StopBeforeKick(3.0f, 2099 + BotTurn::LengthMs(), 2100, UINT32_MAX, config));              // the stop is too late itself
     CHECK_FALSE(StopBeforeKick(0.5f, 4000, 2100, UINT32_MAX, config));              // a lesser cast waits for its interrupt
 
     // A walk that comes no nearer hands the cast on; one that is under way or still closes does not.
@@ -1409,12 +1409,12 @@ TEST_CASE("Kick planner: a step in leaves the time to get going and goes round n
         reach.Cost = 1.7f;
     }
     snapshot.Needs = { BoltOf(Shivercore, 11, 0.6f) };
-    snapshot.Needs[0].EndMs = Now + 2000;
+    snapshot.Needs[0].EndMs = Now + 1500 + 2 * BotTurn::LengthMs() - 1;
     BotOrder::Board orders;
     State state;
     Lane lane(orders, state);
     REQUIRE(PlanKicks(snapshot, lane, Config()).empty());
-    snapshot.Needs[0].EndMs = Now + 2100;
+    snapshot.Needs[0].EndMs = Now + 1500 + 2 * BotTurn::LengthMs();
     std::vector<Order> plan = PlanKicks(snapshot, lane, Config());
     REQUIRE(plan.size() == 1);
     REQUIRE(plan[0].Bot == Guid(1));

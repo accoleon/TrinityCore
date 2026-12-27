@@ -28,6 +28,7 @@
 #include "BotResourcePlanner.h"
 #include "BotTakenDamage.h"
 #include "BotTimeline.h"
+#include "BotTurn.h"
 #include "Creature.h"
 #include "SpellInfo.h"
 #include "Unit.h"
@@ -58,13 +59,9 @@ namespace BotRotationDetail
     constexpr float BOT_DSL_ENEMY_RANGE = 30.0f;
 
     // The interrupt timing/pacing band (the family's
-    // `interruptible_caster()`): skip a cast about to finish (the kick would land
-    // after it) and one that has barely started (a human reads the cast bar
-    // first). The per-bot jitter decorrelates a group's kicks so they stagger
-    // across the cast instead of all firing on the first tick. The rank schedule
-    // the family layers on top of this is not here: our engine has no rank source
-    //, so this is the plan-less default.
-    constexpr int64 BOT_INTERRUPT_MIN_REMAINING_MS = 350;
+    // `interruptible_caster()`): a cast that ends within this, one turn, is over before
+    // the kick comes.
+    inline int64 InterruptLeastMs() { return int64(BotTurn::LengthMs()); }
     constexpr uint8 BOT_INTERRUPT_NO_RANK = 0xFF;
 
     // How long past the enemy cast's own remaining time a

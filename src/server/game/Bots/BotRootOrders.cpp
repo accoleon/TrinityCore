@@ -310,6 +310,8 @@ void BotRootOrders::Plan(BotInstanceController& controller, Map* map)
                     float yd = 0.0f;
                     int32 const ms = BotPullApproachOrders::JailerStrikesMs(jailer, &yd);
                     prisoner.InStrike = ms >= 0 && yd > 0.0f && member->GetExactDist2d(jailer) <= yd + member->GetCombatReach();
+                    if (prisoner.InStrike)
+                        prisoner.LeaveMs = uint32((yd + member->GetCombatReach() - member->GetExactDist2d(jailer)) / std::max(member->GetSpeed(MOVE_RUN), 1.0f) * 1000.0f);
                     if (ms >= 0 && (strikeMs < 0 || ms < strikeMs))
                         strikeMs = ms;
                 }
@@ -438,21 +440,24 @@ void BotRootOrders::Act(Player* bot)
         return;
     int32 strikeMs = -1;
     bool inStrike = false;
+    uint32 leaveMs = 0;
     if (Creature const* const jailer = BotPullApproachOrders::Imprisoned(target) ? BotPullApproachOrders::JailerOf(target) : nullptr)
     {
         float yd = 0.0f;
         strikeMs = BotPullApproachOrders::JailerStrikesMs(jailer, &yd);
         inStrike = strikeMs >= 0 && yd > 0.0f && target->GetExactDist2d(jailer) <= yd + target->GetCombatReach();
+        if (inStrike)
+            leaveMs = uint32((yd + target->GetCombatReach() - target->GetExactDist2d(jailer)) / std::max(target->GetSpeed(MOVE_RUN), 1.0f) * 1000.0f);
     }
     constexpr uint32 DispelGcdMs = 1500;
-    if (info->StartRecoveryTime && Rules::DispelFirst(DispelGcdMs, inStrike, strikeMs) && sBotRotationMgr->DeadlyDispelWaits(bot))
+    if (info->StartRecoveryTime && Rules::DispelFirst(DispelGcdMs, inStrike, strikeMs, leaveMs) && sBotRotationMgr->DeadlyDispelWaits(bot))
         return;
     // A heal under way is finished while the prisoner still gets out after it, and any cast that ends in a moment.
     for (CurrentSpellTypes const slot : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
         if (Spell const* const current = bot->GetCurrentSpell(slot))
         {
             bool const heals = current->GetSpellInfo()->IsPositive();
-            if ((heals && slot == CURRENT_GENERIC_SPELL && Rules::FinishesHeal(current->GetTimer(), inStrike, strikeMs)) || (current->GetTimer() > 0 && uint32(current->GetTimer()) <= SHORT_CAST_MS))
+            if ((heals && slot == CURRENT_GENERIC_SPELL && Rules::FinishesHeal(current->GetTimer(), inStrike, strikeMs, leaveMs)) || (current->GetTimer() > 0 && uint32(current->GetTimer()) <= SHORT_CAST_MS))
                 return;
             bot->InterruptNonMeleeSpells(false);
             break;

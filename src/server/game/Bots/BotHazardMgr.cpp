@@ -28,6 +28,7 @@
 #include "BotRotationMgrInternal.h"
 #include "BotShelterOrders.h"
 #include "BotSteer.h"
+#include "BotTurn.h"
 #include "DatabaseEnv.h"
 #include "Log.h"
 #include "BotRootBreak.h"
@@ -2140,7 +2141,7 @@ bool BotHazard::ChargeLeavesInTime(std::vector<EscapeShape> const& shapes, Charg
             float const x = way.VictimX + std::cos(angle) * rangeYd;
             float const y = way.VictimY + std::sin(angle) * rangeYd;
             float const walkYd = std::hypot(x - way.LandX, y - way.LandY);
-            float const outSec = chargeSec + (walkYd + way.ExtraWalkYd) / std::max(way.RunSpeed, 1.0f) + CHARGE_LEAVE_REACT_SEC;
+            float const outSec = chargeSec + (walkYd + way.ExtraWalkYd) / std::max(way.RunSpeed, 1.0f) + BotTurn::LengthSec();
             if (std::none_of(shapes.begin(), shapes.end(), [&](EscapeShape const& shape)
                 {
                     if (shape.Frontal || shape.HalfWidth > 0.0f)

@@ -1563,3 +1563,4 @@ TEST_CASE("Hazard: the bearer of a carried area leaves its place for an announce
     REQUIRE(BotHazard::StrikeMovesBearer(2.0f, 12.0f, 6.0f));
     REQUIRE_FALSE(BotHazard::StrikeMovesBearer(9.0f, 12.0f, 6.0f));
 }
+

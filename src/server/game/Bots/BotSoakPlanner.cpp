@@ -348,8 +348,7 @@ namespace BotSoakPlan
 
     bool StrikesPast(int64 circleEndMs, int64 strikeMs, float insideYd, float runSpeed)
     {
-        constexpr int64 StepOffReactMs = 150;
-        return strikeMs - circleEndMs >= StepOffReactMs + int64(std::max(insideYd, 0.0f) / std::max(runSpeed, 1.0f) * 1000.0f);
+        return strikeMs - circleEndMs >= int64(BotTurn::LengthMs()) + int64(std::max(insideYd, 0.0f) / std::max(runSpeed, 1.0f) * 1000.0f);
     }
 
     uint32 SideWalkMs(Member const& member, SideStand const& stand, Config const& config)

@@ -29,6 +29,7 @@
 #include "BotRotationMgr.h"
 #include "BotTankOrders.h"
 #include "AreaTrigger.h"
+#include "BotTurn.h"
 #include "Creature.h"
 #include "Group.h"
 #include "GroupMgr.h"
@@ -298,7 +299,6 @@ namespace
     {
         // A drop no spot is found for is planned again until this long after the aura landed; then its bearer chooses.
         constexpr int32 DROP_PLAN_MS = 400;
-        constexpr int32 DROP_REACTION_MS = 600;         // the order, the path and the turns
         constexpr float DROP_HEAL_MARGIN_YD = 3.0f;     // inside the healer's reach by this much
         constexpr float DROP_BOSS_STAND_YD = 6.0f;      // from a tank at the guide's spot to its boss
         constexpr float DROP_KEEP_WEIGHT = 2.0f;
@@ -350,7 +350,7 @@ namespace
             need.AreaYd = std::max(need.AreaYd, spread->AreaYd + DEFAULT_PLAYER_COMBAT_REACH);
             BotDropPlan::Bearer of;
             of.At = { bearer->GetPositionX(), bearer->GetPositionY() };
-            of.ReachYd = bearer->GetSpeed(MOVE_RUN) * float(std::max(spread->RemainingMs - DROP_REACTION_MS, 0)) / 1000.0f;
+            of.ReachYd = bearer->GetSpeed(MOVE_RUN) * float(std::max(spread->RemainingMs - int32(BotTurn::LengthMs()), 0)) / 1000.0f;
             Player* const other = bearer == healer ? tank : healer;
             if (other && other != bearer)
             {

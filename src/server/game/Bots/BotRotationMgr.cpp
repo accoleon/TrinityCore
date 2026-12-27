@@ -101,14 +101,12 @@ namespace
     // percent - without the clamp a scratched solo healer's `count(party_members, hp_pct <= 92)`
     // stays 1 and freezes all its damage.
     constexpr uint8 BOT_DSL_SOLO_WOUNDED_CLAMP_PCT = 45;
-    constexpr int64 BOT_INTERRUPT_MAX_REMAINING_MS = 1200;
-    constexpr uint64 BOT_INTERRUPT_JITTER_SPAN_MS = 800;
 
     // The interrupt **rank schedule**. The family's
     // `pve_order.interrupt_rank` picks the window a bot's kick may land in;
     // `RefreshInterruptRanks` assigns the rank (0..N-1 for the party's
     // interrupt-capable members, 0xFF for everyone else), and the window below
-    // is read here. Rank 0 keeps the jitter cap - it is the plan-less
+    // is read here. Rank 0 kicks at once - it is the plan-less
     // default, exactly like every bot outside a driven run.
     constexpr int64 BOT_INTERRUPT_RANK1_WINDOW_MS = 800;
     constexpr int64 BOT_INTERRUPT_RANK2_WINDOW_MS = 550;
@@ -234,17 +232,15 @@ namespace
 
 namespace BotRotationDetail
 {
-    // The upper bound of the jitter band for \a bot: the shipped per-bot jitter cap,
-    // replaced by the rank window when the bot is inside a driven run and not
+    // The most of a cast that may be left as \a bot kicks it: any,
+    // or the rank window when the bot is inside a driven run and not
     // in a battleground. \a rank and \a scheduled receive the rank it was read from and
     // whether a rank schedule was in force, for the probe line. Rank 1 waits for the last
     // 800 ms of the cast, rank >= 2 for the last 550 ms, an off-rotation member of the run
-    // for the last 450 ms; rank 0 keeps the jitter cap, and outside a run no rank is
-    // consulted at all - the no-run behaviour is byte for byte the jitter band.
+    // for the last 450 ms; rank 0 kicks at once, as does every bot outside a run.
     int64 InterruptWindowMs(Unit* bot, uint8& rank, bool& scheduled)
     {
-        int64 maxRemainingMs = BOT_INTERRUPT_MAX_REMAINING_MS
-            + int64((uint64(bot->GetGUID().GetCounter()) * 2654435761ull) % BOT_INTERRUPT_JITTER_SPAN_MS);
+        int64 maxRemainingMs = std::numeric_limits<int32>::max();
 
         rank = BOT_INTERRUPT_NO_RANK;
         scheduled = false;
@@ -260,14 +256,14 @@ namespace BotRotationDetail
                     maxRemainingMs = BOT_INTERRUPT_RANK1_WINDOW_MS;
                 else if (rank >= 2)
                     maxRemainingMs = BOT_INTERRUPT_RANK2_WINDOW_MS;
-                // rank 0: the shipped per-bot jitter cap stays.
+                // Rank 0 kicks at once.
             }
         }
         return maxRemainingMs;
     }
 
     // The victim's current cast an interrupt could stop, already inside the band's
-    // `[BOT_INTERRUPT_MIN_REMAINING_MS, maxRemainingMs]` remaining-time test. This is the
+    // `[InterruptLeastMs(), maxRemainingMs]` remaining-time test. This is the
     // same test the interrupt effect itself performs (Spell::EffectInterruptCast): a spell
     // in the CHANNELING state, or one still PREPARING with a cast time, that its own
     // attributes allow interrupting. \a remainingMs receives the cast's remaining time; the
@@ -285,7 +281,7 @@ namespace BotRotationDetail
                 && spell->m_spellInfo->CanBeInterrupted(bot, victim))
             {
                 int64 const remaining = int64(spell->GetRemainingCastTime());
-                if (remaining < BOT_INTERRUPT_MIN_REMAINING_MS || remaining > maxRemainingMs)
+                if (remaining < InterruptLeastMs() || remaining > maxRemainingMs)
                     continue;
                 remainingMs = remaining;
                 return spell;
@@ -4902,7 +4898,7 @@ bool BotRotationMgr::ProgramHasInterruptRule(BotRotationDsl::Program const& prog
         // The native strategy writes its kick as `-> cast 6552 victim`
         // with `interruptible_caster` in the *condition*, not the action's target. The rank
         // source has to count it too, or a native-strategy party is never ranked and every
-        // native bot falls back to the plan-less jitter cap.
+        // native bot kicks at once.
         if (rule.Guard && ExprReferencesGate(*rule.Guard, BotRotationDsl::G_InterruptibleCaster))
             return true;
     }
@@ -5244,7 +5240,7 @@ void BotRotationMgr::RefreshInterruptRanks(Player* bot)
 
     // The schedule is a property of a driven run, and only ever a PvE one: a
     // battleground is never the family's `pve_order`, so its members keep the
-    // jitter cap.
+    // window.
     bool const inRun = !bot->InBattleground() && sBotDungeonMgr->IsDrivingRun(bot);
 
     // Every member of a party ticks in the same map update: the first member's refresh of a world tick writes the

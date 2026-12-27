@@ -19,6 +19,7 @@
 #define TRINITYCORE_BOT_POSITION_PLANNER_H
 
 #include "BotOrderBoard.h"
+#include "BotTurn.h"
 #include "Define.h"
 #include "ObjectGuid.h"
 #include <functional>
@@ -255,7 +256,7 @@ namespace BotPositionPlan
         float DropToleranceYd = 1.0f;   // the same for a spot chosen with the cast's other bearers: they lie as close as the area allows
         float SpreadCentreWeight = 0.35f;   // a spread spot's score: its walk and this per yard from the boss
         float SpreadMaxCentreYd = 38.0f;    // the outer ring round the boss
-        uint32 SpreadReactionMs = 1500; // kept off the aura's time left when sizing the walk a spot may need (path and turns)
+        uint32 SpreadReactionMs = BotTurn::LengthMs(); // until a walk begins: kept off the aura's time left when sizing the walk a spot may need
         uint32 SpreadOutcomeMs = 500;   // the outcome is read this long after the aura's expiry (its area lands then)
         uint32 SpreadLateMs = 1500;     // no spread is given again once the aura ends within this
         uint32 StackMax = 0;            // the members a stack orders besides its bearer (0: every one that reaches it)

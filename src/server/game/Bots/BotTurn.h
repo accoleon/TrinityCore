@@ -19,6 +19,7 @@
 #define TRINITY_BOTTURN_H
 
 #include "Define.h"
+#include <atomic>
 
 /// What decides whether a dungeon bot runs its layers in a map update (Bot.AI.IntervalMs, BotAI::WaitsForTurn).
 struct BotTurn
@@ -31,12 +32,21 @@ struct BotTurn
     bool OnGcd = false;
     bool Alive = false;
 
+    /// One turn: what passes at most between a change on the server and a dungeon bot's answer to it, whose walk begins in the same map update.
+    /// Set from Bot.AI.IntervalMs and the map update's own interval as the configuration loads (`BotConfig`).
+    static uint32 LengthMs() { return _lengthMs.load(std::memory_order_relaxed); }
+    static float LengthSec() { return float(LengthMs()) / 1000.0f; }
+    static void SetLength(uint32 ms) { _lengthMs.store(ms, std::memory_order_relaxed); }
+
     /// Whether the layers run at \a now, \a last being their last run.
     static constexpr bool Due(BotTurn const& last, BotTurn const& now)
     {
         return now.Slot != last.Slot || now.Wakes != last.Wakes || now.Alive != last.Alive || now.Casting != last.Casting
             || (last.OnGcd && !now.OnGcd) || (now.NextActionMs > last.Ms && now.NextActionMs <= now.Ms);
     }
+
+private:
+    inline static std::atomic<uint32> _lengthMs = 25;
 };
 
 #endif

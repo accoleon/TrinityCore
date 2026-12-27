@@ -99,9 +99,8 @@ namespace
 {
 
     // Whether the victim is in the middle of a cast an interrupt could stop, banded in time on top of that test: a cast with less than
-    // `BOT_INTERRUPT_MIN_REMAINING_MS` left is let finish (the kick would land after it) and
-    // one with more than the per-bot cap left is left alone (a human reads the cast bar
-    // first), so a group's kicks stagger across the cast. The rank
+    // one turn (`InterruptLeastMs`) left is let finish (the kick would land after it) and
+    // one with more than the rank's window left is another member's. The rank
     // schedule on top (see `InterruptWindowMs`) and then the **kick claim**: a cast another
     // bot has already committed its kick to is not this bot's to interrupt, so the whole
     // group never wastes a second kick on one cast.
@@ -126,7 +125,11 @@ namespace
     constexpr uint32 BOT_KICK_CASTER_FORGET_MS = 20000;
     /// The creatures' next update after a stop takes hold: the cast it covers is over by then.
     constexpr uint32 STOP_HOLD_SLACK_MS = 200;
-    constexpr int64 BOT_KICK_STEP_IN_MIN_LEFT_MS = BOT_INTERRUPT_MIN_REMAINING_MS;   // arrive with this much of the cast left
+    /// From the press of \a kick to its effect on \a caster: an interrupt that is a missile flies there.
+    int64 KickFlightMs(SpellInfo const* kick, Unit const* presser, Unit const* caster)
+    {
+        return kick->Speed > 0.0f && !kick->HasAttribute(SPELL_ATTR9_MISSILE_SPEED_IS_DELAY_IN_SEC) ? int64(presser->GetDistance(caster) / kick->Speed * 1000.0f) : 0;
+    }
     constexpr float BOT_KICK_AFFIX_STEP_IN_YD = 25.0f;                               // a melee kicker walks this far to a keystone affix caster
     // A tank steps in only this far: a step beside it moves the pack it holds by no more than its own melee reach (the
     // reference Brewmaster kicks the Earthwhisper Tender that closes on it, and drags no pack across the room for a kick).
@@ -383,7 +386,7 @@ namespace BotRotationDetail
         }
         float const speed = std::max(1.0f, bot->GetSpeed(MOVE_RUN));
         int64 const travelMs = int64(walkYd / speed * 1000.0f);
-        if (remainingMs - travelMs < BOT_KICK_STEP_IN_MIN_LEFT_MS)
+        if (remainingMs - travelMs < InterruptLeastMs())
         {
             why = Trinity::StringFormat("too_late_to_arrive(travel {} ms of {})", travelMs, remainingMs);
             return KICK_NONE;
@@ -400,9 +403,9 @@ namespace
     BotKickPlan::Config KickPlanConfig()
     {
         BotKickPlan::Config config;
-        config.MinRemainingMs = uint32(BOT_INTERRUPT_MIN_REMAINING_MS);
+        config.MinRemainingMs = uint32(InterruptLeastMs());
         config.MissGraceMs = BOT_INTERRUPT_CLAIM_MISS_GRACE_MS;
-        config.StepInMinLeftMs = uint32(BOT_KICK_STEP_IN_MIN_LEFT_MS);
+        config.StepInMinLeftMs = uint32(InterruptLeastMs());
         return config;
     }
 
@@ -467,17 +470,6 @@ int32 BotRotationMgr::GraveCastDueMs(Player* bot, ObjectGuid caster) const
     if (itr == kickBoard->CasterCosts.end() || !itr->second.Grave || GetMSTimeDiffToNow(itr->second.ReadMs) > BOT_KICK_CASTER_READ_MS)
         return -1;
     return int32(std::max<int64>(0, BotKickPlan::Diff(itr->second.GraveStartMs, getMSTime())));
-}
-
-uint32 BotRotationMgr::KickOrderAgeMs(Player* bot, Unit const* caster) const
-{
-    BotBoardRef<BotKickBoard> const kickBoard = KickBoardOf(bot);
-    uint32 age = 0;
-    if (kickBoard.Controlled())
-        for (BotKickPlan::Order const& order : kickBoard.Controller()->KickLane().Orders())
-            if (order.Bot == bot->GetGUID() && order.Target == caster->GetGUID() && order.State == BotKickPlan::OrderState::Accepted)
-                age = std::max(age, GetMSTimeDiffToNow(order.IssuedMs) + 1);
-    return age;
 }
 
 bool BotRotationMgr::InterruptsShort(Player* bot) const
@@ -807,7 +799,7 @@ void BotRotationMgr::PartyKickPass(Player* bot, BotTimeline::ListPtr const& list
         if (!cast || cast->m_castId.IsEmpty())
             continue;
         int64 const remaining = int64(cast->GetRemainingCastTime());
-        if (remaining < BOT_INTERRUPT_MIN_REMAINING_MS)
+        if (remaining < InterruptLeastMs())
             continue;
 
         // An existing claim on this cast instance stays unless an assigned holder can no longer kick.
@@ -884,7 +876,7 @@ void BotRotationMgr::PartyKickPass(Player* bot, BotTimeline::ListPtr const& list
                     continue;
                 int64 const dueMs = int64(higher.Entry->DueMs) - int64(age);
                 int64 const endMs = dueMs + int64(higher.Entry->LandMs);
-                if (endMs <= BOT_INTERRUPT_MIN_REMAINING_MS || endMs - BOT_INTERRUPT_MIN_REMAINING_MS >= cooldownMs)
+                if (endMs <= InterruptLeastMs() || endMs - InterruptLeastMs() >= cooldownMs)
                     continue;   // already over, or this kick is back before it can still be interrupted
                 Unit* const higherCaster = ObjectAccessor::GetUnit(*bot, higher.Entry->Caster);
                 if (!higherCaster || !higherCaster->IsAlive())
@@ -1086,7 +1078,7 @@ namespace
             return Reason::Silenced;
         if (own && bot->HasUnitFlag(UNIT_FLAG_PACIFIED) && (kick->PreventionType & SPELL_PREVENTION_TYPE_PACIFY))
             return Reason::Pacified;
-        int64 const windowLeft = BotKickPlan::Diff(endMs - uint32(BOT_INTERRUPT_MIN_REMAINING_MS), nowMs);
+        int64 const windowLeft = BotKickPlan::Diff(endMs - uint32(InterruptLeastMs()), nowMs);
         if (windowLeft < 0)
             return Reason::Deadline;
         if (windowLeft < int64(cooldownLeft))
@@ -1102,6 +1094,8 @@ namespace
         Unit* const caster = ObjectAccessor::GetUnit(*bot, casterGuid);
         if (!caster)
             return Reason::Unknown;
+        if (windowLeft < KickFlightMs(kick, presser, caster))
+            return Reason::Deadline;
         if (EvaluateKicker(bot, kick, caster, BotKickPlan::Diff(endMs, nowMs), why, cost, castCost) == KICK_NONE)
         {
             // A kicker a few yards out of its reach (thrown back, stepping out of a hazard) keeps the order while the cast

@@ -943,8 +943,6 @@ public:
     Unit* ThickOfPack(Player* bot, float radius, float range, int64& here, int64& there) const;
     /// The enemy cast \a bot is assigned to kick and has not kicked yet, or null.
     Unit* AssignedKickCaster(Player* bot) const;
-    /// How long ago the controller gave \a bot its kick order on \a caster, in ms (0: no accepted order).
-    uint32 KickOrderAgeMs(Player* bot, Unit const* caster) const;
     /// What the dearest cast \a caster makes now or is expected to make costs the party of \a bot (`BotKickPlan::CastCost`); 0: none is known.
     float CasterCost(Player* bot, ObjectGuid caster) const;
     /// Ms until the next grave damage cast of \a caster begins, 0 while one runs or is overdue; -1: none is expected.

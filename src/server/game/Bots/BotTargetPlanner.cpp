@@ -642,11 +642,11 @@ namespace BotTargetPlan
             }
             for (Enemy const* add : walking)
             {
-                float const seconds = std::max(add->EtaSec - config.ReactionSec, config.MinSec);
+                float const seconds = std::max(add->EtaSec - BotTurn::LengthSec(), config.MinSec);
                 float const need = float(add->Health) / seconds * config.Margin;
                 // Candidates: the dealers on it now, then ranged that reach it from their spot (nearest first), then the
                 // nearest others.
-                struct Candidate { Dealer const* D; int Tier; float Yd; };
+                struct Candidate { Dealer const* D; int Tier; float Yd; float WalkSec; };
                 std::vector<Candidate> candidates;
                 for (Dealer const* dealer : free)
                 {
@@ -658,7 +658,7 @@ namespace BotTargetPlan
                     Order const* const open = lane.OpenOrderOf(dealer->Bot);
                     int const tier = open && open->Target == add->Guid && open->Pick.Role == TargetRole::Add ? 0
                         : dealer->Ranged && reach->FromSpot ? 1 : 2;
-                    candidates.push_back({ dealer, tier, reach->DistanceYd });
+                    candidates.push_back({ dealer, tier, reach->DistanceYd, reach->WalkToStrikeYd() / config.RunYdPerSec });
                 }
                 std::sort(candidates.begin(), candidates.end(), [](Candidate const& a, Candidate const& b)
                 {
@@ -671,7 +671,8 @@ namespace BotTargetPlan
                     if (share >= maxPerAdd || (share > 0 && sum >= need))
                         break;
                     taken.insert(candidate.D->Bot);
-                    sum += rateOf(*candidate.D);
+                    // It strikes for what its walk leaves of the time.
+                    sum += rateOf(*candidate.D) * std::max(seconds - candidate.WalkSec, 0.0f) / seconds;
                     give(*candidate.D, *add, TargetRole::Add, ++share, uint32(need), add->EtaSec);
                 }
             }

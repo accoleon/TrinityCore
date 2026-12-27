@@ -19,6 +19,7 @@
 #define TRINITYCORE_BOT_KICK_PLANNER_H
 
 #include "BotOrderBoard.h"
+#include "BotTurn.h"
 #include "Define.h"
 #include "ObjectGuid.h"
 #include <map>
@@ -116,20 +117,20 @@ namespace BotKickPlan
 
     struct Config
     {
-        uint32 MinRemainingMs = 350;    // a kick with less of the cast left lands after it
-        uint32 ReadyMarginMs = 300;     // an interrupt on cooldown is back this long before the cast's last window (the kicker's ticks)
+        uint32 MinRemainingMs = BotTurn::LengthMs(); // a kick with less of the cast left comes after it
+        uint32 ReadyMarginMs = BotTurn::LengthMs();     // an interrupt on cooldown is back this long before the cast's last window (the kicker's turn)
         uint32 MissGraceMs = 150;       // a fired kick's cast still running this long after it: missed
         uint32 AckTimeoutMs = 400;      // an order not acknowledged within this (two bot ticks): refused{unknown}
-        uint32 StepInMinLeftMs = 350;   // a step-in kicker arrives with at least this much of the cast left
-        uint32 StepInStartMs = 200;     // and is ordered with this much more: its bot reads the order and gets going
+        uint32 StepInMinLeftMs = BotTurn::LengthMs();   // a step-in kicker arrives with at least this much of the cast left
+        uint32 StepInStartMs = BotTurn::LengthMs(); // and is ordered with this much more: its walk begins with its turn
         uint32 PlannedWaitMs = 1500;    // a planned kicker out of reach is waited for until this long before the cast's last window
         uint32 PredictSlackMs = 2000;   // a predicted cast that has not started this long after its due time: not cast
         uint32 PredictLeadMs = 800;     // a SmartAI timer's cast is ordered this long before its due time (plus a step-in's walk)
         uint32 PredictHoldMs = 8000;    // a predicted order follows its cast's moving due time for this long after its issue
         uint32 KeepMs = 15000;          // a closed record stays this long (reassignment history, the veto)
         uint32 StallMs = 1000;           // an unfired order in reach with its interrupt ready and less than this left: its bot does not kick,
-        uint32 StallAgeMs = 500;        // unless the order is younger than this: its bot is still reading the cast
-        uint32 FreshMs = 450;           // what a fresh order needs of the cast: the bot's reaction, its tick and the last window
+        uint32 StallAgeMs = 2 * BotTurn::LengthMs(); // unless the order is younger than this: its bot has not had its turn yet
+        uint32 FreshMs = 2 * BotTurn::LengthMs(); // what a fresh order needs of the cast: the turn that reads it and the last window
         uint8 MaxHandOvers = 3;         // a cast's order changes hands this often while its kicker cannot kick
         uint32 HealerHandOverMs = 1400; // the healer takes over a damage cast only with less than this left
         uint8 HealerMaxDanger = 3;      // the healer is asked only for casts of this danger or worse (heal, control, deadly)

@@ -20,6 +20,7 @@
 #include "BotSoakOrders.h"
 #include "BotResourcePlanner.h"
 #include "BotSoakPlanner.h"
+#include "BotTurn.h"
 #include "BotWayOrders.h"
 
 namespace
@@ -69,19 +70,16 @@ namespace
     std::unordered_map<ObjectGuid, uint32> g_spreadArrival;
     // The soakers are the members nearest the circle, every role but the tanks', up to the rule's count, that reach it
     // before the cast lands: a damage dealer within the circle's radius plus the run it makes in the cast time left (less
-    // BOT_SOAK_REACTION_MS to turn and start), and never less than BOT_SOAK_MAX_WALK_YD; a healer within
+    // one turn), and never less than BOT_SOAK_MAX_WALK_YD; a healer within
     // BOT_SOAK_MAX_WALK_YD, as it is not walked across the room and back for it. While fewer than BOT_SOAK_MIN_SOAKERS
     // stand that near, the nearest damage dealers beyond it fill the circle up to that many: fewer leave each soaker a
     // share it does not survive.
     constexpr float BOT_SOAK_MAX_WALK_YD = 30.0f;
     constexpr std::size_t BOT_SOAK_MIN_SOAKERS = 8;
-    constexpr int32 BOT_SOAK_REACTION_MS = 1500;
-    // The executor's own reach check leaves this to turn and start: the planner already chose a member that reaches.
-    constexpr int64 BOT_SOAK_ORDER_REACTION_MS = 500;
 
     void TrimSoakers(std::vector<std::pair<float, Player*>>& candidates, std::size_t soakers, int32 remainingMs, float radius)
     {
-        float const runSeconds = float(std::max(remainingMs - BOT_SOAK_REACTION_MS, 0)) / 1000.0f;
+        float const runSeconds = float(std::max(remainingMs - int32(BotTurn::LengthMs()), 0)) / 1000.0f;
         auto const reaches = [&](std::pair<float, Player*> const& candidate)
         {
             if (candidate.first <= BOT_SOAK_MAX_WALK_YD)
@@ -364,8 +362,6 @@ bool BotAI::EncounterUnitOffBossFloor(Unit* target)
 
 Unit* BotAI::EncounterSpreadPick()
 {
-    // The time an add is given to die before it reaches the boss's home: the dealers turn, walk and cast first.
-    constexpr float SpreadReactionSeconds = 3.0f;
     // The least time an add is sized for (one already at the home still gets a bounded share, not the whole raid).
     constexpr float SpreadMinSeconds = 4.0f;
     // A dealer's share of the boss's damage rate counts this much against an add (the add's own armour and
@@ -602,7 +598,7 @@ Unit* BotAI::EncounterSpreadPick()
     {
         float const speed = add->GetSpeed(add->IsWalking() ? MOVE_WALK : MOVE_RUN);
         return !add->movespline->Finalized() && speed > 0.0f
-            ? std::max(SpreadMinSeconds, distance / speed - SpreadReactionSeconds) : 30.0f;
+            ? std::max(SpreadMinSeconds, distance / speed - BotTurn::LengthSec()) : 30.0f;
     };
 
     // A melee or hunter dealer: each add in turn, the first expected at the home first, takes the ones it needs to take
@@ -1647,7 +1643,7 @@ Optional<bool> BotAI::ExecuteSoakOrder()
             refusal = me->GetSpellHistory()->IsReady(shell) ? BotOrder::Reason::Deadline : BotOrder::Reason::Cooldown;
         else if (!inside)
         {
-            float const runSeconds = float(std::max<int64>(BotOrder::Diff(mine->LandMs, now) - BOT_SOAK_ORDER_REACTION_MS, 0)) / 1000.0f;
+            float const runSeconds = float(std::max<int64>(BotOrder::Diff(mine->LandMs, now) - int64(BotTurn::LengthMs()), 0)) / 1000.0f;
             if (me->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING | UNIT_STATE_ROOT))
                 refusal = BotOrder::Reason::Stunned;
             else if (distance > mine->Radius + me->GetSpeed(MOVE_RUN) * runSeconds)
@@ -1812,7 +1808,7 @@ Optional<bool> BotAI::ExecuteSoakOrder()
     // still covers the walk. The area of a circle for the whole party is there while what it keeps off already hits everyone
     // outside, and its time left is its end: no wait there.
     float const walkMs = std::max(distance - mine->Radius, 0.0f) / std::max(me->GetSpeed(MOVE_RUN), 1.0f) * 1000.0f;
-    int64 const spareMs = BotOrder::Diff(mine->LandMs, now) - BOT_SOAK_ORDER_REACTION_MS;
+    int64 const spareMs = BotOrder::Diff(mine->LandMs, now) - int64(BotTurn::LengthMs());
     // With hardly more time than the walk takes, it goes straight in.
     bool const late = !inside && float(spareMs) <= walkMs + 1000.0f;
     bool const hitOutside = !inside && centre->IsAreaTrigger() && BotSoakOrders::IsWholePartyCircle(me, mine->Spell);

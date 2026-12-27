@@ -20,6 +20,7 @@
 
 #include "BotOrderBoard.h"
 #include "BotStrikeOrder.h"
+#include "BotTurn.h"
 #include "Define.h"
 #include "ObjectGuid.h"
 #include <algorithm>
@@ -139,10 +140,9 @@ namespace BotTargetPlan
 
     /// The seconds a member \a atYd from the centre of a strike \a strikeYd wide needs from the moment it is free until it stands outside: 0 for one
     /// outside, or a strike with no area.
-    constexpr float LEAVE_REACT_SEC = 1.0f;
-    constexpr float LeaveStrikeSec(float strikeYd, float atYd, float speed)
+    inline float LeaveStrikeSec(float strikeYd, float atYd, float speed)
     {
-        return strikeYd <= atYd ? 0.0f : LEAVE_REACT_SEC + (strikeYd - atYd) / std::max(speed, 1.0f);
+        return strikeYd <= atYd ? 0.0f : BotTurn::LengthSec() + (strikeYd - atYd) / std::max(speed, 1.0f);
     }
 
     /// One enemy a dealer reaches, and how.
@@ -236,7 +236,6 @@ namespace BotTargetPlan
         uint32 RetryHoldMs = 4000;      // a dealer that refused a target is not ordered to it again this long
         uint32 NoHitMs = 6000;          // Trash: an accepted order without a hit ends after this and its walk, while the dealer deals damage
         uint32 NoHitHoldMs = 12000;     // and the dealer is not ordered to that enemy again this long
-        float ReactionSec = 2.0f;       // the time a dealer needs to turn, walk and cast at a new add
         float MinSec = 4.0f;            // the least time an add is sized for
         float Margin = 1.0f;            // the add's need counts this much over its health a second
         uint32 MaxPerAdd = 5;

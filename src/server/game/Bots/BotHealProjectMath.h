@@ -18,6 +18,7 @@
 #ifndef TRINITYCORE_BOT_HEAL_PROJECT_MATH_H
 #define TRINITYCORE_BOT_HEAL_PROJECT_MATH_H
 
+#include "BotTurn.h"
 #include "Define.h"
 #include <cmath>
 #include <algorithm>
@@ -185,8 +186,7 @@ namespace BotHealProjectMath
         return std::min(maxHealth, health + healPerSec * float(inMs) / 1000.0f) - std::max(0.0f, damage - absorb) + HealBetweenHits(maxHealth, hitsMs, 0.0f);
     }
 
-    /// The time a member needs before it walks out of a cast, and how far past the edge it goes.
-    constexpr uint32 LEAVE_REACTION_MS = 500;
+    /// How far past the edge of a cast a member that leaves it goes.
     constexpr float LEAVE_CLEAR_YD = 1.0f;
 
     /// The milliseconds a unit running \a speed yards a second needs to stand out of a cone \a coneRad wide and \a radius long from
@@ -197,7 +197,7 @@ namespace BotHealProjectMath
             return 0;
         float const toEdge = coneRad / 2.0f - std::fabs(std::remainder(offRad, 6.28318531f));
         float const side = toEdge >= 1.57079633f ? distance : distance * std::sin(toEdge);
-        return LEAVE_REACTION_MS + uint32((std::min(side, radius - distance) + LEAVE_CLEAR_YD) / speed * 1000.0f);
+        return BotTurn::LengthMs() + uint32((std::min(side, radius - distance) + LEAVE_CLEAR_YD) / speed * 1000.0f);
     }
 
     /// The same for a circle \a radius wide, \a distance from its centre: straight out.
@@ -251,7 +251,7 @@ namespace BotHealProjectMath
 
     inline uint32 CircleLeaveMs(float distance, float radius, float speed)
     {
-        return distance > radius || speed <= 0.0f ? 0 : LEAVE_REACTION_MS + uint32((radius - distance + LEAVE_CLEAR_YD) / speed * 1000.0f);
+        return distance > radius || speed <= 0.0f ? 0 : BotTurn::LengthMs() + uint32((radius - distance + LEAVE_CLEAR_YD) / speed * 1000.0f);
     }
 
     /// What a swing due in \a ms takes of the average one of a stream whose average counts the avoided ones (\a landedShare of them land): a

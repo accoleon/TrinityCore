@@ -18,6 +18,7 @@
 #include "BotAIInternal.h"
 #include "BotPlaceOrders.h"
 #include "BotEncounterCover.h"
+#include "BotTurn.h"
 
 namespace
 {
@@ -487,8 +488,6 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
     constexpr float CARRIED_DROP_CLEARANCE = 1.0f;
     // A drop this far from the target its creature later charges leaves room to block it: past that the shorter walk wins.
     constexpr float CARRIED_CHARGE_AWAY_YD = 22.0f;
-    // Kept off the aura's remaining time when sizing how far the bot can still walk (tick and path start).
-    constexpr int32 CARRIED_REACTION_MS = 400;
     // Inside the healer's reach by this much.
     constexpr float CARRIED_HEAL_RANGE_MARGIN = 3.0f;
     constexpr float CARRIED_MEMBER_RANGE = 60.0f;
@@ -648,7 +647,7 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
     }
 
     float const speed = me->GetSpeed(MOVE_RUN);
-    query.MaxTravel = std::max(1.0f, speed * float(std::max(carried.RemainingMs - CARRIED_REACTION_MS, 0)) / 1000.0f);
+    query.MaxTravel = std::max(1.0f, speed * float(std::max(carried.RemainingMs - int32(BotTurn::LengthMs()), 0)) / 1000.0f);
 
     // An encounter's carried aura drops far from its no-go disk (the well whose raid stands round it), on the raid's side
     // of it and clear of the ranged stand's centre, inside a healer's reach so the dispel can land there.

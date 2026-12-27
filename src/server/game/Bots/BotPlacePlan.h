@@ -19,6 +19,7 @@
 #define TRINITYCORE_BOT_PLACE_PLAN_H
 
 #include "BotHazardMgr.h"
+#include "BotTurn.h"
 #include "Define.h"
 #include "ObjectGuid.h"
 #include <functional>
@@ -177,7 +178,7 @@ namespace BotPlacePlan
         float ClearYd = BotHazard::COMBAT_SPOT_CLEARANCE;           // a place lies this far off every danger
         float CloseClearYd = BotHazard::CLOSE_SPOT_CLEARANCE;       // the same for a melee member beside lasting ground
         float CarriedClearYd = 2.0f;    // a bearer's place lies its circle and this from every other member
-        float ReactSec = 0.2f;          // lost before a walk begins
+        float ReactSec = BotTurn::LengthSec();     // until a walk begins
         float HealSlackYd = 18.0f;      // no cost of a place this near the healer
         float MeleeSlackYd = 10.0f;     // the same from the tank, for a melee member
         float RangedSlackYd = 24.0f;    // and for a ranged member and the healer

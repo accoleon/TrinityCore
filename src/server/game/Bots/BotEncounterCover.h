@@ -19,6 +19,7 @@
 #define TRINITYCORE_BOT_ENCOUNTER_COVER_H
 
 #include "BotTankAt.h"
+#include "BotTurn.h"
 #include "Define.h"
 #include <algorithm>
 #include <cmath>
@@ -191,11 +192,10 @@ namespace BotEncounter
     /// Until the boss is at its place and the tank where it holds it.
     inline float CoverLeadSec(CoverLead const& lead)
     {
-        constexpr float ReactionSec = 0.3f;
         float const tankSpeed = std::max(lead.TankSpeed, 1.0f);
         // The boss follows once the tank has left its reach: as far as the tank steps in again.
         float const bossSec = std::max(lead.BossWaitSec, lead.StepInYd / tankSpeed) + lead.BossYd / std::max(lead.BossSpeed, 1.0f);
-        return ReactionSec + std::max(bossSec, lead.TankYd / tankSpeed) + std::max(lead.StepInYd, lead.TurnYd) / tankSpeed;
+        return BotTurn::LengthSec() + std::max(bossSec, lead.TankYd / tankSpeed) + std::max(lead.StepInYd, lead.TurnYd) / tankSpeed;
     }
 
     /// Whether the tank leads its boss to the guide's place now, \a walks when it did a moment ago. The walk begins with the boss well off

@@ -303,9 +303,9 @@ TEST_CASE("Timeline: the walk out of a cone goes square to its nearer edge or pa
     using BotHealProjectMath::ConeLeaveMs;
     float const cone = 2.0943951f;
     // On the middle line 14 yd out: 12.1 yd to the edge and one past it, at 7 yd a second.
-    CHECK(ConeLeaveMs(cone, 0.0f, 14.0f, 40.0f, 7.0f) == Catch::Approx(2375.0).margin(5.0));
+    CHECK(ConeLeaveMs(cone, 0.0f, 14.0f, 40.0f, 7.0f) == Catch::Approx(1874.0 + BotTurn::LengthMs()).margin(5.0));
     CHECK(ConeLeaveMs(cone, 0.9f, 14.0f, 40.0f, 7.0f) < 1000);
-    CHECK(ConeLeaveMs(cone, 0.0f, 38.0f, 40.0f, 7.0f) == Catch::Approx(928.0).margin(5.0));
+    CHECK(ConeLeaveMs(cone, 0.0f, 38.0f, 40.0f, 7.0f) == Catch::Approx(428.0 + BotTurn::LengthMs()).margin(5.0));
     CHECK(ConeLeaveMs(cone, 1.2f, 14.0f, 40.0f, 7.0f) == 0);
     CHECK(ConeLeaveMs(cone, 0.0f, 41.0f, 40.0f, 7.0f) == 0);
 }
@@ -370,8 +370,8 @@ TEST_CASE("Timeline driver: a boss's spell is a boss ability even when it is not
 
 TEST_CASE("BotHealProjectMath: the time to leave an announced impact", "[BotTimeline]")
 {
-    // 7.5 yd wide, 3 yd from its centre at 7 yd a second: half a second to react and 5.5 yd.
-    CHECK(BotHealProjectMath::CircleLeaveMs(3.0f, 7.5f, 7.0f) == Catch::Approx(1285.0).margin(2.0));
+    // 7.5 yd wide, 3 yd from its centre at 7 yd a second: one turn and 5.5 yd.
+    CHECK(BotHealProjectMath::CircleLeaveMs(3.0f, 7.5f, 7.0f) == Catch::Approx(785.0 + BotTurn::LengthMs()).margin(2.0));
     CHECK(BotHealProjectMath::CircleLeaveMs(8.0f, 7.5f, 7.0f) == 0);
     CHECK(BotHealProjectMath::CircleLeaveMs(3.0f, 7.5f, 0.0f) == 0);
 }

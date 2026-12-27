@@ -18,6 +18,7 @@
 #ifndef TRINITYCORE_BOT_ROOT_BREAK_H
 #define TRINITYCORE_BOT_ROOT_BREAK_H
 
+#include "BotTurn.h"
 #include "Define.h"
 #include "SharedDefines.h"
 #include <algorithm>
@@ -28,16 +29,16 @@
 /// in time, so the spell waits until the walk out of the strike has to begin.
 namespace BotRootBreak
 {
-    /// The cast's own delay: the rotation's next step and the end of a running global cooldown.
-    constexpr uint32 REACTION_MS = 600;
-    /// A strike this near lands before the member has taken a step.
-    constexpr int32 TOO_LATE_MS = 300;
+    /// A member that is free to cast has to end its root in this turn when the global cooldown of one more cast would take the freeing spell past its
+    /// last moment.
+    constexpr uint32 GLOBAL_COOLDOWN_MS = 1500;
+    inline uint32 LastStepMs() { return BotTurn::LengthMs() + GLOBAL_COOLDOWN_MS; }
 
     /// Whether the root has to end now for the walk to beat the strike. \a strikeInMs is -1 with no strike coming at the member's
     /// spot, \a walkMs the time its walk to the strike's edge takes, \a rootLeftMs what is left of the root (-1: it has no end).
     inline bool Due(bool held, int32 strikeInMs, uint32 walkMs, int32 rootLeftMs)
     {
-        if (!held || strikeInMs < TOO_LATE_MS || strikeInMs > int32(walkMs + REACTION_MS))
+        if (!held || strikeInMs < int32(BotTurn::LengthMs()) || strikeInMs > int32(walkMs + LastStepMs()))
             return false;
         return rootLeftMs < 0 || rootLeftMs + int32(walkMs) > strikeInMs;
     }
@@ -49,25 +50,23 @@ namespace BotRootBreak
     inline bool DueForShelter(bool here, uint32 untilHazardMs, uint32 walkMs, int32 rootLeftMs)
     {
         if (here)
-            return rootLeftMs < 0 || rootLeftMs > int32(HELPER_MS + REACTION_MS);
+            return rootLeftMs < 0 || rootLeftMs > int32(HELPER_MS + BotTurn::LengthMs());
         return Due(true, int32(untilHazardMs), walkMs + HELPER_MS, rootLeftMs);
     }
 
-    /// A freed member needs about this long to step out of the jailer's strike.
-    constexpr int32 LEAVE_MS = 2000;
     /// Whether the helper finishes its heal, \a castLeftMs before its end, ahead of the cast that ends the prison: not when the prisoner stands in
-    /// the strike and that lands, in \a strikeMs (-1: none is coming), before it could walk out after the heal. A strike too near to leave
+    /// the strike and that lands, in \a strikeMs (-1: none is coming), before it could walk out after the heal, which takes it \a leaveMs. A strike too near to leave
     /// changes nothing.
-    constexpr bool FinishesHeal(int32 castLeftMs, bool inStrike, int32 strikeMs)
+    inline bool FinishesHeal(int32 castLeftMs, bool inStrike, int32 strikeMs, uint32 leaveMs)
     {
-        return !inStrike || strikeMs < int32(REACTION_MS) || strikeMs >= castLeftMs + LEAVE_MS;
+        return !inStrike || strikeMs < int32(leaveMs + BotTurn::LengthMs()) || strikeMs >= castLeftMs + int32(leaveMs + BotTurn::LengthMs());
     }
 
     /// Whether the helper's ordered dispel of an aura that kills its bearer takes the global cooldown before the cast that ends the prison: not
     /// when the prisoner stands in the strike and would no longer walk out of it after the dispel's global cooldown.
-    constexpr bool DispelFirst(uint32 gcdMs, bool inStrike, int32 strikeMs)
+    inline bool DispelFirst(uint32 gcdMs, bool inStrike, int32 strikeMs, uint32 leaveMs)
     {
-        return FinishesHeal(int32(gcdMs), inStrike, strikeMs);
+        return FinishesHeal(int32(gcdMs), inStrike, strikeMs, leaveMs);
     }
 
     // ---- The answer to prisons that hold members: who is freed by which cast ----------------------------------------------------
@@ -110,6 +109,7 @@ namespace BotRootBreak
         bool Melee = false;
         float HealthPct = 100.0f;
         float PrisonPct = 100.0f;   // what is left of the prison's health
+        uint32 LeaveMs = 0;         // InStrike: its walk out of the strike
     };
 
     /// A member a spell for others does not reach from where its caster stands, and the caster's walk to where it does.
@@ -157,11 +157,11 @@ namespace BotRootBreak
     constexpr uint32 DEALERS_BREAK = 2;
     /// The strike is this near when a member spends what saves its life on it.
     constexpr int32 LIFE_MS = 4500;
-    /// The last moment a cast still brings its member out of the jailer's strike: the cast and the walk.
-    constexpr int32 LAST_CAST_MS = LEAVE_MS + int32(REACTION_MS);
-    /// An immunity waits until one step of the rotation before that: until then the party breaks most of the prisons, and what it did not break by then
+    /// The last moment a cast still brings \a member out of the jailer's strike: the cast and the walk.
+    inline int32 LastCastMs(Prisoner const& member) { return int32(member.LeaveMs + BotTurn::LengthMs()); }
+    /// An immunity waits for the member's last step before that: until then the party breaks most of the prisons, and what it did not break by then
     /// holds its member as the strike lands.
-    constexpr int32 IMMUNITY_MS = LAST_CAST_MS + int32(REACTION_MS);
+    inline int32 ImmunityMs(Prisoner const& member) { return int32(member.LeaveMs + LastStepMs()); }
     /// A cast that is away this long misses the prisons that come meanwhile: it waits for a strike its caster would not leave otherwise.
     constexpr uint32 LONG_RECOVERY_MS = 45000;
     /// The longest walk to a prisoner outside its shelter that no strike threatens.
@@ -187,12 +187,12 @@ namespace BotRootBreak
 
     /// Whether the caster of a freeing spell walks \a walkMs to \a member, which the spell does not reach: the member is freed in time to leave the jailer's strike,
     /// or stands outside its shelter and the way is short.
-    constexpr bool WalksTo(Prisoner const& member, uint32 walkMs, int32 strikeMs)
+    inline bool WalksTo(Prisoner const& member, uint32 walkMs, int32 strikeMs)
     {
         if (!member.Held || member.Freed || member.Tank)
             return false;
         if (member.InStrike && strikeMs >= 0 && strikeMs <= CLEAR_MS)
-            return int32(walkMs) + LAST_CAST_MS <= strikeMs;
+            return int32(walkMs) + LastCastMs(member) <= strikeMs;
         return member.Exposed && walkMs <= EXPOSED_WALK_MS;
     }
 
@@ -209,7 +209,7 @@ namespace BotRootBreak
             Prisoner const& member = members[i];
             if (member.Freed)
                 return false;
-            return member.Held ? release.EndsRoot && (member.PrisonPct > NEARLY_BROKEN_PCT || Caught(member, strikeMs, LAST_CAST_MS)) : member.Slowed && release.EndsSlow;
+            return member.Held ? release.EndsRoot && (member.PrisonPct > NEARLY_BROKEN_PCT || Caught(member, strikeMs, LastCastMs(member))) : member.Slowed && release.EndsSlow;
         };
         // A tank's form is its armor: it leaves it only while nothing strikes it.
         auto const changesForm = [](Prisoner const& member) { return !member.Tank || (!member.Held && !member.Attacked); };
@@ -293,7 +293,7 @@ namespace BotRootBreak
             uint32 left = 0;
             for (Prisoner const& other : members)
                 left += other.Held && !other.Freed && other.PrisonPct > NEARLY_BROKEN_PCT ? 1 : 0;
-            return member.Held && (left > DEALERS_BREAK || Caught(member, strikeMs, IMMUNITY_MS));
+            return member.Held && (left > DEALERS_BREAK || Caught(member, strikeMs, ImmunityMs(member)));
         });
         own(Cost::Life, [&](Prisoner const& member) { return Caught(member, strikeMs, LIFE_MS); });
         return out;

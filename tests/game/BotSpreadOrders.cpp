@@ -195,7 +195,7 @@ TEST_CASE("Spread planner: spot choice", "[botspread]")
     SECTION("with no clear spot in reach the least-bad one is ordered")
     {
         snapshot.Spreads.clear();
-        snapshot.Spreads.push_back(Crosswinds(10, 900));
+        snapshot.Spreads.push_back(Crosswinds(10, 300 + BotTurn::LengthMs()));
         Plan(f, snapshot);
         auto const orders = Of(f, OrderKind::Spread);
         REQUIRE(orders.size() == 1);

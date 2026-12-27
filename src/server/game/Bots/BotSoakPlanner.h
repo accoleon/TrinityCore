@@ -19,6 +19,7 @@
 #define TRINITYCORE_BOT_SOAK_PLANNER_H
 
 #include "BotOrderBoard.h"
+#include "BotTurn.h"
 #include "Define.h"
 #include "ObjectGuid.h"
 #include <functional>
@@ -162,7 +163,7 @@ namespace BotSoakPlan
         /// The fewest hits a marked circle is planned for while that many members live: fewer leave each soaker a share it
         /// does not survive.
         uint8 MinHits = 8;
-        uint32 ReactionMs = 1500;       // a soaker turns and starts this long after its order
+        uint32 ReactionMs = BotTurn::LengthMs(); // a soaker starts this long after its order
         float MaxWalkYd = 30.0f;        // a soaker within this always reaches; a healer is never walked further
         /// In a party of at most `TankSoakMembers` the tank clears the touch circles of a `PreferLowAura` rule one after another
         /// (`TankCircles`): its mitigation takes most of the aura's damage, and one dispel takes every stack it gathered, where the

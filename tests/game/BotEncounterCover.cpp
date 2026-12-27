@@ -454,7 +454,7 @@ TEST_CASE("BotEncounter cover: a walk to the guide's place begins with time for 
     REQUIRE_FALSE(BotEncounter::CoverWalks(false, true, lead, 60.0f));
     // The boss's cast comes first; the tank's own way runs beside it.
     lead.BossWaitSec = 3.0f;
-    REQUIRE(BotEncounter::CoverLeadSec(lead) == Catch::Approx(0.3f + 3.0f + 1.5f + 5.0f / 7.0f));
+    REQUIRE(BotEncounter::CoverLeadSec(lead) == Catch::Approx(BotTurn::LengthSec() + 3.0f + 1.5f + 5.0f / 7.0f));
     // Under way it goes on past the time it was begun with, until the tank has to step in.
     REQUIRE(BotEncounter::CoverWalks(true, false, lead, 2.0f));
     REQUIRE_FALSE(BotEncounter::CoverWalks(true, false, lead, 0.9f));

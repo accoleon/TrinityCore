@@ -297,7 +297,7 @@ TEST_CASE("Soak planner: a replacement late in the cast must reach the circle in
     refuse(Guid(2), Now + 4400);
     BotSoakPlan::Snapshot late = snapshot;
     late.NowMs = Now + 4500;
-    late.Casts[0].RemainingMs = 3000;
+    late.Casts[0].RemainingMs = 1525;
     Plan(f, late);
     std::set<ObjectGuid> second;
     for (BotSoakPlan::Order const* order : OpenOrders(f.Lane))
@@ -310,7 +310,7 @@ TEST_CASE("Soak planner: a replacement late in the cast must reach the circle in
             REQUIRE(f.Orders.Ack(order->Id, BotSoakPlan::Reason::Range, Now + 4550));
     BotSoakPlan::Snapshot later = late;
     later.NowMs = Now + 4600;
-    later.Casts[0].RemainingMs = 2900;
+    later.Casts[0].RemainingMs = 1425;
     Plan(f, later);
     std::set<ObjectGuid> third;
     for (BotSoakPlan::Order const* order : OpenOrders(f.Lane))
@@ -626,7 +626,7 @@ TEST_CASE("Soak planner: a globule soaker is picked by travel time, a tank only 
     globule.RuleSoakers = 1;
     globule.AtCaster = true;
     globule.PreferLowAura = EternalVenom;
-    globule.RemainingMs = 6000;
+    globule.RemainingMs = 4525;
     BotSoakPlan::Snapshot snapshot;
     snapshot.NowMs = Now;
     snapshot.Parties = { Raid };
@@ -1085,7 +1085,7 @@ TEST_CASE("Soak planner: who touches a small party's circle ahead of a hit on th
     {
         snapshot.Members[0].Alive = false;
         circle.BurstMs = 4000;
-        circle.RemainingMs = 6500;
+        circle.RemainingMs = 5025;
         soaker();
     }
     SECTION("each member takes more than one after the burst while there is time, no circle waits past it")
@@ -2009,12 +2009,12 @@ TEST_CASE("Soak planner: the next member sets out while the first can still fail
 {
     BotSoakPlan::Config const config;
     // The first has 0.6 s to spare after its walk, the next has to go now or never.
-    REQUIRE(BotSoakPlan::SecondGoes(5990, 4600, 4300, config));
+    REQUIRE(BotSoakPlan::SecondGoes(4515, 3915, 4300, config));
     // The first is as good as there.
-    REQUIRE_FALSE(BotSoakPlan::SecondGoes(5990, 2000, 4300, config));
+    REQUIRE_FALSE(BotSoakPlan::SecondGoes(4515, 2000, 4300, config));
     // The next can wait, or is too late already.
-    REQUIRE_FALSE(BotSoakPlan::SecondGoes(5990, 4600, 2000, config));
-    REQUIRE_FALSE(BotSoakPlan::SecondGoes(5990, 4600, 4600, config));
+    REQUIRE_FALSE(BotSoakPlan::SecondGoes(4515, 3915, 1500, config));
+    REQUIRE_FALSE(BotSoakPlan::SecondGoes(4515, 3915, 4600, config));
 
     // A circle for one, 6 s; member 2 walks 23 yd to it, member 3 stands 36 yd off, the tank beside them.
     BotSoakPlan::Snapshot snapshot;
@@ -2029,7 +2029,7 @@ TEST_CASE("Soak planner: the next member sets out while the first can still fail
     circle.RuleSoakers = 1;
     circle.AtCaster = true;
     circle.Standing = true;
-    circle.RemainingMs = 5990;
+    circle.RemainingMs = 4515;
     Fixture f;
 
     SECTION("the first has a long way round: both go, and the one that is there first keeps the circle")

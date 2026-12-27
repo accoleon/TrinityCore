@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 #include "BotChargePlan.h"
+#include "BotTurn.h"
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -25,7 +26,6 @@ namespace BotChargePlan
     namespace
     {
         constexpr float STEP_YD = 1.0f;             // under what the creature runs between two looks for a player
-        constexpr float REACTION_SEC = 0.4f;        // the order reaching the member, its path starting
         constexpr float AHEAD_SEC = 0.2f;
         constexpr float TARGET_FLOOR_YD = 12.0f;    // a target's own floor is walkable past the arena's disc
         constexpr float TAKE_OUTSIDE_YD = 2.0f;     // a taker's spot is this far beyond where the creature would stop
@@ -63,7 +63,7 @@ namespace BotChargePlan
         float WalkSec(Member const& member, float x, float y)
         {
             float const yd = std::hypot(x - member.X, y - member.Y);
-            return yd < 0.5f ? 0.0f : yd / std::max(member.Speed, 0.1f) + REACTION_SEC;
+            return yd < 0.5f ? 0.0f : yd / std::max(member.Speed, 0.1f) + BotTurn::LengthSec();
         }
 
         bool Allowed(Member const& member, Runner const& runner, float x, float y)
@@ -514,7 +514,7 @@ namespace BotChargePlan
                         for (float const part : { 0.1f, 0.2f, 0.35f, 0.5f, 0.7f, 0.85f })
                         {
                             float const walkedSec = part * std::hypot(x - member.X, y - member.Y) / std::max(member.Speed, 0.1f);
-                            if (MeetsAt(runners[i], member.X + (x - member.X) * part, member.Y + (y - member.Y) * part, takerYd[i], walkedSec, walkedSec + REACTION_SEC))
+                            if (MeetsAt(runners[i], member.X + (x - member.X) * part, member.Y + (y - member.Y) * part, takerYd[i], walkedSec, walkedSec + BotTurn::LengthSec()))
                             {
                                 crossed += runners[i].Running ? 100.0f : WAIT_COST;
                                 break;
