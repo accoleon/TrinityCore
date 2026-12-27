@@ -2337,6 +2337,9 @@ private:
     void EndSideFacing(char const* why);
     /// Re-launches the running spline over its own remaining points with a fixed facing \a angle.
     bool RelaunchSplineWithFacing(float angle);
+    /// The facing of a party's tank that moves with several attackers in melee reach: as sideways to its path as a strafe allows, toward the side that
+    /// has the most of them in front, where it dodges and parries. False without such a pack.
+    bool PackWalkFacing(float& facing) const;
     /// Runs at the end of every `UpdateAI` (all its return paths).
     void UpdateCombatFacing();
     void ReleaseCombatFacing(char const* why);

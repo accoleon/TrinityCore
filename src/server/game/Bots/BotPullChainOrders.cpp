@@ -1359,7 +1359,7 @@ void BotPullChainOrders::WalkToWait(Player* bot, Run const& run, Position const&
             auto const way = run.Chain.MemberWait.find(bot->GetGUID());
             bool const ahead = !follows && way != run.Chain.MemberWait.end() && way->second.Ahead && way->second.At == BotPullChain::State::MemberAt::Stand;
             BotPullChain::State::MemberWay const* const aheadWay = ahead && run.Chain.StandKind == BotPullChain::StandKind::Tank ? &way->second : nullptr;
-            if ((follows || aheadWay) && bot->GetExactDist2d(wait) >= Rules::FOLLOW_SPEED_YD && BotAI::MayMoveBot(bot, MoveOwner::Run, "chain_wait"))
+            if ((follows || aheadWay) && bot->GetExactDist2d(wait) >= Rules::FollowSpeedYd(sBotRotationMgr->IsPartyHealer(bot)) && BotAI::MayMoveBot(bot, MoveOwner::Run, "chain_wait"))
             {
                 Position const& to = aheadWay ? aheadWay->AheadStep : wait;
                 BotAI::UseFollowWalkAbility(bot, to.GetPositionX(), to.GetPositionY(), to.GetPositionZ(), aheadWay != nullptr);

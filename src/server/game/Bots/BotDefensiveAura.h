@@ -30,6 +30,7 @@ namespace BotDefensiveAura
             case 115203: return 120954;     // Fortifying Brew
             case 61336: return 50322;       // Survival Instincts
             case 97462: return 97463;       // Rallying Cry
+            case 49028: return 81256;       // Dancing Rune Weapon
             default: return spell;
         }
     }

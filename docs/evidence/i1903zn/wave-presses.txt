@@ -1,0 +1,16 @@
+573.4 defensive_worth {"spell":48792,"worth_pct":73.28983306884766,"loss_pct":244.29945373535156,"bar_pct":108.33355712890625,"ahead_pct":244.29945373535156,"hp_pct":52.230918884277344,"heal_pct_sec":18.502103805541992,"tank":true,"deadly":false,"endangered":true,"lost_pct":91.28688049316406,"samples":694,"ready":3,"fight_left_s":219.44618225097656,"usual_pct":154.76222229003906,"next_ms":242016,"rest_pct":112.62853240966797,"gathers":tru
+573.4 defensive_hold {"held":"55233 48707","why":"press","open":false,"endangered":true,"hp_pct":52.230918884277344,"lost_pct":91.28688049316406,"ahead_pct":244.29945373535156,"ahead_3s_pct":95.69385528564453,"heal_pct_sec":18.502103805541992,"ready":3}
+573.4 defensive_order {"spell":48792,"cast":48792,"order_id":768,"land_in_ms":1450,"late_ms":50,"hp_pct":52.230918884277344}
+573.4 defensive {"spell":48792,"spell_name":"Icebound Fortitude","projection_pct":-8.843043327331543,"raw_projection_pct":-8.843043327331543,"drivers":"melee 'Thornclaw Gatherer' spell 0 'melee' (melee)","by_ability":false,"skipped_for_external":false,"hp_pct":52.230918884277344}
+573.6 defensive_worth {"spell":55233,"worth_pct":57.5109977722168,"loss_pct":249.21437072753906,"bar_pct":102.6259765625,"ahead_pct":249.21437072753906,"hp_pct":82.1778564453125,"heal_pct_sec":25.31690216064453,"tank":true,"deadly":false,"endangered":true,"lost_pct":91.28688049316406,"samples":694,"ready":2,"fight_left_s":223.00442504882812,"usual_pct":146.60853576660156,"next_ms":242016,"rest_pct":95.71984100341797,"gathers":true,"gather
+573.6 defensive_hold {"held":"48707","why":"press","open":false,"endangered":true,"hp_pct":82.1778564453125,"lost_pct":91.28688049316406,"ahead_pct":249.21437072753906,"ahead_3s_pct":97.2550048828125,"heal_pct_sec":25.31690216064453,"ready":2}
+573.6 defensive_order {"spell":55233,"cast":55233,"order_id":769,"land_in_ms":1450,"late_ms":50,"hp_pct":84.3442611694336}
+573.6 defensive {"spell":55233,"spell_name":"Vampiric Blood","projection_pct":-6.765607833862305,"raw_projection_pct":-6.765607833862305,"drivers":"melee 'Earthwhisper Tender' spell 0 'melee' (melee)","by_ability":false,"skipped_for_external":false,"hp_pct":84.3442611694336}
+overlaps of IBF/VB pressed while other of IBF/VB/DRW stands; both gathers
+zi presses {81256: 145, 55233: 110, 48792: 37} beside (pressed,standing) {(55233, 81256): 63, (48792, 81256): 24, (48792, 55233): 9, (55233, 48792): 10}
+zn presses {81256: 148, 55233: 115, 48792: 41} beside (pressed,standing) {(48792, 55233): 5, (48792, 81256): 25, (55233, 81256): 61, (55233, 48792): 10}
+Matriarch swings on the tank landed: n, mean, share >=40%, max; and its Mothers Wrath
+zi (1426, 23.71735641931828, 207, 86.40607281000597, 35)
+  shiv (0,) []
+zn (1405, 22.388551153140934, 168, 81.72502884237628, 26)
+  shiv (0,) []

@@ -29,7 +29,7 @@ namespace BotDefensiveValue
         if (hit.Area)
             left *= 1.0f - AreaShare;
         // A stunned member dodges and parries nothing, whatever raises its chance to.
-        if (hit.Melee && (hit.Unavoided <= 0.0f || StopsStun))
+        if (hit.Melee && !hit.Behind && (hit.Unavoided <= 0.0f || StopsStun))
             left *= 1.0f - MeleeShare;
         if (hit.Unavoided > 0.0f && StopsStun)
             left *= hit.Unavoided;
@@ -85,6 +85,69 @@ namespace BotDefensiveValue
                 absorbable += pct - off;
         });
         return shares + std::min(effect.AbsorbPct, absorbable);
+    }
+
+    std::vector<bool> GoesNow(std::vector<Second> const& ahead, std::vector<Planned> const& options)
+    {
+        std::vector<bool> covered(ahead.size(), false), now(options.size(), false);
+        std::vector<std::vector<uint32>> uses(options.size());
+        auto const secondsOf = [](Planned const& option) { return std::max<uint32>(1, option.Takes.DurationMs / 1000); };
+        // Its avoidance answers nothing of what comes from behind.
+        auto const takes = [&](Planned const& option, uint32 second)
+        {
+            float const melee = ahead[second].Faces ? option.Takes.MeleeShare : 0.0f;
+            return ahead[second].Pct * (1.0f - (1.0f - option.Takes.Share) * (1.0f - melee) * (1.0f - option.Takes.HealthShare));
+        };
+        auto const stands = [&](Planned const& option, uint32 from, uint32 length)
+        {
+            for (uint32 at = from; at < std::min<uint32>(from + length, uint32(ahead.size())); ++at)
+                covered[at] = covered[at] || takes(option, at) > 0.0f;
+        };
+        for (std::size_t i = 0; i < options.size(); ++i)
+        {
+            Planned const& option = options[i];
+            stands(option, 0, option.StandsSec);
+            if (!option.Free)
+                continue;
+            uint32 at = option.ReadySec;
+            while (at < ahead.size() && !ahead[at].Faces)
+                ++at;
+            for (; at < ahead.size(); at += std::max(secondsOf(option), option.RecoverySec))
+                stands(option, at, secondsOf(option));
+        }
+        while (true)
+        {
+            std::size_t best = options.size();
+            uint32 bestAt = 0;
+            float bestPct = 0.0f;
+            for (std::size_t i = 0; i < options.size(); ++i)
+            {
+                Planned const& option = options[i];
+                if (option.Free)
+                    continue;
+                uint32 const length = secondsOf(option);
+                for (uint32 at = option.ReadySec; at < ahead.size(); ++at)
+                {
+                    if (std::any_of(uses[i].begin(), uses[i].end(), [&](uint32 use) { return (use > at ? use - at : at - use) < std::max(length, option.RecoverySec); }))
+                        continue;
+                    float pct = 0.0f;
+                    for (uint32 second = at; second < std::min<uint32>(at + length, uint32(ahead.size())); ++second)
+                        pct += covered[second] ? 0.0f : takes(option, second);
+                    if (pct > bestPct)
+                    {
+                        best = i;
+                        bestAt = at;
+                        bestPct = pct;
+                    }
+                }
+            }
+            if (best == options.size())
+                break;
+            uses[best].push_back(bestAt);
+            now[best] = now[best] || !bestAt;
+            stands(options[best], bestAt, secondsOf(options[best]));
+        }
+        return now;
     }
 
     void Track::Add(float lossPct, uint32 nowMs)
@@ -152,11 +215,15 @@ namespace BotDefensiveValue
 
     bool InDanger(Facts const& facts, Outlook const& outlook)
     {
+        if (facts.Gathers)
+            return facts.HealthPct + facts.ShortHealPct - std::max(facts.ReachesPct, facts.LostPct) <= DIES_PCT;
         return facts.HealthPct <= HALF_PCT || facts.HealthPct - std::max(LossPct(outlook, 0, BLOW_MS), facts.LostPct) <= DIES_PCT;
     }
 
     bool Opens(Facts const& facts, bool blowAhead)
     {
+        if (facts.Gathers)
+            return facts.Deadly;
         return facts.Deadly || (facts.Endangered && (!facts.Covered || facts.HealthPct <= HALF_PCT)) || (blowAhead && !facts.Covered);
     }
 
@@ -249,6 +316,7 @@ namespace BotDefensiveValue
             case Verdict::UnderBar: return "under_bar";
             case Verdict::Waits: return "waits";
             case Verdict::Slow: return "slow";
+            case Verdict::Planned: return "planned";
         }
         return "";
     }
@@ -258,7 +326,7 @@ namespace BotDefensiveValue
         /// Whether the stretch ahead calls for a defensive of the member at all: `Press`, or why not.
         Verdict Calls(Facts const& facts, Outlook const& outlook)
         {
-            if (facts.Deadly)
+            if (facts.Deadly || facts.Gathers)
                 return Verdict::Press;
             if (facts.Covered)
                 return Verdict::Covered;
@@ -296,16 +364,24 @@ namespace BotDefensiveValue
                 continue;
             }
             Choice const choice{ i, WorthPct(outlook, options[i]), LossPct(outlook, 0, WeighedMs(options[i]), &options[i]), BarPct(options[i], track, ahead) };
+            if (facts.Gathers && !facts.Deadly && !facts.Endangered)
+            {
+                bool const absorb = options[i].AbsorbPct > 0.0f;
+                if (absorb ? choice.LossPct >= options[i].AbsorbPct * WORTH_SHARE : i < ahead.Goes.size() && ahead.Goes[i])
+                    if (!best || choice.WorthPct > best->WorthPct)
+                        best = choice;
+                continue;
+            }
             float const least = facts.Endangered ? std::min(DANGER_LOSS_PCT, choice.BarPct) : choice.BarPct;
             if (choice.WorthPct >= LEAST_WORTH_PCT && (facts.Deadly || choice.LossPct >= least) && (!best || choice.WorthPct > best->WorthPct))
                 best = choice;
         }
         if (!best)
         {
-            say(kept ? Verdict::Slow : Verdict::UnderBar);
+            say(kept ? Verdict::Slow : facts.Gathers && !facts.Deadly && !facts.Endangered ? Verdict::Planned : Verdict::UnderBar);
             return std::nullopt;
         }
-        if (!facts.Deadly && LossPct(outlook, 0, WAIT_MS, &options[best->Index]) <= 0.0f
+        if (!facts.Deadly && !facts.Gathers && LossPct(outlook, 0, WAIT_MS, &options[best->Index]) <= 0.0f
             && WorthPct(outlook, options[best->Index], WAIT_MS) > best->WorthPct * WAIT_GAIN)
         {
             say(Verdict::Waits);

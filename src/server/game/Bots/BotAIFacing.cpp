@@ -1555,6 +1555,27 @@ void BotAI::ReleaseCombatFacing(char const* why)
         .UInt("spec", uint32(me->GetPrimarySpecialization())).Emit();
 }
 
+bool BotAI::PackWalkFacing(float& facing) const
+{
+    // A step more than a quarter turn off the path would be a backpedal, which is slower than the run.
+    constexpr float MOST_OFF = 88.0f * float(M_PI) / 180.0f, STEP = 8.0f * float(M_PI) / 180.0f;
+    if (!sBotLfgMgr->IsPartyTank(me))
+        return false;
+    std::vector<BotPackFacing::Enemy> enemies;
+    for (Unit const* const attacker : me->getAttackers())
+        if (attacker->IsAlive() && attacker->GetVictim() == me && attacker->IsWithinMeleeRange(me))
+            enemies.push_back({ me->GetAbsoluteAngle(attacker), me->GetExactDist2d(attacker), attacker->GetCombatReach(), true });
+    if (enemies.size() < 2)
+        return false;
+    float const move = me->movespline->ComputePosition().orientation, current = me->GetOrientation();
+    float best = 0.0f;
+    facing = Position::NormalizeOrientation(BotPackFacing::Best(move, MOST_OFF, current, enemies, {}, 1.0f, best, STEP));
+    // One attacker more is no reason to turn round.
+    if (std::fabs(BotTankFacing::AngleDiff(current, move)) <= MOST_OFF && float(BotPackFacing::MeleeInFront(current, enemies)) + 1.0f >= best)
+        facing = current;
+    return true;
+}
+
 void BotAI::UpdateCombatFacing()
 {
     // A crowd-control edge closes an open swing episode between swing checks too.
@@ -1695,7 +1716,9 @@ void BotAI::UpdateCombatFacing()
     }
 
     _combatFacing.SentAngle = -100.0f;
-    if (heading <= 90.0f)
+    float packFacing = 0.0f;
+    bool const pack = PackWalkFacing(packFacing);
+    if (heading <= 90.0f && !pack)
     {
         EndSideFacing("forward");
         if (!me->HasUnitState(UNIT_STATE_FOCUSING))
@@ -1723,7 +1746,7 @@ void BotAI::UpdateCombatFacing()
                     break;
                 }
 
-    if (swing || cast)
+    if (swing || cast || pack)
     {
         // No backpedal and no turning away: the path stays the move's own (movement and facing are
         // independent), and the bot faces the bearing +/- `BOT_SIDE_FACING_DEG`, turned toward the
@@ -1732,7 +1755,7 @@ void BotAI::UpdateCombatFacing()
         float d = Position::NormalizeOrientation(move - bearing);
         if (d > float(M_PI))
             d -= 2.0f * float(M_PI);
-        float const facing = Position::NormalizeOrientation(bearing + (d >= 0.0f ? 1.0f : -1.0f) * BOT_SIDE_FACING_DEG * float(M_PI) / 180.0f);
+        float const facing = pack ? packFacing : Position::NormalizeOrientation(bearing + (d >= 0.0f ? 1.0f : -1.0f) * BOT_SIDE_FACING_DEG * float(M_PI) / 180.0f);
         float const victimOff = AngleOffDeg(bearing, facing);
         float const moveOff = AngleOffDeg(move, facing);
         if (!me->HasUnitState(UNIT_STATE_FOCUSING))
@@ -1744,7 +1767,7 @@ void BotAI::UpdateCombatFacing()
         me->SetOrientation(facing);
 
         SideFacing& sf = _sideFacing;
-        if (sf.Active && sf.Target != target->GetGUID())
+        if (sf.Active && sf.Target != target->GetGUID() && !pack)
             EndSideFacing("target_change");
         if (!sf.Active)
         {
@@ -1754,7 +1777,7 @@ void BotAI::UpdateCombatFacing()
             sf.Active = true;
             sf.Target = target->GetGUID();
             sf.StartMs = getMSTime();
-            sf.For = swing ? "swing" : "cast";
+            sf.For = pack ? "pack" : swing ? "swing" : "cast";
             sf.Reason = type == CHASE_MOTION_TYPE ? "chase" : ((_tankStepActive && type == POINT_MOTION_TYPE) ? "tank_step" : "other");
             sf.Behind = type == CHASE_MOTION_TYPE && _meleeChaseBehind && _meleeChaseGenerator
                 && static_cast<MovementGenerator const*>(_meleeChaseGenerator) == motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE);

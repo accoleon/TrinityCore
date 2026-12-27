@@ -16,15 +16,19 @@
  */
 
 #include "BotDefensiveOrders.h"
+#include "BotBurstPlan.h"
 #include "BotDefensiveAura.h"
 #include "BotDungeonRoute.h"
 #include "BotEventLog.h"
 #include "BotHealPredict.h"
 #include "BotInstanceController.h"
 #include "BotLfgMgr.h"
+#include "BotPaceOrders.h"
 #include "BotPrePull.h"
+#include "BotPullApproachOrders.h"
 #include "BotRotationMgr.h"
 #include "BotRotationMgrInternal.h"
+#include "BotTankRelief.h"
 #include "BotTimeline.h"
 #include "GameTime.h"
 #include "Creature.h"
@@ -186,8 +190,9 @@ namespace
 
     /// What \a list expects at \a member from now on, ages of \a ageMs counted. The creatures on their way to \a player count with
     /// \a arrivals alone, a cast a kicker has the order for with \a kicked alone, a strike it still has the time to walk out of with \a walked alone.
+    /// \a behind: it walks away from what swings at it.
     Value::Outlook OutlookOf(BotInstanceController& controller, Player const* player, BotTimeline::List const& list, BotTimeline::Member const& member, uint32 ageMs,
-        bool arrivals, bool kicked, bool walked = false)
+        bool arrivals, bool kicked, bool walked = false, bool behind = false)
     {
         Value::Outlook out;
         float const pct = 100.0f / float(std::max<uint64>(1, member.MaxHealth));
@@ -206,6 +211,7 @@ namespace
             Value::Incoming hit{ event.Ms - ageMs, event.Amount * pct, melee ? 1u : entry ? entry->SchoolMask : event.Schools ? event.Schools : Value::ALL_SCHOOLS, melee, entry && entry->AreaHit };
             hit.Burns = entry && entry->Burns();
             hit.Flies = entry && entry->Flies();
+            hit.Behind = melee && behind;
             if (melee && event.TargetIndex < entry->Targets.size())
                 if (BotTimeline::Target const& target = entry->Targets[event.TargetIndex]; event.Ms >= target.HelplessFromMs && event.Ms < target.HelplessMs)
                     hit.Unavoided = target.LandedShare;
@@ -348,14 +354,103 @@ namespace
     }
 
     /// The part of the \a lostPct that \a player lost over `LOST_MS` whose source still strikes it.
-    float GoingLossPct(Player const* player, float lostPct)
+    /// \a casts: a cast's single hit counts while its caster lives.
+    float GoingLossPct(Player const* player, float lostPct, bool casts = true)
     {
         if (lostPct <= 0.0f)
             return 0.0f;
         std::vector<Value::Struck> struck;
         for (BotHealPredict::Struck const& hit : sBotHealPredict->StruckOf(player->GetGUID(), Value::LOST_MS))
-            struck.push_back({ float(hit.Amount) * 100.0f / float(std::max<uint64>(1, player->GetMaxHealth())), !GoesOn(player, hit) });
+            struck.push_back({ float(hit.Amount) * 100.0f / float(std::max<uint64>(1, player->GetMaxHealth())), (hit.Cast && !casts) || !GoesOn(player, hit) });
         return Value::GoingPct(lostPct, struck);
+    }
+
+    /// The seconds of the gather \a tank draws or stands in, from now to its projected kill: what each creature of it lands a second by its entry's row, from
+    /// the moment it joins. The rows are measured with the tank's face to the pack; on the walk its dodge and parry are missing. At the stand
+    /// the creatures die over the second half, and what a death enrages strikes harder by then. Empty without a gather or its rows.
+    std::vector<Value::Second> GatherAhead(BotInstanceController& controller, Player* tank)
+    {
+        std::vector<Value::Second> out;
+        Group const* const group = tank->GetGroup();
+        auto const* const run = group ? controller.FindRun(group->GetGUID()) : nullptr;
+        if (!run || run->Tank != tank->GetGUID())
+            return out;
+        auto const party = controller.GatherCapacity().Parties.find(group->GetGUID());
+        if (party == controller.GatherCapacity().Parties.end() || !party->second.Open.Open || party->second.Open.ProjKillSec <= 0.0)
+            return out;
+        BotGatherCapacity::Decision const& gather = party->second.Open;
+        bool const draws = BotTankRelief::Draws(run->Pull.WalkGather, run->Chain.ChainGathering, run->Pull.WalkCollapseMs != 0);
+        // The fight has not begun and the tank does not draw yet: nothing of it comes.
+        if (!draws && !gather.FirstFightMs)
+            return out;
+        std::map<ObjectGuid, float> joins;
+        float standSec = 0.0f;
+        if (draws)
+        {
+            standSec = std::max(0.0f, BotPullApproachOrders::PullerDrawSec(tank, *run));
+            float const speed = std::max(1.0f, BotPaceOrders::SteadySpeed(tank));
+            float x = tank->GetPositionX(), y = tank->GetPositionY(), yards = 0.0f;
+            for (std::size_t i = run->Pull.WalkLegIdx; i < run->Pull.WalkLegs.size(); ++i)
+                if (Creature const* const creature = ObjectAccessor::GetCreature(*tank, run->Pull.WalkLegs[i].Target); creature && creature->IsAlive())
+                {
+                    yards += creature->GetExactDist2d(x, y);
+                    x = creature->GetPositionX();
+                    y = creature->GetPositionY();
+                    float const sec = std::min(yards / speed, standSec);
+                    joins.emplace(creature->GetGUID(), sec);
+                    for (ObjectGuid const& other : run->Pull.WalkLegs[i].Members)
+                        joins.emplace(other, sec);
+                }
+        }
+        uint32 const now = getMSTime();
+        double const fightSec = std::max(1.0, gather.ProjKillSec - gather.ProjDrawSec);
+        double const stoodSec = draws || !gather.StackedMs ? 0.0 : getMSTimeDiff(gather.StackedMs, now) / 1000.0;
+        uint32 const seconds = uint32(std::clamp(double(standSec) + fightSec - stoodSec, 1.0, 300.0));
+
+        std::vector<Creature*> creatures;
+        for (ObjectGuid const& guid : gather.Creatures)
+            if (Creature* const creature = ObjectAccessor::GetCreature(*tank, guid); creature && creature->IsAlive())
+                creatures.push_back(creature);
+        std::vector<double> const rages = sBotRotationMgr->DeathRages(creatures, true), later = sBotRotationMgr->DeathRages(creatures);
+        uint32 const key = run->PullRoute.KeyLevel ? run->PullRoute.KeyLevel : 2;
+        double const pct = 100.0 / double(std::max<uint64>(1, tank->GetMaxHealth()));
+        float const avoids = std::clamp((*tank->m_activePlayerData->DodgePercentage + *tank->m_activePlayerData->ParryPercentage) / 100.0f, 0.0f, 0.75f);
+        out.resize(seconds);
+        for (uint32 second = 0; second < seconds; ++second)
+            out[second].Faces = float(second) >= standSec;
+        for (std::size_t i = 0; i < creatures.size(); ++i)
+        {
+            double perSec = 0.0;
+            if (!BotGatherCapacity::TankIncoming(creatures[i]->GetEntry(), key, perSec))
+                continue;
+            auto const join = joins.find(creatures[i]->GetGUID());
+            float const from = BotDungeonMgr::FightsParty(creatures[i], group) ? 0.0f : join != joins.end() ? join->second : standSec;
+            for (uint32 second = uint32(from); second < seconds; ++second)
+            {
+                double const part = std::clamp((stoodSec + double(second) - double(standSec)) / fightSec, 0.0, 1.0);
+                double const lives = std::min(1.0, 2.0 * (1.0 - part));
+                double const rage = 1.0 + rages[i] + std::max(0.0, later[i] - rages[i]) * part;
+                out[second].Pct += float(perSec * pct * lives * rage / (out[second].Faces ? 1.0 : 1.0 - avoids));
+            }
+        }
+        if (std::none_of(out.begin(), out.end(), [](Value::Second const& second) { return second.Pct > 0.0f; }))
+            out.clear();
+        return out;
+    }
+
+    /// What Death Strike gives \a player back when it presses it now, percent of its maximum health (0: it cannot).
+    float ReadyHealPct(Player* player)
+    {
+        constexpr uint32 DEATH_STRIKE = 49998, DEATH_STRIKE_ENABLER = 89832;
+        SpellInfo const* const info = player->HasSpell(DEATH_STRIKE) ? sSpellMgr->GetSpellInfo(DEATH_STRIKE, DIFFICULTY_NONE) : nullptr;
+        AuraEffect* const taken = info ? player->GetAuraEffect(DEATH_STRIKE_ENABLER, EFFECT_0, player->GetGUID()) : nullptr;
+        if (!taken || !player->GetVictim() || !player->IsWithinMeleeRange(player->GetVictim()))
+            return 0.0f;
+        for (SpellPowerCost const& price : info->CalcPowerCost(player, info->GetSchoolMask()))
+            if (price.Amount > 0 && player->GetPower(price.Power) < price.Amount)
+                return 0.0f;
+        double const share = double(info->GetEffect(EFFECT_1).CalcValue(player)) / 100.0, least = double(info->GetEffect(EFFECT_2).CalcValue(player));
+        return float(std::max(least, double(taken->CalculateAmount(player)) * share * 100.0 / double(std::max<uint64>(1, player->GetMaxHealth()))));
     }
 
     /// Orders \a player's defensive that returns its health: up right before a heavy blow of \a outlook, taken back once that has landed.
@@ -408,8 +503,14 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
     state.KeptButton = state.KeptCast = state.KeptLandMs = 0;
     BotRotationDsl::Program const* const program = RotationProgramOf(player);
     state.Decides.clear();
+    std::vector<uint32> onCooldown;     // the rotation presses these whenever they are ready: the rule only counts what they take off
     if (program && player->IsAlive())
+    {
         state.Decides = ScopeOf(player, *program);
+        uint32 const spec = uint32(player->GetPrimarySpecialization());
+        std::copy_if(state.Decides.begin(), state.Decides.end(), std::back_inserter(onCooldown), [&](uint32 spell) { return BotBurstPlan::GoesOnCooldown(spec, BotBurstPlan::Action::Spell, spell); });
+        std::erase_if(state.Decides, [&](uint32 spell) { return std::find(onCooldown.begin(), onCooldown.end(), spell) != onCooldown.end(); });
+    }
     if (!program || !player->IsAlive() || !player->IsInCombat())
     {
         state.Spell = 0;
@@ -438,11 +539,13 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
     // A pack that chases a tank on the move does not reach it, and what walks at another member is the tank's to take.
     bool const tank = sBotLfgMgr->IsPartyTank(player);
     bool const walks = player->isMoving() || (tank && WalksOn(controller, player));
-    Value::Outlook outlook = OutlookOf(controller, player, *list, *projected, nowMs - list->BuiltMs, tank && !walks, false);
+    std::vector<Value::Second> const gather = tank ? GatherAhead(controller, player) : std::vector<Value::Second>();
+    bool const behind = !gather.empty() && !gather.front().Faces && player->isMoving();
+    Value::Outlook outlook = OutlookOf(controller, player, *list, *projected, nowMs - list->BuiltMs, tank && !walks, false, false, behind);
     if (fightLeftSec >= 0.0f)
         outlook.EndMs = std::max<uint32>(uint32(fightLeftSec * 1000.0f), outlook.HorizonMs);
     // A creature that walks at any other member strikes it unless the tank takes it: that is a danger, and no measure of the stretch.
-    Value::Outlook const near = OutlookOf(controller, player, *list, *projected, nowMs - list->BuiltMs, !tank || !walks, false);
+    Value::Outlook const near = OutlookOf(controller, player, *list, *projected, nowMs - list->BuiltMs, !tank || !walks, false, false, behind);
     PlanKept(player, near, state, nowMs);
     state.Near = near;
     // An external that stands against other schools than those that hurt the member (Blessing of Protection under a magic effect) covers nothing.
@@ -482,7 +585,16 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
     facts.HealthPct = healthPct;
     for (auto const& [atMs, pct] : state.Losses)
         facts.LostPct += pct;
-    facts.LostPct = GoingLossPct(player, facts.LostPct);
+    facts.Gathers = !gather.empty();
+    facts.LostPct = GoingLossPct(player, facts.LostPct, !facts.Gathers);
+    if (facts.Gathers)
+    {
+        facts.ShortHealPct = ReadyHealPct(player);
+        auto const [physical, other] = HealthSharesOf(sBotHealPredict->Read(player->GetGUID()), float(std::max<uint64>(1, player->GetMaxHealth())));
+        for (Value::Incoming const& hit : near.Hits)
+            if (hit.Ms < Value::BLOW_MS && hit.Ms < near.EndMs)
+                facts.ReachesPct += hit.Pct * (hit.Schools == 1 ? physical : other);
+    }
     facts.HealPctPerSec = projection.HealRatePctPerSec;
     facts.Tank = tank;
     bool const dies = DiesWithout(player);
@@ -500,6 +612,27 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
 
     std::vector<Value::Effect> options;
     std::vector<BotDefensivePlan::Defensive> ready;
+    std::vector<Value::Planned> longs;
+    std::vector<int32> longOf;      // by option: its place in `longs` (negative: an absorb)
+    auto const planned = [&](BotDefensivePlan::Defensive const& own, Value::Effect const& effect, bool free)
+    {
+        MemberState::Recovery& recovery = state.Recoveries[own.Spell];
+        if (own.StandsUntilMs && !recovery.PressedMs)
+            recovery.PressedMs = nowMs;
+        else if (!own.StandsUntilMs && !own.ReadyInMs && recovery.PressedMs)
+        {
+            recovery.SeenMs = nowMs - recovery.PressedMs;
+            recovery.PressedMs = 0;
+        }
+        uint32 const wholeMs = std::max<uint32>(1, own.RecoveryMs), recoveryMs = recovery.SeenMs ? std::min(recovery.SeenMs, wholeMs) : wholeMs;
+        Value::Planned one;
+        one.Takes = effect;
+        one.Free = free;
+        one.RecoverySec = recoveryMs / 1000;
+        one.ReadySec = uint32(uint64(own.ReadyInMs) * recoveryMs / wholeMs / 1000) + (own.ReadyInMs ? 1 : 0);
+        one.StandsSec = own.StandsUntilMs ? uint32(std::max<int64>(0, BotOrder::Diff(own.StandsUntilMs, nowMs) + 500) / 1000) : 0;
+        longs.push_back(one);
+    };
     bool justPressed = false;       // one of its own has yet to show in the projection
     for (BotDefensivePlan::Defensive const& own : OwnDefensivesOf(player, state.Decides, nowMs))
     {
@@ -516,15 +649,39 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
         if (own.StandsUntilMs)
         {
             justPressed = justPressed || !Value::Shows(own.StandsUntilMs - own.DurationMs, list->BuiltMs);
+            if (effect.AbsorbPct <= 0.0f)
+                planned(own, effect, false);
             facts.Covered = facts.Covered || (effect.AbsorbPct <= 0.0f && BotOrder::Diff(own.StandsUntilMs, nowMs) > int64(Value::CHAIN_MS));
         }
         else if (!own.ReadyInMs && !BotDefensivePlan::KeptForFight(own.Spell, member.Fight, nowMs, BotDefensivePlan::Config().LeadMs))
         {
             options.push_back(effect);
             ready.push_back(own);
+            longOf.push_back(effect.AbsorbPct <= 0.0f ? int32(longs.size()) : -1);
+            if (effect.AbsorbPct <= 0.0f)
+                planned(own, effect, false);
         }
+        else if (effect.AbsorbPct <= 0.0f)
+            planned(own, effect, false);
+    }
+    if (facts.Gathers)
+    {
+        for (BotDefensivePlan::Defensive const& own : OwnDefensivesOf(player, onCooldown, nowMs))
+        {
+            Value::Effect effect = EffectOf(player, own.Spell);
+            effect.DurationMs = own.DurationMs;
+            planned(own, effect, true);
+        }
+        std::vector<bool> const goes = Value::GoesNow(gather, longs);
+        for (int32 const at : longOf)
+            ahead.Goes.push_back(at >= 0 && goes[std::size_t(at)] && gather.front().Pct > 0.0f);
+        // The next one waits until the forecast shows what the last one takes off.
+        facts.Endangered = facts.Endangered && !justPressed;
     }
     state.Open = Value::Opens(facts, blowAhead);
+    // The relief's call for any defensive is the plan's to answer.
+    if (facts.Gathers && !state.Open)
+        std::erase_if(member.Hits, [&](BotDefensivePlan::Hit const& hit) { return hit.Caster == player->GetGUID() && !hit.Spell && !hit.Planned; });
     Value::Verdict verdict = Value::Verdict::NoneReady;
     std::optional<Value::Choice> const choice = Value::Choose(facts, outlook, options, state.Track, &verdict, ahead);
     uint32 const spell = choice ? ready[choice->Index].Spell : 0;
@@ -537,7 +694,8 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
             .Real("heal_pct_sec", facts.HealPctPerSec).Bool("tank", tank).Bool("deadly", facts.Deadly).Bool("endangered", facts.Endangered).Real("lost_pct", facts.LostPct).UInt("samples", state.Track.Count())
             .UInt("ready", uint32(options.size())).Real("fight_left_s", fightLeftSec)
             .Real("usual_pct", state.Track.UsualBest(options[choice->Index].RecoveryMs).value_or(-1.0f)).Int("next_ms", ahead.NextMs ? int32(*ahead.NextMs) : -1)
-            .Real("rest_pct", ahead.RestPct).Emit();
+            .Real("rest_pct", ahead.RestPct).Bool("gathers", facts.Gathers).Real("gather_now_pct", gather.empty() ? -1.0f : gather.front().Pct)
+            .UInt("gather_left_s", uint32(gather.size())).Real("reaches_pct", facts.ReachesPct).Real("short_heal_pct", facts.ShortHealPct).Emit();
     }
     state.Spell = spell;
 
@@ -564,7 +722,7 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
         member.Defensives.push_back(ready[choice->Index]);
     // The ticks of the auras on it kill through all that stands on it already: the projection counts that.
     bool const byAuras = view.DeadlyStaying && view.StayingByAbility && view.StayingDriver < 0;
-    member.Hits.push_back({ player->GetGUID(), spell, state.SinceMs + leadMs, facts.HealthPct - lossPct, spell, byAuras, 0, byAuras && !justPressed });
+    member.Hits.push_back({ player->GetGUID(), spell, state.SinceMs + leadMs, facts.HealthPct - lossPct, spell, byAuras || facts.Gathers, 0, (byAuras && !justPressed) || facts.Gathers });
 }
 
 namespace

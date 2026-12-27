@@ -58,8 +58,8 @@ namespace BotPullLead
     constexpr float LEAD_HELD_YD = 36.0f;
     constexpr uint32 HELD_WAIT_MS = 15000;
     constexpr uint32 HELD_WAITS_MS = 20000;
-    /// The puller spends no speed spell on its draw with its healer farther behind.
-    constexpr float SPEED_YD = 32.0f;
+    /// The puller spends no speed spell on its draw with its healer farther behind than one that has closed up.
+    constexpr float SPEED_YD = CLOSED_YD;
 
     struct View
     {

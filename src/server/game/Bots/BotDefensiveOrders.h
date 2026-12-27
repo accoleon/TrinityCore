@@ -57,6 +57,9 @@ namespace BotDefensiveOrders
         std::optional<Position> KeptAt;  // ... and the place
         uint32 KeptWaitMs = 0;          // the last report that the health is not taken back yet
         BotDefensiveValue::Outlook Near;    // what the last plan expects at the member (nothing: no fight)
+        /// How long one of its long defensives took from its press until it was ready again: talents give time back as the fight goes.
+        struct Recovery { uint32 PressedMs = 0; uint32 SeenMs = 0; };
+        std::map<uint32, Recovery> Recoveries;  // bot-state: owner MemberState - by spell
         std::map<ObjectGuid, uint32> Circles;   // bot-state: owner MemberState - by bearer or burning creature, the latest landing reported
     };
 

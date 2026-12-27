@@ -43,6 +43,7 @@ namespace BotDefensiveValue
         bool Burns = false;             // of a creature that burns the party while it lives
         float Unavoided = 0.0f;         // a swing at a stunned member: the share its own avoidance would have left (0: it avoids as ever)
         bool Flies = false;             // it has left its caster with the member's reductions taken: an immunity stops it, no other reduction does
+        bool Behind = false;            // a swing at the back of a member that walks away from it: nothing raises its avoidance there
     };
 
     struct Outlook
@@ -92,6 +93,28 @@ namespace BotDefensiveValue
     /// What \a effect takes off when it goes up at \a fromMs.
     float WorthPct(Outlook const& outlook, Effect const& effect, uint32 fromMs = 0);
 
+    /// One second of the damage known to come to a tank from the creatures of its gather: percent of its maximum health, and whether it faces what
+    /// strikes it (it does not on the walk: nothing raises its parry there).
+    struct Second
+    {
+        float Pct = 0.0f;
+        bool Faces = true;
+    };
+
+    /// A long defensive as the plan of a gather sees it.
+    struct Planned
+    {
+        Effect Takes;
+        uint32 ReadySec = 0;
+        uint32 RecoverySec = 0;
+        uint32 StandsSec = 0;           // what is left of it now (0: it does not stand)
+        bool Free = false;              // it goes on cooldown at the stand: the others are planned round it
+    };
+
+    /// Which of \a options go up at second 0 when each is given the heaviest seconds of \a ahead that none stands through yet, again and again as they
+    /// come back: the strongest answer for the heaviest stretch first, and two beside each other only where no second is left without one.
+    std::vector<bool> GoesNow(std::vector<Second> const& ahead, std::vector<Planned> const& options);
+
     /// How much damage the stretches of `WEIGHED_MS` held so far in this fight's instance, over the time they came in.
     class Track
     {
@@ -119,6 +142,7 @@ namespace BotDefensiveValue
         std::optional<uint32> NextMs;           // until the route's next pull is met, the fight's rest and the walk there
         float RestPct = 0.0f;                   // the loss of the stretch that follows this one in the same fight
         bool Tank = false;
+        std::vector<bool> Goes;                 // `Facts::Gathers`: which of the options the plan of the gather presses now (`GoesNow`)
     };
 
     /// A press is worth all that the defensive takes off while it stands. Pressed now it is not ready for what comes before it is back, so the
@@ -143,6 +167,9 @@ namespace BotDefensiveValue
         bool Deadly = false;            // it is projected to die
         bool Endangered = false;        // `InDanger`: what is ready goes without its bar
         bool Covered = false;           // another own defensive or an external carries it for now
+        bool Gathers = false;           // a tank whose long defensives are planned over its gather: its short answers go first, half its health is no danger
+        float ShortHealPct = 0.0f;      // what the heal it has ready gives back
+        float ReachesPct = 0.0f;        // what of the loss expected within `BLOW_MS` its absorbs let through to its health
     };
 
     /// The health the stretch must leave the member under, and the health above which only a heavy blow within `BLOW_MS` asks for one: what the
@@ -169,7 +196,7 @@ namespace BotDefensiveValue
     constexpr float HEAVY_PCT = 20.0f;
     bool BlowAhead(Facts const& facts, Outlook const& outlook);
     /// Whether nothing is kept back from the member: it dies, or it is in danger or has such a blow ahead (\a blowAhead) and none of its own stands.
-    /// Under one that stands the next goes from half health on.
+    /// Under one that stands the next goes from half health on. A tank with a plan of its gather gets one at a time unless it dies.
     bool Opens(Facts const& facts, bool blowAhead);
     /// One hit of the last seconds, percent of the member's maximum health, and whether what dealt it is over: its aura ticks no more, its creature is dead.
     struct Struck
@@ -191,10 +218,11 @@ namespace BotDefensiveValue
     };
     /// A member in danger presses for a stretch of this much at least.
     constexpr float DANGER_LOSS_PCT = 25.0f;
-    enum class Verdict : uint8 { Press, NoneReady, Covered, Healed, FullHealth, UnderBar, Waits, Slow };
+    enum class Verdict : uint8 { Press, NoneReady, Covered, Healed, FullHealth, UnderBar, Waits, Slow, Planned };
     char const* NameOf(Verdict verdict);
     /// Of the ready \a options the one to press now: it meets its bar and takes the most off. A member in danger gets the one that takes the
     /// most off whatever its bar, one that is projected to die also over another that stands. None while waiting is better; \a verdict says why.
+    /// A tank with a plan of its gather that is in no danger gets what the plan presses now, and an absorb once the stretch spends most of it.
     std::optional<Choice> Choose(Facts const& facts, Outlook const& outlook, std::vector<Effect> const& options, Track const& track, Verdict* verdict = nullptr,
         Ahead const& ahead = { });
 

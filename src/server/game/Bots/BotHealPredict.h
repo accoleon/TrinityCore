@@ -173,6 +173,7 @@ public:
         ObjectGuid Attacker;
         uint32 Aura = 0;
         uint64 Amount = 0;
+        bool Cast = false;              // a cast's own hit, neither a swing nor a tick
     };
     /// What struck \a member within the last \a windowMs (`STRUCK_KEEP_MS` at most).
     std::vector<Struck> StruckOf(ObjectGuid member, uint32 windowMs) const;

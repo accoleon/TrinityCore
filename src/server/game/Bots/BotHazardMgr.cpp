@@ -203,7 +203,8 @@ bool BotHazard::GetCreatureHazardRadius(Creature* creature, float& radius, uint3
             if (caster != creature && caster->IsHostileTo(creature))
                 continue;
         }
-        else if (aura->GetCasterGUID().IsPlayer() || aura->GetCasterGUID().IsPet())
+        // A caster that is gone is known by its spell: one of a player class is a player's or its summon's.
+        else if (aura->GetCasterGUID().IsPlayer() || aura->GetCasterGUID().IsPet() || spell->SpellFamilyName != SPELLFAMILY_GENERIC)
             continue;
 
         for (SpellEffectInfo const& effect : spell->GetEffects())
