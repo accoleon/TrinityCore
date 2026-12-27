@@ -55,11 +55,14 @@ namespace BotTrailWait
         uint32 WaitMs = 0;          // this wait
         uint32 WaitsMs = 0;         // the gather's waits before it
         uint32 SinceMs = 0;         // since the last wait ended; 0: none was
+        bool Noticed = false;       // a creature nobody has pulled, a patrol on its walk included, notices the puller where it stands
     };
+    /// A wait begins where nothing notices the puller for its whole length, and ends this long before a patrol does.
+    constexpr float NOTICED_SEC = 2.0f;
 
     constexpr bool Waits(View const& view)
     {
-        if (!view.Carries || view.PullerPct < PULLER_PCT)
+        if (!view.Carries || view.Noticed || view.PullerPct < PULLER_PCT)
             return false;
         if (view.Waiting)
             return view.BehindYd > CLOSED_YD && view.WaitMs < WAIT_MS && view.WaitsMs + view.WaitMs < WAITS_MS;

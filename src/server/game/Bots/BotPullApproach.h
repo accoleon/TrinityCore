@@ -191,6 +191,14 @@ namespace BotPullApproach
     /// stand among them (\a placed: the stand is a `Tank` one with a place): the puller strikes that pack on its way out and runs on with it.
     /// Drawn last it is a pack to walk round on the way out, and nothing holds the creatures that chase the puller on that longer way.
     constexpr bool StandPackLast(bool placed, bool namedRoute) { return placed || !namedRoute; }
+    /// Whether the leg before the packs at a `Tank` stand's place is drawn after them all the same: the logged party struck it after them (\a pull and
+    /// \a ownPull, the last of theirs), and the walk over them to it (\a ownFirstYd) is shorter than the one over it to them (\a ownLastYd). It lies
+    /// beyond the place then, and the puller draws it from there.
+    constexpr float BEYOND_SAVES_YD = 10.0f;
+    constexpr bool DrawnFromPlace(uint32 pull, uint32 ownPull, float ownFirstYd, float ownLastYd)
+    {
+        return ownPull && pull > ownPull && ownFirstYd + BEYOND_SAVES_YD <= ownLastYd;
+    }
     /// The place of a `Tank` stand (`BotPullChain::Stand::Placed`). It is kept while no creature the gather leaves out notices a member there
     /// (\a marginYd: how far the nearest is from it).
     constexpr bool HoldsPlace(float marginYd) { return marginYd >= 0.0f; }
@@ -322,10 +330,11 @@ namespace BotPullApproach
     /// all that fights and the \a undrawn creatures still to draw, is past \a limit. Drawing nobody more is all it can still do about them.
     /// Joined creatures of less than JOINED_SHARE of the gather's health (\a healthShare, both as they stand) never do: a stray creature, or the last ones
     /// of the fight before it that came along, change little of a gather the guide plans, and a gather in parts loses its stand and the haste.
+    /// A \a patrol does whatever its share: it is a pack of its own that no plan of the gather holds.
     constexpr double JOINED_SHARE = 0.25;
-    constexpr bool StopsForJoined(std::size_t joined, std::size_t undrawn, double healthShare, double chance, double limit)
+    constexpr bool StopsForJoined(std::size_t joined, std::size_t undrawn, double healthShare, double chance, double limit, bool patrol = false)
     {
-        return joined > 0 && undrawn > 0 && healthShare >= JOINED_SHARE && chance > limit;
+        return joined > 0 && undrawn > 0 && (patrol || healthShare >= JOINED_SHARE) && chance > limit;
     }
     /// Whether that ends the gather where the puller stands, to be decided again beside what joined: nothing of it is drawn yet (\a drew), and
     /// the walk to its stand leads through the packs it leaves out.
