@@ -21,6 +21,7 @@
 #include "BotAuraLoss.h"
 #include "BotBlowHeal.h"
 #include "BotBurstOrders.h"
+#include "BotBurstPlan.h"
 #include "BotConsumables.h"
 #include "BotAI.h"
 #include "BotDefensiveAura.h"
@@ -514,6 +515,9 @@ bool BotRotationMgr::GuardSpellHeld(Player* bot, uint32 spell, Player* saved) co
         return false;
     if (BotBurstOrders::KeptForSoak(bot, spell))
         return !Dies(saved ? saved : bot);
+    // Pressed whenever it is ready: no later moment and no other defensive is worth keeping it for.
+    if ((!saved || saved == bot) && BotBurstPlan::GoesOnCooldown(uint32(bot->GetPrimarySpecialization()), BotBurstPlan::Action::Spell, spell))
+        return false;
     // No later use is worth more than a member that the creatures on it fell in one instant.
     if (FallsAtOnce(saved ? saved : bot))
         return false;

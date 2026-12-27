@@ -471,15 +471,6 @@ namespace
         return bot->GetGroup() && bot->GetMap() && bot->GetMap()->IsDungeon() && !bot->GetMap()->IsRaid() ? BotControllerRef::OfObject(bot) : BotControllerRef();
     }
 
-    /// Whether the debuff of \a spell is up on \a bot's target from its own cast.
-    bool OnTarget(Player const* bot, uint32 spell)
-    {
-        constexpr uint32 COLOSSUS_SMASH = 167105;
-        constexpr uint32 COLOSSUS_SMASH_DEBUFF = 208086;
-        Unit const* const victim = bot->GetVictim();
-        return victim && victim->HasAura(spell == COLOSSUS_SMASH ? COLOSSUS_SMASH_DEBUFF : spell, bot->GetGUID());
-    }
-
     /// Whether \a bot would press \a what (\a spell) without the cooldown it goes with.
     bool WithoutPartner(Player const* bot, Action what, uint32 spell)
     {
@@ -487,8 +478,7 @@ namespace
         if (!partner || !bot->HasSpell(partner->Spell))
             return false;
         SpellInfo const* const info = sSpellMgr->GetSpellInfo(partner->Spell, DIFFICULTY_NONE);
-        return info && BotBurstPlan::WaitsForPartner(*partner, partner->Leads ? OnTarget(bot, partner->Spell) : bot->HasAura(partner->Spell),
-            BotRotationDetail::ReadyInMs(bot, info));
+        return info && BotBurstPlan::WaitsForPartner(*partner, bot->HasAura(partner->Spell), BotRotationDetail::ReadyInMs(bot, info));
     }
 
     void WindowRow(Kind kind, BotBurstOrders::PartyState const& party, BotBurstOrders::Track const& track, std::size_t index, Player const* tank, ObjectGuid group, char const* result, uint32 now)

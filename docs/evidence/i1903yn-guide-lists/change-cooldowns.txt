@@ -1,0 +1,77 @@
+log VqtQ1w4mBkYLD68A#29: second 0 is the start of the key's timer, fight second 8.7 (the fight's 1481.7 s less the clear time's 1518.0 s without 45 s for deaths)
+== The cooldowns the reference casts together, and how often ours does; the damage they give on a pack
+source: reference VqtQ1w4mBkYLD68A#29: Casts and DamageDone/Friendlies, seconds 0-700
+source: ours i1903yn: every cast that landed, at its landing, and Combat.damage.done; 14 parties, 0-700
+source: cooldown = cast at most 1.25 times a minute and 6 times or more by the reference; partner = an ability within 3 s of 60% or more of its casts and no more than four times as often cast; damage = of the 12 s after a cast that strike 5 creatures or more
+
+-- DeathKnight-Blood: cast together
+cooldown                    partner                     ref casts  ref share  partner ahead  ours casts  ours share
+Dancing Rune Weapon         Voracious Heart of Ula'tek          6       1.00           0.67         104        0.22
+Voracious Heart of Ula'tek  Dancing Rune Weapon                 6       1.00           0.50          88        0.26
+Death's Caress              Death's Advance                    11       0.64           0.36         390        0.17
+
+-- DeathKnight-Blood: damage of the 12 s after a cast into 5 creatures or more
+cooldown                    ref casts  ours casts  reference  ours    ratio
+Dark Command                        7         115      6.13M   2.85M   0.46
+Death Grip                          9          88      3.46M   2.32M   0.67
+Voracious Heart of Ula'tek          5          57     10.90M   9.65M   0.88
+Dancing Rune Weapon                 5          65     10.97M  10.64M   0.97
+Anti-Magic Shell                    5          66      7.09M   7.09M   1.00
+Death's Advance                     9         125      2.41M   2.50M   1.04
+Death's Caress                      9         200      2.11M   2.58M   1.22
+
+-- Paladin-Holy: cast together
+cooldown      partner     ref casts  ref share  partner ahead  ours casts  ours share
+Divine Steed  Holy Light         12       0.67           0.58         218        0.26
+
+-- Paladin-Holy: damage of the 12 s after a cast into 5 creatures or more
+cooldown          ref casts  ours casts  reference  ours    ratio
+Placing Offering          3           0     214.4k       -      -
+Cleanse                   6          13      2.31M  397.1k   0.17
+Holy Bulwark              9         114      2.85M   2.20M   0.77
+Divine Steed              5         112      1.56M   1.24M   0.80
+Avenging Wrath            5          56      3.61M   4.19M   1.16
+Sacred Weapon             9          98      2.51M   2.99M   1.19
+
+-- Rogue-Subtlety: cast together
+cooldown                    partner                     ref casts  ref share  partner ahead  ours casts  ours share
+Shadow Blades               Goremaw's Bite                      6       1.00           0.83          70        0.89
+Voracious Heart of Ula'tek  Goremaw's Bite                      6       1.00           0.83          70        0.89
+Goremaw's Bite              Secret Technique                   11       0.73           0.00         157        0.62
+Shadow Blades               Voracious Heart of Ula'tek          6       1.00           0.50          70        0.99
+Voracious Heart of Ula'tek  Shadow Blades                       6       1.00           1.00          70        0.99
+Goremaw's Bite              Shadow Dance                       11       0.73           0.09         157        0.72
+
+-- Rogue-Subtlety: damage of the 12 s after a cast into 5 creatures or more
+cooldown                    ref casts  ours casts  reference  ours    ratio
+Sprint                              3          69     10.65M   6.96M   0.65
+Kick                               11         149     15.81M  11.07M   0.70
+Goremaw's Bite                      8          99     24.98M  18.68M   0.75
+Voracious Heart of Ula'tek          5          53     35.13M  27.86M   0.79
+Shadow Blades                       5          52     35.13M  28.28M   0.81
+Shiv                                6          72      7.26M  12.94M   1.78
+
+-- Shaman-Elemental: cast together
+cooldown               partner                ref casts  ref share  partner ahead  ours casts  ours share
+Freightrunner's Flask  Ascendance                     6       1.00           0.33          75        0.57
+Ascendance             Freightrunner's Flask          6       1.00           0.83          68        0.63
+
+-- Shaman-Elemental: damage of the 12 s after a cast into 5 creatures or more
+cooldown               ref casts  ours casts  reference  ours    ratio
+Freightrunner's Flask          5          50     19.58M  17.77M   0.91
+Ghost Wolf                     6          97      9.06M   8.64M   0.95
+Ascendance                     5          47     20.11M  20.95M   1.04
+Stormkeeper                   10         103     15.36M  16.16M   1.05
+
+-- Warrior-Arms: cast together
+cooldown  partner         ref casts  ref share  partner ahead  ours casts  ours share
+Avatar    Bladestorm              7       0.71           0.00         123        0.37
+Avatar    Colossus Smash          7       1.00           0.86         123        0.86
+
+-- Warrior-Arms: damage of the 12 s after a cast into 5 creatures or more
+cooldown          ref casts  ours casts  reference  ours    ratio
+Charge                    4         154     10.48M   5.25M   0.50
+Heroic Leap               3          55      7.62M   4.85M   0.64
+Avatar                    5          66     15.38M  10.25M   0.67
+Sweeping Strikes         13         160      6.72M   7.40M   1.10
+

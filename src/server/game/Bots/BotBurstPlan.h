@@ -311,7 +311,6 @@ namespace BotBurstPlan
     {
         uint32 Spell = 0;
         uint32 WaitMs = 0;              // no longer than this before the partner's cooldown is back
-        bool Leads = false;             // the step goes out right before the partner: a partner that is ready does not hold it up
     };
 
     /// Whether the specialization's guides press \a what (\a spell) whenever it is ready or with another cooldown of its own: the rotation decides its moment,
@@ -324,6 +323,10 @@ namespace BotBurstPlan
                 return what == Action::Spell && (spell == 31884 || spell == 432459);
             case 262:   // Elemental: Stormkeeper, Ancestral Swiftness, Ascendance, and the trinket and the potion that go with Ascendance
                 return what == Action::Trinket || what == Action::DamagePotion || (what == Action::Spell && (spell == 191634 || spell == 443454 || spell == 114050));
+            case 71:    // Arms: Colossus Smash, Avatar, Bladestorm
+                return what == Action::Spell && (spell == 167105 || spell == 107574 || spell == 227847);
+            case 250:   // Blood: Dancing Rune Weapon, Raise Dead
+                return what == Action::Spell && (spell == 49028 || spell == 46585);
             default:
                 return false;
         }
@@ -336,20 +339,16 @@ namespace BotBurstPlan
         constexpr uint32 SPEC_GUARDIAN = 104;
         constexpr uint32 BLOOD_FURY = 20572;
         constexpr uint32 AVATAR = 107574;
-        constexpr uint32 COLOSSUS_SMASH = 167105;
         constexpr uint32 INCARNATION = 102558;
         if (spec == SPEC_ARMS && what == Action::Spell && spell == BLOOD_FURY)
             return Partner{ AVATAR, 120000 };
-        // Avatar costs no global cooldown and is cast with Colossus Smash; one that is more than this away is not worth the wait.
-        if (spec == SPEC_ARMS && what == Action::Spell && spell == AVATAR)
-            return Partner{ COLOSSUS_SMASH, 10000, true };
         if (spec == SPEC_GUARDIAN && what == Action::Trinket)
             return Partner{ INCARNATION, 60000 };
         return std::nullopt;
     }
 
     /// Whether a step waits for its \a partner, whose aura is \a up and whose cooldown is back in \a readyInMs.
-    constexpr bool WaitsForPartner(Partner const& partner, bool up, uint32 readyInMs) { return !up && readyInMs <= partner.WaitMs && !(partner.Leads && !readyInMs); }
+    constexpr bool WaitsForPartner(Partner const& partner, bool up, uint32 readyInMs) { return !up && readyInMs <= partner.WaitMs; }
 
     /// The buff a member gives to the damage dealer that hits hardest, 0 for a press on the member itself: Power Infusion.
     constexpr bool GoesToDamageDealer(uint32 spell) { return spell == 10060; }

@@ -564,6 +564,16 @@ TEST_CASE("BotBurstPlan: Power Infusion goes to the damage dealer", "[BotBurstPl
     REQUIRE_FALSE(GoesToDamageDealer(121471));
 }
 
+TEST_CASE("BotBurstPlan: a cooldown the guides press whenever it is ready is no plan's", "[BotBurstPlan]")
+{
+    for (uint32 const spell : { 167105, 107574, 227847 })
+        REQUIRE(GoesOnCooldown(71, Action::Spell, spell));
+    REQUIRE(GoesOnCooldown(250, Action::Spell, 49028));
+    REQUIRE(GoesOnCooldown(250, Action::Spell, 46585));
+    REQUIRE_FALSE(GoesOnCooldown(250, Action::Spell, 55233));
+    REQUIRE_FALSE(GoesOnCooldown(261, Action::Spell, 121471));
+}
+
 TEST_CASE("BotBurstPlan: a step waits for the cooldown it is pressed with", "[BotBurstPlan]")
 {
     constexpr uint32 BLOOD_FURY = 20572;
@@ -571,14 +581,6 @@ TEST_CASE("BotBurstPlan: a step waits for the cooldown it is pressed with", "[Bo
     std::optional<Partner> const avatar = PartnerOf(71, Action::Spell, BLOOD_FURY);
     REQUIRE(avatar.has_value());
     REQUIRE(avatar->Spell == AVATAR);
-    // Avatar goes out right before a Colossus Smash that is ready or inside its debuff, and waits for one that is about to be back.
-    std::optional<Partner> const smash = PartnerOf(71, Action::Spell, AVATAR);
-    REQUIRE(smash.has_value());
-    REQUIRE(smash->Spell == 167105);
-    REQUIRE_FALSE(WaitsForPartner(*smash, false, 0));
-    REQUIRE(WaitsForPartner(*smash, false, 6000));
-    REQUIRE_FALSE(WaitsForPartner(*smash, true, 6000));
-    REQUIRE_FALSE(WaitsForPartner(*smash, false, 10001));
     REQUIRE_FALSE(PartnerOf(71, Action::Trinket, 0).has_value());
     REQUIRE_FALSE(PartnerOf(62, Action::Spell, BLOOD_FURY).has_value());
     REQUIRE(WaitsForPartner(*avatar, false, 0));
