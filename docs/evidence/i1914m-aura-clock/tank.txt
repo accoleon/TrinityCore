@@ -1,0 +1,8 @@
+tank melee hits: rows a key and mean per row
+  s1-with        523.5  original=84705  damage=30369  overkill=0  absorbed=54337  blocked=0  resisted=0  hp=1896650
+  s2-without     524.4  original=90925  damage=34269  overkill=0  absorbed=56656  blocked=0  resisted=0  hp=1891216
+  s3-without     543.5  original=89046  damage=33008  overkill=0  absorbed=56038  blocked=0  resisted=0  hp=1882061
+  s4-with        524.2  original=87972  damage=30368  overkill=0  absorbed=57604  blocked=0  resisted=0  hp=1913682
+tank aura uptime (share of 250 s), spells whose mean with and without differ by more than 0.03 and more than the spread
+    432502  0.173  0.141  0.159  0.209
+   1271545  0.445  0.497  0.481  0.424

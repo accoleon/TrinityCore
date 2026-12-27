@@ -486,7 +486,8 @@ Aura::Aura(AuraCreateInfo const& createInfo) :
 m_spellInfo(createInfo._spellInfo), m_castDifficulty(createInfo._castDifficulty), m_castId(createInfo._castId), m_casterGuid(createInfo.CasterGUID),
 m_castItemGuid(createInfo.CastItemGUID), m_castItemId(createInfo.CastItemId),
 m_castItemLevel(createInfo.CastItemLevel), m_spellVisual(createInfo.CalcSpellVisual()),
-m_applyTime(GameTime::GetGameTime()), m_owner(createInfo._owner), m_timeCla(0), m_updateTargetMapInterval(0), m_periodicEffectMask(0),
+m_applyTime(GameTime::GetGameTime()), m_owner(createInfo._owner), m_clock(m_owner->IsUnit() ? &m_owner->ToUnit()->GetAuraClock() : nullptr),
+m_timersAt(m_clock ? m_clock->GetEnd() : 0), m_nextUpdateAt(m_timersAt), m_timeCla(0), m_updateTargetMapInterval(0), m_periodicEffectMask(0),
 m_casterLevel(createInfo.Caster ? createInfo.Caster->GetLevel() : m_spellInfo->SpellLevel), m_procCharges(0), m_stackAmount(createInfo.StackAmount),
 m_isRemoved(false), m_isSingleTarget(false), m_isUsingCharges(false), m_dropEvent(nullptr),
 m_procCooldown(TimePoint::min()),
@@ -641,6 +642,7 @@ void Aura::_UnapplyForTarget(Unit* target, Unit* caster, AuraApplication* auraAp
     ASSERT(itr->second == auraApp);
     m_applications.erase(itr);
 
+    MarkTimersChanged();
     _removedApplications.push_back(auraApp);
 
     // reset cooldown state for spells
@@ -678,7 +680,10 @@ void Aura::UpdateTargetMap(Unit* caster, bool apply)
     if (IsRemoved())
         return;
 
-    m_updateTargetMapInterval = UPDATE_TARGET_MAP_INTERVAL;
+    // the auras of a unit refresh their targets in the same update
+    CountTimers();
+    m_updateTargetMapInterval = !m_clock ? UPDATE_TARGET_MAP_INTERVAL
+        : Trinity::AuraClock::GetWaitForBeat(m_timersAt, uint32(m_owner->GetGUID().GetCounter() * 37), UPDATE_TARGET_MAP_INTERVAL);
 
     // fill up to date target list
     //                 target, effMask
@@ -836,6 +841,20 @@ bool Aura::UpdateOwner(uint32 diff, WorldObject* owner)
 {
     ASSERT(owner == m_owner);
 
+    if (m_clock)
+    {
+        // the time before this update, in which no timer ran out
+        CountTimers();
+        m_timersAt = m_clock->GetEnd();
+    }
+
+    bool const acted = UpdateTimers(diff);
+    ScheduleNextUpdate();
+    return acted;
+}
+
+bool Aura::UpdateTimers(uint32 diff)
+{
     // Nothing below would act on such an update: Update() only counts a positive duration, each effect's
     // Update() only runs a periodic effect, the spell mod owner's taking spell is set and cleared again with
     // nothing in between, and there are no removed applications to delete.
@@ -915,6 +934,66 @@ bool Aura::UpdateOwner(uint32 diff, WorldObject* owner)
 
     _DeleteRemovedApplications();
     return !timersOnly || targetMapChanged;
+}
+
+bool Aura::IsUpdateDue(TimePoint now) const
+{
+    return m_clock->HasReached(m_nextUpdateAt) || (m_duration > 0 && !m_stackDropTimes.empty() && m_stackDropTimes.begin()->DropTime <= now);
+}
+
+void Aura::CountTimers()
+{
+    uint32 const elapsed = GetUncountedTime();
+    if (!elapsed)
+        return;
+
+    m_timersAt += elapsed;
+    m_updateTargetMapInterval -= elapsed;
+    if (m_periodicEffectMask)
+        for (AuraEffect* effect : GetAuraEffects())
+            effect->CountPeriodicTime(elapsed);
+
+    if (m_duration > 0)
+    {
+        m_duration -= elapsed;
+        if (m_timeCla)
+            m_timeCla -= elapsed;
+    }
+}
+
+void Aura::MarkTimersChanged()
+{
+    if (!m_clock)
+        return;
+
+    CountTimers();
+    m_nextUpdateAt = m_timersAt;
+    m_clock->MarkChanged();
+}
+
+void Aura::ScheduleNextUpdate()
+{
+    if (!m_clock)
+        return;
+
+    int32 wait = m_updateTargetMapInterval;
+    // an aura that ran out or whose channeling caster may be gone, a duration that is over without the aura being permanent
+    if (!m_duration || !_removedApplications.empty() || (m_duration < 0 && !IsPermanent() && m_periodicEffectMask)
+        || (m_casterGuid != m_owner->GetGUID() && m_spellInfo->IsChanneled()))
+        wait = 0;
+    else if (m_duration > 0)
+    {
+        wait = std::min(wait, m_duration);
+        if (m_timeCla)
+            wait = std::min(wait, m_timeCla);
+    }
+
+    if (m_periodicEffectMask)
+        for (AuraEffect const* effect : GetAuraEffects())
+            if (effect->IsCountingPeriod())
+                wait = std::min(wait, effect->GetPeriod() - effect->GetPeriodicTimer());
+
+    m_nextUpdateAt = m_timersAt + std::max(wait, 0);
 }
 
 void Aura::Update(uint32 diff, Unit* caster)
@@ -1022,6 +1101,7 @@ void Aura::SetDuration(int32 duration, bool withMods)
             if (Player* modOwner = caster->GetSpellModOwner())
                 modOwner->ApplySpellMod(GetSpellInfo(), SpellModOp::Duration, duration);
 
+    MarkTimersChanged();
     m_duration = duration;
     if (GetSpellInfo()->HasAttribute(SPELL_ATTR15_AURA_HAS_SEPARATE_STACK_DURATIONS))
     {
@@ -1063,6 +1143,7 @@ void Aura::RefreshDuration(bool withMods)
 
 void Aura::RefreshTimers(bool resetPeriodicTimer)
 {
+    MarkTimersChanged();
     m_durationBeforeRefresh = m_duration;
     m_maxDuration = CalcMaxDuration();
 
@@ -1127,6 +1208,7 @@ int32 Aura::CalcRefreshedDuration(int32 newDuration) const
 
 void Aura::AddStackDropTime(TimePoint dropTime, int32 stacks)
 {
+    MarkTimersChanged();
     auto [itr, isNew] = m_stackDropTimes.insert({ .DropTime = dropTime, .StackAmount = stacks });
     if (!isNew)
         itr->StackAmount += stacks;
@@ -1469,6 +1551,7 @@ AuraKey Aura::GenerateKey(uint32& recalculateMask) const
 
 void Aura::SetLoadedState(int32 maxDuration, int32 duration, int32 charges, uint32 recalculateMask, SpellEffectValue const* amount)
 {
+    MarkTimersChanged();
     m_maxDuration = maxDuration;
     m_duration = duration;
     m_procCharges = charges;

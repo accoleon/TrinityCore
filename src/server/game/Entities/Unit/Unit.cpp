@@ -3262,11 +3262,14 @@ void Unit::_UpdateSpells(uint32 time)
 
     // An aura runs out in an update that acts, which the loop sees; without one no aura has to go
     bool removalDue = false;
+    m_auraClock.BeginUpdate(time);
+    if (TimePoint const now = GameTime::Now(); m_auraClock.IsLookDue(now))
     {
         std::optional<BotPerf::Scope> perf;
         if (IsPlayer())
             perf.emplace(BotPerf::Id::UnitAuraUpdate);
         bool acted = false;
+        m_auraClock.BeginLook();
 
         // m_auraUpdateIterator can be updated in indirect called code at aura remove to skip next planned to update but removed auras
         for (m_auraUpdateIterator = m_ownedAuras.begin(); m_auraUpdateIterator != m_ownedAuras.end();)
@@ -3275,7 +3278,9 @@ void Unit::_UpdateSpells(uint32 time)
             ++m_auraUpdateIterator;                            // need shift to next for allow update if need into aura update
             // an aura that ran out before, or a channeled one whose caster may be gone
             removalDue |= i_aura->IsExpired() || (i_aura->GetCasterGUID() != GetGUID() && i_aura->GetSpellInfo()->IsChanneled());
-            acted |= i_aura->UpdateOwner(time, this);
+            if (i_aura->IsUpdateDue(now))
+                acted |= i_aura->UpdateOwner(time, this);
+            i_aura->AddNextUpdateTo(m_auraClock);
         }
 
         removalDue |= acted;
@@ -3283,6 +3288,7 @@ void Unit::_UpdateSpells(uint32 time)
         if (perf && acted)
             BotPerf::CountActed(BotPerf::Id::UnitAuraUpdate);
     }
+    m_auraClock.EndUpdate();
 
     // remove expired auras - do that after updates(used in scripts?)
     for (AuraMap::iterator i = m_ownedAuras.begin(); removalDue && i != m_ownedAuras.end();)
@@ -3815,6 +3821,7 @@ void Unit::_AddAura(UnitAura* aura, Unit* caster)
 {
     ASSERT(!m_cleanupDone);
     m_ownedAuras.emplace(aura->GetId(), aura);
+    m_auraClock.MarkChanged();
 
     _RemoveNoStackAurasDueToAura(aura, true);
 

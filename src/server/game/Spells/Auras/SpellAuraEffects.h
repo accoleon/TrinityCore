@@ -66,8 +66,12 @@ class TC_GAME_API AuraEffect
 
         Optional<SpellEffectValue> GetEstimatedAmount() const { return _estimatedAmount; }
 
-        int32 GetPeriodicTimer() const { return _periodicTimer; }
-        void SetPeriodicTimer(int32 periodicTimer) { _periodicTimer = periodicTimer; }
+        int32 GetPeriodicTimer() const;
+        void SetPeriodicTimer(int32 periodicTimer);
+        /// Whether time brings the next tick: the aura runs or has no end.
+        bool IsCountingPeriod() const;
+        /// Time of the aura's owner in which no tick is due.
+        void CountPeriodicTime(uint32 elapsed) { if (IsCountingPeriod()) _periodicTimer += elapsed; }
         /// An update of `diff` ms brings the next periodic tick.
         bool IsTickDue(uint32 diff) const { return m_isPeriodic && _periodicTimer + int64(diff) >= _period; }
 
@@ -136,7 +140,7 @@ class TC_GAME_API AuraEffect
         SpellEffectValue _rollingPeriodicAmount;       // per-tick amount carried from earlier applications of a rolling periodic aura, already past the caster's done bonuses
 
         // periodic stuff
-        int32 _periodicTimer;
+        int32 _periodicTimer;   // time since the last tick, as of the moment at which the aura stored its timers
         int32 _period;          // time between consecutive ticks
         int32 _unhastedPeriod = 0;
         uint32 _ticksDone;      // ticks counter

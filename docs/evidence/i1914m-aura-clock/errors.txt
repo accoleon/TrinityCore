@@ -1,0 +1,14 @@
+s1-with: 36793 log lines, 2 crash lines, 17 error lines, 4 shapes, files ['stage.log', 'Bots.log.zst', 'DBErrors.log.zst', 'Server.log.zst']
+s2-without: 36945 log lines, 2 crash lines, 60 error lines, 10 shapes, files ['stage.log', 'Bots.log.zst', 'DBErrors.log.zst', 'Server.log.zst']
+s3-without: 37428 log lines, 2 crash lines, 37 error lines, 4 shapes, files ['stage.log', 'Bots.log.zst', 'DBErrors.log.zst', 'Server.log.zst']
+s4-with: 36819 log lines, 2 crash lines, 29 error lines, 4 shapes, files ['stage.log', 'Bots.log.zst', 'DBErrors.log.zst', 'Server.log.zst']
+
+only with the change: 0 shapes
+
+only without it: 6 shapes
+     11  DEBUGShake the Heavens N tick: caster Lumenhald target Sporeglider Bloomterror (entry N) pick closest
+     11  DEBUGShake the Heavens N cast: caster Lumenhald target Sporeglider Bloomterror result N
+      4  DEBUGGreater Judgment N: Lumenhald Judgment N on Sporeglider Bloomterror: N stacks N (+N)
+      3  DEBUGGreater Judgment N: Lumenhald spent a stack on Sporeglider Bloomterror with N, stacks before N
+      2  DEBUGHammer of Wrath N cast: caster Lumenhald target Sporeglider Bloomterror hp N.N%
+      1  DEBUGHammer of Light N hit: caster Lumenhald target Sporeglider Bloomterror (entry N) damage N

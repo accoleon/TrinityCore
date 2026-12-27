@@ -1,0 +1,8 @@
+s1-with 7329 {'damage_mult': 1000000.0, 'armor': 9792.5, 'vers_dr': 6344.1, 'parry': 57942.2, 'dodge': 3000.0} {'normal': 0.4, 'parry': 0.54, 'dodge': 0.03, 'miss': 0.029}
+s2-without 7342 {'damage_mult': 1000000.0, 'armor': 9640.1, 'vers_dr': 6689.6, 'parry': 55035.1, 'dodge': 3000.0} {'parry': 0.512, 'normal': 0.428, 'dodge': 0.029, 'miss': 0.031}
+s3-without 7609 {'damage_mult': 1000000.0, 'armor': 9778.4, 'vers_dr': 6244.6, 'parry': 55173.4, 'dodge': 3000.0} {'normal': 0.423, 'parry': 0.522, 'dodge': 0.027, 'miss': 0.028}
+s4-with 7339 {'damage_mult': 1000000.0, 'armor': 9775.2, 'vers_dr': 6204.5, 'parry': 55745.7, 'dodge': 3000.0} {'parry': 0.527, 'normal': 0.416, 'miss': 0.03, 'dodge': 0.027}
+taken_auras, share of hits (differences over 0.02)
+           1245369:-10  0.104  0.072  0.064  0.086
+            1264407:-6  0.402  0.349  0.344  0.382
+              432502:0  0.222  0.193  0.217  0.243

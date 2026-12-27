@@ -1,0 +1,7 @@
+tidy: 4 changed header(s): 0 including .cpp file(s) analyzed for them
+tidy: tip f43fc493e371: 3 TU(s), 0 cached
+tidy: base 763d86467adb: 1 TU(s), 0 cached
+tidy: timeout at tip: src/server/game/Entities/Unit/Unit.cpp 
+tidy: existing src/server/game/Spells/SpellHistory.h:161: bugprone-use-after-move: 'predicate' used after it was forwarded (in UpdateCooldownRecoveryRate) [fp:654f630db131]
+tidy: 2 of 3 TU(s) compared in 416 s, 1 checked at the base: 0 new, 1 existing, 0 suppressed
+exit 0

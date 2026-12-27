@@ -1,0 +1,21 @@
+updates a second and dungeon map (60 s windows ending 60..300 s after the keys start)
+  s1-with       98.2   windows ending at [101, 166, 231]
+              looks at a player's auras:   16.8 a second and bot
+  s2-without    79.2   windows ending at [84, 144, 209]
+              looks at a player's auras:   82.6 a second and bot
+  s3-without    84.9   windows ending at [102, 162, 222]
+              looks at a player's auras:   88.5 a second and bot
+  s4-with       96.2   windows ending at [90, 154, 219]
+              looks at a player's auras:   16.3 a second and bot
+
+tank damage taken, M a key, over 250 s, by kind and spell (largest 10)
+                           s1-with  s2-without  s3-without     s4-with
+('melee', 0)                 15.90       17.97       17.94       15.92
+('spell', 1238725)            0.95        0.95        0.98        1.04
+('spell', 1241214)            0.13        0.06        0.20        0.08
+('periodic', 1297701)         0.08        0.04        0.10        0.02
+('spell', 1297699)            0.03        0.01        0.01        0.01
+('spell', 1234681)            0.00        0.00        0.03        0.02
+('periodic', 1234681)         0.00        0.00        0.00        0.05
+('spell', 1238801)            0.00        0.00        0.00        0.00
+('spell', 1238687)            0.00        0.00        0.00        0.00

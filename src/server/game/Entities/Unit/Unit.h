@@ -19,6 +19,7 @@
 #define __UNIT_H
 
 #include "Object.h"
+#include "AuraClock.h"
 #include "CombatManager.h"
 #include "DamageTakenHistory.h"
 #include "FlatSet.h"
@@ -1320,6 +1321,7 @@ class TC_GAME_API Unit : public WorldObject
         // m_ownedAuras container management
         AuraMap      & GetOwnedAuras()       { return m_ownedAuras; }
         AuraMap const& GetOwnedAuras() const { return m_ownedAuras; }
+        Trinity::AuraClock& GetAuraClock() { return m_auraClock; }
 
         void RemoveOwnedAura(AuraMap::iterator& i, AuraRemoveMode removeMode = AURA_REMOVE_BY_DEFAULT);
         void RemoveOwnedAura(uint32 spellId, ObjectGuid casterGUID = ObjectGuid::Empty, uint32 reqEffMask = 0, AuraRemoveMode removeMode = AURA_REMOVE_BY_DEFAULT);
@@ -1980,6 +1982,7 @@ class TC_GAME_API Unit : public WorldObject
         std::array<Spell*, CURRENT_MAX_SPELL> m_currentSpells;
 
         AuraMap m_ownedAuras;
+        Trinity::AuraClock m_auraClock;
         AuraApplicationMap m_appliedAuras;
         AuraList m_removedAuras;
         AuraMap::iterator m_auraUpdateIterator;

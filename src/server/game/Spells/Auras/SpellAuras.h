@@ -18,6 +18,7 @@
 #ifndef TRINITY_SPELLAURAS_H
 #define TRINITY_SPELLAURAS_H
 
+#include "AuraClock.h"
 #include "DBStorageIterator.h"
 #include "IteratorPair.h"
 #include "SpellAuraDefines.h"
@@ -247,16 +248,30 @@ class TC_GAME_API Aura
                 m_periodicEffectMask |= 1u << effIndex;
             else
                 m_periodicEffectMask &= ~(1u << effIndex);
+            MarkTimersChanged();
         }
         uint32 GetPeriodicEffectMask() const { return m_periodicEffectMask; }
 
+        /// The time of the owner's clock that the stored timers do not hold yet. No timer runs out in it.
+        uint32 GetUncountedTime() const { return m_clock ? m_clock->GetElapsedSince(m_timersAt) : 0; }
+        /// Whether the running update of the owner has something to do for this aura.
+        bool IsUpdateDue(TimePoint now) const;
+        /// Brings the stored timers to the owner's clock and has the owner's next update look at this aura; called before a timer is written.
+        void MarkTimersChanged();
+        void AddNextUpdateTo(Trinity::AuraClock& clock) const
+        {
+            clock.AddMoment(m_nextUpdateAt);
+            if (m_duration > 0 && !m_stackDropTimes.empty())
+                clock.AddStackDrop(m_stackDropTimes.begin()->DropTime);
+        }
+
         time_t GetApplyTime() const { return m_applyTime; }
         int32 GetMaxDuration() const { return m_maxDuration; }
-        void SetMaxDuration(int32 duration) { m_maxDuration = duration; }
+        void SetMaxDuration(int32 duration) { MarkTimersChanged(); m_maxDuration = duration; }
         int32 CalcMaxDuration() const { return CalcMaxDuration(GetCaster()); }
         int32 CalcMaxDuration(Unit* caster) const;
         static int32 CalcMaxDuration(SpellInfo const* spellInfo, WorldObject const* caster, std::vector<SpellPowerCost> const* powerCosts);
-        int32 GetDuration() const { return m_duration; }
+        int32 GetDuration() const { return m_duration > 0 ? m_duration - int32(GetUncountedTime()) : m_duration; }
         void SetDuration(int32 duration, bool withMods = false);
         void RefreshDuration(bool withMods = false);
         void RefreshTimers(bool resetPeriodicTimer);
@@ -436,6 +451,9 @@ class TC_GAME_API Aura
     private:
         AuraScript* GetScriptByType(std::type_info const& type) const;
         void _DeleteRemovedApplications();
+        void CountTimers();
+        bool UpdateTimers(uint32 diff);
+        void ScheduleNextUpdate();
 
     protected:
         SpellInfo const* const m_spellInfo;
@@ -448,9 +466,12 @@ class TC_GAME_API Aura
         SpellCastVisual m_spellVisual;
         time_t const m_applyTime;
         WorldObject* const m_owner;
+        Trinity::AuraClock* const m_clock;                  // clock of the owning unit, none for a dynamic object
+        uint32 m_timersAt;                                  // moment of m_clock at which the timers below and those of the effects were stored
+        uint32 m_nextUpdateAt;                              // moment of m_clock at which the aura has something to do
 
         int32 m_maxDuration;                                // Max aura duration
-        int32 m_duration;                                   // Current time
+        int32 m_duration;                                   // Remaining time at m_timersAt
         int32 m_durationBeforeRefresh = 0;
         Trinity::Containers::FlatSet<AuraStackDropInfo> m_stackDropTimes;
         TimePoint m_lastAddedStackDrop;                     // drop time of the stacks added last (SetLastStackDuration moves them)

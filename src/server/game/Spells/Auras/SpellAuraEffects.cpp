@@ -891,7 +891,7 @@ SpellEffectValue AuraEffect::CalculateAmount(Unit* caster)
             if (rollingSelf && IsRefreshedFromNextTick())
                 extensionMs = _period;
             else if (rollingSelf && GetSpellInfo()->HasAttribute(SPELL_ATTR13_PERIODIC_REFRESH_EXTENDS_DURATION))
-                extensionMs += _periodicTimer;
+                extensionMs += GetPeriodicTimer();
             rollingExtraTicks = float(extensionMs) / float(_period);
             rollingNewTicks = float(newDuration + extensionMs) / float(_period);
 
@@ -1023,14 +1023,14 @@ uint32 AuraEffect::GetRemainingTicks() const
     if (GetBase()->IsPermanent())
         return 0;
 
-    return PeriodicTickMath::FullTicksLeft(_periodicTimer, _period, GetBase()->GetDuration());
+    return PeriodicTickMath::FullTicksLeft(GetPeriodicTimer(), _period, GetBase()->GetDuration());
 }
 
 float AuraEffect::GetRemainingTicksWithShare() const
 {
     float ticks = float(GetRemainingTicks());
     if (HasPartialLastTick())
-        ticks += PeriodicTickMath::LastTickShare(_periodicTimer, _period, GetBase()->GetDuration());
+        ticks += PeriodicTickMath::LastTickShare(GetPeriodicTimer(), _period, GetBase()->GetDuration());
 
     return ticks;
 }
@@ -1058,8 +1058,25 @@ bool AuraEffect::IsRefreshedFromNextTick() const
         && !m_spellInfo->HasAttribute(SPELL_ATTR5_EXTRA_INITIAL_PERIOD);
 }
 
+int32 AuraEffect::GetPeriodicTimer() const
+{
+    return IsCountingPeriod() ? _periodicTimer + int32(GetBase()->GetUncountedTime()) : _periodicTimer;
+}
+
+void AuraEffect::SetPeriodicTimer(int32 periodicTimer)
+{
+    GetBase()->MarkTimersChanged();
+    _periodicTimer = periodicTimer;
+}
+
+bool AuraEffect::IsCountingPeriod() const
+{
+    return m_isPeriodic && (GetBase()->IsPermanent() || GetBase()->GetDuration() > 0 || (GetBase()->GetDuration() < 0 && GetBase()->IsPassive()));
+}
+
 void AuraEffect::SetPeriodic(bool isPeriodic)
 {
+    GetBase()->MarkTimersChanged();
     m_isPeriodic = isPeriodic;
     GetBase()->SetEffectPeriodic(GetEffIndex(), isPeriodic);
 }
@@ -1069,6 +1086,7 @@ void AuraEffect::ResetPeriodic(bool resetPeriodicTimer /*= false*/)
     _ticksDone = 0;
     if (resetPeriodicTimer)
     {
+        GetBase()->MarkTimersChanged();
         _periodicTimer = 0;
         // Start periodic on next tick or at aura apply
         if (m_spellInfo->HasAttribute(SPELL_ATTR5_EXTRA_INITIAL_PERIOD))
@@ -1078,6 +1096,7 @@ void AuraEffect::ResetPeriodic(bool resetPeriodicTimer /*= false*/)
 
 void AuraEffect::CalculatePeriodic(Unit* caster, bool resetPeriodicTimer /*= true*/, bool load /*= false*/)
 {
+    GetBase()->MarkTimersChanged();
     _period = GetSpellEffectInfo().ApplyAuraPeriod;
 
     // prepare periodics
