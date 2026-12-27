@@ -240,7 +240,10 @@ public:
     /// Whether the keystone runs of the stage's parties wait: the first begins when every party of the stage is placed, since placing
     /// a party holds the world up for those that play. They also wait for a staged camera until the client has had it for a while, so a
     /// recording holds the key's start. Read by the maps' threads.
-    bool HoldsKeys() const { return _holdsKeys.load(std::memory_order_relaxed) || _cameraHoldsKeys.load(std::memory_order_relaxed); }
+    bool HoldsKeys() const { return _holdsKeys.load(std::memory_order_relaxed) || _cameraGuid.load(std::memory_order_relaxed); }
+    /// Whether \a guid is the staged camera on its way from its bot to the client: its session is the client's before the bot AI plays it again.
+    /// Read by the maps' threads.
+    bool IsCameraHandover(ObjectGuid guid) const { return guid.GetCounter() == _cameraGuid.load(std::memory_order_relaxed); }
 
     /// The bot-state audit's count: nothing is torn down here; `kept` is the camera entry held on purpose.
     std::size_t CountBotState(ObjectGuid guid, std::size_t& kept) const;
@@ -364,7 +367,7 @@ private:
     /// Whether a member of the group block \a action is given a keystone of the block's instance map by the stage file's `keystone` line.
     bool StageKeystone(BotStageAction const& action) const;
     std::atomic<bool> _holdsKeys = false;
-    std::atomic<bool> _cameraHoldsKeys = false;
+    std::atomic<uint64> _cameraGuid = 0;    // the staged camera the bot AI plays, until its keys go in
     uint32 _camerasTakenMs = 0;         // when the client took the last staged camera
     /// Kills (else sets DONE) each listed encounter on the leader's instance map, in order; names each in `reply`.
     /// Then clears the trash on the way to the next boss (`ClearPathTrash`) and sets the lane's placement.

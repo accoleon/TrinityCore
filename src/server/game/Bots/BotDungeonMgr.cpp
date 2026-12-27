@@ -25,6 +25,7 @@
 #include "BotPullerOrders.h"
 #include "BotKeystoneOrders.h"
 #include "BotPassageOrders.h"
+#include "BotStageMgr.h"
 #include "BotRecoveryOrders.h"
 #include "BotRouter.h"
 #include "BotQuestMgr.h"
@@ -55,11 +56,12 @@ namespace
     /// Whether any member of `group` is a *real* player's session - the finder
     /// janitor's own question (`IsRealPlayer`). A run a human is in is hers to end
     /// through the finder's own UI, so the ending phase's departure is reserved for
-    /// the all-bot parties this process drives.
+    /// the all-bot parties this process drives. A staged camera is the bot AI's, also
+    /// while the client takes it over.
     bool GroupHasRealPlayer(Group* group)
     {
         for (GroupReference const& reference : group->GetMembers())
-            if (IsRealPlayer(reference.GetSource()))
+            if (Player* const member = reference.GetSource(); IsRealPlayer(member) && !sBotStageMgr->IsCameraHandover(member->GetGUID()))
                 return true;
 
         return false;

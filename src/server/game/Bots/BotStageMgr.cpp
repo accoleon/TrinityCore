@@ -495,8 +495,8 @@ void BotStageMgr::Update(uint32 /*diff*/)
 
     if (!_cameras.empty())
         UpdateCameras();
-    else if (_cameraHoldsKeys.load(std::memory_order_relaxed) && getMSTimeDiff(_camerasTakenMs, getMSTime()) >= CAMERA_KEY_DELAY_MS)
-        _cameraHoldsKeys.store(false, std::memory_order_relaxed);
+    else if (_cameraGuid.load(std::memory_order_relaxed) && getMSTimeDiff(_camerasTakenMs, getMSTime()) >= CAMERA_KEY_DELAY_MS)
+        _cameraGuid.store(0, std::memory_order_relaxed);
 
     if (!_run)
         return;
@@ -2945,7 +2945,7 @@ void BotStageMgr::Execute(BotStageAction const& action, Lane& lane)
                     camera->RemoveAurasDueToSpell(lfg::LFG_SPELL_DUNGEON_DESERTER);
                     camera->RemoveAurasDueToSpell(lfg::LFG_SPELL_DUNGEON_COOLDOWN);
                     _cameras[camera->GetGUID()] = CameraHandover{ camera->GetName(), action.CameraSelf, 0 };
-                    _cameraHoldsKeys.store(true, std::memory_order_relaxed);
+                    _cameraGuid.store(action.CameraSelf ? camera->GetGUID().GetCounter() : 0, std::memory_order_relaxed);
                     cameraNote = Trinity::StringFormat("; camera '{}' on game account {}{}{}", camera->GetName(), camera->GetSession()->GetAccountId(),
                         deserter ? ", deserter cleared" : "", cooldown ? ", dungeon cooldown cleared" : "");
                     if (leftGroup)
