@@ -31,6 +31,7 @@
 #include "BotInstanceController.h"
 #include "BotOrderEmit.h"
 #include "BotPaceOrders.h"
+#include "BotPatrolOrders.h"
 #include "BotPatrolRules.h"
 #include "BotPrepOrders.h"
 #include "BotPullApproachOrders.h"
@@ -897,14 +898,40 @@ void BotPassageOrders::Advance(BotInstanceController& controller, Player* tank, 
         for (Point const& point : active.Of.Way)
             way.emplace_back(point.X, point.Y, point.Z);
         reading.Hazard = !active.Nears && !BotShelterOrders::CalmHolds(tank, way, reading.WalkMs + (means.Kind == Means::Walk ? 0 : BotPassageRules::TAKE_NEEDS_MS), active.Of.CalmMs);
-        if (reading.Hazard)
-            active.HazardMs += getMSTimeDiff(active.TickMs ? active.TickMs : active.StepMs, now);
+        uint32 const tickMs = getMSTimeDiff(active.TickMs ? active.TickMs : active.StepMs, now);
+        // From the first patrol waited for on, the time counts for that wait, the hazard's between two looks at the patrol included.
+        if (active.PatrolWaits && active.PatrolMs < BotPassageRules::PATROL_WAIT_MS)
+            active.PatrolMs += tickMs;
+        else if (reading.Hazard)
+            active.HazardMs += tickMs;
+        // Asked once nothing else holds the party that stands at the start.
+        if (!active.Nears && !reading.Hazard && reading.Members && reading.Placed == reading.Members && active.PatrolMs < BotPassageRules::PATROL_WAIT_MS)
+        {
+            if (!active.PatrolLookMs || getMSTimeDiff(active.PatrolLookMs, now) >= BotPassageRules::PATROL_LOOK_MS)
+            {
+                active.PatrolLookMs = std::max<uint32>(1, now);
+                float const arriveSec = float(reading.WalkMs + (means.Kind == Means::Walk ? 0 : BotPassageRules::TAKE_NEEDS_MS)) / 1000.0f;
+                BotDungeonRoute::Route const* const route = run.PullRoute.Route.get();
+                BotPatrolOrders::StandWatch watch = BotPatrolOrders::WatchOf(tank, way.back(),
+                    [&](Creature const* creature) { return route && route->Holds(creature->GetSpawnId()); }, arriveSec, 0.0);
+                watch.ToSec = arriveSec + float(BotPassageRules::PATROL_CLEAR_MS) / 1000.0f;
+                Creature* by = nullptr;
+                float const reachedSec = BotPatrolOrders::ReachedAt(tank, watch, way.back().GetPositionX(), way.back().GetPositionY(), way.back().GetPositionZ(), &by, true);
+                active.PatrolComes = reachedSec >= 0.0f;
+                if (active.PatrolComes && !active.PatrolWaits)
+                    Row("patrol", tank, run, active.Of).UInt("ms", getMSTimeDiff(active.SinceMs, now)).UInt("walk_ms", reading.WalkMs).Real("reached_s", reachedSec)
+                        .UInt("spawn_id", uint32(by ? by->GetSpawnId() : 0)).Emit();
+                active.PatrolWaits = active.PatrolWaits || active.PatrolComes;
+            }
+            reading.Patrol = active.PatrolComes;
+        }
+        reading.PatrolMs = active.PatrolMs;
         active.TickMs = now;
         reading.HazardMs = active.HazardMs;
         if (reading.Hazard && !active.HazardWaits)
             Row("hazard", tank, run, active.Of).UInt("ms", getMSTimeDiff(active.SinceMs, now)).UInt("walk_ms", reading.WalkMs).Emit();
         active.HazardWaits = active.HazardWaits || reading.Hazard;
-        if (reading.Hazard || reading.Placed < reading.Members)
+        if (reading.Hazard || reading.Patrol || reading.Placed < reading.Members)
             active.PlacedMs = 0;
         else if (!active.PlacedMs)
             active.PlacedMs = std::max<uint32>(1, now);
@@ -1003,7 +1030,7 @@ void BotPassageOrders::Advance(BotInstanceController& controller, Player* tank, 
         active.Nears = true;
         active.StepMs = now;
         active.PlacedMs = 0;
-        active.HazardMs = 0;
+        active.HazardMs = active.PatrolMs = 0;
         Place(active, active.From);
         Row("step", tank, run, active.Of).Str("step", "near").UInt("from", active.From).UInt("ms", getMSTimeDiff(active.SinceMs, now)).Emit();
         return;
@@ -1029,7 +1056,7 @@ void BotPassageOrders::Advance(BotInstanceController& controller, Player* tank, 
         active.Cast = active.Cast || means.Kind == Means::Hold;
         Row("step", tank, run, active.Of).Str("step", BotPassageRules::StepName(active.At)).Str("means", BotPassageRules::MeansName(means.Kind))
             .UInt("members", reading.Members).UInt("ms", getMSTimeDiff(active.SinceMs, now)).UInt("walk_ms", reading.WalkMs).Real("way_yd", wayYd)
-            .UInt("placed_ms", active.PlacedMs ? getMSTimeDiff(active.PlacedMs, now) : 0).UInt("hazard_ms", active.HazardMs).Emit();
+            .UInt("placed_ms", active.PlacedMs ? getMSTimeDiff(active.PlacedMs, now) : 0).UInt("hazard_ms", active.HazardMs).UInt("patrol_ms", active.PatrolMs).Emit();
         return;
     }
     // The means did not take effect and nothing woke: the next one is tried from the start point.
@@ -1041,7 +1068,8 @@ void BotPassageOrders::Advance(BotInstanceController& controller, Player* tank, 
             active.At = Step::Gather;
             active.StepMs = now;
             active.PlacedMs = 0;
-            active.HazardMs = active.TickMs = 0;
+            active.HazardMs = active.TickMs = active.PatrolMs = 0;
+            active.PatrolWaits = false;
             for (auto& [guid, walk] : active.Members)
                 walk.Next = 1;
             Place(active, 0);

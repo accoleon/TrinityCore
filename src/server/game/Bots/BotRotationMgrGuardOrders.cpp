@@ -261,14 +261,29 @@ namespace
                     beats.push_back({ uint32(at), float(std::max(0, ticks->GetAmountAsInt())) });
     }
 
+    /// The heal \a tank gives itself with its next cast (a Death Strike it can pay for, with a victim in reach), as a beat from now; none for a tank that
+    /// cannot act.
+    std::optional<BotBlowHeal::Beat> NextOwnHeal(Player* tank)
+    {
+        if (!CanAct(tank))
+            return std::nullopt;
+        SpellInfo const* const strike = sSpellMgr->GetSpellInfo(BotTankTools::RECORD_STRIKE, DIFFICULTY_NONE);
+        float const pct = strike ? BotTankTools::RecordHealPct(tank) : 0.0f;
+        if (pct <= 0.0f)
+            return std::nullopt;
+        uint32 const gcdMs = uint32(std::max<int64>(0, tank->GetSpellHistory()->GetRemainingGlobalCooldown(strike).count()));
+        return BotBlowHeal::Beat{ std::max(gcdMs, CastLeftMs(tank)) + BLOW.LandSlackMs, pct * float(tank->GetMaxHealth()) / 100.0f };
+    }
+
     /// Whether \a member dies within seconds for sure: by hits certain to strike it, against the healing under way and the healer's next heal, or
     /// as fast as it has just lost its health (`FallsNow`).
     /// The heaviest of the hits counts with its hardest roll.
     /// \a deferred: of a hit only what reaches the member's health counts, the rest with the ticks of its pool.
     /// \a full: asked for the member at its full health, by the known hits alone.
     /// \a healed: the healer's next heal goes to it, whoever stands lower.
+    /// \a own: the heal of its own next cast counts too (`NextOwnHeal`).
     /// The ms until then, 0 for a death at any moment; nothing when it lives.
-    std::optional<uint32> DeadInMs(Player* member, bool deferred, bool full, bool healed)
+    std::optional<uint32> DeadInMs(Player* member, bool deferred, bool full, bool healed, bool own = false)
     {
         constexpr uint32 UNKICKED_MS = 1000;
         constexpr float ROLL_PCT = (BotHealProjectMath::HIT_ROLL_SPREAD - 1.0f) * 100.0f;
@@ -326,6 +341,9 @@ namespace
             beats[*heaviest].Amount *= BotHealProjectMath::HIT_ROLL_SPREAD;
         Player* const healer = HealerOf(member);
         AddHealsUnderWay(*list, *projected, ageMs, healer && healer->GetCurrentSpell(CURRENT_GENERIC_SPELL), beats);
+        if (own)
+            if (std::optional<BotBlowHeal::Beat> const heal = NextOwnHeal(member))
+                beats.push_back({ heal->Ms, -heal->Amount });
         float const max = float(std::max<uint64>(1, member->GetMaxHealth()));
         float const health = full ? max : float(member->GetHealth());
         std::optional<uint32> const deadMs = BotBlowHeal::DiesInMs(health, max, absorb, beats, std::nullopt, blow);
@@ -818,6 +836,17 @@ void BotRotationMgr::RunLastAnswer(Player* bot)
     BotTimeline::ListPtr list;
     BotTimeline::View const view = TimelineViewOf(bot, nullptr, &list);
     uint32 const deadInMs = list && view.Present && view.DeadlyStaying ? uint32(std::max<int64>(0, BotOrder::Diff(list->BuiltMs + view.StayingCrossMs, now))) : 0;
+    // The guard plan's later moment for a defensive stands while the tank's own next heal keeps it alive.
+    std::optional<bool> diesHealed;
+    auto const keptForPlan = [&](uint32 spell)
+    {
+        std::optional<uint32> const keptMs = tank ? BotBurstOrders::GuardKeptMs(bot, Action::Spell, spell) : std::nullopt;
+        if (!keptMs || !*keptMs)
+            return false;
+        if (!diesHealed)
+            diesHealed = DeadInMs(bot, false, false, false, true).has_value();
+        return !*diesHealed;
+    };
     std::vector<uint32> ready;
     std::vector<float> worths;
     std::optional<uint32> lastPressMs;
@@ -834,10 +863,18 @@ void BotRotationMgr::RunLastAnswer(Player* bot)
         SpellInfo const* const info = own.ReadyInMs || own.Spell == EARTH_ELEMENTAL ? nullptr : sSpellMgr->GetSpellInfo(own.Spell, DIFFICULTY_NONE);
         // The attackers of an immune tank turn to the others.
         if (!info || info->CalcCastTime() > 0 || BotAI::GlobalCooldownBars(bot, CastOf(bot, info)) || (tank && info->HasAura(SPELL_AURA_SCHOOL_IMMUNITY))
-            || !BotDefensiveValue::AnswersAt(bot->GetHealthPct(), BotBlowHeal::FULL_HEAL_PCT, StopsAll(info) || BotDefensiveOrders::StopsAhead(bot, own.Spell), deadInMs))
+            || !BotDefensiveValue::AnswersAt(bot->GetHealthPct(), BotBlowHeal::FULL_HEAL_PCT, StopsAll(info) || BotDefensiveOrders::StopsAhead(bot, own.Spell), deadInMs)
+            || keptForPlan(own.Spell))
             continue;
         ready.push_back(own.Spell);
         worths.push_back(BotDefensiveOrders::LastWorthOf(bot, own.Spell));
+    }
+    if (diesHealed && !*diesHealed && ready.empty())
+    {
+        if (StateFor(bot).RefusalLogged.Due((uint64(BotTankTools::RECORD_STRIKE) << 8) | 69u))
+            BotEvent("Combat", "rotation", "last_answer").Bot(bot).Str("what", "kept").UInt("spell", BotTankTools::RECORD_STRIKE)
+                .Real("hp_pct", bot->GetHealthPct()).Real("lost_pct", BotDefensiveOrders::LostPctOf(bot)).Real("own_heal_pct", BotTankTools::RecordHealPct(bot)).Emit();
+        return;
     }
     uint32 const castLeftMs = CastLeftMs(bot);
     if (castLeftMs && CastSaves(bot))

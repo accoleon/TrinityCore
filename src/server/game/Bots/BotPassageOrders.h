@@ -143,6 +143,10 @@ public:
         uint32 HazardMs = 0;            // the gathering's time spent waiting for the dungeon's hazard to pass
         uint32 TickMs = 0;              // when that was last counted
         bool HazardWaits = false;       // the wait is in the log
+        uint32 PatrolMs = 0;            // the time since the party at the start first waited for a patrol at the way's end
+        uint32 PatrolLookMs = 0;        // when that was last asked, and the answer
+        bool PatrolComes = false;
+        bool PatrolWaits = false;       // the wait is in the log
         std::size_t From = 0;           // the way's point at which the means takes effect
         bool Nears = false;             // the party has gathered at the start and walks to that point
         std::map<ObjectGuid, MemberWalk> Members;   // bot-state: owner Active

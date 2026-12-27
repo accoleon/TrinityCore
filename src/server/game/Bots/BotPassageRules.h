@@ -106,6 +106,11 @@ namespace BotPassageRules
 
     /// The dungeon's own hazard is waited out for at most this long, apart from the bound of the gathering: a hazard's cycle and the walk back.
     constexpr uint32 HAZARD_WAIT_MS = 90000;
+    /// A patrol no pull takes that comes to the way's end as the party arrives there, or within `PATROL_CLEAR_MS` of it, is waited out at the start for
+    /// at most `PATROL_WAIT_MS`: at the end the next pull waits for the patrol in its reach. Asked anew every `PATROL_LOOK_MS`.
+    constexpr uint32 PATROL_CLEAR_MS = 10000;
+    constexpr uint32 PATROL_WAIT_MS = 60000;
+    constexpr uint32 PATROL_LOOK_MS = 500;
     /// The means takes effect within this once everybody stands at the start.
     constexpr uint32 TAKE_NEEDS_MS = 2000;
 
@@ -421,6 +426,8 @@ namespace BotPassageRules
         uint32 Placed = 0;              // the members at the start (gather) or at the end (walk)
         bool Hazard = false;            // at the start: the dungeon's hazard comes before the party is through
         uint32 HazardMs = 0;            // the time of this step it waited for that
+        bool Patrol = false;            // at the start: a patrol is at the way's end when the party arrives
+        uint32 PatrolMs = 0;            // the time since it first waited for that
         bool Unsettled = false;         // at the start: a member is still damaged, and the party waits (`WaitsForHurt`)
         bool Taken = false;             // the means took effect: every member is concealed, the creature is held
         bool Exposed = false;           // walking: the concealment or the hold is over
@@ -439,9 +446,11 @@ namespace BotPassageRules
             case Step::Gather:
                 if (now.Hazard)
                     return now.HazardMs >= HAZARD_WAIT_MS ? Result::TooLong : Result::Going;
+                if (now.Patrol && now.PatrolMs < PATROL_WAIT_MS)
+                    return Result::Going;
                 if (now.Members && now.Placed == now.Members && !now.Unsettled)
                     return Result::Next;
-                return now.StepMs - std::min(now.StepMs, now.HazardMs) >= GATHER_MS ? Result::TooLong : Result::Going;
+                return now.StepMs - std::min(now.StepMs, now.HazardMs + now.PatrolMs) >= GATHER_MS ? Result::TooLong : Result::Going;
             case Step::Take:
                 if (now.With == Means::Walk || now.Taken)
                     return Result::Next;

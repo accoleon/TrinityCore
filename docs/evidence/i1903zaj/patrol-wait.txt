@@ -1,0 +1,11 @@
+Patrol 24187600 (Glacial Revenants 12195069/70) against the end of passage 1 (4493,-5447), node positions at 2.5 yd/s, winds every 50 s with 38.8 s of calm.
+R = yards within which the patrol counts, need = seconds clear after the arrival; waits over all start phases, without the 60 s bound.
+patrol cycle 74.2
+R 26.5 need 3 free share 0.61 wait median 20 p90 50 max 138
+R 26.5 need 10 free share 0.42 wait median 29 p90 102 max 138
+R 26.5 need 15 free share 0.31 wait median 49 p90 118 max 140
+R 26.5 need 25 free share 0.17 wait median 74 p90 136 max 357
+R 31 need 3 free share 0.46 wait median 27 p90 98 max 138
+R 31 need 10 free share 0.31 wait median 49 p90 118 max 140
+R 31 need 15 free share 0.24 wait median 60 p90 125 max 144
+R 31 need 25 free share 0.11 wait median 98 p90 550 max 600

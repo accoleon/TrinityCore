@@ -1,0 +1,20 @@
+Every last_answer Icebound Fortitude of set i1903zac (instance, second, health at the press).
+'low with' = lowest health in the 8 s after as recorded, 'without' = the same hits 1/0.7 as large, heals and absorbs as recorded; 'dead' = second it reaches 0 without.
+Not modelled: Purgatory, absorbs taking the larger hit, a changed press order. 'power' = runic power times 10 at the last cast up to 0.4 s after.
+ 2    39.5 hp 44 lost3s 43 | low with 44 without 44 at +0.0 dead None | power 1250 next [(48792, 0.3), (49998, 0.7), (49039, 1.3), (49998, 1.7)]
+ 2  1452.4 hp 47 lost3s 59 | low with 43 without 23 at +4.5 dead None | power 462 next [(48792, 0.3), (49998, 0.6), (433895, 1.6)]
+ 3    53.6 hp 49 lost3s 38 | low with 14 without -26 at +4.2 dead 4.151 | power 1000 next [(206930, 0.2), (48792, 0.3), (49998, 0.9), (206930, 1.7)]
+ 4   772.7 hp 35 lost3s 90 | low with 35 without 18 at +5.4 dead None | power 1250 next [(49039, 0.3), (48792, 0.3), (49998, 0.5), (43265, 1.4)]
+ 5    42.3 hp 48 lost3s 65 | low with 36 without 32 at +0.0 dead None | power 840 next [(48792, 0.3), (49028, 0.9), (49039, 1.3), (50842, 1.7)]
+ 5   764.1 hp 31 lost3s 72 | low with 20 without 13 at +0.7 dead None | power 248 next [(48792, 0.3), (48707, 0.7), (206930, 0.9), (49998, 1.8)]
+ 6   778.1 hp 49 lost3s 53 | low with 3 without -90 at +7.5 dead 1.561 | power 900 next [(48792, 0.3), (49998, 0.3), (50842, 1.3), (49998, 2.2)]
+ 7    51.5 hp 45 lost3s 65 | low with 45 without 45 at +0.0 dead None | power 530 next [(48792, 0.3), (49998, 0.5), (433895, 1.3), (50842, 2.0)]
+ 7   764.2 hp 45 lost3s 54 | low with 23 without 13 at +0.0 dead None | power 600 next [(48792, 0.3), (48707, 0.7), (49998, 0.8), (43265, 1.7)]
+ 7  1442.4 hp 31 lost3s 65 | low with 31 without 24 at +4.8 dead None | power 560 next [(48792, 0.3), (49998, 0.5), (433895, 1.5), (43265, 2.4)]
+ 8   758.2 hp 27 lost3s 70 | low with 12 without -27 at +6.6 dead 6.635 | power 460 next [(48792, 0.3), (49028, 0.5), (49998, 1.5)]
+ 9   757.1 hp 46 lost3s 37 | low with 30 without 21 at +0.5 dead None | power 312 next [(49028, 0.1), (49039, 0.3), (48792, 0.3), (48707, 0.7)]
+12    47.9 hp 38 lost3s 94 | low with 38 without 38 at +0.0 dead None | power 1130 next [(48792, 0.3), (50842, 0.6), (49998, 1.6)]
+12   622.0 hp 47 lost3s 75 | low with 29 without 22 at +1.1 dead None | power 150 next [(48792, 0.3), (206930, 0.7), (49998, 1.8)]
+13    46.9 hp 48 lost3s 58 | low with 21 without -2 at +0.6 dead 0.648 | power 980 next [(48792, 0.3), (49998, 1.1), (433895, 2.1)]
+13   604.9 hp 5 lost3s 24 | low with 5 without 5 at +0.0 dead None | power 255 next [(48792, 0.3), (49039, 0.4), (49028, 0.4), (48707, 0.8)]
+14  1052.3 hp 30 lost3s 64 | low with 30 without 20 at +8.0 dead None | power 870 next [(48792, 0.3), (49998, 0.9), (433895, 1.9)]
