@@ -504,9 +504,9 @@ bool BotRotationMgr::FallsAtOnce(Player* member) const
 
 bool BotRotationMgr::GuardSpellHeld(Player* bot, uint32 spell, Player* saved) const
 {
-    // Earth Elemental comes at the moments of the plan that names it, not for a death that is near.
+    // Earth Elemental comes at the moments of the plan that names it, and before a death that is near.
     if (spell == BotRotationDetail::EARTH_ELEMENTAL && BotBurstOrders::GuardNames(bot, spell).value_or(false))
-        return true;
+        return !Dies(saved ? saved : bot);
     // The controller ordered it now: that is its moment.
     if (AssignedGroupCooldown(bot) == spell)
         return false;
