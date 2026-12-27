@@ -104,9 +104,9 @@ TEST_CASE("Boss floor rules: a member is in time when it is on the floor before 
 
 TEST_CASE("Boss floor rules: when the puller begins the boss", "[botbossfloor]")
 {
-    // A floor that hurts nobody: at once without a place for the members, else they are waited for, and the boss is begun when the wait runs out.
+    // A floor that hurts nobody: at once, wherever the members are.
     CHECK(AnswerOf(false, false, 4, 0) == Answer::Begins);
-    CHECK(AnswerOf(false, true, 4, 0) == Answer::Waits);
+    CHECK(AnswerOf(false, true, 4, 0) == Answer::Begins);
     CHECK(AnswerOf(false, true, 0, 0) == Answer::Begins);
     CHECK(AnswerOf(false, true, 4, WAIT_MS) == Answer::Begins);
     // No place on a floor that hurts: the pack is fought where it stands.
@@ -115,6 +115,9 @@ TEST_CASE("Boss floor rules: when the puller begins the boss", "[botbossfloor]")
     CHECK(AnswerOf(true, true, 1, 0) == Answer::Waits);
     CHECK(AnswerOf(true, true, 1, WAIT_MS - 1) == Answer::Waits);
     CHECK(AnswerOf(true, true, 1, WAIT_MS) == Answer::Refused);
+    // A door is waited for longer.
+    CHECK(AnswerOf(true, true, 1, WAIT_MS, DOOR_WAIT_MS) == Answer::Waits);
+    CHECK(AnswerOf(true, true, 1, DOOR_WAIT_MS, DOOR_WAIT_MS) == Answer::Refused);
     // The last one arrives as the wait runs out.
     CHECK(AnswerOf(true, true, 0, WAIT_MS) == Answer::Begins);
 }

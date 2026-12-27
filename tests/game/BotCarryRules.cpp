@@ -146,19 +146,6 @@ TEST_CASE("BotCarryRules: a carry gather goes on to a boss that can be pulled wi
     REQUIRE_FALSE(GoesOnToBoss(true, 0, true, false));
 }
 
-TEST_CASE("BotCarryRules: the puller sets out for its boss with the pack close enough to be there with it", "[Bots]")
-{
-    using BotCarryRules::PackFollows;
-    constexpr float SHARE = 0.8f;
-    // The boss is 40 yd away, five seconds of the puller: a creature as fast as it follows from 24 yd at most.
-    REQUIRE(PackFollows({ { 5.0f, 8.0f }, { 20.0f, 8.0f }, { 24.0f, 8.0f } }, 40.0f, 8.0f, SHARE));
-    REQUIRE_FALSE(PackFollows({ { 5.0f, 8.0f }, { 20.0f, 8.0f }, { 60.0f, 8.0f } }, 40.0f, 8.0f, SHARE));
-    // One of five that lags holds nobody up, and a slowed one lags.
-    REQUIRE(PackFollows({ { 5.0f, 8.0f }, { 5.0f, 8.0f }, { 5.0f, 8.0f }, { 5.0f, 8.0f }, { 90.0f, 8.0f } }, 40.0f, 8.0f, SHARE));
-    REQUIRE_FALSE(PackFollows({ { 5.0f, 8.0f }, { 5.0f, 4.0f } }, 40.0f, 8.0f, SHARE));
-    REQUIRE(PackFollows({}, 40.0f, 8.0f, SHARE));
-}
-
 TEST_CASE("BotCarryRules: the puller sets out for a boss that wakes at a known moment in time to be there", "[Bots]")
 {
     using BotCarryRules::LeavesForBoss;

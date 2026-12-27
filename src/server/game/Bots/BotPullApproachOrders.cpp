@@ -2237,7 +2237,6 @@ void BotPullApproachOrders::Collapse(BotOrder::Board& board, Player* tank, Run& 
     uint32 fighting = 0, near = 0, loose = 0;
     float farYd = 0.0f;
     uint32 farEntry = 0;
-    std::vector<BotCarryRules::Follower> followers;
     for (ObjectGuid const& guid : run.Pack)
     {
         Creature* const creature = ObjectAccessor::GetCreature(*tank, guid);
@@ -2247,7 +2246,6 @@ void BotPullApproachOrders::Collapse(BotOrder::Board& board, Player* tank, Run& 
         if (creature->GetVictim() != tank && !creature->IsSessile())
             ++loose;
         float const yd = tank->GetExactDist2d(creature);
-        followers.push_back({ yd, creature->GetSpeed(MOVE_RUN) });
         if (yd <= COLLAPSE_YD)
             ++near;
         else if (yd > farYd)
@@ -2321,9 +2319,9 @@ void BotPullApproachOrders::Collapse(BotOrder::Board& board, Player* tank, Run& 
         if (able && (floor == BotBossFloorRules::Answer::Waits || (floor == BotBossFloorRules::Answer::Begins && !goesOn && spent < BotBossFloorRules::WAIT_MS)))
             return;
         goesOn = goesOn && floor == BotBossFloorRules::Answer::Begins;
-        // A pack that lags is waited for here, where the way to the boss is still ahead of it.
+        // Only a door that would shut a creature of the pack out is waited for: the rest follows the puller to the boss.
         if (goesOn && spent < BotCarryRules::FOLLOW_WAIT_MS
-            && !BotCarryRules::PackFollows(followers, tank->GetExactDist2d(boss), tank->GetSpeed(MOVE_RUN), COLLAPSE_SHARE))
+            && std::any_of(pack.begin(), pack.end(), [&](Creature const* creature) { return BotBossFloorOrders::LeavesOutside(boss, tank, creature); }))
         {
             if (fresh)
                 RunRow("pull", "carry", tank, run.Group, run.InstanceId).Str("result", "pack_waits").UInt("boss", boss->GetEntry()).UInt("fighting", fighting)

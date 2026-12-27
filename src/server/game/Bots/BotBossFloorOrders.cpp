@@ -282,7 +282,7 @@ Rules::Answer BotBossFloorOrders::AskDoor(Player* tank, Run& run, Creature const
     }
     state.AskedMs = now ? now : 1;
     uint32 const waitedMs = getMSTimeDiff(state.SinceMs, now);
-    Rules::Answer const answer = Rules::AnswerOf(true, true, outside, waitedMs);
+    Rules::Answer const answer = Rules::AnswerOf(true, true, outside, waitedMs, Rules::DOOR_WAIT_MS);
     char const* const result = answer == Rules::Answer::Begins ? "door_ready" : answer == Rules::Answer::Waits ? "door_waits" : "door_spent";
     if (state.Named != result)
         RunRow("pull", "carry", tank, run.Group, run.InstanceId).Str("result", result).UInt("boss", boss->GetEntry()).UInt("late", outside)

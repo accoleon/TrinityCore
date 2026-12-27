@@ -113,6 +113,8 @@ namespace BotBossFloorRules
     /// The puller waits this long at most for the members; then the pack is fought where it stands, and the boss is not asked for
     /// again for AGAIN_MS.
     constexpr unsigned WAIT_MS = 8000;
+    /// The same for a door that shuts as the boss is pulled: a member that ran behind the whole draw is let in.
+    constexpr unsigned DOOR_WAIT_MS = 15000;
     constexpr unsigned AGAIN_MS = 10000;
 
     enum class Answer { Begins, Waits, Refused };
@@ -125,13 +127,15 @@ namespace BotBossFloorRules
     constexpr bool OpensRound(bool fights, int sinceMs) { return !fights || (sinceMs >= 0 && sinceMs < ROUND_MS); }
 
     /// Whether the puller begins the boss now. \a hurts: its floor hurts outside; \a place: the members have a place on it; \a late: the
-    /// members that would not be on it in time; \a waitedMs: since the party goes to it. The ground round a boss that has no floor is waited for
-    /// as long, and the boss is begun after that.
-    constexpr Answer AnswerOf(bool hurts, bool place, unsigned late, unsigned waitedMs)
+    /// members that would not be on it in time; \a waitedMs: since the party goes to it; \a limitMs: the longest wait. The ground round a boss
+    /// that has no floor costs a member outside it nothing: the boss is begun at once, and its door has a wait of its own (`AskDoor`).
+    constexpr Answer AnswerOf(bool hurts, bool place, unsigned late, unsigned waitedMs, unsigned limitMs = WAIT_MS)
     {
+        if (!hurts)
+            return Answer::Begins;
         if (!place)
-            return hurts ? Answer::Refused : Answer::Begins;
-        return !late ? Answer::Begins : waitedMs < WAIT_MS ? Answer::Waits : hurts ? Answer::Refused : Answer::Begins;
+            return Answer::Refused;
+        return !late ? Answer::Begins : waitedMs < limitMs ? Answer::Waits : Answer::Refused;
     }
 }
 
