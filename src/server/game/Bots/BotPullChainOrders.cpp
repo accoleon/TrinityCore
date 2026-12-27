@@ -1179,6 +1179,14 @@ Player* BotPullChainOrders::ImprisonedPuller(Player const* bot, Run const& run)
     return tank && tank->IsAlive() && BotPullApproachOrders::Imprisoned(tank) ? tank : nullptr;
 }
 
+Player* BotPullChainOrders::HeldMember(Player const* bot, Run const& run)
+{
+    if (run.Pull.Jail.Wait != BotPullJail::Wait::Member || run.Pull.Jail.Member == bot->GetGUID() || run.Tank == bot->GetGUID())
+        return nullptr;
+    Player* const member = ObjectAccessor::GetPlayer(*bot, run.Pull.Jail.Member);
+    return member && member->IsAlive() && BotPullApproachOrders::Imprisoned(member) ? member : nullptr;
+}
+
 bool BotPullChainOrders::HoldsPuller(Player const* bot, Creature const* creature)
 {
     BotRunRef const entry = RunHere(bot);
@@ -1227,6 +1235,24 @@ bool BotPullChainOrders::OwnsMovement(Player* bot)
     bool const tagger = run.Chain.Tagger == bot->GetGUID();
     if (tagger && TagStep(controller, bot, run))
         return true;
+    // The party comes to the member the puller stands for, over ground it has walked: near enough to strike its prison or to heal it.
+    if (Player* const member = HeldMember(bot, run))
+    {
+        bool const melee = BotAI::ResolveCombatPosture(bot) == BotAI::CombatPosture::Melee && !sBotRotationMgr->IsPartyHealer(bot);
+        float const reachYd = sBotRotationMgr->IsPartyHealer(bot) ? BotHealerReach::KeepYd(sBotRotationMgr->HealRange(bot)) : melee ? bot->GetMeleeRange(member) : PRISON_REACH_YD;
+        MotionMaster* const motion = bot->GetMotionMaster();
+        bool const walks = bot->isMoving() && motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE;
+        if (bot->GetExactDist2d(member) > reachYd || !bot->IsWithinLOSInMap(member))
+        {
+            bool const there = walks && !bot->movespline->Finalized()
+                && member->GetExactDist2d(bot->movespline->FinalDestination().x, bot->movespline->FinalDestination().y) <= Rules::GROUND_ASIDE_YD;
+            if (!there && BotAI::MayMoveBot(bot, MoveOwner::Run, "chain_to_held"))
+                motion->MovePoint(0, member->GetPositionX(), member->GetPositionY(), member->GetPositionZ(), true);
+        }
+        else if (walks)
+            Halt(bot, "chain_to_held");
+        return true;
+    }
     // A puller in a prison brings no pack to the stand: the members come to it, near enough to strike the prison or to heal.
     Position wait = MemberWaitOf(bot, run);
     Player const* const puller = ImprisonedPuller(bot, run);

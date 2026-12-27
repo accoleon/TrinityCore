@@ -552,6 +552,9 @@ bool BotAI::PartsFromParty(Unit const* target) const
         return false;
     if (InstanceScript const* const script = me->GetInstanceScript(); script && script->IsEncounterInProgress())
         return false;
+    // The prison of a member left behind is where the party goes.
+    if (Creature const* const creature = target->ToCreature(); creature && BotPullChainOrders::HoldsMember(me, creature))
+        return false;
     constexpr float RangedReachYd = 30.0f;
     float const reachYd = ResolveCombatPosture(me) == CombatPosture::Melee ? me->GetMeleeRange(target) : target->GetCombatReach() + RangedReachYd;
     float const walkYd = std::max(0.0f, me->GetExactDist2d(target) - reachYd);

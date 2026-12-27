@@ -27,6 +27,7 @@
 #include "BotDungeonPrepRules.h"
 #include "BotFinishRules.h"
 #include "BotGateOrders.h"
+#include "BotHeldMember.h"
 #include "InstanceScript.h"
 #include "BotKeystoneOrders.h"
 #include "BotOrderEmit.h"
@@ -652,6 +653,23 @@ namespace
     }
 }
 
+namespace
+{
+    /// Whether the next pull waits for a member a prison holds (`BotHeldMember::KeepsPull`).
+    bool KeptByMember(BotPrepOrders::Party& party, Player const* tank, uint32 now)
+    {
+        bool held = false;
+        for (GroupReference const& reference : tank->GetGroup()->GetMembers())
+            if (Player const* const member = reference.GetSource(); member && member != tank && member->IsInWorld() && member->IsAlive() && member->GetMap() == tank->GetMap())
+                held = held || BotPullApproachOrders::Imprisoned(member);
+        if (!held)
+            party.LeftSinceMs = 0;
+        else if (!party.LeftSinceMs)
+            party.LeftSinceMs = now ? now : 1;
+        return BotHeldMember::KeepsPull(held, held ? getMSTimeDiff(party.LeftSinceMs, now) : 0);
+    }
+}
+
 void BotPrepOrders::UpdateLeftover(BotInstanceController& controller, InstanceMap* map, Run& run, uint32 now)
 {
     float const withinSec = sBotConfig->Dungeon.WalkOnLeftoverSeconds;
@@ -836,6 +854,14 @@ void BotPrepOrders::UpdateLeftover(BotInstanceController& controller, InstanceMa
     }
     left.DeathSec = deathSec;
     party.Fighting = std::move(samples);
+    if (KeptByMember(party, tank, now))
+    {
+        if (party.OverlapWhy != "member_held")
+            RunRow("pull", "leftover", tank, run.Group, run.InstanceId).Str("result", "refused").Str("why", "member_held").UInt("pull_n", run.Pulls)
+                .UInt("creatures", left.Creatures).Real("lowest_hp_pct", left.LowestPct).Real("tank_hp_pct", left.TankPct).Emit();
+        party.OverlapWhy = "member_held";
+        return;
+    }
     BesideAnswer answer;
     // A boss that turns on the party by a script starts while the last creatures die.
     float walkOnSec = left.DeathSec > double(withinSec) ? BotDungeonPrepRules::WalkOnSec(withinSec, BossStartSec(controller, tank, run)) : withinSec;

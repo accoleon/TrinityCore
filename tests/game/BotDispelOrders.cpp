@@ -1584,6 +1584,25 @@ TEST_CASE("Dispel planner: the healer and a low member come to one side of an au
     CHECK(crossing->Walker() == low);
     CHECK_FALSE(PlanHealCrossing(healer, 90.0f, { far(across(patient(low, 40.0f), Side{ false, false, false, 0 })) }, nullptr, 1000, config).has_value());
 
+    // One a prison holds out of its reach it goes to at any health, across an edge or not, unless it leaves a lower one behind or cannot walk.
+    auto const kept = [&](ObjectGuid guid, float healthPct, bool walks = true) { Patient one = far(patient(guid, healthPct)); one.Held = true; one.HealerWalks = walks; return one; };
+    crossing = PlanHealCrossing(healer, 90.0f, { kept(low, 95.0f), patient(other, 80.0f) }, nullptr, 1000, config);
+    REQUIRE(crossing.has_value());
+    CHECK(crossing->Walker() == healer);
+    CHECK(crossing->Reaches);
+    CHECK_FALSE(PlanHealCrossing(healer, 90.0f, { kept(low, 95.0f, false) }, nullptr, 1000, config).has_value());
+    CHECK_FALSE(PlanHealCrossing(healer, 90.0f, { kept(low, 95.0f), patient(other, 40.0f) }, nullptr, 1000, config).has_value());
+    Patient barred = across(kept(low, 95.0f), rooted);
+    CHECK(PlanHealCrossing(healer, 90.0f, { barred }, nullptr, 1000, config)->Reaches);
+    // It stays there as long as the prison does, not a moment longer.
+    Patient reached = kept(low, 95.0f);
+    reached.Far = false;
+    std::optional<Crossing> const stays = PlanHealCrossing(healer, 90.0f, { reached }, &*crossing, 1000 + config.CrossMaxMs + CROSS_HEAL_MS, config);
+    REQUIRE(stays.has_value());
+    CHECK(stays->Reaches);
+    CHECK_FALSE(PlanHealCrossing(healer, 90.0f, { reached }, nullptr, 2000, config).has_value());
+    CHECK_FALSE(PlanHealCrossing(healer, 90.0f, { patient(low, 40.0f) }, &*stays, 9000, config).has_value());
+
     // On one side the walker stays for the casts, then goes back to its own place.
     Crossing under = *PlanHealCrossing(healer, 90.0f, { across(patient(low, 40.0f), rooted) }, nullptr, 1000, config);
     std::optional<Crossing> const there = PlanHealCrossing(healer, 90.0f, { patient(low, 45.0f) }, &under, 2000, config);
@@ -1593,4 +1612,15 @@ TEST_CASE("Dispel planner: the healer and a low member come to one side of an au
     CHECK(PlanHealCrossing(healer, 90.0f, { patient(low, 60.0f) }, &*there, 3000, config).has_value());
     CHECK_FALSE(PlanHealCrossing(healer, 90.0f, { patient(low, 70.0f) }, &*there, 3000, config).has_value());
     CHECK_FALSE(PlanHealCrossing(healer, 90.0f, { patient(low, 45.0f) }, &*there, 2000 + CROSS_HEAL_MS + 1, config).has_value());
+}
+
+TEST_CASE("Heal crossing: a strike the walk leads out of in time holds nobody", "[botdispel]")
+{
+    using namespace BotDispelPlan;
+    CHECK(ExitYd(0.0f, 0.0f, 1.0f, 0.0f, 12.0f) == Catch::Approx(12.0f));
+    CHECK(ExitYd(5.0f, 0.0f, 1.0f, 0.0f, 12.0f) == Catch::Approx(17.0f));
+    CHECK(ExitYd(5.0f, 0.0f, -1.0f, 0.0f, 12.0f) == Catch::Approx(7.0f));
+    CHECK(ExitYd(20.0f, 0.0f, 1.0f, 0.0f, 12.0f) == 0.0f);
+    CHECK(LeavesInTime(7.0f, 7.0f, 1500));
+    CHECK_FALSE(LeavesInTime(7.0f, 7.0f, 1400));
 }

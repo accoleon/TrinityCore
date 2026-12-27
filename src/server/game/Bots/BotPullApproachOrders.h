@@ -126,6 +126,8 @@ public:
     static bool Jails(Creature const* creature);
     /// Whether a prison holds \a member: a root whose spell summons the creature that has to die for it to end.
     static bool Imprisoned(Player const* member);
+    /// Whether a prison holds \a member away from its party (`BotHeldMember::Apart`).
+    static bool HeldApart(Player const* member);
     /// \a prison holds \a prisoner: the creature that cast the root on it is noted as one that imprisons members (by map and entry).
     static void NoteJailer(Player const* prisoner, Creature const* prison);
 
@@ -283,6 +285,9 @@ private:
     static bool PausesInGather(BotOrder::Board& board, Player* tank, BotDungeonMgr::Run& run, uint32 now);
     /// Whether the puller stands on its way with what it drew until the party's healer closed up (`BotPullLead`, `BotPullJail::Wait::Healer`).
     static bool WaitsForHealer(BotOrder::Board& board, Player* tank, BotDungeonMgr::Run& run, uint32 now);
+    /// Whether the puller stands on its way because a prison holds a member away from it, until that one is free and near again (`BotHeldMember`,
+    /// `BotPullJail::Wait::Member`).
+    static bool WaitsForMember(BotOrder::Board& board, Player* tank, BotDungeonMgr::Run& run, uint32 now);
     /// Whether the puller stands on its way until a creature it left behind closed up, whose run to a place farther on would lead the strikes of the
     /// party's worn procs past a creature nobody has pulled (`BotTrailWait`, `BotPullJail::Wait::Trail`).
     static bool WaitsForTrail(BotOrder::Board& board, Player* tank, BotDungeonMgr::Run& run, uint32 now);

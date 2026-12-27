@@ -19,6 +19,7 @@
 #include "BotDispelPlanner.h"
 #include <algorithm>
 #include <bit>
+#include <cmath>
 
 namespace BotDispelPlan
 {
@@ -1020,10 +1021,17 @@ namespace BotDispelPlan
         return out;
     }
 
+    float ExitYd(float dx, float dy, float dirX, float dirY, float radius)
+    {
+        float const along = dx * dirX + dy * dirY;
+        float const inside = radius * radius - (dx * dx + dy * dy);
+        return inside <= 0.0f ? 0.0f : along + std::sqrt(along * along + inside);
+    }
+
     std::optional<Crossing> PlanHealCrossing(ObjectGuid healer, float healerPct, std::vector<Patient> const& patients, Crossing const* under, uint32 nowMs,
         Config const& config)
     {
-        if (under && (Diff(nowMs, under->SinceMs) > int64(config.CrossMaxMs) || (under->ClearMs && Diff(nowMs, under->ClearMs) > int64(CROSS_HEAL_MS))))
+        if (under && !under->Reaches && (Diff(nowMs, under->SinceMs) > int64(config.CrossMaxMs) || (under->ClearMs && Diff(nowMs, under->ClearMs) > int64(CROSS_HEAL_MS))))
             under = nullptr;
         // The lowest the healer would leave behind.
         float reachedPct = healerPct;
@@ -1036,6 +1044,19 @@ namespace BotDispelPlan
         for (Patient const& patient : patients)
         {
             bool const goesOn = under && under->Bearer == patient.Member;
+            // One held out of reach: the healer goes there and stays for it.
+            if (patient.Held && (patient.Far || (goesOn && under->Reaches && !patient.Bar)))
+            {
+                bool const walks = patient.Bar ? patient.Bar->Dispeller.Walks : patient.HealerWalks;
+                if (walks && (reachedPct > CROSS_BELOW_PCT || reachedPct > patient.HealthPct) && (!lowest || patient.HealthPct < lowest->HealthPct))
+                {
+                    lowest = &patient;
+                    walker = Crosser::Dispeller;
+                }
+                continue;
+            }
+            if (goesOn && under->Reaches && !patient.Bar)
+                continue;
             if (!(goesOn ? patient.HealthPct < CROSS_UNTIL_PCT || patient.Falls : patient.Bar && (patient.HealthPct <= CROSS_BELOW_PCT || patient.Falls)))
                 continue;
             // On one side the walker holds its place: the other's own order would lead it back over the edge.
@@ -1060,6 +1081,7 @@ namespace BotDispelPlan
         crossing.Bearer = lowest->Member;
         crossing.Dispeller = healer;
         crossing.BearerWalks = walker == Crosser::Bearer;
+        crossing.Reaches = lowest->Held && (lowest->Far || crossing.Reaches);
         if (lowest->Bar)
         {
             crossing.BarAura = lowest->Bar->Aura;

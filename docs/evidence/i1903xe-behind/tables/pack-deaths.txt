@@ -1,0 +1,17 @@
+wtb fights 28 pack median 139 mean 140 avatar median 92 open at the end [] deaths 2 p against first 1.00
+wta fights 26 pack median 132 mean 135 avatar median 87 open at the end [('tc', 157), ('vg', 128)] deaths 5 p against first 0.46
+vra fights 13 pack median 138 mean 142 avatar median 90 open at the end [('me', 155)] deaths 1 p against first 0.78
+vrb fights 14 pack median 149 mean 152 avatar median 93 open at the end [] deaths 1 p against first 0.02
+wka fights 14 pack median 153 mean 151 avatar median 92 open at the end [] deaths 0 p against first 0.02
+wkb fights 14 pack median 148 mean 149 avatar median 91 open at the end [] deaths 2 p against first 0.06
+wkc fights 13 pack median 145 mean 141 avatar median 91 open at the end [('qa', 104)] deaths 0 p against first 0.37
+xea fights 10 pack median 143 mean 138 avatar median 93 open at the end [('ti', 161), ('tj', 128), ('tn', 127), ('tk', 127)] deaths 1 p against first 0.55
+xeb fights 14 pack median 145 mean 142 avatar median 89 open at the end [] deaths 0 p against first 0.71
+xea Avatar combats end [('tb', [(353, 'killed')]), ('tf', [(404, 'killed')]), ('td', [(480, 'killed')]), ('tc', [(353, 'killed')]), ('tg', [(489, 'killed')]), ('ta', [(490, 'killed')]), ('te', [(468, 'killed')]), ('th', [(369, 'killed')]), ('ti', [(509, 'killed')]), ('tj', [(544, 'killed')]), ('tl', [(410, 'killed')]), ('tn', [(544, 'killed')]), ('tk', [(542, 'killed')]), ('tm', [(383, 'killed')])]
+xeb Avatar combats end [('va', [(347, 'killed')]), ('vb', [(348, 'killed')]), ('vd', [(305, 'killed')]), ('ve', [(347, 'killed')]), ('vh', [(382, 'killed')]), ('vf', [(496, 'killed')]), ('vc', [(294, 'killed')]), ('vg', [(387, 'killed')]), ('vl', [(444, 'killed')]), ('vj', [(516, 'killed')]), ('vn', [(349, 'killed')]), ('vm', [(521, 'killed')]), ('vi', [(364, 'killed')]), ('vk', [(497, 'killed')])]
+deaths, fights with one: set [28, 1, 1] wtb (28, 2, 2) archives [126, 11, 10] p wtb 1.00 p archives 0.69
+fights with an order over a member apart (begun.py): set 0/28, archives 8/126 p 0.35
+dealer holds over 40 yd off the healer for over 3 s (held.py): set 1/382, logs 0/187 p 1.00, archives 9/1713 p 0.70
+pack: set n 24 median 143 mean 140 wtb median 139 mean 140 p 0.94 | xeb alone p 0.76
+xea te 463.4 +80 (262, 'dps') | tank,healer,avatar yd 10 12 12 | tomb cast [-9.8] pulv cast [-3.8] creatures striking 1
+     0.0:PULV1086

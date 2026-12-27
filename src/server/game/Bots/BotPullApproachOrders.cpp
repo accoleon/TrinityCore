@@ -30,6 +30,7 @@
 #include "BotStandOpener.h"
 #include "BotGatherCapacity.h"
 #include "BotHealerReach.h"
+#include "BotHeldMember.h"
 #include "BotHoldOrders.h"
 #include "BotPatrolRules.h"
 #include "BotOrderEmit.h"
@@ -2147,7 +2148,7 @@ namespace
         }
         view.PartyMs = jail.PartyMs;
         view.HeldMs = jail.HeldMs;
-        view.FoughtHeldMs = BotPullJail::HeldFighting(run.Pull.WalkGather && run.Chain.ContactMs, jail.HeldMs, run.Chain.ContactHeldMs);
+        view.FoughtHeldMs = BotPullJail::HeldFighting(run.Pull.WalkGather && run.Chain.ContactMs, jail.HeldMs - std::min(jail.HeldMs, jail.MemberMs), run.Chain.ContactHeldMs);
         BotPullJail::Wait const wait = BotPullJail::Decide(view);
         if (wait != before)
             RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", wait == BotPullJail::Wait::None ? "jail_go"
@@ -4006,6 +4007,78 @@ bool BotPullApproachOrders::WaitsForHealer(BotOrder::Board& board, Player* tank,
     return true;
 }
 
+bool BotPullApproachOrders::WaitsForMember(BotOrder::Board& board, Player* tank, Run& run, uint32 now)
+{
+    auto& jail = run.Pull.Jail;
+    bool const waiting = jail.Wait == BotPullJail::Wait::Member;
+    if (!waiting && jail.Wait != BotPullJail::Wait::None)
+        return false;
+    Group const* const group = tank->GetGroup();
+    if (!group || group->isRaidGroup())
+        return false;
+    if (waiting)
+    {
+        uint32 const stoodMs = jail.TickMs ? getMSTimeDiff(jail.TickMs, now) : 0;
+        jail.HeldMs += stoodMs;
+        jail.MemberMs += stoodMs;
+    }
+    Player* const healer = StandHealer(tank);
+    bool const toStand = run.Pull.WalkLegIdx >= run.Pull.WalkLegs.size();
+    Creature const* const next = toStand ? nullptr : ObjectAccessor::GetCreature(*tank, run.Pull.WalkLegs[run.Pull.WalkLegIdx].Target);
+    Position const goal = next ? next->GetPosition() : !toStand ? tank->GetPosition()
+        : run.Chain.StandKind == BotDungeonMgr::ChainStandKind::Party ? run.Chain.StandPos : GatherWait(run);
+    BotHeldMember::View view;
+    view.Draws = run.Chain.ContactMs && tank->IsInCombat() && !run.Pull.WalkCollapseMs && !tank->HasUnitState(UNIT_STATE_JUMPING);
+    view.Waiting = waiting;
+    view.PullerPct = tank->GetHealthPct();
+    view.WaitMs = waiting ? getMSTimeDiff(jail.MemberSinceMs, now) : 0;
+    view.WaitsMs = jail.MemberMs;
+    // The held member it stands for first, then another one held, then the one that was freed and comes.
+    Player const* member = nullptr;
+    for (GroupReference const& reference : group->GetMembers())
+    {
+        Player* const one = reference.GetSource();
+        if (!one || one == tank || !one->IsInWorld() || !one->IsAlive() || one->GetMap() != tank->GetMap())
+            continue;
+        BotHeldMember::View seen = view;
+        seen.Held = Imprisoned(one);
+        if (!seen.Held && one->GetGUID() != jail.Member)
+            continue;
+        seen.Reached = !healer || one == healer || (healer->IsWithinDistInMap(one, sBotRotationMgr->HealRange(healer)) && healer->IsWithinLOSInMap(one));
+        seen.PullerYd = tank->GetExactDist2d(one);
+        seen.GoalYd = one->GetExactDist2d(goal);
+        if (BotHeldMember::Waits(seen) && (!member || (seen.Held && (!view.Held || one->GetGUID() == jail.Member))))
+        {
+            member = one;
+            view = seen;
+        }
+    }
+    bool const waits = member != nullptr;
+    if (waits != waiting)
+        RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", waits ? "held_wait" : "held_wait_end").UInt("chain", run.Chain.ChainId)
+            .UInt("leg", run.Pull.WalkLegIdx).UInt("legs", run.Pull.WalkLegs.size()).UInt("member", waits ? member->GetGUID().GetCounter() : jail.Member.GetCounter())
+            .Bool("reached", view.Reached).Real("member_yd", view.PullerYd).Real("goal_yd", view.GoalYd).UInt("wait_ms", view.WaitMs).UInt("waits_ms", view.WaitsMs)
+            .Real("tank_hp_pct", view.PullerPct).Real("seconds", getMSTimeDiff(run.Chain.ChainStartMs, now) / 1000.0).Emit();
+    if (!waits)
+    {
+        if (waiting)
+        {
+            jail.Wait = BotPullJail::Wait::None;
+            jail.Member.Clear();
+        }
+        return false;
+    }
+    if (!waiting)
+    {
+        StopsOnWay(board, tank, run, toStand, "pull_held_wait", now);
+        jail.Wait = BotPullJail::Wait::Member;
+        jail.MemberSinceMs = now ? now : 1;
+    }
+    jail.Member = member->GetGUID();
+    jail.TickMs = now;
+    return true;
+}
+
 bool BotPullApproachOrders::WaitsForTrail(BotOrder::Board& board, Player* tank, Run& run, uint32 now)
 {
     auto& jail = run.Pull.Jail;
@@ -4218,7 +4291,7 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
             auto const first = run.Pull.WalkLegs.begin() + run.Pull.WalkLegIdx, leg = run.Pull.WalkLegs.begin() + summonerLeg;
             std::rotate(first, leg, leg + 1);
         }
-        if (PausesInGather(board, tank, run, now) || SeeksInGather(board, tank, run, now) || WaitsForHealer(board, tank, run, now) || WaitsForTrail(board, tank, run, now))
+        if (PausesInGather(board, tank, run, now) || SeeksInGather(board, tank, run, now) || WaitsForMember(board, tank, run, now) || WaitsForHealer(board, tank, run, now) || WaitsForTrail(board, tank, run, now))
             return;
     }
     else if (BringsBoss(run))
@@ -7235,6 +7308,24 @@ bool BotPullApproachOrders::Imprisoned(Player const* member)
                 [](SpellEffectInfo const& spellEffect) { return spellEffect.ApplyAuraName == SPELL_AURA_LINKED_SUMMON; }))
                 return true;
     return false;
+}
+
+bool BotPullApproachOrders::HeldApart(Player const* member)
+{
+    Group const* const group = member->GetGroup();
+    if (!group || group->isRaidGroup() || !Imprisoned(member))
+        return false;
+    bool reached = true;
+    float tankYd = 0.0f;
+    for (GroupReference const& reference : group->GetMembers())
+        if (Player* const other = reference.GetSource(); other && other != member && other->IsInWorld() && other->IsAlive() && other->GetMap() == member->GetMap())
+        {
+            if (sBotRotationMgr->IsPartyHealer(other))
+                reached = other->IsWithinDistInMap(member, sBotRotationMgr->HealRange(other)) && other->IsWithinLOSInMap(member);
+            if (sBotLfgMgr->IsPartyTank(other))
+                tankYd = other->GetExactDist2d(member);
+        }
+    return BotHeldMember::Apart(reached, tankYd);
 }
 
 bool BotPullApproachOrders::AtGatherStand(Player* bot)

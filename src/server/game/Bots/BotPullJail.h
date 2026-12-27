@@ -69,6 +69,7 @@ namespace BotPullJail
         Leave,      // the further creature is left to a later pull
         Cover,      // an instance hazard interrupts the draw: the puller waits it out with what it drew (`BotShelterPlan::PausesDraw`); no answer of `Decide`
         Healer,     // the healer is out of reach behind: the puller stands until it closed up (`BotPullLead::Waits`); no answer of `Decide`
+        Member,     // a member is held away from the party: the puller goes no farther until it is back (`BotHeldMember::Waits`); no answer of `Decide`
         Trail       // a drawn creature far behind would cut past creatures nobody has pulled (`BotTrailWait::Waits`); no answer of `Decide`
     };
 
@@ -83,6 +84,7 @@ namespace BotPullJail
             case Wait::Leave:  return "leave";
             case Wait::Cover:  return "cover";
             case Wait::Healer: return "healer";
+            case Wait::Member: return "member";
             case Wait::Trail:  return "trail";
         }
         return "?";

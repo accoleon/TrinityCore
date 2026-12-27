@@ -162,6 +162,7 @@ namespace BotDispelPlan
         uint32 SinceMs = 0;
         uint32 ClearMs = 0;             // nothing has barred the healer from the bearer since then, 0 while it is barred
         bool Heals = false;             // for a heal, not for a cure (`PlanHealCrossing`): `Dispeller` is the healer, `Bearer` the member it heals
+        bool Reaches = false;           // `Bearer` is held out of `Dispeller`'s range or sight: it walks until it reaches it and stays there until that one is free
         bool Frees = false;             // for a cast that ends a prison (`BotRootOrders::Walk`): `Dispeller` casts it, `Bearer` is the prisoner
         ObjectGuid Striker;             // the creature whose strike lands after that walk and cast
 
@@ -420,6 +421,8 @@ namespace BotDispelPlan
         bool Falls = false;             // what is known to land on it takes it below the floor
         std::optional<Barred> Bar;      // the aura that bars the healer from it; none: the healer reaches it
         bool Far = false;               // it stands out of the healer's range or sight as well: it comes to the healer, whose walk leaves the others
+        bool Held = false;              // a prison holds it: it comes nowhere, so the healer goes to it at any health
+        bool HealerWalks = false;       // the healer can walk to the one held out of its reach
     };
     /// A member across the edge of such an aura needs the healer at this health or when it falls, and until it is above the other.
     constexpr float CROSS_BELOW_PCT = 50.0f, CROSS_UNTIL_PCT = 65.0f;
@@ -429,8 +432,18 @@ namespace BotDispelPlan
     /// member: by `WhoCrosses`. The healer itself leaves nobody behind that stands lower, itself (\a healerPct) included. \a under: the walk of the last
     /// plan, which goes on until its member is well or `CROSS_HEAL_MS` have passed on one side, `Config::CrossMaxMs` at most. None: nobody needs one, or
     /// neither of the two can walk.
+    /// A held member out of its range or sight (`Patient::Held`) is gone to whatever its health, and the walk lasts as long as the prison does.
     std::optional<Crossing> PlanHealCrossing(ObjectGuid healer, float healerPct, std::vector<Patient> const& patients, Crossing const* under, uint32 nowMs,
         Config const& config);
+
+    /// The yards a walk along the unit vector (\a dirX, \a dirY) takes to leave a circle of \a radius whose centre lies (\a dx, \a dy) from its begin.
+    float ExitYd(float dx, float dy, float dirX, float dirY, float radius);
+    /// Whether a walk of \a exitYd out of a strike's area ends before it lands in \a landsInMs: such a strike does not keep the walker where it is.
+    constexpr int64 EXIT_SPARE_MS = 500;
+    constexpr bool LeavesInTime(float exitYd, float speed, int64 landsInMs)
+    {
+        return int64(exitYd / (speed > 1.0f ? speed : 1.0f) * 1000.0f) + EXIT_SPARE_MS <= landsInMs;
+    }
 
     /// Sets each need's `RemovedMs`: the open orders of \a lane and \a orders land in `LandMs`, the rest wait for the healer (with no
     /// healer that cures the type, any member) whose cure is back first, in the order the needs are served.

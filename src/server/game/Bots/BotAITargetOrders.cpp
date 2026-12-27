@@ -1587,7 +1587,8 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                         bool const tankHeld = held && sBotLfgMgr->IsPartyTank(held);
                         bool const healerHeld = held && BotAI::HoldsHealerPosture(held);
                         bool const inStrike = held && BotHazard::LandsInCastArea(held, held->GetPositionX(), held->GetPositionY());
-                        bool const exposed = held && BotShelterOrders::Exposed(held);
+                        // One held away from the party is broken by nobody's area strikes: every dealer goes there, as to one outside its shelter.
+                        bool const exposed = held && (BotShelterOrders::Exposed(held) || BotPullApproachOrders::HeldApart(held));
                         // Its jailer's next strike, and what the member needs to walk out of its area.
                         Creature const* const jailer = held ? BotPullApproachOrders::JailerOf(held) : nullptr;
                         float strikeYd = 0.0f;

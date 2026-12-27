@@ -533,8 +533,9 @@ void BotAI::SaveFaceHoldChase()
 
 void BotAI::BeginFaceHoldStrafe(Unit* target, char const* why)
 {
-    // The walk out of a hazard goes on: neither a strafe nor a stop takes its place.
-    if (IsHazardEscaping())
+    // The walk out of a hazard goes on: neither a strafe nor a stop takes its place. At its end the bot stays there until the hazard is over: an arc round
+    // the target leads back in.
+    if (_hazardAvoidActive || IsHazardEscaping())
     {
         if (!_faceHold.EscapeKept)
             BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "escape_kept").Str("target", target->GetName())

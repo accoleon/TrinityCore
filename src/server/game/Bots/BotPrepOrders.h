@@ -257,6 +257,8 @@ public:
         /// after an overlap that found no pull (0: it may).
         uint32 OverlapAskMs = 0;
         uint32 OverlapRetryMs = 0;
+        /// Since when a held member keeps the next pull waiting (`BotHeldMember::KeepsPull`; 0: none does).
+        uint32 LeftSinceMs = 0;
         /// Why the next pull is not brought to the fight, as last written (`UpdateLeftover`'s `refused` rows).
         std::string OverlapWhy;
         /// The bosses named as too heavy beside a fight (one row each).

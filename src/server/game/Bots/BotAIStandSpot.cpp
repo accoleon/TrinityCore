@@ -22,6 +22,7 @@
 #include "BotMeleeSpot.h"
 #include "BotDispelPlanner.h"
 #include "BotInstanceController.h"
+#include "GameTime.h"
 
 namespace
 {
@@ -362,10 +363,21 @@ bool BotAI::CanCross(Unit const* other, ObjectGuid source, ObjectGuid striker /*
         return hazard.Source == me || (!hazard.Frontal && ComesFrom(hazard.Source, source)) || (BotHazard::IsCastArea(hazard) && ComesFrom(hazard.Source, striker))
             || BotHazard::ImpactNotDue(me, hazard);
     });
+    float const angle = me->GetAbsoluteAngle(other);
+    // A strike round its caster that the walk itself leads out of before it lands.
+    std::erase_if(hazards, [&](BotHazard::Hazard const& hazard)
+    {
+        if (hazard.Frontal || !hazard.CastEndsAtMs || !BotHazard::IsCastArea(hazard))
+            return false;
+        float x = 0.0f, y = 0.0f;
+        BotHazard::GetCentre(hazard, x, y);
+        float const radius = hazard.Radius + hazard.SourceReach() + me->GetCombatReach() + BotHazard::COMBAT_TRIGGER_MARGIN;
+        float const exitYd = BotDispelPlan::ExitYd(x - me->GetPositionX(), y - me->GetPositionY(), std::cos(angle), std::sin(angle), radius);
+        return exitYd > 0.0f && exitYd < me->GetExactDist2d(other) && BotDispelPlan::LeavesInTime(exitYd, me->GetSpeed(MOVE_RUN), hazard.CastEndsAtMs - int64(GameTime::GetGameTimeMS()));
+    });
     if (std::ranges::any_of(hazards, [](BotHazard::Hazard const& hazard) { return hazard.Inside; }))
         return false;
     float const yd = std::min(StepYd, me->GetExactDist2d(other));
-    float const angle = me->GetAbsoluteAngle(other);
     return !EncounterSpotHazardAhead(me, hazards, nullptr, me->GetPositionX() + std::cos(angle) * yd, me->GetPositionY() + std::sin(angle) * yd, AheadMs);
 }
 
@@ -382,29 +394,32 @@ bool BotAI::UpdateDispelCrossing()
     uint32 const now = getMSTime();
     if (!goes)
     {
-        if (!_crossingSource.IsEmpty())
+        if (!_crossingToward.IsEmpty())
         {
             BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "crossing_end").Str("why", asked ? "held" : "need_gone")
                 .UInt("ms", getMSTimeDiff(_crossingSinceMs, now)).Emit();
             _crossingSource.Clear();
+            _crossingToward.Clear();
             ReleaseMove(MoveOwner::Stand);
         }
         return false;
     }
     ObjectGuid source;
     uint32 const bar = InterferenceBetween(other, source);
-    if (_crossingSource.IsEmpty())
+    if (_crossingToward.IsEmpty())
     {
         _crossingSinceMs = now;
-        BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "crossing").Str("toward", other->GetName()).Bool("bearer", crossing.BearerWalks).Bool("heals", crossing.Heals).Bool("frees", crossing.Frees)
+        BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "crossing").Str("toward", other->GetName()).Bool("bearer", crossing.BearerWalks).Bool("heals", crossing.Heals).Bool("reaches", crossing.Reaches).Bool("frees", crossing.Frees)
             .UInt("aura", crossing.Aura).UInt("bar_aura", crossing.BarAura).Bool("inside", me->HasAura(crossing.BarAura, crossing.Source))
             .Real("yd", me->GetExactDist2d(other)).Emit();
     }
     _crossingSource = crossing.Source;
+    _crossingToward = other->GetGUID();
+    bool const farOff = crossing.Reaches && (!me->IsWithinDistInMap(other, BotHealerReach::KeepYd(sBotRotationMgr->HealRange(me))) || !me->IsWithinLOSInMap(other));
     // The escape gives the feet up: what it leaves is the cloud itself, or its place apart from the others.
     ReleaseMove(MoveOwner::Hazard, "crossing");
     ClaimMove(MoveOwner::Stand, "UpdateDispelCrossing", now + MOVE_CLAIM_HOLD_MS);
-    if (bar)
+    if (bar || farOff)
         EncounterMoveTo(other->GetPositionX(), other->GetPositionY(), other->GetPositionZ(), "dispel_crossing", false);
     else if (me->isMoving() && MayMove(MoveOwner::Stand, "dispel_crossing"))
     {

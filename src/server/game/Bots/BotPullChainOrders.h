@@ -141,6 +141,8 @@ public:
 private:
     /// The puller of \a run while a prison holds it; null for itself.
     static Player* ImprisonedPuller(Player const* bot, Run const& run);
+    /// The member the puller stands for (`BotPullJail::Wait::Member`) while a prison holds it; null: none, or \a bot itself.
+    static Player* HeldMember(Player const* bot, Run const& run);
     /// Whether \a bot, a creature on it, goes to the puller (`BotPullChainRules::GoesToPuller`); the point it walks to first is kept
     /// in the run (`State::MemberWay::PullerStep`).
     static bool ToPuller(Player* bot, Run& run);

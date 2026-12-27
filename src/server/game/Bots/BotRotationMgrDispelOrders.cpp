@@ -22,10 +22,12 @@
 #include "BotDispelPlanner.h"
 #include "BotEncounter.h"
 #include "BotEventLog.h"
+#include "BotHealerReach.h"
 #include "BotInstanceController.h"
 #include "BotLfgMgr.h"
 #include "BotMgr.h"
 #include "BotOrderEmit.h"
+#include "BotPullApproachOrders.h"
 #include "GameTime.h"
 #include "Group.h"
 #include "GroupMgr.h"
@@ -237,11 +239,14 @@ namespace
                 if (member == healer || !member->IsInCombat())
                     continue;
                 bool const far = !healer->IsWithinDistInMap(member, reach) || !healer->IsWithinLOSInMap(member);
-                // One the shelter from an instance hazard keeps away comes when that is over.
-                if (far && BotShelterOrders::Seeking(member))
+                bool const held = BotPullApproachOrders::Imprisoned(member);
+                // One the shelter from an instance hazard keeps away comes when that is over; the healer leaves its own shelter for none out of its reach.
+                if (far && BotShelterOrders::Seeking(held ? healer : member))
                     continue;
                 BotDispelPlan::Patient patient;
                 patient.Far = far;
+                patient.Held = held;
+                patient.HealerWalks = held && healer->GetExactDist2d(member) <= BotHealerReach::GO_SPAN_YD && ai->CanCross(member, ObjectGuid::Empty);
                 patient.Member = member->GetGUID();
                 patient.HealthPct = member->GetHealthPct();
                 BotTimeline::View const view = sBotRotationMgr->TimelineViewOf(member);
@@ -249,7 +254,7 @@ namespace
                 ObjectGuid source;
                 if (uint32 const bar = ai->InterferenceBetween(member, source))
                     patient.Bar = BotDispelPlan::Barred{ patient.Member, bar, source, SideOf(healer, member, members, bar, source), SideOf(member, healer, members, bar, source) };
-                else if (far)
+                else if (far && !held)
                     continue;
                 patients.push_back(std::move(patient));
             }

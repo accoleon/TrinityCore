@@ -1964,7 +1964,8 @@ private:
     /// The walk of the dispel lane that brings a healer and the bearer of a deadly aura to one side of an aura that bars targeting
     /// (`BotDispelPlan::Crossing`), and the stand there until the dispel; true while it owns the bot's movement.
     bool UpdateDispelCrossing();
-    ObjectGuid _crossingSource;         // the caster of the aura crossed, empty when no walk is under way
+    ObjectGuid _crossingSource;         // the caster of the aura crossed, empty when none lies between
+    ObjectGuid _crossingToward;         // the member walked to, empty when no walk is under way
     uint32 _crossingSinceMs = 0;
     /// True when \a source (a hazard's source) is the target the close holds the bot on or the caster of the aura it crosses, or an area
     /// trigger of theirs.

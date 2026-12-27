@@ -658,6 +658,9 @@ private:
                 uint32 TrailEndMs = 0;      // when the last such wait ended (0: none was)
                 uint32 TrailMs = 0;         // the gather's ended ones
                 uint32 TrailCheckMs = 0;
+                ObjectGuid Member;          // the member held away from the party that the puller waits for (`Wait::Member`)
+                uint32 MemberSinceMs = 0;
+                uint32 MemberMs = 0;        // the gather's waits for one
             };
             JailState Jail;
             /// The caster that stands off from the stand and that the puller interrupts at its feet before it goes there.
