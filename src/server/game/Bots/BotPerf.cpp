@@ -237,6 +237,14 @@ char const* Name(Id id)
         case Id::HazardAvoid:            return "hazard_avoid";
         case Id::PlacePlan:              return "place_plan";
         case Id::FloorRound:             return "floor_round";
+        case Id::ControllerUpdate:       return "controller_update";
+        case Id::ControllerPlanDefensive: return "controller_plan_defensive";
+        case Id::TimelineWalk:           return "timeline_walk";
+        case Id::ProtectionWeighed:      return "protection_weighed";
+        case Id::HostileAsked:           return "hostile_asked";
+        case Id::StaticSight:            return "static_sight";
+        case Id::StaticHeight:           return "static_height";
+        case Id::GuardShared:            return "guard_shared";
         case Id::EventLogRow:            return "event_log_row";
         case Id::EventLogSample:         return "event_log_sample";
         case Id::EventLogWrite:          return "event_log_write";

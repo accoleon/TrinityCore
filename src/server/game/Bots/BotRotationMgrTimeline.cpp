@@ -298,6 +298,7 @@ BotTimeline::View BotRotationMgr::TimelineViewOf(Unit* member, BotTimeline::Exte
             return found->second;
         return memo[entryIndex] = kicked(entryIndex);
     };
+    BotPerf::CountCall(BotPerf::Id::TimelineWalk, afterOut != nullptr);
     BotTimeline::View const result = sBotTimeline->Evaluate(*list, index, now, memoKicked, claims);
     if (afterOut)
         *afterOut = sBotTimeline->Evaluate(*list, index, now, memoKicked, claimsWithExtra);
@@ -312,7 +313,9 @@ bool BotRotationMgr::ProtectionEffect(Player* caster, Player* target, SpellInfo 
     SpellInfo const* const applied = sSpellMgr->GetSpellInfo(BotDefensiveAura::Of(info->Id), DIFFICULTY_NONE);
     int32 const duration = (applied ? applied : info)->GetMaxDuration();
     claim.EffectEndMs = endMs ? endMs : GameTime::GetGameTimeMS() + uint32(duration > 0 ? duration : 10000);
-    TimelineViewOf(target, &claim, nullptr, &after);
+    BotPerf::CountCall(BotPerf::Id::ProtectionWeighed, false);
+    // Only the projection with the protection is asked for: the one without it is not walked.
+    after = TimelineViewOf(target, &claim);
     return after.Present;
 }
 

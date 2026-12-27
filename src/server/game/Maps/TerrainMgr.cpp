@@ -16,6 +16,7 @@
  */
 
 #include "TerrainMgr.h"
+#include "BotPerf.h"
 #include "DB2Stores.h"
 #include "DetourNavMesh.h"
 #include "DisableMgr.h"
@@ -28,6 +29,7 @@
 #include "PhaseShift.h"
 #include "PhasingHandler.h"
 #include "Random.h"
+#include "TerrainQueryMemo.h"
 #include "TerrainReadAhead.h"
 #include "Util.h"
 #include "VMapFactory.h"
@@ -45,6 +47,7 @@ TerrainInfo::TerrainInfo(uint32 mapId) : _mapId(mapId), _parentTerrain(nullptr),
 TerrainInfo::~TerrainInfo()
 {
     VMAP::VMapFactory::createOrGetVMapManager()->unloadMap(GetId());
+    TerrainQueryMemo::NoteChanged();
     MMAP::MMapManager::instance()->unloadMap(GetId());
 }
 
@@ -333,7 +336,9 @@ void TerrainInfo::LoadVMap(int32 gx, int32 gy)
     if (!VMAP::VMapFactory::createOrGetVMapManager()->isMapLoadingEnabled())
         return;
 
-    switch (VMAP::VMapFactory::createOrGetVMapManager()->loadMap(sWorld->GetDataPath() + "vmaps", GetId(), gx, gy))
+    VMAP::LoadResult const loaded = VMAP::VMapFactory::createOrGetVMapManager()->loadMap(sWorld->GetDataPath() + "vmaps", GetId(), gx, gy);
+    TerrainQueryMemo::NoteChanged();
+    switch (loaded)
     {
         case VMAP::LoadResult::Success:
             TC_LOG_DEBUG("maps", "VMAP loaded name:{}, id:{}, x:{}, y:{} (vmap rep.: x:{}, y:{})", GetMapName(), GetId(), gx, gy, gx, gy);
@@ -566,6 +571,7 @@ void TerrainInfo::UnloadMapImpl(int32 gx, int32 gy)
 {
     _gridMap[gx][gy] = nullptr;
     VMAP::VMapFactory::createOrGetVMapManager()->unloadMap(GetId(), gx, gy);
+    TerrainQueryMemo::NoteChanged();
     MMAP::MMapManager::instance()->unloadMap(GetId(), gx, gy);
 
     for (std::shared_ptr<TerrainInfo> const& childTerrain : _childTerrain)
@@ -1007,7 +1013,12 @@ float TerrainInfo::GetStaticHeight(PhaseShift const& phaseShift, uint32 mapId, f
     {
         VMAP::VMapManager* vmgr = VMAP::VMapFactory::createOrGetVMapManager();
         if (vmgr->isHeightCalcEnabled())
-            vmapHeight = vmgr->getHeight(terrainMapId, x, y, z, maxSearchDist);
+        {
+            thread_local TerrainQueryMemo::Memo<float, 4> heights;
+            bool kept = false;
+            vmapHeight = heights.Get(terrainMapId, 0, { x, y, z, maxSearchDist }, kept, [&] { return vmgr->getHeight(terrainMapId, x, y, z, maxSearchDist); });
+            BotPerf::CountCall(BotPerf::Id::StaticHeight, kept);
+        }
     }
 
     // mapHeight set for any above raw ground Z or <= INVALID_HEIGHT

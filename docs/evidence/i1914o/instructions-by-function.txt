@@ -1,0 +1,151 @@
+# share of the worldserver's own user-space instructions, by function (perf record -e instructions:u -c 5000011, 60 s, 14 parties, key second about 570)
+40688
+ 9.53 [libc.so.6] [unknown]
+ 4.16 void BIH::intersectRay<VMAP::MapRayCallback>
+ 2.83 Map::GetCreature
+ 2.83 void BIH::intersectRay<VMAP::GModelRayCallback>
+ 2.39 [libm.so.6] [unknown]
+ 1.92 [libstdc++.so.6.0.33] [unknown]
+ 1.71 void BIH::intersectPoint<VMAP::LocationInfoCallback>
+ 1.56 SpellMgr::GetSpellProcEntry
+ 1.28 Unit::GetAuraApplication
+ 1.28 G3D::CollisionDetection::collisionLocationForMovingPointFixedAABox
+ 0.94 Aura::GetProcEffectMask
+ 0.91 std::_Hashtable<ObjectGuid, ObjectGuid, std::allocator<ObjectGuid>, std::__detail::_Identity, std::e
+ 0.90 [7fd1ef967e3b __vdso_clock_gettime ([vdso]] __vdso_clock_gettime
+ 0.90 WorldObject::GetReactionTo
+ 0.87 BotEncounter::ActivePolicy
+ 0.86 std::_Hashtable<ObjectGuid, std::pair<ObjectGuid const, lfg::LfgPlayerData>, std::allocator<std::pai
+ 0.80 BotEncounter::anon::NearestBoss
+ 0.80 SpellInfo::IsAffectedBySpellMod
+ 0.79 Player::GetSpellModValues
+ 0.66 BotDungeonDetail::IsEncounterBoss
+ 0.63 ByteBuffer::append
+ 0.60 WorldObject::_IsWithinDist
+ 0.58 BotRotationDsl::anon::Evaluate
+ 0.58 operator new
+ 0.57 std::_Function_handler<bool 
+ 0.56 Map::isInLineOfSight
+ 0.56 BotRunRef::OfBot
+ 0.52 Map::ProcessRelocationNotifies
+ 0.51 BotControllerRef::OfInstance
+ 0.50 WorldObject::IsValidAttackTarget
+ 0.50 lfg::LFGMgr::GetRoles
+ 0.50 PhaseShift::CanSee
+ 0.50 Unit::GetProcAurasTriggeredOnEvent
+ 0.49 VMAP::ModelInstance::intersectRay
+ 0.49 WorldObject::CanDetect
+ 0.48 dtClosestHeightPointTriangle
+ 0.44 TerrainInfo::GetStaticHeight
+ 0.43 void Cell::Visit<Trinity::UnitListSearcher<Trinity::AnyUnitInObjectRangeCheck>, TypeListContainer<Gr
+ 0.41 std::vector<unsigned char, std::allocator<unsigned char> >::resize
+ 0.40 anon::ApplyToBot
+ 0.40 WorldObject::GetFactionTemplateEntry
+ 0.39 WorldObject::GetFactionReactionTo
+ 0.39 operator delete
+ 0.39 BotGatherProjection::Step
+ 0.38 SpellMgr::GetSpellInfo
+ 0.37 Unit::UpdateSplineMovement
+ 0.37 Unit::GetFaction
+ 0.36 Creature::UpdateMovementCapabilities
+ 0.36 Player::IsAffectedBySpellmod
+ 0.36 BotHazard::GetCarriedArea
+ 0.35 Unit::GetCharmerOrOwnerGUID
+ 0.35 VMAP::ModelInstance::GetLocationInfo
+ 0.34 dtNavMesh::getPolyHeight
+ 0.33 BotGroundWalk::InsideYards
+ 0.33 std::_Hashtable<ObjectGuid, std::pair<ObjectGuid const, ThreatReference*>, std::allocator<std::pair<
+ 0.32 BotMgr::ReportAreaTriggers
+ 0.31 BotRotationMgr::RunDslRotation
+ 0.31 dtDistancePtPolyEdgesSqr
+ 0.29 std::_Hashtable<std::basic_string_view<char, std::char_traits<char> >, std::pair<std::basic_string_v
+ 0.29 BotGatherProjection::SimResult BotGatherProjection::Walk<BotGatherProjection::Step
+ 0.29 BotHealPredict::ForecastScale
+ 0.29 Creature::CanAlwaysSee
+ 0.29 void BIH::intersectRay<VMAP::WModelAreaCallback>
+ 0.29 MotionMaster::Update
+ 0.28 Map::Update
+ 0.27 Unit::GetCombatReach
+ 0.27 BotAI::UpdateCombatHazardAvoidance
+ 0.27 BotInstanceController::Lock::Release
+ 0.26 PathGenerator::FloodIsland
+ 0.26 Player::HasSpell
+ 0.26 BotTimeline::Fresh
+ 0.26 dtNavMeshQuery::findPath
+ 0.26 BotGatherProjection::SimResult BotGatherProjection::Walk<BotGatherProjection::Simulate
+ 0.25 instance_den_of_nalorakk::instance_den_of_nalorakk_InstanceMapScript::GetShelterState
+ 0.25 Unit::GetOwnerGUID
+ 0.25 dtDistancePtSegSqr2D
+ 0.25 dtPointInPolygon
+ 0.24 void Cell::VisitCircle<Trinity::CreatureRelocationNotifier, TypeListContainer<GridRefManagerContaine
+ 0.24 std::_Hashtable<ConditionId, std::pair<ConditionId const, std::shared_ptr<std::vector<Condition, std
+ 0.24 void Trinity::ObjectUpdater::VisitInReach<Creature>
+ 0.24 dtNavMeshQuery::moveAlongSurface
+ 0.24 Trinity::DelayedUnitRelocation::Visit
+ 0.24 BotPackFacing::Score
+ 0.24 UnitAura::FillTargetMap
+ 0.23 Unit::Update
+ 0.22 BotTimeline::Evaluate
+ 0.22 Unit::_UpdateSpells
+ 0.22 GridMap::getHeightFromUint16
+ 0.22 WorldObject::CanSeeOrDetect
+ 0.21 Unit::GetCollisionHeight
+ 0.21 G3D::Ray::intersectionTime
+ 0.21 sqlite3VdbeExec
+ 0.21 Map::GetClosedDoorOnSegment
+ 0.21 ObjectAccessor::GetUnit
+ 0.20 VMAP::IntersectTriangle
+ 0.20 Unit::GetTotalAuraMultiplier
+ 0.20 InstanceScript::GetObjectGuid
+ 0.20 SpellMgr::GetSpellSpellGroupMapBounds
+ 0.19 [0 [unknown] ([unknown]] [unknown]
+ 0.19 void Cell::VisitCircle<Trinity::MessageDistDeliverer<Trinity::PacketSenderRef>, TypeListContainer<Gr
+ 0.19 dtNavMeshQuery::queryPolygonsInTile
+ 0.19 BotTankFacing::PackFacing
+ 0.19 AreaTrigger::UpdatePositionAndRotation
+ 0.18 Aura::UpdateTimers
+ 0.18 BotPerf::Scope::Stop
+ 0.18 Player::HaveAtClient
+ 0.18 BotMgr::Update
+ 0.18 dtNavMesh::closestPointOnPoly
+ 0.18 AuraEffect::Update
+ 0.18 Trinity::MessageDistDeliverer<Trinity::PacketSenderRef>::Visit
+ 0.17 BotEncounter::CreatureChangesOn
+ 0.17 void Cell::VisitCircle<Trinity::PlayerRelocationNotifier, TypeListContainer<GridRefManagerContainer,
+ 0.17 G3D::Ray::set
+ 0.17 BotAI::UpdateAI
+ 0.17 WorldObject::GetAffectingPlayer
+ 0.16 BotRotationDetail::CollectHostilePeriodicTicks
+ 0.16 AuraScript::_PrepareScriptCall
+ 0.16 dtNavMeshQuery::getPortalPoints
+ 0.16 dtNavMeshQuery::findStraightPath
+ 0.15 void Trinity::ObjectUpdater::Visit<AreaTrigger>
+ 0.15 Aura::CanStackWith
+ 0.15 BotDungeonMgr::FightsParty
+ 0.15 BotDungeonMgr::CreditKillBook
+ 0.15 AreaTrigger::Update
+ 0.15 AreaTrigger::UpdateTargetList
+ 0.15 DB2Manager::EvaluateExpectedStat
+ 0.14 Unit::GetTotalAuraModifier
+ 0.14 BotRotationDsl::anon::EvaluateNode
+ 0.14 Item::GetItemLevel
+ 0.14 Map::TakeUpdateTime
+ 0.14 BotHoldOrders::HoldsBot
+ 0.14 operator<<
+ 0.14 BotRotationMgr::ProjectedHealthPct
+ 0.14 anon::ScanWorld
+ 0.14 PathGenerator::FindSmoothPath
+ 0.13 BotPrepOrders::OpenOf
+ 0.13 Unit::HasAuraType
+ 0.13 Unit::GetAuraEffect
+ 0.13 std::vector<Unit*, std::allocator<Unit*> >::_M_insert_rval
+ 0.13 Unit::IsNeverVisibleFor
+ 0.13 BotPullApproach::Round
+ 0.13 je_arena_ptr_array_flush
+ 0.13 Aura::UpdateTargetMap
+ 0.12 BotDungeonMgr::UpdateBot
+ 0.11 BotEncounter::anon::BossesOf
+ 0.11 SpellInfo::HasAura
+ 0.11 BotPullerOrders::UpdateCommitted
+ 0.11 UF::UnitData::WriteUpdate
+ 0.11 dtNodeQueue::trickleDown

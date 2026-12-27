@@ -1,0 +1,65 @@
+# user-space instructions of the worldserver a minute, from the second the bots were staged (perf stat -e instructions:u,task-clock:u -I 60000)
+# started on Sun Dec 27 11:20:03 2026
+
+#           time             counts unit events
+    60.099955161    286,409,396,114      instructions:u                                                        
+    60.099955161          72,356.72 msec task-clock:u                                                          
+   120.199819263    259,224,539,531      instructions:u                                                        
+   120.199819263          68,804.28 msec task-clock:u                                                          
+   180.288372914    245,735,944,058      instructions:u                                                        
+   180.288372914          74,197.62 msec task-clock:u                                                          
+   240.388332448    175,717,670,529      instructions:u                                                        
+   240.388332448          57,688.45 msec task-clock:u                                                          
+   300.487817415    201,307,434,179      instructions:u                                                        
+   300.487817415          60,495.92 msec task-clock:u                                                          
+   360.587927590    184,527,272,914      instructions:u                                                        
+   360.587927590          65,047.17 msec task-clock:u                                                          
+   420.687817909    194,560,933,417      instructions:u                                                        
+   420.687817909          72,140.04 msec task-clock:u                                                          
+   480.787833554    185,497,726,247      instructions:u                                                        
+   480.787833554          79,059.47 msec task-clock:u                                                          
+   540.859165161    207,041,137,675      instructions:u                                                        
+   540.859165161          60,473.55 msec task-clock:u                                                          
+   600.959211807    231,128,815,958      instructions:u                                                        
+   600.959211807          63,325.07 msec task-clock:u                                                          
+   661.058817680    251,884,220,879      instructions:u                                                        
+   661.058817680          54,369.96 msec task-clock:u                                                          
+   721.126483096    291,440,135,613      instructions:u                                                        
+   721.126483096          62,031.22 msec task-clock:u                                                          
+   781.184070491    154,177,416,843      instructions:u                                                        
+   781.184070491          42,557.35 msec task-clock:u                                                          
+   841.283819410    157,150,282,463      instructions:u                                                        
+   841.283819410          40,679.97 msec task-clock:u                                                          
+   901.356657226    187,991,210,668      instructions:u                                                        
+   901.356657226          48,923.57 msec task-clock:u                                                          
+   961.456751520    196,469,199,703      instructions:u                                                        
+   961.456751520          52,485.23 msec task-clock:u                                                          
+  1021.556817416    190,776,574,323      instructions:u                                                        
+  1021.556817416          53,663.68 msec task-clock:u                                                          
+  1081.656825432    159,463,741,019      instructions:u                                                        
+  1081.656825432          68,771.83 msec task-clock:u                                                          
+  1141.757005726    150,965,650,857      instructions:u                                                        
+  1141.757005726          54,791.72 msec task-clock:u                                                          
+  1201.856818052    125,227,678,146      instructions:u                                                        
+  1201.856818052          42,380.60 msec task-clock:u                                                          
+  1261.956846638    121,608,939,945      instructions:u                                                        
+  1261.956846638          45,764.19 msec task-clock:u                                                          
+  1322.056842013    186,465,028,095      instructions:u                                                        
+  1322.056842013          52,636.62 msec task-clock:u                                                          
+  1382.156817994    128,090,755,265      instructions:u                                                        
+  1382.156817994          44,620.63 msec task-clock:u                                                          
+  1442.256823811    136,842,587,431      instructions:u                                                        
+  1442.256823811          41,427.89 msec task-clock:u                                                          
+  1502.346569908    178,768,709,174      instructions:u                                                        
+  1502.346569908          48,124.70 msec task-clock:u                                                          
+  1562.445816197    173,420,140,437      instructions:u                                                        
+  1562.445816197          43,904.09 msec task-clock:u                                                          
+#           time             counts unit events
+  1622.545817762    157,453,530,604      instructions:u                                                        
+  1622.545817762          40,330.92 msec task-clock:u                                                          
+  1682.645831258    142,831,438,769      instructions:u                                                        
+  1682.645831258          39,487.70 msec task-clock:u                                                          
+  1742.745821994     92,463,691,844      instructions:u                                                        
+  1742.745821994          27,642.08 msec task-clock:u                                                          
+  1749.300696462      4,640,708,243      instructions:u                                                        
+  1749.300696462           1,292.60 msec task-clock:u                                                          

@@ -575,6 +575,11 @@ namespace
     }
 }
 
+uint32 CreatureChangesOn(Map const* map)
+{
+    return CreatureChangesOf(map).load(std::memory_order_acquire);
+}
+
 void NoteCreaturesChanged(Map const* map)
 {
     CreatureChangesOf(map).fetch_add(1, std::memory_order_acq_rel);

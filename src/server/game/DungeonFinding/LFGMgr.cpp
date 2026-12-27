@@ -42,10 +42,18 @@
 #include "SocialMgr.h"
 #include "World.h"
 #include "WorldSession.h"
+#include <array>
+#include <atomic>
 #include <sstream>
 
 namespace lfg
 {
+
+namespace
+{
+    // How often a player's roles were set or dropped; from 1 on, so an empty answer of `GetRoles` matches none.
+    std::atomic<uint32> PlayerRoleChanges{ 1 };
+}
 
 namespace
 {
@@ -2566,10 +2574,19 @@ uint8 LFGMgr::GetRoles(ObjectGuid guid)
     // of them not queued) is exactly the caller that must not do that. The
     // default-constructed LfgPlayerData answers PLAYER_ROLE_NONE, which is what
     // an absent entry means.
+    // Every rule that tells a tank from the others asks, so the last answers of a thread are held until a role is set or dropped.
+    struct Asked { ObjectGuid Guid; uint32 Changes = 0; uint8 Roles = PLAYER_ROLE_NONE; };
+    thread_local std::array<Asked, 256> asked;
+    uint32 const changes = PlayerRoleChanges.load(std::memory_order_acquire);
+    Asked& last = asked[guid.GetRawValue(0) % asked.size()];
+    if (last.Changes == changes && last.Guid == guid)
+        return last.Roles;
+
     uint8 roles = PLAYER_ROLE_NONE;
     if (LfgPlayerDataContainer::iterator it = PlayersStore.find(guid); it != PlayersStore.end())
         roles = it->second.GetRoles();
     TC_LOG_TRACE("lfg.data.player.role.get", "Player: {}, Role: {}", guid.ToString(), roles);
+    last = { guid, changes, roles };
     return roles;
 }
 
@@ -2892,6 +2909,7 @@ void LFGMgr::SetRoles(ObjectGuid guid, uint8 roles)
 {
     TC_LOG_TRACE("lfg.data.player.role.set", "Player: {}, Roles: {}", guid.ToString(), roles);
     PlayersStore[guid].SetRoles(roles);
+    PlayerRoleChanges.fetch_add(1, std::memory_order_acq_rel);
 }
 
 void LFGMgr::SetSelectedDungeons(ObjectGuid guid, LfgDungeonSet const& dungeons)
@@ -2916,7 +2934,10 @@ void LFGMgr::RemovePlayerData(ObjectGuid guid)
     TC_LOG_TRACE("lfg.data.player.remove", "Player: {}", guid.ToString());
     LfgPlayerDataContainer::iterator it = PlayersStore.find(guid);
     if (it != PlayersStore.end())
+    {
         PlayersStore.erase(it);
+        PlayerRoleChanges.fetch_add(1, std::memory_order_acq_rel);
+    }
 }
 
 void LFGMgr::RemoveGroupData(ObjectGuid guid)
@@ -3155,6 +3176,7 @@ void LFGMgr::Clean()
     BootsStore.clear();
     GroupsStore.clear();
     PlayersStore.clear();
+    PlayerRoleChanges.fetch_add(1, std::memory_order_acq_rel);
 }
 
 bool LFGMgr::isOptionEnabled(uint32 option)

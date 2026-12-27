@@ -17,6 +17,7 @@
 
 #include "BotCarryOrders.h"
 #include "BotCrossOrders.h"
+#include "BotPerf.h"
 #include "BotPrepOrders.h"
 #include "BotShelterOrders.h"
 #include "BotDungeonMgrInternal.h"
@@ -246,18 +247,24 @@ bool BotPrepOrders::PartyGathered(BotInstanceController& controller, Player* bot
         // `BOT_STOP_TEST_MS`, so the hold releases; sight is required both to start and to release the hold. The
         // core's `IsWithinLOSInMap` default is one way and M2-blocked: where the two disagree on a member inside the
         // radius the run says so once per relog (`Group.lead.sight`).
-        bool sight = !member->IsAlive();
-        if (!sight)
+        // The eyes are measured only where the answer turns on them: a member out of every radius below is not gathered either way.
+        std::optional<bool> seen;
+        auto const sight = [&]()
         {
-            sight = eyesMeet(member);
+            if (!seen)
+                seen = !member->IsAlive() || eyesMeet(member);
+            return *seen;
+        };
+        if (member->IsAlive())
+        {
             if (distance <= radius && (!gather.SightLogMs || getMSTimeDiff(gather.SightLogMs, now) >= BOT_DUNGEON_HOLD_RELOG_MS))
             {
                 bool const core = member->IsWithinLOSInMap(bot);
-                if (core != sight)
+                if (core != sight())
                 {
                     gather.SightLogMs = now ? now : 1;
                     RunRow("lead", "sight", bot, run.Group, run.InstanceId).Str("member", member->GetName())
-                        .Bool("core_los", core).Bool("eyes_meet", sight).Real("yd", distance)
+                        .Bool("core_los", core).Bool("eyes_meet", sight()).Real("yd", distance)
                         .Real("x", member->GetPositionX()).Real("y", member->GetPositionY()).Real("z", member->GetPositionZ())
                         .Real("tank_x", bot->GetPositionX()).Real("tank_y", bot->GetPositionY()).Real("tank_z", bot->GetPositionZ())
                         .Real("eye_z", BotSteer::EyeZ(member->GetMap(), member->GetPhaseShift(), member->GetPositionX(),
@@ -268,15 +275,15 @@ bool BotPrepOrders::PartyGathered(BotInstanceController& controller, Player* bot
                 }
             }
         }
-        bool near = BotDungeonPrepRules::WithPuller(distance, radius, sight);
+        bool near = BotDungeonPrepRules::WithPuller(distance, radius, distance <= radius && sight());
         // A member standing on its arrived follow stop is as close as the follow layer puts it: a running walk hold's
         // tighter release radius does not apply to it, the full gather radius does.
-        if (!near && radiusOverride > 0.0f && sight && member->IsAlive() && distance <= fullRadius)
+        if (!near && radiusOverride > 0.0f && member->IsAlive() && distance <= fullRadius && sight())
             if (BotAI const* const ai = dynamic_cast<BotAI const*>(member->GetAI()))
                 near = ai->StandsOnFollowStop(bot->GetGUID(), now);
         if (!near && walk && member->IsAlive())
             if (BotAI const* const ai = dynamic_cast<BotAI const*>(member->GetAI()))
-                near = BotDungeonPrepRules::WalksFromGround(ai->WaitsAtGround(now), sight, distance);
+                near = BotDungeonPrepRules::WalksFromGround(ai->WaitsAtGround(now), distance <= BotDungeonPrepRules::FROM_GROUND_YARDS && sight(), distance);
         if (!near && member->IsAlive() && !IsRealPlayer(member))
             near = BotDungeonPrepRules::FinishesLeftover(!run.Pull.Leftover.empty(), !sBotRotationMgr->IsPartyHealer(member), member->IsInCombat(),
                 FightsBesidesLeftover(run, member), distance);
@@ -286,7 +293,7 @@ bool BotPrepOrders::PartyGathered(BotInstanceController& controller, Player* bot
         {
             outWorstDistance = std::max(distance, 0.1f);
             outWorstName = member->GetName();
-            if (!sight && outBlind && outBlind->empty())
+            if (outBlind && outBlind->empty() && !sight())
                 *outBlind = member->GetName();
             if (outWorst)
                 *outWorst = member;
@@ -1147,7 +1154,7 @@ void BotPrepOrders::LogCohesion(BotInstanceController& controller, Player* bot, 
     bool recovering = false;
     uint32 crossing = 0;
     std::string blind;
-    bool const gathered = PartyGathered(controller, bot, run, gather, worstName, worstDistance, near, members, recovering, &blind, /*walk=*/true, &crossing);
+    bool const gathered = PartyGathered(controller, bot, run, gather, worstName, worstDistance, near, members, recovering, nullptr, /*walk=*/true, &crossing);
 
     float const radius = GatherRadiusFor(bot);
 
@@ -1171,10 +1178,14 @@ void BotPrepOrders::LogCohesion(BotInstanceController& controller, Player* bot, 
             .UInt("members", members).UInt("crossing", crossing).Real("radius", radius).Bool("pack_engaged", !run.Pack.empty())
             .Bool("in_combat", inCombat).Emit();
     else
+    {
+        // Who is out of sight is the row's alone.
+        PartyGathered(controller, bot, run, gather, worstName, worstDistance, near, members, recovering, &blind, /*walk=*/true, &crossing);
         RunRow("lead", "regroup", bot, run.Group, run.InstanceId).Str("result", "strung_out").UInt("near", near)
             .UInt("members", members).UInt("crossing", crossing).Real("radius", radius).Str("straggler", worstName)
             .Real("straggler_yd", worstDistance).Bool("recovering", recovering).Bool("in_combat", inCombat)
             .Str("blind", blind).Emit();
+    }
 }
 
 void BotPrepOrders::OpenEntrySettle(BotInstanceController& controller, Run& run, uint32 now)

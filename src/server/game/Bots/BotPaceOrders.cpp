@@ -25,6 +25,7 @@
 #include "BotInstanceController.h"
 #include "BotMgr.h"
 #include "BotPaceRules.h"
+#include "BotPerf.h"
 #include "BotPullerOrders.h"
 #include "BotQuestMgr.h"
 #include "BotRecoveryRules.h"
@@ -50,6 +51,7 @@
 #include "SpellInfo.h"
 #include "SpellMgr.h"
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <map>
 #include <optional>
@@ -88,15 +90,22 @@ namespace
         return clock;
     }
 
-    /// The creatures within \a yd of \a bot that wait and notice who comes near.
-    std::vector<BotDungeonRoute::Threat> ThreatsNear(Player* bot, float yd, float marginYd)
+    /// Whether one of the creatures within \a yd of \a bot that wait and notice who comes near has \a reaches true of its place and its aggro
+    /// radius with \a marginYd. Whether the bot may attack a creature is asked only of one that has.
+    template <typename Reaches>
+    bool AnyThreatNear(Player* bot, float yd, float marginYd, Reaches&& reaches)
     {
-        std::vector<BotDungeonRoute::Threat> threats;
         for (auto const& [spawnId, creature] : bot->GetMap()->GetCreatureBySpawnIdStore())
-            if (creature && creature->IsInWorld() && creature->IsAlive() && !creature->IsInCombat() && creature->HasReactState(REACT_AGGRESSIVE)
-                && bot->GetExactDist2d(creature) < yd && IsFightableHostile(bot, creature))
-                threats.push_back({ creature->GetPositionX(), creature->GetPositionY(), AggroRadius(creature, bot) + marginYd, 1 });
-        return threats;
+        {
+            if (!creature || !creature->IsInWorld() || !creature->IsAlive() || creature->IsInCombat() || !creature->HasReactState(REACT_AGGRESSIVE)
+                || bot->GetExactDist2d(creature) >= yd)
+                continue;
+            bool const reached = reaches(BotDungeonRoute::Threat{ creature->GetPositionX(), creature->GetPositionY(), AggroRadius(creature, bot) + marginYd, 1 });
+            BotPerf::CountCall(BotPerf::Id::HostileAsked, reached);
+            if (reached && IsFightableHostile(bot, creature))
+                return true;
+        }
+        return false;
     }
 
     /// Whether a jump toward the point comes within the aggro radius of a creature that waits.
@@ -106,8 +115,10 @@ namespace
         float const part = yd > JUMP_TEST_YD ? JUMP_TEST_YD / yd : 1.0f;
         float const toX = bot->GetPositionX() + (x - bot->GetPositionX()) * part;
         float const toY = bot->GetPositionY() + (y - bot->GetPositionY()) * part;
-        return BotDungeonRoute::ApproachCost(bot->GetPositionX(), bot->GetPositionY(), toX, toY,
-            ThreatsNear(bot, JUMP_TEST_YD * 2.0f, BotWayRules::MARGIN_YD)) != 0;
+        return AnyThreatNear(bot, JUMP_TEST_YD * 2.0f, BotWayRules::MARGIN_YD, [&](BotDungeonRoute::Threat const& threat)
+        {
+            return BotDungeonRoute::ApproachCost(bot->GetPositionX(), bot->GetPositionY(), toX, toY, { threat }) != 0;
+        });
     }
 
     /// Calls \a use for each movement ability of \a member that `BotPaceRules::Decide` spends on \a walk, until one returns true.
@@ -204,24 +215,24 @@ namespace
     /// Whether the first \a way.LeftYd of the way come within the reach of a creature that waits.
     bool WayWakes(Player* member, WayLeft const& way)
     {
-        std::vector<BotDungeonRoute::Threat> const threats = ThreatsNear(member, way.LeftYd + 60.0f, BotWayRules::MARGIN_YD);
+        std::vector<std::array<float, 4>> legs;
         float x = member->GetPositionX(), y = member->GetPositionY(), left = way.LeftYd;
         for (G3D::Vector3 const& to : way.Points)
         {
-            float const toX = to.x, toY = to.y;
-            float const yd = std::hypot(toX - x, toY - y);
+            float const yd = std::hypot(to.x - x, to.y - y);
             if (yd < 0.1f)
                 continue;
             float const part = std::min(1.0f, left / yd);
-            float const endX = x + (toX - x) * part, endY = y + (toY - y) * part;
-            if (BotDungeonRoute::ApproachCost(x, y, endX, endY, threats))
-                return true;
+            legs.push_back({ x, y, x + (to.x - x) * part, y + (to.y - y) * part });
             if ((left -= yd) <= 0.0f)
                 break;
-            x = toX;
-            y = toY;
+            x = to.x;
+            y = to.y;
         }
-        return false;
+        return !legs.empty() && AnyThreatNear(member, way.LeftYd + 60.0f, BotWayRules::MARGIN_YD, [&](BotDungeonRoute::Threat const& threat)
+        {
+            return std::ranges::any_of(legs, [&](std::array<float, 4> const& leg) { return BotDungeonRoute::ApproachCost(leg[0], leg[1], leg[2], leg[3], { threat }) != 0; });
+        });
     }
 
     /// The yards of the way before the first of its points where no mount can be ridden (a roof, an area without mounts).
@@ -433,8 +444,8 @@ namespace
             view.FightYd = fightYd(member);
             view.RodeYd = rider.RodeYd;
             view.StandsMs = rider.StandMs ? getMSTimeDiff(rider.StandMs, now) : 0;
-            for (BotDungeonRoute::Threat const& threat : ThreatsNear(member, 60.0f, RIDE_THREAT_YD))
-                view.PackNear = view.PackNear || member->GetExactDist2d(threat.X, threat.Y) <= threat.Radius;
+            view.PackNear = AnyThreatNear(member, 60.0f, RIDE_THREAT_YD, [&](BotDungeonRoute::Threat const& threat)
+                { return member->GetExactDist2d(threat.X, threat.Y) <= threat.Radius; });
             if (BotPaceRules::RideEnd const end = BotPaceRules::EndOf(view); end != BotPaceRules::RideEnd::Rides)
             {
                 BotTravelMgr::Dismount(member);

@@ -27,6 +27,7 @@
 #include "Player.h"
 #include "SpellMgr.h"
 #include "StringConvert.h"
+#include "TerrainQueryMemo.h"
 #include "VMapManager.h"
 #include "World.h"
 
@@ -67,6 +68,7 @@ void LoadDisables()
     // reload case
     for (std::size_t i = 0; i < m_DisableMap.size(); ++i)
         m_DisableMap[i].clear();
+    TerrainQueryMemo::NoteChanged();
 
     QueryResult result = WorldDatabase.Query("SELECT sourceType, entry, flags, params_0, params_1 FROM disables");
 

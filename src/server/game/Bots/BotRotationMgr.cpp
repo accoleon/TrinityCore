@@ -2171,8 +2171,40 @@ namespace BotRotationDsl
             if (rule.Action.TargetExpr)
                 Program::NoteGates(program._targetRules, *rule.Action.TargetExpr, index);
         }
+        program.NumberSharedGuards();
         out = std::move(program);
         return true;
+    }
+
+    void Program::NumberSharedGuards()
+    {
+        struct Seen { uint32 Number = 0; Expr* First = nullptr; };
+        std::map<std::string, Seen> trees;
+        uint32 numbers = 0;
+        auto const visit = [&](auto const& self, Expr const* node) -> std::string
+        {
+            std::string key = Trinity::StringFormat("({} {} {} {} {}", uint32(node->Type), node->Number, node->Op, node->Gate, uint32(node->Derived));
+            for (Expr const* const arg : node->Args)
+                key += arg ? self(self, arg) : std::string("-");
+            key += ')';
+            if (node->Type == Expr::Kind::Number || node->Type == Expr::Kind::Symbol)
+                return key;
+            // The pool holds the nodes of this program, which nothing else reads yet.
+            Expr* const own = const_cast<Expr*>(node);
+            auto const [itr, fresh] = trees.try_emplace(key);
+            if (fresh)
+                itr->second.First = own;
+            else if (itr->second.First != own)
+            {
+                if (!itr->second.Number)
+                    itr->second.First->Shared = itr->second.Number = ++numbers;
+                own->Shared = itr->second.Number;
+            }
+            return key;
+        };
+        for (Rule const& rule : _rules)
+            if (rule.Guard)
+                visit(visit, rule.Guard);
     }
 
     // -----------------------------------------------------------------------------------------
@@ -2212,6 +2244,7 @@ namespace BotRotationDsl
         };
 
         Value Evaluate(Expr const& node, Context& ctx, Element const* element);
+        Value EvaluateNode(Expr const& node, Context& ctx, Element const* element);
 
         Unit* Rank(Expr const& node, Context& ctx);
 
@@ -4157,7 +4190,27 @@ namespace BotRotationDsl
             }
         }
 
+        /// The answers of the `Shared` trees of this thread's rotation walk, by number; one of another round is none.
+        struct GuardAnswer { uint64 Round = 0; Value Answer; };
+        thread_local std::vector<GuardAnswer> GuardAnswers;
+        thread_local uint64 GuardRounds = 0;
+
         Value Evaluate(Expr const& node, Context& ctx, Element const* element)
+        {
+            if (!node.Shared || element || !ctx.KeepsGuards)
+                return EvaluateNode(node, ctx, element);
+            if (node.Shared >= GuardAnswers.size())
+                GuardAnswers.resize(node.Shared + 1);
+            bool const kept = GuardAnswers[node.Shared].Round == ctx.GuardRound;
+            BotPerf::CountCall(BotPerf::Id::GuardShared, kept);
+            if (kept)
+                return GuardAnswers[node.Shared].Answer;
+            Value const answer = EvaluateNode(node, ctx, element);
+            GuardAnswers[node.Shared] = { ctx.GuardRound, answer };
+            return answer;
+        }
+
+        Value EvaluateNode(Expr const& node, Context& ctx, Element const* element)
         {
             switch (node.Type)
             {
@@ -4382,7 +4435,12 @@ namespace BotRotationDsl
     {
         ctx.StepTarget = nullptr;
         ctx.PartyMemberStep = false;
-        return Match(rule, ctx);
+        if (!ctx.GuardRound)
+            ctx.GuardRound = ++GuardRounds;
+        ctx.KeepsGuards = true;
+        bool const matched = Match(rule, ctx);
+        ctx.KeepsGuards = false;
+        return matched;
     }
 }
 

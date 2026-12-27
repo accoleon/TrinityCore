@@ -757,6 +757,8 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         if (!earlyMatch && rule.Action.Target != BotRotationDsl::TargetKind::PartyMember
             && rule.Action.Target != BotRotationDsl::TargetKind::GroupTank)
             continue;
+        // What the rule does may change what the guards after it read.
+        ctx.GuardRound = 0;
 
         BotRotationDsl::Action const& action = rule.Action;
 

@@ -529,9 +529,9 @@ bool BotHealPredict::ForecastScale(ObjectGuid guid, Scored kind, float& scale) c
         uint32 const endMs = f.AtMs + f.LookAheadMs;
         if (endMs > now || now - endMs > FORECAST_SCORE_MS)
             continue;
-        for (auto const& [atMs, amount] : landedEvents)
-            if (atMs > f.AtMs && atMs <= endMs)
-                landed += double(amount);
+        // The hits are noted as they land, so those of the forecast's time stand together.
+        for (auto hit = std::ranges::upper_bound(landedEvents, f.AtMs, {}, &std::pair<uint32, uint64>::first); hit != landedEvents.end() && hit->first <= endMs; ++hit)
+            landed += double(hit->second);
         forecast += double(f.Amount);
         ++scored;
     }

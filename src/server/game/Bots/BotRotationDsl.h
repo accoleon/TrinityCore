@@ -219,6 +219,7 @@ namespace BotRotationDsl
         DerivedSpell Derived = DerivedSpell::None;  // a `Derived` node's spell
         std::vector<Expr const*> Args;
         uint64 GateBits = 0;  // `GateBit` of every gate in this tree, set by `Program::New`
+        uint32 Shared = 0;    // the same number for each equal tree the program's guards hold more than once, set by `Parse`; else 0
 
         static constexpr uint64 GateBit(uint32 gate) { return uint64(1) << (gate % 64); }
         /// False: no node of this tree is \a gate. True: one may be.
@@ -361,6 +362,11 @@ namespace BotRotationDsl
         /// band reads. Set by the rotation tick for the rule's own match only.
         bool PartyMemberStep = false;
 
+        /// The answers of the `Shared` trees read by the early matches of the rules one after the other: kept while nothing but such a match
+        /// happened in between (0 = none kept; the walk sets it so once it goes on with a rule). Read and written by an early match only.
+        uint64 GuardRound = 0;
+        bool KeepsGuards = false;
+
         /// The clock clause `ready()` reads, which only the heal swap's rotation walk
         /// sets (empty = the loop's own rule, `GcdClause` above).
         GcdClause Clock;
@@ -468,6 +474,8 @@ namespace BotRotationDsl
             static std::vector<uint32> const none;
             return gate < byGate.size() ? byGate[gate] : none;
         }
+        /// Numbers the trees that the guards hold more than once (`Expr::Shared`).
+        void NumberSharedGuards();
         /// Adds \a index to the list of every gate \a expr mentions.
         static void NoteGates(std::vector<std::vector<uint32>>& byGate, Expr const& expr, uint32 index)
         {

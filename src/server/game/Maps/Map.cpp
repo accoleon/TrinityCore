@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "BotEncounter.h"
 #include "BotEncounterReport.h"
 #include "BotInstanceLog.h"
 #include "BotInstanceController.h"
@@ -65,6 +66,7 @@
 #include "ScriptMgr.h"
 #include "SpellAuras.h"
 #include "TerrainMgr.h"
+#include "TerrainQueryMemo.h"
 #include "Transport.h"
 #include "VMapFactory.h"
 #include "VMapManager.h"
@@ -77,6 +79,7 @@
 #include "WorldSession.h"
 #include "WorldStateMgr.h"
 #include "WorldStatePackets.h"
+#include <array>
 #include <boost/heap/fibonacci_heap.hpp>
 #include <sstream>
 
@@ -1889,9 +1892,20 @@ float Map::GetWaterOrGroundLevel(PhaseShift const& phaseShift, float x, float y,
 
 bool Map::isInLineOfSight(PhaseShift const& phaseShift, float x1, float y1, float z1, float x2, float y2, float z2, LineOfSightChecks checks, VMAP::ModelIgnoreFlags ignoreFlags) const
 {
-    if ((checks & LINEOFSIGHT_CHECK_VMAP)
-      && !VMAP::VMapFactory::createOrGetVMapManager()->isInLineOfSight(PhasingHandler::GetTerrainMapId(phaseShift, GetId(), m_terrain.get(), x1, y1), x1, y1, z1, x2, y2, z2, ignoreFlags))
-        return false;
+    if (checks & LINEOFSIGHT_CHECK_VMAP)
+    {
+        thread_local TerrainQueryMemo::Memo<bool, 6> lines;
+        uint32 const terrainMapId = PhasingHandler::GetTerrainMapId(phaseShift, GetId(), m_terrain.get(), x1, y1);
+        bool kept = false;
+        bool const sees = lines.Get(terrainMapId, uint32(ignoreFlags), { x1, y1, z1, x2, y2, z2 }, kept, [&]
+        {
+            return VMAP::VMapFactory::createOrGetVMapManager()->isInLineOfSight(terrainMapId, x1, y1, z1, x2, y2, z2, ignoreFlags);
+        });
+        BotPerf::CountCall(BotPerf::Id::StaticSight, kept);
+        if (!sees)
+            return false;
+    }
+
     if (sWorld->getBoolConfig(CONFIG_CHECK_GOBJECT_LOS) && (checks & LINEOFSIGHT_CHECK_GOBJECT)
       && !_dynamicTree.isInLineOfSight({ x1, y1, z1 }, { x2, y2, z2 }, phaseShift))
         return false;
@@ -4058,7 +4072,22 @@ Corpse* Map::GetCorpse(ObjectGuid const& guid)
 
 Creature* Map::GetCreature(ObjectGuid const& guid)
 {
-    return _objectsStore.Find<Creature>(guid);
+    // The creatures this thread asked for last, held until one enters or leaves the map: a fight asks for the same few over and over.
+    struct Asked
+    {
+        ObjectGuid Guid;
+        Map const* In = nullptr;
+        uint32 InstanceId = 0;
+        uint32 Changes = 0;
+        Creature* Found = nullptr;
+    };
+    thread_local std::array<Asked, 1024> asked;
+
+    uint32 const changes = BotEncounter::CreatureChangesOn(this);
+    Asked& last = asked[(guid.GetRawValue(0) ^ (uint64(GetInstanceId()) * 67)) % asked.size()];
+    if (last.In != this || last.Guid != guid || last.Changes != changes || last.InstanceId != GetInstanceId())
+        last = { guid, this, GetInstanceId(), changes, _objectsStore.Find<Creature>(guid) };
+    return last.Found;
 }
 
 DynamicObject* Map::GetDynamicObject(ObjectGuid const& guid)

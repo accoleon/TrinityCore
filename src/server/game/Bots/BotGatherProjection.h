@@ -359,7 +359,8 @@ namespace BotGatherProjection
     /// creature takes.
     inline void TakeOffEnrages(std::vector<Target>& targets, std::vector<BotEnrageRules::Remover>& removers, std::vector<double>& ready, double t, double perCreature)
     {
-        if (removers.empty() || std::none_of(targets.begin(), targets.end(), [](Target const& target) { return target.Health > 0.0 && target.Stacks > 0.0; }))
+        // An enrage is taken off by a remover that is ready.
+        if (std::none_of(ready.begin(), ready.end(), [t](double at) { return at <= t; }) || std::none_of(targets.begin(), targets.end(), [](Target const& target) { return target.Health > 0.0 && target.Stacks > 0.0; }))
             return;
         auto const life = [&](Target const& target) { return perCreature > 0.0 ? target.Health / perCreature : SIM_HORIZON_SEC; };
         std::vector<BotEnrageRules::Bearer> bearers;

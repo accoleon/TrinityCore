@@ -416,11 +416,11 @@ namespace
                 || (pack && std::find(pack->begin(), pack->end(), creature) != pack->end())
                 || std::find(run.Pack.begin(), run.Pack.end(), creature->GetGUID()) != run.Pack.end()
                 || std::none_of(way.begin(), way.end(),
-                    [&](BotPatrolRules::TrackPoint const& point) { return creature->GetExactDist2d(point.X, point.Y) <= BOT_DUNGEON_ROAM_SEARCH_YARDS; })
-                || !IsFightableHostile(tank, creature))
+                    [&](BotPatrolRules::TrackPoint const& point) { return creature->GetExactDist2d(point.X, point.Y) <= BOT_DUNGEON_ROAM_SEARCH_YARDS; }))
                 continue;
+            // Few creatures patrol: whether the tank may attack one is asked only of those.
             uint32 const path = PatrolPathOf(creature);
-            if (!path)
+            if (!path || !IsFightableHostile(tank, creature))
                 continue;
             std::vector<BotPatrolRules::TrackPoint> track = PatrolTrackOf(creature, path, trackSec);
             if (!BotPatrolRules::Roams(track, WATCH_ROAM_YD))
@@ -998,8 +998,8 @@ std::vector<PatrolJoin> BotPatrolOrders::Joiners(Player* tank, BotDungeonMgr::Ru
     for (auto const& [spawnId, creature] : map->GetCreatureBySpawnIdStore())
     {
         if (!creature || !creature->IsInWorld() || !creature->IsAlive() || creature->IsInCombat() || !creature->HasReactState(REACT_AGGRESSIVE)
-            || std::none_of(course.Way.begin(), course.Way.end(), [&](BotPatrolRules::TrackPoint const& point) { return creature->GetExactDist2d(point.X, point.Y) <= BOT_DUNGEON_ROAM_SEARCH_YARDS; })
-            || !IsFightableHostile(tank, creature) || planned(creature) || IsEncounterBoss(creature))
+            || planned(creature) || IsEncounterBoss(creature) || std::none_of(course.Way.begin(), course.Way.end(), [&](BotPatrolRules::TrackPoint const& point) { return creature->GetExactDist2d(point.X, point.Y) <= BOT_DUNGEON_ROAM_SEARCH_YARDS; })
+            || !IsFightableHostile(tank, creature))
             continue;
         float const aggro = AggroRadius(creature, tank);
         float const yd = creature->GetExactDist2d(at.X, at.Y);

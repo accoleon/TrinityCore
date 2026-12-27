@@ -233,6 +233,14 @@ namespace BotPerf
         HazardAvoid,            // BotAI::UpdateCombatHazardAvoidance, one bot update: every spot it asks
         PlacePlan,              // BotPlaceOrders::PlanParty, one party: the danger map and the places (map threads)
         FloorRound,             // BotPullApproachOrders::FloorRound, one search over the floor; acted = it found a way
+        ControllerUpdate,       // BotInstanceController::Update, one instance's planners in one map update (map threads); acted = it passed the lock with a run
+        ControllerPlanDefensive, // BotRotationMgr::PlanDefensiveOrders, one instance's plan
+        TimelineWalk,           // count only: one member's projection walked over the timeline (BotTimeline::Evaluate from TimelineViewOf)
+        ProtectionWeighed,      // count only: one protection weighed on a member's projection (BotRotationMgr::ProtectionEffect)
+        HostileAsked,           // count only: one waiting creature near a way asked about by BotPaceOrders; acted = the way comes within its reach, so whether it is hostile was asked
+        StaticSight,            // count only: one line of sight asked of the static models (Map::isInLineOfSight); acted = answered from the thread's last answers
+        StaticHeight,           // count only: one height asked of the static models (TerrainInfo::GetStaticHeight); acted = answered likewise
+        GuardShared,            // count only: a guard's tree the program holds more than once, met by an early match; acted = answered from the rule before
         EventLogRow,            // one typed row of a hit, a heal or a projection filled and queued (map threads)
         EventLogSample,         // BotInstanceLog::Update, one instance map's tick (map threads); acted = it wrote samples
         EventLogWrite,          // BotEventLog::WriteBatch, one transaction (the log's own writer thread)
@@ -277,6 +285,8 @@ namespace BotPerf
             case Id::CooldownPlan:
             case Id::HazardScan:
             case Id::MapUpdateDungeon:
+            case Id::ControllerUpdate:
+            case Id::ControllerPlanDefensive:
             case Id::EventLogWrite:
                 return true;
             default:

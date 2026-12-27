@@ -620,6 +620,7 @@ void BotInstanceController::CloseGoneRuns(char const* gone)
 
 void BotInstanceController::Update(InstanceMap* map, uint32 /*diff*/)
 {
+    BotPerf::Scope const perf(BotPerf::Id::ControllerUpdate);
     Lock lock(*this);
     if (!lock.Owns())
         return;
@@ -630,6 +631,7 @@ void BotInstanceController::Update(InstanceMap* map, uint32 /*diff*/)
         return;
     }
 
+    BotPerf::CountActed(BotPerf::Id::ControllerUpdate);
     uint32 const now = getMSTime();
     // The threat picture is read by the planners below and by every member until the next one.
     if (map)

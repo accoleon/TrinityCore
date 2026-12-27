@@ -48,6 +48,7 @@
 #include "SpellMgr.h"
 #include "StringFormat.h"
 #include <algorithm>
+#include <optional>
 #include <limits>
 #include <map>
 #include <set>
@@ -581,10 +582,12 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
     std::vector<Value::Second> const gather = tank ? GatherOf(controller, player, state, nowMs) : std::vector<Value::Second>();
     bool const behind = !gather.empty() && !gather.front().Faces && player->isMoving();
     Value::Outlook outlook = OutlookOf(controller, player, *list, *projected, nowMs - list->BuiltMs, tank && !walks, false, false, behind);
+    // A creature that walks at any other member strikes it unless the tank takes it: that is a danger, and no measure of the stretch.
+    Value::Outlook const near = tank ? outlook : OutlookOf(controller, player, *list, *projected, nowMs - list->BuiltMs, true, false, false, behind);
+    // The one without what is on its way, which a member's stretch and a walking tank's leave out already.
+    std::optional<Value::Outlook> const arrived = (tank && !walks) || behind ? std::nullopt : std::optional<Value::Outlook>(outlook);
     if (fightLeftSec >= 0.0f)
         outlook.EndMs = std::max<uint32>(uint32(fightLeftSec * 1000.0f), outlook.HorizonMs);
-    // A creature that walks at any other member strikes it unless the tank takes it: that is a danger, and no measure of the stretch.
-    Value::Outlook const near = OutlookOf(controller, player, *list, *projected, nowMs - list->BuiltMs, !tank || !walks, false, false, behind);
     PlanKept(player, near, state, nowMs);
     state.Near = near;
     // An external that stands against other schools than those that hurt the member (Blessing of Protection under a magic effect) covers nothing.
@@ -616,7 +619,7 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
     ahead.RestPct = Value::LossPct(outlook, Value::WEIGHED_MS, Value::WEIGHED_MS);
     ahead.Tank = tank;
 
-    ReportForecast(player, *list, near, OutlookOf(controller, player, *list, *projected, nowMs - list->BuiltMs, false, false), state, nowMs);
+    ReportForecast(player, *list, near, arrived ? *arrived : OutlookOf(controller, player, *list, *projected, nowMs - list->BuiltMs, false, false), state, nowMs);
 
     BotRotationMgr::HealProjection projection;
     sBotRotationMgr->ProjectedHealthPct(player, player, &projection, 0, false);
