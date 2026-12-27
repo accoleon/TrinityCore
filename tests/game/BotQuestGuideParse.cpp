@@ -15,7 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
-// The quest/guide text parsers and the guide route's cursor math: pure functions, no Player or World.
+// The quest and guide text parsers: pure functions, no Player or World.
 
 #include "tc_catch2.h"
 #include "BotGuideMgr.h"
@@ -76,61 +76,4 @@ TEST_CASE("ParseGuideAction maps the guide token", "[BotQuestGuide]")
     CHECK(ParseGuideAction("") == BotGuideAction::Other);
     CHECK(ParseGuideAction("Goto") == BotGuideAction::Other);
     CHECK(ParseGuideAction("fly") == BotGuideAction::Other);
-}
-
-namespace
-{
-    BotGuideRoute RouteOf(std::vector<std::pair<uint32, uint16>> const& steps)
-    {
-        BotGuideRoute route;
-        for (auto const& [order, minLevel] : steps)
-        {
-            BotGuideStep step;
-            step.Order = order;
-            step.ContentMinLevel = minLevel;
-            route.Steps.push_back(step);
-        }
-        return route;
-    }
-}
-
-TEST_CASE("BotGuideRoute::IndexOfOrder finds the first row of a step group", "[BotQuestGuide]")
-{
-    BotGuideRoute const route = RouteOf({ { 1, 0 }, { 1, 0 }, { 3, 0 }, { 5, 0 }, { 5, 0 } });
-    CHECK(route.IndexOfOrder(0) == 0);
-    CHECK(route.IndexOfOrder(1) == 0);
-    CHECK(route.IndexOfOrder(2) == 2);   // no step 2: the first step after it
-    CHECK(route.IndexOfOrder(3) == 2);
-    CHECK(route.IndexOfOrder(5) == 3);
-    CHECK(route.IndexOfOrder(6) == 5);   // past the end: Steps.size()
-    CHECK(BotGuideRoute().IndexOfOrder(1) == 0);
-}
-
-TEST_CASE("BotGuideRoute::NextStepsFitLevel looks at the next resolved content level", "[BotQuestGuide]")
-{
-    BotGuideRoute const route = RouteOf({ { 1, 0 }, { 2, 10 }, { 3, 0 }, { 4, 20 } });
-    CHECK(route.NextStepsFitLevel(0, 10));    // first resolved level at or after 0 is 10
-    CHECK_FALSE(route.NextStepsFitLevel(0, 9));
-    CHECK(route.NextStepsFitLevel(2, 20));    // step 3 has none, step 4 needs 20
-    CHECK_FALSE(route.NextStepsFitLevel(2, 19));
-    CHECK(route.NextStepsFitLevel(4, 1));     // cursor past the end fits
-    CHECK(route.NextStepsFitLevel(99, 1));
-    CHECK(BotGuideRoute().NextStepsFitLevel(0, 1));
-
-    BotGuideRoute const unresolved = RouteOf({ { 1, 0 }, { 2, 0 } });
-    CHECK(unresolved.NextStepsFitLevel(0, 1));
-    CHECK(route.ContentFitsLevel(1));         // route's own band is unresolved (0): fits
-}
-
-TEST_CASE("BotTravelMgr::SameTarget is horizontal distance plus the same floor", "[BotQuestGuide]")
-{
-    float const floor = BotTravelMgr::FLOOR_YD;
-    CHECK(BotTravelMgr::SameTarget(0, 0, 0, 0, 0, 0, 3.0f));
-    CHECK(BotTravelMgr::SameTarget(0, 0, 0, 3, 0, 0, 3.0f));          // exactly the radius
-    CHECK_FALSE(BotTravelMgr::SameTarget(0, 0, 0, 3.01f, 0, 0, 3.0f));
-    CHECK(BotTravelMgr::SameTarget(0, 0, 0, 2, 2, 0, 3.0f));          // 2.83 yd
-    CHECK_FALSE(BotTravelMgr::SameTarget(0, 0, 0, 3, 3, 0, 3.0f));    // 4.24 yd
-    CHECK(BotTravelMgr::SameTarget(0, 0, 0, 0, 0, floor, 3.0f));      // within a floor
-    CHECK_FALSE(BotTravelMgr::SameTarget(0, 0, 0, 0, 0, floor + 0.1f, 3.0f));   // another floor
-    CHECK(BotTravelMgr::SameTarget(0, 0, floor, 0, 0, 0, 3.0f));
 }

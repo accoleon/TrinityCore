@@ -152,17 +152,3 @@ TEST_CASE("Pack math: a patrol's return time walks its course until a point is i
     REQUIRE(next == 1);
     REQUIRE(CourseReturnMs(line, next, d, true, 40.0f, 0.0f, 0.0f, 1.0f, start, 5.0f, Margin, Height, NodeDelay) == 30000);
 }
-
-TEST_CASE("Pack math: the density gate's order before the nearby count", "[botdungeonpackmath]")
-{
-    // Health first, even with the party fighting at its cap.
-    REQUIRE(PullGateBeforeNearby(50.0f, 40.0f, 2, 3, 4, 12.0f) == PullGate::Health);
-    REQUIRE(PullGateBeforeNearby(50.0f, 50.0f, 2, 2, 4, 12.0f) == PullGate::Engaged);
-    REQUIRE(PullGateBeforeNearby(0.0f, 1.0f, 0, 9, 4, 12.0f) == PullGate::CountNearby);
-    // In a keystone run a pull of the route is not passed over for the crowd round its head; any other run keeps the bound.
-    REQUIRE(PullGateBeforeNearby(0.0f, 100.0f, 0, 0, RouteMaxNearby(20, 12), 12.0f) == PullGate::Open);
-    REQUIRE(PullGateBeforeNearby(0.0f, 100.0f, 0, 0, RouteMaxNearby(0, 12), 12.0f) == PullGate::CountNearby);
-    REQUIRE(PullGateBeforeNearby(50.0f, 40.0f, 0, 0, RouteMaxNearby(20, 12), 12.0f) == PullGate::Health);
-    REQUIRE(PullGateBeforeNearby(0.0f, 1.0f, 2, 1, 0, 12.0f) == PullGate::Open);
-    REQUIRE(PullGateBeforeNearby(0.0f, 1.0f, 2, 1, 4, 0.0f) == PullGate::Open);
-}

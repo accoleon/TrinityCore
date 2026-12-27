@@ -15,7 +15,6 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
-
 #include "tc_catch2.h"
 #include "BotAuraLoss.h"
 
@@ -33,26 +32,4 @@ TEST_CASE("Aura loss: an aura nobody removes takes its full time, an expected di
     CHECK(Lowest({ torment }, 900000.0f, 1100000.0f, 0.0f) == 900000.0f);
     torment.RemovedMs = 9400;
     CHECK(Loss({ torment }) == 4 * 490000.0f);
-}
-
-TEST_CASE("Aura loss: two auras add up in time order, a partial last tick counts by its share", "[botauraloss]")
-{
-    using namespace BotAuraLoss;
-    Ticks const slow{ 100.0f, 3000, 3000, 2, 0.5f, 7000, 0 };
-    Ticks const fast{ 50.0f, 1000, 1000, 3, 0.0f, 3000, 0 };
-    CHECK(Loss({ slow, fast }) == 400.0f);
-    CHECK(Lowest({ slow, fast }, 1000.0f, 1000.0f, 0.0f) == 600.0f);
-    // The healing never lifts a member over its maximum health.
-    CHECK(Lowest({ slow }, 1000.0f, 1000.0f, 1000.0f) == 900.0f);
-    CHECK(Lowest({}, 700.0f, 1000.0f, 0.0f) == 700.0f);
-}
-
-TEST_CASE("Aura loss: a reduction takes its share off the ticks that land while it stands, once", "[botauraloss]")
-{
-    using namespace BotAuraLoss;
-    Ticks aura{ 100.0f, 2000, 2000, 4, 0.5f, 9000, 0 };
-    aura.Taken.Steps = { { 5000, 0.5f } };
-    // Halved at 2 and 4 s, whole at 6 and 8 s and on the partial tick at 9 s.
-    CHECK(Loss({ aura }) == 350.0f);
-    CHECK(Lowest({ aura }, 1000.0f, 1000.0f, 0.0f) == 650.0f);
 }

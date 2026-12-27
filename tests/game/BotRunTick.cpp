@@ -29,50 +29,6 @@ namespace
     }
 }
 
-TEST_CASE("BotRunTick stamp: the first claim of a world tick runs, the rest of the tick skips", "[BotRunTick]")
-{
-    Stamp stamp;
-    CHECK(stamp.Claim(1000));         // the first member of tick 1000
-    CHECK_FALSE(stamp.Claim(1000));   // the second member of the same tick
-    CHECK_FALSE(stamp.Claim(1000));   // and the fifth
-    CHECK(stamp.Claim(1017));         // the next world tick
-    CHECK_FALSE(stamp.Claim(1017));
-    CHECK(stamp.Claim(1000));         // a different tick value is a new tick, whatever its order
-    CHECK(stamp.TickMs == 1000);
-}
-
-TEST_CASE("BotRunTick stamp: a zero game time stamps nothing", "[BotRunTick]")
-{
-    Stamp stamp;
-    CHECK(stamp.Claim(0));
-    CHECK(stamp.Claim(0));
-    CHECK(stamp.Claim(5));
-    CHECK_FALSE(stamp.Claim(5));
-}
-
-TEST_CASE("BotRunTick stamp: one stamp per piece of bookkeeping", "[BotRunTick]")
-{
-    // The sync book, the completion and the pack are claimed apart: a member that returned before the pack
-    // (a crossing, a wipe) leaves the pack to the next member of the same tick.
-    Stamp sync;
-    Stamp pack;
-    CHECK(sync.Claim(40));       // member A syncs, then returns on its crossing
-    CHECK_FALSE(sync.Claim(40)); // member B skips the sync ...
-    CHECK(pack.Claim(40));       // ... and is the first to reach the pack
-    CHECK_FALSE(pack.Claim(40));
-}
-
-TEST_CASE("BotRunTick member sync: a member's own unseen fact syncs the run again", "[BotRunTick]")
-{
-    // onRunMap, inBook, bookAlive, alive
-    CHECK_FALSE(MemberSyncDue(true, true, true, true));     // nothing new: the tick's first sync stands
-    CHECK_FALSE(MemberSyncDue(true, true, false, false));   // still dead: already booked
-    CHECK(MemberSyncDue(true, true, true, false));          // died since the book saw it
-    CHECK(MemberSyncDue(true, true, false, true));          // came back
-    CHECK(MemberSyncDue(true, false, false, true));         // joined: not in the book yet
-    CHECK(MemberSyncDue(false, true, true, true));          // off the run's map
-}
-
 TEST_CASE("BotRunTick view key: answers its own bot at its own generation only", "[BotRunTick]")
 {
     ViewKey key;

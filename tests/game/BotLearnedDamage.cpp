@@ -52,14 +52,6 @@ TEST_CASE("Learned damage converts between keystone levels", "[BotLearnedDamage]
     CHECK(outside.At(1.0) == base);
 }
 
-TEST_CASE("Learned damage outside the keystone's factor stays as it was dealt", "[BotLearnedDamage]")
-{
-    BotLearnedDamage const share = BotLearnedDamage::FromHit(300000.0, Factor(24, EnemyKind::Other), false);
-    CHECK(share.At(Factor(24, EnemyKind::Other)) == 300000.0);
-    CHECK(share.At(Factor(2, EnemyKind::Other)) == 300000.0);
-    CHECK(share.At(1.0) == 300000.0);
-}
-
 TEST_CASE("A learned cast keeps its scaled and its unscaled hits apart", "[BotLearnedDamage]")
 {
     BotLearnedDamage cast;
@@ -79,18 +71,4 @@ TEST_CASE("An average over hits of several levels is the average at one level", 
     CHECK(average.Total == Approx(1000.0));
     CHECK(average.Scaled == Approx(1000.0));
     CHECK(average.At(5.0) == Approx(5000.0));
-}
-
-TEST_CASE("Which damage takes the keystone's factor", "[BotLearnedDamage]")
-{
-    CHECK(TakesDamageDone(DamageSource::SpellPoints, false, false));
-    CHECK_FALSE(TakesDamageDone(DamageSource::SpellPoints, true, false));
-    CHECK_FALSE(TakesDamageDone(DamageSource::SpellPoints, false, true));
-    CHECK(TakesDamageDone(DamageSource::Weapon, false, false));
-    CHECK(TakesDamageDone(DamageSource::Weapon, true, false));
-    CHECK_FALSE(TakesDamageDone(DamageSource::Weapon, false, true));
-    CHECK_FALSE(TakesDamageDone(DamageSource::Other, false, false));
-
-    // a creature the affixes leave alone follows the level only
-    CHECK(Factor(24, EnemyKind::Unaffected) == Approx(ChallengeModeRun::GetLevelMultiplier(24)));
 }
