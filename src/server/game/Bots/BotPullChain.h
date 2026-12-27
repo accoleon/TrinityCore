@@ -134,6 +134,8 @@ namespace BotPullChain
         Position StandPos;
         /// \a StandPos is the place of a `Tank` stand (`Stand::Placed`), which the puller goes to once its last pack is drawn.
         bool TankPlace = false;
+        /// The stand is the place the guide marks for a pack carried to a boss: the damage dealers wait there while the puller fetches it.
+        bool CarryPlace = false;
         /// The stand of the gather was a `Tank` one and is a `Party` one at a clear place now (`BotPullApproachOrders::LeaveDrawPlace`).
         bool StandMoved = false;
         /// Where the gather is fought, chosen before it starts off the walk of every patrol outside it (`BotPatrolOrders::PlaceOf`): the

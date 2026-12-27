@@ -277,6 +277,7 @@ INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUE
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,15350,2,4815.7,-4867.9,-55.5,'','the log''s tank stands at (4816, -4868) from 1201 to 1250 s; first hit 1199 s');
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,16360,2,0,0,0,'','the log''s party leaves the packs alive; they stand on the way');
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,16380,2,4872,-4857.5,-54.2,'','the log''s tank stands at (4872, -4857) from 1100 to 1155 s; first hit 1097 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,16410,1,4999.5,-4826,-23.3,'','the logs'' tanks run the carried pack round by the north edge, 52 yd inside the Vine Door');
 INSERT INTO bot_dungeon_lust (map_id,difficulty_id,route,pull,comment) VALUES (2825,8,0,7,'Spirit of Hunger: the reference Bloodlust at 34.3 s');
 INSERT INTO bot_dungeon_lust (map_id,difficulty_id,route,pull,comment) VALUES (2825,8,1,4,'first gather, at its stand: the reference Heroism at 45 s');
 INSERT INTO bot_dungeon_lust (map_id,difficulty_id,route,pull,comment) VALUES (2825,8,2,6,'first gather, at its stand');
@@ -1897,7 +1898,12 @@ INSERT INTO `bot_dungeon_pull_chain` (`map_id`, `route`, `chain`, `ordinal`, `sp
 (2825, 16, 16380, 4, 12197007, 245143),
 (2825, 16, 16380, 5, 11000481, 245139),
 (2825, 16, 16380, 6, 11000482, 245146),
-(2825, 16, 16380, 7, 11000486, 245146);
+(2825, 16, 16380, 7, 11000486, 245146),
+(2825, 16, 16410, 0, 11000460, 245139),
+(2825, 16, 16410, 1, 12197001, 245190),
+(2825, 16, 16410, 2, 12197003, 245190),
+(2825, 16, 16410, 3, 12197000, 245145),
+(2825, 16, 16410, 4, 12197002, 245145);
 -- Scarlet Halls (instance map 1001): dungeon_guides/scarlet-halls.guide sha256 21c040db6e95a68d2a1afff8ffcfde77f9ffe2f70b4800a2cc9b9b3b717b0487
 DELETE FROM bot_guide_step_path WHERE step_id >= 1001001000 AND step_id < 1001002000;
 DELETE FROM bot_guide_step WHERE id >= 1001001000 AND id < 1001002000;

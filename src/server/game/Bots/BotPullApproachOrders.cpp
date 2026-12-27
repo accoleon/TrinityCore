@@ -2789,6 +2789,8 @@ void BotPullApproachOrders::MakePlan(BotInstanceController& controller, Player* 
     uint32 chain = 0;
     bool trimmed = false;
     Creature* carryBoss = nullptr;
+    // The place the guide marks for the carried pack: the stand of the pull chain that holds its spawns.
+    BotDungeonMgr::ChainStand carryPlace;
     if (run.Pull.WalkChainAllowed && !run.Chain.ChainGathering && !BotPrepOrders::FightsBesidesLeftover(run, tank))
     {
         uint32 const into = route && head ? BotCarryOrders::IntoOf(run, head) : 0;
@@ -2804,7 +2806,11 @@ void BotPullApproachOrders::MakePlan(BotInstanceController& controller, Player* 
             if (auto const of = sBotDungeonMgr->_pullChainOf.find({ run.MapId, run.PullRoute.RouteId }); of != sBotDungeonMgr->_pullChainOf.end())
                 for (uint64 const spawn : chainSpawns)
                     if (auto const it = of->second.find(spawn); it != of->second.end())
+                    {
                         run.Chain.ChainsDone.insert(it->second);
+                        if (carryPlace.Kind != BotDungeonMgr::ChainStandKind::Party)
+                            carryPlace = sBotDungeonMgr->ChainStandOf(run.MapId, it->second);
+                    }
         }
         else if ((chain = GatherOf(tank, run, run.Pack, chainSpawns)))
         {
@@ -2908,7 +2914,14 @@ void BotPullApproachOrders::MakePlan(BotInstanceController& controller, Player* 
     bool const gather = gathersMore || (brings && !stops.empty());
     std::vector<WalkLeg> legs;
     BotDungeonMgr::ChainStand stand = gather && !carryBoss ? sBotDungeonMgr->ChainStandOf(run.MapId, chain) : BotDungeonMgr::ChainStand();
-    if (gather && carryBoss && CarryStand(tank, run, carryBoss, stops, stand.Pos))
+    bool const marked = gather && carryBoss && carryPlace.Kind == BotDungeonMgr::ChainStandKind::Party;
+    if (marked)
+    {
+        stand = carryPlace;
+        RunRow("pull", "carry", tank, run.Group, run.InstanceId).Str("result", "stand_marked").UInt("boss", carryBoss->GetEntry())
+            .Real("x", stand.Pos.GetPositionX()).Real("y", stand.Pos.GetPositionY()).Real("boss_yd", stand.Pos.GetExactDist2d(carryBoss)).Emit();
+    }
+    else if (gather && carryBoss && CarryStand(tank, run, carryBoss, stops, stand.Pos))
         stand.Kind = BotDungeonMgr::ChainStandKind::Party;
     // A pack far from the fight is fought where it stands: the party and what is left of the fight go there with the puller.
     bool const goesThere = brings && std::any_of(stops.begin(), stops.end(),
@@ -3182,6 +3195,7 @@ void BotPullApproachOrders::MakePlan(BotInstanceController& controller, Player* 
         run.Chain.StandMoved = false;
         run.Chain.StandPos = stand.Pos;
         run.Chain.TankPlace = stand.Placed();
+        run.Chain.CarryPlace = marked && stand.Kind == BotDungeonMgr::ChainStandKind::Party;
         run.Chain.Tags = tags;
         run.Chain.Tagger = tagger ? tagger->GetGUID() : ObjectGuid::Empty;
         run.Chain.TagTarget = ObjectGuid::Empty;
@@ -6307,9 +6321,12 @@ bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tan
     {
         return BotPullApproach::FarCaster{ sBotRotationMgr->CasterCost(tank, u.C->GetGUID()), u.Yd };
     };
+    // The boss a pack was carried to is not dragged to that pack's casters.
+    Creature const* const carryBoss = run.Carry.Boss.IsEmpty() ? nullptr : ObjectAccessor::GetCreature(*tank, run.Carry.Boss);
+    bool const bossFights = carryBoss && carryBoss->IsAlive() && BotDungeonMgr::FightsParty(carryBoss, tank->GetGroup());
     auto const opensCaster = [&](StandUnit const& u)
     {
-        return u.Kind == StandUnitKind::StandOff && u.Yd >= STAND_CASTER_MIN_YD && u.Yd <= BotPullApproach::CasterWalkYd(walkedTo(u).Cost, STAND_CASTER_MAX_YD)
+        return u.Kind == StandUnitKind::StandOff && !bossFights && u.Yd >= STAND_CASTER_MIN_YD && u.Yd <= BotPullApproach::CasterWalkYd(walkedTo(u).Cost, STAND_CASTER_MAX_YD)
             && u.C->GetVictim() == tank && AnchorOpen(state, u.C->GetGUID(), now) && tank->IsWithinLOSInMap(u.C);
     };
     if (anchor && window && std::string_view(state.AnchorWhy) == "caster" && !BotPullApproach::GraveCaster(sBotRotationMgr->CasterCost(tank, anchor->GetGUID()))
