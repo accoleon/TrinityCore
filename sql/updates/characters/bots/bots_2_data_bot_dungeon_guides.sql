@@ -82,7 +82,7 @@ SET @s := IF(@c = 0, 'ALTER TABLE `bot_dungeon_pull_chain` ADD COLUMN `route` IN
 PREPARE stmt FROM @s;
 EXECUTE stmt;
 DEALLOCATE PREPARE stmt;
--- Den of Nalorakk (instance map 2825): dungeon_guides/den-of-nalorakk.guide sha256 4bb8f4ab411d6b60ac0d1822df17f3da09043ed90222236674fb29fc32032a54
+-- Den of Nalorakk (instance map 2825): dungeon_guides/den-of-nalorakk.guide sha256 6de84124c68d197829ea0034dda1e3fa4861ffc3d7a608b76ede34762fdd836d
 DELETE FROM bot_guide_step_path WHERE step_id >= 1002825000 AND step_id < 1002826000;
 DELETE FROM bot_guide_step WHERE id >= 1002825000 AND id < 1002826000;
 DELETE FROM bot_dungeon_guide WHERE instance_map = 2825;
@@ -206,6 +206,10 @@ INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUE
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,15090,2,4125.1,-5119.2,101.3,'','the log''s tank stands at (4125, -5119) from 166 to 239 s; first hit 155 s');
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,16010,2,4317.8,-5099,100.1,'','the log''s tank stands at (4318, -5099) from 34 to 102 s; first hit 16 s');
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,16100,2,4123.9,-5112.9,101.9,'','the log''s tank stands at (4124, -5113) from 139 to 176 s; first hit 113 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,17010,2,4306.6,-5086.8,99.9,'','the log''s tank stands at (4307, -5087) from 33 to 94 s; first hit 12 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,17090,2,4126.4,-5121.1,101.2,'','the log''s tank stands at (4126, -5121) from 133 to 189 s; first hit 115 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,18010,2,4304.1,-5084.9,99.8,'','the log''s tank stands at (4304, -5085) from 32 to 94 s; first hit 15 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,18100,2,4131,-5123.8,100.3,'','the log''s tank stands at (4131, -5124) from 121 to 198 s; first hit 104 s');
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,1100,2,4249,-5451.8,75,'','the tank stands at (4246, -5452) from 534 to 631 s');
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,1160,2,4500,-5540,100,'','the snow field as one gather: five of six logged tanks fight it near (4500, -5540) from 54 s after the first hit; the party stands where the tank ends its draw, clear of the patrols');
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,1250,2,4516.6,-5303.1,74.4,'','the tank stands at (4517, -5303) from 843 to 940 s');
@@ -261,6 +265,13 @@ INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUE
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,16160,2,4247.3,-5462.2,74,'','the log''s tank stands at (4247, -5462) from 487 to 553 s; first hit 465 s');
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,16220,2,4501,-5540.1,100.4,'','the log''s tank stands at (4501, -5540) from 626 to 720 s; first hit 567 s');
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,16310,2,4513.8,-5304.8,75.8,'','the log''s tank stands at (4514, -5305) from 747 to 829 s; first hit 734 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,17140,2,4253.2,-5472.2,71.9,'','the log''s tank stands at (4253, -5472) from 539 to 581 s; first hit 487 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,17200,2,4403,-5530.2,97.5,'','the log''s tank stands at (4403, -5530) from 617 to 684 s; first hit 598 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,17270,2,4500.2,-5535.2,99.5,'','the log''s tank stands at (4500, -5535) from 700 to 758 s; first hit 687 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,17310,2,4520.9,-5296.4,71,'','the log''s tank stands at (4521, -5296) from 799 to 879 s; first hit 786 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,18160,2,4240.9,-5454.7,75.2,'','the log''s tank stands at (4241, -5455) from 537 to 609 s; first hit 514 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,18220,2,4493,-5536.1,100.4,'','the log''s tank stands at (4493, -5536) from 664 to 742 s; first hit 625 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,18310,2,4522.1,-5305.5,74.3,'','the log''s tank stands at (4522, -5306) from 775 to 865 s; first hit 763 s');
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,1300,2,4739.3,-4876,-27.5,'','the tank stands at (4739, -4876) from 1281 to 1342 s');
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,1320,2,4868.3,-4857.6,-54.1,'','the tank stands at (4868, -4858) from 1352 to 1430 s');
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,2300,2,0,0,0,'','both packs stand on the only way');
@@ -293,6 +304,8 @@ INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUE
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,15350,2,4815.7,-4867.9,-55.5,'','the log''s tank stands at (4816, -4868) from 1201 to 1250 s; first hit 1199 s');
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,16380,2,4872,-4857.5,-54.2,'','the log''s tank stands at (4872, -4857) from 1100 to 1155 s; first hit 1097 s');
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,16410,1,4999.5,-4826,-23.3,'','the logs'' tanks run the carried pack round by the north edge, 52 yd inside the Vine Door');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,17360,2,4882.8,-4868.9,-54.7,'','the log''s tank stands at (4883, -4869) from 1160 to 1247 s; first hit 1154 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,18360,2,4882.8,-4868.9,-54.7,'','the log''s tank stands at (4880, -4861) from 1205 to 1268 s; first hit 1176 s');
 INSERT INTO bot_dungeon_lust (map_id,difficulty_id,route,pull,comment) VALUES (2825,8,0,7,'Spirit of Hunger: the reference Bloodlust at 34.3 s');
 INSERT INTO bot_dungeon_lust (map_id,difficulty_id,route,pull,comment) VALUES (2825,8,1,4,'first gather, at its stand: the reference Heroism at 45 s');
 INSERT INTO bot_dungeon_lust (map_id,difficulty_id,route,pull,comment) VALUES (2825,8,2,6,'first gather, at its stand');
@@ -310,6 +323,8 @@ INSERT INTO bot_dungeon_lust (map_id,difficulty_id,route,pull,comment) VALUES (2
 INSERT INTO bot_dungeon_lust (map_id,difficulty_id,route,pull,comment) VALUES (2825,8,14,6,'the log''s Heroism at 39 s, 5 s after the first hit');
 INSERT INTO bot_dungeon_lust (map_id,difficulty_id,route,pull,comment) VALUES (2825,8,15,8,'the log''s Heroism at 85 s, 5 s after the first hit');
 INSERT INTO bot_dungeon_lust (map_id,difficulty_id,route,pull,comment) VALUES (2825,8,16,9,'the log''s Heroism at 34 s, 0 s after the first hit');
+INSERT INTO bot_dungeon_lust (map_id,difficulty_id,route,pull,comment) VALUES (2825,8,17,8,'the log''s Bloodlust at 31 s, 4 s after the first hit');
+INSERT INTO bot_dungeon_lust (map_id,difficulty_id,route,pull,comment) VALUES (2825,8,18,9,'the log''s Heroism at 33 s, 4 s after the first hit');
 INSERT INTO bot_dungeon_lust (map_id,difficulty_id,route,pull,comment) VALUES (2825,8,0,20,'Avatar of Determination: the reference Bloodlust at 679.7 s');
 INSERT INTO bot_dungeon_lust (map_id,difficulty_id,route,pull,comment) VALUES (2825,8,1,21,'the reference Heroism at 685 s');
 INSERT INTO bot_dungeon_lust (map_id,difficulty_id,route,pull,comment) VALUES (2825,8,2,23,'the snow field: the reference''s second Heroism');
@@ -327,12 +342,16 @@ INSERT INTO bot_dungeon_lust (map_id,difficulty_id,route,pull,comment) VALUES (2
 INSERT INTO bot_dungeon_lust (map_id,difficulty_id,route,pull,comment) VALUES (2825,8,14,32,'the log''s Heroism at 753 s, 13 s after the first hit');
 INSERT INTO bot_dungeon_lust (map_id,difficulty_id,route,pull,comment) VALUES (2825,8,15,31,'the log''s Heroism at 774 s, 2 s after the first hit');
 INSERT INTO bot_dungeon_lust (map_id,difficulty_id,route,pull,comment) VALUES (2825,8,16,30,'the log''s Heroism at 635 s, 10 s after the first hit');
+INSERT INTO bot_dungeon_lust (map_id,difficulty_id,route,pull,comment) VALUES (2825,8,17,26,'the log''s Bloodlust at 631 s, 16 s after the first hit');
+INSERT INTO bot_dungeon_lust (map_id,difficulty_id,route,pull,comment) VALUES (2825,8,18,30,'the log''s Heroism at 671 s, 8 s after the first hit');
 INSERT INTO bot_dungeon_lust (map_id,difficulty_id,route,pull,comment) VALUES (2825,8,2,35,'the third Heroism on Loa Speaker Nanea');
 INSERT INTO bot_dungeon_lust (map_id,difficulty_id,route,pull,comment) VALUES (2825,8,5,39,'the log''s Bloodlust at 1352 s, 5 s after the first hit');
 INSERT INTO bot_dungeon_lust (map_id,difficulty_id,route,pull,comment) VALUES (2825,8,6,39,'the log''s Bloodlust at 1325 s, 4 s after the first hit');
 INSERT INTO bot_dungeon_lust (map_id,difficulty_id,route,pull,comment) VALUES (2825,8,7,39,'the log''s Heroism at 1374 s, 3 s after the first hit');
 INSERT INTO bot_dungeon_lust (map_id,difficulty_id,route,pull,comment) VALUES (2825,8,8,39,'the log''s Heroism at 1309 s, 2 s after the first hit');
 INSERT INTO bot_dungeon_lust (map_id,difficulty_id,route,pull,comment) VALUES (2825,8,12,40,'the log''s Time Warp at 1304 s, 1 s after the first hit');
+INSERT INTO bot_dungeon_lust (map_id,difficulty_id,route,pull,comment) VALUES (2825,8,17,38,'the log''s Bloodlust at 1265 s, 2 s after the first hit');
+INSERT INTO bot_dungeon_lust (map_id,difficulty_id,route,pull,comment) VALUES (2825,8,18,38,'the log''s Heroism at 1308 s, 3 s after the first hit');
 DELETE FROM `bot_dungeon_pull_chain` WHERE `map_id` = 2825;
 INSERT INTO `bot_dungeon_pull_chain` (`map_id`, `route`, `chain`, `ordinal`, `spawn_id`, `entry`) VALUES
 (2825, 0, 11, 0, 11000579, 241816),
@@ -834,6 +853,62 @@ INSERT INTO `bot_dungeon_pull_chain` (`map_id`, `route`, `chain`, `ordinal`, `sp
 (2825, 16, 16100, 9, 11000622, 241813),
 (2825, 16, 16100, 10, 11000625, 245855),
 (2825, 16, 16100, 11, 11000603, 241813),
+(2825, 17, 17010, 0, 11000473, 241813),
+(2825, 17, 17010, 1, 11000485, 241813),
+(2825, 17, 17010, 2, 11000510, 241813),
+(2825, 17, 17010, 3, 11000513, 241813),
+(2825, 17, 17010, 4, 11000527, 241808),
+(2825, 17, 17010, 5, 11000506, 241809),
+(2825, 17, 17010, 6, 11000522, 241809),
+(2825, 17, 17010, 7, 11000508, 241813),
+(2825, 17, 17010, 8, 11000528, 241814),
+(2825, 17, 17010, 9, 11000520, 241813),
+(2825, 17, 17010, 10, 11000500, 241816),
+(2825, 17, 17010, 11, 12197020, 241809),
+(2825, 17, 17010, 12, 11000543, 241809),
+(2825, 17, 17010, 13, 11000542, 241808),
+(2825, 17, 17010, 14, 11000514, 241816),
+(2825, 17, 17010, 15, 11000533, 241816),
+(2825, 17, 17010, 16, 11000504, 245855),
+(2825, 17, 17090, 0, 11000622, 241813),
+(2825, 17, 17090, 1, 11000625, 245855),
+(2825, 17, 17090, 2, 11000620, 241814),
+(2825, 17, 17090, 3, 11000603, 241813),
+(2825, 17, 17090, 4, 11000619, 241808),
+(2825, 17, 17090, 5, 11000611, 241809),
+(2825, 17, 17090, 6, 11000613, 241809),
+(2825, 17, 17090, 7, 11000618, 241809),
+(2825, 17, 17090, 8, 11000608, 241809),
+(2825, 18, 18010, 0, 11000510, 241813),
+(2825, 18, 18010, 1, 11000513, 241813),
+(2825, 18, 18010, 2, 11000473, 241813),
+(2825, 18, 18010, 3, 11000485, 241813),
+(2825, 18, 18010, 4, 11000508, 241813),
+(2825, 18, 18010, 5, 11000528, 241814),
+(2825, 18, 18010, 6, 11000527, 241808),
+(2825, 18, 18010, 7, 11000522, 241809),
+(2825, 18, 18010, 8, 11000506, 241809),
+(2825, 18, 18010, 9, 11000520, 241813),
+(2825, 18, 18010, 10, 11000500, 241816),
+(2825, 18, 18010, 11, 11000533, 241816),
+(2825, 18, 18010, 12, 12197020, 241809),
+(2825, 18, 18010, 13, 11000514, 241816),
+(2825, 18, 18010, 14, 11000542, 241808),
+(2825, 18, 18010, 15, 11000543, 241809),
+(2825, 18, 18010, 16, 11000545, 241816),
+(2825, 18, 18010, 17, 11000504, 245855),
+(2825, 18, 18100, 0, 11000579, 241816),
+(2825, 18, 18100, 1, 11000580, 241816),
+(2825, 18, 18100, 2, 11000585, 241816),
+(2825, 18, 18100, 3, 11000619, 241808),
+(2825, 18, 18100, 4, 11000611, 241809),
+(2825, 18, 18100, 5, 11000608, 241809),
+(2825, 18, 18100, 6, 11000618, 241809),
+(2825, 18, 18100, 7, 11000613, 241809),
+(2825, 18, 18100, 8, 11000620, 241814),
+(2825, 18, 18100, 9, 11000625, 245855),
+(2825, 18, 18100, 10, 11000622, 241813),
+(2825, 18, 18100, 11, 11000603, 241813),
 (2825, 0, 51, 0, 12195021, 241813),
 (2825, 0, 51, 1, 12195003, 241808),
 (2825, 0, 51, 2, 12195005, 241809),
@@ -1674,6 +1749,107 @@ INSERT INTO `bot_dungeon_pull_chain` (`map_id`, `route`, `chain`, `ordinal`, `sp
 (2825, 16, 16310, 5, 12195086, 241869),
 (2825, 16, 16310, 6, 12195084, 241911),
 (2825, 16, 16310, 7, 12195087, 250478),
+(2825, 17, 17140, 0, 12195014, 241813),
+(2825, 17, 17140, 1, 12195089, 241813),
+(2825, 17, 17140, 2, 12195090, 241813),
+(2825, 17, 17140, 3, 12195019, 241814),
+(2825, 17, 17140, 4, 12195020, 241813),
+(2825, 17, 17140, 5, 12195021, 241813),
+(2825, 17, 17140, 6, 12195028, 241816),
+(2825, 17, 17140, 7, 12195027, 241814),
+(2825, 17, 17140, 8, 12195015, 241814),
+(2825, 17, 17140, 9, 12195016, 241813),
+(2825, 17, 17140, 10, 12195017, 241816),
+(2825, 17, 17140, 11, 12195009, 241808),
+(2825, 17, 17140, 12, 12195011, 241809),
+(2825, 17, 17140, 13, 12195013, 241809),
+(2825, 17, 17140, 14, 12195010, 241809),
+(2825, 17, 17140, 15, 12195008, 241808),
+(2825, 17, 17140, 16, 12195012, 241809),
+(2825, 17, 17200, 0, 12195032, 241874),
+(2825, 17, 17200, 1, 12195035, 241809),
+(2825, 17, 17200, 2, 12195031, 241808),
+(2825, 17, 17200, 3, 12195033, 241874),
+(2825, 17, 17200, 4, 12195034, 241809),
+(2825, 17, 17200, 5, 12195039, 241911),
+(2825, 17, 17200, 6, 12195040, 241816),
+(2825, 17, 17200, 7, 12195041, 241808),
+(2825, 17, 17200, 8, 12195042, 241809),
+(2825, 17, 17200, 9, 12195043, 241809),
+(2825, 17, 17200, 10, 12195047, 241874),
+(2825, 17, 17200, 11, 12195049, 241874),
+(2825, 17, 17200, 12, 12195048, 241874),
+(2825, 17, 17200, 13, 12195051, 241874),
+(2825, 17, 17200, 14, 12195050, 241874),
+(2825, 17, 17200, 15, 12195052, 241872),
+(2825, 17, 17200, 16, 12195057, 241872),
+(2825, 17, 17200, 17, 12195056, 241911),
+(2825, 17, 17200, 18, 12195058, 241876),
+(2825, 17, 17270, 0, 12195059, 241874),
+(2825, 17, 17270, 1, 12195060, 241874),
+(2825, 17, 17270, 2, 12195061, 241874),
+(2825, 17, 17270, 3, 12195062, 241874),
+(2825, 17, 17270, 4, 12195063, 241874),
+(2825, 17, 17270, 5, 12195064, 241874),
+(2825, 17, 17270, 6, 12195065, 241869),
+(2825, 17, 17270, 7, 12195091, 241872),
+(2825, 17, 17270, 8, 12195092, 241872),
+(2825, 17, 17310, 0, 12195071, 241872),
+(2825, 17, 17310, 1, 12195072, 241872),
+(2825, 17, 17310, 2, 12195078, 241874),
+(2825, 17, 17310, 3, 12195077, 241874),
+(2825, 17, 17310, 4, 12195085, 241876),
+(2825, 17, 17310, 5, 12195086, 241869),
+(2825, 17, 17310, 6, 12195084, 241911),
+(2825, 17, 17310, 7, 12195087, 250478),
+(2825, 18, 18160, 0, 12195014, 241813),
+(2825, 18, 18160, 1, 12195089, 241813),
+(2825, 18, 18160, 2, 12195090, 241813),
+(2825, 18, 18160, 3, 12195019, 241814),
+(2825, 18, 18160, 4, 12195020, 241813),
+(2825, 18, 18160, 5, 12195021, 241813),
+(2825, 18, 18160, 6, 12195015, 241814),
+(2825, 18, 18160, 7, 12195016, 241813),
+(2825, 18, 18160, 8, 12195017, 241816),
+(2825, 18, 18160, 9, 12195013, 241809),
+(2825, 18, 18160, 10, 12195008, 241808),
+(2825, 18, 18160, 11, 12195009, 241808),
+(2825, 18, 18160, 12, 12195010, 241809),
+(2825, 18, 18160, 13, 12195011, 241809),
+(2825, 18, 18160, 14, 12195012, 241809),
+(2825, 18, 18160, 15, 12195028, 241816),
+(2825, 18, 18160, 16, 12195027, 241814),
+(2825, 18, 18220, 0, 12195031, 241808),
+(2825, 18, 18220, 1, 12195032, 241874),
+(2825, 18, 18220, 2, 12195033, 241874),
+(2825, 18, 18220, 3, 12195035, 241809),
+(2825, 18, 18220, 4, 12195034, 241809),
+(2825, 18, 18220, 5, 12195041, 241808),
+(2825, 18, 18220, 6, 12195042, 241809),
+(2825, 18, 18220, 7, 12195043, 241809),
+(2825, 18, 18220, 8, 12195047, 241874),
+(2825, 18, 18220, 9, 12195049, 241874),
+(2825, 18, 18220, 10, 12195048, 241874),
+(2825, 18, 18220, 11, 12195050, 241874),
+(2825, 18, 18220, 12, 12195051, 241874),
+(2825, 18, 18220, 13, 12195052, 241872),
+(2825, 18, 18220, 14, 12195057, 241872),
+(2825, 18, 18220, 15, 12195058, 241876),
+(2825, 18, 18220, 16, 12195056, 241911),
+(2825, 18, 18220, 17, 12195065, 241869),
+(2825, 18, 18220, 18, 12195059, 241874),
+(2825, 18, 18220, 19, 12195060, 241874),
+(2825, 18, 18220, 20, 12195061, 241874),
+(2825, 18, 18220, 21, 12195091, 241872),
+(2825, 18, 18220, 22, 12195092, 241872),
+(2825, 18, 18310, 0, 12195071, 241872),
+(2825, 18, 18310, 1, 12195072, 241872),
+(2825, 18, 18310, 2, 12195078, 241874),
+(2825, 18, 18310, 3, 12195077, 241874),
+(2825, 18, 18310, 4, 12195086, 241869),
+(2825, 18, 18310, 5, 12195084, 241911),
+(2825, 18, 18310, 6, 12195085, 241876),
+(2825, 18, 18310, 7, 12195087, 250478),
 (2825, 0, 111, 0, 11000468, 245143),
 (2825, 0, 111, 1, 11000493, 245139),
 (2825, 0, 111, 2, 11000452, 245139),
@@ -1913,7 +2089,23 @@ INSERT INTO `bot_dungeon_pull_chain` (`map_id`, `route`, `chain`, `ordinal`, `sp
 (2825, 16, 16410, 1, 12197001, 245190),
 (2825, 16, 16410, 2, 12197003, 245190),
 (2825, 16, 16410, 3, 12197000, 245145),
-(2825, 16, 16410, 4, 12197002, 245145);
+(2825, 16, 16410, 4, 12197002, 245145),
+(2825, 17, 17360, 0, 11000470, 245139),
+(2825, 17, 17360, 1, 12197004, 245145),
+(2825, 17, 17360, 2, 12197005, 245190),
+(2825, 17, 17360, 3, 12197006, 245143),
+(2825, 17, 17360, 4, 12197007, 245143),
+(2825, 17, 17360, 5, 11000482, 245146),
+(2825, 17, 17360, 6, 11000481, 245139),
+(2825, 17, 17360, 7, 11000486, 245146),
+(2825, 18, 18360, 0, 11000470, 245139),
+(2825, 18, 18360, 1, 12197004, 245145),
+(2825, 18, 18360, 2, 12197005, 245190),
+(2825, 18, 18360, 3, 12197006, 245143),
+(2825, 18, 18360, 4, 12197007, 245143),
+(2825, 18, 18360, 5, 11000481, 245139),
+(2825, 18, 18360, 6, 11000486, 245146),
+(2825, 18, 18360, 7, 11000482, 245146);
 -- Scarlet Halls (instance map 1001): dungeon_guides/scarlet-halls.guide sha256 21c040db6e95a68d2a1afff8ffcfde77f9ffe2f70b4800a2cc9b9b3b717b0487
 DELETE FROM bot_guide_step_path WHERE step_id >= 1001001000 AND step_id < 1001002000;
 DELETE FROM bot_guide_step WHERE id >= 1001001000 AND id < 1001002000;
