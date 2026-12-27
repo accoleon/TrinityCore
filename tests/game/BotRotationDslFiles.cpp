@@ -30,6 +30,7 @@
 #include <iostream>
 #include <regex>
 #include <set>
+#include <map>
 #include <sstream>
 #include <vector>
 
@@ -279,42 +280,38 @@ TEST_CASE("The Arcane mage calls its images for a pack or its own health, and on
     CHECK(images == 1);
 }
 
-TEST_CASE("Subtlety casts Secret Technique with Ancient Arts' finisher and fills Shadow Blades with a second Shadow Dance", "[BotRotationDsl]")
+TEST_CASE("Subtlety's cooldowns go out one after the other in the guide's order", "[BotRotationDsl]")
 {
     fs::path const root(BOT_ROTATIONS_DIR);
     std::string const text = RotationText(root, root / "native" / "261_subtlety.dsl", nullptr);
+    std::map<std::string, std::vector<std::string>> of;
     std::istringstream rows(text);
-    std::string const readied = "(not knows(1268939) or has_aura(1269163))";
-    uint32 techniques = 0, dances = 0, bites = 0;
     for (std::string row; std::getline(rows, row);)
+        if (std::size_t const at = row.find(" -> "); row.rfind("when ", 0) == 0 && at != std::string::npos)
+            for (std::string const action : { "use_trinket", "use_item damage_potion", "cast 426591", "cast 185313", "cast 121471", "cast 280719" })
+                if (row.compare(at + 4, action.size(), action) == 0)
+                    of[action].push_back(row);
+    auto has = [&of](std::string const& action, std::string const& part)
     {
-        if (row.rfind("when ", 0) != 0)
-            continue;
-        INFO(row);
-        if (row.find("-> cast 280719") != std::string::npos)
-        {
-            ++techniques;
-            CHECK(row.find(readied) != std::string::npos);
-        }
-        if (row.find("-> cast 185313") != std::string::npos)
-        {
-            ++dances;
-            CHECK(row.find(readied) != std::string::npos);
-            // Shadow Blades last 16 s and the first Dance 8 s of them.
-            CHECK(row.find("(self_aura_remaining(121471) > 4000 and cd_remaining(280719) > 0)") != std::string::npos);
-        }
-        // Goremaw's Bite is not kept for Shadow Blades that wait themselves.
-        if (row.find("-> cast 426591") != std::string::npos)
-        {
-            ++bites;
-            CHECK(row.find("cd_remaining(121471) > 40000 or burst_waits(121471)") != std::string::npos);
-        }
-    }
-    CHECK(techniques == 1);
-    CHECK(dances == 1);
-    CHECK(bites == 2);
-    // A Goremaw's Bite that comes back after Shadow Blades went out follows inside them.
-    CHECK(text.find("or self_aura_remaining(121471) > 4000)") != std::string::npos);
+        INFO(action << ": " << part);
+        REQUIRE(of[action].size() == 1);
+        CHECK(of[action].front().find(part) != std::string::npos);
+    };
+    // Shadow Dance outside a global cooldown, for a ready Secret Technique or in Shadow Blades, not seconds before them.
+    has("cast 185313", " and ready(196819) and ");
+    has("cast 185313", "(has_aura(121471) or (not burst_waits(185313)");
+    has("cast 185313", "cd_remaining(280719) == 0");
+    has("cast 185313", "cd_remaining(121471) >= 10000 or (burst_waits(121471) and (burst_in_ms(121471) < 0 or burst_in_ms(121471) > 10000))");
+    // Goremaw's Bite is not kept in Shadow Blades, nor for ones that wait themselves.
+    has("cast 426591", "(has_aura(121471) or (not burst_waits(426591)");
+    has("cast 426591", "cd_remaining(121471) >= 10000 or burst_waits(121471)");
+    has("cast 121471", "(has_aura(185313) or not knows(185313))");
+    has("use_trinket", "(has_aura(121471) or ");
+    has("use_item damage_potion", "(has_aura(121471) or ");
+    has("cast 280719", "(not knows(1268939) or has_aura(1269163) or (has_aura(185313) and self_aura_remaining(185313) < 3000))");
+    CHECK(text.find("-> cast 426591") < text.find("-> cast 185313"));
+    CHECK(text.find("-> cast 185313") < text.find("-> cast 121471"));
+    CHECK(text.find("-> cast 121471") < text.find("-> cast 280719"));
     // Shadowstep brings the rogue back to a boss before any Shuriken Toss.
     std::size_t const step = text.find("-> cast 36554 victim");
     std::size_t const toss = text.find("-> cast 114014 victim");

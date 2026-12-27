@@ -7714,7 +7714,14 @@ float Unit::SpellCritChanceTaken(Unit const* caster, Spell* spell, AuraEffect co
             break;
         case SPELL_DAMAGE_CLASS_NONE:
             // Only a direct heal with a coefficient (Word of Glory, Light of Dawn): one whose amount is set by a script never is critical
-            if (!spell || !spellInfo->HasHealCoefficient())
+            // A periodic effect has the chance its script gives it (Goremaw's Bite 426593).
+            if (!spell)
+            {
+                crit_chance = 0.0f;
+                aurEff->GetBase()->CallScriptEffectCalcCritChanceHandlers(aurEff, aurEff->GetBase()->GetApplicationOfTarget(GetGUID()), this, crit_chance);
+                return std::max(crit_chance, 0.0f);
+            }
+            if (!spellInfo->HasHealCoefficient())
                 return 0.f;
             break;
         default:

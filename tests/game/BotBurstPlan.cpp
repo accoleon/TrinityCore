@@ -558,6 +558,31 @@ TEST_CASE("BotBurstPlan: a step waits for a builder that readies the finisher, n
     REQUIRE(AncientArtsWaitMs(0, 0) <= 1000);
 }
 
+TEST_CASE("BotBurstPlan: once a Subtlety Rogue's burst has begun nothing keeps the rest of it", "[BotBurstPlan]")
+{
+    REQUIRE(BurstBegun(Action::Trinket, 0, true, false, false, 0, 5000));
+    REQUIRE(BurstBegun(Action::DamagePotion, 0, true, false, false, 0, 5000));
+    REQUIRE_FALSE(BurstBegun(Action::Trinket, 0, false, true, true, 0, 5000));       // both go out with Shadow Blades
+    for (uint32 const spell : { 280719, 185313, 426591 })
+    {
+        REQUIRE(BurstBegun(Action::Spell, spell, true, false, false, 0, 5000));
+        REQUIRE_FALSE(BurstBegun(Action::Spell, spell, false, false, false, 0, 5000));
+    }
+    REQUIRE(BurstBegun(Action::Spell, 185313, false, true, false, 0, 5000));
+    REQUIRE(BurstBegun(Action::Spell, 280719, false, false, true, 0, 5000));
+    REQUIRE(BurstBegun(Action::Spell, 121471, false, true, false, 3000, 5000));
+    REQUIRE_FALSE(BurstBegun(Action::Spell, 121471, false, true, true, 30000, 5000));  // kept for a larger stand
+    REQUIRE_FALSE(BurstBegun(Action::Spell, 121471, false, false, false, 0, 5000));
+    REQUIRE_FALSE(BurstBegun(Action::RaidHaste, 0, true, true, true, 0, 5000));
+}
+
+TEST_CASE("BotBurstPlan: Shadow Dance waits for what its finishers need", "[BotBurstPlan]")
+{
+    REQUIRE(OpensFinishers(185313));
+    REQUIRE_FALSE(OpensFinishers(121471));
+    REQUIRE_FALSE(OpensFinishers(280719));
+}
+
 TEST_CASE("BotBurstPlan: Power Infusion goes to the damage dealer", "[BotBurstPlan]")
 {
     REQUIRE(GoesToDamageDealer(10060));

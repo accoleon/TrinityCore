@@ -1,0 +1,105 @@
+log VqtQ1w4mBkYLD68A#29: second 0 is the start of the key's timer, fight second 8.7 (the fight's 1481.7 s less the clear time's 1518.0 s without 45 s for deaths)
+== Damage per in-combat second per spec and ability
+source: reference VqtQ1w4mBkYLD68A#29 DamageDone/Friendlies and Casts/Friendlies events, seconds 0-700
+source: ours i1903ymb: Combat.damage.done (target_entry > 0), Combat.rotation.cast_verified / cast_unverified (not-cast reasons out), Combat.heal.cast of unverified spells; 14 parties, window 0-700
+source: in-combat seconds: a player's damage and cast times merged where <= 5 s apart, +1 s per interval (both sides)
+headline: party ratio 0.74; party ratio 7+ tgt 0.87; DeathKnight-Blood ratio 0.83; Paladin-Holy ratio 0.85; Rogue-Subtlety ratio 0.69; Shaman-Elemental ratio 0.77; Warrior-Arms ratio 0.70
+
+-- Per spec, reference against ours pooled over the parties  [tgt/s = distinct hostile targets damaged per 1-s bin with damage; 7+ tgt = only the 1-s bins with 7 or more targets]
+spec                ref dmg    ref cs  ref /cs  ours dmg/party  ours cs/party  ours /cs  ratio /cs  tgt/s ref  tgt/s ours  ref /s 7+ tgt  ours /s 7+ tgt  ratio 7+ tgt
+DeathKnight-Blood   212083863   631.4   335.9k         172.60M          616.0    280.2k       0.83       7.33        5.74         578.7k          554.3k          0.96
+Paladin-Holy         70888601   600.9   118.0k          59.55M          596.5     99.8k       0.85       8.06        5.42         244.3k          241.9k          0.99
+Rogue-Subtlety      466663469   621.6   750.8k         297.87M          575.3    517.8k       0.69       6.99        5.44          1.46M           1.10M          0.75
+Shaman-Elemental    376234408   573.6   655.9k         299.50M          589.5    508.1k       0.77       7.29        5.33          1.18M           1.12M          0.95
+Warrior-Arms        339290096   580.2   584.7k         237.94M          584.5    407.1k       0.70       7.39        5.34         966.0k          856.7k          0.89
+party (sum of /cs)          -       -    2.45M               -              -     1.81M       0.74          -           -              -               -             -
+
+-- Per party: damage per in-combat second, sum of the matched specs
+party              window s  ends         sum /cs  of ref  Blood   Holy    Subtle  Elemen  Arms
+i1903ymb run 3 ak     700.0  key 0-700 s    1.92M    0.78  295.8k   98.9k  566.1k  545.9k  410.1k
+i1903ymb run 3 an     700.0  key 0-700 s    1.91M    0.78  296.1k  103.7k  548.7k  551.6k  410.9k
+i1903ymb run 3 ah     700.0  key 0-700 s    1.91M    0.78  284.3k  106.3k  576.0k  483.0k  456.6k
+i1903ymb run 3 aa     700.0  key 0-700 s    1.88M    0.77  290.2k  107.4k  552.0k  529.4k  399.9k
+i1903ymb run 3 ai     700.0  key 0-700 s    1.88M    0.77  284.1k   92.5k  534.1k  532.2k  433.4k
+i1903ymb run 3 ad     700.0  key 0-700 s    1.85M    0.76  267.8k   98.2k  518.1k  533.8k  436.9k
+i1903ymb run 3 ae     700.0  key 0-700 s    1.82M    0.74  289.8k  106.0k  523.3k  485.8k  412.0k
+i1903ymb run 3 ab     700.0  key 0-700 s    1.81M    0.74  288.7k  103.6k  525.1k  502.0k  394.6k
+i1903ymb run 3 af     700.0  key 0-700 s    1.81M    0.74  282.0k   98.3k  479.7k  526.6k  426.9k
+i1903ymb run 3 am     700.0  key 0-700 s    1.81M    0.74  268.0k  105.3k  502.5k  521.7k  414.7k
+i1903ymb run 3 ag     700.0  key 0-700 s    1.79M    0.73  253.3k   96.5k  525.0k  516.6k  394.6k
+i1903ymb run 3 al     700.0  key 0-700 s    1.76M    0.72  283.1k   91.8k  505.4k  482.6k  401.9k
+i1903ymb run 3 aj     700.0  key 0-700 s    1.66M    0.68  271.1k  104.3k  456.5k  497.0k  332.7k
+i1903ymb run 3 ac     700.0  key 0-700 s    1.54M    0.63  269.0k   84.7k  424.0k  403.0k  355.5k
+
+-- Rogue-Subtlety: abilities, reference against ours (pooled)  [cpm = casts per in-combat minute; hit/c = damage events per cast; ours carries no crit flag on spell damage]
+spell    ability                                ref cpm  ref hit/c  ref %  ref dmg/hit  ref crit%  ref /cs  ours cpm  ours hit/c  ours %  ours dmg/hit  ours /cs  ratio  lost /cs  flag
+459497   Nimble Flurry                             0.00          -   14.5       9959.0       0.00   108.7k      0.00           -    13.2        7677.8     68.6k   0.63     40.1k
+319175   Black Powder                              12.0       11.8   13.9        44.4k       49.3   104.1k      9.31        9.65    12.1         41.8k     62.7k   0.60     41.4k
+282449   Secret Technique                          4.83       7.92   10.4       122.0k       47.0    77.7k      0.00        12.0    10.8        101.1k     55.8k   0.72     21.9k
+1269560  Secret Technique (Ancient Arts)           0.00          -   9.13       219.6k       45.9    68.5k      0.00           -    9.66        187.4k     50.0k   0.73     18.5k
+386081   Lingering Shadow                          0.00          -   6.63       7686.4       0.00    49.8k      0.00           -    6.24        7069.1     32.3k   0.65     17.5k
+279043   Shadow Blades                             0.00      460.0   6.22        10.5k       0.00    46.7k      0.00       286.1    5.93         11.7k     30.7k   0.66     16.0k
+197835   Shuriken Storm                            11.1       10.5   5.86        22.6k       79.7    44.0k      10.4        9.10    6.06         19.9k     31.4k   0.71     12.6k
+1269565  Black Powder (Ancient Arts)               0.00          -   5.50        38.6k       43.0    41.3k      0.00           -    5.82         39.1k     30.1k   0.73     11.1k
+319190   Black Powder (Shadowed Finishers)         0.00          -   6.01        19.2k       49.2    45.1k      0.00           -    5.01         17.6k     25.9k   0.57     19.2k  low
+1309309  Goremaw's Bite (Echo)                     0.00          -   5.57        74.9k       0.00    41.8k      0.00           -    5.63        5885.3     29.1k   0.70     12.7k
+1264397  Lashe Macabre                             0.00          -   2.09        61.3k       44.7    15.7k      0.00           -    2.23         51.3k     11.6k   0.74    4118.4
+280720   Secret Technique                          0.00       2.68   1.85        42.9k       52.7    13.9k      0.00        6.21    2.08         37.6k     10.8k   0.78    3118.4
+1269205  Eviscerate (Ancient Arts)                 0.00          -   1.96       179.7k       51.0    14.7k      0.00           -    1.49         94.9k    7708.8   0.52    7033.6  low
+441144   Unseen Blade                              0.00          -   1.34        49.3k       38.6    10.1k      0.00           -    1.89         41.0k    9800.8   0.97     267.2
+0        Melee                                     0.00          -   1.28       3803.0       45.1   9581.6      0.00           -    1.72        4241.7    8906.0   0.93     675.5
+196819   Eviscerate                                6.08       1.00   1.13        83.7k       39.7   8487.0      7.49        1.00    1.62         67.0k    8367.7   0.99     119.4
+462243   Eviscerate (Coup de Grace)                0.00          -   0.89       153.9k       59.3   6684.6      0.00           -    0.87         88.2k    4509.8   0.67    2174.8
+1310209  Void Eruption                             0.00          -   0.59       7105.6       46.2   4458.5      0.00           -    0.81        7305.1    4209.3   0.94     249.2
+185438   Shadowstrike                              3.57       1.00   0.63        79.1k       43.2   4706.4      2.67        1.00    0.73         85.2k    3796.3   0.81     910.1
+426593   Goremaw's Bite                            0.00       18.7   0.67        15.1k       11.2   5008.3      0.00        16.4    0.62        9921.8    3221.3   0.64    1786.9
+328082   Eviscerate (Shadowed Finishers)           0.00          -   0.50        38.0k       50.8   3725.0      0.00           -    0.68         29.3k    3531.4   0.95     193.6
+426592   Goremaw's Bite                            0.00       2.64   0.47        76.2k       51.7   3553.7      0.00        2.23    0.63         74.0k    3251.3   0.91     302.4
+462241   Eviscerate (Coup de Grace)                0.00          -   0.41        70.5k       44.4   3063.3      0.00           -    0.47         46.4k    2454.0   0.80     609.3
+462242   Eviscerate (Coup de Grace)                0.00          -   0.36        63.0k       33.3   2737.7      0.00           -    0.45         45.3k    2354.0   0.86     383.7
+53       Backstab                                  4.25       1.00   0.24        25.5k       61.4   1805.5      7.60        1.00    0.59         24.2k    3066.6   1.70   -1261.2
+462248   Eviscerate (Coup de Grace)                0.00          -   0.34        61.1k       46.2   2555.1      0.00           -    0.36         38.2k    1869.9   0.73     685.2
+315585   Instant Poison                            0.00          -   0.33        887.0       43.0   2456.0      0.00           -    0.35         770.6    1836.9   0.75     619.1
+1305374  Devour Morsel                             0.00          -   0.26        22.8k       59.3   1984.0      0.00           -    0.32         20.8k    1675.0   0.84     309.0
+1305395  Breath of Corruption                      0.00          -   0.19        29.9k       51.7   1394.5      0.00           -    0.30         27.9k    1528.8   1.10    -134.3
+1269336  Shadowstrike                              0.00       0.38   0.21        69.5k       28.6   1565.8      0.00        0.42    0.25         70.3k    1309.7   0.84     256.1
+462247   Eviscerate (Coup de Grace)                0.00          -   0.19        33.6k       55.6   1461.5      0.00           -    0.20         20.8k    1050.8   0.72     410.7
+462244   Eviscerate (Coup de Grace)                0.00          -   0.17        29.1k       44.4   1264.2      0.00           -    0.20         20.4k    1046.0   0.83     218.1
+1269209  Backstab                                  0.00       0.34   0.08        23.4k       60.0    564.2      0.00        0.40    0.21         21.5k    1091.5   1.93    -527.3
+1286970  Rune of Unleashed Fire                    0.00          -   0.08       5754.1       0.00    620.3      0.00           -    0.18        5490.2     952.3   1.54    -332.0
+1269340  Shuriken Storm                            0.00       0.11   0.09        16.4k       73.1    686.7      0.00        0.29    0.14         14.2k     715.2   1.04     -28.5
+1287663  Rune of Lingering                         0.00          -   0.03        359.6       0.00    241.9      0.00           -    0.07         343.0     345.8   1.43    -103.9
+5938     Shiv                                      0.58       1.00   0.01       6066.3       33.3     58.6      0.59        1.00    0.01        7662.5      75.2   1.28     -16.6
+1269217  Goremaw's Bite (Shadow Clone)                -          -      -            -          -        -      0.00           -    0.01         23.6k      49.8      -     -49.8  ours-only
+114014   Shuriken Toss                                -          -      -            -          -        -      1.49        1.00    0.01        1966.3      48.8      -     -48.8  ours-only
+1269343  Shuriken Toss                                -          -      -            -          -        -      0.00        0.20    0.00        2076.2      10.3      -     -10.3  ours-only
+121471   Shadow Blades                             0.58       0.00   0.00            -          -     0.00      0.55        0.00    0.00             -      0.00      -      0.00
+1224098  Tricks of the Trade                       0.29       0.00   0.00            -          -     0.00      1.69        0.00    0.00             -      0.00      -      0.00
+1231411  Recuperate                                   -          -      -            -          -        -      0.02        0.00    0.00             -      0.00      -      0.00  ours-only (cast)
+1233904  Sheltered                                 0.48       0.00   0.00            -          -     0.00         -           -       -             -         -      -      0.00  MISSING (cast)
+1236616  Light's Potential                         0.19       0.00   0.00            -          -     0.00         -           -       -             -         -      -      0.00  MISSING (cast)
+1239001  Gather Berries                            0.10       0.00   0.00            -          -     0.00         -           -       -             -         -      -      0.00  MISSING (cast)
+1252825  Harsh Winds                               0.19       0.00   0.00            -          -     0.00         -           -       -             -         -      -      0.00  MISSING (cast)
+1266193  Snowdrift                                 0.10       0.00   0.00            -          -     0.00         -           -       -             -         -      -      0.00  MISSING (cast)
+1295247  Concentrated Silvermoon Health Potion     0.10       0.00   0.00            -          -     0.00         -           -       -             -         -      -      0.00  MISSING (cast)
+1297761  Voracious Heart of Ula'tek                0.58       0.00   0.00            -          -     0.00         -           -       -             -         -      -      0.00  MISSING (cast)
+1766     Kick                                      1.06       0.00   0.00            -          -     0.00      0.99        0.00    0.00             -      0.00      -      0.00
+1784     Stealth                                   0.68       0.00   0.00            -          -     0.00         -           -       -             -         -      -      0.00  MISSING (cast)
+185311   Crimson Vial                              0.48       0.00   0.00            -          -     0.00      0.85        0.00    0.00             -      0.00      -      0.00
+185313   Shadow Dance                              3.09       0.00   0.00            -          -     0.00      2.89        0.00    0.00             -      0.00      -      0.00
+1856     Vanish                                    0.10       0.00   0.00            -          -     0.00      0.16        0.00    0.00             -      0.00      -      0.00
+1966     Feint                                     2.12       0.00   0.00            -          -     0.00      2.92        0.00    0.00             -      0.00      -      0.00
+20594    Stoneform                                    -          -      -            -          -        -      0.33        0.00    0.00             -      0.00      -      0.00  ours-only (cast)
+2094     Blind                                     0.10       0.00   0.00            -          -     0.00      0.12        0.00    0.00             -      0.00      -      0.00
+212743   Shuriken Storm                            11.1       0.00   0.00            -          -     0.00         -           -       -             -         -      -      0.00  MISSING (cast)
+280719   Secret Technique                          2.41       0.00   0.00            -          -     0.00      2.76        0.00    0.00             -      0.00      -      0.00
+2983     Sprint                                    0.68       0.00   0.00            -          -     0.00         -           -       -             -         -      -      0.00  MISSING (cast)
+31224    Cloak of Shadows                          0.19       0.00   0.00            -          -     0.00      0.34        0.00    0.00             -      0.00      -      0.00
+315496   Slice and Dice                               -          -      -            -          -        -      0.28        0.00    0.00             -      0.00      -      0.00  ours-only (cast)
+36554    Shadowstep                                0.68       0.00   0.00            -          -     0.00      0.37        0.00    0.00             -      0.00      -      0.00
+408      Kidney Shot                               0.10       0.00   0.00            -          -     0.00      0.12        0.00    0.00             -      0.00      -      0.00
+426591   Goremaw's Bite                            1.06       0.00   0.00            -          -     0.00      1.18        0.00    0.00             -      0.00      -      0.00
+441776   Coup de Grace                             2.61       0.00   0.00            -          -     0.00      3.17        0.00    0.00             -      0.00      -      0.00
+5277     Evasion                                   0.19       0.00   0.00            -          -     0.00      0.40        0.00    0.00             -      0.00      -      0.00
+6770     Sap                                       0.29       0.00   0.00            -          -     0.00         -           -       -             -         -      -      0.00  MISSING (cast)
+

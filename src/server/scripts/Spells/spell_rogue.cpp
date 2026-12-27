@@ -2515,8 +2515,10 @@ namespace RogueSubtlety
             CastRepeat(caster, target, NimbleFlurry, base * fazedFactor(target));
     }
 
-    // Every damaging Subtlety ability hit; comboPoints is 0 for one that is no finisher's.
-    static void HandleHit(Unit* caster, Unit* victim, SpellInfo const* spellInfo, uint32 damage, int32 comboPoints)
+    static void EchoGoremawsBite(Unit* caster, float damage, bool firstHit);
+
+    // Every damaging Subtlety ability hit; comboPoints is 0 for one that is no finisher's, firstHit marks the first one of its strike.
+    static void HandleHit(Unit* caster, Unit* victim, SpellInfo const* spellInfo, uint32 damage, int32 comboPoints, bool firstHit = false)
     {
         if (!damage || victim == caster || !caster->HasAura(SubtletyRogue))
             return;
@@ -2526,11 +2528,11 @@ namespace RogueSubtlety
             if (float const effectiveness = LingeringEffectiveness(caster, spellInfo->Id); effectiveness > 0.0f && victim->IsAlive())
                 CastRepeat(caster, victim, LingeringShadowStrike, damage * lingering->GetStackAmount() / 100.0f * effectiveness * ShadowRepeatFactor(caster, spellInfo));
 
-        // Goremaw's Bite: EFFECT_0 percent of a finisher's damage again as Shadow, split over the enemies with its bleed.
+        // Goremaw's Bite: EFFECT_0 percent of a finisher's damage again as Shadow.
         if (comboPoints > 0)
             if (float const pct = AuraPct(caster, GoremawsBiteBuff, EFFECT_0); pct > 0.0f)
-                CastRepeat(caster, caster, GoremawsBiteEcho, DamageBeforeArmor(caster, victim, spellInfo, spellInfo->GetSchoolMask(), BASE_ATTACK, float(damage))
-                    * pct / 100.0f * ShadowRepeatFactor(caster, spellInfo));
+                EchoGoremawsBite(caster, DamageBeforeArmor(caster, victim, spellInfo, spellInfo->GetSchoolMask(), BASE_ATTACK, float(damage))
+                    * pct / 100.0f * ShadowRepeatFactor(caster, spellInfo), firstHit);
     }
 
     // Shadowed Finishers 382511: with Find Weakness up a finisher strikes again as Shadow.
@@ -3504,9 +3506,10 @@ class spell_rog_subtlety_finisher : public SpellScript
         Unit* target = GetHitUnit();
         if (!target || (target == caster && GetSpellInfo()->Id != SPELL_ROGUE_SLICE_AND_DICE))
             return;
-        if (!_target)
+        bool const firstHit = !_target;
+        if (firstHit)
             _target = target;
-        HandleHit(caster, target, GetSpellInfo(), std::max(GetHitDamage(), 0), _comboPoints);
+        HandleHit(caster, target, GetSpellInfo(), std::max(GetHitDamage(), 0), _comboPoints, firstHit);
     }
 
     void HandleAfterCast()
@@ -3587,7 +3590,8 @@ class spell_rog_subtlety_strike : public SpellScript
         if (_strike.ComboPoints > 0)
             pctMod *= FinisherFactor(caster, spellId, _strike.ComboPoints);
         if (IsClone(spellId))
-            pctMod *= sSpellMgr->AssertSpellInfo(AncientArtsClones, DIFFICULTY_NONE)->GetEffect(EFFECT_1).CalcValue(caster) / 100.0f;
+            pctMod *= sSpellMgr->AssertSpellInfo(AncientArtsClones, DIFFICULTY_NONE)->GetEffect(EFFECT_1).CalcValue(caster) / 100.0f
+                * (_strike.RepeatsCoupDeGrace ? SubtletyRules::CoupDeGraceCloneFactor : 1.0f);
         else if (IsShadowedFinisher(spellId))
             pctMod *= AuraPct(caster, ShadowedFinishers, EFFECT_0) / 100.0f;
         if (spellId == CloneShurikenStorm && HasStealthStance(caster))
@@ -3612,7 +3616,7 @@ class spell_rog_subtlety_strike : public SpellScript
         uint32 const damage = uint32(std::max(GetHitDamage(), 0));
         bool const secretTechnique = spellId == SecretTechniqueStrike || spellId == SecretTechniqueClone || spellId == CloneSecretTechnique;
         std::size_t const coupDeGrace = std::ranges::find(CoupDeGraceStrikes, spellId) - CoupDeGraceStrikes.begin();
-        HandleHit(caster, target, GetSpellInfo(), damage, _strike.ComboPoints);
+        HandleHit(caster, target, GetSpellInfo(), damage, _strike.ComboPoints, !_done);
         if (damage && (spellId == RogueTrickster::UnseenBladeDamage || coupDeGrace < CoupDeGraceStrikes.size() || _strike.RepeatsCoupDeGrace
             || std::ranges::find(CoupDeGraceBonus, spellId) != CoupDeGraceBonus.end()))
             SpreadNimbleFlurry(caster, target, GetSpellInfo(), GetSpellInfo()->GetSchoolMask(), BASE_ATTACK, damage);
@@ -3668,6 +3672,44 @@ class spell_rog_grappling_hook : public SpellScript
         OnEffectHit += SpellEffectFn(spell_rog_grappling_hook::HandleHook, EFFECT_0, SPELL_EFFECT_DUMMY);
     }
 };
+
+// 426593 - Goremaw's Bite
+class spell_rog_goremaws_bite_bleed : public AuraScript
+{
+    void CalcCritChance(AuraEffect const* /*aurEff*/, Unit const* /*victim*/, float& critChance)
+    {
+        critChance = SubtletyRules::GoremawsBiteTickCritPct;
+    }
+
+    void Register() override
+    {
+        DoEffectCalcCritChance += AuraEffectCalcCritChanceFn(spell_rog_goremaws_bite_bleed::CalcCritChance, EFFECT_ALL, SPELL_AURA_PERIODIC_DAMAGE);
+    }
+};
+
+// 1309274 - Goremaw's Bite: the echo gathers what the finishers' hits add, and goes out whole at the first hit of each strike. What the
+// other hits of the last strike added ends with the buff.
+class spell_rog_goremaws_bite_pool : public AuraScript
+{
+public:
+    float Add(float damage, bool release)
+    {
+        _pool += damage;
+        return release ? std::exchange(_pool, 0.0f) : 0.0f;
+    }
+
+private:
+    void Register() override { }
+
+    float _pool = 0.0f;
+};
+
+void RogueSubtlety::EchoGoremawsBite(Unit* caster, float damage, bool firstHit)
+{
+    if (Aura* buff = caster->GetAura(GoremawsBiteBuff))
+        if (spell_rog_goremaws_bite_pool* pool = buff->GetScript<spell_rog_goremaws_bite_pool>())
+            CastRepeat(caster, caster, GoremawsBiteEcho, pool->Add(damage, firstHit));
+}
 
 // 1309309 - Goremaw's Bite: split evenly over the enemies that carry the rogue's bleed.
 class spell_rog_goremaws_bite_echo : public SpellScript
@@ -4054,6 +4096,8 @@ void AddSC_rogue_spell_scripts()
     RegisterSpellScript(spell_rog_subtlety_generator);
     RegisterSpellScript(spell_rog_subtlety_finisher);
     RegisterSpellScript(spell_rog_subtlety_strike);
+    RegisterSpellScript(spell_rog_goremaws_bite_bleed);
+    RegisterSpellScript(spell_rog_goremaws_bite_pool);
     RegisterSpellScript(spell_rog_goremaws_bite_echo);
     RegisterSpellScript(spell_rog_nimble_flurry_copy);
     RegisterSpellScript(spell_rog_nimble_flurry);

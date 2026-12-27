@@ -64,6 +64,14 @@ namespace SubtletyRules
         return share;
     }
 
+    /// The chance of a tick of Goremaw's Bite 426593 to be critical, far below the rogue's own. No source names it: the value is fitted to
+    /// logged keys.
+    constexpr float GoremawsBiteTickCritPct = 11.5f;
+
+    /// What a Shadow Clone's Eviscerate deals more per combo point when it repeats Coup de Grace. No source names it: the value is
+    /// fitted to logged keys, in which the ratio is the same at every combo point count and with a supercharged one.
+    constexpr float CoupDeGraceCloneFactor = 1.3f;
+
     /// Lingering Shadow 385960: the stacks left after a number of its one second ticks.
     inline int32 LingeringStacks(uint32 ticks, int32 maxStacks, uint32 seconds)
     {

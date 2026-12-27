@@ -95,6 +95,9 @@ namespace
     // The two Holy Armaments share one button: Holy Bulwark and Sacred Weapon take turns on it.
     constexpr uint32 SPELL_HOLY_ARMAMENTS = 432459;
     constexpr uint32 AURA_SACRED_WEAPON_NEXT = 432478;
+    constexpr uint32 AURA_SHADOW_BLADES = 121471;
+    constexpr uint32 AURA_GOREMAWS_BITE = 1309274;
+    constexpr uint32 AURA_SHADOW_DANCE = 185313;
 
     std::shared_mutex PlansLock;
     using PlanMap = std::map<std::pair<uint32, uint32>, std::shared_ptr<BotBurstPlan::Plan const>>;     // (map, route id) -> its plan
@@ -1297,12 +1300,16 @@ std::optional<bool> BotBurstOrders::Holds(Player const* bot, Action what, uint32
     if (!controller)
         return std::nullopt;
     bool named = false;
-    bool const kept = KeptMs(*controller, bot, Kind::Burst, what, spell, named).has_value();
+    std::optional<uint32> const keptMs = KeptMs(*controller, bot, Kind::Burst, what, spell, named);
+    bool const kept = keptMs.has_value();
     if (!named)
         return std::nullopt;
     // What keeps a member alive is not kept: Holy Bulwark while the button of both armaments gives it, a healer's trinket.
     if ((what == Action::Spell && spell == SPELL_HOLY_ARMAMENTS && !bot->HasAura(AURA_SACRED_WEAPON_NEXT))
         || (what == Action::Trinket && sBotRotationMgr->IsPartyHealer(bot)))
+        return false;
+    if (kept && BotBurstPlan::BurstBegun(what, spell, bot->HasAura(AURA_SHADOW_BLADES), bot->HasAura(AURA_GOREMAWS_BITE), bot->HasAura(AURA_SHADOW_DANCE),
+        *keptMs, CONFIG.EarlyMs))
         return false;
     return kept;
 }

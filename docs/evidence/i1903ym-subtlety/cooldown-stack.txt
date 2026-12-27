@@ -1,0 +1,78 @@
+== round1/ymb
+blades 78
+median-ish 1492.8333333333333 0 15 8871.5466666666671 3 340.94594594594594 4 8 2348.171875 14 14 5 -163.30263157894737 2 1
+energy at finishers/builders 53 1029 85.4 481
+energy at finishers/builders 185438 361 95.2 291
+energy at finishers/builders 196819 1015 90.2 557
+energy at finishers/builders 197835 1455 89.5 909
+energy at finishers/builders 280719 382 60.5 21
+energy at finishers/builders 319175 1322 83.6 487
+energy at finishers/builders 441776 439 81.2 107
+gates guard_plan 1966 201
+gates out_of_range 1752 (-> 53) 186
+gates gather_draw 197835 179
+gates out_of_range 196819 160
+gates gather_draw 1752 (-> 53) 158
+gates gather_draw 319175 96
+gates out_of_range 185438 94
+gates gather_draw 196819 75
+gates gather_draw 114014 62
+gates hazard_escape 1752 (-> 53) 59
+gates burst_plan 280719 53
+gates out_of_range 196819 (-> 441776) 53
+gates burst_cost 196819 51
+gates hazard_escape 197835 51
+gates threat 197835 48
+dance: ms since the cast before, to the cast after 687.6057441253264 289 599.6675 402
+== round1/ym
+blades 79
+median-ish 1489.3164556962026 0 16 9824.0 3 -236.18666666666667 4 4 4163.727272727273 2 25 19 -274.73417721518985 0 0
+energy at finishers/builders 53 1033 82.9 448
+energy at finishers/builders 185438 367 95.5 289
+energy at finishers/builders 196819 995 89.5 539
+energy at finishers/builders 197835 1485 90.4 940
+energy at finishers/builders 280719 389 60.0 21
+energy at finishers/builders 319175 1519 86.4 700
+energy at finishers/builders 441776 474 81.6 130
+gates out_of_range 196819 241
+gates guard_plan 1966 214
+gates out_of_range 1752 (-> 53) 179
+gates gather_draw 197835 173
+gates gather_draw 1752 (-> 53) 145
+gates gather_draw 319175 116
+gates out_of_range 185438 104
+gates burst_cost 196819 101
+gates gather_draw 196819 84
+gates out_of_range 196819 (-> 441776) 64
+gates gather_draw 114014 54
+gates threat 197835 54
+gates gather_draw 185438 53
+gates hazard_escape 1752 (-> 53) 46
+gates burst_cost 319175 44
+gates out_of_range 280719 43
+gates only_tank_opens 197835 42
+dance: ms since the cast before, to the cast after 1144.3134715025906 100 326.89672544080605 402
+== i1903ym
+blades 77
+median-ish 1043.0649350649351 0 11 9816.24 2 -201.79729729729729 3 1 2208.9220779220777 0 14 6 -263.16883116883116 0 0
+energy at finishers/builders 53 1004 81.6 441
+energy at finishers/builders 185438 337 96.5 280
+energy at finishers/builders 196819 933 89.9 500
+energy at finishers/builders 197835 1470 90.8 943
+energy at finishers/builders 280719 383 60.8 20
+energy at finishers/builders 319175 1551 85.9 688
+energy at finishers/builders 441776 471 82.1 142
+gates guard_plan 1966 232
+gates out_of_range 196819 229
+gates out_of_range 1752 (-> 53) 176
+gates gather_draw 197835 172
+gates gather_draw 1752 (-> 53) 150
+gates gather_draw 319175 106
+gates out_of_range 185438 98
+gates gather_draw 196819 88
+gates burst_cost 196819 85
+gates gather_draw 114014 66
+gates out_of_range 196819 (-> 441776) 54
+gates hazard_escape 1752 (-> 53) 46
+gates gather_draw 185438 41
+dance: ms since the cast before, to the cast after 1132.8311345646439 85 351.6820512820513 391

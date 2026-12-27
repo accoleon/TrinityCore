@@ -357,6 +357,26 @@ namespace BotBurstPlan
     /// pressed for it (Goremaw's Bite, Shadow Blades, Shadow Dance). The Technique's clone and refill come only with it.
     constexpr bool WaitsForAncientArts(uint32 spell) { return spell == 280719 || spell == 426591 || spell == 121471 || spell == 185313; }
 
+    /// Whether a Subtlety Rogue's burst has begun, so that a planned press of \a what no longer keeps this step of it: with Shadow Blades or
+    /// Goremaw's Bite up all that follows them, in Shadow Dance the Secret Technique it is cast for. Shadow Blades join a burst that began up to \a dueLimitMs before their own press,
+    /// which is due in \a dueInMs, and wait for a later window.
+    constexpr bool BurstBegun(Action what, uint32 spell, bool shadowBlades, bool goremawsBite, bool shadowDance, uint32 dueInMs, uint32 dueLimitMs)
+    {
+        if (what == Action::Trinket || what == Action::DamagePotion)
+            return shadowBlades;
+        if (what != Action::Spell)
+            return false;
+        if (spell == 280719)
+            return shadowBlades || goremawsBite || shadowDance;
+        if (spell == 121471)
+            return (goremawsBite || shadowDance) && dueInMs <= dueLimitMs;
+        return (spell == 185313 && (shadowBlades || goremawsBite)) || (spell == 426591 && shadowBlades);
+    }
+
+    /// Whether \a spell only opens the seconds of the finishers behind it (Shadow Dance): it waits for their combo points and is not pressed
+    /// during a global cooldown, though it costs neither.
+    constexpr bool OpensFinishers(uint32 spell) { return spell == 185313; }
+
     /// Ancient Arts readies the finisher when an attack that builds combo points leaves this many of the stored ones.
     constexpr int32 ANCIENT_ARTS_STORED = 5;
     /// Whether \a spell readies the finisher itself: Goremaw's Bite builds combo points, and enough stay \a stored once the bar is full

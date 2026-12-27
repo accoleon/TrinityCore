@@ -1639,6 +1639,7 @@ bool BotRotationMgr::RunBurstOrders(Player* bot)
     }
     // Combo points a finisher waits for, and no longer than this: the step's worth is mostly its moment.
     constexpr uint32 POINTS_WAIT_MS = 4000;
+    constexpr uint32 SPELL_EVISCERATE = 196819;
     constexpr uint32 SPELL_ANCIENT_ARTS = 1268939;
     constexpr uint32 SPELL_ANCIENT_ARTS_READY = 1269163;
     constexpr uint32 SPELL_SHADOW_TECHNIQUES = 196911;
@@ -1666,12 +1667,19 @@ bool BotRotationMgr::RunBurstOrders(Player* bot)
             if (!info)
                 continue;
             std::vector<SpellPowerCost> const costs = info->CalcPowerCost(bot, info->GetSchoolMask());
+            bool const opensFinishers = BotBurstPlan::OpensFinishers(press.Spell);
             if (press.LateMs < POINTS_WAIT_MS && bot->GetPower(POWER_COMBO_POINTS) + 1 < bot->GetMaxPower(POWER_COMBO_POINTS)
-                && std::any_of(costs.begin(), costs.end(), [](SpellPowerCost const& cost) { return cost.Power == POWER_COMBO_POINTS; }))
+                && (opensFinishers || std::any_of(costs.begin(), costs.end(), [](SpellPowerCost const& cost) { return cost.Power == POWER_COMBO_POINTS; })))
             {
                 BotBurstOrders::NoteHeld(bot, press.Id, "combo_points");
                 continue;
             }
+            if (opensFinishers)
+                if (SpellInfo const* const finisher = sSpellMgr->GetSpellInfo(SPELL_EVISCERATE, DIFFICULTY_NONE); finisher && BotAI::GlobalCooldownBars(bot, finisher))
+                {
+                    BotBurstOrders::NoteHeld(bot, press.Id, "gcd");
+                    continue;
+                }
             // The builders of the rotation ready the finisher in the meantime.
             if (BotBurstPlan::WaitsForAncientArts(press.Spell) && bot->HasAura(SPELL_ANCIENT_ARTS) && !bot->HasAura(SPELL_ANCIENT_ARTS_READY))
             {

@@ -1,0 +1,796 @@
+log VqtQ1w4mBkYLD68A#29: second 0 is the start of the key's timer, fight second 8.7 (the fight's 1481.7 s less the clear time's 1518.0 s without 45 s for deaths)
+== Damage by place, spec and ability, reference against ours
+source: logs: 22980036; ours: 14 keys (ac, ai, al, ab, ag, af, aa, ae, ad, ak, am, ah, an, aj)
+source: per place a window from its first blow, equal on both sides: 100 s, cut at the end of the shorter side (its next place, a wipe of ours there, or the end of the key); every log is paired with every key that reached the place and holds the spec, and a row is the mean over the pairs
+source: damage = amount + absorbed on creatures, pets on their owner; a hit = one damage event; white hits are Melee; abilities of one name merge; missing = reference - ours; creature's spell = damage a member deals with a spell the creatures use on the party
+
+-- Damage by place and spec
+place               spec               reference  ours    ratio  window s (shortest-longest)  keys  logs
+start               DeathKnight-Blood       0.00   40.6k      -  15 (16)                        14     1
+first gather        DeathKnight-Blood     41.01M  51.43M   1.25  90 (81-97)                     14     1
+first gather        Paladin-Holy          14.80M  18.94M   1.28  90 (81-97)                     14     1
+first gather        Rogue-Subtlety       104.35M  86.30M   0.83  90 (81-97)                     14     1
+first gather        Shaman-Elemental      79.54M  88.79M   1.12  90 (81-97)                     14     1
+first gather        Warrior-Arms          74.11M  67.15M   0.91  90 (81-97)                     14     1
+second gather       DeathKnight-Blood     27.41M  31.85M   1.16  86 (86)                        14     1
+second gather       Paladin-Holy           6.24M   8.41M   1.35  86 (86)                        14     1
+second gather       Rogue-Subtlety        67.62M  59.01M   0.87  86 (86)                        14     1
+second gather       Shaman-Elemental      50.54M  46.32M   0.92  86 (86)                        14     1
+second gather       Warrior-Arms          42.47M  45.71M   1.08  86 (86)                        14     1
+third gather        DeathKnight-Blood      4.06M   6.90M   1.70  38 (32-40)                     14     1
+third gather        Paladin-Holy          408.1k   2.24M   5.49  38 (32-40)                     14     1
+third gather        Rogue-Subtlety         1.25M   3.86M   3.10  38 (32-40)                     14     1
+third gather        Shaman-Elemental       4.82M   6.37M   1.32  38 (32-40)                     14     1
+third gather        Warrior-Arms           3.18M   4.72M   1.49  38 (32-40)                     14     1
+The Hoardmonger     DeathKnight-Blood     25.55M  20.25M   0.79  100 (100)                      14     1
+The Hoardmonger     Paladin-Holy           4.84M   5.89M   1.22  100 (100)                      14     1
+The Hoardmonger     Rogue-Subtlety        51.54M  37.68M   0.73  100 (100)                      14     1
+The Hoardmonger     Shaman-Elemental      36.72M  33.29M   0.91  100 (100)                      14     1
+The Hoardmonger     Warrior-Arms          29.89M  26.67M   0.89  100 (100)                      14     1
+walk to the valley  DeathKnight-Blood      19.1k   12.4k   0.65  19 (14-21)                     14     1
+walk to the valley  Rogue-Subtlety          0.00  7676.8      -  19 (14-21)                     14     1
+walk to the valley  Shaman-Elemental        0.00  1016.1      -  19 (14-21)                     14     1
+walk to the valley  Warrior-Arms            0.00   36.5k      -  19 (14-21)                     14     1
+valley              DeathKnight-Blood     33.99M  37.26M   1.10  89 (4-100)                     14     1
+valley              Paladin-Holy          11.22M  12.86M   1.15  89 (4-100)                     14     1
+valley              Rogue-Subtlety        86.42M  77.64M   0.90  89 (4-100)                     14     1
+valley              Shaman-Elemental      67.03M  77.24M   1.15  89 (4-100)                     14     1
+valley              Warrior-Arms          57.25M  50.75M   0.89  89 (4-100)                     14     1
+snow field          DeathKnight-Blood     26.36M  26.57M   1.01  65 (34-100)                    11     1
+snow field          Paladin-Holy          10.32M  11.46M   1.11  65 (34-100)                    11     1
+snow field          Rogue-Subtlety        50.05M  40.21M   0.80  65 (34-100)                    11     1
+snow field          Shaman-Elemental      35.87M  37.12M   1.03  65 (34-100)                    11     1
+snow field          Warrior-Arms          43.34M  32.78M   0.76  65 (34-100)                    11     1
+
+-- The largest damage missing, all places
+place            spec               ability                            reference  ours    missing  ref share  ours share  ref hits  ours hits  ref a hit  ours a hit
+snow field       Warrior-Arms       Bladestorm                             8.82M   3.79M    5.03M  20 %       12 %           304.6      175.4      29.0k       21.6k
+second gather    Shaman-Elemental   Chain Lightning                       13.74M   8.76M    4.97M  27 %       19 %           398.0      277.4      34.5k       31.6k
+The Hoardmonger  Rogue-Subtlety     Nimble Flurry                          8.54M   4.47M    4.07M  17 %       12 %           556.0      484.4      15.4k      9229.5
+first gather     Rogue-Subtlety     Black Powder                          15.87M  12.07M    3.80M  15 %       14 %           320.0      279.8      49.6k       43.1k
+valley           Warrior-Arms       Bladestorm                            13.43M  10.30M    3.12M  23 %       20 %           388.3      361.6      34.6k       28.5k
+The Hoardmonger  Shaman-Elemental   Elemental Blast                        6.06M   3.12M    2.94M  16 %       9 %             26.0       20.9     232.9k      149.5k
+first gather     Rogue-Subtlety     Nimble Flurry                         15.58M  12.81M    2.76M  15 %       15 %          1454.1     1617.3      10.7k      7922.2
+The Hoardmonger  Shaman-Elemental   Lava Burst                             8.58M   6.00M    2.58M  23 %       18 %           145.0      116.8      59.2k       51.4k
+The Hoardmonger  DeathKnight-Blood  Death Strike                           8.23M   5.70M    2.53M  32 %       28 %           126.0      100.9      65.3k       56.5k
+The Hoardmonger  Warrior-Arms       Bladestorm                             4.86M   2.38M    2.49M  16 %       9 %            118.0       64.9      41.2k       36.6k
+valley           Shaman-Elemental   Chain Lightning                       14.19M  11.76M    2.43M  21 %       15 %           432.6      345.3      32.8k       34.1k
+first gather     Rogue-Subtlety     Lingering Shadow                       7.19M   4.89M    2.30M  7 %        6 %            862.9      641.6     8332.1      7615.1
+first gather     Warrior-Arms       Execute                                5.95M   3.82M    2.13M  8 %        6 %             40.3       28.9     147.8k      132.4k
+snow field       Rogue-Subtlety     Nimble Flurry                          8.89M   6.82M    2.07M  18 %       17 %          1017.5     1112.7     8736.6      6127.6
+The Hoardmonger  Rogue-Subtlety     Secret Technique                       6.08M   4.08M    2.00M  12 %       11 %            54.0       44.4     112.6k       92.0k
+second gather    Rogue-Subtlety     Nimble Flurry                         11.39M   9.40M    1.99M  17 %       16 %           954.0     1283.4      11.9k      7325.1
+valley           DeathKnight-Blood  Death Strike                           7.95M   5.98M    1.97M  23 %       16 %           130.5      110.1      60.9k       54.3k
+first gather     Rogue-Subtlety     Black Powder (Shadowed Finishers)      7.05M   5.08M    1.97M  7 %        6 %            320.0      275.5      22.0k       18.4k
+The Hoardmonger  Shaman-Elemental   Stormfury                              3.21M   1.35M    1.85M  9 %        4 %             42.0       24.1      76.4k       56.3k
+valley           Warrior-Arms       Mortal Strike                          3.58M   1.79M    1.79M  6 %        4 %             28.2       19.1     127.0k       93.9k
+The Hoardmonger  Rogue-Subtlety     Secret Technique (Ancient Arts)        4.57M   2.81M    1.76M  9 %        7 %             18.0       12.2     254.0k      230.4k
+snow field       Rogue-Subtlety     Black Powder                           8.00M   6.28M    1.72M  16 %       16 %           228.7      202.8      35.0k       31.0k
+first gather     Rogue-Subtlety     Secret Technique (Ancient Arts)       10.40M   8.75M    1.65M  10 %       10 %            45.0       49.1     231.1k      178.1k
+first gather     Warrior-Arms       Cleave                                 9.07M   7.46M    1.61M  12 %       11 %           195.6      189.0      46.4k       39.5k
+second gather    Rogue-Subtlety     Shadow Blades                          5.33M   3.77M    1.56M  8 %        6 %            443.0      330.1      12.0k       11.4k
+valley           Rogue-Subtlety     Lingering Shadow                       6.05M   4.50M    1.55M  7 %        6 %            708.1      654.8     8547.8      6875.0
+valley           Rogue-Subtlety     Black Powder                          13.67M  12.13M    1.54M  16 %       16 %           298.5      284.9      45.8k       42.6k
+valley           Rogue-Subtlety     Goremaw's Bite (Echo)                  6.05M   4.56M    1.49M  7 %        6 %             77.4      101.8      78.2k       44.8k
+The Hoardmonger  DeathKnight-Blood  Vampiric Strike                        3.87M   2.43M    1.43M  15 %       12 %           174.0      116.0      22.2k       21.0k
+second gather    Shaman-Elemental   Stormfury                              3.37M   1.94M    1.43M  7 %        4 %             73.0       48.5      46.1k       40.0k
+
+-- start: abilities by the damage missing
+spec               ability                    reference  ours    missing  ref share  ours share  ref hits  ours hits  ref a hit  ours a hit
+DeathKnight-Blood  Death's Caress                  0.00  2329.6  -2329.6          -  6 %             0.00       1.00          -      2329.6
+DeathKnight-Blood  Rune of Void-Touched Orbs       0.00   38.2k   -38.2k          -  94 %            0.00       4.64          -      8235.0
+
+-- first gather: abilities by the damage missing
+spec               ability                             reference  ours    missing  ref share  ours share  ref hits  ours hits  ref a hit  ours a hit
+Rogue-Subtlety     Black Powder                           15.87M  12.07M    3.80M  15 %       14 %           320.0      279.8      49.6k       43.1k
+Rogue-Subtlety     Nimble Flurry                          15.58M  12.81M    2.76M  15 %       15 %          1454.1     1617.3      10.7k      7922.2
+Rogue-Subtlety     Lingering Shadow                        7.19M   4.89M    2.30M  7 %        6 %            862.9      641.6     8332.1      7615.1
+Warrior-Arms       Execute                                 5.95M   3.82M    2.13M  8 %        6 %             40.3       28.9     147.8k      132.4k
+Rogue-Subtlety     Black Powder (Shadowed Finishers)       7.05M   5.08M    1.97M  7 %        6 %            320.0      275.5      22.0k       18.4k
+Rogue-Subtlety     Secret Technique (Ancient Arts)        10.40M   8.75M    1.65M  10 %       10 %            45.0       49.1     231.1k      178.1k
+Warrior-Arms       Cleave                                  9.07M   7.46M    1.61M  12 %       11 %           195.6      189.0      46.4k       39.5k
+Rogue-Subtlety     Shadow Blades                           7.02M   5.84M    1.17M  7 %        7 %            612.0      480.9      11.5k       12.1k
+Rogue-Subtlety     Secret Technique                       13.63M  12.61M    1.02M  13 %       15 %           133.0      158.8     102.5k       79.4k
+Warrior-Arms       Heroic Strike                           3.64M   2.68M   960.7k  5 %        4 %             19.0       13.3     191.5k      201.6k
+Warrior-Arms       Mortal Strike                           3.42M   2.46M   954.7k  5 %        4 %             28.6       22.7     119.5k      108.3k
+Warrior-Arms       Bladestorm                             13.64M  12.80M   836.1k  18 %       19 %           435.0      416.0      31.3k       30.8k
+Rogue-Subtlety     Shuriken Storm                          6.15M   5.39M   762.5k  6 %        6 %            229.7      260.1      26.8k       20.7k
+Rogue-Subtlety     Black Powder (Ancient Arts)             5.55M   4.81M   733.0k  5 %        6 %            137.0      120.6      40.5k       39.9k
+Shaman-Elemental   Stormfury                               4.38M   3.66M   722.8k  6 %        4 %            120.0       97.1      36.5k       37.7k
+Rogue-Subtlety     Eviscerate (Coup de Grace)              2.00M   1.37M   633.3k  2 %        2 %             24.0       27.7      83.4k       49.4k
+Rogue-Subtlety     Lashe Macabre                           1.85M   1.25M   608.8k  2 %        1 %             22.0       22.1      84.3k       56.3k
+DeathKnight-Blood  Death Strike                            8.68M   8.10M   572.9k  21 %       16 %           135.1      133.5      64.2k       60.7k
+Rogue-Subtlety     Eviscerate (Ancient Arts)               1.22M  655.7k   560.2k  1 %        1 %             5.00       3.93     243.2k      166.9k
+DeathKnight-Blood  Melee                                   1.75M   1.28M   464.7k  4 %        2 %            198.7      185.9     8793.6      6901.5
+Rogue-Subtlety     Goremaw's Bite (Echo)                   5.68M   5.26M   424.6k  5 %        6 %             69.4       97.2      81.9k       54.1k
+Warrior-Arms       Slayer's Strike                         2.56M   2.17M   396.2k  3 %        3 %             25.5       23.9     100.6k       90.6k
+Warrior-Arms       Void Eruption                           1.06M  697.0k   358.8k  1 %        1 %            130.0      104.1     8121.0      6696.9
+Shaman-Elemental   Meteor                                  1.14M  788.6k   352.9k  1 %        1 %             8.00       7.43     142.7k      106.2k
+Warrior-Arms       Deep Wounds                             1.70M   1.37M   328.0k  2 %        2 %            213.4      210.2     7969.9      6531.6
+Warrior-Arms       Rend                                    2.97M   2.65M   314.9k  4 %        4 %            428.3      435.6     6925.7      6085.8
+Warrior-Arms       Dreadnaught                             5.84M   5.56M   271.6k  8 %        8 %            191.6      197.9      30.5k       28.1k
+DeathKnight-Blood  Perfected Guillotine                    1.13M  889.0k   241.2k  3 %        2 %             15.0       15.6      75.3k       56.8k
+Shaman-Elemental   Fire Blast                             914.9k  684.4k   230.5k  1 %        1 %             11.0       8.93      83.2k       76.7k
+Shaman-Elemental   Lava Burst Overload                     2.58M   2.40M   181.8k  3 %        3 %             60.6       69.5      42.6k       34.5k
+Warrior-Arms       Venomfang Burst                         1.24M   1.08M   155.3k  2 %        2 %            252.9      244.8     4892.2      4419.1
+Paladin-Holy       Divine Guidance                        631.9k  496.4k   135.4k  4 %        3 %            100.4      125.9     6291.6      3944.4
+Paladin-Holy       Judgment                               429.3k  314.0k   115.4k  3 %        2 %             8.71       6.79      49.3k       46.3k
+Paladin-Holy       Consecration                            2.19M   2.07M   111.2k  15 %       11 %          2092.1     2107.1     1044.7       984.5
+Paladin-Holy       Acidbrood Scourge                      534.6k  430.8k   103.8k  4 %        2 %             75.1       80.0     7114.3      5384.5
+Rogue-Subtlety     Eviscerate                             241.8k  148.6k    93.1k  0 %        0 %             3.36       2.29      72.0k       65.0k
+Paladin-Holy       Lesser Weapon                          437.9k  365.7k    72.2k  3 %        2 %             24.1       20.0      18.1k       18.3k
+DeathKnight-Blood  Blood Draw                             145.9k   97.8k    48.1k  0 %        0 %             14.0       8.79      10.4k       11.1k
+Rogue-Subtlety     Instant Poison                         332.0k  293.4k    38.5k  0 %        0 %            320.6      342.0     1035.3       858.0
+Shaman-Elemental   Flame Shock                             2.45M   2.41M    38.1k  3 %        3 %            369.0      397.9     6640.4      6062.0
+Rogue-Subtlety     Eviscerate (Shadowed Finishers)         89.8k   52.0k    37.9k  0 %        0 %             3.36       2.21      26.8k       23.5k
+Warrior-Arms       Rune of Unleashed Fire                 114.3k   79.5k    34.7k  0 %        0 %             19.9       14.9     5733.5      5352.5
+Rogue-Subtlety     Unseen Blade                            1.00M  969.0k    31.4k  1 %        1 %             19.0       21.2      52.7k       45.7k
+Shaman-Elemental   Immolate                               123.5k   96.5k    27.0k  0 %        0 %             14.0       10.3     8821.9      9381.2
+DeathKnight-Blood  Rune of Lingering                       55.6k   37.3k    18.2k  0 %        0 %             76.3       53.1      728.4       703.5
+Warrior-Arms       Colossus Smash                         602.5k  585.7k    16.8k  1 %        1 %             24.0       30.0      25.1k       19.5k
+Warrior-Arms       Rune of Lingering                       48.5k   33.0k    15.5k  0 %        0 %            135.4       96.1      358.3       343.3
+DeathKnight-Blood  Devour Morsel                          139.0k  128.4k    10.6k  0 %        0 %             15.0       14.9     9266.3      8639.3
+Rogue-Subtlety     Shadowstrike                           101.8k   91.9k   9900.7  0 %        0 %             2.00       1.71      50.9k       53.6k
+Shaman-Elemental   Melee                                   10.5k  2018.7   8462.4  0 %        0 %             10.9       3.00      959.1       672.9
+Rogue-Subtlety     Shiv                                    14.8k   12.8k   1982.9  0 %        0 %             1.00       1.79      14.8k      7183.7
+Shaman-Elemental   Rune of Unleashed Fire                  82.6k   81.6k   1052.5  0 %        0 %             14.4       14.9     5754.6      5490.1
+DeathKnight-Blood  Gnaw                                     21.0    0.00     21.0  0 %        0 %             1.00       0.00       21.0           -
+DeathKnight-Blood  Gorefiend's Grasp                        0.00    0.00     0.00  0 %        0 %             2.00       0.00       0.00           -
+DeathKnight-Blood  Tightening Grasp                         0.00    0.00     0.00  0 %        0 %             1.00       0.00       0.00           -
+Shaman-Elemental   Flametongue Attack                       0.00   121.4   -121.4  0 %        0 %             0.00       0.71          -       170.0
+Shaman-Elemental   Rune of Lingering                       32.3k   32.5k   -186.1  0 %        0 %             89.7       94.6      359.8       343.0
+Warrior-Arms       Impending Victory                        0.00   241.1   -241.1  0 %        0 %             0.00       0.07          -      3375.0
+Warrior-Arms       Storm Bolt                               0.00   535.6   -535.6  0 %        0 %             0.00       0.14          -      3749.0
+Warrior-Arms       Rune of Void-Touched Orbs                0.00  1058.9  -1058.9  0 %        0 %             0.00       0.07          -       14.8k
+Rogue-Subtlety     Goremaw's Bite (Shadow Clone)            0.00  1254.6  -1254.6  0 %        0 %             0.00       0.07          -       17.6k
+Rogue-Subtlety     Shuriken Toss                            0.00  1432.3  -1432.3  0 %        0 %             0.00       0.64          -      2228.0
+DeathKnight-Blood  Claw                                    40.9k   42.9k  -2023.4  0 %        0 %             28.0       32.0     1460.3      1341.0
+Shaman-Elemental   Lightning Shield                       1367.0  3741.3  -2374.3  0 %        0 %             1.00       1.14     1367.0      3273.6
+Warrior-Arms       Charge                                 2878.0  6477.6  -3599.6  0 %        0 %             2.00       3.79     1439.0      1711.1
+Warrior-Arms       Venomfang                              217.8k  221.5k  -3760.9  0 %        0 %            100.7      113.4     2162.4      1953.1
+Rogue-Subtlety     Breath of Corruption                   128.8k  133.6k  -4857.8  0 %        0 %             4.00       4.86      32.2k       27.5k
+Paladin-Holy       Rune of Lingering                      6896.2   13.3k  -6407.3  0 %        0 %             19.4       38.8      356.3       343.0
+DeathKnight-Blood  Venomfang                              151.1k  157.5k  -6462.1  0 %        0 %            101.2      136.8     1492.5      1151.6
+Rogue-Subtlety     Rune of Lingering                       22.7k   32.0k  -9318.2  0 %        0 %             62.9       93.2      360.0       343.0
+Paladin-Holy       Rune of Unleashed Fire                  22.8k   32.5k  -9702.0  0 %        0 %             4.00       5.93     5712.0      5490.4
+DeathKnight-Blood  Death's Caress                         6706.0   16.7k  -9970.2  0 %        0 %             2.00       5.86     3353.0      2847.2
+DeathKnight-Blood  Marrowrend                              89.8k  101.0k   -11.1k  0 %        0 %             9.00       7.64     9980.4       13.2k
+Warrior-Arms       Overpower                               2.53M   2.54M   -11.2k  3 %        4 %             21.1       21.7     119.5k      116.9k
+Warrior-Arms       Heroic Leap                              0.00   13.4k   -13.4k  0 %        0 %             0.00       6.64          -      2021.4
+Warrior-Arms       Shockwave                                0.00   15.0k   -15.0k  0 %        0 %             0.00       8.14          -      1843.0
+Rogue-Subtlety     Rune of Unleashed Fire                  63.4k   79.9k   -16.5k  0 %        0 %             11.0       14.6     5759.6      5483.2
+Warrior-Arms       Perfected Guillotine                    1.66M   1.68M   -18.3k  2 %        3 %             14.0       14.4     118.7k      116.5k
+Shaman-Elemental   Call Lightning                          52.6k   72.1k   -19.5k  0 %        0 %             2.00       2.00      26.3k       36.0k
+DeathKnight-Blood  Rune of Void-Touched Orbs               35.9k   56.8k   -21.0k  0 %        0 %             12.6       6.71     2852.3      8462.9
+Rogue-Subtlety     Backstab                                93.5k  118.3k   -24.8k  0 %        0 %             5.43       5.21      17.2k       22.7k
+Paladin-Holy       Melee                                   45.2k   75.6k   -30.4k  0 %        0 %             16.4       32.3     2751.6      2342.0
+Shaman-Elemental   Elemental Blast Overload                 0.00   31.3k   -31.3k  0 %        0 %             0.00       0.50          -       62.6k
+Paladin-Holy       Hammer of Wrath                        360.7k  394.6k   -33.8k  2 %        2 %             3.00       3.71     120.2k      106.2k
+Shaman-Elemental   Lightning Bolt Overload                  0.00   37.5k   -37.5k  0 %        0 %             0.00       1.93          -       19.5k
+Paladin-Holy       Holy Shock                             176.6k  215.2k   -38.6k  1 %        1 %             3.50       6.43      50.5k       33.5k
+Shaman-Elemental   Wind Gust                              157.7k  196.9k   -39.2k  0 %        0 %             5.00       6.71      31.5k       29.3k
+Rogue-Subtlety     Devour Morsel                          212.9k  253.4k   -40.5k  0 %        0 %             9.00       11.3      23.7k       22.5k
+Warrior-Arms       Earth Bolt (creature's spell)            0.00   51.3k   -51.3k  0 %        0 %             0.00       0.07          -      718.5k
+Warrior-Arms       Rotten Supplies (creature's spell)       0.00   66.4k   -66.4k  0 %        0 %             0.00       0.29          -      232.3k
+DeathKnight-Blood  Death and Decay                         1.33M   1.40M   -66.9k  3 %        3 %            702.7      721.1     1897.0      1941.4
+Rogue-Subtlety     Void Eruption                          584.6k  673.6k   -89.0k  1 %        1 %             88.0       96.4     6643.1      6990.4
+Shaman-Elemental   Lightning Bolt                          20.7k  117.5k   -96.9k  0 %        0 %             0.93       1.71      22.3k       68.6k
+Rogue-Subtlety     Melee                                  958.6k   1.06M  -103.6k  1 %        1 %            240.2      224.1     3990.6      4740.6
+Warrior-Arms       Melee                                   1.17M   1.31M  -132.7k  2 %        2 %             36.4       46.4      32.3k       28.2k
+Paladin-Holy       Shining Righteousness                  472.5k  626.4k  -153.8k  3 %        3 %             13.4       16.1      35.4k       39.0k
+Warrior-Arms       Concussive Slam                         2.39M   2.54M  -155.7k  3 %        4 %            178.0      190.9      13.4k       13.3k
+DeathKnight-Blood  Venomfang Burst                        558.2k  757.2k  -199.0k  1 %        1 %            205.1      291.9     2721.1      2594.4
+Rogue-Subtlety     Goremaw's Bite                          1.33M   1.60M  -271.0k  1 %        2 %             53.1       50.5      25.0k       31.6k
+Shaman-Elemental   Elemental Blast                        214.2k  546.5k  -332.3k  0 %        1 %             9.00       14.5      23.8k       37.7k
+Warrior-Arms       Reap the Storm                         13.28M  13.65M  -369.2k  18 %       20 %           181.1      198.1      73.3k       68.9k
+Shaman-Elemental   Void Eruption                          383.8k  776.6k  -392.7k  0 %        1 %             63.0      109.8     6092.8      7073.4
+DeathKnight-Blood  Bloody Demise                           1.28M   1.68M  -400.8k  3 %        3 %             24.0       25.9      53.5k       64.9k
+DeathKnight-Blood  Infliction of Sorrow                   637.6k   1.11M  -477.2k  2 %        2 %             46.6       68.4      13.7k       16.3k
+Shaman-Elemental   Chain Lightning Overload                3.48M   4.06M  -574.5k  4 %        5 %            246.0      264.1      14.2k       15.4k
+Warrior-Arms       Slam                                    1.03M   1.61M  -580.7k  1 %        2 %             11.0       20.9      93.5k       76.9k
+DeathKnight-Blood  Corrupted Blood                         1.24M   1.84M  -598.3k  3 %        4 %             41.0       47.5      30.3k       38.8k
+Shaman-Elemental   Voltaic Blaze                           3.16M   3.77M  -604.7k  4 %        4 %             40.6       48.3      77.9k       78.0k
+DeathKnight-Blood  The Blood is Life                       4.48M   5.19M  -711.0k  11 %       10 %            19.0       17.1     235.8k      304.1k
+Paladin-Holy       Sacred Weapon                           2.76M   3.74M  -985.6k  19 %       20 %           248.9      343.1      11.1k       10.9k
+Shaman-Elemental   Lava Burst                              6.93M   8.25M   -1.32M  9 %        9 %            102.1      149.0      67.9k       55.4k
+DeathKnight-Blood  Blood Plague                            4.49M   5.86M   -1.36M  11 %       11 %          1015.6     1411.4     4424.8      4151.1
+DeathKnight-Blood  Vampiric Strike                         3.84M   5.22M   -1.38M  9 %        10 %           204.6      271.7      18.7k       19.2k
+Shaman-Elemental   Earthquake Overload                     9.05M  10.73M   -1.67M  11 %       12 %          1984.3     2349.1     4562.9      4566.6
+Paladin-Holy       Forge's Reckoning                       2.45M   4.16M   -1.71M  17 %       22 %            52.0      108.1      47.1k       38.4k
+Paladin-Holy       Shield of the Righteous                 4.29M   6.00M   -1.71M  29 %       32 %           124.7      168.5      34.4k       35.6k
+DeathKnight-Blood  Heart Strike                            2.53M   4.79M   -2.25M  6 %        9 %             92.1      142.8      27.5k       33.5k
+Shaman-Elemental   Chain Lightning                        12.58M  14.94M   -2.36M  16 %       17 %           344.7      427.0      36.5k       35.0k
+Shaman-Elemental   Earthquake                             31.78M  35.12M   -3.34M  40 %       40 %          1354.6     1448.1      23.5k       24.3k
+DeathKnight-Blood  Blood Boil                              8.39M  12.66M   -4.27M  20 %       25 %           494.0      663.8      17.0k       19.1k
+
+-- second gather: abilities by the damage missing
+spec               ability                             reference  ours    missing  ref share  ours share  ref hits  ours hits  ref a hit  ours a hit
+Shaman-Elemental   Chain Lightning                        13.74M   8.76M    4.97M  27 %       19 %           398.0      277.4      34.5k       31.6k
+Rogue-Subtlety     Nimble Flurry                          11.39M   9.40M    1.99M  17 %       16 %           954.0     1283.4      11.9k      7325.1
+Rogue-Subtlety     Shadow Blades                           5.33M   3.77M    1.56M  8 %        6 %            443.0      330.1      12.0k       11.4k
+Shaman-Elemental   Stormfury                               3.37M   1.94M    1.43M  7 %        4 %             73.0       48.5      46.1k       40.0k
+Rogue-Subtlety     Black Powder                           10.71M   9.53M    1.18M  16 %       16 %           169.0      219.9      63.3k       43.3k
+Rogue-Subtlety     Goremaw's Bite (Echo)                   3.95M   2.85M    1.10M  6 %        5 %             33.0       63.4     119.7k       45.0k
+Rogue-Subtlety     Lingering Shadow                        4.63M   3.56M    1.07M  7 %        6 %            427.0      555.8      10.8k      6409.4
+Rogue-Subtlety     Secret Technique                        7.73M   6.80M   929.3k  11 %       12 %            74.0       90.0     104.4k       75.5k
+Shaman-Elemental   Lava Burst                              6.62M   5.73M   891.6k  13 %       12 %           131.0      114.9      50.6k       49.9k
+Warrior-Arms       Heroic Strike                           3.03M   2.16M   865.8k  7 %        5 %             14.0       12.1     216.4k      178.2k
+DeathKnight-Blood  The Blood is Life                       2.73M   1.96M   764.2k  10 %       6 %             8.00       8.86     340.8k      221.5k
+Warrior-Arms       Mortal Strike                           2.55M   1.90M   652.9k  6 %        4 %             23.0       21.1     110.9k       89.8k
+Rogue-Subtlety     Black Powder (Shadowed Finishers)       4.60M   3.99M   605.3k  7 %        7 %            169.0      215.1      27.2k       18.6k
+DeathKnight-Blood  Corrupted Blood                         1.54M  949.1k   589.9k  6 %        3 %             42.0       26.5      36.6k       35.8k
+Rogue-Subtlety     Eviscerate (Ancient Arts)              946.8k  581.1k   365.7k  1 %        1 %             4.00       4.50     236.7k      129.1k
+Rogue-Subtlety     Eviscerate (Coup de Grace)              1.40M   1.05M   352.4k  2 %        2 %             18.0       26.3      77.7k       39.8k
+Warrior-Arms       Perfected Guillotine                    1.40M   1.06M   346.2k  3 %        2 %             15.0       11.5      93.4k       91.8k
+Shaman-Elemental   Chain Lightning Overload                3.19M   2.90M   295.2k  6 %        6 %            214.0      207.9      14.9k       13.9k
+Rogue-Subtlety     Black Powder (Ancient Arts)             3.91M   3.62M   291.1k  6 %        6 %             71.0       90.8      55.1k       39.9k
+Rogue-Subtlety     Lashe Macabre                           1.37M   1.10M   276.2k  2 %        2 %             21.0       21.4      65.4k       51.4k
+Rogue-Subtlety     Shuriken Storm                          3.95M   3.68M   273.3k  6 %        6 %            135.0      182.4      29.3k       20.2k
+DeathKnight-Blood  Death Strike                            6.62M   6.35M   268.4k  24 %       20 %            97.0      113.1      68.2k       56.2k
+Shaman-Elemental   Meteor                                 981.7k  755.7k   226.0k  2 %        2 %             8.00       7.36     122.7k      102.7k
+Shaman-Elemental   Lava Burst Overload                     1.91M   1.75M   153.7k  4 %        4 %             53.0       60.3      36.0k       29.1k
+Shaman-Elemental   Fire Blast                             432.3k  283.7k   148.6k  1 %        1 %             7.00       5.21      61.8k       54.4k
+Warrior-Arms       Colossus Smash                         544.4k  422.5k   121.9k  1 %        1 %             19.0       19.6      28.7k       21.5k
+Paladin-Holy       Judgment                               394.5k  285.9k   108.6k  6 %        3 %             6.00       6.29      65.7k       45.5k
+DeathKnight-Blood  Bloody Demise                           1.00M  901.1k    99.5k  4 %        3 %             17.0       16.2      58.9k       55.6k
+Rogue-Subtlety     Eviscerate                             169.6k   85.8k    83.9k  0 %        0 %             2.00       1.43      84.8k       60.0k
+DeathKnight-Blood  Melee                                   1.05M   1.01M    41.1k  4 %        3 %             98.0      119.2      10.7k      8477.4
+Rogue-Subtlety     Devour Morsel                          232.4k  194.6k    37.8k  0 %        0 %             9.00       10.1      25.8k       19.3k
+Warrior-Arms       Venomfang                              208.1k  174.6k    33.5k  0 %        0 %            104.0       96.8     2000.6      1804.1
+DeathKnight-Blood  Venomfang Burst                        388.4k  357.7k    30.7k  1 %        1 %            154.0      151.0     2521.8      2368.7
+Shaman-Elemental   Immolate                                82.1k   56.4k    25.7k  0 %        0 %             9.00       6.00     9125.0      9403.2
+Warrior-Arms       Cleave                                  4.71M   4.69M    24.5k  11 %       10 %            89.0      113.0      52.9k       41.5k
+Warrior-Arms       Rend                                    1.35M   1.33M    24.3k  3 %        3 %            205.0      247.4     6601.6      5371.5
+DeathKnight-Blood  Marrowrend                              93.5k   74.6k    18.9k  0 %        0 %             8.00       6.07      11.7k       12.3k
+Warrior-Arms       Impending Victory                       17.5k  4698.6    12.8k  0 %        0 %             2.00       0.86     8759.0      5481.8
+Paladin-Holy       Rune of Unleashed Fire                  34.4k   24.3k    10.0k  1 %        0 %             6.00       4.43     5726.0      5490.4
+Shaman-Elemental   Call Lightning                          86.6k   80.5k   6065.7  0 %        0 %             2.00       2.00      43.3k       40.3k
+Warrior-Arms       Deep Wounds                             1.19M   1.18M   6053.0  3 %        3 %            148.0      188.9     8009.6      6244.7
+DeathKnight-Blood  Venomfang                              119.1k  115.1k   3943.9  0 %        0 %            102.0      107.9     1167.5      1066.8
+DeathKnight-Blood  Rune of Lingering                       39.8k   36.3k   3480.4  0 %        0 %             54.0       51.2      736.1       708.2
+Paladin-Holy       Rune of Lingering                       10.4k  8967.0   1396.0  0 %        0 %             29.0       26.1      357.3       343.0
+Shaman-Elemental   Flametongue Attack                       0.00   831.7   -831.7  0 %        0 %             0.00       4.36          -       190.9
+Rogue-Subtlety     Shiv                                   8149.0  9161.0  -1012.0  0 %        0 %             1.00       1.00     8149.0      9161.0
+Rogue-Subtlety     Shuriken Toss                            0.00  1023.6  -1023.6  0 %        0 %             0.00       0.71          -      1433.1
+Shaman-Elemental   Melee                                    0.00  1369.2  -1369.2  0 %        0 %             0.00       4.36          -       314.2
+Warrior-Arms       Rune of Lingering                       29.2k   30.6k  -1380.5  0 %        0 %             82.0       89.1      356.3       343.2
+Warrior-Arms       Charge                                 1026.0  3181.6  -2155.6  0 %        0 %             1.00       1.86     1026.0      1713.2
+Warrior-Arms       Heroic Leap                              0.00  2232.3  -2232.3  0 %        0 %             0.00       1.07          -      2083.5
+Paladin-Holy       Holy Shock                             108.7k  113.2k  -4486.0  2 %        1 %             4.00       3.79      27.2k       29.9k
+DeathKnight-Blood  Devour Morsel                           83.2k   88.1k  -4871.4  0 %        0 %             10.0       11.7     8319.1      7517.5
+Shaman-Elemental   Lightning Shield                         0.00  5131.4  -5131.4  0 %        0 %             0.00       1.50          -      3420.9
+Warrior-Arms       Rune of Unleashed Fire                  74.3k   79.6k  -5330.9  0 %        0 %             13.0       14.9     5713.5      5358.1
+Rogue-Subtlety     Goremaw's Bite (Shadow Clone)            0.00  7592.8  -7592.8  0 %        0 %             0.00       0.21          -       35.4k
+Rogue-Subtlety     Rune of Lingering                       22.7k   30.9k  -8282.5  0 %        0 %             63.0       90.2      359.7       343.0
+DeathKnight-Blood  Death's Caress                         2515.0   10.9k  -8349.2  0 %        0 %             1.00       3.21     2515.0      3380.0
+DeathKnight-Blood  Claw                                     0.00  8544.5  -8544.5  0 %        0 %             0.00       7.21          -      1184.4
+Rogue-Subtlety     Instant Poison                         171.4k  180.2k  -8836.0  0 %        0 %            178.0      249.9      962.9       721.4
+Rogue-Subtlety     Breath of Corruption                   111.6k  120.7k  -9149.3  0 %        0 %             4.00       4.71      27.9k       25.6k
+Shaman-Elemental   Lightning Bolt Overload                  0.00   10.2k   -10.2k  0 %        0 %             0.00       0.57          -       17.9k
+Rogue-Subtlety     Shadowstrike                            30.9k   42.9k   -12.0k  0 %        0 %             1.00       1.00      30.9k       42.9k
+Shaman-Elemental   Rune of Lingering                       16.9k   29.8k   -12.9k  0 %        0 %             47.0       86.9      359.6       343.0
+Rogue-Subtlety     Eviscerate (Shadowed Finishers)         23.2k   38.5k   -15.3k  0 %        0 %             1.00       1.29      23.2k       29.9k
+Warrior-Arms       Execute                                 3.05M   3.07M   -16.1k  7 %        7 %             25.0       25.1     122.0k      121.9k
+Warrior-Arms       Shockwave                                0.00   16.1k   -16.1k  0 %        0 %             0.00       7.79          -      2073.6
+Rogue-Subtlety     Backstab                                35.4k   55.9k   -20.6k  0 %        0 %             2.00       2.79      17.7k       20.1k
+Shaman-Elemental   Wind Gust                              101.5k  126.0k   -24.5k  0 %        0 %             4.00       4.14      25.4k       30.4k
+Rogue-Subtlety     Rune of Unleashed Fire                  57.5k   82.7k   -25.2k  0 %        0 %             10.0       15.1     5753.7      5490.1
+DeathKnight-Blood  Rune of Void-Touched Orbs               23.5k   53.9k   -30.4k  0 %        0 %             8.00       6.36     2939.1      8482.9
+Shaman-Elemental   Rune of Unleashed Fire                  46.0k   76.5k   -30.4k  0 %        0 %             8.00       13.9     5756.0      5490.0
+Rogue-Subtlety     Unseen Blade                           829.8k  867.8k   -38.0k  1 %        1 %             17.0       20.5      48.8k       42.3k
+Paladin-Holy       Melee                                   18.5k   57.3k   -38.8k  0 %        1 %             9.00       26.6     2054.9      2158.0
+Paladin-Holy       Divine Guidance                        430.9k  471.6k   -40.8k  7 %        6 %             41.0       58.1      10.5k      8111.6
+Shaman-Elemental   Lightning Bolt                           0.00   51.1k   -51.1k  0 %        0 %             0.00       0.57          -       89.4k
+Paladin-Holy       Hammer of Wrath                        182.6k  241.6k   -59.0k  3 %        3 %             2.00       2.36      91.3k      102.5k
+Paladin-Holy       Lesser Weapon                          141.8k  207.0k   -65.2k  2 %        2 %             10.0       13.8      14.2k       15.0k
+Warrior-Arms       Rotten Supplies (creature's spell)       0.00   66.4k   -66.4k  0 %        0 %             0.00       0.29          -      232.3k
+Shaman-Elemental   Elemental Blast Overload                 0.00   78.8k   -78.8k  0 %        0 %             0.00       1.57          -       50.2k
+Shaman-Elemental   Flame Shock                             1.65M   1.73M   -85.8k  3 %        4 %            258.0      315.1     6382.6      5498.6
+Warrior-Arms       Void Eruption                          343.8k  436.7k   -92.9k  1 %        1 %             43.0       60.9     7994.9      7166.8
+Paladin-Holy       Consecration                           566.1k  669.4k  -103.3k  9 %        8 %            630.0      773.9      898.5       865.0
+Warrior-Arms       Venomfang Burst                        463.5k  581.9k  -118.4k  1 %        1 %            116.0      147.9     3995.7      3933.4
+Shaman-Elemental   Void Eruption                          339.5k  480.1k  -140.6k  1 %        1 %             44.0       64.4     7715.1      7451.3
+Paladin-Holy       Shining Righteousness                  253.0k  401.2k  -148.3k  4 %        5 %             8.00       11.6      31.6k       34.5k
+Rogue-Subtlety     Void Eruption                          311.9k  462.6k  -150.7k  0 %        1 %             37.0       63.4     8429.7      7301.6
+Rogue-Subtlety     Melee                                  592.0k  743.1k  -151.1k  1 %        1 %            146.0      182.0     4054.6      4082.8
+Warrior-Arms       Melee                                  849.0k   1.04M  -190.5k  2 %        2 %             31.0       40.6      27.4k       25.6k
+Shaman-Elemental   Earthquake Overload                     3.32M   3.55M  -235.4k  7 %        8 %            781.0      946.1     4247.3      3755.0
+DeathKnight-Blood  Infliction of Sorrow                   544.2k  780.0k  -235.8k  2 %        2 %             38.0       55.3      14.3k       14.1k
+Paladin-Holy       Acidbrood Scourge                       82.1k  338.9k  -256.8k  1 %        4 %             11.0       50.6     7467.5      6701.4
+Warrior-Arms       Overpower                               1.77M   2.04M  -268.0k  4 %        4 %             16.0       21.4     110.7k       95.5k
+DeathKnight-Blood  Perfected Guillotine                   365.1k  634.9k  -269.7k  1 %        2 %             9.00       12.6      40.6k       50.2k
+Warrior-Arms       Dreadnaught                             2.82M   3.10M  -281.2k  7 %        7 %             69.0      110.4      40.9k       28.1k
+DeathKnight-Blood  Death and Decay                        599.6k  882.4k  -282.9k  2 %        3 %            348.0      532.1     1722.9      1658.2
+Paladin-Holy       Shield of the Righteous                 1.63M   2.02M  -388.9k  26 %       24 %            48.0       67.9      33.9k       29.7k
+Warrior-Arms       Concussive Slam                         1.13M   1.54M  -408.2k  3 %        3 %             68.0      104.9      16.6k       14.6k
+Rogue-Subtlety     Goremaw's Bite                         468.2k  892.6k  -424.4k  1 %        2 %             20.0       32.2      23.4k       27.7k
+Warrior-Arms       Bladestorm                              8.56M   9.04M  -481.7k  20 %       20 %           194.0      265.1      44.1k       34.1k
+Shaman-Elemental   Elemental Blast                        274.1k  787.3k  -513.3k  1 %        2 %             14.0       13.4      19.6k       58.9k
+Warrior-Arms       Slam                                   677.5k   1.24M  -557.8k  2 %        3 %             8.00       18.6      84.7k       66.5k
+Paladin-Holy       Sacred Weapon                           1.59M   2.15M  -561.2k  25 %       26 %           122.0      183.9      13.0k       11.7k
+Paladin-Holy       Forge's Reckoning                      803.8k   1.43M  -621.7k  13 %       17 %            16.0       32.7      50.2k       43.6k
+Rogue-Subtlety     Secret Technique (Ancient Arts)         4.64M   5.28M  -633.1k  7 %        9 %             20.0       26.7     232.1k      197.5k
+Shaman-Elemental   Voltaic Blaze                           2.47M   3.15M  -680.0k  5 %        7 %             35.0       45.4      70.5k       69.3k
+Warrior-Arms       Slayer's Strike                         1.05M   1.88M  -833.0k  2 %        4 %             15.0       22.1      69.8k       84.9k
+DeathKnight-Blood  Blood Plague                            1.94M   2.99M   -1.05M  7 %        9 %            532.0      768.3     3655.6      3894.2
+DeathKnight-Blood  Blood Boil                              6.24M   7.36M   -1.11M  23 %       23 %           363.0      433.2      17.2k       17.0k
+DeathKnight-Blood  Vampiric Strike                         1.77M   3.24M   -1.47M  6 %        10 %           103.0      171.1      17.1k       18.9k
+DeathKnight-Blood  Heart Strike                            2.26M   4.04M   -1.78M  8 %        13 %            73.0      140.1      31.0k       28.8k
+Warrior-Arms       Reap the Storm                          6.65M   8.64M   -1.98M  16 %       19 %            71.0      115.3      93.7k       74.9k
+Shaman-Elemental   Earthquake                             11.92M  13.98M   -2.06M  24 %       30 %           539.0      668.2      22.1k       20.9k
+
+-- third gather: abilities by the damage missing
+spec               ability                            reference  ours    missing  ref share  ours share  ref hits  ours hits  ref a hit  ours a hit
+Shaman-Elemental   Elemental Blast                       503.0k   27.1k   475.8k  10 %       0 %             1.64       1.29     306.1k       21.1k
+Shaman-Elemental   Lava Burst                             1.35M   1.02M   322.8k  28 %       16 %            20.8       18.9      64.7k       54.3k
+Rogue-Subtlety     Shadowstrike                          199.5k    0.00   199.5k  16 %       0 %             2.00       0.00      99.7k           -
+Shaman-Elemental   Voltaic Blaze                          1.11M  942.9k   165.5k  23 %       15 %            15.7       13.7      70.5k       68.8k
+Shaman-Elemental   Lava Burst Overload                   415.9k  253.2k   162.8k  9 %        4 %             13.9       9.36      30.0k       27.1k
+DeathKnight-Blood  Bloody Demise                         364.4k  240.0k   124.4k  9 %        3 %             5.00       5.07      72.9k       47.3k
+Warrior-Arms       Heroic Strike                         275.4k  165.7k   109.7k  9 %        4 %             1.86       1.43     148.3k      116.0k
+Shaman-Elemental   Flame Shock                           465.5k  413.3k    52.3k  10 %       6 %             82.1       80.7     5667.1      5119.9
+Rogue-Subtlety     Lingering Shadow                       96.1k   45.5k    50.6k  8 %        1 %             24.1       12.4     3980.4      3681.5
+Warrior-Arms       Melee                                 154.5k  107.9k    46.6k  5 %        2 %             5.71       5.29      27.0k       20.4k
+Shaman-Elemental   Elemental Blast Overload               46.5k    0.00    46.5k  1 %        0 %             1.64       0.00      28.3k           -
+DeathKnight-Blood  Perfected Guillotine                  249.8k  220.8k    29.0k  6 %        3 %             8.00       6.86      31.2k       32.2k
+DeathKnight-Blood  Marrowrend                             69.0k   42.9k    26.0k  2 %        1 %             6.00       3.64      11.5k       11.8k
+Warrior-Arms       Void Eruption                         146.4k  122.8k    23.6k  5 %        3 %             20.4       16.1     7167.5      7639.6
+DeathKnight-Blood  Rune of Lingering                      31.5k   19.2k    12.4k  1 %        0 %             43.5       27.1      725.1       705.6
+Rogue-Subtlety     Backstab                               35.3k   26.4k   8857.9  3 %        1 %             1.00       1.07      35.3k       24.7k
+Rogue-Subtlety     Melee                                 110.9k  104.9k   5967.0  9 %        3 %             32.3       27.5     3434.6      3815.3
+DeathKnight-Blood  Venomfang                              64.8k   59.6k   5180.0  2 %        1 %             56.6       55.7     1145.8      1070.5
+Warrior-Arms       Mortal Strike                         108.2k  103.7k   4455.8  3 %        2 %             2.29       1.29      47.3k       80.7k
+Shaman-Elemental   Rune of Unleashed Fire                 20.6k   20.0k    558.4  0 %        0 %             3.57       3.64     5756.2      5490.0
+DeathKnight-Blood  Claw                                   527.8    0.00    527.8  0 %        0 %             0.64       0.00      821.0           -
+DeathKnight-Blood  Gnaw                                    14.3    0.00     14.3  0 %        0 %             0.71       0.00       20.0           -
+Shaman-Elemental   Flametongue Attack                      0.00    73.1    -73.1  0 %        0 %             0.00       0.43          -       170.7
+Shaman-Elemental   Melee                                   0.00   112.5   -112.5  0 %        0 %             0.00       0.43          -       262.5
+Rogue-Subtlety     Shiv                                    0.00   123.1   -123.1  0 %        0 %             0.00       0.07          -      1723.0
+Warrior-Arms       Storm Bolt                              0.00   420.2   -420.2  0 %        0 %             0.00       0.21          -      1961.0
+Warrior-Arms       Heroic Leap                             0.00   660.9   -660.9  0 %        0 %             0.00       0.43          -      1542.0
+Rogue-Subtlety     Shuriken Toss                           0.00  1195.6  -1195.6  0 %        0 %             0.00       0.79          -      1521.6
+Warrior-Arms       Charge                                  0.00  2192.0  -2192.0  0 %        0 %             0.00       1.36          -      1615.2
+Warrior-Arms       Shockwave                               0.00  2312.1  -2312.1  0 %        0 %             0.00       1.43          -      1618.5
+Rogue-Subtlety     Eviscerate (Shadowed Finishers)         0.00  2566.9  -2566.9  0 %        0 %             0.00       0.14          -       18.0k
+Shaman-Elemental   Rune of Lingering                     3879.9  7129.5  -3249.6  0 %        0 %             10.8       20.8      359.7       343.0
+Paladin-Holy       Rune of Lingering                     2615.6  6835.5  -4219.9  1 %        0 %             7.29       19.9      359.0       343.0
+DeathKnight-Blood  Death's Caress                        2400.0  6672.6  -4272.6  0 %        0 %             1.00       2.00     2400.0      3336.3
+DeathKnight-Blood  Melee                                 298.5k  302.8k  -4352.3  7 %        4 %             30.2       30.8     9879.0      9837.1
+Rogue-Subtlety     Rune of Lingering                      720.0  5782.0  -5062.0  0 %        0 %             2.00       16.9      360.0       343.0
+DeathKnight-Blood  Blood Draw                              0.00  5849.6  -5849.6  0 %        0 %             0.00       0.57          -       10.2k
+Warrior-Arms       Rune of Lingering                     2391.4  8536.7  -6145.3  0 %        0 %             6.64       24.8      360.0       344.4
+Rogue-Subtlety     Instant Poison                         11.7k   17.9k  -6210.4  1 %        0 %             17.9       29.9      650.9       598.9
+Paladin-Holy       Rune of Unleashed Fire                9410.2   17.6k  -8237.4  2 %        1 %             1.64       3.21     5728.0      5490.4
+Rogue-Subtlety     Eviscerate                              0.00  9053.2  -9053.2  0 %        0 %             0.00       0.14          -       63.4k
+Paladin-Holy       Melee                                  11.1k   21.0k  -9923.1  3 %        1 %             5.93       9.50     1871.8      2212.7
+Warrior-Arms       Rune of Unleashed Fire                 10.7k   22.1k   -11.4k  0 %        0 %             1.86       4.07     5757.0      5432.4
+Rogue-Subtlety     Rune of Unleashed Fire                4936.3   17.3k   -12.3k  0 %        0 %             0.86       3.14     5759.0      5490.1
+DeathKnight-Blood  Venomfang Burst                       135.6k  150.3k   -14.7k  3 %        2 %             55.3       62.4     2452.9      2410.4
+Paladin-Holy       Hammer of Wrath                         0.00   21.7k   -21.7k  0 %        1 %             0.00       0.21          -      101.1k
+Rogue-Subtlety     Lashe Macabre                          31.2k   55.4k   -24.2k  3 %        1 %             1.00       1.21      31.2k       45.6k
+Paladin-Holy       Lesser Weapon                           0.00   24.3k   -24.3k  0 %        1 %             0.00       1.57          -       15.5k
+DeathKnight-Blood  Rune of Void-Touched Orbs              14.3k   40.1k   -25.8k  0 %        1 %             4.93       4.79     2897.1      8382.7
+Warrior-Arms       Rend                                  119.7k  150.8k   -31.1k  4 %        3 %             24.4       33.3     4899.7      4530.8
+Warrior-Arms       Venomfang                             8936.0   43.2k   -34.3k  0 %        1 %             6.00       23.5     1489.3      1839.0
+Warrior-Arms       Concussive Slam                       167.5k  203.5k   -36.1k  5 %        4 %             12.6       15.9      13.3k       12.8k
+Rogue-Subtlety     Breath of Corruption                    0.00   37.2k   -37.2k  0 %        1 %             0.00       1.50          -       24.8k
+Warrior-Arms       Bladestorm                              0.00   40.3k   -40.3k  0 %        1 %             0.00       1.43          -       28.2k
+Shaman-Elemental   Void Eruption                          52.8k   94.6k   -41.7k  1 %        1 %             6.00       12.6     8807.3      7479.5
+Shaman-Elemental   Chain Lightning Overload              343.0k  389.2k   -46.2k  7 %        6 %             27.1       30.4      12.6k       12.8k
+Rogue-Subtlety     Void Eruption                          37.3k   90.0k   -52.7k  3 %        2 %             3.86       11.1     9661.7      8127.8
+Paladin-Holy       Acidbrood Scourge                      29.5k   87.6k   -58.1k  7 %        4 %             4.71       12.4     6259.2      7089.1
+Rogue-Subtlety     Unseen Blade                           90.4k  158.7k   -68.3k  7 %        4 %             3.00       5.00      30.1k       31.7k
+Paladin-Holy       Holy Shock                              0.00   72.8k   -72.8k  0 %        3 %             0.00       2.43          -       30.0k
+Warrior-Arms       Venomfang Burst                        29.8k  104.0k   -74.1k  1 %        2 %             6.00       26.0     4972.8      3998.2
+Warrior-Arms       Deep Wounds                            73.8k  152.2k   -78.4k  2 %        3 %             20.8       33.2     3548.4      4581.8
+Paladin-Holy       Judgment                               54.2k  133.3k   -79.1k  13 %       6 %             1.93       3.07      28.1k       43.4k
+DeathKnight-Blood  Corrupted Blood                         0.00   79.1k   -79.1k  0 %        1 %             0.00       2.79          -       28.4k
+Rogue-Subtlety     Eviscerate (Ancient Arts)               0.00   97.8k   -97.8k  0 %        3 %             0.00       1.07          -       91.3k
+Warrior-Arms       Earth Bolt (creature's spell)           0.00  104.8k  -104.8k  0 %        2 %             0.00       0.14          -      733.8k
+Warrior-Arms       Execute                               211.8k  326.0k  -114.1k  7 %        7 %             3.57       4.07      59.3k       80.1k
+Paladin-Holy       Divine Guidance                         0.00  115.5k  -115.5k  0 %        5 %             0.00       15.8          -      7318.9
+Rogue-Subtlety     Shuriken Storm                        217.2k  341.7k  -124.5k  17 %       9 %             23.1       28.8     9386.3       11.9k
+Paladin-Holy       Forge's Reckoning                       0.00  130.6k  -130.6k  0 %        6 %             0.00       3.00          -       43.5k
+Paladin-Holy       Consecration                           46.0k  183.0k  -137.0k  11 %       8 %             62.4      217.4      736.7       841.7
+DeathKnight-Blood  Blood Plague                          421.2k  558.9k  -137.7k  10 %       8 %            127.7      143.1     3297.9      3906.6
+Warrior-Arms       Cleave                                390.6k  531.0k  -140.4k  12 %       11 %            15.7       17.7      24.9k       30.0k
+Warrior-Arms       Slayer's Strike                       119.4k  261.7k  -142.3k  4 %        6 %             2.71       3.50      44.0k       74.8k
+Warrior-Arms       Slam                                  115.2k  259.0k  -143.8k  4 %        5 %             2.57       4.21      44.8k       61.5k
+DeathKnight-Blood  Death and Decay                        49.2k  194.2k  -145.0k  1 %        3 %             33.8      126.9     1457.7      1530.3
+DeathKnight-Blood  Infliction of Sorrow                   38.4k  190.2k  -151.8k  1 %        3 %             3.00       17.6      12.8k       10.8k
+Warrior-Arms       Overpower                             178.3k  331.0k  -152.7k  6 %        7 %             3.29       4.57      54.3k       72.4k
+Paladin-Holy       Shining Righteousness                  40.3k  196.2k  -155.9k  10 %       9 %             1.57       5.64      25.7k       34.8k
+Rogue-Subtlety     Eviscerate (Coup de Grace)              0.00  168.9k  -168.9k  0 %        4 %             0.00       5.79          -       29.2k
+Warrior-Arms       Reap the Storm                        801.5k  974.0k  -172.6k  25 %       21 %            10.7       15.7      74.8k       62.0k
+DeathKnight-Blood  The Blood is Life                       0.00  179.0k  -179.0k  0 %        3 %             0.00       1.29          -      139.3k
+Rogue-Subtlety     Black Powder (Shadowed Finishers)       0.00  191.5k  -191.5k  0 %        5 %             0.00       12.8          -       15.0k
+Warrior-Arms       Perfected Guillotine                    0.00  206.0k  -206.0k  0 %        4 %             0.00       3.36          -       61.4k
+Warrior-Arms       Dreadnaught                           261.3k  498.7k  -237.4k  8 %        11 %            9.79       19.9      26.7k       25.0k
+Shaman-Elemental   Earthquake Overload                     0.00  267.9k  -267.9k  0 %        4 %             0.00       82.9          -      3233.7
+Rogue-Subtlety     Secret Technique (Ancient Arts)         0.00  276.6k  -276.6k  0 %        7 %             0.00       1.43          -      193.6k
+Rogue-Subtlety     Black Powder (Ancient Arts)             0.00  282.1k  -282.1k  0 %        7 %             0.00       10.2          -       27.6k
+Rogue-Subtlety     Secret Technique                        0.00  300.6k  -300.6k  0 %        8 %             0.00       4.29          -       70.1k
+Paladin-Holy       Sacred Weapon                           0.00  393.3k  -393.3k  0 %        18 %            0.00       31.1          -       12.7k
+DeathKnight-Blood  Death Strike                          950.8k   1.36M  -406.3k  23 %       20 %            29.6       36.1      32.2k       37.5k
+DeathKnight-Blood  Vampiric Strike                       251.5k  708.4k  -457.0k  6 %        10 %            16.0       43.1      15.7k       16.4k
+Rogue-Subtlety     Black Powder                            0.00  536.1k  -536.1k  0 %        14 %            0.00       15.4          -       34.8k
+Paladin-Holy       Shield of the Righteous               215.0k  835.2k  -620.2k  53 %       37 %            8.79       29.4      24.5k       28.4k
+Rogue-Subtlety     Nimble Flurry                         411.4k   1.10M  -685.0k  33 %       28 %           121.6      170.3     3383.9      6438.7
+DeathKnight-Blood  Blood Boil                            671.7k   1.37M  -701.5k  17 %       20 %            51.3       83.9      13.1k       16.4k
+DeathKnight-Blood  Heart Strike                          446.0k   1.17M  -721.9k  11 %       17 %            23.4       47.1      19.0k       24.8k
+Shaman-Elemental   Chain Lightning                       518.4k   1.30M  -777.5k  11 %       20 %            13.9       40.9      37.2k       31.7k
+Shaman-Elemental   Earthquake                              0.00   1.64M   -1.64M  0 %        26 %            0.00       83.1          -       19.7k
+
+-- The Hoardmonger: abilities by the damage missing
+spec               ability                              reference  ours    missing  ref share  ours share  ref hits  ours hits  ref a hit  ours a hit
+Rogue-Subtlety     Nimble Flurry                            8.54M   4.47M    4.07M  17 %       12 %           556.0      484.4      15.4k      9229.5
+Shaman-Elemental   Elemental Blast                          6.06M   3.12M    2.94M  16 %       9 %             26.0       20.9     232.9k      149.5k
+Shaman-Elemental   Lava Burst                               8.58M   6.00M    2.58M  23 %       18 %           145.0      116.8      59.2k       51.4k
+DeathKnight-Blood  Death Strike                             8.23M   5.70M    2.53M  32 %       28 %           126.0      100.9      65.3k       56.5k
+Warrior-Arms       Bladestorm                               4.86M   2.38M    2.49M  16 %       9 %            118.0       64.9      41.2k       36.6k
+Rogue-Subtlety     Secret Technique                         6.08M   4.08M    2.00M  12 %       11 %            54.0       44.4     112.6k       92.0k
+Shaman-Elemental   Stormfury                                3.21M   1.35M    1.85M  9 %        4 %             42.0       24.1      76.4k       56.3k
+Rogue-Subtlety     Secret Technique (Ancient Arts)          4.57M   2.81M    1.76M  9 %        7 %             18.0       12.2     254.0k      230.4k
+DeathKnight-Blood  Vampiric Strike                          3.87M   2.43M    1.43M  15 %       12 %           174.0      116.0      22.2k       21.0k
+Rogue-Subtlety     Eviscerate (Ancient Arts)                2.22M   1.03M    1.18M  4 %        3 %             13.0       10.6     170.6k       97.0k
+Rogue-Subtlety     Goremaw's Bite (Echo)                    2.95M   1.78M    1.17M  6 %        5 %             70.0       72.5      42.1k       24.6k
+DeathKnight-Blood  Perfected Guillotine                     1.33M  566.9k   758.9k  5 %        3 %             21.0       11.0      63.1k       51.5k
+Rogue-Subtlety     Eviscerate                               1.92M   1.18M   734.5k  4 %        3 %             23.0       19.4      83.4k       61.2k
+Shaman-Elemental   Chain Lightning Overload                 2.68M   2.00M   681.7k  7 %        6 %            168.0      141.4      16.0k       14.2k
+Shaman-Elemental   Chain Lightning                          5.82M   5.15M   665.1k  16 %       15 %           166.0      165.9      35.1k       31.1k
+Rogue-Subtlety     Lashe Macabre                            1.97M   1.31M   652.6k  4 %        3 %             33.0       25.9      59.6k       50.7k
+Shaman-Elemental   Elemental Blast Overload                 1.26M  609.4k   647.2k  3 %        2 %             19.0       9.29      66.1k       65.6k
+Warrior-Arms       Reap the Storm                           4.09M   3.46M   623.5k  14 %       13 %            42.0       46.2      97.3k       74.9k
+Rogue-Subtlety     Shuriken Storm                           2.67M   2.06M   602.2k  5 %        5 %             82.0       80.8      32.5k       25.5k
+Warrior-Arms       Spell Reflection                        563.2k    0.00   563.2k  2 %        0 %             1.00       0.00     563.2k           -
+Rogue-Subtlety     Eviscerate (Coup de Grace)               2.14M   1.59M   552.3k  4 %        4 %             36.0       37.4      59.5k       42.6k
+Rogue-Subtlety     Shadow Blades                            3.15M   2.60M   543.8k  6 %        7 %            257.0      213.9      12.2k       12.2k
+Warrior-Arms       Mortal Strike                            2.84M   2.33M   508.1k  9 %        9 %             33.0       25.9      86.0k       89.8k
+Shaman-Elemental   Flame Shock                              1.81M   1.36M   455.1k  5 %        4 %            284.0      256.9     6381.6      5284.2
+Rogue-Subtlety     Lingering Shadow                         2.77M   2.32M   454.2k  5 %        6 %            271.0      258.3      10.2k      8971.1
+Shaman-Elemental   Lava Burst Overload                      2.30M   1.89M   404.8k  6 %        6 %             62.0       59.4      37.0k       31.8k
+Shaman-Elemental   Voltaic Blaze                            2.46M   2.09M   371.3k  7 %        6 %             33.0       29.9      74.5k       69.9k
+Rogue-Subtlety     Shadowstrike                             1.04M  706.5k   332.6k  2 %        2 %             17.0       10.0      61.1k       70.6k
+DeathKnight-Blood  Melee                                    1.39M   1.07M   319.0k  5 %        5 %            193.0      176.4     7199.5      6070.2
+Warrior-Arms       Execute                                  2.90M   2.59M   307.0k  10 %       10 %            22.0       22.5     131.7k      115.1k
+Rogue-Subtlety     Eviscerate (Shadowed Finishers)         814.0k  515.5k   298.5k  2 %        1 %             23.0       19.2      35.4k       26.8k
+Warrior-Arms       Heroic Strike                            2.25M   1.99M   261.2k  8 %        7 %             11.0       13.0     204.2k      152.7k
+DeathKnight-Blood  Corrupted Blood                         734.3k  480.0k   254.3k  3 %        2 %             20.0       12.9      36.7k       37.1k
+DeathKnight-Blood  The Blood is Life                       721.5k  484.3k   237.2k  3 %        2 %             4.00       3.64     180.4k      132.9k
+DeathKnight-Blood  Infliction of Sorrow                    939.3k  704.6k   234.7k  4 %        3 %             61.0       45.9      15.4k       15.4k
+DeathKnight-Blood  Blood Plague                             1.89M   1.69M   201.7k  7 %        8 %            479.0      440.1     3940.4      3830.1
+Rogue-Subtlety     Goremaw's Bite                          918.5k  721.2k   197.3k  2 %        2 %             44.0       30.6      20.9k       23.6k
+Warrior-Arms       Colossus Smash                          396.5k  208.3k   188.2k  1 %        1 %             13.0       8.29      30.5k       25.1k
+Warrior-Arms       Deep Wounds                              1.29M   1.17M   122.6k  4 %        4 %            155.0      154.6     8354.7      7584.9
+Paladin-Holy       Divine Guidance                         610.0k  498.2k   111.9k  13 %       8 %             19.0       32.7      32.1k       15.2k
+Paladin-Holy       Hammer of Wrath                         352.1k  249.0k   103.1k  7 %        4 %             3.00       2.79     117.4k       89.4k
+Warrior-Arms       Rend                                    725.1k  630.6k    94.5k  2 %        2 %            132.0      126.4     5493.2      4990.6
+DeathKnight-Blood  Bloody Demise                           584.2k  493.9k    90.3k  2 %        2 %             10.0       7.79      58.4k       63.4k
+Rogue-Subtlety     Melee                                   985.4k  900.4k    85.0k  2 %        2 %            273.0      217.4     3609.7      4141.3
+DeathKnight-Blood  Venomfang Burst                         232.1k  150.3k    81.8k  1 %        1 %             97.0       63.1     2392.8      2383.0
+DeathKnight-Blood  Venomfang                               200.9k  120.7k    80.2k  1 %        1 %            128.0      103.9     1569.7      1162.1
+Shaman-Elemental   Void Eruption                           282.2k  206.0k    76.2k  1 %        1 %             30.0       27.0     9405.4      7628.5
+Shaman-Elemental   Call Lightning                          155.6k   87.3k    68.3k  0 %        0 %             3.00       2.21      51.9k       39.4k
+Shaman-Elemental   Fire Blast                              556.0k  498.7k    57.3k  2 %        1 %             8.00       7.64      69.5k       65.3k
+Paladin-Holy       Acidbrood Scourge                       167.4k  121.5k    45.9k  3 %        2 %             22.0       17.7     7610.3      6861.7
+DeathKnight-Blood  Marrowrend                              124.3k   83.3k    41.0k  0 %        0 %             10.0       7.50      12.4k       11.1k
+Rogue-Subtlety     Void Eruption                           276.5k  242.6k    33.9k  1 %        1 %             33.0       31.4     8378.5      7718.6
+Shaman-Elemental   Immolate                                102.8k   69.5k    33.2k  0 %        0 %             11.0       8.43     9343.0      8249.3
+Rogue-Subtlety     Unseen Blade                             1.12M   1.08M    32.9k  2 %        3 %             22.0       26.8      50.7k       40.4k
+DeathKnight-Blood  Rune of Lingering                        61.8k   39.6k    22.2k  0 %        0 %             82.0       55.0      753.5       719.2
+Rogue-Subtlety     Instant Poison                          145.6k  124.2k    21.5k  0 %        0 %            176.0      166.1      827.5       747.8
+Shaman-Elemental   Wind Gust                               172.8k  154.3k    18.4k  0 %        0 %             6.00       5.43      28.8k       28.4k
+DeathKnight-Blood  Death and Decay                         430.0k  415.5k    14.5k  2 %        2 %            233.0      242.4     1845.5      1714.5
+DeathKnight-Blood  Devour Morsel                           136.2k  123.3k    12.9k  1 %        1 %             19.0       15.6     7167.3      7883.2
+Rogue-Subtlety     Devour Morsel                           170.9k  162.8k   8069.6  0 %        0 %             9.00       8.21      19.0k       19.8k
+Warrior-Arms       Impending Victory                       6951.0  4688.6   2262.4  0 %        0 %             1.00       0.93     6951.0      5049.3
+Shaman-Elemental   Rune of Unleashed Fire                   91.9k   89.8k   2125.3  0 %        0 %             16.0       16.4     5745.4      5490.0
+Paladin-Holy       Rune of Lingering                        17.9k   16.3k   1529.5  0 %        0 %             50.0       47.6      357.4       343.0
+Shaman-Elemental   Rune of Lingering                        33.8k   32.7k   1092.5  0 %        0 %             94.0       95.2      359.1       343.0
+Paladin-Holy       Consecration                            350.0k  348.9k   1018.6  7 %        6 %            366.0      395.7      956.2       881.8
+Warrior-Arms       Rune of Unleashed Fire                   86.4k   85.7k    670.3  0 %        0 %             15.0       16.4     5760.7      5241.7
+Paladin-Holy       Rune of Unleashed Fire                   40.1k   39.6k    488.9  1 %        1 %             7.00       7.21     5728.3      5490.4
+Shaman-Elemental   Melee                                    745.0   532.2    212.8  0 %        0 %             2.00       1.64      372.5       324.0
+Shaman-Elemental   Lightning Shield                          0.00    90.2    -90.2  0 %        0 %             0.00       0.07          -      1263.0
+Warrior-Arms       Rune of Lingering                        31.4k   31.5k   -173.4  0 %        0 %             87.0       91.9      360.5       343.3
+Shaman-Elemental   Flametongue Attack                        0.00   314.8   -314.8  0 %        0 %             0.00       1.64          -       191.6
+Warrior-Arms       Storm Bolt                                0.00   679.1   -679.1  0 %        0 %             0.00       0.29          -      2377.0
+Rogue-Subtlety     Goremaw's Bite (Shadow Clone)             0.00   831.1   -831.1  0 %        0 %             0.00       0.07          -       11.6k
+Warrior-Arms       Cleave                                   1.94M   1.94M  -2098.6  6 %        7 %             39.0       42.3      49.8k       46.0k
+Warrior-Arms       Venomfang                               184.2k  187.5k  -3322.1  1 %        1 %             84.0       98.7     2192.7      1899.5
+Warrior-Arms       Heroic Leap                               0.00  3537.8  -3537.8  0 %        0 %             0.00       1.79          -      1981.2
+Rogue-Subtlety     Shiv                                    3399.0  7584.4  -4185.4  0 %        0 %             1.00       0.79     3399.0      9652.8
+Warrior-Arms       Charge                                  4765.0  9134.7  -4369.7  0 %        0 %             6.00       4.43      794.2      2062.7
+Rogue-Subtlety     Shuriken Toss                             0.00  5485.2  -5485.2  0 %        0 %             0.00       3.21          -      1706.5
+Warrior-Arms       Slayer's Strike                          1.73M   1.74M  -6414.2  6 %        7 %             19.0       22.4      91.2k       77.5k
+DeathKnight-Blood  Claw                                     26.3k   33.4k  -7087.6  0 %        0 %             23.0       28.8     1143.3      1159.8
+DeathKnight-Blood  Blood Boil                               3.40M   3.41M  -7687.5  13 %       17 %           189.0      203.9      18.0k       16.7k
+Warrior-Arms       Venomfang Burst                         218.3k  226.9k  -8691.9  1 %        1 %             54.0       61.4     4041.8      3698.8
+Shaman-Elemental   Meteor                                  163.3k  173.5k   -10.2k  0 %        1 %             1.00       2.07     163.3k       83.8k
+Rogue-Subtlety     Rune of Lingering                        20.9k   32.5k   -11.6k  0 %        0 %             58.0       94.8      359.7       343.0
+Warrior-Arms       Void Eruption                           178.6k  193.3k   -14.7k  1 %        1 %             21.0       27.1     8503.3      7121.5
+DeathKnight-Blood  Death's Caress                          6222.0   21.8k   -15.6k  0 %        0 %             1.00       6.29     6222.0      3475.0
+Rogue-Subtlety     Breath of Corruption                     91.1k  109.9k   -18.8k  0 %        0 %             4.00       4.43      22.8k       24.8k
+Warrior-Arms       Concussive Slam                         474.5k  500.2k   -25.7k  2 %        2 %             20.0       30.4      23.7k       16.4k
+Rogue-Subtlety     Backstab                                491.1k  522.7k   -31.6k  1 %        1 %             17.0       23.9      28.9k       21.8k
+DeathKnight-Blood  Rune of Void-Touched Orbs                30.1k   62.3k   -32.2k  0 %        0 %             10.0       7.21     3011.6      8631.0
+Rogue-Subtlety     Rune of Unleashed Fire                   46.1k   90.6k   -44.5k  0 %        0 %             8.00       16.5     5757.4      5490.1
+Paladin-Holy       Shining Righteousness                   422.3k  470.4k   -48.1k  9 %        8 %             10.0       12.9      42.2k       36.4k
+Rogue-Subtlety     Black Powder (Ancient Arts)              1.38M   1.43M   -49.1k  3 %        4 %             23.0       25.4      60.2k       56.5k
+Paladin-Holy       Melee                                    38.1k   90.4k   -52.3k  1 %        2 %             17.0       41.9     2241.1      2159.3
+Warrior-Arms       Rotten Supplies (creature's spell)        0.00   66.4k   -66.4k  0 %        0 %             0.00       0.29          -      232.3k
+Paladin-Holy       Lesser Weapon                           323.6k  394.8k   -71.2k  7 %        7 %             15.0       25.1      21.6k       15.7k
+Paladin-Holy       Forge's Reckoning                       576.8k  686.2k  -109.5k  12 %       12 %            8.00       11.6      72.1k       59.3k
+Warrior-Arms       Dreadnaught                             989.9k   1.10M  -114.5k  3 %        4 %             28.0       33.9      35.4k       32.5k
+Warrior-Arms       Melee                                    1.15M   1.28M  -132.2k  4 %        5 %             41.0       50.9      28.1k       25.2k
+Paladin-Holy       Judgment                                258.7k  394.1k  -135.5k  5 %        7 %             6.00       8.57      43.1k       46.0k
+Paladin-Holy       Shield of the Righteous                 671.8k  811.3k  -139.5k  14 %       14 %            23.0       26.9      29.2k       30.1k
+Shaman-Elemental   Lightning Bolt                          778.1k  939.0k  -160.9k  2 %        3 %             8.00       13.5      97.3k       69.6k
+Warrior-Arms       Slam                                    551.9k  722.8k  -170.9k  2 %        3 %             6.00       11.8      92.0k       61.3k
+Paladin-Holy       Holy Shock                               51.5k  250.4k  -198.9k  1 %        4 %             2.00       8.86      25.8k       28.3k
+Shaman-Elemental   Lightning Bolt Overload                 205.4k  431.9k  -226.5k  1 %        1 %             8.00       17.4      25.7k       24.8k
+Rogue-Subtlety     Black Powder (Shadowed Finishers)        1.51M   1.76M  -254.7k  3 %        5 %             61.0       71.6      24.7k       24.6k
+Warrior-Arms       Spoiled Supplies (creature's spell)       0.00  391.4k  -391.4k  0 %        1 %             0.00       0.71          -      548.0k
+Rogue-Subtlety     Black Powder                             3.56M   4.01M  -450.9k  7 %        11 %            61.0       71.7      58.4k       56.0k
+Warrior-Arms       Overpower                                1.92M   2.39M  -478.6k  6 %        9 %             19.0       22.9     100.8k      104.4k
+Warrior-Arms       Perfected Guillotine                    512.3k   1.03M  -512.8k  2 %        4 %             8.00       11.2      64.0k       91.4k
+Paladin-Holy       Sacred Weapon                           957.1k   1.52M  -558.6k  20 %       26 %            49.0       93.5      19.5k       16.2k
+DeathKnight-Blood  Heart Strike                             1.23M   2.18M  -949.6k  5 %        11 %            43.0       89.0      28.5k       24.4k
+Shaman-Elemental   Earthquake Overload                       0.00   1.47M   -1.47M  0 %        4 %             0.00      379.8          -      3876.8
+Shaman-Elemental   Earthquake                                0.00   5.56M   -5.56M  0 %        17 %            0.00      257.6          -       21.6k
+
+-- walk to the valley: abilities by the damage missing
+spec               ability                    reference  ours    missing  ref share  ours share  ref hits  ours hits  ref a hit  ours a hit
+DeathKnight-Blood  Death Strike                   19.1k  2926.3    16.2k  100 %      24 %            1.00       0.07      19.1k       41.0k
+DeathKnight-Blood  Melee                           0.00   182.4   -182.4  0 %        1 %             0.00       0.07          -      2554.0
+Shaman-Elemental   Lava Burst                      0.00  1016.1  -1016.1          -  100 %           0.00       0.07          -       14.2k
+DeathKnight-Blood  Death's Caress                  0.00  1267.7  -1267.7  0 %        10 %            0.00       0.50          -      2535.4
+Rogue-Subtlety     Eviscerate (Ancient Arts)       0.00  1350.4  -1350.4          -  18 %            0.00       0.07          -       18.9k
+Rogue-Subtlety     Lingering Shadow                0.00  1374.1  -1374.1          -  18 %            0.00       0.14          -      9618.5
+Rogue-Subtlety     Eviscerate                      0.00  1653.9  -1653.9          -  22 %            0.00       0.07          -       23.2k
+DeathKnight-Blood  Perfected Guillotine            0.00  2719.4  -2719.4  0 %        22 %            0.00       0.07          -       38.1k
+Warrior-Arms       Mortal Strike                   0.00  2990.2  -2990.2          -  8 %             0.00       0.07          -       41.9k
+Rogue-Subtlety     Unseen Blade                    0.00  3298.4  -3298.4          -  43 %            0.00       0.14          -       23.1k
+DeathKnight-Blood  Rune of Void-Touched Orbs       0.00  5294.1  -5294.1  0 %        43 %            0.00       0.64          -      8235.2
+Warrior-Arms       Perfected Guillotine            0.00   15.8k   -15.8k          -  43 %            0.00       0.07          -      221.5k
+Warrior-Arms       Execute                         0.00   17.6k   -17.6k          -  48 %            0.00       0.29          -       61.7k
+
+-- valley: abilities by the damage missing
+spec               ability                             reference  ours    missing  ref share  ours share  ref hits  ours hits  ref a hit  ours a hit
+Warrior-Arms       Bladestorm                             13.43M  10.30M    3.12M  23 %       20 %           388.3      361.6      34.6k       28.5k
+Shaman-Elemental   Chain Lightning                        14.19M  11.76M    2.43M  21 %       15 %           432.6      345.3      32.8k       34.1k
+DeathKnight-Blood  Death Strike                            7.95M   5.98M    1.97M  23 %       16 %           130.5      110.1      60.9k       54.3k
+Warrior-Arms       Mortal Strike                           3.58M   1.79M    1.79M  6 %        4 %             28.2       19.1     127.0k       93.9k
+Rogue-Subtlety     Lingering Shadow                        6.05M   4.50M    1.55M  7 %        6 %            708.1      654.8     8547.8      6875.0
+Rogue-Subtlety     Black Powder                           13.67M  12.13M    1.54M  16 %       16 %           298.5      284.9      45.8k       42.6k
+Rogue-Subtlety     Goremaw's Bite (Echo)                   6.05M   4.56M    1.49M  7 %        6 %             77.4      101.8      78.2k       44.8k
+Rogue-Subtlety     Secret Technique (Ancient Arts)         8.82M   7.49M    1.33M  10 %       10 %            37.0       43.8     238.5k      171.1k
+Warrior-Arms       Execute                                 4.00M   2.85M    1.14M  7 %        6 %             32.5       24.1     123.0k      118.5k
+Rogue-Subtlety     Black Powder (Shadowed Finishers)       5.99M   5.06M   923.3k  7 %        7 %            297.6      281.7      20.1k       18.0k
+Warrior-Arms       Reap the Storm                         10.98M  10.09M   897.1k  19 %       20 %           156.1      160.8      70.4k       62.7k
+Rogue-Subtlety     Nimble Flurry                          11.79M  10.92M   868.9k  14 %       14 %          1266.3     1313.1     9311.3      8317.4
+Shaman-Elemental   Chain Lightning Overload                4.06M   3.23M   830.3k  6 %        4 %            295.9      214.5      13.7k       15.1k
+Warrior-Arms       Slayer's Strike                         2.39M   1.63M   762.7k  4 %        3 %             27.4       19.5      87.4k       83.5k
+Rogue-Subtlety     Shadow Blades                           5.76M   5.02M   737.5k  7 %        6 %            562.7      417.9      10.2k       12.0k
+Rogue-Subtlety     Black Powder (Ancient Arts)             5.59M   4.89M   705.9k  6 %        6 %            131.6      121.9      42.5k       40.1k
+Warrior-Arms       Deep Wounds                             1.74M   1.04M   695.5k  3 %        2 %            224.5      189.4     7739.2      5502.3
+DeathKnight-Blood  Vampiric Strike                         3.87M   3.22M   650.1k  11 %       9 %            200.1      187.9      19.3k       17.1k
+DeathKnight-Blood  Melee                                   1.69M   1.15M   533.1k  5 %        3 %            154.1      143.4      10.9k      8041.4
+Rogue-Subtlety     Shuriken Storm                          5.50M   5.00M   507.2k  6 %        6 %            235.6      247.5      23.4k       20.2k
+Shaman-Elemental   Lava Burst Overload                     2.18M   1.94M   238.6k  3 %        3 %             63.9       59.7      34.2k       32.6k
+Rogue-Subtlety     Eviscerate (Ancient Arts)              839.1k  603.0k   236.0k  1 %        1 %             2.71       5.00     309.1k      120.6k
+Warrior-Arms       Slam                                    1.35M   1.19M   162.5k  2 %        2 %             16.3       17.0      83.0k       69.9k
+Warrior-Arms       Void Eruption                          742.7k  586.9k   155.8k  1 %        1 %            101.4       93.4     7322.6      6282.2
+Paladin-Holy       Divine Guidance                        561.7k  410.0k   151.7k  5 %        3 %             77.3      111.5     7268.3      3677.5
+Warrior-Arms       Colossus Smash                         640.6k  516.2k   124.4k  1 %        1 %             29.3       27.1      21.9k       19.1k
+Paladin-Holy       Lesser Weapon                          405.2k  303.3k   101.9k  4 %        2 %             22.3       18.6      18.2k       16.3k
+Warrior-Arms       Melee                                   1.02M  925.0k    90.0k  2 %        2 %             35.4       36.6      28.7k       25.3k
+Warrior-Arms       Rend                                    1.90M   1.82M    75.5k  3 %        4 %            339.4      345.9     5598.0      5275.6
+DeathKnight-Blood  Marrowrend                             151.0k   80.0k    70.9k  0 %        0 %             13.9       6.93      10.8k       11.5k
+Rogue-Subtlety     Lashe Macabre                           1.29M   1.23M    61.3k  1 %        2 %             21.7       21.6      59.3k       56.9k
+Rogue-Subtlety     Melee                                  771.5k  727.9k    43.6k  1 %        1 %            192.3      162.8     4012.3      4471.7
+DeathKnight-Blood  Devour Morsel                          122.1k   84.9k    37.1k  0 %        0 %             12.1       11.8      10.1k      7207.3
+Shaman-Elemental   Immolate                               128.5k  107.6k    20.9k  0 %        0 %             16.5       10.4     7788.8       10.3k
+DeathKnight-Blood  Rune of Lingering                       46.8k   33.7k    13.2k  0 %        0 %             63.8       47.7      734.3       705.8
+Warrior-Arms       Rune of Unleashed Fire                  85.0k   76.3k   8695.1  0 %        0 %             14.7       14.1     5774.5      5393.0
+Warrior-Arms       Rune of Lingering                       38.9k   32.6k   6209.4  0 %        0 %            107.9       94.8      360.2       344.4
+Paladin-Holy       Hammer of Wrath                        267.9k  262.0k   5839.1  2 %        2 %             2.79       2.71      96.2k       96.5k
+Paladin-Holy       Judgment                               307.3k  301.6k   5654.9  3 %        2 %             7.14       6.79      43.0k       44.4k
+Warrior-Arms       Venomfang                              166.9k  162.1k   4754.4  0 %        0 %             94.0       92.4     1775.2      1754.0
+Shaman-Elemental   Call Lightning                          78.6k   76.3k   2237.6  0 %        0 %             1.86       1.79      42.3k       42.8k
+Rogue-Subtlety     Instant Poison                         263.6k  262.6k   1001.0  0 %        0 %            283.0      317.3      931.6       827.7
+Warrior-Arms       Heroic Strike                           2.03M   2.03M    369.5  4 %        4 %             12.7       11.7     159.5k      173.1k
+Shaman-Elemental   Flametongue Attack                       0.00   118.6   -118.6  0 %        0 %             0.00       0.79          -       151.0
+Shaman-Elemental   Melee                                    0.00   280.4   -280.4  0 %        0 %             0.00       0.79          -       356.9
+Shaman-Elemental   Thunderstorm                             0.00   413.2   -413.2  0 %        0 %             0.00       0.14          -      2892.5
+Shaman-Elemental   Lightning Shield                       1243.4  1660.8   -417.4  0 %        0 %             0.93       0.57     1339.0      2906.4
+Rogue-Subtlety     Void Eruption                          544.0k  544.6k   -635.6  1 %        1 %             76.7       77.8     7090.6      7001.1
+Rogue-Subtlety     Shuriken Toss                            0.00  1242.7  -1242.7  0 %        0 %             0.00       1.00          -      1242.7
+Shaman-Elemental   Rune of Lingering                       32.2k   34.1k  -1836.4  0 %        0 %             89.6       99.4      359.7       343.0
+Warrior-Arms       Charge                                   0.00  3694.5  -3694.5  0 %        0 %             0.00       2.43          -      1521.3
+DeathKnight-Blood  Claw                                    13.4k   17.3k  -3874.8  0 %        0 %             10.4       14.9     1292.8      1162.0
+Warrior-Arms       Storm Bolt                               0.00  5148.4  -5148.4  0 %        0 %             0.00       1.86          -      2772.2
+Rogue-Subtlety     Goremaw's Bite (Shadow Clone)            0.00  5703.4  -5703.4  0 %        0 %             0.00       0.21          -       26.6k
+Shaman-Elemental   Lightning Bolt Overload                  0.00  5778.4  -5778.4  0 %        0 %             0.00       0.36          -       16.2k
+DeathKnight-Blood  Death's Caress                         2375.0  8548.4  -6173.4  0 %        0 %             1.00       2.79     2375.0      3068.6
+Warrior-Arms       Heroic Leap                              0.00  6712.9  -6712.9  0 %        0 %             0.00       3.07          -      2185.6
+Rogue-Subtlety     Shiv                                   3471.9   11.3k  -7827.4  0 %        0 %             0.93       1.36     3739.0      8325.8
+Rogue-Subtlety     Rune of Lingering                       23.0k   30.9k  -7935.4  0 %        0 %             63.9       90.1      359.5       343.0
+Paladin-Holy       Rune of Lingering                      4493.1   14.5k  -9986.4  0 %        0 %             12.6       42.2      357.4       343.0
+Warrior-Arms       Perfected Guillotine                    1.01M   1.02M   -10.5k  2 %        2 %             9.00       11.2     112.3k       91.0k
+Rogue-Subtlety     Eviscerate (Coup de Grace)              1.24M   1.25M   -10.9k  1 %        2 %             16.3       27.6      76.0k       45.2k
+Shaman-Elemental   Rune of Unleashed Fire                  73.6k   85.1k   -11.5k  0 %        0 %             12.8       15.5     5755.3      5490.2
+Paladin-Holy       Shining Righteousness                  428.1k  442.0k   -13.8k  4 %        3 %             12.6       12.4      33.9k       35.8k
+Rogue-Subtlety     Breath of Corruption                   102.9k  118.3k   -15.4k  0 %        0 %             2.79       4.79      37.0k       24.7k
+Shaman-Elemental   Wind Gust                              124.3k  140.2k   -15.9k  0 %        0 %             4.50       4.86      27.6k       28.9k
+DeathKnight-Blood  Rune of Void-Touched Orbs               29.7k   47.9k   -18.2k  0 %        0 %             10.1       5.64     2929.9      8485.0
+Shaman-Elemental   Lightning Bolt                           0.00   19.1k   -19.1k  0 %        0 %             0.00       0.43          -       44.7k
+Rogue-Subtlety     Shadowstrike                            27.0k   47.2k   -20.2k  0 %        0 %             0.93       0.86      29.1k       55.1k
+Shaman-Elemental   Meteor                                 826.6k  846.9k   -20.3k  1 %        1 %             7.43       7.43     111.3k      114.0k
+Rogue-Subtlety     Rune of Unleashed Fire                  51.8k   73.3k   -21.5k  0 %        0 %             9.00       13.4     5753.7      5490.2
+Rogue-Subtlety     Eviscerate (Shadowed Finishers)          0.00   23.4k   -23.4k  0 %        0 %             0.00       0.93          -       25.2k
+Paladin-Holy       Rune of Unleashed Fire                  10.2k   34.1k   -23.9k  0 %        0 %             1.79       6.21     5725.1      5490.4
+Shaman-Elemental   Fire Blast                             454.8k  479.9k   -25.1k  1 %        1 %             6.14       6.29      74.0k       76.4k
+DeathKnight-Blood  Blood Draw                              82.3k  110.2k   -27.9k  0 %        0 %             11.1       8.79     7382.3       12.5k
+Paladin-Holy       Melee                                   30.1k   62.0k   -31.9k  0 %        0 %             12.7       28.2     2365.0      2197.9
+Rogue-Subtlety     Devour Morsel                          160.7k  194.8k   -34.1k  0 %        0 %             7.43       8.79      21.6k       22.2k
+DeathKnight-Blood  Venomfang                               95.8k  133.7k   -38.0k  0 %        0 %             85.6      124.0     1119.0      1078.3
+Paladin-Holy       Acidbrood Scourge                      291.3k  334.6k   -43.3k  3 %        3 %             47.9       56.6     6077.7      5914.1
+Warrior-Arms       Shockwave                                0.00   44.1k   -44.1k  0 %        0 %             0.00       23.3          -      1892.1
+Shaman-Elemental   Elemental Blast Overload                 0.00   47.0k   -47.0k  0 %        0 %             0.00       0.71          -       65.8k
+Rogue-Subtlety     Backstab                                 0.00   51.5k   -51.5k  0 %        0 %             0.00       2.43          -       21.2k
+Rogue-Subtlety     Eviscerate                               0.00   52.0k   -52.0k  0 %        0 %             0.00       1.14          -       45.5k
+Paladin-Holy       Holy Shock                             102.3k  166.1k   -63.8k  1 %        1 %             3.57       5.71      28.6k       29.1k
+Warrior-Arms       Overpower                               1.74M   1.81M   -71.3k  3 %        4 %             12.9       19.8     134.3k       91.4k
+Paladin-Holy       Forge's Reckoning                       2.27M   2.35M   -76.8k  20 %       18 %            60.4       71.8      37.6k       32.7k
+Warrior-Arms       Venomfang Burst                        672.7k  750.7k   -78.1k  1 %        1 %            164.3      190.6     4094.6      3939.4
+DeathKnight-Blood  Death and Decay                         1.08M   1.17M   -95.9k  3 %        3 %            659.9      714.8     1635.2      1643.8
+Shaman-Elemental   Flame Shock                             2.00M   2.10M   -96.1k  3 %        3 %            336.1      347.9     5958.4      6032.6
+Shaman-Elemental   Stormfury                               3.46M   3.56M  -102.5k  5 %        5 %             67.9      100.6      51.0k       35.4k
+DeathKnight-Blood  Perfected Guillotine                   559.5k  669.4k  -109.9k  2 %        2 %             8.14       14.6      68.7k       45.9k
+DeathKnight-Blood  Bloody Demise                           1.25M   1.36M  -111.9k  4 %        4 %             21.6       24.6      58.0k       55.4k
+Warrior-Arms       Cleave                                  5.38M   5.51M  -125.8k  9 %        11 %           146.0      159.4      36.9k       34.6k
+Paladin-Holy       Shield of the Righteous                 3.83M   3.97M  -139.1k  34 %       31 %           117.2      132.7      32.7k       29.9k
+DeathKnight-Blood  Earth Bolt (creature's spell)            0.00  153.6k  -153.6k  0 %        0 %             0.00       0.21          -      716.9k
+Warrior-Arms       Rotten Supplies (creature's spell)       0.00  155.4k  -155.4k  0 %        0 %             0.00       0.71          -      217.6k
+DeathKnight-Blood  Infliction of Sorrow                   489.9k  683.5k  -193.5k  1 %        2 %             38.1       52.6      12.8k       13.0k
+DeathKnight-Blood  Venomfang Burst                        432.8k  626.6k  -193.8k  1 %        2 %            173.1      263.9     2499.6      2374.2
+Warrior-Arms       Concussive Slam                         1.64M   1.86M  -219.8k  3 %        4 %            130.9      154.4      12.5k       12.0k
+Rogue-Subtlety     Goremaw's Bite                          1.02M   1.25M  -227.1k  1 %        2 %             45.0       49.1      22.7k       25.5k
+Shaman-Elemental   Void Eruption                          336.3k  566.8k  -230.5k  1 %        1 %             41.0       80.9     8202.6      7004.3
+Shaman-Elemental   Elemental Blast                        235.3k  480.2k  -244.9k  0 %        1 %             10.7       12.1      22.0k       39.5k
+Rogue-Subtlety     Unseen Blade                           687.2k  978.0k  -290.8k  1 %        1 %             14.4       21.2      47.9k       46.1k
+Paladin-Holy       Consecration                            1.10M   1.41M  -305.9k  10 %       11 %          1224.4     1631.6      900.5       863.2
+Warrior-Arms       Earth Bolt (creature's spell)            0.00  451.7k  -451.7k  0 %        1 %             0.00       0.64          -      702.7k
+Rogue-Subtlety     Secret Technique                       10.17M  10.63M  -454.4k  12 %       14 %           110.1      140.2      92.4k       75.8k
+DeathKnight-Blood  Corrupted Blood                        923.1k   1.41M  -487.5k  3 %        4 %             31.6       41.3      29.2k       34.2k
+Shaman-Elemental   Lava Burst                              6.43M   7.00M  -561.6k  10 %       9 %            115.4      121.0      55.7k       57.8k
+DeathKnight-Blood  Blood Boil                              7.75M   8.63M  -887.8k  23 %       23 %           457.6      520.4      16.9k       16.6k
+DeathKnight-Blood  Blood Plague                            3.45M   4.41M  -962.0k  10 %       12 %           956.8     1168.1     3603.3      3774.9
+Shaman-Elemental   Voltaic Blaze                           2.73M   3.74M   -1.01M  4 %        5 %             37.7       49.0      72.4k       76.3k
+Paladin-Holy       Sacred Weapon                           1.60M   2.81M   -1.20M  14 %       22 %           152.2      289.9      10.5k      9683.0
+Warrior-Arms       Dreadnaught                             2.72M   4.09M   -1.36M  5 %        8 %            108.2      177.9      25.2k       23.0k
+DeathKnight-Blood  The Blood is Life                       1.88M   3.26M   -1.38M  6 %        9 %             11.1       15.6     169.0k      209.4k
+DeathKnight-Blood  Heart Strike                            2.13M   4.01M   -1.88M  6 %        11 %            86.9      137.2      24.5k       29.2k
+Shaman-Elemental   Earthquake Overload                     5.18M   8.75M   -3.56M  8 %        11 %          1426.6     2029.1     3634.5      4310.3
+Shaman-Elemental   Earthquake                             24.49M  32.27M   -7.78M  37 %       42 %          1231.9     1371.3      19.9k       23.5k
+
+-- snow field: abilities by the damage missing
+spec               ability                            reference  ours    missing  ref share  ours share  ref hits  ours hits  ref a hit  ours a hit
+Warrior-Arms       Bladestorm                             8.82M   3.79M    5.03M  20 %       12 %           304.6      175.4      29.0k       21.6k
+Rogue-Subtlety     Nimble Flurry                          8.89M   6.82M    2.07M  18 %       17 %          1017.5     1112.7     8736.6      6127.6
+Rogue-Subtlety     Black Powder                           8.00M   6.28M    1.72M  16 %       16 %           228.7      202.8      35.0k       31.0k
+Warrior-Arms       Cleave                                 5.41M   4.16M    1.25M  12 %       13 %           143.4      132.4      37.7k       31.4k
+DeathKnight-Blood  Death Strike                           4.92M   3.70M    1.22M  19 %       14 %            90.4       76.5      54.4k       48.3k
+Warrior-Arms       Mortal Strike                          2.09M  886.5k    1.20M  5 %        3 %             20.1       9.18     103.9k       96.6k
+Rogue-Subtlety     Shuriken Storm                         3.84M   2.68M    1.16M  8 %        7 %            223.5      211.1      17.2k       12.7k
+Rogue-Subtlety     Lingering Shadow                       3.37M   2.20M    1.16M  7 %        5 %            595.9      465.9     5650.6      4732.1
+DeathKnight-Blood  Heart Strike                           3.12M   1.97M    1.15M  12 %       7 %             83.5       73.9      37.4k       26.6k
+Warrior-Arms       Heroic Strike                          2.09M  963.8k    1.13M  5 %        3 %             11.5       5.82     181.3k      165.7k
+Rogue-Subtlety     Secret Technique (Ancient Arts)        4.13M   3.16M   965.5k  8 %        8 %             22.5       25.3     183.9k      125.2k
+Rogue-Subtlety     Black Powder (Shadowed Finishers)      3.39M   2.56M   831.3k  7 %        6 %            230.2      198.7      14.7k       12.9k
+Warrior-Arms       Dreadnaught                            4.03M   3.24M   786.6k  9 %        10 %           144.6      140.7      27.9k       23.0k
+Paladin-Holy       Consecration                           1.77M   1.06M   703.5k  17 %       9 %           1862.5     1126.5      949.3       945.0
+Rogue-Subtlety     Black Powder (Ancient Arts)            3.44M   2.79M   652.5k  7 %        7 %            116.5      101.3      29.5k       27.5k
+Rogue-Subtlety     Shadow Blades                          2.57M   2.05M   520.7k  5 %        5 %            319.2      210.5     8045.9      9728.4
+Warrior-Arms       Rend                                   2.21M   1.70M   504.0k  5 %        5 %            372.0      311.1     5929.5      5470.4
+Rogue-Subtlety     Goremaw's Bite (Echo)                  2.01M   1.52M   492.5k  4 %        4 %             23.5       23.4      85.6k       64.9k
+Rogue-Subtlety     Eviscerate (Coup de Grace)             1.10M  665.4k   435.1k  2 %        2 %             16.9       18.1      65.1k       36.8k
+Shaman-Elemental   Flame Shock                            1.64M   1.27M   372.3k  5 %        3 %            285.0      250.0     5771.0      5089.7
+Warrior-Arms       Colossus Smash                        604.7k  279.5k   325.2k  1 %        1 %             29.5       16.4      20.5k       17.1k
+DeathKnight-Blood  Bloody Demise                          1.61M   1.29M   318.1k  6 %        5 %             27.5       24.4      58.5k       53.1k
+Shaman-Elemental   Earthquake                            14.44M  14.17M   266.4k  40 %       38 %           763.0      714.9      18.9k       19.8k
+DeathKnight-Blood  Vampiric Strike                        2.20M   1.95M   254.8k  8 %        7 %            121.8       92.6      18.1k       21.1k
+Warrior-Arms       Venomfang Burst                        1.13M  878.6k   250.1k  3 %        3 %            256.3      204.3     4404.3      4301.3
+Shaman-Elemental   Voltaic Blaze                          2.67M   2.43M   240.3k  7 %        7 %             37.4       35.2      71.5k       69.2k
+DeathKnight-Blood  Venomfang Burst                       856.2k  645.0k   211.2k  3 %        2 %            337.1      261.0     2539.8      2471.1
+Rogue-Subtlety     Eviscerate (Ancient Arts)             690.9k  488.3k   202.6k  1 %        1 %             3.55       3.91     194.9k      124.9k
+DeathKnight-Blood  Melee                                 853.3k  661.9k   191.4k  3 %        2 %             85.6       71.0     9964.4      9322.2
+Paladin-Holy       Lesser Weapon                         375.6k  191.8k   183.8k  4 %        2 %             23.3       11.3      16.1k       17.0k
+Rogue-Subtlety     Lashe Macabre                         743.1k  563.2k   179.9k  1 %        1 %             15.0       11.7      49.5k       48.0k
+DeathKnight-Blood  Perfected Guillotine                  645.5k  469.6k   176.0k  2 %        2 %             16.0       11.8      40.3k       39.7k
+Warrior-Arms       Overpower                              1.68M   1.50M   174.1k  4 %        5 %             13.8       15.0     121.2k      100.1k
+Warrior-Arms       Deep Wounds                           841.1k  675.7k   165.4k  2 %        2 %            124.6      121.7     6748.8      5551.0
+Rogue-Subtlety     Shadowstrike                          197.4k   32.2k   165.3k  0 %        0 %             3.00       0.45      65.8k       70.8k
+Warrior-Arms       Concussive Slam                        1.64M   1.50M   137.8k  4 %        5 %            144.8      141.3      11.3k       10.6k
+Rogue-Subtlety     Unseen Blade                          631.2k  518.0k   113.2k  1 %        1 %             12.7       14.2      49.6k       36.5k
+Paladin-Holy       Judgment                              405.7k  310.3k    95.5k  4 %        3 %             7.82       6.45      51.9k       48.1k
+DeathKnight-Blood  Blood Draw                            101.8k   45.5k    56.3k  0 %        0 %             12.5       3.82     8111.6       11.9k
+Rogue-Subtlety     Goremaw's Bite                        365.4k  314.4k    51.1k  1 %        1 %             14.7       12.1      24.8k       26.0k
+DeathKnight-Blood  Venomfang                             154.8k  108.3k    46.5k  1 %        0 %            125.9       98.9     1229.3      1094.6
+Rogue-Subtlety     Devour Morsel                         111.8k   71.5k    40.4k  0 %        0 %             4.36       3.82      25.6k       18.7k
+DeathKnight-Blood  Marrowrend                             80.5k   40.4k    40.1k  0 %        0 %             7.64       2.91      10.5k       13.9k
+DeathKnight-Blood  Death and Decay                       904.0k  868.4k    35.5k  3 %        3 %            517.5      505.4     1746.9      1718.4
+Rogue-Subtlety     Instant Poison                        188.6k  164.3k    24.3k  0 %        0 %            232.4      247.9      811.6       662.7
+DeathKnight-Blood  Rune of Lingering                      49.1k   33.3k    15.8k  0 %        0 %             67.5       47.5      727.1       701.8
+Shaman-Elemental   Fire Blast                            217.3k  205.1k    12.2k  1 %        1 %             2.73       3.55      79.7k       57.8k
+Warrior-Arms       Venomfang                             165.1k  153.1k    12.0k  0 %        0 %             70.5       79.4     2343.4      1929.2
+Warrior-Arms       Rune of Unleashed Fire                 69.2k   60.5k   8744.2  0 %        0 %             12.0       11.2     5767.5      5407.5
+Warrior-Arms       Rune of Lingering                      30.9k   25.3k   5575.0  0 %        0 %             85.6       73.6      360.5       343.5
+Warrior-Arms       Heroic Leap                            11.4k  6459.1   4968.3  0 %        0 %             4.55       3.82     2514.0      1691.7
+Shaman-Elemental   Immolate                               30.5k   26.5k   4013.7  0 %        0 %             3.36       3.09     9079.4      8581.9
+Warrior-Arms       Slayer's Strike                        1.14M   1.14M   2137.5  3 %        3 %             12.1       13.0      94.4k       87.6k
+Paladin-Holy       Rune of Lingering                      11.5k   11.3k    229.2  0 %        0 %             32.2       32.9      357.9       343.0
+DeathKnight-Blood  Gorefiend's Grasp                       0.00    0.00     0.00  0 %        0 %             0.45       0.00       0.00           -
+DeathKnight-Blood  Tightening Grasp                        0.00    0.00     0.00  0 %        0 %             0.45       0.00       0.00           -
+Shaman-Elemental   Capacitor Totem                         0.00    0.00     0.00  0 %        0 %             0.27       0.00       0.00           -
+Warrior-Arms       Storm Bolt                              0.00   216.7   -216.7  0 %        0 %             0.00       0.09          -      2384.0
+Shaman-Elemental   Flametongue Attack                      0.00   451.9   -451.9  0 %        0 %             0.00       2.27          -       198.8
+Shaman-Elemental   Melee                                   0.00   741.9   -741.9  0 %        0 %             0.00       2.27          -       326.4
+Shaman-Elemental   Chain Lightning Overload               1.47M   1.47M   -799.0  4 %        4 %            112.7      110.1      13.0k       13.4k
+Warrior-Arms       Perfected Guillotine                  744.7k  745.5k   -870.8  2 %        2 %             10.7       10.5      69.4k       71.3k
+Rogue-Subtlety     Goremaw's Bite (Shadow Clone)           0.00  1016.7  -1016.7  0 %        0 %             0.00       0.09          -       11.2k
+Rogue-Subtlety     Shuriken Toss                           0.00  1535.2  -1535.2  0 %        0 %             0.00       0.64          -      2412.4
+Rogue-Subtlety     Shiv                                  2931.8  5300.2  -2368.4  0 %        0 %             1.00       0.82     2931.8      6478.0
+DeathKnight-Blood  Devour Morsel                          45.2k   48.3k  -3079.4  0 %        0 %             4.82       5.91     9384.7      8173.2
+Paladin-Holy       Rune of Unleashed Fire                 26.0k   29.4k  -3443.1  0 %        0 %             4.55       5.36     5721.2      5490.4
+DeathKnight-Blood  Claw                                    0.00  3855.6  -3855.6  0 %        0 %             0.00       2.73          -      1413.7
+Shaman-Elemental   Lightning Bolt Overload                 0.00  4391.0  -4391.0  0 %        0 %             0.00       0.27          -       16.1k
+Warrior-Arms       Charge                                 619.1  5388.5  -4769.5  0 %        0 %             0.55       3.00     1135.0      1796.2
+Warrior-Arms       Shockwave                              15.2k   22.1k  -6992.0  0 %        0 %             5.45       8.73     2777.7      2537.2
+Rogue-Subtlety     Rune of Lingering                      17.6k   25.6k  -7933.4  0 %        0 %             49.1       74.5      359.2       343.0
+Shaman-Elemental   Rune of Lingering                      15.1k   23.9k  -8854.8  0 %        0 %             42.0       69.8      359.4       343.0
+Paladin-Holy       Acidbrood Scourge                     305.1k  315.5k   -10.3k  3 %        3 %             53.7       61.3     5679.5      5148.5
+Shaman-Elemental   Meteor                                459.7k  471.7k   -12.0k  1 %        1 %             2.91       4.09     158.0k      115.3k
+Paladin-Holy       Melee                                  32.7k   45.1k   -12.4k  0 %        0 %             13.9       20.2     2348.9      2233.9
+Shaman-Elemental   Elemental Blast Overload                0.00   13.9k   -13.9k  0 %        0 %             0.00       0.18          -       76.2k
+Shaman-Elemental   Lightning Bolt                          0.00   15.3k   -15.3k  0 %        0 %             0.00       0.27          -       56.0k
+DeathKnight-Blood  Death's Caress                        5066.0   21.4k   -16.3k  0 %        0 %             1.73       7.36     2932.9      2903.7
+Rogue-Subtlety     Rune of Unleashed Fire                 42.8k   60.4k   -17.6k  0 %        0 %             7.45       11.0     5746.0      5490.1
+Warrior-Arms       Melee                                 723.9k  744.3k   -20.4k  2 %        2 %             26.7       28.5      27.1k       26.1k
+Rogue-Subtlety     Eviscerate (Shadowed Finishers)         0.00   21.1k   -21.1k  0 %        0 %             0.00       1.09          -       19.3k
+Shaman-Elemental   Rune of Unleashed Fire                 36.6k   58.4k   -21.8k  0 %        0 %             6.36       10.6     5748.4      5490.0
+Shaman-Elemental   Call Lightning                         15.2k   37.7k   -22.6k  0 %        0 %             0.55       1.18      27.8k       31.9k
+Shaman-Elemental   Wind Gust                              32.9k   56.0k   -23.1k  0 %        0 %             1.27       2.00      25.9k       28.0k
+Paladin-Holy       Hammer of Wrath                       164.6k  194.8k   -30.2k  2 %        2 %             1.91       1.73      86.2k      112.8k
+DeathKnight-Blood  Rune of Void-Touched Orbs              19.8k   56.2k   -36.4k  0 %        0 %             6.82       6.73     2898.2      8355.3
+Shaman-Elemental   Lava Burst Overload                    1.22M   1.26M   -40.1k  3 %        3 %             36.5       43.5      33.3k       28.8k
+Rogue-Subtlety     Melee                                 542.3k  590.3k   -48.1k  1 %        1 %            150.4      151.8     3606.4      3888.4
+Paladin-Holy       Holy Shock                            134.8k  184.1k   -49.3k  1 %        2 %             5.18       6.09      26.0k       30.2k
+Rogue-Subtlety     Breath of Corruption                   79.1k  129.9k   -50.8k  0 %        0 %             3.27       5.27      24.2k       24.6k
+Shaman-Elemental   Chain Lightning                        5.23M   5.29M   -60.4k  15 %       14 %           158.6      172.1      32.9k       30.7k
+Warrior-Arms       Void Eruption                         530.4k  598.4k   -68.0k  1 %        2 %             68.5      100.1     7738.5      5978.5
+Warrior-Arms       Reap the Storm                         7.04M   7.11M   -69.9k  16 %       22 %           111.5      119.5      63.2k       59.5k
+Rogue-Subtlety     Eviscerate                              0.00   76.3k   -76.3k  0 %        0 %             0.00       1.45          -       52.5k
+Rogue-Subtlety     Void Eruption                         417.5k  495.4k   -77.9k  1 %        1 %             61.5       84.2     6794.0      5884.7
+Paladin-Holy       Divine Guidance                       218.7k  306.6k   -87.9k  2 %        3 %             96.8       92.5     2259.2      3316.3
+Warrior-Arms       Execute                                1.58M   1.67M   -88.5k  4 %        5 %             13.5       13.5     116.8k      123.3k
+Rogue-Subtlety     Backstab                                0.00  102.7k  -102.7k  0 %        0 %             0.00       5.09          -       20.2k
+Shaman-Elemental   Void Eruption                         322.0k  432.5k  -110.5k  1 %        1 %             54.5       77.4     5903.2      5590.6
+Paladin-Holy       Shining Righteousness                 298.4k  426.0k  -127.6k  3 %        4 %             7.82       11.5      38.2k       36.9k
+DeathKnight-Blood  Infliction of Sorrow                  313.6k  443.3k  -129.7k  1 %        2 %             27.5       33.3      11.4k       13.3k
+Shaman-Elemental   Elemental Blast                        92.9k  224.5k  -131.5k  0 %        1 %             4.00       6.73      23.2k       33.4k
+Paladin-Holy       Forge's Reckoning                      1.36M   1.51M  -148.4k  13 %       13 %            42.8       44.9      31.7k       33.5k
+Warrior-Arms       Slam                                  750.9k  917.0k  -166.1k  2 %        3 %             9.18       14.4      81.8k       63.8k
+Shaman-Elemental   Lava Burst                             3.99M   4.16M  -169.3k  11 %       11 %            68.6       80.5      58.2k       51.7k
+DeathKnight-Blood  Corrupted Blood                       484.7k  787.1k  -302.4k  2 %        3 %             17.5       22.8      27.8k       34.5k
+DeathKnight-Blood  The Blood is Life                      1.28M   1.67M  -392.4k  5 %        6 %             9.82       5.73     130.0k      291.4k
+DeathKnight-Blood  Frostbite (creature's spell)            0.00  438.5k  -438.5k  0 %        2 %             0.00       1.18          -      371.0k
+Paladin-Holy       Shield of the Righteous                4.09M   4.56M  -467.7k  40 %       40 %           121.8      142.4      33.6k       32.0k
+Rogue-Subtlety     Secret Technique                       5.29M   5.83M  -537.8k  11 %       14 %            68.5       97.0      77.3k       60.1k
+Shaman-Elemental   Stormfury                              1.06M   1.72M  -655.6k  3 %        5 %             45.3       51.3      23.5k       33.5k
+DeathKnight-Blood  Blood Plague                           2.75M   3.44M  -695.9k  10 %       13 %           645.4      817.0     4254.1      4212.2
+Shaman-Elemental   Earthquake Overload                    2.92M   3.77M  -847.5k  8 %        10 %           819.5     1011.2     3568.8      3730.6
+Paladin-Holy       Sacred Weapon                          1.14M   2.32M   -1.18M  11 %       20 %           118.1      258.1     9625.1      8991.2
+DeathKnight-Blood  Blood Boil                             5.97M   7.88M   -1.91M  23 %       30 %           317.1      443.7      18.8k       17.8k
+

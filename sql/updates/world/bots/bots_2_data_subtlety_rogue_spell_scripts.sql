@@ -8,7 +8,7 @@ INSERT INTO `spell_proc` (`SpellId`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMa
 (196912, 4, 0, 0, 100),
 (441367, 4, 0, 0, 100);
 
-DELETE FROM `spell_script_names` WHERE `spell_id` IN (114014, 196819, 196912, 280719, 280720, 282449, 319175, 319190, 328082, 382528, 385960, 426591, 426592, 441144, 441367, 459497, 462241, 462242, 462243, 462244, 462247, 462248, 1224098, 1264397, 1269205, 1269209, 1269217, 1269336, 1269340, 1269343, 1269560, 1269565, 1271702, 1309309);
+DELETE FROM `spell_script_names` WHERE `spell_id` IN (114014, 196819, 196912, 280719, 280720, 282449, 319175, 319190, 328082, 382528, 385960, 426591, 426592, 426593, 441144, 441367, 459497, 462241, 462242, 462243, 462244, 462247, 462248, 1224098, 1264397, 1269205, 1269209, 1269217, 1269336, 1269340, 1269343, 1269560, 1269565, 1271702, 1309274, 1309309);
 DELETE FROM `spell_script_names` WHERE (`spell_id`, `ScriptName`) IN ((53, 'spell_rog_subtlety_generator'), (53, 'spell_rog_unseen_blade_trigger'), (408, 'spell_rog_subtlety_finisher'), (1784, 'spell_rog_stealth_talents'), (1833, 'spell_rog_subtlety_generator'), (5938, 'spell_rog_subtlety_generator'), (11327, 'spell_rog_stealth_talents'), (121471, 'spell_rog_shadow_blades'), (185313, 'spell_rog_shadow_dance'), (185438, 'spell_rog_subtlety_generator'), (185438, 'spell_rog_unseen_blade_trigger'), (197835, 'spell_rog_subtlety_generator'), (197835, 'spell_rog_unseen_blade_trigger'), (315496, 'spell_rog_subtlety_finisher'));
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (53, 'spell_rog_subtlety_generator'),
@@ -38,6 +38,7 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (385960, 'spell_rog_lingering_shadow'),
 (426591, 'spell_rog_subtlety_generator'),
 (426592, 'spell_rog_subtlety_strike'),
+(426593, 'spell_rog_goremaws_bite_bleed'),
 (441144, 'spell_rog_subtlety_strike'),
 (441367, 'spell_rog_nimble_flurry'),
 (459497, 'spell_rog_nimble_flurry_copy'),
@@ -58,4 +59,5 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (1269560, 'spell_rog_subtlety_strike'),
 (1269565, 'spell_rog_subtlety_strike'),
 (1271702, 'spell_rog_deepening_shadows'),
+(1309274, 'spell_rog_goremaws_bite_pool'),
 (1309309, 'spell_rog_goremaws_bite_echo');
