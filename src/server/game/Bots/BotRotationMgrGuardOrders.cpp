@@ -933,6 +933,12 @@ void BotRotationMgr::RunGuardOrders(Player* bot)
             held("no_enemy_in_reach");
             continue;
         }
+        // A redirect hands its caster what it takes off the member: a caster that falls by it keeps it.
+        if (RedirectPressFells(bot, target, info))
+        {
+            held("caster_falls");
+            continue;
+        }
         SpellCastResult result;
         {
             BotCastSiteScope const castSite(BotCastSite::Rotation);
