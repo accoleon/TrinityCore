@@ -92,6 +92,12 @@ public:
     static uint32 StandWalkMs(Player* bot);
     /// The rotation gate `stand_in_ms`: the same once \a bot's run's puller has drawn the last creature and brings the pack back, else -1.
     static int32 StandInMs(Player* bot);
+    /// The seconds until the pack \a tank draws stands: its walk over the creatures left to draw as such walks go (`BotPullApproach::DRAW_TAKES`), and what is
+    /// left of the hazard it waits out (\a waitSec: that part of it).
+    static float PackStandSec(Player* tank, BotDungeonMgr::Run const& run, float* waitSec = nullptr);
+    /// The rotation gate `gather_in_ms`: the same in milliseconds while the puller of \a bot's run draws, its waits on the way included; -1 once the pack
+    /// closes at the stand and outside a gather.
+    static int32 GatherInMs(Player* bot);
 
     /// The stand lane: over a chained gather's stand's first 60 s the tank chooses where the pack stacks and compacts it there.
     /// An immobile creature fighting the party (a kill-first summon such as Starvation Effigy, a rooted creature) is the stack

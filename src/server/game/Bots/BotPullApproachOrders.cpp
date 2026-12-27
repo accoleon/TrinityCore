@@ -5572,6 +5572,23 @@ int32 BotPullApproachOrders::StandInMs(Player* bot)
     return entry && entry->Pull.WalkRegroup && entry->Chain.StandKind == BotDungeonMgr::ChainStandKind::Party ? int32(StandWalkMs(bot)) : -1;
 }
 
+float BotPullApproachOrders::PackStandSec(Player* tank, Run const& run, float* waitSec /*= nullptr*/)
+{
+    float const wait = run.Pull.Jail.Wait == BotPullJail::Wait::Cover ? float(BotShelterOrders::CalmInMs(tank)) / 1000.0f : 0.0f;
+    if (waitSec)
+        *waitSec = wait;
+    return wait + std::max(0.0f, PullerDrawSec(tank, run)) * (run.Pull.WalkRegroup ? 1.0f : BotPullApproach::DRAW_TAKES);
+}
+
+int32 BotPullApproachOrders::GatherInMs(Player* bot)
+{
+    if (!sBotDungeonMgr->PullGatherPhase(bot))
+        return -1;
+    BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
+    Player* const tank = entry && !entry->Pull.WalkCollapseMs ? ObjectAccessor::GetPlayer(*bot, entry->Tank) : nullptr;
+    return tank ? int32(PackStandSec(tank, *entry) * 1000.0f) : -1;
+}
+
 namespace
 {
     /// The stand lane runs over a chained gather's stand's first `STAND_LANE_MS` (the `stand_pack` row with it).

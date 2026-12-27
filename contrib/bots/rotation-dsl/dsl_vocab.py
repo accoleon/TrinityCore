@@ -68,6 +68,7 @@ GATES: dict[str, tuple[str, int]] = {
     "stand_ms": ("int", 0),
     # Milliseconds until the tank that brings a drawn gather back is at its stand, -1 otherwise (BotPullApproachOrders::StandInMs).
     "stand_in_ms": ("int", 0),
+    "gather_in_ms": ("int", 0),
     # The run's chained gather's pack stands stacked: (yards, percent) of the creatures fighting the party round its puller or the bot's own target;
     # false while the gather is drawn, true outside one and once the stand ended (BotDungeonMgr::PullPackStacked).
     "pack_stacked": ("bool", 2),

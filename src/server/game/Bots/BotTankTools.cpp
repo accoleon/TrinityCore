@@ -303,7 +303,11 @@ float BotTankTools::RecordHealPct(Player* tank)
     SpellInfo const* const strike = tank->HasSpell(RECORD_STRIKE) ? sSpellMgr->GetSpellInfo(RECORD_STRIKE, DIFFICULTY_NONE) : nullptr;
     SpellInfo const* const heal = strike ? sSpellMgr->GetSpellInfo(RECORD_HEAL, DIFFICULTY_NONE) : nullptr;
     AuraEffect* const taken = heal ? tank->GetAuraEffect(RECORD, EFFECT_0, tank->GetGUID()) : nullptr;
-    if (!taken || !tank->GetVictim() || !tank->IsWithinMeleeRange(tank->GetVictim()) || !tank->GetSpellHistory()->IsReady(strike) || !CanPay(tank, strike))
+    if (!taken || !tank->GetSpellHistory()->IsReady(strike) || !CanPay(tank, strike))
+        return 0.0f;
+    // With its victim out of reach it strikes one of those that follow it.
+    auto const inReach = [&](Unit const* unit) { return unit && unit->IsAlive() && tank->IsWithinMeleeRange(unit); };
+    if (!inReach(tank->GetVictim()) && std::ranges::none_of(tank->getAttackers(), inReach))
         return 0.0f;
     double const maxHealth = double(std::max<uint64>(1, tank->GetMaxHealth()));
     double const fromRecord = double(taken->CalculateAmount(tank)) * double(strike->GetEffect(EFFECT_1).CalcValue(tank)) / 100.0;

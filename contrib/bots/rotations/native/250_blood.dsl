@@ -53,14 +53,13 @@ when in_combat and knows(55233) and tank_hit_ms(50) >= 0 and tank_hit_ms(50) <= 
 when in_combat and knows(48792) and tank_hit_ms(50) >= 0 and tank_hit_ms(50) <= 2500 and not has_aura(55233) and not has_aura(48792) and not ready(55233) and ready(48792) -> cast 48792
 when victim and knows(49998) and tank_hit_ms(50) >= 0 and tank_hit_ms(50) <= 2000 and (aura_stacks(463730) >= 22 or self_hp_pct <= 90) and (power(6) >= 750 or self_hp_pct <= 60) and ready(49998) and affordable(49998) -> cast 49998 victim
 when in_combat and knows(48792) and self_deadly and (tank_hit_ms(50) < 0 or self_hp_pct <= 40) and not has_aura(55233) and not has_aura(48792) and ready(48792) -> cast 48792
-# Above half health Vampiric Blood is kept for an enrage about to come (`enrage_surge_ms(200)`); Dancing Rune Weapon answers the projection until then.
-when in_combat and knows(55233) and self_deadly and (tank_hit_ms(50) < 0 or tank_hit_ms(50) >= 25000 or self_hp_pct <= 40) and not has_aura(48792) and not has_aura(55233) and ready(55233) and (self_hp_pct <= 50 or enrage_surge_ms(200) <= 0 or enrage_surge_ms(200) >= 25000) -> cast 55233
+when in_combat and knows(55233) and self_deadly and (tank_hit_ms(50) < 0 or tank_hit_ms(50) >= 25000 or self_hp_pct <= 40) and (not has_aura(48792) or self_hp_pct <= 50) and not has_aura(55233) and ready(55233) -> cast 55233
 # 4. Defensives: Icebound Fortitude 48792 never on top of Vampiric Blood 55233; Vampiric Blood whenever
-#    it is ready and enemies stand at the tank (Red Thirst returns it after some 30 sec; SimulationCraft and the logged +24 player, 1.7 casts a
-#    minute), on the gather walk only when hurt or in the last 1.5 s before the stand (`stand_in_ms`); Death Strike 49998 as the heal. While deaths to come within 25 s bring the enemies on it
-#    enrages worth two more creatures (`enrage_surge_ms(200)`), Vampiric Blood is kept for the stacks unless health is at 40 percent.
+#    it is ready and enemies stand at the tank (Red Thirst returns it after some 30 sec: the guides put it first of all defensives for that). On the
+#    gather walk and its waits (`gather_in_ms`) it goes with four creatures on the tank while it is back by the stand, 20 s ahead, and when hurt; nearer to
+#    the stand it is kept for it. As the pack closes up Dancing Rune Weapon opens, and Vampiric Blood follows over its last 4 s, or at 70 percent health.
 when in_combat and knows(48792) and self_hp_pct <= 35 and not has_aura(55233) and ready(48792) -> cast 48792
-when in_combat and knows(55233) and (tank_hit_ms(50) < 0 or tank_hit_ms(50) >= 25000 or self_hp_pct <= 40) and ((attackers >= 1 and pull_gather != 1) or (attackers >= 4 and stand_in_ms >= 0 and stand_in_ms <= 1500) or self_hp_pct <= 60) and not has_aura(55233) and not has_aura(48792) and ready(55233) and (self_hp_pct <= 40 or enrage_surge_ms(200) <= 0 or enrage_surge_ms(200) >= 25000) -> cast 55233
+when in_combat and knows(55233) and (tank_hit_ms(50) < 0 or tank_hit_ms(50) >= 25000 or self_hp_pct <= 40) and ((attackers >= 1 and gather_in_ms <= 1500) or (attackers >= 4 and gather_in_ms >= 20000) or self_hp_pct <= 60) and (self_hp_pct <= 70 or gather_in_ms >= 20000 or (self_aura_remaining(434153) < 4000 and (not knows(49028) or not ready(49028) or boss_near(49028)))) and not has_aura(55233) and (not has_aura(48792) or self_hp_pct <= 40) and ready(55233) -> cast 55233
 # Anti-Magic Shell 48707 (it returns Runic Power for what it absorbs) nearly on cooldown while the pack is on the tank, Death Pact 48743
 # at half health: the logged +24 player casts them 18 and 7 times in 30 minutes, at 60-100 and 32-65 percent health.
 # A boss cast that is not physical and takes half the tank's health or more (`magic_tank_hit_ms`) gets Anti-Magic Shell instead: kept for it, cast just before it.
@@ -94,7 +93,7 @@ when in_combat and pull_gather != 1 and knows(195292) and unstruck_enemy(8, 30) 
 
 # The gather walk (pull_gather 1) opens on every pack before Runes go to Bone Shield: Death and Decay on three or more creatures without a
 # strike (the logged Blood players cast it on the run at 7 to 12 yards a second, three to nine creatures first struck by it), Death's Caress
-# on one at range, Blood Boil in the pack. Dancing Rune Weapon waits for the stand, unless the projection is deadly.
+# on one at range, Blood Boil in the pack. Dancing Rune Weapon waits for the stand.
 when in_combat and pull_gather == 1 and knows(43265) and enemy_cluster_count(8, 30, 1) >= 3 and ready(43265) and affordable(43265) -> cast_at 43265 at enemy_cluster(8, 30, 1)
 when in_combat and pull_gather == 1 and knows(50842) and enemy_cluster_count(10, 10, 1) >= 1 and ready(50842) -> cast 50842
 when in_combat and pull_gather == 1 and knows(195292) and unstruck_enemy(8, 30, 1) and ready(195292) and affordable(195292) -> cast 195292 unstruck_enemy(8, 30, 1)
@@ -108,9 +107,10 @@ when in_combat and knows(47541) and self_hp_pct > 75 and power(6) >= 750 and uns
 # 5. Short cooldowns: Dancing Rune Weapon 49028, Raise Dead 46585, Reaper's Mark 439843, Consumption 1263824
 #    (not while the Dancing Rune Weapon buff 81256 is up: rank III is cast after it ends).
 # Dancing Rune Weapon opens Gift of the San'layn (every Heart Strike a Vampiric Strike) and goes out on cooldown (both guides). A creature about to run into the reach of a ready Blood Boil without a
-# strike goes first: a global cooldown spent as it arrives leaves it to the first heal or area strike of another member. On the gather walk it is
-# kept for the stand, and right before a boss for his fight, unless the projection is deadly.
-when in_combat and knows(49028) and enemies_within(8) >= 1 and (self_deadly or self_hp_pct <= 40 or not ready(50842) or not unstruck_enemy(0, 16)) and ((pull_gather != 1 and not boss_near(49028)) or self_deadly or self_hp_pct <= 40) and ready(49028) -> cast 49028
+# strike goes first: a global cooldown spent as it arrives leaves it to the first heal or area strike of another member. On the gather walk and
+# in its waits (`gather_in_ms`) it is kept for the pack closing up at the stand: it parries nothing of a pack that runs behind the tank. There it goes at
+# 40 percent health with neither Vampiric Blood nor Icebound Fortitude to answer. Right before a boss it is kept for his fight, unless the projection is deadly.
+when in_combat and knows(49028) and enemies_within(8) >= 1 and (self_deadly or self_hp_pct <= 40 or not ready(50842) or not unstruck_enemy(0, 16)) and ((gather_in_ms <= 1500 and (not boss_near(49028) or self_deadly or self_hp_pct <= 40)) or (self_hp_pct <= 40 and not ready(55233) and not has_aura(55233) and not has_aura(48792))) and ready(49028) -> cast 49028
 # Blood Boil opens the window: each rune weapon puts its own Blood Plague on the creatures it strikes.
 when in_combat and pull_gather != 1 and knows(50842) and self_aura_remaining(434153) >= 8500 and enemies_within(10) >= 1 and ready(50842) -> cast 50842
 # The ghoul stands beside the tank while it draws a gather (`BotPullApproachOrders::PetStays`): it is raised at the stand.

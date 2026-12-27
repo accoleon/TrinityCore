@@ -270,6 +270,9 @@ namespace BotPullApproach
     /// each drawn from \a drawYd off, \a speed its run speed. The last creatures of a gather are drawn from range.
     constexpr float DRAW_LAST_YD = 30.0f;
     TC_GAME_API float DrawSec(Point from, std::vector<Point> const& left, Point stand, float speed, float drawYd = DRAW_LAST_YD);
+    /// The time a drawing puller takes until its pack stands over what `DrawSec` gives, which the members go by to be there in time: it turns, strikes,
+    /// goes round what it leaves out and lets the last creatures come up. Measured over the draws of recorded gathers, the waits for a hazard apart.
+    constexpr float DRAW_TAKES = 2.4f;
     /// The seconds the members count on until the puller is at the stand: \a drawSec over the creatures left, or fewer. It draws what it
     /// passes within reach, and ends the gather at any creature when its health falls (`StopsDraw`): with some left it may be on its way
     /// straight to the stand (\a directSec) `DRAW_NEAR_SEC` from now.

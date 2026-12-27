@@ -169,15 +169,25 @@ namespace BotDefensiveValue
             for (uint32 at = from; at < std::min<uint32>(from + length, uint32(ahead.size())); ++at)
                 left[at] *= lets(option, at);
         };
+        std::vector<std::size_t> free;
         for (std::size_t i = 0; i < options.size(); ++i)
         {
+            stands(options[i], 0, options[i].StandsSec);
+            if (options[i].Free)
+                free.push_back(i);
+        }
+        // The one that takes longest to come back opens the stand; the next goes up over the second half of it.
+        std::stable_sort(free.begin(), free.end(), [&](std::size_t a, std::size_t b) { return options[a].RecoverySec > options[b].RecoverySec; });
+        std::optional<std::pair<uint32, uint32>> before;
+        for (std::size_t const i : free)
+        {
             Planned const& option = options[i];
-            stands(option, 0, option.StandsSec);
-            if (!option.Free)
-                continue;
             uint32 at = option.ReadySec;
             while (at < ahead.size() && !ahead[at].Faces)
                 ++at;
+            if (before && at >= before->first && at < before->second)
+                at = before->second;
+            before = { at, at + secondsOf(option) / 2 };
             for (; at < ahead.size(); at += std::max(secondsOf(option), option.RecoverySec))
                 stands(option, at, secondsOf(option));
         }

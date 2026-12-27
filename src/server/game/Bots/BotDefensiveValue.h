@@ -118,7 +118,7 @@ namespace BotDefensiveValue
         uint32 ReadySec = 0;
         uint32 RecoverySec = 0;
         uint32 StandsSec = 0;           // what is left of it now (0: it does not stand)
-        bool Free = false;              // it goes on cooldown at the stand: the others are planned round it
+        bool Free = false;              // it goes on cooldown at the stand, one such after the other: the others are planned round them
     };
 
     /// What the plan of a gather has for one of its options: whether it goes up at second 0, and the second of its first use after that.

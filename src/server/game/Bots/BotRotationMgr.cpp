@@ -1101,6 +1101,9 @@ namespace BotRotationDsl
         // Milliseconds until the tank that brings a drawn gather back is at its `Party` stand, -1 while it still draws, at the
         // stand and outside a gather (`BotPullApproachOrders::StandInMs`).
         { "stand_in_ms",             G_StandInMs,            false },
+        // Milliseconds until the pack the run's puller draws stands, its waits on the way included, -1 once it closes at the stand and outside a
+        // gather (`BotPullApproachOrders::GatherInMs`).
+        { "gather_in_ms",            G_GatherInMs,           false },
         // The pack of the run's chained gather stands stacked on its puller: at least the second argument's percent of the
         // creatures fighting the party within the first argument's yards of it or of the bot's own target at the stand and in
         // the first seconds of a boss pulled with a carried pack, false while the gather is drawn, true outside a chained
@@ -3969,6 +3972,7 @@ namespace BotRotationDsl
                 case G_InterruptsShort:     return Value::Num(sBotRotationMgr->InterruptsShort(bot) ? 1 : 0);
                 case G_StandMs:             return Value::Num(sBotDungeonMgr->PullStandMs(bot));
                 case G_StandInMs:           return Value::Num(BotPullApproachOrders::StandInMs(bot));
+                case G_GatherInMs:          return Value::Num(BotPullApproachOrders::GatherInMs(bot));
                 case G_PackStacked:
                     if (node.Args.size() < 2)
                         return Value::Num(1);

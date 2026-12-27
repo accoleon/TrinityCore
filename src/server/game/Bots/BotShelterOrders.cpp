@@ -1732,6 +1732,13 @@ bool BotShelterOrders::DrawsThrough(Player* tank)
     return party->Through;
 }
 
+uint32 BotShelterOrders::CalmInMs(Player* tank)
+{
+    PartyRef const party(tank);
+    BotShelterState state;
+    return party && party->Active && ReadState(tank->GetMap(), party.RunOf(), state) ? state.msUntilCalm : 0;
+}
+
 BotShelterPlan::DrawPause BotShelterOrders::DrawPauses(Player* tank, bool fights, bool legsLeft, Unit* next, float reachYd, std::vector<Position> const& trail,
     bool waits, uint32 heldMs, uint32 now, Position& spot, Position const* stand /*= nullptr*/)
 {

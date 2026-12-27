@@ -1,0 +1,9 @@
+Causes corrected (base a844b2ae2cf, played 1a026e4b523f)
+a74c97054e4 The plan put the stand of a gather far too near (projected 8.9 s, real 35.4 s on long walks). It now counts the walk at the pace a drawn walk takes and the shelter wait.
+990eed72246 Dancing Rune Weapon went in the waits of the walk; it is kept for the pack closing up.
+fd830517c31 Vampiric Blood was ready and held by the plan; it goes on cooldown and before Icebound Fortitude in danger.
+1a026e4b523 Death Strike's heal counted as 0 on the walk while a following creature was in reach.
+
+Wave: 12 of 14 in time, 9 in time without a death, 15 deaths. The acceptance fails.
+an 277 s: two Spirit of Hunger outside the route pull joined the third gather: spawn 11000565 at the start (237 s) and spawn 11000593 at 260 s, when the tank walked by (4262,-5162); tanks of other keys passed near (4274,-5166). Spawn 11000593 was engaged in no other key of sets zze, zzg, zzi, zzk, zzm. Feast of Misery took 351 to 555 % of maximum health from each member between 260 and 330 s.
+aa 903 s: the healer died 20 s after the ridge pack was gathered, from Harsh Winter, Rumbling Ward, Glacial Tomb and Glacial Revenant; the party followed. The Winter Squall is in this fight in all 14 keys; why this one failed is open.

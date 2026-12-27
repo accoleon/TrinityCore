@@ -156,6 +156,8 @@ public:
     static bool GatherSpot(Player* tank, Position& spot, bool& inTime);
     /// Whether the draw of \a tank's gather goes on through the coming hazard to the shelter at its stand (`BotShelterPlan::DrawsThrough`).
     static bool DrawsThrough(Player* tank);
+    /// The milliseconds until the instance hazard of \a tank's run has passed; 0 without one.
+    static uint32 CalmInMs(Player* tank);
     /// Whether the hazard interrupts the draw of \a tank's gather, and where the tank waits it out (`BotShelterPlan::PausesDraw`). \a trail: the way
     /// it walked, the newest point last. \a next: the creature of the current leg, null when that one is drawn. \a waits: it waits already.
     /// \a heldMs: the gather's waits. \a stand: nothing is left to draw, and the tank walks there with what it drew.

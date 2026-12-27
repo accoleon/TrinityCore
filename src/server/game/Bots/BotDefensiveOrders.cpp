@@ -25,6 +25,7 @@
 #include "BotLfgMgr.h"
 #include "BotPaceOrders.h"
 #include "BotPrePull.h"
+#include "BotPullApproach.h"
 #include "BotPullApproachOrders.h"
 #include "BotRotationMgr.h"
 #include "BotRotationMgrInternal.h"
@@ -427,8 +428,9 @@ namespace
         float standSec = 0.0f;
         if (draws)
         {
-            standSec = std::max(0.0f, BotPullApproachOrders::PullerDrawSec(tank, *run));
-            float const speed = std::max(1.0f, BotPaceOrders::SteadySpeed(tank));
+            float waitSec = 0.0f;
+            standSec = BotPullApproachOrders::PackStandSec(tank, *run, &waitSec);
+            float const speed = std::max(1.0f, BotPaceOrders::SteadySpeed(tank)) * BotPullApproach::DRAW_PACE / BotPullApproach::DRAW_TAKES;
             float x = tank->GetPositionX(), y = tank->GetPositionY(), yards = 0.0f;
             for (std::size_t i = run->Pull.WalkLegIdx; i < run->Pull.WalkLegs.size(); ++i)
                 if (Creature const* const creature = ObjectAccessor::GetCreature(*tank, run->Pull.WalkLegs[i].Target); creature && creature->IsAlive())
@@ -436,7 +438,7 @@ namespace
                     yards += creature->GetExactDist2d(x, y);
                     x = creature->GetPositionX();
                     y = creature->GetPositionY();
-                    float const sec = std::min(yards / speed, standSec);
+                    float const sec = std::min(waitSec + yards / speed, standSec);
                     joins.emplace(creature->GetGUID(), sec);
                     for (ObjectGuid const& other : run->Pull.WalkLegs[i].Members)
                         joins.emplace(other, sec);
@@ -678,14 +680,31 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
         else if (effect.AbsorbPct <= 0.0f)
             planned(own, effect, false);
     }
+    std::size_t const decided = options.size();
+    for (BotDefensivePlan::Defensive const& own : OwnDefensivesOf(player, onCooldown, nowMs))
+    {
+        Value::Effect effect = EffectOf(player, own.Spell);
+        effect.DurationMs = own.DurationMs;
+        effect.RecoveryMs = own.RecoveryMs;
+        // More parry leaves what does not come from the front as it is: the next one goes beside it.
+        if (own.StandsUntilMs && (effect.Share > 0.0f || effect.HealthShare > 0.0f))
+        {
+            justPressed = justPressed || !Value::Shows(own.StandsUntilMs - own.DurationMs, list->BuiltMs);
+            facts.Covered = facts.Covered || BotOrder::Diff(own.StandsUntilMs, nowMs) > int64(Value::CHAIN_MS);
+        }
+        if (!facts.Gathers)
+            continue;
+        // In danger one that is back soon goes before what the plan keeps.
+        if (!own.StandsUntilMs && !own.ReadyInMs)
+        {
+            options.push_back(effect);
+            ready.push_back(own);
+            longOf.push_back(int32(longs.size()));
+        }
+        planned(own, effect, true);
+    }
     if (facts.Gathers)
     {
-        for (BotDefensivePlan::Defensive const& own : OwnDefensivesOf(player, onCooldown, nowMs))
-        {
-            Value::Effect effect = EffectOf(player, own.Spell);
-            effect.DurationMs = own.DurationMs;
-            planned(own, effect, true);
-        }
         // The externals of the others that lower what reaches the tank are planned beside its own.
         std::vector<std::pair<ObjectGuid, uint32>> externals;
         std::vector<bool> redirects;
@@ -723,6 +742,14 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
             - gather.begin());
         for (int32 const at : longOf)
         {
+            // The rotation presses these itself; what only raises the parry is kept for the stand.
+            if (ahead.Goes.size() >= decided)
+            {
+                Value::Effect const& takes = longs[std::size_t(at)].Takes;
+                ahead.Goes.push_back(false);
+                ahead.Kept.push_back(!gather.front().Faces && takes.Share <= 0.0f && takes.HealthShare <= 0.0f);
+                continue;
+            }
             ahead.Goes.push_back(at >= 0 && uses[std::size_t(at)].Now && gather.front().Pct > 0.0f);
             ahead.Kept.push_back(at >= 0 && Value::KeptForGather(uses[std::size_t(at)], longs[std::size_t(at)].RecoverySec, peakSec));
         }
@@ -773,9 +800,9 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
 
     std::vector<uint32> held;
     if (!state.Open)
-        for (BotDefensivePlan::Defensive const& own : ready)
-            if (own.Spell != spell)
-                held.push_back(own.Spell);
+        for (std::size_t i = 0; i < decided; ++i)
+            if (ready[i].Spell != spell)
+                held.push_back(ready[i].Spell);
     if (held != state.Held || (!held.empty() && uint8(verdict) != state.Verdict && nowMs - state.HeldMs >= HELD_REPORT_MS))
     {
         state.Held = held;
