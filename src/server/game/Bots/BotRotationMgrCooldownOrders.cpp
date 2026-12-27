@@ -241,11 +241,19 @@ namespace
             .MeanOver(inMs, inMs + hitsMs);
     }
 
-    /// Whether every throw of \a window together takes the whole health of \a member.
+    /// How much harder than its mean \a hit of \a caster may land on \a member.
+    float HardestRollShareOf(Player const* member, Unit const* caster, SpellInfo const* hit)
+    {
+        return sBotHealPredict->HardestRollShare(member->GetGUID(), caster->GetEntry(), hit->Id, uint8(caster->GetMap()->GetDifficultyID()));
+    }
+
+    /// Whether every throw of \a window together takes the whole health of \a member: a single one at its hardest roll, as several together
+    /// come close to their mean.
     bool BurstKills(Player const* member, BotCooldownBoard::ThrowWindow const& window, uint32 now)
     {
         Unit const* const caster = ObjectAccessor::GetUnit(*member, window.Caster);
-        return caster && window.Unreduced * WindowTakenShare(member, caster, window.HitSpell, window.Burst.StartMs,
+        SpellInfo const* const hit = window.Burst.StartMs == window.Burst.EndMs ? sSpellMgr->GetSpellInfo(window.HitSpell, DIFFICULTY_NONE) : nullptr;
+        return caster && window.Unreduced * (hit ? HardestRollShareOf(member, caster, hit) : 1.0f) * WindowTakenShare(member, caster, window.HitSpell, window.Burst.StartMs,
             window.Burst.EndMs - window.Burst.StartMs, now) >= float(member->GetMaxHealth());
     }
 
@@ -2585,7 +2593,8 @@ std::vector<BotDefensivePlan::DeclaredHit> BotRotationMgr::DeclaredRandomHits(Pl
                 BotDefensivePlan::DeclaredHit declared;
                 declared.InMs = uint32(std::max<int64>(charge.LandsAtMs - GameTime::GetGameTimeMS(), 0));
                 declared.Own = true;
-                declared.Pct = EstimateHitDamage(summoner, hit, bot, nullptr, learned, declared.InMs) * 100.0f / maxHealth;
+                declared.Pct = EstimateHitDamage(summoner, hit, bot, nullptr, learned, declared.InMs) * HardestRollShareOf(bot, summoner, hit) * 100.0f / maxHealth;
+                declared.Caster = charge.Summoner;
                 declared.Physical = hit->GetSchoolMask() == SPELL_SCHOOL_MASK_NORMAL;
                 declared.Spell = hit->Id;
                 out.push_back(declared);
@@ -2611,7 +2620,8 @@ std::vector<BotDefensivePlan::DeclaredHit> BotRotationMgr::DeclaredRandomHits(Pl
             if (own)
             {
                 bool learned = false;
-                declared.Pct = EstimateHitDamage(enemy, hit, bot, nullptr, learned, declared.InMs) * 100.0f / maxHealth;
+                declared.Pct = EstimateHitDamage(enemy, hit, bot, nullptr, learned, declared.InMs) * HardestRollShareOf(bot, enemy, hit) * 100.0f / maxHealth;
+                declared.Caster = enemy->GetGUID();
                 declared.Physical = hit->GetSchoolMask() == SPELL_SCHOOL_MASK_NORMAL;
             }
             out.push_back(declared);

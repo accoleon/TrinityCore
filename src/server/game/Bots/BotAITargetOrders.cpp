@@ -2251,7 +2251,14 @@ bool BotAI::WalkToStrike(float x, float y, float z, Position const& goal, bool w
     MotionMaster* const motion = me->GetMotionMaster();
     uint32 const now = getMSTime();
     _strikeGroundMs = now;
-    BotGroundWalk::GroundLeg const leg = WalkPastGround(x, y, z, caller, GROUND_HOLD_FIGHT_MS);
+    // Ground lies far longer than a walk waits at its rim, and what the member is ordered to strike goes on meanwhile: with the health for a tick
+    // of it the member crosses at once. It waits for a creature that strikes at a touch to go by.
+    constexpr float CROSS_HP_PCT = 75.0f;
+    Creature const* const ordered = OrderedKillFirst();
+    bool const crosses = ordered && goal.GetExactDist2d(ordered) < 1.0f && me->GetHealthPct() >= CROSS_HP_PCT
+        && std::ranges::none_of(LastingGround(nullptr, true), [](BotGroundWalk::Disk const& disk) { return disk.Slack > 0.0f; });
+    uint32 const holdMs = crosses ? 0 : GROUND_HOLD_FIGHT_MS;
+    BotGroundWalk::GroundLeg const leg = WalkPastGround(x, y, z, caller, holdMs);
     if (leg == BotGroundWalk::GroundLeg::Hold)
     {
         if (walking)
@@ -2259,7 +2266,7 @@ bool BotAI::WalkToStrike(float x, float y, float z, Position const& goal, bool w
             motion->MoveIdle();
             me->StopMoving();
         }
-        return !BotGroundWalk::GivesUp(leg, HeldAtGroundMs(now), GROUND_HOLD_FIGHT_MS);
+        return !BotGroundWalk::GivesUp(leg, HeldAtGroundMs(now), holdMs);
     }
     // The walk under way ends there: a new one would only stop it.
     constexpr float SameEndYd = 1.0f;

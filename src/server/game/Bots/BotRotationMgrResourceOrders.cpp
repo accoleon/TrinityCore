@@ -597,8 +597,12 @@ std::vector<BotDefensivePlan::Defensive> BotRotationDetail::OwnDefensivesOf(Play
         defensive.RecoveryMs = SpellRecoveryMs(info, member);
         defensive.AgainInMs = defensive.RecoveryMs;
         if (uint32 const category = info->ChargeCategoryId)
-            if (SpellHistory const* const history = member->GetSpellHistory(); history->GetMaxCharges(category) > 1 && history->GetCharges(category) > 0)
-                defensive.AgainInMs = history->GetCharges(category) > 1 ? 0 : uint32(std::max<int32>(0, history->GetChargeRecoveryRemaining(category)));
+            if (SpellHistory const* const history = member->GetSpellHistory(); history->GetMaxCharges(category) > 1)
+            {
+                defensive.Charges = uint32(history->GetMaxCharges(category));
+                if (history->GetCharges(category) > 0)
+                    defensive.AgainInMs = history->GetCharges(category) > 1 ? 0 : uint32(std::max<int32>(0, history->GetChargeRecoveryRemaining(category)));
+            }
         // A guard plan that names Earth Elemental calls it at its own moments: no other order counts on it.
         if (spell == EARTH_ELEMENTAL && BotBurstOrders::GuardNames(member, spell).value_or(false))
             defensive.ReadyInMs = std::max(defensive.ReadyInMs, defensive.RecoveryMs);
@@ -788,6 +792,23 @@ void BotRotationMgr::PlanDefensiveOrders(BotInstanceController& controller, Map*
                                 }
                             break;
                         }
+                    }
+                    // A hit already aimed at the member lands for certain: as it is to be answered it is weighed at its hardest roll.
+                    for (BotDefensivePlan::DeclaredHit const& hit : sBotLfgMgr->IsPartyTank(player) ? std::vector<BotDefensivePlan::DeclaredHit>() : DeclaredRandomHits(player))
+                    {
+                        if (!hit.Own || hit.InMs > config.LeadMs + 500)
+                            continue;
+                        SpellInfo const* const info = sSpellMgr->GetSpellInfo(hit.Spell, map->GetDifficultyID());
+                        float const leftPct = member.HealthPct - hit.Pct + StandingAbsorb(player, info ? info->GetSchoolMask() : uint32(SPELL_SCHOOL_MASK_ALL)) * 100.0f
+                            / float(std::max<uint64>(1, player->GetMaxHealth()));
+                        if (leftPct > 0.0f)
+                            continue;
+                        auto const known = std::find_if(member.Hits.begin(), member.Hits.end(), [&](BotDefensivePlan::Hit const& other)
+                            { return other.Caster == hit.Caster && other.Spell == hit.Spell && std::abs(BotOrder::Diff(other.LandMs, now + hit.InMs)) <= int64(config.SameHitMs); });
+                        if (known == member.Hits.end())
+                            member.Hits.push_back({ hit.Caster, hit.Spell, now + hit.InMs, leftPct });
+                        else
+                            known->ProjectedPct = std::min(known->ProjectedPct, leftPct);
                     }
                     // The pull plan's area casts: one whose learned damage takes the member below the timeline's floor.
                     float const maxHealth = float(std::max<uint64>(1, player->GetMaxHealth()));

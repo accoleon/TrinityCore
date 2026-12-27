@@ -630,6 +630,27 @@ namespace BotDefensivePlan
         }
     }
 
+    namespace
+    {
+        /// Whether the \a defensive has a charge for each of its uses at \a fireInMs (from now).
+        bool ChargesLast(Defensive const& defensive, std::vector<int64> fireInMs)
+        {
+            std::ranges::sort(fireInMs);
+            uint32 charges = defensive.ReadyInMs ? 0 : defensive.AgainInMs ? 1 : defensive.Charges;
+            int64 back = defensive.ReadyInMs ? defensive.ReadyInMs : defensive.AgainInMs;
+            for (int64 const at : fireInMs)
+            {
+                for (; charges < defensive.Charges && back <= at; back += defensive.RecoveryMs)
+                    ++charges;
+                if (!charges)
+                    return false;
+                if (charges-- == defensive.Charges)
+                    back = at + defensive.RecoveryMs;
+            }
+            return true;
+        }
+    }
+
     std::vector<FightUse> PlanFight(std::vector<BurstWindow> windows, std::vector<Defensive> const& defensives, uint32 nowMs, uint32 leadMs,
         std::vector<BurstWindow> raid, bool form, uint32 firstMs)
     {
@@ -708,6 +729,27 @@ namespace BotDefensivePlan
         for (Defensive const& defensive : order)
         {
             std::vector<BurstWindow> open;
+            if (defensive.Charges > 1)
+            {
+                std::vector<int64> fires;
+                for (FightUse const& use : uses)
+                    if (use.Spell == defensive.Spell && !use.PastEnd)
+                        fires.push_back(std::max<int64>(0, Diff(use.StartMs, nowMs) - use.LeadMs));
+                open = windows;
+                std::erase_if(open, [&](BurstWindow const& window)
+                    { return std::any_of(uses.begin(), uses.end(), [&](FightUse const& use) { return use.StartMs == window.StartMs; }); });
+                std::stable_sort(open.begin(), open.end(), [](BurstWindow const& a, BurstWindow const& b) { return a.Chance > b.Chance; });
+                uint32 const lead = std::max(leadMs, UsualLeadMs);
+                for (BurstWindow const& window : open)
+                {
+                    fires.push_back(std::max<int64>(0, Diff(window.StartMs, nowMs) - lead));
+                    if (ChargesLast(defensive, fires))
+                        uses.push_back({ defensive.Spell, window.StartMs, defensive.RecoveryMs, lead, window.StartMs });
+                    else
+                        fires.pop_back();
+                }
+                continue;
+            }
             for (BurstWindow const& window : windows)
                 if (fits(defensive, window))
                     open.push_back(window);

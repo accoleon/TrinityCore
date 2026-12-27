@@ -223,6 +223,7 @@ namespace BotDefensivePlan
         uint32 DurationMs = 0;          // its aura's length (0: none in its data)
         uint32 RecoveryMs = 0;          // its cooldown
         uint32 AgainInMs = 0;           // when it is ready again after a press now: its cooldown, sooner with another charge
+        uint32 Charges = 1;             // the presses it holds at most
         uint32 StandsUntilMs = 0;       // its aura stands on the member until then (0: not standing)
         float Share = 0.0f;             // the share of a party-wide hit its aura takes away
         bool SpellHits = true;          // its aura answers a spell aimed at the member (not only area hits or melee swings)
@@ -288,7 +289,8 @@ namespace BotDefensivePlan
     /// first one on, the longest cooldown first, each time it is back: on as many as it can, of those on the ones no raid cooldown answers
     /// (`BurstWindow::Served`: it takes a small share), a window every member is shielded in (`BurstWindow::Shielded`) for half of another, and on the pull's first (`BurstWindow::First`) only where that costs no other. What is left is placed on the bursts, those that answer
     /// an aimed spell (`Defensive::SpellHits`) before the others and the one that comes back soonest first, every use at least its cooldown from its others and none before it is ready: the bursts whose chances
-    /// (`BurstWindow::Chance`) add up to the most, and of the ways to reach that the latest, when the healer has the fewest cooldowns left.
+    /// (`BurstWindow::Chance`) add up to the most, and of the ways to reach that the latest, when the healer has the fewest cooldowns left. One with
+    /// several charges is placed on every burst it has a charge for beside its other uses, the likeliest first.
     /// Windows a little closer together than a cooldown share it too: a use on a raid window may be fired earlier, up to 5 s and as long as its
     /// aura stands 3 s past the hit, so that it is back for the next one, one past the fight's projected end (`BurstWindow::PastEnd`) too.
     /// \a form: the member takes a form for a hit on the whole party that no defensive answers (a Feral's Bear Form). Its shortest cooldown
@@ -387,9 +389,10 @@ namespace BotDefensivePlan
     {
         uint32 InMs = 0;                // until it lands
         bool Own = false;               // the member is one of those picked (it carries the mark)
-        float Pct = 0.0f;               // `Own`: its damage in percent of the member's maximum health, before absorbs
+        float Pct = 0.0f;               // `Own`: its damage at its hardest roll in percent of the member's maximum health, before absorbs
         bool Physical = false;          // `Own`: only of the physical school
         uint32 Spell = 0;               // the spell that deals it
+        ObjectGuid Caster;              // `Own`: the creature that deals it
     };
 
     /// The hardest of \a hits (with \a physical: of the physical ones) on the member itself that lands within \a withinMs, in percent of its

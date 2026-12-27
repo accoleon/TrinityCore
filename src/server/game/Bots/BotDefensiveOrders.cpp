@@ -40,6 +40,7 @@
 #include "Map.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
+#include "ScriptedCreature.h"
 #include "SpellAuraDefines.h"
 #include "SpellAuraEffects.h"
 #include "SpellAuras.h"
@@ -353,13 +354,26 @@ namespace
             .Real("arriving_3s_pct", swings(all, SHORT_MS) - swings(standing, SHORT_MS)).Real("arriving_pct", swings(all, LONG_MS) - swings(standing, LONG_MS)).Emit();
     }
 
-    /// Whether an aura of \a hit's still ticks on \a player, or its creature still lives where no aura dealt it.
+    /// Whether \a attacker's script declares the hits of \a spell (`ScriptedCastTimeline`): those still to come stand in the timeline.
+    bool DeclaresHits(Unit const* attacker, uint32 spell)
+    {
+        Creature const* const creature = attacker->ToCreature();
+        ScriptedCastTimeline const* const timeline = creature ? dynamic_cast<ScriptedCastTimeline const*>(creature->AI()) : nullptr;
+        if (!timeline)
+            return false;
+        std::vector<ScriptedCastTimeline::UpcomingCast> casts;
+        timeline->GetUpcomingCasts(casts);
+        return std::ranges::any_of(casts, [&](ScriptedCastTimeline::UpcomingCast const& cast) { return (cast.HitSpellId ? cast.HitSpellId : cast.SpellId) == spell; });
+    }
+
+    /// Whether an aura of \a hit's still ticks on \a player, or its creature still lives where no aura dealt it. A declared cast's hit that has
+    /// landed is over.
     bool GoesOn(Player const* player, BotHealPredict::Struck const& hit)
     {
         if (!hit.Aura)
         {
             Unit const* const attacker = ObjectAccessor::GetUnit(*player, hit.Attacker);
-            return attacker && attacker->IsAlive();
+            return attacker && attacker->IsAlive() && !(hit.Cast && DeclaresHits(attacker, hit.Spell));
         }
         Aura const* const aura = player->GetAura(hit.Aura, hit.Attacker);
         if (!aura)

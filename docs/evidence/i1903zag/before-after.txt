@@ -1,0 +1,22 @@
+Read with sqlite3 from bots-events.sqlite of each set (14 keys at +22 each). before: i1903zaa / i1903zzz / i1903zzy / i1903zab; after: i1903zag.
+
+Echoing Maul 1242887                                    before                                  after
+Paladin: hits / killed                                  66/1  75/1  63/1  52/1                  80/1
+Paladin: hits under Divine Protection or Divine Shield  32    38    32    25                    53
+Rogue: hits / killed                                    62/0  73/1  59/0  61/0                  77/0
+Shaman: hits / killed / least health left (%)           72/0/13  80/0/15  64/0/14  55/0/16      76/0/6
+Shaman: hits under Astral Shift                         22    27    12    14                    14
+
+defensive_worth at Nalorakk, with under 5 % of health expected ahead / all
+Divine Protection 498                                   9/19  11/29  4/20  6/20                 0/15
+Astral Shift 108271                                     10/27 12/28 11/20  8/19                 0/0
+Feint 1966                                              5/140 3/150 2/114  4/109                3/157
+
+Volatile Totem 272074, killed ones
+count                                                   95    108   101   106                   119
+mean life (s) / longest                                 5.41/13.2  5.84/16.1  6.28/20.0  5.61/16.2   5.84/17.6
+lives of 7.5 s or more / of 10 s or more                18/7  26/13  24/9  20/8                 25/12
+strike_walk walk_hold / walk_cross (whole keys)         20/8  39/15  27/15  32/15               17/52
+Earthquake ground ticks 1247367                         2     1     7     2                     4
+
+Volatile Flames ticks a member of one key: logs of +20 to +24 (11 fights) 7 to 18, median 9; i1903zaa and i1903zab (keys that fought her) 7 to 29, median 14.

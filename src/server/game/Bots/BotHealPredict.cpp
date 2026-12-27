@@ -571,7 +571,7 @@ void BotHealPredict::NoteStruck(Unit const* attacker, Unit const* victim, SpellI
     std::lock_guard<std::mutex> lock(_lock);
     std::vector<Struck>& struck = _struck[victim->GetGUID()];
     std::erase_if(struck, [now](Struck const& other) { return now - other.Ms > STRUCK_KEEP_MS; });
-    struck.push_back({ now, attacker->GetGUID(), ofAura, amount, spell && damageType == SPELL_DIRECT_DAMAGE && !ofAura });
+    struck.push_back({ now, attacker->GetGUID(), ofAura, amount, spell && damageType == SPELL_DIRECT_DAMAGE && !ofAura, spell ? spell->Id : 0 });
 }
 
 std::vector<BotHealPredict::Struck> BotHealPredict::StruckOf(ObjectGuid member, uint32 windowMs) const

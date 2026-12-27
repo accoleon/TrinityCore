@@ -1,0 +1,31 @@
+## The log each key is compared with
+
+| set | keys | level | route | party | log | its party | specializations shared | why this one |
+|---|---|---|---|---|---|---|---|---|
+| i1903zag | aa, ab, ac, ad, ae, af, ag, ah, ai, aj, ak, al, am, an | +22 | log-22980036 | DeathKnight-Blood, Paladin-Holy, Rogue-Subtlety, Shaman-Elemental, Warrior-Arms | 27700909: +22, 1587 s, 2 deaths | DemonHunter-Havoc, Druid-Guardian, Rogue-Subtlety, Shaman-Restoration, Warrior-Arms | 2 of 5 | most specializations, then fewest deaths, then time, of the stored logs of +22; route log-22980036 was read from log 22980036 (+21) |
+
+## Totals
+
+| key | set | finished | in time | median s | deaths | wipes | boss kills | median forces | median s: The Hoardmonger / Sentinel of Winter / Nalorakk | mean s: fight / draw / walk / wait / recover |
+|---|---|---|---|---|---|---|---|---|---|---|
+| +22 | i1903zag | 11/14 | 9 | 1886 | 16 | 1 | 37 | 729 | 247 / 248 / 227 | 1550 / 59 / 89 / 50 / 10 |
+
+## Keys of i1903zag
+
+| key | level | result | deaths | wipes at s | bosses killed at s (fight s) | forces | longest without a fight (s) | where it stood |
+|---|---|---|---|---|---|---|---|---|
+| aa | +22 | 1862 s, in time | 0 | - | 552 (247) / 1324 (262) / 1862 (226) | 729/729 | 50 from 854, snow field (4493, -5418) |  |
+| ab | +22 | not timed, out of reach at 1507 s | 3 | - | 550 (254) / 1402 (247) / not reached | 580/729 | 33 from 1402, walk to the stairs (4659, -4895) | stairs and causeway, pull 38 |
+| ac | +22 | 1876 s, in time | 2 | - | 533 (248) / 1313 (258) / 1846 (227) | 729/729 | 50 from 845, snow field (4493, -5417) |  |
+| ad | +22 | not timed, out of reach at 523 s | 6 | 104 | not reached / not reached / not reached | 113/729 | 43 from 1590, second gather (4660, -4893) | second gather, pull 10 |
+| ae | +22 | 1891 s, in time | 0 | - | 527 (247) / 1349 (255) / 1891 (224) | 729/729 | 38 from 1349, walk to the stairs (4659, -4895) |  |
+| af | +22 | 1874 s, in time | 0 | - | 531 (223) / 1294 (242) / 1874 (237) | 754/729 | 35 from 1294, walk to the stairs (4659, -4895) |  |
+| ag | +22 | 1811 s, in time | 0 | - | 514 (236) / 1262 (250) / 1811 (222) | 729/729 | 36 from 1262, walk to the stairs (4661, -4894) |  |
+| ah | +22 | 1922 s, over time | 0 | - | 558 (233) / 1326 (248) / 1922 (247) | 754/729 | 40 from 1326, walk to the stairs (4657, -4896) |  |
+| ai | +22 | 1924 s, over time | 1 | - | 561 (248) / 1350 (265) / 1909 (234) | 729/729 | 49 from 866, snow field (4493, -5418) |  |
+| aj | +22 | not timed, given up at 2000 s | 1 | - | 560 (235) / 1471 (229) / not reached | 743/729 | 73 from 894, snow field (4478, -5473) | Nalorakk, pull 41 |
+| ak | +22 | 1852 s, in time | 0 | - | 549 (262) / 1301 (246) / 1852 (231) | 729/729 | 52 from 844, snow field (4493, -5419) |  |
+| al | +22 | 1886 s, in time | 1 | - | 569 (247) / 1345 (259) / 1871 (215) | 729/729 | 49 from 884, snow field (4492, -5416) |  |
+| am | +22 | 1894 s, in time | 1 | - | 566 (247) / 1338 (248) / 1879 (233) | 729/729 | 41 from 883, snow field (4494, -5421) |  |
+| an | +22 | 1889 s, in time | 1 | - | 576 (253) / 1339 (246) / 1874 (226) | 729/729 | 39 from 897, snow field (4493, -5418) |  |
+

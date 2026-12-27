@@ -183,6 +183,7 @@ public:
         uint32 Aura = 0;
         uint64 Amount = 0;
         bool Cast = false;              // a cast's own hit, neither a swing nor a tick
+        uint32 Spell = 0;               // the spell that dealt it (0: a swing)
     };
     /// What struck \a member within the last \a windowMs (`STRUCK_KEEP_MS` at most).
     std::vector<Struck> StruckOf(ObjectGuid member, uint32 windowMs) const;
