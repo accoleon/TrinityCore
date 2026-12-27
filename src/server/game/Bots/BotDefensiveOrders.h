@@ -89,6 +89,9 @@ namespace BotDefensiveOrders
     /// count with what they take off too.
     float LastWorthOf(Player* bot, uint32 spell);
 
+    /// Whether \a spell makes \a bot immune to the schools of most of what the last plan expects at it (Cloak of Shadows under magic ticks).
+    bool StopsAhead(Player* bot, uint32 spell);
+
     /// Whether \a bot stands in its own \a stance now by what the last plan expects at it (`BotDefensiveValue::WearsStance`); false without a plan.
     bool WearsStance(Player* bot, uint32 stance);
 

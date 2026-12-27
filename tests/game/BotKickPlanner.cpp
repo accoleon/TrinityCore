@@ -329,6 +329,39 @@ TEST_CASE("Kick board: a refusal is reassigned to the next kicker in rank", "[bo
     REQUIRE(plan[0].Attempt == 1);
 }
 
+TEST_CASE("Kick board: a member too far to walk in is asked again once it stands in reach", "[botkick]")
+{
+    for (bool const arrives : { false, true })
+    {
+        Snapshot snapshot = Base();
+        snapshot.Kickers.resize(1);
+        snapshot.Needs = { OpenCast(Shivercore, 11, 2500) };
+        snapshot.OpenCasts = { Guid(11) };
+        for (Reach& reach : snapshot.Reaches)
+        {
+            reach.InRange = false;
+            reach.StepIn = true;
+        }
+        BotOrder::Board boardOrders;
+        State boardState;
+        Lane board(boardOrders, boardState);
+        board.Commit(PlanKicks(snapshot, board, Config()), Now);
+        REQUIRE(Kicks(board).size() == 1);
+        uint64 const first = Kicks(board)[0].Id;
+        REQUIRE(Kicks(board)[0].Kick.StepIn);
+        REQUIRE(boardOrders.Ack(first, OrderReason::Range, Now + 50));
+
+        snapshot.NowMs = Now + 100;
+        for (Reach& reach : snapshot.Reaches)
+            reach.InRange = arrives;
+        board.Sweep(snapshot, Config());
+        std::vector<Order> const plan = PlanKicks(snapshot, board, Config());
+        REQUIRE(plan.size() == (arrives ? 1u : 0u));
+        if (arrives)
+            REQUIRE(plan[0].Bot == Guid(1));
+    }
+}
+
 TEST_CASE("Kick board: a fired kick with the cast still running past the grace is missed and reassigned", "[botkick]")
 {
     Snapshot snapshot = Base();
@@ -966,6 +999,20 @@ TEST_CASE("Kick planner: a slow stop goes before an interrupt that would leave i
     CHECK(StopBeforeKick(3.0f, 4000, 2100, UINT32_MAX, config));                    // nobody reaches the caster
     CHECK_FALSE(StopBeforeKick(3.0f, 2400, 2100, UINT32_MAX, config));              // the stop is too late itself
     CHECK_FALSE(StopBeforeKick(0.5f, 4000, 2100, UINT32_MAX, config));              // a lesser cast waits for its interrupt
+
+    // A walk that comes no nearer hands the cast on; one that is under way or still closes does not.
+    Approach walk;
+    CHECK_FALSE(walk.Stuck(9.0f, false, 1000));
+    CHECK_FALSE(walk.Stuck(7.0f, true, 1400));
+    CHECK_FALSE(walk.Stuck(5.5f, true, 1800));
+    CHECK_FALSE(walk.Stuck(5.5f, false, 2400));
+    CHECK(walk.Stuck(5.4f, false, 2500));
+    CHECK_FALSE(walk.Stuck(4.6f, false, 2600));
+
+    // The stop is seen to have failed at 2300: a cast with time for an interrupt after that is left to it, a shorter one is kicked all the same.
+    CHECK(LeftToStop(3500, 2300, config));
+    CHECK_FALSE(LeftToStop(2300 + config.MinRemainingMs + 100, 2300, config));
+    CHECK_FALSE(LeftToStop(2000, 2300, config));
 
     Snapshot snapshot = Base();
     Order order;

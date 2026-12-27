@@ -85,6 +85,9 @@ namespace BotDefensiveValue
 
     /// The damage expected from \a fromMs on for \a lengthMs; with \a effect: of the hits it bears on.
     float LossPct(Outlook const& outlook, uint32 fromMs, uint32 lengthMs, Effect const* effect = nullptr);
+    /// Whether a protection against hits of \a schools that stands on a member carries it through \a outlook: at least half of the loss is of those
+    /// schools, or nothing is expected.
+    bool Carries(Outlook const& outlook, uint32 schools);
     /// What \a effect takes off when it goes up at \a fromMs.
     float WorthPct(Outlook const& outlook, Effect const& effect, uint32 fromMs = 0);
 
@@ -225,6 +228,8 @@ namespace BotDefensiveValue
     constexpr uint32 STOPS_LEAD_MS = 1200;
     constexpr bool AnswersAt(float healthPct, float lowPct, bool stopsAll, uint32 deadInMs) { return healthPct <= lowPct || (stopsAll && deadInMs <= STOPS_LEAD_MS); }
     constexpr uint32 LAST_AFTER_MS = 1000;
+    /// Whether a forecast built at \a builtMs counts the member's own defensive pressed at \a pressedMs: a death it still foresees calls for the next one.
+    constexpr bool Shows(uint32 pressedMs, uint32 builtMs) { return int32(builtMs - pressedMs) > 0; }
     std::optional<std::size_t> LastAnswer(std::vector<float> const& worths, std::optional<uint32> lastPressMs);
 
     /// Of the \a worths and \a bars of the defensives that answer a hit which leaves the member at \a projectedPct: of those that keep it above

@@ -1,0 +1,45 @@
+Arc Lightning begun 147 completed 10
+Lightning Bolt begun 448 completed 47
+completed: instance 30 caster 306 cast 968
+    at its end: Mireldava 94 yd, last interrupt none; Mogrunva 89 yd, last interrupt 9 s ago; Menvarva 72 yd, last interrupt none; Mabredava 94 yd, last interrupt none; Morvikva 47 yd, last interrupt none
+completed: instance 33 caster 306 cast 987
+    -1887 Morvikvd 47528 refused range step_in False
+    at its end: Mireldavd 95 yd, last interrupt none; Mogrunvd 88 yd, last interrupt 9 s ago; Menvarvd 73 yd, last interrupt none; Mabredavd 95 yd, last interrupt none; Morvikvd 46 yd, last interrupt none
+completed: instance 35 caster 306 cast 982
+    at its end: Mireldavf 91 yd, last interrupt none; Mogrunvf 87 yd, last interrupt 9 s ago; Menvarvf 82 yd, last interrupt none; Mabredavf 91 yd, last interrupt none; Morvikvf 54 yd, last interrupt none
+completed: instance 38 caster 306 cast 1113
+    -1937 Morvikvi 47528 refused range step_in False
+    at its end: Mireldavi 33 yd, last interrupt none; Mogrunvi 31 yd, last interrupt 14 s ago; Menvarvi 53 yd, last interrupt none; Mabredavi 53 yd, last interrupt none; Morvikvi 39 yd, last interrupt none
+completed: instance 39 caster 306 cast 1014
+    at its end: Mireldavj 100 yd, last interrupt none; Mogrunvj 77 yd, last interrupt 9 s ago; Menvarvj 77 yd, last interrupt none; Mabredavj 100 yd, last interrupt none; Morvikvj 49 yd, last interrupt none
+completed: instance 42 caster 306 cast 1017
+    at its end: Mireldavm 69 yd, last interrupt none; Mogrunvm 68 yd, last interrupt 9 s ago; Menvarvm 69 yd, last interrupt none; Mabredavm 69 yd, last interrupt none; Morvikvm 45 yd, last interrupt none
+completed: instance 45 caster 306 cast 22272
+    at its end: Mireldayb 74 yd, last interrupt 56 s ago; Mogrunyb 65 yd, last interrupt 13 s ago; Menvaryb 120 yd, last interrupt 49 s ago; Mabredayb 84 yd, last interrupt none; Morvikyb 74 yd, last interrupt 40 s ago
+completed: instance 53 caster 306 cast 22323
+    at its end: Mireldayj 87 yd, last interrupt 40 s ago; Mogrunyj 76 yd, last interrupt 10 s ago; Menvaryj 97 yd, last interrupt 48 s ago; Mabredayj 97 yd, last interrupt none; Morvikyj 60 yd, last interrupt 59 s ago
+completed: instance 54 caster 306 cast 22419
+    -4113 Morvikyk 47528 refused range step_in False
+    at its end: Mireldayk 81 yd, last interrupt 48 s ago; Mogrunyk 57 yd, last interrupt 11 s ago; Menvaryk 90 yd, last interrupt 41 s ago; Mabredayk 54 yd, last interrupt none; Morvikyk 66 yd, last interrupt 32 s ago
+completed: instance 57 caster 306 cast 22194
+    -1871 Morvikyn 47528 refused range step_in False
+    at its end: Mireldayn 89 yd, last interrupt 57 s ago; Mogrunyn 88 yd, last interrupt 9 s ago; Menvaryn 91 yd, last interrupt 64 s ago; Mabredayn 97 yd, last interrupt none; Morvikyn 46 yd, last interrupt 49 s ago
+kick orders by end {('cancelled', 'cast_ended', True): 17, ('fired', '', False): 504, ('cancelled', 'other_order', False): 44, ('fired', '', True): 78, ('refused', 'range', False): 12, ('cancelled', 'cast_ended', False): 29, ('refused', 'range', True): 9, ('cancelled', 'other_order', True): 22, ('cancelled', 'caster_dead', False): 8, ('refused', 'deadline', False): 1}
+melee kick orders with 2 yd of height and more {('refused', 'range'): 5, ('fired', ''): 7, ('cancelled', 'other_order'): 5}
+   Morvikvk Arc Lightning 245139 cancelled other_order 22.4 yd off, 2.0 yd of height
+   Morvikvd Arc Lightning 245139 refused range 31.1 yd off, 10.6 yd of height
+   Menvarvg Lightning Bolt 245139 cancelled other_order 12.2 yd off, 9.7 yd of height
+   Morvikvg Lightning Bolt 245139 fired  12.0 yd off, 10.6 yd of height
+   Morvikvi Arc Lightning 245139 refused range 25.0 yd off, 11.5 yd of height
+   Morvikyf Lightning Bolt 245139 fired  10.3 yd off, 2.2 yd of height
+   Mireldaya Lightning Bolt 245139 fired  9.9 yd off, 2.1 yd of height
+   Mireldaye Lightning Bolt 245139 refused range 10.2 yd off, 2.2 yd of height
+   Menvarvg Lightning Bolt 245139 cancelled other_order 6.0 yd off, 5.1 yd of height
+   Menvarvn Lightning Bolt 245139 refused range 9.6 yd off, 6.5 yd of height
+   Morvikvi Lightning Bolt 245139 fired  16.5 yd off, 2.3 yd of height
+   Morvikvn Lightning Bolt 245139 fired  15.6 yd off, 2.1 yd of height
+   Morvikvd Lightning Bolt 245139 fired  9.5 yd off, 2.7 yd of height
+   Morvikyd Arc Lightning 245139 refused range 30.2 yd off, 7.6 yd of height
+   Morvikym Arc Lightning 245139 cancelled other_order 17.2 yd off, 7.1 yd of height
+   Menvarym Arc Lightning 245139 fired  3.0 yd off, 2.1 yd of height
+   Menvaryh Lightning Bolt 245139 cancelled other_order 22.0 yd off, 2.0 yd of height

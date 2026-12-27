@@ -263,6 +263,8 @@ namespace BotRotationDetail
     uint32 BarredMs(Player const* bot, SpellInfo const* info);
     /// When the longest external standing on \a member ends (an external's aura, whoever cast it; 0: none).
     uint32 ExternalAuraEndMs(Unit const* member, uint32 nowMs, uint32* spell = nullptr);
+    /// The schools of the hits an aura of \a info lowers or stops.
+    uint32 AnsweredSchools(SpellInfo const* info);
     /// The time a spell takes to come back once spent: its cooldown or charge recovery (a default for a spell whose
     /// recovery is no longer than a global cooldown).
     uint32 SpellRecoveryMs(SpellInfo const* info, Player const* bot);
@@ -488,6 +490,7 @@ namespace BotRotationDetail
         float LastShare = 0.0f;     // the partial tick at LastMs, as the aura runs out (0: none)
         uint32 LastMs = 0;
         bool Physical = false;
+        uint32 Schools = 0;
         bool Learned = false;
         BotTakenCurve Taken;
 

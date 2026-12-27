@@ -770,13 +770,14 @@ void BotRotationMgr::RunLastAnswer(Player* bot)
         {
             uint32 const leftMs = uint32(std::max<int64>(0, BotOrder::Diff(own.StandsUntilMs, now)));
             uint32 const sinceMs = own.DurationMs > leftMs ? own.DurationMs - leftMs : 0;
-            lastPressMs = std::min(lastPressMs.value_or(sinceMs), sinceMs);
+            if (!list || !BotDefensiveValue::Shows(now - sinceMs, list->BuiltMs))
+                lastPressMs = std::min(lastPressMs.value_or(sinceMs), sinceMs);
             continue;
         }
         SpellInfo const* const info = own.ReadyInMs || own.Spell == EARTH_ELEMENTAL ? nullptr : sSpellMgr->GetSpellInfo(own.Spell, DIFFICULTY_NONE);
         // The attackers of an immune tank turn to the others.
         if (!info || info->CalcCastTime() > 0 || BotAI::GlobalCooldownBars(bot, CastOf(bot, info)) || (tank && info->HasAura(SPELL_AURA_SCHOOL_IMMUNITY))
-            || !BotDefensiveValue::AnswersAt(bot->GetHealthPct(), BotBlowHeal::FULL_HEAL_PCT, StopsAll(info), deadInMs))
+            || !BotDefensiveValue::AnswersAt(bot->GetHealthPct(), BotBlowHeal::FULL_HEAL_PCT, StopsAll(info) || BotDefensiveOrders::StopsAhead(bot, own.Spell), deadInMs))
             continue;
         ready.push_back(own.Spell);
         worths.push_back(BotDefensiveOrders::LastWorthOf(bot, own.Spell));

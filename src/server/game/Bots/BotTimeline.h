@@ -194,7 +194,8 @@ public:
 
     /// One damage (0), heal (1) or shield (2) landing on a member, \a Ms after the list's build; damage names its
     /// entry and target so a reader can walk the path again with a live kick assignment or party claim.
-    struct PathEvent { uint32 Ms; int32 Kind; float Amount; int32 Entry; uint32 TargetIndex; };
+    /// \a Schools: those of an aura's tick, which has no entry (0: not known).
+    struct PathEvent { uint32 Ms; int32 Kind; float Amount; int32 Entry; uint32 TargetIndex; uint32 Schools = 0; };
 
     struct Member
     {
@@ -286,10 +287,10 @@ public:
         /// Whether the protection's auras stood on the member as the list was built: its amounts count their reductions.
         bool CountedIn(Member const& member) const;
         /// The share (0..1) of a hit of \a entry the protection takes away; a null entry (an aura's tick with no entry)
-        /// counts the reduction of every school only. \a counted: the hit's amount has the damage taken auras off already, so
+        /// counts the reduction of every school and that of the tick's \a schools (0: not known). \a counted: the hit's amount has the damage taken auras off already, so
         /// only the resisted, avoided and redirected parts are left. A hit that flies has taken its reductions as it left: of those begun
         /// after that an immunity alone counts.
-        float ReductionOf(Entry const* entry, bool counted = false) const;
+        float ReductionOf(Entry const* entry, bool counted = false, uint32 schools = 0) const;
     };
     /// One group cooldown claimed for a window.
     struct GroupClaim

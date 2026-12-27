@@ -195,17 +195,6 @@ namespace
         return recovery > BOT_EXTERNAL_GCD_MS ? recovery : BOT_EXTERNAL_DEFAULT_RECOVERY_MS;
     }
 
-    /// The schools of the hits \a info's aura on the member lowers or stops.
-    uint32 AnsweredSchools(SpellInfo const* info)
-    {
-        uint32 schools = 0;
-        for (SpellEffectInfo const& effect : info->GetEffects())
-            if (effect.IsAura(SPELL_AURA_SCHOOL_IMMUNITY) || effect.IsAura(SPELL_AURA_SPLIT_DAMAGE_PCT) || effect.IsAura(SPELL_AURA_SCHOOL_ABSORB)
-                || (effect.IsAura(SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN) && effect.CalcValue() < 0))
-                schools |= uint32(effect.MiscValue);
-        return schools;
-    }
-
     /// The raid damage windows of \a party still to come after the pull's first, each with the members but the tank that neither their
     /// whole-fight plan nor a defensive or external standing through it answers. One that only more health or the shield of a trinket
     /// is planned for is `Guarded`.
@@ -302,6 +291,16 @@ namespace BotRotationDetail
             if (Aura const* const aura = forbids ? bot->GetAura(forbids) : nullptr)
                 leftMs = std::max(leftMs, forbearance && forbearance->GetDuration() > 0 ? std::min(aura->GetDuration(), forbearance->GetDuration()) : aura->GetDuration());
         return uint32(leftMs);
+    }
+
+    uint32 AnsweredSchools(SpellInfo const* info)
+    {
+        uint32 schools = 0;
+        for (SpellEffectInfo const& effect : info->GetEffects())
+            if (effect.IsAura(SPELL_AURA_SCHOOL_IMMUNITY) || effect.IsAura(SPELL_AURA_SPLIT_DAMAGE_PCT) || effect.IsAura(SPELL_AURA_SCHOOL_ABSORB)
+                || (effect.IsAura(SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN) && effect.CalcValue() < 0))
+                schools |= uint32(effect.MiscValue);
+        return schools;
     }
 
     BotRotationDsl::Program const* RotationProgramOf(Player* player) { return ProgramOf(player); }
@@ -644,7 +643,7 @@ void BotRotationMgr::PlanExternalOrders(BotInstanceController& controller, Map* 
                         if (cover.EndMs)
                         {
                             BotTimeline::View const under = ViewUnderCover(player, cover.Spell, cover.EndMs);
-                            member.ThroughCover = under.DeadlyStaying && under.StayingByAbility;
+                            member.ThroughCover = under.DeadlyStaying && (under.StayingByAbility || !member.Tank);
                         }
                         WeighAnswers(player, view, now, snapshot.Agents, member);
                     }
@@ -802,7 +801,7 @@ std::optional<bool> BotRotationMgr::ExternalOrderGate(Player* bot, Unit* target,
         if (BotRotationDsl::Program const* const program = ProgramOf(member))
             walls = WallSpellsOf(*program);
     if (Cover const cover = CoverOf(member, tank, externals, walls, now); cover.EndMs)
-        if (BotTimeline::View const under = ViewUnderCover(member, cover.Spell, cover.EndMs); !under.DeadlyStaying || !under.StayingByAbility)
+        if (BotTimeline::View const under = ViewUnderCover(member, cover.Spell, cover.EndMs); !under.DeadlyStaying || (tank && !under.StayingByAbility))
             return true;
 
     board.Ask(party, target->GetGUID(), bot->GetGUID(), now);

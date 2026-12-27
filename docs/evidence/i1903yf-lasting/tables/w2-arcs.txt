@@ -1,0 +1,41 @@
+Arc Lightning begun 68 completed 4
+Lightning Bolt begun 233 completed 12
+completed: instance 13 caster 306 cast 1128
+    -1873 Mogrunui 57994 refused range step_in True
+    at its end: Mireldaui 26 yd, last interrupt none; Mogrunui 30 yd, last interrupt none; Menvarui 47 yd, last interrupt none; Mabredaui 55 yd, last interrupt none; Morvikui 31 yd, last interrupt none
+completed: instance 19 caster 306 cast 995
+    at its end: Mireldata 57 yd, last interrupt none; Mogrunta 40 yd, last interrupt 9 s ago; Menvarta 57 yd, last interrupt none; Mabredata 57 yd, last interrupt none; Morvikta 48 yd, last interrupt none
+completed: instance 24 caster 306 cast 1144
+    -1861 Mogruntf 57994 refused range step_in True
+    at its end: Mireldatf 52 yd, last interrupt none; Mogruntf 1 yd, last interrupt none; Menvartf 52 yd, last interrupt none; Mabredatf 52 yd, last interrupt none; Morviktf 44 yd, last interrupt none
+completed: instance 26 caster 306 cast 998
+    -1846 Morvikth 47528 refused range step_in False
+    at its end: Mireldath 80 yd, last interrupt none; Mogrunth 74 yd, last interrupt none; Menvarth 80 yd, last interrupt none; Mabredath 66 yd, last interrupt none; Morvikth 42 yd, last interrupt none
+kick orders by end {('cancelled', 'cast_ended', True): 11, ('fired', '', False): 193, ('refused', 'range', True): 3, ('cancelled', 'other_order', False): 24, ('fired', '', True): 29, ('cancelled', 'cast_ended', False): 10, ('cancelled', 'other_order', True): 15, ('cancelled', 'caster_dead', False): 4, ('refused', 'range', False): 2}
+melee kick orders with 2 yd of height and more {('fired', ''): 16, ('cancelled', 'other_order'): 8, ('refused', 'range'): 2}
+   Morvikub Lightning Bolt 245139 cancelled other_order 18.9 yd off, 4.2 yd of height
+   Menvaruh Arc Lightning 245139 fired  4.1 yd off, 3.4 yd of height
+   Mireldaub Arc Lightning 245139 fired  4.0 yd off, 3.9 yd of height
+   Morviktb Lightning Bolt 245139 cancelled other_order 14.9 yd off, 2.9 yd of height
+   Morvikuc Lightning Bolt 245139 cancelled other_order 18.8 yd off, 2.4 yd of height
+   Morviktl Arc Lightning 245139 cancelled other_order 17.8 yd off, 3.8 yd of height
+   Morvikud Arc Lightning 245139 cancelled other_order 19.0 yd off, 9.3 yd of height
+   Morvikth Arc Lightning 245139 refused range 25.9 yd off, 21.2 yd of height
+   Mireldaum Arc Lightning 245139 fired  4.7 yd off, 2.9 yd of height
+   Morviktk Lightning Bolt 245139 cancelled other_order 18.5 yd off, 3.6 yd of height
+   Morvikuf Arc Lightning 245139 fired  6.5 yd off, 5.4 yd of height
+   Mireldatb Arc Lightning 245139 fired  2.3 yd off, 2.3 yd of height
+   Morvikuk Lightning Bolt 245139 refused range 20.1 yd off, 5.4 yd of height
+   Menvartc Arc Lightning 245139 fired  2.0 yd off, 2.0 yd of height
+   Mireldauc Arc Lightning 245139 fired  5.4 yd off, 5.3 yd of height
+   Menvarul Arc Lightning 245139 fired  2.3 yd off, 2.2 yd of height
+   Mireldatk Arc Lightning 245139 fired  3.1 yd off, 3.1 yd of height
+   Menvarte Arc Lightning 245139 fired  3.1 yd off, 3.0 yd of height
+   Morviktg Lightning Bolt 245139 fired  9.8 yd off, 2.7 yd of height
+   Morvikta Lightning Bolt 245139 fired  13.3 yd off, 8.3 yd of height
+   Menvartn Arc Lightning 245139 fired  2.6 yd off, 2.6 yd of height
+   Menvaruf Lightning Bolt 245139 cancelled other_order 2.6 yd off, 2.5 yd of height
+   Morvikuf Lightning Bolt 245139 fired  3.4 yd off, 3.1 yd of height
+   Morvikuk Lightning Bolt 245139 fired  18.1 yd off, 2.3 yd of height
+   Mireldaub Lightning Bolt 245139 cancelled other_order 4.2 yd off, 2.5 yd of height
+   Morvikud Lightning Bolt 245139 fired  8.4 yd off, 2.0 yd of height

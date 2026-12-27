@@ -539,6 +539,15 @@ namespace BotKickPlan
         return kicker && kicker->Alive && !order.Kick.Blocked && !kicker->CooldownLeftMs && reach && reach->InRange && !Stalled(snapshot, order, config);
     }
 
+    /// A member that was too far to walk in for the cast in time stands in reach of the caster now with its interrupt ready: it is asked again.
+    static bool ReachesAgain(Snapshot const& snapshot, Order const& order, Config const& config)
+    {
+        Kicker const* const kicker = snapshot.FindKicker(order.Bot);
+        Reach const* const reach = snapshot.FindReach(order.Bot, order.Target);
+        return order.State == OrderState::Refused && order.Why == OrderReason::Range && order.Kick.StepIn && order.Attempt < config.MaxHandOvers
+            && kicker && kicker->Alive && !kicker->CooldownLeftMs && reach && reach->InRange;
+    }
+
     /// The kicker stands where it kicks the caster from, or walks there.
     static bool ReachesCaster(Snapshot const& snapshot, Order const& order)
     {
@@ -571,6 +580,24 @@ namespace BotKickPlan
         if (!kicker || !kicker->Alive || order.Kick.Blocked || !reach || (!reach->InRange && !StepsIn(*reach, order.Kick.Cost)))
             return UINT32_MAX;
         return std::max(kicker->CooldownLeftMs ? kicker->CooldownLeftMs + config.ReadyMarginMs : 0u, reach->InRange ? 0u : reach->TravelMs);
+    }
+
+    bool Approach::Stuck(float yd, bool moving, uint32 nowMs)
+    {
+        constexpr float NEARER_YD = 0.5f;
+        if (NearestYd < 0.0f || yd <= NearestYd - NEARER_YD || moving)
+        {
+            NearestYd = NearestYd < 0.0f ? yd : std::min(NearestYd, yd);
+            NearerMs = nowMs;
+        }
+        return Diff(nowMs, NearerMs) >= int64(STUCK_MS);
+    }
+
+    bool LeftToStop(uint32 endMs, uint32 failedMs, Config const& config)
+    {
+        // The next pass of the plan, and the member's own next look at its orders.
+        constexpr int64 ANSWER_MS = 250;
+        return Diff(endMs, failedMs) >= int64(config.MinRemainingMs) + ANSWER_MS;
     }
 
     bool StopBeforeKick(float cost, uint32 leftMs, uint32 stopMs, uint32 ableMs, Config const& config)
@@ -793,7 +820,8 @@ namespace BotKickPlan
                     answered = true;
                 else if (IsFailed(order.State))
                 {
-                    tried.push_back(order.Bot);
+                    if (!ReachesAgain(snapshot, order, config))
+                        tried.push_back(order.Bot);
                     if (!lastFailed || order.Id > lastFailed->Id)
                         lastFailed = &order;
                 }

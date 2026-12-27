@@ -263,6 +263,9 @@ namespace
         return true;
     }
 
+    // Whether a spell runs or leaps its caster over the ground to where it lands: a teleport (Shadowstep) and a flight (Deep Breath) pass nothing.
+    bool SpellRushesCaster(SpellInfo const* info) { return SpellLandsCaster(info) && info->Id != 36554 && info->Id != 357210; }
+
     // Where a charge at a unit puts the caster: `Spell::CheckCast` shortens the charge path to the target's combat reach
     // (`ShortenPathUntilDist`), on the caster's side of the target. Charge 100 (whose script casts Charge Effect 198337),
     // Felblade 232893 (its script casts 213243), Skull Bash 106839 (its script casts 221514), Blade Rush 271877 (its script casts 271878) and a SPELL_EFFECT_CHARGE spell
@@ -1202,9 +1205,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                 continue;
             }
             // Nor one that rushes through the reach of a creature that strikes at a touch; a teleport passes none.
-            if (!orderedGrave && (castInfo->HasEffect(SPELL_EFFECT_CHARGE) || castInfo->HasEffect(SPELL_EFFECT_CHARGE_DEST)
-                || castInfo->HasEffect(SPELL_EFFECT_JUMP) || castInfo->HasEffect(SPELL_EFFECT_JUMP_DEST))
-                && BotHazard::ChargeMeetsTouch(bot, landX, landY, castTarget))
+            if (!orderedGrave && SpellRushesCaster(castInfo) && BotHazard::ChargeMeetsTouch(bot, landX, landY, castTarget))
             {
                 if (StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 32u))
                     FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "meets_touch")

@@ -310,6 +310,42 @@ TEST_CASE("Timeline: the walk out of a cone goes square to its nearer edge or pa
     CHECK(ConeLeaveMs(cone, 0.0f, 41.0f, 40.0f, 7.0f) == 0);
 }
 
+TEST_CASE("Timeline: an aura's ticks that kill alone are answered, by the protections of their school", "[bottimeline]")
+{
+    // Two stacks of a magic effect on a member at two thirds of its health: the second tick kills.
+    BotTimeline::List list = FiveTicks(false);
+    list.Entries.clear();
+    BotTimeline::Member& member = list.Members[0];
+    member.Health = 650;
+    member.Events = { { 1000, 0, 400.0f, -1, 0, SPELL_SCHOOL_MASK_ARCANE }, { 3000, 0, 400.0f, -1, 0, SPELL_SCHOOL_MASK_ARCANE } };
+    auto const view = [&](std::vector<BotTimeline::ExternalClaim> const& claims) { return sBotTimeline->Evaluate(list, 0, Now, nullptr, claims); };
+    CHECK(view({}).DeadlyStaying);
+    CHECK(view({}).StayingDriver == -1);
+    CHECK(view({}).StayingByAbility);
+
+    // A physical immunity changes nothing, a magic reduction and a shared part do.
+    BotTimeline::ExternalClaim physical = Claim(10000);
+    physical.ReducePhysicalPct = 1.0f;
+    CHECK(view({ physical }).DeadlyClaimed);
+    BotTimeline::ExternalClaim magic = Claim(10000);
+    magic.ReduceMagicPct = 0.5f;
+    CHECK_FALSE(view({ magic }).DeadlyClaimed);
+    BotTimeline::ExternalClaim shared = Claim(10000);
+    shared.SplitPct = 0.5f;
+    CHECK_FALSE(view({ shared }).DeadlyClaimed);
+
+    // A bleed is stopped by the physical one; a tick of a school that is not known by neither.
+    for (BotTimeline::PathEvent& tick : member.Events)
+        tick.Schools = SPELL_SCHOOL_MASK_NORMAL;
+    CHECK_FALSE(view({ physical }).DeadlyClaimed);
+    CHECK(view({ magic }).DeadlyClaimed);
+
+    // Ticks the member lives through, beside swings that kill it with them, are not what kills.
+    member.Events = { { 1000, 0, 200.0f, -1, 0, SPELL_SCHOOL_MASK_ARCANE }, { 1500, 0, 500.0f, -1, 0 } };
+    CHECK(view({}).DeadlyStaying);
+    CHECK_FALSE(view({}).StayingByAbility);
+}
+
 TEST_CASE("Timeline driver: a boss's spell is a boss ability even when it is not deadly alone", "[bottimeline]")
 {
     // Swings of 800 in a second, then one spell hit of 250 that crosses the floor.

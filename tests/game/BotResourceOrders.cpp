@@ -374,6 +374,21 @@ TEST_CASE("Defensive orders: where the worth is known it decides, and the value 
     CHECK(PlanDef(worth, snapshot).empty());    // refused: no other in its place
 }
 
+TEST_CASE("Defensive orders: another defensive goes beside the one that stands when the hit kills through it", "[botdefensive]")
+{
+    for (bool const through : { false, true })
+    {
+        BotDefensivePlan::Snapshot snapshot = DefSnapshot(Now, Now + 1500);
+        snapshot.Members[0].Defensives[0].StandsUntilMs = Now + 6000;
+        snapshot.Members[0].Hits = { { Mage, Barrier, Now + 1500, -40.0f, Barrier, false, 0, through } };
+        DefFixture f;
+        std::vector<BotDefensivePlan::Order> const orders = PlanDef(f, snapshot);
+        REQUIRE(orders.size() == (through ? 1u : 0u));
+        if (through)
+            CHECK(orders[0].Spell == Barrier);
+    }
+}
+
 TEST_CASE("Defensive orders: a member that a prison holds before the hit fires its defensive ahead of the prison", "[botdefensive]")
 {
     DefFixture f;

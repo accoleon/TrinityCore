@@ -60,6 +60,17 @@ namespace BotDefensiveValue
         return loss;
     }
 
+    bool Carries(Outlook const& outlook, uint32 schools)
+    {
+        float loss = 0.0f, answered = 0.0f;
+        Walk(outlook, 0, WEIGHED_MS, [&](Incoming const& hit, float pct)
+        {
+            loss += pct;
+            answered += hit.Schools & schools ? pct : 0.0f;
+        });
+        return answered * 2.0f >= loss;
+    }
+
     float WorthPct(Outlook const& outlook, Effect const& effect, uint32 fromMs)
     {
         float shares = 0.0f, absorbable = 0.0f;

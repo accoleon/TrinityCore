@@ -724,7 +724,8 @@ namespace BotRotationDetail
                 tick.Amount = amount;
                 tick.Taken = BotTakenDamage::CurveOf(member, caster, tickHit ? BotTakenDamage::KindOf(tickHit, SPELL_DIRECT_DAMAGE)
                     : BotTakenDamage::KindOf(auraEffect->GetSpellInfo(), DOT));
-                tick.Physical = (tickHit ? tickHit : auraEffect->GetSpellInfo())->GetSchoolMask() == SPELL_SCHOOL_MASK_NORMAL;
+                tick.Schools = (tickHit ? tickHit : auraEffect->GetSpellInfo())->GetSchoolMask();
+                tick.Physical = tick.Schools == SPELL_SCHOOL_MASK_NORMAL;
                 out.push_back(tick);
             }
     }

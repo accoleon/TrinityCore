@@ -60,6 +60,18 @@ TEST_CASE("Defensive value: a hit in flight has taken its reductions", "[botdefe
     CHECK(WorthPct(flight, Effect{ .HealthShare = 0.2f, .DurationMs = 8000 }) == Catch::Approx(10.0f));
 }
 
+TEST_CASE("Defensive value: a protection against other schools than those that hurt carries nobody", "[botdefensivevalue]")
+{
+    constexpr uint32 PHYSICAL = 1, ARCANE = 64;
+    Outlook ticks;
+    ticks.Hits = { { 1000, 90.0f, ARCANE, false, false }, { 3000, 90.0f, ARCANE, false, false } };
+    CHECK_FALSE(Carries(ticks, PHYSICAL));
+    CHECK(Carries(ticks, ARCANE));
+    CHECK(Carries(ticks, ALL_SCHOOLS));
+    CHECK(Carries(Pack(10.0f), PHYSICAL));
+    CHECK(Carries(Outlook{}, PHYSICAL));
+}
+
 TEST_CASE("Defensive value: what a defensive takes off all that lands while it stands", "[botdefensivevalue]")
 {
     // The pack's swings go on past the horizon.
@@ -377,6 +389,14 @@ TEST_CASE("Defensive value: a long defensive waits for a stretch that begins hea
     tank.Tank = true;
     CHECK(BarPct(Long, fight) > BarPct(Long, fight, tank));
     CHECK(BarPct(Short, fight) == Catch::Approx(BarPct(Short, fight, tank)));
+}
+
+TEST_CASE("Defensive value: a forecast built after the press counts the defensive that was pressed", "[botdefensivevalue]")
+{
+    CHECK_FALSE(Shows(5000, 4800));
+    CHECK_FALSE(Shows(5000, 5000));
+    CHECK(Shows(5000, 5100));
+    CHECK(Shows(0xFFFFFF00u, 100));     // the clock wraps
 }
 
 TEST_CASE("Defensive value: above half health only what stops every hit is a last answer", "[botdefensivevalue]")

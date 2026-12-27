@@ -200,7 +200,7 @@ namespace
             if (entry && !walked && event.TargetIndex < entry->Targets.size() && Value::Leaves(entry->LandMs, entry->DueMs, ageMs, entry->Targets[event.TargetIndex].LeaveMs))
                 continue;
             bool const melee = entry && !entry->SpellId;
-            Value::Incoming hit{ event.Ms - ageMs, event.Amount * pct, melee ? 1u : entry ? entry->SchoolMask : Value::ALL_SCHOOLS, melee, entry && entry->AreaHit };
+            Value::Incoming hit{ event.Ms - ageMs, event.Amount * pct, melee ? 1u : entry ? entry->SchoolMask : event.Schools ? event.Schools : Value::ALL_SCHOOLS, melee, entry && entry->AreaHit };
             hit.Burns = entry && entry->Burns();
             hit.Flies = entry && entry->Flies();
             // Damage already on the member ticks on; a cast is not known to come again.
@@ -429,6 +429,12 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
     Value::Outlook const near = OutlookOf(controller, player, *list, *projected, nowMs - list->BuiltMs, !tank || !player->isMoving(), false);
     PlanKept(player, near, state, nowMs);
     state.Near = near;
+    // An external that stands against other schools than those that hurt the member (Blessing of Protection under a magic effect) covers nothing.
+    uint32 standing = 0;
+    if (uint32 const endMs = ExternalAuraEndMs(player, nowMs, &standing); endMs && member.CoveredUntilMs == endMs)
+        if (SpellInfo const* const info = sSpellMgr->GetSpellInfo(BotDefensiveAura::Of(standing), DIFFICULTY_NONE))
+            if (uint32 const schools = AnsweredSchools(info); schools && !Value::Carries(near, schools))
+                member.CoveredUntilMs = 0;
     Value::Outlook const worst = OutlookOf(controller, player, *list, *projected, nowMs - list->BuiltMs, true, true, true);
     float const lossPct = Value::LossPct(outlook, 0, Value::WEIGHED_MS);
     if (lossPct > 0.0f && nowMs - state.SampledMs >= Value::SAMPLE_MS)
@@ -478,6 +484,7 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
 
     std::vector<Value::Effect> options;
     std::vector<BotDefensivePlan::Defensive> ready;
+    bool justPressed = false;       // one of its own has yet to show in the projection
     for (BotDefensivePlan::Defensive const& own : OwnDefensivesOf(player, state.Decides, nowMs))
     {
         Value::Effect effect = EffectOf(player, own.Spell);
@@ -491,7 +498,10 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
             }
         // An absorb is spent by what it takes: it leaves the member open to the next stretch.
         if (own.StandsUntilMs)
+        {
+            justPressed = justPressed || !Value::Shows(own.StandsUntilMs - own.DurationMs, list->BuiltMs);
             facts.Covered = facts.Covered || (effect.AbsorbPct <= 0.0f && BotOrder::Diff(own.StandsUntilMs, nowMs) > int64(Value::CHAIN_MS));
+        }
         else if (!own.ReadyInMs && !BotDefensivePlan::KeptForFight(own.Spell, member.Fight, nowMs, BotDefensivePlan::Config().LeadMs))
         {
             options.push_back(effect);
@@ -536,7 +546,9 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
         return;
     if (std::none_of(member.Defensives.begin(), member.Defensives.end(), [&](BotDefensivePlan::Defensive const& listed) { return listed.Spell == spell; }))
         member.Defensives.push_back(ready[choice->Index]);
-    member.Hits.push_back({ player->GetGUID(), spell, state.SinceMs + leadMs, facts.HealthPct - lossPct, spell });
+    // The ticks of the auras on it kill through all that stands on it already: the projection counts that.
+    bool const byAuras = view.DeadlyStaying && view.StayingByAbility && view.StayingDriver < 0;
+    member.Hits.push_back({ player->GetGUID(), spell, state.SinceMs + leadMs, facts.HealthPct - lossPct, spell, byAuras, 0, byAuras && !justPressed });
 }
 
 namespace
@@ -588,6 +600,14 @@ float BotDefensiveOrders::LastWorthOf(Player* bot, uint32 spell)
     BotControllerRef const controller = BotControllerRef::OfObject(bot);
     MemberState const* const plan = controller ? PlanOf(*controller, bot) : nullptr;
     return plan ? Value::WorthPct(Value::WithFelt(plan->Near, lostPct), effect) : 0.0f;
+}
+
+bool BotDefensiveOrders::StopsAhead(Player* bot, uint32 spell)
+{
+    Value::Effect const effect = EffectOf(bot, spell, true);
+    BotControllerRef const controller = effect.Share >= 1.0f ? BotControllerRef::OfObject(bot) : BotControllerRef();
+    MemberState const* const plan = controller ? PlanOf(*controller, bot) : nullptr;
+    return plan && !plan->Near.Hits.empty() && Value::Carries(plan->Near, effect.Schools);
 }
 
 float BotDefensiveOrders::AheadPctOf(Player const* bot, uint32 lengthMs)

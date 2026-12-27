@@ -28,6 +28,7 @@
 #include "BotBoonOrders.h"
 #include "BotBossFloorOrders.h"
 #include "BotBurstOrders.h"
+#include "BotCasterEscort.h"
 #include "BotGateOrders.h"
 #include "BotHoldOrders.h"
 #include "BotCombatMetrics.h"
@@ -239,8 +240,10 @@ namespace
         float const reach = KickReachYd(bot, kick, caster);
         if (bot->GetDistance(caster) <= reach)
             return ON_CASTER_YD;
-        return std::max(ON_CASTER_YD, kick->GetMaxRange(false, bot) <= 8.0f ? bot->GetMeleeRange(caster) - 1.0f
-            : bot->GetCombatReach() + caster->GetCombatReach() + reach - 1.0f);
+        float const centreYd = kick->GetMaxRange(false, bot) <= 8.0f ? bot->GetMeleeRange(caster) - 1.0f
+            : bot->GetCombatReach() + caster->GetCombatReach() + reach - 1.0f;
+        // The reach runs in three dimensions: to a caster on a slope or a step above it the bot walks closer.
+        return BotCasterEscort::StandLevelYd(centreYd, bot->GetPositionZ() - caster->GetPositionZ());
     }
 
     /// How far \a bot walks before its \a kick reaches \a caster.
@@ -276,6 +279,9 @@ namespace
         // On the caster and still without a line of sight to it: no walk gives it one.
         if (why.empty() && distance <= KickReachYd(bot, kick, caster) && KickStepInWalkYd(bot, kick, caster) < 0.5f)
             why = "no_los";
+        // Under or above the caster and still out of its reach: another member is asked.
+        if (why.empty() && distance > KickReachYd(bot, kick, caster) && KickStepInWalkYd(bot, kick, caster) < 0.1f)
+            why = "above_or_below";
         if (why.empty() && sBotLfgMgr->IsPartyTank(bot) && distance > TankStepInYards(cost))
             why = "tank_no_step_in";
         if (why.empty() && range <= BOT_KICK_SHORT_KICK_RANGE && distance > KickStepInYardsFor(caster, bot, cost))
@@ -1661,12 +1667,13 @@ void BotRotationMgr::PlanKickOrders(BotInstanceController& controller, Map* map)
                     snapshot.OpenCasts.push_back(spell->m_castId);
     }
 
-    // A cast a slow stop takes hold of before its end is left to it.
+    // A cast a slow stop takes hold of is left to it, where its failure leaves the time for an interrupt.
     std::erase_if(kickBoard.StopsUnderWay, [now](auto const& stop) { return BotKickPlan::After(now, stop.second + STOP_HOLD_SLACK_MS); });
     std::erase_if(snapshot.Needs, [&](BotKickPlan::Need const& need)
     {
         auto const stop = kickBoard.StopsUnderWay.find(need.CastId);
-        return !need.CastId.IsEmpty() && stop != kickBoard.StopsUnderWay.end() && BotKickPlan::After(need.EndMs, stop->second);
+        return !need.CastId.IsEmpty() && stop != kickBoard.StopsUnderWay.end()
+            && BotKickPlan::LeftToStop(need.EndMs, stop->second + STOP_HOLD_SLACK_MS, config);
     });
 
     // A cast its target turns back with Spell Reflection is left to finish.
@@ -1835,6 +1842,7 @@ void BotRotationMgr::ExecuteKickOrders(Player* bot, uint32 nowMs)
         StepInState state;
         bool begin = false;
         bool move = false;
+        bool stuck = false;
         {
             BotBoardRef<BotKickBoard> const kickBoard = KickBoardOf(bot);
             auto itr = kickBoard->StepIn.find(bot->GetGUID());
@@ -1852,6 +1860,7 @@ void BotRotationMgr::ExecuteKickOrders(Player* bot, uint32 nowMs)
                 itr->second.LastMoveMs = nowMs;
                 move = true;
             }
+            stuck = itr->second.Step.Stuck(bot->GetExactDist(caster), bot->isMoving(), nowMs);
             state = itr->second;
         }
         if (begin)
@@ -1896,6 +1905,8 @@ void BotRotationMgr::ExecuteKickOrders(Player* bot, uint32 nowMs)
                 }
             }
         }
+        if (stuck && blocked.empty())
+            blocked = "no_nearer";
     }
     else if (active && fit == KICK_IN_RANGE && ai && ai->MoveOwnerLive() == MoveOwner::Kick
         && (!BotKickPlan::OwnReasonBars(active->Kick.Cost) || !BotBurstOrders::StaysAtPack(bot, caster)))

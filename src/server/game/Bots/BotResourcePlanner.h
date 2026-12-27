@@ -236,6 +236,7 @@ namespace BotDefensivePlan
         uint32 Planned = 0;             // the defensive the whole-fight plan gives this hit (0: none)
         bool ThroughCover = false;      // it kills through the external that stands on the member: an own defensive goes beside it
         uint32 PlannedLeadMs = 0;       // `Planned`: how long before the hit the plan fires it (`FightUse::LeadMs`)
+        bool ThroughOwn = false;        // it kills through the member's own defensive that stands: another goes beside it
     };
 
     /// A burst that nothing without a cooldown answers: several throws in a row at members the script draws at random.
@@ -483,6 +484,7 @@ namespace BotDefensivePlan
         float ProjectedPct = 100.0f;
         uint32 CoveredUntilMs = 0;      // an external covered the member when last seen
         bool ThroughCover = false;      // `Hit::ThroughCover` when last predicted
+        bool ThroughOwn = false;        // `Hit::ThroughOwn` when last predicted
         bool OwnStanding = false;       // a defensive of the member's own already stood over the landing
         bool NoDefensive = false;       // the last plan found no defensive ready by the hit
         std::string NoneWhy;            // ... and what kept each of the member's: `<spell>:refused|kept|not_ready(<ms>)`

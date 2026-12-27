@@ -432,6 +432,7 @@ namespace BotDefensivePlan
                 found->LandMs = hit.LandMs;
                 found->ProjectedPct = hit.ProjectedPct;
                 found->ThroughCover = hit.ThroughCover;
+                found->ThroughOwn = hit.ThroughOwn;
                 if (hit.Planned)
                 {
                     found->Planned = hit.Planned;
@@ -1040,6 +1041,8 @@ namespace BotDefensivePlan
             bool const byWorth = need.Planned && need.Planned == need.Spell && need.Caster == need.Member;
             for (Defensive const& defensive : member->Defensives)
             {
+                if (need.ThroughOwn && defensive.StandsUntilMs)
+                    continue;
                 if (!defensive.MoreHealth && defensive.StandsUntilMs && !After(need.LandMs, defensive.StandsUntilMs))
                 {
                     need.OwnStanding = true;

@@ -4734,6 +4734,9 @@ bool _isPositiveEffectImpl(SpellInfo const* spellInfo, SpellEffectInfo const& ef
             // Slam, Execute
             if ((spellInfo->SpellFamilyFlags[0] & 0x20200000) != 0)
                 return false;
+            // Defensive Stance: the damage it costs its caster makes no harmful aura of it, which an immunity would keep off
+            if (spellInfo->Id == 386208)
+                return true;
             break;
         default:
             break;

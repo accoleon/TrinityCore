@@ -299,6 +299,22 @@ namespace BotKickPlan
     /// it: the cast is grave, and that interrupt is not able (\a ableMs) before the stop would come too late.
     bool StopBeforeKick(float cost, uint32 leftMs, uint32 stopMs, uint32 ableMs, Config const& config);
 
+    /// The nearest a member that walks to a caster has come, and when it last came nearer.
+    struct Approach
+    {
+        float NearestYd = -1.0f;
+        uint32 NearerMs = 0;
+
+        /// Whether the walk leads no nearer (a shut door, a ledge between them): the member stands, \a yd from the caster and out of its reach,
+        /// and has come no nearer for STUCK_MS.
+        bool Stuck(float yd, bool moving, uint32 nowMs);
+        static constexpr uint32 STUCK_MS = 700;
+    };
+
+    /// Whether a cast that ends at \a endMs is left to a stop that is seen to have failed at \a failedMs: an interrupt ordered then still comes
+    /// before the cast's last window.
+    bool LeftToStop(uint32 endMs, uint32 failedMs, Config const& config);
+
     /// The new orders for the needs no open order covers. Needs are taken by cost, then by danger, then by end; each goes to the
     /// kicker of its group that stands in range (of those, a non-healer before the healer, then, while a needed caster stands
     /// where only a longer interrupt reaches it, the shortest interrupt reach, then the least interrupt time fired or landed in

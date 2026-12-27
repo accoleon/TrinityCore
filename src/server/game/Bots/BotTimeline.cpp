@@ -289,7 +289,7 @@ bool BotTimeline::ExternalClaim::CountedIn(Member const& member) const
     });
 }
 
-float BotTimeline::ExternalClaim::ReductionOf(Entry const* entry, bool counted /*= false*/) const
+float BotTimeline::ExternalClaim::ReductionOf(Entry const* entry, bool counted /*= false*/, uint32 schools /*= 0*/) const
 {
     if (Immunity && entry && entry->Pierces)
         return std::clamp(SplitPct, 0.0f, 1.0f);
@@ -306,6 +306,14 @@ float BotTimeline::ExternalClaim::ReductionOf(Entry const* entry, bool counted /
             kept *= 1.0f - AvoidMeleePct;
         if (entry->AreaHit && !counted)
             kept *= 1.0f - ReduceAreaPct;
+    }
+    else if (schools)
+    {
+        bool const physical = schools == SPELL_SCHOOL_MASK_NORMAL;
+        if (!counted)
+            kept *= 1.0f - (physical ? ReducePhysicalPct : ReduceMagicPct);
+        if (!physical)
+            kept *= 1.0f - ResistMagicPct;
     }
     return std::clamp(1.0f - kept + SplitPct, 0.0f, 1.0f);
 }
@@ -441,7 +449,7 @@ BotTimeline::View BotTimeline::Evaluate(List const& list, uint32 memberIndex, ui
                 if (useClaims)
                     for (ExternalClaim const& claim : claims)
                         if (claim.EffectEndMs + 0u >= list.BuiltMs + ev.Ms)
-                            amount *= 1.0f - claim.ReductionOf(ev.Entry >= 0 ? &list.Entries[uint32(ev.Entry)] : nullptr, claim.CountedIn(member));
+                            amount *= 1.0f - claim.ReductionOf(ev.Entry >= 0 ? &list.Entries[uint32(ev.Entry)] : nullptr, claim.CountedIn(member), ev.Schools);
                 float const absorbed = std::min(shield, amount);
                 shield -= absorbed;
                 health -= amount - absorbed;
@@ -528,8 +536,19 @@ BotTimeline::View BotTimeline::Evaluate(List const& list, uint32 memberIndex, ui
         view.DriverAlonePct = aloneOf(view.Driver) * 100.0f / maxHealth;
         view.ByAbility = byAbility(view.Driver);
     }
+    // What the enemy auras on the member take is no cast's: where that alone kills, it is as sure as one.
+    auto const byAuras = [&]
+    {
+        float alone = 0.0f;
+        for (PathEvent const& ev : member.Events)
+            if (ev.Kind == 0 && ev.Entry < 0 && ev.Schools)
+                alone += ev.Amount;
+        return alone > 0.0f && float(member.Health) - alone < floorAbs;
+    };
     if (view.StayingDriver >= 0)
         view.StayingByAbility = byAbility(view.StayingDriver);
+    else if (view.DeadlyStaying)
+        view.StayingByAbility = byAuras();
     return view;
 }
 

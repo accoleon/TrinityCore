@@ -133,8 +133,8 @@ struct BotKickBoard
         bool OutcomeLogged = false;
         uint8 DangerRank = 0;
     };
-    /// A melee bot that left its victim to kick a caster and the victim it returns to.
-    struct StepInState { ObjectGuid Caster; ObjectGuid Previous; uint32 StartMs = 0; uint32 LastMoveMs = 0; };
+    /// A melee bot that left its victim to kick a caster and the victim it returns to; \a Step: how near the walk has brought it.
+    struct StepInState { ObjectGuid Caster; ObjectGuid Previous; uint32 StartMs = 0; uint32 LastMoveMs = 0; BotKickPlan::Approach Step; };
 
     /// The interrupt rank of every member of a driven run's party (0..N-1 for the interrupt-capable, 0xFF otherwise).
     std::map<ObjectGuid, uint8> InterruptRank;                       // bot-state: owner BotKickBoard

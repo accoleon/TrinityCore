@@ -1241,9 +1241,9 @@ namespace
                             }
                     }
                     for (uint32 k = 0; k < tick.Ticks; ++k)
-                        events.push_back({ tick.TickMs(k), 0, tick.TickAt(k), entryIndex, targetIndex });
+                        events.push_back({ tick.TickMs(k), 0, tick.TickAt(k), entryIndex, targetIndex, tick.Schools });
                     if (tick.LastShare > 0.0f)
-                        events.push_back({ tick.LastMs, 0, tick.LastTick(), entryIndex, targetIndex });
+                        events.push_back({ tick.LastMs, 0, tick.LastTick(), entryIndex, targetIndex, tick.Schools });
                 }
             }
         };
