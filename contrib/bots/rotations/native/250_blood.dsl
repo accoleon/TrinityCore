@@ -29,6 +29,10 @@ include _kits/taunt_loose.dsl
 include _kits/taunt_peel.dsl
 when in_combat and role == tank and knows(49576) and untaunted_enemy(30) and not ready(taunt) and ready(49576) -> cast 49576 untaunted
 when in_combat and role == tank and knows(108199) and loose_enemies(15) >= 3 and ready(108199) -> cast 108199
+# A creature that has joined and that no strike of the tank has landed on turns on whoever heals first. Out of Blood Boil's reach and with no ranged strike
+# back at once, Dark Command holds it for the 3 s in which a strike gets there; with the taunt away Death Grip brings it to the strikes.
+when in_combat and role == tank and not boss_fight and knows(195292) and cd_remaining(195292) > 1000 and charges(43265) < 2 and unstruck_enemy(10, 30, 2) and ready(taunt) -> cast taunt unstruck_enemy(10, 30, 2)
+when in_combat and role == tank and not boss_fight and knows(49576) and cd_remaining(195292) > 1000 and charges(43265) < 2 and not ready(taunt) and unstruck_enemy(12, 30, 2) and ready(49576) -> cast 49576 unstruck_enemy(12, 30, 2)
 # While the drawn pack closes on the stand (pull_gather 2) it brings in the creatures that stand outside the strikes' reach.
 when in_combat and role == tank and knows(108199) and pull_gather == 2 and enemies_within(15) - enemies_within(8) >= 4 and ready(108199) -> cast 108199
 
@@ -75,22 +79,30 @@ when in_combat and victim_distance > 5 and knows(49998) and self_hp_pct <= 75 an
 # a creature in its reach that no strike holds yet, Death and Decay under a pack (its ticks strike the creatures that run in later: in the
 # logged Blood keys it lands the first strike on a third of the creatures, Blood Boil on another third), Death's Caress on a creature that
 # stands off, one that shoots or casts first.
-when in_combat and pull_gather != 1 and knows(50842) and unstruck_enemy(0, 8) and ready(50842) -> cast 50842
+when in_combat and pull_gather != 1 and knows(50842) and (unstruck_enemy(0, 8) or unstruck_enemy(0, 8, 1)) and ready(50842) -> cast 50842
 when in_combat and pull_gather != 1 and knows(43265) and enemies_within(8) >= 4 and not has_aura(188290) and ready(43265) and affordable(43265) -> cast 43265
+when in_combat and pull_gather != 1 and knows(195292) and unstruck_enemy(8, 30, 1) and ready(195292) and affordable(195292) -> cast 195292 unstruck_enemy(8, 30, 1)
 when in_combat and pull_gather != 1 and knows(195292) and unstruck_enemy(8, 30) and ready(195292) and affordable(195292) -> cast 195292 unstruck_enemy(8, 30)
 
 # The gather walk (pull_gather 1) opens on every pack before Runes go to Bone Shield: Death and Decay on three or more creatures without a
 # strike (the logged Blood players cast it on the run at 7 to 12 yards a second, three to nine creatures first struck by it), Death's Caress
-# on one at range, Blood Boil in the pack. Dancing Rune Weapon waits for the stand, as the logged players hold it.
+# on one at range, Blood Boil in the pack. Dancing Rune Weapon waits for the stand, unless the projection is deadly.
 when in_combat and pull_gather == 1 and knows(43265) and enemy_cluster_count(8, 30, 1) >= 3 and ready(43265) and affordable(43265) -> cast_at 43265 at enemy_cluster(8, 30, 1)
 when in_combat and pull_gather == 1 and knows(50842) and enemy_cluster_count(10, 10, 1) >= 1 and ready(50842) -> cast 50842
-when in_combat and pull_gather == 1 and knows(195292) and enemy_cluster_count(8, 30, 1) >= 1 and ready(195292) and affordable(195292) -> cast 195292 enemy_cluster(8, 30, 1)
+when in_combat and pull_gather == 1 and knows(195292) and unstruck_enemy(8, 30, 1) and ready(195292) and affordable(195292) -> cast 195292 unstruck_enemy(8, 30, 1)
+# Walk and stand: a creature the tank never struck, or one on a member, gets the next strike that reaches it. The second charge of Death and Decay strikes it
+# where it runs (the ground's first tick comes at once), Heart Strike or Death Strike in reach, Death Coil at range where the Runic Power for a Death Strike is left.
+when in_combat and knows(43265) and charges(43265) >= 2 and unstruck_enemy(8, 30, 1) and ready(43265) and affordable(43265) -> cast_at 43265 at unstruck_enemy(8, 30, 1)
+when in_combat and knows(206930) and unstruck_enemy(0, 3, 1) and ready(206930) and affordable(206930) -> cast 206930 unstruck_enemy(0, 3, 1)
+when in_combat and knows(49998) and unstruck_enemy(0, 3, 1) and ready(49998) and affordable(49998) -> cast 49998 unstruck_enemy(0, 3, 1)
+when in_combat and knows(47541) and self_hp_pct > 75 and power(6) >= 750 and unstruck_enemy(8, 30, 1) and ready(47541) and affordable(47541) -> cast 47541 unstruck_enemy(8, 30, 1)
 
 # 5. Short cooldowns: Dancing Rune Weapon 49028, Raise Dead 46585, Reaper's Mark 439843, Consumption 1263824
 #    (not while the Dancing Rune Weapon buff 81256 is up: rank III is cast after it ends).
 # Dancing Rune Weapon opens Gift of the San'layn (every Heart Strike a Vampiric Strike) and goes out on cooldown (both guides). A creature about to run into the reach of a ready Blood Boil without a
-# strike goes first: a global cooldown spent as it arrives leaves it to the first heal or area strike of another member.
-when in_combat and knows(49028) and enemies_within(8) >= 1 and (self_deadly or self_hp_pct <= 40 or not ready(50842) or not unstruck_enemy(0, 16)) and (pull_gather != 1 or self_hp_pct <= 40) and ready(49028) -> cast 49028
+# strike goes first: a global cooldown spent as it arrives leaves it to the first heal or area strike of another member. On the gather walk it is
+# kept for the stand unless the projection is deadly.
+when in_combat and knows(49028) and enemies_within(8) >= 1 and (self_deadly or self_hp_pct <= 40 or not ready(50842) or not unstruck_enemy(0, 16)) and (pull_gather != 1 or self_deadly or self_hp_pct <= 40) and ready(49028) -> cast 49028
 # Blood Boil opens the window: each rune weapon puts its own Blood Plague on the creatures it strikes.
 when in_combat and pull_gather != 1 and knows(50842) and self_aura_remaining(434153) >= 8500 and enemies_within(10) >= 1 and ready(50842) -> cast 50842
 # The ghoul stands beside the tank while it draws a gather (`BotPullApproachOrders::PetStays`): it is raised at the stand.
@@ -126,8 +138,8 @@ when victim and knows(195182) and aura_stacks(1310372) >= 10 and ready(195182) a
 when in_combat and victim_distance > 5 and knows(49998) and max_power(6) - power(6) < 400 and enemy_cluster_count(5, 7) >= 1 and ready(49998) and affordable(49998) -> cast 49998 enemy_cluster(5, 7)
 when in_combat and victim_distance > 5 and knows(206930) and ((power(5) >= 2 and pull_gather != 1) or power(5) >= 4 or has_aura(433899)) and enemy_cluster_count(5, 7) >= 1 and ready(206930) and affordable(206930) -> cast 206930 enemy_cluster(5, 7)
 # On creatures it has struck already the last charge of Blood Boil waits for the next pack, unless several follow: a pack that runs in while
-# both charges come back strikes the healer first.
-when in_combat and pull_gather == 1 and knows(50842) and (enemies_within(10) >= 3 or (enemies_within(10) >= 1 and charges(50842) >= 2)) and ready(50842) -> cast 50842
+# both charges come back strikes the healer first. Nor is it spent while a creature without a strike runs in.
+when in_combat and pull_gather == 1 and knows(50842) and ((enemies_within(10) >= 3 and not unstruck_enemy(10, 40, 1)) or (enemies_within(10) >= 1 and charges(50842) >= 2)) and ready(50842) -> cast 50842
 
 # 7. Ranged opener: Death's Caress 195292, Death Coil 47541 (30 Runic Power) before it is learned.
 when victim and knows(195292) and target_distance > 8 and ready(195292) and affordable(195292) -> cast 195292 victim
@@ -141,7 +153,7 @@ when in_combat and knows(50842) and enemies_within(10) >= 3 and loose_enemies(10
 #    Plague 55078 through Blood Boil; an empowered Blood Boil (Boiling Point 1265968), unless an echo 1265982 still waits, which
 #    spends the buff itself; a Vampiric Strike proc 433899 (Heart Strike becomes Vampiric Strike); Blood Boil before its 2 charges cap.
 when in_combat and pull_gather != 1 and knows(43265) and enemies_within(8) >= 1 and (not has_aura(188290) or (has_aura(81141) and not has_aura(461130))) and ready(43265) and affordable(43265) -> cast 43265
-when victim and knows(50842) and enemies_within(10) >= 1 and (not target_aura(55078) or (has_aura(1265968) and not has_aura(1265982))) and ready(50842) -> cast 50842 victim
+when victim and knows(50842) and enemies_within(10) >= 1 and (charges(50842) >= 2 or not unstruck_enemy(10, 40, 1)) and ((target_distance <= 10 and not target_aura(55078)) or (has_aura(1265968) and not has_aura(1265982))) and ready(50842) -> cast 50842 victim
 when victim and knows(206930) and has_aura(433899) and ready(206930) and affordable(206930) -> cast 206930 victim
 when in_combat and pull_gather != 1 and knows(50842) and charges(50842) >= 2 and enemies_within(10) >= 1 and ready(50842) -> cast 50842
 

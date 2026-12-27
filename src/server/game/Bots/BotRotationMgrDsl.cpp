@@ -32,6 +32,7 @@
 #include "BotPullPlanOrders.h"
 #include "BotInstanceController.h"
 #include "BotOrderEmit.h"
+#include "BotPickUpRules.h"
 #include "BotTacticPlanner.h"
 #include "SpellAuras.h"
 #include "BotHazardMgr.h"
@@ -481,6 +482,21 @@ uint32 BotRotationMgr::ResolveDerivedSpellId(Player* bot, BotRotationDsl::Derive
 
 namespace
 {
+    /// Where a ground strike of \a radius yd goes for an enemy just out of its range: the farthest spot on the way to it that still strikes it. None for
+    /// one in range, which it is cast at, and for one it cannot strike.
+    std::optional<Position> GroundSpotInRange(Player* bot, Unit* target, SpellInfo const* info, float radius)
+    {
+        if (radius <= 0.0f || !target || target == bot || !bot->IsValidAttackTarget(target))
+            return {};
+        float const share = BotPickUpRules::AimShare(bot->GetExactDist(target), info->GetMaxRange(false, bot), radius);
+        if (share <= 0.0f || share >= 1.0f)
+            return {};
+        Position spot(bot->GetPositionX() + share * (target->GetPositionX() - bot->GetPositionX()), bot->GetPositionY() + share * (target->GetPositionY() - bot->GetPositionY()),
+            target->GetPositionZ(), target->GetOrientation());
+        bot->UpdateAllowedPositionZ(spot.m_positionX, spot.m_positionY, spot.m_positionZ);
+        return spot;
+    }
+
     /// How far a spell on an enemy jumps to its next enemy (`Spell::SearchChainTargets`' reach before the caster's modifiers);
     /// 0 for a spell that does not chain between enemies.
     float ChainJumpYd(SpellInfo const* spell)
@@ -1580,7 +1596,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             // An area cast at a spot instead of a member lands there.
             Position place = centre->GetPosition();
             if (areaRadius > 0.0f && action.Kind == BotRotationDsl::ActionKind::CastAt && action.TargetExpr)
-                place = BotRotationDsl::AllyLinkSpot(*action.TargetExpr, ctx).value_or(place);
+                place = BotRotationDsl::AllyLinkSpot(*action.TargetExpr, ctx).value_or(GroundSpotInRange(bot, castTarget, castInfo, areaRadius).value_or(place));
             if (areaRadius > 0.0f && !sBotDungeonMgr->AreaOpenAllowed(bot, place.GetPositionX(), place.GetPositionY(),
                     place.GetPositionZ(), areaRadius, "rotation_area", castInfo->Id, true, bot, castTarget,
                     BotAreaReach::MarginYd(walkYd <= 0.0f && BotDungeonMgr::AreaStrikesAtOnce(castInfo)), walkYd))
@@ -1916,7 +1932,12 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         // `ally_link` names a spot, not a member: the spell lands there. So does a group cooldown that is an area on the ground.
         std::optional<Position> linkSpot;
         if (action.Kind == BotRotationDsl::ActionKind::CastAt && action.TargetExpr)
+        {
             linkSpot = BotRotationDsl::AllyLinkSpot(*action.TargetExpr, ctx);
+            bool casterCentred = false;
+            if (!linkSpot)
+                linkSpot = GroundSpotInRange(bot, castTarget, castInfo, BotDungeonMgr::EnemyAreaRadius(castInfo, bot, casterCentred));
+        }
         else if (rule.Guard && ExprReferencesGate(*rule.Guard, BotRotationDsl::G_GroupCooldownClaimed))
             linkSpot = PartyZoneSpot(bot, castInfo);
         BotThreatPictures::NoteCast(bot, castTarget, castInfo, false);

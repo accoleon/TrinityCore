@@ -27,6 +27,7 @@
 #include "BotSpawnIndex.h"
 #include "BotStrikeOrder.h"
 #include "BotTankTools.h"
+#include "BotThreatPictures.h"
 #include "BotNavLinks.h"
 #include "BotInstanceController.h"
 
@@ -358,6 +359,7 @@ void BotMgr::Initialize()
     BotGuideMgr::BuildSpawnIndexes();
     BotDungeonMgr::BuildMapSpawnIndex();
     BotTankTools::BuildTauntNames();
+    BotThreatPictures::BuildDamageNames();
     TC_LOG_INFO("server.loading", ">> Bot spawn, credit and spell indexes built in {} ms", GetMSTimeDiffToNow(indexStart));
     sBotGuideMgr->Load();
 

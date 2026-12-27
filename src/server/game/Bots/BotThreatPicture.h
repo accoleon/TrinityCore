@@ -61,6 +61,7 @@ namespace BotThreatPicture
         bool Fixed = false;             // a fixate, not threat, names its victim
         bool Harmless = false;          // it neither walks nor strikes
         bool Priority = false;          // the party kills it first
+        bool TankStruck = false;        // a strike of the tank has landed on it since it joined
         // Kept from one picture to the next.
         uint32 TankGainMs = 0;          // when the tank last won threat on it
         uint32 LeftMs = 0;              // since when a member leaves it to the tank (0: none does)
@@ -81,6 +82,7 @@ namespace BotThreatPicture
         uint32 StruckSpell = 0;
         uint32 StruckMs = 0;
         float StruckAdds = 0.0f;        // ... and what that was expected to add there
+        float StruckBeside = 0.0f;      // ... and on another creature it reaches
     };
 
     struct Picture
@@ -88,6 +90,7 @@ namespace BotThreatPicture
         std::vector<Member> Members;
         std::vector<Foe> Foes;
         std::vector<float> Threats;     // of each member on each foe, `Foes` by `Members`
+        std::vector<ObjectGuid> Struck; // what the tank's strikes landed on since the picture was built
         uint32 BuiltMs = 0;
 
         Foe* FindFoe(ObjectGuid guid)
@@ -105,6 +108,12 @@ namespace BotThreatPicture
             return Threats[std::size_t(&foe - Foes.data()) * Members.size() + std::size_t(&member - Members.data())];
         }
     };
+
+    /// What a member's last cast still adds to its threat on \a foe: the picture built at \a builtMs shows it once the cast has landed.
+    inline float InFlight(Member const& member, ObjectGuid foe, uint32 builtMs)
+    {
+        return member.StruckMs && member.Struck == foe && int32(member.StruckMs - builtMs) > 0 ? member.StruckAdds : 0.0f;
+    }
 
     /// One strike of a member on one creature.
     struct Strike

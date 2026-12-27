@@ -50,6 +50,7 @@
 #include "BotTankRelief.h"
 #include "BotTankRules.h"
 #include "BotTankTools.h"
+#include "BotThreatPictures.h"
 #include "BotTrailWait.h"
 #include "BotAI.h"
 #include "BotHazardMgr.h"
@@ -1303,7 +1304,7 @@ namespace
                 Creature* const creature = ObjectAccessor::GetCreature(*tank, guid);
                 if (!creature || !creature->IsAlive() || !creature->IsInCombat() || IsEncounterBoss(creature) || !CastsFromAfar(creature)
                     || tank->IsWithinMeleeRange(creature) || !BotDungeonMgr::FightsParty(creature, tank->GetGroup()) || !tank->IsValidAttackTarget(creature)
-                    || std::ranges::find(leg.Struck, guid) != leg.Struck.end())
+                    || std::ranges::find(leg.Struck, guid) != leg.Struck.end() || BotThreatPictures::TankStruck(tank, creature))
                     return false;
                 uint32 spell = BotTankTools::ReadyPull(tank, creature);
                 if (!spell && strike.Spell && BotTankTools::CanCast(tank, strike.Spell)
@@ -1604,6 +1605,9 @@ namespace
         constexpr uint32 STRIKE_LANDS_MS = 1500;
         leg.DrawFailedMs = cast && !strikes ? 0 : (now ? now : 1);
         leg.DrawRetryMs = cast ? STRIKE_LANDS_MS : CastRetryMs(result);
+        // What it has drawn is not struck a second time in passing (`StrikesPassed`).
+        if (cast)
+            leg.Struck.push_back(target->GetGUID());
         if (cast && tank->GetVictim() != target)
             tank->Attack(target, true);
         RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", cast ? "draw" : "draw_failed").UInt("cast_result", uint32(result)).UInt("chain", run.Chain.ChainId)

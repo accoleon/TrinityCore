@@ -86,14 +86,31 @@ namespace BotPickUpRules
     /// A creature the tank has not struck, as the aim of its next ranged strike.
     struct Unstruck
     {
+        bool OnMember = false;          // it goes for a member that is no tank
+        bool Fresh = false;             // no strike of the tank has landed on it: any heal turns it
         bool Shoots = false;            // it shoots or casts from where it stands and never comes into the tank's area hits
         float TankYd = 0.0f;
     };
 
-    /// Whether the tank strikes \a a at range before \a b: one that shoots, then the nearest.
+    /// Whether the tank strikes \a a at range before \a b: one on a member, one it never struck, one that shoots, then the nearest.
     inline bool StrikesFirst(Unstruck const& a, Unstruck const& b)
     {
+        if (a.OnMember != b.OnMember)
+            return a.OnMember;
+        if (a.Fresh != b.Fresh)
+            return a.Fresh;
         return a.Shoots != b.Shoots ? a.Shoots : a.TankYd < b.TankYd;
+    }
+
+    /// How much of the way to a creature \a yd away (centre to centre) a ground strike of \a rangeYd and \a radiusYd is aimed: at the creature within
+    /// its range, else at the farthest spot it reaches while that still strikes the creature; 0 when it does not.
+    constexpr float AimShare(float yd, float rangeYd, float radiusYd)
+    {
+        /// The creature moves while the strike is cast.
+        constexpr float MARGIN_YD = 1.0f;
+        if (yd <= rangeYd - MARGIN_YD)
+            return 1.0f;
+        return yd <= rangeYd - 2.0f * MARGIN_YD + radiusYd ? (rangeYd - MARGIN_YD) / yd : 0.0f;
     }
 
     /// A loose creature the tank does not answer in time is stopped by another member: it swings within this.

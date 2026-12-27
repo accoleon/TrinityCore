@@ -40,6 +40,7 @@ struct BotThreatCast
     float Beside = 0.0f;                // the most one other creature took
     ObjectGuid BesideGuid;
     float BesideNow = 0.0f;
+    float BesideYd = 0.0f;              // how far from the target the farthest other creature stood
 };
 
 /// The strikes of a member that no cast of the moment set off: ground it laid, a weapon's proc, an effect that still runs.
@@ -54,6 +55,8 @@ class BotThreatPictures
 {
 public:
     static void Build(BotInstanceController& controller, InstanceMap* map);
+    /// World thread, at startup: the damage spells by class family and name, which are read from every spell.
+    static void BuildDamageNames();
 
     /// Whether a run's picture covers \a bot: a member of a run whose tank lives, itself no tank.
     static bool Covers(Player* bot);
@@ -69,6 +72,8 @@ public:
     static float HealTurns(Player* healer, float amount, uint32& creatures);
     /// What members keep back from \a unit until the tank has more threat on it, and whether it is a priority target the tank does not hold.
     static BotThreatPicture::Claim ClaimOf(Player* tank, Unit* unit);
+    /// Whether a strike of the tank has landed on \a unit since it joined. A taunt, the tank's heals and its power gains leave threat without one.
+    static bool TankStruck(Player* tank, Unit const* unit);
 
     /// The creatures on their way to the tank that will stand within \a radius of a spot the tank stands in: what is laid there strikes them as they come.
     static std::vector<Creature*> Arriving(Player* bot, float x, float y, float radius);

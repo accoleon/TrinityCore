@@ -47,6 +47,8 @@
 #include <mutex>
 #include <optional>
 #include <shared_mutex>
+#include <string>
+#include <vector>
 
 using namespace BotAIDetail;
 using namespace BotThreatPicture;
@@ -63,14 +65,16 @@ namespace
     constexpr uint32 WANTED_MS = 2000;
     /// Effects that go on without a cast are expected to strike again for this long after their last strike.
     constexpr uint32 RUNNING_MS = 4000;
-    /// How far procs and script strikes that no spell effect shows reach round their target.
+    /// How far procs and script strikes that no spell effect shows reach round their target, at the least and at the most.
     constexpr float BESIDE_YD = 8.0f;
+    constexpr float BESIDE_MAX_YD = 30.0f;
 
     /// What the casts of each specialization do, in shares of the caster's power, over all parties since the start.
     struct CastModel
     {
         Learned Target;
         Learned Beside;
+        Learned ReachYd;            // how far from the target it strikes
     };
     std::shared_mutex ModelLock;
     std::map<std::pair<uint32, uint32>, CastModel> Models;   // bot-state: static, no member in it
@@ -100,11 +104,38 @@ namespace
             CastModel& model = Models[{ cast.Spec, cast.Spell }];
             model.Target.Note(cast.OnTarget / cast.Power);
             model.Beside.Note(cast.Beside / cast.Power);
+            if (cast.Beside > 0.0f)
+                model.ReachYd.Note(cast.BesideYd);
         }
         cast = BotThreatCast();
     }
 
-    /// The direct damage of \a info by its effects and by those of the spells it sets off, for a cast nobody has been seen to make yet.
+    /// The damage spells of the classes by family and name: a script casts the one that shares its ability's name.
+    std::map<std::pair<uint32, std::string>, std::vector<uint32>> const& DamageNames()
+    {
+        static std::map<std::pair<uint32, std::string>, std::vector<uint32>> const names = []
+        {
+            std::map<std::pair<uint32, std::string>, std::vector<uint32>> found;
+            sSpellMgr->ForEachSpellInfo([&](SpellInfo const* info)
+            {
+                if (info->SpellFamilyName == SPELLFAMILY_GENERIC || info->Difficulty != DIFFICULTY_NONE || !info->HasEffect(SPELL_EFFECT_SCHOOL_DAMAGE))
+                    return;
+                if (char const* const name = info->SpellName ? (*info->SpellName)[LOCALE_enUS] : nullptr; name && *name)
+                    found[{ uint32(info->SpellFamilyName), name }].push_back(info->Id);
+            });
+            return found;
+        }();
+        return names;
+    }
+
+    /// Whether the data of \a info show that it reaches creatures beside its target.
+    bool ReachesOthers(SpellInfo const* info)
+    {
+        return std::ranges::any_of(info->GetEffects(), [](SpellEffectInfo const& effect) { return effect.IsEffect() && (effect.ChainTargets > 1 || effect.IsTargetingArea()); });
+    }
+
+    /// The direct damage of \a info by its effects and by those of the spells it sets off, for a cast nobody has been seen to make yet. One whose
+    /// effects hold no damage is a script's: the hardest damage spell of its name counts.
     float Computed(Player* bot, Unit* target, SpellInfo const* info, bool triggers = true)
     {
         float amount = 0.0f;
@@ -114,7 +145,20 @@ namespace
             else if (triggers && (effect.IsEffect(SPELL_EFFECT_TRIGGER_SPELL) || effect.IsEffect(SPELL_EFFECT_TRIGGER_MISSILE)))
                 if (SpellInfo const* const triggered = sSpellMgr->GetSpellInfo(effect.TriggerSpell, bot->GetMap()->GetDifficultyID()))
                     amount += Computed(bot, target, triggered, false);
+        if (amount > 0.0f || !triggers || !info->SpellName)
+            return amount;
+        char const* const name = (*info->SpellName)[LOCALE_enUS];
+        if (auto const named = DamageNames().find({ uint32(info->SpellFamilyName), name ? name : "" }); named != DamageNames().end())
+            for (uint32 const spell : named->second)
+                if (SpellInfo const* const scripted = spell != info->Id ? sSpellMgr->GetSpellInfo(spell, bot->GetMap()->GetDifficultyID()) : nullptr)
+                    amount = std::max(amount, Computed(bot, target, scripted, false));
         return amount;
+    }
+
+    /// `Computed` as a critical strike: what the first cast of an ability may do.
+    float ComputedCrit(Player* bot, Unit* target, SpellInfo const* info)
+    {
+        return float(Unit::SpellCriticalDamageBonus(bot, info, uint32(Computed(bot, target, info)), target));
     }
 
     /// The threat a cast adds on its target (\a beside: on another creature it reaches). At least one: any damage turns a creature nobody has struck.
@@ -124,7 +168,7 @@ namespace
             return 1.0f;
         std::optional<CastModel> const model = ModelOf(SpecOf(bot), info->Id);
         Learned const* const learned = model ? (beside ? &model->Beside : &model->Target) : nullptr;
-        float const damage = learned && learned->Count >= 2 ? learned->Next() * PowerOf(bot) : Computed(bot, target, info);
+        float const damage = learned && learned->Count ? learned->Next() * PowerOf(bot) : ComputedCrit(bot, target, info);
         // As the core weighs it (`ThreatManager::CalculateModifiedThreat`).
         SpellThreatEntry const* const entry = sSpellMgr->GetSpellThreatEntry(info->Id);
         return std::max(1.0f, damage * (entry ? entry->pctMod : 1.0f) * bot->GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_THREAT, info->GetSchoolMask()));
@@ -160,7 +204,7 @@ namespace
         uint32 const now = getMSTime();
         Strike strike;
         bool const shown = &foe >= picture.Foes.data() && &foe < picture.Foes.data() + picture.Foes.size();
-        strike.Mine = shown ? picture.ThreatOf(foe, me) : 0.0f;
+        strike.Mine = (shown ? picture.ThreatOf(foe, me) : 0.0f) + InFlight(me, foe.Guid, picture.BuiltMs);
         strike.Adds = adds;
         strike.LandSec = landSec;
         strike.Melee = creature->IsWithinMeleeRange(bot);
@@ -337,6 +381,7 @@ void BotThreatPictures::Build(BotInstanceController& controller, InstanceMap* ma
             Unit const* const victim = creature->GetVictim();
             foe.Victim = victim ? victim->GetGUID() : ObjectGuid::Empty;
             foe.OnTank = foe.OnMember = foe.Strikes = false;
+            foe.TankStruck = foe.TankStruck || std::ranges::contains(picture.Struck, foe.Guid);
             foe.VictimThreat = 0.0f;
             float tankThreat = 0.0f;
             bool reachesDealer = false;
@@ -396,7 +441,8 @@ void BotThreatPictures::Build(BotInstanceController& controller, InstanceMap* ma
                     bool const struck = on->StruckMs && int32(now - on->StruckMs) < 2000;
                     BotEvent("Combat", "target", "threat_turned").Bot(players[on - members.begin()]).Str("target", creature->GetName()).UInt("entry", foe.Entry)
                         .Str("target_guid", foe.Guid.ToString()).Real("mine", foe.VictimThreat).Real("tank", tankThreat).Real("tank_before", before->TankThreat)
-                        .UInt("spell", struck ? on->StruckSpell : 0).Bool("on_struck", struck && on->Struck == foe.Guid).Real("foreseen", struck ? on->StruckAdds : 0.0f)
+                        .UInt("spell", struck ? on->StruckSpell : 0).Bool("on_struck", struck && on->Struck == foe.Guid).Real("foreseen", !struck ? 0.0f : on->Struck == foe.Guid ? on->StruckAdds : on->StruckBeside)
+                        .Bool("tank_struck", foe.TankStruck)
                         .Bool("priority", foe.Priority).UInt("held_ms", foe.HeldMs).Emit();
                 }
             foes.push_back(foe);
@@ -404,6 +450,7 @@ void BotThreatPictures::Build(BotInstanceController& controller, InstanceMap* ma
         picture.Members = std::move(members);
         picture.Foes = std::move(foes);
         picture.Threats = std::move(threats);
+        picture.Struck.clear();
         picture.BuiltMs = now ? now : 1;
 
         // No refusal stops an effect that runs already: the tank is asked for what it will turn on its member.
@@ -424,6 +471,11 @@ void BotThreatPictures::Build(BotInstanceController& controller, InstanceMap* ma
             }
         }
     }
+}
+
+void BotThreatPictures::BuildDamageNames()
+{
+    DamageNames();
 }
 
 std::vector<Creature*> BotThreatPictures::Arriving(Player* bot, float x, float y, float radius)
@@ -465,7 +517,8 @@ bool BotThreatPictures::CastAllowed(Player* bot, Unit* target, SpellInfo const* 
         return true;
     std::vector<Creature*> creatures = { creature };
     std::optional<CastModel> const model = ModelOf(SpecOf(bot), info->Id);
-    bool const beside = model && model->Beside.Count >= 2 && model->Beside.Next() > 0.0f;
+    bool const beside = model ? model->Beside.Next() > 0.0f : ReachesOthers(info);
+    float const besideYd = model ? std::clamp(model->ReachYd.Next(), BESIDE_YD, BESIDE_MAX_YD) : BESIDE_YD;
     // What nobody has pulled is in no picture: a patrol that comes by is struck by the procs as well.
     if (beside && sBotDungeonMgr->PatrolComesBy(bot, creature->GetPositionX(), creature->GetPositionY(), creature->GetPositionZ(),
             BESIDE_YD + BotAreaReach::INSTANT_MARGIN_YD, LandSec(bot, target, info) + BotAreaReach::PROC_LOOK_SEC))
@@ -474,7 +527,7 @@ bool BotThreatPictures::CastAllowed(Player* bot, Unit* target, SpellInfo const* 
     if (beside)
         for (Foe const& foe : reader.Shown->Foes)
             if (Creature* const other = foe.Guid != creature->GetGUID() ? ObjectAccessor::GetCreature(*bot, foe.Guid) : nullptr;
-                other && other->GetExactDist2d(creature) - other->GetCombatReach() <= BESIDE_YD)
+                other && other->GetExactDist2d(creature) - other->GetCombatReach() <= besideYd)
             {
                 creatures.push_back(other);
                 adds.push_back(Adds(bot, other, info, true));
@@ -567,6 +620,15 @@ Claim BotThreatPictures::ClaimOf(Player* tank, Unit* unit)
     return claim;
 }
 
+bool BotThreatPictures::TankStruck(Player* tank, Unit const* unit)
+{
+    Reader const reader(tank);
+    if (!reader)
+        return unit->GetThreatManager().GetThreat(tank, true) > 0.0f;
+    Foe const* const foe = reader.Shown->FindFoe(unit->GetGUID());
+    return (foe && foe->TankStruck) || std::ranges::contains(reader.Shown->Struck, unit->GetGUID());
+}
+
 /// Notes a cast that has begun for the picture: what was chosen instead of a refused one, and what it is expected to do.
 static void NoteBegun(Player* bot, Unit* target, SpellInfo const* info, uint32 landMs)
 {
@@ -584,6 +646,7 @@ static void NoteBegun(Player* bot, Unit* target, SpellInfo const* info, uint32 l
     me.StruckSpell = info->Id;
     me.StruckMs = landMs ? landMs : 1;
     me.StruckAdds = Adds(bot, target, info, target == bot);
+    me.StruckBeside = Adds(bot, target, info, true);
 }
 
 void BotThreatPictures::NoteCast(Player* bot, Unit* target, SpellInfo const* info, bool begun)
@@ -614,6 +677,9 @@ void BotThreatPictures::NoteHit(Player* bot, Unit const* victim, float amount)
     if (!ai)
         return;
     uint32 const now = getMSTime();
+    if (sBotLfgMgr->IsPartyTank(bot))
+        if (Reader const reader(bot); reader && !std::ranges::contains(reader.Shown->Struck, victim->GetGUID()))
+            reader.Shown->Struck.push_back(victim->GetGUID());
     auto& casts = ai->ThreatCasts();
     // The later cast that has landed by now is the hit's.
     for (std::size_t i = casts.size(); i-- > 0;)
@@ -631,6 +697,8 @@ void BotThreatPictures::NoteHit(Player* bot, Unit const* victim, float amount)
                 cast.BesideNow = 0.0f;
             }
             cast.BesideNow += amount;
+            if (Unit const* const aimed = ObjectAccessor::GetUnit(*bot, cast.Target))
+                cast.BesideYd = std::max(cast.BesideYd, std::max(0.0f, victim->GetExactDist2d(aimed) - victim->GetCombatReach()));
             cast.Beside = std::max(cast.Beside, cast.BesideNow);
         }
         return;
