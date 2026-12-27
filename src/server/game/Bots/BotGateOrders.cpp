@@ -44,6 +44,8 @@
 #include "Spell.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
+#include <algorithm>
+#include <optional>
 #include <shared_mutex>
 
 namespace
@@ -784,22 +786,39 @@ bool BotGateOrders::GathersPack(BotInstanceController& controller, Player* pulle
         || BotGateRules::StandOf(party->GaveUp.count(bossEntry), WorldStateMgr::GetValue(int32(gate->WsId), map), gate->WsValue) != Stand::Short)
         return false;
     Wanted const wanted = WantedOf(controller, *party, run, *gate, map, false);
-    std::vector<BotDungeonRoute::Threat> const threats = BotOfferingOrders::Threats(puller, run, nullptr, false);
-    uint32 clear = 0, beside = 0;
+    if (!wanted.Gathers)
+        return true;
+    // The sleepers `BotOfferingOrders::Threats` counts. Whether the puller may attack one is asked only of those whose place matters.
+    struct Sleeper { Creature* Unit; float AggroYd; std::optional<bool> Hostile; };
+    std::vector<Sleeper> sleepers;
+    auto const hostile = [puller](Sleeper& one)
+    {
+        if (!one.Hostile)
+            one.Hostile = IsFightableHostile(puller, one.Unit);
+        return *one.Hostile;
+    };
+    for (auto const& [spawnId, creature] : map->GetCreatureBySpawnIdStore())
+        if (creature && creature->IsInWorld() && creature->IsAlive() && !creature->IsInCombat() && !creature->IsCritter())
+            sleepers.push_back({ creature, AggroRadius(creature, puller), std::nullopt });
+    uint32 beside = 0;
     for (GateSpawn const& sp : party->Spawns)
     {
         if (gate->Uses[sp.UseIdx].Part != Part::Gathers || wanted.Taken.count(sp.Key) || !Usable(*party, *gate, sp, map))
             continue;
-        bool const wakes = BotDungeonRoute::ApproachCost(puller->GetPositionX(), puller->GetPositionY(), sp.X, sp.Y, threats) != 0;
-        bool carried = false;
-        for (auto const& [spawnId, creature] : map->GetCreatureBySpawnIdStore())
-            if (creature && creature->IsInWorld() && creature->IsAlive() && !creature->IsInCombat() && !creature->IsCritter()
-                && creature->GetExactDist2d(sp.X, sp.Y) <= AggroRadius(creature, puller) && IsFightableHostile(puller, creature))
-                carried = carried || BotCarryOrders::IntoOf(run, creature) == bossEntry;
-        clear += wakes ? 0 : 1;
-        beside += carried ? 1 : 0;
+        bool const wakes = std::ranges::any_of(sleepers, [&](Sleeper& one)
+        {
+            return BotDungeonRoute::ApproachCost(puller->GetPositionX(), puller->GetPositionY(), sp.X, sp.Y,
+                { { one.Unit->GetPositionX(), one.Unit->GetPositionY(), one.AggroYd + BotWayRules::MARGIN_YD, 1 } }) != 0 && hostile(one);
+        });
+        // One spawn the puller reaches without waking anything answers for all.
+        if (!wakes)
+            return BotGateRules::GathersPack(wanted.Gathers, 1, beside);
+        beside += std::ranges::any_of(sleepers, [&](Sleeper& one)
+        {
+            return one.Unit->GetExactDist2d(sp.X, sp.Y) <= one.AggroYd && BotCarryOrders::IntoOf(run, one.Unit) == bossEntry && hostile(one);
+        }) ? 1 : 0;
     }
-    return BotGateRules::GathersPack(wanted.Gathers, clear, beside);
+    return BotGateRules::GathersPack(wanted.Gathers, 0, beside);
 }
 
 std::vector<Position> BotGateOrders::SpendsOpen(BotInstanceController& controller, Player* puller, Run const& run, uint32 bossEntry)

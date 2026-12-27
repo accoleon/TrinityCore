@@ -79,11 +79,9 @@ namespace
     std::vector<uint32> DispelRowsOf(BotRotationDsl::Program const& program)
     {
         std::vector<uint32> out;
-        for (BotRotationDsl::Rule const& rule : program.Rules())
-            if (rule.Action.SpellId && rule.Action.TargetExpr
-                && ExprReferencesGate(*rule.Action.TargetExpr, BotRotationDsl::G_AssignedDispelTarget)
-                && std::find(out.begin(), out.end(), rule.Action.SpellId) == out.end())
-                out.push_back(rule.Action.SpellId);
+        for (uint32 const index : program.TargetRules(BotRotationDsl::G_AssignedDispelTarget))
+            if (uint32 const spell = program.Rules()[index].Action.SpellId; spell && std::find(out.begin(), out.end(), spell) == out.end())
+                out.push_back(spell);
         return out;
     }
 
@@ -369,8 +367,10 @@ void BotRotationMgr::PlanDispelOrders(BotInstanceController& controller, Map* ma
             {
                 // The application's own flag decides what a friendly dispel is offered (`Unit::GetDispellableAuraList`), not
                 // its spell's: a harmful-flagged aura the caster applied to itself as a buff is not dispellable.
+                if (entry.second->IsPositive())
+                    continue;
                 SpellInfo const* const info = sSpellMgr->GetSpellInfo(entry.first, DIFFICULTY_NONE);
-                if (!info || entry.second->IsPositive() || !BotDispelPlan::PlannedType(info->Dispel))
+                if (!info || !BotDispelPlan::PlannedType(info->Dispel))
                     continue;
                 // A bleed is a need only where a cure for it stands: few spells take one off.
                 if (info->Dispel == BotDispelPlan::TYPE_BLEED && !AnyoneCures(members, player, BotDispelPlan::TYPE_BLEED))

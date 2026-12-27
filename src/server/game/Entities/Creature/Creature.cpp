@@ -16,6 +16,7 @@
  */
 
 #include "Creature.h"
+#include "BotEncounter.h"
 #include "BotInstanceLog.h"
 #include "BotPerf.h"
 #include "BattlegroundMgr.h"
@@ -331,6 +332,7 @@ void Creature::AddToWorld()
     if (!IsInWorld())
     {
         GetMap()->GetObjectsStore().Insert<Creature>(this);
+        BotEncounter::NoteCreaturesChanged(GetMap());
         if (m_spawnId)
             GetMap()->GetCreatureBySpawnIdStore().insert(std::make_pair(m_spawnId, this));
 
@@ -362,6 +364,7 @@ void Creature::RemoveFromWorld()
         if (m_spawnId)
             Trinity::Containers::MultimapErasePair(GetMap()->GetCreatureBySpawnIdStore(), m_spawnId, this);
         GetMap()->GetObjectsStore().Remove<Creature>(this);
+        BotEncounter::NoteCreaturesChanged(GetMap());
     }
 }
 
@@ -491,6 +494,8 @@ bool Creature::InitEntry(uint32 entry, CreatureData const* data /*= nullptr*/)
 
     m_creatureInfo = creatureInfo;
     SetEntry(entry);
+    if (IsInWorld())
+        BotEncounter::NoteCreaturesChanged(GetMap());
     m_creatureDifficulty = creatureInfo->GetDifficulty(!IsPet() ? GetMap()->GetDifficultyID() : DIFFICULTY_NONE);
 
     // equal to player Race field, but creature does not have race

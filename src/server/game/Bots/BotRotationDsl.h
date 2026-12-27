@@ -440,6 +440,11 @@ namespace BotRotationDsl
         /// set by `Parse`: the only rules the kick-spell lookups walk.
         std::vector<uint32> const& InterruptRules() const { return _interruptRules; }
 
+        /// The indices into `Rules()`, in text order, of the rules whose guard and whose action's target expression mention \a gate
+        /// (a `GateId`) anywhere, set by `Parse`: what the planners ask every member's rotation for.
+        std::vector<uint32> const& GuardRules(uint32 gate) const { return RulesOf(_guardRules, gate); }
+        std::vector<uint32> const& TargetRules(uint32 gate) const { return RulesOf(_targetRules, gate); }
+
         /// Whether a rule of the rotation kicks (`BotRotationMgr::RotationHasInterrupt`), set once by the loader.
         bool HasInterruptRule() const { return _hasInterruptRule; }
         void SetHasInterruptRule(bool kicks) { _hasInterruptRule = kicks; }
@@ -455,6 +460,28 @@ namespace BotRotationDsl
         std::vector<Rule> _rules;
         std::vector<uint32> _cancelChannelRules;
         std::vector<uint32> _interruptRules;
+        // By gate; a gate past the end is mentioned by no rule.
+        std::vector<std::vector<uint32>> _guardRules;
+        std::vector<std::vector<uint32>> _targetRules;
+        static std::vector<uint32> const& RulesOf(std::vector<std::vector<uint32>> const& byGate, uint32 gate)
+        {
+            static std::vector<uint32> const none;
+            return gate < byGate.size() ? byGate[gate] : none;
+        }
+        /// Adds \a index to the list of every gate \a expr mentions.
+        static void NoteGates(std::vector<std::vector<uint32>>& byGate, Expr const& expr, uint32 index)
+        {
+            if (expr.Type == Expr::Kind::Gate)
+            {
+                if (expr.Gate >= byGate.size())
+                    byGate.resize(expr.Gate + 1);
+                if (byGate[expr.Gate].empty() || byGate[expr.Gate].back() != index)
+                    byGate[expr.Gate].push_back(index);
+            }
+            for (Expr const* const arg : expr.Args)
+                if (arg)
+                    NoteGates(byGate, *arg, index);
+        }
         uint32 _derivedRefs = 0;
         bool _hasInterruptRule = false;
         /// The arguments of a node are made before it and never change, so its gate bits are theirs and its own.

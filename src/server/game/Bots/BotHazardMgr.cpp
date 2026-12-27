@@ -64,6 +64,7 @@
 #include <cmath>
 #include <limits>
 #include <mutex>
+#include <optional>
 #include <unordered_map>
 
 namespace
@@ -179,21 +180,47 @@ bool BotHazard::IsHarmfulGroundSpell(SpellInfo const* spell)
     return false;
 }
 
+namespace
+{
+    bool TriggersPeriodically(SpellInfo const* spell)
+    {
+        return std::ranges::any_of(spell->GetEffects(), [](SpellEffectInfo const& effect)
+        {
+            return effect.IsEffect() && (effect.ApplyAuraName == SPELL_AURA_PERIODIC_TRIGGER_SPELL
+                || effect.ApplyAuraName == SPELL_AURA_PERIODIC_TRIGGER_SPELL_WITH_VALUE);
+        });
+    }
+
+    /// Whether the spell \a id may have a periodic-trigger effect: false for a spell that has none in any difficulty. The scans ask of
+    /// every aura on every creature near a party. Read once from the spell data, which stays as loaded.
+    bool MayTriggerPeriodically(uint32 id)
+    {
+        constexpr uint32 LISTED_IDS = 1 << 21;
+        static std::vector<bool> const listed = []
+        {
+            std::vector<bool> ids(LISTED_IDS);
+            sSpellMgr->ForEachSpellInfo([&ids](SpellInfo const* spell)
+            {
+                if (spell->Id < ids.size() && TriggersPeriodically(spell))
+                    ids[spell->Id] = true;
+            });
+            return ids;
+        }();
+        return id >= listed.size() || listed[id];
+    }
+}
+
 bool BotHazard::GetCreatureHazardRadius(Creature* creature, float& radius, uint32* auraSpellId, uint32* triggerSpellId)
 {
     for (auto const& pair : creature->GetAppliedAuras())
     {
-        Aura* aura = pair.second->GetBase();
-        SpellInfo const* spell = aura->GetSpellInfo();
-        if (!spell)
+        // Only a periodic-trigger aura can be a ground effect: the caster's side is asked only of one.
+        if (!MayTriggerPeriodically(pair.first))
             continue;
 
-        // Only a periodic-trigger aura can be a ground effect: the caster's side is asked only of one.
-        if (std::ranges::none_of(spell->GetEffects(), [](SpellEffectInfo const& effect)
-            {
-                return effect.IsEffect() && (effect.ApplyAuraName == SPELL_AURA_PERIODIC_TRIGGER_SPELL
-                    || effect.ApplyAuraName == SPELL_AURA_PERIODIC_TRIGGER_SPELL_WITH_VALUE);
-            }))
+        Aura* aura = pair.second->GetBase();
+        SpellInfo const* spell = aura->GetSpellInfo();
+        if (!spell || !TriggersPeriodically(spell))
             continue;
 
         // An aura an enemy of the creature put on it (a player's damage-over-time on a boss) fires at the creature's
@@ -1594,10 +1621,11 @@ namespace
             if (near(hazard.Source))
                 hazards.push_back(hazard);
 
-        AreaTrigger const* const fightArea = scan.Triggers.empty() ? nullptr : BotHazard::GetFightArea(bot);
+        // Asked at the first trigger in reach that would be a hazard.
+        std::optional<AreaTrigger const*> fightArea;
         for (SharedTrigger const& trigger : scan.Triggers)
         {
-            if (!near(trigger.Trigger) || trigger.Trigger == fightArea)
+            if (!near(trigger.Trigger))
                 continue;
 
             // An area trigger attached to a unit (an aura's areatrigger) moves with it. Its bearer cannot step out
@@ -1613,6 +1641,10 @@ namespace
                     && carried.Row->TriggerSpellId == trigger.Trigger->GetSpellId())
                     inside = false;
             if (!inside && !outsideTriggers)
+                continue;
+            if (!fightArea)
+                fightArea = BotHazard::GetFightArea(bot);
+            if (trigger.Trigger == *fightArea)
                 continue;
 
             BotHazard::Hazard hazard{ trigger.Trigger, trigger.Radius, false, 0.0f, 0.0f, trigger.SpellId };

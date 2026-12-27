@@ -92,9 +92,10 @@ namespace
         std::vector<ExternalRow> out;
         for (uint32 gate : { uint32(BotRotationDsl::G_ElemDeadlyByAbility), uint32(BotRotationDsl::G_AssignedExternalTarget) })
         {
-            for (BotRotationDsl::Rule const& rule : program.Rules())
+            for (uint32 const index : program.TargetRules(gate))
             {
-                if (!rule.Action.SpellId || !rule.Action.TargetExpr || !ExprReferencesGate(*rule.Action.TargetExpr, gate))
+                BotRotationDsl::Rule const& rule = program.Rules()[index];
+                if (!rule.Action.SpellId)
                     continue;
                 if (std::any_of(out.begin(), out.end(), [&](ExternalRow const& row) { return row.Spell == rule.Action.SpellId; }))
                     continue;
@@ -108,12 +109,15 @@ namespace
     std::vector<uint32> OwnSpellsOf(BotRotationDsl::Program const& program, uint32 gate)
     {
         std::vector<uint32> out;
-        for (BotRotationDsl::Rule const& rule : program.Rules())
-            if (rule.Guard && rule.Action.SpellId && !rule.Action.TargetExpr
+        for (uint32 const index : program.GuardRules(gate))
+        {
+            BotRotationDsl::Rule const& rule = program.Rules()[index];
+            if (rule.Action.SpellId && !rule.Action.TargetExpr
                 && (rule.Action.Target == BotRotationDsl::TargetKind::None || rule.Action.Target == BotRotationDsl::TargetKind::Self)
                 && ExprAsksGate(*rule.Guard, gate)
                 && std::find(out.begin(), out.end(), rule.Action.SpellId) == out.end())
                 out.push_back(rule.Action.SpellId);
+        }
         return out;
     }
 

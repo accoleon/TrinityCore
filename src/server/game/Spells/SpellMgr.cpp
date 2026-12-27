@@ -40,6 +40,7 @@
 #include <boost/multi_index/hashed_index.hpp>
 #include <boost/multi_index/member.hpp>
 #include <boost/multi_index_container.hpp>
+#include <array>
 #include <map>
 #include <set>
 #include <string>
@@ -140,8 +141,100 @@ namespace
     std::vector<ServersideSpellName> mServersideSpellNames;
 
     std::unordered_map<std::pair<uint32, Difficulty>, SpellProcEntry> mSpellProcMap;
-    // Whether a spell has a proc entry in any difficulty, by spell id: most auras asked about have none. Empty while loading.
-    std::vector<bool> mSpellsWithProc;
+    // The spell ids the two tables below hold; the few ids past it are found in the maps.
+    constexpr uint32 MAX_DIRECT_SPELL_ID = 1 << 21;
+
+    // By spell id the answer of `mSpellInfoMap` for DIFFICULTY_NONE, its lowest bit set when the spell has data of another difficulty too.
+    // Empty while the spells load.
+    std::vector<uintptr_t> mSpellInfoById;
+    // Whether the fallbacks of a difficulty end at DIFFICULTY_NONE: such a difficulty of a spell without data of its own reads that one.
+    std::array<bool, 256> mDifficultyEndsAtNone{};
+
+    // By spell id: 0 for a spell without a proc entry in any difficulty (most auras asked about), PROC_BY_DIFFICULTY for one whose
+    // difficulties differ, else the place in `mSpellProcEntries` of the entry all of them read. Empty while loading.
+    std::vector<uint32> mSpellProcById;
+    std::vector<SpellProcEntry const*> mSpellProcEntries;
+    constexpr uint32 PROC_BY_DIFFICULTY = 1;
+
+    SpellProcEntry const* FindSpellProcEntry(SpellInfo const* spellInfo)
+    {
+        SpellProcEntry const* procEntry = Trinity::Containers::MapGetValuePtr(mSpellProcMap, { spellInfo->Id, spellInfo->Difficulty });
+        if (procEntry)
+            return procEntry;
+
+        if (DifficultyEntry const* difficulty = sDifficultyStore.LookupEntry(spellInfo->Difficulty))
+        {
+            do
+            {
+                procEntry = Trinity::Containers::MapGetValuePtr(mSpellProcMap, { spellInfo->Id, Difficulty(difficulty->FallbackDifficultyID) });
+                if (procEntry)
+                    return procEntry;
+
+                difficulty = sDifficultyStore.LookupEntry(difficulty->FallbackDifficultyID);
+            } while (difficulty);
+        }
+
+        return nullptr;
+    }
+
+    void BuildSpellInfoById()
+    {
+        mSpellInfoById.clear();
+        // A difficulty 0 with data would have fallbacks of its own.
+        if (sDifficultyStore.LookupEntry(DIFFICULTY_NONE))
+            return;
+
+        for (uint32 difficulty = 0; difficulty < mDifficultyEndsAtNone.size(); ++difficulty)
+        {
+            uint32 at = difficulty;
+            for (uint32 steps = 0; at != DIFFICULTY_NONE && steps < mDifficultyEndsAtNone.size(); ++steps)
+            {
+                DifficultyEntry const* const entry = sDifficultyStore.LookupEntry(at);
+                if (!entry)
+                    break;
+                at = entry->FallbackDifficultyID;
+            }
+            mDifficultyEndsAtNone[difficulty] = at == DIFFICULTY_NONE;
+        }
+
+        uint32 maxId = 0;
+        for (SpellInfo const& spellInfo : mSpellInfoMap)
+            if (spellInfo.Id < MAX_DIRECT_SPELL_ID)
+                maxId = std::max(maxId, spellInfo.Id);
+        std::vector<uintptr_t> byId(maxId + 1);
+        for (SpellInfo const& spellInfo : mSpellInfoMap)
+            if (spellInfo.Id < byId.size())
+                byId[spellInfo.Id] |= spellInfo.Difficulty == DIFFICULTY_NONE ? reinterpret_cast<uintptr_t>(&spellInfo) : uintptr_t(1);
+        mSpellInfoById = std::move(byId);
+    }
+
+    void BuildSpellProcById()
+    {
+        mSpellProcEntries.assign(PROC_BY_DIFFICULTY + 1, nullptr);
+        uint32 maxId = 0;
+        for (auto const& [key, _] : mSpellProcMap)
+            if (key.first < MAX_DIRECT_SPELL_ID)
+                maxId = std::max(maxId, key.first);
+        std::vector<uint32> byId(maxId + 1);
+        for (auto const& [key, _] : mSpellProcMap)
+        {
+            if (key.first >= byId.size() || byId[key.first])
+                continue;
+            SpellProcEntry const* shared = nullptr;
+            bool same = true;
+            for (SpellInfo const& spellInfo : Trinity::Containers::MakeIteratorPair(mSpellInfoMap.get<SpellIdIndex>().equal_range(key.first)))
+            {
+                SpellProcEntry const* const entry = FindSpellProcEntry(&spellInfo);
+                same = same && entry && (!shared || shared == entry);
+                shared = entry;
+            }
+            byId[key.first] = same && shared ? uint32(mSpellProcEntries.size()) : PROC_BY_DIFFICULTY;
+            if (same && shared)
+                mSpellProcEntries.push_back(shared);
+        }
+        mSpellProcById = std::move(byId);
+    }
+
     std::unordered_map<int32, CreatureImmunities> mCreatureImmunities;
 }
 
@@ -545,26 +638,13 @@ SpellGroupStackRule SpellMgr::GetSpellGroupStackRule(SpellGroup group) const
 
 SpellProcEntry const* SpellMgr::GetSpellProcEntry(SpellInfo const* spellInfo) const
 {
-    if (!mSpellsWithProc.empty() && (spellInfo->Id >= mSpellsWithProc.size() || !mSpellsWithProc[spellInfo->Id]))
+    if (spellInfo->Id < mSpellProcById.size())
+        if (uint32 const place = mSpellProcById[spellInfo->Id]; place != PROC_BY_DIFFICULTY)
+            return mSpellProcEntries[place];
+    if (!mSpellProcById.empty() && spellInfo->Id >= mSpellProcById.size() && spellInfo->Id < MAX_DIRECT_SPELL_ID)
         return nullptr;
 
-    SpellProcEntry const* procEntry = Trinity::Containers::MapGetValuePtr(mSpellProcMap, { spellInfo->Id, spellInfo->Difficulty });
-    if (procEntry)
-        return procEntry;
-
-    if (DifficultyEntry const* difficulty = sDifficultyStore.LookupEntry(spellInfo->Difficulty))
-    {
-        do
-        {
-            procEntry = Trinity::Containers::MapGetValuePtr(mSpellProcMap, { spellInfo->Id, Difficulty(difficulty->FallbackDifficultyID) });
-            if (procEntry)
-                return procEntry;
-
-            difficulty = sDifficultyStore.LookupEntry(difficulty->FallbackDifficultyID);
-        } while (difficulty);
-    }
-
-    return nullptr;
+    return FindSpellProcEntry(spellInfo);
 }
 
 bool SpellMgr::CanSpellTriggerProcOnEvent(SpellProcEntry const& procEntry, ProcEventInfo& eventInfo)
@@ -737,6 +817,13 @@ CreatureImmunities const* SpellMgr::GetCreatureImmunities(int32 creatureImmuniti
 
 SpellInfo const* SpellMgr::GetSpellInfo(uint32 spellId, Difficulty difficulty) const
 {
+    if (spellId < mSpellInfoById.size())
+    {
+        uintptr_t const none = mSpellInfoById[spellId];
+        if (difficulty == DIFFICULTY_NONE || (!(none & 1) && size_t(difficulty) < mDifficultyEndsAtNone.size() && mDifficultyEndsAtNone[size_t(difficulty)]))
+            return reinterpret_cast<SpellInfo const*>(none & ~uintptr_t(1));
+    }
+
     auto itr = mSpellInfoMap.find(boost::make_tuple(spellId, difficulty));
     if (itr != mSpellInfoMap.end())
         return &*itr;
@@ -1545,7 +1632,7 @@ void SpellMgr::LoadSpellProcs()
     uint32 oldMSTime = getMSTime();
 
     mSpellProcMap.clear();                             // need for reload case
-    mSpellsWithProc.clear();
+    mSpellProcById.clear();
 
     //                                                     0           1                2                 3                 4                 5                 6
     QueryResult result = WorldDatabase.Query("SELECT SpellId, SchoolMask, SpellFamilyName, SpellFamilyMask0, SpellFamilyMask1, SpellFamilyMask2, SpellFamilyMask3, "
@@ -1968,13 +2055,7 @@ void SpellMgr::LoadSpellProcs()
 
     mSpellProcMap.merge(generatedSpellProcMap);
 
-    uint32 maxSpellId = 0;
-    for (auto const& [key, _] : mSpellProcMap)
-        maxSpellId = std::max(maxSpellId, key.first);
-    std::vector<bool> spellsWithProc(maxSpellId + 1);
-    for (auto const& [key, _] : mSpellProcMap)
-        spellsWithProc[key.first] = true;
-    mSpellsWithProc = std::move(spellsWithProc);
+    BuildSpellProcById();
 
     spellTypeMaskUnused.Flush("The `spell_proc` table entry has `SpellTypeMask` value defined, but it will not be used for the defined `ProcFlags` value");
     spellPhaseMaskUnused.Flush("The `spell_proc` table entry has a `SpellPhaseMask` value defined, but it will not be used for the defined `ProcFlags` value");
@@ -2796,6 +2877,7 @@ void SpellMgr::LoadSpellInfoStore()
 
 void SpellMgr::UnloadSpellInfoStore()
 {
+    mSpellInfoById.clear();
     mSpellInfoMap.clear();
     mServersideSpellNames.clear();
 }
@@ -3048,6 +3130,8 @@ void SpellMgr::LoadSpellInfoServerside()
 
         } while (spellsResult->NextRow());
     }
+
+    BuildSpellInfoById();
 
     TC_LOG_INFO("server.loading", ">> Loaded {} serverside spells {} ms", mServersideSpellNames.size(), GetMSTimeDiffToNow(oldMSTime));
 }

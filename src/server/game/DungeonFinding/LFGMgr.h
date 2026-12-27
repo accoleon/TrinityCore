@@ -179,7 +179,7 @@ typedef std::map<uint32, LfgProposal> LfgProposalContainer;
 typedef std::map<ObjectGuid, LfgProposalPlayer> LfgProposalPlayerContainer;
 typedef std::map<ObjectGuid, LfgPlayerBoot> LfgPlayerBootContainer;
 typedef std::map<ObjectGuid, LfgGroupData> LfgGroupDataContainer;
-typedef std::map<ObjectGuid, LfgPlayerData> LfgPlayerDataContainer;
+typedef std::unordered_map<ObjectGuid, LfgPlayerData> LfgPlayerDataContainer;
 typedef std::unordered_map<uint32, LFGDungeonData> LFGDungeonContainer;
 
 // Data needed by SMSG_LFG_JOIN_RESULT

@@ -1090,11 +1090,11 @@ bool BotAI::TankPackFacing(WorldObject const* target, float& orientation) const
     uint32 melee = 0;
     for (Unit* unit : units)
     {
-        if (!unit->IsAlive() || !unit->IsInCombat() || !me->IsValidAttackTarget(unit))
+        if (!unit->IsAlive() || !unit->IsInCombat())
             continue;
         float const dist = me->GetExactDist2d(unit);
         bool const attacker = unit->GetVictim() == me && unit->IsWithinMeleeRange(me);
-        if (!attacker && dist > radius + unit->GetCombatReach())
+        if ((!attacker && dist > radius + unit->GetCombatReach()) || !me->IsValidAttackTarget(unit))
             continue;
         melee += attacker ? 1 : 0;
         enemies.push_back({ me->GetAbsoluteAngle(unit), dist, unit->GetCombatReach(), attacker });
@@ -1105,12 +1105,19 @@ bool BotAI::TankPackFacing(WorldObject const* target, float& orientation) const
     float const targetBearing = me->GetAbsoluteAngle(target);
     float const window = (me->IsWithinMeleeRange(victim) ? SwingHalfArcRad : SpellHalfArcRad) - SwingMarginRad;
     float const current = me->GetOrientation();
-    float best = 0.0f;
-    float facing = BotPackFacing::Best(targetBearing, window, current, enemies, shapes, frontWeight, best);
     float const currentScore = BotPackFacing::Score(current, enemies, shapes, frontWeight);
-    bool const held = std::fabs(BotTankFacing::AngleDiff(current, targetBearing)) <= window && currentScore >= best - PACK_HOLD_SLACK;
-    if (held)
-        facing = current;
+    bool const allowed = std::fabs(BotTankFacing::AngleDiff(current, targetBearing)) <= window;
+    float best = BotPackFacing::Highest(enemies, shapes, frontWeight);
+    float facing = current;
+    // The search over every facing is left out while none can beat the one the bot has.
+    bool held = allowed && currentScore >= best - PACK_HOLD_SLACK;
+    if (!held)
+    {
+        float const found = BotPackFacing::Best(targetBearing, window, current, enemies, shapes, frontWeight, best);
+        held = allowed && currentScore >= best - PACK_HOLD_SLACK;
+        if (!held)
+            facing = found;
+    }
     orientation = Position::NormalizeOrientation(facing);
     uint32 const now = getMSTime();
     float const turn = AngleOffDeg(orientation, current);

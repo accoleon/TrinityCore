@@ -42,6 +42,10 @@ public:
     void CompletedObjective(QuestObjective const* questObjective, Player* referencePlayer);
     bool HasCompletedObjective(QuestObjective const* questObjective) const;
 
+    /// The index by asset `GetCriteriaByType` answers from, filled by `CriteriaMgr::LoadCriteriaList`.
+    static void ClearCriteriaIndex();
+    static void IndexCriteria(Criteria const* criteria);
+
 protected:
     void SendCriteriaUpdate(Criteria const* entry, CriteriaProgress const* progress, Seconds timeElapsed, bool timedCompleted) const override;
 

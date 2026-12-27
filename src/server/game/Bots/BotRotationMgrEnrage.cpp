@@ -80,11 +80,10 @@ namespace
         BotRotationDsl::Program const* const program = RotationProgramOf(member);
         if (!program)
             return out;
-        for (BotRotationDsl::Rule const& rule : program->Rules())
+        for (uint32 const index : program->TargetRules(BotRotationDsl::G_EnrageTarget))
         {
-            uint32 const spell = rule.Action.SpellId;
-            if (!spell || !rule.Action.TargetExpr || !ExprReferencesGate(*rule.Action.TargetExpr, BotRotationDsl::G_EnrageTarget)
-                || !member->HasSpell(spell) || std::find(out.begin(), out.end(), spell) != out.end())
+            uint32 const spell = program->Rules()[index].Action.SpellId;
+            if (!spell || !member->HasSpell(spell) || std::find(out.begin(), out.end(), spell) != out.end())
                 continue;
             if (std::none_of(std::begin(TALENTED_REMOVALS), std::end(TALENTED_REMOVALS),
                 [&](TalentedRemoval const& removal) { return removal.Spell == spell && !member->HasSpell(removal.Talent); }))

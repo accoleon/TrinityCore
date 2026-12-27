@@ -1,0 +1,53 @@
+Mean wall time per call (us), seven one-minute windows at the same minutes of the keys (windows 11-17, 10-16 and 9-15 of the sets), 14 keys open in each.
+i1903zzu +21, host load about 2-4; i1903zzx +22 without the corrections, host load about 8-9, played beside this set; i1914n +21, host load about 8-9.
+us per call                          i1903zzu         i1903zzx           i1914n
+windows                                     7                7                7
+-- main
+map_update_dungeon                    636.317          758.255          678.705
+ai_update                              59.418           68.031           59.758
+ai_instance_party                      56.550           68.799           54.842
+rotation_update_bot                    44.086           50.223           44.548
+dungeon_update_bot                     16.113           17.819           18.225
+unit_aura_update                       57.723           83.281           71.827
+hazard_avoid                            8.389           12.349            9.847
+rotation_orders                        11.720           14.220           11.819
+rotation_cast_issue                   552.260          593.558          444.818
+rotation_target_resolve                 6.093            5.442            4.749
+world_before_maps                      25.132           33.511           32.666
+bot_mgr_update                         20.227           26.457           26.244
+-- changed directly
+encounter_active_policy                 0.375            0.449            0.133
+encounter_soak_stack                    1.594            2.822            0.629
+encounter_intercept                     0.460            2.285            0.418
+ai_combat_facing                        2.164            1.518            1.214
+cooldown_plan                          87.594          172.200          101.802
+-- not changed
+map_update_0                           95.953          165.879          162.153
+map_update_1220                        13.493           10.423           48.179
+map_update_2694                       139.455          189.426          187.638
+path_search                            16.985           16.405           15.236
+path_door_search                       10.371            7.934            7.254
+ground_snap                             2.708            2.408            2.255
+creature_move_caps                      0.069            0.127            0.119
+dungeon_credit_kill_book               13.580           18.465           21.137
+quest_pre_throttle                      1.485            2.037            1.939
+bot_activity                            0.618            0.911            0.857
+walk_ability                            4.455            6.465            5.317
+ai_upkeep                               0.464            0.548            0.551
+place_plan                             78.662          104.277           89.235
+rotation_guard_match                    0.876            1.260            1.356
+rotation_casting                        7.700           11.991            9.507
+ai_prelude                              5.518            6.463            6.162
+rotation_dsl                          246.776          290.864          278.376
+hazard_scan                            20.999           38.877           26.784
+-- processor time / wall, core %
+ai_update                         42.80/43.15      48.80/49.43      43.16/43.43
+ai_instance_party                 17.00/17.01      20.30/20.43      16.46/16.48
+rotation_update_bot               14.26/14.57      15.99/16.39      14.56/14.72
+dungeon_update_bot                  5.07/5.02        5.62/5.61        5.73/5.71
+cooldown_plan                       1.20/1.20        2.34/2.36        1.38/1.39
+rotation_dsl                        7.98/8.13        9.11/9.27        8.81/8.95
+rotation_cast_issue                 3.01/3.02        3.05/3.06        2.39/2.40
+map_update_dungeon                87.91/88.62    104.45/105.67      93.84/94.60
+hazard_scan                         1.87/1.85        3.44/3.44        2.33/2.32
+event_log_write                     1.05/1.14        1.03/1.27        1.04/1.11

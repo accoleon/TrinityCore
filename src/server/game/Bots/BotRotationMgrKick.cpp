@@ -3486,10 +3486,9 @@ namespace
     }
 
     /// What the magic heals over time on \a creature give it back until they end, at most what it will lack.
-    double PurgeableHealing(Creature const* creature, double damagePerSec)
+    double PurgeableHeal(Creature const* creature, double& lastsSec)
     {
         double left = 0.0;
-        double lastsSec = 0.0;
         for (auto const& [spell, application] : creature->GetAppliedAuras())
         {
             Aura const* const aura = application->GetBase();
@@ -3507,7 +3506,7 @@ namespace
                 lastsSec = std::max(lastsSec, double(aura->GetDuration()) / 1000.0);
             }
         }
-        return left > 0.0 ? BotKickPlan::HealGain(double(creature->GetHealth()), double(creature->GetMaxHealth()), left, damagePerSec, 0.0, lastsSec) : 0.0;
+        return left;
     }
 }
 
@@ -3519,12 +3518,16 @@ bool BotRotationMgr::PressPurge(Player* bot, uint32 /*nowMs*/)
     struct Bearer { Creature* Unit = nullptr; double Healing = 0.0; };
     std::vector<Bearer> bearers;
     for (auto const& [guid, reference] : bot->GetCombatManager().GetPvECombatRefs())
-        if (Creature* const enemy = reference->GetOther(bot)->ToCreature(); enemy && enemy->IsAlive() && !enemy->IsControlledByPlayer()
-            && !BotRotationDsl::DoNotDispelAuraOn(enemy, DISPEL_MAGIC))
+        if (Creature* const enemy = reference->GetOther(bot)->ToCreature(); enemy && enemy->IsAlive() && !enemy->IsControlledByPlayer())
         {
+            // Few enemies carry such an aura: the rest is read only of one that does.
+            double lastsSec = 0.0;
+            double const left = PurgeableHeal(enemy, lastsSec);
+            if (left <= 0.0 || BotRotationDsl::DoNotDispelAuraOn(enemy, DISPEL_MAGIC))
+                continue;
             BotHealPredict::Window const window = sBotHealPredict->Read(enemy);
             double const rate = window.CoveredMs >= 1000 ? double(window.Damage) * 1000.0 / double(window.CoveredMs) : 0.0;
-            if (double const healing = PurgeableHealing(enemy, rate); healing > 0.0)
+            if (double const healing = BotKickPlan::HealGain(double(enemy->GetHealth()), double(enemy->GetMaxHealth()), left, rate, 0.0, lastsSec); healing > 0.0)
                 bearers.push_back({ enemy, healing });
         }
     if (bearers.empty())

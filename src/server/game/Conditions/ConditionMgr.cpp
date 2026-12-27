@@ -56,6 +56,7 @@
 #include "WorldSession.h"
 #include "WorldStateMgr.h"
 #include "WowTime.h"
+#include <bitset>
 #include <map>
 #include <random>
 #include <set>
@@ -1416,8 +1417,19 @@ bool ConditionMgr::IsObjectMeetingTrainerSpellConditions(uint32 trainerId, uint3
     return true;
 }
 
+namespace
+{
+    // The places (`ObjectIdPlace`) of the object ids with visibility conditions: every sight test asks, and few objects have any.
+    std::bitset<1 << 16> g_objectIdVisibilityPlaces;
+
+    std::size_t ObjectIdPlace(uint32 typeId, uint32 entry) { return (entry ^ (typeId << 12)) % g_objectIdVisibilityPlaces.size(); }
+}
+
 bool ConditionMgr::IsObjectMeetingVisibilityByObjectIdConditions(WorldObject const* obj, WorldObject const* seer) const
 {
+    if (!g_objectIdVisibilityPlaces.test(ObjectIdPlace(obj->GetTypeId(), obj->GetEntry())))
+        return true;
+
     auto itr = ConditionStore[CONDITION_SOURCE_TYPE_OBJECT_ID_VISIBILITY].find({ uint32(obj->GetTypeId()), int32(obj->GetEntry()), 0 });
     if (itr != ConditionStore[CONDITION_SOURCE_TYPE_OBJECT_ID_VISIBILITY].end())
     {
@@ -1617,6 +1629,10 @@ void ConditionMgr::LoadConditions(bool isReload)
 
     for (auto&& [id, conditions] : ConditionStore[CONDITION_SOURCE_TYPE_GOSSIP_MENU_OPTION])
         addToGossipMenuItems(id, conditions);
+
+    g_objectIdVisibilityPlaces.reset();
+    for (auto&& [id, conditions] : ConditionStore[CONDITION_SOURCE_TYPE_OBJECT_ID_VISIBILITY])
+        g_objectIdVisibilityPlaces.set(ObjectIdPlace(id.SourceGroup, uint32(id.SourceEntry)));
 
     SpellsUsedInSpellClickConditions.clear();
     for (auto&& [id, conditions] : ConditionStore[CONDITION_SOURCE_TYPE_SPELL_CLICK_EVENT])
@@ -2946,6 +2962,7 @@ void ConditionMgr::Clean()
 {
     for (std::unordered_map<ConditionId, std::shared_ptr<std::vector<Condition>>>& conditionsMap : ConditionStore)
         conditionsMap.clear();
+    g_objectIdVisibilityPlaces.set();
 
     SpellsUsedInSpellClickConditions.clear();
 }

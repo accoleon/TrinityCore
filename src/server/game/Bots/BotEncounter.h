@@ -354,6 +354,8 @@ namespace BotEncounter
     /// The policy whose boss is engaged (alive and in combat) near `bot` on its map, and the nearest such boss;
     /// nullptr when none.
     Policy const* ActivePolicy(Player const* bot, Creature** bossOut = nullptr);
+    /// A creature entered or left \a map or changed its entry: the boss creatures found there are searched again.
+    void NoteCreaturesChanged(Map const* map);
     /// Every engaged boss of `policy` near `bot`.
     std::vector<Creature*> EngagedBosses(Player const* bot, Policy const& policy);
     /// The rank of `entry` in a policy's priority adds on `mapId` (0 = first), -1 when it is no priority add.

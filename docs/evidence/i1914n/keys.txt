@@ -1,0 +1,80 @@
+# Den of Nalorakk: i1914n against i1903zzu
+
+Limit 1920 s; every key is cut at 2000 s, and before that at the second from which it cannot be timed: its clock, 15 s a death and what the fastest log of its level still needed from there are over the limit by more than 120 s. A second counts as fight when a blow falls between the party and a creature it struck, gaps up to 5 s closed. Full rows: `report.json`.
+
+**Server stalls** in i1914n: none in 14 keys.
+
+**Server stalls** in i1903zzu: none in 14 keys.
+
+- log 22980036: second 0 is the start of the key's timer, fight second 8.7 (the fight's 1481.7 s less the clear time's 1518.0 s without 45 s for deaths)
+
+## The log each key is compared with
+
+| set | keys | level | route | party | log | its party | specializations shared | why this one |
+|---|---|---|---|---|---|---|---|---|
+| i1914n | aa, ab, ac, ad, ae, af, ag, ah, ai, aj, ak, al, am, an | +21 | log-22980036 | DeathKnight-Blood, Paladin-Holy, Rogue-Subtlety, Shaman-Elemental, Warrior-Arms | 22980036: +21, 1518 s, 3 deaths | DeathKnight-Blood, Paladin-Holy, Rogue-Subtlety, Shaman-Elemental, Warrior-Arms | 5 of 5 | the log of route log-22980036 |
+| i1903zzu | aa, ab, ac, ad, ae, af, ag, ah, ai, aj, ak, al, am, an | +21 | log-22980036 | DeathKnight-Blood, Paladin-Holy, Rogue-Subtlety, Shaman-Elemental, Warrior-Arms | 22980036: +21, 1518 s, 3 deaths | DeathKnight-Blood, Paladin-Holy, Rogue-Subtlety, Shaman-Elemental, Warrior-Arms | 5 of 5 | the log of route log-22980036 |
+
+## Totals
+
+| key | set | finished | in time | median s | deaths | wipes | boss kills | median forces | median s: The Hoardmonger / Sentinel of Winter / Nalorakk | mean s: fight / draw / walk / wait / recover |
+|---|---|---|---|---|---|---|---|---|---|---|
+| +21 | i1914n | 14/14 | 14 | 1718 | 3 | 0 | 42 | 729 | 220 / 217 / 213 | 1507 / 67 / 95 / 49 / 2 |
+| +21 | i1903zzu | 14/14 | 14 | 1708 | 0 | 0 | 42 | 729 | 220 / 227 / 212 | 1498 / 65 / 97 / 53 / 0 |
+
+## Keys of i1914n
+
+| key | level | result | deaths | wipes at s | bosses killed at s (fight s) | forces | longest without a fight (s) | where it stood |
+|---|---|---|---|---|---|---|---|---|
+| aa | +21 | 1751 s, in time | 0 | - | 488 (213) / 1242 (237) / 1751 (212) | 743/729 | 39 from 755, snow field (4487, -5442) |  |
+| ab | +21 | 1788 s, in time | 0 | - | 571 (205) / 1284 (210) / 1788 (209) | 729/729 | 49 from 317, third gather (4251, -5233) |  |
+| ac | +21 | 1696 s, in time | 0 | - | 500 (226) / 1214 (223) / 1696 (216) | 729/729 | 51 from 781, snow field (4493, -5418) |  |
+| ad | +21 | 1750 s, in time | 0 | - | 563 (222) / 1267 (218) / 1750 (207) | 729/729 | 45 from 103, first gather (4225, -5140) |  |
+| ae | +21 | 1624 s, in time | 0 | - | 485 (217) / 1132 (213) / 1624 (213) | 729/729 | 33 from 1132, walk to the stairs (4655, -4897) |  |
+| af | +21 | 1730 s, in time | 3 | - | 522 (208) / 1222 (215) / 1685 (195) | 729/729 | 53 from 786, snow field (4493, -5418) |  |
+| ag | +21 | 1773 s, in time | 0 | - | 518 (215) / 1256 (224) / 1773 (218) | 743/729 | 42 from 106, first gather (4227, -5139) |  |
+| ah | +21 | 1696 s, in time | 0 | - | 475 (227) / 1178 (240) / 1696 (213) | 729/729 | 38 from 760, snow field (4493, -5419) |  |
+| ai | +21 | 1747 s, in time | 0 | - | 477 (207) / 1196 (215) / 1747 (211) | 754/729 | 42 from 791, snow field (4493, -5418) |  |
+| aj | +21 | 1705 s, in time | 0 | - | 520 (224) / 1216 (230) / 1705 (206) | 729/729 | 57 from 790, snow field (4493, -5417) |  |
+| ak | +21 | 1680 s, in time | 0 | - | 472 (216) / 1175 (212) / 1680 (215) | 729/729 | 50 from 756, snow field (4493, -5417) |  |
+| al | +21 | 1758 s, in time | 0 | - | 531 (224) / 1244 (213) / 1758 (220) | 729/729 | 49 from 823, snow field (4493, -5419) |  |
+| am | +21 | 1704 s, in time | 0 | - | 504 (225) / 1197 (219) / 1704 (214) | 729/729 | 51 from 792, snow field (4493, -5418) |  |
+| an | +21 | 1705 s, in time | 0 | - | 487 (227) / 1196 (214) / 1705 (213) | 729/729 | 55 from 771, snow field (4493, -5419) |  |
+
+| set | level | keys |
+|---|---|---|
+| i1903zzu | +21 | aa 1669, 0 d; ab 1763, 0 d; ac 1704, 0 d; ad 1682, 0 d; ae 1712, 0 d; af 1667, 0 d; ag 1664, 0 d; ah 1723, 0 d; ai 1698, 0 d; aj 1672, 0 d; ak 1764, 0 d; al 1749, 0 d; am 1786, 0 d; an 1725, 0 d |
+
+## Damage by place and part, +21
+
+Party damage on creatures (pets with their owners) beside the log each key is compared with. `gather`: from the place's first blow until 90 % of its most creatures stand in the fight; `stack`: from there to the next place. Every second counts, out of combat too. A place a key finished is beside the log's own place; a place it has not finished (`to`: the second of its clock it is read to) is beside the same seconds from the log's own arrival there. `s lost`: of a finished place, our seconds less the log's; of one not finished, the damage we are short of over those seconds, at the log's DPS there. Creatures in the fight are the average over the part's seconds. The rows of a place and part are ordered by the seconds i1914n lost. `s behind`: the second a key is read to less the second its log had dealt as much.
+
+| set | key | log | damage M, ours / log | DPS M, ours / log | to s | s behind |
+|---|---|---|---|---|---|---|
+| i1914n | aa | 22980036 | 2404 / 2407 | 1.37 / 1.38 | 1751 | 286 |
+| i1914n | ab | 22980036 | 2412 / 2407 | 1.35 / 1.35 | 1788 | - |
+| i1914n | ac | 22980036 | 2364 / 2407 | 1.39 / 1.42 | 1696 | 283 |
+| i1914n | ad | 22980036 | 2369 / 2407 | 1.35 / 1.38 | 1750 | 332 |
+| i1914n | ae | 22980036 | 2411 / 2407 | 1.48 / 1.48 | 1624 | - |
+| i1914n | af | 22980036 | 2367 / 2407 | 1.41 / 1.43 | 1685 | 268 |
+| i1914n | ag | 22980036 | 2451 / 2407 | 1.38 / 1.36 | 1773 | - |
+| i1914n | ah | 22980036 | 2374 / 2407 | 1.40 / 1.42 | 1696 | 274 |
+| i1914n | ai | 22980036 | 2447 / 2407 | 1.40 / 1.38 | 1747 | - |
+| i1914n | aj | 22980036 | 2361 / 2407 | 1.38 / 1.41 | 1705 | 294 |
+| i1914n | ak | 22980036 | 2362 / 2407 | 1.41 / 1.43 | 1680 | 268 |
+| i1914n | al | 22980036 | 2366 / 2407 | 1.35 / 1.37 | 1758 | 342 |
+| i1914n | am | 22980036 | 2412 / 2407 | 1.42 / 1.41 | 1704 | - |
+| i1914n | an | 22980036 | 2360 / 2407 | 1.38 / 1.41 | 1705 | 294 |
+| i1903zzu | aa | 22980036 | 2373 / 2407 | 1.42 / 1.44 | 1669 | 248 |
+| i1903zzu | ab | 22980036 | 2367 / 2407 | 1.34 / 1.37 | 1763 | 346 |
+| i1903zzu | ac | 22980036 | 2379 / 2407 | 1.40 / 1.41 | 1704 | 275 |
+| i1903zzu | ad | 22980036 | 2461 / 2407 | 1.46 / 1.43 | 1682 | - |
+| i1903zzu | ae | 22980036 | 2365 / 2407 | 1.38 / 1.41 | 1712 | 297 |
+| i1903zzu | af | 22980036 | 2371 / 2407 | 1.42 / 1.44 | 1667 | 247 |
+| i1903zzu | ag | 22980036 | 2372 / 2407 | 1.43 / 1.45 | 1664 | 243 |
+| i1903zzu | ah | 22980036 | 2418 / 2407 | 1.40 / 1.40 | 1723 | - |
+| i1903zzu | ai | 22980036 | 2362 / 2407 | 1.39 / 1.42 | 1698 | 286 |
+| i1903zzu | aj | 22980036 | 2355 / 2407 | 1.41 / 1.44 | 1672 | 265 |
+| i1903zzu | ak | 22980036 | 2419 / 2407 | 1.37 / 1.36 | 1764 | - |
+| i1903zzu | al | 22980036 | 2453 / 2407 | 1.40 / 1.38 | 1749 | - |
+| i1903zzu | am | 22980036 | 2370 / 2407 | 1.33 / 1.35 | 1786 | 367 |

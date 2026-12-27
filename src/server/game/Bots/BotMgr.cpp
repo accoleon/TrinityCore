@@ -33,6 +33,9 @@
 
 namespace
 {
+    /// Whether `BotMgr::_selfBots` holds any: every bot session asks in every world update, and there is rarely one. Written under its lock.
+    std::atomic<bool> g_anySelfBot{ false };
+
     /// `Bot.Quest.RewardedAtAttach` - quests every bot holds as rewarded from its login on (the retail
     /// account-wide unlocks a bot has no account history for: 79573, the War Within intro skip). A quest already
     /// rewarded or missing from quest_template is left alone; the reward is the core's own record
@@ -1023,11 +1026,14 @@ void BotMgr::RunTeardown(ObjectGuid guid, Player* player, std::string_view reaso
     {
         std::lock_guard<std::mutex> lock(_selfBotMutex);
         _selfBots.erase(guid);
+        g_anySelfBot.store(!_selfBots.empty(), std::memory_order_release);
     }
 }
 
 bool BotMgr::IsSelfBot(ObjectGuid guid) const
 {
+    if (!g_anySelfBot.load(std::memory_order_acquire))
+        return false;
     std::lock_guard<std::mutex> lock(_selfBotMutex);
     return _selfBots.contains(guid);
 }
@@ -1035,6 +1041,8 @@ bool BotMgr::IsSelfBot(ObjectGuid guid) const
 bool BotMgr::IsSelfBotSession(WorldSession const* session) const
 {
     if (!session || !session->IsBotSession())
+        return false;
+    if (!g_anySelfBot.load(std::memory_order_acquire))
         return false;
     std::lock_guard<std::mutex> lock(_selfBotMutex);
     for (auto const& [guid, selfSession] : _selfBots)
@@ -1077,6 +1085,7 @@ bool BotMgr::EnableSelfBot(Player* player, std::string& error)
     {
         std::lock_guard<std::mutex> lock(_selfBotMutex);
         _selfBots[guid] = session;
+        g_anySelfBot.store(true, std::memory_order_release);
     }
     session->SetBotSession(true);
     _botSessions[guid] = session;

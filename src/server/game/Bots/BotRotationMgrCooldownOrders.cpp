@@ -684,10 +684,10 @@ namespace
     bool TakesFormForPartyHit(Player* member)
     {
         BotRotationDsl::Program const* const program = RotationProgramOf(member);
-        return program && std::any_of(program->Rules().begin(), program->Rules().end(), [&](BotRotationDsl::Rule const& rule)
+        return program && std::ranges::any_of(program->GuardRules(BotRotationDsl::G_PartyHitMs), [&](uint32 index)
         {
-            if (!rule.Guard || rule.Action.Kind != BotRotationDsl::ActionKind::Cast || !rule.Action.SpellId
-                || !ExprReferencesGate(*rule.Guard, BotRotationDsl::G_PartyHitMs) || !member->HasSpell(rule.Action.SpellId))
+            BotRotationDsl::Rule const& rule = program->Rules()[index];
+            if (rule.Action.Kind != BotRotationDsl::ActionKind::Cast || !rule.Action.SpellId || !member->HasSpell(rule.Action.SpellId))
                 return false;
             SpellInfo const* const info = sSpellMgr->GetSpellInfo(rule.Action.SpellId, DIFFICULTY_NONE);
             return info && info->HasAura(SPELL_AURA_MOD_SHAPESHIFT);
@@ -714,9 +714,10 @@ namespace
     std::vector<GroupCooldownRow> GroupCooldownRowsOf(BotRotationDsl::Program const& program)
     {
         std::vector<GroupCooldownRow> out;
-        for (BotRotationDsl::Rule const& rule : program.Rules())
+        for (uint32 const index : program.GuardRules(BotRotationDsl::G_GroupCooldownClaimed))
         {
-            if (!rule.Guard || !rule.Action.SpellId || !ExprReferencesGate(*rule.Guard, BotRotationDsl::G_GroupCooldownClaimed))
+            BotRotationDsl::Rule const& rule = program.Rules()[index];
+            if (!rule.Action.SpellId)
                 continue;
             auto it = std::find_if(out.begin(), out.end(), [&](GroupCooldownRow const& row) { return row.Spell == rule.Action.SpellId; });
             if (it == out.end())

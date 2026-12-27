@@ -28,6 +28,7 @@
 #include <map>
 #include <mutex>
 #include <set>
+#include <unordered_map>
 #include <unordered_set>
 
 namespace
@@ -586,9 +587,16 @@ std::string BotTalentMgr::BuildKey(Player const* bot) const
         return std::string();
     if (FindNamed(build))
         return build;
+    // The projections of a party's damage ask for the key of each member several times a second; the text of a build names its key.
+    constexpr std::size_t KEYS_MAX = 1024;
+    thread_local std::unordered_map<std::string, std::string> keys;
+    if (auto const itr = keys.find(build); itr != keys.end())
+        return itr->second;
     std::string hex = ByteArrayToHexStr(Trinity::Crypto::SHA1::GetDigestOf(build));
     std::transform(hex.begin(), hex.end(), hex.begin(), [](char c) { return char(std::tolower(uint8(c))); });
-    return "export:" + hex.substr(0, 8);
+    if (keys.size() >= KEYS_MAX)
+        keys.clear();
+    return keys[build] = "export:" + hex.substr(0, 8);
 }
 
 std::string BotTalentMgr::GetOverride(ObjectGuid guid)

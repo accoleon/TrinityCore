@@ -41,6 +41,7 @@
 #include "PhasingHandler.h"
 #include "Player.h"
 #include "QuestMgr.h"
+#include "QuestObjectiveCriteriaMgr.h"
 #include "RBAC.h"
 #include "RealmList.h"
 #include "ReputationMgr.h"
@@ -4868,6 +4869,7 @@ void CriteriaMgr::LoadCriteriaList()
     _criteriasByStartEvent.clear();
     _scenarioCriteriasByTypeAndScenarioId.clear();
     _criteriasByAsset.clear();
+    QuestObjectiveCriteriaMgr::ClearCriteriaIndex();
     for (size_t i = 0; i < size_t(CriteriaType::Count); ++i)
     {
         _questObjectiveCriteriasByType[i].clear();
@@ -5024,6 +5026,7 @@ void CriteriaMgr::LoadCriteriaList()
         {
             ++questObjectiveCriterias;
             _questObjectiveCriteriasByType[criteriaEntry->Type].push_back(&criteria);
+            QuestObjectiveCriteriaMgr::IndexCriteria(&criteria);
         }
 
         if (criteriaEntry->StartEvent)

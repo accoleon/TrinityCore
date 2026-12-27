@@ -1,0 +1,52 @@
+Mean wall time per call (us), the clock minutes the sets shared.
+us per call                         zzu whole     i1914n whole     zzw same min     zzx same min  i1914n same min
+windows                                    29               29               16               22               22
+-- main
+map_update_dungeon                    569.112          651.371          674.005          672.478          667.063
+ai_update                              53.693           58.317           63.441           63.405           58.002
+ai_instance_party                      54.124           52.333           60.170           61.595           52.196
+rotation_update_bot                    37.788           42.132           46.327           46.748           42.486
+dungeon_update_bot                     15.092           19.820           19.543           19.022           19.345
+unit_aura_update                       52.871           71.249           79.600           80.040           68.330
+hazard_avoid                           11.104           11.316           11.319           12.379            9.457
+rotation_orders                        11.370           11.746           12.673           13.146           11.578
+rotation_cast_issue                   481.452          417.808          526.769          538.536          425.770
+rotation_target_resolve                 5.640            4.453            4.962            4.941            4.526
+world_before_maps                      25.123           33.414           30.120           32.621           32.482
+bot_mgr_update                         20.259           26.896           23.677           25.810           26.069
+-- changed directly
+encounter_active_policy                 0.367            0.161            0.711            0.644            0.152
+encounter_soak_stack                    1.631            0.823            3.139            3.126            0.875
+encounter_intercept                     1.047            0.396            1.652            1.650            0.456
+ai_combat_facing                        1.380            0.993            1.322            1.281            1.051
+cooldown_plan                         139.176          120.401          178.698          183.975          110.886
+-- not changed
+map_update_0                          120.042          240.859          170.860          190.607          172.140
+map_update_1220                       121.921          222.391          360.986          209.887          146.278
+map_update_2694                       144.601          222.180          174.759          222.997          233.270
+path_search                            19.083           17.695           14.361           14.617           17.511
+path_door_search                       11.298            9.813           12.597           11.130            9.288
+ground_snap                             2.988            3.000            3.014            3.121            2.762
+creature_move_caps                      0.068            0.124            0.123            0.120            0.119
+dungeon_credit_kill_book               12.867           27.412           30.553           29.060           23.687
+quest_pre_throttle                      1.523            2.067            1.875            1.968            1.977
+bot_activity                            0.599            0.898            0.908            0.873            0.882
+walk_ability                            4.520            5.721            6.279            6.479            5.482
+ai_upkeep                               0.360            0.480            0.475            0.488            0.499
+place_plan                             79.979           82.091           82.986           86.353           84.030
+rotation_guard_match                    0.796            1.386            1.213            1.220            1.357
+rotation_casting                        7.113            8.554           10.468           10.941            9.512
+ai_prelude                              4.707            6.213            6.454            6.325            6.267
+rotation_dsl                          219.528          273.028          279.389          280.353          272.508
+hazard_scan                            19.211           22.190           26.900           27.318           23.291
+-- processor time / wall, core %
+ai_update                         38.16/38.70      41.48/42.07      45.34/46.08      45.28/46.07      41.88/42.15
+ai_instance_party                 15.61/15.90      15.06/15.36      17.73/18.05      17.67/18.05      15.62/15.64
+rotation_update_bot               12.41/12.64      13.91/14.07      14.99/15.31      15.03/15.36      13.85/13.99
+dungeon_update_bot                  4.65/4.61        6.08/6.07        6.00/5.99        5.94/5.92        6.04/6.03
+cooldown_plan                       1.85/1.86        1.59/1.61        2.43/2.45        2.48/2.50        1.51/1.52
+rotation_dsl                        6.84/6.95        8.46/8.60        8.75/8.88        8.64/8.78        8.39/8.52
+rotation_cast_issue                 2.44/2.44        2.10/2.11        2.93/2.94        2.87/2.89        2.17/2.18
+map_update_dungeon                77.27/78.13      88.39/89.51      92.73/93.89      92.48/93.71      92.19/92.97
+hazard_scan                         1.72/1.70        1.96/1.95        2.35/2.34        2.45/2.44        2.09/2.08
+event_log_write                     0.83/0.90        0.91/1.05        0.98/1.12        0.97/1.12        0.93/1.02

@@ -316,8 +316,50 @@ std::string QuestObjectiveCriteriaMgr::GetOwnerInfo() const
     return Trinity::StringFormat("{} {}", _owner->GetGUID().ToString(), _owner->GetName());
 }
 
-CriteriaList const& QuestObjectiveCriteriaMgr::GetCriteriaByType(CriteriaType type, uint32 /*asset*/) const
+namespace
 {
+    // The quest objective criteria of the types a fight raises with every cast and hit, by type and asset, in the order of the list by type.
+    std::unordered_map<uint64, CriteriaList> questCriteriaByAsset;
+    CriteriaList const noQuestCriteria;
+
+    // The types `CriteriaHandler::RequirementsSatisfied` refuses for every asset but the raised one.
+    constexpr bool AsksForItsAsset(CriteriaType type)
+    {
+        switch (type)
+        {
+            case CriteriaType::KillCreature:
+            case CriteriaType::BeSpellTarget:
+            case CriteriaType::GainAura:
+            case CriteriaType::CastSpell:
+            case CriteriaType::LandTargetedSpellOnTarget:
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    constexpr uint64 AssetKey(CriteriaType type, uint32 asset) { return uint64(type) << 32 | asset; }
+}
+
+void QuestObjectiveCriteriaMgr::ClearCriteriaIndex()
+{
+    questCriteriaByAsset.clear();
+}
+
+void QuestObjectiveCriteriaMgr::IndexCriteria(Criteria const* criteria)
+{
+    if (AsksForItsAsset(CriteriaType(criteria->Entry->Type)))
+        questCriteriaByAsset[AssetKey(CriteriaType(criteria->Entry->Type), uint32(criteria->Entry->Asset.ID))].push_back(criteria);
+}
+
+CriteriaList const& QuestObjectiveCriteriaMgr::GetCriteriaByType(CriteriaType type, uint32 asset) const
+{
+    if (asset && AsksForItsAsset(type))
+    {
+        auto const itr = questCriteriaByAsset.find(AssetKey(type, asset));
+        return itr != questCriteriaByAsset.end() ? itr->second : noQuestCriteria;
+    }
+
     return sCriteriaMgr->GetQuestObjectiveCriteriaByType(type);
 }
 

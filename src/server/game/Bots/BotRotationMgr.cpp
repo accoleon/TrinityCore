@@ -2166,8 +2166,15 @@ namespace BotRotationDsl
         // A rotation is all-or-nothing: every *rule* line must parse (a comment-only document is a
         // policy-only row, not an error - see the loader).
         for (uint32 index = 0; index < program._rules.size(); ++index)
-            if (BotRotationDetail::RuleIsInterruptAction(program._rules[index]))
+        {
+            Rule const& rule = program._rules[index];
+            if (BotRotationDetail::RuleIsInterruptAction(rule))
                 program._interruptRules.push_back(index);
+            if (rule.Guard)
+                Program::NoteGates(program._guardRules, *rule.Guard, index);
+            if (rule.Action.TargetExpr)
+                Program::NoteGates(program._targetRules, *rule.Action.TargetExpr, index);
+        }
         out = std::move(program);
         return true;
     }

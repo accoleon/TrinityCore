@@ -45,6 +45,7 @@
 #include "StringFormat.h"
 #include "Timer.h"
 #include <algorithm>
+#include <array>
 #include <atomic>
 #include <cmath>
 #include <list>
@@ -487,34 +488,53 @@ std::vector<std::string> DumpPolicy(Policy const& policy)
 
 namespace
 {
-    /// The policies of one map and the creatures of their boss entries that stand on it, found once a world tick and read by every
-    /// bot there. Life, combat, distance and phase are read live on every call, so only the search is shared.
+    /// How often the creatures of a map changed, by instance id: instances that share a place search once more than they need to.
+    std::array<std::atomic<uint32>, 4096> CreatureChanges{};
+
+    std::atomic<uint32>& CreatureChangesOf(Map const* map) { return CreatureChanges[map->GetInstanceId() % CreatureChanges.size()]; }
+
+    /// The policies of one map and the creatures of their boss entries in its world, read by every bot there until a creature enters or
+    /// leaves the map. Life, combat, distance and phase are read live on every call, so only the search is shared.
     struct MapBosses
     {
-        uint32 Stamp = 0;
+        uint32 Changes = 0;
+        uint32 ReadMs = 0;
         uint32 MapId = 0;
         uint32 InstanceId = 0;
         std::vector<Policy> const* Table = nullptr;
         std::vector<Policy const*> Policies;
-        std::vector<std::pair<uint32, ObjectGuid>> Creatures;
+        std::vector<std::pair<uint32, Creature*>> Creatures;
     };
 
-    /// One map thread updates a map per tick, so a per-thread table needs no lock; a stale entry fails the stamp test.
+    /// One thread updates a map at a time, so a per-thread table needs no lock. A map that moves to another thread leaves its entry behind:
+    /// the next change of its creatures outdates it, and one unread for a while is given to another map.
     MapBosses const& BossesOf(Map* map)
     {
+        constexpr uint32 UNREAD_MS = 60000;
+
         thread_local std::vector<MapBosses> cache;
-        uint32 const stamp = GameTime::GetGameTimeMS();
+        uint32 const now = GameTime::GetGameTimeMS();
+        uint32 const changes = CreatureChangesOf(map).load(std::memory_order_acquire);
         std::vector<Policy> const* const table = &Policies();
         MapBosses* free = nullptr;
         for (MapBosses& entry : cache)
         {
-            if (entry.Stamp != stamp || entry.Table != table)
+            if (entry.InstanceId == map->GetInstanceId() && entry.MapId == map->GetId())
+            {
+                if (entry.Changes == changes && entry.Table == table)
+                {
+                    entry.ReadMs = now;
+                    return entry;
+                }
                 free = &entry;
-            else if (entry.InstanceId == map->GetInstanceId() && entry.MapId == map->GetId())
-                return entry;
+                break;
+            }
+            if (getMSTimeDiff(entry.ReadMs, now) > UNREAD_MS)
+                free = &entry;
         }
         MapBosses& fresh = free ? *free : cache.emplace_back();
-        fresh.Stamp = stamp;
+        fresh.Changes = changes;
+        fresh.ReadMs = now;
         fresh.MapId = map->GetId();
         fresh.InstanceId = map->GetInstanceId();
         fresh.Table = table;
@@ -529,24 +549,23 @@ namespace
             for (Policy const* const policy : fresh.Policies)
                 if (std::find(policy->BossEntries.begin(), policy->BossEntries.end(), creature->GetEntry()) != policy->BossEntries.end())
                 {
-                    fresh.Creatures.emplace_back(creature->GetEntry(), guid);
+                    fresh.Creatures.emplace_back(creature->GetEntry(), creature);
                     break;
                 }
         return fresh;
     }
 
     /// The nearest live creature of \a entry within BossSearchYards of \a bot, by the tests of FindNearestCreature.
-    Creature* NearestBoss(Player const* bot, uint32 entry)
+    Creature* NearestBoss(Player const* bot, MapBosses const& bosses, uint32 entry)
     {
         BotPerf::CountCall(BotPerf::Id::EncounterPolicyCache, true);
         Creature* nearest = nullptr;
         float range = BossSearchYards;
-        for (auto const& [bossEntry, guid] : BossesOf(bot->GetMap()).Creatures)
+        for (auto const& [bossEntry, boss] : bosses.Creatures)
         {
             if (bossEntry != entry)
                 continue;
-            Creature* const boss = bot->GetMap()->GetCreature(guid);
-            if (!boss || !boss->IsAlive() || !bot->GetPhaseShift().CanSee(boss->GetPhaseShift()) || !bot->IsWithinDist(boss, range)
+            if (!boss->IsAlive() || !bot->GetPhaseShift().CanSee(boss->GetPhaseShift()) || !bot->IsWithinDist(boss, range)
                 || !boss->CheckPrivateObjectOwnerVisibility(bot))
                 continue;
             range = bot->GetDistance(boss);
@@ -556,14 +575,20 @@ namespace
     }
 }
 
+void NoteCreaturesChanged(Map const* map)
+{
+    CreatureChangesOf(map).fetch_add(1, std::memory_order_acq_rel);
+}
+
 std::vector<Creature*> EngagedBosses(Player const* bot, Policy const& policy)
 {
     std::vector<Creature*> bosses;
     if (!bot || !bot->IsInWorld() || policy.MapId != bot->GetMapId())
         return bosses;
+    MapBosses const& map = BossesOf(bot->GetMap());
     for (uint32 entry : policy.BossEntries)
     {
-        Creature* const boss = NearestBoss(bot, entry);
+        Creature* const boss = NearestBoss(bot, map, entry);
         BotPerf::CountCall(BotPerf::Id::EncounterBossFind, boss && boss->IsInCombat());
         if (boss && boss->IsInCombat())
             bosses.push_back(boss);
@@ -587,7 +612,7 @@ Policy const* ActivePolicy(Player const* bot, Creature** bossOut)
         Creature* nearest = nullptr;
         for (uint32 entry : policy->BossEntries)
         {
-            Creature* const boss = NearestBoss(bot, entry);
+            Creature* const boss = NearestBoss(bot, map, entry);
             BotPerf::CountCall(BotPerf::Id::EncounterBossFind, boss && boss->IsInCombat());
             if (boss && boss->IsInCombat() && (!nearest || bot->GetExactDistSq(boss) < bot->GetExactDistSq(nearest)))
                 nearest = boss;

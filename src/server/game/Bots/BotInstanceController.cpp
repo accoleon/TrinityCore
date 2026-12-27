@@ -267,7 +267,11 @@ BotControllerRef BotControllerRef::OfInstance(uint32 instanceId)
     if (!instanceId)
         return ref;
 
-    ref._controller = Registry().Find(instanceId);
+    // The bot's own per-tick view holds the registry's answer while its index has not changed (`BotRunRef::OfBot`).
+    if (tView.Controller && tView.Controller->GetInstanceId() == instanceId && tView.Key.Generation == Registry().Generation())
+        ref._controller = tView.Controller;
+    else
+        ref._controller = Registry().Find(instanceId);
     if (ref._controller)
         ref._lock = BotInstanceController::Lock(*ref._controller);
     return ref;

@@ -2125,11 +2125,21 @@ ReputationRank WorldObject::GetReactionTo(WorldObject const* target) const
         return REP_NEUTRAL;
 
     // always friendly to charmer or owner
-    if (GetCharmerOrOwnerOrSelf() == target->GetCharmerOrOwnerOrSelf())
+    Unit const* const selfMaster = GetCharmerOrOwner();
+    Unit const* const targetMaster = target->GetCharmerOrOwner();
+    if ((selfMaster ? selfMaster : ToUnit()) == (targetMaster ? targetMaster : target->ToUnit()))
         return REP_FRIENDLY;
 
-    Player const* selfPlayerOwner = GetAffectingPlayer();
-    Player const* targetPlayerOwner = target->GetAffectingPlayer();
+    // `GetAffectingPlayer` with the charmer or owner found above
+    auto affectingPlayer = [](WorldObject const* object, Unit const* master) -> Player const*
+    {
+        if (!object->GetCharmerOrOwnerGUID())
+            return object->ToPlayer();
+
+        return master ? master->GetCharmerOrOwnerPlayerOrPlayerItself() : nullptr;
+    };
+    Player const* selfPlayerOwner = affectingPlayer(this, selfMaster);
+    Player const* targetPlayerOwner = affectingPlayer(target, targetMaster);
 
     // check forced reputation to support SPELL_AURA_FORCE_REACTION
     if (selfPlayerOwner)

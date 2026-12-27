@@ -184,6 +184,23 @@ namespace BotPackFacing
         return score;
     }
 
+    /// What no facing scores more than: every shape strikes each enemy it reaches, every attacker in melee reach is in front.
+    inline float Highest(std::vector<Enemy> const& enemies, std::vector<Shape> const& shapes, float frontWeight)
+    {
+        unsigned melee = 0;
+        for (Enemy const& enemy : enemies)
+            melee += enemy.Melee ? 1 : 0;
+        float score = frontWeight * float(melee);
+        for (Shape const& shape : shapes)
+        {
+            unsigned reached = 0;
+            for (Enemy const& enemy : enemies)
+                reached += enemy.Dist <= shape.Radius + enemy.Reach ? 1 : 0;
+            score += shape.Weight * float(reached);
+        }
+        return score;
+    }
+
     /// The best-scoring facing within \a maxOffset of \a centre, in steps of \a step; among equal scores the one nearest
     /// \a current, so a held facing does not wander. \a best receives its score.
     inline float Best(float centre, float maxOffset, float current, std::vector<Enemy> const& enemies,
