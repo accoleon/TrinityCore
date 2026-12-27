@@ -23,7 +23,7 @@
 #include <cstddef>
 #include <vector>
 
-/// The decisions of the hold lane (`BotHoldOrders`) on plain values,: which member puts a creature
+/// The decisions of the hold lane (`BotHoldOrders`) on plain values: which member puts a creature
 /// under a long crowd control while the party does something beside it.
 namespace BotHoldRules
 {
