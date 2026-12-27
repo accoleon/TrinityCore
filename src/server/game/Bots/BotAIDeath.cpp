@@ -48,7 +48,6 @@ namespace
     constexpr float BOT_REVIVE_AGGRO_MARGIN_YD = 5.0f;
     constexpr float BOT_REVIVE_MAX_AGGRO_YD = 45.0f;
 
-    constexpr uint32 BOT_DUNGEON_DEATH_JITTER_MIN_MS = 3000;
     // A dead bot sent to its dungeon's entrance stands up once it is this near the entrance (its teleport has landed).
     constexpr float BOT_DUNGEON_ENTRANCE_LANDED_YD = 5.0f;
 }
@@ -298,20 +297,6 @@ static bool ReviveAwayFromCamp(Player* me, float offset, float& outX, float& out
     return true;
 }
 
-/// Release jitter ("instant release was a robot tell") - and
-/// here it matters twice over: a wiped party whose five members stand up on the
-/// same server tick is the loudest robot tell of all. Deterministic per bot (its
-/// guid), so the same death reproduces.
-static uint32 DungeonReleaseJitter(Player* me)
-{
-    uint32 const spanMs = uint32(std::max(0, sBotConfig->CorpseRecovery.ReleaseJitterMs));
-
-    return spanMs
-        ? BOT_DUNGEON_DEATH_JITTER_MIN_MS
-            + uint32((me->GetGUID().GetCounter() * 2654435761ull) % (spanMs + 1))
-        : 0;
-}
-
 bool BotAI::HandleDungeonDeath(uint32 now)
 {
     if (!_dungeonDeathSinceMs)
@@ -331,7 +316,7 @@ bool BotAI::HandleDungeonDeath(uint32 now)
         RezWait const rez = ResolveRezWait(me);
         uint32 const stallMs = uint32(std::max(0, sBotConfig->CorpseRecovery.ReleaseStallMs));
         uint32 const rezWaitMs = uint32(std::max(0, sBotConfig->CorpseRecovery.GroupRezWaitMs));
-        _dungeonDeathHoldMs = (rez.Waits() ? rezWaitMs : stallMs) + DungeonReleaseJitter(me);
+        _dungeonDeathHoldMs = (rez.Waits() ? rezWaitMs : stallMs);
 
         // The wait names the carrier it is waiting on: which member, with which
         // spell, at what distance is the whole of the evidence for the decision.
@@ -374,7 +359,7 @@ bool BotAI::HandleDungeonDeath(uint32 now)
 
     // The run's call, re-read every tick (`BotRecoveryOrders`, the controller's recovery lane): a wait for a battle
     // resurrection or a resurrection holds the corpse for as long as the call stands (the controller bounds it); a release
-    // stands the corpse up at the entrance after its own jitter, whatever was left of the hold above. A corpse no run
+    // stands the corpse up at the entrance at once, whatever was left of the hold above. A corpse no run
     // decides keeps the hold above.
     if (std::optional<uint8> const call = BotRecoveryOrders::DeathCallOf(me))
     {
@@ -387,24 +372,23 @@ bool BotAI::HandleDungeonDeath(uint32 now)
         {
             _dungeonDeathWipeMs = now ? now : 1;
             uint32 const elapsedMs = _dungeonDeathWipeMs - _dungeonDeathSinceMs;
-            _dungeonDeathWipeHoldMs = DungeonReleaseJitter(me);
             auto const ctx = sBotQuestMgr->GetCombatContext(me);
             BotEvent("Combat", "death", "held").Bot(me).Span(ctx.Attempt, ctx.Trip)
                 .Str("rule", "RecoveryRelease").Str("reason", "the run's recovery releases this corpse: it runs back from the entrance")
-                .UInt("held_ms", elapsedMs).UInt("hold_ms", _dungeonDeathWipeHoldMs).UInt("own_hold_ms", _dungeonDeathHoldMs).Emit();
+                .UInt("held_ms", elapsedMs).UInt("own_hold_ms", _dungeonDeathHoldMs).Emit();
         }
     }
 
     uint32 const sinceMs = _dungeonDeathWipeMs ? _dungeonDeathWipeMs : _dungeonDeathSinceMs;
-    uint32 const holdMs = _dungeonDeathWipeMs ? _dungeonDeathWipeHoldMs : _dungeonDeathHoldMs;
+    uint32 const holdMs = _dungeonDeathWipeMs ? 0 : _dungeonDeathHoldMs;
     if (now - sinceMs < holdMs)
         return true;
 
     // A boss encounter in progress in a raid holds the release until the encounter ends (the boss dies, or the raid wipes and
     // the boss resets): a player cannot zone in during an encounter, and the release puts the player back at the
     // entrance inside the instance - the same rule `WorldSession::HandleRepopRequest` applies to a human. A battle
-    // resurrection still lands (the request is answered before this hold); a wipe latched meanwhile releases with
-    // its short jitter once the encounter has ended.
+    // resurrection still lands (the request is answered before this hold); a wipe latched meanwhile releases
+    // once the encounter has ended.
     if (me->IsDungeonReleaseHeldByEncounter())
     {
         if (!_dungeonDeathEncounterLogged)
@@ -467,7 +451,6 @@ void BotAI::ResetDungeonDeath()
     _dungeonDeathSinceMs = 0;
     _dungeonDeathHoldMs = 0;
     _dungeonDeathWipeMs = 0;
-    _dungeonDeathWipeHoldMs = 0;
 }
 
 bool BotAI::ReviveAtDungeonEntrance(uint32 now)

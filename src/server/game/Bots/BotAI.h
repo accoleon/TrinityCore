@@ -2608,7 +2608,6 @@ private:
     /// a wait for must not sit out that wait once the party is wiping, because the
     /// wipe's own cascade is going to the entrance anyway.
     uint32 _dungeonDeathWipeMs = 0;
-    uint32 _dungeonDeathWipeHoldMs = 0;
     ObjectGuid _dungeonDeathRezCastLogged;   // the caster the RezCasting hold line last named
     bool _dungeonDeathEncounterLogged = false;   // the EncounterInProgress hold row is written for this death
     /// The non-combat layers' cadence (`Bot.AI.SlowLayerIntervalMs`): `UpdateAI` runs the combat layers every tick
