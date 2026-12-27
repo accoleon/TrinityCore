@@ -6168,7 +6168,8 @@ class spell_item_zuljins_guillotine_technique : public AuraScript
 
 // 1306624 - Perfected Guillotine: "ricochet to a second nearby enemy, dealing $s2% of its damage and applying Venomfang to both
 // targets" (1291726 Bite of Zul'jan). The chained target takes 1291726 effect 1 percent, raised by its own missing health
-// (1291728 effect 1) instead of the first target's; each target hit gets Venomfang 1306635.
+// (1291728 effect 1) instead of the first target's. The first target gets Venomfang 1306635 as the axe hits it, the second one the
+// ricochet's flight of 1 s later; with no second enemy near, the ricochet comes back to the first target and applies it once more.
 class spell_item_perfected_guillotine : public SpellScript
 {
     static constexpr uint32 SPELL_BITE_OF_ZULJAN = 1291726;
@@ -6195,9 +6196,22 @@ class spell_item_perfected_guillotine : public SpellScript
         pctMod *= setBonus->GetEffect(EFFECT_1).CalcValue(GetCaster()) / 100.0f;
     }
 
-    void HandleVenomfang(SpellEffIndex /*effIndex*/) const
+    void HandleVenomfang(SpellEffIndex effIndex) const
     {
-        GetCaster()->CastSpell(GetHitUnit(), SPELL_VENOMFANG_DEBUFF, CastSpellExtraArgs(GetSpell()));
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (target == GetExplTargetUnit())
+        {
+            caster->CastSpell(target, SPELL_VENOMFANG_DEBUFF, CastSpellExtraArgs(GetSpell()));
+            if (GetUnitTargetCountForEffect(effIndex) > 1)
+                return;
+        }
+
+        caster->m_Events.AddEventAtOffset([caster, targetGuid = target->GetGUID()]
+        {
+            if (Unit* ricochet = ObjectAccessor::GetUnit(*caster, targetGuid); ricochet && ricochet->IsAlive() && caster->IsValidAttackTarget(ricochet))
+                caster->CastSpell(ricochet, SPELL_VENOMFANG_DEBUFF, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+        }, 1s);
     }
 
     void Register() override

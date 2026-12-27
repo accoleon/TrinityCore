@@ -159,11 +159,31 @@ namespace
         return BoonMeets(boon, member, live) || (boon.FormSpell && member->HasSpell(boon.FormSpell));
     }
 
-    /// Whether \a member may use the boon at a gather's stand: a member of the run, neither the puller (it holds the pack)
-    /// nor the party's healer.
-    bool StandUser(BotInstanceController& controller, Run const& run, Player* member)
+    /// Whether \a member may leave the puller for \a boon: a member of the run other than the puller (it holds the pack). The party's healer
+    /// goes when no other such member can use it.
+    bool StandUser(BotInstanceController& controller, Run const& run, DungeonBoon const& boon, Player* member, Creature* live)
     {
-        return controller.HasMember(member->GetGUID()) && member->GetGUID() != run.Tank && !sBotRotationMgr->IsPartyHealer(member);
+        if (!controller.HasMember(member->GetGUID()) || member->GetGUID() == run.Tank)
+            return false;
+        if (!sBotRotationMgr->IsPartyHealer(member))
+            return true;
+        Group const* const group = member->GetGroup();
+        if (!group)
+            return false;
+        for (GroupReference const& reference : group->GetMembers())
+            if (Player* const other = reference.GetSource(); other && other != member && other->GetGUID() != run.Tank && other->IsInWorld()
+                && other->GetMap() == member->GetMap() && controller.HasMember(other->GetGUID()) && BoonCanUse(boon, other, live))
+                return false;
+        return true;
+    }
+
+    /// How far a boon spawn may lie from the puller for the party's healer to walk to it: its heals still reach the fight from there.
+    constexpr float BOON_HEALER_YARDS = 40.0f;
+
+    /// Whether \a member may walk to a spawn at \a x, \a y while the party goes on: the healer only where its heals reach \a puller.
+    bool WalkKeepsHealer(Player* member, Player const* puller, float x, float y)
+    {
+        return !sBotRotationMgr->IsPartyHealer(member) || (puller && puller->GetExactDist2d(x, y) <= BOON_HEALER_YARDS);
     }
 
     BotEvent BoonRow(char const* type, Player const* actor, Run const& run)
@@ -228,7 +248,7 @@ namespace
                 float userYd = 0.0f;
                 for (Player* const member : living)
                 {
-                    if (BotIds::IsRealPlayer(member) || !StandUser(controller, run, member) || !BoonCanUse(boon, member, live))
+                    if (BotIds::IsRealPlayer(member) || !StandUser(controller, run, boon, member, live) || !BoonCanUse(boon, member, live))
                         continue;
                     bool const meets = BoonMeets(boon, member, live);
                     float const yd = std::hypot(spawn.X - member->GetPositionX(), spawn.Y - member->GetPositionY());
@@ -289,7 +309,7 @@ namespace
         {
             float const yd = std::hypot(spawn.X - member->GetPositionX(), spawn.Y - member->GetPositionY());
             // One that must take the boon's form first counts: its order names the form spell.
-            if (BotIds::IsRealPlayer(member) || !StandUser(controller, run, member) || BotCrossOrders::IsCrossing(member)
+            if (BotIds::IsRealPlayer(member) || !StandUser(controller, run, boon, member, live) || BotCrossOrders::IsCrossing(member)
                 || !BoonCanUse(boon, member, live)
                 || !BotDungeonPrepRules::BoonOnTheWay(true, true, yd, !member->getAttackers().empty(), run.Gates.BoonPassMissed == spawn.Key))
                 continue;
@@ -407,7 +427,7 @@ namespace
                 Creature* const live = LiveCreature(map, *pick);
                 bool able = false;
                 for (Player* const member : living)
-                    if (StandUser(controller, run, member) && BoonCanUse(boon, member, live))
+                    if (StandUser(controller, run, boon, member, live) && BoonCanUse(boon, member, live))
                         able = true;
                 if (!able)
                     continue;
@@ -504,8 +524,8 @@ namespace
                 float fetcherYd = 0.0f;
                 for (Player* const member : living)
                 {
-                    if (BotIds::IsRealPlayer(member) || !StandUser(controller, run, member) || !BoonCanUse(boon, member, live)
-                        || !BotGateOrders::FitForErrand(member, pick->X, pick->Y))
+                    if (BotIds::IsRealPlayer(member) || !StandUser(controller, run, boon, member, live) || !BoonCanUse(boon, member, live)
+                        || !BotGateOrders::FitForErrand(member, pick->X, pick->Y) || !WalkKeepsHealer(member, puller, pick->X, pick->Y))
                         continue;
                     bool const meets = BoonMeets(boon, member, live);
                     float const d = std::hypot(pick->X - member->GetPositionX(), pick->Y - member->GetPositionY());
@@ -533,7 +553,7 @@ namespace
                     run.Gates.BoonFetchKey = 0;
                     std::vector<GateSpawn const*> spawns;
                     for (GateSpawn const& sp : built->second)
-                        if (!spent(sp))
+                        if (!spent(sp) && WalkKeepsHealer(fetcher, puller, sp.X, sp.Y))
                             spawns.push_back(&sp);
                     std::sort(spawns.begin(), spawns.end(), [fetcher](GateSpawn const* a, GateSpawn const* b)
                         { return fetcher->GetExactDist2dSq(a->X, a->Y) < fetcher->GetExactDist2dSq(b->X, b->Y); });
@@ -767,6 +787,13 @@ void BotBoonOrders::Plan(BotInstanceController& controller, InstanceMap* map)
                 board.SetState(*open, OrderState::Cancelled, Reason::WindowClosed, now);
                 open = nullptr;
             }
+        // So does the healer once the puller has gone on out of its reach.
+        if (open && !open->Boon.FiredMs && open->Boon.Fetch && !open->Boon.Passing)
+            if (Player* const user = ObjectAccessor::GetPlayer(map, open->Bot); user && !WalkKeepsHealer(user, puller, spawn.X, spawn.Y))
+            {
+                board.SetState(*open, OrderState::Cancelled, Reason::WindowClosed, now);
+                open = nullptr;
+            }
         // So does one that harmful effects take the health of, before a spawn out of the healer's reach.
         if (open && !open->Boon.FiredMs)
             if (Player* const user = ObjectAccessor::GetPlayer(map, open->Bot); user && open->Bot != run.Tank
@@ -802,7 +829,8 @@ void BotBoonOrders::Plan(BotInstanceController& controller, InstanceMap* map)
                     continue;
                 if (BotIds::IsRealPlayer(member) || BotCrossOrders::IsCrossing(member) || !controller.HasMember(member->GetGUID())
                     || (member->GetGUID() != run.Tank && !BotGateOrders::FitForErrand(member, spawn.X, spawn.Y))
-                    || ((atStand || fetch) && !StandUser(controller, run, member)) || (atStand && run.Chain.StandAtMs && !inFight(member))
+                    || ((atStand || fetch) && !StandUser(controller, run, boon, member, live))
+                    || (fetch && !passing && !WalkKeepsHealer(member, puller, spawn.X, spawn.Y)) || (atStand && run.Chain.StandAtMs && !inFight(member))
                     || (!atStand && ((!passing && BotPrepOrders::FightsForErrand(run, member)) || BotGateOrders::OnErrand(controller, run, member))))
                     continue;
                 bool const meets = BoonMeets(boon, member, live);
@@ -1025,12 +1053,11 @@ bool BotBoonOrders::Execute(BotInstanceController& controller, Player* bot, Run&
     if (covered)
         return finish(false);
 
-    // The cast begins after the walk and the form: a hit projected to land in it would break it. At the spawn a hit that comes
-    // soon is waited for, before a later one the user fights on.
-    if (bot->IsInCombat())
+    // The cast begins at the spawn, after the form: a hit projected to land in it would break it. One that comes soon is waited for, before a
+    // later one the user fights on. No hit keeps it from the walk there.
+    if (float const yd = std::hypot(spawn.X - bot->GetPositionX(), spawn.Y - bot->GetPositionY()); bot->IsInCombat() && yd <= std::max(BOON_FORM_YARDS, BOON_USE_YARDS))
     {
         using BotDungeonPrepRules::BoonCast;
-        float const yd = std::hypot(spawn.X - bot->GetPositionX(), spawn.Y - bot->GetPositionY());
         bool const meets = BoonMeets(boon, bot, live);
         uint32 const startMs = (yd > BOON_FORM_YARDS ? uint32(yd / std::max(1.0f, bot->GetSpeed(MOVE_RUN)) * 1000.0f) : 0) + (meets ? 0 : BOON_FORM_MS);
         int32 const hitMs = NextHitMs(bot);

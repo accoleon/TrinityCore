@@ -1,0 +1,126 @@
+log VqtQ1w4mBkYLD68A#29: second 0 is the start of the key's timer, fight second 8.7 (the fight's 1481.7 s less the clear time's 1518.0 s without 45 s for deaths)
+== The spread of the hits that are not critical, reference against ours
+source: reference VqtQ1w4mBkYLD68A#29 DamageDone/Friendlies, seconds 0-600
+source: ours set: damage_done without the critical flag, 14 parties, 0-600; pets apart
+source: up / down: Warding Incense 1271545 stands on the player at the hit
+source: after mitigation: the median share of a plain hit's unmitigated amount that lands (armor, the creature's own reductions), the log alone
+
+-- DeathKnight-Blood
+spell    ability                          side       hits  5% below  10% below  25% below  50% below  75% below  90% below  95% below  after mitigation
+0        Melee, down                      reference     2      8332       8332       8332       9091       9091       9091       9091              0.70
+0        Melee, down                      ours       2825      8503       9054       9716      10644      12009      14140      15141                 -
+0        Melee, up                        reference   269      9702       9999      10557      11466      13051      15932      17299              0.70
+0        Melee, up                        ours        229      7863       9475      10136      10774      12209      13913      14637                 -
+1286716  Rune of Void-Touched Orbs, down  reference     6      2745       2745       2745       2746       2746       2773       2773              1.03
+1286716  Rune of Void-Touched Orbs, down  ours        654      8235       8235       8236       8646       8646       8647       8647                 -
+1286716  Rune of Void-Touched Orbs, up    reference    56      2874       2874       2902       2989       3018       3019       3019              1.03
+1286716  Rune of Void-Touched Orbs, up    ours         54      8621       8621       8626       9052       9052       9057       9057                 -
+1287663  Rune of Lingering, down          reference    15       686        686        686        686        693        693        693              1.05
+1287663  Rune of Lingering, down          ours       4118       686        686        699        720        720        720        720                 -
+1287663  Rune of Lingering, up            reference   443       718        719        726        748        754        755        755              1.05
+1287663  Rune of Lingering, up            ours        360       718        719        748        753        753        754        754                 -
+1306624  Perfected Guillotine, down       reference     2     21696      21696      21696      21738      21738      21738      21738              0.70
+1306624  Perfected Guillotine, down       ours        631     21462      21695      23207      36826      52759      59766      61730                 -
+1306624  Perfected Guillotine, up         reference    50     22712      22775      25487      37623      55660      63994      65203              0.70
+1306624  Perfected Guillotine, up         ours         44     22711      22711      24717      37417      53964      58011      62657                 -
+1306635  Venomfang, down                  reference     7       728        728        729        729       2184       2185       2185              1.00
+1306635  Venomfang, down                  ours       5232       671        671        671        678        871       1357       1825                 -
+1306635  Venomfang, up                    reference   389       703        703        710        711       1407       1422       2132              1.00
+1306635  Venomfang, up                    ours        396       703        703        703        710       1406       1421       1806                 -
+1306639  Venomfang Burst, down            reference     4      1911       1911       1911       1911       1912       1912       1912              1.00
+1306639  Venomfang Burst, down            ours       7024      1761       1761       1761       1781       1781       2170       2287                 -
+1306639  Venomfang Burst, up              reference   570      1846       1846       1865       1865       1865       2255       2371              1.00
+1306639  Venomfang Burst, up              ours        406      1845       1845       1864       1864       1864       1864       1864                 -
+0        [pet] Melee, down                reference     1       639        639        639        639        639        639        639              0.70
+0        [pet] Melee, down                ours       4185       546        569        627        780       1050       2057       2323                 -
+0        [pet] Melee, up                  reference   264       573        605        719        917       1410       2649       2752              0.70
+0        [pet] Melee, up                  ours        357       569        578        630        793        985       2038       2123                 -
+
+-- Paladin-Holy
+spell    ability                       side       hits  5% below  10% below  25% below  50% below  75% below  90% below  95% below  after mitigation
+0        Melee, down                   reference     0         -          -          -          -          -          -          -              0.70
+0        Melee, down                   ours       1473      1476       1488       1509       1551       1661       1830       1975                 -
+0        Melee, up                     reference    58      1562       1568       1597       1632       1678       1746       1785              0.70
+0        Melee, up                     ours        156      1547       1557       1573       1612       1714       1785       1930                 -
+1286970  Rune of Unleashed Fire, down  reference     0         -          -          -          -          -          -          -              1.00
+1286970  Rune of Unleashed Fire, down  ours        458      5490       5490       5490       5490       5491       5491       5491                 -
+1286970  Rune of Unleashed Fire, up    reference    25      5695       5708       5717       5725       5735       5738       5740              1.00
+1286970  Rune of Unleashed Fire, up    ours         47      5692       5706       5715       5733       5736       5737       5740                 -
+1287663  Rune of Lingering, down       reference     0         -          -          -          -          -          -          -              1.00
+1287663  Rune of Lingering, down       ours       2938       343        343        343        343        343        343        343                 -
+1287663  Rune of Lingering, up         reference   153       355        357        357        357        358        359        359              1.00
+1287663  Rune of Lingering, up         ours        273       356        357        357        358        359        359        359                 -
+
+-- Rogue-Subtlety
+spell    ability                       side       hits  5% below  10% below  25% below  50% below  75% below  90% below  95% below  after mitigation
+0        Melee, down                   reference    10         0       1552       1555       3078       3254       3341       3341              0.91
+0        Melee, down                   ours       6499      1429       1486       1582       2851       3209       4153       4987                 -
+0        Melee, up                     reference   681         0          0          0       1820       3384       3996       5013              0.91
+0        Melee, up                     ours        613      1535       1574       1679       3065       3355       4182       4954                 -
+1286970  Rune of Unleashed Fire, down  reference     0         -          -          -          -          -          -          -              1.00
+1286970  Rune of Unleashed Fire, down  ours       1117      5490       5490       5490       5490       5490       5491       5491                 -
+1286970  Rune of Unleashed Fire, up    reference    59      5727       5736       5752       5757       5760       5761       5763              1.00
+1286970  Rune of Unleashed Fire, up    ours         99      5737       5740       5754       5759       5760       5762       5762                 -
+1287663  Rune of Lingering, down       reference     0         -          -          -          -          -          -          -              1.00
+1287663  Rune of Lingering, down       ours       6424       343        343        343        343        343        343        343                 -
+1287663  Rune of Lingering, up         reference   365       358        359        359        360        360        360        360              1.00
+1287663  Rune of Lingering, up         ours        542       359        359        360        360        360        360        360                 -
+1310209  Void Eruption, down           reference     0         -          -          -          -          -          -          -              1.00
+1310209  Void Eruption, down           ours       2111      3615       3768       4081       4495       5271       5368       5680                 -
+1310209  Void Eruption, up             reference   144      3579       3579       4425       5458       5584       5796       6031              1.00
+1310209  Void Eruption, up             ours        125      3793       3832       4382       4702       5518       5587       5587                 -
+
+-- Shaman-Elemental
+spell    ability                       side       hits  5% below  10% below  25% below  50% below  75% below  90% below  95% below  after mitigation
+0        Melee, down                   reference     0         -          -          -          -          -          -          -              0.70
+0        Melee, down                   ours        110       200        202        210        221        231        237        238                 -
+0        Melee, up                     reference     1       249        249        249        249        249        249        249              0.70
+0        Melee, up                     ours         10       214        214        219        233        235        248        248                 -
+1286970  Rune of Unleashed Fire, down  reference     0         -          -          -          -          -          -          -              1.00
+1286970  Rune of Unleashed Fire, down  ours       1051      5490       5490       5490       5490       5490       5490       5490                 -
+1286970  Rune of Unleashed Fire, up    reference    74      5735       5738       5754       5754       5757       5760       5761              1.00
+1286970  Rune of Unleashed Fire, up    ours         85      5734       5749       5753       5756       5757       5760       5760                 -
+1287663  Rune of Lingering, down       reference     0         -          -          -          -          -          -          -              1.00
+1287663  Rune of Lingering, down       ours       6130       343        343        343        343        343        343        343                 -
+1287663  Rune of Lingering, up         reference   440       358        359        359        360        360        360        360              1.00
+1287663  Rune of Lingering, up         ours        469       359        360        360        360        360        360        360                 -
+1310209  Void Eruption, down           reference     0         -          -          -          -          -          -          -              1.00
+1310209  Void Eruption, down           ours       2144      3648       3884       4072       4594       5331       5388       5397                 -
+1310209  Void Eruption, up             reference   138      3623       3624       4550       5255       5641       5992       6049              1.00
+1310209  Void Eruption, up             ours        125      3873       3992       4330       5577       5646       5997       5997                 -
+0        [pet] Melee, down             reference     0         -          -          -          -          -          -          -              0.70
+0        [pet] Melee, down             ours         41       483        487        502        512        531        551        558                 -
+0        [pet] Melee, up               reference     4       515        515        516        534        539        539        539              0.70
+0        [pet] Melee, up               ours          0         -          -          -          -          -          -          -                 -
+
+-- Warrior-Arms
+spell    ability                       side       hits  5% below  10% below  25% below  50% below  75% below  90% below  95% below  after mitigation
+0        Melee, down                   reference     0         -          -          -          -          -          -          -              0.72
+0        Melee, down                   ours       1694     12714      13240      14362      16669      20610      23581      25515                 -
+0        Melee, up                     reference   119     14697      14957      16341      17876      21324      24601      27907              0.72
+0        Melee, up                     ours        150     14072      14418      15601      18088      21779      24271      28405                 -
+1286970  Rune of Unleashed Fire, down  reference     0         -          -          -          -          -          -          -              1.00
+1286970  Rune of Unleashed Fire, down  ours       1058      4941       4941       4941       5490       5490       5491       5491                 -
+1286970  Rune of Unleashed Fire, up    reference    84      5697       5710       5753       5758       5761       5764       5764              1.00
+1286970  Rune of Unleashed Fire, up    ours         87      5166       5166       5184       5722       5757       5761       5761                 -
+1287663  Rune of Lingering, down       reference     0         -          -          -          -          -          -          -              1.00
+1287663  Rune of Lingering, down       ours       6211       343        343        343        343        343        343        343                 -
+1287663  Rune of Lingering, up         reference   552       356        357        359        360        360        360        361              1.00
+1287663  Rune of Lingering, up         ours        491       356        359        360        360        360        360        360                 -
+1306624  Perfected Guillotine, down    reference     0         -          -          -          -          -          -          -              0.71
+1306624  Perfected Guillotine, down    ours        435     31600      33716      39542      59651      86134      98406     106442                 -
+1306624  Perfected Guillotine, up      reference    38     37398      37881      41299      77782     101344     107447     110172              0.71
+1306624  Perfected Guillotine, up      ours         29     32991      33585      43758      67719      96111     105351     105863                 -
+1306635  Venomfang, down               reference     0         -          -          -          -          -          -          -              1.00
+1306635  Venomfang, down               ours       3610       907        916        992       1032       1364       2064       2750                 -
+1306635  Venomfang, up                 reference   291       976       1060       1070       1084       1473       2620       3461              1.00
+1306635  Venomfang, up                 ours        291       843        962       1037       1082       1948       2165       2944                 -
+1306639  Venomfang Burst, down         reference     0         -          -          -          -          -          -          -              1.00
+1306639  Venomfang Burst, down         ours       4558      2407       2414       2647       2682       2880       3394       3582                 -
+1306639  Venomfang Burst, up           reference   399      2781       2781       2809       2844       3028       3634       3635              1.00
+1306639  Venomfang Burst, up           ours        178      2533       2620       2806       2842       2842       2842       3252                 -
+1310209  Void Eruption, down           reference     0         -          -          -          -          -          -          -              1.00
+1310209  Void Eruption, down           ours       2343      3641       3748       4066       4778       5254       5309       5574                 -
+1310209  Void Eruption, up             reference   193      4118       4273       4653       5447       5571       5725       5849              1.00
+1310209  Void Eruption, up             ours        117      3498       4312       4367       4947       5512       5567       5702                 -
+

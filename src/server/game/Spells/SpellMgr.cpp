@@ -3994,13 +3994,22 @@ void SpellMgr::LoadSpellInfoCorrections()
         spellInfo->AttributesEx3 |= SPELL_ATTR3_IGNORE_CASTER_MODIFIERS;
     });
 
-    // Omnium Folio healing runes (Rune of Unleashed Fire, Rune of Lingering, Rune of Self-Mending): the client data still carries
-    // three times the healing base value retail heals for, as it does for the damage value 1286970 the hotfix data lowers.
-    ApplySpellFix({ 1263002, 1287665, 1287908 }, [](SpellInfo* spellInfo)
+    // Omnium Folio healing runes (Rune of Unleashed Fire, Rune of Void-Touched Orbs, Rune of Lingering, Rune of Self-Mending): the client
+    // data still carries three times the healing base value retail heals for, as it does for the damage value 1286970 the hotfix data lowers.
+    ApplySpellFix({ 1263002, 1286721, 1287665, 1287908 }, [](SpellInfo* spellInfo)
     {
         ApplySpellEffectFix(spellInfo, EFFECT_1, [](SpellEffectInfo* spellEffectInfo)
         {
             spellEffectInfo->BasePoints = 2051;
+        });
+    });
+
+    // Rune of Void-Touched Orbs: an orb's damage has the base value of the other Core Rune's hit 1286970, which the hotfix data lowers for that spell alone.
+    ApplySpellFix({ 1286716 }, [](SpellInfo* spellInfo)
+    {
+        ApplySpellEffectFix(spellInfo, EFFECT_1, [](SpellEffectInfo* spellEffectInfo)
+        {
+            spellEffectInfo->BasePoints = 977;
         });
     });
 

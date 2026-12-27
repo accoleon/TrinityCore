@@ -1,0 +1,73 @@
+log VqtQ1w4mBkYLD68A#29: second 0 is the start of the key's timer, fight second 8.7 (the fight's 1481.7 s less the clear time's 1518.0 s without 45 s for deaths)
+== The spread of the hits that are not critical, reference against ours
+source: reference VqtQ1w4mBkYLD68A#29 DamageDone/Friendlies, seconds 0-300
+source: ours set: damage_done without the critical flag, 14 parties, 0-300; pets apart
+source: after mitigation: the median share of a plain hit's unmitigated amount that lands (armor, the creature's own reductions), the log alone
+
+-- DeathKnight-Blood
+spell    ability                    side       hits  5% below  10% below  25% below  50% below  75% below  90% below  95% below  after mitigation
+0        Melee                      reference   146      9735      10148      10586      11593      13950      16191      18004              0.70
+0        Melee                      ours       1630      8583       9172       9879      10840      12552      14631      15816                 -
+1286716  Rune of Void-Touched Orbs  reference    32      2745       2746       2874       2904       3018       3018       3019              1.01
+1286716  Rune of Void-Touched Orbs  ours        383      8235       8235       8235       8318       8646       8647       8647                 -
+1287663  Rune of Lingering          reference   227       693        718        724        740        754        755        755              1.03
+1287663  Rune of Lingering          ours       2142       686        686        692        713        720        720        720                 -
+1306624  Perfected Guillotine       reference    33     21738      22518      25487      34731      53843      60288      65309              0.70
+1306624  Perfected Guillotine       ours        401     21457      21634      22083      32375      51136      59878      61779                 -
+1306635  Venomfang                  reference   224       703        703        704        711       1407       1421       1619              1.00
+1306635  Venomfang                  ours       3169       671        671        671        678        827       1357       1654                 -
+1306639  Venomfang Burst            reference   347      1846       1846       1846       1865       1995       2255       2371              1.00
+1306639  Venomfang Burst            ours       5296      1761       1761       1761       1781       1911       2269       2287                 -
+0        [pet] Melee                reference   159       573        605        696        917       1410       2627       2665              0.70
+0        [pet] Melee                ours       2323       557        583        643        812       1129       2269       2515                 -
+
+-- Paladin-Holy
+spell    ability                 side       hits  5% below  10% below  25% below  50% below  75% below  90% below  95% below  after mitigation
+0        Melee                   reference    27      1549       1564       1576       1620       1689       1785       1794              0.70
+0        Melee                   ours        712      1474       1487       1514       1557       1678       1900       1985                 -
+1286970  Rune of Unleashed Fire  reference    16      5679       5695       5717       5723       5737       5740       5741              1.00
+1286970  Rune of Unleashed Fire  ours        248      5490       5490       5490       5490       5491       5491       5491                 -
+1287663  Rune of Lingering       reference    95       355        356        357        357        358        359        359              1.00
+1287663  Rune of Lingering       ours       1563       343        343        343        343        343        343        343                 -
+
+-- Rogue-Subtlety
+spell    ability                 side       hits  5% below  10% below  25% below  50% below  75% below  90% below  95% below  after mitigation
+0        Melee                   reference   321         0          0          0       2033       3339       4294       4807              0.91
+0        Melee                   ours       3192      1395       1463       1585       2770       3215       4367       5048                 -
+1286970  Rune of Unleashed Fire  reference    28      5738       5752       5757       5759       5760       5761       5761              1.00
+1286970  Rune of Unleashed Fire  ours        540      5490       5490       5490       5490       5490       5490       5491                 -
+1287663  Rune of Lingering       reference   172       359        359        360        360        360        360        361              1.00
+1287663  Rune of Lingering       ours       3403       343        343        343        343        343        343        343                 -
+1310209  Void Eruption           reference    76      3579       3579       4220       5516       5583       5680       6089              1.00
+1310209  Void Eruption           ours       1586      3476       3849       4057       4485       5271       5329       5518                 -
+
+-- Shaman-Elemental
+spell    ability                 side       hits  5% below  10% below  25% below  50% below  75% below  90% below  95% below  after mitigation
+0        Melee                   reference     0         -          -          -          -          -          -          -                 -
+0        Melee                   ours         39       202        209        214        226        231        237        238                 -
+1286970  Rune of Unleashed Fire  reference    39      5735       5735       5748       5754       5757       5758       5761              1.00
+1286970  Rune of Unleashed Fire  ours        520      5490       5490       5490       5490       5490       5490       5490                 -
+1287663  Rune of Lingering       reference   227       358        358        359        360        360        360        360              1.00
+1287663  Rune of Lingering       ours       3196       343        343        343        343        343        343        343                 -
+1310209  Void Eruption           reference    85      3623       3623       4425       5255       5641       5992       6049              1.00
+1310209  Void Eruption           ours       1593      3648       3893       4029       4546       5331       5388       5520                 -
+0        [pet] Melee             reference     4       515        515        516        534        539        539        539              0.70
+0        [pet] Melee             ours         19       478        483        492        505        529        558        558                 -
+
+-- Warrior-Arms
+spell    ability                 side       hits  5% below  10% below  25% below  50% below  75% below  90% below  95% below  after mitigation
+0        Melee                   reference    58     14663      15082      16382      17883      22326      25095      29642              0.73
+0        Melee                   ours        839     12704      13225      14332      16152      20674      23309      24952                 -
+1286970  Rune of Unleashed Fire  reference    46      5687       5697       5745       5761       5761       5764       5764              1.00
+1286970  Rune of Unleashed Fire  ours        535      4941       4941       4942       5490       5490       5491       5491                 -
+1287663  Rune of Lingering       reference   283       355        356        359        360        360        360        360              1.00
+1287663  Rune of Lingering       ours       3352       343        343        343        343        343        343        343                 -
+1306624  Perfected Guillotine    reference    21     38155      38671      41265      66912      97891     107447     109148              0.72
+1306624  Perfected Guillotine    ours        267     31375      32441      37858      52931      86105     103685     115464                 -
+1306635  Venomfang               reference   155       975       1059       1070       1084       1385       2140       2220              1.00
+1306635  Venomfang               ours       2094       907        916       1001       1032       1266       2043       2226                 -
+1306639  Venomfang Burst         reference   245      2750       2781       2809       2844       3629       3635       3635              1.00
+1306639  Venomfang Burst         ours       3352      2407       2414       2647       2710       2915       3520       3700                 -
+1310209  Void Eruption           reference   112      4313       4315       4653       5501       5572       5725       5849              1.00
+1310209  Void Eruption           ours       1749      3703       3770       4145       4869       5254       5309       5567                 -
+
