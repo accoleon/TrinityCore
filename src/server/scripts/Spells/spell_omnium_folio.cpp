@@ -30,6 +30,7 @@
  *   stat runes        = statsvalue * buff effect 1             (170; 250 for Lynxlike Reflexes), 50 percent more with Empowerment
  *   Critical Mass     = basePoints * 1325140 / 1325431 / 1325540 effect 1 per blast, three of them, split among the units struck
  * The caster's versatility from auras (Mark of the Wild, a party boon) raises damage and healing, versatility rating does not.
+ * The client data and logs of its version agree; logs of the versions before Critical Mass show a third of every basePoints amount.
  * 1288183's effects scale by RandPropPoints (scaling classes -9, -8, -7, -1) at the Folio item level.
  */
 
@@ -118,14 +119,6 @@ double FolioValue(Unit const* unit, SpellEffIndex effIndex)
 double SpellPoints(uint32 spellId, SpellEffIndex effIndex)
 {
     return sSpellMgr->AssertSpellInfo(spellId, DIFFICULTY_NONE)->GetEffect(effIndex).CalcValue();
-}
-
-// A Holy paladin's heals use up activations of the Core Rune and nothing comes of them: no logged heal of the specialization sends a rune, a stat
-// buff or Lingering, where a Restoration shaman's do.
-bool IsLostActivation(Unit const* caster, bool heal)
-{
-    Player const* player = caster->ToPlayer();
-    return heal && player && player->GetPrimarySpecialization() == ChrSpecialization::PaladinHoly;
 }
 
 bool HasCoreRune(Unit const* unit)
@@ -377,8 +370,6 @@ class spell_omnium_folio_unleashed_fire : public AuraScript
     {
         PreventDefaultAction();
         Unit* caster = GetTarget();
-        if (IsLostActivation(caster, eventInfo.GetHealInfo() != nullptr))
-            return;
         // A healing spell heals the most injured ally; any other spell sends the fire at the enemy it acts on.
         if (eventInfo.GetHealInfo())
         {
@@ -614,10 +605,14 @@ class spell_omnium_folio_void_tainted_shell : public AuraScript
 // after the shield is spent, so the shield's remaining amount is kept here and the aura is not removed when it is.
 class spell_omnium_folio_void_tainted_shell_buff : public AuraScript
 {
-    void CalcAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& canBeRecalculated)
+    // The shield is the described amount with the versatility of auras: versatility rating and the wearer's mastery
+    // (a Restoration shaman's Deep Healing) do not raise it.
+    void CalcAmount(AuraEffect const* aurEff, SpellEffectValue& amount, bool& canBeRecalculated)
     {
         canBeRecalculated = false;
-        _remaining = uint32(std::max<SpellEffectValue>(amount, 0));
+        Unit const* const wearer = GetUnitOwner();
+        double const shield = double(aurEff->GetBaseAmount()) * AuraVersatilityFactor(wearer, CR_VERSATILITY_HEALING_DONE);
+        _remaining = uint32(std::max(wearer->SpellAbsorbBonusTaken(GetCaster(), GetSpellInfo(), int32(std::lround(shield))), 0));
         amount = -1;
     }
 

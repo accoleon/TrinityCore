@@ -33,6 +33,7 @@
 #include "BotPrepOrders.h"
 #include "BotPullApproachOrders.h"
 #include "BotRotationMgr.h"
+#include "BotShelterOrders.h"
 #include "BotWayRules.h"
 #include "ChallengeModeRun.h"
 #include "CharacterDatabase.h"
@@ -2085,6 +2086,12 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
             if (base.count(order[i]))
                 head = i;
         }
+        // The packs before the creature whose death ends the zone's hazard, when the gather holds it.
+        ObjectGuid const ender = BotShelterOrders::EnderOf(map);
+        std::size_t beforeEnder = 0;
+        for (std::size_t i = 0; i < order.size() && !ender.IsEmpty(); ++i)
+            if (std::ranges::any_of(byPull[order[i]], [&](Creature const* creature) { return creature->GetGUID() == ender; }))
+                beforeEnder = i;
         auto const part = [&](std::size_t from, std::size_t to) -> BotGatherSpare::Part
         {
             std::vector<Target> targets;
@@ -2106,7 +2113,8 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
             // The haste and the major cooldowns go to the first part.
             FightProj const proj = ProjectFight(drawn, tank, members, std::move(targets), d1, lust && !from, false, 0.0, from ? BotGatherProjection::SIM_HORIZON_SEC : 0.0);
             double const walkSec = from ? WalkSec(byPull[order[from - 1]].front()->GetExactDist2d(byPull[order[from]].front()), tagYd, GATHER_YD_PER_SEC) : 0.0;
-            return { BotGatherSpare::Expected(DeathsOf(proj.Killed ? std::min(proj.Chance, 0.99) : 0.99), false), walkSec + (proj.Killed ? proj.KillSec : BotGatherProjection::SIM_HORIZON_SEC),
+            return { BotGatherSpare::Expected(DeathsOf(proj.Killed ? std::min(proj.Chance, 0.99) : 0.99), false), walkSec + (proj.Killed ? proj.KillSec : BotGatherProjection::SIM_HORIZON_SEC)
+                    + (to <= beforeEnder ? BotGatherSpare::HAZARD_DRAW_SEC : 0.0),
                 BotGatherSpare::Expected(std::min(proj.TankDeaths, DeathsOf(0.99)), false) };
         };
         bool parted = false;

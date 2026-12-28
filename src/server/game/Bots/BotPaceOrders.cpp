@@ -436,9 +436,17 @@ namespace
         rider.SavesSec = BotPaceRules::RideSavesSec(yd, BotPaceOrders::FootSpeed(member), RideSpeed(), SummonSec(member));
         rider.X = member->GetPositionX();
         rider.Y = member->GetPositionY();
-        // The form is taken on the run.
+        // The form is taken on the run. No other form casts Travel Form: the client leaves it first.
         if (TakesTravelForm(member))
         {
+            SpellInfo const* const info = sSpellMgr->AssertSpellInfo(SPELL_TRAVEL_FORM, DIFFICULTY_NONE);
+            if (member->GetSpellHistory()->HasGlobalCooldown(info))
+            {
+                CloseRide(run, member, rider, "global_cooldown", now, true);
+                return;
+            }
+            if (info->CheckShapeshift(member->GetShapeshiftForm()) != SPELL_CAST_OK)
+                member->RemoveAurasByType(SPELL_AURA_MOD_SHAPESHIFT);
             SpellCastResult const result = member->CastSpell(member, SPELL_TRAVEL_FORM);
             if (!InTravelForm(member))
             {

@@ -59,6 +59,9 @@ namespace BotGatherSpare
     constexpr double LEAST_SHARE_AVOIDED = 0.25;
     // Between two fights, beside the walk: the party gathers and recovers.
     constexpr double BETWEEN_SEC = 4.0;
+    // What a draw takes longer without the creature whose death ends the zone's hazard: the tank waits a hazard out in a shelter on the way,
+    // where the draw that brings the creature runs on through it.
+    constexpr double HAZARD_DRAW_SEC = 16.0;
 
     /// The second at which the log of \a way had \a forces and \a bosses.
     inline double LogSec(Way const& way, uint32 forces, uint32 bosses)
