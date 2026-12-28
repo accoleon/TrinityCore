@@ -21,8 +21,9 @@ INSERT INTO `bot_condition` (`owner`,`cond_id`,`alt`,`kind`,`arg1`,`arg2`,`arg3`
 ('travel',3000047186,0,'quest_completed',47186,NULL,NULL,NULL,0,NULL);
 
 -- The portals between Silvermoon City, The Den in Harandar and Howling Ridge in Voidstorm, and the Mysterious Rootway's way back:
--- src_line names the WaypointEdge.db2 row. The portals between Astalor's Sanctum in Silvermoon City and Tokka's Landing.
-DELETE FROM `bot_travel_edge` WHERE `id` BETWEEN 9000001 AND 9000010;
+-- src_line names the WaypointEdge.db2 row. The portals between Astalor's Sanctum in Silvermoon City and Tokka's Landing. The Horde's
+-- portal beside the zeppelin in Orgrimmar to the Dragonscale Basecamp landing.
+DELETE FROM `bot_travel_edge` WHERE `id` BETWEEN 9000001 AND 9000011;
 INSERT INTO `bot_travel_edge` (`id`,`kind`,`src_map`,`src_x`,`src_y`,`src_z`,`dst_map`,`dst_x`,`dst_y`,`dst_z`,`two_way`,`faction`,`gate_id`,`db_ref_type`,`db_ref_id`,`spell_id`,`title`,`src_line`,`content_key`,`src_uimap`,`src_floor`,`dst_uimap`,`dst_floor`) VALUES
 (9000001,2,0,8500.54,-4372.4,-6.72635,2694,-266.76,-444.85,934.087,0,0,148339,1,241792,1227931,'Rootway to Harandar','WaypointEdge.db2:366','d15664daba075e70',2393,0,2413,0),
 (9000002,2,2694,-274.071,-462.616,934.153,0,8485.77,-4361.68,-7.4,0,0,148339,1,244380,1260226,'Eversong Rootway','WaypointEdge.db2:368','d168b80f7ebb950f',2413,0,2393,0),
@@ -33,7 +34,8 @@ INSERT INTO `bot_travel_edge` (`id`,`kind`,`src_map`,`src_x`,`src_y`,`src_z`,`ds
 (9000007,2,2694,-241.535,-2167.84,1175.05,0,7221.25,-4115.19,102.95,0,0,137505,1,241900,1234985,'Eversong Rootway','WaypointEdge.db2:384','997c9981d5da1042',2413,0,2395,0),
 (9000008,1,0,8536.5,-4325.63,21.7092,2771,1551.44,1325.19,34.1754,0,0,152700,2,504395,1214506,'Portal to Voidstorm','WaypointEdge.db2:367','5c2fa3a19a89df3c',2393,0,2405,0),
 (9000009,2,0,8510.67,-4931.33,26.53,0,5945,-12071.5,139.2,0,0,96466,1,265506,1295001,'Portal to the Coiled Isle','npc_spellclick_spells:265506','c01ed15e00265506',2393,0,2512,0),
-(9000010,2,0,5949.76,-12069.94,139.53,0,8514.5,-4929.5,26.6,0,0,NULL,1,265505,1294999,'Portal to Astalor''s Sanctum','npc_spellclick_spells:265505','c01ed15e00265505',2512,0,2393,0);
+(9000010,2,0,5949.76,-12069.94,139.53,0,8514.5,-4929.5,26.6,0,0,NULL,1,265505,1294999,'Portal to Astalor''s Sanctum','npc_spellclick_spells:265505','c01ed15e00265505',2512,0,2393,0),
+(9000011,1,1,1363.12,-4911.34,61.75,2444,3902.6,-1780.6,3.82,0,2,NULL,2,99876241,464117,'Portal to the Dragon Isles','gameobject:99876241',LEFT(MD5('edge 99876241'), 16),85,0,2022,0);
 
 -- Walk links between two UiMaps that BotRouter may plan a leg across: Silvermoon City and Eversong Woods; Voidstorm and Slayer's Rise,
 -- a part of it with a UiMap of its own; the Isle of Quel'Danas and the two beside it; Eversong Woods and Zul'Aman.

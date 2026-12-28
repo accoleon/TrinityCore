@@ -1,0 +1,58 @@
+# The quests the first wave left open or credited by the controller, each with a new bot beside its giver.
+
+defaults
+  level 40
+  gear provision dps normal
+  goal questing
+
+# rings, race, rostrum, ride (Zygor rows); the mount item 194034 is the reward of 68795
+bot Mrinzyg human female hunter marksmanship
+  quests rewarded 68795
+  bags
+    0.0=,id=6948
+    0.1=,id=194034
+  at 2444 1814 54 313.2
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 240
+
+# 68797, 68799
+bot Mrosrxp orc male warrior arms
+  quests rewarded 65118 65120 65133 77345 68796 68798
+  at 2444 2448 -1342 363.4
+  route "RestedXP Midnight\br) The Waking Shores Midnight (H) 2" step 133
+
+# 65794
+bot Mcarrxp orc male warrior arms
+  at 2444 1489 -317 330.4
+  route "RestedXP Midnight\br) The Waking Shores Midnight (H) 2" step 338
+
+# 65794
+bot Mcarzyg human male paladin retribution
+  at 2444 1489 -317 330.4
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 522
+
+# 66734
+bot Mbeezyg human male paladin retribution
+  at 2444 1998 248 95.7
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 408
+
+# 70239
+bot Mduozyg orc male warrior arms
+  at 2444 1767 -25 128.3
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 405
+
+# 65939
+bot Mcitzyg human male paladin retribution
+  at 2444 2118 1943 121
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 463
+
+# 65793
+bot Mwagrxp orc male warrior arms
+  quests rewarded 66780
+  at 2444 2403 2722 390.7
+  route "RestedXP Midnight\br) The Waking Shores Midnight (H) 2" step 320
+
+# 65793
+bot Mwagzyg human male paladin retribution
+  quests rewarded 66780
+  at 2444 2403 2722 390.7
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 511

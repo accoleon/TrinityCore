@@ -973,6 +973,12 @@ private:
         uint64 SequenceTriggerSpawn = 0;
         uint32 SequenceTriggerWaitMs = 0;
         bool SequenceTriggerGaveUp = false;
+        // The ring course of a quest (FlyCreditCourse): the quest, the flights launched for it, the tries to mount, and
+        // whether one is in the air.
+        uint32 CourseQuest = 0;
+        uint8 CourseFlights = 0;
+        uint8 CourseMountTries = 0;
+        bool CourseInAir = false;
         // A row whose quest starts by entering its area (EnterTaskQuestArea): the step it acts for and when the bot stood
         // at the row's point without the quest (0 = not yet).
         uint32 TaskAreaStep = UINT32_MAX;
@@ -2689,6 +2695,11 @@ private:
     /// while it walks or waits there; false once the objective ahead is credited, with no such trigger, or after
     /// SEQUENCE_TRIGGER_WAIT_MS at the centre uncredited (a phase or condition the trigger checks).
     bool EnterSequenceAreaTrigger(Player* bot, State& state, BotGuideStep const& step);
+    /// A quest whose open kill credits are given by areatriggers hanging in the air (the rings of a skyriding lesson)
+    /// is flown: on its flying mount the bot flies one smooth line through the uncredited rings, in SpawnId order, and
+    /// ends in the quest's trigger on the ground when it has one. True while it mounts or flies; false for a quest without
+    /// such a course, for a bot whose mount does not fly here, and after COURSE_FLIGHTS flights that left it uncredited.
+    bool FlyCreditCourse(Player* bot, State& state, BotGuideStep const& step);
     /// Records the areatrigger spawn a kill step walks into ahead of its objective (once per step and spawn, with a
     /// Guide.interact.use kind sequence_areatrigger event); a null spawn only resets the record for a new step.
     void NoteSequenceTriggerWalk(Player* bot, State& state, BotGuideStep const& step, AreaTriggerSpawn const* spawn);

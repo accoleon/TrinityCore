@@ -2090,6 +2090,11 @@ bool BotQuestMgr::TickStepTravel(QuestTick& tick)
     // action button is given: the walk to the point crosses what the disguise hides the bot from.
     if (step.QuestId && CastOverrideSpellForAura(bot, state, step))
         return true;
+    if (FlyCreditCourse(bot, state, step))
+    {
+        state.RestExit = "ring course";
+        return true;
+    }
     StartStepTravel(bot, state, step);
 
     if (BotTravelMgr::WaitsOutCast(bot))
@@ -2278,6 +2283,30 @@ bool BotQuestMgr::TickNarrowTarget(QuestTick& tick)
         if (nearest)
             narrowedStep.NpcId = nearest->GetEntry();
         tick.ActStep = &narrowedStep;
+    }
+    // A talk row whose NPC the world never spawns is its stand-in's: the nearest gossip creature of the same name at the
+    // row's point (one character has a creature entry per quest phase, and the guides record different ones).
+    else if (step.Action == BotGuideAction::Talk && step.NpcId && step.QuestId && step.HasCoordinate() && !CreatureEntryIsSpawned(step.NpcId))
+    {
+        constexpr float STAND_IN_YD = 15.0f;
+        CreatureTemplate const* named = sObjectMgr->GetCreatureTemplate(step.NpcId);
+        Creature* standIn = nullptr;
+        if (named && !named->Name.empty())
+        {
+            std::list<Creature*> near;
+            bot->GetCreatureListWithOptionsInGrid(near, BOT_CREATURE_SEARCH_RANGE, { .IsAlive = FindCreatureAliveState::Alive });
+            for (Creature* c : near)
+                if (c->IsGossip() && c->GetCreatureTemplate()->Name == named->Name && bot->InSamePhase(c)
+                    && c->GetExactDist2d(step.WorldX, step.WorldY) <= STAND_IN_YD
+                    && (!standIn || bot->GetDistance(c) < bot->GetDistance(standIn)))
+                    standIn = c;
+        }
+        if (standIn)
+        {
+            BotGuideStep& narrowedStep = tick.NarrowedStep.emplace(step);
+            narrowedStep.NpcId = standIn->GetEntry();
+            tick.ActStep = &narrowedStep;
+        }
     }
     return false;
 }

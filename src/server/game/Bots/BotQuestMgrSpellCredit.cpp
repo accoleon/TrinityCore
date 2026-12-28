@@ -540,7 +540,7 @@ namespace
 {
     /// Whether \a spellInfo credits creature \a creditEntry (KILL_CREDIT / KILL_CREDIT2 on that entry), directly
     /// or through the spells it forces or triggers on its caster (FORCE_CAST, FORCE_CAST_2, FORCE_CAST_WITH_VALUE,
-    /// TRIGGER_SPELL, TRIGGER_SPELL_WITH_VALUE), up to three links deep.
+    /// TRIGGER_SPELL, TRIGGER_SPELL_WITH_VALUE), up to three links deep, or by the SmartAI of an event it sends.
     bool SpellChainCreditsCreature(SpellInfo const* spellInfo, uint32 creditEntry, Difficulty difficulty, uint32 depth = 0)
     {
         if (!spellInfo || depth > 3)
@@ -553,6 +553,12 @@ namespace
                 case SPELL_EFFECT_KILL_CREDIT2:
                     if (effect.MiscValue > 0 && uint32(effect.MiscValue) == creditEntry)
                         return true;
+                    break;
+                case SPELL_EFFECT_SEND_EVENT:
+                    if (effect.MiscValue > 0)
+                        for (SmartScriptHolder const& holder : sSmartScriptMgr->GetScript(effect.MiscValue, SMART_SCRIPT_TYPE_EVENT))
+                            if (holder.GetActionType() == SMART_ACTION_CALL_KILLEDMONSTER && holder.action.killedMonster.creature == creditEntry)
+                                return true;
                     break;
                 case SPELL_EFFECT_FORCE_CAST:
                 case SPELL_EFFECT_FORCE_CAST_2:

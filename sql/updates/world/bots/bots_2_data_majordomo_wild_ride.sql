@@ -21,11 +21,12 @@
 -- Path 9142700: TaxiPath 8876's nodes, flown as one exact spline at 35 yd/s.
 -- Alexstrasza the Life-Binder 187290 at the Ruby Lifeshrine: gossip + questgiver.
 
-DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=15 AND `SourceEntry`=0 AND `SourceGroup` IN (91427, 91428);
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=15 AND `SourceEntry` IN (0, 1) AND `SourceGroup` IN (91427, 91428);
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `ConditionStringValue1`, `Comment`) VALUES
 (15, 91427, 0, 0, 0, 47, 0, 66114, 8, 0, '', 'Majordomo Selistra ride gossip: quest 66114 incomplete'),
 (15, 91427, 0, 0, 0, 48, 0, 427086, 0, 0, '', 'Majordomo Selistra ride gossip: ride credit 191761 not given'),
-(15, 91428, 0, 0, 0, 47, 0, 66114, 8, 0, '', 'Alexstrasza egg gossip: quest 66114 incomplete');
+(15, 91428, 0, 0, 0, 47, 0, 66114, 8, 0, '', 'Alexstrasza egg gossip: quest 66114 incomplete'),
+(15, 91428, 1, 0, 0, 47, 0, 65794, 8, 0, '', 'Alexstrasza Ruby Oathstone gossip: quest 65794 incomplete');
 
 DELETE FROM `creature` WHERE `guid`=99466427;
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`) VALUES
@@ -55,7 +56,8 @@ INSERT INTO `gossip_menu` (`MenuID`, `TextID`) VALUES
 DELETE FROM `gossip_menu_option` WHERE `MenuID` IN (91427, 91428);
 INSERT INTO `gossip_menu_option` (`MenuID`, `GossipOptionID`, `OptionID`, `OptionText`) VALUES
 (91427, 54941, 0, 'Take me with you to see the queen, please.'),
-(91428, 107094, 0, '<Offer the rescued egg to Queen Alexstrasza.>');
+(91428, 107094, 0, '<Offer the rescued egg to Queen Alexstrasza.>'),
+(91428, 55380, 1, 'I am ready.');
 
 DELETE FROM `smart_scripts` WHERE `source_type`=0 AND `entryorguid` IN (186795, 187290, 190109);
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_param1`, `event_param2`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param5`, `target_type`, `target_param1`, `comment`) VALUES
@@ -63,6 +65,7 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (186795, 0, 1, 0, 61, 0, 0, 72, 0, 0, 0, 0, 7, 0, 'Linked - close gossip'),
 (187290, 0, 0, 1, 62, 91428, 0, 33, 197090, 0, 0, 0, 7, 0, 'On gossip option 107094 selected - credit 197090 to the invoker (66114)'),
 (187290, 0, 1, 0, 61, 0, 0, 72, 0, 0, 0, 0, 7, 0, 'Linked - close gossip'),
+(187290, 0, 2, 0, 62, 91428, 1, 85, 376023, 2, 0, 0, 7, 0, 'On gossip option 55380 selected - the invoker casts 376023, the Ruby Oathstone scene (65794)'),
 (190109, 0, 0, 1, 54, 0, 0, 64, 1, 0, 0, 0, 7, 0, 'On summoned - store the summoner as the rider'),
 (190109, 0, 1, 2, 61, 0, 0, 60, 1, 0, 0, 0, 1, 0, 'Linked - disable gravity'),
 (190109, 0, 2, 0, 61, 0, 0, 134, 376478, 2, 0, 0, 1, 0, 'Linked - the summoner casts Majordomo\'s Wild Ride 376478 on the vehicle'),

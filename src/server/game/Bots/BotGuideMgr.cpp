@@ -3212,6 +3212,32 @@ namespace
     }
 }
 
+std::vector<BotGuideMgr::QuestCreditTrigger> const& BotGuideMgr::GetQuestCreditTriggers(uint32 questId)
+{
+    static std::unordered_map<uint32, std::vector<QuestCreditTrigger>> const triggers = []
+    {
+        std::unordered_map<uint32, std::vector<QuestCreditTrigger>> built;
+        if (QueryResult result = BotPerf::Timed(BotPerf::Id::SyncOnceIndex, [&] { return WorldDatabase.Query(
+                "SELECT DISTINCT c.ConditionValue1, a.SpawnId, s.action_param1 FROM smart_scripts s"
+                " JOIN areatrigger_create_properties p ON p.AreaTriggerId = s.entryorguid"
+                "  AND p.IsAreatriggerCustom = IF(s.source_type = 12, 1, 0)"
+                " JOIN areatrigger a ON a.AreaTriggerCreatePropertiesId = p.Id AND a.IsCustom = p.IsCustom"
+                " JOIN conditions c ON c.SourceTypeOrReferenceId = 22 AND c.SourceGroup = s.id + 1"
+                "  AND c.SourceEntry = s.entryorguid AND c.SourceId = s.source_type"
+                "  AND c.ConditionTypeOrReference = 47 AND c.NegativeCondition = 0"
+                " WHERE s.action_type = 33 AND s.source_type IN (11, 12) ORDER BY a.SpawnId"); }))
+            do
+            {
+                Field* fields = result->Fetch();
+                built[fields[0].GetUInt32()].push_back({ .SpawnId = fields[1].GetUInt64(), .CreditEntry = fields[2].GetUInt32() });
+            } while (result->NextRow());
+        return built;
+    }();
+    static std::vector<QuestCreditTrigger> const none;
+    auto const itr = triggers.find(questId);
+    return itr != triggers.end() ? itr->second : none;
+}
+
 bool BotGuideMgr::EnterAreaTriggerCanAppear(uint32 entry)
 {
     static std::unordered_set<uint32> const spellMade = []
@@ -3236,8 +3262,11 @@ bool BotGuideMgr::EnterAreaTriggerCanAppear(uint32 entry)
 /// The credited objectives are a MONSTER objective the trigger's SmartAI kill-credits, and an AREA_TRIGGER_ENTER
 /// objective naming the trigger's entry (a flag objective: Amount 0, open while its stored flag is unset).
 /// A step whose own objective is not completable yet (Player::IsQuestObjectiveCompletable: an earlier sequenced
-/// objective is open) stands in the trigger of an open objective ahead of it; a kill step does so only then, since its
-/// kill credits nothing until the objective ahead of it is done.
+/// objective is open) stands in the trigger of an open objective ahead of it. A kill step does so only then, since its
+/// kill credits nothing until the objective ahead of it is done, or when its own objective's credit creature is never
+/// spawned nor credited by another creature's death, so the trigger is its credit.
+/// A trigger whose conditions name the quest (GetQuestCreditTriggers) belongs to it wherever the step's point is: the
+/// guide points a race's row at its start, its finish is elsewhere.
 bool BotGuideMgr::PreferCreditAreaTrigger(Player* bot, BotGuideStep const& step, float& x, float& y, float& z,
     AreaTriggerSpawn const** spawnOut) const
 {
@@ -3280,8 +3309,12 @@ AreaTriggerSpawn const* BotGuideMgr::FindCreditAreaTrigger(Player* bot, BotGuide
 
     QuestObjective const* own = step.ObjectiveIndex >= 1 ? GetGuideQuestObjective(quest, step.ObjectiveIndex) : nullptr;
     bool const ownBlocked = own && !bot->IsQuestObjectiveCompletable(slot, quest, *own);
-    if (step.Action == BotGuideAction::Kill && !ownBlocked)
+    if (step.Action == BotGuideAction::Kill && !ownBlocked
+        && (!own || own->Type != QUEST_OBJECTIVE_MONSTER || own->ObjectID <= 0 || !creditIndex.contains(uint32(own->ObjectID))
+            || BotQuestDetail::CreatureEntryIsSpawned(uint32(own->ObjectID))
+            || !BotQuestDetail::GetKillCreditCreatures(uint32(own->ObjectID)).empty()))
         return nullptr;
+    std::vector<QuestCreditTrigger> const& questTriggers = GetQuestCreditTriggers(step.QuestId);
     AreaTriggerSpawn const* best = nullptr;
     float bestYd = std::numeric_limits<float>::max();
     for (QuestObjective const& objective : quest->GetObjectives())
@@ -3318,7 +3351,8 @@ AreaTriggerSpawn const* BotGuideMgr::FindCreditAreaTrigger(Player* bot, BotGuide
             AreaTriggerCreateProperties const* props = sAreaTriggerDataStore->GetAreaTriggerCreateProperties(spawn->Id);
             float const reach = (props ? props->Shape.GetMaxSearchRadius() : 0.0f) + CREDIT_TRIGGER_SLACK_YD;
             float const yd = std::hypot(spawn->spawnPoint.GetPositionX() - step.WorldX, spawn->spawnPoint.GetPositionY() - step.WorldY);
-            if (yd <= reach && yd < bestYd)
+            bool const ofQuest = std::ranges::any_of(questTriggers, [spawnId](QuestCreditTrigger const& t) { return t.SpawnId == spawnId; });
+            if ((yd <= reach || ofQuest) && yd < bestYd)
             {
                 bestYd = yd;
                 best = spawn;
@@ -3484,6 +3518,7 @@ void BotGuideMgr::BuildSpawnIndexes()
     GetCreditAreaTriggerSpawns();
     GetEnterAreaTriggerSpawns();
     EnterAreaTriggerCanAppear(0);
+    GetQuestCreditTriggers(0);
 }
 
 /// A step naming creatures (talk, buy, accept, turnin, kill) stands on the floor its creature stands on. Of the spawns in the

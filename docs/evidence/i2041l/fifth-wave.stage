@@ -1,0 +1,18 @@
+# The Dracthyr visage quests with the Forbidden Reach intro behind them.
+
+defaults
+  level 40
+  gear provision dps normal
+  goal questing
+
+# 65101
+bot Pvisall alliance male dracthyr evoker devastation
+  quests rewarded 64864
+  at 0 -8307 334 155.5
+  route "RestedXP Midnight\bq) DF Alliance Intro Midnight (A) 2" step 6
+
+# 65613
+bot Pvishor horde male dracthyr evoker devastation
+  quests rewarded 64864
+  at 1 2046 -4270 95.6
+  route "RestedXP Midnight\bq) DF Horde Intro Midnight (H) 2" step 5

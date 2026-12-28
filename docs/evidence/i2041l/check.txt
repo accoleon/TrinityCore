@@ -1,0 +1,7 @@
+PASS  2  db  27 >= 14  SELECT COUNT(*) FROM updates WHERE name LIKE 'bots_2_data_wa
+PASS  3  db  3 == 3  SELECT COUNT(*) FROM creature_template WHERE entry IN (19362
+PASS  4  db  1 == 1  SELECT COUNT(*) FROM transports WHERE entry=375041
+PASS  5  db  1 == 1  SELECT COUNT(*) FROM areatrigger_template_actions WHERE Acti
+PASS  6  db  35 == 35  SELECT faction FROM creature_template WHERE entry=190543
+PASS  7  log  0 == 0  assertion failed|Segmentation
+check: 6 passed, 0 failed

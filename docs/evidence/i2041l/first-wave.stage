@@ -1,0 +1,96 @@
+# One bot per quest or chain, beside the giver, the quest not accepted, on the guide row that accepts it.
+
+defaults
+  level 40
+  gear provision dps normal
+  goal questing
+
+# rings, race, rostrum, ride (RestedXP rows)
+bot Lrinrxp orc male warrior arms
+  at 2444 1814 54 313.2
+  route "RestedXP Midnight\br) The Waking Shores Midnight (H) 2" step 113
+
+# rings, race, rostrum, ride (Zygor rows)
+bot Lrinzyg human female hunter marksmanship
+  at 2444 1814 54 313.2
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 240
+
+# 65443, 72256
+bot Lrecrxp tauren male hunter marksmanship
+  at 1 2046 -4270 95.6
+  route "RestedXP Midnight\bq) DF Horde Intro Midnight (H) 2" step 10
+
+# 65443, 72256
+bot Lreczyg orc female mage frost
+  at 1 2046 -4270 95.6
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 66
+
+# 66931
+bot Lcomrxp orc male warrior arms
+  at 2444 1489 -317 330.4
+  route "RestedXP Midnight\br) The Waking Shores Midnight (H) 2" step 180
+
+# 66931
+bot Lcomzyg human male paladin retribution
+  at 2444 1489 -317 330.4
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 289
+
+# 66780
+bot Lwrarxp orc male warrior arms
+  at 2444 2420 2713 390.7
+  route "RestedXP Midnight\br) The Waking Shores Midnight (H) 2" step 314
+
+# 66780
+bot Lwrazyg human male paladin retribution
+  at 2444 2420 2713 390.7
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 500
+
+# 66442
+bot Ltairxp orc male warrior arms
+  at 2444 2389 -658 28.3
+  route "RestedXP Midnight\br) The Waking Shores Midnight (H) 2" step 162
+
+# 66442
+bot Ltaizyg human male paladin retribution
+  at 2444 2389 -658 28.3
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 388
+
+# 65794
+bot Lcarrxp orc male warrior arms
+  at 2444 1489 -317 330.4
+  route "RestedXP Midnight\br) The Waking Shores Midnight (H) 2" step 338
+
+# 65794
+bot Lcarzyg human male paladin retribution
+  at 2444 1489 -317 330.4
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 522
+
+# 66734
+bot Lbeezyg human male paladin retribution
+  at 2444 1998 248 95.7
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 408
+
+# 70239
+bot Lduozyg orc male warrior arms
+  at 2444 1767 -25 128.3
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 405
+
+# 66827
+bot Lflozyg human male paladin retribution
+  at 2444 1835 -146 114.6
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 279
+
+# 65939
+bot Lcitzyg human male paladin retribution
+  at 2444 2118 1943 121
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 463
+
+# 66121, 66122
+bot Leggrxp orc male warrior arms
+  at 2444 1322 -87 137.6
+  route "RestedXP Midnight\br) The Waking Shores Midnight (H) 2" step 189
+
+# 66121, 66122
+bot Leggzyg human male paladin retribution
+  at 2444 1335 -85 137
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 297

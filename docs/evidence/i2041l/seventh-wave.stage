@@ -1,0 +1,17 @@
+# Both crossings to the Dragon Isles after the Horde portal, zeppelin and landing trigger.
+
+defaults
+  level 40
+  gear provision dps normal
+  goal questing
+
+# 65444, the crossing from Orgrimmar
+bot Rshihor orc male warrior arms
+  quests rewarded 65443 72256
+  at 1 1359 -4917 61.9
+  route "RestedXP Midnight\bq) DF Horde Intro Midnight (H) 2" step 18
+
+# 67700, the crossing from Stormwind
+bot Rshiall human male paladin retribution
+  at 0 -8641 1326 5.5
+  route "RestedXP Midnight\bq) DF Alliance Intro Midnight (A) 2" step 21

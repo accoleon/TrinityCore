@@ -1,0 +1,26 @@
+# The bees after their faction change, the Dracthyr visage quests of both factions, and the Alliance crossing.
+
+defaults
+  level 40
+  gear provision dps normal
+  goal questing
+
+# 66734
+bot Obeezyg human male paladin retribution
+  at 2444 1998 248 95.7
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 408
+
+# 65101
+bot Ovisall alliance male dracthyr evoker devastation
+  at 0 -8307 334 155.5
+  route "RestedXP Midnight\bq) DF Alliance Intro Midnight (A) 2" step 6
+
+# 65613
+bot Ovishor horde male dracthyr evoker devastation
+  at 1 2046 -4270 95.6
+  route "RestedXP Midnight\bq) DF Horde Intro Midnight (H) 2" step 5
+
+# 67700, the crossing from Stormwind
+bot Oshiall human male paladin retribution
+  at 0 -8641 1326 5.5
+  route "RestedXP Midnight\bq) DF Alliance Intro Midnight (A) 2" step 21

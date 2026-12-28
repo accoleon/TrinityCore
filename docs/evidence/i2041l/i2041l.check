@@ -1,0 +1,7 @@
+# The credit sources the quests need, as loaded by the slice's worldserver.
+db world "SELECT COUNT(*) FROM updates WHERE name LIKE 'bots_2_data_waking_shores_%' OR name IN ('bots_2_data_dragon_isles_zeppelin_portal.sql','bots_2_data_dracthyr_iconic_draconic_look.sql','bots_2_data_horde_dragon_isles_recruits.sql')" >= 14
+db world "SELECT COUNT(*) FROM creature_template WHERE entry IN (193624,190764,194889)" == 3
+db world "SELECT COUNT(*) FROM transports WHERE entry=375041" == 1
+db world "SELECT COUNT(*) FROM areatrigger_template_actions WHERE ActionParam=372176" == 1
+db world "SELECT faction FROM creature_template WHERE entry=190543" == 35
+log Server.log "assertion failed|Segmentation" == 0

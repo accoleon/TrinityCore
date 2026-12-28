@@ -17,9 +17,11 @@
 -- 372271, a dummy effect; the kill credit is Review Battle Plan 372292, cast by the user. The plans' position is the LoreWalker TDB's (gameobject 710000000733), guid 99470029.
 -- Blacktalon Battle Plans
 
-DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=15 AND `SourceGroup`=28215 AND `SourceEntry`=0;
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=15 AND `SourceGroup`=28215 AND `SourceEntry` IN (0, 1);
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `ConditionStringValue1`, `Comment`) VALUES
-(15, 28215, 0, 0, 0, 47, 0, 66048, 8, 0, '', 'Talonstalker Kavia - show gossip option 54996 while quest 66048 is incomplete');
+(15, 28215, 0, 0, 0, 47, 0, 66048, 8, 0, '', 'Talonstalker Kavia - show gossip option 54996 while quest 66048 is incomplete'),
+(15, 28215, 1, 0, 0, 47, 0, 66780, 8, 0, '', 'Talonstalker Kavia - show gossip option 55354 while quest 66780 is incomplete'),
+(15, 28215, 1, 0, 0, 48, 0, 428079, 0, 0, '', 'Talonstalker Kavia - credit 190846 not given');
 
 DELETE FROM `creature` WHERE `guid`=99467009;
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`) VALUES
@@ -44,7 +46,8 @@ INSERT INTO `gossip_menu` (`MenuID`, `TextID`) VALUES
 
 DELETE FROM `gossip_menu_option` WHERE `MenuID`=28215;
 INSERT INTO `gossip_menu_option` (`MenuID`, `GossipOptionID`, `OptionID`, `OptionText`, `BoxText`) VALUES
-(28215, 54996, 0, 'What have you observed?', '');
+(28215, 54996, 0, 'What have you observed?', ''),
+(28215, 55354, 1, 'What can you tell me about Wrathion?', '');
 
 DELETE FROM `npc_text` WHERE `ID`=724007;
 INSERT INTO `npc_text` (`ID`, `Probability0`, `BroadcastTextID0`) VALUES

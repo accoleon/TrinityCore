@@ -1,0 +1,622 @@
+18:44:13 run 1 Phillip quest.given_up 66827 talk to 191293 for quest 66827 credited nothing; row objective 428339 type 0 object 191293 0/1, not completable: open earlier objectives 428302 (t
+18:44:45 run 1 Phillip quest.given_up 66827 talk to 191293 for quest 66827 credited nothing; row objective 428339 type 0 object 191293 0/1, not completable: open earlier objectives 428302 (t
+19:22:30 run 2 Lbeezyg quest.accepted 66734 
+19:24:05 run 2 Lbeezyg quest.objective 66734 431126 0>1/1
+19:22:30 run 2 Lcarrxp quest.accepted 65794 
+19:22:30 run 2 Lcarrxp quest.mechanic_skip 65794 {"step":551,"quest":65794,"kind":"credit","objective":423377,"objective_type":0,"creature":185906,"from":0,"to":1,"required":1,"row":"talk","
+19:22:30 run 2 Lcarrxp quest.problem 65794 objective 423377 credited by the controller at the guide point: objective 423377 (creature 185906) has no spawn anywhere, no creature_template name
+19:22:30 run 2 Lcarrxp quest.objective 65794 423377 0>1/1
+19:22:40 run 2 Lcarrxp quest.turned_in 65794 to 193377
+19:22:30 run 2 Lcarzyg quest.accepted 65794 
+19:22:30 run 2 Lcarzyg quest.mechanic_skip 65794 {"step":898,"quest":65794,"kind":"credit","objective":423377,"objective_type":0,"creature":185906,"from":0,"to":1,"required":1,"row":"talk","
+19:22:30 run 2 Lcarzyg quest.problem 65794 objective 423377 credited by the controller at the guide point: objective 423377 (creature 185906) has no spawn anywhere, no creature_template name
+19:22:31 run 2 Lcarzyg quest.objective 65794 423377 0>1/1
+19:22:41 run 2 Lcarzyg quest.turned_in 65794 to 193377
+19:22:30 run 2 Lcitzyg quest.accepted 65939 
+19:22:31 run 2 Lcitzyg quest.objective 65939 423594 0>1/1
+19:24:04 run 2 Lcitzyg quest.mechanic_skip 65939 {"step":797,"quest":65939,"kind":"glide_to_point","objective":423791,"creature":193788,"ender":186933,"from_x":2088.302001953125,"from_y":205
+19:24:04 run 2 Lcitzyg quest.mechanic_skip 65939 {"step":797,"quest":65939,"kind":"credit","objective":423791,"objective_type":0,"creature":193788,"from":0,"to":1,"required":1,"row":"objecti
+19:24:04 run 2 Lcitzyg quest.problem 65939 objective 423791 credited by the controller at the guide point: objective 423791 (creature 193788) has no spawn anywhere, no creature_template name
+19:24:05 run 2 Lcitzyg quest.objective 65939 423791 0>1/1
+19:22:29 run 2 Lcomrxp quest.accepted 66931 
+19:22:30 run 2 Lcomrxp interact.use 66931 sequence_areatrigger walking_to_trigger rings  blocked 
+19:22:39 run 2 Lcomrxp quest.objective 66931 428526 0>1/1
+19:22:40 run 2 Lcomrxp quest.turned_in 66931 to 190293
+19:22:30 run 2 Lcomzyg quest.accepted 66931 
+19:22:41 run 2 Lcomzyg quest.objective 66931 428526 0>1/1
+19:22:42 run 2 Lcomzyg quest.turned_in 66931 to 190293
+19:22:48 run 2 Lduozyg quest.accepted 70239 
+19:26:05 run 2 Lduozyg quest.problem 70239 objective total 0 after 180000 ms; objective 430249 (creature 194889) credit sources: smart_scripts action 33 on creature 194805
+19:22:31 run 2 Leggrxp quest.accepted 66122 
+19:22:31 run 2 Leggrxp quest.accepted 66121 
+19:24:27 run 2 Leggrxp quest.objective 66122 430328 0>1/1
+19:25:00 run 2 Leggrxp quest.objective 66122 423938 0>1/3
+19:28:06 run 2 Leggrxp quest.objective 66122 423938 1>2/3
+19:22:30 run 2 Leggzyg quest.accepted 66122 
+19:22:32 run 2 Leggzyg quest.accepted 66121 
+19:24:04 run 2 Leggzyg quest.objective 66121 427241 0>1/1
+19:24:12 run 2 Leggzyg quest.objective 66121 427548 0>1/1
+19:25:29 run 2 Leggzyg quest.objective 66121 427243 0>1/1
+19:25:39 run 2 Leggzyg quest.objective 66121 427242 0>1/1
+19:27:37 run 2 Leggzyg quest.objective 66122 430328 0>1/1
+19:22:30 run 2 Lflozyg quest.accepted 66827 
+19:24:05 run 2 Lflozyg quest.objective 66827 428330 0>1/5
+19:24:19 run 2 Lflozyg quest.objective 66827 428330 1>2/5
+19:24:45 run 2 Lflozyg quest.objective 66827 428330 2>3/5
+19:25:48 run 2 Lflozyg quest.objective 66827 428330 3>4/5
+19:26:03 run 2 Lflozyg quest.objective 66827 428330 4>5/5
+19:26:12 run 2 Lflozyg quest.objective 66827 428331 0>1/5
+19:26:14 run 2 Lflozyg quest.objective 66827 428331 1>2/5
+19:26:18 run 2 Lflozyg quest.objective 66827 428331 2>3/5
+19:26:27 run 2 Lflozyg quest.objective 66827 428331 3>4/5
+19:26:31 run 2 Lflozyg quest.objective 66827 428331 4>5/5
+19:26:39 run 2 Lflozyg quest.objective 66827 428302 0>1/5
+19:26:41 run 2 Lflozyg quest.objective 66827 428302 1>2/5
+19:26:44 run 2 Lflozyg quest.objective 66827 428302 2>3/5
+19:26:48 run 2 Lflozyg quest.objective 66827 428302 3>4/5
+19:26:50 run 2 Lflozyg quest.objective 66827 428302 4>5/5
+19:27:01 run 2 Lflozyg quest.objective 66827 428339 0>1/1
+19:27:11 run 2 Lflozyg quest.objective 66827 428340 0>1/1
+19:27:22 run 2 Lflozyg quest.objective 66827 428341 0>1/1
+19:27:22 run 2 Lflozyg quest.turned_in 66827 to 190866
+19:27:38 run 2 Lflozyg quest.accepted 66931 
+19:27:48 run 2 Lflozyg quest.objective 66931 428526 0>1/1
+19:27:48 run 2 Lflozyg quest.turned_in 66931 to 190293
+19:22:29 run 2 Lrecrxp quest.accepted 65443 
+19:22:29 run 2 Lrecrxp quest.accepted 72256 
+19:23:02 run 2 Lrecrxp quest.objective 65443 422989 0>1/1
+19:23:10 run 2 Lrecrxp quest.objective 72256 431829 0>1/1
+19:23:17 run 2 Lrecrxp quest.objective 65443 422988 0>1/1
+19:23:22 run 2 Lrecrxp quest.objective 65443 422987 0>1/1
+19:23:27 run 2 Lrecrxp quest.turned_in 65443 to 190239
+19:23:28 run 2 Lrecrxp quest.turned_in 72256 to 184793
+19:22:30 run 2 Lreczyg quest.accepted 72256 
+19:22:30 run 2 Lreczyg quest.accepted 65443 
+19:23:14 run 2 Lreczyg quest.objective 72256 431829 0>1/1
+19:23:22 run 2 Lreczyg quest.objective 65443 422989 0>1/1
+19:23:32 run 2 Lreczyg quest.objective 65443 422988 0>1/1
+19:23:43 run 2 Lreczyg quest.objective 65443 422987 0>1/1
+19:23:48 run 2 Lreczyg quest.turned_in 65443 to 190239
+19:23:49 run 2 Lreczyg quest.turned_in 72256 to 184793
+19:22:29 run 2 Lrinrxp quest.accepted 65118 
+19:22:30 run 2 Lrinrxp interact.use 65118 sequence_areatrigger walking_to_trigger rings  blocked 
+19:22:30 run 2 Lrinrxp interact.use 65118 ring_course mounting rings  blocked 
+19:22:31 run 2 Lrinrxp quest.objective 65118 429439 0>1/1
+19:22:31 run 2 Lrinrxp interact.use 65118 ring_course launched rings 5 blocked 1
+19:22:40 run 2 Lrinrxp quest.objective 65118 422163 0>5/5
+19:22:40 run 2 Lrinrxp quest.objective 65118 422196 0>1/1
+19:22:40 run 2 Lrinrxp interact.use 65118 ring_course landed rings  blocked 
+19:22:41 run 2 Lrinrxp quest.turned_in 65118 to 183141
+19:22:54 run 2 Lrinrxp quest.accepted 65120 
+19:22:54 run 2 Lrinrxp interact.use 65120 sequence_areatrigger walking_to_trigger rings  blocked 
+19:22:54 run 2 Lrinrxp interact.use 65120 ring_course launched rings 5 blocked 1
+19:23:04 run 2 Lrinrxp quest.objective 65120 422183 0>5/5
+19:23:04 run 2 Lrinrxp quest.objective 65120 422184 0>1/1
+19:23:04 run 2 Lrinrxp interact.use 65120 ring_course landed rings  blocked 
+19:23:05 run 2 Lrinrxp quest.turned_in 65120 to 183141
+19:23:17 run 2 Lrinrxp quest.accepted 65133 
+19:23:18 run 2 Lrinrxp interact.use 65133 sequence_areatrigger walking_to_trigger rings  blocked 
+19:23:18 run 2 Lrinrxp interact.use 65133 ring_course launched rings 5 blocked 1
+19:23:28 run 2 Lrinrxp quest.objective 65133 422212 0>5/5
+19:23:28 run 2 Lrinrxp quest.objective 65133 422213 0>1/1
+19:23:28 run 2 Lrinrxp interact.use 65133 ring_course landed rings  blocked 
+19:23:29 run 2 Lrinrxp quest.turned_in 65133 to 183141
+19:23:42 run 2 Lrinrxp quest.accepted 77345 
+19:23:42 run 2 Lrinrxp interact.use 77345 sequence_areatrigger walking_to_trigger rings  blocked 
+19:23:42 run 2 Lrinrxp interact.use 77345 ring_course launched rings 8 blocked 1
+19:24:20 run 2 Lrinrxp quest.objective 77345 437799 0>8/8
+19:24:20 run 2 Lrinrxp quest.objective 77345 437800 0>1/1
+19:24:20 run 2 Lrinrxp interact.use 77345 ring_course landed rings  blocked 
+19:24:21 run 2 Lrinrxp quest.turned_in 77345 to 183141
+19:24:34 run 2 Lrinrxp quest.accepted 68796 
+19:24:57 run 2 Lrinrxp quest.objective 68796 431715 0>1/1
+19:24:57 run 2 Lrinrxp interact.use 68796 sequence_areatrigger walking_to_trigger rings  blocked 
+19:25:27 run 2 Lrinrxp quest.objective 68796 431721 0>1/1
+19:25:31 run 2 Lrinrxp quest.turned_in 68796 to 193359
+19:25:31 run 2 Lrinrxp quest.accepted 68797 
+19:25:56 run 2 Lrinrxp quest.objective 68797 429398 0>1/1
+19:22:29 run 2 Lrinzyg quest.accepted 65118 
+19:22:30 run 2 Lrinzyg quest.problem 65118 the guide's item 194034 is not in the bot's bags for quest 65118
+19:22:30 run 2 Ltairxp quest.accepted 66442 
+19:22:30 run 2 Ltairxp quest.objective 66442 428084 0>1/1
+19:22:31 run 2 Ltairxp quest.objective 66442 427375 0>1/1
+19:22:31 run 2 Ltairxp quest.turned_in 66442 to 190352
+19:23:48 run 2 Ltairxp quest.accepted 66931 
+19:23:48 run 2 Ltairxp interact.use 66931 sequence_areatrigger walking_to_trigger rings  blocked 
+19:23:57 run 2 Ltairxp quest.objective 66931 428526 0>1/1
+19:23:57 run 2 Ltairxp quest.turned_in 66931 to 190293
+19:22:30 run 2 Ltaizyg quest.accepted 66442 
+19:22:30 run 2 Ltaizyg quest.objective 66442 428084 0>1/1
+19:24:03 run 2 Ltaizyg quest.objective 66442 427375 0>1/1
+19:24:03 run 2 Ltaizyg quest.turned_in 66442 to 190352
+19:22:29 run 2 Lwrarxp quest.accepted 66780 
+19:23:04 run 2 Lwrarxp quest.objective 66780 428081 0>1/1
+19:23:14 run 2 Lwrarxp quest.objective 66780 428079 0>1/1
+19:23:25 run 2 Lwrarxp quest.objective 66780 428080 0>1/1
+19:23:36 run 2 Lwrarxp quest.turned_in 66780 to 187495
+19:23:37 run 2 Lwrarxp quest.accepted 65793 
+19:24:22 run 2 Lwrarxp quest.objective 65793 428082 0>1/1
+19:22:30 run 2 Lwrazyg quest.accepted 66780 
+19:23:15 run 2 Lwrazyg quest.objective 66780 428081 0>1/1
+19:23:25 run 2 Lwrazyg quest.objective 66780 428080 0>1/1
+19:23:36 run 2 Lwrazyg quest.objective 66780 428079 0>1/1
+19:23:48 run 2 Lwrazyg quest.turned_in 66780 to 187495
+19:23:49 run 2 Lwrazyg quest.accepted 65793 
+19:25:49 run 2 Lwrazyg quest.objective 65793 428082 0>1/1
+19:22:43 run 2 Phillip quest.given_up 66827 talk to 191293 for quest 66827 credited nothing; row objective 428339 type 0 object 191293 0/1, not completable: open earlier objectives 428302 (t
+19:23:13 run 2 Phillip quest.given_up 66827 talk to 191293 for quest 66827 credited nothing; row objective 428339 type 0 object 191293 0/1, not completable: open earlier objectives 428302 (t
+19:29:13 run 3 Lcarzyg quest.accepted 67700 
+19:29:14 run 3 Lcarzyg quest.objective 67700 429236 0>1/1
+19:29:14 run 3 Lcarzyg quest.objective 67700 429237 0>1/1
+19:29:14 run 3 Lcarzyg quest.objective 67700 429238 0>1/1
+19:29:14 run 3 Lcarzyg quest.objective 67700 429239 0>1/1
+19:29:14 run 3 Lcarzyg quest.objective 67700 429240 0>1/1
+19:29:14 run 3 Lcarzyg quest.turned_in 67700 to 189022
+19:30:24 run 3 Lcitzyg quest.objective 65939 423988 0>1/12
+19:28:28 run 3 Lduozyg quest.objective 70239 430249 0>1/1
+19:28:28 run 3 Lduozyg quest.turned_in 70239 to 194805
+19:28:34 run 3 Lduozyg quest.accepted 66734 
+19:28:48 run 3 Lduozyg quest.objective 66734 431126 0>1/1
+19:30:40 run 3 Leggrxp quest.objective 66122 423938 2>3/3
+19:31:29 run 3 Leggrxp quest.objective 66121 427241 0>1/1
+19:28:27 run 3 Lrinrxp interact.use 68797 sequence_areatrigger walking_to_trigger rings  blocked 
+19:28:28 run 3 Lrinrxp quest.objective 68797 429399 0>1/1
+19:28:45 run 3 Lrinrxp quest.turned_in 68797 to 193359
+19:28:46 run 3 Lrinrxp quest.accepted 68799 
+19:28:48 run 3 Lrinrxp quest.objective 68799 432436 0>1/1
+19:28:28 run 3 Lrinzyg interact.use 65118 ring_course mounting rings  blocked 
+19:28:30 run 3 Lrinzyg quest.objective 65118 429439 0>1/1
+19:28:30 run 3 Lrinzyg interact.use 65118 ring_course launched rings 5 blocked 1
+19:28:39 run 3 Lrinzyg quest.objective 65118 422163 0>5/5
+19:28:39 run 3 Lrinzyg quest.objective 65118 422196 0>1/1
+19:28:39 run 3 Lrinzyg interact.use 65118 ring_course landed rings  blocked 
+19:28:40 run 3 Lrinzyg quest.turned_in 65118 to 183141
+19:28:53 run 3 Lrinzyg quest.accepted 65120 
+19:28:53 run 3 Lrinzyg interact.use 65120 ring_course launched rings 5 blocked 1
+19:29:03 run 3 Lrinzyg quest.objective 65120 422183 0>5/5
+19:29:03 run 3 Lrinzyg quest.objective 65120 422184 0>1/1
+19:29:03 run 3 Lrinzyg interact.use 65120 ring_course landed rings  blocked 
+19:29:04 run 3 Lrinzyg quest.turned_in 65120 to 183141
+19:29:17 run 3 Lrinzyg quest.accepted 65133 
+19:29:17 run 3 Lrinzyg interact.use 65133 ring_course launched rings 5 blocked 1
+19:29:28 run 3 Lrinzyg quest.objective 65133 422212 0>5/5
+19:29:28 run 3 Lrinzyg quest.objective 65133 422213 0>1/1
+19:29:28 run 3 Lrinzyg interact.use 65133 ring_course landed rings  blocked 
+19:29:29 run 3 Lrinzyg quest.turned_in 65133 to 183141
+19:29:42 run 3 Lrinzyg quest.accepted 77345 
+19:29:42 run 3 Lrinzyg interact.use 77345 ring_course launched rings 8 blocked 1
+19:30:20 run 3 Lrinzyg quest.objective 77345 437799 0>8/8
+19:30:20 run 3 Lrinzyg quest.objective 77345 437800 0>1/1
+19:30:20 run 3 Lrinzyg interact.use 77345 ring_course landed rings  blocked 
+19:30:22 run 3 Lrinzyg quest.turned_in 77345 to 183141
+19:30:35 run 3 Lrinzyg quest.accepted 68796 
+19:30:35 run 3 Lrinzyg quest.objective 68796 431715 0>1/1
+19:31:25 run 3 Lrinzyg quest.objective 68796 431721 0>1/1
+19:31:29 run 3 Lrinzyg quest.turned_in 68796 to 193359
+19:31:30 run 3 Lrinzyg quest.accepted 68797 
+19:32:00 run 3 Lrinzyg quest.objective 68797 429398 0>1/1
+19:32:01 run 3 Lrinzyg quest.objective 68797 429399 0>1/1
+19:32:21 run 3 Lrinzyg quest.turned_in 68797 to 193359
+19:32:22 run 3 Lrinzyg quest.accepted 68799 
+19:32:25 run 3 Lrinzyg quest.objective 68799 432436 0>1/1
+19:32:28 run 3 Lwrarxp quest.problem 65793 objective total 2 after 240000 ms; objective 423376 (creature 191087) credit sources: smart_scripts action 33 on creature 190935; objective 427971 
+19:31:28 run 3 Lwrazyg quest.problem 65793 objective total 2 after 180000 ms; objective 423376 (creature 191087) credit sources: smart_scripts action 33 on creature 190935; objective 427971 
+19:28:31 run 3 Mbeezyg quest.accepted 66734 
+19:30:06 run 3 Mbeezyg quest.objective 66734 431126 0>1/1
+19:28:31 run 3 Mcarrxp quest.accepted 65794 
+19:28:31 run 3 Mcarrxp quest.objective 65794 423377 0>1/1
+19:28:31 run 3 Mcarrxp quest.turned_in 65794 to 193377
+19:28:31 run 3 Mcarzyg quest.accepted 65794 
+19:29:01 run 3 Mcarzyg quest.problem 65794 objective total 0 after 30000 ms; objective 423377 (creature 185906) credit sources: smart_scripts action 33 on source_type 10 entryorguid 2949; ki
+19:28:31 run 3 Mcitzyg quest.accepted 65939 
+19:28:32 run 3 Mcitzyg quest.objective 65939 423594 0>1/1
+19:28:32 run 3 Mcitzyg quest.objective 65939 423791 0>1/1
+19:32:07 run 3 Mcitzyg quest.objective 65939 423988 0>1/12
+19:28:49 run 3 Mduozyg quest.accepted 70239 
+19:29:06 run 3 Mduozyg quest.objective 70239 430249 0>1/1
+19:29:06 run 3 Mduozyg quest.turned_in 70239 to 194805
+19:29:12 run 3 Mduozyg quest.accepted 66734 
+19:29:26 run 3 Mduozyg quest.objective 66734 431126 0>1/1
+19:28:31 run 3 Mrinzyg quest.accepted 65118 
+19:28:31 run 3 Mrosrxp quest.accepted 68797 
+19:28:37 run 3 Mrosrxp quest.objective 68797 429398 0>1/1
+19:28:37 run 3 Mrosrxp interact.use 68797 sequence_areatrigger walking_to_trigger rings  blocked 
+19:28:38 run 3 Mrosrxp quest.objective 68797 429399 0>1/1
+19:28:43 run 3 Mrosrxp quest.turned_in 68797 to 193359
+19:28:43 run 3 Mrosrxp quest.accepted 68799 
+19:28:46 run 3 Mrosrxp quest.objective 68799 432436 0>1/1
+19:28:31 run 3 Mwagrxp quest.accepted 65793 
+19:28:33 run 3 Mwagrxp quest.objective 65793 428183 0>1/1
+19:29:21 run 3 Mwagrxp quest.objective 65793 428082 0>1/1
+19:30:52 run 3 Mwagrxp quest.objective 65793 423376 0>1/1
+19:31:10 run 3 Mwagrxp quest.turned_in 65793 to 190740
+19:28:31 run 3 Mwagzyg quest.accepted 65793 
+19:28:33 run 3 Mwagzyg quest.objective 65793 428183 0>1/1
+19:30:35 run 3 Mwagzyg quest.objective 65793 428082 0>1/1
+19:32:06 run 3 Mwagzyg quest.objective 65793 423376 0>1/1
+19:32:20 run 3 Mwagzyg quest.turned_in 65793 to 190740
+19:34:52 run 4 Lcitzyg quest.objective 65939 423988 1>2/12
+19:33:46 run 4 Leggrxp quest.objective 66121 427242 0>1/1
+19:33:54 run 4 Leggrxp quest.objective 66121 427243 0>1/1
+19:33:20 run 4 Lrinzyg quest.accepted 66827 
+19:33:27 run 4 Lrinzyg quest.objective 66827 428330 0>1/5
+19:33:41 run 4 Lrinzyg quest.objective 66827 428330 1>2/5
+19:34:06 run 4 Lrinzyg quest.objective 66827 428330 2>3/5
+19:35:09 run 4 Lrinzyg quest.objective 66827 428330 3>4/5
+19:35:24 run 4 Lrinzyg quest.objective 66827 428330 4>5/5
+19:35:35 run 4 Lrinzyg quest.objective 66827 428331 0>1/5
+19:35:37 run 4 Lrinzyg quest.objective 66827 428331 1>2/5
+19:35:41 run 4 Lrinzyg quest.objective 66827 428331 2>3/5
+19:35:50 run 4 Lrinzyg quest.objective 66827 428331 3>4/5
+19:35:54 run 4 Lrinzyg quest.objective 66827 428331 4>5/5
+19:36:02 run 4 Lrinzyg quest.objective 66827 428302 0>1/5
+19:36:04 run 4 Lrinzyg quest.objective 66827 428302 1>2/5
+19:36:07 run 4 Lrinzyg quest.objective 66827 428302 2>3/5
+19:36:11 run 4 Lrinzyg quest.objective 66827 428302 3>4/5
+19:36:13 run 4 Lrinzyg quest.objective 66827 428302 4>5/5
+19:36:24 run 4 Lrinzyg quest.objective 66827 428339 0>1/1
+19:36:34 run 4 Lrinzyg quest.objective 66827 428340 0>1/1
+19:36:45 run 4 Lrinzyg quest.objective 66827 428341 0>1/1
+19:36:45 run 4 Lrinzyg quest.turned_in 66827 to 190866
+19:37:01 run 4 Lrinzyg quest.turned_in 68799 to 187290
+19:37:01 run 4 Lrinzyg quest.accepted 66931 
+19:37:11 run 4 Lrinzyg quest.objective 66931 428526 0>1/1
+19:37:12 run 4 Lrinzyg quest.turned_in 66931 to 190293
+19:36:48 run 4 Lwrarxp quest.problem 65793 objective total 2 after 240000 ms; objective 423376 (creature 191087) credit sources: smart_scripts action 33 on creature 190935; objective 427971 
+19:35:48 run 4 Lwrazyg quest.problem 65793 objective total 2 after 180000 ms; objective 423376 (creature 191087) credit sources: smart_scripts action 33 on creature 190935; objective 427971 
+19:32:48 run 4 Mcarzyg quest.objective 65794 423377 0>1/1
+19:32:48 run 4 Mcarzyg quest.turned_in 65794 to 193377
+19:34:52 run 4 Mcitzyg quest.objective 65939 423988 1>2/12
+19:32:48 run 4 Mrinzyg interact.use 65118 ring_course mounting rings  blocked 
+19:32:49 run 4 Mrinzyg quest.objective 65118 429439 0>1/1
+19:32:49 run 4 Mrinzyg interact.use 65118 ring_course launched rings 5 blocked 1
+19:32:58 run 4 Mrinzyg quest.objective 65118 422163 0>5/5
+19:32:58 run 4 Mrinzyg quest.objective 65118 422196 0>1/1
+19:32:58 run 4 Mrinzyg interact.use 65118 ring_course landed rings  blocked 
+19:33:00 run 4 Mrinzyg quest.turned_in 65118 to 183141
+19:33:13 run 4 Mrinzyg quest.accepted 65120 
+19:33:13 run 4 Mrinzyg interact.use 65120 ring_course launched rings 5 blocked 1
+19:33:22 run 4 Mrinzyg quest.objective 65120 422183 0>5/5
+19:33:22 run 4 Mrinzyg quest.objective 65120 422184 0>1/1
+19:33:22 run 4 Mrinzyg interact.use 65120 ring_course landed rings  blocked 
+19:33:24 run 4 Mrinzyg quest.turned_in 65120 to 183141
+19:33:37 run 4 Mrinzyg quest.accepted 65133 
+19:33:37 run 4 Mrinzyg interact.use 65133 ring_course launched rings 5 blocked 1
+19:33:47 run 4 Mrinzyg quest.objective 65133 422212 0>5/5
+19:33:47 run 4 Mrinzyg quest.objective 65133 422213 0>1/1
+19:33:47 run 4 Mrinzyg interact.use 65133 ring_course landed rings  blocked 
+19:33:49 run 4 Mrinzyg quest.turned_in 65133 to 183141
+19:34:02 run 4 Mrinzyg quest.accepted 77345 
+19:34:02 run 4 Mrinzyg interact.use 77345 ring_course launched rings 8 blocked 1
+19:34:40 run 4 Mrinzyg quest.objective 77345 437799 0>8/8
+19:34:40 run 4 Mrinzyg quest.objective 77345 437800 0>1/1
+19:34:40 run 4 Mrinzyg interact.use 77345 ring_course landed rings  blocked 
+19:34:41 run 4 Mrinzyg quest.turned_in 77345 to 183141
+19:34:54 run 4 Mrinzyg quest.accepted 68796 
+19:34:55 run 4 Mrinzyg quest.objective 68796 431715 0>1/1
+19:35:44 run 4 Mrinzyg quest.objective 68796 431721 0>1/1
+19:35:49 run 4 Mrinzyg quest.turned_in 68796 to 193359
+19:35:49 run 4 Mrinzyg quest.accepted 68797 
+19:36:20 run 4 Mrinzyg quest.objective 68797 429398 0>1/1
+19:36:20 run 4 Mrinzyg quest.objective 68797 429399 0>1/1
+19:36:41 run 4 Mrinzyg quest.turned_in 68797 to 193359
+19:36:41 run 4 Mrinzyg quest.accepted 68799 
+19:36:44 run 4 Mrinzyg quest.objective 68799 432436 0>1/1
+19:37:20 run 4 Mrinzyg quest.accepted 66827 
+19:37:29 run 4 Mrinzyg quest.objective 66827 428330 0>1/5
+19:35:26 run 4 Mwagrxp quest.accepted 65794 
+19:35:26 run 4 Mwagrxp quest.objective 65794 423377 0>1/1
+19:35:26 run 4 Mwagrxp quest.turned_in 65794 to 193377
+19:33:17 run 4 Mwagzyg quest.accepted 65794 
+19:33:17 run 4 Mwagzyg quest.objective 65794 423377 0>1/1
+19:33:18 run 4 Mwagzyg quest.turned_in 65794 to 193377
+19:33:12 run 4 Nbeezyg quest.accepted 66734 
+19:34:48 run 4 Nbeezyg quest.objective 66734 431126 0>1/1
+19:33:12 run 4 Ncarrxp quest.accepted 65794 
+19:33:12 run 4 Ncarrxp quest.objective 65794 423377 0>1/1
+19:33:12 run 4 Ncarrxp quest.turned_in 65794 to 193377
+19:33:12 run 4 Ncarzyg quest.accepted 65794 
+19:33:13 run 4 Ncarzyg quest.objective 65794 423377 0>1/1
+19:33:13 run 4 Ncarzyg quest.turned_in 65794 to 193377
+19:33:12 run 4 Nrinzyg quest.accepted 65118 
+19:33:12 run 4 Nrinzyg interact.use 65118 ring_course mounting rings  blocked 
+19:33:14 run 4 Nrinzyg quest.objective 65118 429439 0>1/1
+19:33:14 run 4 Nrinzyg interact.use 65118 ring_course launched rings 5 blocked 1
+19:33:23 run 4 Nrinzyg quest.objective 65118 422163 0>5/5
+19:33:23 run 4 Nrinzyg quest.objective 65118 422196 0>1/1
+19:33:23 run 4 Nrinzyg interact.use 65118 ring_course landed rings  blocked 
+19:33:24 run 4 Nrinzyg quest.turned_in 65118 to 183141
+19:33:37 run 4 Nrinzyg quest.accepted 65120 
+19:33:37 run 4 Nrinzyg interact.use 65120 ring_course launched rings 5 blocked 1
+19:33:47 run 4 Nrinzyg quest.objective 65120 422183 0>5/5
+19:33:47 run 4 Nrinzyg quest.objective 65120 422184 0>1/1
+19:33:47 run 4 Nrinzyg interact.use 65120 ring_course landed rings  blocked 
+19:33:48 run 4 Nrinzyg quest.turned_in 65120 to 183141
+19:34:01 run 4 Nrinzyg quest.accepted 65133 
+19:34:01 run 4 Nrinzyg interact.use 65133 ring_course launched rings 5 blocked 1
+19:34:11 run 4 Nrinzyg quest.objective 65133 422212 0>5/5
+19:34:11 run 4 Nrinzyg quest.objective 65133 422213 0>1/1
+19:34:11 run 4 Nrinzyg interact.use 65133 ring_course landed rings  blocked 
+19:34:14 run 4 Nrinzyg quest.turned_in 65133 to 183141
+19:34:27 run 4 Nrinzyg quest.accepted 77345 
+19:34:27 run 4 Nrinzyg interact.use 77345 ring_course launched rings 8 blocked 1
+19:35:05 run 4 Nrinzyg quest.objective 77345 437799 0>8/8
+19:35:05 run 4 Nrinzyg quest.objective 77345 437800 0>1/1
+19:35:05 run 4 Nrinzyg interact.use 77345 ring_course landed rings  blocked 
+19:35:07 run 4 Nrinzyg quest.turned_in 77345 to 183141
+19:35:20 run 4 Nrinzyg quest.accepted 68796 
+19:35:21 run 4 Nrinzyg quest.objective 68796 431715 0>1/1
+19:36:08 run 4 Nrinzyg quest.objective 68796 431721 0>1/1
+19:36:13 run 4 Nrinzyg quest.turned_in 68796 to 193359
+19:36:13 run 4 Nrinzyg quest.accepted 68797 
+19:36:44 run 4 Nrinzyg quest.objective 68797 429398 0>1/1
+19:36:44 run 4 Nrinzyg quest.objective 68797 429399 0>1/1
+19:37:05 run 4 Nrinzyg quest.turned_in 68797 to 193359
+19:37:05 run 4 Nrinzyg quest.accepted 68799 
+19:37:08 run 4 Nrinzyg quest.objective 68799 432436 0>1/1
+19:33:12 run 4 Nwagzyg quest.accepted 65793 
+19:33:14 run 4 Nwagzyg quest.objective 65793 428183 0>1/1
+19:35:16 run 4 Nwagzyg quest.objective 65793 428082 0>1/1
+19:36:47 run 4 Nwagzyg quest.objective 65793 423376 0>1/1
+19:37:01 run 4 Nwagzyg quest.turned_in 65793 to 190740
+19:37:57 run 5 Lbeezyg quest.objective 66734 427993 0>1/8
+19:38:11 run 5 Lbeezyg quest.objective 66734 427993 1>2/8
+19:39:13 run 5 Lbeezyg quest.objective 66734 427993 2>3/8
+19:39:36 run 5 Lbeezyg quest.objective 66734 427993 3>4/8
+19:39:54 run 5 Lbeezyg quest.objective 66734 427993 4>5/8
+19:40:12 run 5 Lbeezyg quest.objective 66734 427993 5>6/8
+19:41:30 run 5 Lbeezyg quest.objective 66734 427993 6>7/8
+19:41:45 run 5 Lbeezyg quest.objective 66734 427993 7>8/8
+19:42:36 run 5 Lbeezyg quest.objective 66734 427994 0>1/1
+19:42:57 run 5 Lbeezyg quest.turned_in 66734 to 190525
+19:39:00 run 5 Lcitzyg quest.objective 65939 423988 2>3/12
+19:40:06 run 5 Lcitzyg quest.objective 65939 423988 3>4/12
+19:43:03 run 5 Lcitzyg quest.objective 65939 423988 4>5/12
+19:43:46 run 5 Lcitzyg quest.objective 65939 423988 5>6/12
+19:40:08 run 5 Lcomzyg quest.accepted 66122 
+19:40:09 run 5 Lcomzyg quest.accepted 66121 
+19:42:36 run 5 Lcomzyg quest.objective 66121 427241 0>1/1
+19:42:44 run 5 Lcomzyg quest.objective 66121 427548 0>1/1
+19:43:49 run 5 Lcomzyg quest.objective 66121 427243 0>1/1
+19:38:13 run 5 Lduozyg quest.objective 66734 427993 0>1/8
+19:38:29 run 5 Lduozyg quest.objective 66734 427993 1>2/8
+19:38:55 run 5 Lduozyg quest.objective 66734 427993 2>3/8
+19:39:43 run 5 Lduozyg quest.objective 66734 427993 3>4/8
+19:39:54 run 5 Lduozyg quest.objective 66734 427993 4>5/8
+19:40:16 run 5 Lduozyg quest.objective 66734 427993 5>6/8
+19:40:54 run 5 Lduozyg quest.objective 66734 427993 6>7/8
+19:41:25 run 5 Lduozyg quest.objective 66734 427993 7>8/8
+19:38:42 run 5 Leggzyg quest.problem 66122 objective total 1 after 30000 ms; objective 423938 (creature 189618) credit sources: KillCredit1/KillCredit2 or a death cast of creature 187211, 18
+19:39:48 run 5 Leggzyg quest.objective 66122 423938 0>1/3
+19:41:36 run 5 Leggzyg quest.objective 66122 423938 1>2/3
+19:38:10 run 5 Lflozyg quest.accepted 66122 
+19:38:12 run 5 Lflozyg quest.accepted 66121 
+19:39:26 run 5 Lflozyg quest.objective 66121 427241 0>1/1
+19:39:36 run 5 Lflozyg quest.objective 66121 427548 0>1/1
+19:40:51 run 5 Lflozyg quest.objective 66121 427243 0>1/1
+19:42:05 run 5 Lflozyg quest.objective 66121 427242 0>1/1
+19:42:20 run 5 Lflozyg quest.objective 66122 430328 0>1/1
+19:42:52 run 5 Lflozyg quest.problem 66122 objective total 1 after 30000 ms; objective 423938 (creature 189618) credit sources: KillCredit1/KillCredit2 or a death cast of creature 187211, 18
+19:43:04 run 5 Lrinzyg quest.accepted 66122 
+19:43:05 run 5 Lrinzyg quest.accepted 66121 
+19:43:18 run 5 Lrinzyg quest.objective 66121 427241 0>1/1
+19:43:27 run 5 Lrinzyg quest.objective 66121 427548 0>1/1
+19:43:32 run 5 Lrinzyg quest.objective 66121 427243 0>1/1
+19:43:40 run 5 Lrinzyg quest.objective 66121 427242 0>1/1
+19:37:53 run 5 Mbeezyg quest.objective 66734 427993 0>1/8
+19:38:36 run 5 Mbeezyg quest.objective 66734 427993 1>2/8
+19:39:03 run 5 Mbeezyg quest.objective 66734 427993 2>3/8
+19:39:32 run 5 Mbeezyg quest.objective 66734 427993 3>4/8
+19:40:37 run 5 Mbeezyg quest.objective 66734 427993 4>5/8
+19:41:14 run 5 Mbeezyg quest.objective 66734 427993 5>6/8
+19:41:41 run 5 Mbeezyg quest.objective 66734 427993 6>7/8
+19:41:55 run 5 Mbeezyg quest.objective 66734 427993 7>8/8
+19:42:28 run 5 Mbeezyg quest.objective 66734 427994 0>1/1
+19:42:49 run 5 Mbeezyg quest.turned_in 66734 to 190525
+19:39:22 run 5 Mcarzyg quest.accepted 67700 
+19:39:23 run 5 Mcarzyg quest.objective 67700 429236 0>1/1
+19:39:23 run 5 Mcarzyg quest.objective 67700 429237 0>1/1
+19:39:23 run 5 Mcarzyg quest.objective 67700 429238 0>1/1
+19:39:23 run 5 Mcarzyg quest.objective 67700 429239 0>1/1
+19:39:23 run 5 Mcarzyg quest.objective 67700 429240 0>1/1
+19:39:23 run 5 Mcarzyg quest.turned_in 67700 to 189022
+19:40:06 run 5 Mcitzyg quest.objective 65939 423988 2>3/12
+19:38:05 run 5 Mduozyg quest.objective 66734 427993 0>1/8
+19:38:20 run 5 Mduozyg quest.objective 66734 427993 1>2/8
+19:38:49 run 5 Mduozyg quest.objective 66734 427993 2>3/8
+19:39:31 run 5 Mduozyg quest.objective 66734 427993 3>4/8
+19:39:49 run 5 Mduozyg quest.objective 66734 427993 4>5/8
+19:40:35 run 5 Mduozyg quest.objective 66734 427993 5>6/8
+19:41:47 run 5 Mduozyg quest.objective 66734 427993 6>7/8
+19:42:02 run 5 Mduozyg quest.objective 66734 427993 7>8/8
+19:37:56 run 5 Mrinzyg quest.objective 66827 428330 1>2/5
+19:38:30 run 5 Mrinzyg quest.objective 66827 428330 2>3/5
+19:38:53 run 5 Mrinzyg quest.objective 66827 428330 3>4/5
+19:39:18 run 5 Mrinzyg quest.objective 66827 428330 4>5/5
+19:39:28 run 5 Mrinzyg quest.objective 66827 428331 0>1/5
+19:39:30 run 5 Mrinzyg quest.objective 66827 428331 1>2/5
+19:39:32 run 5 Mrinzyg quest.objective 66827 428331 2>3/5
+19:39:35 run 5 Mrinzyg quest.objective 66827 428331 3>4/5
+19:39:36 run 5 Mrinzyg quest.objective 66827 428331 4>5/5
+19:39:43 run 5 Mrinzyg quest.objective 66827 428302 0>1/5
+19:39:45 run 5 Mrinzyg quest.objective 66827 428302 1>2/5
+19:39:49 run 5 Mrinzyg quest.objective 66827 428302 2>3/5
+19:39:51 run 5 Mrinzyg quest.objective 66827 428302 3>4/5
+19:39:54 run 5 Mrinzyg quest.objective 66827 428302 4>5/5
+19:40:04 run 5 Mrinzyg quest.objective 66827 428339 0>1/1
+19:40:14 run 5 Mrinzyg quest.objective 66827 428340 0>1/1
+19:40:25 run 5 Mrinzyg quest.objective 66827 428341 0>1/1
+19:40:26 run 5 Mrinzyg quest.turned_in 66827 to 190866
+19:40:41 run 5 Mrinzyg quest.turned_in 68799 to 187290
+19:40:41 run 5 Mrinzyg quest.accepted 66931 
+19:40:51 run 5 Mrinzyg quest.objective 66931 428526 0>1/1
+19:40:52 run 5 Mrinzyg quest.turned_in 66931 to 190293
+19:37:57 run 5 Nbeezyg quest.objective 66734 427993 0>1/8
+19:38:00 run 5 Nbeezyg quest.objective 66734 427993 1>2/8
+19:38:11 run 5 Nbeezyg quest.objective 66734 427993 2>3/8
+19:38:28 run 5 Nbeezyg quest.objective 66734 427993 3>4/8
+19:39:13 run 5 Nbeezyg quest.objective 66734 427993 4>5/8
+19:39:47 run 5 Nbeezyg quest.objective 66734 427993 5>6/8
+19:40:42 run 5 Nbeezyg quest.objective 66734 427993 6>7/8
+19:41:09 run 5 Nbeezyg quest.objective 66734 427993 7>8/8
+19:41:47 run 5 Nbeezyg quest.objective 66734 427994 0>1/1
+19:42:08 run 5 Nbeezyg quest.turned_in 66734 to 190525
+19:39:54 run 5 Ncarzyg quest.accepted 67700 
+19:41:42 run 5 Ncarzyg quest.objective 67700 429236 0>1/1
+19:41:42 run 5 Ncarzyg quest.objective 67700 429237 0>1/1
+19:41:42 run 5 Ncarzyg quest.objective 67700 429238 0>1/1
+19:41:42 run 5 Ncarzyg quest.objective 67700 429239 0>1/1
+19:41:42 run 5 Ncarzyg quest.objective 67700 429240 0>1/1
+19:41:42 run 5 Ncarzyg quest.turned_in 67700 to 189022
+19:38:05 run 5 Nrinzyg quest.accepted 66827 
+19:38:19 run 5 Nrinzyg quest.objective 66827 428330 0>1/5
+19:38:32 run 5 Nrinzyg quest.objective 66827 428330 1>2/5
+19:39:04 run 5 Nrinzyg quest.objective 66827 428330 2>3/5
+19:39:53 run 5 Nrinzyg quest.objective 66827 428330 3>4/5
+19:40:19 run 5 Nrinzyg quest.objective 66827 428330 4>5/5
+19:40:28 run 5 Nrinzyg quest.objective 66827 428331 0>1/5
+19:40:53 run 5 Nrinzyg quest.objective 66827 428302 0>1/5
+19:40:58 run 5 Nrinzyg quest.objective 66827 428302 1>2/5
+19:40:59 run 5 Nrinzyg quest.objective 66827 428302 2>3/5
+19:41:02 run 5 Nrinzyg quest.objective 66827 428302 3>4/5
+19:41:42 run 5 Nrinzyg quest.given_up 66827 talk to 191293 for quest 66827 credited nothing; row objective 428339 type 0 object 191293 0/1, not completable: open earlier objectives 428302 (t
+19:42:12 run 5 Nrinzyg quest.given_up 66827 talk to 191293 for quest 66827 credited nothing; row objective 428339 type 0 object 191293 0/1, not completable: open earlier objectives 428302 (t
+19:38:02 run 5 Nwagzyg quest.accepted 65794 
+19:38:02 run 5 Nwagzyg quest.objective 65794 423377 0>1/1
+19:38:03 run 5 Nwagzyg quest.turned_in 65794 to 193377
+19:37:58 run 5 Obeezyg quest.accepted 66734 
+19:39:33 run 5 Obeezyg quest.objective 66734 431126 0>1/1
+19:39:33 run 5 Obeezyg quest.objective 66734 427993 0>1/8
+19:39:52 run 5 Obeezyg quest.objective 66734 427993 1>2/8
+19:40:07 run 5 Obeezyg quest.objective 66734 427993 2>3/8
+19:40:21 run 5 Obeezyg quest.objective 66734 427993 3>4/8
+19:41:08 run 5 Obeezyg quest.objective 66734 427993 4>5/8
+19:41:43 run 5 Obeezyg quest.objective 66734 427993 5>6/8
+19:41:59 run 5 Obeezyg quest.objective 66734 427993 6>7/8
+19:42:17 run 5 Obeezyg quest.objective 66734 427993 7>8/8
+19:43:11 run 5 Obeezyg quest.objective 66734 427994 0>1/1
+19:43:32 run 5 Obeezyg quest.turned_in 66734 to 190525
+19:40:12 run 5 Oshiall quest.accepted 67700 
+19:40:13 run 5 Oshiall quest.objective 67700 429236 0>1/1
+19:40:13 run 5 Oshiall quest.objective 67700 429237 0>1/1
+19:40:13 run 5 Oshiall quest.objective 67700 429238 0>1/1
+19:40:13 run 5 Oshiall quest.objective 67700 429239 0>1/1
+19:40:13 run 5 Oshiall quest.objective 67700 429240 0>1/1
+19:40:13 run 5 Oshiall quest.turned_in 67700 to 189022
+19:38:07 run 5 Ovisall quest.problem 65101 cannot interact with giver (distance, npc flag or state); guide point (-8308, 336) is 1 yd away
+19:41:07 run 5 Pvisall quest.accepted 65101 
+19:41:21 run 5 Pvisall quest.objective 65101 429800 0>1/1
+19:41:21 run 5 Pvisall quest.objective 65101 429801 0>1/1
+19:42:35 run 5 Pvisall quest.objective 65101 428881 0>1/1
+19:42:42 run 5 Pvisall quest.turned_in 65101 to 189569
+19:43:56 run 5 Pvisall quest.accepted 67700 
+19:43:57 run 5 Pvisall quest.objective 67700 429236 0>1/1
+19:43:57 run 5 Pvisall quest.objective 67700 429237 0>1/1
+19:43:57 run 5 Pvisall quest.objective 67700 429238 0>1/1
+19:43:57 run 5 Pvisall quest.objective 67700 429239 0>1/1
+19:43:57 run 5 Pvisall quest.objective 67700 429240 0>1/1
+19:43:57 run 5 Pvisall quest.turned_in 67700 to 189022
+19:41:07 run 5 Pvishor quest.accepted 65443 
+19:41:07 run 5 Pvishor quest.accepted 72256 
+19:41:40 run 5 Pvishor quest.objective 65443 422989 0>1/1
+19:41:49 run 5 Pvishor quest.objective 72256 431829 0>1/1
+19:41:55 run 5 Pvishor quest.objective 65443 422988 0>1/1
+19:42:01 run 5 Pvishor quest.objective 65443 422987 0>1/1
+19:42:06 run 5 Pvishor quest.turned_in 65443 to 190239
+19:42:07 run 5 Pvishor quest.turned_in 72256 to 184793
+19:47:25 run 6 Lcitzyg quest.objective 65939 423988 6>7/12
+19:44:21 run 6 Lcomzyg quest.objective 66121 427242 0>1/1
+19:44:33 run 6 Lcomzyg quest.objective 66122 430328 0>1/1
+19:45:09 run 6 Lcomzyg quest.problem 66122 objective total 1 after 30000 ms; objective 423938 (creature 189618) credit sources: KillCredit1/KillCredit2 or a death cast of creature 187211, 18
+19:45:33 run 6 Lcomzyg quest.objective 66122 423938 0>1/3
+19:46:11 run 6 Lcomzyg quest.problem 66122 objective total 2 after 30000 ms; credit arrives but too slowly: objective 423938 (creature 189618) 1/3, last credit 37 s ago; objective 423938 (cr
+19:46:57 run 6 Lduozyg quest.objective 66734 427994 0>1/1
+19:47:37 run 6 Lduozyg quest.turned_in 66734 to 190525
+19:45:09 run 6 Leggzyg quest.problem 66122 objective total 3 after 30000 ms; credit arrives but too slowly: objective 423938 (creature 189618) 2/3; objective 423938 (creature 189618) credit 
+19:45:04 run 6 Lflozyg quest.problem 66122 objective total 1 after 30000 ms; objective 423938 (creature 189618) credit sources: KillCredit1/KillCredit2 or a death cast of creature 187211, 18
+19:48:11 run 6 Lrinrxp quest.accepted 66442 
+19:48:12 run 6 Lrinrxp quest.objective 66442 428084 0>1/1
+19:48:12 run 6 Lrinrxp quest.objective 66442 427375 0>1/1
+19:48:12 run 6 Lrinrxp quest.turned_in 66442 to 190352
+19:44:50 run 6 Lrinzyg quest.objective 66122 430328 0>1/1
+19:45:33 run 6 Lrinzyg quest.objective 66122 423938 0>1/3
+19:46:39 run 6 Lrinzyg quest.objective 66122 423938 1>2/3
+19:49:00 run 6 Lrinzyg quest.objective 66122 423938 2>3/3
+19:44:23 run 6 Ltaizyg quest.accepted 70239 
+19:44:40 run 6 Ltaizyg quest.objective 70239 430249 0>1/1
+19:44:41 run 6 Ltaizyg quest.turned_in 70239 to 194805
+19:44:47 run 6 Ltaizyg quest.accepted 66734 
+19:45:01 run 6 Ltaizyg quest.objective 66734 431126 0>1/1
+19:45:01 run 6 Ltaizyg quest.objective 66734 427993 0>1/8
+19:45:04 run 6 Ltaizyg quest.objective 66734 427993 1>2/8
+19:45:05 run 6 Ltaizyg quest.objective 66734 427993 2>3/8
+19:45:09 run 6 Ltaizyg quest.objective 66734 427993 3>4/8
+19:45:14 run 6 Ltaizyg quest.objective 66734 427993 4>5/8
+19:45:15 run 6 Ltaizyg quest.objective 66734 427993 5>6/8
+19:45:16 run 6 Ltaizyg quest.objective 66734 427993 6>7/8
+19:45:24 run 6 Ltaizyg quest.objective 66734 427993 7>8/8
+19:47:32 run 6 Ltaizyg quest.objective 66734 427994 0>1/1
+19:48:12 run 6 Ltaizyg quest.turned_in 66734 to 190525
+19:48:56 run 6 Mcitzyg quest.objective 65939 423988 3>4/12
+19:47:05 run 6 Mduozyg quest.objective 66734 427994 0>1/1
+19:47:45 run 6 Mduozyg quest.turned_in 66734 to 190525
+19:47:53 run 6 Mrinzyg quest.accepted 66122 
+19:47:54 run 6 Mrinzyg quest.accepted 66121 
+19:48:38 run 6 Mrinzyg quest.objective 66121 427241 0>1/1
+19:48:48 run 6 Mrinzyg quest.objective 66121 427548 0>1/1
+19:47:40 run 6 Mrosrxp quest.accepted 66442 
+19:48:31 run 6 Mrosrxp quest.objective 66442 428084 0>1/1
+19:48:31 run 6 Mrosrxp quest.objective 66442 427375 0>1/1
+19:48:31 run 6 Mrosrxp quest.turned_in 66442 to 190352
+19:44:20 run 6 Nwagzyg quest.accepted 67700 
+19:45:04 run 6 Nwagzyg quest.objective 67700 429236 0>1/1
+19:45:04 run 6 Nwagzyg quest.objective 67700 429237 0>1/1
+19:45:04 run 6 Nwagzyg quest.objective 67700 429238 0>1/1
+19:45:04 run 6 Nwagzyg quest.objective 67700 429239 0>1/1
+19:45:04 run 6 Nwagzyg quest.objective 67700 429240 0>1/1
+19:45:05 run 6 Nwagzyg quest.turned_in 67700 to 189022
+19:44:23 run 6 Qshihor quest.accepted 65444 
+19:45:24 run 6 Qshihor quest.mechanic_skip 65444 {"step":27,"quest":65444,"kind":"credit","objective":422994,"objective_type":0,"creature":184805,"from":0,"to":1,"required":1,"row":"kill","m
+19:45:24 run 6 Qshihor quest.problem 65444 objective 422994 credited by the controller at the guide point: objective 422994 (creature 184805) has no spawn anywhere, no creature_template name
+19:45:24 run 6 Qshihor quest.mechanic_skip 65444 {"step":27,"quest":65444,"kind":"credit","objective":422995,"objective_type":0,"creature":184806,"from":0,"to":1,"required":1,"row":"kill","m
+19:45:24 run 6 Qshihor quest.objective 65444 422994 0>1/1
+19:45:24 run 6 Qshihor quest.objective 65444 422995 0>1/1
+19:44:23 run 6 Qvishor quest.accepted 65613 
+19:44:23 run 6 Qvishor quest.objective 65613 429806 0>1/1
+19:44:23 run 6 Qvishor quest.objective 65613 429807 0>1/1
+19:44:26 run 6 Qvishor quest.objective 65613 428886 0>1/1
+19:44:26 run 6 Qvishor quest.turned_in 65613 to 184215
+19:44:27 run 6 Qvishor quest.accepted 65443 
+19:44:27 run 6 Qvishor quest.accepted 72256 
+19:44:59 run 6 Qvishor quest.objective 65443 422989 0>1/1
+19:45:08 run 6 Qvishor quest.objective 72256 431829 0>1/1
+19:45:14 run 6 Qvishor quest.objective 65443 422988 0>1/1
+19:45:19 run 6 Qvishor quest.objective 65443 422987 0>1/1
+19:45:25 run 6 Qvishor quest.turned_in 65443 to 190239
+19:45:25 run 6 Qvishor quest.turned_in 72256 to 184793
+19:51:30 run 7 Lcitzyg quest.objective 65939 423988 7>8/12
+19:51:52 run 7 Lrinrxp quest.turned_in 68799 to 187290
+19:51:53 run 7 Lrinrxp quest.accepted 66931 
+19:51:53 run 7 Lrinrxp interact.use 66931 sequence_areatrigger walking_to_trigger rings  blocked 
+19:52:01 run 7 Lrinrxp quest.objective 66931 428526 0>1/1
+19:52:02 run 7 Lrinrxp quest.turned_in 66931 to 190293
+19:49:31 run 7 Lrinzyg quest.turned_in 66122 to 191895
+19:49:31 run 7 Lrinzyg quest.turned_in 66121 to 191895
+19:50:01 run 7 Mrinzyg quest.objective 66121 427243 0>1/1
+19:50:11 run 7 Mrinzyg quest.objective 66121 427242 0>1/1
+19:51:15 run 7 Mrinzyg quest.objective 66122 430328 0>1/1
+19:51:37 run 7 Mrinzyg quest.objective 66122 423938 0>1/3
+19:52:27 run 7 Rshiall quest.accepted 67700 
+19:52:28 run 7 Rshiall quest.objective 67700 429236 0>1/1
+19:52:28 run 7 Rshiall quest.objective 67700 429237 0>1/1
+19:52:28 run 7 Rshiall quest.objective 67700 429238 0>1/1
+19:52:28 run 7 Rshiall quest.objective 67700 429239 0>1/1
+19:52:28 run 7 Rshiall quest.objective 67700 429240 0>1/1
+19:52:28 run 7 Rshiall quest.turned_in 67700 to 189022
+19:49:24 run 7 Rshihor quest.accepted 65444 
+19:49:24 run 7 Rshihor quest.objective 65444 422994 0>1/1
+19:49:24 run 7 Rshihor quest.objective 65444 427100 0>1/1
+19:49:24 run 7 Rshihor quest.objective 65444 422995 0>1/1
+19:49:24 run 7 Rshihor quest.objective 65444 427955 0>1/1
+19:49:24 run 7 Rshihor quest.objective 65444 427110 0>1/1
+19:49:24 run 7 Rshihor quest.turned_in 65444 to 184841

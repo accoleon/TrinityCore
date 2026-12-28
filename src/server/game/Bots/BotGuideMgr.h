@@ -828,6 +828,15 @@ public:
 
     /// An areatrigger of template \a entry, the one an AREA_TRIGGER_ENTER objective names, is spawned somewhere or made by a spell.
     static bool EnterAreaTriggerCanAppear(uint32 entry);
+    /// A spawned areatrigger whose SmartAI gives a quest's kill credit on entry.
+    struct QuestCreditTrigger
+    {
+        ObjectGuid::LowType SpawnId = 0;
+        uint32 CreditEntry = 0;
+    };
+    /// The triggers whose SmartAI kill credit names \a questId in its conditions (CONDITION_QUESTSTATE), by SpawnId: the
+    /// order a course of rings is flown in. Read once from the world DB.
+    static std::vector<QuestCreditTrigger> const& GetQuestCreditTriggers(uint32 questId);
 
     /// The raw `next` successor of \a currentKey, without `GetNextRoute`'s on-map
     /// preference: the cross-map travel path needs the guide the chain actually

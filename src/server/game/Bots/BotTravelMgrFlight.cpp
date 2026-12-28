@@ -2017,6 +2017,19 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
     return true;
 }
 
+void BotTravelMgr::FlyCourse(Player* bot, std::vector<G3D::Vector3> const& points)
+{
+    float const speed = std::max(sBotConfig->Travel.Flight.Speed, MIN_RUN_SPEED);
+    bot->AddUnitMovementFlag(MOVEMENTFLAG_FLYING);
+    bot->GetMotionMaster()->LaunchMoveSpline([points, speed](Movement::MoveSplineInit& init)
+    {
+        init.MovebyPath(points);
+        init.SetFly();
+        init.SetSmooth();
+        init.SetVelocity(speed);
+    }, 0, MOTION_PRIORITY_HIGHEST, EFFECT_MOTION_TYPE);
+}
+
 bool BotTravelMgr::MountFlies(Player* bot) const
 {
     if (!bot || !bot->IsMounted())

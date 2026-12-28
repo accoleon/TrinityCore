@@ -39,7 +39,7 @@
 -- The portal
 -- Toddy Whiskers at the Wingrest Embassy, the quest's ender
 -- 'Arrive at Shore': walk into the Wingrest camp
--- Only a player on 67700 (in progress) with objective 0 done (429236) and 'Arrive at Shore' (429238) not done.
+-- Only a player on 67700 (in progress) with 'Arrive at Shore' (429238) not done: a passenger of the ship arrives without the portal's credit, which 383051 gives too.
 -- Cataloger Wulferd 189765 (66589's scholar): TC's only spawn, guid 9000008, is the build-46702 Trade District
 -- point (Stormwind City 63.2,70.0). The guide's step (32.89,34.61 -> (-8396.73, 1151.45)) and wowhead's two other
 -- points (33.0,34.4 / 33.0,34.6) are the harbor, beside Pathfinder Jeb and Thaelin. Its phase 19121 is the only
@@ -76,7 +76,6 @@ DELETE FROM `conditions` WHERE (`SourceTypeOrReferenceId`, `SourceGroup`, `Sourc
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `ConditionStringValue1`, `Comment`) VALUES
 (17, 0, 464137, 0, 0, 6, 0, 469, 0, 0, '', 'Portal to Dragon Isles (Stormwind docks) - Alliance only'),
 (28, 524020, 1, 0, 0, 47, 0, 67700, 8, 0, '', 'Wingrest camp areatrigger - quest 67700 in progress'),
-(28, 524020, 1, 0, 0, 48, 0, 429236, 0, 1, '', 'Wingrest camp areatrigger - 67700 objective 0 (portal or ship) done'),
 (28, 524020, 1, 0, 0, 48, 0, 429238, 0, 0, '', 'Wingrest camp areatrigger - 67700 Arrive at Shore not done'),
 (32, 8, 466766, 0, 0, 6, 0, 469, 0, 0, '', 'Portal to the Dragon Isles (Stormwind docks) - visible to Alliance only');
 

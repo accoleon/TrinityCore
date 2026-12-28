@@ -9,8 +9,9 @@
 -- Bathoras (194805): the component hand-in gossip gives the Components credit and the Medicative Potion.
 -- Duroz Scaletaker (194800) ends Pain Management and needs the quest giver flag.
 
-DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=15 AND `SourceGroup`=29106 AND `SourceEntry`=1;
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=15 AND `SourceGroup`=29106 AND `SourceEntry` IN (0, 1);
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `ConditionStringValue1`, `Comment`) VALUES
+(15, 29106, 0, 0, 0, 47, 0, 70239, 8, 0, '', 'Bathoras - option 106935 while quest 70239 is incomplete'),
 (15, 29106, 1, 0, 0, 47, 0, 70240, 8, 0, '', 'Bathoras - show the hand-in option only while Pain Management is taken'),
 (15, 29106, 1, 0, 0, 48, 0, 430268, 0, 0, '', 'Bathoras - show the hand-in option only while Components given to Bathoras has no progress');
 
@@ -51,6 +52,7 @@ INSERT INTO `gossip_menu` (`MenuID`, `TextID`) VALUES
 
 DELETE FROM `gossip_menu_option` WHERE `MenuID`=29106;
 INSERT INTO `gossip_menu_option` (`MenuID`, `GossipOptionID`, `OptionID`, `OptionText`) VALUES
+(29106, 106935, 0, 'This orc needs your help urgently. <Skip current conversation.>'),
 (29106, 56408, 1, 'I have collected the ingredients for you.');
 
 DELETE FROM `npc_text` WHERE `ID`=16777351;
@@ -61,7 +63,8 @@ DELETE FROM `smart_scripts` WHERE `entryorguid`=194805 AND `source_type`=0;
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_param1`, `event_param2`, `action_type`, `action_param1`, `action_param2`, `target_type`, `comment`) VALUES
 (194805, 0, 0, 1, 62, 29106, 1, 33, 194918, 0, 7, 'Bathoras - On gossip option 1 of menu 29106 selected - Give kill credit Components given to Bathoras'),
 (194805, 0, 1, 2, 61, 0, 0, 56, 200109, 1, 7, 'Bathoras - Linked - Add item Medicative Potion'),
-(194805, 0, 2, 0, 61, 0, 0, 72, 0, 0, 7, 'Bathoras - Linked - Close gossip');
+(194805, 0, 2, 0, 61, 0, 0, 72, 0, 0, 7, 'Bathoras - Linked - Close gossip'),
+(194805, 0, 3, 2, 62, 29106, 0, 33, 194889, 0, 7, 'Bathoras - On gossip option 0 of menu 29106 selected - credit 194889 (the walk with Duroz and Kolgar, 70239)');
 
 DELETE FROM `spell_area` WHERE `spell`=385018;
 INSERT INTO `spell_area` (`spell`, `area`, `quest_start`, `aura_spell`, `racemask`, `gender`, `quest_start_status`, `quest_end_status`) VALUES

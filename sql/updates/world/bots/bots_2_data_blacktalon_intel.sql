@@ -7,9 +7,12 @@
 -- Option shown while 65992 is incomplete (CONDITION_QUESTSTATE 47, mask 8).
 
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=15 AND `SourceEntry`=0 AND `SourceGroup` IN (91400, 91401, 91402);
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=15 AND `SourceEntry`=1 AND `SourceGroup`=91401;
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `ConditionStringValue1`, `Comment`) VALUES
 (15, 91400, 0, 0, 0, 47, 0, 65992, 8, 0, '', 'Blacktalon Intel gossip: quest 65992 incomplete'),
 (15, 91401, 0, 0, 0, 47, 0, 65992, 8, 0, '', 'Blacktalon Intel gossip: quest 65992 incomplete'),
+(15, 91401, 1, 0, 0, 47, 0, 66780, 8, 0, '', 'Left: option 55355 while quest 66780 is incomplete'),
+(15, 91401, 1, 0, 0, 48, 0, 428080, 0, 0, '', 'Left: credit 190847 not given'),
 (15, 91402, 0, 0, 0, 47, 0, 65992, 8, 0, '', 'Blacktalon Intel gossip: quest 65992 incomplete');
 
 DELETE FROM `creature` WHERE `guid` IN (99401720, 99401721, 99401722, 99401723, 99401724);
@@ -44,6 +47,7 @@ DELETE FROM `gossip_menu_option` WHERE `MenuID` IN (91400, 91401, 91402);
 INSERT INTO `gossip_menu_option` (`MenuID`, `GossipOptionID`, `OptionID`, `OptionText`) VALUES
 (91400, 55335, 0, 'What have you observed about the djaradin?'),
 (91401, 55296, 0, 'What have you observed about the djaradin?'),
+(91401, 55355, 1, 'What can you tell me about Wrathion?'),
 (91402, 55298, 0, 'What have you observed about the djaradin?');
 
 DELETE FROM `smart_scripts` WHERE `source_type`=0 AND `entryorguid` IN (188299, 190563, 190564);
@@ -54,3 +58,7 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (190563, 0, 1, 0, 61, 0, 72, 0, 0, 7, 'Linked - close gossip'),
 (190564, 0, 0, 1, 62, 91402, 85, 375800, 2, 7, 'On gossip option 0 selected - invoker casts 375800 (conversation + kill credit 190564, 65992)'),
 (190564, 0, 1, 0, 61, 0, 72, 0, 0, 7, 'Linked - close gossip');
+
+-- Left: option 55355 of quest 66780.
+INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_param1`, `event_param2`, `action_type`, `action_param1`, `target_type`, `comment`) VALUES
+(190563, 0, 2, 1, 62, 91401, 1, 33, 190847, 7, 'On gossip option 55355 selected - credit 190847 (66780)');

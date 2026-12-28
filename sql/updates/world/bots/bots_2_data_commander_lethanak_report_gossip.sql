@@ -92,7 +92,7 @@ UPDATE `creature_template` SET `faction`=190, `npcflag`=16777217, `AIName`='Smar
 UPDATE `creature_template` SET `faction`=1727, `npcflag`=3, `AIName`='SmartAI' WHERE `entry`=188735;
 UPDATE `creature_template` SET `faction`=3270, `npcflag`=131, `AIName`='SmartAI' WHERE `entry`=189226;
 UPDATE `creature_template` SET `faction`=3276, `npcflag`=1, `AIName`='SmartAI' WHERE `entry` IN (190124, 190131, 190149, 190839, 193364, 193988, 193991, 194231, 198595);
-UPDATE `creature_template` SET `faction`=190, `npcflag`=1, `AIName`='SmartAI' WHERE `entry`=190543;
+UPDATE `creature_template` SET `faction`=35, `npcflag`=1, `AIName`='SmartAI' WHERE `entry`=190543;
 UPDATE `creature_template` SET `faction`=2028, `npcflag`=3, `AIName`='SmartAI' WHERE `entry` IN (192539, 192674);
 UPDATE `creature_template` SET `faction`=94, `npcflag`=1, `AIName`='SmartAI' WHERE `entry`=194440;
 UPDATE `creature_template` SET `faction`=3277, `npcflag`=3, `AIName`='SmartAI' WHERE `entry`=195303;

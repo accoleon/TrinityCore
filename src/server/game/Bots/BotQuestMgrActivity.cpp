@@ -23,6 +23,9 @@
 #include "BotMgr.h"
 #include "BotPerf.h"
 #include "Config.h"
+#include "AreaTriggerDataStore.h"
+#include "BotGuideMgr.h"
+#include "BotTravelMgr.h"
 #include "Creature.h"
 #include "DatabaseEnv.h"
 #include "DB2Stores.h"
@@ -359,4 +362,116 @@ void BotQuestMgr::CloseAttemptEvent(State& state, char const* endedBy, std::stri
     state.EvAttemptId = 0;
     state.Act.Attempt.Open = false;
     ActEdgeEnd(state, at);
+}
+
+bool BotQuestMgr::FlyCreditCourse(Player* bot, State& state, BotGuideStep const& step)
+{
+    constexpr float RING_CLEARANCE_YD = 15.0f;  // a trigger this far over the ground is flown through
+    constexpr float APPROACH_YD = 30.0f;        // the last turn before the landing: this far out and this much above it
+    constexpr float APPROACH_RISE_YD = 14.0f;
+    constexpr uint8 COURSE_FLIGHTS = 3;
+    constexpr uint8 COURSE_MOUNT_TRIES = 8;
+
+    if (state.CourseInAir)
+    {
+        // The route waits for the landing (TickMovieOrFlight); here the flight is over.
+        if (!bot->movespline->Finalized())
+            return true;
+        state.CourseInAir = false;
+        bot->RemoveUnitMovementFlag(MOVEMENTFLAG_FLYING);
+        GuideEv("interact", "use", bot, state).Str("kind", "ring_course").Str("result", "landed").UInt("quest", state.CourseQuest)
+            .UInt("credits", uint32(GetQuestObjectiveTotal(bot, state.CourseQuest))).Emit();
+        return true;
+    }
+
+    // A row between the quest's accept and its rings that names no quest (the mount item's) flies the course too.
+    uint32 const questId = ResolveStepQuest(state, step);
+    if (!questId || bot->IsInCombat() || !bot->IsAlive() || bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE)
+        return false;
+    std::vector<BotGuideMgr::QuestCreditTrigger> const& triggers = BotGuideMgr::GetQuestCreditTriggers(questId);
+    if (triggers.empty())
+        return false;
+    Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
+    if (!quest)
+        return false;
+
+    std::vector<G3D::Vector3> rings;
+    Optional<G3D::Vector3> landing;
+    for (QuestObjective const& objective : quest->GetObjectives())
+    {
+        if (objective.Type != QUEST_OBJECTIVE_MONSTER || objective.ObjectID <= 0 || (objective.Flags & QUEST_OBJECTIVE_FLAG_OPTIONAL)
+            || bot->IsQuestObjectiveComplete(questId, objective.ID))
+            continue;
+        int32 credited = bot->GetQuestObjectiveData(objective);
+        for (BotGuideMgr::QuestCreditTrigger const& trigger : triggers)
+        {
+            AreaTriggerSpawn const* spawn = trigger.CreditEntry == uint32(objective.ObjectID)
+                ? sAreaTriggerDataStore->GetAreaTriggerSpawn(trigger.SpawnId) : nullptr;
+            if (!spawn || spawn->mapId != bot->GetMapId())
+                continue;
+            float const x = spawn->spawnPoint.GetPositionX(), y = spawn->spawnPoint.GetPositionY(), z = spawn->spawnPoint.GetPositionZ();
+            float const ground = bot->GetMap()->GetHeight(bot->GetPhaseShift(), x, y, z, true, 1000.0f);
+            if (ground > INVALID_HEIGHT && z - ground < RING_CLEARANCE_YD)
+            {
+                landing = G3D::Vector3(x, y, z);
+                continue;
+            }
+            if (credited-- > 0)
+                continue;
+            rings.emplace_back(x, y, z);
+        }
+    }
+    if (rings.empty())
+        return false;
+
+    if (state.CourseQuest != questId)
+    {
+        state.CourseQuest = questId;
+        state.CourseFlights = 0;
+        state.CourseMountTries = 0;
+    }
+    if (state.CourseFlights >= COURSE_FLIGHTS || state.CourseMountTries >= COURSE_MOUNT_TRIES)
+        return false;
+    RefreshStepBudget(state, getMSTime());
+    if (bot->HasUnitState(UNIT_STATE_CASTING))
+        return true;
+    if (!sBotTravelMgr->MountFlies(bot))
+    {
+        ++state.CourseMountTries;
+        if (bot->IsMounted())
+            BotTravelMgr::Dismount(bot);
+        std::string summary;
+        bool indoors = false;
+        bool const mounted = sBotTravelMgr->TryStartMount(bot, 1000.0f, summary, &indoors, /*walkBlocked*/ true);
+        GuideEv("interact", "use", bot, state).Str("kind", "ring_course").Str("result", mounted ? "mounting" : "no_mount")
+            .UInt("quest", questId).Str("summary", summary).UInt("try", state.CourseMountTries).Emit();
+        return true;
+    }
+
+    std::vector<G3D::Vector3> path;
+    path.emplace_back(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
+    path.insert(path.end(), rings.begin(), rings.end());
+    if (landing)
+    {
+        G3D::Vector3 back = rings.back() - *landing;
+        back.z = 0.0f;
+        float const yd = back.magnitude();
+        if (yd > APPROACH_YD)
+            path.push_back(*landing + back * (APPROACH_YD / yd) + G3D::Vector3(0.0f, 0.0f, APPROACH_RISE_YD));
+        path.push_back(*landing);
+    }
+    uint32 blocked = 0;
+    for (std::size_t i = 1; i < path.size(); ++i)
+        if (!bot->GetMap()->isInLineOfSight(bot->GetPhaseShift(), path[i - 1].x, path[i - 1].y, path[i - 1].z + 2.0f,
+            path[i].x, path[i].y, path[i].z + 2.0f, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing))
+            ++blocked;
+    ClearTravelPlan(state);
+    state.HasMoveTarget = false;
+    ++state.CourseFlights;
+    state.CourseInAir = true;
+    GuideEv("interact", "use", bot, state).Str("kind", "ring_course").Str("result", "launched").UInt("quest", questId)
+        .UInt("rings", uint32(rings.size())).UInt("landing", landing ? 1 : 0).UInt("flight", state.CourseFlights)
+        .UInt("blocked_legs", blocked).Emit();
+    sBotTravelMgr->FlyCourse(bot, path);
+    return true;
 }

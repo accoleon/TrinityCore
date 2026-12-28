@@ -452,6 +452,8 @@ public:
     /// delta, the leg lands at an open-sky navmesh point within the interaction range of that NPC, the farthest from the threat
     /// (LandNearNpc), instead of at the nearest clear point the target is walked in from.
     bool TryFlyTo(Player* bot, float x, float y, float z, char const* walkBlocked = nullptr, BotFlightInteract const* interact = nullptr);
+    /// Fly a mounted bot along \a points in one smooth spline (a course of rings).
+    void FlyCourse(Player* bot, std::vector<G3D::Vector3> const& points);
     /// The walk that comes before the bot's leg to (x, y): the place it stands in has a roof, and the leg is flown from the
     /// open place at (\a lx, \a ly, \a lz) (FindFlightGate). False when no such walk is pending, or it takes too long.
     bool LaunchWalk(Player const* bot, float x, float y, float& lx, float& ly, float& lz) const;
