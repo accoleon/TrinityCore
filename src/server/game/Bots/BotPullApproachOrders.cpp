@@ -632,6 +632,22 @@ namespace
         return std::max(0.0f, info->GetMaxRange(false, tank) - DRAW_SLACK_YD);
     }
 
+    /// The range the puller draws \a target from without it noticing: its taunt's, when after \a sec the taunt, the ranged strike that reaches as far,
+    /// or now a pull is ready (`DrawsWith` takes either from a far end); a boss is drawn with the taunt alone. 0 with none.
+    float DrawReachYd(Player* tank, Creature const* target, float sec)
+    {
+        float const tauntYd = TauntReachYd(tank, sec);
+        if (tauntYd > 0.0f || IsEncounterBoss(target))
+            return tauntYd;
+        float const rangeYd = TauntReachYd(tank, std::numeric_limits<float>::max());
+        if (rangeYd <= 0.0f)
+            return 0.0f;
+        BotTankTools::Tag const strike = BotTankTools::GatherTag(tank);
+        if (strike.Spell && BotTankRules::ReachesLikeTaunt(strike.RangeYd, rangeYd + DRAW_SLACK_YD) && BotTankTools::RemainingSec(tank, strike.Spell) <= sec)
+            return std::min(rangeYd, strike.RangeYd - DRAW_SLACK_YD);
+        return std::min(rangeYd, std::max(0.0f, BotTankTools::PullRangeYd(tank) - DRAW_SLACK_YD));
+    }
+
     /// Whether \a leg to \a target is the one pack the puller fetches to the party's stand (`BotPullApproach::FetchesPack`).
     bool Fetches(Run const& run, Creature const* target, WalkLeg const& leg)
     {
@@ -648,7 +664,7 @@ namespace
     /// Whether \a target has walked out of the puller's taunt since the leg's far end was planned (`BotPullApproach::WalkedOff`).
     bool DrawWalkedOff(Player* tank, WalkLeg const& leg, Creature const* target)
     {
-        float const reachYd = TauntReachYd(tank, 0.0f);
+        float const reachYd = DrawReachYd(tank, target, 0.0f);
         return EndsFar(leg, target, tank) && !target->IsInCombat()
             && BotPullApproach::WalkedOff(tank->GetExactDist(target) - tank->GetCombatReach() - target->GetCombatReach(), reachYd > 0.0f ? reachYd + DRAW_SLACK_YD : 0.0f);
     }
@@ -3789,7 +3805,7 @@ namespace
         run.Pull.WalkRoundMs = now ? now : 1;
         G3D::Vector3 const from(tank->GetPositionX(), tank->GetPositionY(), tank->GetPositionZ());
         WalkWorld const world = WalkThreats(tank, run, from, run.Pull.WalkLegs, run.Pull.WalkLegIdx, WALK_MARGIN_YD);
-        FloorWay round = RoundLeg(tank, run, from, target, world, WALK_MARGIN_YD, TauntReachYd(tank, 0.0f));
+        FloorWay round = RoundLeg(tank, run, from, target, world, WALK_MARGIN_YD, DrawReachYd(tank, target, 0.0f));
         bool const goes = round.Way.Found && !round.Way.Waypoints.empty();
         RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", "walked_off").UInt("chain", run.Chain.ChainId).UInt("entry", target->GetEntry())
             .UInt("spawn_id", uint32(target->GetSpawnId())).UInt("leg", run.Pull.WalkLegIdx).Real("distance", tank->GetExactDist(target)).Bool("goes", goes)
@@ -3807,8 +3823,9 @@ namespace
     /// Finds the puller's way to the creature of \a leg round the places of the patrol its way meets first, at the seconds of the meeting. The way is
     /// \a way when that was found just now, else what is left of the walk (\a walking) with the waypoints \a ahead. True with the new one in \a way
     /// and \a leg: \a world is what the way goes round. \a metYd: how far outside the patrol's reach the way walked then passes it.
+    /// The new way may end \a drawYd from the creature, from where the puller draws it (0: it leads to the creature).
     bool RoundTimed(Player* tank, Run& run, G3D::Vector3 const& from, Creature* target, WalkLeg& leg, bool walking,
-        std::vector<BotPullApproach::WalkPoint> const& ahead, WalkWorld const& world, LegWay& way, float& metYd)
+        std::vector<BotPullApproach::WalkPoint> const& ahead, WalkWorld const& world, float drawYd, LegWay& way, float& metYd)
     {
         G3D::Vector3 const at(target->GetPositionX(), target->GetPositionY(), target->GetPositionZ());
         auto const trackOf = [&](std::vector<BotPullApproach::WalkPoint> const& points, float reachYd)
@@ -3855,11 +3872,11 @@ namespace
         }
         there.Threats = BotPullApproach::Eased(std::move(there.Threats), there.Aggro, { from.x, from.y }, { at.x, at.y });
         float reachYd = 0.0f, marginYd = -1.0f;
-        LegWay found = RouteWay(tank, run, from, at, there, PullNumberOf(run, leg.Spawn), nullptr, NoticedYd(tank, target), &reachYd);
+        LegWay found = RouteWay(tank, run, from, at, there, PullNumberOf(run, leg.Spawn), nullptr, NoticedYd(tank, target), &reachYd, drawYd);
         if (!found.Found)
         {
             reachYd = 0.0f;
-            FloorWay const round = RoundLeg(tank, run, from, target, there, WALK_MARGIN_YD, 0.0f);
+            FloorWay const round = RoundLeg(tank, run, from, target, there, WALK_MARGIN_YD, drawYd);
             std::string const tried = std::move(found.Tried);
             found = round.Way;
             found.Tried = Trinity::StringFormat("{}; {}", tried, round.Way.Tried);
@@ -4594,9 +4611,9 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
             done = "opened";
         else if (order && order->Walk.ArrivedMs && getMSTimeDiff(order->Walk.ArrivedMs, now)
             >= ((fighting && tank->IsWithinMeleeRange(target))
-                // A taunt that is ready and not cast from a far end has no sight or no reach of the creature: waiting changes nothing. One that
+                // A draw that is ready and not cast from a far end has no sight or no reach of the creature: waiting changes nothing. One that
                 // comes back soon is waited for there.
-                || (gather && EndsFar(leg, target, tank) && TauntReachYd(tank, 0.0f) > 0.0f && (walkedOff || !tank->IsWithinLOSInMap(target)))
+                || (gather && EndsFar(leg, target, tank) && DrawReachYd(tank, target, 0.0f) > 0.0f && (walkedOff || !tank->IsWithinLOSInMap(target)))
                 ? BotPullApproach::AtDrawMs(walkedOff, LEG_FIGHTING_MS) : BOT_DUNGEON_CHAIN_TARGET_MS))
             done = "no_join", state = OrderState::Missed, reason = Reason::NoOutcome;
         else if (order && !order->Walk.ArrivedMs && !order->Walk.Hold && getMSTimeDiff(order->IssuedMs, now) >= std::max(LEG_WALK_MS, order->Walk.BoundMs))
@@ -4868,7 +4885,7 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
     {
         return gather && !AwaitsPlace(tank, run, leg) && !DrawnBeside(tank, run, run.Pull.WalkLegIdx, target)
             ? BotPullApproach::DrawEndYd(Fetches(run, target, leg),
-                TauntReachYd(tank, tank->GetExactDist2d(target) / std::max(1.0f, BotPaceOrders::FootSpeed(tank)))) : 0.0f;
+                DrawReachYd(tank, target, tank->GetExactDist2d(target) / std::max(1.0f, BotPaceOrders::FootSpeed(tank)))) : 0.0f;
     };
     if (route)
     {
@@ -4928,7 +4945,7 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
                     [&](Creature const* blocker) { return BotRouteView::LeftAlone(run, blocker->GetSpawnId()); });
                 // First, though, the far end of the taunt that comes back soon: the puller waits there with what it drew, and wakes nobody.
                 if (leftAlone && gather && tauntYd <= 0.0f && !AwaitsPlace(tank, run, leg) && !DrawnBeside(tank, run, run.Pull.WalkLegIdx, target))
-                    if (float const backYd = TauntReachYd(tank, TAUNT_WAIT_SEC); backYd > 0.0f)
+                    if (float const backYd = DrawReachYd(tank, target, TAUNT_WAIT_SEC); backYd > 0.0f)
                         if (FloorWay far = RoundLeg(tank, run, from, target, world, marginYd, BotPullApproach::DrawEndYd(Fetches(run, target, leg), backYd)); far.Way.Found)
                         {
                             far.Way.Tried = Trinity::StringFormat("{}; for the taunt to come back: {}", round.Way.Tried, far.Way.Tried);
@@ -5038,7 +5055,7 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
     {
         run.Pull.WalkTimedMs = now;
         float metYd = std::numeric_limits<float>::max();
-        timed = RoundTimed(tank, run, from, target, leg, order && !replan, ahead, world, way, metYd);
+        timed = RoundTimed(tank, run, from, target, leg, order && !replan, ahead, world, drawYd(), way, metYd);
         replan = replan || timed;
         shutByPatrol = BotPullApproach::ShutByPatrol(run.PullRoute.KeyLevel && BotPrepOrders::FightsBesidesLeftover(run, tank), metYd);
         if (shutByPatrol)
