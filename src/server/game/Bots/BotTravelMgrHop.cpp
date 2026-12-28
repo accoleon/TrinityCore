@@ -18,11 +18,11 @@
 // BotTravelMgr: the hops of a planned trip that are no walk (a portal, a taxi, a cast, a menu).
 
 #include "BotTravelMgr.h"
+#include "BotQuestMgr.h"
 #include "AreaTriggerPackets.h"
 #include "BotConsumables.h"
 #include "BotEventLog.h"
 #include "BotMgr.h"
-#include "BotQuestMgr.h"
 #include "BotRouter.h"
 #include "BotTravelMgrInternal.h"
 #include "ConditionMgr.h"

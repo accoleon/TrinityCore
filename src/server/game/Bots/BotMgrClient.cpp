@@ -16,6 +16,7 @@
  */
 
 #include "BotMapTick.h"
+#include "BotGuideMgr.h"
 #include "BotDungeonMgr.h"
 #include "BotMgrInternal.h"
 #include "BotPerf.h"

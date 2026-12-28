@@ -16,6 +16,7 @@
  */
 
 #include "BotThreatPictures.h"
+#include "BotTravelMgr.h"
 #include "BotAI.h"
 #include "BotAssistRules.h"
 #include "BotConfig.h"

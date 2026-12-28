@@ -16,6 +16,7 @@
  */
 
 #include "BotAssistRules.h"
+#include "BotTravelMgr.h"
 #include "BotAI.h"
 #include "BotBossFloorOrders.h"
 #include "BotChainValues.h"

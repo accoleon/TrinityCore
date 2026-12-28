@@ -32,7 +32,7 @@
 #include "BotPullChain.h"
 #include "BotRecoveryRules.h"
 #include "BotRunTick.h"
-#include "BotTravelMgr.h"
+#include "BotWalkGauge.h"
 #include "Define.h"
 #include "ObjectGuid.h"
 #include "Optional.h"

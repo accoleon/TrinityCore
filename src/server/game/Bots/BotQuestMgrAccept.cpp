@@ -17,15 +17,14 @@
 // BotQuestMgr: taking a quest - DoAccept, its starters, the adventure map, game object and item quest sources.
 
 #include "BotQuestMgr.h"
+#include "BotGuideMgr.h"
 #include "BotConfig.h"
 #include "BotPerf.h"
 #include "AdventureMapPackets.h"
-#include "BotAI.h"
 #include "AreaTrigger.h"
 #include "AreaTriggerTemplate.h"
 #include "BotHazardMgr.h"
 #include "BotLootMgr.h"
-#include "BotMgr.h"
 #include "CellImpl.h"
 #include "ChatPackets.h"
 #include "ConditionMgr.h"

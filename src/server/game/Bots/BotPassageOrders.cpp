@@ -17,6 +17,7 @@
 
 
 #include "BotPassageOrders.h"
+#include "BotTravelMgr.h"
 #include "BotAI.h"
 #include "BotAIInternal.h"
 #include "BotCarryOrders.h"

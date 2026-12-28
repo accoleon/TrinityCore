@@ -46,7 +46,6 @@
 #include "BotMgr.h"
 #include "BotPerf.h"
 #include "BotQuestMgr.h"
-#include "BotRotationMgr.h"
 #include "BotOutputModel.h"
 #include "BotTravelMgr.h"
 #include "BotWalkValidator.h"

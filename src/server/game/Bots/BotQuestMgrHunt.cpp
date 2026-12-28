@@ -19,6 +19,7 @@
  * waits. The danger of a pull is BotHuntDanger's; the pull itself is the target layer's (BotTargetHints::HuntTarget).
  */
 #include "BotQuestMgr.h"
+#include "BotGuideMgr.h"
 #include "BotAggroMap.h"
 #include "BotAI.h"
 #include "BotConfig.h"
@@ -26,7 +27,6 @@
 #include "BotHuntDanger.h"
 #include "BotLootMgr.h"
 #include "BotPerf.h"
-#include "BotRotationMgr.h"
 #include "BotTravelMgr.h"
 #include "Creature.h"
 #include "CreatureData.h"

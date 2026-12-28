@@ -18,7 +18,6 @@
 
 #include "BotQuestMgr.h"
 #include "Loot.h"
-#include "BotAI.h"
 #include "AreaTrigger.h"
 #include "AreaTriggerDataStore.h"
 #include "SpellAuraEffects.h"

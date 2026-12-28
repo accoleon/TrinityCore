@@ -17,6 +17,7 @@
 // BotRotationMgr: the rotation DSL walk (RunDslRotation), derived spells and the conjure log.
 
 #include "BotBurstOrders.h"
+#include "BotTravelMgr.h"
 #include "BotAreaReach.h"
 #include "BotDispelPlanner.h"
 #include "BotThreatPictures.h"

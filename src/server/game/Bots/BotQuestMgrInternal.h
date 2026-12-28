@@ -24,6 +24,7 @@
 
 #include "BotPerf.h"
 #include "BotConfig.h"
+#include "BotGuideMgr.h"
 #include "BotQuestMgr.h"
 #include "BotTravelMgr.h"
 #include "GossipDef.h"
@@ -497,6 +498,21 @@ namespace BotQuestDetail
     // Defined in BotQuestMgrUse.cpp.
     bool HasTrajDestEffect(SpellInfo const* spellInfo);
 } // namespace BotQuestDetail
+
+/// One UpdateBot call's shared values: the stages of the tick (BotQuestMgr::UpdateBot's table) read and set them.
+struct BotQuestMgr::QuestTick
+{
+    Player* Bot;
+    State& BotState;
+    uint32 Now;
+    uint32* NextActionMs;
+    BotGuideStep const* Step = nullptr;       // bound by TickBindStep
+    bool ObjectiveLeg = false;                 // TickObjectiveWatch: the step's action feeds a quest objective
+    uint32 TravelTimeout = 0;                  // TickInteractWatchdog: Bot.Questing.TravelTimeout in ms
+    uint32 StepIndex = 0;                      // TickInteractPhase: the step the travel clock belongs to
+    std::optional<BotGuideStep> NarrowedStep;  // TickNarrowTarget: the talk/target line narrowed to one id
+    BotGuideStep const* ActStep = nullptr;     // TickNarrowTarget: the row the step action runs
+};
 
 // The guide side of the bot's routed trip (BotTravelHost): BotTravelMgr's executor reaches the mover, the step budget,
 // the stop, the teleport-object exit, the teleport notice and the accounting spans of this bot's State through it.

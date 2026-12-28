@@ -17,10 +17,10 @@
 // BotQuestMgr: the bot's quest log - unwanted and given up quests and free slots.
 
 #include "BotConfig.h"
+#include "BotGuideMgr.h"
 #include "GitRevision.h"
 #include "GridNotifiersImpl.h"
 #include "BotQuestMgr.h"
-#include "BotMgr.h"
 #include "Creature.h"
 #include "CellImpl.h"
 #include "CriteriaHandler.h"

@@ -16,6 +16,7 @@
  */
 
 #include "BotTravelMgr.h"
+#include "BotGuideMgr.h"
 #include "BotAI.h"
 #include "BotConfig.h"
 #include "BotEventLog.h"

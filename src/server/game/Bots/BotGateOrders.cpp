@@ -16,6 +16,7 @@
  */
 
 #include "BotGateOrders.h"
+#include "BotTravelMgr.h"
 #include "BotAI.h"
 #include "BotGuideMgr.h"
 #include "BotInstanceController.h"

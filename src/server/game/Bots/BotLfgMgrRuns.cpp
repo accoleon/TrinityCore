@@ -26,7 +26,6 @@
 #include "BotLfgMgrInternal.h"
 #include "BotMgr.h"
 #include "BotPoolMgr.h"
-#include "BotRotationMgr.h"
 #include "DB2Stores.h"
 #include "Group.h"
 #include "GroupMgr.h"

@@ -17,6 +17,7 @@
 // BotQuestMgr: handing a quest in - DoTurnIn, the reward and what refuses it.
 
 #include "BotQuestMgr.h"
+#include "BotGuideMgr.h"
 #include "AdventureMapPackets.h"
 #include "BotAI.h"
 #include "AreaTrigger.h"

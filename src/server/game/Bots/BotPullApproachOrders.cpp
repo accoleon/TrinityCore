@@ -16,6 +16,7 @@
  */
 
 #include "BotPullApproachOrders.h"
+#include "BotTravelMgr.h"
 #include "BotAI.h"
 #include "BotBoonOrders.h"
 #include "BotBossFloorOrders.h"

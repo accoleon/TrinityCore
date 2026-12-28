@@ -19,6 +19,7 @@
 // vehicle spells, pet actions of a possessed unit.
 
 #include "BotQuestMgr.h"
+#include "BotGuideMgr.h"
 #include "Loot.h"
 #include "AreaTrigger.h"
 #include "AreaTriggerDataStore.h"

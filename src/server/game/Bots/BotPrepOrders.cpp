@@ -16,6 +16,7 @@
  */
 
 #include "BotPrepOrders.h"
+#include "BotGuideMgr.h"
 #include "BotConfig.h"
 #include "BotConsumables.h"
 #include "BotEncounterBoss.h"

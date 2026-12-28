@@ -16,6 +16,7 @@
  */
 
 #include "BotCrossOrders.h"
+#include "BotTravelMgr.h"
 #include "BotAI.h"
 #include "BotConfig.h"
 #include "BotDungeonMgrInternal.h"

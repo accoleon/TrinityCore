@@ -18,7 +18,6 @@
 
 #include "BotQuestMgr.h"
 #include "AdventureMapPackets.h"
-#include "BotAI.h"
 #include "AreaTrigger.h"
 #include "AreaTriggerTemplate.h"
 #include "BotHazardMgr.h"

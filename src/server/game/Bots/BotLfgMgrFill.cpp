@@ -19,7 +19,6 @@
 
 #include "BotLfgMgr.h"
 #include "BotConfig.h"
-#include "BotDungeonMgr.h"
 #include "BotEventLog.h"
 #include "BotGearMgr.h"
 #include "BotGroupEvent.h"

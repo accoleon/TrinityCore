@@ -26,7 +26,6 @@
 #include "AreaTriggerDataStore.h"
 #include "SpellAuraEffects.h"
 #include "BotGuideCondition.h"
-#include "BotMgr.h"
 #include "BotStageMgr.h"
 #include "BotWalkValidator.h"
 #include "CellImpl.h"

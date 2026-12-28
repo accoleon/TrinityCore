@@ -16,9 +16,7 @@
  */
 // BotWorldIndex: the spawn indexes of the world data, built once.
 
-#include "BotQuestMgr.h"
 #include "Loot.h"
-#include "BotAI.h"
 #include "AreaTrigger.h"
 #include "AreaTriggerDataStore.h"
 #include "SpellAuraEffects.h"

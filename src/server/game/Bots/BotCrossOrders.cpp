@@ -16,6 +16,7 @@
  */
 
 #include "BotCrossOrders.h"
+#include "BotTravelMgr.h"
 #include "BotAI.h"
 #include "BotCarryOrders.h"
 #include "BotConfig.h"

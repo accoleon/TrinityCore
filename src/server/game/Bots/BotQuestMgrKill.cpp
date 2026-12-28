@@ -25,7 +25,6 @@
 #include "AreaTriggerTemplate.h"
 #include "BotGuideCondition.h"
 #include "BotLootMgr.h"
-#include "BotMgr.h"
 #include "CellImpl.h"
 #include "ChatPackets.h"
 #include "ConditionMgr.h"

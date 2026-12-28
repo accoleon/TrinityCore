@@ -15,8 +15,8 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
-#include "BotQuestMgr.h"
 #include "BotConfig.h"
+#include "BotQuestMgr.h"
 #include "BotLootMgr.h"
 #include "BotConsumables.h"
 #include "BotLfgMgr.h"

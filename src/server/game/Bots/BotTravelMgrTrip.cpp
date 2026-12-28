@@ -18,6 +18,7 @@
 // BotTravelMgr: a routed trip, hop by hop.
 
 #include "BotTravelMgr.h"
+#include "BotGuideMgr.h"
 #include "BotConfig.h"
 #include "BotEventLog.h"
 #include "BotHazardMgr.h"

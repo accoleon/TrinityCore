@@ -20,7 +20,6 @@
 #include "BotConfig.h"
 #include "BotPerf.h"
 #include "AdventureMapPackets.h"
-#include "BotAI.h"
 #include "BotAggroMap.h"
 #include "AreaTrigger.h"
 #include "AreaTriggerTemplate.h"

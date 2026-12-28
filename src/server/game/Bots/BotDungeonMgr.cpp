@@ -16,6 +16,7 @@
  */
 
 #include "BotDungeonMgrInternal.h"
+#include "BotGuideMgr.h"
 #include "BotBoonOrders.h"
 #include "BotCombatMetrics.h"
 #include "BotConfig.h"

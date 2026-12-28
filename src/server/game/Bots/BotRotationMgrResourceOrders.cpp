@@ -25,7 +25,6 @@
 #include "BotAfterTankOrders.h"
 #include "BotConfig.h"
 #include "BotConsumables.h"
-#include "BotDungeonMgr.h"
 #include "BotRoutePhase.h"
 #include "BotAI.h"
 #include "BotEventLog.h"

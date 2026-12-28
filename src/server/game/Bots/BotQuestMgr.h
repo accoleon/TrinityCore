@@ -19,8 +19,8 @@
 #define TRINITYCORE_BOT_QUEST_MGR_H
 
 #include "BotEventLog.h"
-#include "BotGuideMgr.h"
 #include "BotRouter.h"
+#include "BotTravelTrip.h"
 #include "BotSteer.h"
 #include "BotHuntDanger.h"
 #include "BotTargetMgr.h"
@@ -51,6 +51,9 @@ namespace BotQuestDetail
 }
 class AuraEffect;
 class Player;
+struct BotGuideRoute;
+struct BotGuideStep;
+struct BotGuideStepJump;
 struct AreaTriggerSpawn;
 class Quest;
 class SpellInfo;
@@ -2218,20 +2221,7 @@ private:
     /// instead of a walk to every one of its steps.
     uint32 SkipSatisfiedSteps(Player* bot, State& state, uint32 maxSteps);
 
-    /// One UpdateBot call's shared values: the stages of the tick (BotQuestMgr::UpdateBot's table) read and set them.
-    struct QuestTick
-    {
-        Player* Bot;
-        State& BotState;
-        uint32 Now;
-        uint32* NextActionMs;
-        BotGuideStep const* Step = nullptr;       // bound by TickBindStep
-        bool ObjectiveLeg = false;                 // TickObjectiveWatch: the step's action feeds a quest objective
-        uint32 TravelTimeout = 0;                  // TickInteractWatchdog: Bot.Questing.TravelTimeout in ms
-        uint32 StepIndex = 0;                      // TickInteractPhase: the step the travel clock belongs to
-        std::optional<BotGuideStep> NarrowedStep;  // TickNarrowTarget: the talk/target line narrowed to one id
-        BotGuideStep const* ActStep = nullptr;     // TickNarrowTarget: the row the step action runs
-    };
+    struct QuestTick;     // BotQuestMgrInternal.h
     /// UpdateBot's stages, in table order; each returns true when the tick ends there.
     bool TickTeleportAndTrace(QuestTick& tick);
     bool TickForcedRest(QuestTick& tick);

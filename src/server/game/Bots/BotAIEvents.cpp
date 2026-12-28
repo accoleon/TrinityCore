@@ -16,6 +16,7 @@
  */
 
 #include "BotAmbientHeal.h"
+#include "BotTravelMgr.h"
 #include "BotAI.h"
 #include "BotConfig.h"
 #include "BotEncounterReport.h"

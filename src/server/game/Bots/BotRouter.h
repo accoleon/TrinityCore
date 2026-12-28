@@ -9,7 +9,6 @@
 #ifndef TRINITYCORE_BOT_ROUTER_H
 #define TRINITYCORE_BOT_ROUTER_H
 
-#include "BotTravelMgr.h"
 #include "Define.h"
 #include <map>
 #include <string>
@@ -18,6 +17,7 @@
 #include <vector>
 
 class Player;
+struct BotTravelPlanHop;
 
 /// UiMap: 0 = derive it (DB2 GetUiMapPosition with areaId 0, else the nearest node); non-zero = given (a guide step's loc_uimap).
 struct BotRouterPos { uint32 Map = 0; float X = 0, Y = 0, Z = 0; uint32 UiMap = 0; };
@@ -101,7 +101,7 @@ public:
 
     /// The executor's view of a planned edge hop (BotRouterHop::EdgeId, used dst->src when \a reverse); false when
     /// the edge is not one the router loaded.
-    bool GetHop(uint32 edgeId, bool reverse, BotTravelMgr::PlanHop& hop) const;
+    bool GetHop(uint32 edgeId, bool reverse, BotTravelPlanHop& hop) const;
 
     /// True when a loaded edge leaves \a mapId - a link (a row's own direction, or the reverse of a
     /// two-way row the router walks back) from a node on the map to a node on another map. True when the

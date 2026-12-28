@@ -16,6 +16,7 @@
  */
 
 #include "BotAIInternal.h"
+#include "BotTravelMgr.h"
 #include "BotAI.h"
 #include "BotCastTiming.h"
 #include "BotConfig.h"

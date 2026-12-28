@@ -18,8 +18,8 @@
 // BotQuestMgr: credits a creature's own script gives a player who comes near it, the controller's direct credit that is
 // left when nothing in the world gives one, and the idle turns of a bound row group.
 
-#include "BotMgr.h"
 #include "BotQuestMgr.h"
+#include "BotGuideMgr.h"
 #include "BotTravelMgr.h"
 #include "Creature.h"
 #include "DB2Stores.h"
