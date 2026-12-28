@@ -239,9 +239,10 @@ namespace BotRotationDetail
     }
 
     /// What the armor of \a member makes of a hit of the physical \a info that has struck others of its group: its size by the spell's own numbers over
-    /// theirs, times what it dealt them. The shared average is that of the tank a creature mostly strikes. 1 with nothing to compare; a member
+    /// theirs, times what it dealt them. The shared average is that of the tank a creature mostly strikes: with none of the group struck yet, \a average
+    /// is measured against its tank, up to what the spell's own numbers give for the member. 1 with nothing to compare; a member
     /// that was struck itself keeps its own mean, except where that still leans on the average of members in thicker armor.
-    float ArmorShare(Unit* caster, SpellInfo const* info, Unit* member)
+    float ArmorShare(Unit* caster, SpellInfo const* info, Unit* member, float average)
     {
         Player const* const player = member->ToPlayer();
         Group const* const group = player && Unit::IsDamageReducedByArmor(info->GetSchoolMask(), info) ? player->GetGroup() : nullptr;
@@ -263,9 +264,20 @@ namespace BotRotationDetail
                         others += own;
                         ++struck;
                     }
-        float const mine = struck ? UnreducedHitDamage(caster, info, member, nullptr, unused, true) : 0.0f;
+        if (!struck && ownShare != 1.0f)
+            return 1.0f;
+        float const mine = UnreducedHitDamage(caster, info, member, nullptr, unused, true);
         if (mine <= 0.0f)
             return 1.0f;
+        if (!struck)
+        {
+            Player* tank = nullptr;
+            for (GroupReference const& reference : group->GetMembers())
+                if (Player* const other = reference.GetSource(); other && other != player && other->IsInMap(player) && sBotLfgMgr->IsPartyTank(other))
+                    tank = other;
+            float const tanks = tank ? UnreducedHitDamage(caster, info, tank, nullptr, unused, true) : 0.0f;
+            return tanks > 0.0f ? std::max(1.0f, std::min(mine / tanks, mine / average)) : 1.0f;
+        }
         float const ratio = mine * shares / float(struck);
         if (ownShare == 1.0f)
             return ratio;
@@ -293,7 +305,7 @@ namespace BotRotationDetail
             {
                 learned = true;
                 return average * sBotHealPredict->MemberHitShare(member->GetGUID(), caster->GetEntry(), info->Id, uint8(caster->GetMap()->GetDifficultyID()))
-                    * ArmorShare(caster, info, member);
+                    * (average > 0.0f ? ArmorShare(caster, info, member, average) : 1.0f);
             }
         }
 
@@ -1670,7 +1682,7 @@ float BotRotationMgr::HealthLeftPct(Unit* caster, uint32 spellId, Player* member
         return member->GetHealthPct();
     bool learned = false;
     float hit = EstimateHitDamage(caster, info, member, nullptr, learned, 0);
-    if (Group const* const group = learned && ArmorShare(caster, info, member) == 1.0f ? member->GetGroup() : nullptr)
+    if (Group const* const group = learned && hit > 0.0f && ArmorShare(caster, info, member, hit) == 1.0f ? member->GetGroup() : nullptr)
     {
         // By the spell's own numbers, which know the armor of each: only their ratio counts, the size is the learned one.
         bool unused = false;
