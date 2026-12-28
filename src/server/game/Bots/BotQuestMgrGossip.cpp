@@ -167,8 +167,9 @@ namespace
     /// Whether \a creature's SmartAI answers a pick of option \a orderIndex in menu \a menuId with the kill credit of
     /// one of \a entries (SMART_ACTION_CALL_KILLEDMONSTER on the gossip-select row or along its link chain), for the
     /// script keyed by the creature's spawn when it has one, else by its entry.
+    /// With \a talk the answer looked for is the talk credit of the creature itself.
     bool SmartGossipSelectCredits(Player* bot, Creature* creature, uint32 menuId, uint32 orderIndex,
-        std::vector<uint32> const& entries)
+        std::vector<uint32> const& entries, bool talk = false)
     {
         if (creature->GetAIName() != "SmartAI")
             return false;
@@ -179,8 +180,10 @@ namespace
         if (events.empty())
             events = sSmartScriptMgr->GetScript(int32(creature->GetEntry()), SMART_SCRIPT_TYPE_CREATURE);
 
-        auto const credits = [&entries](SmartScriptHolder const& holder)
+        auto const credits = [&entries, talk](SmartScriptHolder const& holder)
         {
+            if (talk)
+                return holder.action.type == SMART_ACTION_CREDIT_QUEST_OBJECTIVE_TALK_TO;
             return holder.action.type == SMART_ACTION_CALL_KILLEDMONSTER
                 && std::find(entries.begin(), entries.end(), holder.action.killedMonster.creature) != entries.end();
         };
@@ -467,6 +470,61 @@ namespace
     }
 }
 
+bool BotQuestMgr::TalkByGossip(Player* bot, State& state, uint32 questId, Creature* npc)
+{
+    constexpr uint32 SCRIPT_CREDIT_WAIT_MS = 3000;
+
+    if (!npc->IsGossip())
+        return false;
+    bool const scripted = npc->GetScriptId() || npc->GetAIName() == "SmartAI";
+    uint32 const now = getMSTime();
+    int32 const before = GetQuestObjectiveTotal(bot, questId);
+    if (state.TalkGossipNpc == npc->GetGUID() && state.TalkGossipStep == state.Step && state.TalkGossipTotal == before)
+        return scripted && getMSTimeDiff(state.TalkGossipMs, now) < SCRIPT_CREDIT_WAIT_MS;
+
+    if (bot->isMoving())
+        bot->StopMoving();
+    if (ShowGossipToClient(bot, state, npc))
+        return true;
+
+    WorldPackets::NPC::Hello hello((WorldPacket(CMSG_TALK_TO_GOSSIP)));
+    hello.Unit = npc->GetGUID();
+    bot->GetSession()->HandleGossipHelloOpcode(hello);
+
+    int32 pickedOption = 0;
+    if (GetQuestObjectiveTotal(bot, questId) == before)
+    {
+        GossipMenu const& menu = bot->PlayerTalkClass->GetGossipMenu();
+        uint32 const menuId = menu.GetMenuId();
+        GossipMenuItem const* pick = nullptr;
+        if (state.Route && state.Step < state.Route->Steps.size())
+            if (BotGuideStep const& row = state.Route->Steps[state.Step]; row.NpcId == npc->GetEntry())
+                pick = FindStepGossipOption(bot, row);
+        for (GossipMenuItem const& item : menu.GetMenuItems())
+            if (!pick && !item.BoxMoney && SmartGossipSelectCredits(bot, npc, menuId, item.OrderIndex, { npc->GetEntry() }, /*talk*/ true))
+                pick = &item;
+        if (pick)
+        {
+            pickedOption = pick->GossipOptionID;
+            WorldPackets::NPC::GossipSelectOption select((WorldPacket(CMSG_GOSSIP_SELECT_OPTION)));
+            select.GossipUnit = npc->GetGUID();
+            select.GossipOptionID = pickedOption;
+            select.GossipID = int32(menuId);
+            bot->GetSession()->HandleGossipSelectOptionOpcode(select);
+        }
+    }
+    bot->PlayerTalkClass->SendCloseGossip();
+
+    int32 const after = GetQuestObjectiveTotal(bot, questId);
+    InteractEv("talk", bot, state, npc->GetEntry(), npc->GetGUID(), questId, after != before ? "credited" : "interacted")
+        .Str("kind", "talk_gossip").Int("gossip_option_id", pickedOption).Int("total_from", before).Int("total_to", after).Emit();
+    state.TalkGossipNpc = npc->GetGUID();
+    state.TalkGossipStep = state.Step;
+    state.TalkGossipMs = now;
+    state.TalkGossipTotal = after;
+    return scripted || after != before;
+}
+
 bool BotQuestMgr::CreditTalkToObjective(Player* bot, State& state, uint32 questId, uint32 stepNpc)
 {
     if (!bot || !questId)
@@ -520,6 +578,10 @@ bool BotQuestMgr::CreditTalkToObjective(Player* bot, State& state, uint32 questI
 
     state.LastInteractNpcId = npcEntry;
 
+    // The creature's gossip, opened as a client opens it, gives the credit where its script or its option does.
+    if (TalkByGossip(bot, state, questId, npc))
+        return true;
+
     // The core's own credit call for a TALKTO objective, which is what a client's
     // interaction ends up doing (a quest script's TALK event calls exactly this).
     int32 const before = GetQuestObjectiveTotal(bot, questId);
@@ -529,6 +591,7 @@ bool BotQuestMgr::CreditTalkToObjective(Player* bot, State& state, uint32 questI
         InteractEv("talk", bot, state, npcEntry, npc->GetGUID(), questId, after == before ? "credits_nothing" : "credited")
             .Str("kind", "talked_to").Int("total_from", before).Int("total_to", after).Emit();
     }
+    ReportDirectCredit(bot, state, npc, questId, "talked_to", before);
 
     // The core credited nothing (the objective is sequenced behind an incomplete
     // one, or not completable yet): do not repeat the talk every tick.
@@ -2094,6 +2157,11 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
     }
     if (!pick)
     {
+        pick = FindGossipSubmenuCreditOption(bot, npc, questId);
+        pickedBy = "submenu_credit";
+    }
+    if (!pick)
+    {
         bot->PlayerTalkClass->SendCloseGossip();
         BOT_QUEST_DIAG(bot, state, "'" + npc->GetName() + "' (entry " + std::to_string(npc->GetEntry())
             + ") offers no scripted gossip option (menu " + std::to_string(menuId) + ") for quest " + std::to_string(questId),
@@ -2112,13 +2180,16 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
     select.GossipOptionID = pick->GossipOptionID;
     select.GossipID = int32(menuId);
     bot->GetSession()->HandleGossipSelectOptionOpcode(select);
+    GossipSubmenuWalk const walk = FollowGossipSubmenus(bot, npc, menuId, questId, before);
 
     state.LastInteractNpcId = npc->GetEntry();
     int32 const after = GetQuestObjectiveTotal(bot, questId);
     if (after != before)
         bot->PlayerTalkClass->SendCloseGossip();    // a client keeps the menu open otherwise
     InteractEv("gossip", bot, state, npc->GetEntry(), npc->GetGUID(), questId, after != before ? "credited" : "credits_nothing")
-        .UInt("menu", menuId).UInt("option", orderIndex).Str("picked_by", pickedBy).Str("option_text", pickText).Int("total_from", before).Int("total_to", after).Emit();
+        .UInt("menu", menuId).UInt("option", orderIndex).Str("picked_by", pickedBy).Str("option_text", pickText)
+        .UInt("submenu_picks", walk.Picks).UInt("last_menu", walk.LastMenu).Int("last_gossip_option_id", walk.LastGossipOptionId)
+        .Int("total_from", before).Int("total_to", after).Emit();
 
     if (after == before)
         return true;    // retried after BOT_PAID_GOSSIP_RETRY_MS, up to the attempt cap

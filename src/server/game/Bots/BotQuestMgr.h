@@ -923,6 +923,14 @@ private:
         uint32 SpellClickRouteMs = 0;           // when a route to a spell-click target on another floor was last planned
         uint32 UncreditableWaitStep = UINT32_MAX;   // the kill row whose never spawned creature is waited for, and since when
         uint32 UncreditableWaitMs = 0;
+        // The turns of the group's rows that ended within a second of the one before (NoteBoundTurn), and the pause after
+        // a rotation of nothing but such turns.
+        BotGuideRoute const* BoundTurnRoute = nullptr;
+        uint32 BoundTurnGroup = UINT32_MAX;
+        uint32 BoundTurnMs = 0;
+        uint32 BoundShortTurns = 0;
+        uint32 BoundPauseUntilMs = 0;           // 0 = no pause
+        uint32 BoundPauseLogged = UINT32_MAX;   // the group (first row) whose pause was logged
     };
 
     /// The step actions' interaction state: gossip, clicks, gameobject sources, the item hunt, turn-in and taxi rows,
@@ -1081,6 +1089,23 @@ private:
         uint32 LastPaidGossipMs = 0;
         ObjectGuid ApproachCreditGuid;         ///< the creature that credits on approach the bot stands at
         uint32 ApproachCreditSinceMs = 0;      ///< since when
+        int32 ApproachCreditTotal = 0;         ///< the quest's objective total then
+        // HuntApproachCredits: the quest, its objective total, the spawns visited lately (spawn id, when), the spawn the bot
+        // is on its way to since when, since when it stands in its script's range (0 = not yet), and the creatures in a row
+        // whose script gave nothing.
+        uint32 ApproachQuest = 0;
+        int32 ApproachTotal = 0;
+        std::vector<std::pair<uint64, uint32>> ApproachVisited;
+        uint64 ApproachSpawn = 0;
+        uint32 ApproachSpawnMs = 0;
+        uint32 ApproachReachedMs = 0;
+        uint32 ApproachSilent = 0;
+        uint32 ApproachFlightMs = 0;           ///< when ApproachPoint's flight was last refused (0 = never)
+        // TalkByGossip: the creature whose gossip was opened, for which step, when, and the objective total after it.
+        ObjectGuid TalkGossipNpc;
+        uint32 TalkGossipStep = UINT32_MAX;
+        uint32 TalkGossipMs = 0;
+        int32 TalkGossipTotal = 0;
         // The turn-in whose reward window a client is shown: since when the bot stands at the ender, and when the window opened (0 = not yet).
         uint32 RewardShownQuest = 0;
         uint32 RewardWaitSinceMs = 0;
@@ -1805,6 +1830,13 @@ private:
     /// A bound use row whose item credits, by effects of its own on-use spells, only objectives that are full, while the
     /// objective the row names is still open for the other rows of its group: the item has nothing left to do.
     static bool IsBoundUseRowSpent(Player* bot, BotGuideStep const& step);
+    /// A bound `cast` row whose spell the bot neither knows nor has on an override action bar has nothing to do.
+    static bool IsBoundCastRowSpent(Player const* bot, BotGuideStep const& step);
+    /// Counts a turn of a bound group's row that ended at once; a whole rotation of them pauses the group
+    /// (HoldIdleBoundGroup).
+    static void NoteBoundTurn(State& state, uint32 groupFirst, uint32 groupSize);
+    /// True while the bound group of \a step pauses after a rotation in which no row acted.
+    bool HoldIdleBoundGroup(Player* bot, State& state, BotGuideStep const& step) const;
     /// The cursor's bound row has done its action (or has nothing to do now): the next bound
     /// row of its group that applies and is not a spent use row, wrapping to the first; a group of one repeats its row.
     void NextBoundRow(Player* bot, State& state);
@@ -2522,6 +2554,21 @@ private:
     /// range, so the caller carries on with the step. A \a stepNpc that one of the
     /// quest's TALKTO objectives names limits the talk to that creature.
     bool CreditTalkToObjective(Player* bot, State& state, uint32 questId, uint32 stepNpc = 0);
+    /// Opens the gossip of \a npc as a client's click does and picks the option the row names or the script answers with
+    /// a talk credit. True while that credited \a questId or its script may still; false when it gave nothing.
+    bool TalkByGossip(Player* bot, State& state, uint32 questId, Creature* npc);
+    /// Creatures whose own script credits a player who comes near (ApproachCreditRange), on several spawns: the bot goes
+    /// from spawn to spawn and waits for the script. Only after several stayed silent does it credit one directly. False
+    /// when \a candidates holds no such creature.
+    bool HuntApproachCredits(Player* bot, State& state, BotGuideStep const& step, uint32 questId, std::vector<uint32> const& candidates);
+    /// Goes to a creature's place, by air where no walk path leads to it and the bot can fly.
+    void ApproachPoint(Player* bot, State& state, BotGuideStep const& step, float x, float y, float z);
+    /// True for \a waitMs from the bot's arrival at \a creature, or from the last credit there.
+    static bool AwaitCreatureScript(Player* bot, State& state, Creature const* creature, uint32 questId, uint32 waitMs);
+    /// The controller's own kill credit, for a creature beside the bot that nothing in the world credits.
+    static void CreditKillDirectly(Player* bot, State& state, Creature const* creature, uint32 questId, char const* kind);
+    /// The Guide.quest.direct_credit event of a credit the controller gave itself (\a before: the total before it).
+    static void ReportDirectCredit(Player* bot, State& state, Creature const* creature, uint32 questId, char const* call, int32 before);
 
     /// Credit an incomplete MONSTER objective of \a step's quest that the world
     /// never spawns - a credit placeholder, so there is nothing to kill and the

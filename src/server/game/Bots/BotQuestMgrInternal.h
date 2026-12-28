@@ -158,6 +158,9 @@ namespace BotQuestDetail
         ObjectGuid::LowType SpawnId = 0;
     };
     std::vector<BotCreatureSpawnPoint> const& GetCreatureSpawnPoints(uint32 entry);
+    /// The range in which the SmartAI of \a entry gives the kill credit \a creditEntry to a player who comes near it
+    /// (SMART_EVENT_OOC_LOS, directly or along its link chain); 0 when it does not.
+    float ApproachCreditRange(uint32 entry, uint32 creditEntry);
     /// A quest starter spawn the accept step takes instead of a threatened one (AvoidThreatenedStarter).
     struct BotStarterChoice
     {

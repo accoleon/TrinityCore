@@ -1241,6 +1241,14 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
         return;
     }
 
+    // Friendly creatures that credit whoever comes near them are visited one spawn after another.
+    if (HuntApproachCredits(bot, state, step, questId, candidates))
+    {
+        if (bot->GetQuestStatus(questId) == QUEST_STATUS_COMPLETE)
+            Advance(bot, state);
+        return;
+    }
+
     // The target layer fights the step's objectives - it is told them here and engages
     // them on its own decision, after whatever is attacking the bot or standing in its way. What
     // is left to the step is what the layer cannot fight: an interaction-only objective, one that
@@ -1445,7 +1453,8 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
         return;
     }
 
-    if (step.Bound)
+    // One that cannot be fought may leave the row with nothing to do: the group's idle count goes on.
+    if (step.Bound && bot->IsValidAttackTarget(target))
     {
         state.BoundIdleRows = 0;
         state.BoundWaitStep = UINT32_MAX;
@@ -1513,17 +1522,8 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
                     return;
                 }
             }
-            else
-            {
-                uint32 const nowMs = getMSTime();
-                if (state.ApproachCreditGuid != target->GetGUID())
-                {
-                    state.ApproachCreditGuid = target->GetGUID();
-                    state.ApproachCreditSinceMs = nowMs;
-                }
-                if (getMSTimeDiff(state.ApproachCreditSinceMs, nowMs) < APPROACH_CREDIT_WAIT_MS)
-                    return;
-            }
+            else if (AwaitCreatureScript(bot, state, target, questId, APPROACH_CREDIT_WAIT_MS))
+                return;
         }
         // A friendly creature whose SmartAI gossip hello (conditions met by this bot) gives a MONSTER objective's kill
         // credit is freed by opening its gossip, as a client's click does.
@@ -1641,15 +1641,20 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
             return;
         }
 
+        // A credit is taken beside the creature only, and after its own script had the time to give it.
+        if (questId && bot->GetDistance(target) > BOT_INTERACT_RANGE)
+        {
+            ApproachPoint(bot, state, step, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ());
+            return;
+        }
+        constexpr uint32 CREATURE_SCRIPT_WAIT_MS = 3000;
+        if (questId && (target->GetScriptId() || target->GetAIName() == "SmartAI")
+            && AwaitCreatureScript(bot, state, target, questId, CREATURE_SCRIPT_WAIT_MS))
+            return;
+
         // The *resolved* entry, not `step.NpcId`: with a counted-kill step that is 0,
         // and `KilledMonsterCredit(0)` credits nothing.
-        int32 const totalBefore = questId ? GetQuestObjectiveTotal(bot, questId) : 0;
-        bot->KilledMonsterCredit(target->GetEntry(), target->GetGUID());
-        {
-            int32 const totalAfter = questId ? GetQuestObjectiveTotal(bot, questId) : 0;
-            InteractEv("talk", bot, state, target->GetEntry(), target->GetGUID(), questId, totalAfter != totalBefore ? "credited" : "credits_nothing")
-                .Str("kind", "interacting").Int("total_from", totalBefore).Int("total_to", totalAfter).Emit();
-        }
+        CreditKillDirectly(bot, state, target, questId, "interacting");
         if (questId && bot->GetQuestStatus(questId) == QUEST_STATUS_COMPLETE)
         {
             StopCombat(bot, state);

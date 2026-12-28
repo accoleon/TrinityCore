@@ -1447,6 +1447,8 @@ bool BotQuestMgr::TickObjectiveWatch(QuestTick& tick)
             state.BoundWaitStep = UINT32_MAX;
             state.BoundWrapGroup = UINT32_MAX;
             state.BoundIdleRows = 0;
+            state.BoundShortTurns = 0;
+            state.BoundPauseUntilMs = 0;
             RefreshStepBudget(state, now);
             state.RetryCount = 0;
             state.HazardAvoidCount = 0;
@@ -2248,6 +2250,12 @@ bool BotQuestMgr::TickInteractPhase(QuestTick& tick)
     // A scripted-event step is started and held by its executor; the switch below is its act phase.
     if (step.HasScriptedEvent() && DoScriptedEvent(bot, state, step))
         return true;
+    if (HoldIdleBoundGroup(bot, state, step))
+    {
+        state.BoundGuard = false;
+        state.RestExit = "bound group idle";
+        return true;
+    }
     return false;
 }
 

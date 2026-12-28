@@ -1911,7 +1911,16 @@ void BotQuestMgr::Advance(Player* bot, State& state)
         if (IsBoundStepDone(bot, state.Route->Steps[state.Step]))
             AdvancePastBoundGroup(bot, state);
         else
+        {
+            uint32 const row = state.Step;
             NextBoundRow(bot, state);
+            if (state.Step == row)
+            {
+                uint32 first = 0, end = 0;
+                BoundGroupRange(state, row, first, end);
+                NoteBoundTurn(state, first, end - first);
+            }
+        }
         return;
     }
 
@@ -2077,7 +2086,8 @@ void BotQuestMgr::NextBoundRow(Player* bot, State& state)
     for (uint32 n = 1; n < size; ++n)
     {
         uint32 const candidate = first + (current - first + n) % size;
-        if (BoundRowApplies(bot, state.Route->Steps[candidate]) && !IsBoundUseRowSpent(bot, state.Route->Steps[candidate]))
+        if (BoundRowApplies(bot, state.Route->Steps[candidate]) && !IsBoundUseRowSpent(bot, state.Route->Steps[candidate])
+            && !IsBoundCastRowSpent(bot, state.Route->Steps[candidate]))
         {
             next = candidate;
             wrapped = candidate <= current;
@@ -2087,6 +2097,7 @@ void BotQuestMgr::NextBoundRow(Player* bot, State& state)
 
     if (next == current)
         return;     // a group of one (or of one applicable row) repeats its row
+    NoteBoundTurn(state, first, size);
 
     if (wrapped && state.BoundWrapGroup != first)
     {
@@ -3095,10 +3106,13 @@ void BotQuestMgr::DoBoundTalk(Player* bot, State& state, BotGuideStep const& ste
                     WalkToTarget(bot, state, npc->GetPositionX(), npc->GetPositionY(), npc->GetPositionZ());
                     return;
                 }
+                constexpr uint32 CREATURE_SCRIPT_WAIT_MS = 3000;
+                if ((npc->GetScriptId() || npc->GetAIName() == "SmartAI")
+                    && AwaitCreatureScript(bot, state, npc, questId, CREATURE_SCRIPT_WAIT_MS))
+                    return;
                 if (uncreditedTry())
                     return;
-                InteractEv("talk", bot, state, step.NpcId, npc->GetGUID(), questId, "interacted").Str("kind", "bound_step").Emit();
-                bot->KilledMonsterCredit(step.NpcId, npc->GetGUID());
+                CreditKillDirectly(bot, state, npc, questId, "bound_step");
                 // The quiet window starts here even if the credit lands a tick later.
                 state.LastObjectiveCreditMs = now;
                 state.BoundTalkDirectMs = now;

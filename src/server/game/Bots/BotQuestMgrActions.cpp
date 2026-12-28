@@ -386,14 +386,7 @@ namespace BotQuestDetail
 {
     bool ApproachCreditsEntry(uint32 entry, uint32 creditEntry)
     {
-        CreatureTemplate const* const info = sObjectMgr->GetCreatureTemplate(entry);
-        if (!info || info->AIName != "SmartAI")
-            return false;
-        return std::ranges::any_of(sSmartScriptMgr->GetScript(int32(entry), SMART_SCRIPT_TYPE_CREATURE), [creditEntry](SmartScriptHolder const& holder)
-        {
-            return holder.event.type == SMART_EVENT_OOC_LOS && holder.action.type == SMART_ACTION_CALL_KILLEDMONSTER
-                && holder.action.killedMonster.creature == creditEntry;
-        });
+        return ApproachCreditRange(entry, creditEntry) > 0.0f;
     }
 }
 

@@ -1,0 +1,118 @@
+build 54035d0aaf4a: this branch with i2041m's Snowblind Mesa data (b0709756946) and its button cast, both reverted afterwards
+== quests: turned in, and every credit the controller gave itself
+Arrxcred | turned_in | 86837 | 1
+Arrxcred | turned_in | 86838 | 1
+Arrxcred | direct_credit | 86839 | 1
+Arzycred | turned_in | 86837 | 1
+Arzycred | turned_in | 86838 | 1
+Arzycred | direct_credit | 86839 | 1
+Carxcred | turned_in | 90537 | 1
+Cazycred | turned_in | 90537 | 1
+Cazycred | turned_in | 90601 | 1
+Cazycred | turned_in | 90602 | 1
+Ctccred | turned_in | 39455 | 1
+Cttcred | turned_in | 91551 | 1
+Cttcred | turned_in | 91553 | 1
+Cttcred | turned_in | 90533 | 1
+Firxcred | turned_in | 91874 | 1
+Firxcred | turned_in | 90832 | 1
+Fizycred | turned_in | 91874 | 1
+== credits by interaction kind
+Arrxcred | 86837 | gossip |  | credited | 1 | 1
+Arzycred | 86837 | gossip |  | credited | 1 | 1
+Carxcred | 90537 | talk | talk_gossip | credited |  | 1
+Carxcred | 90537 | gossip |  | credited | 0 | 1
+Cazycred | 90537 | talk | talk_gossip | credited |  | 1
+Cazycred | 90537 | gossip |  | credited | 0 | 1
+Firxcred | 91874 | approach |  | next_spawn |  | 22
+Firxcred | 91874 | approach |  | script_silent |  | 6
+Firxcred | 91874 | approach |  | not_there |  | 3
+Fizycred | 91874 | approach |  | next_spawn |  | 29
+Fizycred | 91874 | approach |  | not_there |  | 12
+Fizycred | 91874 | approach |  | script_silent |  | 7
+Hmacred | 39776 | cast |  | cast |  | 1
+Hmacred | 39776 | cast |  | skipped |  | 1
+Hmbcred | 39776 | cast |  | cast |  | 1
+Hmbcred | 39776 | cast |  | skipped |  | 2
+== objectives of the four quests
+Arrxcred | 86837 | 244644 | 1 | 1
+Arzycred | 86837 | 244644 | 1 | 1
+Carxcred | 90537 | 37370 | 1 | 0
+Carxcred | 90537 | 242684 | 1 | 1
+Carxcred | 90537 | 244337 | 1 | 1
+Carxcred | 90537 | 245022 | 1 | 1
+Cazycred | 90537 | 37370 | 1 | 0
+Cazycred | 90537 | 242684 | 1 | 1
+Cazycred | 90537 | 244337 | 1 | 1
+Cazycred | 90537 | 245022 | 1 | 1
+Firxcred | 91874 | 247499 | 18 | 18
+Fizycred | 91874 | 247499 | 18 | 18
+Hmacred | 39776 | 99217 | 1 | 1
+Hmbcred | 39776 | 97013 | 1 | 1
+Hmbcred | 39776 | 99217 | 1 | 1
+== most Guide.step.open in any 10 s, per bot
+Arrxcred | 3
+Arzycred | 4
+Carxcred | 4
+Cazycred | 4
+Ctccred | 5
+Ctkcred | 3
+Cttcred | 4
+Ctucred | 2
+Firxcred | 3
+Fizycred | 2
+Hmacred | 1
+Hmbcred | 4
+== failed steps, stops, idle rotations, deaths
+Arrxcred | state.stopped | {"erased":false} | 1
+Arzycred | state.stopped | {"erased":false} | 1
+Carxcred | state.stopped | {"erased":false} | 1
+Cazycred | state.stopped | {"erased":false} | 1
+Ctccred | state.stopped | {"erased":false} | 1
+Ctkcred | state.stopped | {"erased":false} | 1
+Cttcred | state.stopped | {"erased":false} | 1
+Ctucred | state.stopped | {"erased":false} | 1
+Firxcred | state.stopped | {"erased":false} | 1
+Fizycred | state.stopped | {"erased":false} | 1
+Hmacred | state.stopped | {"erased":false} | 1
+Hmbcred | state.stopped | {"erased":false} | 1
+== last step
+Arrxcred | 161181 | {"guide":"RestedXP Midnight\\a) The Path of Light (A)","step":17,"zygor_step":12,"action":"turnin","quest_id":86839,"objective":-1,"npc_id":0,"npc_name":"Relics of Light's Hope","gameobject_ | 10792,-4624,35
+Arzycred | 212201 | {"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Arator's Journey (Full Zone)","step":26,"zygor_step":17,"action":"talk","quest_id":0,"objective":-1,"npc_id":23 | 10789,-4625,35
+Carxcred | 286663 | {"guide":"RestedXP Midnight\\a) Late Bloomers (A)","step":33,"zygor_step":14,"action":"objective","quest_id":0,"objective":-1,"npc_id":0,"npc_name":"","gameobject_id":0,"item_id":0,"from_ste | 1431,-101,1260
+Cazycred | 257858 | {"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Harandar (Full Zone)","step":513,"zygor_step":285,"action":"talk","quest_id":0,"objective":-1,"npc_id":237331," | 1194,-1361,1206
+Ctccred | 273301 | {"guide":"RestedXP Midnight\\be) Highmountain Speedrun 2 Midnight (A) 2","step":213,"zygor_step":138,"action":"objective","quest_id":0,"objective":-1,"npc_id":0,"npc_name":"","gameobject_id" | 6568,4475,1
+Ctkcred | 26124 | {"guide":"RestedXP Midnight\\be) Highmountain Speedrun 2 Midnight (A) 2","step":176,"zygor_step":116,"action":"objective","quest_id":0,"objective":-1,"npc_id":0,"npc_name":"","gameobject_id" | 4496,4859,661
+Cttcred | 267277 | {"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Harandar (Full Zone)","step":370,"zygor_step":212,"action":"accept","quest_id":90601,"objective":-1,"npc_id":0, | -440,116,1094
+Ctucred | 287717 | {"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Harandar (Full Zone)","step":44,"zygor_step":22,"action":"talk","quest_id":0,"objective":-1,"npc_id":243226,"np | -834,-1843,910
+Firxcred | 283697 | {"guide":"RestedXP Midnight\\a) Trials of the Shul'ka (A)","step":50,"zygor_step":23,"action":"kill","quest_id":90833,"objective":2,"npc_id":244463,"npc_name":"Morta'ka the Sundered Echo","g | -534,-1042,695
+Fizycred | 226044 | {"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Harandar (Full Zone)","step":370,"zygor_step":212,"action":"accept","quest_id":90601,"objective":-1,"npc_id":0, | 813,359,1284
+Hmacred | 146271 | {"guide":"RestedXP Midnight\\be) Highmountain Speedrun 2 Midnight (A) 2","step":268,"zygor_step":174,"action":"kill","quest_id":39862,"objective":1,"npc_id":97546,"npc_name":"Siegebrul Olgru | 4207,3945,915
+Hmbcred | 283244 | {"guide":"RestedXP Midnight\\be) Highmountain Speedrun 2 Midnight (A) 2","step":275,"zygor_step":179,"action":"objective","quest_id":0,"objective":-1,"npc_id":0,"npc_name":"","gameobject_id" | 4297,3615,898
+== Hmacred and Hmbcred at Naxa
+Hmacred | 6765149 | open | {"guide":"RestedXP Midnight\\be) Highmountain Speedrun 2 Midnight (A) 2","step":266,"zygor_step":173,"action":"cast","quest_id":39776,"objective":1,"npc_id":0,"npc_name":
+Hmbcred | 6765215 | open | {"guide":"RestedXP Midnight\\be) Highmountain Speedrun 2 Midnight (A) 2","step":266,"zygor_step":173,"action":"cast","quest_id":39776,"objective":1,"npc_id":0,"npc_name":
+Hmbcred | 6865419 | cast | {"step":266,"entry":195149,"guid":"0000000000000000","quest":39776,"result":"cast","spell":195149,"step_spell":195149}
+Hmacred | 6865479 | cast | {"step":266,"entry":195149,"guid":"0000000000000000","quest":39776,"result":"cast","spell":195149,"step_spell":195149}
+Hmbcred | 6875545 | cast | {"step":266,"entry":195149,"guid":"0000000000000000","quest":39776,"result":"skipped","spell":195149,"reason":"spell 195149 credited nothing for quest 39776"}
+Hmacred | 6875617 | cast | {"step":266,"entry":195149,"guid":"0000000000000000","quest":39776,"result":"skipped","spell":195149,"reason":"spell 195149 credited nothing for quest 39776"}
+Hmbcred | 6875797 | open | {"guide":"RestedXP Midnight\\be) Highmountain Speedrun 2 Midnight (A) 2","step":267,"zygor_step":173,"action":"kill","quest_id":39776,"objective":1,"npc_id":99217,"npc_na
+Hmacred | 6875866 | open | {"guide":"RestedXP Midnight\\be) Highmountain Speedrun 2 Midnight (A) 2","step":267,"zygor_step":173,"action":"kill","quest_id":39776,"objective":1,"npc_id":99217,"npc_na
+Hmacred | 6886710 | objective | {"step":267,"quest":39776,"objective":280504,"objective_type":0,"object":99217,"from":0,"to":1,"required":1}
+Hmacred | 6886710 | open | {"guide":"RestedXP Midnight\\be) Highmountain Speedrun 2 Midnight (A) 2","step":268,"zygor_step":174,"action":"kill","quest_id":39862,"objective":1,"npc_id":97546,"npc_na
+Hmbcred | 6886880 | objective | {"step":267,"quest":39776,"objective":280504,"objective_type":0,"object":99217,"from":0,"to":1,"required":1}
+Hmbcred | 6886880 | open | {"guide":"RestedXP Midnight\\be) Highmountain Speedrun 2 Midnight (A) 2","step":268,"zygor_step":174,"action":"kill","quest_id":39862,"objective":1,"npc_id":97546,"npc_na
+Hmacred | 6896059 | objective | {"step":268,"quest":39777,"objective":279974,"objective_type":0,"object":96690,"from":0,"to":1,"required":10}
+Hmbcred | 6920649 | objective | {"step":268,"quest":39862,"objective":280044,"objective_type":0,"object":97546,"from":0,"to":1,"required":1}
+Hmbcred | 6920649 | open | {"guide":"RestedXP Midnight\\be) Highmountain Speedrun 2 Midnight (A) 2","step":269,"zygor_step":175,"action":"cast","quest_id":39776,"objective":3,"npc_id":0,"npc_name":
+Hmacred | 6928204 | objective | {"step":268,"quest":39777,"objective":279974,"objective_type":0,"object":96690,"from":1,"to":2,"required":10}
+Hmbcred | 6934330 | objective | {"step":269,"quest":39777,"objective":279974,"objective_type":0,"object":96690,"from":0,"to":1,"required":10}
+Hmbcred | 6944152 | objective | {"step":269,"quest":39777,"objective":279974,"objective_type":0,"object":96690,"from":1,"to":2,"required":10}
+Hmbcred | 6952217 | objective | {"step":269,"quest":39777,"objective":279974,"objective_type":0,"object":96690,"from":2,"to":3,"required":10}
+Hmbcred | 6959299 | cast | {"step":269,"entry":195144,"guid":"0000000000000000","quest":39776,"result":"skipped","spell":195144,"reason":"cast step spell 195144 is not known"}
+Hmbcred | 6959550 | open | {"guide":"RestedXP Midnight\\be) Highmountain Speedrun 2 Midnight (A) 2","step":270,"zygor_step":175,"action":"kill","quest_id":39776,"objective":3,"npc_id":97013,"npc_na
+Hmbcred | 7014050 | objective | {"step":270,"quest":39776,"objective":279939,"objective_type":0,"object":97013,"from":0,"to":1,"required":1}
+Hmbcred | 7014050 | open | {"guide":"RestedXP Midnight\\be) Highmountain Speedrun 2 Midnight (A) 2","step":271,"zygor_step":176,"action":"accept","quest_id":40000,"objective":-1,"npc_id":0,"npc_nam
+Hmbcred | 7022930 | open | {"guide":"RestedXP Midnight\\be) Highmountain Speedrun 2 Midnight (A) 2","step":273,"zygor_step":177,"action":"accept","quest_id":39670,"objective":-1,"npc_id":0,"npc_nam
+Hmbcred | 7023181 | open | {"guide":"RestedXP Midnight\\be) Highmountain Speedrun 2 Midnight (A) 2","step":274,"zygor_step":178,"action":"accept","quest_id":39670,"objective":-1,"npc_id":0,"npc_nam
+Hmbcred | 7023683 | open | {"guide":"RestedXP Midnight\\be) Highmountain Speedrun 2 Midnight (A) 2","step":275,"zygor_step":179,"action":"objective","quest_id":0,"objective":-1,"npc_id":0,"npc_name
