@@ -22,6 +22,7 @@
 #include "BotDefensiveOrders.h"
 #include "BotEncounterBoss.h"
 #include "BotFloor.h"
+#include "BotGroundCross.h"
 #include "BotHazardCastAreas.h"
 #include "BotFloorRules.h"
 #include "BotHealerReach.h"
@@ -1148,6 +1149,21 @@ bool BotAI::UpdateCombatHazardAvoidance()
                     exitYd = d;
                     break;
                 }
+            // A walk that was stopped or carried off on its way meets ticks it was free of as it set out: it leaves by the nearest edge where that
+            // takes less.
+            if (float const lossPct = walkCross && exitYd > 0.0f ? BotGroundCross::LossPct(me, endX, endY, nullptr) : 0.0f; lossPct > 0.0f)
+            {
+                BotHazard::EscapeShape const in = BotHazard::ShapeOf(me, candidates.front());
+                float const offX = me->GetPositionX() - in.X, offY = me->GetPositionY() - in.Y, offYd = std::hypot(offX, offY);
+                float const outYd = in.Radius + BotHazard::COMBAT_TRIGGER_MARGIN;
+                if (offYd > 0.1f && BotGroundCross::LossPct(me, in.X + offX / offYd * outYd, in.Y + offY / offYd * outYd, nullptr) < lossPct)
+                {
+                    BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "cross_dropped").Str("source", BotHazard::GetSourceName(candidates.front()))
+                        .UInt("spell_id", candidates.front().SpellId).Real("exit_yd", exitYd).Real("out_yd", outYd - offYd).Real("loss_pct", lossPct).Emit();
+                    _groundLeg.CrossMs = 0;
+                    exitYd = -1.0f;
+                }
+            }
             if (exitYd > 0.0f)
             {
                 if (!_hazardCrossLogMs || getMSTimeDiff(_hazardCrossLogMs, getMSTime()) >= 1000)

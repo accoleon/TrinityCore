@@ -37,6 +37,7 @@
 #include "BotPickUpRules.h"
 #include "BotTacticPlanner.h"
 #include "SpellAuras.h"
+#include "BotGroundCross.h"
 #include "BotHazardMgr.h"
 #include "BotHealPredict.h"
 #include "BotConsumables.h"
@@ -1260,6 +1261,16 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                 }
             }
 
+        // On the walk to the creature its order names no charge or leap goes to another one: it carries the bot off the way, into the ground the
+        // walk went round, and the walk stops it there.
+        if (movesCaster && !orderedCast && castTarget && castTarget != bot)
+            if (BotAI const* const striker = dynamic_cast<BotAI const*>(bot->GetAI()); striker && striker->StrikeWalking())
+                if (Creature const* const ordered = striker->OrderedKillFirst(); ordered && ordered != castTarget)
+                {
+                    noteGate("off_ordered_walk", "", 97, castId, gateSpell, rule.Line, castTarget);
+                    continue;
+                }
+
         // A charge or leap whose way to its target runs through an announced line or cone (Soul Transfer's beam) is not
         // started: it lands the bot in the shape as it lands.
         if (SpellMovesCaster(castInfo) && castTarget && castTarget != bot
@@ -1356,8 +1367,20 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                 noteBlocked("lands_in_strike", castId, rule.Line);
                 continue;
             }
-            // Nor one that lands beside another creature that strikes whoever comes near it.
-            if (!orderedGrave && !bot->IsWithinMeleeRange(castTarget) && BotHazard::LandsInReach(bot, landX, landY, castTarget))
+            // Nor one that lands in lasting ground whose next tick takes more than the bot has to spare. The tank holds its creatures where they are.
+            if (!orderedGrave && !sBotLfgMgr->IsPartyTank(bot))
+                if (float const tickPct = BotGroundCross::TickPctAt(bot, landX, landY); !BotGroundCross::Survives(tickPct, bot->GetHealthPct()))
+                {
+                    if (StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 98u))
+                        FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "lands_in_ground")
+                            .Str("strategy", strategyName).Str("spell", gateSpell).Str("site", BOT_ROTATION_SITE).UInt("line", rule.Line)
+                            .Str("target", castTarget->GetName()).Real("tick_pct", tickPct).Real("land_x", landX).Real("land_y", landY).Emit();
+                    noteBlocked("lands_in_ground", castId, rule.Line);
+                    continue;
+                }
+            // Nor one that lands beside another creature that strikes whoever comes near it. A charge within melee reach still goes up to its target.
+            constexpr float ChargeStepYd = 1.0f;
+            if (!orderedGrave && (!bot->IsWithinMeleeRange(castTarget) || bot->GetExactDist2d(landX, landY) > ChargeStepYd) && BotHazard::LandsInReach(bot, landX, landY, castTarget))
             {
                 if (StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 27u))
                     FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "lands_in_reach")

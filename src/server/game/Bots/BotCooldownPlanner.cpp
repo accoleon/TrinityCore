@@ -270,10 +270,10 @@ namespace BotCooldownPlan
         strikes.push_back({ caster, spell, landMs, landMs, endMs });
     }
 
-    bool SavesMarked(float healthPct, float absorbPct, float hitPct, GroupGuard const& guard)
+    bool SavesMarked(float healthPct, float absorbPct, float hitPct, float meanPct, GroupGuard const& guard)
     {
         return hitPct - absorbPct >= healthPct
-            && (hitPct + MarkedHitSlackPct) * (1.0f - std::clamp(guard.Share, 0.0f, 1.0f)) - absorbPct < healthPct + guard.HealthPct;
+            && (meanPct + MarkedHitSlackPct) * (1.0f - std::clamp(guard.Share, 0.0f, 1.0f)) - absorbPct < healthPct + guard.HealthPct;
     }
 
     bool KeepsLast(uint32 ready, bool striker, Pressure const& pressure)

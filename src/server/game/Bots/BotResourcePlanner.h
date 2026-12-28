@@ -393,6 +393,7 @@ namespace BotDefensivePlan
         uint32 InMs = 0;                // until it lands
         bool Own = false;               // the member is one of those picked (it carries the mark)
         float Pct = 0.0f;               // `Own`: its damage at its hardest roll in percent of the member's maximum health, before absorbs
+        float MeanPct = 0.0f;           // ... and at its mean roll
         bool Physical = false;          // `Own`: only of the physical school
         uint32 Spell = 0;               // the spell that deals it
         ObjectGuid Caster;              // `Own`: the creature that deals it

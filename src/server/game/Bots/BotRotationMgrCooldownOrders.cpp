@@ -1364,7 +1364,7 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
                             if (uint32 const spec = caster->IsAlive() ? GetRotationSpec(caster) : 0)
                                 if (BotRotationDsl::Program const* const program = ResolveRotationProgram(caster, spec))
                                     for (GroupCooldownRow const& row : GroupCooldownRowsOf(*program))
-                                        if (caster->HasSpell(row.Spell) && BotCooldownPlan::SavesMarked(member->GetHealthPct(), absorbPct, hit.Pct,
+                                        if (caster->HasSpell(row.Spell) && BotCooldownPlan::SavesMarked(member->GetHealthPct(), absorbPct, hit.Pct, hit.MeanPct,
                                             GroupGuardOf(caster, member, row.Spell, hit.Physical)))
                                             window.Savers.emplace_back(caster->GetGUID(), row.Spell);
                         if (window.Savers.empty())
@@ -2773,7 +2773,8 @@ std::vector<BotDefensivePlan::DeclaredHit> BotRotationMgr::DeclaredRandomHits(Pl
                 BotDefensivePlan::DeclaredHit declared;
                 declared.InMs = uint32(std::max<int64>(charge.LandsAtMs - GameTime::GetGameTimeMS(), 0));
                 declared.Own = true;
-                declared.Pct = EstimateHitDamage(summoner, hit, bot, nullptr, learned, declared.InMs) * HardestRollShareOf(bot, summoner, hit) * 100.0f / maxHealth;
+                declared.MeanPct = EstimateHitDamage(summoner, hit, bot, nullptr, learned, declared.InMs) * 100.0f / maxHealth;
+                declared.Pct = declared.MeanPct * HardestRollShareOf(bot, summoner, hit);
                 declared.Caster = charge.Summoner;
                 declared.Physical = hit->GetSchoolMask() == SPELL_SCHOOL_MASK_NORMAL;
                 declared.Spell = hit->Id;
@@ -2800,7 +2801,8 @@ std::vector<BotDefensivePlan::DeclaredHit> BotRotationMgr::DeclaredRandomHits(Pl
             if (own)
             {
                 bool learned = false;
-                declared.Pct = EstimateHitDamage(enemy, hit, bot, nullptr, learned, declared.InMs) * HardestRollShareOf(bot, enemy, hit) * 100.0f / maxHealth;
+                declared.MeanPct = EstimateHitDamage(enemy, hit, bot, nullptr, learned, declared.InMs) * 100.0f / maxHealth;
+                declared.Pct = declared.MeanPct * HardestRollShareOf(bot, enemy, hit);
                 declared.Caster = enemy->GetGUID();
                 declared.Physical = hit->GetSchoolMask() == SPELL_SCHOOL_MASK_NORMAL;
             }

@@ -61,6 +61,9 @@ namespace BotGroundCross
     /// The percent of its health that \a bot loses to lasting ground on the straight walk to (\a x, \a y); \a except is no ground.
     float LossPct(Player* bot, float x, float y, WorldObject const* except);
 
+    /// The percent of its health that one tick of the lasting ground at (\a x, \a y) takes from \a bot; 0 where none lies or no data tells what it does.
+    float TickPctAt(Player* bot, float x, float y);
+
     /// The next leg along the circle of \a ringYd round (\a centreX, \a centreY) from the walker to the point of it at \a bearing, the shorter side
     /// that is clear of \a disks first; none when both are covered. The walker stays within the circle all the way.
     std::optional<std::pair<float, float>> AlongRing(float centreX, float centreY, float ringYd, float fromX, float fromY, float bearing,

@@ -1470,7 +1470,33 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
         return false;
 
     // On its way out of harmful ground or a strike it heals with what it casts on the move: the walk cancels the rest.
-    bool const leaves = !casting && BotAI::LeavesOnFoot(bot);
+    bool leaves = !casting && BotAI::LeavesOnFoot(bot);
+    // Spiritwalker's Grace lets it cast on the way: a member that falls, and that no heal on the move brings over, gets the larger heal in time.
+    constexpr uint32 SpiritwalkersGrace = 79206;
+    if (SpellInfo const* const grace = leaves && bot->HasSpell(SpiritwalkersGrace) ? sSpellMgr->GetSpellInfo(SpiritwalkersGrace, DIFFICULTY_NONE) : nullptr;
+        grace && bot->GetSpellHistory()->IsReady(grace))
+    {
+        std::vector<float> moving(members.size(), 0.0f), standing(members.size(), 0.0f);    // the largest heal on each that lands in time
+        for (SpellInfo const* const info : HealsOf(bot))
+        {
+            uint32 const castMs = HealCastMs(bot, info);
+            std::vector<float>& largest = BotAI::CastHoldsInPlace(bot, info) ? standing : moving;
+            for (std::size_t i = 0; i < members.size(); ++i)
+                if (falls[i] && shorts[i] > 0.0f && castMs + BLOW.LandSlackMs <= lands[i] && !HealKept(bot, info)
+                    && (members[i] == bot || (bot->IsWithinDistInMap(members[i], info->GetMaxRange(true, bot)) && bot->IsWithinLOSInMap(members[i]))))
+                    largest[i] = std::max(largest[i], HealAmounts(bot, info, members[i], members, castMs, landMs)[i]);
+        }
+        for (std::size_t i = 0; i < members.size() && leaves; ++i)
+            if (falls[i] && moving[i] < shorts[i] && standing[i] > moving[i])
+            {
+                BotCastSiteScope const castSite(BotCastSite::Rotation);
+                if (bot->CastSpell(bot, SpiritwalkersGrace) != SPELL_CAST_OK)
+                    break;
+                leaves = false;
+                BotEvent("Combat", "rotation", "blow_heal").Bot(bot).Str("what", "casts_on_the_move").UInt("spell", SpiritwalkersGrace)
+                    .Str("target", members[i]->GetName()).UInt("land_in_ms", lands[i]).Real("short", shorts[i]).Emit();
+            }
+    }
     std::vector<BotBlowHeal::Heal> heals;
     std::vector<bool> instant(members.size(), false);   // whether a heal without a cast time reaches it
     uint32 fastestMs = landMs + 1;
@@ -1640,12 +1666,17 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
         if (shorts[i] > 0.0f && falls[i] && loses[i] && instant[i] && BotBlowHeal::KeepsHandFree(lands[i], gcdMs, BLOW)
             && std::ranges::none_of(heals, [i](BotBlowHeal::Heal const& heal) { return heal.Amounts[i] > 0.0f; }))
             return true;
+    // Its own blow weighs more only while no other member falls before it: what comes later is healed after that one.
+    bool othersFirst = false;
+    for (std::size_t i = 0; self < members.size() && i < members.size(); ++i)
+        othersFirst = othersFirst || (i != self && shorts[i] > 0.0f && falls[i] && lands[i] < lands[self]);
+    std::size_t const weighed = othersFirst ? std::size_t(-1) : self;
     while (!heals.empty())
     {
-        std::optional<std::size_t> best = BotBlowHeal::Pick(firstShorts, heals, landMs, BLOW, self);
+        std::optional<std::size_t> best = BotBlowHeal::Pick(firstShorts, heals, landMs, BLOW, weighed);
         // Nothing helps the first ones: the later ones are healed meanwhile.
         if (!best)
-            best = BotBlowHeal::Pick(shorts, heals, *std::max_element(lands.begin(), lands.end()), BLOW, self);
+            best = BotBlowHeal::Pick(shorts, heals, *std::max_element(lands.begin(), lands.end()), BLOW, weighed);
         if (!best)
             break;
         BotBlowHeal::Heal const heal = heals[*best];

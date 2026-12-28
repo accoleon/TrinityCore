@@ -359,9 +359,9 @@ namespace BotCooldownPlan
     /// A hit read ahead of time is this much heavier than expected at most, in percent of the member's maximum health.
     constexpr float MarkedHitSlackPct = 3.0f;
 
-    /// Whether a member with \a healthPct and \a absorbPct dies of a hit of \a hitPct and lives with \a guard on it (all in percent of its
-    /// maximum health).
-    bool SavesMarked(float healthPct, float absorbPct, float hitPct, GroupGuard const& guard);
+    /// Whether a member with \a healthPct and \a absorbPct dies of a hit at its hardest roll \a hitPct, and lives through its mean one \a meanPct with
+    /// \a guard on it (all in percent of its maximum health): the guard is worth its cooldown before it answers every roll.
+    bool SavesMarked(float healthPct, float absorbPct, float hitPct, float meanPct, GroupGuard const& guard);
 
     /// Whether a party's last ready group cooldown (\a ready of them left) is kept for the next hit on the whole party: a creature that
     /// dealt one lives (\a striker), none is due now, and neither two members nor one at `LastLowPct` or less die without it.

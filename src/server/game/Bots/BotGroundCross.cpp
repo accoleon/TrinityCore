@@ -25,6 +25,7 @@
 #include "SpellInfo.h"
 #include "SpellMgr.h"
 #include "AreaTrigger.h"
+#include <algorithm>
 #include <unordered_map>
 
 float BotGroundCross::LossPct(Player* bot, float x, float y, WorldObject const* except)
@@ -75,6 +76,32 @@ float BotGroundCross::LossPct(Player* bot, float x, float y, WorldObject const* 
         lossPct += float(ticks) * BotRotationDetail::AuraTickDamage(caster, info, bot, unused) * 100.0f / float(std::max<uint64>(bot->GetMaxHealth(), 1));
     }
     return lossPct;
+}
+
+float BotGroundCross::TickPctAt(Player* bot, float x, float y)
+{
+    float tickPct = 0.0f;
+    std::vector<uint32> counted;    // the areas of one spell put one aura on who stands in them
+    for (BotHazard::Hazard const& hazard : BotHazard::CollectShared(bot, BotHazard::SEARCH_RANGE))
+    {
+        AreaTrigger const* const ground = hazard.Source ? hazard.Source->ToAreaTrigger() : nullptr;
+        if (!ground || !BotHazard::IsLastingGround(hazard) || !BotHazard::IsStandingPool(hazard)
+            || std::find(counted.begin(), counted.end(), hazard.SpellId) != counted.end()
+            || BotSoakOrders::IsWholePartyCircle(bot, hazard.SpellId) || BotSoakOrders::IsWholePartyCircle(bot, hazard.TriggerSpellId))
+            continue;
+        BotHazard::EscapeShape const shape = BotHazard::ShapeOf(bot, hazard);
+        if (std::hypot(x - shape.X, y - shape.Y) > shape.Radius)
+            continue;
+        BotHazard::GroundTicks const known = BotHazard::TicksOf(bot, ground, hazard.SpellId);
+        Unit* const caster = known.PeriodMs ? ObjectAccessor::GetUnit(*bot, ground->GetCasterGuid()) : nullptr;
+        if (!caster)
+            continue;
+        counted.push_back(hazard.SpellId);
+        uint32 unused = 0;
+        SpellInfo const* const info = sSpellMgr->GetSpellInfo(known.SpellId, bot->GetMap()->GetDifficultyID());
+        tickPct += BotRotationDetail::AuraTickDamage(caster, info, bot, unused) * 100.0f / float(std::max<uint64>(bot->GetMaxHealth(), 1));
+    }
+    return tickPct;
 }
 
 std::optional<std::pair<float, float>> BotGroundCross::AlongRing(float centreX, float centreY, float ringYd, float fromX, float fromY, float bearing,

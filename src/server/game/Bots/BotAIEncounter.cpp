@@ -1368,6 +1368,9 @@ BotGroundWalk::GroundLeg BotAI::WalkPastGround(float& x, float& y, float& z, cha
         _groundLeg.CrossX = meets.X;
         _groundLeg.CrossY = meets.Y;
     }
+    // Who waits at the rim crosses nothing: the escape takes it out of what it stands in.
+    else if (answer == GroundLeg::Hold)
+        _groundLeg.CrossMs = 0;
     if (_groundLeg.Logged != answer || !_groundLeg.LogMs || getMSTimeDiff(_groundLeg.LogMs, now) >= LogMs)
     {
         _groundLeg.Logged = answer;
