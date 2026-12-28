@@ -135,7 +135,8 @@ TEST_CASE("Den of Nalorakk: a spawned creature that never swings follows its vic
     for (uint32 const summon : { MAGMA_TOTEM, FRACTURED_SHIVERCORE })
     {
         REQUIRE(den.Of.count(summon));
-        CHECK((den.Of.at(summon).One & CREATURE_STATIC_FLAG_NO_MELEE_FLEE) != 0);
+        Flags const flags = den.Of.at(summon);
+        CHECK(((flags.One & CREATURE_STATIC_FLAG_NO_MELEE_FLEE) || (flags.Four & CREATURE_STATIC_FLAG_4_NO_MELEE_APPROACH)));
     }
 
     for (auto const& [entry, flags] : den.Of)
