@@ -16,6 +16,7 @@
  */
 
 #include "BotAIInternal.h"
+#include "BotGroundCross.h"
 #include "BotInstanceLog.h"
 #include "BotSoakOrders.h"
 #include "BotResourcePlanner.h"
@@ -1233,6 +1234,17 @@ void BotAI::EndOffGround(float& x, float& y, float& z, float maxYd) const
     z = floor;
 }
 
+/// Whether the straight way from \a me to (\a x, \a y) leads within \a lookYd through what a creature that strikes at a touch hits; none that \a me stands in already.
+static bool MeetsTouch(Player const* me, float x, float y, std::vector<BotGroundWalk::Disk> const& ground, float lookYd)
+{
+    std::vector<BotGroundWalk::Disk> touches;
+    for (BotGroundWalk::Disk const& disk : ground)
+        if (float const strikeYd = disk.Radius - disk.Slack; disk.Slack > 0.0f && me->GetExactDist2d(disk.X, disk.Y) > strikeYd)
+            touches.push_back({ disk.X, disk.Y, strikeYd });
+    float const mx = me->GetPositionX(), my = me->GetPositionY(), share = std::min(1.0f, lookYd / std::max(0.1f, me->GetExactDist2d(x, y)));
+    return BotGroundWalk::InsideYards(mx, my, mx + (x - mx) * share, my + (y - my) * share, touches) > 0.0f;
+}
+
 BotGroundWalk::GroundLeg BotAI::WalkPastGround(float& x, float& y, float& z, char const* caller, uint32 holdMaxMs)
 {
     using BotGroundWalk::GroundLeg;
@@ -1292,7 +1304,10 @@ BotGroundWalk::GroundLeg BotAI::WalkPastGround(float& x, float& y, float& z, cha
     bool hasRound = false;
     bool between = false;
     BotGroundWalk::Step leg;
-    if (meets.HasExit)
+    // Ground that is crossed before it ticks takes nothing: no way round it is shorter.
+    bool const free = meets.HasExit && std::hypot(meets.X - mx, meets.Y - my) <= CrossMaxYd && !MeetsTouch(me, meets.X, meets.Y, ground, LookYd)
+        && BotGroundCross::LossPct(me, meets.X, meets.Y, nullptr) <= 0.0f;
+    if (meets.HasExit && !free)
     {
         std::vector<BotGroundWalk::Disk> keepOut = ground;
         BotWayOrders::AddStandingReach(me, meets.X, meets.Y, keepOut);
@@ -1328,6 +1343,8 @@ BotGroundWalk::GroundLeg BotAI::WalkPastGround(float& x, float& y, float& z, cha
         _groundLeg.Between = between;
         _groundLeg.HoldMs = 0;
     }
+    else if (free)
+        _groundLeg.HoldMs = 0;
     else
     {
         if (!_groundLeg.HoldMs || getMSTimeDiff(_groundLeg.HoldSeenMs, now) > GROUND_HOLD_GAP_MS)
@@ -1335,7 +1352,7 @@ BotGroundWalk::GroundLeg BotAI::WalkPastGround(float& x, float& y, float& z, cha
         _groundLeg.HoldSeenMs = now;
     }
     float const exitYd = meets.HasExit ? std::hypot(meets.X - mx, meets.Y - my) : -1.0f;
-    GroundLeg const answer = BotGroundWalk::AtGround(hasRound, _groundLeg.HoldMs ? getMSTimeDiff(_groundLeg.HoldMs, now) : 0, holdMaxMs,
+    GroundLeg const answer = free ? GroundLeg::Cross : BotGroundWalk::AtGround(hasRound, _groundLeg.HoldMs ? getMSTimeDiff(_groundLeg.HoldMs, now) : 0, holdMaxMs,
         meets.HasExit && BotGroundWalk::CrossYards(meets.MeetsYd, exitYd) <= CrossMaxYd);
     if (answer == GroundLeg::Cross)
     {
@@ -1358,17 +1375,6 @@ BotGroundWalk::GroundLeg BotAI::WalkPastGround(float& x, float& y, float& z, cha
     return answer;
 }
 
-/// Whether the straight way from \a me to (\a x, \a y) leads within \a lookYd through what a creature that strikes at a touch hits; none that \a me stands in already.
-static bool MeetsTouch(Player const* me, float x, float y, std::vector<BotGroundWalk::Disk> const& ground, float lookYd)
-{
-    std::vector<BotGroundWalk::Disk> touches;
-    for (BotGroundWalk::Disk const& disk : ground)
-        if (float const strikeYd = disk.Radius - disk.Slack; disk.Slack > 0.0f && me->GetExactDist2d(disk.X, disk.Y) > strikeYd)
-            touches.push_back({ disk.X, disk.Y, strikeYd });
-    float const mx = me->GetPositionX(), my = me->GetPositionY(), share = std::min(1.0f, lookYd / std::max(0.1f, me->GetExactDist2d(x, y)));
-    return BotGroundWalk::InsideYards(mx, my, mx + (x - mx) * share, my + (y - my) * share, touches) > 0.0f;
-}
-
 bool BotAI::UpdateMeleeGroundWalk(Unit* target, float bearing)
 {
     if (!me->GetMap()->IsDungeon())
@@ -1380,7 +1386,13 @@ bool BotAI::UpdateMeleeGroundWalk(Unit* target, float bearing)
     std::vector<BotGroundWalk::Disk> ground = LastingGround(target, true);
     if (ground.empty())
         return false;
-    float const contactYd = target->GetCombatReach() + me->GetCombatReach() + CONTACT_DISTANCE;
+    bool const inReach = me->IsWithinMeleeRange(target);
+    float contactYd = target->GetCombatReach() + me->GetCombatReach() + CONTACT_DISTANCE;
+    // The edge of melee reach where the ground covers the place next to the target, as the chase takes it.
+    if (float const farYd = me->GetMeleeRange(target) - 0.75f; farYd > contactYd
+        && BotGroundWalk::Covered(target->GetPositionX() + std::cos(bearing) * contactYd, target->GetPositionY() + std::sin(bearing) * contactYd, ground)
+        && !BotGroundWalk::Covered(target->GetPositionX() + std::cos(bearing) * farYd, target->GetPositionY() + std::sin(bearing) * farYd, ground))
+        contactYd = farYd;
     float const x = target->GetPositionX() + std::cos(bearing) * contactYd;
     float const y = target->GetPositionY() + std::sin(bearing) * contactYd;
     // Where every way leads through a creature that strikes at a touch a member other than the tank waits for one to open.
@@ -1410,6 +1422,64 @@ bool BotAI::UpdateMeleeGroundWalk(Unit* target, float bearing)
         me->GetMotionMaster()->MovePoint(0, legX, legY, legZ);
         return true;
     }
+    bool const touch = MeetsTouch(me, x, y, ground, BotGroundWalk::LOOK_YD);
+    float const lossPct = touch ? BotGroundCross::DEADLY_PCT : BotGroundCross::LossPct(me, x, y, target);
+    float const straightYd = me->GetExactDist2d(x, y);
+    auto const note = [&](char const* what, float wayYd, float insideYd, float straightInsideYd)
+    {
+        if (_meleeGroundWalkLogMs && getMSTimeDiff(_meleeGroundWalkLogMs, now) < 2000)
+            return;
+        _meleeGroundWalkLogMs = now ? now : 1;
+        BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", what).Str("target", target->GetName()).UInt("entry", target->GetEntry())
+            .Real("way_yd", wayYd).Real("inside_yd", insideYd).Real("straight_inside_yd", straightInsideYd).Real("straight_yd", straightYd)
+            .Real("loss_pct", lossPct).Bool("in_reach", inReach).Emit();
+    };
+    auto const walksTo = [&](float toX, float toY)
+    {
+        float toZ = me->GetPositionZ();
+        me->UpdateAllowedPositionZ(toX, toY, toZ);
+        if (std::fabs(toZ - me->GetPositionZ()) > 3.0f)
+            return false;
+        _meleeGroundWalkMs = now ? now : 1;
+        // The walk under way ends there: a new one would only stop it.
+        if (!walking || !me->movespline->Initialized() || me->movespline->Finalized()
+            || std::hypot(me->movespline->FinalDestination().x - toX, me->movespline->FinalDestination().y - toY) > 0.5f)
+            me->GetMotionMaster()->MovePoint(0, toX, toY, toZ);
+        return true;
+    };
+    // Straight through: the escape lets the walk go on (`_groundLeg`).
+    auto const crosses = [&](float straightInsideYd)
+    {
+        if (!walksTo(x, y))
+            return false;
+        _groundLeg.CrossMs = now ? now : 1;
+        _groundLeg.CrossX = x;
+        _groundLeg.CrossY = y;
+        note("ground_cross", straightYd, straightInsideYd, straightInsideYd);
+        return true;
+    };
+    std::vector<BotGroundWalk::Disk> wide = ground;
+    for (BotGroundWalk::Disk& disk : wide)
+        disk.Radius += BotHazard::CLOSE_RELEASE_MARGIN;
+    bool const endsDry = !BotGroundWalk::Covered(x, y, ground);
+    if (float const insideYd = BotGroundWalk::InsideYards(me->GetPositionX(), me->GetPositionY(), x, y, wide); insideYd > 0.0f)
+    {
+        if (lossPct <= 0.0f && endsDry)
+            return crosses(insideYd);
+        // One that strikes its target from here takes a better place only along the ring round it: the way round the ground may lead out of
+        // the pack, and no place is worth a tick.
+        if (inReach)
+        {
+            if (std::optional<std::pair<float, float>> const ring = BotGroundCross::AlongRing(target->GetPositionX(), target->GetPositionY(), contactYd,
+                me->GetPositionX(), me->GetPositionY(), bearing, wide); ring && walksTo(ring->first, ring->second))
+            {
+                note("ground_ring", me->GetExactDist2d(ring->first, ring->second), 0.0f, insideYd);
+                return true;
+            }
+            note("ground_stay", 0.0f, 0.0f, insideYd);
+            return holds();
+        }
+    }
     BotWayOrders::AddStandingReach(me, x, y, ground);
     // Off the areas' edges, where an escape would take the bot back the way it came; between two areas that lie close, nearer.
     BotGroundWalk::Step const leg = BotGroundWalk::WalkRound(me->GetPositionX(), me->GetPositionY(), x, y, ground,
@@ -1425,19 +1495,11 @@ bool BotAI::UpdateMeleeGroundWalk(Unit* target, float bearing)
     // A leg shorter than half a yard is no walk; a way that crosses as much as the straight line saves nothing.
     if (!leg.Around || leg.InsideYd >= leg.StraightInsideYd || me->GetExactDist2d(leg.X, leg.Y) < 0.5f)
         return false;
-    float dz = me->GetPositionZ();
-    me->UpdateAllowedPositionZ(leg.X, leg.Y, dz);
-    if (std::fabs(dz - me->GetPositionZ()) > 3.0f)
+    if (endsDry && BotGroundCross::Through(lossPct, me->GetHealthPct(), leg.WayYd - straightYd))
+        return crosses(leg.StraightInsideYd);
+    if (!walksTo(leg.X, leg.Y))
         return false;
-    _meleeGroundWalkMs = now ? now : 1;
-    if (!_meleeGroundWalkLogMs || getMSTimeDiff(_meleeGroundWalkLogMs, now) >= 2000)
-    {
-        _meleeGroundWalkLogMs = _meleeGroundWalkMs;
-        BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "ground_walk").Str("target", target->GetName())
-            .UInt("entry", target->GetEntry()).Real("way_yd", leg.WayYd).Real("inside_yd", leg.InsideYd)
-            .Real("straight_inside_yd", leg.StraightInsideYd).Emit();
-    }
-    me->GetMotionMaster()->MovePoint(0, leg.X, leg.Y, dz);
+    note("ground_walk", leg.WayYd, leg.InsideYd, leg.StraightInsideYd);
     return true;
 }
 

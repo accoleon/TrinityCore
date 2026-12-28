@@ -1,0 +1,200 @@
+Queries over the bots-events archives of i1903zak (log-22980036, +22, 14 keys) and i1903zas-set22 (+22, 14 keys), then the logged players' stays in Rotten Ground 1297701 (wcl-ref events --ability 1297701,1297699 12825).
+
+ground_walk rows (way over 10 yd, over 20 yd), storm_walk rows with here 0, walks at the rim, in reach at the turn:
+== zak
+spec   n   over10  over20  straight_in   mx   keys   sec
+----  ---  ------  ------  -----------  ----  ----  ------
+  65  653     375     108          7.9  46.0    14  1188.0
+  71  799     425     107          7.5  42.0    14  1361.0
+ 250  134      75      19          5.1  26.0    14   231.0
+ 261  775     388     105          7.5  36.0    14  1278.0
+spec   n   here0  yd
+----  ---  -----  ---
+  71  206    111  8.5
+   what             c           count(*)   y
+----------  ------------------  --------  ----
+cross                                 72
+ground                              1897
+walk_cross  chain_wait                72   5.5
+walk_cross  chase                    201   5.0
+walk_cross  dungeon_gate_use          12   7.1
+walk_cross  escort                     1   9.9
+walk_cross  follow_stop                6   3.3
+walk_cross  pull_walk                  5   5.8
+walk_cross  storm_walk                 2   5.4
+walk_cross  strike_walk               25   9.1
+walk_hold   chain_wait                12   6.8
+walk_hold   chase                     33  -2.9
+walk_hold   dungeon_gate_use          73  -0.8
+walk_hold   escort                    16  -2.0
+walk_hold   follow_stop               33   2.7
+walk_hold   follow_stop_anchor         7   1.4
+walk_hold   pull_walk                 19   6.4
+walk_hold   storm_walk                65  -1.6
+walk_hold   strike_walk                6   6.2
+walk_round  chain_wait               166   8.9
+walk_round  chase                    255   7.9
+walk_round  dungeon_gate_use          42   8.9
+walk_round  escort                     6   6.8
+walk_round  follow_stop               31   5.9
+walk_round  follow_stop_anchor        12  11.3
+walk_round  pull_walk                 22   8.3
+walk_round  storm_walk                 2   6.8
+walk_round  strike_walk               74  10.7
+spec  reach  count(*)  round(avg(way),1)
+----  -----  --------  -----------------
+  65      0       319               17.8
+  65      1        56               16.8
+  71      0       344               17.1
+  71      1        81               15.6
+ 250      0        75               17.0
+ 261      0       305               17.1
+ 261      1        83               16.0
+== pos-zas
+spec   n   over10  over20  straight_in   mx   keys   sec
+----  ---  ------  ------  -----------  ----  ----  ------
+  65  168     100      26          7.8  34.0     4   310.0
+  71  687     349      87          7.5  40.0    14  1115.0
+ 103  210     108      26          7.1  42.0     4   345.0
+ 104   57      23      11          6.3  34.0     6    85.0
+ 250   35      21       2          5.6  23.0     4    60.0
+ 259  170      98      24          7.8  35.0     3   304.0
+ 260  227     115      34          7.5  36.0     4   386.0
+ 261  327     158      38          7.3  35.0     7   526.0
+ 268   31      17       3          6.3  21.0     4    51.0
+ 577  165      82      28          7.5  38.0     3   279.0
+spec   n   here0  yd
+----  ---  -----  ---
+  71  110     19  6.9
+   what             c           count(*)    y
+----------  ------------------  --------  -----
+cross                                 92
+ground                              2154
+walk_cross  chain_wait                80    6.3
+walk_cross  chase                    142    5.2
+walk_cross  dungeon_boon_use           3    6.8
+walk_cross  dungeon_gate_use          16    4.5
+walk_cross  escort                     2    2.3
+walk_cross  follow_stop                1    5.3
+walk_cross  pull_walk                 10    6.4
+walk_cross  strike_walk               41    6.9
+walk_hold   chain_heal_go              1    3.0
+walk_hold   chain_wait                21    5.3
+walk_hold   chase                     31  -10.1
+walk_hold   dungeon_boon_use          14    5.6
+walk_hold   dungeon_gate_use          65   -3.2
+walk_hold   escort                    27   -0.1
+walk_hold   follow_stop               14    5.1
+walk_hold   follow_stop_anchor         2    0.8
+walk_hold   pull_walk                 23    4.1
+walk_hold   storm_walk                42   -2.5
+walk_hold   strike_walk               16    5.1
+walk_round  chain_wait               183    8.7
+walk_round  chase                    278    8.6
+walk_round  dungeon_boon_use          15    7.6
+walk_round  dungeon_gate_use          30    8.7
+walk_round  escort                     8    8.1
+walk_round  follow_stop               18    7.5
+walk_round  follow_stop_anchor         5   11.6
+walk_round  pull_walk                 21    7.1
+walk_round  storm_walk                 1    9.5
+walk_round  strike_walk              127    9.8
+spec  reach  count(*)  round(avg(way),1)
+----  -----  --------  -----------------
+  65      0        84               18.0
+  65      1        16               14.9
+  71      0       285               16.9
+  71      1        64               15.1
+ 103      0        93               16.6
+ 103      1        15               15.8
+ 104      0        23               18.4
+ 250      0        21               16.4
+ 259      0        86               17.4
+ 259      1        12               14.5
+ 260      0        97               17.6
+ 260      1        18               16.8
+ 261      0       127               16.9
+ 261      1        31               15.4
+ 268      0        17               17.1
+ 577      0        70               18.4
+ 577      1        12               15.7
+
+ground_walk over 10 yd by the distance to the nearest creature of the target's entry, zak:
+target_yd  count(*)  way   straight_in  si6  si9
+---------  --------  ----  -----------  ---  ---
+0-7             326  15.3          6.9  131  256
+12-16            64  19.2          7.9   23   42
+16+              81  18.4          5.5   50   62
+7-12            226  18.0          8.5   49  119
+?               566  17.3          7.7  188  383
+
+self-centred casts with no creature struck within 1 s (258920: the strike's id in the archive is not known, not a finding):
+== zak
+  spec     spell      casts      none       hits       keys
+--------  --------  ---------  ---------  ---------  ---------
+      71       845       2957         37        6.8         14
+      71    446035        732          0        5.9         14
+     250     50842       4423         12        4.8         14
+     261    197835       4136          8        7.6         14
+== pos-zas
+  spec     spell      casts      none       hits       keys
+--------  --------  ---------  ---------  ---------  ---------
+      71       845       3038         47        6.3         14
+      71    446035        686          0        5.6         14
+     103    106785        765          7        6.6          4
+     103    285381        341          0        7.4          4
+     104     77758       2368         12        5.7          6
+     250     50842       1134          2        4.4          4
+     259     51723        656          8        4.6          3
+     261    197835       2113          4        6.8          7
+     268    115181        964          5        5.1          4
+     577    210152        643          7        5.0          3
+     577    258920        164        156        0.2          3
+     577    188499        134          7        3.1          3
+     577    195072          8          2        2.9          3
+     577    179057          5          0        8.6          3
+
+seconds per key over 8 and 12 yd from the nearest living creature, key seconds 40-105:
+== zak
+spec  keys  secs  over8  over12
+----  ----  ----  -----  ------
+  65    14  64.5    3.6     1.5
+  71    14  65.0    2.3     0.7
+ 261    14  65.0    1.6     0.4
+== pos-zas
+spec  keys  secs  over8  over12
+----  ----  ----  -----  ------
+  65     4  65.0    1.9     0.8
+  71    14  63.4    1.6     0.4
+ 103     4  64.0    4.1     2.1
+ 259     3  65.0    0.8     0.8
+ 260     4  65.0    4.4     1.6
+ 261     7  65.0    1.6     0.2
+ 577     3  65.0    4.3     1.5
+
+ticks of Rotten Ground on our members, percent of maximum health before absorbs, zak:
+    name      class  ticks   orig   pct
+------------  -----  -----  ------  ---
+Brouvleltraa      7      1  357659   35
+Brouvleltrac      7      2  389367   36
+Brouvleltrae      7      1  384066   38
+Brouvleltraj      7      1  338483   33
+Flarnisarkae      4      1       0    0
+Flarnisarkag      4      1       0    0
+Flarnisarkah      4      2       0    0
+Flarnisarkaj      4      4       0    0
+Flarnisarkak      4      9   42797    4
+Flarnisarkal      4      5       0    0
+Flarnisarkan      4      1       0    0
+Gloushorniaa      2      1  478353   51
+Gloushorniae      2      1  451312   48
+Gloushorniaf      2      1  359728   38
+Gloushorniah      2      1  459064   49
+Gloushorniai      2      2  393754   42
+Gloushorniak      2      1  448157   48
+Gloushornial      2      1  356128   38
+Gloushornian      2      1  449660   48
+Seichelnimaa      1      1  321665   33
+Seichelnimab      1      1  452553   47
+Seichelnimaj      1      1  352442   37
+Seichelniman      1      1  270853   28

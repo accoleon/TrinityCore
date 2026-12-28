@@ -21,6 +21,7 @@
 #include "BotFinishRules.h"
 #include "BotFloor.h"
 #include "BotGateOrders.h"
+#include "BotGroundCross.h"
 #include "BotHazardMgr.h"
 #include "BotHealPredict.h"
 #include "BotHealProjectMath.h"
@@ -2256,10 +2257,20 @@ bool BotAI::WalkToStrike(float x, float y, float z, Position const& goal, bool w
     // of it the member crosses at once. It waits for a creature that strikes at a touch to go by.
     constexpr float CROSS_HP_PCT = 75.0f;
     Creature const* const ordered = OrderedKillFirst();
-    bool const crosses = ordered && goal.GetExactDist2d(ordered) < 1.0f && me->GetHealthPct() >= CROSS_HP_PCT
+    // A storm lasts for a few seconds: with the health for the ground it goes straight in, and it never waits at a rim.
+    bool const storms = StormReach(me) > 0.0f;
+    bool const crosses = (storms || (ordered && goal.GetExactDist2d(ordered) < 1.0f && me->GetHealthPct() >= CROSS_HP_PCT))
         && std::ranges::none_of(LastingGround(nullptr, true), [](BotGroundWalk::Disk const& disk) { return disk.Slack > 0.0f; });
-    uint32 const holdMs = crosses ? 0 : GROUND_HOLD_FIGHT_MS;
-    BotGroundWalk::GroundLeg const leg = WalkPastGround(x, y, z, caller, holdMs);
+    uint32 const holdMs = crosses || storms ? 0 : GROUND_HOLD_FIGHT_MS;
+    BotGroundWalk::GroundLeg leg = BotGroundWalk::GroundLeg::Cross;
+    if (crosses && storms && BotGroundCross::Survives(BotGroundCross::LossPct(me, x, y, nullptr), me->GetHealthPct()))
+    {
+        _groundLeg.CrossMs = now ? now : 1;
+        _groundLeg.CrossX = x;
+        _groundLeg.CrossY = y;
+    }
+    else
+        leg = WalkPastGround(x, y, z, caller, holdMs);
     if (leg == BotGroundWalk::GroundLeg::Hold)
     {
         if (walking)
@@ -2426,7 +2437,11 @@ bool BotAI::UpdateStormWalk()
     if (!MayMoveBot(me, MoveOwner::Kick, "storm_walk"))
         return false;
     float x = 0.0f, y = 0.0f, z = 0.0f;
-    if (BotFloor::StepBeside(me, centre, 1.0f, x, y, z) || !WalkToStrike(x, y, z, centre->GetPosition(), walking, "storm_walk"))
+    if (BotFloor::StepBeside(me, centre, 1.0f, x, y, z))
+        return false;
+    // The ground covers the middle: the storm strikes the pack from the dry place next to it.
+    EndOffGround(x, y, z, reach);
+    if (!WalkToStrike(x, y, z, centre->GetPosition(), walking, "storm_walk"))
         return false;
     if (!_stormWalking)
         BotEvent("Combat", "target", "storm_walk").Bot(me).Str("centre", centre->GetName()).UInt("entry", centre->GetEntry())

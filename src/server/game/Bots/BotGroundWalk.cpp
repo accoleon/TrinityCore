@@ -28,11 +28,11 @@ namespace BotGroundWalk
         return std::any_of(disks.begin(), disks.end(), [x, y](Disk const& disk) { return std::hypot(x - disk.X, y - disk.Y) <= disk.Radius; });
     }
 
-    float InsideYards(float ax, float ay, float bx, float by, std::vector<Disk> const& disks)
+    std::vector<std::pair<float, float>> InsideStretches(float ax, float ay, float bx, float by, std::vector<Disk> const& disks)
     {
         float const length = std::hypot(bx - ax, by - ay);
         if (length <= 0.0f)
-            return 0.0f;
+            return {};
         float const ux = (bx - ax) / length;
         float const uy = (by - ay) / length;
         // The stretch of the line each disk covers; stretches that overlap count once.
@@ -51,13 +51,24 @@ namespace BotGroundWalk
                 covered.emplace_back(from, to);
         }
         std::sort(covered.begin(), covered.end());
-        float inside = 0.0f;
-        float end = 0.0f;
-        for (auto const& [from, to] : covered)
+        std::size_t last = 0;
+        for (std::size_t i = 1; i < covered.size(); ++i)
         {
-            inside += std::max(0.0f, to - std::max(from, end));
-            end = std::max(end, to);
+            if (covered[i].first <= covered[last].second)
+                covered[last].second = std::max(covered[last].second, covered[i].second);
+            else
+                covered[++last] = covered[i];
         }
+        if (!covered.empty())
+            covered.resize(last + 1);
+        return covered;
+    }
+
+    float InsideYards(float ax, float ay, float bx, float by, std::vector<Disk> const& disks)
+    {
+        float inside = 0.0f;
+        for (auto const& [from, to] : InsideStretches(ax, ay, bx, by, disks))
+            inside += to - from;
         return inside;
     }
 

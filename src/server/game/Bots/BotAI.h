@@ -1060,7 +1060,8 @@ public:
     BotGroundWalk::Config FloorWay() const;
     /// What a walk to (\a x, \a y, \a z) in a dungeon does about the lasting ground its walked path meets next, in a fight or out of one:
     /// `Round` moves (\a x, \a y, \a z) to the leg's end, `Hold` keeps the member at the rim, `Cross` goes straight through while the
-    /// escape lets it (`UpdateCombatHazardAvoidance`), after \a holdMaxMs at the rim. Without it the escape and the walk lead the member out and in again every tick.
+    /// escape lets it (`UpdateCombatHazardAvoidance`): at once where the ground takes nothing on the way (`BotGroundCross::LossPct`), else
+    /// after \a holdMaxMs at the rim. Without it the escape and the walk lead the member out and in again every tick.
     BotGroundWalk::GroundLeg WalkPastGround(float& x, float& y, float& z, char const* caller, uint32 holdMaxMs = GROUND_HOLD_MAX_MS);
     /// Whether a walk of the bot waits at the rim of lasting ground at \a now (`WalkPastGround`: `Hold`), and for how long it has.
     bool WaitsAtGround(uint32 now) const { return _groundLeg.HoldMs && getMSTimeDiff(_groundLeg.HoldSeenMs, now) <= GROUND_HOLD_GAP_MS; }

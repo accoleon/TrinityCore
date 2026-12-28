@@ -6613,9 +6613,14 @@ namespace
 
 Unit* BotRotationMgr::ThickOfPack(Player* bot, float radius, float range, int64& here, int64& there) const
 {
-    here = 0;
+    int64 centres = 0;
+    Unit* const centre = BotRotationDsl::FindEnemyCluster(bot, radius, range, false, centres);
+    here = there = 0;
+    // An area strikes a creature whose body reaches into it (`WorldObjectSpellAreaTargetCheck`).
     for (Unit const* const unit : BotRotationDsl::FightingEnemiesWithin(bot, range + radius))
-        if (bot->GetExactDist2d(unit) <= radius)
-            ++here;
-    return BotRotationDsl::FindEnemyCluster(bot, radius, range, false, there);
+    {
+        here += unit->IsInRange2d(bot, 0.0f, radius);
+        there += centre && unit->IsInRange2d(centre, 0.0f, radius);
+    }
+    return centre;
 }

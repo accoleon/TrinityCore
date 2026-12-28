@@ -1095,6 +1095,8 @@ bool BotAI::UpdateCombatHazardAvoidance()
     // A walk that has waited at the rim of ground with no way round it (`WalkPastGround`) crosses it the same way.
     bool const encounterCross = _encounterMoveGen && _encounterMoveMs && getMSTimeDiff(_encounterMoveMs, getMSTime()) < 3000
         && me->GetMotionMaster()->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE) == _encounterMoveGen;
+    if (_groundLeg.CrossMs && me->GetExactDist2d(_groundLeg.CrossX, _groundLeg.CrossY) <= 1.0f)
+        _groundLeg.CrossMs = 0;
     bool const walkCross = !encounterCross && _groundLeg.CrossMs && getMSTimeDiff(_groundLeg.CrossMs, getMSTime()) < 3000 && me->isMoving();
     if (!candidates.empty() && (encounterCross || walkCross)
         && std::all_of(candidates.begin(), candidates.end(), [](BotHazard::Hazard const& hazard)

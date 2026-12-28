@@ -83,6 +83,10 @@ namespace BotGroundWalk
         float WayYd = 0.0f;             // the whole way's length
     };
 
+    /// The stretches of the straight line from (\a ax, \a ay) to (\a bx, \a by) inside any of \a disks, first to last: yards from its
+    /// beginning, those that overlap as one.
+    std::vector<std::pair<float, float>> InsideStretches(float ax, float ay, float bx, float by, std::vector<Disk> const& disks);
+
     /// The yards of the straight line from (\a ax, \a ay) to (\a bx, \a by) that lie inside any of \a disks.
     float InsideYards(float ax, float ay, float bx, float by, std::vector<Disk> const& disks);
 

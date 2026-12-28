@@ -219,6 +219,59 @@ namespace
         return false;
     }
 
+    /// What \a info strikes when all it does for \a bot is to strike the enemies round it: everything about it (`Round`) or only what its front
+    /// holds (`Cone`). None: it strikes a target, helps a friend, protects or strengthens the bot, or moves it.
+    enum class SelfStrike : uint8 { None, Round, Cone };
+    SelfStrike SelfStrikeOf(SpellInfo const* info)
+    {
+        if (SpellMovesCaster(info) || BotLeapLanding::CarryOf(info).Yd > 0.0f || info->HasEffect(SPELL_EFFECT_HEAL) || info->HasEffect(SPELL_EFFECT_HEAL_PCT)
+            || (info->GetExplicitTargetMask() & TARGET_FLAG_DEST_LOCATION))
+            return SelfStrike::None;
+        bool round = false, cone = false;
+        for (SpellEffectInfo const& effect : info->GetEffects())
+        {
+            if (!effect.IsEffect())
+                continue;
+            for (SpellImplicitTargetInfo const& target : { effect.TargetA, effect.TargetB })
+            {
+                if (target.GetCheckType() == TARGET_CHECK_ALLY || target.GetCheckType() == TARGET_CHECK_PARTY || target.GetCheckType() == TARGET_CHECK_RAID
+                    || target.GetCheckType() == TARGET_CHECK_RAID_CLASS || target.GetTarget() == TARGET_UNIT_TARGET_ENEMY || target.GetTarget() == TARGET_DEST_TARGET_ENEMY)
+                    return SelfStrike::None;
+                cone = cone || (target.GetSelectionCategory() == TARGET_SELECT_CATEGORY_CONE && target.GetCheckType() == TARGET_CHECK_ENEMY);
+                round = round || (target.GetSelectionCategory() == TARGET_SELECT_CATEGORY_AREA && target.GetCheckType() == TARGET_CHECK_ENEMY);
+            }
+            if (effect.TargetA.GetTarget() == TARGET_UNIT_CASTER
+                && (effect.IsAura(SPELL_AURA_SCHOOL_ABSORB) || effect.IsAura(SPELL_AURA_SCHOOL_IMMUNITY) || effect.IsAura(SPELL_AURA_MOD_SHAPESHIFT)
+                    || effect.IsAura(SPELL_AURA_TRANSFORM) || effect.IsAura(SPELL_AURA_MOD_DAMAGE_PERCENT_DONE) || effect.IsAura(SPELL_AURA_MOD_CRIT_PCT)
+                    || effect.IsAura(SPELL_AURA_MOD_MELEE_RANGED_CASTING_HASTE) || (effect.IsAura(SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN) && effect.CalcValue() < 0)))
+                return SelfStrike::None;
+        }
+        return cone && !round ? SelfStrike::Cone : SelfStrike::Round;
+    }
+
+    /// Whether \a bot's strike round itself of \a radius yards is worth its cast from where it stands. A fighting bot presses none that reaches
+    /// nobody, and holds one with a long cooldown until it reaches two thirds of what stands about its victim: on its way back into the pack it
+    /// presses it on arrival. A creature is reached once its body is (`WorldObjectSpellAreaTargetCheck`).
+    bool SelfStrikeReaches(Player* bot, BotRotationDsl::TargetSource const& source, SpellInfo const* info, SelfStrike strike, float radius)
+    {
+        constexpr uint32 LONG_COOLDOWN_MS = 45000;
+        if (strike == SelfStrike::None || !bot->IsInCombat())
+            return true;
+        Unit* const victim = bot->GetVictim();
+        bool const atVictim = victim && victim->IsInRange2d(bot, 0.0f, radius);
+        // The bot faces its victim: a cone strikes the others behind it.
+        if (strike == SelfStrike::Cone)
+            return !victim || atVictim;
+        bool const kept = victim && std::max(info->RecoveryTime, info->CategoryRecoveryTime) >= LONG_COOLDOWN_MS;
+        if (atVictim && !kept)
+            return true;
+        // `EnemiesWithin` measures from body to body.
+        uint32 const here = source.EnemiesWithin(bot, bot, std::max(0.0f, radius - bot->GetCombatReach()));
+        if (!kept || !here)
+            return here > 0;
+        return here * 3 >= source.EnemiesWithin(bot, victim, std::max(0.0f, radius - victim->GetCombatReach())) * 2;
+    }
+
     // Whether `info`, cast by `bot` from a row with `guard` while its victim is `victim`, is a major cooldown spent on damage:
     // one the rotation saves for bosses (`boss_reserve`), or one of a minute or more that hits the victim, summons, or raises
     // the bot's own damage, haste or critical strikes. A defensive, a heal, an interrupt, a control, a taunt and a movement
@@ -1599,6 +1652,13 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         {
             bool casterCentered = false;
             float areaRadius = BotDungeonMgr::EnemyAreaRadius(castInfo, bot, casterCentered);
+            // The tank lays its ground (Consecration) before the pack it draws arrives.
+            if (casterCentered && areaRadius > 0.0f && !orderedCast && !(sBotLfgMgr->IsPartyTank(bot) && castInfo->HasEffect(SPELL_EFFECT_CREATE_AREATRIGGER))
+                && !SelfStrikeReaches(bot, ctx.Source, castInfo, SelfStrikeOf(castInfo), areaRadius))
+            {
+                noteGate("area_reach", "nobody", 94, castId, gateSpell, rule.Line, bot->GetVictim());
+                continue;
+            }
             // A member's chain (Chain Lightning) jumps from its target to any enemy in reach, fighting or not.
             if (areaRadius <= 0.0f && castTarget != bot && !sBotLfgMgr->IsPartyTank(bot))
                 areaRadius = ChainJumpYd(castInfo);
