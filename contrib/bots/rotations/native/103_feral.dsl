@@ -23,6 +23,11 @@ include _kits/kick.dsl 106839 26
 # The controller's dispel order (BotDispelPlan) names Remove Corruption 2782 when the party's healer cannot take the application. It
 # leaves the global cooldown before a hit on the whole party (`party_hit_ms(60)`) to the Bear Form row below.
 when assigned_dispel_spell == 2782 and ready(2782) and not (group_members < 10 and ready(5487) and not has_aura(22812) and not has_aura(61336) and party_hit_ms(60) >= 1 and party_hit_ms(60) <= 2600) -> cast 2782 assigned_dispel_target
+# The hits the Bear Form rows below answer get Barkskin 22812 first, and Survival Instincts 61336 where the hit would take most of the
+# druid's health or leave next to nothing: neither costs a global cooldown nor Cat Form, where Bear Form costs its own and the way back. The
+# form answers what comes while both recover or are kept for another hit (`defensive_held`, the guard plan).
+when in_combat and knows(22812) and ready(22812) and group_members < 10 and not has_aura(5487) and not has_aura(22812) and not has_aura(61336) and (projected_loss_pct(1400) >= 80 or (projected_loss_pct(1400) >= 20 and self_hp_pct - projected_loss_pct(1400) <= 35 and projected_hp_pct <= 35 and (party_hit_ms(60) < 0 or party_hit_ms(60) > 3000)) or (encounter_in_progress and self_hp_pct <= 65 and projected_loss_pct(2500) >= 20 and projected_hp_pct <= 10 and (party_hit_ms(60) < 0 or party_hit_ms(60) > 3000))) and not defensive_held -> cast 22812 self
+when in_combat and knows(61336) and ready(61336) and group_members < 10 and not has_aura(5487) and not has_aura(22812) and not has_aura(61336) and (projected_loss_pct(1400) >= 80 or (projected_loss_pct(1400) >= 20 and projected_hp_pct <= 10 and (party_hit_ms(60) < 0 or party_hit_ms(60) > 3000)) or (encounter_in_progress and self_hp_pct <= 65 and projected_loss_pct(2500) >= 20 and projected_hp_pct <= 10 and (party_hit_ms(60) < 0 or party_hit_ms(60) > 3000))) and not defensive_held -> cast 61336
 # Bear Form 5487 (a quarter more maximum and current health) just before a hit that would take most of the druid's health with no
 # defensive standing (Nalorakk's Echoing Maul mark, an Overwhelming Onslaught): the Cat Form row brings it back on the next global
 # cooldown, after the hit. The reference Feral (Rq8vjW6TXLaMwYPA#1, +24) shifts 0.9 to 1.4 s before the hit at 6 of its 7 marks.
@@ -32,7 +37,7 @@ when in_combat and knows(5487) and ready(5487) and group_members < 10 and not ha
 when in_combat and knows(5487) and ready(5487) and group_members < 10 and not has_aura(5487) and not has_aura(22812) and not has_aura(61336) and marked_hit_pct(2000) >= 60 -> cast 5487 self
 # The same, with Frenzied Regeneration 22842 ready to follow it, on a hit that would leave the druid at 35 percent or less of its health
 # (Spoiled Supplies' throws), ahead of the defensives, which are kept for the hits on the whole party (`party_hit_ms(60)`).
-when in_combat and knows(5487) and ready(5487) and knows(22842) and ready(22842) and group_members < 10 and not has_aura(5487) and not has_aura(22812) and not has_aura(61336) and projected_loss_pct(1400) >= 20 and projected_hp_pct <= 35 and (party_hit_ms(60) < 0 or party_hit_ms(60) > 3000) -> cast 5487 self
+when in_combat and knows(5487) and ready(5487) and knows(22842) and ready(22842) and group_members < 10 and not has_aura(5487) and not has_aura(22812) and not has_aura(61336) and projected_loss_pct(1400) >= 20 and self_hp_pct - projected_loss_pct(1400) <= 35 and projected_hp_pct <= 35 and (party_hit_ms(60) < 0 or party_hit_ms(60) > 3000) -> cast 5487 self
 # Without Frenzied Regeneration, spent on the hit before, the form alone answers a next throw that would kill: the quarter more health
 # it gives is what a druid at half its health after the first throw lacks for the second, two seconds later.
 when in_combat and knows(5487) and ready(5487) and group_members < 10 and encounter_in_progress and not has_aura(5487) and not has_aura(22812) and not has_aura(61336) and self_hp_pct <= 65 and projected_loss_pct(2500) >= 20 and projected_hp_pct <= 10 and (party_hit_ms(60) < 0 or party_hit_ms(60) > 3000) -> cast 5487 self
@@ -45,8 +50,9 @@ when in_combat and knows(5487) and ready(5487) and group_members < 10 and encoun
 when (in_combat or (aura_loss_pct(0) > 0 and aura_lowest_pct <= 25)) and knows(22842) and ready(22842) and group_members < 10 and has_aura(5487) and (self_hp_pct <= 40 or aura_lowest_pct <= 25) and (raid_damage_ms < 0 or raid_damage_ms > 25000 or self_hp_pct <= 20 or not (has_aura(22812) or has_aura(61336))) and affordable(22842) -> cast 22842 self
 # In Cat Form too with Empowered Shapeshifting 441689 (40 Energy), on a druid at half health whose next hit the Bear Form rows above and
 # below do not answer: it has one charge in 36 s, which those rows need. The reference Ferals cast it 1 to 11 times a boss, mostly outside Bear Form.
+# Under Barkskin or Survival Instincts no Bear Form follows, so it does not wait for a hit on its way there.
 # Periodic damage that would leave a quarter of the health or less takes it at once here too, and it is kept for the whole party's hit as above.
-when (in_combat or (aura_loss_pct(0) > 0 and aura_lowest_pct <= 25)) and knows(441689) and knows(22842) and ready(22842) and group_members < 10 and has_aura(768) and not has_aura(22842) and (self_hp_pct <= 50 or aura_lowest_pct <= 25) and (projected_loss_pct(1400) < 20 or aura_lowest_pct <= 25) and (party_hit_ms(60) < 0 or party_hit_ms(60) > 1400) and (raid_damage_ms < 0 or raid_damage_ms > 25000 or self_hp_pct <= 20 or not (has_aura(22812) or has_aura(61336))) and affordable(22842) -> cast 22842 self
+when (in_combat or (aura_loss_pct(0) > 0 and aura_lowest_pct <= 25)) and knows(441689) and knows(22842) and ready(22842) and group_members < 10 and has_aura(768) and not has_aura(22842) and (self_hp_pct <= 50 or aura_lowest_pct <= 25) and (projected_loss_pct(1400) < 20 or aura_lowest_pct <= 25 or has_aura(22812) or has_aura(61336)) and (party_hit_ms(60) < 0 or party_hit_ms(60) > 1400) and (raid_damage_ms < 0 or raid_damage_ms > 25000 or self_hp_pct <= 20 or not (has_aura(22812) or has_aura(61336))) and affordable(22842) -> cast 22842 self
 # Soothe 2908 on an enraged enemy (Cat Form lifts its form restriction): Mother's Wrath 1238053 gives a Territorial Matriarch
 # 50 percent damage a stack. The party's plan gives it to the Feral when no Rogue's Shiv 5938 or Brewmaster's Paralysis is free for the enemy.
 include _kits/soothe_enrage.dsl 2908
@@ -89,10 +95,13 @@ when knows(1261867) and ready(1261867) and in_combat and group_members >= 2 and 
 # interrupt.
 when knows(449193) and knows(106839) and ready(106839) and in_combat and victim and boss_fight and group_members < 10 and has_aura(5487) and target_distance > 5 and target_distance <= 13 and not interrupts_short and (raid_damage_ms < 0 or raid_damage_ms > 25000) and not (ready(22842) and (self_hp_pct <= 40 or aura_lowest_pct <= 25)) and projected_loss_pct(900) < 30 -> cast 106839 victim
 # Fluid Form: Rake is cast from any form and shifts into Cat Form, which saves Cat Form's own global cooldown. Neither it nor Cat Form
-# leaves Bear Form in the last second before the hit it was taken for.
-when knows(449193) and knows(1822) and ready(1822) and in_combat and victim and target_distance <= 5 and not own_aura_up(768) and affordable(1822) and not (has_aura(5487) and (projected_loss_pct(900) >= 20 or marked_hit_pct(2500) >= 1)) -> cast 1822 victim
+# leaves Bear Form in the last second before the hit it was taken for. One that leaves the druid more than 35 percent of its health is no reason to stay:
+# the ticks of a long area (Sentinel of Winter's cast at the whole party) would hold it there, with nothing to press, until the last one.
+when knows(449193) and knows(1822) and ready(1822) and in_combat and victim and target_distance <= 5 and not own_aura_up(768) and affordable(1822) and not (has_aura(5487) and ((projected_loss_pct(900) >= 20 and self_hp_pct - projected_loss_pct(900) <= 35) or marked_hit_pct(2500) >= 1)) -> cast 1822 victim
 # step 3: 768 Cat Form
-when knows(768) and self_level >= 10 and ready(768) and in_combat and not own_aura_up(768) and not (has_aura(5487) and (projected_loss_pct(900) >= 20 or marked_hit_pct(2500) >= 1)) -> cast 768
+when knows(768) and self_level >= 10 and ready(768) and in_combat and not own_aura_up(768) and not (has_aura(5487) and ((projected_loss_pct(900) >= 20 and self_hp_pct - projected_loss_pct(900) <= 35) or marked_hit_pct(2500) >= 1)) -> cast 768
+# After a fight that ended in Bear Form the walk on is in Cat Form too: it runs a third faster, and the next fight opens with a strike.
+when knows(768) and self_level >= 10 and ready(768) and not in_combat and has_aura(5487) and is_moving and is_in_instance -> cast 768
 # Predatory Swiftness 69369 makes a Regrowth 8936 free, instant and castable in Cat Form: at once on a druid at 45 percent health or less,
 # outside Incarnation/Berserk, whose global cooldowns belong to damage. The filler Regrowth stands above the builders.
 when knows(8936) and ready(8936) and in_combat and has_aura(69369) and self_hp_pct <= 45 and not has_aura(102543) and not has_aura(106951) and not has_aura(5215) -> cast 8936 self
@@ -159,7 +168,7 @@ when knows(391528) and self_level >= 48 and ready(391528) and in_combat and vict
 # Life and Death: 5.7 s), so the combo points go to Ferocious Bite in between.
 # step 10: 22568 Ferocious Bite (Apex Predator's Craving)
 when knows(22568) and self_level >= 7 and ready(22568) and in_combat and victim and has_aura(391882) -> cast 22568 victim
-# step 11: 285381 Primal Wrath, also held for the chained gather's pack to stack (`pack_stacked(8, 60)`; the reference: +5 s into 17
+# step 11: 285381 Primal Wrath, held for the chained gather's pack to stack (`pack_stacked(8, 60)`) or three enemies round the druid (the stored guide: whenever Rip is missing; the reference: +5 s into 17
 # creatures at its first stand, +7 s at route pull 10, none in the gather). It goes out when three or more, or half or more,
 # of the enemies within its 10 yd (`nearby_enemies`) have no Rip of the druid's or one with 4.5 s or less left (the 5-point Primal Wrath Rip lasts
 # 9.6 s with Circle of Life and Death; its pandemic carry is 2.9 s, and the extra margin keeps Rip, its Tear and the Apex
@@ -168,7 +177,7 @@ when knows(22568) and self_level >= 7 and ready(22568) and in_combat and victim 
 # pandemic window, else `ferocious_bite` with Rampant Ferocity; the +24 reference (Rq8vjW6TXLaMwYPA#1) at 7+ targets casts
 # Primal Wrath 7.5 times a minute and Ferocious Bite or Ravage 20 times, every 8-11 s between Primal Wraths. It strikes round the druid:
 # with fewer than two enemies there (the pack still on its way, the druid out of its reach) it would spend the combo points on nobody.
-when knows(285381) and self_level >= 10 and ready(285381) and victim and in_combat and pack_stacked(8, 60) and power(4) >= 5 and target_enemies_within(8) >= 2 and count(nearby_enemies, hp_pct > 0) >= 2 and (not keystone_running or target_enemies_within(8) >= 3 or count(nearby_enemies, not has_my_aura(1079, 4500)) >= 2) and (count(nearby_enemies, not has_my_aura(1079, 4500)) >= 3 or count(nearby_enemies, not has_my_aura(1079, 4500)) * 2 >= count(nearby_enemies, hp_pct > 0)) -> cast 285381 victim
+when knows(285381) and self_level >= 10 and ready(285381) and victim and in_combat and (pack_stacked(8, 60) or count(nearby_enemies, hp_pct > 0) >= 3) and power(4) >= 5 and target_enemies_within(8) >= 2 and count(nearby_enemies, hp_pct > 0) >= 2 and (not keystone_running or target_enemies_within(8) >= 3 or count(nearby_enemies, not has_my_aura(1079, 4500)) >= 2) and (count(nearby_enemies, not has_my_aura(1079, 4500)) >= 3 or count(nearby_enemies, not has_my_aura(1079, 4500)) * 2 >= count(nearby_enemies, hp_pct > 0)) -> cast 285381 victim
 # Two enemies in a keystone are what a pack left over, not twins that die together: Primal Wrath only while both are without Rip, else Rip
 # on the target and bites, and Shred before Swipe (it deals a third more there, all of it on the target). The reference Ferals of the
 # stored keystones cast Shred 33, Swipe 16 and Primal Wrath 5 of 100 abilities at two enemies.
@@ -194,15 +203,17 @@ when knows(5221) and self_level >= 7 and ready(5221) and in_combat and victim an
 # On one target Sudden Ambush 1244483 (the next Shred or Rake strikes as from stealth) goes to Shred for a Druid of the Claw (SimulationCraft
 # `shred,if=buff.sudden_ambush.up&hero_tree.druid_of_the_claw`).
 when knows(5221) and knows(441835) and ready(5221) and in_combat and victim and target_distance <= 5 and power(4) <= 4 and has_aura(1244483) and target_enemies_within(8) < 2 -> cast 5221 victim
+# In a pack Clearcasting 135700 goes to Swipe ahead of Rake, and Rake goes on up to five enemies (the stored guide's list for a Druid of the Claw).
+when knows(213764) and self_level >= 10 and ready(213764) and victim and in_combat and power(4) <= 4 and has_aura(135700) and target_enemies_within(8) >= 3 and enemies_within(8) >= 3 -> cast 213764 victim
 # step 14: 1822 Rake (target). Below three enemies it follows Rip's rule for Tiger's Fury, and goes out in its last two seconds in any case.
-when knows(1822) and self_level >= 10 and ready(1822) and in_combat and victim and power(4) <= 4 and target_aura_remaining(155722) <= 4500 and (target_enemies_within(8) >= 3 or not knows(5217) or own_aura_up(5217) or target_aura_remaining(155722) <= 2000 or target_aura_remaining(155722) < cd_remaining(5217)) and (target_enemies_within(8) < 3 or (target_hp_pct >= 20 and (target_enemies_within(8) < 7 or target_hp_pct >= 35) and not (knows(441835) and (has_aura(102543) or has_aura(106951))))) -> cast 1822 victim
+when knows(1822) and self_level >= 10 and ready(1822) and in_combat and victim and power(4) <= 4 and target_aura_remaining(155722) <= 4500 and (target_enemies_within(8) >= 3 or not knows(5217) or own_aura_up(5217) or target_aura_remaining(155722) <= 2000 or target_aura_remaining(155722) < cd_remaining(5217)) and (target_enemies_within(8) < 3 or (count(nearby_enemies, has_my_aura(155722, 4500)) < 5 and target_hp_pct >= 20 and (target_enemies_within(8) < 7 or target_hp_pct >= 35) and not (knows(441835) and (has_aura(102543) or has_aura(106951))))) -> cast 1822 victim
 # step 15: 1822 Rake (another boss), not in a pack: at +24 `boss_missing_my_aura` takes any trash creature within 40 yd
 when knows(1822) and self_level >= 10 and ready(1822) and in_combat and power(4) <= 4 and target_enemies_within(8) < 3 and boss_missing_my_aura(155722, 4500) -> cast 1822 boss_missing_my_aura(155722, 4500)
 # Double-Clawed Rake 391700 in a pack (SimulationCraft aoe_builder `rake,target_if=refreshable` before Swipe, the +24
 # reference Feral's Rake bleed on 20 enemies in 125 s): Rake the nearest enemy within 5 yd without the druid's Rake before Swipe,
-# on Clearcasting 135700 too, under the two conditions above.
-when knows(1822) and knows(391700) and self_level >= 10 and ready(1822) and in_combat and victim and power(4) <= 4 and target_enemies_within(8) >= 7 and not (knows(441835) and (has_aura(102543) or has_aura(106951))) and enemy_without_my_aura(155722, 5, 35) -> cast 1822 enemy_without_my_aura(155722, 5, 35)
-when knows(1822) and knows(391700) and self_level >= 10 and ready(1822) and in_combat and victim and power(4) <= 4 and target_enemies_within(8) >= 2 and target_enemies_within(8) < 7 and (target_enemies_within(8) < 3 or not (knows(441835) and (has_aura(102543) or has_aura(106951)))) and enemy_without_my_aura(155722, 5, 20) -> cast 1822 enemy_without_my_aura(155722, 5, 20)
+# under the conditions above.
+when knows(1822) and knows(391700) and self_level >= 10 and ready(1822) and in_combat and victim and power(4) <= 4 and target_enemies_within(8) >= 7 and not (knows(441835) and (has_aura(102543) or has_aura(106951))) and count(nearby_enemies, has_my_aura(155722, 4500)) < 5 and enemy_without_my_aura(155722, 5, 35) -> cast 1822 enemy_without_my_aura(155722, 5, 35)
+when knows(1822) and knows(391700) and self_level >= 10 and ready(1822) and in_combat and victim and power(4) <= 4 and target_enemies_within(8) >= 2 and target_enemies_within(8) < 7 and (target_enemies_within(8) < 3 or not (knows(441835) and (has_aura(102543) or has_aura(106951)))) and count(nearby_enemies, has_my_aura(155722, 4500)) < 5 and enemy_without_my_aura(155722, 5, 20) -> cast 1822 enemy_without_my_aura(155722, 5, 20)
 # Predatory Swiftness's free Regrowth fills a global cooldown the druid has no Energy for (no builder can be paid, or the finisher is still
 # more than a second away) on the lowest hurt member: the reference Feral casts it at a median of 40 percent Energy.
 when knows(8936) and ready(8936) and in_combat and has_aura(69369) and group_members < 10 and not has_aura(391882) and not has_aura(5215) and not has_aura(102547) and ((power(4) <= 4 and not affordable(5221)) or (power(4) >= 5 and power(3) < 30)) -> cast 8936 lowest_hp(party_members, alive and hp_pct <= 85 and distance <= 40)

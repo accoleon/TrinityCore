@@ -1,0 +1,139 @@
+the bear cast rows
+||29
+||97
+cast|{"what":"moving_cast","spell":5487,"line":142}
+cast_verified|{"spell":5487,"target_entry":0,"target":"Rudrarvlorab","hp_from":723951,"hp_to":1084005,"aura":true,"heal_landed":false,"site":"BotRotationMgrDsl.cpp:2313","cast_distance":0,"read_distance":0,"deferrals":0,"deferred_by":"","read_ms":311,"power_before":120,"points_before":5}
+cast|{"what":"moving_cast","spell":5487,"line":187}
+cast_verified|{"spell":5487,"target_entry":0,"target":"Rudrarvlorab","hp_from":1097353,"hp_to":1272128,"aura":true,"heal_landed":false,"site":"BotRotationMgrDsl.cpp:2313","cast_distance":0,"read_distance":0,"deferrals":0,"deferred_by":"","read_ms":311,"power_before":120,"points_before":5}
+long stays
+144|1798440987606|155.2
+104|1798440113978|43.7
+164|1798440388996|41.7
+104|1798440634174|38.0
+124|1798440269248|30.2
+144|1798440396469|17.0
+144|1798440769369|11.1
+104|1798439842431|6.9
+124|1798439592156|6.0
+144|1798439592077|6.0
+164|1798439593222|5.9
+104|1798439593131|5.9
+124|1798441330173|5.8
+124|1798439881727|5.4
+164|1798441143419|5.3
+124|1798441393179|5.3
+164|1798440274093|5.1
+164|1798441080275|4.7
+144|1798439748283|4.5
+164|1798439730846|3.4
+104|1798440022596|3.3
+124|1798440136927|3.3
+164|1798439897247|3.1
+consecutive aura what sequence for 5487
+0|195
+2|195
+stays with no 5487 cast_verified within 700 ms of the start: what was cast at the start
+0|88|472.0|0
+0|13|12.0|1
+1|88|161.0|0
+1|6|5.0|1
+99|cast_unverified|13
+106839|cast|7
+99|cast|5
+106839|cast_verified|4
+106839|cast|4
+102543|cast|3
+1822|cast|3
+5221|cast|3
+sample aura rows 104
+19813|0|1|-1
+25696|2|1|-1
+132429|0|1|-1
+133612|2|1|-1
+146286|0|1|-1
+147347|2|1|-1
+150368|0|1|-1
+152676|2|1|-1
+157217|0|1|-1
+157637|2|1|-1
+169780|0|1|-1
+170923|2|1|-1
+trash casts at 80+: damaging spells within 2.5 s
+1234681|506|The Hoardmonger|22|28.0
+1235125|506|The Hoardmonger|22|27.0
+1246957|2705|Grizzled Warbringer|19|21.0
+1238725|299|Spirit of Hunger|14|13.0
+1235658|2044|Sentinel of Winter|10|11.0
+1238439|281|Keen-Eyed Striker|10|14.0
+1297699|297|Thornclaw Gatherer|5|15.0
+1309931|3803|Volatile Totem|5|18.0
+1234734|506|The Hoardmonger|4|31.0
+1297793|4092|Nalorakk|4|22.0
+0|4098|Ruthless Totemcaller|3|14.0
+1234846|506|The Hoardmonger|3|11.0
+1296519|1320|Terra Rumbler|3|9.0
+1242887|4092|Nalorakk|2|53.0
+1247366|3680|Loa Speaker Nanea|2|40.0
+1309964|1292|The Winter Squall|2|14.0
+1239871|1945|Glacial Revenant|1|15.0
+1241214|305|Earthwhisper Tender|1|27.0
+1246825|3179|Magma Totem|1|9.0
+1252825|1292|The Winter Squall|1|10.0
+what else
+defensive_forecast|{"ahead_3s_pct":16.912555694580078,"ahead_pct":36.24626922607422,"swings_3s_pct":0,"swings_pct":0,"arriving_3s_pct":0,"arriving_pct":0}
+defensive_forecast|{"ahead_3s_pct":3.749790906906128,"ahead_pct":3.749790906906128,"swings_3s_pct":0,"swings_pct":0,"arriving_3s_pct":0,"arriving_pct":0}
+defensive_forecast|{"ahead_3s_pct":0,"ahead_pct":0,"swings_3s_pct":0,"swings_pct":0,"arriving_3s_pct":0,"arriving_pct":0}
+unverified: event types near
+move_ability|group_speed|40
+hazard|root_ended|36
+root_free|5487|36
+order|target|20
+posture|take_spot_behind|14
+assist|attack|13
+assist|drop|13
+stop_cast|99|13
+melee_side_facing||11
+posture|geometry|11
+posture|melee|11
+defensive_forecast||10
+defensive_hold||10
+order|place|10
+leg||9
+root_order|5487|9
+cast|moving_cast|8
+hazard|root_held|8
+pack_turn||8
+round||7
+chain||6
+controller_end||6
+party_sight|start|6
+cast|not_cast|5
+engage||5
+auras applied by itself within 60 ms
+441686|101
+378991|101
+370588|101
+106829|101
+5487|101
+17057|97
+106898|44
+393903|43
+1317581|12
+1307922|11
+1297664|11
+1307927|10
+any event with 5487, by type
+aura|metrics|141|{"what":"apply","spell":5487,"caster":"Rudrarvlorab","max_duration_ms":-1,"remaining_ms":-1,"amount0":0,"amount1":0,"amount2":220,"amount3":0}
+cast_verified|rotation|102|{"spell":1822,"target_entry":241813,"target":"Thornclaw Gatherer","hp_from":1060254,"hp_to":837597,"aura":false,"heal_landed":false,"site":"BotRotationMgrDsl.cpp:2313","cast_distance":1.9874836206436157,"read_distance":0.3427325487136841,"deferrals":0,"deferred_by":"","read_ms":310,"power_before":12
+order|controller|59|{"order_id":1167,"kind":"boon","bot":"Rudrarvloraf","party":6,"target_guid":216,"target_entry":257419,"spell":5487,"spell_name":"Bear Form","state":"issued","reason":"","attempt":0,"replaces":0,"boss":244100,"use_type":"creature","spawn":11000612,"aura":1271545,"meets":false,"try":1,"lacking":4,"spo
+root_free|rotation|36|{"spell":5487,"name":"Bear Form","target":"Rudrarvlorab","target_guid":104,"both":false,"after_ms":20,"cast_result":0,"landing":"","still_held":false,"self_held":false}
+root_order|controller|36|{"spell":5487,"name":"Bear Form","target":"Rudrarvlorab","both":false,"after_ms":0,"strike_ms":10390,"in_strike":true,"slowed":false,"prison_pct":100,"held_ms":0,"instance_id":2}
+cast|rotation|29|{"what":"moving_cast","spell":5487,"line":142}
+leg|steer|11|{"caller":"dungeon_boon_use","surface_leg":"surface","surface_added":33,"loop_yd":0,"dst_x":4188.22998046875,"dst_y":-5175.64013671875,"dst_z":101.35600280761719,"leg_x":4217.6767578125,"leg_y":-5178.89892578125,"leg_z":100.74821472167969,"turn_deg":0,"leg":1,"far":true,"d2":83.077880859375,"path_ty
+posture|spacing|9|{"what":"arena_sample","role":"melee","arena_yd":12.097445487976074,"arena_radius":29.5,"nearest_member_yd":0.5966789126396179,"victim_yd":3.6758806705474854}
+idle_gap|metrics|8|{"from_t":1798439952442,"to_t":1798439954870,"gap_ms":2428,"spell":1079}
+use|boon|5|{"group":"Party-0-000000000002","instance_id":2,"result":"form","boss":241812,"use_type":"creature","use_entry":257419,"spawn":11000454,"aura":1271545,"order_id":37,"form_spell":5487,"cast_result":0}
+combat of all stays
+0|0|9|121.0
+0|1|92|363.0
+1|1|94|166.0

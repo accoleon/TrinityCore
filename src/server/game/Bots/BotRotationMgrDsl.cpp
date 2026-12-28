@@ -1189,9 +1189,16 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         // A charging interrupt carries a bot already in its target's melee reach nowhere.
         bool const movesCaster = SpellMovesCaster(castInfo) && !(orderedCast && castTarget && castTarget != bot && bot->IsWithinMeleeRange(castTarget));
         // A damage dealer on the way behind a gather its tank draws runs: what the tank has struck once would turn on it.
-        // Interrupts, and what holds a creature off the member, go out.
+        // Interrupts, and what holds a creature off the member, go out. So does a strike without a cast time at a creature in reach that the
+        // tank has struck: it costs the way nothing, and `BotThreatPictures::CastAllowed` below refuses what would turn anything on the member.
+        auto const strikesHeld = [&]()
+        {
+            Player* const tank = castTarget && castTarget != bot && castTarget->IsCreature() && !movesCaster && !castInfo->IsChanneled() && !castInfo->CalcCastTime()
+                ? sBotDungeonMgr->GetMarchAnchor(bot) : nullptr;
+            return tank && BotThreatPictures::Covers(bot) && BotThreatPictures::TankStruck(tank, castTarget);
+        };
         if (!orderedCast && !idleState.BurstStep && (!castInfo->IsPositive() || SpellNeedsEnemyTarget(castInfo)) && !castInfo->HasEffect(SPELL_EFFECT_INTERRUPT_CAST)
-            && !castInfo->HasAura(SPELL_AURA_MOD_ROOT) && !castInfo->HasAura(SPELL_AURA_MOD_STUN) && !castInfo->HasAura(SPELL_AURA_MOD_CONFUSE) && keepsUp())
+            && !castInfo->HasAura(SPELL_AURA_MOD_ROOT) && !castInfo->HasAura(SPELL_AURA_MOD_STUN) && !castInfo->HasAura(SPELL_AURA_MOD_CONFUSE) && keepsUp() && !strikesHeld())
         {
             if (StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 61u))
                 FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "gather_draw")

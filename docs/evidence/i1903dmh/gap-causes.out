@@ -1,0 +1,47 @@
+spec, first matching cause, n, idle s, mean power at the next cast
+Arms|1 a cast without a seen effect|335|790|1113.0
+Arms|2 casting_disabled|65|198|1277.0
+Arms|3 gather_draw|106|279|1101.0
+Arms|4 out_of_range|192|530|1003.0
+Arms|5 threat|15|22|1138.0
+Arms|6 no power|19|56|174.0
+Arms|7 none of these|196|344|1061.0
+Feral|1 a cast without a seen effect|115|190|2076.0
+Feral|3 gather_draw|44|140|5809.0
+Feral|4 out_of_range|66|184|3831.0
+Feral|5 threat|7|10|149.0
+Feral|6 no power|108|114|30.0
+Feral|7 none of these|135|203|11001.0
+cause 7: next spell
+Arms|845|57|125
+Arms|260708|15|68
+Arms|281000|35|34
+Arms|12294|23|33
+Arms|1269383|15|19
+Arms|100|13|15
+Arms|7384|12|11
+Feral|8936|72|85
+Feral|1822|47|51
+Feral|22568|26|38
+Feral|441591|18|29
+Feral|5221|25|27
+cause 7: phase - an override / moving etc
+Arms|cast|moving_cast||153
+Arms|posture|take_spot_behind||74
+Arms|leg|||68
+Arms|controller_end||lost_control|61
+Arms|cast|override||58
+Arms|posture|melee||56
+Arms|posture|geometry||56
+Arms|move_ability|target_charge|chase|36
+Arms|hazard|clear||32
+Arms|posture|ground_turn||31
+Arms|hazard|ground||31
+Arms|hazard|reach_seen||24
+Arms|party_sight|change||23
+Feral|cast|moving_cast||86
+Feral|posture|melee||56
+Feral|posture|geometry||56
+Feral|posture|take_spot_behind||55
+Feral|cast|override||41
+Feral|leg|||28

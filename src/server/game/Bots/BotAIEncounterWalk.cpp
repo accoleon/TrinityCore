@@ -146,9 +146,26 @@ namespace
     };
     constexpr uint8 WALK_ABILITY_COUNT = uint8(std::size(WalkAbilities));
 
-    /// The spell a row casts in the bot's current form: Wild Charge is its cat or bear form charge; 0 when none.
+    constexpr uint32 STAMPEDING_ROAR = 106898;          // shifts its caster into Bear Form
+    constexpr uint32 STAMPEDING_ROAR_CAT = 77764;       // what the button casts in Cat Form (aura 332 of the form's passive), which keeps the form
+    constexpr uint32 STAMPEDING_ROAR_BEAR = 77761;
+
+    /// Stampeding Roar as \a bot's form casts it. The three share one cooldown.
+    uint32 StampedingRoarOf(Player const* bot)
+    {
+        switch (bot->GetShapeshiftForm())
+        {
+            case FORM_CAT_FORM:  return STAMPEDING_ROAR_CAT;
+            case FORM_BEAR_FORM: return STAMPEDING_ROAR_BEAR;
+            default:             return STAMPEDING_ROAR;
+        }
+    }
+
+    /// The spell a row casts in the bot's current form: Wild Charge is its cat or bear form charge, 0 when none; Stampeding Roar the form's own.
     uint32 WalkAbilityCastSpell(Player const* bot, WalkAbility const& row)
     {
+        if (row.Spell == STAMPEDING_ROAR)
+            return StampedingRoarOf(bot);
         if (row.Spell != 102401)
             return row.Spell;
         switch (bot->GetShapeshiftForm())
@@ -252,8 +269,8 @@ namespace
     {
         if (spellId == 49376 || spellId == 16979)
             spellId = 102401;
-        else if (spellId == 77761)
-            spellId = 106898;
+        else if (spellId == STAMPEDING_ROAR_BEAR || spellId == STAMPEDING_ROAR_CAT)
+            spellId = STAMPEDING_ROAR;
         for (uint8 i = 0; i < WALK_ABILITY_COUNT; ++i)
             if (WalkAbilities[i].Spell == spellId)
                 return i;
@@ -1312,7 +1329,6 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
 
 namespace
 {
-    constexpr uint32 STAMPEDING_ROAR = 106898;
     constexpr uint32 WIND_RUSH_TOTEM = 192077;
     constexpr uint32 WIND_RUSH_TOTEM_UNIT = 97285;
     constexpr float STAMPEDING_ROAR_YD = 15.0f;   // 106898's radius (EffectRadiusIndex 18)
@@ -1378,8 +1394,9 @@ namespace
                 if (member && member->GetClass() == CLASS_DRUID && tank->IsWithinDistInMap(member, STAMPEDING_ROAR_YD)
                     && PartySpeedCaster(tank, member, STAMPEDING_ROAR))
                 {
-                    SpellCastResult const result = member->CastSpell(member, STAMPEDING_ROAR, CastSpellExtraArgs());
-                    BotEvent("Combat", "encounter", "gather_speed").Bot(member).UInt("spell", STAMPEDING_ROAR).Str("tank", tank->GetName())
+                    uint32 const roar = StampedingRoarOf(member);
+                    SpellCastResult const result = member->CastSpell(member, roar, CastSpellExtraArgs());
+                    BotEvent("Combat", "encounter", "gather_speed").Bot(member).UInt("spell", roar).Str("tank", tank->GetName())
                         .Str("phase", "begin").Real("tank_yd", member->GetExactDist2d(tank)).Str("result", result == SPELL_CAST_OK ? "ok" : "refused")
                         .UInt("cast_result", uint32(result)).Emit();
                     TC_LOG_INFO("bots", "Bot '{}' gather_speed Stampeding Roar for {} phase begin result {}", member->GetName(), tank->GetName(),

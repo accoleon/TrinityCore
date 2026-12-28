@@ -71,6 +71,8 @@ namespace
 
     /// The spells of the classes and races that end a root, by the client data and the logged casts that ended one, and those that end a slow. Not listed, since they end
     /// neither or belong to another plan: Wind Rush Totem 192077 (Jet Stream: it frees who passes it), Demonic Circle: Teleport 48020 without Soulburn, Shimmer 212653, Ice Cold 414658, Avatar 107574, Stampeding Roar 77764, Shadowmeld 58984, Aspect of the Turtle 186265.
+    constexpr uint32 CAT_FORM = 768, BEAR_FORM = 5487;
+
     constexpr std::array<Row, 25> CATALOGUE =
     { {
         { 1044,   Rules::Cost::Free,     Aim::Ally,  0,      305394, 0, 0, Ends::Both }, // Blessing of Freedom; Unbound Freedom
@@ -80,8 +82,8 @@ namespace
         { 20589,  Rules::Cost::Free,     Aim::Self,  0,      0, 0, 0, Ends::Both }, // Escape Artist
         { 100,    Rules::Cost::Free,     Aim::Enemy, 444776, 0, 458386, 0, Ends::Both }, // Charge with Relentless Pursuit, once in 30 seconds
         { 227847, Rules::Cost::Damage,   Aim::Self,  0,      0, 0, 446035 }, // Bladestorm, and the one a Slayer has in its place
-        { 768,    Rules::Cost::Form,     Aim::Self,  0,      0, 768, 0, Ends::Both }, // Cat Form
-        { 5487,   Rules::Cost::Form,     Aim::Self,  0,      0, 5487, 0, Ends::Both }, // Bear Form
+        { CAT_FORM, Rules::Cost::Form,    Aim::Self,  0,      0, 0, 0, Ends::Both }, // Cat Form
+        { BEAR_FORM, Rules::Cost::Form,   Aim::Self,  0,      0, 0, 0, Ends::Both }, // Bear Form
         { 1953,   Rules::Cost::Moves }, // Blink; Shimmer in its place ends none
         { 781,    Rules::Cost::Moves,    Aim::Self,  109215, 0, 0, 0, Ends::Both }, // Disengage with Posthaste
         { 1856,   Rules::Cost::Immunity }, // Vanish
@@ -188,6 +190,11 @@ namespace
         SpellInfo const* const base = sSpellMgr->GetSpellInfo(row.Spell, DIFFICULTY_NONE);
         if (!base || !member->HasSpell(row.Spell) || (row.Needs && !member->HasAura(row.Needs)) || (row.Blocks && member->HasAura(row.Blocks)))
             return nullptr;
+        // Entering the form it is in again ends a root as well as another form does, and costs no way back into it.
+        if (row.Price == Rules::Cost::Form)
+            if (ShapeshiftForm const form = member->GetShapeshiftForm();
+                (form == FORM_CAT_FORM || form == FORM_BEAR_FORM) && row.Spell != (form == FORM_CAT_FORM ? CAT_FORM : BEAR_FORM))
+                return nullptr;
         SpellInfo const* const info = static_cast<Unit const*>(member)->GetCastSpellInfo(base).SpellInfo;
         if (!info || (info->Id != row.Spell && info->Id != row.Becomes) || !member->GetSpellHistory()->IsReady(info))
             return nullptr;

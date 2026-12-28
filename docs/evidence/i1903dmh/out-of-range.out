@@ -1,0 +1,57 @@
+oor: reason of the target change in the gap (digits cut), n, s
+Arms|no change|100|209
+Arms|chain_gather|30|122
+Arms|anchor's victim|10|48
+Arms|controller's focus order |21|38
+Arms|chain_most_health|7|36
+Arms|it carries party's Skull mark|7|21
+Arms|held_spot|7|15
+Arms|next of its strike order|4|13
+Arms|controller's escort order |1|7
+Arms|pack_most_health|3|6
+Arms|it is attacking a party member|1|4
+Arms|a party member's victim|1|4
+Feral|no change|34|64
+Feral|chain_gather|10|45
+Feral|controller's focus order |7|25
+Feral|anchor's victim|4|23
+Feral|chain_most_health|3|11
+Feral|next of its strike order|1|4
+Feral|it carries party's Skull mark|2|2
+Feral|held_spot|2|2
+Feral|controller's guard order |2|2
+Feral|controller's escort order |1|0
+no change: caller of the walk in it
+Arms|hazard|40|64
+Arms|carried_area|15|40
+Arms|move:chase|6|18
+Arms|place|8|17
+Arms|dungeon_shelter|6|16
+Arms|dungeon_gate_use|3|12
+Arms|charge_block|7|12
+Arms|move:kick|2|4
+Arms|hazard:reach_seen|1|4
+Arms|none|3|3
+Arms|hazard:walk_round|1|3
+Arms|move:soak|1|2
+Arms|hazard:walk_cross|1|2
+Arms|move:thrown|2|1
+Arms|hazard:clear|1|1
+Arms|way_corridor|1|0
+Arms|move:move|1|0
+Arms|move:hazard_escape|1|0
+Feral|hazard|13|20
+Feral|place|3|11
+Feral|charge_block|3|7
+Feral|hazard:walk_hold|1|6
+Feral|none|4|4
+Feral|carried_area|1|3
+Feral|move:chase|2|2
+Feral|move:move|1|1
+Feral|hazard:walk_round|1|1
+Feral|hazard:reach_seen|1|1
+Feral|hazard:cross|1|1
+Feral|dungeon_shelter|2|1
+Feral|hazard:walk_cross|1|0
+gather_draw gaps of Arms by key: which key second (median by party)
+14|4339.0

@@ -38,6 +38,8 @@ namespace
     constexpr float ENTER_STRIKE_COST = 1000.0f;    // the same by a member that stands outside every strike: it waits at the edge
     constexpr float CROSS_COST = 6.0f;          // a walk over ground the member stands outside, where its ticks are not known
     constexpr float PACK_ONLY_COST = BotHazard::PACK_ONLY_COST_YD; // in reach of another creature than its target
+    constexpr std::size_t PACK_RING_CREATURES = 3;
+    constexpr float PACK_RING_SHARE = 0.9f;
     constexpr float NO_MELEE_COST = 10.0f;      // out of every creature's reach
     constexpr float NO_RANGE_COST = 25.0f;
     constexpr float FRONT_COST = BotHazard::FRONT_COST_YD; // before a creature that strikes another member
@@ -445,6 +447,16 @@ std::vector<BotPlacePlan::Place> BotPlacePlan::Assign(Party const& party, Config
             if (member.HasVictim && member.FightsInMelee)
                 for (float const share : VICTIM_RINGS)
                     ring(member.VictimX, member.VictimY, member.VictimReachYd * share);
+            // And round the nearest others of the pack: with the ground at its target taken, it strikes one of them from there.
+            if (member.HasVictim && member.FightsInMelee && !member.KeepsVictim && !member.Pack.empty())
+            {
+                std::vector<BotHazard::ReachDisk> pack = member.Pack;
+                auto const last = pack.begin() + std::min<std::size_t>(pack.size(), PACK_RING_CREATURES);
+                std::partial_sort(pack.begin(), last, pack.end(), [&member](BotHazard::ReachDisk const& left, BotHazard::ReachDisk const& right)
+                    { return Yd(member.X, member.Y, left.X, left.Y) < Yd(member.X, member.Y, right.X, right.Y); });
+                for (auto disk = pack.cbegin(); disk != last; ++disk)
+                    ring(disk->X, disk->Y, disk->Radius * PACK_RING_SHARE, std::atan2(member.Y - disk->Y, member.X - disk->X));
+            }
             if (need == Need::Reach)
                 for (std::size_t other = 0; other < party.Members.size(); ++other)
                     if (other != index && (member.Part == Role::Healer || party.Members[other].Part == Role::Healer))
