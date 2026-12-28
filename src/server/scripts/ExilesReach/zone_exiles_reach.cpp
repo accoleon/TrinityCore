@@ -1074,6 +1074,8 @@ public:
         if (response->ResponseId != PLAYERCHOICE_RESPONSE_GO_TO_HOUSING || !CanSkipToHousing(player))
             return;
 
+        // The teleport spells are not usable in combat, and the choice can come during a fight with the beach's murlocs.
+        player->CombatStop(true);
         DropExilesReachQuests(player);
         player->GiveLevel(HOUSING_SKIP_LEVEL);
         player->InitTalentForLevel();

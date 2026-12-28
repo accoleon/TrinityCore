@@ -1274,10 +1274,15 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
     }
     if (!target)
     {
-        // A busy or interaction-only objective: the nearest live one the step may walk to.
+        // A busy or interaction-only objective: the nearest live one the step may walk to. One summoned for another
+        // player (a sparring partner) credits only that player: the row waits for the bot's own.
+        auto const summonedForOther = [bot](Creature const* creature)
+        {
+            return creature->GetDemonCreatorGUID().IsPlayer() && creature->GetDemonCreatorGUID() != bot->GetGUID();
+        };
         float best = 0.0f;
         for (Creature* creature : CreaturesOfEntries(bot, candidates, BOT_CREATURE_SEARCH_RANGE))
-            if (creature->IsAlive() && creature->IsInWorld() && (!target || bot->GetDistance(creature) < best)
+            if (creature->IsAlive() && creature->IsInWorld() && !summonedForOther(creature) && (!target || bot->GetDistance(creature) < best)
                 && (guardGuids.empty() || std::ranges::find(guardGuids, creature->GetGUID()) != guardGuids.end())
                 && WalkableObjective(bot, state, creature))
             {
