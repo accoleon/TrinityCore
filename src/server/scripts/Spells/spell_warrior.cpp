@@ -2895,6 +2895,37 @@ class spell_warr_warriors_wrath : public SpellScript
     }
 };
 
+// 394354 - Wrecking Throw (triggered by 384110)
+// Effect 0 only wears down absorb shields (SpellEffectAttributes::DamageOnlyAbsorbShields), raised by effect 2's percent; effect 1 is the plain hit.
+class spell_warr_wrecking_throw : public SpellScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_2 } })
+            && spellInfo->GetEffect(EFFECT_0).EffectAttributes.HasFlag(SpellEffectAttributes::DamageOnlyAbsorbShields);
+    }
+
+    void CalculateShieldDamage(SpellEffectInfo const& spellEffectInfo, Unit const* victim, int32& damage, int32& flatMod, float& pctMod) const
+    {
+        if (!spellEffectInfo.EffectAttributes.HasFlag(SpellEffectAttributes::DamageOnlyAbsorbShields))
+            return;
+
+        float shield = 0.0f;
+        for (AuraEffect const* absorb : victim->GetAuraEffectsByType(SPELL_AURA_SCHOOL_ABSORB))
+            if (absorb->GetMiscValue() & GetSpellInfo()->GetSchoolMask())
+                shield += float(std::max<SpellEffectValue>(absorb->GetAmount(), 0));
+
+        AddPct(pctMod, GetEffectInfo(EFFECT_2).CalcValue(GetCaster()));
+        if (float const strike = float(damage + flatMod) * pctMod; strike > shield)
+            pctMod *= shield / strike;
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_warr_wrecking_throw::CalculateShieldDamage);
+    }
+};
+
 namespace WarriorClassSet121
 {
     enum Spells : uint32
@@ -4819,6 +4850,7 @@ void AddSC_warrior_spell_scripts()
     RegisterSpellScript(spell_warr_victorious_state);
     RegisterSpellScript(spell_warr_victory_rush);
     RegisterSpellScript(spell_warr_warriors_wrath);
+    RegisterSpellScript(spell_warr_wrecking_throw);
     RegisterSpellScript(spell_warr_mortal_wounds);
     RegisterSpellScript(spell_warr_fervor_of_battle);
     RegisterSpellScript(spell_warr_cleave_reap_the_storm);

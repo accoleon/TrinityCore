@@ -127,3 +127,5 @@ when knows(772) and not knows(845) and ready(772) and in_combat and victim and a
 # Whirlwind 1680 is Cleave for a warrior who knows it: like Cleave it strikes from where the warrior stands.
 when knows(1680) and ready(1680) and in_combat and affordable(1680) and target_enemies_within(8) >= 3 and target_distance <= 8 -> cast 1680
 when knows(1464) and ready(1464) and in_combat and victim and not (target_hp_pct < 20 or (knows(281001) and target_hp_pct < 35)) and affordable(1464) -> cast 1464 victim
+# Wrecking Throw 384110 costs no Rage: it fills what no strike above can, on any number of targets, and goes out at 25 yd on the way to the next one.
+when knows(384110) and ready(384110) and in_combat and victim -> cast 384110 victim

@@ -84,16 +84,16 @@ when knows(79206) and ready(79206) and in_combat and victim and is_moving and wa
 # than 15 s away. Each waits for a boss whose fight is about to begin (`boss_near`).
 # All are kept while the tank still draws the pack (`pack_stacked`): Ascendance's Flame Shocks and Lava Bursts go to the enemies in reach at the
 # cast, the Ancestors the first two call repeat the Chain Lightnings and Earthquakes of the next seconds, and the elemental Stormkeeper
-# calls channels Stormfury on the pack. The two short ones also stay out of the last creatures of a pack when the next gather stands before they
+# calls channels Stormfury on the pack. All stay out of the last creatures of a pack when the next gather stands before they
 # would be back (`burst_waits`).
 when knows(191634) and ready(191634) and in_combat and victim and not boss_near(191634) and pack_stacked(8, 60) and (encounter_in_progress or not burst_waits(191634)) and not own_aura_up(191634) -> cast 191634
 when knows(443454) and ready(443454) and in_combat and victim and not boss_near(443454) and pack_stacked(8, 60) and (encounter_in_progress or not burst_waits(443454)) and not own_aura_up(443454) -> cast 443454
-when knows(1259471) and knows(470411) and ready(470411) and victim and in_combat and target_enemies_within(10) >= 2 and not has_aura(260734) and knows(114050) and ready(114050) and not boss_near(114050) and pack_stacked(8, 60) and not has_aura(1219480) and (has_aura(191634) or not knows(191634) or cd_remaining(191634) > 15000) -> cast 470411 victim
+when knows(1259471) and knows(470411) and ready(470411) and victim and in_combat and target_enemies_within(10) >= 2 and not has_aura(260734) and knows(114050) and ready(114050) and not boss_near(114050) and pack_stacked(8, 60) and (encounter_in_progress or not burst_waits(114050)) and not has_aura(1219480) and (has_aura(191634) or not knows(191634) or cd_remaining(191634) > 15000) -> cast 470411 victim
 # The trinket and the potion are off the global cooldown: they are used while the one before Ascendance runs, once Ancestral Swiftness and Voltaic
 # Blaze are out.
-when knows(114050) and ready(114050) and in_combat and victim and not boss_near(114050) and pack_stacked(8, 60) and not has_aura(1219480) and (has_aura(191634) or not knows(191634) or cd_remaining(191634) > 15000) and (not knows(443454) or not ready(443454)) and (target_enemies_within(10) < 2 or not knows(1259471) or not ready(470411) or has_aura(260734)) -> use_trinket
-when is_in_instance and carries(damage_potion) > 0 and knows(114050) and ready(114050) and in_combat and victim and not boss_near(114050) and pack_stacked(8, 60) and not has_aura(1219480) and (has_aura(191634) or not knows(191634) or cd_remaining(191634) > 15000) and (not knows(443454) or not ready(443454)) and (target_enemies_within(10) < 2 or not knows(1259471) or not ready(470411) or has_aura(260734)) -> use_item damage_potion
-when knows(114050) and ready(114050) and in_combat and victim and not boss_near(114050) and pack_stacked(8, 60) and not has_aura(1219480) and (has_aura(191634) or not knows(191634) or cd_remaining(191634) > 15000) -> cast 114050
+when knows(114050) and ready(114050) and in_combat and victim and not boss_near(114050) and pack_stacked(8, 60) and (encounter_in_progress or not burst_waits(114050)) and not has_aura(1219480) and (has_aura(191634) or not knows(191634) or cd_remaining(191634) > 15000) and (not knows(443454) or not ready(443454)) and (target_enemies_within(10) < 2 or not knows(1259471) or not ready(470411) or has_aura(260734)) -> use_trinket
+when is_in_instance and carries(damage_potion) > 0 and knows(114050) and ready(114050) and in_combat and victim and not boss_near(114050) and pack_stacked(8, 60) and (encounter_in_progress or not burst_waits(114050)) and not has_aura(1219480) and (has_aura(191634) or not knows(191634) or cd_remaining(191634) > 15000) and (not knows(443454) or not ready(443454)) and (target_enemies_within(10) < 2 or not knows(1259471) or not ready(470411) or has_aura(260734)) -> use_item damage_potion
+when knows(114050) and ready(114050) and in_combat and victim and not boss_near(114050) and pack_stacked(8, 60) and (encounter_in_progress or not burst_waits(114050)) and not has_aura(1219480) and (has_aura(191634) or not knows(191634) or cd_remaining(191634) > 15000) -> cast 114050
 # With the class set (1296626) the end of Stormkeeper gives Flowing Elements and its free spender: its Chain Lightnings go out before the
 # spenders while the Maelstrom they bring still fits.
 when knows(188443) and ready(188443) and in_combat and has_aura(1296626) and has_aura(191634) and target_enemies_within(10) >= 3 and max_power(11) - power(11) >= 45 -> cast 188443
@@ -119,8 +119,8 @@ when knows(1259471) and knows(470411) and ready(470411) and in_combat and not ha
 when knows(51505) and ready(51505) and in_combat and has_aura(1259491) and (has_aura(77762) or cd_remaining(470057) < 2000) and pull_gather != 1 and not encounter_in_progress and enemy_cluster_count(8, 37) >= 5 -> cast 51505 enemy_cluster(8, 37)
 when knows(188443) and ready(188443) and in_combat and pull_gather != 1 and not encounter_in_progress and enemy_cluster_count(8, 37) >= 5 -> cast 188443 enemy_cluster(8, 37)
 # One and two targets. The Maelstrom spenders go out free, near the Maelstrom cap or under Master of the Elements (the buff a Lava Burst leaves); otherwise
-# Lava Burst opens the buff, and the filler spends it.
-when knows(117014) and ready(117014) and in_combat and affordable(117014) and (has_aura(1300222) or max_power(11) - power(11) < 15 or has_aura(260734)) -> cast 117014
+# Lava Burst opens the buff, and the filler spends it. At two targets the guide casts Elemental Blast whenever the Maelstrom is there.
+when knows(117014) and ready(117014) and in_combat and affordable(117014) and (target_enemies_within(10) == 2 or has_aura(1300222) or max_power(11) - power(11) < 15 or has_aura(260734)) -> cast 117014
 when knows(8042) and ready(8042) and in_combat and affordable(8042) and not knows(117014) and (has_aura(1300222) or max_power(11) - power(11) < 15 or has_aura(260734)) -> cast 8042
 when knows(51505) and ready(51505) and in_combat and not has_aura(260734) -> cast 51505
 when knows(470411) and ready(470411) and victim and in_combat and not has_aura(260734) and target_aura_remaining(188389) <= 5400 -> cast 470411 victim

@@ -5054,6 +5054,37 @@ class spell_item_twisted_horrors_tendril_first_strike : public AuraScript
     GuidUnorderedSet _struck;
 };
 
+// 1296732 - Sharpened Lightwood Slasher: the equip aura holds the item-level scaled damage of Searing Lightwood, whose own effect has 0 base points.
+class spell_item_sharpened_lightwood_slasher : public AuraScript
+{
+    static constexpr uint32 SPELL_SEARING_LIGHTWOOD = 1296735;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_SEARING_LIGHTWOOD });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        DamageInfo const* damageInfo = eventInfo.GetDamageInfo();
+        return damageInfo && damageInfo->GetDamage() && eventInfo.GetActionTarget();
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        GetTarget()->CastSpell(eventInfo.GetActionTarget(), SPELL_SEARING_LIGHTWOOD, CastSpellExtraArgs(aurEff)
+            .SetTriggeringSpell(eventInfo.GetProcSpell())
+            .AddSpellMod(SPELLVALUE_BASE_POINT0, aurEff->GetAmount()));
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_item_sharpened_lightwood_slasher::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_item_sharpened_lightwood_slasher::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
 // 1298085 - Jan'thrazet, the Soul Fang: effect 1 holds the item-level scaled Haste of Soul Fang Alacrity,
 // whose buff has 0 base points.
 class spell_item_janthrazet_the_soul_fang : public AuraScript
@@ -6541,6 +6572,7 @@ void AddSC_item_spell_scripts()
     RegisterSpellScript(spell_item_infurious_crafted_gear_mettle);
     RegisterSpellScript(spell_item_venomcursed_single_stat);
     RegisterSpellScript(spell_item_venomcursed_ascendance);
+    RegisterSpellScript(spell_item_sharpened_lightwood_slasher);
     RegisterSpellScript(spell_item_twisted_horrors_tendril);
     RegisterSpellScript(spell_item_twisted_horrors_tendril_first_strike);
     RegisterSpellScript(spell_item_janthrazet_the_soul_fang);

@@ -1519,7 +1519,10 @@ uint32 BotBurstOrders::LeftShort(Player const* bot, SpellInfo const* cast)
                     continue;
                 if (order.Spell == cast->Id)
                     return 0;
-                if (int64 const inMs = BotOrder::Diff(order.Burst.FireAtMs, now); inMs <= int64(CONFIG.PrepareMs)
+                // A step that is due while its spell still cools down is near when the spell is back.
+                SpellInfo const* const step = sSpellMgr->GetSpellInfo(order.Spell, DIFFICULTY_NONE);
+                if (int64 const inMs = std::max<int64>(BotOrder::Diff(order.Burst.FireAtMs, now), step ? BotRotationDetail::ReadyInMs(bot, step) : 0);
+                    inMs <= int64(CONFIG.PrepareMs)
                     || (order.Spell == SECRET_TECHNIQUE && inMs <= int64(CONFIG.AncientMs) && bot->HasAura(ANCIENT_ARTS_READY)))
                     steps.push_back({ order.Spell, uint32(std::max<int64>(0, inMs)) });
             }
