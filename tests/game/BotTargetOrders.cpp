@@ -209,3 +209,39 @@ TEST_CASE("Target planner: on trash the dealers kill the first kill-first creatu
     g.PlanAndCommit(empty);
     REQUIRE(g.OpenOf(dealers[0].Bot) == nullptr);
 }
+
+TEST_CASE("Target planner: the prisons a strike kills in are broken before the one of a tank that outlives it", "[bottarget]")
+{
+    ObjectGuid const tank = Guid(601), healer = Guid(602), dealer = Guid(603);
+    // Prisons in the area of their jailer's next strike.
+    auto const prison = [](ObjectGuid guid, bool tankHeld, bool healerHeld, bool outlives, uint64 leftPct)
+    {
+        Enemy enemy = MakeEnemy(guid, 246591, UnitKind::Priority, 0, leftPct);
+        enemy.MaxHealth = 100;
+        enemy.Prison = true;
+        enemy.Among = PrisonRank(tankHeld, healerHeld, 0, false, false, true, outlives, float(leftPct));
+        return enemy;
+    };
+    auto const struckBy = [&](bool outlives, uint64 healerLeft, uint64 dealerLeft)
+    {
+        Fixture f;
+        // The tank's prison is the nearest, and the first summoned.
+        std::vector<Dealer> dealers;
+        for (uint64 low : { 1, 2 })
+        {
+            Dealer one = MakeDealer(low, false, 100.0f, {});
+            one.Reaches = { { tank, 1.0f, true }, { healer, 3.0f, true }, { dealer, 4.0f, true } };
+            dealers.push_back(one);
+        }
+        std::vector<Order> const plan = f.PlanAndCommit(Fight({ prison(tank, true, false, outlives, 100), prison(healer, false, true, false, healerLeft),
+            prison(dealer, false, false, false, dealerLeft) }, dealers));
+        for (ObjectGuid const& target : { tank, healer, dealer })
+            if (CountOn(plan, target, BotOrder::TargetRole::Focus) == dealers.size())
+                return target;
+        return ObjectGuid::Empty;
+    };
+    CHECK(struckBy(true, 100, 100) == healer);
+    CHECK(struckBy(true, 90, 25) == dealer);
+    CHECK(struckBy(true, 30, 60) == healer);
+    CHECK(struckBy(false, 90, 5) == tank);
+}

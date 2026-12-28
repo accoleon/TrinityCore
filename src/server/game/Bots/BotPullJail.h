@@ -191,6 +191,11 @@ namespace BotPullJail
         return prisonMs >= 0 && prisonMs <= MUSTER_LEAD_MS && !striking && (strikeMs < 0 || prisonMs <= strikeMs);
     }
 
+    /// A tank with this much of its health left after the strike goes on through the stun that comes with it: its prison is broken after those of the members the
+    /// strike kills.
+    constexpr float OUTLIVES_PCT = 40.0f;
+    constexpr bool Outlives(float leftPct) { return leftPct >= OUTLIVES_PCT; }
+
     /// Whether its walk of \a yd out of the area waits for nothing any more: the prison, or the strike when that lands first, comes within a second of its end.
     constexpr bool LeavesNow(int32 prisonMs, int32 strikeMs, float yd, float speed)
     {

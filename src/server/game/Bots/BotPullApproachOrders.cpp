@@ -7368,6 +7368,14 @@ float BotPullApproachOrders::JailerStrikeYd(Creature const* jailer, Player const
     return std::max(std::min(yd, jailer->GetMeleeRange(member)), yd - walkYd);
 }
 
+bool BotPullApproachOrders::OutlivesStrike(Creature const* jailer, Player* member)
+{
+    float yd = 0.0f;
+    uint32 spell = 0;
+    return JailerStrikesMs(jailer, &yd, &spell) >= 0 && yd > 0.0f
+        && BotPullJail::Outlives(sBotRotationMgr->HealthLeftPct(const_cast<Creature*>(jailer), spell, member));
+}
+
 namespace
 {
     /// The jailers that fight \a bot's party; none for a raid.

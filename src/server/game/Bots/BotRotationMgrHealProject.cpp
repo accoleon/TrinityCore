@@ -1634,6 +1634,34 @@ float BotRotationMgr::HitHealthPct(Unit* caster, uint32 spellId, Player* member)
         * (info->GetSchoolMask() & SPELL_SCHOOL_MASK_NORMAL ? physical : other);
 }
 
+float BotRotationMgr::HealthLeftPct(Unit* caster, uint32 spellId, Player* member) const
+{
+    Difficulty const difficulty = caster->GetMap()->GetDifficultyID();
+    SpellInfo const* const info = sSpellMgr->GetSpellInfo(spellId, difficulty);
+    if (!info)
+        return member->GetHealthPct();
+    bool learned = false;
+    float hit = EstimateHitDamage(caster, info, member, nullptr, learned, 0);
+    if (Group const* const group = learned ? member->GetGroup() : nullptr)
+    {
+        // By the spell's own numbers, which know the armor of each: only their ratio counts, the size is the learned one.
+        bool unused = false;
+        float others = 0.0f;
+        uint32 count = 0;
+        for (GroupReference const& reference : group->GetMembers())
+            if (Player* const other = reference.GetSource(); other && other != member && other->IsAlive() && other->IsInMap(member))
+            {
+                others += UnreducedHitDamage(caster, info, other, nullptr, unused, true);
+                ++count;
+            }
+        // The member's own hits are in its share of the mean: the two readings are not taken off one another.
+        float const share = sBotHealPredict->MemberHitShare(member->GetGUID(), caster->GetEntry(), info->Id, uint8(difficulty));
+        if (others > 0.0f && share > 0.0f)
+            hit = std::min(hit, hit / share * UnreducedHitDamage(caster, info, member, nullptr, unused, true) * float(count) / others);
+    }
+    return (float(member->GetHealth()) + StandingAbsorb(member, info->GetSchoolMask()) - hit) * 100.0f / float(std::max<uint64>(1, member->GetMaxHealth()));
+}
+
 std::vector<BotDefensivePlan::ThrowRisk> BotRotationMgr::ThrowRisksOf(Unit* member, uint32 horizonMs) const
 {
     std::vector<BotDefensivePlan::ThrowRisk> out;

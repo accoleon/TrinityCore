@@ -786,8 +786,8 @@ bool BotAI::UpdateCombatHazardAvoidance()
         if (!_hazardAvoidActive && PassesTouch(hazard))
             continue;
 
-        // The cloud of the target a ranged bot closes on for interference is where its casts land from.
-        if (!hazard.Frontal && InterferenceCloseKeeps(hazard.Source))
+        // The cloud of the target a ranged bot closes on for interference is where its casts land from. An area that target is casting is no cloud.
+        if (!hazard.Frontal && !BotHazard::IsCastArea(hazard) && InterferenceCloseKeeps(hazard.Source))
             continue;
 
         // A scripted impact still in flight is walked out of once it is due (`BotHazard::ImpactLeadMs`), not when it is

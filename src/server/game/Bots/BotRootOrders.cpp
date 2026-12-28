@@ -328,6 +328,7 @@ void BotRootOrders::Plan(BotInstanceController& controller, Map* map)
                     prisoner.InStrike = ms >= 0 && yd > 0.0f && atYd <= yd + member->GetCombatReach();
                     if (prisoner.InStrike)
                         prisoner.LeaveMs = uint32((yd + member->GetCombatReach() - atYd) / std::max(member->GetSpeed(MOVE_RUN), 1.0f) * 1000.0f);
+                    prisoner.Outlives = prisoner.Tank && prisoner.InStrike && BotPullApproachOrders::OutlivesStrike(jailer, member);
                     if (ms >= 0 && (strikeMs < 0 || ms < strikeMs))
                         strikeMs = ms;
                 }

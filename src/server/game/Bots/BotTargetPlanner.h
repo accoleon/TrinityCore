@@ -127,17 +127,23 @@ namespace BotTargetPlan
     /// other, since a held tank avoids no hit of the pack, then the healer's, which it cannot break itself; whatever the jailer
     /// casts next lands on the members still held. A member that stands in the area of a creature's cast under way (\a inStrike) comes
     /// before every member that does not, then one in the area of its jailer's next strike (\a coming). The tank in either is before them all: it
-    /// avoids nothing in its prison, and the party does not outlive it. After them comes a member the instance's hazard finds outside a shelter (\a exposed), which has the
-    /// walk there still before it.
+    /// avoids nothing in its prison, and the party does not outlive it. A tank whose armor and health take the strike (\a outlives) is ranked as if none
+    /// came: the strike kills the others, and what breaks its prison first is missing at theirs. Of the members in a strike the one whose prison has the least
+    /// health left (\a leftPct) goes first: as many as possible are out before it lands. After them comes a member the instance's hazard finds outside a shelter
+    /// (\a exposed), which has the walk there still before it.
     constexpr int32 STRIKE_PRISON_RANK = -3000;
     constexpr int32 COMING_PRISON_RANK = -1500;
     constexpr int32 EXPOSED_PRISON_RANK = -500;
     constexpr int32 TANK_PRISON_RANK = -4000;
-    constexpr int32 PrisonRank(bool tank, bool healer, int32 shared, bool inStrike = false, bool exposed = false, bool coming = false)
+    /// Prisons whose health left lies within the same tenth are alike.
+    constexpr float PRISON_LEFT_STEP_PCT = 10.0f;
+    constexpr int32 PrisonRank(bool tank, bool healer, int32 shared, bool inStrike, bool exposed, bool coming, bool outlives, float leftPct)
     {
-        if (tank && (inStrike || coming))
+        bool const struck = (inStrike || coming) && !(tank && outlives);
+        if (tank && struck)
             return TANK_PRISON_RANK;
-        return (tank ? -2 : healer ? -1 : shared) + (inStrike ? STRIKE_PRISON_RANK : coming ? COMING_PRISON_RANK : 0)
+        // Two places a step: the healer goes before a dealer whose prison is as far gone.
+        return (tank ? -2 : healer ? -1 : shared) + (struck ? (inStrike ? STRIKE_PRISON_RANK : COMING_PRISON_RANK) + 2 * int32(leftPct / PRISON_LEFT_STEP_PCT) : 0)
             + (exposed ? EXPOSED_PRISON_RANK : 0);
     }
 

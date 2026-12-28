@@ -105,6 +105,7 @@ namespace BotRootBreak
         bool Exposed = false;       // it is held outside its shelter as an instance hazard comes or runs
         bool Alone = false;         // the party's healer does not reach it: too far, out of sight, or none lives
         bool Tank = false;
+        bool Outlives = false;      // Tank: the strike leaves it healthy (`BotPullApproachOrders::OutlivesStrike`)
         bool Healer = false;
         bool Melee = false;
         float HealthPct = 100.0f;
@@ -242,12 +243,12 @@ namespace BotRootBreak
             spent[release.Caster] = true;
             out.push_back({ release.Caster, target, release.Spell, both });
         };
-        // Whom a cast for others frees first: the tank in the strike, then one with no cast of its own, in the strike, the healer, a member that fights at range (its prison stands
+        // Whom a cast for others frees first: the tank in a strike it does not outlive, then one with no cast of its own, in the strike, the healer, a member that fights at range (its prison stands
         // away from the others), a melee member, a tank no strike threatens last.
         auto const worth = [&](std::size_t i)
         {
             Prisoner const& member = members[i];
-            return (member.Held ? 32 : 0) + (member.Held && member.Tank && member.InStrike ? 64 : 0) + (ownCast(i) ? 0 : 16) + (member.Tank ? 0 : 8) + (member.InStrike || member.Exposed ? 4 : 0) + (member.Healer ? 2 : member.Melee ? 0 : 1);
+            return (member.Held ? 32 : 0) + (member.Held && member.Tank && member.InStrike && !member.Outlives ? 64 : 0) + (ownCast(i) ? 0 : 16) + (member.Tank ? 0 : 8) + (member.InStrike || member.Exposed ? 4 : 0) + (member.Healer ? 2 : member.Melee ? 0 : 1);
         };
         auto const best = [&](Release const& release, bool self)
         {

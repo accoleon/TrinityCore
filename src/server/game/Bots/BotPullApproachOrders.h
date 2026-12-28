@@ -147,6 +147,8 @@ public:
     static int32 JailerStrikesMs(Creature const* jailer, float* radiusYd = nullptr, uint32* spellId = nullptr);
     /// How far from \a jailer \a member, held where it is, stands as the jailer's next strike begins: a jailer goes to its victim until then.
     static float JailerStrikeYd(Creature const* jailer, Player const* member);
+    /// Whether \a member stands \a jailer's next strike round itself in its prison and is still healthy after it (`BotPullJail::Outlives`).
+    static bool OutlivesStrike(Creature const* jailer, Player* member);
     /// The strike round itself a jailer of \a member lands while the prison it lands first may still hold that one.
     struct PrisonStrike
     {

@@ -1079,6 +1079,9 @@ public:
     /// What one hit of \a spellId by \a caster takes from \a member now, in percent of its maximum health: after its standing
     /// reductions, and the share its shields and Stagger have lately left to its health.
     float HitHealthPct(Unit* caster, uint32 spellId, Player* member) const;
+    /// The share of its maximum health \a member has left after one hit of \a caster's \a spellId now, its absorbs counted (below 0: it dies). A learned hit is the
+    /// mean of all it struck: a member whose armor takes more off it than the others of its party have takes that much less.
+    float HealthLeftPct(Unit* caster, uint32 spellId, Player* member) const;
     /// Milliseconds until the next raid damage window of a boss \a bot's party fights lands (the pending boss events the
     /// raid cooldown plan reads; the event is gone once its cast began), -1 with none pending. A window that lands in the
     /// pull's opening reads -1: the party meets it at full health with its personal defensives ready.
