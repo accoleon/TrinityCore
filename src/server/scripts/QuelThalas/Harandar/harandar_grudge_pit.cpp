@@ -192,6 +192,13 @@ private:
             return;
         }
 
+        // The last team could not be sent.
+        if (fight.NextTeam == Teams.size())
+        {
+            Announce(player, fight);
+            return;
+        }
+
         fight.UntilNextTeam -= CheckInterval;
         if (fight.UntilNextTeam > 0s)
             return;
