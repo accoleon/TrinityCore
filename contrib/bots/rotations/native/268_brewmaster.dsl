@@ -126,11 +126,11 @@ when in_combat and pull_gather != 1 and knows(121253) and power(3) >= 40 and ene
 #     two, and the kill deals up to that maximum, more than a Keg Smash's share of it.
 #     The core marks a killable enemy with Touch of Death Notification 1221044: the victim, else one in melee reach. On an enemy
 #     it does not kill it deals 35 percent of the monk's maximum health and spends the 180 s cooldown, so below 15 percent
-#     health it goes out only on a creature with 20 times the monk's health, a boss.
+#     health it goes out only in a boss fight, on a creature with 20 times the monk's health; in a pack it is kept for the kill.
 #     `distance` counts whole yards edge to edge, rounded down: 0 (under 1 yd) is in melee reach for an enemy of any size.
 when victim and knows(322109) and target_aura(1221044) and victim_hp < max_hp and ready(322109) -> cast 322109 victim
 when victim and knows(322109) and ready(322109) and not target_aura(1221044) and first(nearby_enemies, distance <= 0 and has_aura(1221044)) -> cast 322109 first(nearby_enemies, distance <= 0 and has_aura(1221044))
-when victim and knows(322109) and target_aura(1221044) and target_hp_pct <= 15 and victim_max_hp >= max_hp * 20 and ready(322109) -> cast 322109 victim
+when victim and boss_fight and knows(322109) and target_aura(1221044) and target_hp_pct <= 15 and victim_max_hp >= max_hp * 20 and ready(322109) -> cast 322109 victim
 
 # 7. Blackout Kick 205523 first (no Energy, 4 s): it makes Blackout Combo 228563, Shuffle and a stack of Elusive Brawler 195630. The Tiger Palm that
 #    spends the combo follows, then Keg Smash and the Breath of Fire that Keg Smash resets, and Blackout Kick is ready again: four global cooldowns a round,

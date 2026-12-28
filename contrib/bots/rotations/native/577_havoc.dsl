@@ -64,6 +64,9 @@ when knows(452497) and ready(452497) and in_combat and victim and has_aura(16226
 when knows(185123) and has_aura(444686) and in_combat and victim and target_distance <= 30 and not has_aura(442442) and not has_aura(442435) and target_aura_remaining(320338) <= 0 and pack_stacked(8, 70) -> cast 185123 victim
 # Chaos Strike with Rending Strike: on one target after Blade Dance spent Glaive Flurry (two Reaver's Marks); on two or more
 # before it, so that Blade Dance is the second enhanced ability and Fury of the Aldrachi deals its larger set of slashes.
+# It leaves Reaver's Mark, onto which Wounded Quarry 442806 carries a share of the Physical damage dealt to the whole pack for as long as
+# the marked enemy lives: with several enemies in reach it goes on the one with the most health left.
+when knows(162794) and ready(162794) and in_combat and victim and affordable(162794) and has_aura(442442) and (not has_aura(442435) or target_enemies_within(8) >= 2) and any(nearby_enemies, distance <= 1 and hp > victim_hp) and healthiest_enemy(8) -> cast 162794 healthiest_enemy(8)
 when knows(162794) and ready(162794) and in_combat and victim and target_distance <= 5 and affordable(162794) and has_aura(442442) and (not has_aura(442435) or target_enemies_within(8) >= 2) -> cast 162794 victim
 # Essence Break's window: Blade Dance and Chaos Strike each strike the debuffed enemies again. On two or more targets
 # Blade Dance waits for the Chaos Strike above while Rending Strike is up.

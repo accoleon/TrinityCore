@@ -2245,8 +2245,8 @@ void Spell::SearchChainTargets(std::list<WorldObject*>& targets, uint32 chainTar
             jumpRadius = 7.5f;
             break;
         case SPELL_DAMAGE_CLASS_MELEE:
-            // 5y for swipe, cleave and similar
-            jumpRadius = 5.0f;
+            // 5y for swipe, cleave and similar, 10y for a thrown glaive ("ricochet to additional enemies within 10 yards")
+            jumpRadius = m_spellInfo->SpellFamilyName == SPELLFAMILY_DEMON_HUNTER && m_spellInfo->Speed > 0.0f ? 10.0f : 5.0f;
             break;
         case SPELL_DAMAGE_CLASS_NONE:
         case SPELL_DAMAGE_CLASS_MAGIC:

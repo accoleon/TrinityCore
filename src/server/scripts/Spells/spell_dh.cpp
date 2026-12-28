@@ -23,9 +23,12 @@
 
 #include "AreaTrigger.h"
 #include "AreaTriggerAI.h"
+#include "CellImpl.h"
+#include "CombatManager.h"
 #include "Containers.h"
 #include "DB2Stores.h"
 #include "GameTime.h"
+#include "GridNotifiersImpl.h"
 #include "Log.h"
 #include "Map.h"
 #include "MotionMaster.h"
@@ -721,10 +724,29 @@ class spell_dh_havoc_blade_dance : public SpellScript
 
         float const chance = float(HavocDemonHunter::TalentAmount(caster, HavocDemonHunter::ScreamingBrutality, EFFECT_1));
         float const pct = float(HavocDemonHunter::TalentAmount(caster, HavocDemonHunter::ScreamingBrutality, EFFECT_0));
-        // the slashes are the spell's trigger effects, whose misc value is the delay
+        float const radius = GetSpellInfo()->GetEffect(EFFECT_0).CalcRadius(caster).Max;
+        // the slashes are the spell's trigger effects, whose misc value is the delay; each throws at an enemy it reaches, not at the primary target
         for (SpellEffectInfo const& effect : GetSpellInfo()->GetEffects())
             if (effect.IsEffect(SPELL_EFFECT_TRIGGER_SPELL) && roll_chance(chance))
-                Throw(caster, target->GetGUID(), pct, Milliseconds(effect.MiscValue));
+                caster->m_Events.AddEventAtOffset([caster, primary = target->GetGUID(), pct, radius]()
+                {
+                    Throw(caster, SlashTarget(caster, primary, radius), pct, 0ms);
+                }, Milliseconds(effect.MiscValue));
+    }
+
+    // A random enemy in a slash's reach that fights the demon hunter; the primary target when there is none
+    static ObjectGuid SlashTarget(Unit* caster, ObjectGuid const& primary, float radius)
+    {
+        std::vector<Unit*> enemies;
+        Trinity::AnyUnfriendlyUnitInObjectRangeCheck check(caster, caster, radius);
+        Trinity::UnitListSearcher<Trinity::AnyUnfriendlyUnitInObjectRangeCheck> searcher(caster, enemies, check);
+        Cell::VisitAllObjects(caster, searcher, radius);
+        std::erase_if(enemies, [caster](Unit const* enemy)
+        {
+            return !enemy->IsAlive() || !caster->IsValidAttackTarget(enemy) || !caster->GetCombatManager().IsInCombatWith(enemy)
+                || enemy->HasBreakableByDamageCrowdControlAura();
+        });
+        return enemies.empty() ? primary : Trinity::Containers::SelectRandomContainerElement(enemies)->GetGUID();
     }
 
     static void Throw(Unit* caster, ObjectGuid const& targetGuid, float pct, Milliseconds delay)

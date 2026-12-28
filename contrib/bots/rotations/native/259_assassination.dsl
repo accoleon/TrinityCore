@@ -75,8 +75,8 @@ when knows(385627) and ready(385627) and victim and in_combat and affordable(385
 # Vanish for Improved Garrote during Deathmark, while Deathmark is far away, or in a pack without any Garrote yet, which the rogue reached
 # out of Stealth: Crimson Tempest copies that Garrote onto the whole pack. In a group, whose tank keeps the enemies.
 when knows(1856) and ready(1856) and knows(381632) and victim and in_combat and is_in_instance and group_members >= 3 and not (has_aura(392401) or has_aura(392403) or has_aura(1784) or has_aura(11327)) and target_distance <= 5 and affordable(703) and not off_pack(8) and (target_aura_remaining(360194) > 0 or not knows(360194) or cd_remaining(360194) >= 60000 or (knows(1247227) and pull_gather != 1 and enemies_within(10) >= 3 and not any(nearby_enemies, has_my_aura(703)))) -> cast 1856 self
-# Mark for Death 1293340 takes the marks left on another enemy over to the target.
-when knows(1293340) and ready(1293340) and victim and in_combat and affordable(1293340) and target_aura_remaining(457129) == 0 and target_hp_pct >= 20 and any(nearby_enemies, has_my_aura(457129)) -> cast 1293340 victim
+# Mark for Death 1293340 takes the marks left on another enemy over to the target, once that enemy is out of reach: in reach the finisher goes to it.
+when knows(1293340) and ready(1293340) and victim and in_combat and affordable(1293340) and target_aura_remaining(457129) == 0 and target_hp_pct >= 20 and any(nearby_enemies, has_my_aura(457129)) and not any(nearby_enemies, distance <= 0 and has_my_aura(457129)) -> cast 1293340 victim
 
 # Garrote on the target as it runs out. Neither it nor Rupture goes on a target without it while three others have it with time left: the next
 # Crimson Tempest copies it there, and the finisher is an Envenom.
@@ -87,6 +87,9 @@ when knows(703) and ready(703) and victim and in_combat and affordable(703) and 
 when knows(1943) and ready(1943) and victim and in_combat and affordable(1943) and power(4) >= 5 and not has_aura(457280) and knows(1247227) and enemies_within(10) >= 3 and target_aura_remaining(703) >= 16000 and target_aura_remaining(1943) <= 14000 and not (knows(1247227) and target_aura_remaining(1943) == 0 and count(nearby_enemies, has_my_aura(1943, 8000)) >= 3) -> cast 1943 victim
 # Rupture on the target, not during Darkest Night, whose finisher takes no mark, unless no enemy has one: the opener.
 when knows(1943) and ready(1943) and victim and in_combat and affordable(1943) and power(4) >= 5 and not dot_still_running(1943) and (not has_aura(457280) or not any(nearby_enemies, has_my_aura(1943))) and not (knows(1247227) and target_aura_remaining(1943) == 0 and count(nearby_enemies, has_my_aura(1943, 8000)) >= 3) -> cast 1943 victim
+# Envenom goes to the enemy that carries Deathstalker's Mark while it is in melee reach, whichever enemy the rogue fights: only there does it take a
+# mark, and the last one brings Darkest Night. With Darkest Night it takes none.
+when knows(32645) and ready(32645) and victim and in_combat and affordable(32645) and not has_aura(457280) and power(4) >= 5 and enemies_within(10) >= 2 and first(nearby_enemies, distance <= 0 and has_my_aura(457129)) -> cast 32645 first(nearby_enemies, distance <= 0 and has_my_aura(457129))
 # Envenom: in a pack at once; on one target in the last 2 s of its buff, during Deathmark, or before the energy runs over.
 when knows(32645) and ready(32645) and victim and in_combat and affordable(32645) and ((not has_aura(457280) and power(4) >= 5) or (has_aura(457280) and power(4) >= max_power(4))) and (enemies_within(10) >= 2 or self_aura_remaining(32645) <= 2000 or target_aura_remaining(360194) > 0 or power_pct(3) >= 70) -> cast 32645 victim
 

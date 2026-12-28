@@ -74,11 +74,13 @@ when in_combat and pull_gather != 1 and knows(8921) and unstruck_enemy(8, 40) an
 # While 1269616 is up the Incarnation button is Wild Guardian 1269658 (the core casts the override; it is never learned): used at once.
 when in_combat and knows(102558) and has_aura(1269616) and ready(102558) -> cast 102558
 # Inside an instance Berserk and Incarnation are held for the next boss while its pull comes within their cooldown (`boss_reserve`) unless the bear is in danger; outside an instance they are used as before.
+# Ursoc's Guidance 393414 takes seconds off that cooldown for the Rage spent, so with it both go out on cooldown on five enemies or more and are kept only for a boss about to
+# be pulled (`boss_near`). Out of danger they follow a Thrash: they shorten the cooldown it has just begun.
 # None of them is spent on the gather walk (`pull_gather` 1) above 40 percent health. At the stand of a gather (`stand_ms`) with five enemies or more Incarnation or Berserk is cast
 # whatever comes next, as the logged Guardians cast it within a second of theirs, right after Lunar Beam.
 when in_combat and pull_gather != 1 and knows(204066) and enemies_within(8) >= 1 and ready(204066) -> cast 204066
-when in_combat and knows(50334) and enemies_within(8) >= 1 and ready(50334) and ((self_deadly and pull_gather != 1) or self_hp_pct <= 40 or (stand_ms > 0 and pull_gather != 1 and attackers >= 5) or (pull_gather != 1 and not boss_reserve(50334))) -> cast 50334
-when in_combat and knows(102558) and enemies_within(8) >= 1 and ready(102558) and ((self_deadly and pull_gather != 1) or self_hp_pct <= 40 or (stand_ms > 0 and pull_gather != 1 and attackers >= 5) or (pull_gather != 1 and not boss_reserve(102558))) -> cast 102558
+when in_combat and knows(50334) and enemies_within(8) >= 1 and ready(50334) and ((self_deadly and pull_gather != 1) or self_hp_pct <= 40 or ((not knows(77758) or not ready(77758)) and pull_gather != 1 and ((stand_ms > 0 and attackers >= 5) or (knows(393414) and attackers >= 5 and not boss_near(50334)) or not boss_reserve(50334)))) -> cast 50334
+when in_combat and knows(102558) and enemies_within(8) >= 1 and ready(102558) and ((self_deadly and pull_gather != 1) or self_hp_pct <= 40 or ((not knows(77758) or not ready(77758)) and pull_gather != 1 and ((stand_ms > 0 and attackers >= 5) or (knows(393414) and attackers >= 5 and not boss_near(102558)) or not boss_reserve(102558)))) -> cast 102558
 
 # 6b. The gather walk (`pull_gather` 1): Moonfire on every creature of the pack without the bear's threat, one a global cooldown at up to 40 yd, Thrash
 #     as soon as some follow within 8 yd (logged Guardians on their first gather: 4 to 11 Moonfires, 1 to 5 Thrashes, Ironfur with every 40 Rage).
