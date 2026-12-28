@@ -787,6 +787,22 @@ namespace BotKickPlan
             return itr == snapshot.Kickers.end() ? nullptr : &*itr;
         };
 
+        // Whether the open order \a other took its interrupt from an order on \a need's cast, which has not become twice as dear since: the two would
+        // take it from each other until neither cast is kicked.
+        auto const gaveWay = [&lane](Commitment const& other, Need const& need)
+        {
+            auto const byId = [&lane](uint64 id) -> Order const*
+            {
+                for (Order const& order : lane.Orders())
+                    if (order.Id == id)
+                        return &order;
+                return nullptr;
+            };
+            Order const* const open = other.Id ? byId(other.Id) : nullptr;
+            Order const* const given = open && open->Kick.Preempts ? byId(open->Kick.Preempts) : nullptr;
+            return given && given->Target == need.Caster && given->Spell == need.Spell && !TakesFrom(need.Cost, given->Kick.Cost);
+        };
+
         // Whether \a kicker alone is near the caster of a grave cast other than \a need's that no interrupt is given yet, and has its own back in
         // time for one of the two only.
         auto const soleFor = [&](Kicker const& kicker, Need const& need)
@@ -966,7 +982,8 @@ namespace BotKickPlan
                         }
                     }
                     // ... and one that has not begun does not take the interrupt back.
-                    bool const keeps = need.CastId.IsEmpty() && other.Open && OpenHealFirst(other.Danger, other.Cost, need.Danger, need.Cost, config);
+                    bool const keeps = need.CastId.IsEmpty() && other.Open
+                        && (OpenHealFirst(other.Danger, other.Cost, need.Danger, need.Cost, config) || gaveWay(other, need));
                     conflict = holdOnly || unable || healerFallback || keeps || (!gives && (!other.Id || !TakesFrom(need.Cost, other.Cost)));
                     if (conflict)
                         break;

@@ -198,6 +198,20 @@ namespace
         return uint32(left);
     }
 
+    /// How long \a bot is still silenced for its interrupt \a kick, by an enemy's effect or its own (Dispersion).
+    uint32 SilencedLeftMs(Player const* bot, SpellInfo const* kick)
+    {
+        // A lockout of the interrupt's school, whose end is not read here: it is looked at again.
+        constexpr int32 LOCKOUT_MS = 1000;
+        if (!(kick->PreventionType & SPELL_PREVENTION_TYPE_SILENCE) || !bot->IsSilenced(kick->GetSchoolMask()))
+            return 0;
+        int32 left = 0;
+        for (AuraType const type : { SPELL_AURA_MOD_SILENCE, SPELL_AURA_MOD_PACIFY_SILENCE })
+            for (AuraEffect const* const effect : bot->GetAuraEffectsByType(type))
+                left = std::max(left, effect->GetBase()->GetDuration());
+        return uint32(left ? left : LOCKOUT_MS);
+    }
+
     /// Whether \a caster is casting a spell that heals and that an interrupt of \a kicker stops.
     bool CastsKickableHeal(Unit const* caster, Unit* kicker)
     {
@@ -1502,7 +1516,7 @@ void BotRotationMgr::PlanKickOrders(BotInstanceController& controller, Map* map)
             SpellInfo const* const kick = KickSpellOf(member, kicker.CooldownLeftMs, kicker.CooldownMs);
             if (!kick)
                 continue;
-            kicker.CooldownLeftMs = std::max(kicker.CooldownLeftMs, KeptCastLeftMs(member));
+            kicker.CooldownLeftMs = std::max({ kicker.CooldownLeftMs, KeptCastLeftMs(member), KickUnit(member, kick) == member ? SilencedLeftMs(member, kick) : 0 });
             kicker.Group = groupGuid;
             kicker.Bot = member->GetGUID();
             kicker.Name = member->GetName();

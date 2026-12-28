@@ -29,6 +29,7 @@
 #include "BotDefensiveOrders.h"
 #include "BotDungeonMgr.h"
 #include "BotEventLog.h"
+#include "BotGatherKit.h"
 #include "BotHealPredict.h"
 #include "BotInstanceController.h"
 #include "BotLfgMgr.h"
@@ -495,14 +496,18 @@ namespace
             || (BotPullApproachOrders::ReliefDue(member) && (recoveryMs < LONGEST_DEFENSIVE_MS || BotPullApproachOrders::ReliefGrave(member)));
     }
 
-    /// The share of its health \a tank loses a second, and the ms until it has none left, by its projection.
-    std::pair<float, uint32> TankLossOf(Player* tank)
+    /// The share of its health \a tank loses a second, and the ms until it has none left, by its projection. With \a unhealed only the healing that
+    /// goes on without a cast counts: the healer's own last heals and a potion say nothing of how long the tank lives without the next one.
+    std::pair<float, uint32> TankLossOf(Player* tank, bool unhealed = false)
     {
         BotRotationMgr::HealProjection projection;
         sBotRotationMgr->ProjectedHealthPct(tank, tank, &projection, BotTankRelief::AHEAD_MS, false);
         BotTankRelief::Facts const facts{ projection.NowPct, projection.RateLossPct, projection.EventsLossPct, projection.StaggerPct, projection.HealRatePctPerSec, 0 };
         float const lossPerSec = BotTankRelief::LossPct(facts) * 1000.0f / float(BotTankRelief::AHEAD_MS);
-        return { lossPerSec, BotBlowHeal::RunsOutMs(tank->GetHealthPct(), lossPerSec, std::clamp(facts.HealPctPerSec, 0.0f, BotTankRelief::HEAL_MAX_PCT_SEC)) };
+        float healPerSec = std::clamp(facts.HealPctPerSec, 0.0f, BotTankRelief::HEAL_MAX_PCT_SEC);
+        if (unhealed)
+            healPerSec = std::min(healPerSec, BotAmbientHeal::PerSec(tank->GetGUID()) * 100.0f / float(std::max<uint64>(1, tank->GetMaxHealth())));
+        return { lossPerSec, BotBlowHeal::RunsOutMs(tank->GetHealthPct(), lossPerSec, healPerSec) };
     }
 
     /// The tank of \a healer's party that falls by its projection, in the healer's reach; null with none.
@@ -638,6 +643,68 @@ bool BotRotationDetail::DiesWithout(Player* member)
     return BotBlowHeal::DiesWithout(Dies(member), member->GetHealthPct(), sBotRotationMgr->AuraLossOf(member).LowestPct, sBotRotationMgr->IsPartyHealer(member) ? HEALER_SPARE_PCT : 0.0f);
 }
 
+namespace
+{
+    /// What \a member is \a missing by \a landMs, with the heal of \a healer (null: none) that gives it the most for its time.
+    BotBlowHeal::Missing MissingOf(Player* healer, Player* member, uint32 landMs, float missing)
+    {
+        BotBlowHeal::Missing one{ landMs, missing };
+        if (!healer)
+            return one;
+        std::vector<Player*> const on = { member };
+        float best = 0.0f;
+        for (SpellInfo const* const info : HealsOf(healer))
+        {
+            uint32 const castMs = HealCastMs(healer, info);
+            float const amount = HealAmounts(healer, info, member, on, castMs, castMs + 1).front();
+            if (float const perMs = amount / float(std::max(castMs, BLOW.GcdMs)); perMs > best)
+            {
+                best = perMs;
+                one.HealMs = castMs;
+                one.Amount = amount;
+            }
+        }
+        return one;
+    }
+
+    /// Whether \a healer's Spirit Link Totem is the answer now: \a dying, the members that fall and what each misses, are more than its heals bring
+    /// over in turn, and the circle round the lowest member holds enough health to share (`BotBlowHeal::LinkSaves`).
+    bool LinkDue(Player* healer, std::vector<BotBlowHeal::Missing> dying)
+    {
+        constexpr float RADIUS_YD = 10.0f, RANGE_YD = 40.0f;
+        Group* const group = healer->GetGroup();
+        SpellInfo const* const info = healer->HasSpell(SPELL_SPIRIT_LINK_TOTEM) ? sSpellMgr->GetSpellInfo(SPELL_SPIRIT_LINK_TOTEM, DIFFICULTY_NONE) : nullptr;
+        if (!group || group->GetMembersCount() > PARTY_MEMBERS || dying.empty() || !info || !healer->GetSpellHistory()->IsReady(info)
+            || BotAI::GlobalCooldownBars(healer, info) || BotBlowHeal::FillsAll(0, dying, BLOW))
+            return false;
+        uint32 const firstMs = std::ranges::min_element(dying, {}, &BotBlowHeal::Missing::LandMs)->LandMs;
+        std::vector<Player*> members;
+        std::vector<BotGatherKit::Point> points;
+        std::size_t lowest = 0;
+        for (GroupReference const& reference : group->GetMembers())
+            if (Player* const one = reference.GetSource(); one && one->IsAlive() && one->GetMap() == healer->GetMap() && healer->IsWithinDistInMap(one, RANGE_YD + RADIUS_YD))
+            {
+                if (!members.empty() && one->GetHealthPct() < members[lowest]->GetHealthPct())
+                    lowest = members.size();
+                members.push_back(one);
+                points.push_back({ one->GetPositionX(), one->GetPositionY(), healer->GetExactDist2d(one), true });
+            }
+        if (members.empty())
+            return false;
+        BotGatherKit::LinkSpot const spot = BotGatherKit::BestLink(points, lowest, { healer->GetPositionX(), healer->GetPositionY() }, RADIUS_YD, RANGE_YD);
+        std::vector<float> held;
+        for (Player* const one : members)
+            if (spot.Count && one->GetExactDist2d(spot.X, spot.Y) <= RADIUS_YD)
+            {
+                // One in the air comes down outside the circle.
+                if (BotAI::IsThrown(one))
+                    return false;
+                held.push_back(one->GetHealthPct());
+            }
+        return BotBlowHeal::LinkSaves(held, firstMs, BLOW);
+    }
+}
+
 bool BotRotationDetail::FallsPastHealing(BotInstanceController& controller, ObjectGuid party, Map* map)
 {
     constexpr uint32 SEEN_MS = 600;
@@ -654,24 +721,7 @@ bool BotRotationDetail::FallsPastHealing(BotInstanceController& controller, Obje
             continue;
         if (!healer)
             healer = HealerOf(member);
-        BotBlowHeal::Missing one{ uint32(BotOrder::Diff(order.Blow.LandMs, now)), order.Blow.Short };
-        if (healer)
-        {
-            std::vector<Player*> const on = { member };
-            float best = 0.0f;
-            for (SpellInfo const* const info : HealsOf(healer))
-            {
-                uint32 const castMs = HealCastMs(healer, info);
-                float const amount = HealAmounts(healer, info, member, on, castMs, castMs + 1).front();
-                if (float const perMs = amount / float(std::max(castMs, BLOW.GcdMs)); perMs > best)
-                {
-                    best = perMs;
-                    one.HealMs = castMs;
-                    one.Amount = amount;
-                }
-            }
-        }
-        missing.push_back(one);
+        missing.push_back(MissingOf(healer, member, uint32(BotOrder::Diff(order.Blow.LandMs, now)), order.Blow.Short));
     }
     return !missing.empty() && !BotBlowHeal::FillsAll(healer ? CastLeftMs(healer) : 0, std::move(missing), BLOW);
 }
@@ -741,7 +791,9 @@ bool BotRotationMgr::GuardSpellHeld(Player* bot, uint32 spell, Player* saved) co
         bool const grave = longest && BotPullApproachOrders::ReliefGrave(subject);
         bool const dies = longest && !grave && DiesWithoutOwn(subject, recoveryOfMs);
         bool const wallWaits = longest && !grave && !dies;
-        bool const last = subject->GetHealthPct() <= BotTankRelief::LAST_PCT && Dies(subject);
+        // The pool of one that defers its damage ticks on through every other answer: at a grave need all it has but the longest goes at once.
+        bool const last = (subject->GetHealthPct() <= BotTankRelief::LAST_PCT && Dies(subject))
+            || (subject == bot && !longest && BotTankTools::DefersDamage(bot) && BotPullApproachOrders::ReliefGrave(subject));
         bool const holds = BotTankRelief::Holds(true, wallWaits, wallWaits || CoveredWithout(subject, spell), last);
         if (longest && !holds && sBotTimeline->Throttle(Trinity::StringFormat("wall_free:{}", bot->GetGUID().GetCounter()), GameTime::GetGameTimeMS(), 1000))
             BotEvent("Combat", "rotation", "wall_free").Bot(bot).UInt("spell", spell).Str("why", grave ? "grave" : dies ? "dies" : "last").Real("hp_pct", bot->GetHealthPct())
@@ -1594,6 +1646,34 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
                     .Str("target", members[i]->GetName()).UInt("land_in_ms", lands[i]).Real("short", shorts[i]).Emit();
             }
     }
+    // Members that fall sooner than the heals reach them one after the other: the link shares the health of those that stand well.
+    if (!casting)
+    {
+        std::vector<BotBlowHeal::Missing> dying;
+        for (std::size_t i = 0; i < members.size(); ++i)
+            if (falls[i] && shorts[i] > 0.0f && members[i]->GetHealthPct() <= BotBlowHeal::LINK_BELOW_PCT)
+                dying.push_back(MissingOf(bot, members[i], lands[i], shorts[i]));
+        if (Player* const tank = FallingTankOf(bot); tank && tank->GetHealthPct() <= BotBlowHeal::LINK_BELOW_PCT && std::ranges::find(members, tank) == members.end())
+        {
+            // What the global cooldown after its last moment takes: a heal that does not make that good only puts its death off.
+            auto const [lossPerSec, runsOutMs] = TankLossOf(tank, true);
+            dying.push_back(MissingOf(bot, tank, runsOutMs, lossPerSec * float(tank->GetMaxHealth()) / 100.0f * float(BLOW.GcdMs) / float(IN_MILLISECONDS)));
+        }
+        if (LinkDue(bot, std::move(dying)))
+            if (BotRotationDsl::Program const* const program = PartyProgram(SPELL_SPIRIT_LINK_TOTEM))
+            {
+                BotRotationState& state = StateFor(bot);
+                state.BurstStep = true;
+                bool const pressed = RunDslRotation(bot, *program, false);
+                state.BurstStep = false;
+                if (pressed)
+                {
+                    OnTimelineGroupCooldownCast(bot, sSpellMgr->GetSpellInfo(SPELL_SPIRIT_LINK_TOTEM, DIFFICULTY_NONE));
+                    BotEvent("Combat", "rotation", "blow_heal").Bot(bot).Str("what", "links").UInt("spell", SPELL_SPIRIT_LINK_TOTEM).UInt("land_in_ms", landMs).Emit();
+                    return true;
+                }
+            }
+    }
     // The whole party: a chained heal goes on over the members no blow is ordered for, and what it fills on them counts.
     std::vector<Player*> party = members;
     if (Group const* const group = bot->GetGroup())
@@ -1686,7 +1766,7 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
     // The tank that falls has the next heal unless another member dies by it (`BotBlowHeal::TankFirst`), or by an aura the healer is to dispel.
     if (Player* const tank = FallingTankOf(bot))
     {
-        auto const [lossPerSec, runsOutMs] = TankLossOf(tank);
+        auto const [lossPerSec, runsOutMs] = TankLossOf(tank, true);
         float const maxHealth = float(tank->GetMaxHealth());
         std::vector<Player*> const on = { tank };
         std::vector<BotBlowHeal::Heal> forTank;

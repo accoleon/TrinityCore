@@ -18,6 +18,7 @@
 #include "BotBlowHeal.h"
 #include <algorithm>
 #include <limits>
+#include <numeric>
 #include <tuple>
 
 namespace BotBlowHeal
@@ -307,6 +308,14 @@ namespace BotBlowHeal
             }
         }
         return true;
+    }
+
+    bool LinkSaves(std::vector<float> const& heldPct, uint32 firstMs, Config const& config)
+    {
+        if (heldPct.size() < 2 || firstMs < LINK_BEAT_MS + config.LandSlackMs)
+            return false;
+        float const mean = std::accumulate(heldPct.begin(), heldPct.end(), 0.0f) / float(heldPct.size());
+        return mean - std::ranges::min(heldPct) >= LINK_GAIN_PCT;
     }
 
     bool TankFirst(Dying const& tank, std::vector<Dying> const& others, Config const& config)

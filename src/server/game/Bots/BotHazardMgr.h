@@ -627,16 +627,19 @@ namespace BotHazard
     constexpr int32 CAST_GRACE_MS = 500;
     /// From the cast's end to the first step.
     constexpr int32 CAST_LEAVE_LAG_MS = 250;
+    /// What a bot that finishes a longer cast first has to spare: another member may take its place meanwhile, and it goes round to the next one.
+    constexpr int32 CAST_LONG_SPARE_MS = 400;
     /// What a strike of unknown damage counts, and the health a bot keeps over what it expects: a forecast is not exact.
     constexpr float UNKNOWN_STRIKE_PCT = 45.0f;
     constexpr float CAST_SPARE_PCT = 5.0f;
     /// Whether a bot finishes its cast, \a leftMs before its end, in a hazard whose edge it reaches in \a walkMs: it is out before the hazard strikes
     /// in \a strikeMs (negative: not known), or that strike of \a strikePct (negative: not known) and what else it expects until it is out
-    /// (\a aheadPct) leave it alive at \a healthPct. All shares are of its maximum health.
-    constexpr bool FinishesCast(int32 leftMs, int32 walkMs, int32 strikeMs, float healthPct, float aheadPct, float strikePct)
+    /// (\a aheadPct) leave it alive at \a healthPct. All shares are of its maximum health. A longer cast is finished only where every area strikes at
+    /// a known time (\a timed) and the bot is out CAST_LONG_SPARE_MS or more before it.
+    constexpr bool FinishesCast(int32 leftMs, int32 walkMs, int32 strikeMs, float healthPct, float aheadPct, float strikePct, bool timed = false)
     {
         if (leftMs > CAST_GRACE_MS)
-            return false;
+            return timed && strikeMs >= 0 && leftMs + CAST_LEAVE_LAG_MS + walkMs + CAST_LONG_SPARE_MS <= strikeMs;
         if (strikeMs >= 0 && leftMs + CAST_LEAVE_LAG_MS + walkMs <= strikeMs)
             return true;
         return healthPct - aheadPct - (strikePct < 0.0f ? UNKNOWN_STRIKE_PCT : strikePct) >= CAST_SPARE_PCT;

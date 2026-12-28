@@ -46,9 +46,11 @@ when in_combat and knows(115203) and self_deadly and (self_hp_pct <= 35 or (pull
 # the projection at 25% or less and no Celestial Infusion shield standing, the wall is cast.
 when in_combat and knows(115203) and pull_gather >= 1 and stand_ms <= 0 and self_hp_pct <= 60 and projected_hp_pct <= 25 and not has_aura(1241059) and not has_aura(120954) and ready(115203) -> cast 115203
 when in_combat and knows(322507) and self_deadly and not has_aura(322507) and ready(322507) -> cast 322507
-# 4. Defensives: Fortifying Brew 115203; Celestial Infusion 1241059 / Celestial Brew 322507. Expel Harm
-#    322101 sits below Keg Smash (section 8).
+# 4. Defensives: Fortifying Brew 115203; Celestial Infusion 1241059 / Celestial Brew 322507; Expel Harm 322101 at half
+#    health. Above that it sits below Keg Smash (section 8).
 when in_combat and knows(115203) and self_hp_pct <= 35 and ready(115203) -> cast 115203
+# Expel Harm on a badly hurt monk comes before every attack: it takes the Healing Spheres on the ground too.
+when in_combat and knows(322101) and self_hp_pct <= 50 and (pull_gather != 1 or self_hp_pct <= 35) and power(3) >= 15 and ready(322101) -> cast 322101
 # The gather's stand (`pull_gather` 2 once `stand_ms` runs): the pack closes on the tank, Fortifying Brew is for it at 40% health; never on the
 # walk back.
 when in_combat and knows(115203) and pull_gather == 2 and stand_ms > 0 and melee_attackers_within(8) >= 5 and self_hp_pct <= 40 and not has_aura(120954) and ready(115203) -> cast 115203

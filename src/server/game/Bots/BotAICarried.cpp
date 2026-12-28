@@ -472,7 +472,7 @@ bool BotAI::UpdateChargeBlock()
     // A cast ends early only for a creature that runs: its own, or one it stands in the way of.
     if (me->IsMovementPreventedByCasting() && waiting && !mine.InWay)
         return true;
-    if (me->IsMovementPreventedByCasting())
+    if (me->IsMovementPreventedByCasting() && !me->HasUnitState(UNIT_STATE_ROOT))
         for (CurrentSpellTypes const slot : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
         {
             Spell* const spell = me->GetCurrentSpell(slot);
@@ -1160,7 +1160,8 @@ bool BotAI::MoveToCarriedSpot()
         _carriedMoveOrderId = _carriedOrderId;
         BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "carried_move").UInt("order_id", uint32(_carriedOrderId)).Emit();
     }
-    if (me->IsMovementPreventedByCasting())
+    // A rooted bearer casts on until the root ends: the walk sets out then.
+    if (me->IsMovementPreventedByCasting() && !me->HasUnitState(UNIT_STATE_ROOT))
         for (CurrentSpellTypes const slot : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
         {
             Spell* const spell = me->GetCurrentSpell(slot);

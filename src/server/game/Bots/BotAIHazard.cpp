@@ -178,8 +178,11 @@ bool BotAI::LeavesOnFoot(Player const* bot)
 {
     constexpr uint32 PLACE_WALK_MS = 300;   // the walk is looked at every update
     BotAI const* const ai = bot ? dynamic_cast<BotAI const*>(bot->GetAI()) : nullptr;
-    return ai && !bot->HasUnitState(UNIT_STATE_ROOT)
-        && (ai->IsHazardEscaping() || (ai->_placeWalkMs && getMSTimeDiff(ai->_placeWalkMs, getMSTime()) < PLACE_WALK_MS));
+    if (!ai || bot->HasUnitState(UNIT_STATE_ROOT))
+        return false;
+    // The encounter's walk (a cover, a gather, a stand) breaks a cast as it sets out, and sets out only in the update after its order.
+    bool const encounterWalk = ai->_encounterMoveGen && bot->GetMotionMaster()->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE) == ai->_encounterMoveGen;
+    return encounterWalk || ai->IsHazardEscaping() || (ai->_placeWalkMs && getMSTimeDiff(ai->_placeWalkMs, getMSTime()) < PLACE_WALK_MS);
 }
 
 bool BotAI::UpdateLiquidHazard(uint32 now)
@@ -2096,10 +2099,14 @@ bool BotAI::UpdateCombatHazardAvoidance()
         // Every area that strikes at a known time where the bot stands, not only the one the escape was chosen for: a circle that ticks can lie over it.
         std::vector<BotHazard::DueStrike> dueStrikes;
         int32 firstStrikeMs = strikeMs;
+        // Whether every other area over the bot strikes at a time that is known.
+        bool timed = true;
         for (BotHazard::Hazard const& hazard : hazards)
         {
             int64 const dueAtMs = std::max({ hazard.StrikesAtMs, hazard.CastEndsAtMs, hazard.LandsAtMs });
             int64 const dueInMs = dueAtMs - int64(GameTime::GetGameTimeMS());
+            if (hazard.Source && hazard.Inside && &hazard != threat && (hazard.Frontal || dueInMs <= 0))
+                timed = false;
             if (!hazard.Source || hazard.Frontal || !hazard.Inside || dueInMs <= 0)
                 continue;
             float dueX = 0.0f, dueY = 0.0f;
@@ -2135,7 +2142,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
             float targetHp = -1.0f;
             float const aheadPct = left <= BotHazard::CAST_GRACE_MS ? BotDefensiveOrders::AheadPctOf(me, uint32(std::max(left, 0) + BotHazard::CAST_LEAVE_LAG_MS + outMs)) : 0.0f;
             bool const outInTime = BotHazard::OutOfStrikesAfterCast(left, dueStrikes);
-            if (!areaUrgent && outInTime && BotHazard::FinishesCast(left, outMs, strikeMs, me->GetHealthPct(), aheadPct, strikePct))
+            if (!areaUrgent && outInTime && BotHazard::FinishesCast(left, outMs, strikeMs, me->GetHealthPct(), aheadPct, strikePct, timed))
                 why = "grace";
             // A party boon's use (Den of Nalorakk's Burn Incense, 4 s) is finished in the ground and left after: a use
             // broken at a gather's stand is not ordered again there.
@@ -2300,7 +2307,8 @@ bool BotAI::UpdatePlaceOrder(BotHazard::EscapeQuery const& query)
         }
         return true;
     }
-    if (me->IsMovementPreventedByCasting() || SlowedByChannel(me))
+    // A rooted member casts on until the root ends: the walk sets out then.
+    if (!me->HasUnitState(UNIT_STATE_ROOT) && (me->IsMovementPreventedByCasting() || SlowedByChannel(me)))
         for (CurrentSpellTypes const slot : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
         {
             Spell* const spell = me->GetCurrentSpell(slot);

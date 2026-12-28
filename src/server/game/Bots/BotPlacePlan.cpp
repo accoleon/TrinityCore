@@ -492,6 +492,13 @@ std::vector<BotPlacePlan::Place> BotPlacePlan::Assign(Party const& party, Config
             bool late = false;
             limit = CostOf(party, index, last->X, last->Y, places, queries[index], config, late) - config.GainYd;
         }
+        // A muster has no place that is right by every measure where the members' circles need more room than the anchor's ring gives: a member
+        // goes only to one that is better than its own, or it would step about until the cast lands.
+        else if (need == Need::Muster)
+        {
+            bool late = false;
+            limit = CostOf(party, index, places[index].first, places[index].second, places, queries[index], config, late) - config.GainYd;
+        }
         // The queries are few: only the front of the order is ever read, and neighbours of a refused place are passed over: the nearer the place,
         // the closer to it they lie, or one refused step aside would leave only places far away.
         std::vector<std::pair<float, float>> missed;
