@@ -80,8 +80,8 @@ when knows(228260) and ready(228260) and in_combat and victim and not has_aura(1
 when knows(34914) and ready(34914) and victim and in_combat and pull_gather != 1 and target_enemies_within(10) >= 2 and enemy_without_my_aura(34914, 40, 50) -> cast 34914 enemy_without_my_aura(34914, 40, 50)
 # 3. Halo 120644 on cooldown, whatever the party fights: each of its rings readies a Mind Flay: Insanity. Its ring starts no pack: the engine
 # holds it while a creature nobody fights stands in reach. Power Surge sends two more rings, 5 and 10 s later, from wherever the priest is by then:
-# it waits while the tank draws the pack and, on a pack's last creatures, for the next gather.
-when knows(120644) and ready(120644) and in_combat and victim and target_distance <= 30 and pull_gather != 1 and (encounter_in_progress or not burst_waits(120644)) -> cast 120644
+# it waits while the tank draws the pack.
+when knows(120644) and ready(120644) and in_combat and victim and target_distance <= 30 and pull_gather != 1 -> cast 120644
 # Voidform's button is Void Volley while a charge of it is up.
 when knows(228260) and ready(228260) and in_combat and victim and (has_aura(1242171) or has_aura(1279437)) -> cast 228260 victim
 # 4. Shadow Word: Madness when it is not on the target or about to fall off, when Insanity is about to cap, or free from Mind Devourer.

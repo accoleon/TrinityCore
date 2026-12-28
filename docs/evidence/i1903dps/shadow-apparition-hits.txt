@@ -1,0 +1,52 @@
+log 27915621: second 0 is the start of the key's timer, fight second 8.2 (the fight's 1637.1 s less the clear time's 1673.9 s without 45 s for deaths)
+== The spread of the hits that are not critical, reference against ours
+source: keys counted (3), those of log 27915621: ad, al, ah; left out: aa, ae, ai, am (log 24504698); aj, ab, af, an (log 26218741); ag, ac, ak (log 27700909)
+source: each side of a key ends with the last gather or boss fight the key killed before its window's end, the log's at its phases of the names the key killed: ad ours 1745 s, log 0-1629 s (Nalorakk); al ours 1744 s, log 0-1629 s (Nalorakk); ah ours 1734 s, log 0-1629 s (Nalorakk)
+source: reference t41RFVfwqBxCT8Pr#4 DamageDone/Friendlies, seconds 0-1628.89
+source: ours zbi: damage_done without the critical flag, 3 parties, run; pets apart
+source: N struck: the creatures the strike hits, critical hits among them; a strike = the hits of one ability of one player at most 50 ms after its first
+source: after mitigation: the median share of a plain hit's unmitigated amount that lands (armor, the creature's own reductions), the log alone
+
+-- Priest-Shadow
+spell    ability                         side       hits  5% below  10% below  25% below  50% below  75% below  90% below  95% below  after mitigation
+335467   Shadow Word: Madness, 1 struck  reference  2520      5484       6020      19268      25370      35069      49382      61620              1.00
+335467   Shadow Word: Madness, 1 struck  ours       2959      5601       6263      22811      30638      44962      68576      86527                 -
+335467   Shadow Word: Madness, 2 struck  reference     6     18435      18435      18435      60774      60774      60774      60774              1.00
+335467   Shadow Word: Madness, 2 struck  ours         45      4397       5135      21507      26960      40153      69032      99868                 -
+413231   Shadowy Apparition, 1 struck    reference  2817      6764       7172       7838       9360      12583      13999      15171              1.00
+413231   Shadowy Apparition, 1 struck    ours       3030      7538       7736       8215       9102      10613      11834      13523                 -
+413231   Shadowy Apparition, 2 struck    reference  2055      6792       7084       7729      10557      13358      15006      15877              1.00
+413231   Shadowy Apparition, 2 struck    ours       1986      7558       7753       8132       9009      10946      11834      13306                 -
+413231   Shadowy Apparition, 3-4 struck  reference  1974      7036       7202       7886      12104      13761      15377      15910              1.00
+413231   Shadowy Apparition, 3-4 struck  ours       2186      7585       7754       8181       9435      11099      11949      13550                 -
+413231   Shadowy Apparition, 5-6 struck  reference   693      7097       7314       8202      12825      13887      15378      15714              1.00
+413231   Shadowy Apparition, 5-6 struck  ours        844      7711       7885       8327      10125      12068      14269      14741                 -
+413231   Shadowy Apparition, 7-9 struck  reference   261      7964       8003       9091      13502      14063      16074      16215              1.00
+413231   Shadowy Apparition, 7-9 struck  ours        757      7754       7910       8176       9051      11043      13962      14586                 -
+413231   Shadowy Apparition, 10+ struck  reference     0         -          -          -          -          -          -          -                 -
+413231   Shadowy Apparition, 10+ struck  ours       1112      7824       7967       8721      10658      11355      11613      11736                 -
+1231479  Shadeburst, 1 struck            reference   744      8427       8826       9495      10489      14021      16112      16246              1.00
+1231479  Shadeburst, 1 struck            ours        655      8933       9375       9760      10392      11111      12286      13375                 -
+1231479  Shadeburst, 2 struck            reference   261      6423       8570       9265      10765      14916      15736      16538              1.00
+1231479  Shadeburst, 2 struck            ours        207      8525       8649       9221       9995      10750      12007      12405                 -
+1231479  Shadeburst, 3-4 struck          reference   849      7368       8410       8824       9902      12651      14425      14501              1.00
+1231479  Shadeburst, 3-4 struck          ours        612      8022       8469       9040       9561      10738      11492      12143                 -
+1231479  Shadeburst, 5-6 struck          reference  1425      6783       7072       7852       8973      12408      13546      14245              1.00
+1231479  Shadeburst, 5-6 struck          ours       1151      7677       7873       8692       9954      11988      12871      13345                 -
+1231479  Shadeburst, 7-9 struck          reference  1893      6106       6205       6986      10919      12536      14220      15990              1.00
+1231479  Shadeburst, 7-9 struck          ours       1963      6557       6885       7347       8489      10234      12530      12948                 -
+1231479  Shadeburst, 10+ struck          reference  5655      4608       4846       5758       6775       8382       9408      10281              1.00
+1231479  Shadeburst, 10+ struck          ours       4248      4598       4972       5825       6319       7062       8112       9596                 -
+1264176  Void Apparition, 1 struck       reference  1749     10099      10655      11657      14721      19239      21104      22415              1.00
+1264176  Void Apparition, 1 struck       ours       1836     11296      11569      12228      13516      16091      17691      20043                 -
+1264176  Void Apparition, 2 struck       reference   939     10410      10679      11585      16987      20482      22892      23736              1.00
+1264176  Void Apparition, 2 struck       ours        915     11421      11653      12264      13684      16564      17920      20726                 -
+1264176  Void Apparition, 3-4 struck     reference   627     10680      10960      11750      18024      20823      23485      24027              1.00
+1264176  Void Apparition, 3-4 struck     ours        746     11331      11637      12261      13741      16668      20006      21185                 -
+1264176  Void Apparition, 5-6 struck     reference    60     18848      18921      19141      19346      23331      24178      24251              1.00
+1264176  Void Apparition, 5-6 struck     ours        326     11660      11943      12507      15896      17010      18214      21444                 -
+1264176  Void Apparition, 7-9 struck     reference     0         -          -          -          -          -          -          -                 -
+1264176  Void Apparition, 7-9 struck     ours        145     11255      12010      14919      16291      17179      17597      20330                 -
+1264176  Void Apparition, 10+ struck     reference     0         -          -          -          -          -          -          -                 -
+1264176  Void Apparition, 10+ struck     ours        113     12051      12678      13974      16261      17241      17431      17512                 -
+

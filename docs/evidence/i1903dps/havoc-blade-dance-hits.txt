@@ -1,0 +1,68 @@
+log 27700909: second 0 is the start of the key's timer, fight second 8.1 (the fight's 1565.0 s less the clear time's 1586.8 s without 30 s for deaths)
+== The spread of the hits that are not critical, reference against ours
+source: keys counted (3), those of log 27700909: ag, ac, ak; left out: aa, ae, ai, am (log 24504698); aj, ab, af, an (log 26218741); ad, al, ah (log 27915621)
+source: each side of a key ends with the last gather or boss fight the key killed before its window's end, the log's at its phases of the names the key killed: ag ours 1695 s, log 0-1557 s (Nalorakk); ac ours 1783 s, log 0-1557 s (Nalorakk); ak ours 1824 s, log 0-1557 s (Nalorakk)
+source: reference KdxzMVGT7PgJZ4LW#4 DamageDone/Friendlies, seconds 0-1556.85
+source: ours zbi: damage_done without the critical flag, 3 parties, run; pets apart
+source: N struck: the creatures the strike hits, critical hits among them; a strike = the hits of one ability of one player at most 50 ms after its first
+source: after mitigation: the median share of a plain hit's unmitigated amount that lands (armor, the creature's own reductions), the log alone
+
+-- DemonHunter-Havoc
+spell   ability                  side       hits  5% below  10% below  25% below  50% below  75% below  90% below  95% below  after mitigation
+199552  Blade Dance, 1 struck    reference    33      1536       1547       1552       1617       1662       1701       2121              0.70
+199552  Blade Dance, 1 struck    ours         21      1460       1465       1474       1533       1894       2135       2255                 -
+199552  Blade Dance, 2 struck    reference    24      1963       1963       2025       2029       2064       2065       2065              0.70
+199552  Blade Dance, 2 struck    ours         15      1153       1522       1528       1565       1739       1750       2151                 -
+199552  Blade Dance, 3-4 struck  reference    66      1591       1596       1612       1642       2015       2041       2050              0.70
+199552  Blade Dance, 3-4 struck  ours         55      1417       1474       1597       1651       1949       2165       2258                 -
+199552  Blade Dance, 5-6 struck  reference   159      1369       1377       1405       1428       1801       1884       1915              0.70
+199552  Blade Dance, 5-6 struck  ours         97      1342       1378       1440       1557       1813       2113       2171                 -
+199552  Blade Dance, 7-9 struck  reference    96      1493       1495       1518       1598       1716       1736       1746              0.70
+199552  Blade Dance, 7-9 struck  ours         47      1085       1097       1120       1265       1320       1383       1390                 -
+199552  Blade Dance, 10+ struck  reference   270      1055       1098       1205       1258       1372       1405       1425              0.70
+199552  Blade Dance, 10+ struck  ours        117       874        882        903        963       1060       1515       1554                 -
+200685  Blade Dance, 1 struck    reference    15      8592       8592       8661       8815       9080      11819      11819              0.70
+200685  Blade Dance, 1 struck    ours          5      9996       9996      10722      12168      13342      14725      14725                 -
+200685  Blade Dance, 2 struck    reference     9     10763      10763      10763      10881      11149      11149      11149              0.70
+200685  Blade Dance, 2 struck    ours          1     10052      10052      10052      10052      10052      10052      10052                 -
+200685  Blade Dance, 3-4 struck  reference     6      8758       8758       8758       8817       8817       8817       8817              0.70
+200685  Blade Dance, 3-4 struck  ours         23      8991       9455       9634      10573      11033      13258      13784                 -
+200685  Blade Dance, 5-6 struck  reference    48      7472       7484       7575       8610      10077      10199      10390              0.70
+200685  Blade Dance, 5-6 struck  ours         31      8825       9068       9173      10024      12338      12849      13742                 -
+200685  Blade Dance, 7-9 struck  reference    36      6656       6915       6974       8735       9063       9211       9267              0.70
+200685  Blade Dance, 7-9 struck  ours         24      7035       7040       7977       8325       8774       9753       9830                 -
+200685  Blade Dance, 10+ struck  reference   102      5807       6418       6631       6999       7475       7633       7656              0.70
+200685  Blade Dance, 10+ struck  ours         41      5553       5658       5744       6361       6703       9729       9961                 -
+210153  Death Sweep, 1 struck    reference    66      1961       1980       2030       2150       2741       2785       2814              0.70
+210153  Death Sweep, 1 struck    ours         79      1766       2015       2099       2344       2714       3068       3121                 -
+210153  Death Sweep, 2 struck    reference    33      2131       2172       2238       2655       2788       2821       2866              0.70
+210153  Death Sweep, 2 struck    ours         92      1927       1961       2016       2141       2737       2893       3096                 -
+210153  Death Sweep, 3-4 struck  reference   426      2012       2036       2071       2590       2783       2840       2857              0.70
+210153  Death Sweep, 3-4 struck  ours        248      1994       2018       2070       2183       2695       2824       2888                 -
+210153  Death Sweep, 5-6 struck  reference   513      1787       1796       1833       2089       2343       2489       2525              0.70
+210153  Death Sweep, 5-6 struck  ours        562      1810       1843       1914       2100       2510       2650       2763                 -
+210153  Death Sweep, 7-9 struck  reference   741      1484       1507       1599       2000       2140       2223       2260              0.70
+210153  Death Sweep, 7-9 struck  ours        570      1505       1539       1675       2039       2238       2348       2408                 -
+210153  Death Sweep, 10+ struck  reference  1125      1185       1311       1447       1612       1806       1872       1914              0.70
+210153  Death Sweep, 10+ struck  ours       1575      1194       1219       1388       1523       1768       1900       1978                 -
+210155  Death Sweep, 1 struck    reference    27     10993      10993      11276      11382      11714      12369      12369              0.70
+210155  Death Sweep, 1 struck    ours         23     13149      13155      13411      14646      15193      20152      20271                 -
+210155  Death Sweep, 2 struck    reference     9     10885      10885      10885      11459      11693      11693      11693              0.70
+210155  Death Sweep, 2 struck    ours         40     12709      12997      13345      15054      17496      18212      20010                 -
+210155  Death Sweep, 3-4 struck  reference   156     10773      10876      11140      11451      11720      11860      12432              0.70
+210155  Death Sweep, 3-4 struck  ours         73     12556      12994      13454      13933      16552      18060      18636                 -
+210155  Death Sweep, 5-6 struck  reference   174      8783       9477       9657       9910      10269      10684      11642              0.70
+210155  Death Sweep, 5-6 struck  ours        179     11752      11956      12306      13374      16303      17661      18248                 -
+210155  Death Sweep, 7-9 struck  reference   270      7901       8095       8522       8672       9186       9374       9474              0.70
+210155  Death Sweep, 7-9 struck  ours        203      9467       9854      10683      12412      14685      15260      15522                 -
+210155  Death Sweep, 10+ struck  reference   351      6459       6510       6985       7559       7780       7918       8056              0.70
+210155  Death Sweep, 10+ struck  ours        520      7665       7888       8673       9632      10948      12288      12712                 -
+391374  Blade Dance, 1 struck    reference   183      7923       8349       9394      11240      12529      14548      14939              1.17
+391374  Blade Dance, 1 struck    ours        174      7142       7478       8254       9724      11070      12688      13822                 -
+391378  Blade Dance, 1 struck    reference    60     40308      44710      46649      58719      67455      78839      82849              1.10
+391378  Blade Dance, 1 struck    ours         67     46557      48901      56490      65977      75261      82263      88236                 -
+393054  Death Sweep, 1 struck    reference   234     55554      58535      60656      67736      75153      91283      94337              1.17
+393054  Death Sweep, 1 struck    ours        259     63384      64749      70896      79975      91975     103748     112514                 -
+393055  Death Sweep, 1 struck    reference   714     10415      11026      12102      14371      16239      18572      20385              1.17
+393055  Death Sweep, 1 struck    ours        840      9755      10088      11322      12961      14640      16316      17811                 -
+

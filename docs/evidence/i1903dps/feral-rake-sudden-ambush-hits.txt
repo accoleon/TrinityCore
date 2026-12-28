@@ -1,0 +1,16 @@
+log 26218741: second 0 is the start of the key's timer, fight second 6.7 (the fight's 1548.9 s less the clear time's 1557.2 s without 15 s for deaths)
+== The spread of the hits that are not critical, reference against ours
+source: keys counted (4), those of log 26218741: aj, ab, af, an; left out: aa, ae, ai, am (log 24504698); ag, ac, ak (log 27700909); ad, al, ah (log 27915621)
+source: each side of a key ends with the last gather or boss fight the key killed before its window's end, the log's at its phases of the names the key killed: aj ours 1771 s, log 0-1542 s (Nalorakk); ab ours 1867 s, log 0-1542 s (Nalorakk); af ours 1824 s, log 0-1542 s (Nalorakk); an ours 1733 s, log 0-1318 s (Loa Speaker Nanea)
+source: reference nMHxvArXQThRCywN#8 DamageDone/Friendlies, seconds 0-1542.21
+source: ours zbi: damage_done without the critical flag, 4 parties, run; pets apart
+source: up / down: Sudden Ambush 1244483 stands on the player at the hit
+source: after mitigation: the median share of a plain hit's unmitigated amount that lands (armor, the creature's own reductions), the log alone
+
+-- Druid-Feral
+spell   ability     side       hits  5% below  10% below  25% below  50% below  75% below  90% below  95% below  after mitigation
+155722  Rake, down  reference  2181     11652      12329      14312      17320      20641      30645      42613              1.13
+155722  Rake, down  ours       2247      9300      10900      13095      16245      19727      24965      31085                 -
+155722  Rake, up    reference   663     10075      12583      15080      18948      24486      41413      49797              1.13
+155722  Rake, up    ours          4     10469      10469      10469      11166      14397      14397      14397                 -
+

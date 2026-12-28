@@ -2525,6 +2525,7 @@ struct RakeStealthBonus
 
 // 155722 - Rake (bleed)
 // Pouncing Strikes 390772: a Rake from stealth deals 1822's effect 3 percent more damage for the bleed's full duration; the next Rake sets it anew
+// Sudden Ambush 1244483 makes only the direct damage of the next Rake critically strike; its modifier's class mask holds the bleed too
 class spell_dru_rake_bleed_aura : public AuraScript
 {
 public:
@@ -2536,10 +2537,20 @@ private:
         AddPct(pctMod, _stealthPct);
     }
 
+    void CalcCritChance(AuraEffect const* /*aurEff*/, Unit const* /*victim*/, float& critChance) const
+    {
+        Unit const* caster = GetCaster();
+        if (AuraEffect const* suddenAmbush = caster ? caster->GetAuraEffect(SuddenAmbush, EFFECT_0) : nullptr)
+            critChance -= float(suddenAmbush->GetAmount());
+    }
+
     void Register() override
     {
         DoEffectCalcDamageAndHealing += AuraEffectCalcDamageFn(spell_dru_rake_bleed_aura::CalcTick, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE);
+        DoEffectCalcCritChance += AuraEffectCalcCritChanceFn(spell_dru_rake_bleed_aura::CalcCritChance, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE);
     }
+
+    static constexpr uint32 SuddenAmbush = 1244483;
 
     float _stealthPct = 0.0f;
 };

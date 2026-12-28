@@ -424,9 +424,8 @@ struct MaddeningTentaclesEffectiveness
     float Pct = 100.0f;
 };
 
-// The custom argument of a Shadowy Apparition conjuring (341263) or one apparition (148859): whether the apparition
-// that reaches the caster's primary target explodes in a Shadeburst (1231479). Apparitions conjured by an Idol effect
-// do not.
+// The custom argument of one apparition (148859, 1264175): whether it explodes in a Shadeburst (1231479), as the one that
+// floats to the caster's primary target does.
 struct ShadowyApparitionShadeburst
 {
     bool Triggers = true;
@@ -462,14 +461,11 @@ namespace ShadowIdols
 {
     // Shadowy Apparitions (341491): one conjuring sends an apparition at every target afflicted by the caster's
     // Vampiric Touch (341263 selects them).
-    void ConjureShadowyApparitions(Unit* caster, bool triggersShadeburst = true)
+    void ConjureShadowyApparitions(Unit* caster)
     {
         if (!caster->HasAura(341491 /*Shadowy Apparitions*/))
             return;
-        caster->CastSpell(caster, SPELL_PRIEST_SHADOWY_APPARITION_DUMMY, CastSpellExtraArgsInit{
-            .TriggerFlags = TriggerCastFlags(TRIGGERED_FULL_MASK & ~TRIGGERED_DISALLOW_PROC_EVENTS),
-            .CustomArg = ShadowyApparitionShadeburst{ .Triggers = triggersShadeburst }
-        });
+        caster->CastSpell(caster, SPELL_PRIEST_SHADOWY_APPARITION_DUMMY, TriggerCastFlags(TRIGGERED_FULL_MASK & ~TRIGGERED_DISALLOW_PROC_EVENTS));
     }
 
     // Void Apparitions (1264096): every activated Idol effect conjures Shadowy Apparitions.
@@ -477,7 +473,7 @@ namespace ShadowIdols
     {
         TC_LOG_INFO("spells.cast", "Shadow idol: {} activates {}", caster->GetName(), idol);
         if (caster->HasAura(SPELL_PRIEST_VOID_APPARITIONS_IDOLS))
-            ConjureShadowyApparitions(caster, false);
+            ConjureShadowyApparitions(caster);
     }
 
     // Idol of N'Zoth: the target sees a nightmare (Horrific Vision) or a vision of N'Zoth; each deals its damage to the
@@ -1096,7 +1092,8 @@ class spell_pri_atonement_passive : public AuraScript
 
 // 155271 - Auspicious Spirits (attached to 148859 - Shadowy Apparition and 1264175 - Void Apparition)
 // An apparition has a chance to grant its Insanity. The chance is not in the client data: SimulationCraft's 80 percent, divided by
-// the number of apparitions of the conjuring to the 0.8th power.
+// the number of apparitions of the conjuring to the 0.8th power. Effect 1 triggers a spell on the caster, which goes out when the
+// apparition hits, with or without a target of the effect.
 class spell_pri_auspicious_spirits : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -1104,17 +1101,17 @@ class spell_pri_auspicious_spirits : public SpellScript
         return ValidateSpellInfo({ SPELL_PRIEST_AUSPICIOUS_SPIRITS });
     }
 
-    void RollInsanity(WorldObject*& target) const
+    void RollInsanity(SpellEffIndex effIndex)
     {
         ShadowyApparitionShadeburst const* apparition = std::any_cast<ShadowyApparitionShadeburst>(&GetSpell()->m_customArg);
         float const conjured = apparition ? float(std::max<uint32>(apparition->Conjured, 1)) : 1.0f;
         if (!GetCaster()->HasAura(SPELL_PRIEST_AUSPICIOUS_SPIRITS) || !roll_chance(80.0f / std::pow(conjured, 0.8f)))
-            target = nullptr;
+            PreventHitDefaultEffect(effIndex);
     }
 
     void Register() override
     {
-        OnObjectTargetSelect += SpellObjectTargetSelectFn(spell_pri_auspicious_spirits::RollInsanity, EFFECT_1, TARGET_UNIT_CASTER);
+        OnEffectHit += SpellEffectFn(spell_pri_auspicious_spirits::RollInsanity, EFFECT_1, SPELL_EFFECT_TRIGGER_MISSILE);
     }
 };
 
@@ -5691,11 +5688,10 @@ class spell_pri_shadowy_apparition_dummy : public SpellScript
         Unit* target = GetHitUnit();
 
         // Only the apparition that floats to the caster's primary target can explode in a Shadeburst.
-        ShadowyApparitionShadeburst const* conjuring = std::any_cast<ShadowyApparitionShadeburst>(&GetSpell()->m_customArg);
         ObjectGuid primary = caster->GetTarget();
         if (primary.IsEmpty() && caster->GetVictim())
             primary = caster->GetVictim()->GetGUID();
-        bool const shadeburst = (!conjuring || conjuring->Triggers) && target->GetGUID() == primary;
+        bool const shadeburst = target->GetGUID() == primary;
 
         // Void Apparitions (1264104): its effect 1 chance makes the apparition a Void Apparition (1264175, its damage
         // 1264176 raised by the talent's effect 0) that releases a Void Bolt (1264177) at the target.

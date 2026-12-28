@@ -1,0 +1,34 @@
+log 26218741: second 0 is the start of the key's timer, fight second 6.7 (the fight's 1548.9 s less the clear time's 1557.2 s without 15 s for deaths)
+== The spread of the hits that are not critical, reference against ours
+source: keys counted (4), those of log 26218741: aj, ab, af, an; left out: aa, ae, ai, am (log 24504698); ag, ac, ak (log 27700909); ad, al, ah (log 27915621)
+source: each side of a key ends with the last gather or boss fight the key killed before its window's end, the log's at its phases of the names the key killed: aj ours 1771 s, log 0-1542 s (Nalorakk); ab ours 1867 s, log 0-1542 s (Nalorakk); af ours 1824 s, log 0-1542 s (Nalorakk); an ours 1733 s, log 0-1318 s (Loa Speaker Nanea)
+source: reference nMHxvArXQThRCywN#8 DamageDone/Friendlies, seconds 0-1542.21
+source: ours zbi: damage_done without the critical flag, 4 parties, run; pets apart
+source: N struck: the creatures the strike hits, critical hits among them; a strike = the hits of one ability of one player at most 50 ms after its first
+source: after mitigation: the median share of a plain hit's unmitigated amount that lands (armor, the creature's own reductions), the log alone
+
+-- Rogue-Outlaw
+spell   ability                   side       hits   5% below  10% below  25% below  50% below  75% below  90% below  95% below  after mitigation
+22482   Blade Flurry, 1 struck    reference   1824      1641       1864       3812      10668      19637      31222      42367              0.74
+22482   Blade Flurry, 1 struck    ours        1854      1759       2412       4607      10903      22133      37261      52747                 -
+22482   Blade Flurry, 2 struck    reference   2271      1750       1957       4346      10931      22213      32101      44549              0.74
+22482   Blade Flurry, 2 struck    ours        3638      1731       2242       4517      10326      20167      35347      47699                 -
+22482   Blade Flurry, 3-4 struck  reference   7985      1754       2138       4159      10895      20821      33966      45179              0.74
+22482   Blade Flurry, 3-4 struck  ours        8732      1801       2277       4608      10894      22283      39409      50406                 -
+22482   Blade Flurry, 5-6 struck  reference  14545      1610       1885       4190      10546      18951      34133      40998              0.74
+22482   Blade Flurry, 5-6 struck  ours       12964      1869       2658       4932      12189      24470      42954      55369                 -
+22482   Blade Flurry, 7-9 struck  reference  56484      1785       2236       4549      11279      22615      35281      49653              0.74
+22482   Blade Flurry, 7-9 struck  ours       21646      1874       2286       4572      10421      22144      42541      58110                 -
+22482   Blade Flurry, 10+ struck  reference      0         -          -          -          -          -          -          -                 -
+22482   Blade Flurry, 10+ struck  ours       17660      3265       4797      10248      17852      30193      46490      56751                 -
+429951  Blade Flurry, 1 struck    reference     16     17315      17315      18089      26399      26587      26587      26587              0.76
+429951  Blade Flurry, 1 struck    ours          23     17885      18645      22164      26535      34239      39413      40450                 -
+429951  Blade Flurry, 2 struck    reference     30     15321      15321      20993      31734      33761      43505      43505              0.74
+429951  Blade Flurry, 2 struck    ours          45     19184      20398      25046      29766      34638      41556      41883                 -
+429951  Blade Flurry, 3-4 struck  reference    101     14960      15154      19625      30083      41305      42419      43307              0.74
+429951  Blade Flurry, 3-4 struck  ours         176     15576      16335      21479      26477      33243      38768      40484                 -
+429951  Blade Flurry, 5-6 struck  reference    223     14986      15664      21042      27257      35470      37401      38374              0.74
+429951  Blade Flurry, 5-6 struck  ours         186     18347      20959      24009      27961      35478      39647      42476                 -
+429951  Blade Flurry, 7-9 struck  reference    864     22692      23674      29334      34186      38620      44404      47061              0.85
+429951  Blade Flurry, 7-9 struck  ours         727     22114      23823      27566      34208      39435      44263      47748                 -
+

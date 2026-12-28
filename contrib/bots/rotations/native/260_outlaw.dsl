@@ -92,7 +92,8 @@ when knows(13750) and ready(13750) and in_combat and victim and not burst_waits_
 # dealer's rule inside Adrenaline Rush, one that comes ready with more than 30 s left on that cooldown at once.
 when in_combat and victim and target_distance <= 10 and carries(damage_potion) > 0 and not potion_waits_for_lust and (pull_gather == 0 or stand_ms > 0) and (boss_fight or stand_ms > 0 or (keystone_running and (has_aura(2825) or has_aura(32182) or has_aura(80353) or has_aura(390386) or has_aura(264667)))) and (has_aura(13750) or not knows(13750) or has_aura(2825) or has_aura(32182) or has_aura(80353) or has_aura(390386) or has_aura(264667)) -> use_item damage_potion
 when in_combat and victim and target_distance <= 10 and not burst_waits_for_stand and (pull_gather == 0 or stand_ms > 0) and (boss_fight or (is_in_instance and group_members <= 5 and (enemies_within(10) >= 4 or target_enemies_within(10) >= 4))) and (has_aura(13750) or not knows(13750) or cd_remaining(13750) > 30000) -> use_trinket
-when knows(13877) and ready(13877) and in_combat and affordable(13877) and not has_aura(13877) and target_enemies_within(8) >= 2 -> cast 13877
+# Blade Flurry on cooldown at three enemies or more, ahead of the finishers (Wowhead's area list), at two when it is not up.
+when knows(13877) and ready(13877) and in_combat and affordable(13877) and (target_enemies_within(8) >= 3 or (target_enemies_within(8) == 2 and not has_aura(13877))) -> cast 13877
 when knows(1214909) and ready(1214909) and in_combat and victim and affordable(1214909) and (has_aura(256171) or not ready(13750) or pull_gather != 2) and not has_aura(1214933) and not has_aura(1214934) and not has_aura(1214935) and not has_aura(1214937) -> cast 1214909
 when knows(1214909) and ready(1214909) and in_combat and victim and affordable(1214909) and (has_aura(1214933) or (has_aura(1214934) and has_aura(256171))) -> cast 1214909
 when knows(381989) and ready(381989) and in_combat and (has_aura(1214935) or has_aura(1214937)) -> cast 381989
@@ -113,10 +114,9 @@ when knows(2098) and ready(2098) and in_combat and victim and has_aura(1301405) 
 when knows(315341) and ready(315341) and in_combat and affordable(315341) and power(4) >= max_power(4) - 1 -> cast 315341
 when knows(2098) and ready(2098) and in_combat and affordable(2098) and power(4) >= max_power(4) - 1 -> cast 2098
 when knows(196819) and ready(196819) and in_combat and affordable(196819) and not knows(2098) and power(4) >= max_power(4) - 1 -> cast 196819
-# Deft Maneuvers 381878 makes Blade Flurry's initial strike a builder (a combo point per enemy struck): cast it on cooldown
-# below the finisher threshold at three enemies, at two when two combo points are missing, never on one, where Sinister Strike and its
-# Unseen Blade deal more (SimulationCraft `build`).
-when knows(13877) and knows(381878) and ready(13877) and in_combat and affordable(13877) and (target_enemies_within(8) >= 3 or (target_enemies_within(8) == 2 and power(4) == max_power(4) - 2)) and power(4) <= max_power(4) - 2 -> cast 13877
+# Deft Maneuvers 381878 makes Blade Flurry's initial strike a builder (a combo point per enemy struck): at two enemies it goes ahead of the
+# other builders at two combo points under the cap or fewer, never on one, where Sinister Strike and its Unseen Blade deal more.
+when knows(13877) and knows(381878) and ready(13877) and in_combat and affordable(13877) and target_enemies_within(8) == 2 and power(4) <= max_power(4) - 2 -> cast 13877
 # Builders: with Fan the Hammer 381846 a Pistol Shot fires up to three shots, a combo point each with Quick Draw 196938 and one of
 # its own: it is cast at four or more combo points under the cap, or before Opportunity 195627 is lost to its cap of six
 # charges or its last 2 s (SimulationCraft `actions.build`). Ambush only while it is usable (Audacity or stealth); Sinister
