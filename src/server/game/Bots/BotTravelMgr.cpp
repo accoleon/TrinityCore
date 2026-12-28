@@ -2717,7 +2717,7 @@ bool BotTravelMgr::LaunchedFlightTarget(Player const* bot, float& x, float& y)
 bool BotTravelMgr::LandedAtFlightEnd(Player const* bot, float x, float y)
 {
     Optional<BotTravelState::FlightLeg> const& flight = StateFor(bot).Flight;
-    return FlewToFlightEnd(bot, x, y) && !InAir(bot)
+    return flight && FlewToFlightEnd(bot, x, y) && !InAir(bot)
         && Distance3D(bot, flight->EndX, flight->EndY, flight->EndZ) <= FLIGHT_CUT_SHORT_YD;
 }
 
