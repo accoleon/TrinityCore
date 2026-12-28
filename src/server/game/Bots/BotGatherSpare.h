@@ -37,7 +37,7 @@ namespace BotGatherSpare
     /// The way of one log, in the order of its seconds (the last place is its end), and \a Pace: our parties' seconds on it over the log's.
     struct Way { std::vector<Place> Places; double Pace = 1.0; };
 
-    // Seconds kept back for what the pace does not hold: what one death costs a key.
+    // Seconds kept back for what the pace does not hold: what one death costs a key, for a whole route ahead. The less is left of it the less can happen.
     constexpr double RESERVE_SEC = 60.0;
     // The key's own pace counts against the way's as its seconds do against these, and stays within the bounds: a wipe slows a key once.
     constexpr double PACE_WEIGHT_SEC = 600.0;
@@ -51,8 +51,8 @@ namespace BotGatherSpare
     constexpr double FRESH_SEEN = 0.17;
     constexpr double BESIDE_SEEN = 0.28;
     // What one avoided death may cost: the spare seconds over this, for a whole route ahead. Lower values spend the seconds on the early gathers,
-    // which hold little, and leave none for the pulls that join a fight.
-    constexpr double ROUTE_AVOIDED = 0.45;
+    // which hold little, and leave none for the pulls that join a fight; higher ones give each gather less than any cut costs, and the seconds go unused.
+    constexpr double ROUTE_AVOIDED = 0.2;
     // The rest of the route counts as no less than this: the last gathers do not spend all that is left on next to nothing.
     constexpr double ROUTE_LEFT_LEAST = 0.2;
     // A cut or a wait is made for no less than this share of the deaths at stake.
@@ -110,10 +110,11 @@ namespace BotGatherSpare
         return way.Pace + (own - way.Pace) * weight;
     }
 
-    /// The seconds the key can spare: its limit less its clock (\a elapsedSec, penalties included), the rest of the way at \a pace and the reserve.
-    inline double SpareSec(double limitSec, double elapsedSec, double leftSec, double pace)
+    /// The seconds the key can spare: its limit less its clock (\a elapsedSec, penalties included), the rest of the way at \a pace and the
+    /// reserve for the share \a routeLeft of the route.
+    inline double SpareSec(double limitSec, double elapsedSec, double leftSec, double pace, double routeLeft)
     {
-        return limitSec - elapsedSec - leftSec * pace - RESERVE_SEC;
+        return limitSec - elapsedSec - leftSec * pace - RESERVE_SEC * std::clamp(routeLeft, ROUTE_LEFT_LEAST, 1.0);
     }
 
     /// The deaths to expect of a fight whose chances add up to \a deaths.

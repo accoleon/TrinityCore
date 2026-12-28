@@ -1271,8 +1271,8 @@ BotGatherCapacity::Spare BotGatherCapacity::SpareOf(Player const* tank, BotDunge
     out.Known = true;
     out.LeftSec = way.Places.back().Sec - logSec;
     out.Pace = BotGatherSpare::PaceOf(way, playedSec, logSec);
-    out.Sec = BotGatherSpare::SpareSec(challenge->GetTimeLimitMs() / 1000.0, elapsedSec, out.LeftSec, out.Pace);
     out.RouteLeft = way.Places.back().Sec > 0.0 ? out.LeftSec / way.Places.back().Sec : 0.0;
+    out.Sec = BotGatherSpare::SpareSec(challenge->GetTimeLimitMs() / 1000.0, elapsedSec, out.LeftSec, out.Pace, out.RouteLeft);
     return out;
 }
 
