@@ -49,6 +49,8 @@ when in_combat and knows(118038) and ready(118038) and group_members < 10 and no
 include _kits/defend_hp.dsl 184364 10 35
 # The Arms Warrior stands in Battle Stance 386164 always; Defensive Stance is not used. Spell Reflection 23920 belongs to the spells it turns
 # back (`_kits/reflect_cast.dsl`). With none of them due before it is back it lowers magic damage by a fifth ahead of heavy magic hits.
+# A heavy magic hit marked on the warrior (Echoing Maul) takes it whatever else is due.
+when in_combat and knows(23920) and ready(23920) and group_members < 10 and not has_aura(23920) and marked_hit_pct(1500) >= 40 and marked_physical_pct(1500) < 40 -> cast 23920 self
 when in_combat and knows(23920) and ready(23920) and not has_aura(23920) and magic_loss_pct(800) >= 10 and magic_loss_pct(5000) >= 25 and not reflectable(24000) -> cast 23920 self
 # Impending Victory 202168 at half health, in a party sooner against a bleed that would leave a quarter of its health or less, or with
 # more damage on its way: it gives a third of the health for one global cooldown.
