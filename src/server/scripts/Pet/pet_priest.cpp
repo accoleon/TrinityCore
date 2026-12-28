@@ -21,12 +21,14 @@
  */
 
 #include "ScriptMgr.h"
+#include "BotDungeonMgr.h"
 #include "Creature.h"
 #include "PassiveAI.h"
 #include "PetAI.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
 #include "ScriptedCreature.h"
+#include "SpellMgr.h"
 #include "TemporarySummon.h"
 
 enum PriestSpells
@@ -133,6 +135,9 @@ struct npc_pet_pri_idol_summon : public ScriptedAI
                     me->GetMotionMaster()->MoveChase(target, 30.0f);
                 return;
             }
+            // A bot's summon in a dungeon run strikes no area that reaches a creature not fighting the party.
+            if (!sBotDungeonMgr->PetAreaAllowed(me, sSpellMgr->GetSpellInfo(_spell, me->GetMap()->GetDifficultyID()), target))
+                return;
             me->StopMoving();
             me->SetFacingToObject(target);
             // It casts with its priest's spell haste.

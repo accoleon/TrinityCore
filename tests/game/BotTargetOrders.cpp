@@ -245,3 +245,31 @@ TEST_CASE("Target planner: the prisons a strike kills in are broken before the o
     CHECK(struckBy(true, 30, 60) == healer);
     CHECK(struckBy(false, 90, 5) == tank);
 }
+
+TEST_CASE("Target planner: a dealer leaves a prison no strike kills in for one it reaches where the strike does", "[bottarget]")
+{
+    ObjectGuid const tank = Guid(601), dealer = Guid(603);
+    auto const prison = [](ObjectGuid guid, bool tankHeld, uint64 leftPct)
+    {
+        Enemy enemy = MakeEnemy(guid, 246591, UnitKind::Priority, 0, leftPct);
+        enemy.MaxHealth = 100;
+        enemy.Prison = true;
+        enemy.Among = PrisonRank(tankHeld, false, 0, false, false, true, tankHeld, float(leftPct));
+        return enemy;
+    };
+    Fixture f;
+    Dealer one = MakeDealer(1, false, 100.0f, {});
+    // Held itself, it reaches the tank's prison alone.
+    one.Reaches = { { tank, 1.0f, true } };
+    f.PlanAndCommit(Fight({ prison(tank, true, 100), prison(dealer, false, 100) }, { one }));
+    REQUIRE(f.OpenOf(one.Bot));
+    CHECK(f.OpenOf(one.Bot)->Target == tank);
+    one.Reaches.push_back({ dealer, 4.0f, true });
+    f.PlanAndCommit(Fight({ prison(tank, true, 80), prison(dealer, false, 100) }, { one }));
+    REQUIRE(f.OpenOf(one.Bot));
+    CHECK(f.OpenOf(one.Bot)->Target == dealer);
+    // The one it breaks out of the strike it stays on.
+    f.PlanAndCommit(Fight({ prison(tank, true, 10), prison(dealer, false, 90) }, { one }));
+    REQUIRE(f.OpenOf(one.Bot));
+    CHECK(f.OpenOf(one.Bot)->Target == dealer);
+}

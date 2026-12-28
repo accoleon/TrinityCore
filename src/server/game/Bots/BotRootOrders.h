@@ -73,6 +73,8 @@ public:
     static bool EndsSoon(BotInstanceController& controller, Player const* prisoner);
     /// Whether \a bot keeps the damage cooldown \a spell for the prison about to hold it.
     static bool Keeps(Player const* bot, uint32 spell);
+    /// Whether \a bot keeps \a spell, which saves its life, for the prison a strike of a jailer in the fight follows (`Cost::Life`).
+    static bool KeptForStrike(Player const* bot, uint32 spell);
 };
 
 #endif // TRINITYCORE_BOT_ROOT_ORDERS_H

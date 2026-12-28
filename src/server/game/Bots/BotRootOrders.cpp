@@ -543,3 +543,9 @@ bool BotRootOrders::Keeps(Player const* bot, uint32 spell)
         return false;
     return Rules::KeepsForPrison(BotPullApproachOrders::Imprisoned(bot), BotPullApproachOrders::NextPrisonMs(bot));
 }
+
+bool BotRootOrders::KeptForStrike(Player const* bot, uint32 spell)
+{
+    return std::any_of(CATALOGUE.begin(), CATALOGUE.end(), [&](Row const& row) { return row.Spell == spell && row.Price == Rules::Cost::Life; })
+        && BotPullApproachOrders::NextPrisonMs(bot) >= 0;
+}

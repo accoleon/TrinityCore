@@ -29,6 +29,7 @@
 #include "BotPrePull.h"
 #include "BotPullApproach.h"
 #include "BotPullApproachOrders.h"
+#include "BotRootOrders.h"
 #include "BotRotationMgr.h"
 #include "BotRotationMgrInternal.h"
 #include "BotTankRelief.h"
@@ -587,7 +588,7 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
         PlanKept(player, Value::Outlook(), state, nowMs);
         // Nothing comes: nothing goes out by a clock.
         state.Open = healthPct <= Value::HALF_PCT || DiesWithout(player);
-        if (DiesSoon(player))
+        if (DiesWithout(player))
         {
             state.GuardKept.clear();
             state.PlanKept.clear();
@@ -678,9 +679,9 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
     state.PlanKept.clear();
     // A member without a gather's plan gives it up when the next blows leave it next to nothing.
     bool const lasts = healthPct - std::max(Value::LossPct(near, 0, Value::BLOW_MS), facts.LostPct) > Value::DIES_PCT;
-    // One other than the tank gives up what the guard plan needs later only when it dies before a heal can turn it: a boss's blow on the whole party leaves
-    // everyone next to nothing each time, and the plan has the members answer it in turn.
-    bool const outlives = tank ? lasts : !(dies && DiesSoon(player));
+    // One other than the tank keeps what the guard plan needs later while it lives through the next blow and what stands on it by the heals that come: a boss's
+    // blow on the whole party leaves everyone next to nothing each time, and the plan has the members answer it in turn.
+    bool const outlives = tank ? lasts : !dies;
     auto const planned = [&](BotDefensivePlan::Defensive const& own, Value::Effect const& effect, bool free)
     {
         MemberState::Recovery& recovery = state.Recoveries[own.Spell];
@@ -723,6 +724,13 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
             state.GuardKept.push_back(own.Spell);
             if (!tank)
                 state.PlanKept.push_back(own.Spell);
+            continue;
+        }
+        // What saves its life from a jailer's strike waits for a strike that finds it held: that one kills from full health.
+        if (!tank && !dies && !own.StandsUntilMs && !own.ReadyInMs && BotRootOrders::KeptForStrike(player, own.Spell))
+        {
+            state.GuardKept.push_back(own.Spell);
+            state.PlanKept.push_back(own.Spell);
             continue;
         }
         if (strikesFirst && !own.StandsUntilMs && !own.ReadyInMs && barsStrikes(own.Spell))

@@ -1573,6 +1573,9 @@ void BotAI::MoveIntoSoak(WorldObject const* centre, float offsetYd, float keepYd
     }
     else
         BotEncounter::DetourFor(me, dx, dy, dz, true, ArenaYardsOf(centre));
+    // With hardly more time than the walk takes, a cast that holds the feet is given up: the walk starts only as it ends.
+    if (straight && me->IsMovementPreventedByCasting())
+        me->InterruptNonMeleeSpells(false);
     if (UseWalkAbility(dx, dy, dz, "soak") != 2)
         me->GetMotionMaster()->MovePoint(0, dx, dy, dz);
 }

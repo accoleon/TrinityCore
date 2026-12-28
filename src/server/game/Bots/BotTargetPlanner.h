@@ -147,6 +147,9 @@ namespace BotTargetPlan
             + (exposed ? EXPOSED_PRISON_RANK : 0);
     }
 
+    /// Whether \a among (`PrisonRank`) is the place of a prison whose member a strike reaches and does not leave alive.
+    constexpr bool StruckPrison(int32 among) { return among < EXPOSED_PRISON_RANK * 2; }
+
     /// The seconds a member \a atYd from the centre of a strike \a strikeYd wide needs from the moment it is free until it stands outside: 0 for one
     /// outside, or a strike with no area.
     inline float LeaveStrikeSec(float strikeYd, float atYd, float speed)

@@ -526,8 +526,17 @@ namespace BotTargetPlan
             };
             for (Dealer const* dealer : free)
             {
+                // It leaves a prison no strike kills in for one within its reach where the jailer's next strike does: a member just freed was ordered while its
+                // own prison let it reach no other.
+                auto const leaves = [&](Enemy const& on)
+                {
+                    return on.Prison && !StruckPrison(on.Among) && std::any_of(party.Enemies.begin(), party.Enemies.end(), [&](Enemy const& enemy)
+                    {
+                        return enemy.Prison && StruckPrison(enemy.Among) && strikable(*dealer, enemy);
+                    });
+                };
                 if (Order const* const open = lane.OpenOrderOf(dealer->Bot); open && open->Party == party.Guid && open->Pick.Role == TargetRole::Focus)
-                    if (Enemy const* const enemy = party.FindEnemy(open->Target); enemy && strikable(*dealer, *enemy))
+                    if (Enemy const* const enemy = party.FindEnemy(open->Target); enemy && strikable(*dealer, *enemy) && !leaves(*enemy))
                     {
                         shared[dealer->Bot] = enemy->Guid;
                         continue;
