@@ -3374,7 +3374,8 @@ private:
     /// and then clears its target so the step re-approaches on its own terms -
     /// the step and the route cursor are never touched, so nothing is lost.
     bool RetreatFromFight(Player* bot, State& state);
-    /// The creatures the cursor's step group (the consecutive rows of its step_order) names, and its kill targets.
+    /// The creatures the cursor's step group (the consecutive rows of its step_order) names, the NPC whose talk summons a
+    /// row's creature, and its kill targets.
     void StepGroupEntries(State const& state, std::vector<uint32>& npcs, std::vector<uint32>& kills) const;
     /// The creatures a `kill`/`mob` row fights for its own open objective: the row's named creatures, the objective's
     /// own creature (a MONSTER objective's ObjectID) and the named creatures of the kill rows of the same step_order

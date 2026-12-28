@@ -1539,6 +1539,13 @@ void BotQuestMgr::StepGroupEntries(State const& state, std::vector<uint32>& npcs
     while (end < steps.size() && steps[end].Order == order)
         ++end;
     for (uint32 i = first; i < end; ++i)
+    {
+        // The NPC whose talk summons the creatures a row fights, for a row that names only the last of them.
+        if (steps[i].QuestId && steps[i].ObjectiveIndex >= 1)
+            if (Quest const* const quest = sObjectMgr->GetQuestTemplate(steps[i].QuestId))
+                if (QuestObjective const* const own = GetGuideQuestObjective(quest, steps[i].ObjectiveIndex))
+                    if (uint32 const talker = SummoningTalkNpc(*own, steps[i].GossipOptionId); talker && !std::ranges::contains(npcs, talker))
+                        npcs.push_back(talker);
         for (uint32 entry : steps[i].NpcEntries())
         {
             if (std::ranges::find(npcs, entry) == npcs.end())
@@ -1547,6 +1554,7 @@ void BotQuestMgr::StepGroupEntries(State const& state, std::vector<uint32>& npcs
                 && std::ranges::find(kills, entry) == kills.end())
                 kills.push_back(entry);
         }
+    }
 }
 
 bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
