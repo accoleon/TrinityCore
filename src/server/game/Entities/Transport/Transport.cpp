@@ -33,6 +33,7 @@
 #include "Vehicle.h"
 #include "WorldPacket.h"
 #include <boost/dynamic_bitset.hpp>
+#include <algorithm>
 #include <sstream>
 
 void TransportBase::UpdatePassengerPosition(Map* map, WorldObject* passenger, Position const& position, bool setHomePosition)
@@ -525,13 +526,28 @@ void Transport::UpdatePosition(float x, float y, float z, float o)
 {
     sScriptMgr->OnRelocate(this, GetMapId(), x, y, z);
 
-    bool newActive = GetMap()->IsGridLoaded(x, y);
     Cell oldCell(GetPositionX(), GetPositionY());
 
     Relocate(x, y, z, o);
     m_stationaryPosition.SetOrientation(o);
     SetLocalRotationAngles(o, 0.0f, 0.0f);
     UpdateModelPosition();
+
+    // A creature that moves into a grid that is not loaded is removed from the map, and only a player loads the grid it
+    // moves into: with a player aboard, the grids the crew ahead of the player moves into are loaded first.
+    if (std::ranges::any_of(_passengers, [](WorldObject const* passenger) { return passenger->IsPlayer(); }))
+    {
+        GetMap()->LoadGrid(x, y);
+        for (PassengerSet const* passengers : { &_passengers, &_staticPassengers })
+            for (WorldObject const* passenger : *passengers)
+            {
+                Position const next = GetPositionWithOffset(passenger->m_movementInfo.transport.pos);
+                if (passenger->GetMap() == GetMap() && next.IsPositionValid())
+                    GetMap()->LoadGrid(next.GetPositionX(), next.GetPositionY());
+            }
+    }
+
+    bool const newActive = GetMap()->IsGridLoaded(x, y);
 
     UpdatePassengerPositions(_passengers);
 

@@ -1,8 +1,8 @@
-# The eight bots of two concurrent copies of skip.stage (name suffixes g and h) at the end of the measured window: level 10, out of Exile's Reach,
+# The eight bots of two concurrent copies of skip.stage (name suffixes i and j) at the end of the measured window: level 10, out of Exile's Reach,
 # the Dragonflight intro's first quest on the log or rewarded, no Exile's Reach quest left on the log. Run after `saveall`.
-db "SELECT COUNT(*) FROM characters WHERE name RLIKE '^Skip(war|pri|hun|mag)[gh]$' AND level >= 10" == 8
-db "SELECT COUNT(*) FROM characters WHERE name RLIKE '^Skip(war|pri|hun|mag)[gh]$' AND map IN (2175,2261,2369,2735,2736)" == 0
-db "SELECT COUNT(DISTINCT c.guid) FROM characters c JOIN (SELECT guid,quest FROM character_queststatus UNION SELECT guid,quest FROM character_queststatus_rewarded) q ON q.guid=c.guid WHERE c.name RLIKE '^Skip(war|pri|hun|mag)[gh]$' AND q.quest IN (65435,65436)" == 8
-db "SELECT COUNT(DISTINCT c.guid) FROM characters c JOIN character_queststatus_rewarded q ON q.guid=c.guid WHERE c.name RLIKE '^Skip(war|pri|hun|mag)[gh]$' AND q.quest IN (58208,59928)" == 8
-db "SELECT COUNT(*) FROM characters c JOIN character_queststatus q ON q.guid=c.guid WHERE c.name RLIKE '^Skip(war|pri|hun|mag)[gh]$' AND q.quest IN (55122,59929)" == 0
+db "SELECT COUNT(*) FROM characters WHERE name RLIKE '^Skip(war|pri|hun|mag)[ij]$' AND level >= 10" == 8
+db "SELECT COUNT(*) FROM characters WHERE name RLIKE '^Skip(war|pri|hun|mag)[ij]$' AND map IN (2175,2261,2369,2735,2736)" == 0
+db "SELECT COUNT(DISTINCT c.guid) FROM characters c JOIN (SELECT guid,quest FROM character_queststatus UNION SELECT guid,quest FROM character_queststatus_rewarded) q ON q.guid=c.guid WHERE c.name RLIKE '^Skip(war|pri|hun|mag)[ij]$' AND q.quest IN (65435,65436)" == 8
+db "SELECT COUNT(DISTINCT c.guid) FROM characters c JOIN character_queststatus_rewarded q ON q.guid=c.guid WHERE c.name RLIKE '^Skip(war|pri|hun|mag)[ij]$' AND q.quest IN (58208,59928)" == 8
+db "SELECT COUNT(*) FROM characters c JOIN character_queststatus q ON q.guid=c.guid WHERE c.name RLIKE '^Skip(war|pri|hun|mag)[ij]$' AND q.quest IN (55122,59929)" == 0
 log DBErrors.log "9993600[12]|spell_target_position.*(1258476|1258484|1252453|1252454)" == 0
