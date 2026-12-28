@@ -3835,3 +3835,8 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (19055500, 9, 0, 0, 0, 0, 0, 0, 0, 0, 44, 170, 0, NULL, 1, 0, 0, NULL, 0, 0, 0, 0, 'On Script - Set Phase 2'),
 (19055500, 9, 1, 0, 0, 0, 180000, 180000, 0, 0, 44, 169, 0, NULL, 1, 0, 0, NULL, 0, 0, 0, 0, 'On Script - Set Phase 1'),
 (19136500, 9, 0, 0, 0, 0, 300000, 300000, 0, 0, 44, 169, 1, NULL, 1, 0, 0, NULL, 0, 0, 0, 0, 'Zul\'Drak Skull Pile 02 - On Script - Set Phase 1');
+
+-- Hearthkeeper Erden 194928: the players near her cast the credit of the pudding of 70730; the conditions of the spell are in
+-- bots_2_data_ohnahran_shikaar_giver.sql.
+INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `event_type`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `target_type`, `comment`) VALUES
+(194928, 0, 8, 60, 1000, 1000, 1000, 1000, 86, 389383, 2, 18, 20, 1, 'Hearthkeeper Erden - Every second - players in 20 yd cast 389383');

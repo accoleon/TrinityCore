@@ -15,10 +15,17 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "GossipDef.h"
+#include "ObjectAccessor.h"
 #include "Player.h"
 #include "QuestDef.h"
+#include "ScriptedCreature.h"
+#include "ScriptedGossip.h"
 #include "ScriptMgr.h"
+#include "TemporarySummon.h"
+#include <algorithm>
 #include <array>
+#include <unordered_map>
 
 enum CompetingCompany
 {
@@ -143,29 +150,147 @@ public:
     }
 };
 
-enum ShikaarGiver
+enum HimiaTheBlessed
 {
-    ITEM_YAK_MILK_PUDDING          = 199919,
-    SPELL_PUDDING_PURCHASED_CREDIT = 389383
+    NPC_EARTH_ELEMENTAL            = 190173,
+    NPC_PRIMAL_FIRE_ELEMENTAL      = 191110,
+    NPC_WATER_FURY                 = 191111,
+    NPC_ELEMENTARY_DROP            = 191113,
+
+    SAY_FIRE                       = 0,
+    SAY_WATER                      = 1,
+    SAY_EARTH                      = 2,
+
+    HIMIA_GOSSIP_OPTION_READY      = 0
 };
 
-// 70730 - Shikaar Giver
-class quest_shikaar_giver : public QuestScript
+// 190950 - Himia, The Blessed
+// "I am ready." starts three waves for the player who picks it, each on a kill of the one before. A player's wave creatures are
+// private to that player and the group, so every player has an event of their own beside the others'. A wave creature that
+// leaves the fight ends its player's event, and the option starts it over.
+struct npc_himia_the_blessed : public ScriptedAI
 {
-public:
-    quest_shikaar_giver() : QuestScript("quest_shikaar_giver") { }
-
-    void OnQuestObjectiveChange(Player* player, Quest const* /*quest*/, QuestObjective const& objective, int32 oldAmount, int32 newAmount) override
+    struct WaveEvent
     {
-        if (objective.Type == QUEST_OBJECTIVE_ITEM && objective.ObjectID == ITEM_YAK_MILK_PUDDING && oldAmount <= 0 && newAmount > 0)
-            player->CastSpell(player, SPELL_PUDDING_PURCHASED_CREDIT, true);
+        uint32 FireElementalsLeft = 0;
+        GuidSet Alive;
+    };
+
+    npc_himia_the_blessed(Creature* creature) : ScriptedAI(creature) { }
+
+    bool HasEvent(Player const* player) const
+    {
+        return std::ranges::any_of(_events, [player](std::pair<ObjectGuid const, WaveEvent> const& event)
+            { return event.first == player->GetGUID() || player->IsInGroup(event.first); });
     }
+
+    bool OnGossipHello(Player* player) override
+    {
+        if (!HasEvent(player))
+            return false;
+
+        player->PlayerTalkClass->ClearMenus();
+        SendGossipMenuFor(player, player->GetGossipTextId(me), me->GetGUID());
+        return true;
+    }
+
+    bool OnGossipSelect(Player* player, uint32 /*menuId*/, uint32 gossipListId) override
+    {
+        if (gossipListId != HIMIA_GOSSIP_OPTION_READY)
+            return false;
+
+        CloseGossipMenuFor(player);
+        if (HasEvent(player))
+            return true;
+
+        Talk(SAY_FIRE, player);
+        _events[player->GetGUID()].FireElementalsLeft = 3;
+        SummonWave(player, NPC_PRIMAL_FIRE_ELEMENTAL, { { 6.0f, 5.0f }, { -5.0f, 6.0f }, { 1.0f, -7.0f } });
+        return true;
+    }
+
+    void SummonWave(Player* player, uint32 entry, std::initializer_list<std::pair<float, float>> offsets)
+    {
+        for (auto const& [x, y] : offsets)
+        {
+            Position position = player->GetPosition();
+            position.m_positionX += x;
+            position.m_positionY += y;
+            player->UpdateAllowedPositionZ(position.GetPositionX(), position.GetPositionY(), position.m_positionZ);
+            TempSummon* summon = me->SummonCreature(entry, position, TEMPSUMMON_TIMED_DESPAWN_OUT_OF_COMBAT, 2min, 0, 0, player->GetGUID());
+            if (!summon)
+                continue;
+
+            auto event = _events.find(player->GetGUID());
+            if (event == _events.end())
+                return;
+
+            event->second.Alive.insert(summon->GetGUID());
+            summon->AI()->AttackStart(player);
+        }
+    }
+
+    void SummonedCreatureDies(Creature* summon, Unit* /*killer*/) override
+    {
+        auto event = _events.find(summon->GetPrivateObjectOwner());
+        if (event == _events.end() || !event->second.Alive.erase(summon->GetGUID()))
+            return;
+
+        Player* player = ObjectAccessor::GetPlayer(*me, event->first);
+        if (!player)
+        {
+            EndEvent(event->first);
+            return;
+        }
+
+        switch (summon->GetEntry())
+        {
+            case NPC_PRIMAL_FIRE_ELEMENTAL:
+                if (--event->second.FireElementalsLeft)
+                    break;
+                Talk(SAY_WATER, player);
+                SummonWave(player, NPC_WATER_FURY, { { 2.0f, -16.0f } });
+                SummonWave(player, NPC_ELEMENTARY_DROP, { { -3.0f, -15.0f }, { 5.0f, -18.0f }, { 0.0f, -20.0f }, { 7.0f, -13.0f }, { -5.0f, -19.0f } });
+                break;
+            case NPC_WATER_FURY:
+                Talk(SAY_EARTH, player);
+                SummonWave(player, NPC_EARTH_ELEMENTAL, { { 8.0f, 8.0f } });
+                break;
+            case NPC_EARTH_ELEMENTAL:
+                _events.erase(event);
+                player->RewardPlayerAndGroupAtEvent(NPC_EARTH_ELEMENTAL, summon);
+                break;
+            default:
+                break;
+        }
+    }
+
+    void SummonedCreatureDespawn(Creature* summon) override
+    {
+        auto event = _events.find(summon->GetPrivateObjectOwner());
+        if (event != _events.end() && event->second.Alive.contains(summon->GetGUID()))
+            EndEvent(event->first);
+    }
+
+    void EndEvent(ObjectGuid owner)
+    {
+        auto event = _events.extract(owner);
+        if (event.empty())
+            return;
+
+        for (ObjectGuid const& guid : event.mapped().Alive)
+            if (Creature* creature = ObjectAccessor::GetCreature(*me, guid))
+                creature->DespawnOrUnsummon();
+    }
+
+private:
+    std::unordered_map<ObjectGuid, WaveEvent> _events;
 };
 
 void AddSC_zone_ohnahran_plains()
 {
     new quest_honoring_our_ancestors();
-    new quest_shikaar_giver();
+    RegisterCreatureAI(npc_himia_the_blessed);
     new quest_competing_company();
     new quest_oh_no_ohnahra();
 }

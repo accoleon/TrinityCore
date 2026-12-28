@@ -1889,6 +1889,15 @@ namespace BotQuestDetail
         return false;
     }
 
+    bool VendorCastCreditsEntry(uint32 npcEntry, uint32 creditEntry)
+    {
+        return std::ranges::any_of(sSmartScriptMgr->GetScript(int32(npcEntry), SMART_SCRIPT_TYPE_CREATURE), [creditEntry](SmartScriptHolder const& row)
+        {
+            return row.event.type == SMART_EVENT_UPDATE && row.action.type == SMART_ACTION_CROSS_CAST
+                && SpellCreditsEntry(row.action.crossCast.spell, creditEntry);
+        });
+    }
+
     bool GossipSelectSpellCreditsEntry(uint32 npcEntry, uint32 creditEntry)
     {
         CreatureTemplate const* creatureTemplate = sObjectMgr->GetCreatureTemplate(npcEntry);
@@ -2072,15 +2081,15 @@ namespace BotQuestDetail
         return itr->second;
     }
 
-    /// The spawned SmartAI creature one of whose gossip menus holds the option \a gossipOptionId and whose SmartAI, in any
-    /// of its rows, summons \a summoned. 0 without one.
+    /// The spawned creature one of whose gossip menus holds the option \a gossipOptionId and which summons \a summoned: in any
+    /// row of its SmartAI, or by a C++ script of its own. 0 without one.
     uint32 GossipOptionSummoner(int32 gossipOptionId, uint32 summoned)
     {
         static std::unordered_multimap<int32, uint32> const offeredBy = []
         {
             std::unordered_multimap<int32, uint32> result;
             for (auto const& [entry, info] : sObjectMgr->GetCreatureTemplates())
-                if (info.AIName == "SmartAI" && !info.GossipMenuIds.empty() && CreatureEntryIsSpawned(entry))
+                if ((info.AIName == "SmartAI" || info.ScriptID) && !info.GossipMenuIds.empty() && CreatureEntryIsSpawned(entry))
                     for (uint32 const menuId : info.GossipMenuIds)
                         for (auto const& [_, option] : sObjectMgr->GetGossipMenuItemsMapBounds(menuId))
                             if (option.GossipOptionID)
@@ -2089,7 +2098,7 @@ namespace BotQuestDetail
         }();
         auto const [first, last] = offeredBy.equal_range(gossipOptionId);
         for (auto itr = first; itr != last; ++itr)
-            if (std::ranges::any_of(sSmartScriptMgr->GetScript(int32(itr->second), SMART_SCRIPT_TYPE_CREATURE),
+            if (sObjectMgr->GetCreatureTemplate(itr->second)->ScriptID || std::ranges::any_of(sSmartScriptMgr->GetScript(int32(itr->second), SMART_SCRIPT_TYPE_CREATURE),
                 [summoned](SmartScriptHolder const& row)
                 { return row.action.type == SMART_ACTION_SUMMON_CREATURE && row.action.summonCreature.creature == summoned; }))
                 return itr->second;

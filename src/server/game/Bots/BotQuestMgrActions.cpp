@@ -1651,6 +1651,13 @@ void BotQuestMgr::DoBuy(Player* bot, State& state, BotGuideStep const& step)
             + " does not sell item " + std::to_string(step.ItemId));
         return;
     }
+    // The vendor credits the purchase itself a moment later: the bot stays beside it for that.
+    if (result == BuyResult::Done && step.QuestId && step.ObjectiveIndex >= 1 && bot->GetItemCount(step.ItemId))
+        if (QuestObjective const* const own = GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(step.QuestId), step.ObjectiveIndex);
+            own && own->Type == QUEST_OBJECTIVE_MONSTER && !IsGuideQuestObjectiveDone(bot, step.QuestId, *own)
+            && bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_INCOMPLETE && VendorCastCreditsEntry(step.NpcId, uint32(own->ObjectID))
+            && AwaitsNextCredit(bot, state, step.QuestId))
+            return;
     // A purchase credits a creature objective of the row's quest that nothing in the world data credits: the
     // mechanic skip counts it once the item is in the bags.
     if (result == BuyResult::Done && step.QuestId && step.ObjectiveIndex >= 1 && bot->GetItemCount(step.ItemId))

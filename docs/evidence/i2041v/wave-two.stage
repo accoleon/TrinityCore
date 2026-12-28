@@ -1,0 +1,99 @@
+# Wave B: three bots per quest and guide source, each at the quest's accept step (or its first objective row).
+
+defaults
+  gear provision dps
+  money 500000
+  chromietime df
+  goal questing
+
+bot Bhimza human male warrior arms
+  level 37
+  quests rewarded 66688
+  at quest 70374
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 176
+
+bot Bhimzb human female mage frost
+  level 37
+  quests rewarded 66688
+  at quest 70374
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 176
+
+bot Bhimzc human female hunter marksmanship
+  level 37
+  quests rewarded 66688
+  at quest 70374
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 176
+
+bot Bhimra human male warrior arms
+  level 37
+  quests rewarded 66688
+  at quest 70374
+  route "RestedXP Speed Leveling\bs) Ohn'ahran Plains Midnight (A)" step 163
+
+bot Bhimrb human female mage frost
+  level 37
+  quests rewarded 66688
+  at quest 70374
+  route "RestedXP Speed Leveling\bs) Ohn'ahran Plains Midnight (A)" step 163
+
+bot Bhimrc human female hunter marksmanship
+  level 37
+  quests rewarded 66688
+  at quest 70374
+  route "RestedXP Speed Leveling\bs) Ohn'ahran Plains Midnight (A)" step 163
+
+bot Bgivza human male warrior arms
+  level 30
+  quests rewarded 66016
+  at quest 70730
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 93
+
+bot Bgivzb human female mage frost
+  level 30
+  quests rewarded 66016
+  at quest 70730
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 93
+
+bot Bgivzc human female hunter marksmanship
+  level 30
+  quests rewarded 66016
+  at quest 70730
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 93
+
+bot Bfisza human male warrior arms
+  level 32
+  quests rewarded 65686
+  at quest 66227
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 3
+
+bot Bfiszb human female mage frost
+  level 32
+  quests rewarded 65686
+  at quest 66227
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 3
+
+bot Bfiszc human female hunter marksmanship
+  level 32
+  quests rewarded 65686
+  at quest 66227
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 3
+
+# 70374 in the equipment the live rogue Phillip wore at level 23 (item level 13), as this slice's database copy holds it
+template Poorb
+  money 500000
+  level 37
+  gear
+    chest=,id=58913,bonus_id=13617
+    waist=,id=57405,bonus_id=13617
+    legs=,id=2237,bonus_id=13617
+    feet=,id=57526,bonus_id=13617
+    wrist=,id=58922,bonus_id=13617
+    hands=,id=2988,bonus_id=6654
+    back=,id=58906,bonus_id=13617
+    main_hand=,id=3490
+    off_hand=,id=4840,bonus_id=13617
+  quests rewarded 66688
+  at quest 70374
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 176
+
+bot Bpoora,Bpoorb,Bpoorc human male rogue assassination from Poorb

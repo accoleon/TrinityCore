@@ -350,6 +350,8 @@ namespace BotQuestDetail
     /// (the credit comes from script code). A bare click (a ride's dummy effect, no script) credits nothing.
     bool SpellClickCanCreditEntry(uint32 clickNpc, uint32 creditEntry);
 
+    /// The SmartAI of the vendor \a npcEntry has the players near it cast a spell that credits \a creditEntry (a purchase's credit).
+    bool VendorCastCreditsEntry(uint32 npcEntry, uint32 creditEntry);
     /// True when a SmartAI gossip option of creature \a npcEntry casts a spell that credits \a creditEntry
     /// (SpellCreditsEntry), from the gossip-select row or along its link chain.
     bool GossipSelectSpellCreditsEntry(uint32 npcEntry, uint32 creditEntry);
