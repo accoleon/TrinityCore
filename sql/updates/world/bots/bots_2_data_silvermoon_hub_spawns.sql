@@ -25,7 +25,7 @@
 -- Auctioneer Ithillan
 -- Auctioneer Tandron
 -- Skymaster Skyles
--- Ceera
+-- Ceera (the bank's floor on the navmesh; z 90 is its roof)
 -- Magistrix Narinth
 -- Guard Captain Goldblade
 -- Archmage Celindra
@@ -73,7 +73,7 @@ INSERT INTO `creature` (`guid`, `id`, `zoneId`, `areaId`, `position_x`, `positio
 (11800206, 243113, 15969, 16084, 8418.43, -5226.83, 64.77434, 66198),
 (11800207, 243114, 15969, 16084, 8418.43, -5221.22, 64.74633, 66198),
 (11800208, 239639, 15969, 16079, 8440.88, -4766.6, 49.00751, 66198),
-(11800209, 239664, 15969, 16079, 8553.13, -4760.99, 90.22427, 66198),
+(11800209, 239664, 15969, 16079, 8553.13, -4760.99, 22.46, 66198),
 (11800210, 239673, 15969, 16079, 8553.13, -4811.5, 45.546204, 66198),
 (11800211, 240936, 15969, 15969, 8459.59, -5019.17, 66.850464, 66198),
 (11800213, 248629, 15969, 16079, 8594.29, -4615.07, 18.751549, 66198),
@@ -111,17 +111,21 @@ INSERT INTO `gossip_menu` (`MenuID`, `TextID`, `VerifiedBuild`) VALUES
 (42681, 30684, 66263);
 
 DELETE FROM `gossip_menu_option` WHERE `MenuID` IN (38452, 38471, 38475, 38476, 38604, 40066);
-DELETE FROM `gossip_menu_option` WHERE `MenuID`=38477 AND `OptionID`=1;
+DELETE FROM `gossip_menu_option` WHERE `MenuID`=38477 AND `OptionID` IN (1, 2);
 INSERT INTO `gossip_menu_option` (`MenuID`, `GossipOptionID`, `OptionID`, `OptionNpc`, `OptionText`, `OptionBroadcastTextID`, `Flags`, `GossipNpcOptionID`, `VerifiedBuild`) VALUES
 (38452, 132633, 0, 0, '<Listen to the discussion.>', 0, 1, NULL, 66263),
 (38452, 132632, 1, 0, '|cFFFF0000<Skip conversation>|r I expect you\'ll sort things out.', 0, 1, NULL, 66263),
 (38471, 132668, 0, 5, 'Bind your hearthstone to this inn.', 2822, 0, 58723, 66263),
 (38471, 132667, 1, 1, 'Let me browse your goods.', 2823, 0, NULL, 66263),
 (38471, 132666, 2, 0, 'Lor\'themar has allowed us to stay for now. We\'ll need lodging.', 0, 1, NULL, 66263),
+(38471, 134012, 3, 0, 'The Alliance will be staying here temporarily - lodging will be needed.', 0, 1, NULL, 0),
 (38475, 132675, 0, 2, 'Show me where I can fly.', 12271, 0, NULL, 66263),
 (38475, 132674, 1, 0, 'Lor\'themar has requested that we be allowed to use your dragonhawks for travel.', 0, 1, NULL, 66263),
+(38475, 134010, 2, 0, 'The Alliance will be staying here temporarily. They\'ll need transportation.', 0, 1, NULL, 0),
 (38476, 132677, 0, 6, 'I would like to check my deposit box.', 3398, 0, NULL, 66263),
 (38476, 132676, 1, 0, 'Lor\'themar has requested that we be allowed to use your services.', 0, 1, NULL, 66263),
+(38476, 134013, 2, 0, 'The Alliance will be staying here temporarily.', 0, 1, NULL, 0),
+(38477, 134011, 2, 0, 'The Alliance will be staying longer than expected. We\'ll need your Stormwind portal to remain.', 0, 1, NULL, 0),
 (38477, 132678, 1, 0, 'Lor\'themar has allowed us to stay in the city for the time being. We\'ll need access to your portals.', 0, 1, NULL, 66263),
 (38604, 132828, 0, 0, 'The Alliance will be staying here slightly longer than expected.', 0, 1, NULL, 66263),
 (40066, 135224, 0, 0, '<Offer greeting.>', 0, 1, NULL, 66263);

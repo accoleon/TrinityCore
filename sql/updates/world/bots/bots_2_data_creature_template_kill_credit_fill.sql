@@ -567,7 +567,7 @@ UPDATE `creature_template` SET `KillCredit1`=251884, `faction`=35, `npcflag`=2 W
 UPDATE `creature_template` SET `KillCredit1`=238370, `faction`=35 WHERE `entry` IN (236881, 238312);
 UPDATE `creature_template` SET `KillCredit1`=245875, `faction`=35 WHERE `entry`=236970;
 UPDATE `creature_template` SET `KillCredit1`=242871, `faction`=35, `npcflag`=1, `AIName`='SmartAI' WHERE `entry`=237255;
-UPDATE `creature_template` SET `KillCredit1`=248269, `faction`=35, `npcflag`=2 WHERE `entry`=237268;
+UPDATE `creature_template` SET `KillCredit1`=248269, `faction`=35, `npcflag`=3 WHERE `entry`=237268;
 UPDATE `creature_template` SET `KillCredit1`=247612, `faction`=35, `npcflag`=2 WHERE `entry`=237277;
 UPDATE `creature_template` SET `KillCredit1`=241575, `faction`=35, `npcflag`=3, `ScriptName`='npc_quel_danas_liadrin_sunwell' WHERE `entry`=237278;
 UPDATE `creature_template` SET `KillCredit1`=245221, `faction`=35 WHERE `entry` IN (237386, 245219);

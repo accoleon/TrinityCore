@@ -16887,5 +16887,5 @@ INSERT INTO `gameobject_queststarter` (`id`, `quest`) VALUES
 (573714, 92452);
 
 -- Midnight talk: gossip and SmartAI of the NPCs above (gen_quest_talk_credits.py).
-UPDATE `creature_template` SET `npcflag` = `npcflag` | 1 WHERE `entry` IN (241045, 241455, 241654, 242684, 247640, 257287);
+UPDATE `creature_template` SET `npcflag` = `npcflag` | 1 WHERE `entry` IN (237508, 241045, 241455, 241654, 242684, 247640, 257287);
 UPDATE `creature_template` SET `AIName` = 'SmartAI' WHERE `entry` IN (241045, 241455, 241654, 242684, 247640, 257287);

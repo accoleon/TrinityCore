@@ -1,0 +1,222 @@
+# id run_id unix_ms bot type payload (bots-events.sqlite event_row; accepted, credits, turn-ins, skips and problems of the quests)
+
+== 86733
+27834 4 1798485211901 Osanct quest.accepted {"from": "npc", "entry": 236779}
+29426 4 1798485263797 Osanct quest.objective {"objective": 458775, "object": 239527, "from": 0, "to": 1, "required": 1}
+29817 4 1798485275430 Osanct quest.turned_in {"to": "npc", "entry": 235787}
+
+== 86735
+11453 3 1798484499540 Oapave quest.accepted {"from": "npc", "entry": 235787}
+12425 3 1798484521283 Oapave interact.gossip {"entry": 248629, "result": "credited", "menu": 40066, "gossip_option_id": 135224, "total_from": 0, "total_to": 1}
+12427 3 1798484521536 Oapave quest.objective {"objective": 464102, "object": 248629, "from": 0, "to": 1, "required": 1}
+13245 3 1798484550116 Oapave interact.gossip {"entry": 239664, "result": "credited", "menu": 38476, "gossip_option_id": 132676, "total_from": 1, "total_to": 2}
+13254 3 1798484550367 Oapave quest.objective {"objective": 459711, "object": 239664, "from": 0, "to": 1, "required": 1}
+13714 3 1798484566345 Oapave interact.talk {"entry": 239639, "result": "credited", "kind": "interacting", "total_from": 2, "total_to": 3}
+13719 3 1798484566595 Oapave quest.objective {"objective": 459710, "object": 239639, "from": 0, "to": 1, "required": 1}
+14379 3 1798484581812 Oapave interact.gossip {"entry": 242381, "result": "credited", "menu": 38820, "gossip_option_id": 133099, "total_from": 3, "total_to": 4}
+14382 3 1798484582064 Oapave quest.objective {"objective": 460916, "object": 242435, "from": 0, "to": 1, "required": 1}
+14852 3 1798484593007 Oapave interact.gossip {"entry": 239673, "result": "credited", "menu": 38477, "gossip_option_id": 132678, "total_from": 4, "total_to": 5}
+14869 3 1798484593268 Oapave quest.objective {"objective": 459709, "object": 239673, "from": 0, "to": 1, "required": 1}
+15606 3 1798484615641 Oapave interact.gossip {"entry": 239630, "result": "credited", "menu": 38471, "total_from": 5, "total_to": 6}
+15611 3 1798484615894 Oapave quest.objective {"objective": 459708, "object": 239630, "from": 0, "to": 1, "required": 1}
+16482 3 1798484641993 Oapave interact.gossip {"entry": 240936, "result": "credited", "menu": 38604, "gossip_option_id": 132828, "total_from": 6, "total_to": 7}
+16488 3 1798484642248 Oapave quest.objective {"objective": 459731, "object": 240936, "from": 0, "to": 1, "required": 1}
+17042 3 1798484666569 Oapave quest.turned_in {"to": "npc", "entry": 235787}
+29875 4 1798485276694 Osanct quest.accepted {"from": "npc", "entry": 235787}
+30214 4 1798485297971 Osanct interact.gossip {"entry": 248629, "result": "credited", "menu": 40066, "gossip_option_id": 135224, "total_from": 0, "total_to": 1}
+30216 4 1798485298221 Osanct quest.objective {"objective": 464102, "object": 248629, "from": 0, "to": 1, "required": 1}
+30804 4 1798485325599 Osanct interact.gossip {"entry": 239664, "result": "credited", "menu": 38476, "gossip_option_id": 132676, "total_from": 1, "total_to": 2}
+30813 4 1798485325848 Osanct quest.objective {"objective": 459711, "object": 239664, "from": 0, "to": 1, "required": 1}
+31325 4 1798485340525 Osanct interact.gossip {"entry": 239639, "result": "credited", "menu": 38475, "gossip_option_id": 132674, "total_from": 2, "total_to": 3}
+31328 4 1798485340776 Osanct quest.objective {"objective": 459710, "object": 239639, "from": 0, "to": 1, "required": 1}
+31552 4 1798485351626 Omarna quest.accepted {"from": "npc", "entry": 235787}
+31631 4 1798485356136 Osanct interact.gossip {"entry": 242381, "result": "credited", "menu": 38820, "gossip_option_id": 133099, "total_from": 3, "total_to": 4}
+31633 4 1798485356386 Osanct quest.objective {"objective": 460916, "object": 242435, "from": 0, "to": 1, "required": 1}
+31768 4 1798485365764 Osanct interact.gossip {"entry": 239673, "result": "credited", "menu": 38477, "gossip_option_id": 132678, "total_from": 4, "total_to": 5}
+31773 4 1798485366022 Osanct quest.objective {"objective": 459709, "object": 239673, "from": 0, "to": 1, "required": 1}
+31885 4 1798485372359 Omarna interact.gossip {"entry": 248629, "result": "credited", "menu": 40066, "gossip_option_id": 135224, "total_from": 0, "total_to": 1}
+31889 4 1798485372609 Omarna quest.objective {"objective": 464102, "object": 248629, "from": 0, "to": 1, "required": 1}
+32176 4 1798485386780 Osanct interact.gossip {"entry": 239630, "result": "credited", "menu": 38471, "total_from": 5, "total_to": 6}
+32178 4 1798485387030 Osanct quest.objective {"objective": 459708, "object": 239630, "from": 0, "to": 1, "required": 1}
+32197 4 1798485387792 Omarna interact.gossip {"entry": 239664, "result": "credited", "menu": 38476, "gossip_option_id": 132676, "total_from": 1, "total_to": 2}
+32218 4 1798485388045 Omarna quest.objective {"objective": 459711, "object": 239664, "from": 0, "to": 1, "required": 1}
+32408 4 1798485402737 Omarna interact.gossip {"entry": 239639, "result": "credited", "menu": 38475, "gossip_option_id": 132674, "total_from": 2, "total_to": 3}
+32417 4 1798485402988 Omarna quest.objective {"objective": 459710, "object": 239639, "from": 0, "to": 1, "required": 1}
+32524 4 1798485411345 Osanct interact.gossip {"entry": 240936, "result": "credited", "menu": 38604, "gossip_option_id": 132828, "total_from": 6, "total_to": 7}
+32532 4 1798485411596 Osanct quest.objective {"objective": 459731, "object": 240936, "from": 0, "to": 1, "required": 1}
+32649 4 1798485418393 Omarna interact.gossip {"entry": 242381, "result": "credited", "menu": 38820, "gossip_option_id": 133099, "total_from": 3, "total_to": 4}
+32659 4 1798485418643 Omarna quest.objective {"objective": 460916, "object": 242435, "from": 0, "to": 1, "required": 1}
+32824 4 1798485428030 Omarna interact.gossip {"entry": 239673, "result": "credited", "menu": 38477, "gossip_option_id": 132678, "total_from": 4, "total_to": 5}
+32828 4 1798485428290 Omarna quest.objective {"objective": 459709, "object": 239673, "from": 0, "to": 1, "required": 1}
+32931 4 1798485433410 Osanct quest.turned_in {"to": "npc", "entry": 235787}
+34201 5 1798485483612 Omarna interact.gossip {"entry": 239630, "result": "credited", "menu": 38471, "total_from": 5, "total_to": 6}
+34202 5 1798485483863 Omarna quest.objective {"objective": 459708, "object": 239630, "from": 0, "to": 1, "required": 1}
+34276 5 1798485506599 Omarna interact.gossip {"entry": 240936, "result": "credited", "menu": 38604, "gossip_option_id": 132828, "total_from": 6, "total_to": 7}
+34278 5 1798485506850 Omarna quest.objective {"objective": 459731, "object": 240936, "from": 0, "to": 1, "required": 1}
+34376 5 1798485528105 Omarna quest.turned_in {"to": "npc", "entry": 235787}
+
+== 86736
+11478 3 1798484500033 Ohpave quest.accepted {"from": "npc", "entry": 235787}
+12355 3 1798484518495 Ohpave interact.gossip {"entry": 248629, "result": "credited", "menu": 40066, "gossip_option_id": 135224, "total_from": 0, "total_to": 1}
+12359 3 1798484518746 Ohpave quest.objective {"objective": 464103, "object": 248629, "from": 0, "to": 1, "required": 1}
+13059 3 1798484543514 Ohpave interact.gossip {"entry": 239664, "result": "credited", "menu": 38476, "gossip_option_id": 134013, "total_from": 1, "total_to": 2}
+13067 3 1798484543773 Ohpave quest.objective {"objective": 459742, "object": 239664, "from": 0, "to": 1, "required": 1}
+13444 3 1798484556920 Ohpave interact.talk {"entry": 239639, "result": "credited", "kind": "interacting", "total_from": 2, "total_to": 3}
+13452 3 1798484557172 Ohpave quest.objective {"objective": 459741, "object": 239639, "from": 0, "to": 1, "required": 1}
+13956 3 1798484572389 Ohpave interact.gossip {"entry": 242381, "result": "credited", "menu": 38820, "gossip_option_id": 133099, "total_from": 3, "total_to": 4}
+13966 3 1798484572640 Ohpave quest.objective {"objective": 460917, "object": 242435, "from": 0, "to": 1, "required": 1}
+14499 3 1798484584015 Ohpave interact.gossip {"entry": 239673, "result": "credited", "menu": 38477, "gossip_option_id": 134011, "total_from": 4, "total_to": 5}
+14514 3 1798484584270 Ohpave quest.objective {"objective": 459740, "object": 239673, "from": 0, "to": 1, "required": 1}
+15139 3 1798484601184 Ohpave interact.gossip {"entry": 239630, "result": "credited", "menu": 38471, "total_from": 5, "total_to": 6}
+15147 3 1798484601437 Ohpave quest.objective {"objective": 459739, "object": 239630, "from": 0, "to": 1, "required": 1}
+26389 4 1798485170679 Ohpave interact.gossip {"entry": 240940, "result": "credited", "menu": 10240940, "gossip_option_id": 134014, "total_from": 6, "total_to": 7}
+26399 4 1798485170931 Ohpave quest.objective {"objective": 459743, "object": 240940, "from": 0, "to": 1, "required": 1}
+27330 4 1798485197589 Ohpave quest.turned_in {"to": "npc", "entry": 235787}
+
+== 93723
+11470 3 1798484499862 Ocraft quest.accepted {"from": "npc", "entry": 243283}
+11491 3 1798484500113 Ocraft interact.talk {"entry": 243279, "result": "credited", "kind": "talked_to", "total_from": 0, "total_to": 1}
+11518 3 1798484500373 Ocraft quest.objective {"objective": 467202, "object": 243279, "from": 0, "to": 1, "required": 1}
+12641 3 1798484529379 Ohpave quest.accepted {"from": "npc", "entry": 243283}
+12667 3 1798484529884 Ohpave interact.talk {"entry": 243279, "result": "credited", "kind": "talked_to", "total_from": 0, "total_to": 1}
+12677 3 1798484530136 Ohpave quest.objective {"objective": 467202, "object": 243279, "from": 0, "to": 1, "required": 1}
+12841 3 1798484535937 Oapave quest.accepted {"from": "npc", "entry": 243283}
+12853 3 1798484536437 Oapave interact.talk {"entry": 243279, "result": "credited", "kind": "talked_to", "total_from": 0, "total_to": 1}
+12858 3 1798484536687 Oapave quest.objective {"objective": 467202, "object": 243279, "from": 0, "to": 1, "required": 1}
+26990 4 1798485188412 Omarna quest.accepted {"from": "npc", "entry": 243283}
+27007 4 1798485188664 Omarna interact.talk {"entry": 243279, "result": "credited", "kind": "talked_to", "total_from": 0, "total_to": 1}
+27010 4 1798485188915 Omarna quest.objective {"objective": 467202, "object": 243279, "from": 0, "to": 1, "required": 1}
+27016 4 1798485188916 Omarna quest.turned_in {"to": "npc", "entry": 243283}
+30546 4 1798485312466 Osanct quest.accepted {"from": "npc", "entry": 243283}
+30552 4 1798485312718 Osanct interact.talk {"entry": 243279, "result": "credited", "kind": "talked_to", "total_from": 0, "total_to": 1}
+30556 4 1798485312977 Osanct quest.objective {"objective": 467202, "object": 243279, "from": 0, "to": 1, "required": 1}
+
+== 86623
+11486 3 1798484500044 Oritual quest.accepted {"from": "npc", "entry": 236087}
+12768 3 1798484533227 Oritual quest.objective {"objective": 459455, "object": 236386, "from": 0, "to": 1, "required": 1}
+13463 3 1798484557182 Oritual quest.objective {"objective": 459456, "object": 240585, "from": 0, "to": 1, "required": 1}
+14549 3 1798484585056 Oritual quest.objective {"objective": 459457, "object": 240586, "from": 0, "to": 1, "required": 1}
+26325 4 1798485166096 Oritual quest.turned_in {"to": "npc", "entry": 236087}
+
+== 90907
+11482 3 1798484500043 Ofirst quest.accepted {"from": "npc", "entry": 236087}
+14722 3 1798484589197 Ofirst quest.objective {"objective": 461785, "object": 240448, "from": 0, "to": 1, "required": 1}
+14821 3 1798484592234 Ofirst quest.objective {"objective": 461786, "object": 239405, "from": 0, "to": 1, "required": 1}
+14892 3 1798484594021 Ofirst interact.click {"entry": 241275, "result": "credited", "kind": "spell_click", "total_from": 2, "total_to": 3}
+14896 3 1798484594280 Ofirst quest.objective {"objective": 461787, "object": 241275, "from": 0, "to": 1, "required": 1}
+14908 3 1798484594534 Ofirst interact.gossip {"entry": 245004, "result": "credited", "menu": 10245004, "gossip_option_id": 134001, "total_from": 3, "total_to": 4}
+14920 3 1798484594794 Ofirst quest.objective {"objective": 461973, "object": 245004, "from": 0, "to": 1, "required": 1}
+14927 3 1798484594798 Ofirst quest.turned_in {"to": "npc", "entry": 245004}
+26337 4 1798485166348 Oritual quest.accepted {"from": "npc", "entry": 236087}
+26512 4 1798485176494 Oritual quest.objective {"objective": 461785, "object": 240448, "from": 0, "to": 1, "required": 1}
+26658 4 1798485178519 Oritual quest.objective {"objective": 461786, "object": 239405, "from": 0, "to": 1, "required": 1}
+26724 4 1798485180791 Oritual interact.click {"entry": 241275, "result": "credited", "kind": "spell_click", "total_from": 2, "total_to": 3}
+26730 4 1798485181042 Oritual quest.objective {"objective": 461787, "object": 241275, "from": 0, "to": 1, "required": 1}
+26745 4 1798485181294 Oritual interact.gossip {"entry": 245004, "result": "credited", "menu": 10245004, "gossip_option_id": 134001, "total_from": 3, "total_to": 4}
+26759 4 1798485181544 Oritual quest.objective {"objective": 461973, "object": 245004, "from": 0, "to": 1, "required": 1}
+26762 4 1798485181545 Oritual quest.turned_in {"to": "npc", "entry": 245004}
+
+== 86781
+12894 3 1798484537551 Oface quest.accepted {"from": "npc", "entry": 242143}
+26817 4 1798485183132 Oface quest.objective {"objective": 462463, "object": 246476, "from": 0, "to": 1, "required": 1}
+26844 4 1798485183653 Oface quest.turned_in {"to": "npc", "entry": 236391}
+
+== 86634
+11528 3 1798484500423 Okeeps quest.accepted {"from": "npc", "entry": 236391}
+12705 3 1798484530496 Okeeps interact.click {"entry": 236360, "result": "credited", "kind": "spell_click", "total_from": 0, "total_to": 1}
+12712 3 1798484530746 Okeeps quest.objective {"objective": 460302, "object": 246116, "from": 0, "to": 1, "required": 6}
+13029 3 1798484542165 Okeeps interact.click {"entry": 236360, "result": "credited", "kind": "spell_click", "total_from": 1, "total_to": 2}
+13040 3 1798484542425 Okeeps quest.objective {"objective": 460302, "object": 246116, "from": 1, "to": 2, "required": 6}
+13374 3 1798484554569 Okeeps interact.click {"entry": 236360, "result": "credited", "kind": "spell_click", "total_from": 2, "total_to": 3}
+13388 3 1798484554819 Okeeps quest.objective {"objective": 460302, "object": 246116, "from": 2, "to": 3, "required": 6}
+13648 3 1798484564929 Okeeps interact.click {"entry": 236360, "result": "credited", "kind": "spell_click", "total_from": 3, "total_to": 4}
+13660 3 1798484565181 Okeeps quest.objective {"objective": 460302, "object": 246116, "from": 3, "to": 4, "required": 6}
+15282 3 1798484604922 Okeeps interact.click {"entry": 236360, "result": "credited", "kind": "spell_click", "total_from": 4, "total_to": 5}
+15286 3 1798484605180 Okeeps quest.objective {"objective": 460302, "object": 246116, "from": 4, "to": 5, "required": 6}
+15506 3 1798484612754 Okeeps interact.click {"entry": 236360, "result": "credited", "kind": "spell_click", "total_from": 5, "total_to": 6}
+15512 3 1798484613006 Okeeps quest.objective {"objective": 460302, "object": 246116, "from": 5, "to": 6, "required": 6}
+16024 3 1798484625901 Okeeps quest.turned_in {"to": "npc", "entry": 236391}
+26857 4 1798485183903 Oface quest.accepted {"from": "npc", "entry": 236391}
+27984 4 1798485216712 Oface interact.click {"entry": 236360, "result": "credited", "kind": "spell_click", "total_from": 0, "total_to": 1}
+27991 4 1798485216965 Oface quest.objective {"objective": 460302, "object": 246116, "from": 0, "to": 1, "required": 6}
+28819 4 1798485241953 Oface interact.click {"entry": 236360, "result": "credited", "kind": "spell_click", "total_from": 1, "total_to": 2}
+28824 4 1798485242204 Oface quest.objective {"objective": 460302, "object": 246116, "from": 1, "to": 2, "required": 6}
+29788 4 1798485274508 Oface interact.click {"entry": 236360, "result": "credited", "kind": "spell_click", "total_from": 2, "total_to": 3}
+29793 4 1798485274758 Oface quest.objective {"objective": 460302, "object": 246116, "from": 2, "to": 3, "required": 6}
+30168 4 1798485292010 Oface interact.click {"entry": 236360, "result": "credited", "kind": "spell_click", "total_from": 3, "total_to": 4}
+30172 4 1798485292270 Oface quest.objective {"objective": 460302, "object": 246116, "from": 3, "to": 4, "required": 6}
+30701 4 1798485318414 Oface interact.click {"entry": 236360, "result": "credited", "kind": "spell_click", "total_from": 4, "total_to": 5}
+30711 4 1798485318665 Oface quest.objective {"objective": 460302, "object": 246116, "from": 4, "to": 5, "required": 6}
+31221 4 1798485335348 Oface interact.click {"entry": 236360, "result": "credited", "kind": "spell_click", "total_from": 5, "total_to": 6}
+31227 4 1798485335600 Oface quest.objective {"objective": 460302, "object": 246116, "from": 5, "to": 6, "required": 6}
+31409 4 1798485345487 Oface quest.turned_in {"to": "npc", "entry": 236391}
+
+== 86635
+12724 3 1798484531237 Odeath quest.accepted {"from": "npc", "entry": 237240}
+13339 3 1798484554015 Odeath quest.objective {"objective": 465112, "object": 252347, "from": 0, "to": 1, "required": 1}
+13356 3 1798484554266 Odeath interact.use {"entry": 242099, "result": "credited", "kind": "gossip_select", "menu": 10242099, "gossip_option_id": 136049, "total_from": 1, "total_to": 2}
+13364 3 1798484554517 Odeath quest.objective {"objective": 465113, "object": 252348, "from": 0, "to": 1, "required": 1}
+13372 3 1798484554520 Odeath quest.turned_in {"to": "npc", "entry": 236730}
+18811 3 1798484777798 Okeeps quest.accepted {"from": "npc", "entry": 237240}
+19097 3 1798484800580 Okeeps quest.objective {"objective": 465112, "object": 252347, "from": 0, "to": 1, "required": 1}
+19113 3 1798484800833 Okeeps interact.use {"entry": 242099, "result": "credited", "kind": "gossip_select", "menu": 10242099, "gossip_option_id": 136049, "total_from": 1, "total_to": 2}
+19122 3 1798484801085 Okeeps quest.objective {"objective": 465113, "object": 252348, "from": 0, "to": 1, "required": 1}
+19130 3 1798484801088 Okeeps quest.turned_in {"to": "npc", "entry": 236730}
+34364 5 1798485527091 Oface quest.accepted {"from": "npc", "entry": 237240}
+34479 5 1798485549871 Oface quest.objective {"objective": 465112, "object": 252347, "from": 0, "to": 1, "required": 1}
+34489 5 1798485550123 Oface interact.use {"entry": 242099, "result": "credited", "kind": "gossip_select", "menu": 10242099, "gossip_option_id": 136049, "total_from": 1, "total_to": 2}
+34492 5 1798485550373 Oface quest.objective {"objective": 465113, "object": 252348, "from": 0, "to": 1, "required": 1}
+34500 5 1798485550375 Oface quest.turned_in {"to": "npc", "entry": 236730}
+
+== 91822
+11516 3 1798484500352 Oregent quest.accepted {"from": "npc", "entry": 242381}
+12718 3 1798484530977 Oregent quest.given_up {"reason": "no step of the current route names it, so the slot is dead weight (the log held 1 of 35 slots); swept on the bot's own clock (0 credited objective(s), 1 such quests: Bot.Questing.AbandonUnwantedQuests)"}
+28893 4 1798485245612 Oharbor interact.use {"entry": 250181, "result": "credited", "kind": "gossip_select", "menu": 40333, "gossip_option_id": 135475, "total_from": 0, "total_to": 1}
+28903 4 1798485245866 Oharbor quest.objective {"objective": 464332, "object": 250179, "from": 0, "to": 1, "required": 1}
+34186 5 1798485481412 Oenvoy quest.accepted {"from": "npc", "entry": 242381}
+34667 5 1798485564989 Oenvoy interact.use {"entry": 250181, "result": "credited", "kind": "gossip_select", "menu": 40333, "gossip_option_id": 135475, "total_from": 0, "total_to": 1}
+34678 5 1798485565241 Oenvoy quest.objective {"objective": 464332, "object": 250179, "from": 0, "to": 1, "required": 1}
+35773 5 1798485658713 Oenvoy quest.turned_in {"to": "npc", "entry": 248750}
+
+== 86824
+11600 3 1798484500925 Obanner quest.accepted {"from": "npc", "entry": 237224}
+14712 3 1798484588591 Obanner quest.objective {"objective": 470223, "object": 241635, "from": 0, "to": 1, "required": 2}
+14713 3 1798484588591 Obanner quest.objective {"objective": 460189, "object": 241635, "from": 0, "to": 1, "required": 6}
+14714 3 1798484588591 Obanner quest.objective {"objective": 463483, "object": 241635, "from": 0, "to": 1, "required": 4}
+15071 3 1798484598524 Obanner quest.objective {"objective": 470223, "object": 241635, "from": 1, "to": 2, "required": 2}
+15072 3 1798484598524 Obanner quest.objective {"objective": 460189, "object": 241635, "from": 1, "to": 2, "required": 6}
+15073 3 1798484598524 Obanner quest.objective {"objective": 463483, "object": 241635, "from": 1, "to": 2, "required": 4}
+17614 3 1798484693212 Obanner quest.problem {"reason": "objective_no_credit"}
+31491 4 1798485350977 Obanner quest.problem {"reason": "objective_no_credit"}
+32975 4 1798485441157 Obanner quest.problem {"reason": "objective_no_credit"}
+39087 5 1798485798815 Obanner quest.problem {"reason": "objective_no_credit"}
+
+== 86825
+11623 3 1798484501176 Obanner quest.accepted {"from": "npc", "entry": 237224}
+28335 4 1798485226073 Obanner quest.objective {"objective": 462579, "object": 245718, "from": 0, "to": 1, "required": 1}
+28347 4 1798485226324 Obanner quest.objective {"objective": 462902, "object": 246704, "from": 0, "to": 1, "required": 1}
+
+== 86826
+11619 3 1798484501156 Onagosh quest.accepted {"from": "npc", "entry": 237268}
+14811 3 1798484592202 Onagosh quest.objective {"objective": 462581, "object": 245719, "from": 0, "to": 1, "required": 1}
+14833 3 1798484592452 Onagosh quest.objective {"objective": 462906, "object": 246699, "from": 0, "to": 1, "required": 1}
+
+== 91726
+11585 3 1798484500754 Oforce quest.accepted {"from": "npc", "entry": 237268}
+11629 3 1798484501257 Oforce interact.gossip {"entry": 237268, "result": "credited", "menu": 39910, "gossip_option_id": 134709, "total_from": 0, "total_to": 1}
+11659 3 1798484501508 Oforce quest.objective {"objective": 463312, "object": 248269, "from": 0, "to": 1, "required": 1}
+12265 3 1798484515148 Oforce interact.use {"entry": 237508, "result": "credited", "kind": "gossip_select", "menu": 38837, "gossip_option_id": 136312, "total_from": 1, "total_to": 2}
+12267 3 1798484515408 Oforce quest.objective {"objective": 464342, "object": 250238, "from": 0, "to": 1, "required": 1}
+12273 3 1798484515409 Oforce quest.turned_in {"to": "npc", "entry": 237268}
+
+== 86832
+12282 3 1798484515661 Oforce quest.accepted {"from": "npc", "entry": 235503}
+14123 3 1798484575943 Oforce quest.mechanic_skip {"objective": 463589, "from": 0, "to": 1, "required": 1, "kind": "credit"}
+14124 3 1798484575943 Oforce quest.problem {"reason": "mechanic_skip"}
+14137 3 1798484576193 Oforce quest.objective {"objective": 463589, "object": 253041, "from": 0, "to": 1, "required": 1}
+15684 3 1798484617043 Oforce quest.turned_in {"to": "npc", "entry": 237511}
+26270 4 1798485162104 Oportal quest.accepted {"from": "npc", "entry": 235503}
+28133 4 1798485222529 Oportal quest.mechanic_skip {"objective": 463589, "from": 0, "to": 1, "required": 1, "kind": "credit"}
+28134 4 1798485222530 Oportal quest.problem {"reason": "mechanic_skip"}
+28150 4 1798485222788 Oportal quest.objective {"objective": 463589, "object": 253041, "from": 0, "to": 1, "required": 1}
+29454 4 1798485264411 Oportal quest.turned_in {"to": "npc", "entry": 237511}

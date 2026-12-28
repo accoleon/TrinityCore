@@ -1842,17 +1842,21 @@ bool BotQuestMgr::UseItemAtSpellTargetCreature(Player* bot, State& state, uint32
     if (SpellReagentsMissing(bot, item, spellInfo))
         return false;           // the spell's reagents are still being collected
 
-    // The creature entries the spell's own target selection accepts (its conditions), less those whose own MONSTER
-    // objective of the quest is already full: the use credits the creature it lands on.
+    // The creature entries the spell's own target selection accepts (its conditions), less those whose every
+    // MONSTER objective of the quest is already full: the use credits the creature it lands on.
     std::vector<uint32> entries = SpellConditionCreatureEntries(spellInfo);
     if (Quest const* quest = interactionObjective ? sObjectMgr->GetQuestTemplate(questId) : nullptr)
         std::erase_if(entries, [&](uint32 entry)
         {
-            return std::ranges::any_of(quest->GetObjectives(), [&](QuestObjective const& objective)
-            {
-                return objective.Type == QUEST_OBJECTIVE_MONSTER && uint32(objective.ObjectID) == entry
-                    && IsGuideQuestObjectiveDone(bot, questId, objective);
-            });
+            bool named = false;
+            for (QuestObjective const& objective : quest->GetObjectives())
+                if (objective.Type == QUEST_OBJECTIVE_MONSTER && uint32(objective.ObjectID) == entry)
+                {
+                    if (!IsGuideQuestObjectiveDone(bot, questId, objective))
+                        return false;
+                    named = true;
+                }
+            return named;
         });
     // No condition names a creature, but the spell summons the open objective's own creature
     // and that summon's SmartAI acts on creatures in range (57991 Westfall Stew -> 79450 summons 42617,
