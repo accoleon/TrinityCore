@@ -1000,7 +1000,6 @@ bool BotQuestMgr::CreditGossipHelloProxyObjective(Player* bot, State& state, Bot
     if (rowCredits)
         entries.push_back(step.NpcId);
     auto const& index = itemObjective ? GetSaiItemIndex() : GetSaiCreditIndex();
-    // A label is no creature entry: its row's own NPC is the only one asked.
     if (auto const sources = index.find(creditEntry); !labelObjective && sources != index.end())
         for (SaiCreditSource const& source : sources->second)
             if (source.first == SMART_SCRIPT_TYPE_CREATURE && source.second > 0 && uint32(source.second) != step.NpcId
@@ -1010,6 +1009,17 @@ bool BotQuestMgr::CreditGossipHelloProxyObjective(Player* bot, State& state, Bot
                 if (anyName || (sourceTemplate && rowTemplate && sourceTemplate->Name == rowTemplate->Name))
                     entries.push_back(uint32(source.second));
             }
+    // A label counts any of its creatures and no index names them: the row is done at whichever stands nearest to the bot,
+    // its own NPC or not.
+    bool const anyOfLabel = labelObjective && rowCredits;
+    if (anyOfLabel)
+    {
+        std::vector<Creature*> nearby;
+        bot->GetCreatureListWithOptionsInGrid(nearby, BOT_CREATURE_SEARCH_RANGE, FindCreatureOptions());
+        for (Creature const* creature : nearby)
+            if (creature->IsGossip() && std::ranges::find(entries, creature->GetEntry()) == entries.end() && gives(creature->GetEntry()))
+                entries.push_back(creature->GetEntry());
+    }
     if (entries.empty())
         return false;
 
@@ -1044,8 +1054,9 @@ bool BotQuestMgr::CreditGossipHelloProxyObjective(Player* bot, State& state, Bot
                 if (!creature->IsAlive() || !creature->IsGossip() || bot->IsValidAttackTarget(creature) || !bot->InSamePhase(creature)
                     || creature->IsInCombat())
                     continue;
-                float const dist = std::hypot(creature->GetPositionX() - px, creature->GetPositionY() - py);
-                if (hasPoint && dist > radius)
+                float const dist = anyOfLabel ? bot->GetExactDist(creature)
+                    : std::hypot(creature->GetPositionX() - px, creature->GetPositionY() - py);
+                if (anyOfLabel ? !WalkableObjective(bot, state, creature) : (hasPoint && dist > radius))
                     continue;
                 // A creature whose crediting hello row is condition-gated off for the bot gives no credit.
                 if (firstOfPair ? !GossipHelloCastsOnBot(creature, bot) : !gives(entry, bot, creature))
@@ -1119,6 +1130,9 @@ bool BotQuestMgr::CreditGossipHelloProxyObjective(Player* bot, State& state, Bot
         .Int("total_from", before).Int("total_to", after).Emit();
     if (!firstOfPair)
         state.LastObjectiveCreditMs = getMSTime();
+    // A label's credit is the hello itself: nothing follows it that the next talk has to wait for.
+    if (anyOfLabel && after != before)
+        state.BoundTalkDirectMs = state.LastObjectiveCreditMs;
     return true;
 }
 

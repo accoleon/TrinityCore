@@ -8,7 +8,9 @@
 -- Opals and Runes (79176): Bevrusi trades the quest's opal (218085) for the Speakeasy Passrune.
 -- Assemble the Defenses (67033) and Ceremonial Drums (42622): loot under the chests' personal loot ids; the small drum's spawns.
 -- Quests that lead to a zone's first quest are breadcrumbs, not its prerequisite; 27958 is offered while 27957 is open.
--- Breach (79105): the ten citizens at the guide's points; speaking to one casts the credit spell of label 3454 and he leaves.
+-- Breach (79105): the citizens; speaking to one casts the credit spell of label 3454 and the citizen leaves. Ten stand at the guide's points.
+-- The twenty of 99577020-99577039 stand where the same person stands in the Broken Isles' Dalaran (map 1220), an estimate: the recap's city
+-- is that one turned by 145 degrees and 1298.5 yd higher, which puts eight of the ten within 15 yd of the guide's points.
 -- What's Yours Is Mine (30945): its giver Steelbender Doshu, at the guide's point.
 -- To Wake a Giant (78759): using the giant applies the salve and wakes him; both credits need a creature template.
 -- Items that start a quest dropped only for a player already on a quest that asks for them, so the quest could not be taken.
@@ -46,7 +48,7 @@ INSERT INTO `areatrigger_template` (`Id`, `IsCustom`) VALUES
 (99463004, 1),
 (99463005, 1);
 
-DELETE FROM `conditions` WHERE (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`) IN ((15, 11281, 0), (22, 1, 39730), (22, 1, 39736), (22, 1, 39737), (22, 1, 39738), (22, 1, 217509), (22, 1, 222424), (22, 1, 222425), (22, 1, 222426), (22, 1, 222433), (22, 1, 222445), (22, 1, 222446), (22, 1, 222447), (22, 1, 222449), (22, 1, 222473), (22, 1, 222474), (22, 1, 236583));
+DELETE FROM `conditions` WHERE (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`) IN ((15, 11281, 0), (22, 1, 39730), (22, 1, 39736), (22, 1, 39737), (22, 1, 39738), (22, 1, 217509), (22, 1, 222424), (22, 1, 222425), (22, 1, 222426), (22, 1, 222433), (22, 1, 222445), (22, 1, 222446), (22, 1, 222447), (22, 1, 222449), (22, 1, 222473), (22, 1, 222474), (22, 1, 222427), (22, 1, 222428), (22, 1, 222429), (22, 1, 222430), (22, 1, 222431), (22, 1, 222432), (22, 1, 222434), (22, 1, 222435), (22, 1, 222437), (22, 1, 222438), (22, 1, 222439), (22, 1, 222440), (22, 1, 222441), (22, 1, 222443), (22, 1, 222450), (22, 1, 222453), (22, 1, 222458), (22, 1, 222475), (22, 1, 222830), (22, 1, 223006), (22, 1, 236583));
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `ConditionStringValue1`, `Comment`) VALUES
 (15, 11281, 0, 0, 0, 9, 0, 25298, 0, 0, '', 'Twilight Servitor - the draught is offered on quest 25298'),
 (22, 1, 39730, 0, 0, 9, 0, 25303, 0, 0, '', 'Crucible - activated on quest 25303'),
@@ -64,9 +66,29 @@ INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry
 (22, 1, 222449, 0, 0, 9, 0, 79105, 0, 0, '', 'Kizi Copperclip - spoken to on quest 79105'),
 (22, 1, 222473, 0, 0, 9, 0, 79105, 0, 0, '', 'Fialla Sweetberry - spoken to on quest 79105'),
 (22, 1, 222474, 0, 0, 9, 0, 79105, 0, 0, '', 'Glaciela Rimebang - spoken to on quest 79105'),
+(22, 1, 222427, 0, 0, 9, 0, 79105, 0, 0, '', 'Olisarra the Kind - spoken to on quest 79105'),
+(22, 1, 222428, 0, 0, 9, 0, 79105, 0, 0, '', 'Tanithria - spoken to on quest 79105'),
+(22, 1, 222429, 0, 0, 9, 0, 79105, 0, 0, '', 'Namha Moonwater - spoken to on quest 79105'),
+(22, 1, 222430, 0, 0, 9, 0, 79105, 0, 0, '', 'Kondal Huntsworn - spoken to on quest 79105'),
+(22, 1, 222431, 0, 0, 9, 0, 79105, 0, 0, '', 'Thanid Glowergold - spoken to on quest 79105'),
+(22, 1, 222432, 0, 0, 9, 0, 79105, 0, 0, '', 'Tassia Whisperglen - spoken to on quest 79105'),
+(22, 1, 222434, 0, 0, 9, 0, 79105, 0, 0, '', 'Glutonia - spoken to on quest 79105'),
+(22, 1, 222435, 0, 0, 9, 0, 79105, 0, 0, '', 'Teller Rames - spoken to on quest 79105'),
+(22, 1, 222437, 0, 0, 9, 0, 79105, 0, 0, '', 'Dariness the Learned - spoken to on quest 79105'),
+(22, 1, 222438, 0, 0, 9, 0, 79105, 0, 0, '', 'Imindril Spearsong - spoken to on quest 79105'),
+(22, 1, 222439, 0, 0, 9, 0, 79105, 0, 0, '', 'Whirt the All-Knowing - spoken to on quest 79105'),
+(22, 1, 222440, 0, 0, 9, 0, 79105, 0, 0, '', 'Li-An Skymirror - spoken to on quest 79105'),
+(22, 1, 222441, 0, 0, 9, 0, 79105, 0, 0, '', 'Hobart Grapplehammer - spoken to on quest 79105'),
+(22, 1, 222443, 0, 0, 9, 0, 79105, 0, 0, '', 'Timothy Jones - spoken to on quest 79105'),
+(22, 1, 222450, 0, 0, 9, 0, 79105, 0, 0, '', 'Mei Francis - spoken to on quest 79105'),
+(22, 1, 222453, 0, 0, 9, 0, 79105, 0, 0, '', 'Koraud - spoken to on quest 79105'),
+(22, 1, 222458, 0, 0, 9, 0, 79105, 0, 0, '', 'Aerith Primrose - spoken to on quest 79105'),
+(22, 1, 222475, 0, 0, 9, 0, 79105, 0, 0, '', 'Afsaneh Asrar - spoken to on quest 79105'),
+(22, 1, 222830, 0, 0, 9, 0, 79105, 0, 0, '', 'Bonegrim - spoken to on quest 79105'),
+(22, 1, 223006, 0, 0, 9, 0, 79105, 0, 0, '', 'Deucus Valdera - spoken to on quest 79105'),
 (22, 1, 236583, 0, 0, 9, 0, 86737, 0, 0, '', 'Grand Magister Rommath - spoken to on quest 86737');
 
-DELETE FROM `creature` WHERE `guid` IN (99543320, 99543321, 99543322, 99543323, 99543324, 99543325, 99543326, 99543327, 99543328, 99543329, 99543330);
+DELETE FROM `creature` WHERE `guid` IN (99543320, 99543321, 99543322, 99543323, 99543324, 99543325, 99543326, 99543327, 99543328, 99543329, 99543330, 99577020, 99577021, 99577022, 99577023, 99577024, 99577025, 99577026, 99577027, 99577028, 99577029, 99577030, 99577031, 99577032, 99577033, 99577034, 99577035, 99577036, 99577037, 99577038, 99577039);
 INSERT INTO `creature` (`guid`, `id`, `map`, `position_x`, `position_y`, `position_z`, `spawntimesecs`) VALUES
 (99543320, 222425, 2731, 2317.78, -1528.12, 2029.4, 60),
 (99543321, 222424, 2731, 2302.66, -1519.38, 2029, 60),
@@ -78,6 +100,26 @@ INSERT INTO `creature` (`guid`, `id`, `map`, `position_x`, `position_y`, `positi
 (99543327, 222473, 2731, 2246.74, -1459.27, 2036.3, 60),
 (99543328, 222433, 2731, 2225.32, -1461.88, 2037.3, 60),
 (99543329, 222449, 2731, 2220.04, -1479.16, 2036.6, 60),
+(99577020, 222427, 2731, 2345.1, -1563.1, 2026.7, 60),
+(99577021, 222428, 2731, 2337.2, -1579.3, 2026.5, 60),
+(99577022, 222429, 2731, 2313.9, -1595.7, 2027.2, 60),
+(99577023, 222430, 2731, 2302.6, -1593.9, 2027.2, 60),
+(99577024, 222431, 2731, 2314.4, -1603.2, 2027.2, 60),
+(99577025, 222432, 2731, 2232.3, -1408.7, 2038.7, 60),
+(99577026, 222434, 2731, 2184.1, -1534.3, 2036.6, 60),
+(99577027, 222435, 2731, 2163.1, -1530.1, 2037.2, 60),
+(99577028, 222437, 2731, 2263.9, -1577.1, 2028.5, 60),
+(99577029, 222438, 2731, 2246.4, -1528.0, 2029.6, 60),
+(99577030, 222439, 2731, 2285.5, -1569.4, 2027.6, 60),
+(99577031, 222440, 2731, 2243.1, -1549.5, 2028.1, 60),
+(99577032, 222441, 2731, 2276.3, -1589.7, 2028.2, 60),
+(99577033, 222443, 2731, 2315.5, -1543.4, 2029.2, 60),
+(99577034, 222450, 2731, 2259.9, -1404.8, 2038.1, 60),
+(99577035, 222453, 2731, 2310.4, -1371.5, 2036.6, 60),
+(99577036, 222458, 2731, 2313.0, -1370.9, 2036.4, 60),
+(99577037, 222475, 2731, 2302.9, -1466.2, 2044.5, 60),
+(99577038, 222830, 2731, 2290.4, -1481.0, 2033.6, 60),
+(99577039, 223006, 2731, 2301.0, -1541.3, 2029.3, 60),
 (99543330, 61496, 870, 4335.99, 874.3, 108.6, 120);
 
 DELETE FROM `creature_loot_template` WHERE `Entry` IN (40905, 46590, 46920, 47014);
@@ -342,6 +384,7 @@ UPDATE `creature_template` SET `faction`=7, `BaseAttackTime`=2000 WHERE `entry`=
 UPDATE `creature_template` SET `faction`=35, `npcflag`=130 WHERE `entry`=217072;
 UPDATE `creature_template` SET `npcflag`=1, `unit_flags3`=0, `AIName`='SmartAI' WHERE `entry`=217509;
 UPDATE `creature_template` SET `faction`=35, `npcflag`=1, `AIName`='SmartAI' WHERE `entry` IN (222424, 222425, 222426, 222433, 222445, 222446, 222447, 222449, 222473, 222474, 236583);
+UPDATE `creature_template` SET `npcflag`=1, `AIName`='SmartAI' WHERE `entry` IN (222427, 222428, 222429, 222430, 222431, 222432, 222434, 222435, 222437, 222438, 222439, 222440, 222441, 222443, 222450, 222453, 222458, 222475, 222830, 223006);
 
 DELETE FROM `creature_template_gossip` WHERE `CreatureID`=39644;
 INSERT INTO `creature_template_gossip` (`CreatureID`, `MenuID`, `VerifiedBuild`) VALUES
@@ -385,7 +428,7 @@ UPDATE `quest_template_addon` SET `PrevQuestID`=0 WHERE `ID` IN (25478, 26682, 2
 UPDATE `quest_template_addon` SET `NextQuestID`=0, `BreadcrumbForQuestId`=26278 WHERE `ID` IN (26417, 28688);
 UPDATE `quest_template_addon` SET `BreadcrumbForQuestId`=26682 WHERE `ID`=26701;
 
-DELETE FROM `smart_scripts` WHERE (`entryorguid`, `source_type`) IN ((39644, 0), (39730, 0), (39736, 0), (39737, 0), (39738, 0), (217509, 0), (222424, 0), (222425, 0), (222426, 0), (222433, 0), (222445, 0), (222446, 0), (222447, 0), (222449, 0), (222473, 0), (222474, 0), (236583, 0), (99463001, 12), (99463002, 12), (99463003, 12), (99463004, 12), (99463005, 12));
+DELETE FROM `smart_scripts` WHERE (`entryorguid`, `source_type`) IN ((39644, 0), (39730, 0), (39736, 0), (39737, 0), (39738, 0), (217509, 0), (222424, 0), (222425, 0), (222426, 0), (222433, 0), (222445, 0), (222446, 0), (222447, 0), (222449, 0), (222473, 0), (222474, 0), (222427, 0), (222428, 0), (222429, 0), (222430, 0), (222431, 0), (222432, 0), (222434, 0), (222435, 0), (222437, 0), (222438, 0), (222439, 0), (222440, 0), (222441, 0), (222443, 0), (222450, 0), (222453, 0), (222458, 0), (222475, 0), (222830, 0), (223006, 0), (236583, 0), (99463001, 12), (99463002, 12), (99463003, 12), (99463004, 12), (99463005, 12));
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_param1`, `action_type`, `action_param1`, `action_param2`, `target_type`, `comment`) VALUES
 (39644, 0, 0, 1, 62, 11281, 72, 0, 0, 7, 'Twilight Servitor - On Gossip Option 0 Selected - Close Gossip'),
 (39644, 0, 1, 2, 61, 0, 33, 39719, 0, 7, 'Twilight Servitor - On Link - Quest Credit \'Free Your Mind, the Rest Follows\''),
@@ -431,6 +474,66 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (222474, 0, 0, 1, 64, 0, 72, 0, 0, 7, 'Glaciela Rimebang - On Gossip Hello - Close Gossip'),
 (222474, 0, 1, 2, 61, 0, 134, 447052, 2, 7, 'Glaciela Rimebang - On Link - Invoker Casts The \'Citizens saved\' Credit'),
 (222474, 0, 2, 0, 61, 0, 41, 1, 20, 1, 'Glaciela Rimebang - On Link - Despawn, Respawn In 20 s'),
+(222427, 0, 0, 1, 64, 0, 72, 0, 0, 7, 'Olisarra the Kind - On Gossip Hello - Close Gossip'),
+(222427, 0, 1, 2, 61, 0, 134, 447052, 2, 7, 'Olisarra the Kind - On Link - Invoker Casts The \'Citizens saved\' Credit'),
+(222427, 0, 2, 0, 61, 0, 41, 1, 20, 1, 'Olisarra the Kind - On Link - Despawn, Respawn In 20 s'),
+(222428, 0, 0, 1, 64, 0, 72, 0, 0, 7, 'Tanithria - On Gossip Hello - Close Gossip'),
+(222428, 0, 1, 2, 61, 0, 134, 447052, 2, 7, 'Tanithria - On Link - Invoker Casts The \'Citizens saved\' Credit'),
+(222428, 0, 2, 0, 61, 0, 41, 1, 20, 1, 'Tanithria - On Link - Despawn, Respawn In 20 s'),
+(222429, 0, 0, 1, 64, 0, 72, 0, 0, 7, 'Namha Moonwater - On Gossip Hello - Close Gossip'),
+(222429, 0, 1, 2, 61, 0, 134, 447052, 2, 7, 'Namha Moonwater - On Link - Invoker Casts The \'Citizens saved\' Credit'),
+(222429, 0, 2, 0, 61, 0, 41, 1, 20, 1, 'Namha Moonwater - On Link - Despawn, Respawn In 20 s'),
+(222430, 0, 0, 1, 64, 0, 72, 0, 0, 7, 'Kondal Huntsworn - On Gossip Hello - Close Gossip'),
+(222430, 0, 1, 2, 61, 0, 134, 447052, 2, 7, 'Kondal Huntsworn - On Link - Invoker Casts The \'Citizens saved\' Credit'),
+(222430, 0, 2, 0, 61, 0, 41, 1, 20, 1, 'Kondal Huntsworn - On Link - Despawn, Respawn In 20 s'),
+(222431, 0, 0, 1, 64, 0, 72, 0, 0, 7, 'Thanid Glowergold - On Gossip Hello - Close Gossip'),
+(222431, 0, 1, 2, 61, 0, 134, 447052, 2, 7, 'Thanid Glowergold - On Link - Invoker Casts The \'Citizens saved\' Credit'),
+(222431, 0, 2, 0, 61, 0, 41, 1, 20, 1, 'Thanid Glowergold - On Link - Despawn, Respawn In 20 s'),
+(222432, 0, 0, 1, 64, 0, 72, 0, 0, 7, 'Tassia Whisperglen - On Gossip Hello - Close Gossip'),
+(222432, 0, 1, 2, 61, 0, 134, 447052, 2, 7, 'Tassia Whisperglen - On Link - Invoker Casts The \'Citizens saved\' Credit'),
+(222432, 0, 2, 0, 61, 0, 41, 1, 20, 1, 'Tassia Whisperglen - On Link - Despawn, Respawn In 20 s'),
+(222434, 0, 0, 1, 64, 0, 72, 0, 0, 7, 'Glutonia - On Gossip Hello - Close Gossip'),
+(222434, 0, 1, 2, 61, 0, 134, 447052, 2, 7, 'Glutonia - On Link - Invoker Casts The \'Citizens saved\' Credit'),
+(222434, 0, 2, 0, 61, 0, 41, 1, 20, 1, 'Glutonia - On Link - Despawn, Respawn In 20 s'),
+(222435, 0, 0, 1, 64, 0, 72, 0, 0, 7, 'Teller Rames - On Gossip Hello - Close Gossip'),
+(222435, 0, 1, 2, 61, 0, 134, 447052, 2, 7, 'Teller Rames - On Link - Invoker Casts The \'Citizens saved\' Credit'),
+(222435, 0, 2, 0, 61, 0, 41, 1, 20, 1, 'Teller Rames - On Link - Despawn, Respawn In 20 s'),
+(222437, 0, 0, 1, 64, 0, 72, 0, 0, 7, 'Dariness the Learned - On Gossip Hello - Close Gossip'),
+(222437, 0, 1, 2, 61, 0, 134, 447052, 2, 7, 'Dariness the Learned - On Link - Invoker Casts The \'Citizens saved\' Credit'),
+(222437, 0, 2, 0, 61, 0, 41, 1, 20, 1, 'Dariness the Learned - On Link - Despawn, Respawn In 20 s'),
+(222438, 0, 0, 1, 64, 0, 72, 0, 0, 7, 'Imindril Spearsong - On Gossip Hello - Close Gossip'),
+(222438, 0, 1, 2, 61, 0, 134, 447052, 2, 7, 'Imindril Spearsong - On Link - Invoker Casts The \'Citizens saved\' Credit'),
+(222438, 0, 2, 0, 61, 0, 41, 1, 20, 1, 'Imindril Spearsong - On Link - Despawn, Respawn In 20 s'),
+(222439, 0, 0, 1, 64, 0, 72, 0, 0, 7, 'Whirt the All-Knowing - On Gossip Hello - Close Gossip'),
+(222439, 0, 1, 2, 61, 0, 134, 447052, 2, 7, 'Whirt the All-Knowing - On Link - Invoker Casts The \'Citizens saved\' Credit'),
+(222439, 0, 2, 0, 61, 0, 41, 1, 20, 1, 'Whirt the All-Knowing - On Link - Despawn, Respawn In 20 s'),
+(222440, 0, 0, 1, 64, 0, 72, 0, 0, 7, 'Li-An Skymirror - On Gossip Hello - Close Gossip'),
+(222440, 0, 1, 2, 61, 0, 134, 447052, 2, 7, 'Li-An Skymirror - On Link - Invoker Casts The \'Citizens saved\' Credit'),
+(222440, 0, 2, 0, 61, 0, 41, 1, 20, 1, 'Li-An Skymirror - On Link - Despawn, Respawn In 20 s'),
+(222441, 0, 0, 1, 64, 0, 72, 0, 0, 7, 'Hobart Grapplehammer - On Gossip Hello - Close Gossip'),
+(222441, 0, 1, 2, 61, 0, 134, 447052, 2, 7, 'Hobart Grapplehammer - On Link - Invoker Casts The \'Citizens saved\' Credit'),
+(222441, 0, 2, 0, 61, 0, 41, 1, 20, 1, 'Hobart Grapplehammer - On Link - Despawn, Respawn In 20 s'),
+(222443, 0, 0, 1, 64, 0, 72, 0, 0, 7, 'Timothy Jones - On Gossip Hello - Close Gossip'),
+(222443, 0, 1, 2, 61, 0, 134, 447052, 2, 7, 'Timothy Jones - On Link - Invoker Casts The \'Citizens saved\' Credit'),
+(222443, 0, 2, 0, 61, 0, 41, 1, 20, 1, 'Timothy Jones - On Link - Despawn, Respawn In 20 s'),
+(222450, 0, 0, 1, 64, 0, 72, 0, 0, 7, 'Mei Francis - On Gossip Hello - Close Gossip'),
+(222450, 0, 1, 2, 61, 0, 134, 447052, 2, 7, 'Mei Francis - On Link - Invoker Casts The \'Citizens saved\' Credit'),
+(222450, 0, 2, 0, 61, 0, 41, 1, 20, 1, 'Mei Francis - On Link - Despawn, Respawn In 20 s'),
+(222453, 0, 0, 1, 64, 0, 72, 0, 0, 7, 'Koraud - On Gossip Hello - Close Gossip'),
+(222453, 0, 1, 2, 61, 0, 134, 447052, 2, 7, 'Koraud - On Link - Invoker Casts The \'Citizens saved\' Credit'),
+(222453, 0, 2, 0, 61, 0, 41, 1, 20, 1, 'Koraud - On Link - Despawn, Respawn In 20 s'),
+(222458, 0, 0, 1, 64, 0, 72, 0, 0, 7, 'Aerith Primrose - On Gossip Hello - Close Gossip'),
+(222458, 0, 1, 2, 61, 0, 134, 447052, 2, 7, 'Aerith Primrose - On Link - Invoker Casts The \'Citizens saved\' Credit'),
+(222458, 0, 2, 0, 61, 0, 41, 1, 20, 1, 'Aerith Primrose - On Link - Despawn, Respawn In 20 s'),
+(222475, 0, 0, 1, 64, 0, 72, 0, 0, 7, 'Afsaneh Asrar - On Gossip Hello - Close Gossip'),
+(222475, 0, 1, 2, 61, 0, 134, 447052, 2, 7, 'Afsaneh Asrar - On Link - Invoker Casts The \'Citizens saved\' Credit'),
+(222475, 0, 2, 0, 61, 0, 41, 1, 20, 1, 'Afsaneh Asrar - On Link - Despawn, Respawn In 20 s'),
+(222830, 0, 0, 1, 64, 0, 72, 0, 0, 7, 'Bonegrim - On Gossip Hello - Close Gossip'),
+(222830, 0, 1, 2, 61, 0, 134, 447052, 2, 7, 'Bonegrim - On Link - Invoker Casts The \'Citizens saved\' Credit'),
+(222830, 0, 2, 0, 61, 0, 41, 1, 20, 1, 'Bonegrim - On Link - Despawn, Respawn In 20 s'),
+(223006, 0, 0, 1, 64, 0, 72, 0, 0, 7, 'Deucus Valdera - On Gossip Hello - Close Gossip'),
+(223006, 0, 1, 2, 61, 0, 134, 447052, 2, 7, 'Deucus Valdera - On Link - Invoker Casts The \'Citizens saved\' Credit'),
+(223006, 0, 2, 0, 61, 0, 41, 1, 20, 1, 'Deucus Valdera - On Link - Despawn, Respawn In 20 s'),
 (236583, 0, 0, 1, 64, 0, 72, 0, 0, 7, 'Grand Magister Rommath - On Gossip Hello - Close Gossip'),
 (236583, 0, 1, 0, 61, 0, 33, 236583, 0, 7, 'Grand Magister Rommath - On Link - Quest Credit \'Fair Breeze, Light Bloom\''),
 (99463001, 12, 0, 0, 46, 0, 33, 132725, 0, 7, 'A Very Precious Cargo (50002) - Find the Precious Cargo'),
