@@ -1433,7 +1433,8 @@ namespace
                 continue;
             if (bot->GetQuestObjectiveData(objective) >= objective.Amount)
                 continue;
-            if (objective.ObjectID <= 0)
+            // Sequenced behind an open objective: the talk would credit nothing yet.
+            if (objective.ObjectID <= 0 || !bot->IsQuestObjectiveCompletable(questId, objective.ID))
                 continue;
 
             npcEntry = uint32(objective.ObjectID);
@@ -5497,7 +5498,7 @@ bool BotQuestMgr::ChestSourcesShortItemObjective(Player* bot, uint32 questId, ui
 
 namespace
 {
-    /// The credit entries of the quest's open optional objectives that a spawned object's use spell gives, when the
+    /// The credit entries of the quest's open optional or hidden objectives that a spawned object's use spell gives, when the
     /// row's own open MONSTER objective is credited by the quest's own script and by no spawned object's spell.
     std::vector<uint32> ScriptCountedOptionalCredits(Player* bot, BotGuideStep const& step)
     {
@@ -5514,8 +5515,9 @@ namespace
             return optional;
         for (QuestObjective const& objective : quest->GetObjectives())
             if (objective.Type == QUEST_OBJECTIVE_MONSTER && objective.ObjectID > 0
-                && (objective.Flags & QUEST_OBJECTIVE_FLAG_OPTIONAL)
+                && (objective.Flags & (QUEST_OBJECTIVE_FLAG_OPTIONAL | QUEST_OBJECTIVE_FLAG_HIDDEN))
                 && bot->GetQuestObjectiveData(objective) < objective.Amount
+                && bot->IsQuestObjectiveCompletable(step.QuestId, objective.ID)
                 && SpawnedGameObjectSpellCredits(uint32(objective.ObjectID)))
                 optional.push_back(uint32(objective.ObjectID));
         return optional;
@@ -5553,7 +5555,7 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
     }
 
     // An objective or kill row whose open MONSTER objective the quest's own script credits, and no spawned object's
-    // spell, is filled through the quest's open optional objectives: the objects at the row's point that credit one of
+    // spell, is filled through the quest's open optional or hidden objectives: the objects at the row's point that credit one of
     // those by their spell are what the script counts.
     if (!ownSpellCreditOnly && step.ObjectiveIndex >= 1 && !step.GameObjectId
         && (step.Action == BotGuideAction::Objective || step.Action == BotGuideAction::Kill || step.Action == BotGuideAction::Mob))
