@@ -4918,6 +4918,9 @@ void Spell::SendSpellStart()
     if (!IsNeedSendToClient())
         return;
 
+    if (!m_caster->GetMap()->NeedsBroadcast())
+        return;
+
     TC_LOG_DEBUG("spells", "Sending SMSG_SPELL_START id={}", m_spellInfo->Id);
 
     uint32 castFlags = CAST_FLAG_HAS_TRAJECTORY;
@@ -5028,6 +5031,14 @@ void Spell::SendSpellGo()
     {
         Unit* castTarget = m_targets.GetUnitTarget();
         TC_LOG_INFO("spells.cast", "spells.cast GO caster={} spell={} target={}", m_caster->GetName(), m_spellInfo->Id, castTarget ? castTarget->GetName() : "none");
+    }
+
+    if (!m_caster->GetMap()->NeedsBroadcast())
+    {
+        // Also sets the miss of targets immune to every effect, and the effects a channel holds its targets with.
+        WorldPackets::Spells::SpellCastData targets;
+        UpdateSpellCastDataTargets(targets);
+        return;
     }
 
     uint32 castFlags = CAST_FLAG_UNKNOWN_9;

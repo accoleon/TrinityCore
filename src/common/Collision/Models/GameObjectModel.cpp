@@ -16,6 +16,7 @@
  */
 
 #include "GameObjectModel.h"
+#include "RayBox.h"
 #include "Log.h"
 #include "MapTree.h"
 #include "Memory.h"
@@ -181,8 +182,7 @@ bool GameObjectModel::IntersectRay(G3D::Ray const& ray, float& maxDist, bool sto
     if (PassPlayerOpenedDoors && owner->IsDoorPlayerOpens())
         return false;
 
-    float time = ray.intersectionTime(iBound);
-    if (time == G3D::finf())
+    if (!VMAP::EntersBox(ray, iBound, maxDist))
         return false;
 
     // child bounds are defined in object space:

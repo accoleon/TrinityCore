@@ -534,9 +534,13 @@ struct BotPullPlanBoard
 /// controller; a board lookup that cannot take its controller uses the process-wide copy. The process-wide
 /// copies' mutexes (`TacticMutex`, `HazardSidesLock`, `BotTimeline::_lock`, `BotRotationMgr::_interruptMutex`)
 /// are leaves taken after a controller, never held while a controller is taken.
-class TC_GAME_API BotInstanceController
+class TC_GAME_API BotInstanceController : public std::enable_shared_from_this<BotInstanceController>
 {
 public:
+    /// Whether the registry names this controller for its instance (`BotInstanceRegistry` alone sets it, under its mutex).
+    bool IsRegistered() const { return _registered.load(std::memory_order_acquire); }
+    void SetRegistered(bool registered) { _registered.store(registered, std::memory_order_release); }
+
     using Run = BotDungeonMgr::Run;
 
     BotInstanceController(uint32 instanceId, uint32 mapId);
@@ -795,6 +799,7 @@ private:
     BotResourceBoard _resourceBoard;
     BotGatherCapacity::Board _gatherCapacity;
     BotOrder::Board _orderBoard;
+    std::atomic<bool> _registered{ false };
     BotCrossOrders::State _crossState;
     // When the keystone lane (`BotKeystoneOrders`) and the boon lane (`BotBoonOrders`) last planned, getMSTime().
     uint32 _keystoneLastPlanMs = 0;

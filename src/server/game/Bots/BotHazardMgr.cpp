@@ -16,6 +16,7 @@
  */
 
 #include "BotHazardMgr.h"
+#include "BotHazardCastAreas.h"
 #include "AreaTrigger.h"
 #include "AreaTriggerDataStore.h"
 #include "AreaTriggerTemplate.h"
@@ -1610,6 +1611,40 @@ namespace
         hazard.AheadMs = BotHazard::MOVING_CREATURE_AHEAD_MS;
     }
 
+    /// The creatures of \a scan within \a range that are a hazard for \a bot; \a castAreas: only those `BotHazard::IsCastArea` names.
+    void AddCreatureHazards(Player* bot, SharedScan const& scan, float range, bool castAreas, std::vector<BotHazard::Hazard>& hazards)
+    {
+        auto near = [bot, range](WorldObject const* object) { return range <= 0.0f || bot->GetExactDist2d(object) <= range; };
+        auto nearPoint = [bot, range](float x, float y) { return range <= 0.0f || bot->GetExactDist2d(x, y) <= range; };
+
+        for (SharedCreatureHazard const& creature : scan.Creatures)
+            if ((!castAreas || (creature.TriggerSpellId && !creature.HasPoint)) && (creature.HasPoint ? nearPoint(creature.X, creature.Y) : near(creature.Source)) && !creature.Source->IsFriendlyTo(bot)
+                && creature.Exempt != bot->GetGUID() && !(creature.Carried && StaysWithCarried(bot)) && !BotHazard::PlayerSideCannotHurt(creature.Source, bot, nullptr))
+            {
+                BotHazard::Hazard hazard{ creature.Source, creature.Radius, false, 0.0f, 0.0f, creature.SpellId };
+                hazard.TriggerSpellId = creature.TriggerSpellId;
+                hazard.ReachEntry = creature.ReachEntry;
+                hazard.AuraSpellId = creature.AuraSpellId;
+                hazard.AuraTriggerSpellId = creature.AuraTriggerSpellId;
+                hazard.HasPoint = creature.HasPoint;
+                hazard.PointX = creature.X;
+                hazard.PointY = creature.Y;
+                hazard.Spot = creature.Spot;
+                hazard.FromCentre = creature.FromCentre;
+                hazard.LandsAtMs = creature.LandsAtMs;
+                hazard.StrikesAtMs = creature.StrikesAtMs;
+                hazard.StrikesByMs = std::max(creature.StrikesAtMs, creature.StrikesByMs);
+                hazard.CastEndsAtMs = creature.CastEndsAtMs;
+                hazard.HasToward = creature.HasToward;
+                hazard.TowardX = creature.TowardX;
+                hazard.TowardY = creature.TowardY;
+                hazard.Wanders = creature.Wanders;
+                if (hazard.Wanders)
+                    SetWanderPath(creature.Source, hazard);
+                hazards.push_back(hazard);
+            }
+    }
+
     /// `outsideTriggers` keeps a trigger the bot is not inside, flagged, as a shape to avoid.
     void ApplyToBot(Player* bot, SharedScan const& scan, float range, bool outsideTriggers, std::vector<BotHazard::Hazard>& hazards)
     {
@@ -1617,7 +1652,6 @@ namespace
             return;
 
         auto near = [bot, range](WorldObject const* object) { return range <= 0.0f || bot->GetExactDist2d(object) <= range; };
-        auto nearPoint = [bot, range](float x, float y) { return range <= 0.0f || bot->GetExactDist2d(x, y) <= range; };
 
         for (BotHazard::Hazard const& hazard : scan.Objects)
             if (near(hazard.Source))
@@ -1656,32 +1690,7 @@ namespace
             hazards.push_back(hazard);
         }
 
-        for (SharedCreatureHazard const& creature : scan.Creatures)
-            if ((creature.HasPoint ? nearPoint(creature.X, creature.Y) : near(creature.Source)) && !creature.Source->IsFriendlyTo(bot)
-                && creature.Exempt != bot->GetGUID() && !(creature.Carried && StaysWithCarried(bot)) && !BotHazard::PlayerSideCannotHurt(creature.Source, bot, nullptr))
-            {
-                BotHazard::Hazard hazard{ creature.Source, creature.Radius, false, 0.0f, 0.0f, creature.SpellId };
-                hazard.TriggerSpellId = creature.TriggerSpellId;
-                hazard.ReachEntry = creature.ReachEntry;
-                hazard.AuraSpellId = creature.AuraSpellId;
-                hazard.AuraTriggerSpellId = creature.AuraTriggerSpellId;
-                hazard.HasPoint = creature.HasPoint;
-                hazard.PointX = creature.X;
-                hazard.PointY = creature.Y;
-                hazard.Spot = creature.Spot;
-                hazard.FromCentre = creature.FromCentre;
-                hazard.LandsAtMs = creature.LandsAtMs;
-                hazard.StrikesAtMs = creature.StrikesAtMs;
-                hazard.StrikesByMs = std::max(creature.StrikesAtMs, creature.StrikesByMs);
-                hazard.CastEndsAtMs = creature.CastEndsAtMs;
-                hazard.HasToward = creature.HasToward;
-                hazard.TowardX = creature.TowardX;
-                hazard.TowardY = creature.TowardY;
-                hazard.Wanders = creature.Wanders;
-                if (hazard.Wanders)
-                    SetWanderPath(creature.Source, hazard);
-                hazards.push_back(hazard);
-            }
+        AddCreatureHazards(bot, scan, range, false, hazards);
 
         // A bearer that shelters keeps its place (`BotAI::UpdateHazardAvoidance`): those in its circle leave it, the tank keeps its pack where it is.
         if (Group const* const group = bot->GetGroup(); group && !group->isRaidGroup() && bot->GetMap()->IsDungeon() && !sBotLfgMgr->IsPartyTank(bot))
@@ -1779,10 +1788,12 @@ BotHazard::ScanStats BotHazard::GetScanStats()
     return { g_scansRun.load(), g_scansReused.load(), g_scansOwn.load() };
 }
 
-std::vector<BotHazard::Hazard> BotHazard::CollectShared(Player* bot, float searchRange)
+namespace
 {
-    std::vector<Hazard> hazards;
-
+/// The scan round \a bot this tick, read by \a use with the range its answers are cut to: the party's one that covers it, else a new one.
+template <class Use>
+void WithSharedScan(Player* bot, float searchRange, Use&& use)
+{
     Group const* const group = bot->GetGroup();
     Map const* const map = bot->GetMap();
     if (!group || !map)
@@ -1790,8 +1801,8 @@ std::vector<BotHazard::Hazard> BotHazard::CollectShared(Player* bot, float searc
         SharedScan scan;
         ScanWorld(bot, bot, searchRange, scan);
         g_scansRun.fetch_add(1, std::memory_order_relaxed);
-        ApplyToBot(bot, scan, 0.0f, true, hazards);
-        return hazards;
+        use(scan, 0.0f);
+        return;
     }
 
     int64 const now = GameTime::GetGameTimeMS();
@@ -1800,7 +1811,7 @@ std::vector<BotHazard::Hazard> BotHazard::CollectShared(Player* bot, float searc
     // A scan covers a member near its centre. A member too far from every scan of the tick makes one round itself, which its own
     // later questions and the members beside it read.
     ObjectGuid const groupGuid = group->GetGUID();
-    float const reach = searchRange + SHARED_SCAN_SPREAD;
+    float const reach = searchRange + BotHazard::SHARED_SCAN_SPREAD;
     bool scanned = false;
     for (ScanCacheEntry const& entry : t_scanCache)
     {
@@ -1809,11 +1820,11 @@ std::vector<BotHazard::Hazard> BotHazard::CollectShared(Player* bot, float searc
         scanned = true;
         float const dx = bot->GetPositionX() - entry.CentreX;
         float const dy = bot->GetPositionY() - entry.CentreY;
-        if (entry.Range < reach || dx * dx + dy * dy > SHARED_SCAN_SPREAD * SHARED_SCAN_SPREAD)
+        if (entry.Range < reach || dx * dx + dy * dy > BotHazard::SHARED_SCAN_SPREAD * BotHazard::SHARED_SCAN_SPREAD)
             continue;
         g_scansReused.fetch_add(1, std::memory_order_relaxed);
-        ApplyToBot(bot, entry.Scan, searchRange, true, hazards);
-        return hazards;
+        use(entry.Scan, searchRange);
+        return;
     }
 
     ScanCacheEntry fresh;
@@ -1829,7 +1840,21 @@ std::vector<BotHazard::Hazard> BotHazard::CollectShared(Player* bot, float searc
     if (scanned)
         g_scansOwn.fetch_add(1, std::memory_order_relaxed);
     t_scanCache.push_back(std::move(fresh));
-    ApplyToBot(bot, t_scanCache.back().Scan, searchRange, true, hazards);
+    use(t_scanCache.back().Scan, searchRange);
+}
+}
+
+std::vector<BotHazard::Hazard> BotHazard::CollectShared(Player* bot, float searchRange)
+{
+    std::vector<Hazard> hazards;
+    WithSharedScan(bot, searchRange, [&](SharedScan const& scan, float range) { ApplyToBot(bot, scan, range, true, hazards); });
+    return hazards;
+}
+
+std::vector<BotHazard::Hazard> BotHazard::CollectCastAreas(Player* bot, float searchRange)
+{
+    std::vector<Hazard> hazards;
+    WithSharedScan(bot, searchRange, [&](SharedScan const& scan, float range) { AddCreatureHazards(bot, scan, range, true, hazards); });
     return hazards;
 }
 

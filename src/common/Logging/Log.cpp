@@ -26,6 +26,23 @@
 #include "Strand.h"
 #include "StringConvert.h"
 #include "Util.h"
+#include <algorithm>
+#include <array>
+#include <atomic>
+
+namespace
+{
+    // Changes with the set of loggers: what a thread remembers of an older set no longer holds.
+    std::atomic<uint32> LoggerSet{ 1 };
+
+    struct KnownType
+    {
+        uint32 Set = 0;
+        uint32 Size = 0;
+        std::array<char, 40> Type{};
+        Logger const* Found = nullptr;
+    };
+}
 
 Log::Log() : AppenderId(0), lowestLogLevel(LOG_LEVEL_FATAL), m_logsTimestamp('_' + GetTimestampStr()), _ioContext(nullptr), _strand(nullptr)
 {
@@ -158,6 +175,7 @@ void Log::CreateLoggerFromConfigLine(std::string const& loggerName, std::string 
 
     Logger* logger = new Logger(name, level);
     loggers[logger->getName()].reset(logger);
+    LoggerSet.fetch_add(1, std::memory_order_acq_rel);
     //fprintf(stdout, "Log::CreateLoggerFromConfig: Created Logger %s, Level %u\n", name.c_str(), level);
 
     for (std::string_view appenderName : Trinity::Tokenize(tokens[1], ' ', false))
@@ -208,6 +226,7 @@ void Log::ReadLoggersFromConfig()
         Logger* serverLogger = new Logger("server", LOG_LEVEL_INFO);
         serverLogger->addAppender(appender);
         loggers[serverLogger->getName()].reset(serverLogger);
+        LoggerSet.fetch_add(1, std::memory_order_acq_rel);
     }
 }
 
@@ -243,19 +262,36 @@ void Log::OutCommandImpl(uint32 account, Trinity::FormatStringView messageFormat
 
 Logger const* Log::GetLoggerByType(std::string_view type) const
 {
-    auto it = loggers.find(type);
-    if (it != loggers.end())
-        return it->second.get();
+    thread_local std::array<KnownType, 256> knownTypes;
+    KnownType& known = knownTypes[(reinterpret_cast<uintptr_t>(type.data()) * UI64LIT(0x9E3779B97F4A7C15)) >> 56];
+    uint32 const set = LoggerSet.load(std::memory_order_acquire);
+    if (known.Set == set && std::string_view(known.Type.data(), known.Size) == type)
+        return known.Found;
 
-    if (type == LOGGER_ROOT)
-        return nullptr;
+    Logger const* logger = nullptr;
+    for (std::string_view name = type; ;)
+    {
+        if (auto it = loggers.find(name); it != loggers.end())
+        {
+            logger = it->second.get();
+            break;
+        }
 
-    std::string_view parentLogger = LOGGER_ROOT;
-    size_t found = type.find_last_of('.');
-    if (found != std::string::npos)
-        parentLogger = type.substr(0, found);
+        if (name == LOGGER_ROOT)
+            break;
 
-    return GetLoggerByType(parentLogger);
+        size_t const parentEnd = name.find_last_of('.');
+        name = parentEnd != std::string_view::npos ? name.substr(0, parentEnd) : std::string_view(LOGGER_ROOT);
+    }
+
+    if (type.size() <= known.Type.size())
+    {
+        known.Set = set;
+        known.Size = uint32(type.size());
+        std::ranges::copy(type, known.Type.begin());
+        known.Found = logger;
+    }
+    return logger;
 }
 
 std::string Log::GetTimestampStr()
@@ -325,6 +361,7 @@ void Log::Close()
 {
     loggers.clear();
     appenders.clear();
+    LoggerSet.fetch_add(1, std::memory_order_acq_rel);
 }
 
 bool Log::ShouldLog(std::string_view type, LogLevel level) const noexcept

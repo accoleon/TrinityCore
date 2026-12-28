@@ -1017,6 +1017,9 @@ float TerrainInfo::GetGridHeight(PhaseShift const& phaseShift, uint32 mapId, flo
     return VMAP_INVALID_HEIGHT_VALUE;
 }
 
+/// How far past the ground a model floor is still looked for, for rounding.
+static constexpr float MODEL_FLOOR_MARGIN_YD = 0.1f;
+
 float TerrainInfo::GetStaticHeight(PhaseShift const& phaseShift, uint32 mapId, float x, float y, float z, bool checkVMap /*= true*/, float maxSearchDist /*= DEFAULT_HEIGHT_SEARCH*/)
 {
     // find raw .map surface under Z coordinates
@@ -1032,6 +1035,10 @@ float TerrainInfo::GetStaticHeight(PhaseShift const& phaseShift, uint32 mapId, f
         VMAP::VMapManager* vmgr = VMAP::VMapFactory::createOrGetVMapManager();
         if (vmgr->isHeightCalcEnabled())
         {
+            // A model floor further under the point than the ground is from it loses to the ground below.
+            if (mapHeight > INVALID_HEIGHT)
+                maxSearchDist = std::min(maxSearchDist, std::fabs(z - mapHeight) + MODEL_FLOOR_MARGIN_YD);
+
             thread_local TerrainQueryMemo::Memo<float, 4> heights;
             bool kept = false;
             vmapHeight = heights.Get(terrainMapId, 0, { x, y, z, maxSearchDist }, kept, [&] { return vmgr->getHeight(terrainMapId, x, y, z, maxSearchDist); });

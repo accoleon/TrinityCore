@@ -811,16 +811,17 @@ bool BotAI::IsAssistTargetInReach(Unit* target, bool leashed, bool setAside)
 
     // A tank or melee member never takes a unit deep in an engaged encounter's no-go disk (the well's pit) that it
     // cannot hit from outside the disk.
-    if (ResolveCombatPosture(me) == CombatPosture::Melee && BotEncounter::MeleeUnreachableInNoGo(me, target))
+    bool const melee = ResolveCombatPosture(me) == CombatPosture::Melee;
+    if (melee && BotEncounter::MeleeUnreachableInNoGo(me, target))
         return false;
 
     // Nor a unit on a ledge over (or a floor under) the boss's that no walkable way joins to the boss's floor: the chase
     // to it climbs a slope the navmesh does not walk, and the way back to the boss detours round the ledge.
-    if (ResolveCombatPosture(me) == CombatPosture::Melee && EncounterUnitOffBossFloor(target))
+    if (melee && EncounterUnitOffBossFloor(target))
         return false;
 
     // Nor does a melee member leave a floor whose boss hurts everybody outside it: a creature of the pack fought beside that boss comes in.
-    if (ResolveCombatPosture(me) == CombatPosture::Melee && BotBossFloorOrders::OutOfFloor(me, target))
+    if (melee && BotBossFloorOrders::OutOfFloor(me, target))
         return false;
 
     // Nor one its walk to would part it from its party.

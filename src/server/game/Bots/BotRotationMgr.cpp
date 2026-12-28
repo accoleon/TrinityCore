@@ -5530,9 +5530,10 @@ bool BotRotationMgr::RunsOutOfMeleeRotation(Player* bot) const
 {
     // The spec row's own directive first (a tank spec file's `out_of_melee_rotation 1`: a tank out of melee reach of a
     // Shadowy Attendant shooting its healer runs a rotation step even where the policy row says 0), from the strategy whose rotation the bot plays; else the policy row.
-    BotStrategy const* owner = nullptr;
-    uint32 const spec = GetRotationSpec(bot);
-    if (spec && ResolveRotationProgram(bot, spec, &owner) && owner)
+    BotRotationState::ResolvedRotation const& resolved = ResolveRotationCached(bot, StateFor(bot));
+    uint32 const spec = resolved.Spec;
+    BotStrategy const* const owner = resolved.Program ? resolved.Owner : nullptr;
+    if (spec && owner)
     {
         auto const bySpec = owner->OutOfMeleeRotationBySpec.find(spec);
         if (bySpec != owner->OutOfMeleeRotationBySpec.end())
@@ -5544,9 +5545,10 @@ bool BotRotationMgr::RunsOutOfMeleeRotation(Player* bot) const
 
 Optional<bool> BotRotationMgr::StrategyRangedPosture(Player* bot) const
 {
-    BotStrategy const* owner = nullptr;
-    uint32 const spec = GetRotationSpec(bot);
-    if (!ResolveRotationProgram(bot, spec, &owner) || !owner)
+    BotRotationState::ResolvedRotation const& resolved = ResolveRotationCached(bot, StateFor(bot));
+    uint32 const spec = resolved.Spec;
+    BotStrategy const* const owner = resolved.Program ? resolved.Owner : nullptr;
+    if (!owner)
         return {};
     auto const itr = owner->RangedPostureBySpec.find(spec);
     if (itr == owner->RangedPostureBySpec.end())
@@ -5573,9 +5575,10 @@ Optional<bool> BotRotationMgr::StrategyRangedPosture(Player* bot) const
 
 bool BotRotationMgr::KeepsMeleeInBossEncounter(Player* bot) const
 {
-    BotStrategy const* owner = nullptr;
-    uint32 const spec = GetRotationSpec(bot);
-    if (!ResolveRotationProgram(bot, spec, &owner) || !owner)
+    BotRotationState::ResolvedRotation const& resolved = ResolveRotationCached(bot, StateFor(bot));
+    uint32 const spec = resolved.Spec;
+    BotStrategy const* const owner = resolved.Program ? resolved.Owner : nullptr;
+    if (!owner)
         return false;
     auto const itr = owner->BossMeleeFromBySpec.find(spec);
     return itr != owner->BossMeleeFromBySpec.end() && bot->HasSpell(itr->second);
@@ -5979,6 +5982,8 @@ uint32 BotRotationMgr::GetRotationSpec(Player* bot) const
     if (!bot)
         return 0;
 
+    if (BotRotationState* const state = FindState(bot))
+        return ResolveRotationCached(bot, *state).Spec;
     return SelectRotationSpec(bot->GetGUID(), bot->GetClass(), bot->GetLevel(), uint32(bot->GetPrimarySpecialization()));
 }
 

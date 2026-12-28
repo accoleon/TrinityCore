@@ -2410,7 +2410,7 @@ uint32 Item::GetItemLevel(ItemTemplate const* itemTemplate, BonusData const& bon
         itemLevel += bonusData.PvpItemLevelBonus;
     }
 
-    if (!bonusData.IgnoreSquish)
+    if (!bonusData.IgnoreSquish && bonusData.ItemSquishEraID + 1 < sItemSquishEraStore.GetNumRows())
     {
         if (std::shared_ptr<Realm const> currentRealm = sRealmList->GetCurrentRealm())
         {

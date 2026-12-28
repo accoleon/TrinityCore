@@ -1984,6 +1984,9 @@ class TC_GAME_API Unit : public WorldObject
         AuraMap m_ownedAuras;
         Trinity::AuraClock m_auraClock;
         AuraApplicationMap m_appliedAuras;
+        struct ProcAura;
+        std::vector<ProcAura> m_procAuras;         // the applied auras with a proc entry, in the order of m_appliedAuras
+        uint32 m_procAurasLoad;                    // SpellMgr::GetSpellProcLoads() of their entries
         AuraList m_removedAuras;
         AuraMap::iterator m_auraUpdateIterator;
         uint32 m_removedAurasCount;

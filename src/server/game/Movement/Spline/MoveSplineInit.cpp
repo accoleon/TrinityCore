@@ -217,6 +217,9 @@ namespace Movement
         move_spline.onTransport = transport;
         move_spline.Initialize(args);
 
+        if (Map const* map = unit->FindMap(); map && !map->NeedsBroadcast())
+            return;
+
         WorldPackets::Movement::MonsterMove packet;
         packet.MoverGUID = unit->GetGUID();
         packet.Pos = Position(loc.x, loc.y, loc.z, loc.orientation);

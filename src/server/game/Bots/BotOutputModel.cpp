@@ -17,6 +17,7 @@
 
 #include "BotOutputModel.h"
 #include "BotEventLog.h"
+#include "BotPlanMemo.h"
 #include "BotTalentMgr.h"
 #include "DB2Stores.h"
 #include "DatabaseEnv.h"
@@ -24,6 +25,16 @@
 #include "Player.h"
 #include <algorithm>
 #include <mutex>
+
+namespace
+{
+    /// The player's average item level, read once in one planning.
+    double ItemLevelOf(Player const* player)
+    {
+        struct ItemLevel;
+        return BotPlanMemo::Of<ItemLevel>(player, 0, [player]() -> double { return player->GetAverageItemLevel(); });
+    }
+}
 
 namespace BotOutputModel
 {
@@ -296,7 +307,7 @@ namespace BotOutputModel
     {
         uint32 const spec = uint32(bot->GetPrimarySpecialization());
         std::string const build = BuildKeyOf(bot);
-        double const ilvl = bot->GetAverageItemLevel();
+        double const ilvl = ItemLevelOf(bot);
         double const primary = bot->GetStat(bot->GetPrimaryStat());
         std::shared_lock<std::shared_mutex> lock(_lock);
         return _damage.Project(spec, build, RoleOf(spec), ilvl, primary);
@@ -306,7 +317,7 @@ namespace BotOutputModel
     {
         uint32 const spec = uint32(bot->GetPrimarySpecialization());
         std::string const build = BuildKeyOf(bot);
-        double const ilvl = bot->GetAverageItemLevel();
+        double const ilvl = ItemLevelOf(bot);
         double const primary = bot->GetStat(bot->GetPrimaryStat());
         std::shared_lock<std::shared_mutex> lock(_lock);
         return _healing.Project(spec, build, RoleOf(spec), ilvl, primary);

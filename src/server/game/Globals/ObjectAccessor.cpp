@@ -26,6 +26,7 @@
 #include "ObjectMgr.h"
 #include "Pet.h"
 #include "Player.h"
+#include "WorldSession.h"
 #include "Transport.h"
 #include <mutex>
 
@@ -229,6 +230,21 @@ Pet* ObjectAccessor::GetPet(WorldObject const& u, ObjectGuid const& guid)
 
 Player* ObjectAccessor::GetPlayer(Map const* m, ObjectGuid const& guid)
 {
+    // A player is on its map's list from Player::SetMap to Player::ResetMap. An instance has few: its thread walks them and leaves the lock
+    // that all map threads share alone.
+    if (m && m->IsDungeon())
+    {
+        Player* player = nullptr;
+        for (MapReference const& reference : m->GetPlayers())
+            if (Player* one = reference.GetSource(); one && one->GetGUID() == guid)
+                player = one;
+        if (!player)
+            return nullptr;
+        // One that logs in is registered only once it stands on its map: the store answers for it.
+        if (player->IsInWorld() && !player->GetSession()->PlayerLoading())
+            return player;
+    }
+
     if (Player* player = HashMapHolder<Player>::Find(guid))
         if (player->IsInWorld() && player->GetMap() == m)
             return player;

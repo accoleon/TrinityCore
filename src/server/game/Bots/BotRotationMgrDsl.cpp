@@ -21,6 +21,7 @@
 #include "BotRotationMgr.h"
 #include "BotConfig.h"
 #include "BotPerf.h"
+#include "BotPerfCount.h"
 #include "BotAI.h"
 #include "BotCombatMetrics.h"
 #include "BotDungeonMgr.h"
@@ -763,6 +764,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
 {
     // A party healer's projection of every member, once a second in combat (`Combat.heal.projection`).
     LogPartyProjection(bot);
+    ProjectionWalk const projections;
     // While the victim is out of a melee damage dealer's reach the rules read, and strike, the enemy beside it.
     Unit* const reachTarget = BotAI::ReachTarget(bot);
     BotRotationDsl::Context ctx(bot, reachTarget ? reachTarget : bot->GetVictim(), *this);
@@ -836,9 +838,8 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         // Cocoon whenever the healer had one, and Time Dilation / Blessing of Sacrifice read the
         // tank's projection the same way). The early answer still gates the rule's "heals nothing"
         // line, as before.
-        BotPerf::Scope earlyScope(BotPerf::Id::RotationGuardMatch);
+        BotPerf::CountShort<BotPerf::Id::RotationGuardMatch>();
         bool const earlyMatch = BotRotationDsl::Program::EarlyMatch(rule, ctx);
-        earlyScope.Stop();
         if (!earlyMatch && rule.Action.Target != BotRotationDsl::TargetKind::PartyMember
             && rule.Action.Target != BotRotationDsl::TargetKind::GroupTank)
             continue;
@@ -1095,9 +1096,8 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         ctx.StepSpell = action.SpellId;
 
         ctx.PartyMemberStep = action.Target == BotRotationDsl::TargetKind::PartyMember;
-        BotPerf::Scope stepScope(BotPerf::Id::RotationGuardMatch);
+        BotPerf::CountShort<BotPerf::Id::RotationGuardMatch>();
         bool const matched = BotRotationDsl::Program::Match(rule, ctx);
-        stepScope.Stop();
         ctx.PartyMemberStep = false;
         ctx.StepSpell = 0;
         if (!matched)
@@ -1865,6 +1865,8 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             noteBlocked("on_flight_leg", castId, rule.Line);
             continue;
         }
+        // From here on the bot changes what the projections read: its form, and what its cast does.
+        ProjectionWalk::Forget();
         if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
             BotTravelMgr::Dismount(bot);
         // Ghost Wolf refuses every spell marked not-while-shapeshifted (SPELL_FAILED_NOT_SHAPESHIFT); a player's
@@ -2087,6 +2089,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         SpellCastResult const result = linkSpot ? bot->CastSpell(*linkSpot, castId, CastSpellExtraArgs(castFlags)) : castId == spellId
             ? bot->CastSpell(static_cast<WorldObject*>(castTarget), spellId)
             : bot->CastSpell(static_cast<WorldObject*>(castTarget), castId, CastSpellExtraArgs(castFlags));
+        ProjectionWalk::Forget();
         if (spellId == 34428 && result == SPELL_CAST_OK) // Victory Rush: its AfterCast heals the caster 10% (118779)
             FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "victory_rush_heal").UInt("hp_from", casterHealthBefore)
                 .UInt("hp_to", bot->GetHealth()).UInt("max_hp", bot->GetMaxHealth())

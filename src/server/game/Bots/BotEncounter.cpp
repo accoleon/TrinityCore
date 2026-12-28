@@ -18,6 +18,7 @@
 #include "BotEncounter.h"
 #include "BotGroundWalk.h"
 #include "BotPerf.h"
+#include "BotPerfCount.h"
 #include "Util.h"
 #include "BotEventLog.h"
 #include "DatabaseEnv.h"
@@ -608,11 +609,13 @@ Policy const* ActivePolicy(Player const* bot, Creature** bossOut)
     if (!bot || !bot->IsInWorld() || !bot->GetMap()->IsDungeon())
         return nullptr;
 
-    BotPerf::Scope const perfScope(BotPerf::Id::EncounterActivePolicy);
     MapBosses const& map = BossesOf(bot->GetMap());
     // Only a boss in combat makes a policy active, so distances are measured only for the entries that have one.
     if (std::ranges::none_of(map.Creatures, [](std::pair<uint32, Creature*> const& boss) { return boss.second->IsInCombat(); }))
+    {
+        BotPerf::CountShort<BotPerf::Id::EncounterActivePolicy>();
         return nullptr;
+    }
     for (Policy const* const policy : map.Policies)
     {
         Creature* nearest = nullptr;
@@ -627,11 +630,12 @@ Policy const* ActivePolicy(Player const* bot, Creature** bossOut)
         }
         if (!nearest)
             continue;
-        BotPerf::CountActed(BotPerf::Id::EncounterActivePolicy);
+        BotPerf::CountShort<BotPerf::Id::EncounterActivePolicy>(true);
         if (bossOut)
             *bossOut = nearest;
         return policy;
     }
+    BotPerf::CountShort<BotPerf::Id::EncounterActivePolicy>();
     return nullptr;
 }
 

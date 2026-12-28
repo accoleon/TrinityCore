@@ -32,6 +32,7 @@
 #include "BotRootOrders.h"
 #include "BotRotationMgr.h"
 #include "BotRotationMgrInternal.h"
+#include "BotPlanMemo.h"
 #include "BotTankRelief.h"
 #include "BotTankTools.h"
 #include "BotTimeline.h"
@@ -86,7 +87,7 @@ namespace
 
     /// What the aura of \a spell takes off by its client data and the talents of \a bot; nothing for an immunity, which its own rules keep, and for an aura that is
     /// pressed for its attack. \a last: as the last answer of a dying member these count too.
-    Value::Effect EffectOf(Player const* bot, uint32 spell, bool last = false)
+    Value::Effect ReadEffect(Player const* bot, uint32 spell, bool last)
     {
         Value::Effect effect;
         SpellInfo const* const button = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE);
@@ -167,9 +168,16 @@ namespace
         return effect;
     }
 
+    /// `ReadEffect`, read once in one planning.
+    Value::Effect EffectOf(Player const* bot, uint32 spell, bool last = false)
+    {
+        struct Effect;
+        return BotPlanMemo::Of<Effect>(bot, spell | uint64(last) << 32, [&] { return ReadEffect(bot, spell, last); });
+    }
+
     /// The defensives \a program casts on the bot itself that the value rule decides on, by what their data takes off. What answers a tank's
-    /// declared hits and is back soon is its mitigation, and a group cooldown or an external is another plan's.
-    std::vector<uint32> ScopeOf(Player* bot, BotRotationDsl::Program const& program)
+    /// declared hits and is back soon is its mitigation, and a group cooldown or an external is another plan's. \a effects: what each takes off.
+    std::vector<uint32> ScopeOf(Player* bot, BotRotationDsl::Program const& program, std::map<uint32, Value::Effect>& effects)
     {
         std::vector<uint32> const mitigation = TankHitSpellsOf(program);
         std::vector<std::tuple<uint32, uint32, uint32>> others;
@@ -190,9 +198,12 @@ namespace
             uint32 const recoveryMs = SpellRecoveryMs(info, bot);
             if (recoveryMs <= LEAST_RECOVERY_MS || recoveryMs >= MOST_RECOVERY_MS
                 || (recoveryMs <= MITIGATION_RECOVERY_MS && std::find(mitigation.begin(), mitigation.end(), spell) != mitigation.end())
-                || std::any_of(others.begin(), others.end(), [&](auto const& one) { return std::get<0>(one) == spell; })
-                || !EffectOf(bot, spell).Any())
+                || std::any_of(others.begin(), others.end(), [&](auto const& one) { return std::get<0>(one) == spell; }))
                 continue;
+            Value::Effect const effect = EffectOf(bot, spell);
+            if (!effect.Any())
+                continue;
+            effects.emplace(spell, effect);
             out.push_back(spell);
         }
         return out;
@@ -559,10 +570,11 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
     state.KeptButton = state.KeptCast = state.KeptLandMs = 0;
     BotRotationDsl::Program const* const program = RotationProgramOf(player);
     state.Decides.clear();
+    std::map<uint32, Value::Effect> effects;    // of the spells of `ScopeOf`, which the loops over them below read again
     std::vector<uint32> onCooldown;     // the rotation presses these whenever they are ready: the rule only counts what they take off
     if (program && player->IsAlive())
     {
-        state.Decides = ScopeOf(player, *program);
+        state.Decides = ScopeOf(player, *program, effects);
         uint32 const spec = uint32(player->GetPrimarySpecialization());
         std::copy_if(state.Decides.begin(), state.Decides.end(), std::back_inserter(onCooldown), [&](uint32 spell) { return BotBurstPlan::GoesOnCooldown(spec, BotBurstPlan::Action::Spell, spell); });
         std::erase_if(state.Decides, [&](uint32 spell) { return std::find(onCooldown.begin(), onCooldown.end(), spell) != onCooldown.end(); });
@@ -714,7 +726,7 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
     bool justPressed = false;       // one of its own has yet to show in the projection
     for (BotDefensivePlan::Defensive const& own : OwnDefensivesOf(player, state.Decides, nowMs))
     {
-        Value::Effect effect = EffectOf(player, own.Spell);
+        Value::Effect effect = effects.at(own.Spell);
         effect.DurationMs = own.DurationMs;
         effect.RecoveryMs = own.RecoveryMs;
         std::optional<uint32> const guardInMs = own.RecoveryMs >= guardKeptRecoveryMs && !own.StandsUntilMs && !own.ReadyInMs
@@ -777,7 +789,7 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
     {
         if (!facts.Gathers && !own.StandsUntilMs)
             continue;
-        Value::Effect effect = EffectOf(player, own.Spell);
+        Value::Effect effect = effects.at(own.Spell);
         effect.DurationMs = own.DurationMs;
         effect.RecoveryMs = own.RecoveryMs;
         // More parry leaves what does not come from the front as it is: the next one goes beside it.

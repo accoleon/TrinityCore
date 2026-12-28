@@ -22,6 +22,7 @@
 #include "BotDefensiveOrders.h"
 #include "BotEncounterBoss.h"
 #include "BotFloor.h"
+#include "BotHazardCastAreas.h"
 #include "BotFloorRules.h"
 #include "BotHealerReach.h"
 #include "BotPerf.h"
@@ -500,7 +501,7 @@ void BotAI::NoteRootAndStrikes()
     }
     if (!me->IsInCombat() && _seenStrikes.empty())
         return;
-    std::vector<BotHazard::Hazard> const hazards = BotHazard::CollectShared(me, BotHazard::SEARCH_RANGE);
+    std::vector<BotHazard::Hazard> const hazards = BotHazard::CollectCastAreas(me, BotHazard::SEARCH_RANGE);
     std::erase_if(_seenStrikes, [&](SeenStrike const& strike)
     {
         if (std::any_of(hazards.begin(), hazards.end(), [&strike](BotHazard::Hazard const& hazard)

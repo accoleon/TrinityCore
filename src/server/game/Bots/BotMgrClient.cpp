@@ -479,8 +479,11 @@ void BotMgr::CompleteBotMovie(Player* bot, WorldSession* session)
     // Movie.db2 carries no length; a client plays the file and then reports. A fixed hold stands in for it.
     static constexpr uint32 BOT_MOVIE_HOLD_MS = 10000;
 
-    ObjectGuid::LowType const key = bot->GetGUID().GetCounter();
     uint32 const movie = bot->GetMovie();
+    // The marks are written on the world thread alone (here and in `StopBot`), so it reads them without the lock.
+    if (!movie && _botMovieStart.empty())
+        return;
+    ObjectGuid::LowType const key = bot->GetGUID().GetCounter();
     uint32 const nowMs = getMSTime();
     {
         std::lock_guard<std::mutex> lock(_botMovieMutex);
@@ -709,6 +712,10 @@ void BotMgr::ReportAreaTriggers(Player* bot, WorldSession* session)
 
 void BotMgr::AcceptResurrectRequest(Player* bot, WorldSession* session)
 {
+    // The answers are written on the world thread alone (here and in `StopBot`), so it reads them without the lock.
+    if (_resurrectAnswered.empty() && (bot->IsAlive() || !bot->IsResurrectRequested()))
+        return;
+
     // The stand-up of a request answered on an earlier tick: `ResurrectUsingRequestData`
     // starts the port (or the near teleport) first and revives when it completes, so
     // "the answer landed" is this transition - and it is the line that says *where*.
@@ -876,6 +883,10 @@ void BotMgr::LandFromFall(Player* bot)
 void BotMgr::LandFromStoppedLeap(Player* bot)
 {
     if (!bot || !bot->IsInWorld() || bot->GetTeleportState() != TeleportState::NotTeleporting)
+        return;
+
+    // The marks are written on the world thread alone (here and in `StopBot`), so it reads them without the lock.
+    if (_leapMarks.empty() && !bot->HasUnitState(UNIT_STATE_JUMPING | UNIT_STATE_CHARGING))
         return;
 
     std::lock_guard<std::recursive_mutex> lock(_tablesMutex);

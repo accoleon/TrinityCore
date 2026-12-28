@@ -1,0 +1,207 @@
+# i1914p/callchains-w.txt.zst (md5 84f35371153d3a8a431c05d8e9c2aad6), 10,516 samples of 30 s in 14 parties; percent of all user-space instructions of the worldserver
+# zstdcat callchains-w.txt.zst | python3 fold-callchains.py w.pkl; python3 callchain-tree.py w.pkl tree FUNCTION DEPTH LEAST_PERCENT
+
+ 9.89 BotInstanceController::Update
+   3.06 BotRotationMgr::PlanResourceOrders
+     2.42 BotRotationMgr::PlanDefensiveOrders
+     0.31 BotBurstOrders::Plan
+     0.18 BotRotationMgr::PlanLustOrders
+     0.06 BotRotationMgr::PlanLooseStops
+   1.79 BotRotationMgr::PlanCooldownOrders
+     0.32 BotRotationDetail::FightPlanOf
+     0.29 BotGatherCapacity::OthersOwnHealing
+     0.26 BotRotationDetail::OwnDefensivesOf
+     0.23 BotBurstOrders::PartyCoversIn
+     0.17 BotTakenDamage::CurveOf
+     0.09 BotRotationMgr::GuardSpellHeld
+     0.08 CollectUpcoming
+     0.07 BotRotationMgr::TimelineDeadlyCount
+   1.05 BotRotationMgr::PlanExternalOrders
+     0.29 BotRotationDetail::FightPlanOf
+     0.20 BotRotationMgr::ProjectedHealthPct
+     0.12 BotRotationDetail::OwnDefensivesOf
+     0.07 CoverOf
+     0.06 BotRotationMgr::TimelineViewOf
+   0.67 BotRotationMgr::PlanDispelOrders
+     0.31 BotRotationDsl::DispelEffectValue
+     0.06 RecoveryMsOf
+   0.66 BotRotationMgr::PlanKickOrders
+     0.10 KickNeedCost
+     0.07 MayStepIn
+     0.07 BotRotationDetail::CollectPredictedCasts
+   0.48 BotAI::PlanTargetOrders
+     0.16 BotAI::IsAssistTargetInReach
+     0.09 Map::isInLineOfSight
+   0.44 BotPlaceOrders::Plan
+     0.43 BotPlaceOrders::PlanParty
+   0.32 BotGatherCapacity::Track
+     0.29 BotGatherCapacity::Forecast
+   0.29 BotPullApproachOrders::Plan
+     0.14 BotPullApproachOrders::Advance
+     0.10 BotPullApproachOrders::StandPackRow
+   0.22 BotCarryOrders::Plan
+     0.19 Decide
+   0.19 BotPrepOrders::Plan
+     0.18 BotPrepOrders::UpdateLeftover
+   0.15 BotThreatPictures::Build
+   0.15 BotSoakOrders::Plan
+   0.09 BotPositionOrders::Plan
+   0.06 BotRotationMgr::PlanTacticOrders
+
+38.48 BotAI::UpdateAI
+  17.02 BotAI::UpdateInstanceParty
+     7.90 BotAI::UpdatePartyAssist
+       4.72 BotAI::AssistEngageTarget
+       2.38 BotAI::ResolvePartyAssistTarget
+       0.53 BotAI::IsAssistTargetInReach
+     2.13 BotAI::UpdateCombatHazardAvoidance
+       0.36 BotAIDetail::GetVictimHold
+       0.34 BotHazard::CollectShared
+       0.20 BotAI::ResolveBossArena
+       0.15 BotAI::ResolveCombatPosture
+       0.14 BotAI::UpdatePlaceOrder
+       0.10 BotAI::TankSoakHeld
+     1.07 BotAI::NoteRootAndStrikes
+       1.05 BotHazard::CollectShared
+     0.97 BotPullChainOrders::OwnsMovement
+       0.44 BotPullChainOrders::MemberWaitOf
+       0.42 BotPullChainOrders::WalkToWait
+     0.82 BotAI::UpdateEncounterSoak
+       0.80 BotAI::ExecuteSoakOrder
+     0.73 BotAI::UpdateChainGatherAssist
+       0.52 BotAI::ChainFocusPick
+     0.48 BotAI::RunTargetOrder
+       0.13 BotAI::IsAssistTargetInReach
+       0.10 BotTargetPlan::Lane::OpenOrderOf
+     0.46 BotWayOrders::Owns
+       0.15 OverLedge
+       0.12 RunFor
+     0.30 ErrandHolds
+       0.18 BotBoonOrders::HoldsBot
+     0.21 BotAI::ResolvePartyAnchor
+       0.21 BotAI::ResolveFollowTarget
+     0.20 BotAI::UpdateStormWalk
+       0.16 BotAI::ResolveCombatPosture
+     0.19 BotAI::StrikeFromHeldSpot
+       0.17 BotAI::StrikeFromHeldSpot::$_3
+     0.12 BotAI::AckTankOrders
+     0.12 BotAI::UpdateEncounterArena
+       0.10 BotEncounter::ActiveArena
+     0.12 BotAI::UpdateEncounterStack
+  14.02 BotRotationMgr::UpdateBot
+     9.30 BotRotationMgr::RunDslRotation
+       3.26 Spell::prepare
+       2.93 BotRotationDsl::Program::EarlyMatch
+       1.96 BotRotationMgr::UnitFor
+       0.27 BotPerf::Scope::Stop
+       0.23 BotRotationDsl::Program::Match
+     0.72 BotRotationDetail::AcquireTimeline
+       0.56 BuildTimeline
+     0.41 BotRotationMgr::PressPurge
+       0.11 BotGateOrders::HoldsBot
+       0.10 BotBoonOrders::HoldsBot
+     0.33 BotRotationMgr::RunExternalOrders
+       0.11 BotRotationMgr::PressExternalOrder
+     0.30 BotRotationMgr::ExecuteKickOrders
+     0.25 BotRotationMgr::RunLastAnswer
+       0.24 DeadInMs
+     0.24 BotRotationMgr::RunFullHeal
+     0.19 BotRotationMgr::RefreshInterruptRanks
+     0.18 BotRotationMgr::RunDefensiveOrders
+     0.18 BotRotationMgr::RunBlowOrders
+     0.17 BotPerf::Scope::Stop
+     0.16 BotRotationMgr::RunGuardOrders
+       0.16 BotBurstOrders::DueOf
+     0.14 BotGateOrders::HoldsBot
+     0.14 BotRotationMgr::RunCooldownOrders
+     0.11 BotRotationMgr::RunLustOrders
+     0.11 BotRotationMgr::RunDispelOrders
+     0.10 BotBoonOrders::HoldsBot
+   3.36 BotDungeonMgr::UpdateBot
+     1.10 BotPrepOrders::LogCohesion
+       1.09 BotPrepOrders::PartyGathered
+     0.46 decltype::$_4
+       0.46 BotPullerOrders::UpdatePuller
+     0.32 BotFloorOrders::Execute
+       0.31 BotFloor::GroundAt
+     0.20 BotInstanceController::EnsureRun
+     0.17 decltype::$_3
+       0.10 BotRecoveryOrders::Execute
+     0.15 BotPerf::Scope::Stop
+     0.15 BotPullerOrders::UpdateCommitted
+     0.13 BotPrepOrders::Execute
+     0.11 BotDungeonMgr::UpdatePack
+   1.35 BotAI::UpdateCombatFacing
+     1.20 BotAI::TankPackFacing
+       0.56 Cell::VisitAllObjects
+       0.37 WorldObject::IsValidAttackTarget
+   0.54 BotQuestMgr::UpdateBot
+     0.33 BotQuestMgr::TickTrackProgress
+       0.30 BotQuestMgr::TouchRouteHist
+   0.29 BotAI::UpdateFightWalk
+     0.21 BotAI::UseWalkAbility
+   0.23 BotPerf::Scope::Stop
+   0.23 BotAI::TrackCombat
+   0.18 BotAI::NoteLedgeDrop
+     0.11 hypotf
+   0.17 BotAI::TrackPartySight
+     0.10 BotSteer::EyesMeet
+   0.13 BotAI::DropSightBlockedVictim
+   0.12 BotAI::StrikeFromHeldSpot
+   0.11 std::chrono::_V2::steady_clock::now
+     0.11 clock_gettime
+       0.11 __vdso_clock_gettime
+
+# who takes pthread_mutex_lock
+  0.37 WorldSession::Update < World::UpdateSessions
+  0.32 BotMgr::CompleteBotMovie < BotMgr::Update
+  0.29 BotInstanceController::Lock::Lock < BotControllerRef::OfInstance
+  0.24 BotMgr::AcceptResurrectRequest < BotMgr::Update
+  0.14 BotMgr::LandFromStoppedLeap < BotMgr::Update
+  0.13 BotInstanceController::Lock::Lock < BotRunRef::OfBot
+  0.11 BotMgr::Update < World::Update
+  0.08 BotInstanceRegistry::Find < BotControllerRef::OfInstance
+  0.08 BotLfgMgr::GetStagedInstanceMap < StagedInstanceRunHolds
+  0.07 BotHealPredict::ThrownAt < BotRotationMgr::ThrowRisksOf
+  0.06 BotHealPredict::ForecastScale < BotRotationMgr::ProjectedHealthPct
+  0.06 SummonerOf < BotPullApproachOrders::SummonsKillFirst
+  0.06 BotPullApproachOrders::Jails < JailersOf
+  0.05 BotHealPredict::Read < BotRotationMgr::ProjectedHealthPct
+  0.05 releaseMemArray < sqlite3VdbeHalt
+  0.04 BotQuestMgr::UpdateMoveTo < BotAI::UpdateAI
+  0.03 BotPoolMgr::IsBotHeld < BotQuestMgr::TickPoolWaitHold
+  0.03 sqlite3Malloc < dbMallocRawFinish
+  0.03 BotDungeonMgr::PullChainOf < PlanParty
+  0.03 PendingDoorCut::Write < PathGenerator::CalculatePath
+  0.02 ScanWorld < BotHazard::CollectShared
+  0.02 WorldSession::Update < Map::Update
+  0.02 BotInstanceController::AddMember < BotInstanceController::EnsureRun
+  0.02 BotEventLog::PushRow < BotRow::Emit
+  0.02 BotDungeonMgr::PullChainOf < BotLustOrders::Update
+
+# who takes pthread_rwlock_rdlock
+  0.33 HashMapHolder::Find < ObjectAccessor::GetUnit
+  0.26 BotRotationMgr::SelectRotationSpec < BotRotationMgr::StrategyRangedPosture
+  0.20 BotRotationMgr::ResolveStrategyForGuid < BotRotationMgr::StrategyRangedPosture
+  0.16 RealmList::GetCurrentRealm < Item::GetItemLevel
+  0.10 HashMapHolder::Find < ObjectAccessor::GetPlayer
+  0.08 BotRotationMgr::SelectRotationSpec < BotRotationMgr::KeepsMeleeInBossEncounter
+  0.05 BotRotationMgr::SelectRotationSpec < BotRotationMgr::GetRotationSpec
+  0.03 HashMapHolder::Find < ObjectAccessor::GetWorldObject
+  0.03 BotInstanceController::IsKillFirst < BotAI::BuildTankThreatView
+  0.03 BotRotationMgr::ResolveStrategyForGuid < BotRotationMgr::ResolveRotationProgram
+  0.02 BotHealPredict::Learned < BotRotationDetail::UnreducedHitDamage
+  0.02 BotRotationMgr::SelectRotationSpec < BotRotationMgr::HealRange
+  0.02 BotQuestMgr::GetCombatContext < BotAI::TrackCombat
+  0.02 BotInstanceController::IsKillFirst < StandImmobile
+  0.01 BotInstanceController::IsKillFirst < BotAI::OrderedKillFirst
+  0.01 BotRotationMgr::ResolveStrategyForGuid < BotRotationMgr::RotationHasInterrupt
+  0.01 Adds < BotThreatPictures::CastAllowed
+  0.01 BotRotationMgr::ResolveStrategyForGuid < BotRotationMgr::KeepsMeleeInBossEncounter
+  0.01 BotNavLinks::Of < BotCrossOrders::StallProbe
+  0.01 BotHealPredict::BossEventCasts < BotTankOrders::CastsDue
+  0.01 BotInstanceController::IsKillFirst < BotAI::ResolveTankThreatPick
+  0.01 HashMapHolder::Find < BotAI::ResolveFollowTarget
+  0.01 BotRotationMgr::SelectRotationSpec < BotRotationMgr::KickSpellOf
+  0.01 BotQuestMgr::FindState < BotQuestMgr::UpdateActivity
+  0.01 BotInstanceController::IsKillFirst < BotAI::IdleViewOf

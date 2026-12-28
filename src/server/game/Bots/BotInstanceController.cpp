@@ -30,6 +30,7 @@
 #include "BotLfgMgr.h"
 #include "BotMgr.h"
 #include "BotPerf.h"
+#include "BotPlanMemo.h"
 #include "BotRotationMgr.h"
 #include "BotRunTick.h"
 #include "BotPositionOrders.h"
@@ -46,6 +47,7 @@
 #include "LFGMgr.h"
 #include "World.h"
 #include <algorithm>
+#include <atomic>
 #include <optional>
 #include <set>
 #include <shared_mutex>
@@ -94,8 +96,15 @@ namespace
     /// How often the members' places are planned; a member that meets a danger is planned for at once.
     constexpr uint32 BOT_INSTANCE_PLACE_PLAN_INTERVAL_MS = 250;
 
+    /// A controller this thread holds, and how many `Lock`s of the thread hold it: its mutex is taken by the first and released by the last.
+    struct HeldController
+    {
+        BotInstanceController* Controller = nullptr;
+        uint32 Locks = 0;
+    };
+
     /// The controllers this thread holds, innermost last.
-    thread_local std::vector<BotInstanceController*> tHeld;
+    thread_local std::vector<HeldController> tHeld;
 
     /// The open `BotRunRef::TickScope` of this thread: whose it is, the registry generation of its lookup and the
     /// controller the lookup found (null: the bot was indexed to none).
@@ -108,7 +117,7 @@ namespace
 
     bool HeldByThisThread(BotInstanceController const* controller)
     {
-        return std::find(tHeld.begin(), tHeld.end(), controller) != tHeld.end();
+        return std::ranges::find(tHeld, controller, &HeldController::Controller) != tHeld.end();
     }
 
     BotInstanceRegistry& Registry()
@@ -121,18 +130,24 @@ namespace
 
 BotInstanceController::Lock::Lock(BotInstanceController& controller)
 {
-    bool const holdsThis = std::find(tHeld.begin(), tHeld.end(), &controller) != tHeld.end();
-    if (holdsThis || tHeld.empty())
+    if (auto const held = std::ranges::find(tHeld, &controller, &HeldController::Controller); held != tHeld.end())
+    {
+        ++held->Locks;
+        _controller = &controller;
+        return;
+    }
+
+    if (tHeld.empty())
         controller._mutex.lock();
     else if (!controller._mutex.try_lock())
     {
         // Another map worker holds it and this thread holds a controller of its own: waiting could deadlock.
         TC_LOG_DEBUG("bots", "BotInstanceController: instance {} busy, a lookup from inside instance {} answers no run",
-            controller._instanceId, tHeld.back()->_instanceId);
+            controller._instanceId, tHeld.back().Controller->_instanceId);
         return;
     }
 
-    tHeld.push_back(&controller);
+    tHeld.push_back({ &controller, 1 });
     _controller = &controller;
 }
 
@@ -162,11 +177,13 @@ void BotInstanceController::Lock::Release()
     if (!_controller)
         return;
 
-    std::vector<BotInstanceController*>::reverse_iterator const held = std::find(tHeld.rbegin(), tHeld.rend(), _controller);
-    if (held != tHeld.rend())
-        tHeld.erase(std::next(held).base());
-    _controller->_mutex.unlock();
-    _controller = nullptr;
+    auto const held = std::ranges::find(tHeld, _controller, &HeldController::Controller);
+    BotInstanceController* const controller = std::exchange(_controller, nullptr);
+    if (held != tHeld.end() && --held->Locks)
+        return;
+    if (held != tHeld.end())
+        tHeld.erase(held);
+    controller->_mutex.unlock();
 }
 
 // ---- BotRunRef --------------------------------------------------------------------------------------------------------
@@ -266,6 +283,16 @@ BotControllerRef BotControllerRef::OfInstance(uint32 instanceId)
     BotControllerRef ref;
     if (!instanceId)
         return ref;
+
+    // A controller this thread holds and the registry still names for its instance is the registry's answer.
+    for (HeldController const& held : tHeld)
+        if (held.Controller->GetInstanceId() == instanceId && held.Controller->IsRegistered())
+            if (std::shared_ptr<BotInstanceController> controller = held.Controller->weak_from_this().lock())
+            {
+                ref._controller = std::move(controller);
+                ref._lock = BotInstanceController::Lock(*ref._controller);
+                return ref;
+            }
 
     // The bot's own per-tick view holds the registry's answer while its index has not changed (`BotRunRef::OfBot`).
     if (tView.Controller && tView.Controller->GetInstanceId() == instanceId && tView.Key.Generation == Registry().Generation())
@@ -652,16 +679,19 @@ void BotInstanceController::Update(InstanceMap* map, uint32 /*diff*/)
     if (map && getMSTimeDiff(_cooldownBoard.LastPlanMs, now) >= BOT_INSTANCE_COOLDOWN_PLAN_INTERVAL_MS)
     {
         _cooldownBoard.LastPlanMs = now;
+        BotPlanMemo::Scope const planning;
         sBotRotationMgr->PlanCooldownOrders(*this, map);
     }
     if (map && getMSTimeDiff(_externalBoard.LastPlanMs, now) >= BOT_INSTANCE_EXTERNAL_PLAN_INTERVAL_MS)
     {
         _externalBoard.LastPlanMs = now;
+        BotPlanMemo::Scope const planning;
         sBotRotationMgr->PlanExternalOrders(*this, map);
     }
     if (map && getMSTimeDiff(_dispelBoard.LastPlanMs, now) >= BOT_INSTANCE_DISPEL_PLAN_INTERVAL_MS)
     {
         _dispelBoard.LastPlanMs = now;
+        BotPlanMemo::Scope const planning;
         sBotRotationMgr->PlanDispelOrders(*this, map);
     }
     if (map && getMSTimeDiff(_soakBoard.LastPlanMs, now) >= BOT_INSTANCE_SOAK_PLAN_INTERVAL_MS)
@@ -682,6 +712,7 @@ void BotInstanceController::Update(InstanceMap* map, uint32 /*diff*/)
     if (map && getMSTimeDiff(_resourceBoard.LastPlanMs, now) >= BOT_INSTANCE_RESOURCE_PLAN_INTERVAL_MS)
     {
         _resourceBoard.LastPlanMs = now;
+        BotPlanMemo::Scope const planning;
         sBotRotationMgr->PlanResourceOrders(*this, map);
     }
     // The prisons a cast ends are settled before the damage dealers are given the others.
@@ -790,6 +821,23 @@ namespace
 {
     std::shared_mutex KillFirstLock;
     std::map<uint32, std::vector<uint32>> KillFirstByMap;   // guarded by KillFirstLock
+    std::atomic<uint32> KillFirstLoads{ 1 };                 // raised after every load
+
+    /// The entries of \a mapId as this thread last copied them; copied again after a load. Every map thread asks for each creature it
+    /// weighs, and a shared lock is one cache line they all write.
+    std::vector<uint32> const* KillFirstOf(uint32 mapId)
+    {
+        thread_local uint32 loads = 0;
+        thread_local std::map<uint32, std::vector<uint32>> own;
+        if (uint32 const now = KillFirstLoads.load(std::memory_order_acquire); now != loads)
+        {
+            std::shared_lock<std::shared_mutex> guard(KillFirstLock);
+            own = KillFirstByMap;
+            loads = now;
+        }
+        auto const itr = own.find(mapId);
+        return itr == own.end() ? nullptr : &itr->second;
+    }
 }
 
 void BotInstanceController::LoadKillFirst(bool reload)
@@ -809,6 +857,7 @@ void BotInstanceController::LoadKillFirst(bool reload)
     {
         std::unique_lock<std::shared_mutex> guard(KillFirstLock);
         KillFirstByMap.swap(fresh);
+        KillFirstLoads.fetch_add(1, std::memory_order_release);
     }
     BotEvent ev("Debug", "startup", "kill_first");
     ev.Str("phase", reload ? "reload" : "startup").UInt("rows", rows).UInt("maps", maps);
@@ -895,9 +944,8 @@ std::vector<uint32> BotInstanceController::CarryKillEntries(uint32 bossEntry) co
 
 std::vector<uint32> BotInstanceController::KillFirstEntries() const
 {
-    std::shared_lock<std::shared_mutex> guard(KillFirstLock);
-    auto const itr = KillFirstByMap.find(_mapId);
-    return itr == KillFirstByMap.end() ? std::vector<uint32>() : itr->second;
+    std::vector<uint32> const* const entries = KillFirstOf(_mapId);
+    return entries ? *entries : std::vector<uint32>();
 }
 
 namespace
@@ -1123,9 +1171,8 @@ BotInstanceController::Reflect BotInstanceController::ReflectOf(uint32 mapId, ui
 
 bool BotInstanceController::IsKillFirst(uint32 mapId, uint32 entry)
 {
-    std::shared_lock<std::shared_mutex> guard(KillFirstLock);
-    auto const itr = KillFirstByMap.find(mapId);
-    return itr != KillFirstByMap.end() && std::find(itr->second.begin(), itr->second.end(), entry) != itr->second.end();
+    std::vector<uint32> const* const entries = KillFirstOf(mapId);
+    return entries && std::find(entries->begin(), entries->end(), entry) != entries->end();
 }
 
 void BotInstanceController::PlanTargetsNow()
@@ -1207,6 +1254,7 @@ std::shared_ptr<BotInstanceController> BotInstanceRegistry::GetOrCreate(uint32 i
     if (!slot)
     {
         slot = std::make_shared<BotInstanceController>(instanceId, mapId);
+        slot->SetRegistered(true);
         Bump();
     }
     return slot;
@@ -1230,6 +1278,7 @@ void BotInstanceRegistry::Remove(BotInstanceController const* controller)
             group = group->second == instanceId ? _groupInstance.erase(group) : std::next(group);
 
         released = std::move(it->second);
+        released->SetRegistered(false);
         _byInstance.erase(it);
         Bump();
     }

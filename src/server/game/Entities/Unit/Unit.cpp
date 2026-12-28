@@ -109,6 +109,8 @@
 #include "World.h"
 #include "WorldPacket.h"
 #include "WorldSession.h"
+#include <boost/container/small_vector.hpp>
+#include <algorithm>
 #include <optional>
 #include <queue>
 #include <sstream>
@@ -325,10 +327,35 @@ SpellNonMeleeDamage::SpellNonMeleeDamage(Unit* _attacker, Unit* _target, SpellIn
 {
 }
 
+// What an event is compared with before the aura itself is asked (Aura::GetProcEffectMask, SpellMgr::CanSpellTriggerProcOnEvent).
+struct Unit::ProcAura
+{
+    ProcAura(AuraApplication* application, SpellInfo const* spellInfo, SpellProcEntry const& entry) : Application(application), SpellId(spellInfo->Id),
+        TypeMask(entry.ProcFlags), PhaseMask(entry.SpellPhaseMask),
+        ActsOnFailure(spellInfo->HasAttribute(SPELL_ATTR0_PROC_FAILURE_BURNS_CHARGE) || spellInfo->HasAttribute(SPELL_ATTR2_PROC_COOLDOWN_ON_FAILURE)) { }
+
+    bool MayAnswer(ProcEventInfo const& eventInfo) const
+    {
+        if (ActsOnFailure)
+            return true;
+        ProcFlagsInit const typeMask = eventInfo.GetTypeMask();
+        if (!(typeMask & TypeMask))
+            return false;
+        return (typeMask & (PROC_FLAG_HEARTBEAT | PROC_FLAG_KILL | PROC_FLAG_DEATH)) || !(typeMask & REQ_SPELL_PHASE_PROC_FLAG_MASK)
+            || (eventInfo.GetSpellPhaseMask() & PhaseMask);
+    }
+
+    AuraApplication* Application;
+    uint32 SpellId;
+    ProcFlagsInit TypeMask;
+    ProcFlagsSpellPhase PhaseMask;
+    bool ActsOnFailure;     // an event it does not answer costs it a charge or starts its cooldown
+};
+
 Unit::Unit(bool isWorldObject) :
     WorldObject(isWorldObject), m_lastSanctuaryTime(0), LastCharmerGUID(), movespline(std::make_unique<Movement::MoveSpline>()),
     m_ControlledByPlayer(false), m_procDeep(0), m_procChainLength(0), m_transformSpell(0),
-    m_removedAurasCount(0), m_interruptMask(SpellAuraInterruptFlags::None), m_interruptMask2(SpellAuraInterruptFlags2::None),
+    m_procAurasLoad(0), m_removedAurasCount(0), m_interruptMask(SpellAuraInterruptFlags::None), m_interruptMask2(SpellAuraInterruptFlags2::None),
     m_unitMovedByMe(nullptr), m_playerMovingMe(nullptr), m_charmer(nullptr), m_charmed(nullptr),
     i_motionMaster(std::make_unique<MotionMaster>(this)), m_regenTimer(0), m_vehicle(nullptr),
     m_unitTypeMask(UNIT_MASK_NONE), m_Diminishing(), m_combatManager(this),
@@ -3886,6 +3913,8 @@ AuraApplication* Unit::_CreateAuraApplication(Aura* aura, uint32 effMask)
 
     AuraApplication * aurApp = new AuraApplication(this, caster, aura, effMask);
     m_appliedAuras.insert(AuraApplicationMap::value_type(aurId, aurApp));
+    if (SpellProcEntry const* procEntry = sSpellMgr->GetSpellProcEntry(aurSpellInfo))
+        m_procAuras.emplace(std::ranges::upper_bound(m_procAuras, aurId, {}, &ProcAura::SpellId), aurApp, aurSpellInfo, *procEntry);
 
     if (aurSpellInfo->HasAnyAuraInterruptFlag())
     {
@@ -4018,6 +4047,7 @@ void Unit::_UnapplyAura(AuraApplicationMap::iterator& i, AuraRemoveMode removeMo
 
     // Remove all pointers from lists here to prevent possible pointer invalidation on spellcast/auraapply/auraremove
     m_appliedAuras.erase(i);
+    std::erase_if(m_procAuras, [aurApp](ProcAura const& procAura) { return procAura.Application == aurApp; });
 
     if (aura->GetSpellInfo()->HasAnyAuraInterruptFlag())
     {
@@ -5949,6 +5979,12 @@ void Unit::ExitAllAreaTriggers()
 
 void Unit::SendSpellNonMeleeDamageLog(SpellNonMeleeDamage const* log)
 {
+    if (!GetMap()->NeedsBroadcast())
+    {
+        BotAI::NoteSpellTaken(log);
+        return;
+    }
+
     WorldPackets::CombatLog::SpellNonMeleeDamageLog packet;
     packet.Me = log->target->GetGUID();
     packet.CasterGUID = Object::GetGUID(log->attacker);
@@ -6012,6 +6048,12 @@ void Unit::SendSpellNonMeleeDamageLog(SpellNonMeleeDamage const* log)
 
 void Unit::SendPeriodicAuraLog(SpellPeriodicAuraLogInfo* info)
 {
+    if (!GetMap()->NeedsBroadcast())
+    {
+        BotAI::NotePeriodicTaken(this, info);
+        return;
+    }
+
     AuraEffect const* aura = info->auraEff;
     WorldPackets::CombatLog::SpellPeriodicAuraLog data;
     data.TargetGUID = GetGUID();
@@ -6061,6 +6103,12 @@ void Unit::SendSpellDamageImmune(Unit* target, uint32 spellId, bool isPeriodic)
 
 void Unit::SendAttackStateUpdate(CalcDamageInfo* damageInfo)
 {
+    if (!GetMap()->NeedsBroadcast())
+    {
+        BotAI::NoteMeleeTaken(damageInfo);
+        return;
+    }
+
     WorldPackets::CombatLog::AttackerStateUpdate packet;
     packet.Flags = damageInfo->HitInfo;
     packet.AttackerGUID = damageInfo->Attacker->GetGUID();
@@ -7188,6 +7236,9 @@ void Unit::UnsummonAllTotems()
 
 void Unit::SendHealSpellLog(HealInfo& healInfo, bool critical /*= false*/)
 {
+    if (!GetMap()->NeedsBroadcast())
+        return;
+
     WorldPackets::CombatLog::SpellHealLog spellHealLog;
 
     TC_LOG_DEBUG("spells", "HealSpellLog -- SpellId: {} Caster: {} Target: {} (Health: {} OverHeal: {} Absorbed: {} Crit: {})", healInfo.GetSpellInfo()->Id, healInfo.GetHealer()->GetGUID().ToString(), healInfo.GetTarget()->GetGUID().ToString(),
@@ -7230,6 +7281,9 @@ int32 Unit::HealBySpell(HealInfo& healInfo, bool critical /*= false*/, bool peri
 
 void Unit::SendEnergizeSpellLog(Unit* victim, uint32 spellID, int32 damage, int32 overEnergize, Powers powertype)
 {
+    if (!GetMap()->NeedsBroadcast())
+        return;
+
     WorldPackets::CombatLog::SpellEnergizeLog data;
     data.CasterGUID = GetGUID();
     data.TargetGUID = victim->GetGUID();
@@ -11351,8 +11405,23 @@ void Unit::GetProcAurasTriggeredOnEvent(AuraApplicationProcContainer& aurasTrigg
     // or generate one on our own
     else
     {
-        for (AuraApplicationMap::iterator itr = GetAppliedAuras().begin(); itr != GetAppliedAuras().end(); ++itr)
-            processAuraApplication(itr->second);
+        if (uint32 const loads = sSpellMgr->GetSpellProcLoads(); m_procAurasLoad != loads)
+        {
+            m_procAurasLoad = loads;
+            m_procAuras.clear();
+            for (auto const& [_, aurApp] : m_appliedAuras)
+                if (SpellProcEntry const* procEntry = sSpellMgr->GetSpellProcEntry(aurApp->GetBase()->GetSpellInfo()))
+                    m_procAuras.emplace_back(aurApp, aurApp->GetBase()->GetSpellInfo(), *procEntry);
+        }
+
+        // collected first: a script asked below may apply or remove auras
+        boost::container::small_vector<AuraApplication*, 32> asked;
+        for (ProcAura const& procAura : m_procAuras)
+            if (procAura.MayAnswer(eventInfo))
+                asked.push_back(procAura.Application);
+        for (AuraApplication* aurApp : asked)
+            if (!aurApp->GetRemoveMode())
+                processAuraApplication(aurApp);
     }
 }
 

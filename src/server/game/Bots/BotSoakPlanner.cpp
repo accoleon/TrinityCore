@@ -17,6 +17,7 @@
 
 #include "BotSoakPlanner.h"
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <map>
 #include <tuple>
@@ -270,54 +271,91 @@ namespace BotSoakPlan
         return out;
     }
 
+    namespace
+    {
+        /// Everything the search of a stand reads.
+        struct StandAsked
+        {
+            float X = 0.0f;
+            float Y = 0.0f;
+            float Radius = -1.0f;
+            std::vector<GroundArea> Ground;
+            std::vector<GroundArea> Holds;
+            std::pair<float, float> Member;
+            std::optional<std::pair<float, float>> Held;
+            std::optional<GroundArea> Floor;
+            std::optional<std::pair<float, float>> Stand;
+        };
+
+        bool SameArea(GroundArea const& a, GroundArea const& b) { return a.X == b.X && a.Y == b.Y && a.Radius == b.Radius; }
+
+        std::optional<std::pair<float, float>> SearchCircleStand(float x, float y, float radius, std::vector<GroundArea> const& ground,
+            std::vector<GroundArea> const& holds, std::pair<float, float> member, std::optional<std::pair<float, float>> const& held,
+            std::optional<GroundArea> const& floor)
+        {
+            constexpr float RingStepYd = 0.5f;
+            constexpr uint32 Bearings = 36;
+            // The member's own place counts as in the circle this far past the spots' edge: a push that small walks it nowhere.
+            constexpr float OwnSlackYd = 0.5f;
+            // A spot to walk to lies this far inside the edge of the area that holds: the walk ends short of its point.
+            constexpr float HoldInsetYd = 1.5f;
+            /// The areas that hurt over a spot, then whether nothing holds it there: the smaller is the better one.
+            using Worth = std::pair<std::ptrdiff_t, bool>;
+            auto const worthAt = [&](std::pair<float, float> spot, float insetYd) -> Worth
+            {
+                auto const over = [spot](GroundArea const& area, float yd) { return std::hypot(spot.first - area.X, spot.second - area.Y) <= yd; };
+                return { std::count_if(ground.begin(), ground.end(), [&](GroundArea const& area) { return over(area, area.Radius); }) + (floor && !over(*floor, floor->Radius) ? 1 : 0),
+                    std::none_of(holds.begin(), holds.end(), [&](GroundArea const& area) { return over(area, area.Radius - insetYd); }) };
+            };
+            std::pair<float, float> best{ x, y };
+            Worth bestWorth = worthAt(best, HoldInsetYd);
+            float bestYd = std::hypot(x - member.first, y - member.second);
+            for (float ring = RingStepYd; ring <= radius; ring += RingStepYd)
+                for (uint32 i = 0; i < Bearings; ++i)
+                {
+                    float const angle = float(i) * 2.0f * float(M_PI) / float(Bearings);
+                    std::pair<float, float> const spot{ x + ring * std::cos(angle), y + ring * std::sin(angle) };
+                    Worth const worth = worthAt(spot, HoldInsetYd);
+                    float const yd = std::hypot(spot.first - member.first, spot.second - member.second);
+                    if (worth < bestWorth || (worth == bestWorth && yd < bestYd))
+                    {
+                        best = spot;
+                        bestWorth = worth;
+                        bestYd = yd;
+                    }
+                }
+            // Nothing in the circle holds and nothing in it hurts: any place is as good.
+            bool const onFloor = !floor || std::hypot(floor->X - x, floor->Y - y) + radius <= floor->Radius;
+            if (bestWorth.second && onFloor && std::none_of(ground.begin(), ground.end(), [&](GroundArea const& area) { return std::hypot(area.X - x, area.Y - y) < area.Radius + radius; }))
+                return {};
+            auto const stays = [&](std::pair<float, float> spot, float slackYd)
+            {
+                return std::hypot(spot.first - x, spot.second - y) <= radius + slackYd && worthAt(spot, 0.0f) <= bestWorth;
+            };
+            if (stays(member, OwnSlackYd))
+                return member;
+            if (held && stays(*held, 0.0f))
+                return held;
+            return best;
+        }
+    }
+
     std::optional<std::pair<float, float>> CircleStand(float x, float y, float radius, std::vector<GroundArea> const& ground,
         std::vector<GroundArea> const& holds, std::pair<float, float> member, std::optional<std::pair<float, float>> const& held,
         std::optional<GroundArea> const& floor)
     {
-        constexpr float RingStepYd = 0.5f;
-        constexpr uint32 Bearings = 36;
-        // The member's own place counts as in the circle this far past the spots' edge: a push that small walks it nowhere.
-        constexpr float OwnSlackYd = 0.5f;
-        // A spot to walk to lies this far inside the edge of the area that holds: the walk ends short of its point.
-        constexpr float HoldInsetYd = 1.5f;
-        /// The areas that hurt over a spot, then whether nothing holds it there: the smaller is the better one.
-        using Worth = std::pair<std::ptrdiff_t, bool>;
-        auto const worthAt = [&](std::pair<float, float> spot, float insetYd) -> Worth
-        {
-            auto const over = [spot](GroundArea const& area, float yd) { return std::hypot(spot.first - area.X, spot.second - area.Y) <= yd; };
-            return { std::count_if(ground.begin(), ground.end(), [&](GroundArea const& area) { return over(area, area.Radius); }) + (floor && !over(*floor, floor->Radius) ? 1 : 0),
-                std::none_of(holds.begin(), holds.end(), [&](GroundArea const& area) { return over(area, area.Radius - insetYd); }) };
-        };
-        std::pair<float, float> best{ x, y };
-        Worth bestWorth = worthAt(best, HoldInsetYd);
-        float bestYd = std::hypot(x - member.first, y - member.second);
-        for (float ring = RingStepYd; ring <= radius; ring += RingStepYd)
-            for (uint32 i = 0; i < Bearings; ++i)
-            {
-                float const angle = float(i) * 2.0f * float(M_PI) / float(Bearings);
-                std::pair<float, float> const spot{ x + ring * std::cos(angle), y + ring * std::sin(angle) };
-                Worth const worth = worthAt(spot, HoldInsetYd);
-                float const yd = std::hypot(spot.first - member.first, spot.second - member.second);
-                if (worth < bestWorth || (worth == bestWorth && yd < bestYd))
-                {
-                    best = spot;
-                    bestWorth = worth;
-                    bestYd = yd;
-                }
-            }
-        // Nothing in the circle holds and nothing in it hurts: any place is as good.
-        bool const onFloor = !floor || std::hypot(floor->X - x, floor->Y - y) + radius <= floor->Radius;
-        if (bestWorth.second && onFloor && std::none_of(ground.begin(), ground.end(), [&](GroundArea const& area) { return std::hypot(area.X - x, area.Y - y) < area.Radius + radius; }))
-            return {};
-        auto const stays = [&](std::pair<float, float> spot, float slackYd)
-        {
-            return std::hypot(spot.first - x, spot.second - y) <= radius + slackYd && worthAt(spot, 0.0f) <= bestWorth;
-        };
-        if (stays(member, OwnSlackYd))
-            return member;
-        if (held && stays(*held, 0.0f))
-            return held;
-        return best;
+        // A member that stands in its circle asks the same again until it, the circle or an area moves.
+        thread_local std::array<StandAsked, 16> last;
+        thread_local std::size_t next = 0;
+        for (StandAsked const& asked : last)
+            if (asked.Radius == radius && asked.X == x && asked.Y == y && asked.Member == member && asked.Held == held
+                && asked.Floor.has_value() == floor.has_value() && (!floor || SameArea(*asked.Floor, *floor))
+                && std::ranges::equal(asked.Ground, ground, SameArea) && std::ranges::equal(asked.Holds, holds, SameArea))
+                return asked.Stand;
+        std::optional<std::pair<float, float>> const stand = SearchCircleStand(x, y, radius, ground, holds, member, held, floor);
+        last[next] = { x, y, radius, ground, holds, member, held, floor, stand };
+        next = (next + 1) % last.size();
+        return stand;
     }
 
     std::optional<std::pair<float, float>> CircleStandNear(float x, float y, float radius, float nearYd, std::vector<GroundArea> const& ground,

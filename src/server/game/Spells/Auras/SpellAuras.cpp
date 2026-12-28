@@ -306,6 +306,9 @@ void AuraApplication::ClientUpdate(bool remove)
 {
     _needClientUpdate = false;
 
+    if (Map const* map = _target->FindMap(); map && !map->NeedsBroadcast())
+        return;
+
     WorldPackets::Spells::AuraUpdate update;
     update.UpdateAll = false;
     update.UnitGUID = GetTarget()->GetGUID();

@@ -77,11 +77,13 @@ BotAI::~BotAI()
 namespace
 {
     // One counter for many instances: a shared one only wakes a bot that could have waited.
-    std::array<std::atomic<uint32>, 1024> g_wakes{};
+    // Each has a cache line of its own: every bot reads its map's counter in every update while other maps write theirs.
+    struct alignas(64) WakeCount { std::atomic<uint32> Count{ 0 }; };
+    std::array<WakeCount, 1024> g_wakes{};
 
     std::atomic<uint32>& WakesOf(Map const* map)
     {
-        return g_wakes[map->GetInstanceId() % g_wakes.size()];
+        return g_wakes[map->GetInstanceId() % g_wakes.size()].Count;
     }
 }
 

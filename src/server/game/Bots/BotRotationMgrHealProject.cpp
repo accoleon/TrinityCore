@@ -1766,9 +1766,50 @@ float BotRotationMgr::RandomHitPct(Unit* member, uint32 horizonMs) const
     return hardest;
 }
 
+namespace
+{
+    struct WalkProjection
+    {
+        ObjectGuid Bot;
+        ObjectGuid Member;
+        uint32 LookAheadMs = 0;
+        uint64 Health = 0;
+        uint64 MaxHealth = 0;
+        float Pct = 0.0f;
+    };
+    /// The projections of this thread's rotation walk; none is kept outside a walk.
+    thread_local std::vector<WalkProjection> tWalkProjections;
+    thread_local bool tWalks = false;
+}
+
+BotRotationDetail::ProjectionWalk::ProjectionWalk() : _outer(!tWalks)
+{
+    Forget();
+    tWalks = true;
+}
+
+BotRotationDetail::ProjectionWalk::~ProjectionWalk()
+{
+    Forget();
+    if (_outer)
+        tWalks = false;
+}
+
+void BotRotationDetail::ProjectionWalk::Forget()
+{
+    tWalkProjections.clear();
+}
+
 float BotRotationMgr::ProjectedHealthPct(Player const* bot, Unit* member, HealProjection* out, uint32 lookAheadMsArg, bool listCasts) const
 {
     float const nowPct = member ? member->GetHealthPct() : 0.0f;
+    // The parts of a projection are asked for seldom: only its end is kept.
+    bool const kept = tWalks && !out && bot && member && member->IsAlive();
+    if (kept)
+        for (WalkProjection const& one : tWalkProjections)
+            if (one.Member == member->GetGUID() && one.Bot == bot->GetGUID() && one.LookAheadMs == lookAheadMsArg
+                && one.Health == member->GetHealth() && one.MaxHealth == member->GetMaxHealth())
+                return one.Pct;
     if (out)
     {
         *out = HealProjection();
@@ -1987,6 +2028,8 @@ float BotRotationMgr::ProjectedHealthPct(Player const* bot, Unit* member, HealPr
         out->PeriodicPhysicalPct = periodicPhysicalPct;
         out->LookAheadMs = lookAheadMs;
     }
+    if (kept)
+        tWalkProjections.push_back({ bot->GetGUID(), member->GetGUID(), lookAheadMsArg, member->GetHealth(), member->GetMaxHealth(), projected });
     return projected;
 }
 

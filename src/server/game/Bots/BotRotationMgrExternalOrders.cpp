@@ -46,6 +46,7 @@
 #include "BotCastTiming.h"
 #include "BotDefensiveAura.h"
 #include "BotRotationMgrInternal.h"
+#include "BotPlanMemo.h"
 #include "BotSoakOrders.h"
 #include <algorithm>
 #include <array>
@@ -334,20 +335,28 @@ namespace BotRotationDetail
 
     uint32 ModifiedCooldownMs(SpellInfo const* info, Player const* bot)
     {
-        int32 cooldown = int32(info->RecoveryTime), category = int32(info->CategoryRecoveryTime);
-        if (cooldown > 0)
-            bot->ApplySpellMod(info, SpellModOp::Cooldown, cooldown);
-        if (category > 0 && !info->HasAttribute(SPELL_ATTR6_NO_CATEGORY_COOLDOWN_MODS))
-            bot->ApplySpellMod(info, SpellModOp::Cooldown, category);
-        return uint32(std::max({ cooldown, category, 0 }));
+        struct Cooldown;
+        return BotPlanMemo::Of<Cooldown>(bot, info->Id | uint64(info->Difficulty) << 32, [&]() -> uint32
+        {
+            int32 cooldown = int32(info->RecoveryTime), category = int32(info->CategoryRecoveryTime);
+            if (cooldown > 0)
+                bot->ApplySpellMod(info, SpellModOp::Cooldown, cooldown);
+            if (category > 0 && !info->HasAttribute(SPELL_ATTR6_NO_CATEGORY_COOLDOWN_MODS))
+                bot->ApplySpellMod(info, SpellModOp::Cooldown, category);
+            return uint32(std::max({ cooldown, category, 0 }));
+        });
     }
 
     uint32 StandsMs(SpellInfo const* info, Player const* caster)
     {
-        int32 duration = info->GetMaxDuration();
-        if (duration > 0)
-            caster->ApplySpellMod(info, SpellModOp::Duration, duration);
-        return uint32(std::max(0, duration));
+        struct Duration;
+        return BotPlanMemo::Of<Duration>(caster, info->Id | uint64(info->Difficulty) << 32, [&]() -> uint32
+        {
+            int32 duration = info->GetMaxDuration();
+            if (duration > 0)
+                caster->ApplySpellMod(info, SpellModOp::Duration, duration);
+            return uint32(std::max(0, duration));
+        });
     }
 
     SpellInfo const* CastOf(Player const* player, SpellInfo const* info)

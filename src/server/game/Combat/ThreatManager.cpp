@@ -101,8 +101,7 @@ void ThreatReference::UpdateOffline()
 
 bool ThreatReference::ShouldBeOffline() const
 {
-    if (!_owner->CanSeeOrDetect(_victim))
-        return true;
+    // CanCreatureAttack asks whether the owner sees the victim
     if (!_owner->_IsTargetAcceptable(_victim) || !_owner->CanCreatureAttack(_victim))
         return true;
     if (!FlagsAllowFighting(_owner, _victim) || !FlagsAllowFighting(_victim, _owner))

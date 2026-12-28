@@ -90,6 +90,8 @@ namespace
     /// How often a strung-out party re-states its distances while it is strung
     /// out (the transition and the "gathered" line are logged at once).
     constexpr uint32 BOT_DUNGEON_COHESION_RELOG_MS = 20000;
+    // The shape of the party is measured for its row this often.
+    constexpr uint32 BOT_DUNGEON_COHESION_READ_MS = 100;
     /// How long the next pull is held for a member recovering from corpse recovery (`BotAI`'s
     /// `BOT_CORPSE_RECOVERY_DELAY_MS` is 4 s): the party does not open the next pack while one of
     /// its own is on the floor: a corpse that comes back into the same pack every 4 s freezes the
@@ -1149,6 +1151,11 @@ void BotPrepOrders::LogCohesion(BotInstanceController& controller, Player* bot, 
     if (run.Tank != bot->GetGUID())
         return;
     GatherState& gather = PartyOf(controller, run).Gather;
+
+    // The row alone reads this shape: the walk and the pull ask for their own.
+    if (now - gather.CohesionReadMs < BOT_DUNGEON_COHESION_READ_MS)
+        return;
+    gather.CohesionReadMs = now;
 
     // The anchor's own hop in flight puts it at the hop's position, not where it stands: the shape is
     // read again when it lands.

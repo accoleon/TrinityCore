@@ -703,6 +703,8 @@ class TC_GAME_API SpellMgr
 
         // Spell proc table
         SpellProcEntry const* GetSpellProcEntry(SpellInfo const* spellInfo) const;
+        /// How often the proc entries were loaded: what is kept of an entry holds while it is the same.
+        uint32 GetSpellProcLoads() const { return _spellProcLoads; }
         static bool CanSpellTriggerProcOnEvent(SpellProcEntry const& procEntry, ProcEventInfo& eventInfo);
 
         // Spell threat table
@@ -807,6 +809,7 @@ class TC_GAME_API SpellMgr
         PetLevelupSpellMap         mPetLevelupSpellMap;
         PetDefaultSpellsMap        mPetDefaultSpellsMap;           // only spells not listed in related mPetLevelupSpellMap entry
         SpellTotemModelMap         mSpellTotemModel;
+        uint32                     _spellProcLoads = 0;
 };
 
 #define sSpellMgr SpellMgr::instance()

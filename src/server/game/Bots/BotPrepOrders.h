@@ -121,6 +121,7 @@ public:
         std::map<ObjectGuid, uint32> RecoveringSinceMs;   // bot-state: owner GatherState
         /// True/False = what the last cohesion line said, -1 = nothing said yet.
         int8 Gathered = -1;
+        uint32 CohesionReadMs = 0;          // when the shape was last measured for the row
         uint32 CohesionLogMs = 0;
         uint32 WaitLogMs = 0;
         /// The last `Group.lead.sight` row (the core's one-way, M2-blocked line of sight and the shared

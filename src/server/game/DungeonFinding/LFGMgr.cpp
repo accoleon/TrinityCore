@@ -2499,13 +2499,11 @@ LfgState LFGMgr::GetState(ObjectGuid guid)
     {
         if (LfgGroupDataContainer::iterator it = GroupsStore.find(guid); it != GroupsStore.end())
             state = it->second.GetState();
-        TC_LOG_TRACE("lfg.data.group.state.get", "Group: {}, State: {}", guid.ToString(), GetStateString(state));
     }
     else
     {
         if (LfgPlayerDataContainer::iterator it = PlayersStore.find(guid); it != PlayersStore.end())
             state = it->second.GetState();
-        TC_LOG_TRACE("lfg.data.player.state.get", "Player: {}, State: {}", guid.ToString(), GetStateString(state));
     }
 
     return state;

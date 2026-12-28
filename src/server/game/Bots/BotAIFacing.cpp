@@ -26,6 +26,7 @@
 #include "BotTankFacing.h"
 #include "BotTankTools.h"
 #include "BotReachTarget.h"
+#include "GameTime.h"
 
 namespace
 {
@@ -1058,6 +1059,76 @@ std::vector<BotPackFacing::Shape> BotAI::PackShapes() const
     return shapes;
 }
 
+namespace
+{
+    /// The living units in combat within a range of a bot. Who of them is its enemy is asked of those near enough to count (`IsPackEnemy`).
+    class FightingUnitInRangeCheck
+    {
+    public:
+        FightingUnitInRangeCheck(Player const* bot, float range) : _bot(bot), _range(range) { }
+        bool operator()(Unit const* unit) const { return unit->IsAlive() && unit->IsInCombat() && _bot->IsWithinDist(unit, _range); }
+
+    private:
+        Player const* _bot;
+        float _range;
+    };
+
+    /// Whether \a bot may attack \a unit. `IsValidAttackTarget` refuses a player's friends itself; the party and its pets are told apart
+    /// by that alone, before their visibility is asked.
+    bool IsPackEnemy(Player const* bot, Unit const* unit)
+    {
+        return !(unit->HasUnitFlag(UNIT_FLAG_PLAYER_CONTROLLED) && bot->IsFriendlyTo(unit)) && bot->IsValidAttackTarget(unit);
+    }
+
+    class LivingUnitInRangeCheck
+    {
+    public:
+        LivingUnitInRangeCheck(Player const* bot, float range) : _bot(bot), _range(range) { }
+        bool operator()(Unit const* unit) const { return unit->IsAlive() && _bot->IsWithinDist(unit, _range); }
+
+    private:
+        Player const* _bot;
+        float _range;
+    };
+
+    /// The living units round the bot whose turn it is, and which of them it may attack. A turn asks for its pack two or three times from
+    /// one place, and the other units of the map do not move within it; who fights and whom it attacks is read at every question.
+    /// Dropped with the tick, before a unit that left the map is freed.
+    struct PackRound
+    {
+        struct Near { Unit* Who = nullptr; int8 Enemy = -1; };      // -1: not asked
+
+        ObjectGuid Bot;
+        Map const* Where = nullptr;
+        int64 TickMs = 0;
+        Position From;
+        float Range = 0.0f;
+        std::vector<Near> Units;
+    };
+
+    PackRound& PackRoundOf(Player* bot, float range)
+    {
+        thread_local PackRound round;
+        int64 const now = GameTime::GetGameTimeMS();
+        if (round.Bot == bot->GetGUID() && round.Where == bot->GetMap() && round.TickMs == now && round.Range == range
+            && round.From.GetPositionX() == bot->GetPositionX() && round.From.GetPositionY() == bot->GetPositionY() && round.From.GetPositionZ() == bot->GetPositionZ())
+            return round;
+        round.Bot = bot->GetGUID();
+        round.Where = bot->GetMap();
+        round.TickMs = now;
+        round.From = bot->GetPosition();
+        round.Range = range;
+        round.Units.clear();
+        std::list<Unit*> units;
+        LivingUnitInRangeCheck check(bot, range);
+        Trinity::UnitListSearcher searcher(bot, units, check);
+        Cell::VisitAllObjects(bot, searcher, range);
+        for (Unit* unit : units)
+            round.Units.push_back({ unit });
+        return round;
+    }
+}
+
 bool BotAI::TankPackFacing(WorldObject const* target, float& orientation) const
 {
     // The melee swing's arc (Unit::GetAttackSwingError: 120 degrees) bounds the turn for a target in melee reach; a target
@@ -1082,19 +1153,20 @@ bool BotAI::TankPackFacing(WorldObject const* target, float& orientation) const
     float radius = me->GetMeleeRange(victim);
     for (BotPackFacing::Shape const& shape : shapes)
         radius = std::max(radius, shape.Radius);
-    std::list<Unit*> units;
-    Trinity::AnyUnfriendlyUnitInObjectRangeCheck check(me, me, radius + PackSearchYd);
-    Trinity::UnitListSearcher searcher(me, units, check);
-    Cell::VisitAllObjects(me, searcher, radius + PackSearchYd);
     std::vector<BotPackFacing::Enemy> enemies;
     uint32 melee = 0;
-    for (Unit* unit : units)
+    for (PackRound::Near& near : PackRoundOf(me, radius + PackSearchYd).Units)
     {
+        Unit* const unit = near.Who;
         if (!unit->IsAlive() || !unit->IsInCombat())
             continue;
         float const dist = me->GetExactDist2d(unit);
         bool const attacker = unit->GetVictim() == me && unit->IsWithinMeleeRange(me);
-        if ((!attacker && dist > radius + unit->GetCombatReach()) || !me->IsValidAttackTarget(unit))
+        if ((!attacker && dist > radius + unit->GetCombatReach()))
+            continue;
+        if (near.Enemy < 0)
+            near.Enemy = IsPackEnemy(me, unit) ? 1 : 0;
+        if (!near.Enemy)
             continue;
         melee += attacker ? 1 : 0;
         enemies.push_back({ me->GetAbsoluteAngle(unit), dist, unit->GetCombatReach(), attacker });
@@ -1298,18 +1370,16 @@ bool BotAI::FaceConePack(Spell const* spell)
         return false;
 
     std::list<Unit*> units;
-    Trinity::AnyUnfriendlyUnitInObjectRangeCheck check(bot, bot, radius + 5.0f);
+    FightingUnitInRangeCheck check(bot, radius + 5.0f);
     Trinity::UnitListSearcher searcher(bot, units, check);
     Cell::VisitAllObjects(bot, searcher, radius + 5.0f);
     std::vector<BotPackFacing::Enemy> enemies;
     std::vector<BotConeFacing::Enemy> inShape;
     for (Unit* unit : units)
     {
-        if (!unit->IsAlive() || !unit->IsInCombat() || !bot->IsValidAttackTarget(unit))
-            continue;
         float const dist = bot->GetExactDist2d(unit);
         bool const attacker = unit->GetVictim() == bot && unit->IsWithinMeleeRange(bot);
-        if (dist > radius + unit->GetCombatReach() && !attacker)
+        if ((dist > radius + unit->GetCombatReach() && !attacker) || !IsPackEnemy(bot, unit))
             continue;
         enemies.push_back({ bot->GetAbsoluteAngle(unit), dist, unit->GetCombatReach(), attacker });
         if (dist <= radius + unit->GetCombatReach())

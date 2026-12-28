@@ -42,6 +42,7 @@
 #include "SpellMgr.h"
 #include "BotRootOrders.h"
 #include "BotRotationMgrInternal.h"
+#include "BotPlanMemo.h"
 #include "BotShelterOrders.h"
 #include <algorithm>
 #include <optional>
@@ -120,7 +121,7 @@ namespace
 
     /// The types \a info removes for \a bot: every dispel effect that takes something off (its value with the caster's
     /// spell mods, as the cast guard reads it), as `1 << DispelType`.
-    uint32 TypeMaskOf(SpellInfo const* info, Player* bot)
+    uint32 ReadTypeMask(SpellInfo const* info, Player* bot)
     {
         if (BotDispelPlan::GroupCure const* const group = BotDispelPlan::FindGroupCure(info->Id))
         {
@@ -134,6 +135,13 @@ namespace
                 && BotRotationDsl::DispelEffectValue(bot, info, effect, nullptr) > 0.0)
                 mask |= SpellInfo::GetDispelMask(DispelType(effect.MiscValue));
         return mask;
+    }
+
+    /// `ReadTypeMask`, read once in one planning.
+    uint32 TypeMaskOf(SpellInfo const* info, Player* bot)
+    {
+        struct TypeMask;
+        return BotPlanMemo::Of<TypeMask>(bot, info->Id | uint64(info->Difficulty) << 32, [&] { return ReadTypeMask(info, bot); });
     }
 
     /// Whether \a info cures nobody but its caster, on a cooldown of its own beside the global one: every dispel effect of it targets the caster.

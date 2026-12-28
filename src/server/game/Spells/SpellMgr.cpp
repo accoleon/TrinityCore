@@ -1631,6 +1631,7 @@ void SpellMgr::LoadSpellProcs()
 {
     uint32 oldMSTime = getMSTime();
 
+    ++_spellProcLoads;
     mSpellProcMap.clear();                             // need for reload case
     mSpellProcById.clear();
 

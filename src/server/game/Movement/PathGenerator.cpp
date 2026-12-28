@@ -601,6 +601,10 @@ void PendingDoorCut::Set(Player const* bot, uint64 doorSpawnId, uint32 doorEntry
 
 void PendingDoorCut::Write(bool launched)
 {
+    // Only the bot's own thread sets or clears the unit: most paths hold no row and need no lock.
+    if (!_unit)
+        return;
+
     std::unique_ptr<BotDoorRows::PreparedCut> row;
     {
         std::lock_guard<std::mutex> lock(g_pendingDoorCutLock);

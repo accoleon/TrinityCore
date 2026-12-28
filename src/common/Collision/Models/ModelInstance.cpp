@@ -18,56 +18,10 @@
 #include "ModelInstance.h"
 #include "WorldModel.h"
 #include "MapTree.h"
+#include "RayBox.h"
 
 using G3D::Vector3;
 using G3D::Ray;
-
-namespace
-{
-    /// How far behind the end of a ray its entry into a box still counts, for rounding.
-    constexpr float ENTRY_MARGIN_YD = 0.01f;
-
-    /// Whether \a ray starts in \a box or enters it before \a maxDist: the test of `G3D::Ray::intersectionTime` without the distance.
-    bool EntersBox(Ray const& ray, G3D::AABox const& box, float maxDist)
-    {
-        Vector3 const& origin = ray.origin();
-        Vector3 const& direction = ray.direction();
-        Vector3 const& low = box.low();
-        Vector3 const& high = box.high();
-        float reach[3] = { -1.0f, -1.0f, -1.0f };
-        bool inside = true;
-        for (int axis = 0; axis < 3; ++axis)
-        {
-            if (origin[axis] >= low[axis] && origin[axis] <= high[axis])
-                continue;
-
-            inside = false;
-            float const side = origin[axis] < low[axis] ? low[axis] : high[axis];
-            // The ray leads away from this side: it meets the box nowhere.
-            if (!((side - origin[axis]) * direction[axis] > 0.0f))
-                return false;
-            reach[axis] = (side - origin[axis]) / direction[axis];
-        }
-
-        if (inside)
-            return true;
-
-        int last = reach[1] > reach[0] ? 1 : 0;
-        if (reach[2] > reach[last])
-            last = 2;
-        if (reach[last] > maxDist + ENTRY_MARGIN_YD)
-            return false;
-        for (int axis = 0; axis < 3; ++axis)
-        {
-            if (axis == last)
-                continue;
-            float const at = origin[axis] + reach[last] * direction[axis];
-            if (at < low[axis] || at > high[axis])
-                return false;
-        }
-        return true;
-    }
-}
 
 namespace VMAP
 {

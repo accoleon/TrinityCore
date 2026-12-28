@@ -19,6 +19,7 @@
 #include "BotEncounter.h"
 #include "BotInstanceLog.h"
 #include "BotPerf.h"
+#include "BotPerfCount.h"
 #include "BattlegroundMgr.h"
 #include "ChallengeModeRun.h"
 #include "CellImpl.h"
@@ -1262,8 +1263,15 @@ Unit* Creature::SelectVictim()
 {
     Unit* target = nullptr;
 
+    bool attackable = false;
     if (CanHaveThreatList())
-        target = GetThreatManager().GetCurrentVictim();
+    {
+        // the last victim is given only when it passes both checks below
+        target = GetThreatManager().GetLastVictim();
+        attackable = target != nullptr;
+        if (!target)
+            target = GetThreatManager().GetCurrentVictim();
+    }
     else if (!HasReactState(REACT_PASSIVE))
     {
         // We're a player pet, probably
@@ -1292,7 +1300,7 @@ Unit* Creature::SelectVictim()
     else
         return nullptr;
 
-    if (target && _IsTargetAcceptable(target) && CanCreatureAttack(target))
+    if (target && (attackable || (_IsTargetAcceptable(target) && CanCreatureAttack(target))))
     {
         if (!HasSpellFocus())
             SetInFront(target);
@@ -3053,14 +3061,14 @@ void Creature::UpdateMovementCapabilities()
     if (m_playerMovingMe)
         return;
 
-    BotPerf::Scope const perf(BotPerf::Id::CreatureMoveCaps);
+    bool const askFloor = NeedsFloorHeightCheck(GetUnitMovementFlags());
+    BotPerf::CountShort<BotPerf::Id::CreatureMoveCaps>(askFloor);
 
     // Set the movement flags if the creature is in that mode. (Only fly if actually in air, only swim if in water, etc)
     // The floor height decides one thing only, clearing MOVEMENTFLAG_FALLING, so the height query runs only
     // while that flag is set.
-    if (NeedsFloorHeightCheck(GetUnitMovementFlags()))
+    if (askFloor)
     {
-        BotPerf::CountActed(BotPerf::Id::CreatureMoveCaps);
         float ground = GetFloorZ();
         bool isInAir = (G3D::fuzzyGt(GetPositionZ(), ground + GetHoverOffset() + GROUND_HEIGHT_TOLERANCE) || G3D::fuzzyLt(GetPositionZ(), ground - GROUND_HEIGHT_TOLERANCE)); // Can be underground too, prevent the falling
         if (!isInAir)
