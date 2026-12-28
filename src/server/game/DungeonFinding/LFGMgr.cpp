@@ -2577,7 +2577,8 @@ uint8 LFGMgr::GetRoles(ObjectGuid guid)
     thread_local std::array<Asked, 256> asked;
     uint32 const changes = PlayerRoleChanges.load(std::memory_order_acquire);
     Asked& last = asked[guid.GetRawValue(0) % asked.size()];
-    if (last.Changes == changes && last.Guid == guid)
+    // By halves: the guid was just stored as two, and a read of both at once has to wait for them.
+    if (last.Changes == changes && last.Guid.GetRawValue(0) == guid.GetRawValue(0) && last.Guid.GetRawValue(1) == guid.GetRawValue(1))
         return last.Roles;
 
     uint8 roles = PLAYER_ROLE_NONE;

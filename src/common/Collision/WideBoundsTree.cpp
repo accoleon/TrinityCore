@@ -70,9 +70,10 @@ void WideBoundsTree::Build(BIH const& tree)
     if (!wholes.empty())
         _parents.push_back(NOWHERE);
 
+    std::vector<Part> parts;    // of one node, kept for its memory
     for (uint32 at = 0; at < wholes.size(); ++at)
     {
-        std::vector<Part> parts = { wholes[at] };
+        parts.assign(1, wholes[at]);
         while (parts.size() < 4)
         {
             // The largest part of more than one object gives its two halves.

@@ -106,9 +106,14 @@ void ByteBuffer::append(uint8 const* src, size_t cnt)
             _storage.reserve(400000);
     }
 
-    if (_storage.size() < newSize)
-        _storage.resize(newSize);
-    std::memcpy(&_storage[_wpos], src, cnt);
+    if (_storage.size() == _wpos)
+        _storage.insert(_storage.end(), src, src + cnt); // at the end, where a resize would write the bytes twice
+    else
+    {
+        if (_storage.size() < newSize)
+            _storage.resize(newSize);
+        std::memcpy(&_storage[_wpos], src, cnt);
+    }
     _wpos = newSize;
 }
 

@@ -121,6 +121,9 @@ void EncounterTimeline::Tick()
     {
         if (!creature->IsInWorld() || !creature->IsAlive())
             continue;
+        // The casts of a boss are listed by its script's name: a creature without one adds nothing.
+        if (!creature->GetScriptId())
+            continue;
         EventMap const* events = nullptr;
         CreatureAI* const ai = creature->AI();
         if (BossAI const* bossAI = dynamic_cast<BossAI const*>(ai))

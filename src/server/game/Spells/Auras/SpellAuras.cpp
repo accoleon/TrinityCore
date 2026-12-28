@@ -1897,9 +1897,10 @@ void Aura::HandleAuraSpecificMods(AuraApplication const* aurApp, Unit* caster, b
 
 bool Aura::CanBeAppliedOn(Unit* target)
 {
-    for (uint32 label : GetSpellInfo()->Labels)
-        if (target->HasAuraTypeWithMiscvalue(SPELL_AURA_SUPPRESS_ITEM_PASSIVE_EFFECT_BY_SPELL_LABEL, label))
-            return false;
+    if (target->HasAuraType(SPELL_AURA_SUPPRESS_ITEM_PASSIVE_EFFECT_BY_SPELL_LABEL))
+        for (uint32 label : GetSpellInfo()->Labels)
+            if (target->HasAuraTypeWithMiscvalue(SPELL_AURA_SUPPRESS_ITEM_PASSIVE_EFFECT_BY_SPELL_LABEL, label))
+                return false;
 
     // unit not in world or during remove from world
     if (!target->IsInWorld() || target->IsDuringRemoveFromWorld())
@@ -2379,6 +2380,9 @@ bool Aura::CallScriptCheckAreaTargetHandlers(Unit* target)
     bool result = true;
     for (AuraScript* script : m_loadedScripts)
     {
+        if (!script->DoCheckAreaTarget.size())
+            continue;
+
         script->_PrepareScriptCall(AURA_SCRIPT_HOOK_CHECK_AREA_TARGET);
         for (AuraScript::CheckAreaTargetHandler const& checkAreaTarget : script->DoCheckAreaTarget)
             result &= checkAreaTarget.Call(script, target);
@@ -2392,6 +2396,9 @@ void Aura::CallScriptDispel(DispelInfo* dispelInfo)
 {
     for (AuraScript* script : m_loadedScripts)
     {
+        if (!script->OnDispel.size())
+            continue;
+
         script->_PrepareScriptCall(AURA_SCRIPT_HOOK_DISPEL);
         for (AuraScript::AuraDispelHandler const& onDispel : script->OnDispel)
             onDispel.Call(script, dispelInfo);
@@ -2404,6 +2411,9 @@ void Aura::CallScriptAfterDispel(DispelInfo* dispelInfo)
 {
     for (AuraScript* script : m_loadedScripts)
     {
+        if (!script->AfterDispel.size())
+            continue;
+
         script->_PrepareScriptCall(AURA_SCRIPT_HOOK_AFTER_DISPEL);
         for (AuraScript::AuraDispelHandler const& afterDispel : script->AfterDispel)
             afterDispel.Call(script, dispelInfo);
@@ -2416,6 +2426,9 @@ void Aura::CallScriptOnHeartbeat()
 {
     for (AuraScript* script : m_loadedScripts)
     {
+        if (!script->OnHeartbeat.size())
+            continue;
+
         script->_PrepareScriptCall(AURA_SCRIPT_HOOK_ON_HEARTBEAT);
         for (AuraScript::AuraHeartbeatHandler const& onHeartbeat : script->OnHeartbeat)
             onHeartbeat.Call(script);
@@ -2429,6 +2442,9 @@ bool Aura::CallScriptEffectApplyHandlers(AuraEffect const* aurEff, AuraApplicati
     bool preventDefault = false;
     for (AuraScript* script : m_loadedScripts)
     {
+        if (!script->OnEffectApply.size())
+            continue;
+
         script->_PrepareScriptCall(AURA_SCRIPT_HOOK_EFFECT_APPLY, aurApp);
         for (AuraScript::EffectApplyHandler const& onEffectApply : script->OnEffectApply)
             if (onEffectApply.IsEffectAffected(m_spellInfo, aurEff->GetEffIndex()))
@@ -2448,6 +2464,9 @@ bool Aura::CallScriptEffectRemoveHandlers(AuraEffect const* aurEff, AuraApplicat
     bool preventDefault = false;
     for (AuraScript* script : m_loadedScripts)
     {
+        if (!script->OnEffectRemove.size())
+            continue;
+
         script->_PrepareScriptCall(AURA_SCRIPT_HOOK_EFFECT_REMOVE, aurApp);
         for (AuraScript::EffectApplyHandler const& onEffectRemove : script->OnEffectRemove)
             if (onEffectRemove.IsEffectAffected(m_spellInfo, aurEff->GetEffIndex()))
@@ -2465,6 +2484,9 @@ void Aura::CallScriptAfterEffectApplyHandlers(AuraEffect const* aurEff, AuraAppl
 {
     for (AuraScript* script : m_loadedScripts)
     {
+        if (!script->AfterEffectApply.size())
+            continue;
+
         script->_PrepareScriptCall(AURA_SCRIPT_HOOK_EFFECT_AFTER_APPLY, aurApp);
         for (AuraScript::EffectApplyHandler const& afterEffectApply : script->AfterEffectApply)
             if (afterEffectApply.IsEffectAffected(m_spellInfo, aurEff->GetEffIndex()))
@@ -2478,6 +2500,9 @@ void Aura::CallScriptAfterEffectRemoveHandlers(AuraEffect const* aurEff, AuraApp
 {
     for (AuraScript* script : m_loadedScripts)
     {
+        if (!script->AfterEffectRemove.size())
+            continue;
+
         script->_PrepareScriptCall(AURA_SCRIPT_HOOK_EFFECT_AFTER_REMOVE, aurApp);
         for (AuraScript::EffectApplyHandler const& afterEffectRemove : script->AfterEffectRemove)
             if (afterEffectRemove.IsEffectAffected(m_spellInfo, aurEff->GetEffIndex()))
@@ -2492,6 +2517,9 @@ bool Aura::CallScriptEffectPeriodicHandlers(AuraEffect const* aurEff, AuraApplic
     bool preventDefault = false;
     for (AuraScript* script : m_loadedScripts)
     {
+        if (!script->OnEffectPeriodic.size())
+            continue;
+
         script->_PrepareScriptCall(AURA_SCRIPT_HOOK_EFFECT_PERIODIC, aurApp);
         for (AuraScript::EffectPeriodicHandler const& onEffectPeriodic : script->OnEffectPeriodic)
             if (onEffectPeriodic.IsEffectAffected(m_spellInfo, aurEff->GetEffIndex()))
@@ -2510,6 +2538,9 @@ void Aura::CallScriptEffectUpdatePeriodicHandlers(AuraEffect* aurEff)
 {
     for (AuraScript* script : m_loadedScripts)
     {
+        if (!script->OnEffectUpdatePeriodic.size())
+            continue;
+
         script->_PrepareScriptCall(AURA_SCRIPT_HOOK_EFFECT_UPDATE_PERIODIC);
         for (AuraScript::EffectUpdatePeriodicHandler const& onEffectUpdatePeriodic : script->OnEffectUpdatePeriodic)
             if (onEffectUpdatePeriodic.IsEffectAffected(m_spellInfo, aurEff->GetEffIndex()))
@@ -2523,6 +2554,9 @@ void Aura::CallScriptEffectCalcAmountHandlers(AuraEffect const* aurEff, SpellEff
 {
     for (AuraScript* script : m_loadedScripts)
     {
+        if (!script->DoEffectCalcAmount.size())
+            continue;
+
         script->_PrepareScriptCall(AURA_SCRIPT_HOOK_EFFECT_CALC_AMOUNT);
         for (AuraScript::EffectCalcAmountHandler const& effectCalcAmount : script->DoEffectCalcAmount)
             if (effectCalcAmount.IsEffectAffected(m_spellInfo, aurEff->GetEffIndex()))
@@ -2536,6 +2570,9 @@ void Aura::CallScriptEffectCalcPeriodicHandlers(AuraEffect const* aurEff, bool& 
 {
     for (AuraScript* script : m_loadedScripts)
     {
+        if (!script->DoEffectCalcPeriodic.size())
+            continue;
+
         script->_PrepareScriptCall(AURA_SCRIPT_HOOK_EFFECT_CALC_PERIODIC);
         for (AuraScript::EffectCalcPeriodicHandler const& effectCalcPeriodic : script->DoEffectCalcPeriodic)
             if (effectCalcPeriodic.IsEffectAffected(m_spellInfo, aurEff->GetEffIndex()))
@@ -2549,6 +2586,9 @@ void Aura::CallScriptEffectCalcSpellModHandlers(AuraEffect const* aurEff, SpellM
 {
     for (AuraScript* script : m_loadedScripts)
     {
+        if (!script->DoEffectCalcSpellMod.size())
+            continue;
+
         script->_PrepareScriptCall(AURA_SCRIPT_HOOK_EFFECT_CALC_SPELLMOD);
         for (AuraScript::EffectCalcSpellModHandler const& effectCalcSpellMod : script->DoEffectCalcSpellMod)
             if (effectCalcSpellMod.IsEffectAffected(m_spellInfo, aurEff->GetEffIndex()))
@@ -2562,6 +2602,9 @@ void Aura::CallScriptEffectCalcCritChanceHandlers(AuraEffect const* aurEff, Aura
 {
     for (AuraScript* script : m_loadedScripts)
     {
+        if (!script->DoEffectCalcCritChance.size())
+            continue;
+
         script->_PrepareScriptCall(AURA_SCRIPT_HOOK_EFFECT_CALC_CRIT_CHANCE, aurApp);
         for (AuraScript::EffectCalcCritChanceHandler const& effectCalcCritChance : script->DoEffectCalcCritChance)
             if (effectCalcCritChance.IsEffectAffected(m_spellInfo, aurEff->GetEffIndex()))
@@ -2575,6 +2618,9 @@ void Aura::CallScriptCalcDamageAndHealingHandlers(AuraEffect const* aurEff, Aura
 {
     for (AuraScript* script : m_loadedScripts)
     {
+        if (!script->DoEffectCalcDamageAndHealing.size())
+            continue;
+
         script->_PrepareScriptCall(AURA_SCRIPT_HOOK_EFFECT_CALC_DAMAGE_AND_HEALING, aurApp);
         for (AuraScript::EffectCalcDamageAndHealingHandler const& effectCalcDamageAndHealing : script->DoEffectCalcDamageAndHealing)
             if (effectCalcDamageAndHealing.IsEffectAffected(m_spellInfo, aurEff->GetEffIndex()))
@@ -2588,6 +2634,9 @@ void Aura::CallScriptCalcHealingDoneHandlers(AuraEffect const* aurEff, AuraAppli
 {
     for (AuraScript* script : m_loadedScripts)
     {
+        if (!script->DoEffectCalcHealingDone.size())
+            continue;
+
         script->_PrepareScriptCall(AURA_SCRIPT_HOOK_EFFECT_CALC_HEALING_DONE, aurApp);
         for (AuraScript::EffectCalcHealingDoneHandler const& effectCalcHealingDone : script->DoEffectCalcHealingDone)
             if (effectCalcHealingDone.IsEffectAffected(m_spellInfo, aurEff->GetEffIndex()))
@@ -2601,6 +2650,9 @@ void Aura::CallScriptEffectAbsorbHandlers(AuraEffect* aurEff, AuraApplication co
 {
     for (AuraScript* script : m_loadedScripts)
     {
+        if (!script->OnEffectAbsorb.size())
+            continue;
+
         script->_PrepareScriptCall(AURA_SCRIPT_HOOK_EFFECT_ABSORB, aurApp);
         for (AuraScript::EffectAbsorbHandler const& onEffectAbsorb : script->OnEffectAbsorb)
             if (onEffectAbsorb.IsEffectAffected(m_spellInfo, aurEff->GetEffIndex()))
@@ -2617,6 +2669,9 @@ void Aura::CallScriptEffectAfterAbsorbHandlers(AuraEffect* aurEff, AuraApplicati
 {
     for (AuraScript* script : m_loadedScripts)
     {
+        if (!script->AfterEffectAbsorb.size())
+            continue;
+
         script->_PrepareScriptCall(AURA_SCRIPT_HOOK_EFFECT_AFTER_ABSORB, aurApp);
         for (AuraScript::EffectAbsorbHandler const& afterEffectAbsorb : script->AfterEffectAbsorb)
             if (afterEffectAbsorb.IsEffectAffected(m_spellInfo, aurEff->GetEffIndex()))
@@ -2630,6 +2685,9 @@ void Aura::CallScriptEffectAbsorbHandlers(AuraEffect* aurEff, AuraApplication co
 {
     for (AuraScript* script : m_loadedScripts)
     {
+        if (!script->OnEffectAbsorbHeal.size())
+            continue;
+
         script->_PrepareScriptCall(AURA_SCRIPT_HOOK_EFFECT_ABSORB, aurApp);
         for (AuraScript::EffectAbsorbHealHandler const& onEffectAbsorbHeal : script->OnEffectAbsorbHeal)
             if (onEffectAbsorbHeal.IsEffectAffected(m_spellInfo, aurEff->GetEffIndex()))
@@ -2646,6 +2704,9 @@ void Aura::CallScriptEffectAfterAbsorbHandlers(AuraEffect* aurEff, AuraApplicati
 {
     for (AuraScript* script : m_loadedScripts)
     {
+        if (!script->AfterEffectAbsorbHeal.size())
+            continue;
+
         script->_PrepareScriptCall(AURA_SCRIPT_HOOK_EFFECT_AFTER_ABSORB, aurApp);
         for (AuraScript::EffectAbsorbHealHandler const& afterEffectAbsorbHeal : script->AfterEffectAbsorbHeal)
             if (afterEffectAbsorbHeal.IsEffectAffected(m_spellInfo, aurEff->GetEffIndex()))
@@ -2659,6 +2720,9 @@ void Aura::CallScriptEffectManaShieldHandlers(AuraEffect* aurEff, AuraApplicatio
 {
     for (AuraScript* script : m_loadedScripts)
     {
+        if (!script->OnEffectManaShield.size())
+            continue;
+
         script->_PrepareScriptCall(AURA_SCRIPT_HOOK_EFFECT_MANASHIELD, aurApp);
         for (AuraScript::EffectAbsorbHandler const& onEffectManaShield : script->OnEffectManaShield)
             if (onEffectManaShield.IsEffectAffected(m_spellInfo, aurEff->GetEffIndex()))
@@ -2675,6 +2739,9 @@ void Aura::CallScriptEffectAfterManaShieldHandlers(AuraEffect* aurEff, AuraAppli
 {
     for (AuraScript* script : m_loadedScripts)
     {
+        if (!script->AfterEffectManaShield.size())
+            continue;
+
         script->_PrepareScriptCall(AURA_SCRIPT_HOOK_EFFECT_AFTER_MANASHIELD, aurApp);
         for (AuraScript::EffectAbsorbHandler const& afterEffectManaShield : script->AfterEffectManaShield)
             if (afterEffectManaShield.IsEffectAffected(m_spellInfo, aurEff->GetEffIndex()))
@@ -2688,6 +2755,9 @@ void Aura::CallScriptEffectSplitHandlers(AuraEffect* aurEff, AuraApplication con
 {
     for (AuraScript* script : m_loadedScripts)
     {
+        if (!script->OnEffectSplit.size())
+            continue;
+
         script->_PrepareScriptCall(AURA_SCRIPT_HOOK_EFFECT_SPLIT, aurApp);
         for (AuraScript::EffectAbsorbHandler const& effectSplit : script->OnEffectSplit)
             if (effectSplit.IsEffectAffected(m_spellInfo, aurEff->GetEffIndex()))
@@ -2701,6 +2771,9 @@ void Aura::CallScriptEnterLeaveCombatHandlers(AuraApplication const* aurApp, boo
 {
     for (AuraScript* script : m_loadedScripts)
     {
+        if (!script->OnEnterLeaveCombat.size())
+            continue;
+
         script->_PrepareScriptCall(AURA_SCRIPT_HOOK_ENTER_LEAVE_COMBAT, aurApp);
         for (AuraScript::EnterLeaveCombatHandler const& onEnterLeaveCombat : script->OnEnterLeaveCombat)
             onEnterLeaveCombat.Call(script, isNowInCombat);
@@ -2714,6 +2787,9 @@ bool Aura::CallScriptCheckProcHandlers(AuraApplication const* aurApp, ProcEventI
     bool result = true;
     for (AuraScript* script : m_loadedScripts)
     {
+        if (!script->DoCheckProc.size())
+            continue;
+
         script->_PrepareScriptCall(AURA_SCRIPT_HOOK_CHECK_PROC, aurApp);
         for (AuraScript::CheckProcHandler const& checkProc : script->DoCheckProc)
             result &= checkProc.Call(script, eventInfo);
@@ -2729,6 +2805,9 @@ bool Aura::CallScriptPrepareProcHandlers(AuraApplication const* aurApp, ProcEven
     bool prepare = true;
     for (AuraScript* script : m_loadedScripts)
     {
+        if (!script->DoPrepareProc.size())
+            continue;
+
         script->_PrepareScriptCall(AURA_SCRIPT_HOOK_PREPARE_PROC, aurApp);
         for (AuraScript::AuraProcHandler const& prepareProc : script->DoPrepareProc)
             prepareProc.Call(script, eventInfo);
@@ -2747,6 +2826,9 @@ bool Aura::CallScriptProcHandlers(AuraApplication const* aurApp, ProcEventInfo& 
     bool handled = false;
     for (AuraScript* script : m_loadedScripts)
     {
+        if (!script->OnProc.size())
+            continue;
+
         script->_PrepareScriptCall(AURA_SCRIPT_HOOK_PROC, aurApp);
         for (AuraScript::AuraProcHandler const& onProc : script->OnProc)
             onProc.Call(script, eventInfo);
@@ -2762,6 +2844,9 @@ void Aura::CallScriptAfterProcHandlers(AuraApplication const* aurApp, ProcEventI
 {
     for (AuraScript* script : m_loadedScripts)
     {
+        if (!script->AfterProc.size())
+            continue;
+
         script->_PrepareScriptCall(AURA_SCRIPT_HOOK_AFTER_PROC, aurApp);
         for (AuraScript::AuraProcHandler const& afterProc : script->AfterProc)
             afterProc.Call(script, eventInfo);
@@ -2775,6 +2860,9 @@ bool Aura::CallScriptCheckEffectProcHandlers(AuraEffect const* aurEff, AuraAppli
     bool result = true;
     for (AuraScript* script : m_loadedScripts)
     {
+        if (!script->DoCheckEffectProc.size())
+            continue;
+
         script->_PrepareScriptCall(AURA_SCRIPT_HOOK_CHECK_EFFECT_PROC, aurApp);
         for (AuraScript::CheckEffectProcHandler const& checkEffectProc : script->DoCheckEffectProc)
             if (checkEffectProc.IsEffectAffected(m_spellInfo, aurEff->GetEffIndex()))
@@ -2791,6 +2879,9 @@ bool Aura::CallScriptEffectProcHandlers(AuraEffect* aurEff, AuraApplication cons
     bool preventDefault = false;
     for (AuraScript* script : m_loadedScripts)
     {
+        if (!script->OnEffectProc.size())
+            continue;
+
         script->_PrepareScriptCall(AURA_SCRIPT_HOOK_EFFECT_PROC, aurApp);
         for (AuraScript::EffectProcHandler const& onEffectProc : script->OnEffectProc)
             if (onEffectProc.IsEffectAffected(m_spellInfo, aurEff->GetEffIndex()))
@@ -2808,6 +2899,9 @@ void Aura::CallScriptAfterEffectProcHandlers(AuraEffect* aurEff, AuraApplication
 {
     for (AuraScript* script : m_loadedScripts)
     {
+        if (!script->AfterEffectProc.size())
+            continue;
+
         script->_PrepareScriptCall(AURA_SCRIPT_HOOK_EFFECT_AFTER_PROC, aurApp);
         for (AuraScript::EffectProcHandler const& afterEffectProc : script->AfterEffectProc)
             if (afterEffectProc.IsEffectAffected(m_spellInfo, aurEff->GetEffIndex()))

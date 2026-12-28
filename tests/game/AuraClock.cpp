@@ -84,6 +84,26 @@ TEST_CASE("AuraClock looks again after a change, also after one made during a lo
     CHECK_FALSE(clock.IsLookDue(now));
 }
 
+TEST_CASE("AuraClock stays due after a look when an aura has to go", "[aura]")
+{
+    TimePoint const now = TimePoint() + Seconds(100);
+    AuraClock clock;
+    clock.BeginUpdate(10);
+    clock.BeginLook();
+    clock.AddMoment(clock.GetEnd() + 1);
+    CHECK_FALSE(clock.IsLookDue(now));
+    // an aura that ran out asks for the moment of the update itself
+    clock.AddMoment(clock.GetEnd());
+    CHECK(clock.IsLookDue(now));
+
+    clock.BeginLook();
+    clock.AddMoment(clock.GetEnd() + 500);
+    CHECK_FALSE(clock.IsLookDue(now));
+    // an aura looked at before ends through the work of another one
+    clock.MarkChanged();
+    CHECK(clock.IsLookDue(now));
+}
+
 TEST_CASE("AuraClock asks for a look when stacks drop by game time", "[aura]")
 {
     TimePoint const now = TimePoint() + Seconds(100);
