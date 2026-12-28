@@ -1,0 +1,123 @@
+# Kaisa (RestedXP) as saved from live, one copy per quest beside its giver: every quest of the save is rewarded but the
+# one the bot has to accept, play and turn in.
+
+template Highmountain
+  talents CIQAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAgBD2mZMzsYMGwAMjNkZsgGADAgAACAADgxMgNGAYGA
+  gear
+    neck=,id=134709,bonus_id=1723,context=11
+    shoulder=,id=134696,bonus_id=1723,context=11
+    chest=,id=1171,bonus_id=13617,context=11
+    waist=,id=58907,bonus_id=13617,context=11
+    legs=,id=134695,bonus_id=1723,context=11
+    feet=,id=57523,bonus_id=13617,context=11
+    wrist=,id=1183,bonus_id=13617,context=11
+    hands=,id=150670,bonus_id=3578,context=11
+    finger1=,id=6199,bonus_id=13617,context=11
+    finger2=,id=18343,bonus_id=6710,context=11
+    trinket2=,id=134698,bonus_id=1723,context=11
+    back=,id=134699,bonus_id=1723,context=11
+    main_hand=,id=1158,bonus_id=13617,context=11
+  bags
+    bag1=,id=56147
+    bag2=,id=57247
+    bag3=,id=57251
+    bag4=,id=188213
+    bag5=,id=194715
+    0.0=,id=6948
+    0.1=,id=58364
+    0.2=,id=151155
+    0.3=,id=121105,bonus_id=1808
+    0.4=,id=191837,count=20
+    0.5=,id=136569,count=4
+    0.6=,id=132190
+    0.7=,id=128436
+    0.8=,id=139526
+    0.9=,id=121353,bonus_id=6656
+    0.10=,id=140220
+    0.11=,id=140226
+    0.15=,id=129277
+    1.1=,id=137221
+    1.3=,id=137221
+    2.1=,id=130171
+    5.0=,id=190315,count=7
+    5.1=,id=193050,count=26
+    5.2=,id=193922,count=4
+    5.3=,id=190320,count=4
+    5.4=,id=197747
+    5.5=,id=124437,count=302
+    5.6=,id=124438,count=16
+    5.7=,id=124117,count=86
+    5.8=,id=124439,count=31
+    5.9=,id=124119,count=37
+    5.10=,id=124118,count=13
+    5.11=,id=127037,count=2
+    5.12=,id=124121,count=3
+    5.13=,id=124113
+  money 25636293
+  reputation 47 591
+  reputation 54 591
+  reputation 69 591
+  reputation 72 4920
+  reputation 930 591
+  reputation 1134 591
+  reputation 1828 9710
+  reputation 1883 5500
+  reputation 2507 1100
+  reputation 2510 2000
+  reputation 2544 75
+  currency 2003 9
+  currency 2021 1
+  currency 2088 1
+  skill 754 200/200
+  skill 762 375/375
+  skill 2727 1/200
+  skill 2902 1/200
+  quests rewarded 35 37 40 45 46 47 52 54 59 60 71 88 123 147 5545 26152 26209 26213 26389 26390
+  quests rewarded 26391 26393 28763 28771 28786 28794 28810 28820 37112 38142 38143 38144 38145 38147 38225 38235 38246 38377 38381 38382
+  quests rewarded 38384 38455 38641 38644 38645 38646 38655 38662 38663 38691 38714 38715 38717 38718 38719 38721 38724 38862 38907 38909
+  quests rewarded 38910 38911 38912 38913 38916 38922 39025 39026 39027 39043 39117 39123 39124 39133 39134 39149 39178 39272 39277 39305
+  quests rewarded 39316 39321 39322 39323 39372 39373 39374 39383 39384 39391 39392 39419 39425 39426 39429 39437 39438 39439 39440 39487
+  quests rewarded 39488 39489 39490 39491 39496 39498 39577 39578 39579 39580 39588 39614 39661 39764 39765 39768 39773 39774 39859 39860
+  quests rewarded 39867 39873 39992 40069 40070 40071 40122 40167 40170 40216 40219 40228 40229 40515 42104 42425 42622 42747 42748 42750
+  quests rewarded 42751 42786 42857 42865 42883 42884 65118 65120 65133 65436 65687 65690 65760 65782 65956 65957 65989 65990 65991 65992
+  quests rewarded 65993 65995 65996 65997 65998 65999 66000 66001 66003 66048 66078 66079 66101 66112 66114 66115 66116 66118 66121 66122
+  quests rewarded 66123 66124 66368 66369 66435 66436 66437 66438 66439 66441 66442 66447 66524 66525 66526 66527 66528 66529 66577 66589
+  quests rewarded 66596 66931 66956 66960 66963 66998 67053 67100 67564 67700 68795 68796 68797 68798 68799 69912 69914 69965 70061 70122
+  quests rewarded 70123 70124 70125 70132 70135 70414 70994 72240 72241 77345
+
+# quest 39381
+bot Hmrock Human Female Priest Shadow 40 from Highmountain
+  at 1220 5172.5 4930 714.8
+  quests rewarded 38915 39387 39455 39456 39575 40244
+  goal questing
+  route "RestedXP Midnight\be) Highmountain Speedrun 2 Midnight (A) 2" step 96
+
+# quest 39455
+bot Hmcave Human Female Priest Shadow 40 from Highmountain
+  at 1220 5223 4904 711.9
+  quests rewarded 38915 39381 39387 39456 39575 40244
+  goal questing
+  route "RestedXP Midnight\be) Highmountain Speedrun 2 Midnight (A) 2" step 87
+
+# quest 40244
+bot Hmmurloc Human Female Priest Shadow 40 from Highmountain
+  at 1220 4498 4856 662
+  quests rewarded 38915 39381 39455 39575
+  quest 39456 held
+  quest 39387 held
+  goal questing
+  route "RestedXP Midnight\be) Highmountain Speedrun 2 Midnight (A) 2" step 75
+
+# quest 38915
+bot Hmmesa Human Female Priest Shadow 40 from Highmountain
+  at 1220 4083 4388 670.7
+  quests rewarded 39381 39387 39455 39456 39575 40244
+  goal questing
+  route "RestedXP Midnight\be) Highmountain Speedrun 2 Midnight (A) 2" step 168
+
+# quest 39575
+bot Hmhuln Human Female Priest Shadow 40 from Highmountain
+  at 1220 3866 4514 776.7
+  quests rewarded 38915 39381 39387 39455 39456 40244
+  goal questing
+  route "RestedXP Midnight\bd) Highmountain Speedrun Midnight 1 (A) 2" step 149

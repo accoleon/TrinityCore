@@ -1,0 +1,8 @@
+db world "SELECT npcflag&1 FROM creature_template WHERE entry=96286" == 1
+db world "SELECT COUNT(*) FROM creature_template_gossip WHERE (CreatureID,MenuID) IN ((96286,18673),(94973,18943))" == 2
+db world "SELECT COUNT(*) FROM gossip_menu_option WHERE GossipOptionID IN (44308,44837)" == 2
+db world "SELECT COUNT(*) FROM smart_scripts WHERE (entryorguid,source_type) IN ((96286,0),(94973,0),(99571110,12),(99571111,12),(99571112,12))" == 8
+db world "SELECT COUNT(*) FROM areatrigger WHERE SpawnId IN (99571110,99571111,99571112)" == 3
+db world "SELECT COUNT(*) FROM updates WHERE name IN ('bots_2_data_highmountain_quest_talks.sql','bots_2_data_highmountain_path_of_huln.sql')" == 2
+db characters "SELECT COUNT(*) FROM bot_nav_link WHERE map_id=1220 AND created_by='slice-i2041d'" == 2
+db world "SELECT ConditionValue2 FROM conditions WHERE SourceTypeOrReferenceId=15 AND SourceGroup=18943" == 10

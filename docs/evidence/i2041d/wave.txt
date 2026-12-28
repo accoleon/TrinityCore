@@ -1,0 +1,24 @@
+10:26:27|Hmcavec|Guide.quest|accepted|5223|4904|711|{"step":126,"quest":39455,"quest_level":40,"from":"npc","entry":95256,"giver_guid":"Creature-0-1-1220-0-95256-0000000DDF"}
+10:26:27|Hmrockc|Guide.quest|accepted|5172|4930|714|{"step":138,"quest":39381,"quest_level":40,"from":"npc","entry":96286,"giver_guid":"Creature-0-1-1220-0-96286-0000000E43"}
+10:26:27|Hmhulnc|Guide.quest|accepted|3866|4514|776|{"step":253,"quest":39575,"quest_level":40,"from":"npc","entry":94571,"giver_guid":"Creature-0-1-1220-0-94571-00000009F1"}
+10:26:28|Hmrockc|Guide.interact|gossip|5172|4930|714|{"step":139,"entry":96286,"guid":"Creature-0-1-1220-0-96286-0000000E43","quest":39381,"result":"credited","menu":18673,"option":0,"gossip_option_id":44308,"picked_by":"step_gossip_id","option_text":"Let's get o
+10:26:28|Hmrockc|Guide.quest|objective|5172|4930|714|{"step":140,"quest":39381,"objective":280082,"objective_type":0,"object":96286,"from":0,"to":1,"required":1}
+10:26:28|Hmmurlocc|Guide.quest|accepted|4496|4858|661|{"step":108,"quest":40244,"quest_level":40,"from":"npc","entry":94409,"giver_guid":"Creature-0-1-1220-0-94409-00000005F8"}
+10:26:37|Hmmesac|Guide.quest|accepted|4085|4389|670|{"step":256,"quest":38915,"quest_level":40,"from":"npc","entry":93826,"giver_guid":"Creature-0-1-1220-0-93826-0000000954"}
+10:26:38|Hmmesac|Travel.flight|leg|4084|4388|670|{"how":"fly","result":"walk_to_launch","from_x":4084.41650390625,"from_y":4388.15087890625,"from_z":670.6255493164062,"to_x":3944.179931640625,"to_y":3922.590087890625,"to_z":905.2589721679688,"why":"the bot is
+10:26:46|Hmhulnc|Guide.quest|objective|3542|4593|820|{"step":254,"quest":39575,"objective":279776,"objective_type":0,"object":96164,"from":0,"to":1,"required":1}
+10:26:58|Hmrockc|Guide.quest|turned_in|5432|4494|642|{"step":140,"quest":39381,"quest_level":40,"to":"npc","entry":95421,"xp":675,"reward_item":0}
+10:26:59|Hmrockc|Travel.flight|leg|5429|4492|641|{"how":"fly","result":"walk_to_launch","from_x":5429.64990234375,"from_y":4492.72998046875,"from_z":641.6828002929688,"to_x":6446.9501953125,"to_y":4668.22021484375,"to_z":13.157135009765625,"why":"the bot is i
+10:27:10|Hmmesac|Guide.quest|turned_in|3944|3922|905|{"step":257,"quest":38915,"quest_level":40,"to":"npc","entry":93846,"xp":5450,"reward_item":0}
+10:27:13|Hmhulnc|Travel.steer|nav_link|3615|4420|718|{"caller":"router","link":1358,"phase":"hop","kind":"drop","dst_x":3651.7900390625,"dst_y":4340.81005859375,"dst_z":664.847412109375,"leg_x":3614.699951171875,"leg_y":4401.39990234375,"leg_z":663,"far_x":3614.6
+10:27:33|Hmhulnc|Guide.quest|objective|3614|4402|696|{"step":255,"quest":39575,"objective":279777,"objective_type":0,"object":96273,"from":0,"to":1,"required":1}
+10:27:45|Hmhulnc|Guide.quest|turned_in|3648|4343|664|{"step":256,"quest":39575,"quest_level":40,"to":"npc","entry":99153,"xp":5450,"reward_item":0}
+10:28:08|Hmcavec|Guide.interact|use|5313|5000|627|{"step":128,"entry":244564,"guid":"GameObject-0-1-1220-0-244564-0000000026","quest":39455,"result":"used","kind":"gameobject","gameobject":244564,"name":"Altar"}
+10:28:08|Hmcavec|Guide.quest|objective|5313|5000|627|{"step":128,"quest":39455,"objective":280041,"objective_type":2,"object":244564,"from":0,"to":1,"required":1}
+10:28:47|Hmcavec|Guide.quest|objective|5297|4978|626|{"step":129,"quest":39455,"objective":280042,"objective_type":0,"object":97544,"from":0,"to":1,"required":1}
+10:28:59|Hmcavec|Guide.quest|turned_in|5295|4973|626|{"step":132,"quest":39455,"quest_level":40,"to":"npc","entry":93836,"xp":5450,"reward_item":0}
+10:29:00|Hmcavec|Travel.flight|leg|5294|4966|626|{"how":"fly","result":"walk_to_launch","from_x":5294.13232421875,"from_y":4966.611328125,"from_z":626.6675415039062,"to_x":6446.9501953125,"to_y":4668.22021484375,"to_z":13.157135009765625,"why":"the bot is ind
+10:30:10|Hmmurlocc|Travel.flight|leg|5838|4518|612|{"how":"fly","result":"walk_to_launch","from_x":5838,"from_y":4518,"from_z":612.5,"to_x":6446.9501953125,"to_y":4668.22021484375,"to_z":13.157135009765625,"why":"the bot is indoors (area 7783) and cannot mount"
+10:32:17|Hmmurlocc|Guide.quest|turned_in|6446|4668|13|{"step":203,"quest":40244,"quest_level":40,"to":"npc","entry":98067,"xp":1350,"reward_item":0}
+controller credits (mechanic_skip, spawnless_objective, interacting) on the five quests, wave c:
+0
