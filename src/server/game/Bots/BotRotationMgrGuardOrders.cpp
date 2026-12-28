@@ -1508,25 +1508,6 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
             fastestMs = std::min(fastestMs, castMs);
         }
     }
-    if (casting)
-    {
-        Spell const* const current = bot->GetCurrentSpell(CURRENT_GENERIC_SPELL);
-        if (!current || CastSaves(bot))
-            return false;
-        Unit* const target = current->m_targets.GetUnitTarget();
-        uint32 const leftMs = uint32(std::max<int32>(0, current->GetTimer()));
-        if (SpellHealsOrShields(current->GetSpellInfo()) && target && target == FallingTankOf(bot) && BotBlowHeal::TankHealStands(leftMs, landMs))
-            return false;
-        std::vector<float> const amounts = SpellHealsOrShields(current->GetSpellInfo())
-            ? HealAmounts(bot, current->GetSpellInfo(), target ? target->ToPlayer() : bot, members, leftMs, landMs) : std::vector<float>();
-        if (!BotBlowHeal::DropsCast(shorts, amounts, leftMs, fastestMs, landMs, BLOW))
-            return false;
-        BotEvent("Combat", "rotation", "blow_heal").Bot(bot).Str("what", "drops_cast").UInt("spell", current->GetSpellInfo()->Id).UInt("cast_left_ms", leftMs)
-            .UInt("land_in_ms", landMs).Emit();
-        bot->InterruptNonMeleeSpells(false);
-        return true;
-    }
-
     auto const [dispel, bearer] = AssignedDispel(bot);
     float const lossPoints = dispel ? float(AssignedDispelLossPct(bot)) * float(bearer->GetMaxHealth()) / 100.0f : 0.0f;
     // What each member would not miss with the aura off.
@@ -1544,6 +1525,29 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
                             own.push_back({ tick.Amount, tick.FirstMs, uint32(tick.PeriodMs), tick.Ticks, tick.LastShare, tick.LastMs, 0, tick.Taken });
                     removed[i] = BotAuraLoss::Loss(own);
                 }
+    if (casting)
+    {
+        Spell const* const current = bot->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+        if (!current || CastSaves(bot))
+            return false;
+        Unit* const target = current->m_targets.GetUnitTarget();
+        uint32 const leftMs = uint32(std::max<int32>(0, current->GetTimer()));
+        // The dispel after this cast takes the aura's part of the shortfall off its bearer in time.
+        for (std::size_t i = 0; dispel && i < members.size(); ++i)
+            if (members[i] == bearer && leftMs + BLOW.LandSlackMs < lands[i])
+                shorts[i] = std::max(0.0f, shorts[i] - removed[i]);
+        if (SpellHealsOrShields(current->GetSpellInfo()) && target && target == FallingTankOf(bot) && BotBlowHeal::TankHealStands(leftMs, landMs))
+            return false;
+        std::vector<float> const amounts = SpellHealsOrShields(current->GetSpellInfo())
+            ? HealAmounts(bot, current->GetSpellInfo(), target ? target->ToPlayer() : bot, members, leftMs, landMs) : std::vector<float>();
+        if (!BotBlowHeal::DropsCast(shorts, amounts, leftMs, fastestMs, landMs, BLOW))
+            return false;
+        BotEvent("Combat", "rotation", "blow_heal").Bot(bot).Str("what", "drops_cast").UInt("spell", current->GetSpellInfo()->Id).UInt("cast_left_ms", leftMs)
+            .UInt("land_in_ms", landMs).Emit();
+        bot->InterruptNonMeleeSpells(false);
+        return true;
+    }
+
     // The tank that falls has the next heal unless another member dies by it (`BotBlowHeal::TankFirst`), or by an aura the healer is to dispel.
     if (Player* const tank = FallingTankOf(bot))
     {
@@ -1784,6 +1788,9 @@ bool BotRotationMgr::RunAftercare(Player* bot)
     while (std::optional<std::size_t> const best = BotAftercare::Pick(heals, 100.0f - patient->GetHealthPct(), lossPct / 10.0f))
     {
         BotAftercare::Heal const heal = heals[*best];
+        // Ghost Wolf and the forms like it refuse the heal.
+        if (sSpellMgr->GetSpellInfo(heal.Spell, DIFFICULTY_NONE)->CheckShapeshift(bot->GetShapeshiftForm()) != SPELL_CAST_OK)
+            bot->RemoveAurasByType(SPELL_AURA_MOD_SHAPESHIFT);
         if (BotAI::GlobalCooldownBars(bot, sSpellMgr->GetSpellInfo(heal.Spell, DIFFICULTY_NONE)))
             return true;
         float const healthPct = patient->GetHealthPct();

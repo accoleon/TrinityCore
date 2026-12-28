@@ -39,6 +39,7 @@
 #include "BotPullApproachOrders.h"
 #include "BotPullerOrders.h"
 #include "BotRaidBuffs.h"
+#include "BotRotationMgrInternal.h"
 #include "BotTankTools.h"
 #include "BotWayOrders.h"
 #include "BotShelterOrders.h"
@@ -1687,6 +1688,22 @@ bool BotPrepOrders::HealersHold(BotInstanceController& controller, Player* bot, 
             waiting.push_back(member);
         }
     }
+    // A member that the effects left on it kill has the healer beside it until they end: on the way to the next pull it walks out of its reach.
+    if (healers && !BotShelterOrders::Active(bot))
+        for (GroupReference const& reference : group->GetMembers())
+            if (Player const* const member = reference.GetSource(); member && member->IsInWorld() && member->GetMap() == bot->GetMap() && BotRotationDetail::BleedsOut(member))
+            {
+                if (!party.HealerHoldSinceMs)
+                {
+                    party.HealerHoldSinceMs = now ? now : 1;
+                    RunRow("pull", "healer_hold", bot, run.Group, run.InstanceId).Str("result", "held").Str("why", "bleeds").UInt("pull_n", run.Pulls)
+                        .Str("waiting", member->GetName()).Real("hp_pct", member->GetHealthPct()).Real("loss_pct", BotRotationDetail::PeriodicLossPct(member)).Emit();
+                }
+                GiveHold(controller, bot, run, HOLD_HEALERS, now);
+                BotDungeonMgr::KeepGuideClocks(run, now);
+                sBotDungeonMgr->HoldAnchor(bot, movementOverridden);
+                return true;
+            }
     if (!stay.empty() && !BotPassageOrders::ComesNext(controller, bot, run))
         BeginRest(controller, bot, run, stay.front(), now);
     if (!dry.empty() && party.HealerDryLoggedPull != run.Pulls)

@@ -596,7 +596,7 @@ namespace
         auto const meets = [&](float x, float y)
         {
             bool const met = std::any_of(walks.begin(), walks.end(), [&](BotPullApproach::Threat const& walk)
-                { return SegmentDistance2D(at.first, at.second, x, y, walk.X, walk.Y) < walk.Radius; });
+                { return BotDungeonPackMath::SegmentDistance2D(at.first, at.second, x, y, walk.X, walk.Y) < walk.Radius; });
             at = { x, y };
             return met;
         };

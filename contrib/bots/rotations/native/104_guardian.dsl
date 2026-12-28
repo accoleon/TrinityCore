@@ -20,10 +20,10 @@ include _shared/leaving_druid.dsl
 when not in_combat and knows(1126) and any(party_members, hp_pct > 0 and distance <= 40 and not has_aura(1126)) and ready(1126) -> cast 1126 self
 # Heart of the Wild 1261867 in Cat Form 768 is an empowered Feral Frenzy 1261868: one global cooldown in Cat Form, then the bear again.
 # It is off the global cooldown, so it follows Cat Form at once; Cat Form ends the Ironfur stacks, so it is for a single enemy, never for a
-# pack, and waits for high health, spent Rage, no large hit on the way, and Thrash and Mangle recharging. It is never used while a gather is
+# pack, and waits for high health, spent Rage, no large hit on the way (a boss's blow at its tank lands later than the bear is back), and Thrash and Mangle recharging. It is never used while a gather is
 # on the way (`pull_gather`) or stands (`stand_ms`).
 when in_combat and victim and knows(1261867) and has_aura(768) and ready(1261867) and target_distance <= 5 -> cast 1261867 victim
-when in_combat and victim and knows(1261867) and knows(5487) and has_aura(5487) and ready(1261867) and target_distance <= 5 and pull_gather == 0 and stand_ms == 0 and attackers <= 1 and enemies_within(10) <= 1 and self_hp_pct >= 85 and not self_deadly and projected_loss_pct(2500) < 25 and power(1) < 400 and not has_aura(1308176) and not ready(77758) and not ready(33917) and last_cast_spell_id != 5487 and ready(768) -> cast 768
+when in_combat and victim and knows(1261867) and knows(5487) and has_aura(5487) and ready(1261867) and target_distance <= 5 and pull_gather == 0 and stand_ms == 0 and attackers <= 1 and enemies_within(10) <= 1 and self_hp_pct >= 85 and not self_deadly and projected_loss_pct(2500) < 25 and (tank_hit_ms(30) < 0 or tank_hit_ms(30) > 4000) and power(1) < 400 and not has_aura(1308176) and not ready(77758) and not ready(33917) and last_cast_spell_id != 5487 and ready(768) -> cast 768
 when (in_combat or is_in_instance) and knows(5487) and not has_aura(5487) and ready(5487) -> cast 5487
 
 # 2. Taunts: own target, off target (Growl 6795 is the class taunt).

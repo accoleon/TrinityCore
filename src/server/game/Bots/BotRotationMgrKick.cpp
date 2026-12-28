@@ -3181,18 +3181,15 @@ void BotRotationMgr::PlanTankRelief(BotInstanceController& controller, Map* map)
             if (!member->IsInCombat() || member->HasUnitState(UNIT_STATE_CONTROLLED) || kickBoard.Stops.count(member->GetGUID()) || BotGateOrders::UsesSpawn(member)
                 || controller.BattleResLane().AcceptedOrderOf(member->GetGUID()))
                 continue;
-            if (IsPartyHealer(member))
-            {
-                float lowest = 100.0f;
-                for (Player const* const other : members)
-                    if (other != tank)
-                        lowest = std::min(lowest, other->GetHealthPct());
-                if (!BotTankRelief::HealerStuns(lowest))
-                    continue;
-            }
+            bool const healer = IsPartyHealer(member);
+            float lowest = 100.0f;
+            for (Player const* const other : members)
+                if (other != tank)
+                    lowest = std::min(lowest, other->GetHealthPct());
             for (StopAbility const& ability : StopTable())
             {
-                if (ability.Class != member->GetClass() || ability.Radius <= 0.0f || !BotTankRelief::TakesStun(ability.Spell) || !member->HasSpell(ability.Spell))
+                if (ability.Class != member->GetClass() || ability.Radius <= 0.0f || !BotTankRelief::TakesStun(ability.Spell) || !member->HasSpell(ability.Spell)
+                    || (healer && !BotTankRelief::HealerStuns(lowest, facts, ability.DelayMs)))
                     continue;
                 SpellInfo const* const info = sSpellMgr->GetSpellInfo(ability.Spell, DIFFICULTY_NONE);
                 SpellInfo const* const hold = sSpellMgr->GetSpellInfo(ability.HoldSpell ? ability.HoldSpell : ability.Spell, DIFFICULTY_NONE);
@@ -3423,6 +3420,9 @@ bool BotRotationMgr::ExecuteStopOrder(Player* bot, uint32 nowMs)
         drop("no_program", false);
         return false;
     }
+    if (Spell const* const current = bot->GetCurrentSpell(CURRENT_GENERIC_SPELL); current && stop.Relief && SpellHealsOrShields(current->GetSpellInfo())
+        && BotTankRelief::HealEndsFirst(uint32(std::max<int32>(0, current->GetTimer()))))
+        return true;
     if (bot->GetCurrentSpell(CURRENT_GENERIC_SPELL))
         bot->InterruptSpell(CURRENT_GENERIC_SPELL, false);
     if (bot->GetCurrentSpell(CURRENT_CHANNELED_SPELL))

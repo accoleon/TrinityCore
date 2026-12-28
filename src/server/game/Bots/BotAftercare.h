@@ -38,14 +38,14 @@ namespace BotAftercare
         return lossPct > 0.0f && (healthPct < HEAL_PCT || healthPct - lossPct < LEFT_PCT);
     }
 
-    /// While the tank is out of the healer's reach, only a member below this holds the healer: the next fight begins without it otherwise.
+    constexpr bool Deadly(float healthPct, float lossPct) { return lossPct > 0.0f && healthPct - lossPct <= DEADLY_PCT; }
+
+    /// While the tank is out of the healer's reach, only a member below this, or one its effects kill, holds the healer: the next fight begins without it otherwise.
     constexpr float BEHIND_PCT = 60.0f;
     constexpr bool Holds(float healthPct, float lossPct, bool tankAhead)
     {
-        return Heals(healthPct, lossPct) && (!tankAhead || healthPct < BEHIND_PCT);
+        return Heals(healthPct, lossPct) && (!tankAhead || healthPct < BEHIND_PCT || Deadly(healthPct, lossPct));
     }
-
-    constexpr bool Deadly(float healthPct, float lossPct) { return lossPct > 0.0f && healthPct - lossPct <= DEADLY_PCT; }
 
     struct Patient
     {

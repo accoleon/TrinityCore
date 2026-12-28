@@ -120,9 +120,19 @@ namespace BotTankRelief
         return defers && (!answersLeft || needMs >= ANSWERS_MS) && !stunOrdered && sinceStunMs >= AFTER_STUN_MS && sinceRunMs >= RUN_GAP_MS;
     }
 
-    /// Whether a healer gives its cast to the stun: no other member of the party is below this health.
+    /// Whether a healer gives its cast to a stun that takes hold \a delayMs after it: no other member of the party is below this health, and the tank
+    /// without a heal lives until the stun holds and the heal after it lands. A tank that falls sooner lives by the heal alone.
     constexpr float HEALER_STUN_PCT = 70.0f;
-    constexpr bool HealerStuns(float lowestOtherPct) { return lowestOtherPct >= HEALER_STUN_PCT; }
+    constexpr uint32 HEALER_GCD_MS = 1000, HEALER_HEAL_MS = 1300;
+    inline bool HealerStuns(float lowestOtherPct, Facts const& facts, uint32 delayMs)
+    {
+        float const lossPct = LossPct(facts);
+        return lowestOtherPct >= HEALER_STUN_PCT
+            && facts.NowPct * float(AHEAD_MS) > lossPct * float(std::max(delayMs, HEALER_GCD_MS) + HEALER_HEAL_MS);
+    }
+    /// Whether a member's heal under way ends before the stun goes out: it has no more than this left.
+    constexpr uint32 HEAL_ENDS_MS = 500;
+    constexpr bool HealEndsFirst(uint32 castLeftMs) { return castLeftMs && castLeftMs <= HEAL_ENDS_MS; }
 
     /// Whether a spell is held back while the relief is due. Only what a plan keeps (\a kept: an own defensive, an external or group cooldown, a
     /// spell the guard plan names) waits its turn: for the longest defensive's moment (\a wallWaits), or while another answer of the member it
