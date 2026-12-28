@@ -495,5 +495,5 @@ UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 247110, `npc_name` = '
 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 91341 AND `objective_index` = 1 AND `action` IN ('collect', 'objective');
 
 -- "The Dragon Isles Await": the Lost Dragonscale is an optional way to Wrathion that only a player with the item has; its credit 228215 is
--- no creature to kill. The step after it walks to Wrathion.
+-- no creature to kill. The next step walks to Wrathion.
 DELETE FROM `bot_guide_step` WHERE `source` = 'rxp' AND `quest_id` = 65436 AND `action` = 'kill' AND `objective_index` = 1 AND `npc_id` = 228215;
