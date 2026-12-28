@@ -1,0 +1,35 @@
+# Item 2041: the quests whose creatures, helpers or spawns changed, one bot each beside the quest's point, and two
+# more copies of Flicker in the Dark.
+defaults
+  gear provision
+  goal questing
+
+bot Flickerone Human Male Paladin Retribution 88
+  quest 86542 held
+  at 2771 12 941 -346 0
+  route "RestedXP Midnight\a) The Night's Veil (A)" step 38
+
+bot Flickertwo Human Female Mage Frost 88
+  quest 86542 held
+  at 2771 12 941 -346 0
+  route "RestedXP Midnight\a) The Night's Veil (A)" step 38
+
+bot Flickerthre Dwarf Male Hunter BeastMastery 88
+  quest 86542 held
+  at 2771 12 941 -346 0
+  route "RestedXP Midnight\a) The Night's Veil (A)" step 38
+
+bot Shadowwing Human Male Warrior Fury 25
+  quest 65691 held
+  at 2444 2892 1675 123 0
+  route "RestedXP Midnight\bb) The Waking Shores Midnight (A) 2" step 273
+
+bot Protohunt Human Female Mage Frost 25
+  quest 65780 held
+  at 2444 140 865 364 0
+  route "RestedXP Midnight\bs) Ohn'ahran Plains Midnight (A) 2" step 1
+
+bot Tyranno Human Male Paladin Retribution 86
+  quest 86896 held
+  at 0 6604 -5576 212 0
+  route "RestedXP Midnight\a) Emergence (A)" step 21

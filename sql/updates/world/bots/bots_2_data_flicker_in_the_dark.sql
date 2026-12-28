@@ -8,6 +8,12 @@ INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry
 (26, 23677, 15458, 0, 0, 48, 0, 459120, 0, 15, 0, '', 'Flicker in the Dark - 15 Dark Splinters slain'),
 (26, 23677, 15458, 0, 0, 48, 0, 459121, 0, 0, 0, '', 'Flicker in the Dark - T\'era not subdued');
 
+-- The two objectives of the phase's conditions re-evaluate the player's phases when they complete
+DELETE FROM `quest_objectives_completion_effect` WHERE `ObjectiveID` IN (459120, 459121);
+INSERT INTO `quest_objectives_completion_effect` (`ObjectiveID`, `UpdatePhaseShift`) VALUES
+(459120, 1),
+(459121, 1);
+
 -- Wowhead map points 38.8,85.2 and 38.9,85.3
 DELETE FROM `creature` WHERE `guid` IN (99816670, 99816671, 99816672);
 INSERT INTO `creature` (`guid`, `id`, `map`, `PhaseId`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`) VALUES
