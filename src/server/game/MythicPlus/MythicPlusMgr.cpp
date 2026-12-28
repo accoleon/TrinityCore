@@ -20,6 +20,7 @@
 #include "Common.h"
 #include "Config.h"
 #include "Containers.h"
+#include "GameObjectData.h"
 #include "DatabaseEnv.h"
 #include "DB2Stores.h"
 #include "Item.h"
@@ -27,10 +28,12 @@
 #include "ItemDefines.h"
 #include "Log.h"
 #include "Mail.h"
+#include "MapUtils.h"
 #include "ObjectMgr.h"
 #include "Player.h"
 #include "QueryCallback.h"
 #include "Random.h"
+#include "Timer.h"
 #include "Transaction.h"
 #include "WeeklyRewards.h"
 #include "StringConvert.h"
@@ -63,8 +66,53 @@ MythicPlusMgr* MythicPlusMgr::instance()
     return &instance;
 }
 
+void MythicPlusMgr::LoadEndChests()
+{
+    uint32 oldMSTime = getMSTime();
+    _endChests.clear();
+
+    //                                               0                   1             2          3          4          5
+    if (QueryResult result = WorldDatabase.Query("SELECT MapChallengeModeID, GameObjectID, PositionX, PositionY, PositionZ, Orientation FROM mythic_plus_end_chest"))
+    {
+        do
+        {
+            Field* fields = result->Fetch();
+            uint32 mapChallengeModeId = fields[0].GetUInt32();
+            MythicPlusEndChest chest;
+            chest.GameObjectId = fields[1].GetUInt32();
+            if (!fields[2].IsNull() && !fields[3].IsNull() && !fields[4].IsNull() && !fields[5].IsNull())
+                chest.Pos.emplace(fields[2].GetFloat(), fields[3].GetFloat(), fields[4].GetFloat(), fields[5].GetFloat());
+
+            if (!sMapChallengeModeStore.LookupEntry(mapChallengeModeId))
+            {
+                TC_LOG_ERROR("sql.sql", "Table `mythic_plus_end_chest` has MapChallengeModeID {} missing from MapChallengeMode, skipped", mapChallengeModeId);
+                continue;
+            }
+
+            GameObjectTemplate const* chestTemplate = sObjectMgr->GetGameObjectTemplate(chest.GameObjectId);
+            if (!chestTemplate || chestTemplate->type != GAMEOBJECT_TYPE_CHEST || !chestTemplate->chest.DungeonEncounter)
+            {
+                TC_LOG_ERROR("sql.sql", "Table `mythic_plus_end_chest` (MapChallengeModeID {}) has GameObjectID {} that is not a chest of a dungeon encounter, skipped",
+                    mapChallengeModeId, chest.GameObjectId);
+                continue;
+            }
+
+            _endChests.emplace(mapChallengeModeId, chest);
+        } while (result->NextRow());
+    }
+
+    TC_LOG_INFO("server.loading", ">> Loaded {} Mythic+ end chests in {} ms", _endChests.size(), GetMSTimeDiffToNow(oldMSTime));
+}
+
+MythicPlusEndChest const* MythicPlusMgr::GetEndChest(uint32 mapChallengeModeId) const
+{
+    return Trinity::Containers::MapGetValuePtr(_endChests, mapChallengeModeId);
+}
+
 void MythicPlusMgr::Initialize()
 {
+    LoadEndChests();
+
     _seasonMaps.clear();
     _seasonAffixes.clear();
     _rotatingAffixes.clear();
@@ -465,8 +513,9 @@ float MythicPlusMgr::AddPlayerRun(Player* player, WorldPackets::MythicPlus::Myth
     return previous;
 }
 
-bool MythicPlusMgr::AwardEndOfRunItem(Player* player, MapChallengeModeEntry const* challengeMode, uint32 level, MythicPlusLootResult& result) const
+bool MythicPlusMgr::SelectEndOfRunItem(Player* player, MapChallengeModeEntry const* challengeMode, uint32 level, MythicPlusLootResult& result) const
 {
+    result.PlayerGuid = player->GetGUID();
     result.PlayerName = player->GetName();
     std::vector<uint32> const* loot = sWeeklyRewardMgr->GetDungeonLoot(uint32(challengeMode->MapID));
     std::vector<uint32> candidates;
@@ -483,45 +532,60 @@ bool MythicPlusMgr::AwardEndOfRunItem(Player* player, MapChallengeModeEntry cons
         return false;
     }
 
-    uint32 itemId = Trinity::Containers::SelectRandomContainerElement(candidates);
-    std::vector<int32> bonusListIDs = ItemBonusMgr::GetBonusListsForItem(itemId, ItemBonusMgr::ItemBonusGenerationParams(ItemContext::MythicPlus_End_of_Run, int32(level)));
+    result.ItemId = Trinity::Containers::SelectRandomContainerElement(candidates);
+    result.BonusListIDs = ItemBonusMgr::GetBonusListsForItem(result.ItemId, ItemBonusMgr::ItemBonusGenerationParams(ItemContext::MythicPlus_End_of_Run, int32(level)));
 
-    Item* item = nullptr;
-    ItemPosCountVec dest;
-    if (player->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, itemId, 1) == EQUIP_ERR_OK)
-    {
-        item = player->StoreNewItem(dest, itemId, true, 0, GuidSet(), ItemContext::MythicPlus_End_of_Run, &bonusListIDs);
-        if (item)
-            player->SendNewItem(item, 1, true, false, true);
-    }
-    else
-    {
-        item = Item::CreateItem(itemId, 1, ItemContext::MythicPlus_End_of_Run, player, false);
-        if (item)
-        {
-            item->SetBonuses(bonusListIDs);
-            CharacterDatabaseTransaction trans = CharacterDatabase.BeginTransaction();
-            item->SaveToDB(trans);
-            MailDraft(challengeMode->Name[player->GetSession()->GetSessionDbcLocale()], "").AddItem(item)
-                .SendMailTo(trans, player, MailSender(MAIL_NORMAL, UI64LIT(0), MAIL_STATIONERY_GM));
-            CharacterDatabase.CommitTransaction(trans);
-            result.Mailed = true;
-        }
-    }
-
-    if (!item)
-    {
-        TC_LOG_ERROR("server.mythicplus", "Mythic+: end-of-run item {} for {} could not be created", itemId, player->GetName());
-        return false;
-    }
-
-    result.ItemId = itemId;
-    result.BonusListIDs = bonusListIDs;
-    result.ItemLevel = item->GetItemLevel(player);
+    ItemTemplate const* proto = sObjectMgr->GetItemTemplate(result.ItemId);
+    BonusData bonusData;
+    bonusData.Initialize(proto);
+    for (int32 bonusListId : result.BonusListIDs)
+        bonusData.AddBonusList(bonusListId);
+    result.ItemLevel = Item::GetItemLevel(proto, bonusData, player->GetLevel(), 0, 0, 0, 0, false, 0, 0);
     return true;
 }
 
-std::vector<MythicPlusLootResult> MythicPlusMgr::AwardEndOfRunLoot(std::vector<Player*> const& members, MapChallengeModeEntry const* challengeMode, uint32 level, bool inTime) const
+bool MythicPlusMgr::GiveEndOfRunItem(Player* player, MapChallengeModeEntry const* challengeMode, MythicPlusLootResult& result) const
+{
+    ItemPosCountVec dest;
+    if (player->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, result.ItemId, 1) != EQUIP_ERR_OK)
+        return MailEndOfRunItem(player, challengeMode, result);
+
+    Item* item = player->StoreNewItem(dest, result.ItemId, true, 0, GuidSet(), ItemContext::MythicPlus_End_of_Run, &result.BonusListIDs);
+    if (!item)
+    {
+        TC_LOG_ERROR("server.mythicplus", "Mythic+: end-of-run item {} for {} could not be created", result.ItemId, player->GetName());
+        return false;
+    }
+
+    player->SendNewItem(item, 1, true, false, true);
+    return true;
+}
+
+bool MythicPlusMgr::MailEndOfRunItem(Player* player, MapChallengeModeEntry const* challengeMode, MythicPlusLootResult& result) const
+{
+    Item* item = Item::CreateItem(result.ItemId, 1, ItemContext::MythicPlus_End_of_Run, player, false);
+    if (!item)
+    {
+        TC_LOG_ERROR("server.mythicplus", "Mythic+: end-of-run item {} for {} could not be created", result.ItemId, player->GetName());
+        return false;
+    }
+
+    item->SetBonuses(result.BonusListIDs);
+    CharacterDatabaseTransaction trans = CharacterDatabase.BeginTransaction();
+    item->SaveToDB(trans);
+    MailDraft(challengeMode->Name[player->GetSession()->GetSessionDbcLocale()], "").AddItem(item)
+        .SendMailTo(trans, player, MailSender(MAIL_NORMAL, UI64LIT(0), MAIL_STATIONERY_GM));
+    CharacterDatabase.CommitTransaction(trans);
+    result.Mailed = true;
+    return true;
+}
+
+bool MythicPlusMgr::AwardEndOfRunItem(Player* player, MapChallengeModeEntry const* challengeMode, uint32 level, MythicPlusLootResult& result) const
+{
+    return SelectEndOfRunItem(player, challengeMode, level, result) && GiveEndOfRunItem(player, challengeMode, result);
+}
+
+std::vector<MythicPlusLootResult> MythicPlusMgr::SelectEndOfRunLoot(std::vector<Player*> const& members, MapChallengeModeEntry const* challengeMode, uint32 level, bool inTime) const
 {
     std::vector<MythicPlusLootResult> results;
     if (members.empty())
@@ -532,12 +596,12 @@ std::vector<MythicPlusLootResult> MythicPlusMgr::AwardEndOfRunLoot(std::vector<P
     {
         Player* receiver = Trinity::Containers::SelectRandomContainerElement(members);
         MythicPlusLootResult result;
-        if (!AwardEndOfRunItem(receiver, challengeMode, level, result))
+        if (!SelectEndOfRunItem(receiver, challengeMode, level, result))
             continue;
 
-        TC_LOG_INFO("server.mythicplus", "Mythic+: end-of-run item {} of {} for keystone {} +{} ({}): {} gets item {} bonus lists [{}] item level {} at keystone level {}{}",
+        TC_LOG_INFO("server.mythicplus", "Mythic+: end-of-run item {} of {} for keystone {} +{} ({}): {} gets item {} bonus lists [{}] item level {}",
             i + 1, count, challengeMode->ID, level, inTime ? "in time" : "over time", result.PlayerName, result.ItemId, fmt::join(result.BonusListIDs, " "),
-            result.ItemLevel, level, result.Mailed ? " (bags full, mailed)" : "");
+            result.ItemLevel);
         results.push_back(std::move(result));
     }
     return results;

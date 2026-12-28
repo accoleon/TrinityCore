@@ -92,6 +92,8 @@ struct ChallengeModeKeystoneChange
  * when the run is over time; every party member in the instance gets a character_mythic_plus_run row.
  * Every hostile creature of the instance carries Challenger's Might for the run's level and affixes; every player in the
  * instance carries Challenger's Burden with the run's death penalty.
+ * No creature drops loot in the run; the end-of-run loot lies in the dungeon's chest, which appears at the completion. An item
+ * its owner leaves in it is mailed when the owner leaves the instance.
  * The run reads and writes character_mythic_plus_run asynchronously; its callbacks capture what they need by value and run on
  * the MythicPlusMgr's processors (World::Update), so a run destroyed before they complete (map unload) still changes the keystone.
  */
@@ -117,6 +119,8 @@ public:
     // the instance scenario's criteria progress changed: a change of the Enemy Forces total is logged
     void OnScenarioProgress(Criteria const* criteria);
     void Abandon(Player* player);
+    // mails the player the items it has left in the end chest
+    void MailEndChestLoot(Player* player);
 
     ChallengeModeRunState GetState() const { return _state; }
     /// The time left of the countdown before the timer starts, 0 outside the countdown.
@@ -128,6 +132,9 @@ public:
     ObjectGuid GetKeystoneOwner() const { return _keystoneOwner; }
     uint32 GetDeathCount() const { return _deathCount; }
     uint32 GetPenaltyMs() const { return _penaltyMs; }
+    // the chest with the end-of-run loot, empty before the completion or in a dungeon without one
+    ObjectGuid GetEndChest() const { return _endChest; }
+    uint32 GetMsSinceCompletion() const;
     uint32 GetTimeLimitMs() const;
     uint32 GetElapsedMs() const;
     // moves the timer so that GetElapsedMs() returns elapsedMs (GM staging of over-time runs)
@@ -186,6 +193,8 @@ private:
     void SendStart(Player* receiver) const;
     void SendElapsedTimer(Player* receiver) const;
     void SendToPlayers(WorldPacket const* packet) const;
+    // the end chest with each owner's items as its personal loot; false when the dungeon has none
+    bool SpawnEndChest(std::vector<Player*> const& players, std::vector<MythicPlusLootResult> const& loot);
     void ApplyBurden(Player* player) const;
     int32 GetDeathPenaltyAffix() const;
     uint32 GetDeathPenaltySeconds() const;
@@ -209,6 +218,8 @@ private:
     uint32 _penaltyMs;
     uint32 _deathCount;
     uint32 _finalDurationMs;
+    uint32 _completedMs = 0;        // GameTime::GetGameTimeMS() at the completion
+    ObjectGuid _endChest;
     time_t _startTime;
     bool _discardAtCompletion = false;
     // the scenario's Enemy Forces total and the amount it needs, as last read while the step that holds them was current

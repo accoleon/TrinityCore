@@ -2694,9 +2694,11 @@ void GameObject::Use(Unit* user, bool ignoreCastInProgress /*= false*/)
             sPreyHuntMgr->OnChestOpened(player, this);
 
             GameObjectTemplate const* info = GetGOInfo();
+            // An encounter's chest generates no loot in a Mythic Keystone run, whose end chest gets its loot from ChallengeModeRun
+            bool const generatesLoot = !info->chest.DungeonEncounter || GetMap()->GetDifficultyID() != DIFFICULTY_MYTHIC_KEYSTONE;
             if (!m_loot && info->GetLootId())
             {
-                if (info->GetLootId())
+                if (generatesLoot)
                 {
                     Group const* group = player->GetGroup();
                     bool groupRules = group && info->IsUsingGroupLootRules();
@@ -2721,7 +2723,7 @@ void GameObject::Use(Unit* user, bool ignoreCastInProgress /*= false*/)
             }
             else if (!m_personalLoot.count(player->GetGUID()))
             {
-                if (info->chest.chestPersonalLoot)
+                if (info->chest.chestPersonalLoot && generatesLoot)
                 {
                     GameObjectTemplateAddon const* addon = GetTemplateAddon();
                     if (info->chest.DungeonEncounter)
@@ -2754,7 +2756,7 @@ void GameObject::Use(Unit* user, bool ignoreCastInProgress /*= false*/)
 
             if (!m_unique_users.count(player->GetGUID()) && !info->GetLootId())
             {
-                if (info->chest.chestPushLoot)
+                if (info->chest.chestPushLoot && generatesLoot)
                 {
                     Loot pushLoot(GetMap(), GetGUID(), LOOT_CHEST, nullptr);
                     pushLoot.FillLoot(info->chest.chestPushLoot, LootTemplates_Gameobject, player, true, false, GetLootMode(), ItemBonusMgr::GetContextForPlayer(GetMap()->GetMapDifficulty(), player));

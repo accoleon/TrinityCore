@@ -22,8 +22,12 @@
 #include "DatabaseEnvFwd.h"
 #include "Define.h"
 #include "MythicPlusPacketsCommon.h"
+#include "ObjectGuid.h"
+#include "Position.h"
 #include <array>
+#include <optional>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 class Item;
@@ -71,11 +75,19 @@ struct MythicPlusScoredRun
 // one end-of-run item
 struct MythicPlusLootResult
 {
+    ObjectGuid PlayerGuid;
     std::string PlayerName;
     uint32 ItemId = 0;
     std::vector<int32> BonusListIDs;
     uint32 ItemLevel = 0;
     bool Mailed = false;
+};
+
+// the chest that holds the end-of-run loot of a dungeon (world.mythic_plus_end_chest)
+struct MythicPlusEndChest
+{
+    uint32 GameObjectId = 0;
+    std::optional<Position> Pos;    // without one the chest stands beside the final boss
 };
 
 /**
@@ -146,16 +158,26 @@ public:
     // a finished run of the player: the map's best run is replaced when the score is higher; returns the map's previous score
     float AddPlayerRun(Player* player, WorldPackets::MythicPlus::MythicPlusRun const& run, float score) const;
 
+    // the chest at the end of a run in that dungeon, nullptr without one
+    MythicPlusEndChest const* GetEndChest(uint32 mapChallengeModeId) const;
+
     // the end-of-run loot of a keystone run: MYTHIC_PLUS_END_OF_RUN_ITEMS items, MYTHIC_PLUS_END_OF_RUN_TIMED_ITEMS more when timed,
-    // each to a random member, from the dungeon's Encounter Journal loot for that member's loot specialization, with the item
+    // each for a random member, from the dungeon's Encounter Journal loot for that member's loot specialization, with the item
     // bonuses of ItemContext::MythicPlus_End_of_Run at the keystone level
-    std::vector<MythicPlusLootResult> AwardEndOfRunLoot(std::vector<Player*> const& members, MapChallengeModeEntry const* challengeMode, uint32 level, bool inTime) const;
-    // one end-of-run item for the player (no item when its loot specialization has none in the dungeon)
+    std::vector<MythicPlusLootResult> SelectEndOfRunLoot(std::vector<Player*> const& members, MapChallengeModeEntry const* challengeMode, uint32 level, bool inTime) const;
+    // puts a selected item into the player's bags, or mails it when they have no room
+    bool GiveEndOfRunItem(Player* player, MapChallengeModeEntry const* challengeMode, MythicPlusLootResult& result) const;
+    bool MailEndOfRunItem(Player* player, MapChallengeModeEntry const* challengeMode, MythicPlusLootResult& result) const;
+    // selects and gives one end-of-run item (no item when the player's loot specialization has none in the dungeon)
     bool AwardEndOfRunItem(Player* player, MapChallengeModeEntry const* challengeMode, uint32 level, MythicPlusLootResult& result) const;
 
 private:
     MythicPlusMgr() = default;
 
+    void LoadEndChests();
+    bool SelectEndOfRunItem(Player* player, MapChallengeModeEntry const* challengeMode, uint32 level, MythicPlusLootResult& result) const;
+
+    std::unordered_map<uint32, MythicPlusEndChest> _endChests;
     std::vector<int32> _seasonMaps;
     std::vector<int32> _seasonAffixes;
     std::vector<int32> _rotatingAffixes;

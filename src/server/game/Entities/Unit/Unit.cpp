@@ -12124,7 +12124,8 @@ void Unit::SetMeleeAnimKitId(uint16 animKitId)
         }
 
         // Generate loot before updating looter
-        if (creature)
+        // Creatures of a Mythic Keystone run drop neither items nor money: the chest at its end holds the loot
+        if (creature && creature->GetMap()->GetDifficultyID() != DIFFICULTY_MYTHIC_KEYSTONE)
         {
             DungeonEncounterEntry const* dungeonEncounter = nullptr;
             if (InstanceScript const* instance = creature->GetInstanceScript())

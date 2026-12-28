@@ -28,16 +28,22 @@
 #include "Creature.h"
 #include "DatabaseEnv.h"
 #include "DB2Stores.h"
+#include "GameObject.h"
 #include "GameTime.h"
 #include "InstanceScript.h"
 #include "Group.h"
 #include "Item.h"
 #include "KeystoneAffixScaling.h"
 #include "Log.h"
+#include "Loot.h"
+#include "LootMgr.h"
 #include "Map.h"
 #include "MiscPackets.h"
 #include "MythicPlusPackets.h"
 #include "ObjectAccessor.h"
+#include "ObjectMgr.h"
+#include "PathGenerator.h"
+#include "PhasingHandler.h"
 #include "Player.h"
 #include "QueryCallback.h"
 #include "Transaction.h"
@@ -79,6 +85,28 @@ constexpr uint32 VOID_PULSAR_MOVE_STEP_MS    = 250;
 constexpr float  VOID_PULSAR_ORBIT_RADIUS    = 5.0f;
 constexpr float  VOID_PULSAR_ORBIT_PERIOD_S  = 8.0f;
 constexpr float  VOID_PULSAR_CONTACT_RADIUS  = 2.0f;
+
+// how far from the final boss the end chest stands in a dungeon whose chest position is not known
+constexpr float END_CHEST_BOSS_DISTANCE = 8.0f;
+
+// a point on the floor in front of the object that a walk from it reaches, else the floor under the object; it faces the object
+Position GetPositionBeside(WorldObject* origin)
+{
+    Position floor = origin->GetPosition();
+    origin->UpdateGroundPositionZ(floor.GetPositionX(), floor.GetPositionY(), floor.m_positionZ);
+
+    Position pos = origin->GetFirstCollisionPosition(END_CHEST_BOSS_DISTANCE, 0.0f);
+    PathGenerator path(origin);
+    if (!path.CalculatePath(floor.GetPositionX(), floor.GetPositionY(), floor.GetPositionZ(), pos.GetPositionX(), pos.GetPositionY(), pos.GetPositionZ())
+        || path.GetPathType() != PATHFIND_NORMAL)
+        return floor;
+
+    G3D::Vector3 const& end = path.GetActualEndPosition();
+    pos.Relocate(end.x, end.y, end.z);
+    origin->UpdateGroundPositionZ(end.x, end.y, pos.m_positionZ);
+    pos.SetOrientation(pos.GetAbsoluteAngle(origin));
+    return pos;
+}
 }
 
 ChallengeModeRun::ChallengeModeRun(InstanceMap* map, MapChallengeModeEntry const* challengeMode, uint32 level, KeystoneAffixes const& affixes,
@@ -448,6 +476,7 @@ void ChallengeModeRun::OnPlayerEnter(Player* player)
 void ChallengeModeRun::OnPlayerLeave(Player* player)
 {
     player->RemoveAurasDueToSpell(SPELL_CHALLENGERS_BURDEN);
+    MailEndChestLoot(player);
 }
 
 void ChallengeModeRun::ApplyBurden(Player* player) const
@@ -533,6 +562,7 @@ void ChallengeModeRun::OnScenarioCompleted()
 
     _finalDurationMs = GetElapsedMs();
     _state = ChallengeModeRunState::Completed;
+    _completedMs = GameTime::GetGameTimeMS();
     DespawnVoidPulsars();
     if (_bargain)
         _bargain->Despawn("completion");
@@ -608,7 +638,11 @@ void ChallengeModeRun::OnScenarioCompleted()
             _finalDurationMs, GetTimeLimitMs(), runScore, previousBest, newDungeonScore, oldRating, newRating);
     }
 
-    sMythicPlusMgr->AwardEndOfRunLoot(players, _challengeMode, _level, inTime);
+    std::vector<MythicPlusLootResult> loot = sMythicPlusMgr->SelectEndOfRunLoot(players, _challengeMode, _level, inTime);
+    if (!SpawnEndChest(players, loot))
+        for (MythicPlusLootResult& item : loot)
+            if (Player* player = ObjectAccessor::GetPlayer(_map, item.PlayerGuid))
+                sMythicPlusMgr->GiveEndOfRunItem(player, _challengeMode, item);
 
     // the keystone and the clients' map stats change once the run's rows are committed
     // in time: up by the earned levels, another season dungeon; over time: down one level, another season dungeon
@@ -624,6 +658,108 @@ void ChallengeModeRun::OnScenarioCompleted()
             if (Player* player = ObjectAccessor::FindConnectedPlayer(member))
                 player->GetSession()->SendMythicPlusAllMapStats();
     });
+}
+
+bool ChallengeModeRun::SpawnEndChest(std::vector<Player*> const& players, std::vector<MythicPlusLootResult> const& loot)
+{
+    MythicPlusEndChest const* endChest = sMythicPlusMgr->GetEndChest(_challengeMode->ID);
+    if (!endChest || players.empty())
+        return false;
+
+    uint32 dungeonEncounterId = sObjectMgr->GetGameObjectTemplate(endChest->GameObjectId)->chest.DungeonEncounter;
+    Position pos;
+    if (endChest->Pos)
+        pos = *endChest->Pos;
+    else
+    {
+        // the final boss's place, a member's when the boss is gone
+        WorldObject* origin = players.front();
+        if (InstanceScript* script = _map->GetInstanceScript())
+            for (uint32 i = 0; i < script->GetEncounterCount(); ++i)
+                if (DungeonEncounterEntry const* encounter = script->GetBossDungeonEncounter(i); encounter && encounter->ID == dungeonEncounterId)
+                    if (Creature* boss = script->GetCreature(i))
+                        origin = boss;
+        pos = GetPositionBeside(origin);
+    }
+
+    GameObject* chest = GameObject::CreateGameObject(endChest->GameObjectId, _map, pos, QuaternionData::fromEulerAnglesZYX(pos.GetOrientation(), 0.0f, 0.0f),
+        InitialPhaseShift(players.front()), 255, GO_STATE_READY);
+    if (!chest)
+    {
+        TC_LOG_ERROR("server.mythicplus", "Mythic+: end chest {} of keystone {} could not be created at {}", endChest->GameObjectId, _challengeMode->ID, pos.ToString());
+        return false;
+    }
+
+    chest->SetSpawnedByDefault(false);
+    chest->SetRespawnTime(0);
+    if (!_map->AddToMap(chest))
+    {
+        delete chest;
+        return false;
+    }
+
+    // a chest that is not ready clears its loot when it becomes ready
+    chest->SetLootState(GO_READY);
+
+    GuidUnorderedSet owners;
+    for (Player* player : players)
+    {
+        std::unique_ptr<Loot> personalLoot = std::make_unique<Loot>(_map, chest->GetGUID(), LOOT_CHEST, nullptr);
+        personalLoot->SetItemContext(ItemContext::MythicPlus_End_of_Run);
+        personalLoot->SetDungeonEncounterId(dungeonEncounterId);
+        for (MythicPlusLootResult const& result : loot)
+        {
+            if (result.PlayerGuid != player->GetGUID())
+                continue;
+
+            LootItem item(LootStoreItem(result.ItemId, LootStoreItem::Type::Item, 100.0f, false, LOOT_MODE_DEFAULT, 0, 1, 1));
+            item.context = ItemContext::MythicPlus_End_of_Run;
+            item.count = 1;
+            item.LootListId = personalLoot->items.size();
+            item.BonusListIDs = result.BonusListIDs;
+            personalLoot->items.push_back(std::move(item));
+        }
+        personalLoot->FillNotNormalLootFor(player);
+        chest->m_personalLoot[player->GetGUID()] = std::move(personalLoot);
+        owners.insert(player->GetGUID());
+    }
+    chest->SetTapList(std::move(owners));
+    chest->UpdateDynamicFlagsForNearbyPlayers();
+
+    _endChest = chest->GetGUID();
+    TC_LOG_INFO("server.mythicplus", "Mythic+: end chest {} of keystone {} +{} (instance {}) at {}: {} items for {} members",
+        _endChest.ToString(), _challengeMode->ID, _level, _map->GetInstanceId(), pos.ToString(), loot.size(), players.size());
+    return true;
+}
+
+void ChallengeModeRun::MailEndChestLoot(Player* player)
+{
+    GameObject* chest = _endChest.IsEmpty() ? nullptr : _map->GetGameObject(_endChest);
+    Loot* loot = chest ? chest->GetLootForPlayer(player) : nullptr;
+    if (!loot)
+        return;
+
+    for (LootItem& item : loot->items)
+    {
+        if (item.is_looted || !item.HasAllowedLooter(player->GetGUID()))
+            continue;
+
+        MythicPlusLootResult result;
+        result.ItemId = item.itemid;
+        result.BonusListIDs = item.BonusListIDs;
+        if (!sMythicPlusMgr->MailEndOfRunItem(player, _challengeMode, result))
+            continue;
+
+        loot->NotifyItemRemoved(item.LootListId, _map);
+        item.is_looted = true;
+        --loot->unlootedCount;
+        TC_LOG_INFO("server.mythicplus", "Mythic+: item {} that {} has left in the end chest of instance {} is mailed", result.ItemId, player->GetName(), _map->GetInstanceId());
+    }
+}
+
+uint32 ChallengeModeRun::GetMsSinceCompletion() const
+{
+    return _state == ChallengeModeRunState::Completed ? getMSTimeDiff(_completedMs, GameTime::GetGameTimeMS()) : 0;
 }
 
 void ChallengeModeRun::Abandon(Player* player)

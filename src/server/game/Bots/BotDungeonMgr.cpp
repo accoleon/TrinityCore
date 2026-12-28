@@ -17,6 +17,7 @@
 
 #include "BotDungeonMgrInternal.h"
 #include "BotBoonOrders.h"
+#include "BotEndChest.h"
 #include "BotFloorOrders.h"
 #include "BotForcesOrders.h"
 #include "BotGateOrders.h"
@@ -359,6 +360,10 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
 
     Group* const group = bot->GetGroup();
 
+    // The bot's items in the chest at the end of a keystone run, in a party it drives and in a real player's alike.
+    if (BotEndChest::Execute(bot, movementOverridden))
+        return BotInstanceLog::Because("end_chest");
+
     // `IsDrivingRun` is false for a bot with no group, so the group is tested first.
     if (!group || !BotPerf::Timed(BotPerf::Id::DungeonDrivingCheck, [&] { return IsDrivingRun(bot); }))
     {
@@ -591,7 +596,7 @@ void BotDungeonMgr::UpdateEnding(Player* bot, Run& run, uint32 now)
         return;
 
     Group* const group = bot->GetGroup();
-    if (!group)
+    if (!group || BotEndChest::PartyLoots(group, bot->GetMap()))
         return;
 
     ObjectGuid const groupGuid = run.Group;
@@ -958,7 +963,7 @@ void BotDungeonMgr::CreditKillBook(Player* bot, Run& run)
 
         RunRow("pull", "kill", bot, run.Group, run.InstanceId).UInt("entry", creature->GetEntry())
             .Str("name", creature->GetName()).Str("guid", guid.ToString()).UInt("spawn_id", creature->GetSpawnId())
-            .UInt("kill_n", run.Kills).Bool("booked", true)
+            .UInt("kill_n", run.Kills).Bool("booked", true).Bool("lootable", creature->HasDynamicFlag(UNIT_DYNFLAG_LOOTABLE))
             .Bool("in_pack", std::find(run.Pack.begin(), run.Pack.end(), guid) != run.Pack.end()).Emit();
     }
 
@@ -971,6 +976,10 @@ void BotDungeonMgr::CreditKillBook(Player* bot, Run& run)
 
 void BotDungeonMgr::LootKillBook(Player* bot, Run& run, uint32 now)
 {
+    // No creature of a keystone run drops loot.
+    if (bot->GetMap()->GetDifficultyID() == DIFFICULTY_MYTHIC_KEYSTONE)
+        run.KillBook.Lootable.clear();
+
     if (run.KillBook.Lootable.empty())
         return;
 

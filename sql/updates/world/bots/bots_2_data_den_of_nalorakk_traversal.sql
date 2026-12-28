@@ -45,6 +45,7 @@
 -- Nanea's spirit and the snow Ethereal Pyre - Zygor's exit link start (4583.8, -5181.0); z the ground there
 -- (.go xyz x y: 52.18); the spirit 4.6 yd beside the pyre (video A 12:02, frame a-722).
 -- Chest of Proven Valor - beside Nalorakk (video B 30:12-30:15), 9 yd in front of him, arena z.
+-- Not in a Mythic Keystone run (difficulty 8), whose loot lies in the Challenger's Cache (mythic_plus_end_chest).
 -- Spawn groups the instance spawns on a boss state (instance_spawn_groups bossStates 8 = 1 << DONE, flags 1 = activate):
 -- 12190 the snow pyre and Nanea's spirit on Sentinel of Winter (boss 1) DONE, 12191 the chest on Nalorakk (boss 2) DONE.
 -- Chest of Proven Valor 584540: chestPersonalLoot 135694 with DungeonEncounter 3209. Nalorakk is defeated, not killed,
@@ -100,7 +101,7 @@ INSERT INTO `creature_text` (`CreatureID`, `GroupID`, `ID`, `Text`, `Type`, `Pro
 DELETE FROM `gameobject` WHERE `guid` IN (12190000, 12190001);
 INSERT INTO `gameobject` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnDifficulties`, `position_x`, `position_y`, `position_z`, `rotation3`, `spawntimesecs`, `animprogress`, `state`) VALUES
 (12190000, 616428, 2825, 16368, 16390, '1,2,8,23,205', 4583.8, -5181, 52.18, 1, 7200, 255, 1),
-(12190001, 584540, 2825, 16368, 16640, '1,2,8,23,205', 5007, -4845.8, -23.41, 1, 86400, 255, 1);
+(12190001, 584540, 2825, 16368, 16640, '1,2,23,205', 5007, -4845.8, -23.41, 1, 86400, 255, 1);
 
 DELETE FROM `gameobject_loot_template` WHERE `Entry`=135694;
 INSERT INTO `gameobject_loot_template` (`Entry`, `ItemType`, `Item`, `Chance`, `GroupId`, `Comment`) VALUES

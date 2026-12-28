@@ -1,0 +1,22 @@
+INFO Mythic+: keystone 586 +2 completed in instance 4: 893988 ms (limit 1920000 ms, 0 deaths, penalty 0 ms), in time - 3 upgrade level(s), 5 members, run score 170.0
+INFO Mythic+: end-of-run item 1 of 2 for keystone 586 +2 (in time): Tethoukd gets item 251148 bonus lists [12834 13440 13668 12699] item level 295
+INFO Mythic+: end-of-run item 2 of 2 for keystone 586 +2 (in time): Kedrelkd gets item 250244 bonus lists [12834 13440 12699] item level 295
+INFO Mythic+: end chest GameObject-0-1-2825-0-642113-0000000014 of keystone 586 +2 (instance 4) at X: 5022.5 Y: -4846 Z: -23.41 O: 3.14159: 2 items for 5 members
+INFO Mythic+: item 251148 that Tethoukd has left in the end chest of instance 4 is mailed
+INFO Mythic+: item 250244 that Kedrelkd has left in the end chest of instance 4 is mailed
+-- mail
+name	subject	itemEntry	bonusListIDs	context
+Tethoukd	Den of Nalorakk	251148	12834 13440 13668 12699 	16
+Kedrelkd	Den of Nalorakk	250244	12834 13440 12699 	16
+-- end chest opened (run 3)
+2|1798425559717|102|{"from":"end_chest","entry":642113,"guid":20,"name":"Challenger's Cache","done":true,"why":""}
+1|1798425562878|100|{"from":"end_chest","entry":642113,"guid":20,"name":"Challenger's Cache","done":true,"why":""}
+1|1798425563349|96|{"from":"end_chest","entry":642113,"guid":20,"name":"Challenger's Cache","done":true,"why":""}
+4|1798426004758|115|{"from":"end_chest","entry":642113,"guid":20,"name":"Challenger's Cache","done":false,"why":"loot_disabled"}
+4|1798426005109|111|{"from":"end_chest","entry":642113,"guid":20,"name":"Challenger's Cache","done":false,"why":"loot_disabled"}
+-- corpse loot rows of the keys (instances 1, 2, 4)
+0
+-- kills: instance | killed | lootable | bosses
+1|20|0|0
+2|19|0|0
+4|60|0|1
