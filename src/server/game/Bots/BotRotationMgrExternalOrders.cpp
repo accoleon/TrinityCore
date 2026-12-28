@@ -28,6 +28,7 @@
 #include "BotDefensiveOrders.h"
 #include "BotEventLog.h"
 #include "BotExternalPlanner.h"
+#include "BotKickPlanner.h"
 #include "BotPullPlanOrders.h"
 #include "Timer.h"
 #include "BotInstanceController.h"

@@ -17,6 +17,7 @@
 // BotRotationMgr: resurrect reach, the resurrection spells a bot knows and TryResurrectPartyMember.
 
 #include "BotRotationMgr.h"
+#include "BotRotationMgrInternal.h"
 #include "BotBattleResRules.h"
 #include "BotConfig.h"
 #include "BotAI.h"

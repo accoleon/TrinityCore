@@ -73,7 +73,7 @@ struct BotPullPlanBoard;
 struct BotPullerState;
 struct BotResourceBoard;
 struct BotRootState;
-struct BotShelterState;
+struct BotShelterOrdersState;
 struct BotSoakBoard;
 struct BotTargetBoard;
 
@@ -292,7 +292,7 @@ public:
     /// The preparation lane's state (`BotPrepOrders`): each run's first gather; its orders are on the order board.
     BotPrepState& PrepState() { return *_prepState; }
     /// The shelter lane's state (`BotShelterOrders`), per run; its orders are on the order board.
-    BotShelterState& ShelterState() { return *_shelterState; }
+    BotShelterOrdersState& ShelterState() { return *_shelterState; }
     /// The place lane's state (`BotPlaceOrders`), per run: its danger map; its orders are on the order board.
     BotPlaceState& PlaceState() { return *_placeState; }
     /// The nav-link crossing lane's state (`BotCrossOrders`): each member's hop, approach and link cooldowns, and each run's use
@@ -377,7 +377,7 @@ private:
     std::unique_ptr<BotRootState> const _rootState;
     uint32 _rootLastPlanMs = 0;
     std::unique_ptr<BotPrepState> const _prepState;
-    std::unique_ptr<BotShelterState> const _shelterState;
+    std::unique_ptr<BotShelterOrdersState> const _shelterState;
     std::unique_ptr<BotPlaceState> const _placeState;
     std::unique_ptr<BotResourceBoard> const _resourceBoard;
     std::unique_ptr<BotGatherBoard> const _gatherCapacity;

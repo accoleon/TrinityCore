@@ -209,6 +209,6 @@ public:
 };
 
 // The state under a name a header declares without this one.
-struct BotShelterState : BotShelterOrders::State { };
+struct BotShelterOrdersState : BotShelterOrders::State { };
 
 #endif // TRINITYCORE_BOT_SHELTER_ORDERS_H

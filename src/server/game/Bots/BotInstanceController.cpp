@@ -384,7 +384,7 @@ BotInstanceController::BotInstanceController(uint32 instanceId, uint32 mapId) : 
     _afterTankState(std::make_unique<BotAfterTankState>()),
     _rootState(std::make_unique<BotRootState>()),
     _prepState(std::make_unique<BotPrepState>()),
-    _shelterState(std::make_unique<BotShelterState>()),
+    _shelterState(std::make_unique<BotShelterOrdersState>()),
     _placeState(std::make_unique<BotPlaceState>()),
     _resourceBoard(std::make_unique<BotResourceBoard>()),
     _gatherCapacity(std::make_unique<BotGatherBoard>()),

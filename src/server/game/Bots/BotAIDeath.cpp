@@ -24,6 +24,7 @@
 #include "BotRecoveryRules.h"
 #include "BotRotationMgr.h"
 #include "BotWalkValidator.h"
+#include "Config.h"
 #include "PathGenerator.h"
 
 namespace
