@@ -1014,7 +1014,7 @@ namespace
         {
             if (effect.IsEffect(SPELL_EFFECT_LEARN_SPELL))
                 return effect.TriggerSpell == wanted;
-            return effect.IsEffect(SPELL_EFFECT_SKILL) && std::any_of(abilities.first, abilities.second, [&effect](auto const& ability)
+            return (effect.IsEffect(SPELL_EFFECT_SKILL) || effect.IsEffect(SPELL_EFFECT_SKILL_STEP)) && std::any_of(abilities.first, abilities.second, [&effect](auto const& ability)
             {
                 return int32(ability.second->SkillLine) == effect.MiscValue
                     && ability.second->GetAcquireMethod() == SkillLineAbilityAcquireMethod::AutomaticSkillRank;

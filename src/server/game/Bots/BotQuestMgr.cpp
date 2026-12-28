@@ -2990,6 +2990,13 @@ void BotQuestMgr::DoBoundTalk(Player* bot, State& state, BotGuideStep const& ste
     if (PressRowObjectiveButton(bot, state, step))
         return;
 
+    // The talk summons the creatures the row fights: the bot recovers first.
+    if (step.NpcId && step.QuestId && step.ObjectiveIndex >= 1 && bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_INCOMPLETE)
+        if (QuestObjective const* own = GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(step.QuestId), step.ObjectiveIndex);
+            own && !IsGuideQuestObjectiveDone(bot, step.QuestId, *own) && SummoningTalkNpc(*own, step.GossipOptionId) == step.NpcId
+            && GoalRest(bot, uint8(sBotConfig->Retreat.RecoverPct)))
+            return;
+
     // The row's own objective nothing in the world data credits (a client-side mechanic: a skill track window, a dragon
     // glyph, a trait learned in the client's UI) is credited at the row's point.
     // An objective the row's NPC spell click or gossip option credits is left to that interaction until
