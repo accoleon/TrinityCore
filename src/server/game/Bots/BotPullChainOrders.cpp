@@ -349,6 +349,10 @@ bool BotPullChainOrders::ToCaster(Player* bot, Run& run)
             return false;
         own.CasterStep.Relocate(at.X, at.Y, at.Z);
     }
+    // The boss of a carry gather waits for a member his door would shut out: no member walks out to a caster that comes to him by itself.
+    if (Creature const* const boss = run.Pull.WalkCarryBoss.IsEmpty() ? nullptr : ObjectAccessor::GetCreature(*bot, run.Pull.WalkCarryBoss);
+        boss && BotBossFloorOrders::DoorPartsFrom(boss, own.CasterStep))
+        return false;
     own.Caster = caster->GetGUID();
     if (was != own.Caster)
         RunRow("pull", "chain", bot, run.Group, run.InstanceId).Str("result", "member_to_caster").UInt("chain", run.Chain.ChainId)

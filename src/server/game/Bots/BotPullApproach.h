@@ -423,11 +423,11 @@ namespace BotPullApproach
     /// Whether a gather whose stand has \a begun goes on closing its pack while the puller is off the wait point: it kites or takes shelter with
     /// the pack, and the stand's bound runs there too. The next pull is asked for that much sooner, beside a fight with more health left; above
     /// SOONER_KEY_MAX that raises the chance of a death, and the stand waits for the puller to come back. A pack carried to a boss
-    /// (\a carry) closes at its stand.
+    /// (\a carry) closes at its stand, until the pack's time to close is \a spent: the boss waits for that stand's end.
     constexpr unsigned SOONER_KEY_MAX = 21;
-    constexpr bool StandRunsAway(bool begun, bool carry, unsigned keyLevel)
+    constexpr bool StandRunsAway(bool begun, bool spent, bool carry, unsigned keyLevel)
     {
-        return begun && !carry && keyLevel && keyLevel <= SOONER_KEY_MAX;
+        return begun && (carry ? spent : keyLevel && keyLevel <= SOONER_KEY_MAX);
     }
 
     /// Whether a gather is one pack of several creatures (\a members beside its first) that the puller fetches alone to the party's stand (\a party).

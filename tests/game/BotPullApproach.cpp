@@ -365,3 +365,13 @@ TEST_CASE("The walk to a boss brought to a fight ends once a summoner of that fi
     // A boss that fights the party is fought.
     CHECK(BossWalkOf(true, false, false, true) == BossWalk::Opened);
 }
+
+TEST_CASE("BotPullApproach::StandRunsAway ends a carried pack's stand once it has had its time", "[BotPullApproach]")
+{
+    CHECK_FALSE(StandRunsAway(false, false, true, 22));
+    CHECK_FALSE(StandRunsAway(true, false, true, 22));
+    CHECK(StandRunsAway(true, true, true, 22));
+    // Another gather's stand goes on without its puller up to a key level.
+    CHECK(StandRunsAway(true, false, false, 21));
+    CHECK_FALSE(StandRunsAway(true, true, false, 22));
+}

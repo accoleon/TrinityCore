@@ -62,7 +62,7 @@ namespace BotCarryRules
         return pullable && !loose && healersTake && draws;
     }
 
-    constexpr unsigned FOLLOW_WAIT_MS = 12000;  // the puller waits this long at most at its stand for the pack to be inside the boss's door
+    constexpr unsigned FOLLOW_WAIT_MS = 12000;  // the puller waits this long at most at its stand for a creature the boss's door would shut out
 
     /// Whether the puller sets out for a boss that cannot be pulled yet: its script makes it attackable in \a attackableInMs (0: not
     /// known), and the walk of \a walkYd at \a ydPerSec ends no sooner than LEAVE_EARLY_MS before that. The question comes once a second,
@@ -188,22 +188,13 @@ namespace BotCarryRules
         return along < 1.0f && std::hypot(from.X + along * x - door.X, from.Y + along * y - door.Y) <= DOOR_YD;
     }
 
-    /// Whether one that comes along with a puller is past the door by the time the boss is struck: the puller, \a pullerYd from him, walks on to
-    /// PULL_YD of him, and what follows it falls back by FALLS_BACK_YD on the way, a cast's time of walk. \a yd and \a doorYd: from the boss to
-    /// the one that follows and to the door.
+    /// Whether one at \a yd from the boss is past the door at \a doorYd by the time he is struck: the puller, \a pullerYd from him, walks on to
+    /// PULL_YD of him, and one that walks with it falls back by FALLS_BACK_YD on the way, a cast's time of walk.
     constexpr float PULL_YD = 30.0f;
     constexpr float FALLS_BACK_YD = 10.0f;
     constexpr bool InsideByPull(float yd, float pullerYd, float doorYd)
     {
         return yd - std::max(0.0f, pullerYd - PULL_YD) + FALLS_BACK_YD <= doorYd - DOOR_SILL_YD;
-    }
-
-    /// The same for one that only casts: it comes no nearer to the puller than its casts reach, so it stays before a door that lies within that
-    /// reach of where the puller strikes the boss.
-    constexpr float CASTS_FROM_YD = 40.0f;
-    constexpr bool CasterInsideByPull(float yd, float pullerYd, float doorYd)
-    {
-        return InsideByPull(yd, pullerYd, doorYd) && PULL_YD + CASTS_FROM_YD <= doorYd - DOOR_SILL_YD;
     }
 
     /// Whether \a way ends at \a place: a path over many navmesh polygons is cut short, and its last point is any point of the way.

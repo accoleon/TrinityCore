@@ -221,17 +221,22 @@ bool BotBossFloorOrders::DoorParts(Creature const* boss, WorldObject const* obje
     return DoorPartsAt(boss, { object->GetPositionX(), object->GetPositionY(), object->GetPositionZ() });
 }
 
+bool BotBossFloorOrders::DoorPartsFrom(Creature const* boss, Position const& place)
+{
+    return DoorPartsAt(boss, { place.GetPositionX(), place.GetPositionY(), place.GetPositionZ() });
+}
+
 bool BotBossFloorOrders::LeavesOutside(Creature const* boss, Player const* tank, Unit const* one)
 {
     BotCarryRules::Point const from{ one->GetPositionX(), one->GetPositionY(), one->GetPositionZ() };
     Creature const* const creature = one->ToCreature();
-    if (one != tank && (!creature || creature->GetVictim() != tank || creature->IsSessile()))
+    // A shut door stops no creature's chase: one that comes for the tank walks through it, a caster too once the tank is out of its sight.
+    if (creature && creature->GetVictim() == tank && !creature->IsSessile())
+        return false;
+    if (one != tank)
         return DoorPartsAt(boss, from);
-    return DoorPartsAt(boss, from, [&](float doorYd)
-    {
-        return (creature && !creature->CanMelee() ? BotCarryRules::CasterInsideByPull : BotCarryRules::InsideByPull)(boss->GetExactDist2d(one),
-            boss->GetExactDist2d(tank), doorYd);
-    });
+    float const tankYd = boss->GetExactDist2d(tank);
+    return DoorPartsAt(boss, from, [tankYd](float doorYd) { return BotCarryRules::InsideByPull(tankYd, tankYd, doorYd); });
 }
 
 bool BotBossFloorOrders::ShutsOut(Creature const* boss, Player const* member)

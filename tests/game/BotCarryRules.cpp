@@ -40,14 +40,12 @@ TEST_CASE("Carry rules: a door the boss shuts parts who stands before it", "[bot
     CHECK_FALSE(DoorShutsBetween(Boss, Boss, Door));
 }
 
-TEST_CASE("Carry rules: a pack's caster stays in the door its puller's walk leaves within its reach", "[botcarry]")
+TEST_CASE("Carry rules: a puller at the sill is past the door by the time it strikes the boss", "[botcarry]")
 {
     using namespace BotCarryRules;
-    // Two Bonded Beasttamers shoot from the sill at a puller that stands as deep in the arena as they do: the melee creature beside them comes along.
     CHECK(InsideByPull(61.0f, 58.6f, 61.7f));
-    CHECK_FALSE(CasterInsideByPull(61.0f, 58.6f, 61.7f));
-    // A door farther off than the reach from where the boss is struck.
-    CHECK(CasterInsideByPull(90.0f, 75.0f, 90.0f));
+    // Too near the boss already to walk clear of a door beside it.
+    CHECK_FALSE(InsideByPull(32.0f, 32.0f, 34.0f));
 }
 
 TEST_CASE("BotCarryRules: a run back goes round the packs the route left alive", "[BotCarryRules]")

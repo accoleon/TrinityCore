@@ -16,6 +16,7 @@
  */
 
 #include "BotGatherCapacity.h"
+#include "BotCarryOrders.h"
 #include "BotConfig.h"
 #include "BotEncounterBoss.h"
 #include "BotFinishRules.h"
@@ -1457,7 +1458,7 @@ BotDungeonPrepRules::BossDemand BotGatherCapacity::DemandOf(BotInstanceControlle
     double health = 0.0;
     std::size_t living = 0;
     for (Creature const* const creature : pack)
-        if (creature && creature->IsAlive())
+        if (creature && creature->IsAlive() && BotCarryOrders::IntoOf(run, creature) != boss->GetEntry())
         {
             health += double(creature->GetHealth()) + AbsorbOf(creature);
             ++living;

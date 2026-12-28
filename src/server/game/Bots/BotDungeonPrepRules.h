@@ -291,7 +291,7 @@ namespace BotDungeonPrepRules
     {
         double LoadPctS = 0.0;          // the damage the boss deals the party a second, in percent of the members' health together
         double Sec = 0.0;               // the boss's fight
-        double PackSec = 0.0;           // what is left of the pack that comes along
+        double PackSec = 0.0;           // what is left of the fight beside him, without the pack the route carries into him
     };
 
     /// The most mana a healer has fallen by a second between a boss's first strike and any later moment of it, by \a loadPctS: a boss below
@@ -304,9 +304,10 @@ namespace BotDungeonPrepRules
         return BOSS_MANA_PCT_S + std::max(0.0, loadPctS - BOSS_LOAD_PCT_S) * BOSS_LOAD_MANA_PCT_S;
     }
 
-    /// The mana a healer begins a boss with beside the last creatures of a fight: what the boss's fight and the rest of the pack are expected
-    /// to cost over HEALER_RESERVE_PCT. Never more than BOSS_HEALER_MANA_PCT, which also stands where the demand is not known: a healer in
-    /// a fight gains little above it, and its `ready` line is for one that can sit down to drink.
+    /// The mana a healer begins a boss with beside the last creatures of a fight: what the boss's fight and the rest of theirs are expected
+    /// to cost over HEALER_RESERVE_PCT. A pack carried into the boss is not asked for: it costs the healer the same mana before him. Never more
+    /// than BOSS_HEALER_MANA_PCT, which also stands where the demand is not known: a healer in a fight gains little above it, and its `ready`
+    /// line is for one that can sit down to drink.
     constexpr float BOSS_HEALER_MANA_PCT = 85.0f;
     constexpr float BossManaNeed(BossDemand const& demand)
     {

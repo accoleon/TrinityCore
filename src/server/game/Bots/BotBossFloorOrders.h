@@ -52,8 +52,9 @@ public:
 
     /// Whether a door that shuts as \a boss is pulled would shut between \a object and the boss.
     static bool DoorParts(Creature const* boss, WorldObject const* object);
-    /// Whether it would leave \a one, the \a tank or a creature of its fight, outside once the tank has walked on to pull the boss: what follows the
-    /// tank comes in with it (`BotCarryRules::InsideByPull`).
+    static bool DoorPartsFrom(Creature const* boss, Position const& place);
+    /// Whether it would leave \a one, the \a tank or a creature of its fight, outside once the tank has walked on to pull the boss
+    /// (`BotCarryRules::InsideByPull`). A creature that comes for the tank is never left: it walks through the shut door.
     static bool LeavesOutside(Creature const* boss, Player const* tank, Unit const* one);
     /// Whether it would shut \a member out: where it stands, or where the walk it is on ends.
     static bool ShutsOut(Creature const* boss, Player const* member);

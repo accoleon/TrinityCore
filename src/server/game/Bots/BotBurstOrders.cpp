@@ -512,17 +512,20 @@ namespace
 
     Cover CoverOf(BotBurstPlan::Step const& step, Player* member);
 
-    /// The creatures a boss \a window ahead opens on: the boss and the pack the lust lane's reading of the fights has carried into him. A later window of
-    /// the fight counts the boss alone.
+    /// The creatures a \a window ahead opens on by the lust lane's reading of the fights: a boss and the pack carried into him, or the gather at whose
+    /// stand the raid haste goes out. A later window of a boss counts him alone.
     uint32 OpensOn(BotInstanceController& controller, ObjectGuid group, BotBurstPlan::Window const& window)
     {
         auto const it = controller.ResourceBoard().Lust.Schedules.find(group);
-        if (!window.OpensBoss() || it == controller.ResourceBoard().Lust.Schedules.end())
+        if (!(window.OpensBoss() || window.OpensOnHaste()) || it == controller.ResourceBoard().Lust.Schedules.end())
             return 1;
+        bool const boss = window.At == BotBurstPlan::Anchor::Boss;
+        uint32 creatures = 1;
+        // The last gather that begins at or before the route pull holds it.
         for (BotLustSchedule::Fight const& fight : it->second.Ahead)
-            if (fight.Boss && fight.Pull == window.AnchorId)
-                return std::max(1u, fight.Creatures);
-        return 1;
+            if (fight.Boss == boss && (boss ? fight.Pull == window.AnchorId : fight.Pull <= window.AnchorId))
+                creatures = std::max(1u, fight.Creatures);
+        return creatures;
     }
 
     /// The ms until the next window's step that names the press for \a bot, when a use now would leave it without it there; nothing when it is free.
@@ -1388,13 +1391,13 @@ bool BotBurstOrders::BossNear(Player const* bot, uint32 spell)
     {
         BotBurstPlan::Window const& window = track.Plan->Windows[i];
         BotBurstPlan::Progress const& progress = track.Progress[i];
-        if (window.At != BotBurstPlan::Anchor::Boss || progress.At != BotBurstPlan::Phase::Ahead || progress.Again)
+        if (!(window.At == BotBurstPlan::Anchor::Boss || window.OpensOnHaste()) || progress.At != BotBurstPlan::Phase::Ahead || progress.Again)
             continue;
         double const inSec = AnchorsInSec(*party, track, i, now);
         if (BotBurstPlan::KeptForBoss(inSec, recoverySec))
             return true;
-        // A damage dealer's cooldown waits longer while his opening is worth more than a use on what fights now.
-        if (inSec >= 0.0 && inSec < recoverySec && window.OpensBoss() && Deals(bot)
+        // A damage dealer's cooldown waits longer while that opening is worth more than a use on what fights now.
+        if (inSec >= 0.0 && inSec < recoverySec && (window.OpensBoss() || window.OpensOnHaste()) && Deals(bot)
             && !BotBurstPlan::Outweighs(party->Pack.Fighting, OpensOn(*controller, bot->GetGroup()->GetGUID(), window), inSec, recoverySec))
             return true;
     }

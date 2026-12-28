@@ -2607,7 +2607,7 @@ void BotPullApproachOrders::Collapse(BotOrder::Board& board, Player* tank, Run& 
         if (able && (floor == BotBossFloorRules::Answer::Waits || (floor == BotBossFloorRules::Answer::Begins && !goesOn && spent < BotBossFloorRules::WAIT_MS)))
             return;
         goesOn = goesOn && floor == BotBossFloorRules::Answer::Begins;
-        // Only a door that would shut a creature of the pack out is waited for: the rest follows the puller to the boss.
+        // Only a creature the boss's door would shut out is waited for, one that does not come for the puller: the pack follows it to the boss.
         if (goesOn && spent < BotCarryRules::FOLLOW_WAIT_MS
             && std::any_of(pack.begin(), pack.end(), [&](Creature const* creature) { return BotBossFloorOrders::LeavesOutside(boss, tank, creature); }))
         {
@@ -5011,7 +5011,8 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
         {
             // The stand starts at the distance a puller needs no walk back from, still working a loose creature or not: the
             // cooldowns the gather held are for the pack that closes on it here.
-            if (BotPullApproach::StandRunsAway(run.Pull.WalkCollapseMs != 0, !run.Pull.WalkCarryBoss.IsEmpty(), run.PullRoute.KeyLevel)
+            if (BotPullApproach::StandRunsAway(run.Pull.WalkCollapseMs != 0,
+                    run.Pull.WalkCollapseMs && getMSTimeDiff(run.Pull.WalkCollapseMs, now) >= COLLAPSE_MS, !run.Pull.WalkCarryBoss.IsEmpty(), run.PullRoute.KeyLevel)
                 || !back || back->Walk.ArrivedMs || getMSTimeDiff(back->IssuedMs, now) >= (run.Pull.WalkCarryBoss.IsEmpty() ? LEG_WALK_MS : std::max(LEG_WALK_MS, back->Walk.BoundMs))
                 || tank->GetExactDist2d(GatherWait(run)) <= StandEndsYd(run))
                 return Collapse(board, tank, run, now);

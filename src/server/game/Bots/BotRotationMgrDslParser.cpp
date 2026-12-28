@@ -260,7 +260,7 @@ namespace BotRotationDsl
         // `burst_in_ms(spell)`: the ms until the bot's next press of the spell in its party's burst plan, 0 while its window is there, -1 when
         // none is known (`BotBurstOrders::PressInMs`).
         { "burst_in_ms",             G_BurstInMs,            false, 1 },
-        // `boss_near(spell)`: an encounter boss's first blow comes before the spell would be back, and the use is worth keeping for it
+        // `boss_near(spell)`: an encounter boss's first blow, or the stand of the raid haste, comes before the spell would be back, and the use is worth keeping for it
         // (`BotBurstOrders::BossNear`).
         { "boss_near",               G_BossNear,             false, 1 },
         // `target_lives(spell)`: the target is worth the long cooldown that works on it alone (`TakesLongCooldown`).

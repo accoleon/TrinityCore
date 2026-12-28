@@ -240,6 +240,11 @@ TEST_CASE("BotBurstPlan: a member's cooldowns begin with the gathered pack", "[B
     CHECK(PackMoments(boss, WARRIOR, 0, CONFIG).at(1) == 0);
     // A later window of the boss keeps the plan's moments.
     CHECK_FALSE((Window{ 4, Anchor::Boss, 246404, 41000, {} }).OpensOnPack());
+    // A stand with the raid haste is an opening to keep cooldowns for; one without it, and a later window of it, are not.
+    Step const haste{ 264, 1, Action::RaidHaste, 0, 700 };
+    CHECK((Window{ 5, Anchor::Stand, 38, 0, { haste } }).OpensOnHaste());
+    CHECK_FALSE((Window{ 6, Anchor::Stand, 38, 30000, { haste } }).OpensOnHaste());
+    CHECK_FALSE((Window{ 7, Anchor::Stand, 38, 0, {} }).OpensOnHaste());
 
     // A pack gathered later than the logged one: what is behind goes out with it.
     std::map<uint32, uint32> const late = PackMoments(window, ROGUE, 11500, CONFIG);

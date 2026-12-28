@@ -19,6 +19,7 @@
 #define TRINITYCORE_BOT_BURST_PLAN_H
 
 #include "Define.h"
+#include <algorithm>
 #include <functional>
 #include <map>
 #include <optional>
@@ -104,6 +105,12 @@ namespace BotBurstPlan
         bool OpensBoss() const { return At == Anchor::Boss && AnchorMs >= 0 && AnchorMs <= OPENING_MS; }
         /// Whether it opens on a gathered pack: a stand's, or a boss's first with the pack carried to him.
         bool OpensOnPack() const { return At == Anchor::Stand || OpensBoss(); }
+        /// Whether it is a stand's opening with the raid haste: the party's cooldowns are worth most under it, as at a boss, whatever stands there.
+        bool OpensOnHaste() const
+        {
+            return At == Anchor::Stand && AnchorMs >= 0 && AnchorMs <= OPENING_MS
+                && std::any_of(Steps.begin(), Steps.end(), [](Step const& step) { return step.What == Action::RaidHaste; });
+        }
     };
 
     /// The windows of one route in the order of the key.
