@@ -29,8 +29,9 @@
 /// long it stays on each, read from the log the route was read from. The members of a logged party turn seldom and not together: one strikes
 /// a Gatherer for half a minute while another is on a Tender, and both turn to the Matriarch from there.
 ///
-/// The plan orders the creatures no other rule puts first: an enemy whose death ends a hazard, a summoner and one the deaths of others enrage
-/// come before it (`BotPriorityEnemy::HasFirst`), and its time stands still meanwhile. One the guide names (`focus`) does not.
+/// The plan orders the creatures no other rule puts first: an enemy whose death ends a hazard and one the deaths of others enrage
+/// come before it (`BotPriorityEnemy::HasFirst`), and its time stands still meanwhile. So does a summoner that no member's plan
+/// is at (`IsAt`); otherwise the members whose plan is at it strike it, and the others stay on theirs. One the guide names (`focus`) does not.
 namespace BotStrikeOrder
 {
     struct Step
@@ -62,8 +63,8 @@ namespace BotStrikeOrder
     /// A member that fought nothing for this long begins its order anew: the party wiped, or left the gather.
     constexpr uint32 GAP_MS = 6000;
 
-    /// So does one that strikes a creature which shields itself again and again (`Advance`'s \a renewsWard): every shield it lives to put up is as much
-    /// more to deal, and the players of the logs leave none behind.
+    /// So does one that strikes a creature which shields itself again and again, or one whose death the next pull waits for (`Advance`'s \a kept):
+    /// every shield it lives to put up is as much more to deal, and the players of the logs turn from it when it is as good as dead.
     constexpr uint32 OVERTIME = 2;
 
     /// Moves \a progress to \a order at \a nowMs, anew at another gather or after `GAP_MS`; the ms since the last plan.
@@ -94,16 +95,16 @@ namespace BotStrikeOrder
 
     /// The kind the member strikes now, 0 for none: that of its step, for as long as the step lasts and longer while no kind of a later step
     /// \a lives. While none of that kind is \a near, the next kind that is. \a elapsedMs passed on the creature it strikes since the last plan, and that
-    /// one is alive (\a onLives) and shields itself again and again (\a renewsWard).
+    /// one is alive (\a onLives) and is \a kept past the step's time.
     inline uint32 Advance(Order const& order, Progress& progress, uint32 elapsedMs, bool onLives, std::function<bool(uint32)> const& lives,
-        std::function<bool(uint32)> const& near, bool renewsWard = false)
+        std::function<bool(uint32)> const& near, bool kept = false)
     {
         std::vector<Step> const& steps = order.Steps;
         if (progress.At >= steps.size())
             return 0;
         progress.SpentMs += elapsedMs;
         Step const& now = steps[progress.At];
-        if (progress.SpentMs >= now.LastsMs * ((now.ToDeath || renewsWard) && onLives ? OVERTIME : 1) || !lives(now.Entry))
+        if (progress.SpentMs >= now.LastsMs * ((now.ToDeath || kept) && onLives ? OVERTIME : 1) || !lives(now.Entry))
             for (std::size_t i = progress.At + 1; i < steps.size(); ++i)
                 if (lives(steps[i].Entry))
                 {
@@ -115,6 +116,12 @@ namespace BotStrikeOrder
             if (near(steps[i].Entry))
                 return steps[i].Entry;
         return 0;
+    }
+
+    /// Whether the step \a progress is at is on \a entry.
+    inline bool IsAt(Order const& order, Progress const& progress, uint32 entry)
+    {
+        return progress.At < order.Steps.size() && order.Steps[progress.At].Entry == entry;
     }
 
     /// The entries of the steps from where \a progress is on.

@@ -173,6 +173,8 @@ public:
     static bool Execute(BotInstanceController& controller, Player* bot, BotDungeonMgr::Run& run, uint32 now, bool movementOverridden);
     /// Whether \a bot is on an errand or casts a use: the party layer gives the order its movement and the rotation holds.
     static bool HoldsBot(Player const* bot);
+    /// Whether \a bot casts or channels the use of a spawn now: a cast broken off loses its seconds.
+    static bool UsesSpawn(Player const* bot);
     /// Whether \a member is on an errand: the party's walk and its next pull do not wait for it.
     static bool OnErrand(BotInstanceController& controller, BotDungeonMgr::Run const& run, Player const* member);
     /// Whether harmful effects take the health of \a member at a place out of its healer's reach (`BotGateRules::StaysForHeal`).

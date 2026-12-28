@@ -498,8 +498,9 @@ namespace
     }
 
     /// The creature each damage dealer of \a members strikes now by its strike order (`BotStrikeOrder`) at the gather that holds the route pull most of
-    /// \a fighters are on: while \a inOrder, of the \a stack. The order waits while \a priority goes first, and a summoner's steps are behind a member
-    /// once it is that one. The most health of a kind goes first, as the players of the logs do, so that the members on one kind strike one creature.
+    /// \a fighters are on: while \a inOrder, of the \a stack. The order waits while \a priority goes first. A summoner is struck by the members whose
+    /// order is at it while the others keep to theirs; by all of them when no order is at it, whose steps on it are behind them then, and while the
+    /// puller draws. The most health of a kind goes first, as the players of the logs do, so that the members on one kind strike one creature.
     std::map<ObjectGuid, Creature*> StrikesOf(BotTargetPlan::Lane& lane, BotInstanceController::Run const* run, Map* map, std::vector<Player*> const& members,
         std::vector<Creature*> const& fighters, std::vector<Creature*> const& stack, std::vector<Creature*> const& summoners, Creature const* priority,
         bool inOrder, uint32 nowMs)
@@ -519,6 +520,14 @@ namespace
         {
             return std::any_of(creatures.begin(), creatures.end(), [entry](Creature const* creature) { return creature->GetEntry() == entry; });
         };
+        struct Hand
+        {
+            Player* Member;
+            std::shared_ptr<BotStrikeOrder::Order const> Order;
+            BotStrikeOrder::Progress* At;
+            uint32 ElapsedMs;
+        };
+        std::vector<Hand> hands;
         for (Player* const member : members)
         {
             if (!member->IsAlive() || sBotLfgMgr->IsPartyTank(member) || sBotRotationMgr->IsPartyHealer(member))
@@ -532,26 +541,42 @@ namespace
             }
             BotStrikeOrder::Progress& progress = lane.Strikes()[member->GetGUID()];
             uint32 const elapsedMs = BotStrikeOrder::Begin(*order, progress, nowMs);
+            hands.push_back({ member, order, &progress, elapsedMs });
+        }
+        auto const atSummoner = [&](Hand const& hand) { return summoner && BotStrikeOrder::IsAt(*hand.Order, *hand.At, priority->GetEntry()); };
+        bool const summonerInOrder = std::any_of(hands.begin(), hands.end(), atSummoner);
+        bool const drawing = run->Chain.ChainGathering && !run->Chain.StandAtMs;
+        for (Hand const& hand : hands)
+        {
+            Player* const member = hand.Member;
+            std::shared_ptr<BotStrikeOrder::Order const> const& order = hand.Order;
+            BotStrikeOrder::Progress& progress = *hand.At;
+            uint32 const elapsedMs = hand.ElapsedMs;
             ObjectGuid const before = progress.On;
             progress.On.Clear();
-            if (summoner)
+            if (summoner && !summonerInOrder)
                 BotStrikeOrder::Past(*order, progress, priority->GetEntry());
-            else if (inOrder)
+            else if (inOrder || summoner)
             {
                 auto const on = std::find_if(fighters.begin(), fighters.end(), [&](Creature const* creature) { return creature->GetGUID() == before; });
                 uint32 const entry = BotStrikeOrder::Advance(*order, progress, before.IsEmpty() ? 0 : elapsedMs, on != fighters.end(),
-                    [&](uint32 kind) { return holds(fighters, kind); }, [&](uint32 kind) { return holds(stack, kind); }, on != fighters.end() && RenewsWard(*on));
+                    [&](uint32 kind) { return holds(fighters, kind); }, [&](uint32 kind) { return holds(stack, kind); },
+                    on != fighters.end() && (RenewsWard(*on) || (!summoner && BotPullApproachOrders::Jails(*on))));
                 Creature* own = nullptr;
                 for (Creature* const creature : stack)
                     if (creature->GetEntry() == entry && (!own || creature->GetGUID() == before || (own->GetGUID() != before && creature->GetHealth() > own->GetHealth())))
                         own = creature;
+                if (atSummoner(hand))
+                    own = const_cast<Creature*>(priority);
+                else if (summoner && drawing)
+                    own = nullptr;
                 if (own)
                 {
                     progress.On = own->GetGUID();
                     strikes[member->GetGUID()] = own;
                     if (own->GetGUID() != before)
                         BotEvent("Group", "controller", "strike_order").By("framework").Str("member", member->GetName()).UInt("spec", uint32(member->GetPrimarySpecialization()))
-                            .UInt("pull", order->First).UInt("step", uint32(progress.At + 1)).UInt("entry", entry).UInt("guid", own->GetGUID().GetCounter())
+                            .UInt("pull", order->First).UInt("step", uint32(progress.At + 1)).UInt("entry", own->GetEntry()).UInt("guid", own->GetGUID().GetCounter())
                             .Real("health_pct", own->GetHealthPct()).UInt("spent_ms", progress.SpentMs).UInt("instance_id", map->GetInstanceId()).Emit();
                 }
             }

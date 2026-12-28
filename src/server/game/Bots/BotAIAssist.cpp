@@ -769,10 +769,14 @@ BotAI::AssistPick BotAI::ResolveTankThreatPick(Player* anchor, Unit* current)
             return entry.Hold == TankHold::Loose ? (entry.OnHealer ? 2 : 1) : 0;
         };
         TankThreatEntry const* summoner = nullptr;
+        TankThreatEntry const* jailer = nullptr;
         for (TankThreatEntry const& entry : view)
         {
             if (!me->IsWithinMeleeRange(entry.Mob))
                 continue;
+            if ((!jailer || entry.Mob->GetHealth() < jailer->Mob->GetHealth()) && entry.Mob->IsCreature()
+                && BotPullApproachOrders::Jails(entry.Mob->ToCreature()))
+                jailer = &entry;
             if (!best || rank(entry) > rank(*best) || (rank(entry) == rank(*best) && entry.Distance < best->Distance))
                 best = &entry;
             if (!summoner && IsEarlySummoner(entry.Mob))
@@ -788,6 +792,13 @@ BotAI::AssistPick BotAI::ResolveTankThreatPick(Player* anchor, Unit* current)
                     take(ClassifyForTank(mob), me, "it is a kill-first creature in its reach, at the gather's stand");
                     return pick;
                 }
+        // The next pull waits for the death of a creature that imprisons members, and the damage dealers strike a summoner before it: it is the tank's
+        // from the stand on.
+        if (jailer && BotAssistRules::TankIsFree(rank(*best) > 0, curInReach && cur->Hold == TankHold::Slipping))
+        {
+            take(*jailer, me, "the next pull waits for its death, at the gather's stand");
+            return pick;
+        }
         // The summoner the damage dealers strike early (`BotPriorityEnemy::Summoners`) is the tank's too: its area abilities hold the rest.
         if (summoner && rank(*best) < 2)
         {

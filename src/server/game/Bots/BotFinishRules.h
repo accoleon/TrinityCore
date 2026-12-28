@@ -23,7 +23,6 @@
 #include <cmath>
 #include <cstddef>
 #include <limits>
-#include <numeric>
 #include <vector>
 
 /// The end of the last creatures of a fight as the next one comes to it. The damage dealers strike the creature with the most health of a stack and the
@@ -53,21 +52,25 @@ namespace BotFinish
         int On = -1;                    // the one it ends now
     };
 
-    /// Which of \a left each of \a hands ends, -1 for none: the hardest hitting first, of two alike the one with less health. A member that ends one
+    /// Which of \a left each of \a hands ends, -1 for none: first the one that hits hardest for the health it has left, so that one nearly dead does not
+    /// live on beside a hard hitter that takes long; of two alike the one with less health. A member that ends one
     /// already is asked first, so nobody changes over while it lives.
     inline std::vector<int> Plan(std::vector<Left> const& left, std::vector<Hand> const& hands)
     {
         std::vector<int> ends(hands.size(), -1);
-        std::vector<std::size_t> order(left.size());
-        std::iota(order.begin(), order.end(), std::size_t(0));
+        std::vector<std::size_t> order;
+        for (std::size_t at = 0; at < left.size(); ++at)
+            if (left[at].Health > 0.0)
+                order.push_back(at);
         std::stable_sort(order.begin(), order.end(), [&](std::size_t a, std::size_t b)
         {
-            return left[a].HarmPerSec != left[b].HarmPerSec ? left[a].HarmPerSec > left[b].HarmPerSec : left[a].Health < left[b].Health;
+            double const harmA = left[a].HarmPerSec * left[b].Health, harmB = left[b].HarmPerSec * left[a].Health;
+            return harmA != harmB ? harmA > harmB : left[a].Health < left[b].Health;
         });
         for (std::size_t const at : order)
         {
             Left const& creature = left[at];
-            if (creature.Health <= 0.0 || creature.AreaPerSec * ALONE_SEC >= creature.Health)
+            if (creature.AreaPerSec * ALONE_SEC >= creature.Health)
                 continue;
             std::vector<std::size_t> free;
             double perSec = creature.AreaPerSec;

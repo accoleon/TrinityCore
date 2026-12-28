@@ -408,6 +408,9 @@ namespace BotGateRules
     inline constexpr float FIGHT_LAST_SEC = 2.0f;
     inline constexpr float FIGHT_LEAVE_YD = 40.0f;
     constexpr bool NearFight(float leftSec, float pullerYd) { return leftSec <= FIGHT_LAST_SEC || pullerYd <= FIGHT_LEAVE_YD; }
+    /// Whether a spawn is used in the last seconds of the fight itself: the click is allowed in combat (not \a needsPeace) and the fight stands beside it
+    /// (\a pullerYd). The use takes its seconds at either time, and the member goes on to a far spawn as the fight ends.
+    constexpr bool UsedInFight(bool needsPeace, float pullerYd) { return !needsPeace && pullerYd <= FIGHT_LEAVE_YD; }
     /// Whether a spawn \a wayYd off the puller's way to the gather it draws and to its stand is fetched meanwhile: the drawn creatures strike every
     /// member, and one beyond the healer's reach has nobody to heal it. One due where the party fought last (\a due) is behind them.
     constexpr bool InDrawReach(float wayYd, bool due) { return due || wayYd <= FIGHT_LEAVE_YD; }

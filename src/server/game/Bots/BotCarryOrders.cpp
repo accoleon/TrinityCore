@@ -175,11 +175,11 @@ namespace
         if (opening && !gathers && !pack.empty() && !struck && BotGateOrders::LacksPeaceful(controller, tank, run, entry))
             peace = { std::max(peace.LeftMs, BotGateRules::PEACE_USE_MS), false };
         uint32 const leftMs = peace.LeftMs;
-        // A speed gained for a few seconds does not carry the puller there.
-        uint32 const drawMs = nearest > 0.0f ? uint32(nearest / std::min(BotPaceOrders::FootSpeed(tank), BotPaceOrders::SteadySpeed(tank)) * 1000.0f) : 0;
         float strikeYd = std::max(BotTankTools::GatherTag(tank).RangeYd, BotTankTools::PullRangeYd(tank));
         for (Creature const* const creature : pack)
             strikeYd = std::max(strikeYd, BotDungeonDetail::AggroRadius(creature, tank));
+        // The pack is engaged from the puller's strike on, not from its contact. A speed gained for a few seconds does not carry the puller there.
+        uint32 const drawMs = nearest > strikeYd ? uint32((nearest - strikeYd) / std::min(BotPaceOrders::FootSpeed(tank), BotPaceOrders::SteadySpeed(tank)) * 1000.0f) : 0;
         bool const atPack = nearest >= 0.0f && BotGateRules::AtPack(nearest, strikeYd, BotPaceOrders::FootSpeed(tank));
         uint32& since = run.Carry.PeaceHeldMs;
         uint32 const heldMs = since ? getMSTimeDiff(since, now) : 0;

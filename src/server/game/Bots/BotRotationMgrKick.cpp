@@ -2644,6 +2644,7 @@ void BotRotationMgr::PlanStopOrders(BotInstanceController& controller, Map* map,
             if (Player* const member = reference.GetSource())
                 if (member->IsInWorld() && member->GetMap() == map && sBotMgr->IsBotLoggedIn(member->GetGUID()) && member->IsAlive()
                     && member->IsInCombat() && !member->HasUnitState(UNIT_STATE_CONTROLLED) && !kickBoard.Stops.count(member->GetGUID())
+                    && !BotGateOrders::UsesSpawn(member)
                     // The tank drawing a chained gather keeps ahead of its creatures: the reference Brewmaster stuns or
                     // incapacitates none of them on the walk (`PullGatherPhase` 1).
                     && !(sBotLfgMgr->IsPartyTank(member) && sBotDungeonMgr->PullGatherPhase(member) == 1))
@@ -3177,7 +3178,7 @@ void BotRotationMgr::PlanTankRelief(BotInstanceController& controller, Map* map)
         {
             if (!BotTankRelief::StunDue(relief.Defers, facts.NowPct))
                 break;
-            if (!member->IsInCombat() || member->HasUnitState(UNIT_STATE_CONTROLLED) || kickBoard.Stops.count(member->GetGUID())
+            if (!member->IsInCombat() || member->HasUnitState(UNIT_STATE_CONTROLLED) || kickBoard.Stops.count(member->GetGUID()) || BotGateOrders::UsesSpawn(member)
                 || controller.BattleResLane().AcceptedOrderOf(member->GetGUID()))
                 continue;
             if (IsPartyHealer(member))
@@ -3354,6 +3355,12 @@ bool BotRotationMgr::ExecuteStopOrder(Player* bot, uint32 nowMs)
     if (!bot->IsAlive() || bot->HasUnitState(UNIT_STATE_CONTROLLED))
     {
         drop("cannot_act", false);
+        return false;
+    }
+    // The use began after the stop was ordered: another member's stop is asked for the cast.
+    if (BotGateOrders::UsesSpawn(bot))
+    {
+        drop("uses_gate", false);
         return false;
     }
     SpellInfo const* const info = sSpellMgr->GetSpellInfo(stop.Spell, DIFFICULTY_NONE);

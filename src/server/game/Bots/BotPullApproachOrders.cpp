@@ -558,6 +558,52 @@ namespace
         return way;
     }
 
+    /// The places of the whole walks of the patrols that no pull of the route holds and nobody fights, as wide as each notices \a tank from; \a aggro
+    /// receives that radius without the margin.
+    std::vector<BotPullApproach::Threat> PatrolWalks(Player* tank, Run const& run, std::vector<float>& aggro)
+    {
+        /// The seconds a patrol's whole round takes at most, and how far apart the places are.
+        constexpr float ROUND_SEC = 120.0f;
+        constexpr float APART_YD = 5.0f;
+        /// Past the margin the draw waits for a patrol at (`BotPatrolOrders`), and no wider: a corridor beside a patrol's round is narrow.
+        constexpr float MARGIN_YD = 2.0f;
+        std::vector<BotPullApproach::Threat> walks;
+        BotDungeonRoute::Route const* const route = run.PullRoute.Route.get();
+        if (!route || !run.PullRoute.KeyLevel)
+            return walks;
+        for (auto const& [spawnId, creature] : tank->GetMap()->GetCreatureBySpawnIdStore())
+        {
+            if (!creature || !creature->IsInWorld() || !creature->IsAlive() || creature->IsInCombat() || route->Holds(spawnId)
+                || !creature->HasReactState(REACT_AGGRESSIVE) || tank->GetExactDist2d(creature) > BOT_DUNGEON_ROAM_SEARCH_YARDS || !IsFightableHostile(tank, creature))
+                continue;
+            uint32 const path = PatrolPathOf(creature);
+            if (!path)
+                continue;
+            float const reach = AggroRadius(creature, tank);
+            for (BotPatrolRules::TrackPoint const& at : BotPatrolRules::Spread(PatrolTrackOf(creature, path, ROUND_SEC), APART_YD))
+            {
+                walks.push_back({ at.X, at.Y, reach + MARGIN_YD, spawnId });
+                aggro.push_back(reach);
+            }
+        }
+        return walks;
+    }
+
+    /// Whether \a way, from \a from to \a to, leads through one of \a walks.
+    bool LeadsThrough(LegWay const& way, G3D::Vector3 const& from, G3D::Vector3 const& to, std::vector<BotPullApproach::Threat> const& walks)
+    {
+        BotPullApproach::Point at{ from.x, from.y };
+        auto const meets = [&](float x, float y)
+        {
+            bool const met = std::any_of(walks.begin(), walks.end(), [&](BotPullApproach::Threat const& walk)
+                { return SegmentDistance2D(at.first, at.second, x, y, walk.X, walk.Y) < walk.Radius; });
+            at = { x, y };
+            return met;
+        };
+        return std::any_of(way.Waypoints.begin(), way.Waypoints.end(), [&](BotPullApproach::WalkPoint const& point) { return meets(point.X, point.Y); })
+            || meets(to.x, to.y);
+    }
+
     /// The puller's way to \a to on its pull \a pull: inside the corridor where it is free there, else `PlanLeg`'s. While a patrol alone shuts
     /// the corridor the puller waits for it (`PATROL_WAIT_MS`), and \a waits says so. \a reachYd receives how far from \a to the way ends: 0, \a noticedYd,
     /// where a creature there notices the puller, or \a tauntYd, from where it taunts it.
@@ -566,6 +612,21 @@ namespace
     {
         BotPullApproach::Point const a{ from.x, from.y }, b{ to.x, to.y };
         LegWay inside = CorridorWay(tank, run, from, to, BotPullApproach::Eased(world.Threats, world.Aggro, a, b), pull);
+        // A way beside the whole walk of a patrol the route leaves alone needs no wait for it. One this much longer costs more than a wait.
+        if (inside.Found)
+        {
+            constexpr float ROUND_WALK_YD = 40.0f;
+            std::vector<float> aggro;
+            std::vector<BotPullApproach::Threat> walks = PatrolWalks(tank, run, aggro);
+            if (LeadsThrough(inside, from, to, walks))
+            {
+                walks.insert(walks.end(), world.Threats.begin(), world.Threats.end());
+                aggro.insert(aggro.end(), world.Aggro.begin(), world.Aggro.end());
+                if (LegWay beside = CorridorWay(tank, run, from, to, BotPullApproach::Eased(std::move(walks), aggro, a, b), pull);
+                    beside.Found && beside.Length <= inside.Length + ROUND_WALK_YD)
+                    inside = std::move(beside);
+            }
+        }
         // To the creature itself, else to where it notices the puller: another one may stand beside it.
         // From the corridor the puller taunts a creature that stands beside others outside of it, before it leaves the corridor for it.
         for (float const endsYd : { noticedYd, tauntYd > noticedYd ? tauntYd : 0.0f })
