@@ -794,7 +794,7 @@ float BotPaceOrders::SpeedOver(Player const* member, uint32 ms)
 {
     float const now = member->GetSpeed(MOVE_RUN);
     // Of the auras of this type only the strongest counts.
-    int32 strongest = 0, lasting = 0;
+    SpellEffectValue strongest = 0, lasting = 0;
     uint32 endsMs = 0;
     for (AuraEffect const* const effect : member->GetAuraEffectsByType(SPELL_AURA_MOD_INCREASE_SPEED))
     {
@@ -807,7 +807,7 @@ float BotPaceOrders::SpeedOver(Player const* member, uint32 ms)
     }
     if (!ms || strongest <= lasting)
         return now;
-    float const after = now * float(100 + lasting) / float(100 + strongest);
+    float const after = now * float((100.0 + lasting) / (100.0 + strongest));
     return (now * float(endsMs) + after * float(ms - endsMs)) / float(ms);
 }
 
