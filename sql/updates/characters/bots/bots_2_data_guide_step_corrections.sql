@@ -463,3 +463,31 @@ WHERE `source` = 'rxp' AND `quest_id` = 66224 AND `objective_index` = 4 AND `act
 -- Its rows of Boku's Belongings collect the item from no creature: they take the bag, its option and its place, as Zygor's do.
 UPDATE `bot_guide_step` SET `action` = 'click', `gameobject_id` = 376461, `item_id` = NULL, `gossip_option_id` = 56253, `x` = 44.55, `y` = 61.94, `world_x` = -1706.6, `world_y` = 3447.1
 WHERE `source` = 'rxp' AND `quest_id` = 66224 AND `objective_index` = 2 AND `action` = 'collect';
+
+-- "I'll Huff, I'll Puff...": the addon names no point for the Pufferfish, and the quest's own point has two of them. The rows take the
+-- pool with seven.
+UPDATE `bot_guide_step` SET `world_x` = 6461.0, `world_y` = 4507.0
+WHERE `source` = 'rxp' AND `quest_id` = 40047 AND `action` = 'kill' AND `map_id` = 1220;
+
+-- "Legion: The Legion Returns": the addon shows this step beside the way out of the Mage Tower, and the import gave it the first point of
+-- that way, where nothing starts the quest. It takes the place of the Hero's Call Board, as the later step of the same quest does.
+UPDATE `bot_guide_step` SET `x` = 62.21, `y` = 29.84, `world_x` = -8341.48, `world_y` = 642.018
+WHERE `source` = 'rxp' AND `quest_id` = 40519 AND `action` = 'accept' AND `map_id` = 0 AND `world_x` BETWEEN -9002.5 AND -9000.5
+  AND `world_y` BETWEEN 863 AND 866;
+
+-- "The Norwington Festival": the first step is shown beside the way to the portal to Boralus and got the portal's surroundings as its
+-- point. The scroll stands in Tiragarde Sound, where the step after the portal accepts the quest.
+DELETE FROM `bot_guide_step` WHERE `source` = 'rxp' AND `quest_id` = 48070 AND `action` = 'accept' AND `map_id` = 0;
+
+-- "Fairbreeze Favors": the three citizens are helped by a word to the Injured Pet, a word to Mr. Fluff and the five tomes, none of them a
+-- creature to kill. The first two steps count one citizen each and finish with the talk; the third one collects the tomes.
+UPDATE `bot_guide_step` SET `action` = 'talk', `quest_id` = NULL, `objective_index` = NULL, `npc_id` = 243960, `npc_name` = 'Injured Pet', `sticky` = 0
+WHERE `source` = 'rxp' AND `quest_id` = 86739 AND `objective_index` = 4 AND `action` = 'kill' AND `world_x` BETWEEN 7282 AND 7285;
+UPDATE `bot_guide_step` SET `action` = 'talk', `quest_id` = NULL, `objective_index` = NULL, `npc_id` = 244042, `npc_name` = 'Mr. Fluff', `sticky` = 0
+WHERE `source` = 'rxp' AND `quest_id` = 86739 AND `objective_index` = 4 AND `action` = 'kill' AND `world_x` BETWEEN 7309 AND 7312;
+UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `npc_name` = NULL, `gameobject_id` = 536899
+WHERE `source` = 'rxp' AND `quest_id` = 86739 AND `objective_index` = 4 AND `action` = 'kill' AND `world_x` BETWEEN 7340 AND 7344;
+
+-- "Unlimited": the bar's Void Power comes from the Void Tears, which the addons name in their text only.
+UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 247110, `npc_name` = 'Void Tear', `item_id` = NULL
+WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 91341 AND `objective_index` = 1 AND `action` IN ('collect', 'objective');
