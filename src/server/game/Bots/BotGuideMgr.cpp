@@ -3789,6 +3789,20 @@ bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float
     if (!bot || !bot->GetMap() || !step.HasCoordinate())
         return false;
 
+    // A step located on the spawn map of the transport the bot rides is a point in that transport's own frame, on the
+    // deck the bot stands on: its world position is read from where the transport is now.
+    if (TransportBase const* const transport = bot->GetTransport(); transport && step.HasMapId && step.MapId != bot->GetMapId()
+        && transport->GetMapIdForSpawning() >= 0 && step.MapId == uint32(transport->GetMapIdForSpawning()))
+    {
+        Position const world = transport->GetPositionWithOffset(Position(step.WorldX, step.WorldY, bot->GetTransOffsetZ()));
+        x = world.GetPositionX();
+        y = world.GetPositionY();
+        z = world.GetPositionZ();
+        if (ruleOut)
+            *ruleOut = "transport-deck";
+        return true;
+    }
+
     // The height a walk to this point settled on (SettleStepPoint).
     {
         std::lock_guard<std::mutex> lock(_floorMutex);

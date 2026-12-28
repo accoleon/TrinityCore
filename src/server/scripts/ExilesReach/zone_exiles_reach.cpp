@@ -1118,13 +1118,27 @@ public:
     {
         if (triggerName == "Begin Knockdown Aura")
             player->CastSpell(player, SPELL_KNOCKED_DOWN, true);
-        else if (triggerName == "housing" && CanSkipToHousing(player))
-            player->CastSpell(player, SPELL_EXIT_EXILES_REACH, true);
+        else if (triggerName == "housing")
+            OfferHousing(player);
+    }
+
+    // A cancelled scene sends no further event, so the choice is offered here.
+    void OnSceneCancel(Player* player, uint32 sceneInstanceID, SceneTemplate const* sceneTemplate) override
+    {
+        OfferHousing(player);
+        OnSceneComplete(player, sceneInstanceID, sceneTemplate);
     }
 
     void OnSceneComplete(Player* player, uint32 /*sceneInstanceID*/, SceneTemplate const* /*sceneTemplate*/) override
     {
         player->CastSpell(player, player->GetTeam() == ALLIANCE ? SPELL_CRASHED_LANDED_ALLIANCE : SPELL_CRASHED_LANDED_HORDE, true);
+    }
+
+private:
+    static void OfferHousing(Player* player)
+    {
+        if (CanSkipToHousing(player))
+            player->CastSpell(player, SPELL_EXIT_EXILES_REACH, true);
     }
 };
 
