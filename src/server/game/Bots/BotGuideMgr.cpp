@@ -3926,11 +3926,11 @@ bool BotGuideMgr::ResolveDungeonFloor(Player* bot, BotGuideStep const& step, flo
     return true;
 }
 
-/// A step that names a creature standing past the reach of PreferTargetFloor (a cave's boss, the step's point at the cave's
-/// mouth under a hill) means a floor the creature is walked to from. A search over the navmesh from the creature's spawn
+/// A step that names a creature or a gameobject standing past the reach of PreferTargetFloor (a cave's boss or altar, the
+/// step's point at the cave's mouth under a hill) means a floor the target is walked to from. A search over the navmesh from the target's spawn
 /// tells its piece's floors from the ones it is cut off from (the hill's top). The answer does not depend on where the bot
 /// is, so a bot in the air or on the hill resolves the point as one on the ground does. Every floor on that piece, none on
-/// it, no way onto it from open sky, or several spawns of the creature in range: no choice.
+/// it, no way onto it from open sky, or several spawns of the target in range: no choice.
 std::vector<float> BotGuideMgr::TargetMeshFloors(Player* bot, BotGuideStep const& step, float x, float y, std::vector<float> const& floors) const
 {
     constexpr float TARGET_MESH_YD = 150.0f;
@@ -3939,8 +3939,10 @@ std::vector<float> BotGuideMgr::TargetMeshFloors(Player* bot, BotGuideStep const
     constexpr uint32 TARGET_MESH_RETRY_MS = 60000;
     constexpr float TARGET_FLOOR_HEADING_YD = 5.0f;
     Map* const map = bot->GetMap();
-    if (floors.size() < 2 || !step.NpcId || map->Instanceable()
-        || (step.Action != BotGuideAction::Kill && step.Action != BotGuideAction::Talk))
+    bool const object = step.Action == BotGuideAction::Click;
+    uint32 const targetEntry = object ? step.GameObjectId
+        : step.Action == BotGuideAction::Kill || step.Action == BotGuideAction::Talk ? step.NpcId : 0u;
+    if (floors.size() < 2 || !targetEntry || map->Instanceable())
         return {};
     std::pair<BotGuideStep const*, uint32> const key(&step, map->GetId());
     uint32 const now = getMSTime();
@@ -3956,7 +3958,7 @@ std::vector<float> BotGuideMgr::TargetMeshFloors(Player* bot, BotGuideStep const
     answer.Final = true;
     BotSpawnIndex::Spawn const* spawn = nullptr;
     uint32 spawns = 0;
-    for (BotSpawnIndex::Spawn const& s : BotSpawnIndex::Creatures().Of(step.NpcId))
+    for (BotSpawnIndex::Spawn const& s : (object ? BotSpawnIndex::GameObjects() : BotSpawnIndex::Creatures()).Of(targetEntry))
         if (s.Map == map->GetId() && std::hypot(s.X - x, s.Y - y) < TARGET_MESH_YD)
         {
             spawn = &s;

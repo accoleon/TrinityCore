@@ -731,7 +731,7 @@ public:
     /// nearer floor cut off from open sky was passed over; `target-mesh` when only the floors of TargetMeshFloors were weighed).
     float ResolveWalkableFloor(Player* bot, BotGuideStep const& step, float x, float y, std::vector<float> const& floors,
         char const** how = nullptr) const;
-    /// The floors of \a floors that lie on the navmesh piece of the step's named creature, when another of them does not and
+    /// The floors of \a floors that lie on the navmesh piece of the step's named creature or gameobject, when another of them does not and
     /// a flight or a walk from open sky enters that piece; else empty (no choice).
     std::vector<float> TargetMeshFloors(Player* bot, BotGuideStep const& step, float x, float y, std::vector<float> const& floors) const;
     /// An `objective` step takes the floor of its quest objective's target spawn, when one of \a floors is.
