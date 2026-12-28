@@ -3,14 +3,16 @@
 -- Heart of the Wild 1261867 outside a form (an empowered Wild Growth 48438), Fluid Form 449193's
 -- change of form by Shred, Rake, Skull Bash and Mangle,
 -- Savage Fury 449645 (Tiger's Fury 5217), Apex Predator's Craving 391881 (Rip's damage; the script rolls the chance).
--- Rogue: Loaded Dice 256170 (Adrenaline Rush 13750, a melee-class spell: it procs as a melee ability 0x10), Thousand Cuts 441346 (auto-attacks, the client data's procs per minute),
+-- Rogue: Loaded Dice 256170 (Adrenaline Rush 13750, a melee-class spell: it procs as a melee ability 0x10) and its buff
+-- 256171, whose one charge is for the next Roll the Bones 1214909, Thousand Cuts 441346 (auto-attacks, the client data's procs per minute),
 -- Recuperator's heal on Slice and Dice 315496.
 -- Warrior: Honed Reflexes 391271 (a successful interrupt), Wild Strikes 382946 (critical auto-attacks), Pain and Gain 382549
 -- (any damage taken: the family of the striking spell does not matter).
 
-DELETE FROM `spell_proc` WHERE `SpellId` IN (256170, 377842, 382946, 391271, 391881, 441346, 441845, 449645);
+DELETE FROM `spell_proc` WHERE `SpellId` IN (256170, 256171, 377842, 382946, 391271, 391881, 441346, 441845, 449645);
 INSERT INTO `spell_proc` (`SpellId`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`, `SpellFamilyMask2`, `SpellFamilyMask3`, `ProcFlags`, `ProcFlags2`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `Chance`) VALUES
 (256170, 8, 0, 128, 0, 0, 1040, 0, 0, 2, 0, 100),
+(256171, 8, 0, 0, 0, 131072, 1024, 0, 0, 2, 0, 100),
 (377842, 7, 1073741824, 0, 0, 2, 0, 4, 0, 0, 0, 100),
 (382946, 0, 0, 0, 0, 0, 4, 0, 0, 0, 2, 100),
 (391271, 4, 0, 0, 0, 0, 332048, 0, 0, 2, 4096, 100),

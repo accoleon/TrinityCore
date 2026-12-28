@@ -792,8 +792,10 @@ class spell_rog_deadly_poison : public SpellScript
         Unit* caster = GetCaster();
         Unit* target = GetHitUnit();
         if (target->HasAura(GetSpellInfo()->Id, caster->GetGUID()))
+            // the application is named as the trigger: without it the hit is a strike of its own, which applies the weapon poisons again
             caster->CastSpell(target, SPELL_ROGUE_DEADLY_POISON_INSTANT_DAMAGE, CastSpellExtraArgsInit{
-                .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR
+                .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
+                .TriggeringSpell = GetSpell()
             });
     }
 

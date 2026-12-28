@@ -177,7 +177,7 @@ when knows(22568) and self_level >= 7 and ready(22568) and in_combat and victim 
 # pandemic window, else `ferocious_bite` with Rampant Ferocity; the +24 reference (Rq8vjW6TXLaMwYPA#1) at 7+ targets casts
 # Primal Wrath 7.5 times a minute and Ferocious Bite or Ravage 20 times, every 8-11 s between Primal Wraths. It strikes round the druid:
 # with fewer than two enemies there (the pack still on its way, the druid out of its reach) it would spend the combo points on nobody.
-when knows(285381) and self_level >= 10 and ready(285381) and victim and in_combat and (pack_stacked(8, 60) or count(nearby_enemies, hp_pct > 0) >= 3) and power(4) >= 5 and target_enemies_within(8) >= 2 and count(nearby_enemies, hp_pct > 0) >= 2 and (not keystone_running or target_enemies_within(8) >= 3 or count(nearby_enemies, not has_my_aura(1079, 4500)) >= 2) and (count(nearby_enemies, not has_my_aura(1079, 4500)) >= 3 or count(nearby_enemies, not has_my_aura(1079, 4500)) * 2 >= count(nearby_enemies, hp_pct > 0)) -> cast 285381 victim
+when knows(285381) and self_level >= 10 and ready(285381) and victim and in_combat and (pack_stacked(8, 60) or count(nearby_enemies, hp_pct > 0) >= 3) and power(4) >= 5 and count(nearby_enemies, hp_pct > 0) >= 2 and (not keystone_running or count(nearby_enemies, hp_pct > 0) >= 3 or count(nearby_enemies, not has_my_aura(1079, 4500)) >= 2) and (count(nearby_enemies, not has_my_aura(1079, 4500)) >= 3 or count(nearby_enemies, not has_my_aura(1079, 4500)) * 2 >= count(nearby_enemies, hp_pct > 0)) -> cast 285381 victim
 # Two enemies in a keystone are what a pack left over, not twins that die together: Primal Wrath only while both are without Rip, else Rip
 # on the target and bites, and Shred before Swipe (it deals a third more there, all of it on the target). The reference Ferals of the
 # stored keystones cast Shred 33, Swipe 16 and Primal Wrath 5 of 100 abilities at two enemies.
@@ -204,7 +204,7 @@ when knows(5221) and self_level >= 7 and ready(5221) and in_combat and victim an
 # `shred,if=buff.sudden_ambush.up&hero_tree.druid_of_the_claw`).
 when knows(5221) and knows(441835) and ready(5221) and in_combat and victim and target_distance <= 5 and power(4) <= 4 and has_aura(1244483) and target_enemies_within(8) < 2 -> cast 5221 victim
 # In a pack Clearcasting 135700 goes to Swipe ahead of Rake, and Rake goes on up to five enemies (the stored guide's list for a Druid of the Claw).
-when knows(213764) and self_level >= 10 and ready(213764) and victim and in_combat and power(4) <= 4 and has_aura(135700) and target_enemies_within(8) >= 3 and enemies_within(8) >= 3 -> cast 213764 victim
+when knows(213764) and self_level >= 10 and ready(213764) and victim and in_combat and power(4) <= 4 and has_aura(135700) and enemies_within(8) >= 3 -> cast 213764 victim
 # step 14: 1822 Rake (target). Below three enemies it follows Rip's rule for Tiger's Fury, and goes out in its last two seconds in any case.
 when knows(1822) and self_level >= 10 and ready(1822) and in_combat and victim and power(4) <= 4 and target_aura_remaining(155722) <= 4500 and (target_enemies_within(8) >= 3 or not knows(5217) or own_aura_up(5217) or target_aura_remaining(155722) <= 2000 or target_aura_remaining(155722) < cd_remaining(5217)) and (target_enemies_within(8) < 3 or (count(nearby_enemies, has_my_aura(155722, 4500)) < 5 and target_hp_pct >= 20 and (target_enemies_within(8) < 7 or target_hp_pct >= 35) and not (knows(441835) and (has_aura(102543) or has_aura(106951))))) -> cast 1822 victim
 # step 15: 1822 Rake (another boss), not in a pack: at +24 `boss_missing_my_aura` takes any trash creature within 40 yd
@@ -219,7 +219,7 @@ when knows(1822) and knows(391700) and self_level >= 10 and ready(1822) and in_c
 when knows(8936) and ready(8936) and in_combat and has_aura(69369) and group_members < 10 and not has_aura(391882) and not has_aura(5215) and not has_aura(102547) and ((power(4) <= 4 and not affordable(5221)) or (power(4) >= 5 and power(3) < 30)) -> cast 8936 lowest_hp(party_members, alive and hp_pct <= 85 and distance <= 40)
 # step 16: 1249752 Waiting for Energy
 include _kits/buff.dsl 1249752 10
-# step 17: 213764 Swipe (every enemy within 8 yd of the druid, so two of them there and not only round the target)
-when knows(213764) and self_level >= 10 and ready(213764) and victim and in_combat and power(4) <= 4 and target_enemies_within(8) >= 2 and enemies_within(8) >= 2 and (not keystone_running or target_enemies_within(8) >= 3) -> cast 213764 victim
+# step 17: 213764 Swipe strikes every enemy within 8 yd of the druid, so the count is taken round the druid, wherever the target stands
+when knows(213764) and self_level >= 10 and ready(213764) and victim and in_combat and power(4) <= 4 and enemies_within(8) >= 2 and (not keystone_running or enemies_within(8) >= 3) -> cast 213764 victim
 # step 18: 5221 Shred
 when knows(5221) and self_level >= 5 and ready(5221) and in_combat and victim and power(4) <= 4 -> cast 5221 victim
