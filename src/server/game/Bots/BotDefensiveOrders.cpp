@@ -187,9 +187,10 @@ namespace
             if (!info || (!info->ChargeCategoryId && ModifiedCooldownMs(info, bot) <= LEAST_RECOVERY_MS))
                 continue;
             uint32 const recoveryMs = SpellRecoveryMs(info, bot);
-            if (recoveryMs <= LEAST_RECOVERY_MS || recoveryMs >= MOST_RECOVERY_MS || !EffectOf(bot, spell).Any()
+            if (recoveryMs <= LEAST_RECOVERY_MS || recoveryMs >= MOST_RECOVERY_MS
                 || (recoveryMs <= MITIGATION_RECOVERY_MS && std::find(mitigation.begin(), mitigation.end(), spell) != mitigation.end())
-                || std::any_of(others.begin(), others.end(), [&](auto const& one) { return std::get<0>(one) == spell; }))
+                || std::any_of(others.begin(), others.end(), [&](auto const& one) { return std::get<0>(one) == spell; })
+                || !EffectOf(bot, spell).Any())
                 continue;
             out.push_back(spell);
         }
@@ -755,6 +756,8 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
     std::size_t const decided = options.size();
     for (BotDefensivePlan::Defensive const& own : OwnDefensivesOf(player, onCooldown, nowMs))
     {
+        if (!facts.Gathers && !own.StandsUntilMs)
+            continue;
         Value::Effect effect = EffectOf(player, own.Spell);
         effect.DurationMs = own.DurationMs;
         effect.RecoveryMs = own.RecoveryMs;
