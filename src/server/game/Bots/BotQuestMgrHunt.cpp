@@ -61,6 +61,7 @@ namespace
     constexpr float MELEE_OPEN_YD = 25.0f;
     constexpr float MOVED_OFF_YD = 15.0f;
     constexpr uint32 ACTIVE_CHECK_MS = 3000;
+    constexpr float WALK_RECHECK_YD = 80.0f;    // on foot the danger at the creature is looked at again from here on
     constexpr uint32 NOTHING_ALIVE_MS = 30000;  // a sticky row with nothing alive is hunted again after this long
     constexpr uint32 TRAVEL_MAX_MS = 90000;
     constexpr uint32 FLY_RETRY_MS = 1500;
@@ -531,6 +532,13 @@ bool BotQuestMgr::HuntSpotRose(Player* bot, State& state, uint32 now)
     if (getMSTimeDiff(h.CheckedMs, now) < uint32(std::max(250, cfg.RecheckMs)))
         return false;
     h.CheckedMs = now;
+    // Who wanders beside a creature that is still a long walk away says nothing about the arrival, and a new choice turns the bot around.
+    if (h.Now == Phase::Walk && bot->GetExactDist(h.Stand.x, h.Stand.y, h.Stand.z) > WALK_RECHECK_YD)
+    {
+        if (BotAI::ResolveEngageStandOff(bot) <= 0.0f)
+            h.Stand = Vec(target);
+        return false;
+    }
     BotPerf::Scope const perfScope(BotPerf::Id::HuntCheck);
     BotHunt::Surroundings around = BotHunt::LookAt(bot, target->GetPositionX(), target->GetPositionY(), 130.0f);
     float const standOff = BotAI::ResolveEngageStandOff(bot);
