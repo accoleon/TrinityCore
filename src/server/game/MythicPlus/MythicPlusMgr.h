@@ -90,6 +90,13 @@ struct MythicPlusEndChest
     std::optional<Position> Pos;    // without one the chest stands beside the final boss
 };
 
+// the wall that closes a dungeon's start area during a run's countdown (world.mythic_plus_start_door)
+struct MythicPlusStartDoor
+{
+    uint32 GameObjectId = 0;
+    Position Pos;
+};
+
 /**
  * The active Mythic+ season as the client sees it: the season pool (MythicPlusSeasonTrackedMap rows of the active
  * DisplaySeason), the season's affixes (MythicPlusSeasonTrackedAffix rows of the same DisplaySeason) and the affixes
@@ -160,6 +167,8 @@ public:
 
     // the chest at the end of a run in that dungeon, nullptr without one
     MythicPlusEndChest const* GetEndChest(uint32 mapChallengeModeId) const;
+    // the wall in front of the party during the countdown in that dungeon, nullptr without one
+    MythicPlusStartDoor const* GetStartDoor(uint32 mapChallengeModeId) const;
 
     // the end-of-run loot of a keystone run: MYTHIC_PLUS_END_OF_RUN_ITEMS items, MYTHIC_PLUS_END_OF_RUN_TIMED_ITEMS more when timed,
     // each for a random member, from the dungeon's Encounter Journal loot for that member's loot specialization, with the item
@@ -175,9 +184,11 @@ private:
     MythicPlusMgr() = default;
 
     void LoadEndChests();
+    void LoadStartDoors();
     bool SelectEndOfRunItem(Player* player, MapChallengeModeEntry const* challengeMode, uint32 level, MythicPlusLootResult& result) const;
 
     std::unordered_map<uint32, MythicPlusEndChest> _endChests;
+    std::unordered_map<uint32, MythicPlusStartDoor> _startDoors;
     std::vector<int32> _seasonMaps;
     std::vector<int32> _seasonAffixes;
     std::vector<int32> _rotatingAffixes;

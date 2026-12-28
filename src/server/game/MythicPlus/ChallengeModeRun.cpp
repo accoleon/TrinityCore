@@ -127,6 +127,7 @@ ChallengeModeRun::~ChallengeModeRun()
 void ChallengeModeRun::Start()
 {
     _map->RestartPatrols();
+    CloseStartDoor();
 
     _map->DoOnPlayers([this](Player* player)
     {
@@ -173,6 +174,7 @@ void ChallengeModeRun::BeginTimer()
     _state = ChallengeModeRunState::Running;
     _timerStartMs = GameTime::GetGameTimeMS();
     _startTime = GameTime::GetGameTime();
+    OpenStartDoor();
 
     if (InstanceScript* instanceScript = _map->GetInstanceScript())
         instanceScript->StartKeystoneCombatResurrections();
@@ -660,6 +662,66 @@ void ChallengeModeRun::OnScenarioCompleted()
     });
 }
 
+GameObject* ChallengeModeRun::AddGameObject(uint32 entry, Position const& pos, Player const* phaseOf) const
+{
+    std::unique_ptr<GameObject> object(GameObject::CreateGameObject(entry, _map, pos, QuaternionData::fromEulerAnglesZYX(pos.GetOrientation(), 0.0f, 0.0f),
+        InitialPhaseShift(phaseOf), 255, GO_STATE_READY));
+    if (object)
+    {
+        object->SetSpawnedByDefault(false);
+        object->SetRespawnTime(0);
+        if (_map->AddToMap(object.get()))
+            return object.release();
+    }
+
+    TC_LOG_ERROR("server.mythicplus", "Mythic+: gameobject {} of keystone {} could not be created at {}", entry, _challengeMode->ID, pos.ToString());
+    return nullptr;
+}
+
+void ChallengeModeRun::CloseStartDoor()
+{
+    MythicPlusStartDoor const* startDoor = sMythicPlusMgr->GetStartDoor(_challengeMode->ID);
+    if (!startDoor)
+        return;
+
+    Player const* phaseOf = nullptr;
+    _map->DoOnPlayers([&phaseOf](Player const* player)
+    {
+        if (!phaseOf)
+            phaseOf = player;
+    });
+    if (!phaseOf)
+        return;
+
+    GameObject* door = AddGameObject(startDoor->GameObjectId, startDoor->Pos, phaseOf);
+    if (!door)
+        return;
+
+    // the template has no lock: a selectable door opens for the player who clicks it
+    door->SetFlag(GO_FLAG_NOT_SELECTABLE);
+    _startDoor = door->GetGUID();
+    TC_LOG_INFO("server.mythicplus", "Mythic+: start door {} closed in instance {} at {}", startDoor->GameObjectId, _map->GetInstanceId(), startDoor->Pos.ToString());
+}
+
+void ChallengeModeRun::OpenStartDoor() const
+{
+    if (GameObject* door = _map->GetGameObject(_startDoor))
+    {
+        door->SetGoState(GO_STATE_ACTIVE);
+        TC_LOG_INFO("server.mythicplus", "Mythic+: start door {} opened in instance {}", door->GetEntry(), _map->GetInstanceId());
+    }
+}
+
+void ChallengeModeRun::RemoveStartDoor()
+{
+    if (GameObject* door = _map->GetGameObject(_startDoor))
+    {
+        door->Delete();
+        TC_LOG_INFO("server.mythicplus", "Mythic+: start door {} removed from instance {}", door->GetEntry(), _map->GetInstanceId());
+    }
+    _startDoor.Clear();
+}
+
 bool ChallengeModeRun::SpawnEndChest(std::vector<Player*> const& players, std::vector<MythicPlusLootResult> const& loot)
 {
     MythicPlusEndChest const* endChest = sMythicPlusMgr->GetEndChest(_challengeMode->ID);
@@ -682,21 +744,9 @@ bool ChallengeModeRun::SpawnEndChest(std::vector<Player*> const& players, std::v
         pos = GetPositionBeside(origin);
     }
 
-    GameObject* chest = GameObject::CreateGameObject(endChest->GameObjectId, _map, pos, QuaternionData::fromEulerAnglesZYX(pos.GetOrientation(), 0.0f, 0.0f),
-        InitialPhaseShift(players.front()), 255, GO_STATE_READY);
+    GameObject* chest = AddGameObject(endChest->GameObjectId, pos, players.front());
     if (!chest)
-    {
-        TC_LOG_ERROR("server.mythicplus", "Mythic+: end chest {} of keystone {} could not be created at {}", endChest->GameObjectId, _challengeMode->ID, pos.ToString());
         return false;
-    }
-
-    chest->SetSpawnedByDefault(false);
-    chest->SetRespawnTime(0);
-    if (!_map->AddToMap(chest))
-    {
-        delete chest;
-        return false;
-    }
 
     // a chest that is not ready clears its loot when it becomes ready
     chest->SetLootState(GO_READY);
@@ -769,6 +819,7 @@ void ChallengeModeRun::Abandon(Player* player)
 
     BotKeystoneEvents::Abandoned(_map, GetElapsedMs());
     _state = ChallengeModeRunState::Abandoned;
+    RemoveStartDoor();
     DespawnVoidPulsars();
     if (_bargain)
         _bargain->Despawn("reset");

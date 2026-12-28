@@ -880,8 +880,11 @@ namespace
 {
     /// The start's walk during the challenge mode's own countdown, where the way out of the start area is a use link's object:
     /// toward it as far as a player party gets before the timer runs (\a START_WALK_YD from the Font: the start area's edge in
-    /// the +24 reference of Den of Nalorakk). True while \a bot walks.
+    /// the +24 reference of Den of Nalorakk), and no nearer than START_DOOR_YD to the start door that closes the way. A member
+    /// stops START_STOP_YD before that point. True while \a bot walks.
     constexpr float START_WALK_YD = 44.0f;
+    constexpr float START_STOP_YD = 3.0f;
+    constexpr float START_DOOR_YD = 2.5f;
     constexpr float START_LINK_YD = 90.0f;
     constexpr float START_SPREAD_YD = 1.5f;
 
@@ -890,11 +893,6 @@ namespace
         GameObject* const font = bot->GetMap()->GetGameObject(run.Keystone.KeyFont);
         if (!font || !bot->IsAlive() || bot->IsInCombat())
             return false;
-        // Its walk is under way, or it stands at the edge.
-        if (bot->GetExactDist2d(font) >= START_WALK_YD - 3.0f)
-            return false;
-        if (bot->isMoving() && bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE)
-            return true;
         BotNavLinks::Link const* exit = nullptr;
         std::shared_ptr<BotNavLinks::Links const> const links = BotNavLinks::Of(bot->GetMapId());
         for (BotNavLinks::Link const& link : *links)
@@ -903,14 +901,33 @@ namespace
                 exit = &link;
         if (!exit)
             return false;
-        PathGenerator path(bot);
-        if (!path.CalculatePath(exit->Ax, exit->Ay, exit->Az, false) || path.GetPathType() != PATHFIND_NORMAL)
+        float doorYd = 0.0f;
+        bool const door = bot->GetMap()->GetClosedDoorOnSegment(bot->GetPhaseShift(), G3D::Vector3(font->GetPositionX(), font->GetPositionY(), font->GetPositionZ()),
+            G3D::Vector3(exit->Ax, exit->Ay, exit->Az), &doorYd) != nullptr;
+        float const walkYd = door ? std::min(START_WALK_YD, doorYd - START_DOOR_YD + START_STOP_YD) : START_WALK_YD;
+        // Its walk is under way, or it stands at the edge.
+        if (bot->GetExactDist2d(font) >= walkYd - START_STOP_YD)
             return false;
+        if (bot->isMoving() && bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE)
+            return true;
         BotDungeonPrepRules::Point2 const start{ font->GetPositionX(), font->GetPositionY() };
-        std::vector<BotDungeonPrepRules::Point2> way;
-        for (G3D::Vector3 const& point : path.GetPath())
-            way.push_back({ point.x, point.y });
-        BotDungeonPrepRules::Point2 const edge = BotDungeonPrepRules::EdgeOnWay(way, start, START_WALK_YD);
+        BotDungeonPrepRules::Point2 edge;
+        if (door)
+        {
+            // No path leads through the closed door: the member stands on the straight line to the link, before the door.
+            float const share = (walkYd - START_STOP_YD + 1.0f) / font->GetExactDist2d(exit->Ax, exit->Ay);
+            edge = { start.X + (exit->Ax - start.X) * share, start.Y + (exit->Ay - start.Y) * share };
+        }
+        else
+        {
+            PathGenerator path(bot);
+            if (!path.CalculatePath(exit->Ax, exit->Ay, exit->Az, false) || path.GetPathType() != PATHFIND_NORMAL)
+                return false;
+            std::vector<BotDungeonPrepRules::Point2> way;
+            for (G3D::Vector3 const& point : path.GetPath())
+                way.push_back({ point.x, point.y });
+            edge = BotDungeonPrepRules::EdgeOnWay(way, start, START_WALK_YD);
+        }
         // The members stand beside each other across the way, not on one point.
         uint32 const place = uint32(bot->GetGUID().GetCounter() % 5);
         float const across = std::atan2(exit->Ay - edge.Y, exit->Ax - edge.X) + float(M_PI) / 2.0f;

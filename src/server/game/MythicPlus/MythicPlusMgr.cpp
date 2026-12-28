@@ -109,9 +109,52 @@ MythicPlusEndChest const* MythicPlusMgr::GetEndChest(uint32 mapChallengeModeId) 
     return Trinity::Containers::MapGetValuePtr(_endChests, mapChallengeModeId);
 }
 
+void MythicPlusMgr::LoadStartDoors()
+{
+    uint32 oldMSTime = getMSTime();
+    _startDoors.clear();
+
+    //                                               0                   1             2          3          4          5
+    if (QueryResult result = WorldDatabase.Query("SELECT MapChallengeModeID, GameObjectID, PositionX, PositionY, PositionZ, Orientation FROM mythic_plus_start_door"))
+    {
+        do
+        {
+            Field* fields = result->Fetch();
+            uint32 mapChallengeModeId = fields[0].GetUInt32();
+            MythicPlusStartDoor door;
+            door.GameObjectId = fields[1].GetUInt32();
+            door.Pos.Relocate(fields[2].GetFloat(), fields[3].GetFloat(), fields[4].GetFloat(), fields[5].GetFloat());
+
+            if (!sMapChallengeModeStore.LookupEntry(mapChallengeModeId))
+            {
+                TC_LOG_ERROR("sql.sql", "Table `mythic_plus_start_door` has MapChallengeModeID {} missing from MapChallengeMode, skipped", mapChallengeModeId);
+                continue;
+            }
+
+            GameObjectTemplate const* doorTemplate = sObjectMgr->GetGameObjectTemplate(door.GameObjectId);
+            if (!doorTemplate || doorTemplate->type != GAMEOBJECT_TYPE_DOOR)
+            {
+                TC_LOG_ERROR("sql.sql", "Table `mythic_plus_start_door` (MapChallengeModeID {}) has GameObjectID {} that is not a door, skipped",
+                    mapChallengeModeId, door.GameObjectId);
+                continue;
+            }
+
+            _startDoors.emplace(mapChallengeModeId, door);
+        } while (result->NextRow());
+    }
+
+    TC_LOG_INFO("server.loading", ">> Loaded {} Mythic+ start doors in {} ms", _startDoors.size(), GetMSTimeDiffToNow(oldMSTime));
+}
+
+MythicPlusStartDoor const* MythicPlusMgr::GetStartDoor(uint32 mapChallengeModeId) const
+{
+    return Trinity::Containers::MapGetValuePtr(_startDoors, mapChallengeModeId);
+}
+
 void MythicPlusMgr::Initialize()
 {
     LoadEndChests();
+    LoadStartDoors();
 
     _seasonMaps.clear();
     _seasonAffixes.clear();

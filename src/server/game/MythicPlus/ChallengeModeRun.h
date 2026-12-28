@@ -30,6 +30,7 @@
 #include <vector>
 
 class Creature;
+class GameObject;
 class InstanceMap;
 class Item;
 class Player;
@@ -86,6 +87,7 @@ struct ChallengeModeKeystoneChange
  * One keystone run in an instance that a Font of Power switched to Mythic Keystone difficulty.
  *
  * The run counts down CHALLENGE_MODE_COUNTDOWN_SECONDS, then runs the timer until the instance scenario completes.
+ * During the countdown the dungeon's start door closes the way out of the start area; it opens when the timer starts.
  * A death adds MythicPlus.DeathPenalty seconds to the elapsed time (MythicPlus.DeathPenaltyFinalAffix while the run
  * carries the season's final affix). On completion the keystone owner's Mythic Keystone is upgraded by the levels the
  * time earned (MapChallengeMode CriteriaCount1-3) and moved to another season pool dungeon, or lowered by one level
@@ -190,6 +192,11 @@ private:
     void SoakVoidPulsar(VoidPulsar const& pulsar, Creature* pulsarCreature, Player* soaker);
     void ReleaseVoidPulsar(VoidPulsar const& pulsar, Creature* pulsarCreature);
     void DespawnVoidPulsars();
+    // puts a gameobject that does not respawn into the instance, visible to the player's phase; nullptr when it cannot be created
+    GameObject* AddGameObject(uint32 entry, Position const& pos, Player const* phaseOf) const;
+    void CloseStartDoor();
+    void OpenStartDoor() const;
+    void RemoveStartDoor();
     void SendStart(Player* receiver) const;
     void SendElapsedTimer(Player* receiver) const;
     void SendToPlayers(WorldPacket const* packet) const;
@@ -220,6 +227,7 @@ private:
     uint32 _finalDurationMs;
     uint32 _completedMs = 0;        // GameTime::GetGameTimeMS() at the completion
     ObjectGuid _endChest;
+    ObjectGuid _startDoor;
     time_t _startTime;
     bool _discardAtCompletion = false;
     // the scenario's Enemy Forces total and the amount it needs, as last read while the step that holds them was current
