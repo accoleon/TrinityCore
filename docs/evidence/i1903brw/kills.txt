@@ -1,0 +1,860 @@
+== Kills: the creatures that live longer with us, by what their extra life costs
+source: logs (7 of +20, 1 of +21, 4 of +22, 1 of +23, 7 of +24): 22537757, 22980036, 23320902, 23351536, 24460440, 24504698, 24953478, 26019547, 26218741, 26582959, 26968381, 26976463, 27177711, 27217303, 27263458, 27648502, 27677950, 27681167, 27700909, 27915621
+source: ours (4 of +22): ab, af, aj, an
+source: life s: from the appearance to the death, the median and the quartiles, of the killed ones; ~: approximate, from the first blow on it or by it on both sides
+source: read from: DamageDone, DamageTaken and Deaths of the whole fight, summon events, Casts/Enemies; ours damage_done, damage_taken, creature_combat, Combat.timeline.enemy_cast_begin and enemy_cast. Pets count for their owner, damage thrown back at a creature is left out
+source: weight a key, thousands of damage: our creatures a key x (extra seconds x the damage a second the creature deals to the party in the logs, all its spells, + its extra finished casts a life x the damage of a finished one in the logs)
+source: furthest below: damage a second on the creature, thousands, over its lives, ours of the log's; in brackets the share of the member's own damage from the creature's first blow to its death
+
+-- Ranked
+#  creature                        ours a key  life s log            ours                  extra s  deals k/s  finished casts a life, log/ours                                                                                                            weight k  furthest below the logged ones
+1  The Hoardmonger 241812                 1.0  ~216.3 (200.5-233.6)  ~224.2 (222.7-228.7)      7.9        451  Bonespike Slam 4.90/4.50; Earthshatter Slam 0.55/1.00; Hearty Bellow 3.50/3.50; Ravenous Bellow 2.10/2.50; Resourceful Measures 3.00/3.00      7269  Druid-Feral 178 of 213 (58% of 55%); Rogue-Outlaw 205 of 217 (77% of 58%); Shaman-Restoration 17 of 28 (55% of 63%)
+2  Avatar of Determination 241869         1.0  ~74.3 (60.5-89.5)     ~81.1 (65.3-92.3)         6.8        146  Glacial Tomb 3.61/4.75; Pulverize 2.42/3.00                                                                                                    2763  Warrior-Arms 138 of 171 (24% of 19%); Druid-Feral 134 of 154 (17% of 13%); Monk-Brewmaster 72 of 91 (24% of 21%)
+3  Curious Yearling 241809               15.5  ~23.4 (18.7-28.5)     ~31.6 (19.2-41.6)         8.2         17                                                                                                                                          -      2164  Druid-Feral 57 of 85 (7% of 6%); Rogue-Outlaw 38 of 61 (7% of 6%); Warrior-Arms 39 of 47 (7% of 6%)
+4  Thornclaw Gatherer 241813             15.5  ~77.1 (64.8-87.3)     ~79.5 (54.2-96.1)         2.4         58                                                                                                                                          -      2133  Druid-Feral 90 of 100 (11% of 8%); Rogue-Outlaw 74 of 83 (11% of 9%)
+note: log 24017091 is not read: no players found for MDPyvQZcWhYrbw2C#10
+note: log 27583991 is not read: no players found for FV76yZzQcCJXw8HR#2
+note: log 27602695 is not read: no players found for CZ7cgFRdh2VxwbH4#14
+note: log 27697883 is not read: no players found for YZRWtHV4JLC63p9a#17
+note: log 22980036: Nalorakk's pack: never at the marked stand, nearest 21.3 yd
+note: log 26019547: stairs and causeway: never at the marked stand, nearest 84.2 yd
+note: log 26582959: stairs and causeway: never at the marked stand, nearest 209.5 yd
+note: log 26968381 is in no table by phase: den-of-nalorakk.guide has no route log-26968381
+note: log 26976463: stairs and causeway: never at the marked stand, nearest 125.4 yd
+note: log 27177711: stairs and causeway: never at the marked stand, nearest 128.7 yd
+note: log 27263458: stairs and causeway: never at the marked stand, nearest 183.0 yd
+note: log 27681167 is in no table by phase: den-of-nalorakk.guide has no route log-27681167
+note: not ranked: a creature killed fewer than 3 times on either side. A cast whose spell deals no damage of its own name adds nothing to the weight; its count stands beside it
+
+== By phase: damage, the intervals to the first blow, the stand and the last kill, deaths
+source: damage a second, thousands: all damage on creatures from the phase's begin to the next one's, over the seconds with a blow (gaps up to 5 s closed)
+source: s last kill to begin: from the last death before the phase's begin (the first: the key's start) to the begin; s to the stand: from that death to the stand (a boss has none); s begin to end: the phase's own length; controller: seconds from the tank's arrival at the marked point to its chain's `stand` row
+source: phases: the route's `phase` lines in the dungeon guide. A phase begins at the first blow on a creature it marks and ends at the last death of one; a gather's stand begins at the first second from its begin at which the tank is within 10 yd of the marked stand point; a way runs from the end before it to the next begin
+source: Deaths: Deaths/Friendlies; death.died; those of all runs over the runs
+
+-- Places
+phase                  logs  keys  damage k/s log    ours              s last kill to begin log  ours              s to the stand log  ours               s begin to end log   ours                 controller's stand order, s after arrival  deaths log  ours
+first gather             18     4  3761 (3424-4180)  2644 (2026-3124)  14.2 (12.3-15.2)          15.6 (15.5-15.8)  31.2 (25.7-36.4)    41.1 (38.8-43.6)   86.1 (81.3-97.1)     108.3 (103.9-211.3)  9.2 (9.0-9.2)                              0/18        10/4
+second gather            18     4  2270 (2085-2707)  1697 (1518-1864)  9.2 (6.9-11.7)            23.8 (22.1-25.8)  22.3 (18.9-25.3)    39.4 (33.6-44.6)   80.6 (72.0-93.8)     301.9 (211.4-376.3)  11.5 (10.1-13.6)                           1/18        17/4
+third gather             18     4  331 (181-406)     539 (468-611)     22.0 (18.0-27.0)          27.7 (23.4-31.7)  51.2 (45.9-60.2)    68.4 (66.3-70.5)   113.5 (86.8-140.6)   120.7 (118.5-122.4)                                          -  0/18        0/4
+The Hoardmonger          18     4  1137 (936-1270)   1072 (1037-1264)  51.2 (48.8-54.2)          70.3 (67.8-72.7)                   -                  -  216.3 (200.5-232.2)  224.2 (222.7-228.7)                                          -  2/18        0/4
+valley                   18     3  3039 (2844-3221)  2447 (2011-2450)  14.8 (13.1-17.2)          33.1 (32.2-42.4)  31.8 (24.8-60.9)    34.7 (33.8-65.2)   97.6 (88.8-105.5)    85.2 (80.8-196.8)    12.2 (-10.0-12.9)                          1/18        8/3
+snow field               18     3  3317 (2886-3915)  2694 (1991-2700)  14.2 (11.1-15.9)          32.7 (17.4-35.2)  46.9 (36.4-54.9)    99.4 (74.8-102.3)  122.9 (110.3-142.3)  116.3 (103.5-389.2)  -14.3 (-15.2--6.3)                         0/18        11/3
+snow field 2              7     0  2618 (2055-2753)                 -  4.1 (2.3-5.6)                            -  31.9 (14.3-38.6)                    -  82.1 (72.9-88.9)                       -                                          -  2/7            -
+snow field 3              1     0              1550                 -                       9.4                 -                10.7                  -                 79.3                    -                                          -  0/1            -
+ridge                    18     1  1907 (1747-2124)              1683  15.3 (11.3-21.5)                      34.1  32.5 (23.7-36.6)                136.5  182.4 (106.4-233.6)                246.5                                      -91.7  2/18        1/1
+Sentinel of Winter       18     1  1407 (1209-1681)               761  34.8 (26.6-38.9)                      18.0                   -                  -  203.8 (188.1-220.1)                    -                                          -  1/18        0/1
+stairs and causeway      14     0  1533 (67-1895)                   -  33.0 (21.3-35.2)                         -  41.5 (39.4-41.8)                    -  67.2 (54.9-169.6)                      -                                          -  1/14           -
+stairs and causeway 2    17     0  2049 (1846-2212)                 -  57.2 (9.9-60.5)                          -  59.5 (11.6-64.7)                    -  96.6 (87.6-122.4)                      -                                          -  3/17           -
+Loa Speaker Nanea        18     0  598 (531-704)                    -  7.9 (4.8-14.1)                           -  14.9 (9.8-67.5)                     -  81.7 (77.4-91.8)                       -                                          -  2/18           -
+Nalorakk                 18     0  1236 (836-1290)                  -  28.3 (26.4-35.7)                         -                   -                  -  195.3 (178.3-224.7)                    -                                          -  3/18           -
+ridge 2                   1     0              2149                 -                       1.9                 -                 8.6                  -                 61.4                    -                                          -  0/1            -
+stairs and causeway 3     1     0              1648                 -                       5.8                 -                 7.7                  -                 96.1                    -                                          -  0/1            -
+first gather 2            1     0              2589                 -                       4.5                 -                 6.9                  -                 70.7                    -                                          -  0/1            -
+Nalorakk's pack           1     0               166                 -                      10.7                 -                   -                  -                 91.7                    -                                          -  0/1            -
+
+== Kill order of each gather
+source: seconds from the stand to the kill, over every creature of the entry; order: the entry's place by its median among the entries killed in half the runs of its side or more; a negative second is before the stand. The largest difference first
+
+-- first gather (18 logs, 4 keys)
+creature                      order log  ours  kills a run log  ours  s after the stand log  ours               later with us  life s log        ours
+Spirit of Hunger 245855               2     2              0.8   1.0  31.1 (29.7-34.5)       53.8 (53.3-163.2)          +22.8  32.5 (29.9-34.5)  47.1 (45.5-51.0)
+Thornclaw Gatherer 241813             5     6              6.2   6.0  59.7 (50.3-70.0)       78.4 (69.5-115.0)          +18.8  71.0 (62.3-79.6)  89.8 (78.4-98.4)
+Territorial Matriarch 241808          6     5              1.6   2.0  60.2 (51.2-75.4)       78.1 (74.4-158.0)          +17.8  65.3 (57.4-83.1)  76.4 (63.6-79.9)
+Earthwhisper Tender 241814            3     3              1.2   1.0  42.5 (35.0-56.3)       59.9 (58.0-119.1)          +17.4  48.5 (39.9-63.7)  73.6 (64.7-75.5)
+Keen-Eyed Striker 241816              4     4              3.1   3.0  56.6 (50.3-69.1)       67.3 (65.1-71.7)           +10.7  61.6 (55.4-73.9)  65.2 (61.5-72.2)
+Curious Yearling 241809               1     1              3.1   4.0  13.9 (11.0-17.5)       22.9 (22.2-24.4)            +9.0  17.5 (13.9-20.6)  27.0 (21.8-31.7)
+Keen-Eyed Striker 245752              -     -              0.1   0.0                   57.1                  -              -              89.2                 -
+
+-- second gather (18 logs, 4 keys)
+creature                      order log  ours  kills a run log  ours  s after the stand log  ours                 later with us  life s log        ours
+Earthwhisper Tender 241814            2     5              1.4   2.0  53.3 (50.0-71.3)       240.8 (119.8-310.2)         +187.5  62.9 (51.8-75.7)  42.4 (38.2-52.5)
+Thornclaw Gatherer 241813             5     6              1.9   3.0  66.0 (56.2-76.1)       249.5 (187.8-345.1)         +183.5  69.3 (58.3-79.0)  49.0 (46.0-60.3)
+Territorial Matriarch 241808          6     4              1.3   1.0  70.2 (62.6-79.1)       228.6 (183.9-244.6)         +158.4  78.0 (68.6-86.5)  60.1 (52.4-72.8)
+Spirit of Hunger 245855               3     3              1.0   1.0  53.5 (48.3-60.3)       182.0 (75.4-292.8)          +128.5  57.4 (50.4-60.5)  60.1 (48.0-72.9)
+Keen-Eyed Striker 241816              4     2              1.5   3.0  58.9 (54.1-65.9)       130.4 (78.6-178.3)           +71.6  74.1 (68.4-79.9)  67.1 (49.1-88.6)
+Curious Yearling 241809               1     1              4.7   4.0  16.9 (13.0-25.1)       30.0 (26.9-32.6)             +13.1  23.6 (19.8-28.3)  36.8 (34.4-39.3)
+
+-- third gather (18 logs, 4 keys)
+creature                      order log  ours  kills a run log  ours  s after the stand log  ours              later with us  life s log          ours
+Earthwhisper Tender 241814            2     4              0.8   1.0  53.0 (41.7-72.2)       75.6 (71.4-77.3)          +22.6  76.5 (66.9-90.9)    112.6 (109.9-115.2)
+Thornclaw Gatherer 241813             4     3              1.7   2.0  67.4 (61.0-76.1)       74.4 (71.6-78.9)           +6.9  100.4 (88.2-107.6)  113.2 (110.7-116.8)
+Territorial Matriarch 241808          3     2              0.9   1.0  65.0 (54.9-92.6)       69.1 (65.0-75.4)           +4.0  91.9 (80.7-110.3)   109.8 (107.9-113.3)
+Curious Yearling 241809               1     1              1.9   2.0  9.6 (7.3-13.7)         11.6 (10.4-12.4)           +2.0  28.4 (23.6-39.4)    49.3 (48.2-52.3)
+Keen-Eyed Striker 241816              -     -              0.1   0.0                   26.0                 -              -                65.3                    -
+
+-- valley (18 logs, 3 keys)
+creature                      order log  ours  kills a run log  ours  s after the stand log  ours               later with us  life s log        ours
+Thornclaw Gatherer 241813             3     5              5.9   6.0  62.4 (31.9-80.6)       83.1 (32.2-152.3)          +20.6  81.4 (66.5-89.9)  72.1 (53.1-78.0)
+Territorial Matriarch 241808          4     4              1.8   2.0  62.5 (42.1-88.6)       81.9 (44.7-249.1)          +19.4  82.3 (68.5-96.9)  66.1 (56.1-67.4)
+Earthwhisper Tender 241814            2     2              2.7   2.0  36.6 (15.4-55.5)       55.6 (23.5-64.7)           +19.1  44.4 (36.4-54.4)  53.0 (50.9-54.7)
+Curious Yearling 241809               1     1              3.8   4.0  15.8 (-13.4-23.4)      31.5 (-13.8-32.1)          +15.7  20.9 (17.4-25.9)  17.6 (17.0-18.7)
+Keen-Eyed Striker 241816              5     3              1.7   1.0  66.3 (39.7-81.4)       77.8 (51.1-167.4)          +11.4  72.7 (63.3-82.4)  62.3 (53.6-64.6)
+
+-- snow field (18 logs, 3 keys)
+creature                        order log  ours  kills a run log  ours  s after the stand log  ours               later with us  life s log         ours
+Terra Rumbler 241911                    7     6              1.1   1.0  85.1 (56.9-98.4)       68.3 (46.2-187.4)          -16.8  96.7 (60.0-112.3)  76.9 (63.6-86.0)
+Avatar of Determination 241869          2     2              0.6   1.0  58.2 (48.1-61.8)       68.3 (46.2-242.7)          +10.1  60.8 (52.1-64.2)   71.5 (59.1-84.5)
+Frigid Mauler 241872                    6     3              2.9   4.0  77.7 (70.2-91.5)       68.3 (24.0-206.6)           -9.4  87.1 (75.5-94.6)   47.1 (40.5-66.3)
+Frostfang 241874                        3     4              8.4   8.0  59.5 (51.8-71.1)       68.3 (24.0-167.9)           +8.8  81.5 (67.4-94.0)   73.5 (51.7-87.3)
+Glacial Revenant 241876                 5     5              0.8   1.0  76.4 (65.5-79.8)       68.3 (46.2-169.7)           -8.2  85.7 (72.6-93.7)   59.6 (54.9-67.4)
+Territorial Matriarch 241808            4     1              1.8   1.0  67.7 (53.1-76.4)       68.3 (46.2-331.4)           +0.6  98.5 (70.9-113.5)  90.7 (60.0-103.9)
+Curious Yearling 241809                 1     -              2.6   0.0  14.2 (4.5-18.3)                        -              -  31.6 (24.8-48.7)                   -
+Keen-Eyed Striker 241816                -     -              0.3   0.0  60.5 (59.3-63.0)                       -              -  71.8 (62.4-77.4)                   -
+
+-- snow field 2 (7 logs, 0 keys)
+creature                        order log  ours  kills a run log  ours  s after the stand log  ours  later with us  life s log           ours
+Avatar of Determination 241869          2     -              0.7     -  51.7 (45.6-65.2)          -              -  69.6 (54.9-84.1)        -
+Frigid Mauler 241872                    4     -              2.1     -  56.1 (36.5-66.5)          -              -  62.4 (58.2-77.9)        -
+Frostfang 241874                        1     -              6.7     -  51.4 (44.2-59.3)          -              -  60.8 (53.6-68.0)        -
+Glacial Revenant 241876                 3     -              1.9     -  52.4 (38.0-56.4)          -              -  61.5 (59.4-72.9)        -
+Terra Rumbler 241911                    -     -              0.4     -  69.0 (47.2-114.4)         -              -  164.5 (107.4-181.2)     -
+The Winter Squall 250478                -     -              0.1     -                   30.6     -              -                 29.0     -
+
+-- snow field 3 (1 logs, 0 keys)
+creature                 order log  ours  kills a run log  ours  s after the stand log  ours  later with us  life s log        ours
+Frigid Mauler 241872             2     -              2.0     -  76.5 (76.4-76.7)          -              -  53.7 (53.4-53.9)     -
+Frostfang 241874                 1     -              3.0     -  52.0 (50.3-53.0)          -              -  53.3 (51.1-53.7)     -
+Glacial Revenant 241876          3     -              2.0     -  77.8 (77.8-77.9)          -              -  59.7 (59.6-59.8)     -
+
+-- ridge (18 logs, 1 keys)
+creature                        order log  ours  kills a run log  ours  s after the stand log  ours                 later with us  life s log          ours
+Frigid Mauler 241872                    4     1              2.0   2.0  72.7 (59.1-81.4)       -36.1 (-37.2--35.1)         -108.8  83.1 (72.3-95.1)    59.8 (58.8-60.9)
+Frostfang 241874                        3     2              2.8   5.0  61.5 (48.1-71.6)       -35.9 (-38.9-50.5)           -97.4  71.3 (56.5-81.8)    61.0 (59.8-63.5)
+Terra Rumbler 241911                    6     6              1.1   1.0  157.4 (90.1-219.2)                   144.1          -13.4  164.5 (91.2-223.3)             150.1
+Avatar of Determination 241869          5     5              0.9   1.0  78.3 (75.5-87.2)                      84.6           +6.3  82.4 (80.0-91.2)                90.6
+The Winter Squall 250478                1     3              0.9   1.0  32.0 (28.4-33.2)                      35.7           +3.7  31.3 (28.4-33.2)                35.2
+Glacial Revenant 241876                 2     4              1.1   1.0  60.3 (50.1-71.4)                      58.7           -1.6  68.4 (53.2-74.4)                64.8
+
+-- stairs and causeway (9 logs, 0 keys)
+creature                     order log  ours  kills a run log  ours  s after the stand log  ours  later with us  life s log        ours
+Stormbound Mystic 245139             -     -              0.4     -  37.2 (34.9-39.0)          -              -  37.5 (36.1-39.0)     -
+Ruthless Totemcaller 245143          2     -              1.7     -  44.5 (36.9-51.1)          -              -  44.4 (36.9-53.4)     -
+Bonded Beasttamer 245145             3     -              0.9     -  48.1 (42.7-55.2)          -              -  49.4 (42.8-57.2)     -
+Grizzled Warbringer 245146           4     -              1.0     -  51.2 (48.0-60.2)          -              -  56.4 (52.3-62.6)     -
+Loyal Saberfang 245190               1     -              0.9     -  34.1 (28.0-41.9)          -              -  35.8 (28.1-43.2)     -
+
+-- stairs and causeway 2 (17 logs, 0 keys)
+creature                     order log  ours  kills a run log  ours  s after the stand log  ours  later with us  life s log        ours
+Stormbound Mystic 245139             2     -              1.9     -  56.6 (45.0-68.9)          -              -  56.9 (46.9-68.5)     -
+Ruthless Totemcaller 245143          3     -              2.0     -  64.9 (58.3-74.0)          -              -  70.8 (61.6-77.5)     -
+Bonded Beasttamer 245145             4     -              1.6     -  66.1 (58.5-88.6)          -              -  70.6 (59.0-94.0)     -
+Grizzled Warbringer 245146           5     -              1.4     -  86.7 (67.6-95.3)          -              -  83.0 (66.7-93.6)     -
+Loyal Saberfang 245190               1     -              1.6     -  52.3 (49.0-59.2)          -              -  57.9 (51.2-62.3)     -
+
+-- ridge 2 (1 logs, 0 keys)
+creature                        order log  ours  kills a run log  ours  s after the stand log  ours  later with us  life s log        ours
+Avatar of Determination 241869          5     -              1.0     -                   54.8     -              -              57.6     -
+Frostfang 241874                        3     -              2.0     -  34.0 (32.9-35.1)          -              -  40.2 (39.3-41.0)     -
+Glacial Revenant 241876                 2     -              1.0     -                   33.0     -              -              35.8     -
+Terra Rumbler 241911                    4     -              1.0     -                   54.0     -              -              56.8     -
+The Winter Squall 250478                1     -              1.0     -                   26.7     -              -              27.1     -
+
+-- stairs and causeway 3 (1 logs, 0 keys)
+creature                     order log  ours  kills a run log  ours  s after the stand log  ours  later with us  life s log        ours
+Stormbound Mystic 245139             1     -              2.0     -  52.2 (51.8-52.6)          -              -  53.3 (53.3-53.3)     -
+Ruthless Totemcaller 245143          3     -              2.0     -  68.1 (67.5-68.8)          -              -  70.0 (69.4-70.7)     -
+Bonded Beasttamer 245145             4     -              1.0     -                   73.2     -              -              75.1     -
+Grizzled Warbringer 245146           5     -              2.0     -  88.9 (86.3-91.6)          -              -  89.4 (86.8-92.1)     -
+Loyal Saberfang 245190               2     -              1.0     -                   60.0     -              -              61.9     -
+
+-- first gather 2 (1 logs, 0 keys)
+creature                      order log  ours  kills a run log  ours  s after the stand log  ours  later with us  life s log        ours
+Territorial Matriarch 241808          3     -              1.0     -                   58.3     -              -              60.6     -
+Curious Yearling 241809               1     -              2.0     -  26.3 (25.8-26.9)          -              -  28.7 (28.2-29.3)     -
+Thornclaw Gatherer 241813             4     -              4.0     -  65.1 (62.1-66.6)          -              -  61.6 (58.9-63.8)     -
+Earthwhisper Tender 241814            2     -              2.0     -  49.4 (47.9-50.8)          -              -  46.5 (45.9-47.1)     -
+Keen-Eyed Striker 241816              5     -              2.0     -  66.7 (66.0-67.5)          -              -  68.9 (68.1-69.7)     -
+
+== Every creature: its life, its casts and who damages it
+source: count: the creatures a party struck; killed: of them, those that died (the rest despawned, were left or outlived the key) and that the seconds are read from
+source: appears by: a summon event of the log or its summoner's cast, for so many of the creatures; ~: approximate for the rest, or for all, and every creature of the entry then counts from the first blow on it or by it, on both sides
+source: aimed: the members' casts that name such a creature, a creature; it says nothing of area damage, cleave, pets or damage over time
+source: cast-bar spells: every spell of the creature with a begincast (a log) or enemy_cast_begin row (ours); finished: its cast row
+
+-- Life, seconds; damage on it, thousands
+creature                        a run log  ours  killed log  ours   appears by log  ours   appearance to death log  ours                 first blow to death log  ours                 damage on it log        ours                    party k/s log   ours
+Glacial Tomb 246591                  28.9  17.0  445/579     34/68  ~               ~      4.7 (3.5-6.1)            3.5 (2.5-4.1)        4.7 (3.5-6.1)            3.5 (2.5-4.1)        1123 (928-1358)         1122 (1122-1122)        243 (189-325)   324 (270-443)
+Frostfang 241874                     16.8   9.0  335/335     36/36  ~               ~      76.7 (62.1-88.7)         68.6 (45.6-84.5)     76.7 (62.1-88.7)         68.6 (45.6-84.5)     19311 (15965-23351)     19301 (15642-19301)     257 (228-295)   242 (208-334)
+Curious Yearling 241809              16.2  15.5  324/324     62/62  ~               ~      23.4 (18.7-28.5)         31.6 (19.2-41.6)     23.4 (18.7-28.5)         31.6 (19.2-41.6)     5390 (4455-6519)        5386 (5386-5386)        230 (187-296)   171 (130-281)
+Thornclaw Gatherer 241813            16.0  15.5  320/320     62/62  ~               ~      77.1 (64.8-87.3)         79.5 (54.2-96.1)     77.1 (64.8-87.3)         79.5 (54.2-96.1)     22456 (18564-27164)     22443 (22443-22443)     303 (273-342)   282 (230-414)
+Magma Totem 248666                    9.7   0.0  192/194     0/0    193/194 ~           -  1.5 (1.1-2.4)                              -  1.5 (1.1-2.4)                              -  37 (31-45)                                   -  22 (14-32)                  -
+Territorial Matriarch 241808          7.6   6.8  152/152     27/27  ~               ~      82.1 (65.9-97.3)         67.8 (53.4-90.2)     82.1 (65.9-97.3)         67.8 (53.4-90.2)     25825 (21349-31235)     25810 (25810-25810)     326 (286-381)   381 (283-483)
+Frigid Mauler 241872                  7.5   4.0  151/151     16/16  ~               ~      86.3 (71.9-98.1)         59.8 (41.7-68.8)     86.3 (71.9-98.1)         59.8 (41.7-68.8)     24702 (20421-29868)     22395 (16257-24688)     305 (263-333)   310 (258-463)
+Keen-Eyed Striker 241816              6.8   7.5  136/136     30/30  ~               ~      67.8 (59.8-79.1)         62.2 (49.0-79.6)     67.8 (59.8-79.1)         62.2 (49.0-79.6)     20192 (16708-24424)     20199 (20199-20199)     293 (250-332)   325 (254-412)
+Earthwhisper Tender 241814            6.5   7.2  129/129     29/29  ~               ~      53.7 (41.1-68.0)         48.6 (42.0-75.5)     53.7 (41.1-68.0)         48.6 (42.0-75.5)     20211 (16708-24449)     20199 (20199-20199)     377 (312-494)   415 (268-480)
+Starvation Effigy 245567              3.8   7.2  59/75       26/29  75/75           29/29  8.7 (7.3-10.5)           6.2 (4.6-8.9)        7.7 (6.6-9.9)            5.7 (4.5-8.3)        2919 (2413-3532)        2918 (2918-2918)        337 (276-400)   488 (333-630)
+Volatile Totem 272074                 6.8   0.0  134/136     0/0    136/136             -  5.3 (3.6-7.4)                              -  3.4 (1.6-5.1)                              -  449 (371-543)                                -  91 (61-136)                 -
+Fractured Shivercore 244759           6.5   2.0  116/130     6/8    110/130 ~       8/8    14.2 (10.2-18.6)         12.1 (10.1-16.8)     14.2 (10.2-18.6)         12.1 (10.1-16.8)     4678 (3868-5659)        4678 (4678-4678)        344 (268-469)   393 (282-465)
+Bonded Beasttamer 245145              3.4   0.0  68/68       0/0    ~                   -  84.2 (60.0-123.2)                          -  84.2 (60.0-123.2)                          -  21322 (17636-25769)                          -  237 (192-306)               -
+Loyal Saberfang 245190                3.4   0.0  68/68       0/0    ~                   -  58.2 (44.6-69.0)                           -  58.2 (44.6-69.0)                           -  17948 (14852-21701)                          -  313 (251-388)               -
+Stormbound Mystic 245139              3.1   0.0  62/62       0/0    ~                   -  56.9 (45.5-72.8)                           -  56.9 (45.5-72.8)                           -  20210 (16708-24426)                          -  353 (301-408)               -
+Ruthless Totemcaller 245143           2.9   0.0  57/57       0/0    ~                   -  61.3 (52.3-73.9)                           -  61.3 (52.3-73.9)                           -  20433 (18564-27140)                          -  350 (310-423)               -
+Glacial Revenant 241876               2.8   1.5  55/55       6/6    ~               ~      68.4 (59.2-82.3)         59.8 (59.0-63.6)     68.4 (59.2-82.3)         59.8 (59.0-63.6)     19409 (17636-25779)     21321 (17615-21321)     298 (258-356)   343 (246-357)
+Grizzled Warbringer 245146            2.6   0.0  49/53       0/0    ~                   -  71.2 (59.5-85.5)                           -  71.2 (59.5-85.5)                           -  38169 (31559-46157)                          -  540 (428-619)               -
+Terra Rumbler 241911                  2.3   1.0  46/46       4/4    ~               ~      106.9 (77.3-173.9)       86.0 (70.3-108.9)    106.9 (77.3-173.9)       86.0 (70.3-108.9)    40181 (30587-55552)     28959 (16189-43146)     385 (325-467)   292 (239-363)
+Spirit of Hunger 245855               1.8   2.0  35/35       8/8    ~               ~      50.3 (34.0-59.1)         48.1 (46.4-63.8)     50.3 (34.0-59.1)         48.1 (46.4-63.8)     35672 (31178-41613)     36012 (35160-36268)     724 (597-1056)  737 (559-763)
+Avatar of Determination 241869        1.8   1.0  36/36       4/4    ~               ~      74.3 (60.5-89.5)         81.1 (65.3-92.3)     74.3 (60.5-89.5)         81.1 (65.3-92.3)     44911 (37129-54324)     40229 (33167-44887)     589 (532-693)   496 (487-512)
+The Hoardmonger 241812                1.0   1.0  20/20       3/4    ~               ~      216.3 (200.5-233.6)      224.2 (222.7-228.7)  216.3 (200.5-233.6)      224.2 (222.7-228.7)  163730 (135365-198057)  160632 (160614-160953)  775 (690-831)   719 (704-723)
+Sentinel of Winter 244100             1.0   0.2  20/20       0/1    ~               ~      203.8 (194.6-221.8)                        -  203.8 (194.6-221.8)                        -  147303 (121826-178212)                       -  727 (648-811)               -
+Loa Speaker Nanea 244889              1.0   0.0  20/20       0/0    ~                   -  82.1 (77.9-95.2)                           -  82.1 (77.9-95.2)                           -  53895 (44555-65194)                          -  585 (546-742)               -
+Nalorakk 246404                       1.0   0.0  20/20       0/0    ~                   -  199.1 (180.5-226.3)                        -  199.1 (180.5-226.3)                        -  150939 (124788-182213)                       -  758 (733-797)               -
+The Winter Squall 250478              1.0   0.2  20/20       1/1    ~               ~      31.2 (28.3-33.3)                        35.2  31.2 (28.3-33.3)                        35.2  22454 (18564-27161)                      22443  782 (671-846)             637
+Keen-Eyed Striker 245752              0.1   0.5  1/1         2/2    ~               ~                         89.2  41.5 (41.5-41.6)                        89.2  41.5 (41.5-41.6)                      16708  20215 (20207-20222)                187  487 (486-487)
+Grizzled Warbringer 245148            0.1   0.0  1/1         0/0    ~                   -                     46.3                    -                     46.3                    -                      38                       -               1              -
+
+-- First damage on it, seconds from its appearance
+creature                        tank log       ours           first dealer log  ours           last dealer, all struck log  ours             healer log       ours             dealers that struck log  ours  aimed log  ours
+Glacial Tomb 246591             0.3 (0.0-0.8)  0.4 (0.1-0.7)  0.0 (0.0-0.0)     0.0 (0.0-0.0)  0.7 (0.3-1.2)                1.0 (0.8-1.6)    0.6 (0.1-1.9)    0.7 (0.1-1.2)                        98%   95%       0.35    1.31
+Frostfang 241874                0.0 (0.0-0.0)  0.0 (0.0-0.2)  3.7 (1.6-6.6)     1.1 (0.4-1.3)  9.6 (5.8-15.6)               2.5 (1.7-4.8)    10.8 (5.5-19.1)  7.6 (2.9-12.0)                      100%  100%       5.32   19.14
+Curious Yearling 241809         0.0 (0.0-0.1)  0.0 (0.0-0.6)  2.2 (0.5-5.3)     2.9 (0.4-4.0)  7.8 (3.9-11.7)               6.3 (2.3-12.6)   9.1 (4.5-14.9)   11.7 (5.6-19.1)                     100%  100%       1.15    1.65
+Thornclaw Gatherer 241813       0.0 (0.0-0.0)  0.0 (0.0-0.0)  3.0 (1.3-5.9)     1.3 (0.5-2.8)  9.8 (5.4-16.8)               5.6 (2.6-13.6)   11.3 (5.8-19.3)  6.8 (3.5-14.6)                      100%  100%      10.13   30.16
+Magma Totem 248666              0.9 (0.0-1.4)              -  1.4 (0.9-2.2)                 -                            -                -  1.3 (1.0-1.4)                  -                      23%     -       1.19       -
+Territorial Matriarch 241808    0.0 (0.0-0.0)  0.0 (0.0-0.2)  3.3 (1.3-6.1)     1.2 (0.5-3.8)  9.4 (5.3-13.9)               4.5 (1.5-10.0)   10.6 (6.5-16.1)  5.7 (2.1-11.8)                      100%  100%      27.20   64.26
+Frigid Mauler 241872            0.0 (0.0-0.0)  0.0 (0.0-0.0)  2.2 (0.8-5.0)     0.9 (0.0-2.4)  7.1 (3.4-18.6)               4.5 (1.9-6.4)    8.8 (3.0-22.7)   7.3 (1.7-11.1)                      100%  100%      22.34   52.31
+Keen-Eyed Striker 241816        0.0 (0.0-0.0)  0.0 (0.0-0.0)  3.4 (1.4-5.5)     0.7 (0.4-2.4)  8.2 (4.5-13.5)               1.5 (0.9-5.4)    8.3 (4.0-15.4)   5.5 (1.1-15.8)                      100%  100%      12.72   25.50
+Earthwhisper Tender 241814      0.0 (0.0-0.0)  0.0 (0.0-0.0)  1.9 (0.9-3.2)     1.5 (0.4-3.6)  6.0 (3.8-9.7)                5.3 (3.1-9.7)    7.5 (3.6-15.1)   5.1 (2.6-11.5)                      100%  100%      42.06   40.93
+Starvation Effigy 245567        1.2 (0.7-2.2)  0.9 (0.2-1.6)  0.9 (0.2-1.6)     0.3 (0.1-0.5)  2.9 (2.3-4.0)                1.3 (0.9-1.9)    2.9 (1.7-3.9)    1.9 (1.0-3.8)                       100%   99%       5.49   10.86
+Volatile Totem 272074           2.4 (1.4-4.5)              -  2.6 (1.4-3.9)                 -  3.5 (2.7-6.1)                              -  3.5 (2.0-4.3)                  -                      52%     -       5.31       -
+Fractured Shivercore 244759     0.4 (0.0-1.8)  1.0 (0.0-3.6)  0.0 (0.0-0.5)     0.4 (0.0-1.1)  2.4 (1.4-5.7)                4.3 (2.5-6.6)    1.6 (0.6-4.3)    1.3 (0.9-5.5)                       100%  100%      14.24   22.25
+Bonded Beasttamer 245145        0.0 (0.0-0.0)              -  2.0 (1.2-10.9)                -  8.1 (4.0-26.1)                             -  14.3 (4.5-25.8)                -                     100%     -      13.87       -
+Loyal Saberfang 245190          0.0 (0.0-0.0)              -  2.2 (1.2-4.9)                 -  7.0 (3.9-12.2)                             -  7.8 (4.4-15.8)                 -                     100%     -       7.87       -
+Stormbound Mystic 245139        0.0 (0.0-0.0)              -  1.9 (1.2-3.9)                 -  4.8 (2.8-12.7)                             -  5.5 (2.8-15.0)                 -                     100%     -      34.02       -
+Ruthless Totemcaller 245143     0.0 (0.0-0.0)              -  1.6 (1.2-2.0)                 -  4.7 (3.0-6.3)                              -  6.2 (3.6-10.0)                 -                     100%     -       9.14       -
+Glacial Revenant 241876         0.0 (0.0-0.0)  1.0 (0.2-2.5)  2.2 (0.8-3.6)     0.5 (0.3-1.3)  5.9 (3.1-8.4)                2.3 (1.1-4.0)    5.8 (2.9-11.4)   6.1 (1.7-10.2)                      100%  100%      12.05   16.67
+Grizzled Warbringer 245146      0.0 (0.0-0.0)              -  1.7 (0.8-2.7)                 -  3.6 (2.8-4.8)                              -  3.3 (2.3-6.1)                  -                     100%     -      95.53       -
+Terra Rumbler 241911            0.0 (0.0-0.0)  0.0 (0.0-0.3)  2.0 (0.8-3.3)     0.8 (0.2-2.3)  6.5 (3.8-9.2)                2.4 (1.2-4.3)    7.3 (4.0-12.0)   3.7 (2.5-6.6)                       100%  100%      74.83   73.75
+Spirit of Hunger 245855         0.0 (0.0-0.4)  0.0 (0.0-0.0)  1.3 (0.6-1.9)     0.8 (0.2-1.3)  3.2 (2.6-4.8)                2.0 (1.5-3.5)    3.9 (2.2-6.0)    3.5 (1.0-12.4)                      100%  100%      88.09  174.88
+Avatar of Determination 241869  0.0 (0.0-0.0)  0.2 (0.0-0.4)  2.3 (1.1-3.8)     0.8 (0.3-1.2)  5.9 (3.6-9.2)                1.8 (1.4-2.4)    5.9 (3.7-7.7)    5.9 (4.0-8.3)                       100%  100%     125.50  172.50
+The Hoardmonger 241812          0.0 (0.0-0.2)  0.0 (0.0-0.0)  0.7 (0.4-1.0)     0.6 (0.4-0.7)  2.0 (1.3-2.4)                5.9 (5.0-6.7)    1.9 (0.9-4.0)    1.9 (1.8-2.1)                       100%  100%     709.80  699.00
+Sentinel of Winter 244100       0.0 (0.0-0.0)              -  1.0 (0.6-1.6)                 -  2.4 (1.6-3.3)                              -  2.3 (1.6-3.6)                  -                     100%     -     596.10  604.00
+Loa Speaker Nanea 244889        0.2 (0.0-1.0)              -  0.1 (0.0-0.6)                 -  1.8 (1.4-2.8)                              -  1.6 (0.9-2.5)                  -                     100%     -     275.40       -
+Nalorakk 246404                 0.0 (0.0-0.0)              -  0.6 (0.4-1.3)                 -  2.0 (1.6-3.2)                              -  2.4 (1.1-3.7)                  -                     100%     -     682.95       -
+The Winter Squall 250478        0.0 (0.0-0.1)            0.0  0.8 (0.0-1.2)               2.2  3.2 (2.3-5.5)                            3.5  2.6 (1.5-3.4)                5.2                     100%  100%      55.00   77.00
+Keen-Eyed Striker 245752                  0.0  2.7 (2.7-2.8)               3.1  0.0 (0.0-0.0)                         36.2  12.8 (8.9-16.7)             52.3  2.1 (2.1-2.1)                       100%  100%      30.00  129.00
+Grizzled Warbringer 245148                4.0              -                 -              -                            -                -                -                -                       0%     -       0.00       -
+
+-- Its cast-bar spells, a creature
+creature                        spell                   begun log  ours   finished log  ours  damage k of a finished one, logs
+Frigid Mauler 241872            Frigid Roar                  3.50   3.62          0.23  0.06                               0.0
+Earthwhisper Tender 241814      Earth Bolt                   6.91  11.03          0.81  1.31                               478
+Earthwhisper Tender 241814      Healing Breeze               2.31   3.31          0.06  0.17                               0.0
+Starvation Effigy 245567        Insatiable Hunger            1.47   1.48          0.51  0.48                               0.0
+Fractured Shivercore 244759     Winter's Shroud              2.55   2.25          0.05  0.00                              1750
+Bonded Beasttamer 245145        Shoot                       32.96      -         30.35     -                               216
+Stormbound Mystic 245139        Arc Lightning                2.82      -          0.02     -                              1445
+Stormbound Mystic 245139        Lightning Bolt               7.08      -          0.89     -                               482
+Grizzled Warbringer 245146      Poison Spear Volley          2.92      -          2.87     -                               0.0
+Grizzled Warbringer 245146      Primal Echo                  3.34      -          3.15     -                              3821
+Spirit of Hunger 245855         Feast of Misery              1.80   3.50          1.71  3.50                              4238
+Spirit of Hunger 245855         Starvation Effigy            2.23   3.75          2.14  3.75                               0.0
+Avatar of Determination 241869  Glacial Tomb                 3.81   4.75          3.61  4.75                              1524
+Avatar of Determination 241869  Pulverize                    2.44   3.00          2.42  3.00                                64
+The Hoardmonger 241812          Bonespike Slam               4.95   4.75          4.90  4.50                               0.0
+The Hoardmonger 241812          Earthshatter Slam            0.55   1.00          0.55  1.00                               0.0
+The Hoardmonger 241812          Hearty Bellow                3.55   3.50          3.50  3.50                              9037
+The Hoardmonger 241812          Ravenous Bellow              2.10   2.50          2.10  2.50                              9259
+The Hoardmonger 241812          Resourceful Measures         3.00   3.00          3.00  3.00                               0.0
+Sentinel of Winter 244100       Frozen Tempest               3.00   3.00          2.95  3.00                              7193
+Sentinel of Winter 244100       Glacial Torment              3.75   4.00          3.75  4.00                              2663
+Sentinel of Winter 244100       Raging Squall                3.50   4.00          3.50  4.00                               0.0
+Sentinel of Winter 244100       Shattering Frostspike        3.35   4.00          3.30  4.00                                38
+Loa Speaker Nanea 244889        Earthquake                   5.35      -          5.30     -                              1125
+Loa Speaker Nanea 244889        Lightning Bolt              11.65      -          1.45     -                               179
+Loa Speaker Nanea 244889        Volatile Totem               2.85      -          2.60     -                               0.0
+Nalorakk 246404                 Echoing Maul                 6.70      -          6.60     -                              2201
+Nalorakk 246404                 Forceful Slam                6.15      -          5.90     -                              1108
+Nalorakk 246404                 Overwhelming Onslaught       6.45      -          6.35     -                              4205
+The Winter Squall 250478        Harsh Winter                 1.00   1.00          1.00  1.00                             12531
+Keen-Eyed Striker 245752        Scavenge                    19.00   2.00         17.00  2.00                               0.0
+
+-- Damage on it by specialization, over its killed lives
+creature                        spec                   lives log  ours  k/s log  ours  of the party's log  ours  of its own log  ours
+Glacial Tomb 246591             DeathKnight-Blood             53     0       36     -                 14%     -              5%     -
+Glacial Tomb 246591             DeathKnight-Frost             29     0       79     -                 28%     -              5%     -
+Glacial Tomb 246591             DemonHunter-Havoc            110     0       45     -                 20%     -              4%     -
+Glacial Tomb 246591             DemonHunter-Vengeance         13     0       15     -                  6%     -              6%     -
+Glacial Tomb 246591             Druid-Feral                   74    34       51    38                 22%   11%              4%    6%
+Glacial Tomb 246591             Druid-Guardian               266     0       32     -                 13%     -              4%     -
+Glacial Tomb 246591             Hunter-Survival               23     0       48     -                 36%     -              5%     -
+Glacial Tomb 246591             Mage-Arcane                   57     0       47     -                 22%     -              5%     -
+Glacial Tomb 246591             Monk-Brewmaster               90    34       32    70                 14%   21%              6%   17%
+Glacial Tomb 246591             Paladin-Holy                 135     0       10     -                  4%     -              7%     -
+Glacial Tomb 246591             Paladin-Protection            23     0       11     -                  8%     -              3%     -
+Glacial Tomb 246591             Paladin-Retribution           34     0       56     -                 24%     -              4%     -
+Glacial Tomb 246591             Priest-Holy                   12     0      9.3     -                  4%     -             26%     -
+Glacial Tomb 246591             Priest-Shadow                 46     0       39     -                 26%     -              3%     -
+Glacial Tomb 246591             Rogue-Assassination           23     0       49     -                 29%     -              3%     -
+Glacial Tomb 246591             Rogue-Outlaw                  74    34       72    94                 31%   28%              7%   16%
+Glacial Tomb 246591             Rogue-Subtlety               325     0       93     -                 38%     -              6%     -
+Glacial Tomb 246591             Shaman-Elemental             108     0       59     -                 23%     -              5%     -
+Glacial Tomb 246591             Shaman-Enhancement            11     0      146     -                 44%     -              8%     -
+Glacial Tomb 246591             Shaman-Restoration           298    34      8.3    14                  4%    4%              7%   16%
+Glacial Tomb 246591             Warlock-Demonology            39     0       45     -                 30%     -              5%     -
+Glacial Tomb 246591             Warrior-Arms                 382    34       57   121                 24%   36%              5%   16%
+Frostfang 241874                DeathKnight-Blood             49     0       43     -                 17%     -              7%     -
+Frostfang 241874                DeathKnight-Frost             18     0       81     -                 28%     -              6%     -
+Frostfang 241874                DemonHunter-Havoc             72     0       50     -                 19%     -              6%     -
+Frostfang 241874                DemonHunter-Vengeance         18     0       35     -                 14%     -              8%     -
+Frostfang 241874                Druid-Feral                   42    36       91    79                 35%   31%              7%    9%
+Frostfang 241874                Druid-Guardian               192     0       45     -                 17%     -              7%     -
+Frostfang 241874                Hunter-Survival               18     0       59     -                 23%     -              8%     -
+Frostfang 241874                Mage-Arcane                   49     0       58     -                 24%     -              8%     -
+Frostfang 241874                Monk-Brewmaster               58    36       29    35                 11%   14%              7%   10%
+Frostfang 241874                Paladin-Holy                 119     0       14     -                  5%     -              8%     -
+Frostfang 241874                Paladin-Protection            18     0       31     -                 12%     -             10%     -
+Frostfang 241874                Paladin-Retribution           36     0       60     -                 25%     -              6%     -
+Frostfang 241874                Priest-Holy                   18     0      4.3     -                  1%     -             10%     -
+Frostfang 241874                Priest-Shadow                 33     0       79     -                 32%     -              7%     -
+Frostfang 241874                Rogue-Assassination           15     0       67     -                 27%     -              6%     -
+Frostfang 241874                Rogue-Outlaw                  42    36       68    62                 26%   24%              8%   10%
+Frostfang 241874                Rogue-Subtlety               260     0       85     -                 33%     -              7%     -
+Frostfang 241874                Shaman-Elemental              85     0       69     -                 26%     -              7%     -
+Frostfang 241874                Shaman-Enhancement            18     0       60     -                 22%     -             10%     -
+Frostfang 241874                Shaman-Restoration           198    36      7.5    12                  3%    5%              8%   15%
+Frostfang 241874                Warlock-Demonology            34     0       66     -                 27%     -              9%     -
+Frostfang 241874                Warrior-Arms                 283    36       58    69                 23%   27%              6%   11%
+Curious Yearling 241809         DeathKnight-Blood             46     0       40     -                 18%     -              8%     -
+Curious Yearling 241809         DeathKnight-Frost             18     0       88     -                 35%     -              7%     -
+Curious Yearling 241809         DemonHunter-Havoc             70     0       42     -                 19%     -              6%     -
+Curious Yearling 241809         DemonHunter-Vengeance         16     0       22     -                 12%     -              8%     -
+Curious Yearling 241809         Druid-Feral                   46    62       85    57                 36%   34%              6%    7%
+Curious Yearling 241809         Druid-Guardian               192     0       44     -                 20%     -              7%     -
+Curious Yearling 241809         Hunter-Survival               12     0       52     -                 28%     -             10%     -
+Curious Yearling 241809         Mage-Arcane                   46     0       36     -                 19%     -              7%     -
+Curious Yearling 241809         Monk-Brewmaster               58    62       25    28                 11%   17%              6%    8%
+Curious Yearling 241809         Paladin-Holy                 108     0       10     -                  5%     -              8%     -
+Curious Yearling 241809         Paladin-Protection            12     0       35     -                 19%     -              9%     -
+Curious Yearling 241809         Paladin-Retribution           34     0       49     -                 22%     -              7%     -
+Curious Yearling 241809         Priest-Holy                   16     0      0.1     -                  0%     -             10%     -
+Curious Yearling 241809         Priest-Shadow                 30     0       46     -                 24%     -              6%     -
+Curious Yearling 241809         Rogue-Assassination           18     0       48     -                 24%     -              5%     -
+Curious Yearling 241809         Rogue-Outlaw                  46    62       61    38                 26%   23%              6%    7%
+Curious Yearling 241809         Rogue-Subtlety               248     0       80     -                 36%     -              7%     -
+Curious Yearling 241809         Shaman-Elemental              80     0       51     -                 23%     -              8%     -
+Curious Yearling 241809         Shaman-Enhancement            16     0       38     -                 20%     -              8%     -
+Curious Yearling 241809         Shaman-Restoration           200    62      4.8   4.6                  2%    3%              7%   11%
+Curious Yearling 241809         Warlock-Demonology            24     0       45     -                 24%     -              8%     -
+Curious Yearling 241809         Warrior-Arms                 284    62       47    39                 21%   23%              6%    7%
+Thornclaw Gatherer 241813       DeathKnight-Blood             47     0       51     -                 16%     -              9%     -
+Thornclaw Gatherer 241813       DeathKnight-Frost             16     0       94     -                 28%     -              8%     -
+Thornclaw Gatherer 241813       DemonHunter-Havoc             63     0       56     -                 19%     -              7%     -
+Thornclaw Gatherer 241813       DemonHunter-Vengeance         14     0       35     -                 11%     -              8%     -
+Thornclaw Gatherer 241813       Druid-Feral                   57    62      100    90                 33%   31%              8%   11%
+Thornclaw Gatherer 241813       Druid-Guardian               170     0       49     -                 16%     -              9%     -
+Thornclaw Gatherer 241813       Hunter-Survival               15     0       59     -                 20%     -             10%     -
+Thornclaw Gatherer 241813       Mage-Arcane                   46     0       66     -                 25%     -              9%     -
+Thornclaw Gatherer 241813       Monk-Brewmaster               74    62       35    43                 12%   15%              9%   12%
+Thornclaw Gatherer 241813       Paladin-Holy                 109     0       13     -                  4%     -              8%     -
+Thornclaw Gatherer 241813       Paladin-Protection            15     0       41     -                 14%     -             10%     -
+Thornclaw Gatherer 241813       Paladin-Retribution           30     0       78     -                 24%     -              8%     -
+Thornclaw Gatherer 241813       Priest-Holy                   13     0      5.8     -                  2%     -             10%     -
+Thornclaw Gatherer 241813       Priest-Shadow                 31     0       68     -                 24%     -              9%     -
+Thornclaw Gatherer 241813       Rogue-Assassination           16     0       91     -                 32%     -              8%     -
+Thornclaw Gatherer 241813       Rogue-Outlaw                  57    62       83    74                 27%   25%              9%   11%
+Thornclaw Gatherer 241813       Rogue-Subtlety               232     0       99     -                 33%     -              8%     -
+Thornclaw Gatherer 241813       Shaman-Elemental              78     0       87     -                 28%     -              9%     -
+Thornclaw Gatherer 241813       Shaman-Enhancement            14     0      102     -                 30%     -              9%     -
+Thornclaw Gatherer 241813       Shaman-Restoration           198    62      8.4    11                  3%    4%              9%   16%
+Thornclaw Gatherer 241813       Warlock-Demonology            32     0       82     -                 32%     -             10%     -
+Thornclaw Gatherer 241813       Warrior-Arms                 273    62       73    73                 24%   25%              9%   11%
+Magma Totem 248666              DeathKnight-Blood             32     0      8.6     -                 36%     -              1%     -
+Magma Totem 248666              DeathKnight-Frost              8     0      4.5     -                 14%     -              1%     -
+Magma Totem 248666              DemonHunter-Havoc             38     0      3.8     -                 17%     -              1%     -
+Magma Totem 248666              DemonHunter-Vengeance         19     0      4.7     -                 42%     -              1%     -
+Magma Totem 248666              Druid-Feral                   21     0      5.4     -                 41%     -              1%     -
+Magma Totem 248666              Druid-Guardian                93     0       12     -                 54%     -              4%     -
+Magma Totem 248666              Hunter-Survival               14     0       17     -                 86%     -              4%     -
+Magma Totem 248666              Mage-Arcane                   27     0      0.0     -                  0%     -              0%     -
+Magma Totem 248666              Monk-Brewmaster               34     0      6.1     -                 48%     -              2%     -
+Magma Totem 248666              Paladin-Holy                  78     0      4.1     -                 20%     -              6%     -
+Magma Totem 248666              Paladin-Protection            14     0      2.6     -                 13%     -              1%     -
+Magma Totem 248666              Paladin-Retribution           26     0      2.6     -                 23%     -              0%     -
+Magma Totem 248666              Priest-Holy                   10     0      0.0     -                  0%     -              0%     -
+Magma Totem 248666              Priest-Shadow                 21     0      0.0     -                  0%     -              0%     -
+Magma Totem 248666              Rogue-Assassination            7     0      8.1     -                 30%     -              2%     -
+Magma Totem 248666              Rogue-Outlaw                  21     0      2.9     -                 22%     -              0%     -
+Magma Totem 248666              Rogue-Subtlety               150     0      1.0     -                  5%     -              0%     -
+Magma Totem 248666              Shaman-Elemental              52     0      6.7     -                 29%     -              1%     -
+Magma Totem 248666              Shaman-Enhancement            13     0      5.5     -                 22%     -              1%     -
+Magma Totem 248666              Shaman-Restoration           104     0      0.1     -                  1%     -              0%     -
+Magma Totem 248666              Warlock-Demonology            27     0      0.0     -                  0%     -              0%     -
+Magma Totem 248666              Warrior-Arms                 151     0      2.4     -                 13%     -              0%     -
+Territorial Matriarch 241808    DeathKnight-Blood             21     0       51     -                 16%     -             10%     -
+Territorial Matriarch 241808    DeathKnight-Frost              9     0       95     -                 28%     -              8%     -
+Territorial Matriarch 241808    DemonHunter-Havoc             34     0       81     -                 25%     -             10%     -
+Territorial Matriarch 241808    DemonHunter-Vengeance          7     0       39     -                 12%     -             11%     -
+Territorial Matriarch 241808    Druid-Feral                   22    27      102   103                 34%   30%              8%   13%
+Territorial Matriarch 241808    Druid-Guardian                92     0       51     -                 16%     -              9%     -
+Territorial Matriarch 241808    Hunter-Survival                5     0       82     -                 21%     -             15%     -
+Territorial Matriarch 241808    Mage-Arcane                   21     0       71     -                 24%     -             10%     -
+Territorial Matriarch 241808    Monk-Brewmaster               27    27       34    49                 12%   14%              8%   15%
+Territorial Matriarch 241808    Paladin-Holy                  50     0       16     -                  5%     -             10%     -
+Territorial Matriarch 241808    Paladin-Protection             5     0       53     -                 13%     -             16%     -
+Territorial Matriarch 241808    Paladin-Retribution           16     0      100     -                 29%     -             11%     -
+Territorial Matriarch 241808    Priest-Holy                    8     0      7.3     -                  2%     -             15%     -
+Territorial Matriarch 241808    Priest-Shadow                 13     0       84     -                 25%     -              9%     -
+Territorial Matriarch 241808    Rogue-Assassination            8     0       98     -                 32%     -              8%     -
+Territorial Matriarch 241808    Rogue-Outlaw                  22    27       75    88                 25%   25%              8%   14%
+Territorial Matriarch 241808    Rogue-Subtlety               117     0      102     -                 31%     -              9%     -
+Territorial Matriarch 241808    Shaman-Elemental              38     0       81     -                 25%     -              9%     -
+Territorial Matriarch 241808    Shaman-Enhancement             7     0       83     -                 26%     -             11%     -
+Territorial Matriarch 241808    Shaman-Restoration            94    27       10    15                  3%    4%             11%   22%
+Territorial Matriarch 241808    Warlock-Demonology            10     0      101     -                 30%     -             14%     -
+Territorial Matriarch 241808    Warrior-Arms                 134    27       77    92                 24%   26%              9%   15%
+Frigid Mauler 241872            DeathKnight-Blood             24     0       50     -                 16%     -              9%     -
+Frigid Mauler 241872            DeathKnight-Frost              8     0       90     -                 28%     -              7%     -
+Frigid Mauler 241872            DemonHunter-Havoc             31     0       55     -                 19%     -              7%     -
+Frigid Mauler 241872            DemonHunter-Vengeance          6     0       41     -                 10%     -              8%     -
+Frigid Mauler 241872            Druid-Feral                   24    16       94   109                 32%   32%              8%   11%
+Frigid Mauler 241872            Druid-Guardian                83     0       49     -                 17%     -              9%     -
+Frigid Mauler 241872            Hunter-Survival                6     0       58     -                 25%     -             10%     -
+Frigid Mauler 241872            Mage-Arcane                   22     0       65     -                 24%     -             10%     -
+Frigid Mauler 241872            Monk-Brewmaster               32    16       34    50                 12%   14%              8%   13%
+Frigid Mauler 241872            Paladin-Holy                  53     0       16     -                  5%     -             10%     -
+Frigid Mauler 241872            Paladin-Protection             6     0       34     -                 15%     -             13%     -
+Frigid Mauler 241872            Paladin-Retribution           14     0       88     -                 27%     -              8%     -
+Frigid Mauler 241872            Priest-Holy                    6     0      4.1     -                  1%     -             10%     -
+Frigid Mauler 241872            Priest-Shadow                 14     0       69     -                 27%     -              8%     -
+Frigid Mauler 241872            Rogue-Assassination            8     0       82     -                 29%     -              8%     -
+Frigid Mauler 241872            Rogue-Outlaw                  24    16       78    79                 26%   23%              9%   11%
+Frigid Mauler 241872            Rogue-Subtlety               113     0       93     -                 31%     -              9%     -
+Frigid Mauler 241872            Shaman-Elemental              39     0       77     -                 25%     -              9%     -
+Frigid Mauler 241872            Shaman-Enhancement             6     0       73     -                 25%     -             13%     -
+Frigid Mauler 241872            Shaman-Restoration            92    16       10    14                  3%    4%             10%   16%
+Frigid Mauler 241872            Warlock-Demonology            14     0       69     -                 26%     -             11%     -
+Frigid Mauler 241872            Warrior-Arms                 130    16       77    94                 26%   27%              9%   14%
+Keen-Eyed Striker 241816        DeathKnight-Blood             20     0       42     -                 13%     -              7%     -
+Keen-Eyed Striker 241816        DeathKnight-Frost              5     0      111     -                 29%     -              7%     -
+Keen-Eyed Striker 241816        DemonHunter-Havoc             24     0       49     -                 17%     -              6%     -
+Keen-Eyed Striker 241816        DemonHunter-Vengeance          8     0       38     -                 14%     -              9%     -
+Keen-Eyed Striker 241816        Druid-Feral                   20    30      105    86                 34%   27%              8%   10%
+Keen-Eyed Striker 241816        Druid-Guardian                75     0       48     -                 16%     -              8%     -
+Keen-Eyed Striker 241816        Hunter-Survival                8     0       56     -                 22%     -             10%     -
+Keen-Eyed Striker 241816        Mage-Arcane                   22     0       61     -                 24%     -              8%     -
+Keen-Eyed Striker 241816        Monk-Brewmaster               25    30       37    46                 13%   15%              8%   12%
+Keen-Eyed Striker 241816        Paladin-Holy                  48     0       14     -                  5%     -              8%     -
+Keen-Eyed Striker 241816        Paladin-Protection             8     0       30     -                 12%     -              9%     -
+Keen-Eyed Striker 241816        Paladin-Retribution           13     0       75     -                 25%     -              7%     -
+Keen-Eyed Striker 241816        Priest-Holy                    8     0      3.7     -                  1%     -              9%     -
+Keen-Eyed Striker 241816        Priest-Shadow                 17     0       69     -                 25%     -              9%     -
+Keen-Eyed Striker 241816        Rogue-Assassination            9     0       94     -                 32%     -              7%     -
+Keen-Eyed Striker 241816        Rogue-Outlaw                  20    30       80    79                 26%   25%              8%   11%
+Keen-Eyed Striker 241816        Rogue-Subtlety                99     0      100     -                 34%     -              8%     -
+Keen-Eyed Striker 241816        Shaman-Elemental              33     0       80     -                 27%     -              8%     -
+Keen-Eyed Striker 241816        Shaman-Enhancement            10     0       57     -                 22%     -              7%     -
+Keen-Eyed Striker 241816        Shaman-Restoration            80    30      8.1    10                  3%    3%              8%   18%
+Keen-Eyed Striker 241816        Warlock-Demonology            13     0       80     -                 34%     -              9%     -
+Keen-Eyed Striker 241816        Warrior-Arms                 115    30       69    94                 23%   30%              7%   12%
+Earthwhisper Tender 241814      DeathKnight-Blood             19     0       70     -                 17%     -             13%     -
+Earthwhisper Tender 241814      DeathKnight-Frost              7     0      108     -                 29%     -             10%     -
+Earthwhisper Tender 241814      DemonHunter-Havoc             25     0      103     -                 27%     -             13%     -
+Earthwhisper Tender 241814      DemonHunter-Vengeance          5     0       42     -                  9%     -              9%     -
+Earthwhisper Tender 241814      Druid-Feral                   23    29      105   104                 29%   30%             10%   14%
+Earthwhisper Tender 241814      Druid-Guardian                69     0       53     -                 14%     -             10%     -
+Earthwhisper Tender 241814      Hunter-Survival                7     0       86     -                 26%     -             13%     -
+Earthwhisper Tender 241814      Mage-Arcane                   17     0       74     -                 24%     -             10%     -
+Earthwhisper Tender 241814      Monk-Brewmaster               29    29       43    43                 12%   12%             11%   13%
+Earthwhisper Tender 241814      Paladin-Holy                  43     0       15     -                  4%     -             10%     -
+Earthwhisper Tender 241814      Paladin-Protection             7     0       56     -                 17%     -             12%     -
+Earthwhisper Tender 241814      Paladin-Retribution           12     0       95     -                 24%     -             10%     -
+Earthwhisper Tender 241814      Priest-Holy                    5     0      4.6     -                  1%     -             11%     -
+Earthwhisper Tender 241814      Priest-Shadow                 13     0       80     -                 21%     -             11%     -
+Earthwhisper Tender 241814      Rogue-Assassination            6     0      168     -                 40%     -             15%     -
+Earthwhisper Tender 241814      Rogue-Outlaw                  23    29       93    85                 26%   25%             11%   14%
+Earthwhisper Tender 241814      Rogue-Subtlety                93     0      114     -                 30%     -             10%     -
+Earthwhisper Tender 241814      Shaman-Elemental              31     0       96     -                 25%     -             11%     -
+Earthwhisper Tender 241814      Shaman-Enhancement             6     0      136     -                 28%     -             14%     -
+Earthwhisper Tender 241814      Shaman-Restoration            81    29       11    13                  3%    4%             13%   18%
+Earthwhisper Tender 241814      Warlock-Demonology            13     0      100     -                 34%     -             10%     -
+Earthwhisper Tender 241814      Warrior-Arms                 111    29      100   101                 26%   29%             13%   17%
+Starvation Effigy 245567        DeathKnight-Blood              8     0       79     -                 23%     -             10%     -
+Starvation Effigy 245567        DeathKnight-Frost              3     0       76     -                 17%     -              4%     -
+Starvation Effigy 245567        DemonHunter-Havoc             11     0      108     -                 31%     -              8%     -
+Starvation Effigy 245567        DemonHunter-Vengeance          2     0       30     -                 10%     -              5%     -
+Starvation Effigy 245567        Druid-Feral                   10    26      143    92                 38%   23%              8%   10%
+Starvation Effigy 245567        Druid-Guardian                31     0       55     -                 17%     -              6%     -
+Starvation Effigy 245567        Hunter-Survival                4     0       89     -                 38%     -             14%     -
+Starvation Effigy 245567        Mage-Arcane                    9     0       85     -                 28%     -             10%     -
+Starvation Effigy 245567        Monk-Brewmaster               14    26       77    69                 20%   17%             14%   16%
+Starvation Effigy 245567        Paladin-Holy                  20     0       12     -                  4%     -              6%     -
+Starvation Effigy 245567        Paladin-Protection             4     0       47     -                 20%     -             13%     -
+Starvation Effigy 245567        Paladin-Retribution            5     0       72     -                 25%     -              6%     -
+Starvation Effigy 245567        Priest-Holy                    2     0      4.8     -                  1%     -             80%     -
+Starvation Effigy 245567        Priest-Shadow                  7     0       55     -                 22%     -              7%     -
+Starvation Effigy 245567        Rogue-Assassination            3     0       42     -                 15%     -              3%     -
+Starvation Effigy 245567        Rogue-Outlaw                  10    26      109   126                 29%   32%              9%   20%
+Starvation Effigy 245567        Rogue-Subtlety                42     0       97     -                 30%     -              6%     -
+Starvation Effigy 245567        Shaman-Elemental              14     0       63     -                 20%     -              6%     -
+Starvation Effigy 245567        Shaman-Enhancement             2     0       78     -                 19%     -             16%     -
+Starvation Effigy 245567        Shaman-Restoration            37    26      6.6   2.8                  2%    1%              7%    6%
+Starvation Effigy 245567        Warlock-Demonology             8     0       68     -                 24%     -              8%     -
+Starvation Effigy 245567        Warrior-Arms                  49    26       74   107                 22%   27%              7%   17%
+Volatile Totem 272074           DeathKnight-Blood             24     0       14     -                 15%     -             18%     -
+Volatile Totem 272074           DeathKnight-Frost              6     0       19     -                 22%     -             10%     -
+Volatile Totem 272074           DemonHunter-Havoc             24     0       21     -                 25%     -             18%     -
+Volatile Totem 272074           DemonHunter-Vengeance          6     0      8.3     -                 11%     -             27%     -
+Volatile Totem 272074           Druid-Feral                   26     0       21     -                 22%     -             24%     -
+Volatile Totem 272074           Druid-Guardian                63     0      8.1     -                 10%     -             12%     -
+Volatile Totem 272074           Hunter-Survival                6     0       18     -                 39%     -             32%     -
+Volatile Totem 272074           Mage-Arcane                   18     0       21     -                 31%     -             29%     -
+Volatile Totem 272074           Monk-Brewmaster               35     0       22     -                 25%     -             35%     -
+Volatile Totem 272074           Paladin-Holy                  51     0      2.5     -                  3%     -             17%     -
+Volatile Totem 272074           Paladin-Protection             6     0      8.0     -                 17%     -             22%     -
+Volatile Totem 272074           Paladin-Retribution           12     0       25     -                 30%     -             18%     -
+Volatile Totem 272074           Priest-Holy                    6     0      0.0     -                  0%     -              0%     -
+Volatile Totem 272074           Priest-Shadow                 12     0      9.9     -                 18%     -              9%     -
+Volatile Totem 272074           Rogue-Assassination            6     0       25     -                 38%     -             23%     -
+Volatile Totem 272074           Rogue-Outlaw                  26     0       39     -                 40%     -             40%     -
+Volatile Totem 272074           Rogue-Subtlety                96     0       25     -                 30%     -             22%     -
+Volatile Totem 272074           Shaman-Elemental              36     0       29     -                 32%     -             34%     -
+Volatile Totem 272074           Shaman-Enhancement             6     0       20     -                 29%     -             46%     -
+Volatile Totem 272074           Shaman-Restoration            77     0      0.7     -                  1%     -              5%     -
+Volatile Totem 272074           Warlock-Demonology            15     0       13     -                 23%     -             13%     -
+Volatile Totem 272074           Warrior-Arms                 113     0       20     -                 23%     -             18%     -
+Fractured Shivercore 244759     DeathKnight-Blood             20     0       51     -                 15%     -             22%     -
+Fractured Shivercore 244759     DeathKnight-Frost              6     0      118     -                 34%     -             20%     -
+Fractured Shivercore 244759     DemonHunter-Havoc             22     0       57     -                 24%     -             11%     -
+Fractured Shivercore 244759     DemonHunter-Vengeance          6     0       24     -                  5%     -             18%     -
+Fractured Shivercore 244759     Druid-Feral                   17     6       96    99                 27%   28%             17%   40%
+Fractured Shivercore 244759     Druid-Guardian                63     0       43     -                 15%     -             20%     -
+Fractured Shivercore 244759     Hunter-Survival                5     0       46     -                 17%     -             18%     -
+Fractured Shivercore 244759     Mage-Arcane                   16     0       51     -                 21%     -             19%     -
+Fractured Shivercore 244759     Monk-Brewmaster               22     6       54    17                 18%    5%             23%   17%
+Fractured Shivercore 244759     Paladin-Holy                  43     0       13     -                  5%     -             17%     -
+Fractured Shivercore 244759     Paladin-Protection             5     0       65     -                 24%     -             36%     -
+Fractured Shivercore 244759     Paladin-Retribution           12     0       74     -                 25%     -             22%     -
+Fractured Shivercore 244759     Priest-Holy                    6     0      3.8     -                  1%     -             15%     -
+Fractured Shivercore 244759     Priest-Shadow                 11     0       66     -                 24%     -             12%     -
+Fractured Shivercore 244759     Rogue-Assassination            6     0       37     -                 13%     -             10%     -
+Fractured Shivercore 244759     Rogue-Outlaw                  17     6       78   122                 22%   34%             16%   47%
+Fractured Shivercore 244759     Rogue-Subtlety                88     0       69     -                 24%     -             16%     -
+Fractured Shivercore 244759     Shaman-Elemental              32     0       72     -                 25%     -             21%     -
+Fractured Shivercore 244759     Shaman-Enhancement             6     0      131     -                 40%     -             28%     -
+Fractured Shivercore 244759     Shaman-Restoration            67     6       14    15                  5%    4%             20%   28%
+Fractured Shivercore 244759     Warlock-Demonology            10     0       52     -                 25%     -             19%     -
+Fractured Shivercore 244759     Warrior-Arms                 100     6      101   104                 32%   29%             22%   39%
+Bonded Beasttamer 245145        DeathKnight-Blood             11     0       49     -                 17%     -             14%     -
+Bonded Beasttamer 245145        DeathKnight-Frost              3     0       53     -                 27%     -             11%     -
+Bonded Beasttamer 245145        DemonHunter-Havoc             13     0       41     -                 22%     -             10%     -
+Bonded Beasttamer 245145        DemonHunter-Vengeance          4     0       39     -                 13%     -             12%     -
+Bonded Beasttamer 245145        Druid-Feral                    9     0       55     -                 28%     -             11%     -
+Bonded Beasttamer 245145        Druid-Guardian                36     0       36     -                 17%     -             14%     -
+Bonded Beasttamer 245145        Hunter-Survival                4     0       64     -                 18%     -             12%     -
+Bonded Beasttamer 245145        Mage-Arcane                   11     0       75     -                 28%     -             13%     -
+Bonded Beasttamer 245145        Monk-Brewmaster               13     0       26     -                 13%     -             11%     -
+Bonded Beasttamer 245145        Paladin-Holy                  26     0       12     -                  5%     -             14%     -
+Bonded Beasttamer 245145        Paladin-Protection             4     0       43     -                 12%     -             12%     -
+Bonded Beasttamer 245145        Paladin-Retribution            7     0       57     -                 25%     -             11%     -
+Bonded Beasttamer 245145        Priest-Holy                    4     0      5.7     -                  2%     -             14%     -
+Bonded Beasttamer 245145        Priest-Shadow                  7     0       72     -                 28%     -             13%     -
+Bonded Beasttamer 245145        Rogue-Assassination            3     0       65     -                 33%     -             13%     -
+Bonded Beasttamer 245145        Rogue-Outlaw                   9     0       49     -                 25%     -             11%     -
+Bonded Beasttamer 245145        Rogue-Subtlety                52     0       65     -                 28%     -             12%     -
+Bonded Beasttamer 245145        Shaman-Elemental              18     0       68     -                 25%     -             14%     -
+Bonded Beasttamer 245145        Shaman-Enhancement             4     0       56     -                 19%     -              8%     -
+Bonded Beasttamer 245145        Shaman-Restoration            38     0       10     -                  5%     -             14%     -
+Bonded Beasttamer 245145        Warlock-Demonology             8     0      105     -                 36%     -             12%     -
+Bonded Beasttamer 245145        Warrior-Arms                  56     0       58     -                 26%     -             12%     -
+Loyal Saberfang 245190          DeathKnight-Blood             11     0       60     -                 19%     -             16%     -
+Loyal Saberfang 245190          DeathKnight-Frost              3     0       88     -                 28%     -             14%     -
+Loyal Saberfang 245190          DemonHunter-Havoc             13     0       54     -                 22%     -             11%     -
+Loyal Saberfang 245190          DemonHunter-Vengeance          4     0       42     -                 14%     -             12%     -
+Loyal Saberfang 245190          Druid-Feral                    9     0      106     -                 33%     -             14%     -
+Loyal Saberfang 245190          Druid-Guardian                36     0       48     -                 17%     -             16%     -
+Loyal Saberfang 245190          Hunter-Survival                4     0       69     -                 20%     -             13%     -
+Loyal Saberfang 245190          Mage-Arcane                   11     0       75     -                 25%     -             12%     -
+Loyal Saberfang 245190          Monk-Brewmaster               13     0       36     -                 12%     -             12%     -
+Loyal Saberfang 245190          Paladin-Holy                  26     0       15     -                  5%     -             15%     -
+Loyal Saberfang 245190          Paladin-Protection             4     0       48     -                 14%     -             12%     -
+Loyal Saberfang 245190          Paladin-Retribution            7     0       73     -                 26%     -             13%     -
+Loyal Saberfang 245190          Priest-Holy                    4     0      4.7     -                  2%     -             11%     -
+Loyal Saberfang 245190          Priest-Shadow                  7     0       76     -                 24%     -             11%     -
+Loyal Saberfang 245190          Rogue-Assassination            3     0       81     -                 29%     -             14%     -
+Loyal Saberfang 245190          Rogue-Outlaw                   9     0       80     -                 25%     -             14%     -
+Loyal Saberfang 245190          Rogue-Subtlety                52     0       88     -                 30%     -             13%     -
+Loyal Saberfang 245190          Shaman-Elemental              18     0       74     -                 23%     -             14%     -
+Loyal Saberfang 245190          Shaman-Enhancement             4     0       96     -                 28%     -             12%     -
+Loyal Saberfang 245190          Shaman-Restoration            38     0       12     -                  4%     -             15%     -
+Loyal Saberfang 245190          Warlock-Demonology             8     0      115     -                 37%     -             11%     -
+Loyal Saberfang 245190          Warrior-Arms                  56     0       75     -                 25%     -             13%     -
+Stormbound Mystic 245139        DeathKnight-Blood              9     0       60     -                 17%     -             17%     -
+Stormbound Mystic 245139        DeathKnight-Frost              3     0       76     -                 26%     -             13%     -
+Stormbound Mystic 245139        DemonHunter-Havoc             12     0       54     -                 21%     -             10%     -
+Stormbound Mystic 245139        DemonHunter-Vengeance          5     0       43     -                 12%     -             15%     -
+Stormbound Mystic 245139        Druid-Feral                    9     0      112     -                 31%     -             13%     -
+Stormbound Mystic 245139        Druid-Guardian                33     0       50     -                 16%     -             16%     -
+Stormbound Mystic 245139        Hunter-Survival                3     0       83     -                 20%     -             19%     -
+Stormbound Mystic 245139        Mage-Arcane                    9     0       80     -                 23%     -             15%     -
+Stormbound Mystic 245139        Monk-Brewmaster               12     0       47     -                 13%     -             14%     -
+Stormbound Mystic 245139        Paladin-Holy                  21     0       13     -                  4%     -             17%     -
+Stormbound Mystic 245139        Paladin-Protection             3     0       75     -                 18%     -             19%     -
+Stormbound Mystic 245139        Paladin-Retribution            8     0       91     -                 27%     -             17%     -
+Stormbound Mystic 245139        Priest-Holy                    3     0      5.7     -                  2%     -             16%     -
+Stormbound Mystic 245139        Priest-Shadow                  6     0       92     -                 24%     -             17%     -
+Stormbound Mystic 245139        Rogue-Assassination            3     0      100     -                 29%     -             18%     -
+Stormbound Mystic 245139        Rogue-Outlaw                   9     0       88     -                 24%     -             13%     -
+Stormbound Mystic 245139        Rogue-Subtlety                47     0       92     -                 29%     -             14%     -
+Stormbound Mystic 245139        Shaman-Elemental              15     0       72     -                 23%     -             14%     -
+Stormbound Mystic 245139        Shaman-Enhancement             3     0      158     -                 31%     -             18%     -
+Stormbound Mystic 245139        Shaman-Restoration            38     0       14     -                  4%     -             17%     -
+Stormbound Mystic 245139        Warlock-Demonology             6     0      132     -                 33%     -             16%     -
+Stormbound Mystic 245139        Warrior-Arms                  53     0       92     -                 28%     -             16%     -
+Ruthless Totemcaller 245143     DeathKnight-Blood             10     0       74     -                 18%     -             14%     -
+Ruthless Totemcaller 245143     DeathKnight-Frost              2     0       89     -                 24%     -             13%     -
+Ruthless Totemcaller 245143     DemonHunter-Havoc             10     0       56     -                 17%     -             10%     -
+Ruthless Totemcaller 245143     DemonHunter-Vengeance          5     0       44     -                 15%     -             15%     -
+Ruthless Totemcaller 245143     Druid-Feral                    6     0      108     -                 32%     -             12%     -
+Ruthless Totemcaller 245143     Druid-Guardian                28     0       51     -                 15%     -             14%     -
+Ruthless Totemcaller 245143     Hunter-Survival                4     0       80     -                 23%     -             15%     -
+Ruthless Totemcaller 245143     Mage-Arcane                   10     0       91     -                 26%     -             14%     -
+Ruthless Totemcaller 245143     Monk-Brewmaster               10     0       44     -                 13%     -             13%     -
+Ruthless Totemcaller 245143     Paladin-Holy                  24     0       15     -                  4%     -             16%     -
+Ruthless Totemcaller 245143     Paladin-Protection             4     0       50     -                 14%     -             16%     -
+Ruthless Totemcaller 245143     Paladin-Retribution            7     0       82     -                 25%     -             14%     -
+Ruthless Totemcaller 245143     Priest-Holy                    4     0      6.0     -                  2%     -             13%     -
+Ruthless Totemcaller 245143     Priest-Shadow                  6     0       72     -                 21%     -             13%     -
+Ruthless Totemcaller 245143     Rogue-Assassination            2     0       75     -                 23%     -             15%     -
+Ruthless Totemcaller 245143     Rogue-Outlaw                   6     0       87     -                 26%     -             13%     -
+Ruthless Totemcaller 245143     Rogue-Subtlety                45     0      121     -                 33%     -             15%     -
+Ruthless Totemcaller 245143     Shaman-Elemental              16     0      120     -                 30%     -             18%     -
+Ruthless Totemcaller 245143     Shaman-Enhancement             4     0       89     -                 25%     -             15%     -
+Ruthless Totemcaller 245143     Shaman-Restoration            29     0       14     -                  4%     -             15%     -
+Ruthless Totemcaller 245143     Warlock-Demonology             8     0      109     -                 32%     -             13%     -
+Ruthless Totemcaller 245143     Warrior-Arms                  45     0       83     -                 23%     -             13%     -
+Glacial Revenant 241876         DeathKnight-Blood              8     0       60     -                 17%     -              9%     -
+Glacial Revenant 241876         DeathKnight-Frost              2     0      102     -                 29%     -              7%     -
+Glacial Revenant 241876         DemonHunter-Havoc              9     0       51     -                 18%     -              6%     -
+Glacial Revenant 241876         DemonHunter-Vengeance          5     0       39     -                 14%     -              9%     -
+Glacial Revenant 241876         Druid-Feral                    6     6      104    95                 34%   31%              8%   10%
+Glacial Revenant 241876         Druid-Guardian                28     0       50     -                 16%     -              8%     -
+Glacial Revenant 241876         Hunter-Survival                4     0       64     -                 27%     -             10%     -
+Glacial Revenant 241876         Mage-Arcane                   11     0       69     -                 25%     -              8%     -
+Glacial Revenant 241876         Monk-Brewmaster               10     6       36    51                 12%   17%              8%   14%
+Glacial Revenant 241876         Paladin-Holy                  21     0       16     -                  5%     -              9%     -
+Glacial Revenant 241876         Paladin-Protection             4     0       26     -                 11%     -             11%     -
+Glacial Revenant 241876         Paladin-Retribution            7     0       73     -                 26%     -              7%     -
+Glacial Revenant 241876         Priest-Holy                    5     0      7.5     -                  3%     -             21%     -
+Glacial Revenant 241876         Priest-Shadow                  6     0       65     -                 25%     -              8%     -
+Glacial Revenant 241876         Rogue-Assassination            2     0       91     -                 29%     -              6%     -
+Glacial Revenant 241876         Rogue-Outlaw                   6     6       86    67                 28%   22%              8%   10%
+Glacial Revenant 241876         Rogue-Subtlety                43     0       95     -                 31%     -              8%     -
+Glacial Revenant 241876         Shaman-Elemental              13     0      100     -                 29%     -             10%     -
+Glacial Revenant 241876         Shaman-Enhancement             4     0      123     -                 31%     -             16%     -
+Glacial Revenant 241876         Shaman-Restoration            29     6      9.2    13                  3%    4%              9%   16%
+Glacial Revenant 241876         Warlock-Demonology             8     0       76     -                 30%     -             12%     -
+Glacial Revenant 241876         Warrior-Arms                  44     6       73    79                 23%   26%              8%   11%
+Grizzled Warbringer 245146      DeathKnight-Blood              8     0      108     -                 19%     -             23%     -
+Grizzled Warbringer 245146      DeathKnight-Frost              2     0      149     -                 29%     -             22%     -
+Grizzled Warbringer 245146      DemonHunter-Havoc              9     0      169     -                 34%     -             31%     -
+Grizzled Warbringer 245146      DemonHunter-Vengeance          3     0       55     -                 13%     -             21%     -
+Grizzled Warbringer 245146      Druid-Feral                    6     0      153     -                 30%     -             19%     -
+Grizzled Warbringer 245146      Druid-Guardian                26     0       59     -                 12%     -             21%     -
+Grizzled Warbringer 245146      Hunter-Survival                3     0      130     -                 28%     -             40%     -
+Grizzled Warbringer 245146      Mage-Arcane                    9     0      139     -                 28%     -             34%     -
+Grizzled Warbringer 245146      Monk-Brewmaster                9     0       74     -                 14%     -             24%     -
+Grizzled Warbringer 245146      Paladin-Holy                  19     0       20     -                  4%     -             27%     -
+Grizzled Warbringer 245146      Paladin-Protection             3     0       62     -                 13%     -             31%     -
+Grizzled Warbringer 245146      Paladin-Retribution            5     0      137     -                 30%     -             23%     -
+Grizzled Warbringer 245146      Priest-Holy                    3     0      3.8     -                  1%     -             29%     -
+Grizzled Warbringer 245146      Priest-Shadow                  5     0      105     -                 21%     -             36%     -
+Grizzled Warbringer 245146      Rogue-Assassination            2     0      192     -                 37%     -             33%     -
+Grizzled Warbringer 245146      Rogue-Outlaw                   6     0      126     -                 24%     -             20%     -
+Grizzled Warbringer 245146      Rogue-Subtlety                38     0      143     -                 27%     -             21%     -
+Grizzled Warbringer 245146      Shaman-Elemental              13     0      125     -                 23%     -             20%     -
+Grizzled Warbringer 245146      Shaman-Enhancement             3     0      131     -                 23%     -             38%     -
+Grizzled Warbringer 245146      Shaman-Restoration            27     0       18     -                  4%     -             22%     -
+Grizzled Warbringer 245146      Warlock-Demonology             6     0      138     -                 27%     -             37%     -
+Grizzled Warbringer 245146      Warrior-Arms                  40     0      149     -                 28%     -             26%     -
+Terra Rumbler 241911            DeathKnight-Blood              6     0       58     -                 17%     -             12%     -
+Terra Rumbler 241911            DeathKnight-Frost              2     0       97     -                 26%     -             10%     -
+Terra Rumbler 241911            DemonHunter-Havoc              9     0      109     -                 28%     -             15%     -
+Terra Rumbler 241911            DemonHunter-Vengeance          4     0       44     -                 13%     -             12%     -
+Terra Rumbler 241911            Druid-Feral                    6     4      117    92                 30%   28%             12%   13%
+Terra Rumbler 241911            Druid-Guardian                26     0       54     -                 14%     -             11%     -
+Terra Rumbler 241911            Hunter-Survival                2     0       75     -                 29%     -             12%     -
+Terra Rumbler 241911            Mage-Arcane                    8     0      102     -                 25%     -             15%     -
+Terra Rumbler 241911            Monk-Brewmaster                8     4       49    44                 13%   13%             14%   15%
+Terra Rumbler 241911            Paladin-Holy                  15     0       17     -                  5%     -             12%     -
+Terra Rumbler 241911            Paladin-Protection             2     0       32     -                 12%     -             12%     -
+Terra Rumbler 241911            Paladin-Retribution            6     0      104     -                 29%     -             13%     -
+Terra Rumbler 241911            Priest-Holy                    4     0      6.7     -                  1%     -             16%     -
+Terra Rumbler 241911            Priest-Shadow                  4     0       77     -                 26%     -             10%     -
+Terra Rumbler 241911            Rogue-Assassination            2     0       98     -                 29%     -             11%     -
+Terra Rumbler 241911            Rogue-Outlaw                   6     4      104    80                 27%   25%             13%   14%
+Terra Rumbler 241911            Rogue-Subtlety                36     0      104     -                 28%     -             11%     -
+Terra Rumbler 241911            Shaman-Elemental              10     0       92     -                 26%     -             12%     -
+Terra Rumbler 241911            Shaman-Enhancement             3     0       90     -                 20%     -             13%     -
+Terra Rumbler 241911            Shaman-Restoration            27     4       13    12                  4%    4%             14%   19%
+Terra Rumbler 241911            Warlock-Demonology             4     0       83     -                 29%     -             15%     -
+Terra Rumbler 241911            Warrior-Arms                  40     4      101    99                 27%   30%             13%   18%
+Spirit of Hunger 245855         DeathKnight-Blood              5     0      133     -                 17%     -             20%     -
+Spirit of Hunger 245855         DeathKnight-Frost              2     0      260     -                 28%     -             16%     -
+Spirit of Hunger 245855         DemonHunter-Havoc              7     0      310     -                 35%     -             34%     -
+Spirit of Hunger 245855         DemonHunter-Vengeance          1     0       61     -                 11%     -             17%     -
+Spirit of Hunger 245855         Druid-Feral                    6     8      203   170                 25%   26%             13%   17%
+Spirit of Hunger 245855         Druid-Guardian                19     0       81     -                 10%     -             12%     -
+Spirit of Hunger 245855         Hunter-Survival                2     0      111     -                 18%     -             20%     -
+Spirit of Hunger 245855         Mage-Arcane                    5     0      188     -                 29%     -             21%     -
+Spirit of Hunger 245855         Monk-Brewmaster                8     8      106    93                 14%   14%             21%   24%
+Spirit of Hunger 245855         Paladin-Holy                  11     0       31     -                  4%     -             16%     -
+Spirit of Hunger 245855         Paladin-Protection             2     0       53     -                  8%     -             16%     -
+Spirit of Hunger 245855         Paladin-Retribution            3     0      243     -                 31%     -             22%     -
+Spirit of Hunger 245855         Priest-Holy                    1     0      3.2     -                  1%     -             25%     -
+Spirit of Hunger 245855         Priest-Shadow                  4     0      213     -                 30%     -             23%     -
+Spirit of Hunger 245855         Rogue-Assassination            2     0      334     -                 40%     -             26%     -
+Spirit of Hunger 245855         Rogue-Outlaw                   6     8      209   169                 26%   26%             18%   21%
+Spirit of Hunger 245855         Rogue-Subtlety                25     0      240     -                 31%     -             16%     -
+Spirit of Hunger 245855         Shaman-Elemental               8     0      147     -                 19%     -             14%     -
+Spirit of Hunger 245855         Shaman-Enhancement             1     0       90     -                 19%     -             22%     -
+Spirit of Hunger 245855         Shaman-Restoration            23     8       12    13                  2%    2%             12%   21%
+Spirit of Hunger 245855         Warlock-Demonology             4     0      190     -                 31%     -             21%     -
+Spirit of Hunger 245855         Warrior-Arms                  30     8      229   206                 28%   32%             23%   25%
+Avatar of Determination 241869  DeathKnight-Blood              5     0      105     -                 17%     -             18%     -
+Avatar of Determination 241869  DeathKnight-Frost              2     0      161     -                 24%     -             12%     -
+Avatar of Determination 241869  DemonHunter-Havoc              8     0      286     -                 40%     -             34%     -
+Avatar of Determination 241869  DemonHunter-Vengeance          1     0       60     -                 14%     -             17%     -
+Avatar of Determination 241869  Druid-Feral                    6     4      154   134                 26%   27%             13%   17%
+Avatar of Determination 241869  Druid-Guardian                20     0       73     -                 11%     -             11%     -
+Avatar of Determination 241869  Hunter-Survival                2     0      109     -                 26%     -             15%     -
+Avatar of Determination 241869  Mage-Arcane                    5     0      190     -                 34%     -             24%     -
+Avatar of Determination 241869  Monk-Brewmaster                8     4       91    72                 16%   15%             21%   24%
+Avatar of Determination 241869  Paladin-Holy                  12     0       22     -                  4%     -             14%     -
+Avatar of Determination 241869  Paladin-Protection             2     0       58     -                 14%     -             19%     -
+Avatar of Determination 241869  Paladin-Retribution            3     0      179     -                 31%     -             17%     -
+Avatar of Determination 241869  Priest-Holy                    1     0      7.9     -                  1%     -             18%     -
+Avatar of Determination 241869  Priest-Shadow                  4     0      156     -                 27%     -             16%     -
+Avatar of Determination 241869  Rogue-Assassination            2     0      359     -                 46%     -             26%     -
+Avatar of Determination 241869  Rogue-Outlaw                   6     4      145   131                 24%   27%             16%   22%
+Avatar of Determination 241869  Rogue-Subtlety                26     0      177     -                 28%     -             14%     -
+Avatar of Determination 241869  Shaman-Elemental               9     0      143     -                 24%     -             15%     -
+Avatar of Determination 241869  Shaman-Enhancement             1     0       85     -                 16%     -             11%     -
+Avatar of Determination 241869  Shaman-Restoration            23     4       15    18                  2%    4%             14%   26%
+Avatar of Determination 241869  Warlock-Demonology             4     0      112     -                 24%     -             18%     -
+Avatar of Determination 241869  Warrior-Arms                  30     4      171   138                 27%   28%             19%   24%
+The Hoardmonger 241812          DeathKnight-Blood              3     0       99     -                 13%     -             53%     -
+The Hoardmonger 241812          DeathKnight-Frost              1     0      252     -                 30%     -             64%     -
+The Hoardmonger 241812          DemonHunter-Havoc              4     0      240     -                 30%     -             69%     -
+The Hoardmonger 241812          DemonHunter-Vengeance          1     0       68     -                 10%     -             78%     -
+The Hoardmonger 241812          Druid-Feral                    3     3      213   178                 26%   25%             55%   58%
+The Hoardmonger 241812          Druid-Guardian                11     0       84     -                 11%     -             56%     -
+The Hoardmonger 241812          Hunter-Survival                1     0      194     -                 27%     -             85%     -
+The Hoardmonger 241812          Mage-Arcane                    3     0      171     -                 26%     -             67%     -
+The Hoardmonger 241812          Monk-Brewmaster                4     3      101    99                 13%   14%             65%   66%
+The Hoardmonger 241812          Paladin-Holy                   7     0       30     -                  4%     -             70%     -
+The Hoardmonger 241812          Paladin-Protection             1     0       90     -                 13%     -             77%     -
+The Hoardmonger 241812          Paladin-Retribution            2     0      204     -                 27%     -             71%     -
+The Hoardmonger 241812          Priest-Holy                    1     0       14     -                  2%     -             94%     -
+The Hoardmonger 241812          Priest-Shadow                  2     0      185     -                 26%     -             79%     -
+The Hoardmonger 241812          Rogue-Assassination            1     0      218     -                 30%     -             70%     -
+The Hoardmonger 241812          Rogue-Outlaw                   3     3      217   205                 26%   29%             58%   77%
+The Hoardmonger 241812          Rogue-Subtlety                15     0      225     -                 30%     -             69%     -
+The Hoardmonger 241812          Shaman-Elemental               5     0      195     -                 26%     -             68%     -
+The Hoardmonger 241812          Shaman-Enhancement             1     0      192     -                 28%     -             71%     -
+The Hoardmonger 241812          Shaman-Restoration            12     3       28    17                  4%    2%             63%   55%
+The Hoardmonger 241812          Warlock-Demonology             2     0      188     -                 29%     -             74%     -
+The Hoardmonger 241812          Warrior-Arms                  17     3      222   213                 28%   30%             66%   72%
+Sentinel of Winter 244100       DeathKnight-Blood              3     0      102     -                 15%     -             45%     -
+Sentinel of Winter 244100       DeathKnight-Frost              1     0      238     -                 28%     -             46%     -
+Sentinel of Winter 244100       DemonHunter-Havoc              4     0      264     -                 34%     -             58%     -
+Sentinel of Winter 244100       DemonHunter-Vengeance          1     0       81     -                 13%     -             93%     -
+Sentinel of Winter 244100       Druid-Feral                    3     0      210     -                 27%     -             45%     -
+Sentinel of Winter 244100       Druid-Guardian                11     0       82     -                 11%     -             41%     -
+Sentinel of Winter 244100       Hunter-Survival                1     0      171     -                 25%     -             61%     -
+Sentinel of Winter 244100       Mage-Arcane                    3     0      172     -                 27%     -             60%     -
+Sentinel of Winter 244100       Monk-Brewmaster                4     0       99     -                 13%     -             50%     -
+Sentinel of Winter 244100       Paladin-Holy                   7     0       40     -                  6%     -             56%     -
+Sentinel of Winter 244100       Paladin-Protection             1     0       62     -                  9%     -             40%     -
+Sentinel of Winter 244100       Paladin-Retribution            2     0      193     -                 27%     -             58%     -
+Sentinel of Winter 244100       Priest-Holy                    1     0       13     -                  2%     -             89%     -
+Sentinel of Winter 244100       Priest-Shadow                  2     0      183     -                 28%     -             48%     -
+Sentinel of Winter 244100       Rogue-Assassination            1     0      206     -                 31%     -             54%     -
+Sentinel of Winter 244100       Rogue-Outlaw                   3     0      207     -                 26%     -             48%     -
+Sentinel of Winter 244100       Rogue-Subtlety                15     0      208     -                 29%     -             52%     -
+Sentinel of Winter 244100       Shaman-Elemental               5     0      164     -                 24%     -             52%     -
+Sentinel of Winter 244100       Shaman-Enhancement             1     0      138     -                 24%     -             51%     -
+Sentinel of Winter 244100       Shaman-Restoration            12     0       29     -                  4%     -             49%     -
+Sentinel of Winter 244100       Warlock-Demonology             2     0      181     -                 28%     -             53%     -
+Sentinel of Winter 244100       Warrior-Arms                  17     0      203     -                 27%     -             51%     -
+Loa Speaker Nanea 244889        DeathKnight-Blood              3     0       80     -                 15%     -             76%     -
+Loa Speaker Nanea 244889        DeathKnight-Frost              1     0      276     -                 28%     -             91%     -
+Loa Speaker Nanea 244889        DemonHunter-Havoc              4     0      200     -                 27%     -             93%     -
+Loa Speaker Nanea 244889        DemonHunter-Vengeance          1     0       71     -                 12%     -             96%     -
+Loa Speaker Nanea 244889        Druid-Feral                    3     0      138     -                 21%     -             86%     -
+Loa Speaker Nanea 244889        Druid-Guardian                11     0      105     -                 15%     -             94%     -
+Loa Speaker Nanea 244889        Hunter-Survival                1     0      106     -                 18%     -             90%     -
+Loa Speaker Nanea 244889        Mage-Arcane                    3     0      138     -                 27%     -             91%     -
+Loa Speaker Nanea 244889        Monk-Brewmaster                4     0       77     -                 13%     -             82%     -
+Loa Speaker Nanea 244889        Paladin-Holy                   7     0       43     -                  8%     -             91%     -
+Loa Speaker Nanea 244889        Paladin-Protection             1     0       75     -                 13%     -             94%     -
+Loa Speaker Nanea 244889        Paladin-Retribution            2     0      165     -                 24%     -             94%     -
+Loa Speaker Nanea 244889        Priest-Holy                    1     0       21     -                  4%     -            100%     -
+Loa Speaker Nanea 244889        Priest-Shadow                  2     0      206     -                 30%     -             97%     -
+Loa Speaker Nanea 244889        Rogue-Assassination            1     0      152     -                 19%     -             91%     -
+Loa Speaker Nanea 244889        Rogue-Outlaw                   3     0      180     -                 28%     -             82%     -
+Loa Speaker Nanea 244889        Rogue-Subtlety                15     0      168     -                 26%     -             92%     -
+Loa Speaker Nanea 244889        Shaman-Elemental               5     0      126     -                 22%     -             88%     -
+Loa Speaker Nanea 244889        Shaman-Enhancement             1     0      127     -                 23%     -             94%     -
+Loa Speaker Nanea 244889        Shaman-Restoration            12     0       36     -                  5%     -             95%     -
+Loa Speaker Nanea 244889        Warlock-Demonology             2     0      163     -                 32%     -             94%     -
+Loa Speaker Nanea 244889        Warrior-Arms                  17     0      191     -                 29%     -             91%     -
+Nalorakk 246404                 DeathKnight-Blood              3     0       87     -                 12%     -             51%     -
+Nalorakk 246404                 DeathKnight-Frost              1     0      228     -                 30%     -             62%     -
+Nalorakk 246404                 DemonHunter-Havoc              4     0      245     -                 31%     -             67%     -
+Nalorakk 246404                 DemonHunter-Vengeance          1     0       80     -                 12%     -            100%     -
+Nalorakk 246404                 Druid-Feral                    3     0      204     -                 26%     -             58%     -
+Nalorakk 246404                 Druid-Guardian                11     0       87     -                 11%     -             54%     -
+Nalorakk 246404                 Hunter-Survival                1     0      207     -                 28%     -            100%     -
+Nalorakk 246404                 Mage-Arcane                    3     0      190     -                 27%     -             81%     -
+Nalorakk 246404                 Monk-Brewmaster                4     0      103     -                 13%     -             69%     -
+Nalorakk 246404                 Paladin-Holy                   7     0       45     -                  6%     -             69%     -
+Nalorakk 246404                 Paladin-Protection             1     0       95     -                 13%     -            100%     -
+Nalorakk 246404                 Paladin-Retribution            2     0      198     -                 27%     -             71%     -
+Nalorakk 246404                 Priest-Holy                    1     0      2.3     -                  0%     -            100%     -
+Nalorakk 246404                 Priest-Shadow                  2     0      190     -                 26%     -             72%     -
+Nalorakk 246404                 Rogue-Assassination            1     0      209     -                 30%     -             59%     -
+Nalorakk 246404                 Rogue-Outlaw                   3     0      218     -                 27%     -             64%     -
+Nalorakk 246404                 Rogue-Subtlety                15     0      218     -                 29%     -             71%     -
+Nalorakk 246404                 Shaman-Elemental               5     0      195     -                 26%     -             65%     -
+Nalorakk 246404                 Shaman-Enhancement             1     0      174     -                 25%     -            100%     -
+Nalorakk 246404                 Shaman-Restoration            12     0       31     -                  4%     -             58%     -
+Nalorakk 246404                 Warlock-Demonology             2     0      203     -                 27%     -            100%     -
+Nalorakk 246404                 Warrior-Arms                  17     0      208     -                 28%     -             64%     -
+The Winter Squall 250478        DeathKnight-Blood              3     0      142     -                 19%     -             21%     -
+The Winter Squall 250478        DeathKnight-Frost              1     0      221     -                 26%     -             15%     -
+The Winter Squall 250478        DemonHunter-Havoc              4     0      226     -                 29%     -             25%     -
+The Winter Squall 250478        DemonHunter-Vengeance          1     0       42     -                  9%     -             11%     -
+The Winter Squall 250478        Druid-Feral                    3     1      203   205                 26%   32%             22%   26%
+The Winter Squall 250478        Druid-Guardian                11     0       83     -                 11%     -             14%     -
+The Winter Squall 250478        Hunter-Survival                1     0      297     -                 46%     -             19%     -
+The Winter Squall 250478        Mage-Arcane                    3     0      141     -                 23%     -             17%     -
+The Winter Squall 250478        Monk-Brewmaster                4     1      141    65                 19%   10%             31%   20%
+The Winter Squall 250478        Paladin-Holy                   7     0       21     -                  3%     -             25%     -
+The Winter Squall 250478        Paladin-Protection             1     0       38     -                  6%     -              8%     -
+The Winter Squall 250478        Paladin-Retribution            2     0      221     -                 32%     -             19%     -
+The Winter Squall 250478        Priest-Holy                    1     0      5.4     -                  1%     -             14%     -
+The Winter Squall 250478        Priest-Shadow                  2     0      240     -                 35%     -             21%     -
+The Winter Squall 250478        Rogue-Assassination            1     0      111     -                 15%     -             13%     -
+The Winter Squall 250478        Rogue-Outlaw                   3     1      226   160                 28%   25%             22%   23%
+The Winter Squall 250478        Rogue-Subtlety                15     0      228     -                 31%     -             16%     -
+The Winter Squall 250478        Shaman-Elemental               5     0       96     -                 13%     -             13%     -
+The Winter Squall 250478        Shaman-Enhancement             1     0      421     -                 44%     -             27%     -
+The Winter Squall 250478        Shaman-Restoration            12     1       10    14                  1%    2%             12%   18%
+The Winter Squall 250478        Warlock-Demonology             2     0      109     -                 18%     -             19%     -
+The Winter Squall 250478        Warrior-Arms                  17     1      236   193                 31%   30%             27%   32%
+Keen-Eyed Striker 245752        Druid-Feral                    0     2        -    83                   -   17%               -  100%
+Keen-Eyed Striker 245752        Druid-Guardian                 1     0       34     -                 18%     -              8%     -
+Keen-Eyed Striker 245752        Mage-Arcane                    1     0       44     -                 23%     -              6%     -
+Keen-Eyed Striker 245752        Monk-Brewmaster                0     2        -   114                   -   24%               -  100%
+Keen-Eyed Striker 245752        Priest-Holy                    1     0      2.7     -                  1%     -              7%     -
+Keen-Eyed Striker 245752        Rogue-Outlaw                   0     2        -   126                   -   26%               -  100%
+Keen-Eyed Striker 245752        Rogue-Subtlety                 1     0       62     -                 33%     -              6%     -
+Keen-Eyed Striker 245752        Shaman-Restoration             0     2        -    34                   -    7%               -  100%
+Keen-Eyed Striker 245752        Warrior-Arms                   1     2       44   129                 24%   27%              7%  100%
+Grizzled Warbringer 245148      Hunter-Survival                1     0      0.0     -                  0%     -              0%     -
+Grizzled Warbringer 245148      Paladin-Protection             1     0      0.8     -                100%     -              0%     -
+Grizzled Warbringer 245148      Priest-Shadow                  1     0      0.0     -                  0%     -              0%     -
+Grizzled Warbringer 245148      Shaman-Restoration             1     0      0.0     -                  0%     -              0%     -
+Grizzled Warbringer 245148      Warlock-Demonology             1     0      0.0     -                  0%     -              0%     -
+note: seconds from the summoner's cast, which stands for a summon event where a log or key has none, to the event, of the creatures with both: Fractured Shivercore 244759 1.01 (1.00-1.01), 32 creatures, 1.01 the farthest; Starvation Effigy 245567 0.00 (0.00-0.00), 24 creatures, 0.00 the farthest; Magma Totem 248666 0.00 (0.00-0.00), 25 creatures, -68.00 the farthest; Volatile Totem 272074 0.00 (0.00-0.00), 15 creatures, 0.00 the farthest
+

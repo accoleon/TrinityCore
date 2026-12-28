@@ -66,9 +66,10 @@ namespace BotConsumables
     /// Use the first ready on-use effect of the bot's equipped trinkets (the rotation DSL's `use_trinket`): an
     /// instant on-use spell with no loss-of-control removal (the PvP medallion) and no cast time (a quest drum).
     /// A spell that takes an explicit enemy target is cast at \a victim, and is skipped while \a victim is out of its
-    /// range or sight. On Used, \a itemEntry and \a spellId name what was cast. Logs `Items.trinket.used` /
+    /// range or sight; one that takes an ally is cast at \a ally, or at the bot when \a ally is null or out of reach.
+    /// On Used, \a itemEntry and \a spellId name what was cast. Logs `Items.trinket.used` /
     /// `Items.trinket.failed` with the cast result.
-    UseResult UseTrinket(Player* bot, Unit* victim, uint32& itemEntry, uint32& spellId);
+    UseResult UseTrinket(Player* bot, Unit* victim, Unit* ally, uint32& itemEntry, uint32& spellId);
 
     /// An equipped trinket whose use shields every member of a party (Soulcoiler Ritual Vessel 1291894: five barriers, each takes half
     /// of a hit): its spell, when it is ready and its cooldown.

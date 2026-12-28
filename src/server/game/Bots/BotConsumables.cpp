@@ -400,7 +400,7 @@ std::optional<PartyShield> PartyShieldTrinket(Player const* bot)
     return std::nullopt;
 }
 
-UseResult UseTrinket(Player* bot, Unit* victim, uint32& itemEntry, uint32& spellId)
+UseResult UseTrinket(Player* bot, Unit* victim, Unit* ally, uint32& itemEntry, uint32& spellId)
 {
     // A hunter's Auto Shot is an auto-repeat cast the whole fight; it does not hold the trinket.
     if (!bot || bot->IsNonMeleeSpellCast(false, false, true))
@@ -433,7 +433,15 @@ UseResult UseTrinket(Player* bot, Unit* victim, uint32& itemEntry, uint32& spell
         Unit* target = nullptr;
         if (info->GetExplicitTargetMask() & TARGET_FLAG_UNIT_MASK)
         {
-            if (info->IsPositive())
+            // the health such a use costs its wearer makes the spell negative as a whole: its target's side decides
+            if (info->GetExplicitTargetMask() & TARGET_FLAG_UNIT_ALLY)
+            {
+                float const range = info->GetMaxRange(true, bot);
+                bool const reached = ally && ally->IsAlive() && bot->IsValidAssistTarget(ally)
+                    && (range <= 0.0f || bot->IsWithinCombatRange(ally, range)) && bot->IsWithinLOSInMap(ally);
+                target = reached ? ally : bot;
+            }
+            else if (info->IsPositive())
                 target = bot;
             else
             {

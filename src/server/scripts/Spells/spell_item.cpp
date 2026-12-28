@@ -5832,6 +5832,27 @@ class spell_item_latent_purifier_heal : public SpellScript
     }
 };
 
+// 1255200 - Unstable Felheart Crystal: the absorb on the ally is the equip aura's (1266821) effect 0 amount.
+class spell_item_unstable_felheart_crystal : public AuraScript
+{
+    static constexpr uint32 SPELL_CRYSTAL_EQUIP = 1266821;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_CRYSTAL_EQUIP, EFFECT_0 } });
+    }
+
+    void CalculateAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/)
+    {
+        amount = OnUseTrinkets::EquipAmount(GetCaster(), SPELL_CRYSTAL_EQUIP, EFFECT_0);
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_item_unstable_felheart_crystal::CalculateAmount, EFFECT_0, SPELL_AURA_SCHOOL_ABSORB);
+    }
+};
+
 // 1293316 - Empowering Venom and 1295123 - Debilitating Venom (Vile Vial of Volatile Venom): each carries four rating
 // effects (Critical Strike, Versatility, Haste, Mastery) and changes one random secondary stat, so only one random effect
 // keeps its amount. Empowering Venom's expiry casts Debilitating Venom with the equip aura's (1295179) effect 1 loss.
@@ -6593,6 +6614,7 @@ void AddSC_item_spell_scripts()
     RegisterSpellScript(spell_item_gebbos_bottomless_bag_totem);
     RegisterSpellScript(spell_item_tattered_amani_war_banner);
     RegisterSpellScript(spell_item_soulcoiler_ritual_vessel_equip);
+    RegisterSpellScript(spell_item_unstable_felheart_crystal);
     RegisterSpellScript(spell_item_soulcoiler_ritual_vessel);
     RegisterSpellAndAuraScriptPair(spell_item_soulcoil_barrier, spell_item_soulcoil_barrier_aura);
     RegisterSpellScript(spell_item_latent_purifier_heal);

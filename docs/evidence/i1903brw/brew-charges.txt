@@ -1,0 +1,64 @@
+== 26218741
+W2 flat1  mean 1.00 PB 0/0s w695 CI 0/0s w192 FB 1/26 BOB 0/0
+S4 all-swings 0.1 pow5 mean 0.81 PB 0/0 CI 0/0 BOB 0/0 | recip mean 0.87 PB 0/0 CI 0/0 BOB 0/0
+S4 all-swings 0.25 pow5 mean 0.63 PB 0/0 CI 0/0 BOB 0/0 | recip mean 0.75 PB 0/0 CI 0/0 BOB 0/0
+S4 all-swings 0.5 pow5 mean 0.45 PB 5/8 CI 3/15 BOB 0/0 | recip mean 0.62 PB 0/0 CI 0/0 BOB 0/0
+S4 all-swings 1 pow5 mean 0.27 PB 13/36 CI 6/62 BOB 1/1 | recip mean 0.48 PB 2/2 CI 2/5 BOB 0/0
+S4 all-swings 2 pow5 mean 0.14 PB 24/79 CI 6/117 BOB 1/16 | recip mean 0.38 PB 6/12 CI 5/23 BOB 0/0
+S4 all-swings 3 pow5 mean 0.13 PB 24/83 CI 6/128 BOB 1/17 | recip mean 0.37 PB 7/13 CI 5/30 BOB 0/0
+S4 all-swings 5 pow5 mean 0.12 PB 24/93 CI 6/141 BOB 1/19 | recip mean 0.36 PB 7/15 CI 5/37 BOB 0/0
+S4 avoided-only 0.1 pow5 mean 0.90 PB 0/0 CI 0/0 BOB 0/0 | recip mean 0.93 PB 0/0 CI 0/0 BOB 0/0
+S4 avoided-only 0.25 pow5 mean 0.79 PB 0/0 CI 0/0 BOB 0/0 | recip mean 0.86 PB 0/0 CI 0/0 BOB 0/0
+S4 avoided-only 0.5 pow5 mean 0.63 PB 0/0 CI 0/0 BOB 0/0 | recip mean 0.75 PB 0/0 CI 0/0 BOB 0/0
+S4 avoided-only 1 pow5 mean 0.43 PB 5/14 CI 3/14 BOB 0/0 | recip mean 0.61 PB 0/0 CI 0/0 BOB 0/0
+S4 avoided-only 2 pow5 mean 0.23 PB 15/58 CI 6/89 BOB 1/3 | recip mean 0.45 PB 2/4 CI 2/4 BOB 0/0
+S4 avoided-only 3 pow5 mean 0.19 PB 20/57 CI 6/95 BOB 1/11 | recip mean 0.42 PB 5/7 CI 3/19 BOB 0/0
+S4 avoided-only 5 pow5 mean 0.15 PB 24/85 CI 6/111 BOB 1/16 | recip mean 0.38 PB 6/12 CI 4/13 BOB 0/0
+== 26019547
+W2 flat1  mean 1.00 PB 1/0s w905 CI 0/0s w432 FB 2/100 BOB 0/0
+S4 all-swings 0.1 pow5 mean 0.81 PB 2/1 CI 1/2 BOB 0/0 | recip mean 0.87 PB 2/1 CI 1/0 BOB 0/0
+S4 all-swings 0.25 pow5 mean 0.66 PB 3/4 CI 1/4 BOB 0/0 | recip mean 0.77 PB 2/1 CI 1/2 BOB 0/0
+S4 all-swings 0.5 pow5 mean 0.46 PB 4/16 CI 5/30 BOB 3/30 | recip mean 0.63 PB 2/1 CI 1/5 BOB 0/0
+S4 all-swings 1 pow5 mean 0.27 PB 12/27 CI 7/121 BOB 4/103 | recip mean 0.48 PB 3/4 CI 2/17 BOB 1/3
+S4 all-swings 2 pow5 mean 0.14 PB 18/51 CI 8/104 BOB 7/153 | recip mean 0.38 PB 5/10 CI 5/52 BOB 3/16
+S4 all-swings 3 pow5 mean 0.13 PB 18/48 CI 9/116 BOB 7/155 | recip mean 0.37 PB 5/8 CI 6/44 BOB 3/16
+S4 all-swings 5 pow5 mean 0.12 PB 19/44 CI 9/126 BOB 7/159 | recip mean 0.36 PB 5/8 CI 6/49 BOB 3/16
+S4 avoided-only 0.1 pow5 mean 0.89 PB 2/1 CI 0/0 BOB 0/0 | recip mean 0.92 PB 2/1 CI 0/0 BOB 0/0
+S4 avoided-only 0.25 pow5 mean 0.79 PB 2/2 CI 1/2 BOB 0/0 | recip mean 0.86 PB 2/1 CI 1/1 BOB 0/0
+S4 avoided-only 0.5 pow5 mean 0.65 PB 3/3 CI 1/3 BOB 0/0 | recip mean 0.76 PB 2/1 CI 1/2 BOB 0/0
+S4 avoided-only 1 pow5 mean 0.43 PB 4/16 CI 5/45 BOB 3/37 | recip mean 0.61 PB 2/1 CI 1/3 BOB 0/0
+S4 avoided-only 2 pow5 mean 0.23 PB 13/25 CI 7/88 BOB 5/121 | recip mean 0.45 PB 3/5 CI 2/10 BOB 2/11
+S4 avoided-only 3 pow5 mean 0.19 PB 16/45 CI 7/105 BOB 7/138 | recip mean 0.42 PB 3/6 CI 5/39 BOB 2/13
+S4 avoided-only 5 pow5 mean 0.15 PB 18/46 CI 8/114 BOB 7/154 | recip mean 0.38 PB 5/11 CI 5/58 BOB 3/16
+== 24460440
+W2 flat1  mean 1.00 PB 0/0s w1368 CI 0/0s w184 FB 1/30 BOB 0/0
+S4 all-swings 0.1 pow5 mean 0.81 PB 0/0 CI 0/0 BOB 0/0 | recip mean 0.87 PB 0/0 CI 0/0 BOB 0/0
+S4 all-swings 0.25 pow5 mean 0.67 PB 0/0 CI 0/0 BOB 0/0 | recip mean 0.78 PB 0/0 CI 0/0 BOB 0/0
+S4 all-swings 0.5 pow5 mean 0.50 PB 0/0 CI 3/15 BOB 0/0 | recip mean 0.66 PB 0/0 CI 0/0 BOB 0/0
+S4 all-swings 1 pow5 mean 0.29 PB 5/12 CI 4/93 BOB 0/0 | recip mean 0.50 PB 0/0 CI 3/9 BOB 0/0
+S4 all-swings 2 pow5 mean 0.16 PB 8/21 CI 6/169 BOB 0/0 | recip mean 0.39 PB 1/3 CI 4/31 BOB 0/0
+S4 all-swings 3 pow5 mean 0.15 PB 8/24 CI 7/177 BOB 0/0 | recip mean 0.38 PB 1/1 CI 4/27 BOB 0/0
+S4 all-swings 5 pow5 mean 0.13 PB 9/18 CI 8/207 BOB 0/0 | recip mean 0.36 PB 2/3 CI 4/16 BOB 0/0
+S4 avoided-only 0.1 pow5 mean 0.86 PB 0/0 CI 0/0 BOB 0/0 | recip mean 0.91 PB 0/0 CI 0/0 BOB 0/0
+S4 avoided-only 0.25 pow5 mean 0.78 PB 0/0 CI 0/0 BOB 0/0 | recip mean 0.85 PB 0/0 CI 0/0 BOB 0/0
+S4 avoided-only 0.5 pow5 mean 0.65 PB 0/0 CI 0/0 BOB 0/0 | recip mean 0.76 PB 0/0 CI 0/0 BOB 0/0
+S4 avoided-only 1 pow5 mean 0.47 PB 0/0 CI 4/29 BOB 0/0 | recip mean 0.63 PB 0/0 CI 0/0 BOB 0/0
+S4 avoided-only 2 pow5 mean 0.27 PB 6/13 CI 5/70 BOB 0/0 | recip mean 0.48 PB 0/0 CI 3/17 BOB 0/0
+S4 avoided-only 3 pow5 mean 0.21 PB 7/16 CI 6/130 BOB 0/0 | recip mean 0.44 PB 1/1 CI 3/21 BOB 0/0
+S4 avoided-only 5 pow5 mean 0.16 PB 8/15 CI 6/161 BOB 0/0 | recip mean 0.40 PB 1/2 CI 4/26 BOB 0/0
+== 26582959
+W2 flat1  mean 1.00 PB 0/0s w978 CI 2/17s w470 FB 2/113 BOB 1/2
+S4 all-swings 0.1 pow5 mean 0.82 PB 0/0 CI 2/18 BOB 1/2 | recip mean 0.88 PB 0/0 CI 2/18 BOB 1/2
+S4 all-swings 0.25 pow5 mean 0.64 PB 0/0 CI 2/18 BOB 1/2 | recip mean 0.76 PB 0/0 CI 2/18 BOB 1/2
+S4 all-swings 0.5 pow5 mean 0.42 PB 4/6 CI 4/45 BOB 7/42 | recip mean 0.60 PB 0/0 CI 2/19 BOB 1/2
+S4 all-swings 1 pow5 mean 0.23 PB 17/66 CI 8/106 BOB 8/166 | recip mean 0.46 PB 1/1 CI 3/24 BOB 3/14
+S4 all-swings 2 pow5 mean 0.13 PB 26/92 CI 10/165 BOB 9/220 | recip mean 0.36 PB 7/18 CI 5/38 BOB 3/30
+S4 all-swings 3 pow5 mean 0.11 PB 26/87 CI 11/150 BOB 10/224 | recip mean 0.35 PB 7/19 CI 5/30 BOB 3/31
+S4 all-swings 5 pow5 mean 0.10 PB 26/80 CI 11/169 BOB 10/230 | recip mean 0.34 PB 8/23 CI 5/34 BOB 3/32
+S4 avoided-only 0.1 pow5 mean 0.90 PB 0/0 CI 2/18 BOB 1/2 | recip mean 0.93 PB 0/0 CI 2/18 BOB 1/2
+S4 avoided-only 0.25 pow5 mean 0.79 PB 0/0 CI 2/18 BOB 1/2 | recip mean 0.86 PB 0/0 CI 2/18 BOB 1/2
+S4 avoided-only 0.5 pow5 mean 0.60 PB 0/0 CI 2/18 BOB 1/2 | recip mean 0.73 PB 0/0 CI 2/18 BOB 1/2
+S4 avoided-only 1 pow5 mean 0.39 PB 9/19 CI 4/64 BOB 7/79 | recip mean 0.58 PB 0/0 CI 2/18 BOB 1/2
+S4 avoided-only 2 pow5 mean 0.20 PB 19/72 CI 8/110 BOB 9/187 | recip mean 0.43 PB 3/5 CI 3/25 BOB 3/19
+S4 avoided-only 3 pow5 mean 0.16 PB 24/85 CI 8/123 BOB 9/208 | recip mean 0.40 PB 5/12 CI 4/34 BOB 3/25
+S4 avoided-only 5 pow5 mean 0.12 PB 26/102 CI 11/144 BOB 10/221 | recip mean 0.36 PB 7/17 CI 5/46 BOB 3/31

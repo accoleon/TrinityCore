@@ -62,22 +62,23 @@ when in_combat and knows(132578) and victim and target_distance <= 8 and pull_ga
 # Purifying Brew 119582 clears half the Stagger pool, heals a fifth of what it clears (Gai Plin's Imperial Brew 383700) and can leave an Empty Barrel
 # (Bring Me Another 1265129). Its charges come back every few seconds with Keg Smash, Tiger Palm and avoided attacks, so a full bank is a charge lost: with both
 # charges it goes at any Heavy Stagger 124273 or Moderate Stagger 124274, and at Light Stagger 124275 when no heavy boss cast comes within 10 s. The last charge goes at
-# a pool of the maximum health from 85% health down, at 180 percent at any health, and at 35% health.
+# a pool of the maximum health from 85% health down or right after a spike (Elevated Stagger 1260619: High Tolerance 196737 then gives
+# 4 s of the recharge back), at 180 percent at any health, and at 35% health.
 # While the tank draws a chained gather (`pull_gather` 1) a Heavy pool is purified only when it endangers the tank, 170% of its health or a tank
 # at 35%: the brew tosses a keg (Special Delivery 196733) that slows by half what it hits, and those creatures come late to the stand.
 # Ahead of a heavy boss cast (`tank_hit_ms`) the last charge is left for the Stagger that cast makes.
 when in_combat and knows(119582) and pull_gather != 1 and charges(119582) >= 2 and (has_aura(124273) or has_aura(124274) or (has_aura(124275) and (tank_hit_ms(90) < 0 or tank_hit_ms(90) > 10000))) and ready(119582) -> cast 119582
-when in_combat and knows(119582) and pull_gather != 1 and has_aura(124273) and (self_aura_amount_hp_pct(124273, 1) >= 180 or (self_aura_amount_hp_pct(124273, 1) >= 100 and self_hp_pct <= 85) or self_hp_pct <= 35) and (tank_hit_ms(90) < 0 or tank_hit_ms(90) > 3000 or self_hp_pct <= 40) and ready(119582) -> cast 119582
+when in_combat and knows(119582) and pull_gather != 1 and has_aura(124273) and (self_aura_amount_hp_pct(124273, 1) >= 180 or (self_aura_amount_hp_pct(124273, 1) >= 100 and (self_hp_pct <= 85 or has_aura(1260619))) or self_hp_pct <= 35) and (tank_hit_ms(90) < 0 or tank_hit_ms(90) > 3000 or self_hp_pct <= 40) and ready(119582) -> cast 119582
 when in_combat and knows(119582) and pull_gather == 1 and has_aura(124273) and (self_aura_amount_hp_pct(124273, 1) >= 170 or self_hp_pct <= 35) and ready(119582) -> cast 119582
 # Celestial Infusion is cast from 80% health down, and at any health with three creatures or more on the tank: they spend the whole shield, and none is
-# worth more later. Black Ox Brew refills the brews from 60% health down once both Purifying Brew charges and
+# worth more later. Black Ox Brew refills the brews from 80% health down once both Purifying Brew charges and
 # Celestial Infusion are spent, so its reset gives the stand another of each when the tank needs them.
 # No Celestial Infusion is cast while its absorb 1241059 is up: a second cast replaces the shield and drops what the first
 # had left. Black Ox Brew waits for that shield to be spent too, so the charge it grants is cast at once.
 when in_combat and knows(1241059) and stand_ms > 0 and (self_hp_pct <= 80 or melee_attackers_within(8) >= 3) and victim and target_distance <= 8 and not has_aura(1241059) and not has_aura(450711) and attackers >= 1 and ready(1241059) -> cast 1241059
 # A pack outside a stand spends the shield as well: from 90% health down with three creatures or more on the tank.
 when in_combat and knows(1241059) and stand_ms <= 0 and pull_gather != 1 and melee_attackers_within(8) >= 3 and self_hp_pct <= 90 and not has_aura(1241059) and not has_aura(450711) and ready(1241059) -> cast 1241059
-when in_combat and knows(115399) and stand_ms > 0 and self_hp_pct <= 60 and charges(119582) == 0 and not ready(1241059) and not has_aura(1241059) and ready(115399) -> cast 115399
+when in_combat and knows(115399) and stand_ms > 0 and self_hp_pct <= 80 and charges(119582) == 0 and not ready(1241059) and not has_aura(1241059) and ready(115399) -> cast 115399
 # A boss cast that takes most of the bot's health before Stagger lands within 5 s: Celestial Infusion stands over it, and a
 # Purifying Brew charge is left for the Stagger it leaves. The rows below keep a charge of each for it.
 when in_combat and knows(1241059) and tank_hit_ms(90) >= 0 and tank_hit_ms(90) <= 5000 and not has_aura(1241059) and attackers >= 1 and ready(1241059) -> cast 1241059

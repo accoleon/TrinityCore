@@ -1,0 +1,161 @@
+log 26218741: second 0 is the start of the key's timer, fight second 6.7 (the fight's 1548.9 s less the clear time's 1557.2 s without 15 s for deaths)
+== Every ability's casts per minute per spec, reference against ours
+source: reference nMHxvArXQThRCywN#8: Casts/Friendlies (type cast, the same ability within 250 ms once), seconds 0-170
+source: ours i1903zar-set22: rotation, heal, cooldown, kick, item, lust, chain and walk casts (the same spell within 0.35 s once); 4 parties, 0-170
+source: cpm = casts per minute of the window; never cast = the reference casts it and ours never does; abilities of the same name merge; hits = its damage events a minute; triggered = the log's casts hold those a talent triggers, the hits compare
+headline: abilities the reference casts and ours never does 11
+
+-- Monk-Brewmaster: casts per minute (reference 2.8 min; ours 11.3 party-min)
+spell    ability                      ref cpm  ours cpm  ratio  ref hits  ours hits  flag
+121253   Keg Smash                       10.9      8.47   0.77     100.9       75.6
+115181   Breath of Fire                  9.88      7.24   0.73     315.2      246.4
+205523   Blackout Kick                   8.47      8.12   0.96      24.7       20.6
+100780   Tiger Palm                      8.12      7.59   0.93      8.12       7.59
+119582   Purifying Brew                  9.53      5.56   0.58      0.00       0.00
+109132   Roll                            2.12      2.74   1.29      0.00       0.00
+1241059  Celestial Infusion              2.47      1.59   0.64      0.00       0.00
+115546   Provoke                         1.41      2.12   1.50      0.00       0.00
+116705   Spear Hand Strike               1.06      0.97   0.92      0.00       0.00
+123986   Chi Burst                       0.35      1.06   3.00      3.88       11.1
+322101   Expel Harm                      0.71      0.53   0.75      0.71       0.53
+1297761  Voracious Heart of Ula'tek      0.71      0.53   0.75      0.00       0.00
+132578   Invoke Niuzao, the Black Ox     0.71      0.35   0.50      0.00       0.00
+115078   Paralysis                       0.71      0.35   0.50      0.00       0.00
+116844   Ring of Peace                   0.35      0.53   1.50      0.00       0.00
+115399   Black Ox Brew                   0.35      0.35   1.00      0.00       0.00
+115203   Fortifying Brew                 0.35      0.35   1.00      0.00       0.00
+1236616  Light's Potential               0.35      0.35   1.00      0.00       0.00
+322109   Touch of Death                  0.35      0.35   1.00      0.35       0.35
+116841   Tiger's Lust                    0.00      0.62      -      0.00       0.00  ours-only
+119381   Leg Sweep                       0.35      0.00   0.00      0.35       0.00  never cast
+1231411  Recuperate                      0.00      0.35      -      0.00       0.00  ours-only
+322729   Spinning Crane Kick             0.35      0.00   0.00      5.29       0.00  never cast
+
+-- Shaman-Restoration: casts per minute (reference 2.8 min; ours 11.3 party-min)
+spell    ability                               ref cpm  ours cpm  ratio  ref hits  ours hits  flag
+61295    Riptide                                  8.47      9.00   1.06      0.00       0.00
+77472    Healing Wave                             11.6      5.65   0.48      0.00       0.00
+1064     Chain Heal                               7.41      5.29   0.71      0.00       0.00
+5394     Healing Stream Totem                     3.18      3.00   0.94      0.00       0.00
+108287   Totemic Projection                       3.53      0.79   0.23      0.00       0.00
+73685    Unleash Life                             2.12      2.12   1.00      0.00       0.00
+444995   Surging Totem                            2.12      1.24   0.58      0.00       0.00
+1267068  Stormstream Totem                        1.76      1.50   0.85      0.00       0.00
+2645     Ghost Wolf                               0.35      1.50   4.25      0.00       0.00
+378081   Nature's Swiftness                       1.06      0.62   0.58      0.00       0.00
+470411   Flame Shock                              1.06      0.53   0.50      13.1       4.68
+8004     Healing Surge                            0.00      1.50      -      0.00       0.00  ours-only
+58875    Spirit Walk                              0.35      0.97   2.75      0.00       0.00
+188443   Chain Lightning                          0.71      0.44   0.62      2.12       1.32
+108271   Astral Shift                             0.35      0.71   2.00      0.00       0.00
+57994    Wind Shear                               0.35      0.62   1.75      0.00       0.00
+77130    Purify Spirit                            0.35      0.44   1.25      0.00       0.00
+462854   Skyfury                                  0.35      0.44   1.25      0.00       0.00
+2825     Bloodlust                                0.35      0.35   1.00      0.00       0.00
+108280   Healing Tide Totem                       0.35      0.35   1.00      0.00       0.00
+1291894  Soulcoiler Ritual Vessel                 0.00      0.71      -      0.00       0.00  ours-only
+98008    Spirit Link Totem                        0.35      0.35   1.00      0.00       0.00
+1254339  Unstable Felheart Crystal                0.71      0.00   0.00      0.00       0.00  never cast
+51505    Lava Burst                               0.00      0.53      -      0.00       0.53  ours-only
+1295247  Concentrated Silvermoon Health Potio     0.35      0.18   0.50      0.00       0.00
+192058   Capacitor Totem                          0.00      0.44      -      0.00       0.00  ours-only
+1239001  Gather Berries                           0.35      0.00   0.00      0.00       0.00  never cast
+188196   Lightning Bolt                           0.00      0.26      -      0.00       0.18  ours-only
+1291791  spell 1291791                            0.00      0.18      -      0.00       0.00  ours-only
+79206    Spiritwalker's Grace                     0.00      0.18      -      0.00       0.00  ours-only
+
+-- Druid-Feral: casts per minute (reference 2.8 min; ours 11.3 party-min)
+spell    ability                          ref cpm  ours cpm  ratio  ref hits  ours hits  flag
+106785   Swipe                               13.8      7.32   0.53     136.9       72.0
+22568    Ferocious Bite                      9.53      6.00   0.63      9.53       6.00
+441591   Ravage                              7.06      3.62   0.51      72.4       44.1
+1822     Rake                                4.94      5.03   1.02      74.1       76.7
+285381   Primal Wrath                        7.06      2.56   0.36      75.2       33.5
+106839   Skull Bash                          1.76      1.24   0.70      0.00       0.00
+5217     Tiger's Fury                        1.41      1.06   0.75      0.00       0.00
+8936     Regrowth                            1.76      0.44   0.25      0.00       0.00
+5221     Shred                               0.00      2.03      -      0.00       2.03  ours-only
+1243807  Frantic Frenzy                      1.06      0.71   0.67     149.6       90.4
+22812    Barkskin                            0.71      0.79   1.12      0.00       0.00
+102547   Prowl                               1.06      0.35   0.33      0.00       0.00
+49376    Wild Charge                         0.00      1.41      -      0.00       0.00  ours-only
+768      Cat Form                            0.00      1.32      -      0.00       0.00  ours-only
+22842    Frenzied Regeneration               0.00      1.32      -      0.00       0.00  ours-only
+102543   Incarnation: Avatar of Ashamane     0.71      0.35   0.50      0.00       0.00
+1297761  Voracious Heart of Ula'tek          0.71      0.35   0.50      0.00       0.00
+1850     Dash                                0.35      0.53   1.50      0.00       0.00
+2782     Remove Corruption                   0.71      0.09   0.12      0.00       0.00
+2908     Soothe                              0.35      0.44   1.25      0.00       0.00
+1295132  Liquid Luster                       0.35      0.35   1.00      0.00       0.00
+77764    Stampeding Roar                     0.35      0.35   1.00      0.00       0.00
+61336    Survival Instincts                  0.35      0.35   1.00      0.00       0.00
+1079     Rip                                 0.00      0.62      -     459.2      282.8  ours-only
+5487     Bear Form                           0.00      0.53      -      0.00       0.00  ours-only
+1261867  Heart of the Wild                   0.00      0.53      -      0.00       0.00  ours-only
+1126     Mark of the Wild                    0.00      0.44      -      0.00       0.00  ours-only
+58984    Shadowmeld                          0.00      0.44      -      0.00       0.00  ours-only
+1271538  Burn Incense                        0.35      0.00   0.00      0.00       0.00  never cast
+20484    Rebirth                             0.35      0.00   0.00      0.00       0.00  never cast
+1234969  Ethereal Augmentation               0.00      0.18      -      0.00       0.00  ours-only
+1261872  spell 1261872                       0.00      0.09      -      0.00       0.00  ours-only
+
+-- Rogue-Outlaw: casts per minute (reference 2.8 min; ours 11.3 party-min)
+spell    ability              ref cpm  ours cpm  ratio  ref hits  ours hits  flag
+2098     Dispatch                9.18      7.85   0.86      9.18       7.85
+193315   Sinister Strike         10.2      5.65   0.55      14.8       10.7  triggered
+315341   Between the Eyes        10.6      5.12   0.48      10.6       5.12
+185763   Pistol Shot             10.2      3.97   0.39      14.5       11.7  triggered
+13877    Blade Flurry            6.35      4.06   0.64    1753.4      933.7
+271877   Blade Rush              4.59      3.26   0.71      48.0       32.5
+1966     Feint                   3.53      2.56   0.72      0.00       0.00
+441776   Coup de Grace           2.12      1.50   0.71      0.00       0.00
+1214909  Roll the Bones          1.41      2.03   1.44      0.00       0.00
+13750    Adrenaline Rush         2.12      1.06   0.50      0.00       0.00
+1766     Kick                    2.47      0.53   0.21      0.00       0.00
+51690    Killing Spree           1.76      1.15   0.65      28.2       17.8
+195457   Grappling Hook          0.71      1.94   2.75      0.00       0.00
+2983     Sprint                  1.06      0.71   0.67      0.00       0.00
+1224098  Tricks of the Trade     0.00      1.68      -      0.00       0.00  ours-only
+381989   Keep It Rolling         1.06      0.53   0.50      0.00       0.00
+31224    Cloak of Shadows        0.35      0.35   1.00      0.00       0.00
+5277     Evasion                 0.35      0.35   1.00      0.00       0.00
+1236616  Light's Potential       0.35      0.35   1.00      0.00       0.00
+1277933  Preparation             0.35      0.35   1.00      0.00       0.00
+2094     Blind                   0.35      0.09   0.25      0.00       0.00
+185311   Crimson Vial            0.00      0.44      -      0.00       0.00  ours-only
+1725     Distract                0.35      0.00   0.00      0.00       0.00  never cast
+6770     Sap                     0.35      0.00   0.00      0.00       0.00  never cast
+5938     Shiv                    0.00      0.35      -      0.00       0.35  ours-only
+1784     Stealth                 0.35      0.00   0.00      0.00       0.00  never cast
+20594    Stoneform               0.00      0.18      -      0.00       0.00  ours-only
+1264426  Void-Touched            0.00      0.09      -      0.00       0.00  ours-only
+
+-- Warrior-Arms: casts per minute (reference 2.8 min; ours 11.3 party-min)
+spell    ability                 ref cpm  ours cpm  ratio  ref hits  ours hits  flag
+845      Cleave                     12.0      8.56   0.71     124.2       82.8
+281000   Execute                    9.53      5.91   0.62      16.6       10.2
+12294    Mortal Strike              12.4      1.50   0.12      14.8       8.21  triggered
+7384     Overpower                  8.12      5.47   0.67      13.4       9.53
+126664   Charge                     1.76      2.03   1.15      2.12       1.94
+446035   Bladestorm                 1.76      1.50   0.85     196.6      165.2
+260708   Sweeping Strikes           1.76      1.50   0.85      0.00       0.00
+6552     Pummel                     2.12      0.97   0.46      0.00       0.00
+167105   Colossus Smash             1.41      0.97   0.69      17.6       12.4
+23920    Spell Reflection           0.71      1.32   1.88      0.00       0.71
+52174    Heroic Leap                0.35      1.24   3.50      6.00       3.62
+1464     Slam                       1.06      0.35   0.33      12.0       9.88
+118038   Die by the Sword           0.71      0.53   0.75      0.00       0.00
+107574   Avatar                     0.71      0.44   0.62      0.00       0.00
+1269383  Heroic Strike              0.35      0.44   1.25      10.2       4.50
+386164   Battle Stance              0.71      0.00   0.00      0.00       0.00  never cast
+386208   Defensive Stance           0.71      0.00   0.00      0.00       0.00  never cast
+1236994  Potion of Recklessness     0.35      0.35   1.00      0.00       0.00
+6673     Battle Shout               0.35      0.26   0.75      0.00       0.00
+1234969  Ethereal Augmentation      0.35      0.18   0.50      0.00       0.00
+107570   Storm Bolt                 0.35      0.18   0.50      0.35       0.18
+46968    Shockwave                  0.00      0.44      -      0.00       5.74  ours-only
+97462    Rallying Cry               0.00      0.35      -      0.00       0.00  ours-only
+58984    Shadowmeld                 0.00      0.35      -      0.00       0.00  ours-only
+202168   Impending Victory          0.00      0.26      -      0.00       0.44  ours-only
+1231411  Recuperate                 0.00      0.26      -      0.00       0.00  ours-only
+

@@ -833,7 +833,8 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             if (!idleState.BurstStep && BotBurstOrders::Holds(bot, BotBurstPlan::Action::Trinket, 0).value_or(false))
                 continue;
             uint32 itemEntry = 0, itemSpell = 0;
-            if (BotConsumables::UseTrinket(bot, ctx.UnitFor(BotRotationDsl::TargetKind::Victim), itemEntry, itemSpell)
+            if (BotConsumables::UseTrinket(bot, ctx.UnitFor(BotRotationDsl::TargetKind::Victim),
+                ctx.UnitFor(BotRotationDsl::TargetKind::LowestAlly), itemEntry, itemSpell)
                 != BotConsumables::UseResult::Used)
                 continue;
             BotBurstOrders::NotePress(bot, BotBurstPlan::Action::Trinket, itemSpell, !idleState.BurstStep);

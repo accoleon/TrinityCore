@@ -77,11 +77,11 @@ namespace StaggerRules
     /// Elevated Stagger 1260619 ("A significant amount of damage is being Staggered", 5 s). The client data names no amount. A
     /// staggered hit applies it when it leaves the pool at ElevatedRatio or more of the pool's average over the last
     /// ElevatedWindowMs: the rule closest to a logged Brewmaster, whose pool at the applications is no fixed share of maximum
-    /// health; the share of Purifying Brews cast with it up is the logged one.
+    /// health. Purifying Brew ends it; with that, the share of brews cast with it up is the logged one.
     struct PoolHistory
     {
         static constexpr std::uint32_t ElevatedWindowMs = 5000;
-        static constexpr double ElevatedRatio = 1.3;
+        static constexpr double ElevatedRatio = 1.4;
 
         /// The pool at each tick of the drain; times are a millisecond clock that may wrap.
         std::deque<std::pair<std::uint32_t, double>> Ticks;

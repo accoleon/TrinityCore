@@ -301,6 +301,10 @@ when knows(8004) and self_level >= 4 and ready(8004) and target_hp_pct <= 80 and
 # Deluge heal by the Riptides that run. Not while the tank draws a chained gather, and not on mana the heals need.
 when knows(61295) and ready(61295) and in_combat and group_members >= 2 and group_members < 10 and pull_gather != 1 and self_mana_pct >= 40 and mana_budget_pct >= 100 and not has_aura(378081) and group_tank and any(party_members, alive and role == tank and distance <= 40 and not has_my_aura(61295)) -> cast 61295 group_tank
 when knows(61295) and ready(61295) and in_combat and group_members >= 2 and group_members < 10 and pull_gather != 1 and self_mana_pct >= 40 and mana_budget_pct >= 100 and not has_aura(378081) and any(party_members, alive and distance <= 40 and not has_my_aura(61295)) -> cast 61295 lowest_hp(party_members, alive and distance <= 40 and not has_my_aura(61295))
+# Healing Wave (77472, cast through 8004) fills every global cooldown the rows above leave while a member is hurt: it costs little mana, and
+# each one can call an Ancestral Awakening 382311 heal on the member hurt most (the guide's priority ends in Chain Heal or Healing Wave,
+# never in waiting). The rows above answer the tank only from 70 percent health down.
+when knows(8004) and self_level >= 4 and ready(8004) and in_combat and group_members >= 2 and group_members < 10 and pull_gather != 1 and not is_moving and self_mana_pct >= 40 and mana_budget_pct >= 100 and any(party_members, alive and distance <= 40 and hp_pct <= 90) -> cast 8004 lowest_hp(party_members, alive and distance <= 40 and hp_pct <= 90)
 # Purge 370 takes a beneficial Magic effect off the enemy the party fights, on a global cooldown no heal needs.
 when knows(370) and ready(370) and in_combat and victim and target_dispellable(1) and group_members < 10 and self_mana_pct >= 30 and target_distance <= 30 and count(party_members, hp_pct <= 70) == 0 and party_hit_ms(25) < 0 -> cast 370 victim
 # No damage spell while a hit on the whole party is on its way or ticks (`party_hit_ms(25)`), in a party.

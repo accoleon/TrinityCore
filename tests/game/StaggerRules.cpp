@@ -82,8 +82,8 @@ TEST_CASE("Elevated Stagger: the pool against its average of the last five secon
 
     for (std::uint32_t t = 0; t <= 5000; t += 500)
         pool.NoteTick(1000 + t, 100.0);
-    REQUIRE_FALSE(pool.IsElevated(6000, 129.0));
-    REQUIRE(pool.IsElevated(6000, 130.0));
+    REQUIRE_FALSE(pool.IsElevated(6000, 139.0));
+    REQUIRE(pool.IsElevated(6000, 140.0));
 
     // ticks older than the window do not count
     REQUIRE_FALSE(pool.IsElevated(20000, 1000.0));
@@ -94,7 +94,7 @@ TEST_CASE("Elevated Stagger: the pool against its average of the last five secon
     // the clock wraps
     StaggerRules::PoolHistory wrap;
     wrap.NoteTick(0xFFFFFF00u, 100.0);
-    REQUIRE(wrap.IsElevated(0x00000100u, 130.0));
+    REQUIRE(wrap.IsElevated(0x00000100u, 140.0));
 }
 
 TEST_CASE("A Shuffle grant adds to what is left, up to 15 seconds", "[Stagger]")

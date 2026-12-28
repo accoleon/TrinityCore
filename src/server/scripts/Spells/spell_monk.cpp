@@ -28,6 +28,7 @@
 #include "Containers.h"
 #include "DB2Stores.h"
 #include "Group.h"
+#include "GameTime.h"
 #include "GridNotifiersImpl.h"
 #include "Item.h"
 #include "Log.h"
@@ -41,6 +42,7 @@
 #include "SpellDamageRules.h"
 #include "BrewmasterHealRules.h"
 #include "FlurryStrikeRules.h"
+#include <unordered_map>
 #include <unordered_set>
 #include "SpellInfo.h"
 #include "SpellMgr.h"
@@ -1868,6 +1870,12 @@ class spell_monk_purifying_brew : public SpellScript
             caster->GetName(), before, history->GetChargeRecoveryRemaining(GetSpellInfo()->ChargeCategoryId));
     }
 
+    // Purifying Brew ends Elevated Stagger 1260619 once High Tolerance has read it; the next spike of the pool applies it again
+    void EndElevatedStagger() const
+    {
+        GetCaster()->RemoveAurasDueToSpell(SPELL_MONK_ELEVATED_STAGGER);
+    }
+
     // Ox Stance 455068: a charge for each Purifying Brew
     void HandleOxStance() const
     {
@@ -1879,6 +1887,7 @@ class spell_monk_purifying_brew : public SpellScript
     {
         OnEffectHitTarget += SpellEffectFn(spell_monk_purifying_brew::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
         AfterCast += SpellCastFn(spell_monk_purifying_brew::HandleHighTolerance);
+        AfterCast += SpellCastFn(spell_monk_purifying_brew::EndElevatedStagger);
         AfterCast += SpellCastFn(spell_monk_purifying_brew::HandleClarityOfPurpose);
         AfterCast += SpellCastFn(spell_monk_purifying_brew::HandleMantraOfPurity);
         AfterCast += SpellCastFn(spell_monk_purifying_brew::HandleOxStance);
@@ -3323,8 +3332,9 @@ class spell_monk_special_delivery_toss : public SpellScript
 };
 
 // 386937 - Anvil and Stave (spell_proc: a dodge or a miss taken)
-// Each proc reduces the Brews' cooldowns by EFFECT_0 tenths of a second, cut by EFFECT_1 percent for each attacker beyond the first
-// (EFFECT_2 at most). Purifying Brew's recharge follows haste, which gives the logged rate without more from the dodges.
+// Each proc reduces the Brews' cooldowns by EFFECT_0 tenths of a second, cut by EFFECT_1 percent for each additional recent attacker
+// (EFFECT_2 at most). The client data does not say how long an attacker stays recent. Counting those whose attack was avoided in the last
+// RecentAttacker gives a Brewmaster the brews logged ones cast; a longer time does not.
 class spell_monk_anvil_and_stave : public AuraScript
 {
     bool Validate(SpellInfo const* spellInfo) override
@@ -3332,19 +3342,29 @@ class spell_monk_anvil_and_stave : public AuraScript
         return ValidateSpellEffect({ { spellInfo->Id, EFFECT_2 } });
     }
 
-    void HandleProc(AuraEffect* aurEff, ProcEventInfo& /*eventInfo*/)
+    void HandleProc(AuraEffect* aurEff, ProcEventInfo& eventInfo)
     {
         Unit* monk = GetTarget();
+        TimePoint const now = GameTime::Now();
+        std::erase_if(_avoided, [now](auto const& entry) { return now - entry.second > RecentAttacker; });
+        if (Unit const* attacker = eventInfo.GetActor())
+            _avoided[attacker->GetGUID()] = now;
+
         AuraEffect const* cut = GetEffect(EFFECT_1);
         AuraEffect const* maxCuts = GetEffect(EFFECT_2);
         ReduceBrewCooldowns(monk, SpellDamageRules::AvoidedAttackBrewSeconds(float(aurEff->GetAmount()) / 10.0f, cut ? float(cut->GetAmount()) : 0.0f,
-            uint32(monk->getAttackers().size()), maxCuts ? uint32(maxCuts->GetAmount()) : 0), GetId());
+            uint32(_avoided.size()), maxCuts ? uint32(maxCuts->GetAmount()) : 0), GetId());
     }
 
     void Register() override
     {
         OnEffectProc += AuraEffectProcFn(spell_monk_anvil_and_stave::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
     }
+
+    static constexpr Milliseconds RecentAttacker = 500ms;
+
+    // when each recent attacker's last avoided attack was
+    std::unordered_map<ObjectGuid, TimePoint> _avoided;
 };
 
 // 455179 - Elixir of Determination: the absorb is Elixir of Determination 455139 EFFECT_1 percent of the damage the last Purifying

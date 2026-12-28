@@ -1,0 +1,578 @@
+log 26218741: second 0 is the start of the key's timer, fight second 6.7 (the fight's 1548.9 s less the clear time's 1557.2 s without 15 s for deaths)
+== The tank's gather: casts per category, walk speed, first damage to the stand
+source: reference nMHxvArXQThRCywN#8 Monk-Brewmaster: Casts/Friendlies 0-170 s; positions from every cached page with resources; seconds 0-170
+source: ours i1903zar-set22: the tank's rotation, cooldown, walk (move_ability ok), kick, item and chain (draw, tag_cast, ring) casts, the same spell within 0.35 s once; event x/y; window's start to its end; 4 parties
+source: categories: the tool's spec table (present), DB2 spell effects for the rest; speed = distance per second between position samples, seconds under 40 yd/s
+source: phases: the route's `phase` lines in the dungeon guide. A phase begins at the first blow on a creature it marks and ends at the last death of one; a gather's stand begins at the first second from its begin at which the tank is within 10 yd of the marked stand point; a way runs from the end before it to the next begin
+source: by gather: the clock of the gather's first blow; the logs' value is the median over them (a share: logs that have it), ours over the keys that hold the gather; damage in thousands; p against the logs' values
+headline: walk speed ref yd/s 2.29; walk speed ours yd/s 2.01; mitigation/control ref /s 0.28; mitigation/control ours /s 0.18; Celestial Infusion as the pack lands 7/19; Fortifying Brew as the pack lands 2/19; Zen Meditation as the pack lands 0/19; any of them as the pack lands 8/19
+
+-- Casts per second of the window by category (reference 170 s; ours 680 party-s over 4 parties)
+category            reference /s  ours /s  ratio
+tag/damage                  0.66     0.58   0.88
+mobility                    0.04     0.06   1.58
+mitigation/control          0.28     0.18   0.64
+other                       0.02     0.02   1.17
+
+-- Walk
+term                                    reference  ours (median)  ratio
+tank speed median yd/s                       2.29           2.01   0.88
+window length s                             170.0          170.0   1.00
+first damage to end of the window s             -          154.4      -
+tank health % at the end of the window          -           95.1      -
+
+-- Casts per second by spell
+spell                        category            reference /s  ours /s  ours per party
+Keg Smash                    tag/damage                  0.18     0.14            24.0
+Breath of Fire               tag/damage                  0.16     0.12            20.5
+Blackout Kick                tag/damage                  0.14     0.14            23.0
+Tiger Palm                   tag/damage                  0.14     0.13            21.5
+Purifying Brew               mitigation/control          0.16     0.09            15.8
+Roll                         mobility                    0.04     0.05            7.75
+Celestial Infusion           mitigation/control          0.04     0.03            4.50
+Provoke                      tag/damage                  0.02     0.04            6.00
+Spear Hand Strike            mitigation/control          0.02     0.02            2.75
+Chi Burst                    tag/damage                  0.01     0.02            3.00
+Voracious Heart of Ula'tek   other                       0.01     0.01            1.50
+Expel Harm                   mitigation/control          0.01     0.01            1.50
+Paralysis                    mitigation/control          0.01     0.01            1.00
+Invoke Niuzao, the Black Ox  mitigation/control          0.01     0.01            1.00
+Ring of Peace                mitigation/control          0.01     0.01            1.50
+Fortifying Brew              mitigation/control          0.01     0.01            1.00
+Black Ox Brew                mitigation/control          0.01     0.01            1.00
+Light's Potential            other                       0.01     0.01            1.00
+Touch of Death               tag/damage                  0.01     0.01            1.00
+Tiger's Lust                 mobility                    0.00     0.01            1.75
+Leg Sweep                    mitigation/control          0.01     0.00            0.00
+Recuperate                   other                       0.00     0.01            1.00
+Spinning Crane Kick          tag/damage                  0.01     0.00            0.00
+
+-- Reference cast timeline (s of the log's clock)
+t      spell                        category
+16.2   Keg Smash                    tag/damage
+17.2   Breath of Fire               tag/damage
+18.1   Roll                         mobility
+20.0   Keg Smash                    tag/damage
+20.6   Roll                         mobility
+21.2   Celestial Infusion           mitigation/control
+22.5   Keg Smash                    tag/damage
+24.5   Provoke                      tag/damage
+24.8   Invoke Niuzao, the Black Ox  mitigation/control
+26.7   Keg Smash                    tag/damage
+27.0   Purifying Brew               mitigation/control
+27.4   Voracious Heart of Ula'tek   other
+27.6   Light's Potential            other
+27.9   Breath of Fire               tag/damage
+28.9   Blackout Kick                tag/damage
+29.9   Tiger Palm                   tag/damage
+30.1   Purifying Brew               mitigation/control
+32.4   Keg Smash                    tag/damage
+33.4   Breath of Fire               tag/damage
+34.4   Blackout Kick                tag/damage
+35.4   Tiger Palm                   tag/damage
+35.4   Purifying Brew               mitigation/control
+36.4   Celestial Infusion           mitigation/control
+37.2   Touch of Death               tag/damage
+38.2   Keg Smash                    tag/damage
+39.2   Breath of Fire               tag/damage
+40.2   Blackout Kick                tag/damage
+41.3   Purifying Brew               mitigation/control
+41.7   Keg Smash                    tag/damage
+42.7   Breath of Fire               tag/damage
+44.2   Tiger Palm                   tag/damage
+45.2   Tiger Palm                   tag/damage
+45.4   Purifying Brew               mitigation/control
+46.2   Keg Smash                    tag/damage
+47.2   Breath of Fire               tag/damage
+48.1   Purifying Brew               mitigation/control
+48.2   Blackout Kick                tag/damage
+49.2   Tiger Palm                   tag/damage
+49.6   Purifying Brew               mitigation/control
+50.2   Keg Smash                    tag/damage
+51.2   Breath of Fire               tag/damage
+52.5   Paralysis                    mitigation/control
+53.2   Purifying Brew               mitigation/control
+53.5   Celestial Infusion           mitigation/control
+54.3   Keg Smash                    tag/damage
+55.3   Breath of Fire               tag/damage
+56.3   Blackout Kick                tag/damage
+57.3   Tiger Palm                   tag/damage
+57.5   Purifying Brew               mitigation/control
+58.3   Keg Smash                    tag/damage
+59.3   Breath of Fire               tag/damage
+60.3   Blackout Kick                tag/damage
+61.3   Tiger Palm                   tag/damage
+61.6   Purifying Brew               mitigation/control
+62.3   Keg Smash                    tag/damage
+63.3   Breath of Fire               tag/damage
+63.7   Fortifying Brew              mitigation/control
+64.3   Blackout Kick                tag/damage
+65.8   Purifying Brew               mitigation/control
+66.1   Keg Smash                    tag/damage
+67.1   Breath of Fire               tag/damage
+68.3   Blackout Kick                tag/damage
+69.3   Tiger Palm                   tag/damage
+69.4   Purifying Brew               mitigation/control
+70.3   Keg Smash                    tag/damage
+71.3   Breath of Fire               tag/damage
+72.3   Blackout Kick                tag/damage
+73.3   Tiger Palm                   tag/damage
+74.3   Keg Smash                    tag/damage
+74.6   Purifying Brew               mitigation/control
+75.3   Breath of Fire               tag/damage
+76.3   Blackout Kick                tag/damage
+77.3   Tiger Palm                   tag/damage
+79.5   Chi Burst                    tag/damage
+80.1   Keg Smash                    tag/damage
+81.1   Breath of Fire               tag/damage
+82.3   Purifying Brew               mitigation/control
+83.9   Celestial Infusion           mitigation/control
+84.9   Keg Smash                    tag/damage
+85.9   Breath of Fire               tag/damage
+86.9   Blackout Kick                tag/damage
+87.0   Purifying Brew               mitigation/control
+88.0   Tiger Palm                   tag/damage
+88.1   Roll                         mobility
+88.9   Keg Smash                    tag/damage
+89.9   Breath of Fire               tag/damage
+90.9   Blackout Kick                tag/damage
+91.9   Tiger Palm                   tag/damage
+93.0   Roll                         mobility
+95.8   Keg Smash                    tag/damage
+96.8   Breath of Fire               tag/damage
+97.8   Blackout Kick                tag/damage
+98.8   Tiger Palm                   tag/damage
+99.1   Purifying Brew               mitigation/control
+102.3  Blackout Kick                tag/damage
+103.3  Tiger Palm                   tag/damage
+103.5  Purifying Brew               mitigation/control
+104.3  Tiger Palm                   tag/damage
+105.4  Provoke                      tag/damage
+109.0  Expel Harm                   mitigation/control
+109.3  Roll                         mobility
+110.9  Keg Smash                    tag/damage
+111.4  Spear Hand Strike            mitigation/control
+111.9  Breath of Fire               tag/damage
+112.9  Blackout Kick                tag/damage
+113.8  Purifying Brew               mitigation/control
+116.0  Keg Smash                    tag/damage
+117.0  Breath of Fire               tag/damage
+118.0  Blackout Kick                tag/damage
+119.0  Tiger Palm                   tag/damage
+119.7  Purifying Brew               mitigation/control
+120.0  Voracious Heart of Ula'tek   other
+120.3  Celestial Infusion           mitigation/control
+121.3  Keg Smash                    tag/damage
+122.3  Breath of Fire               tag/damage
+123.3  Blackout Kick                tag/damage
+124.3  Tiger Palm                   tag/damage
+124.4  Purifying Brew               mitigation/control
+125.5  Paralysis                    mitigation/control
+126.6  Keg Smash                    tag/damage
+127.5  Breath of Fire               tag/damage
+128.6  Leg Sweep                    mitigation/control
+130.3  Ring of Peace                mitigation/control
+131.6  Keg Smash                    tag/damage
+132.9  Spinning Crane Kick          tag/damage
+134.7  Provoke                      tag/damage
+135.4  Blackout Kick                tag/damage
+136.2  Purifying Brew               mitigation/control
+136.6  Tiger Palm                   tag/damage
+137.6  Keg Smash                    tag/damage
+138.6  Breath of Fire               tag/damage
+139.6  Blackout Kick                tag/damage
+140.6  Tiger Palm                   tag/damage
+141.1  Purifying Brew               mitigation/control
+142.2  Expel Harm                   mitigation/control
+142.4  Roll                         mobility
+143.2  Provoke                      tag/damage
+144.6  Blackout Kick                tag/damage
+145.7  Invoke Niuzao, the Black Ox  mitigation/control
+145.9  Black Ox Brew                mitigation/control
+146.1  Purifying Brew               mitigation/control
+146.9  Keg Smash                    tag/damage
+147.1  Spear Hand Strike            mitigation/control
+147.9  Breath of Fire               tag/damage
+148.9  Blackout Kick                tag/damage
+149.7  Purifying Brew               mitigation/control
+150.2  Celestial Infusion           mitigation/control
+151.2  Keg Smash                    tag/damage
+152.2  Breath of Fire               tag/damage
+153.2  Blackout Kick                tag/damage
+154.2  Tiger Palm                   tag/damage
+154.7  Purifying Brew               mitigation/control
+155.2  Keg Smash                    tag/damage
+156.2  Breath of Fire               tag/damage
+157.2  Blackout Kick                tag/damage
+158.2  Tiger Palm                   tag/damage
+158.7  Purifying Brew               mitigation/control
+159.2  Keg Smash                    tag/damage
+160.2  Breath of Fire               tag/damage
+161.2  Blackout Kick                tag/damage
+162.2  Tiger Palm                   tag/damage
+162.7  Purifying Brew               mitigation/control
+163.2  Celestial Infusion           mitigation/control
+164.1  Spear Hand Strike            mitigation/control
+164.2  Keg Smash                    tag/damage
+165.2  Breath of Fire               tag/damage
+166.8  Tiger Palm                   tag/damage
+168.1  Keg Smash                    tag/damage
+169.1  Breath of Fire               tag/damage
+170.1  Blackout Kick                tag/damage
+171.1  Purifying Brew               mitigation/control
+171.7  Tiger Palm                   tag/damage
+
+-- By gather: length, health and the defensives that stand as the pack lands  [one value a log and a key of one party; p between those values (a share: Fisher's exact test of the logs and keys that have it)]
+#  place                  term                                         logs  ours   keys  p
+1  first gather           seconds from the first blow to the stand     8.30   25.6     4  0.40
+1  first gather           tank's lowest health %                       72.4   60.1     4  0.40
+1  first gather           Celestial Infusion stands as the pack lands  1/1   3/4       4  1.00
+1  first gather           Fortifying Brew stands as the pack lands     0/1   0/4       4  1.00
+1  first gather           Zen Meditation stands as the pack lands      0/1   0/4       4  1.00
+1  first gather           any of them stands as the pack lands         1/1   3/4       4  1.00
+2  second gather          seconds from the first blow to the stand     22.0   14.6     4  0.40
+2  second gather          tank's lowest health %                       36.7   77.5     4  0.40
+2  second gather          Celestial Infusion stands as the pack lands  0/1   1/4       4  1.00
+2  second gather          Fortifying Brew stands as the pack lands     0/1   0/4       4  1.00
+2  second gather          Zen Meditation stands as the pack lands      0/1   0/4       4  1.00
+2  second gather          any of them stands as the pack lands         0/1   1/4       4  1.00
+3  third gather           seconds from the first blow to the stand     34.6   39.0     4  0.40
+3  third gather           tank's lowest health %                       38.2   74.0     4  0.40
+3  third gather           Celestial Infusion stands as the pack lands  0/1   0/4       4  1.00
+3  third gather           Fortifying Brew stands as the pack lands     0/1   0/4       4  1.00
+3  third gather           Zen Meditation stands as the pack lands      0/1   0/4       4  1.00
+3  third gather           any of them stands as the pack lands         0/1   0/4       4  1.00
+4  valley                 seconds from the first blow to the stand     13.3   1.60     3  1.00
+4  valley                 tank's lowest health %                       28.5   89.1     3  0.50
+4  valley                 Celestial Infusion stands as the pack lands  1/1   0/3       3  0.25
+4  valley                 Fortifying Brew stands as the pack lands     0/1   1/3       3  1.00
+4  valley                 Zen Meditation stands as the pack lands      0/1   0/3       3  1.00
+4  valley                 any of them stands as the pack lands         1/1   1/3       3  1.00
+5  snow field             seconds from the first blow to the stand     31.4   66.7     3  0.50
+5  snow field             tank's lowest health %                       46.7   49.0     3  1.00
+5  snow field             Celestial Infusion stands as the pack lands  0/1   3/3       3  0.25
+5  snow field             Fortifying Brew stands as the pack lands     0/1   1/3       3  1.00
+5  snow field             Zen Meditation stands as the pack lands      0/1   0/3       3  1.00
+5  snow field             any of them stands as the pack lands         0/1   3/3       3  0.25
+6  ridge                  seconds from the first blow to the stand     12.4  102.4     1  1.00
+6  ridge                  tank's lowest health %                       43.6   65.2     1  1.00
+6  ridge                  Celestial Infusion stands as the pack lands  1/1   0/1       1  1.00
+6  ridge                  Fortifying Brew stands as the pack lands     0/1   0/1       1  1.00
+6  ridge                  Zen Meditation stands as the pack lands      0/1   0/1       1  1.00
+6  ridge                  any of them stands as the pack lands         1/1   0/1       1  1.00
+7  stairs and causeway 2  seconds from the first blow to the stand     3.30      -     0     -
+7  stairs and causeway 2  tank's lowest health %                       48.8      -     0     -
+7  stairs and causeway 2  Celestial Infusion stands as the pack lands  1/1   0/0       0     -
+7  stairs and causeway 2  Fortifying Brew stands as the pack lands     0/1   0/0       0     -
+7  stairs and causeway 2  Zen Meditation stands as the pack lands      0/1   0/0       0     -
+7  stairs and causeway 2  any of them stands as the pack lands         1/1   0/0       0     -
+8  Loa Speaker Nanea      seconds from the first blow to the stand     80.8      -     0     -
+8  Loa Speaker Nanea      tank's lowest health %                       65.4      -     0     -
+8  Loa Speaker Nanea      Celestial Infusion stands as the pack lands  0/1   0/0       0     -
+8  Loa Speaker Nanea      Fortifying Brew stands as the pack lands     0/1   0/0       0     -
+8  Loa Speaker Nanea      Zen Meditation stands as the pack lands      0/1   0/0       0     -
+8  Loa Speaker Nanea      any of them stands as the pack lands         0/1   0/0       0     -
+
+-- Defensives that stand 1 s after a stand begins, all gathers  [logs and ours: gathers with it up of the gathers known; the unit of the medians and of p is the log and the key of one party, each with the share of its own gathers]
+defensive           logs  ours  median log  median key  p
+Celestial Infusion  4/8   7/19  50 %        37 %        0.80
+Fortifying Brew     0/8   2/19  0 %         10 %        1.00
+Zen Meditation      0/8   0/19  0 %         0 %         1.00
+any of them         4/8   8/19  50 %        47 %        1.00
+
+-- By creature: the tank's first strike (s) and its damage there (k) when another member first strikes it  [the unit is the log and the key of one party: the median of its creatures of the row, then the median of the units; p between the units' medians]
+#  creature                 logs  keys  strike log  ours   p     damage log  ours   p
+1  Thornclaw Gatherer          1     4        7.20   6.50  0.40        25.2   24.9  1.00
+1  Curious Yearling            1     4        10.7   22.7  0.40        16.3  136.8  0.40
+1  Keen-Eyed Striker           1     4        7.20   27.7  0.40        35.0   83.5  0.80
+1  Territorial Matriarch       1     4        10.5   22.0  0.40        19.0   94.3  0.40
+1  Earthwhisper Tender         1     4        11.8   8.70  0.40        0.00   69.5  0.40
+1  Spirit of Hunger            1     4        8.40   33.6  0.40        24.7   8.00  0.80
+1  all                         1     4        7.20   16.1  0.40        24.7   45.7  0.80
+2  Curious Yearling            1     4        7.10   8.60  1.00        43.1   56.1  0.80
+2  Keen-Eyed Striker           1     4        0.00   0.00  1.00       121.0   16.5  0.40
+2  Thornclaw Gatherer          1     4        43.3   19.9  0.40        50.8   46.9  1.00
+2  Earthwhisper Tender         1     4        32.6   15.9  0.40       122.5   78.1  0.80
+2  Territorial Matriarch       1     4        7.10   8.00  1.00       118.7   56.1  0.80
+2  Spirit of Hunger            1     4        22.0   14.4  0.40        70.3   64.2  1.00
+2  all                         1     4        7.10   9.10  0.80        76.7   48.6  0.80
+3  Thornclaw Gatherer          1     4        0.30   1.20  0.80       355.6   62.9  0.40
+3  Curious Yearling            1     4        11.4   0.40  0.40       109.2  117.0  1.00
+3  Earthwhisper Tender         1     4        0.00   1.20  0.40       682.2   74.5  0.40
+3  Territorial Matriarch       1     4        11.4   0.00  0.20       539.8  158.4  0.80
+3  all                         1     4        6.00   1.40  0.40       355.6   98.1  0.40
+4  Thornclaw Gatherer          1     3        1.20   3.50  0.50        23.1   34.4  1.00
+4  Curious Yearling            1     3        6.80   16.6  0.50        56.7   10.8  0.50
+4  Earthwhisper Tender         1     3        2.00   8.00  0.50        15.0   83.8  1.00
+4  Territorial Matriarch       1     3        6.80   16.6  0.50        46.1   10.4  0.50
+4  Keen-Eyed Striker           1     3        3.30   12.5  0.50        10.7   3.10  1.00
+4  all                         1     3        3.30   12.5  0.50        23.7   15.9  0.50
+5  Frostfang                   1     3        4.00   15.7  0.50        35.8   33.6  1.00
+5  Frigid Mauler               1     3        20.0   46.0  0.50        81.3   0.00  0.25
+5  Territorial Matriarch       1     3        1.10   0.00  0.25        1.10   11.9  0.50
+5  Terra Rumbler               1     3        12.4   39.5  0.50       231.2   74.4  0.50
+5  Glacial Revenant            1     3        13.0   41.6  0.50       112.2   98.5  1.00
+5  Avatar of Determination     1     3        29.1   44.8  0.50        9.40   56.5  1.00
+5  all                         1     3        10.4   39.5  0.50        55.3   36.1  0.50
+6  Frostfang                   1     1        0.00   0.00  1.00        55.7   23.2  1.00
+6  Frigid Mauler               1     1        4.00   6.50  1.00        69.9  101.8  1.00
+6  Terra Rumbler               1     1        9.60   96.3  1.00        29.6   5.60  1.00
+6  Glacial Revenant            1     1        9.60   96.3  1.00        98.5   9.10  1.00
+6  Avatar of Determination     1     1        9.60   96.3  1.00        65.7   2.70  1.00
+6  The Winter Squall           1     1        12.5  102.9  1.00       407.7   85.4  1.00
+6  all                         1     1        6.10   93.1  1.00        65.7   23.2  1.00
+7  Stormbound Mystic           1     0        2.60      -     -        59.4      -     -
+7  Ruthless Totemcaller        1     0        0.00      -     -        16.1      -     -
+7  Grizzled Warbringer         1     0        5.10      -     -        9.10      -     -
+7  Loyal Saberfang             1     0        0.00      -     -        22.1      -     -
+7  Bonded Beasttamer           1     0        0.00      -     -        10.2      -     -
+7  all                         1     0        0.00      -     -        16.1      -     -
+8  Loa Speaker Nanea           1     0        0.00      -     -        23.5      -     -
+8  all                         1     0        0.00      -     -        23.5      -     -
+
+-- The tank's casts by second from the stand (the first log; ours: the share of the parties, from 25%)
+#  s    log                                                    ours
+1   -9  Keg Smash                                              Blackout Kick 25%, Breath of Fire 25%, Purifying Brew 25%, Roll 25%
+1   -8  Breath of Fire                                         Celestial Infusion 25%, Keg Smash 25%
+1   -7  Roll                                                   Keg Smash 50%, Breath of Fire 25%, Spear Hand Strike 25%
+1   -6                                                      -  Blackout Kick 50%, Breath of Fire 25%, Keg Smash 25%, Purifying Brew 25%
+1   -5  Keg Smash                                              Breath of Fire 25%, Celestial Infusion 25%, Tiger Palm 25%
+1   -4  Roll, Celestial Infusion                               Blackout Kick 25%, Keg Smash 25%, Roll 25%, Spear Hand Strike 25%
+1   -3                                                      -  Breath of Fire 25%, Celestial Infusion 25%, Tiger Palm 25%
+1   -2  Keg Smash                                              Keg Smash 25%, Purifying Brew 25%
+1   -1                                                      -  Roll 50%
+1   +0  Provoke, Invoke Niuzao, the Black Ox                   Provoke 75%, Keg Smash 50%
+1   +1                                                      -  Keg Smash 50%, Blackout Kick 25%, Breath of Fire 25%, Purifying Brew 25%
+1   +2  Keg Smash, Purifying Brew, Voracious Heart of Ula'tek  Blackout Kick 25%, Celestial Infusion 25%, Fortifying Brew 25%, Keg Smash 25%, Provoke 25%, Purifying Brew 25%, Tiger Palm 25%
+1   +3  Light's Potential, Breath of Fire                      Blackout Kick 25%, Breath of Fire 25%, Roll 25%, Tiger Palm 25%
+1   +4  Blackout Kick                                          Breath of Fire 25%, Chi Burst 25%, Tiger Palm 25%
+2  -23  Keg Smash                                                                                                                                                                                                     -
+2  -22  Breath of Fire                                                                                                                                                                                                -
+2  -21  Blackout Kick                                                                                                                                                                                                 -
+2  -20  Tiger Palm                                             Ring of Peace 25%, Roll 25%
+2  -19  Roll                                                   Celestial Infusion 25%, Provoke 25%
+2  -18                                                      -  Keg Smash 25%
+2  -17                                                      -  Keg Smash 50%, Purifying Brew 25%
+2  -16  Keg Smash                                              Breath of Fire 50%, Roll 25%
+2  -15  Breath of Fire                                                                                                                                                                                                -
+2  -14  Blackout Kick                                                                                                                                                                                                 -
+2  -13  Tiger Palm, Purifying Brew                             Roll 25%
+2  -12                                                      -  Keg Smash 25%, Provoke 25%
+2  -11                                                      -  Tiger's Lust 50%, Purifying Brew 25%, Roll 25%
+2  -10                                                      -  Roll 50%, Blackout Kick 25%, Breath of Fire 25%, Keg Smash 25%
+2   -9  Blackout Kick                                          Blackout Kick 25%, Ring of Peace 25%, Tiger's Lust 25%
+2   -8  Tiger Palm, Purifying Brew                             Breath of Fire 25%, Keg Smash 25%, Tiger Palm 25%
+2   -7  Tiger Palm                                             Breath of Fire 50%, Blackout Kick 25%, Purifying Brew 25%, Roll 25%
+2   -6  Provoke                                                Chi Burst 25%, Ring of Peace 25%
+2   -5                                                      -  Chi Burst 25%, Keg Smash 25%, Roll 25%
+2   -4                                                      -  Breath of Fire 25%, Tiger's Lust 25%
+2   -3  Expel Harm                                             Blackout Kick 25%, Keg Smash 25%, Roll 25%
+2   -2  Roll                                                   Roll 75%, Tiger Palm 25%
+2   -1  Keg Smash                                              Celestial Infusion 25%, Purifying Brew 25%, Spear Hand Strike 25%
+2   +0  Spear Hand Strike, Breath of Fire                      Blackout Kick 25%, Breath of Fire 25%, Provoke 25%, Ring of Peace 25%, Spear Hand Strike 25%
+2   +1  Blackout Kick                                          Blackout Kick 25%, Breath of Fire 25%, Keg Smash 25%, Provoke 25%, Tiger Palm 25%
+2   +2  Purifying Brew                                         Blackout Kick 25%, Breath of Fire 25%, Provoke 25%, Purifying Brew 25%, Roll 25%, Tiger Palm 25%
+2   +3                                                      -  Tiger Palm 50%, Blackout Kick 25%, Keg Smash 25%, Purifying Brew 25%
+2   +4  Keg Smash                                              Keg Smash 50%, Tiger Palm 25%
+3  -35  Breath of Fire                                         Roll 50%, Blackout Kick 25%, Breath of Fire 25%
+3  -34  Spear Hand Strike, Roll                                Breath of Fire 25%, Keg Smash 25%, Tiger's Lust 25%
+3  -33  Provoke                                                Blackout Kick 50%
+3  -32                                                      -  Tiger Palm 50%, Keg Smash 25%, Roll 25%
+3  -31  Keg Smash                                              Breath of Fire 50%, Keg Smash 25%
+3  -30  Breath of Fire                                         Keg Smash 25%, Purifying Brew 25%, Roll 25%, Tiger Palm 25%
+3  -29  Blackout Kick                                          Blackout Kick 25%, Keg Smash 25%
+3  -28  Tiger Palm                                             Purifying Brew 25%, Tiger Palm 25%
+3  -27                                                      -  Breath of Fire 25%
+3  -26  Ring of Peace                                          Breath of Fire 25%, Celestial Infusion 25%, Keg Smash 25%, Purifying Brew 25%, Tiger's Lust 25%
+3  -25                                                      -  Blackout Kick 25%, Breath of Fire 25%, Purifying Brew 25%
+3  -24  Keg Smash                                              Blackout Kick 25%, Purifying Brew 25%, Tiger Palm 25%
+3  -23  Breath of Fire, Purifying Brew                         Breath of Fire 25%, Chi Burst 25%, Keg Smash 25%, Tiger Palm 25%
+3  -22  Celestial Infusion                                     Celestial Infusion 50%, Blackout Kick 25%, Keg Smash 25%
+3  -21  Blackout Kick                                          Blackout Kick 50%, Tiger Palm 25%
+3  -20  Tiger Palm                                             Tiger Palm 50%, Blackout Kick 25%, Breath of Fire 25%, Spear Hand Strike 25%
+3  -19                                                      -  Tiger Palm 50%, Chi Burst 25%, Keg Smash 25%
+3  -18  Keg Smash                                              Blackout Kick 25%, Breath of Fire 25%, Keg Smash 25%, Purifying Brew 25%
+3  -17  Breath of Fire                                         Blackout Kick 25%, Breath of Fire 25%, Keg Smash 25%
+3  -16  Blackout Kick, Spear Hand Strike, Purifying Brew       Blackout Kick 50%, Purifying Brew 50%, Tiger Palm 50%
+3  -15  Keg Smash                                              Tiger Palm 50%, Breath of Fire 25%, Keg Smash 25%
+3  -14  Breath of Fire, Roll                                   Breath of Fire 50%, Chi Burst 25%
+3  -13  Provoke, Expel Harm                                    Blackout Kick 50%, Keg Smash 25%, Purifying Brew 25%
+3  -12                                                      -  Blackout Kick 50%, Tiger Palm 50%, Expel Harm 25%, Spear Hand Strike 25%
+3  -11                                                      -  Keg Smash 50%, Purifying Brew 50%, Tiger Palm 50%
+3  -10  Chi Burst                                              Breath of Fire 75%, Keg Smash 25%, Purifying Brew 25%, Spear Hand Strike 25%
+3   -9  Keg Smash                                              Blackout Kick 50%, Breath of Fire 25%, Keg Smash 25%
+3   -8  Breath of Fire                                         Blackout Kick 50%, Tiger Palm 50%
+3   -7                                                      -  Tiger Palm 50%, Keg Smash 25%
+3   -6  Blackout Kick                                          Breath of Fire 50%
+3   -5  Tiger Palm                                             Purifying Brew 25%
+3   -4  Purifying Brew                                         Keg Smash 25%
+3   -3  Keg Smash                                              Keg Smash 75%, Purifying Brew 25%
+3   -2  Breath of Fire                                         Keg Smash 25%
+3   +0  Provoke                                                Blackout Kick 25%, Keg Smash 25%, Provoke 25%
+3   +1  Blackout Kick                                          Breath of Fire 50%, Provoke 50%, Tiger Palm 25%
+3   +2  Tiger Palm, Purifying Brew                             Blackout Kick 75%, Breath of Fire 25%, Provoke 25%
+3   +3  Keg Smash                                              Tiger Palm 100%
+3   +4  Fortifying Brew, Keg Smash                             Blackout Kick 25%, Breath of Fire 25%, Chi Burst 25%, Fortifying Brew 25%, Keg Smash 25%
+4  -14  Keg Smash, Roll                                        Purifying Brew 33%, Tiger Palm 33%
+4  -13  Keg Smash                                              Keg Smash 33%
+4  -12  Spinning Crane Kick                                    Blackout Kick 33%
+4  -11                                                      -  Tiger Palm 33%
+4  -10  Spear Hand Strike                                      Breath of Fire 33%
+4   -9  Spinning Crane Kick, Purifying Brew                    Black Ox Brew 33%, Keg Smash 33%, Purifying Brew 33%
+4   -8  Keg Smash                                              Celestial Infusion 33%, Purifying Brew 33%
+4   -7  Provoke                                                Blackout Kick 33%, Spear Hand Strike 33%
+4   -6  Purifying Brew, Expel Harm                             Tiger Palm 33%
+4   -5  Invoke Niuzao, the Black Ox                            Breath of Fire 33%
+4   -4  Keg Smash, Voracious Heart of Ula'tek                  Keg Smash 33%
+4   -3  Breath of Fire                                         Keg Smash 67%, Blackout Kick 33%, Roll 33%
+4   -2  Blackout Kick                                          Keg Smash 67%, Fortifying Brew 33%, Roll 33%, Tiger Palm 33%
+4   -1  Purifying Brew                                         Ring of Peace 67%, Breath of Fire 33%
+4   +0  Celestial Infusion                                     Keg Smash 33%, Purifying Brew 33%
+4   +1  Keg Smash                                              Breath of Fire 100%
+4   +2  Breath of Fire                                         Blackout Kick 67%, Keg Smash 33%, Purifying Brew 33%
+4   +3  Blackout Kick                                          Breath of Fire 33%, Paralysis 33%, Purifying Brew 33%, Spear Hand Strike 33%, Tiger Palm 33%
+4   +4  Tiger Palm, Purifying Brew                             Blackout Kick 33%, Chi Burst 33%, Tiger Palm 33%
+5  -32  Keg Smash                                              Blackout Kick 33%, Breath of Fire 33%, Keg Smash 33%, Spear Hand Strike 33%
+5  -31  Spinning Crane Kick                                    Blackout Kick 33%, Breath of Fire 33%, Ring of Peace 33%
+5  -30  Roll, Tiger's Lust                                     Tiger Palm 33%
+5  -29  Keg Smash                                              Blackout Kick 33%, Keg Smash 33%, Roll 33%, Tiger Palm 33%
+5  -28                                                      -  Purifying Brew 33%, Roll 33%
+5  -27  Breath of Fire, Roll                                   Purifying Brew 33%, Tiger Palm 33%
+5  -26  Roll                                                   Keg Smash 67%, Provoke 33%, Purifying Brew 33%
+5  -25  Sheltered                                              Breath of Fire 33%, Celestial Infusion 33%, Provoke 33%
+5  -24  Keg Smash                                              Blackout Kick 33%, Roll 33%
+5  -23  Crackling Jade Lightning, Sheltered                    Keg Smash 67%
+5  -22  Celestial Infusion                                     Breath of Fire 33%
+5  -21  Keg Smash                                              Blackout Kick 33%, Keg Smash 33%, Provoke 33%, Purifying Brew 33%, Roll 33%
+5  -20  Breath of Fire                                         Blackout Kick 67%, Tiger Palm 33%
+5  -19  Blackout Kick                                          Tiger Palm 67%
+5  -18  Tiger Palm, Purifying Brew                             Breath of Fire 33%, Keg Smash 33%, Paralysis 33%, Roll 33%
+5  -17  Voracious Heart of Ula'tek, Keg Smash                  Provoke 67%, Breath of Fire 33%, Chi Burst 33%, Keg Smash 33%, Roll 33%
+5  -16  Breath of Fire                                         Blackout Kick 33%, Breath of Fire 33%, Invoke Niuzao, the Black Ox 33%, Light's Potential 33%, Purifying Brew 33%, Voracious Heart of Ula'tek 33%
+5  -15                                                      -  Purifying Brew 67%, Blackout Kick 33%, Fortifying Brew 33%, Light's Potential 33%, Spear Hand Strike 33%, Tiger Palm 33%, Voracious Heart of Ula'tek 33%
+5  -14  Blackout Kick                                          Keg Smash 33%, Tiger Palm 33%
+5  -13  Tiger Palm, Purifying Brew                             Invoke Niuzao, the Black Ox 33%, Keg Smash 33%, Paralysis 33%, Purifying Brew 33%
+5  -12  Leg Sweep                                              Black Ox Brew 33%, Breath of Fire 33%, Celestial Infusion 33%, Fortifying Brew 33%, Purifying Brew 33%
+5  -11  Keg Smash                                              Blackout Kick 100%, Black Ox Brew 33%
+5  -10  Breath of Fire                                         Celestial Infusion 33%, Purifying Brew 33%, Tiger Palm 33%
+5   -9  Roll                                                   Keg Smash 33%, Roll 33%, Tiger Palm 33%
+5   -8                                                      -  Breath of Fire 67%
+5   -7                                                      -  Chi Burst 33%, Keg Smash 33%
+5   -6                                                      -  Blackout Kick 67%, Keg Smash 33%, Provoke 33%
+5   -5                                                      -  Blackout Kick 33%, Keg Smash 33%, Tiger Palm 33%
+5   -4  Provoke, Keg Smash                                     Breath of Fire 67%, Purifying Brew 33%, Spear Hand Strike 33%, Tiger Palm 33%
+5   -3  Breath of Fire                                         Tiger Palm 67%, Breath of Fire 33%, Roll 33%
+5   -2  Purifying Brew                                         Blackout Kick 67%, Keg Smash 33%, Purifying Brew 33%
+5   -1  Keg Smash                                              Blackout Kick 33%, Tiger Palm 33%
+5   +0  Sheltered                                              Celestial Infusion 33%, Keg Smash 33%, Light's Potential 33%, Tiger Palm 33%, Voracious Heart of Ula'tek 33%
+5   +1  Invoke Niuzao, the Black Ox, Purifying Brew            Breath of Fire 67%, Roll 33%
+5   +2  Breath of Fire                                         Blackout Kick 33%, Invoke Niuzao, the Black Ox 33%, Keg Smash 33%, Purifying Brew 33%
+5   +3  Blackout Kick                                          Blackout Kick 33%, Keg Smash 33%, Tiger Palm 33%
+5   +4  Tiger Palm                                             Purifying Brew 67%, Tiger Palm 33%, Touch of Death 33%
+6  -13  Keg Smash                                                                                                                                                                                                     -
+6  -12  Breath of Fire, Roll                                                                                                                                                                                          -
+6  -11  Tiger's Lust                                                                                                                                                                                                  -
+6  -10                                                      -  Roll 100%
+6   -9  Keg Smash, Breath of Fire                              Keg Smash 100%
+6   -8  Roll                                                   Breath of Fire 100%, Provoke 100%
+6   -7  Spinning Crane Kick                                                                                                                                                                                           -
+6   -6  Celestial Infusion                                     Invoke Niuzao, the Black Ox 100%, Roll 100%
+6   -4  Keg Smash                                              Ring of Peace 100%
+6   -3  Breath of Fire                                         Keg Smash 100%
+6   -2  Roll                                                                                                                                                                                                          -
+6   +0  Blackout Kick                                          Purifying Brew 100%
+6   +1  Tiger Palm, Purifying Brew, Provoke                                                                                                                                                                           -
+6   +2  Keg Smash, Voracious Heart of Ula'tek                  Blackout Kick 100%
+6   +3  Invoke Niuzao, the Black Ox, Purifying Brew            Tiger Palm 100%, Voracious Heart of Ula'tek 100%
+6   +4  Blackout Kick                                          Breath of Fire 100%
+7   -4  Keg Smash                                                                                                                                                                                                     -
+7   -3  Spear Hand Strike                                                                                                                                                                                             -
+7   -2  Purifying Brew                                                                                                                                                                                                -
+7   -1  Celestial Infusion                                                                                                                                                                                            -
+7   +0  Keg Smash                                                                                                                                                                                                     -
+7   +1  Roll, Spinning Crane Kick                                                                                                                                                                                     -
+7   +2  Blackout Kick                                                                                                                                                                                                 -
+7   +3  Ring of Peace                                                                                                                                                                                                 -
+7   +4  Purifying Brew                                                                                                                                                                                                -
+8  -81  Breath of Fire                                                                                                                                                                                                -
+8  -80  Spear Hand Strike, Blackout Kick                                                                                                                                                                              -
+8  -79  Tiger Palm                                                                                                                                                                                                    -
+8  -78  Keg Smash                                                                                                                                                                                                     -
+8  -77  Breath of Fire                                                                                                                                                                                                -
+8  -76  Blackout Kick                                                                                                                                                                                                 -
+8  -75  Tiger Palm                                                                                                                                                                                                    -
+8  -74  Tiger Palm                                                                                                                                                                                                    -
+8  -72  Blackout Kick                                                                                                                                                                                                 -
+8  -71  Tiger Palm                                                                                                                                                                                                    -
+8  -69  Keg Smash, Voracious Heart of Ula'tek                                                                                                                                                                         -
+8  -68  Breath of Fire                                                                                                                                                                                                -
+8  -67  Blackout Kick                                                                                                                                                                                                 -
+8  -66  Tiger Palm                                                                                                                                                                                                    -
+8  -65  Celestial Infusion                                                                                                                                                                                            -
+8  -64  Keg Smash                                                                                                                                                                                                     -
+8  -63  Breath of Fire                                                                                                                                                                                                -
+8  -62  Blackout Kick                                                                                                                                                                                                 -
+8  -61  Tiger Palm, Purifying Brew                                                                                                                                                                                    -
+8  -60  Roll, Provoke                                                                                                                                                                                                 -
+8  -59  Keg Smash                                                                                                                                                                                                     -
+8  -58  Breath of Fire                                                                                                                                                                                                -
+8  -57  Blackout Kick                                                                                                                                                                                                 -
+8  -56  Tiger Palm, Purifying Brew                                                                                                                                                                                    -
+8  -53  Chi Burst                                                                                                                                                                                                     -
+8  -52  Keg Smash                                                                                                                                                                                                     -
+8  -51  Breath of Fire                                                                                                                                                                                                -
+8  -50  Blackout Kick                                                                                                                                                                                                 -
+8  -49  Tiger Palm                                                                                                                                                                                                    -
+8  -48  Tiger Palm                                                                                                                                                                                                    -
+8  -46  Blackout Kick                                                                                                                                                                                                 -
+8  -45  Tiger Palm                                                                                                                                                                                                    -
+8  -43  Keg Smash                                                                                                                                                                                                     -
+8  -42  Breath of Fire                                                                                                                                                                                                -
+8  -41  Blackout Kick                                                                                                                                                                                                 -
+8  -40  Tiger Palm                                                                                                                                                                                                    -
+8  -38  Tiger Palm                                                                                                                                                                                                    -
+8  -36  Blackout Kick                                                                                                                                                                                                 -
+8  -35  Tiger Palm                                                                                                                                                                                                    -
+8  -33  Roll                                                                                                                                                                                                          -
+8  -32  Keg Smash                                                                                                                                                                                                     -
+8  -31  Touch of Death                                                                                                                                                                                                -
+8  -30  Blackout Kick                                                                                                                                                                                                 -
+8  -29  Spear Hand Strike, Tiger Palm                                                                                                                                                                                 -
+8  -28  Purifying Brew                                                                                                                                                                                                -
+8  -27  Breath of Fire                                                                                                                                                                                                -
+8  -26  Blackout Kick                                                                                                                                                                                                 -
+8  -25  Tiger Palm                                                                                                                                                                                                    -
+8  -24  Keg Smash                                                                                                                                                                                                     -
+8  -23  Breath of Fire                                                                                                                                                                                                -
+8  -22  Blackout Kick                                                                                                                                                                                                 -
+8  -21  Tiger Palm                                                                                                                                                                                                    -
+8  -19  Chi Burst, Celestial Infusion                                                                                                                                                                                 -
+8  -18  Keg Smash                                                                                                                                                                                                     -
+8  -17  Breath of Fire                                                                                                                                                                                                -
+8  -16  Blackout Kick                                                                                                                                                                                                 -
+8  -15  Tiger Palm                                                                                                                                                                                                    -
+8  -13  Keg Smash                                                                                                                                                                                                     -
+8  -12  Breath of Fire                                                                                                                                                                                                -
+8  -11  Blackout Kick                                                                                                                                                                                                 -
+8  -10  Tiger Palm                                                                                                                                                                                                    -
+8   -9  Keg Smash                                                                                                                                                                                                     -
+8   -8  Breath of Fire                                                                                                                                                                                                -
+8   -7  Blackout Kick                                                                                                                                                                                                 -
+8   -6  Tiger Palm                                                                                                                                                                                                    -
+8   -3  Blackout Kick                                                                                                                                                                                                 -
+8   -2  Tiger Palm                                                                                                                                                                                                    -
+8   -1  Roll                                                                                                                                                                                                          -
+8   +0  Provoke, Roll                                                                                                                                                                                                 -
+8   +1  Spear Hand Strike                                                                                                                                                                                             -
+8   +2  Keg Smash                                                                                                                                                                                                     -
+8   +3  Breath of Fire                                                                                                                                                                                                -
+8   +4  Blackout Kick                                                                                                                                                                                                 -
+note: gather 1 at first gather: 4 of 4 parties at the marked stand
+note: gather 2 at second gather: 4 of 4 parties at the marked stand
+note: gather 3 at third gather: 4 of 4 parties at the marked stand
+note: gather 4 at valley: 3 of 4 parties at the marked stand, 1 of 4 parties none of its creatures struck
+note: gather 5 at snow field: 3 of 4 parties at the marked stand, 1 of 4 parties none of its creatures struck
+note: gather 6 at ridge: 3 of 4 parties none of its creatures struck, 1 of 4 parties at the marked stand
+note: gather 7 at stairs and causeway 2: 4 of 4 parties none of its creatures struck
+note: gather 8 at Loa Speaker Nanea: 4 of 4 parties none of its creatures struck
+
