@@ -4081,6 +4081,12 @@ void SpellMgr::LoadSpellInfoCorrections()
         spellInfo->Attributes |= SPELL_ATTR0_PASSIVE;
     });
 
+    // Rune of Critical Mass: it answers the Core Rune's own hits, and those spells are no class abilities.
+    ApplySpellFix({ 1324904 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->AttributesEx12 &= ~SPELL_ATTR12_ONLY_PROC_FROM_CLASS_ABILITIES;
+    });
+
     // Omnium Folio power (linked by the Core Rune): a permanent aura whose RandPropPoints scaling classes
     // read the Folio item level.
     ApplySpellFix({ 1288183 }, [](SpellInfo* spellInfo)

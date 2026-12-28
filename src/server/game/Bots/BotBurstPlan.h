@@ -349,6 +349,10 @@ namespace BotBurstPlan
                 return what == Action::Trinket || what == Action::DamagePotion || (what == Action::Spell && (spell == 191634 || spell == 443454 || spell == 114050));
             case 71:    // Arms: Colossus Smash, Avatar, Bladestorm
                 return what == Action::Spell && (spell == 167105 || spell == 107574 || spell == 227847);
+            case 103:   // Feral: Tiger's Fury, whose row waits for Incarnation itself
+                return what == Action::Spell && spell == 5217;
+            case 260:   // Outlaw: Adrenaline Rush, Between the Eyes, which Restless Blades brings back sooner than a plan can tell, and the potion that goes with Adrenaline Rush
+                return what == Action::DamagePotion || (what == Action::Spell && (spell == 13750 || spell == 315341));
             case 250:   // Blood: Dancing Rune Weapon, Raise Dead, the trinket that goes with Dancing Rune Weapon, and Vampiric Blood, which Red Thirst returns
                 return what == Action::Trinket || (what == Action::Spell && (spell == 49028 || spell == 46585 || spell == 55233));
             default:

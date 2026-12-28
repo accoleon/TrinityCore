@@ -80,7 +80,8 @@ when knows(315496) and ready(315496) and not in_combat and not movement_is_mount
 # At a chained gather's stand (`pull_gather` 2) Blade Flurry and Roll the Bones are up before the pack reaches the Rogue: the
 # reference Outlaw casts them 2.7 and 1.7 s before its stands.
 when knows(13877) and ready(13877) and not victim and pull_gather == 2 and affordable(13877) and not has_aura(13877) -> cast 13877
-when knows(1214909) and ready(1214909) and not victim and pull_gather == 2 and affordable(1214909) and not has_aura(1214933) and not has_aura(1214934) and not has_aura(1214935) and not has_aura(1214937) -> cast 1214909
+# A ready Adrenaline Rush goes out ahead of the roll (Wowhead's opener): its Loaded Dice 256171 raise the roll by one set.
+when knows(1214909) and ready(1214909) and not victim and pull_gather == 2 and affordable(1214909) and (has_aura(256171) or not ready(13750)) and not has_aura(1214933) and not has_aura(1214934) and not has_aura(1214935) and not has_aura(1214937) -> cast 1214909
 # Adrenaline Rush 13750 waits until the chained gather's pack stacks (`pack_stacked(8, 60)`: 60 percent of the creatures
 # fighting the party within 8 yd of the tank or of the target), and in a small fight with a far larger stand seconds away
 # (`burst_waits_for_stand`) for that stand: the reference Outlaw casts it 1.9 to 3 s into its stands.
@@ -91,7 +92,7 @@ when knows(13750) and ready(13750) and in_combat and victim and not burst_waits_
 when in_combat and victim and target_distance <= 10 and carries(damage_potion) > 0 and not potion_waits_for_lust and (pull_gather == 0 or stand_ms > 0) and (boss_fight or stand_ms > 0 or (keystone_running and (has_aura(2825) or has_aura(32182) or has_aura(80353) or has_aura(390386) or has_aura(264667)))) and (has_aura(13750) or not knows(13750) or has_aura(2825) or has_aura(32182) or has_aura(80353) or has_aura(390386) or has_aura(264667)) -> use_item damage_potion
 when in_combat and victim and target_distance <= 10 and not burst_waits_for_stand and (pull_gather == 0 or stand_ms > 0) and (boss_fight or (is_in_instance and group_members <= 5 and (enemies_within(10) >= 4 or target_enemies_within(10) >= 4))) and (has_aura(13750) or not knows(13750) or cd_remaining(13750) > 30000) -> use_trinket
 when knows(13877) and ready(13877) and in_combat and affordable(13877) and not has_aura(13877) and target_enemies_within(8) >= 2 -> cast 13877
-when knows(1214909) and ready(1214909) and in_combat and victim and affordable(1214909) and not has_aura(1214933) and not has_aura(1214934) and not has_aura(1214935) and not has_aura(1214937) -> cast 1214909
+when knows(1214909) and ready(1214909) and in_combat and victim and affordable(1214909) and (has_aura(256171) or not ready(13750) or pull_gather != 2) and not has_aura(1214933) and not has_aura(1214934) and not has_aura(1214935) and not has_aura(1214937) -> cast 1214909
 when knows(1214909) and ready(1214909) and in_combat and victim and affordable(1214909) and (has_aura(1214933) or (has_aura(1214934) and has_aura(256171))) -> cast 1214909
 when knows(381989) and ready(381989) and in_combat and (has_aura(1214935) or has_aura(1214937)) -> cast 381989
 # Blade Rush on cooldown at any number of enemies, inside Adrenaline Rush too: the reference Outlaw gives it 5 percent of its casts on one

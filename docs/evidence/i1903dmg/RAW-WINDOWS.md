@@ -1,0 +1,45 @@
+# Raw outputs of this set
+
+Outputs of `mplus-compare` (power, buffs, census, idle, cooldowns, targets, align) and `talent-audit` over the set i1903zaw-set22 (build 52619aaae962) against runs 24504698, 26218741, 27700909 and 27915621, the build log and the offline SQL check. `split-by-creatures.txt` holds the "all damage" rows of `mplus-compare audit` and the idle shares.
+
+- /home/accoleon/wowmidnight-runtime/evidence/i1903dmg/align-24504698-241812.txt c6b513370ddc3f1cabc758648400a4dc
+- /home/accoleon/wowmidnight-runtime/evidence/i1903dmg/align-24504698-244100.txt 563cade7f51a9207224c03abe53e381e
+- /home/accoleon/wowmidnight-runtime/evidence/i1903dmg/align-24504698-g1.txt afa653f6226e937573a132995e9f18bc
+- /home/accoleon/wowmidnight-runtime/evidence/i1903dmg/align-26218741-241812.txt 305dc0ee9013e02c6c4eddc9e8c4039f
+- /home/accoleon/wowmidnight-runtime/evidence/i1903dmg/align-26218741-244100.txt 563cade7f51a9207224c03abe53e381e
+- /home/accoleon/wowmidnight-runtime/evidence/i1903dmg/align-26218741-g1.txt f175a084f2dfade1eb3ed8ba6a89f96c
+- /home/accoleon/wowmidnight-runtime/evidence/i1903dmg/align-27700909-g1.txt 0abd058d108b6c14bf24388caa323470
+- /home/accoleon/wowmidnight-runtime/evidence/i1903dmg/align-27915621-g1.txt 1287d602c4def3f3f05390ce4d493d38
+- /home/accoleon/wowmidnight-runtime/evidence/i1903dmg/buffs-24504698.txt 9feb8e6781b0fa317b122592c71ee25e
+- /home/accoleon/wowmidnight-runtime/evidence/i1903dmg/buffs-26218741.txt cea3ecf1be5cc1ab196955e04d1280fe
+- /home/accoleon/wowmidnight-runtime/evidence/i1903dmg/buffs-27700909.txt acdb438084fd7e6bdfe8bcf763ba0580
+- /home/accoleon/wowmidnight-runtime/evidence/i1903dmg/buffs-27915621.txt a7dc33a773a203a60b9da46a5ce82be2
+- /home/accoleon/wowmidnight-runtime/evidence/i1903dmg/build.log 733367e640ddfbbea0215ff111cf75b3
+- /home/accoleon/wowmidnight-runtime/evidence/i1903dmg/census-24504698.txt de43e8550afec6b102530da13c3e43dd
+- /home/accoleon/wowmidnight-runtime/evidence/i1903dmg/census-26218741.txt 50749e8cd9233150019ca90bb1901f98
+- /home/accoleon/wowmidnight-runtime/evidence/i1903dmg/census-27700909.txt acd53a0143280d25ea2cb3e2a4392942
+- /home/accoleon/wowmidnight-runtime/evidence/i1903dmg/census-27915621.txt 0c15c3d32367e193294a2f00a1109de8
+- /home/accoleon/wowmidnight-runtime/evidence/i1903dmg/cooldowns-24504698.txt b51bbdbab402a8a15ef08f0aabb98918
+- /home/accoleon/wowmidnight-runtime/evidence/i1903dmg/cooldowns-26218741.txt 8f8540ea9483977f375fc0163e547216
+- /home/accoleon/wowmidnight-runtime/evidence/i1903dmg/cooldowns-27700909.txt b497f633e3dff4b558adee96f796ff49
+- /home/accoleon/wowmidnight-runtime/evidence/i1903dmg/cooldowns-27915621.txt ff075cdacbf29bfdb0b982c462679440
+- /home/accoleon/wowmidnight-runtime/evidence/i1903dmg/empty-ledger.tsv d41d8cd98f00b204e9800998ecf8427e
+- /home/accoleon/wowmidnight-runtime/evidence/i1903dmg/idle-24504698.txt 13cfb0dd07077be41201bf0fd02c3ddf
+- /home/accoleon/wowmidnight-runtime/evidence/i1903dmg/idle-26218741.txt be8b880e25d953322da74d012cbc5f27
+- /home/accoleon/wowmidnight-runtime/evidence/i1903dmg/idle-27700909.txt ae0153f1ad57839dc8f64c642162217f
+- /home/accoleon/wowmidnight-runtime/evidence/i1903dmg/idle-27915621.txt 483f167ab3e13128d16f382902784592
+- /home/accoleon/wowmidnight-runtime/evidence/i1903dmg/power-24504698.txt 87e2e03837621f1f8afea16b731546c4
+- /home/accoleon/wowmidnight-runtime/evidence/i1903dmg/power-26218741.txt 42f9155dfd9431bbe260abf174b90264
+- /home/accoleon/wowmidnight-runtime/evidence/i1903dmg/power-27700909.txt 94289bdf0d44b9123c9749ea673ed128
+- /home/accoleon/wowmidnight-runtime/evidence/i1903dmg/power-27915621.txt f5635e8ad8fd41dc548b964a9faf95c8
+- /home/accoleon/wowmidnight-runtime/evidence/i1903dmg/sql-check-offline.txt b61d0cbca56e583feb77618abc2cea92
+- /home/accoleon/wowmidnight-runtime/evidence/i1903dmg/talents-Feral/druid-feral.txt a1029cc58d7c425fb0640bee097e682e
+- /home/accoleon/wowmidnight-runtime/evidence/i1903dmg/talents-Feral/summary.txt 5ea759277f65ff67bd25d38afd922bc6
+- /home/accoleon/wowmidnight-runtime/evidence/i1903dmg/talents-Outlaw/rogue-outlaw.txt b1d7c6b921517760b69a90ee7de57949
+- /home/accoleon/wowmidnight-runtime/evidence/i1903dmg/talents-Outlaw/summary.txt 872e8a285e49046c298a1aa164c30049
+- /home/accoleon/wowmidnight-runtime/evidence/i1903dmg/talents-Shadow/priest-shadow.txt aad91d6ce65a04e8294ebeb7f2577f94
+- /home/accoleon/wowmidnight-runtime/evidence/i1903dmg/talents-Shadow/summary.txt af96cbe186149a5ca5bf36b3b93747dd
+- /home/accoleon/wowmidnight-runtime/evidence/i1903dmg/targets-24504698.txt 6c95d9ede0ecd1e21771012c295c3a1b
+- /home/accoleon/wowmidnight-runtime/evidence/i1903dmg/targets-26218741.txt a1cf7909b0915b5f3dec7acee50eb894
+- /home/accoleon/wowmidnight-runtime/evidence/i1903dmg/targets-27700909.txt de002e8e56088a58ff5e6ee138ea9fe7
+- /home/accoleon/wowmidnight-runtime/evidence/i1903dmg/targets-27915621.txt 2c6943d1f79c0284ffceed0fbb146c83

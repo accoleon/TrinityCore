@@ -156,6 +156,8 @@ enum PriestSpells
     SPELL_PRIEST_HALO_SHADOW                        = 120644,
     SPELL_PRIEST_HALO_HOLY_DAMAGE                   = 120696,
     SPELL_PRIEST_HALO_HOLY_HEAL                     = 120692,
+    SPELL_PRIEST_HALO_HOLY_RETURN                   = 449840,
+    SPELL_PRIEST_HALO_SHADOW_RETURN                 = 453094,
     SPELL_PRIEST_HALO_SHADOW_DAMAGE                 = 390964,
     SPELL_PRIEST_HALO_SHADOW_HEAL                   = 390971,
     SPELL_PRIEST_HARSH_DISCIPLINE                   = 373180,
@@ -2646,6 +2648,31 @@ class spell_pri_halo_effect_selector : public SpellScript
     }
 };
 
+// 120517 - Halo (Holy)
+// 120644 - Halo (Shadow)
+// Divine Halo 449806: the ring round the priest comes back once it has reached its full distance.
+class spell_pri_divine_halo : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_PRIEST_DIVINE_HALO, SPELL_PRIEST_HALO_HOLY_RETURN, SPELL_PRIEST_HALO_SHADOW_RETURN });
+    }
+
+    void HandleRemove(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/) const
+    {
+        Unit* caster = GetTarget();
+        if (GetTargetApplication()->GetRemoveMode() != AURA_REMOVE_BY_EXPIRE || !caster->IsAlive() || !caster->HasAura(SPELL_PRIEST_DIVINE_HALO))
+            return;
+        caster->CastSpell(caster, GetId() == SPELL_PRIEST_HALO_SHADOW ? SPELL_PRIEST_HALO_SHADOW_RETURN : SPELL_PRIEST_HALO_HOLY_RETURN, aurEff);
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_pri_divine_halo::HandleRemove, EFFECT_1, SPELL_AURA_AREA_TRIGGER, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_pri_divine_halo::HandleRemove, EFFECT_3, SPELL_AURA_AREA_TRIGGER, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
 // 449840 - Halo (Holy)
 // 453094 - Halo (Shadow)
 class spell_pri_halo_return_effect_selector : public SpellScript
@@ -2786,10 +2813,10 @@ struct areatrigger_pri_halo_return : AreaTriggerAI
         if (Unit* caster = at->GetCaster())
         {
             if (caster->IsValidAttackTarget(unit))
-                caster->CastSpell(unit, at->GetSpellId() == SPELL_PRIEST_HALO_SHADOW ? SPELL_PRIEST_HALO_SHADOW_DAMAGE : SPELL_PRIEST_HALO_HOLY_DAMAGE,
+                caster->CastSpell(unit, at->GetSpellId() == SPELL_PRIEST_HALO_SHADOW_RETURN ? SPELL_PRIEST_HALO_SHADOW_DAMAGE : SPELL_PRIEST_HALO_HOLY_DAMAGE,
                     TRIGGERED_IGNORE_GCD | TRIGGERED_IGNORE_CAST_IN_PROGRESS);
             else if (caster->IsValidAssistTarget(unit))
-                caster->CastSpell(unit, at->GetSpellId() == SPELL_PRIEST_HALO_SHADOW ? SPELL_PRIEST_HALO_SHADOW_HEAL : SPELL_PRIEST_HALO_HOLY_HEAL,
+                caster->CastSpell(unit, at->GetSpellId() == SPELL_PRIEST_HALO_SHADOW_RETURN ? SPELL_PRIEST_HALO_SHADOW_HEAL : SPELL_PRIEST_HALO_HOLY_HEAL,
                     TRIGGERED_IGNORE_GCD | TRIGGERED_IGNORE_CAST_IN_PROGRESS);
         }
     }
@@ -7688,6 +7715,7 @@ void AddSC_priest_spell_scripts()
     RegisterSpellScript(spell_pri_guardian_spirit);
     RegisterSpellScript(spell_pri_preemptive_care);
     RegisterSpellScript(spell_pri_halo_effect_selector);
+    RegisterSpellScript(spell_pri_divine_halo);
     RegisterSpellScript(spell_pri_halo_return_effect_selector);
     RegisterSpellScript(spell_pri_halo_shadow);
     RegisterAreaTriggerAI(areatrigger_pri_halo);
