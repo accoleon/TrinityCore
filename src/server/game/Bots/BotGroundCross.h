@@ -52,6 +52,11 @@ namespace BotGroundCross
     /// Whether a member with \a healthPct left has the health for a crossing that takes \a lossPct.
     constexpr bool Survives(float lossPct, float healthPct) { return lossPct <= 0.0f || healthPct - lossPct >= KEEP_PCT; }
 
+    /// A leap into lasting ground whose tick takes more than this ends beside its target instead: the way out again costs a tick and the strikes it saved.
+    constexpr float LANDING_TICK_PCT = 25.0f;
+    /// Whether a member with \a healthPct left leaps to a place where a tick takes \a tickPct.
+    constexpr bool LandsIn(float tickPct, float healthPct) { return tickPct <= LANDING_TICK_PCT && Survives(tickPct, healthPct); }
+
     /// Whether it goes straight through rather than round, \a extraYd longer.
     constexpr bool Through(float lossPct, float healthPct, float extraYd)
     {

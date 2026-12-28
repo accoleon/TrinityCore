@@ -1286,7 +1286,7 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
                 : row.Spell != 36554 && BotHazard::ChargeMeetsTouch(me, landX, landY, target) ? "touch"
                 : BotHazard::LandsInCastArea(me, landX, landY) || WayEntersGround(landX, landY) ? "landing_hazard"
                 : BotHazard::LandsInReach(me, landX, landY, target) ? "landing_reach"
-                : !tank && !BotGroundCross::Survives(BotGroundCross::TickPctAt(me, landX, landY), me->GetHealthPct()) ? "landing_ground"
+                : !tank && !BotGroundCross::LandsIn(BotGroundCross::TickPctAt(me, landX, landY), me->GetHealthPct()) ? "landing_ground"
                 : BotWayOrders::Wakes(me, landX, landY, target->GetPositionZ()) ? "wakes_unpulled"
                 : refusedLanding(landX, landY, target->GetPositionZ());
             if (refusedCharge)

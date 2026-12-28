@@ -1415,7 +1415,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             }
             // Nor one that lands in lasting ground whose next tick takes more than the bot has to spare. The tank holds its creatures where they are.
             if (!orderedGrave && !sBotLfgMgr->IsPartyTank(bot))
-                if (float const tickPct = BotGroundCross::TickPctAt(bot, landX, landY); !BotGroundCross::Survives(tickPct, bot->GetHealthPct()))
+                if (float const tickPct = BotGroundCross::TickPctAt(bot, landX, landY); !BotGroundCross::LandsIn(tickPct, bot->GetHealthPct()))
                 {
                     if (StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 98u))
                         FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "lands_in_ground")
