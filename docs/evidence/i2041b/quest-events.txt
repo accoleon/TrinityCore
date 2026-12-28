@@ -1,0 +1,80 @@
+# Bot events of the three quests: id | UTC | run_id | guid (84 Anders, 87 Argyll, 88 Joel) | feature.type | payload
+# run 2 = 1546e10c25e, run 3 = c5859a5ac77, run 4 = cde252afc83; run 4 from 18:26:36 is all three bots staged again from the stage file
+18691|2026-12-28 18:09:29|2|88|selection.selected|{"step":0,"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","steps":860,"via":"opening_prereq","left":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\The Coiled Isle/Ula'tek Campaign","quest":92895,"prereq":90806,"level":90,"travelling":false}
+18698|2026-12-28 18:09:29|2|84|target.attack|{"name":"Squatter","entry":238739,"guid":"Creature-0-1-0-0-238739-0000000097","level":83,"level_for_bot":83,"bot_level":90,"bot_hp":100,"objective":true}
+18702|2026-12-28 18:09:29|2|84|rotation.engage|{"entry":238739,"guid":"Creature-0-1-0-0-238739-0000000097","name":"Squatter","started_by":"bot","talent_pending":false,"distance":0,"bot_hp":99.8407974243164,"target_hp":97.091796875}
+18710|2026-12-28 18:09:29|2|87|interact.talk|{"step":18,"entry":243960,"guid":"Creature-0-1-0-0-243960-00000000DF","quest":86739,"result":"credited","kind":"gossip_hello_proxy","objective":461536,"credit":237406,"item":false,"total_from":12,"total_to":14}
+18749|2026-12-28 18:09:30|2|87|quest.objective|{"step":18,"quest":86739,"objective":461536,"objective_type":0,"object":237406,"from":0,"to":1,"required":3}
+18750|2026-12-28 18:09:30|2|87|quest.objective|{"step":18,"quest":86739,"objective":461538,"objective_type":0,"object":243958,"from":0,"to":1,"required":1}
+18751|2026-12-28 18:09:30|2|87|step.bound|{"step":18,"kind":"complete","guide":"RestedXP Midnight\\cab) Eversong Woods Route 4 (A)","quest":86739,"objective":4,"action":"kill","group_first":18,"group_end":18}
+18768|2026-12-28 18:09:30|2|84|rotation.fight_end|{"ms":338,"kills":1,"result":"won","hp_from":99.8407974243164,"hp_to":99.90447998046875,"entry":238739}
+18782|2026-12-28 18:09:30|2|84|step.bound|{"step":94,"kind":"complete","guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","quest":87457,"objective":1,"action":"kill","group_first":94,"group_end":94}
+18785|2026-12-28 18:09:30|2|84|quest.objective|{"step":95,"quest":87457,"objective":458223,"objective_type":1,"object":237167,"from":0,"to":1,"required":1}
+18786|2026-12-28 18:09:30|2|84|quest.objectives_done|{"step":95,"quest":87457}
+18915|2026-12-28 18:09:39|2|88|quest.given_up|{"step":5,"quest":92895,"reason":"no step of the current route names it, so the slot is dead weight (the log held 2 of 35 slots); swept on the bot's own clock (0 credited objective(s), 1 such quests: Bot.Questing.AbandonUnwantedQuests)","then":"abandoned"}
+18972|2026-12-28 18:09:50|2|84|step.bound|{"step":94,"kind":"complete","guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","quest":87457,"objective":1,"action":"kill","group_first":94,"group_end":94}
+18992|2026-12-28 18:09:50|2|84|quest.turned_in|{"step":102,"quest":87457,"quest_level":83,"to":"npc","entry":238732,"xp":0,"reward_item":0}
+24512|2026-12-28 18:18:29|3|87|approach.pack_pull|{"zygor_step":23,"held_ms":30117,"entry":237400,"bot_yd":12.777355194091797}
+28249|2026-12-28 18:23:15|4|87|interact.use|{"step":28,"entry":536899,"guid":"GameObject-0-1-0-0-536899-000000001B","quest":86739,"result":"used","kind":"spawnless_monster","gameobject":536899,"name":"Dropped Tome","dist":1.0830429792404175}
+28251|2026-12-28 18:23:15|4|87|interact.use|{"step":28,"entry":536899,"guid":"GameObject-0-1-0-0-536899-000000001B","quest":86739,"result":"credited","kind":"spawnless_objective","gameobject":536899,"total_from":14,"total_to":15}
+28255|2026-12-28 18:23:15|4|87|quest.objective|{"step":28,"quest":86739,"objective":461548,"objective_type":0,"object":243993,"from":0,"to":1,"required":5}
+28256|2026-12-28 18:23:15|4|87|interact.use|{"step":28,"entry":536899,"guid":"GameObject-0-1-0-0-536899-0000000019","quest":86739,"result":"used","kind":"spawnless_monster","gameobject":536899,"name":"Dropped Tome","dist":3.0267701148986816}
+28258|2026-12-28 18:23:15|4|87|interact.use|{"step":28,"entry":536899,"guid":"GameObject-0-1-0-0-536899-0000000019","quest":86739,"result":"credited","kind":"spawnless_objective","gameobject":536899,"total_from":15,"total_to":16}
+28272|2026-12-28 18:23:16|4|87|quest.objective|{"step":28,"quest":86739,"objective":461548,"objective_type":0,"object":243993,"from":1,"to":2,"required":5}
+28273|2026-12-28 18:23:16|4|87|interact.use|{"step":28,"entry":536899,"guid":"GameObject-0-1-0-0-536899-000000001C","quest":86739,"result":"used","kind":"spawnless_monster","gameobject":536899,"name":"Dropped Tome","dist":3.1762356758117676}
+28275|2026-12-28 18:23:16|4|87|interact.use|{"step":28,"entry":536899,"guid":"GameObject-0-1-0-0-536899-000000001C","quest":86739,"result":"credited","kind":"spawnless_objective","gameobject":536899,"total_from":16,"total_to":17}
+28276|2026-12-28 18:23:16|4|87|quest.objective|{"step":28,"quest":86739,"objective":461548,"objective_type":0,"object":243993,"from":2,"to":3,"required":5}
+28277|2026-12-28 18:23:16|4|87|interact.use|{"step":28,"entry":536899,"guid":"GameObject-0-1-0-0-536899-000000001A","quest":86739,"result":"used","kind":"spawnless_monster","gameobject":536899,"name":"Dropped Tome","dist":3.4982666969299316}
+28279|2026-12-28 18:23:16|4|87|interact.use|{"step":28,"entry":536899,"guid":"GameObject-0-1-0-0-536899-000000001A","quest":86739,"result":"credited","kind":"spawnless_objective","gameobject":536899,"total_from":17,"total_to":18}
+28282|2026-12-28 18:23:16|4|87|quest.objective|{"step":28,"quest":86739,"objective":461548,"objective_type":0,"object":243993,"from":3,"to":4,"required":5}
+28283|2026-12-28 18:23:16|4|87|interact.use|{"step":28,"entry":536899,"guid":"GameObject-0-1-0-0-536899-0000000018","quest":86739,"result":"used","kind":"spawnless_monster","gameobject":536899,"name":"Dropped Tome","dist":3.878239870071411}
+28285|2026-12-28 18:23:16|4|87|interact.use|{"step":28,"entry":536899,"guid":"GameObject-0-1-0-0-536899-0000000018","quest":86739,"result":"credited","kind":"spawnless_objective","gameobject":536899,"total_from":18,"total_to":20}
+28293|2026-12-28 18:23:16|4|87|quest.objective|{"step":28,"quest":86739,"objective":461536,"objective_type":0,"object":237406,"from":1,"to":2,"required":3}
+28294|2026-12-28 18:23:16|4|87|quest.objective|{"step":28,"quest":86739,"objective":461548,"objective_type":0,"object":243993,"from":4,"to":5,"required":5}
+30774|2026-12-28 18:26:36|4|84|quest.staged|{"quest":87457,"verb":"add","status":3}
+30788|2026-12-28 18:26:36|4|87|quest.staged|{"quest":86739,"verb":"add","status":3}
+30800|2026-12-28 18:26:36|4|88|quest.staged|{"quest":92895,"verb":"add","status":3}
+30827|2026-12-28 18:26:36|4|84|target.attack|{"name":"Squatter","entry":238739,"guid":"Creature-0-1-0-0-238739-0000000149","level":83,"level_for_bot":83,"bot_level":90,"bot_hp":100,"objective":true}
+30832|2026-12-28 18:26:36|4|84|rotation.engage|{"entry":238739,"guid":"Creature-0-1-0-0-238739-0000000149","name":"Squatter","started_by":"bot","talent_pending":false,"distance":0,"bot_hp":99.81334686279297,"target_hp":97.05103302001953}
+30836|2026-12-28 18:26:36|4|87|quest.objective|{"step":18,"quest":86739,"objective":461536,"objective_type":0,"object":237406,"from":2,"to":0,"required":3}
+30837|2026-12-28 18:26:36|4|87|quest.objective|{"step":18,"quest":86739,"objective":461538,"objective_type":0,"object":243958,"from":1,"to":0,"required":1}
+30838|2026-12-28 18:26:36|4|87|quest.objective|{"step":18,"quest":86739,"objective":461548,"objective_type":0,"object":243993,"from":5,"to":0,"required":5}
+30851|2026-12-28 18:26:36|4|87|interact.talk|{"step":18,"entry":243960,"guid":"Creature-0-1-0-0-243960-00000000C5","quest":86739,"result":"credited","kind":"gossip_hello_proxy","objective":461536,"credit":237406,"item":false,"total_from":12,"total_to":14}
+30857|2026-12-28 18:26:36|4|88|selection.selected|{"step":0,"guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","steps":860,"via":"opening_prereq","left":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\The Coiled Isle/Ula'tek Campaign","quest":92895,"prereq":90806,"level":90,"travelling":false}
+30870|2026-12-28 18:26:36|4|84|rotation.fight_end|{"ms":125,"kills":1,"result":"won","hp_from":99.81334686279297,"hp_to":99.81334686279297,"entry":238739}
+30877|2026-12-28 18:26:36|4|84|step.bound|{"step":94,"kind":"complete","guide":"Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Eversong Woods (Full Zone)","quest":87457,"objective":1,"action":"kill","group_first":94,"group_end":94}
+30879|2026-12-28 18:26:36|4|87|quest.objective|{"step":18,"quest":86739,"objective":461536,"objective_type":0,"object":237406,"from":0,"to":1,"required":3}
+30880|2026-12-28 18:26:36|4|87|quest.objective|{"step":18,"quest":86739,"objective":461538,"objective_type":0,"object":243958,"from":0,"to":1,"required":1}
+30881|2026-12-28 18:26:36|4|87|step.bound|{"step":18,"kind":"complete","guide":"RestedXP Midnight\\cab) Eversong Woods Route 4 (A)","quest":86739,"objective":4,"action":"kill","group_first":18,"group_end":18}
+30901|2026-12-28 18:26:36|4|84|quest.objective|{"step":95,"quest":87457,"objective":458223,"objective_type":1,"object":237167,"from":0,"to":1,"required":1}
+30902|2026-12-28 18:26:36|4|84|quest.objectives_done|{"step":95,"quest":87457}
+30930|2026-12-28 18:26:37|4|88|quest.given_up|{"step":5,"quest":92895,"reason":"no step of the current route names it, so the slot is dead weight (the log held 10 of 35 slots); swept on the bot's own clock (0 credited objective(s), 1 such quests: Bot.Questing.AbandonUnwantedQuests)","then":"abandoned"}
+31175|2026-12-28 18:26:44|4|84|quest.turned_in|{"step":102,"quest":87457,"quest_level":83,"to":"npc","entry":238748,"xp":0,"reward_item":0}
+31955|2026-12-28 18:27:31|4|87|quest.objective|{"step":26,"quest":86739,"objective":461484,"objective_type":0,"object":237407,"from":1,"to":2,"required":4}
+31958|2026-12-28 18:27:31|4|87|interact.talk|{"step":26,"entry":244042,"guid":"Creature-0-1-0-0-244042-00000000C6","quest":86739,"result":"credited","kind":"gossip_hello_proxy","objective":461536,"credit":237406,"item":false,"total_from":15,"total_to":17}
+31966|2026-12-28 18:27:31|4|87|quest.objective|{"step":26,"quest":86739,"objective":461536,"objective_type":0,"object":237406,"from":1,"to":2,"required":3}
+31967|2026-12-28 18:27:31|4|87|quest.objective|{"step":26,"quest":86739,"objective":461566,"objective_type":0,"object":244042,"from":0,"to":1,"required":1}
+32189|2026-12-28 18:27:45|4|87|interact.use|{"step":28,"entry":536899,"guid":"GameObject-0-1-0-0-536899-000000001B","quest":86739,"result":"used","kind":"spawnless_monster","gameobject":536899,"name":"Dropped Tome","dist":3.4092581272125244}
+32191|2026-12-28 18:27:45|4|87|interact.use|{"step":28,"entry":536899,"guid":"GameObject-0-1-0-0-536899-000000001B","quest":86739,"result":"credited","kind":"spawnless_objective","gameobject":536899,"total_from":17,"total_to":18}
+32192|2026-12-28 18:27:45|4|87|quest.objective|{"step":28,"quest":86739,"objective":461548,"objective_type":0,"object":243993,"from":0,"to":1,"required":5}
+32193|2026-12-28 18:27:45|4|87|interact.use|{"step":28,"entry":536899,"guid":"GameObject-0-1-0-0-536899-0000000019","quest":86739,"result":"used","kind":"spawnless_monster","gameobject":536899,"name":"Dropped Tome","dist":5.351848125457764}
+32195|2026-12-28 18:27:45|4|87|interact.use|{"step":28,"entry":536899,"guid":"GameObject-0-1-0-0-536899-0000000019","quest":86739,"result":"credited","kind":"spawnless_objective","gameobject":536899,"total_from":18,"total_to":19}
+32196|2026-12-28 18:27:45|4|87|quest.objective|{"step":28,"quest":86739,"objective":461548,"objective_type":0,"object":243993,"from":1,"to":2,"required":5}
+32197|2026-12-28 18:27:45|4|87|interact.use|{"step":28,"entry":536899,"guid":"GameObject-0-1-0-0-536899-000000001C","quest":86739,"result":"used","kind":"spawnless_monster","gameobject":536899,"name":"Dropped Tome","dist":1.7435964345932007}
+32199|2026-12-28 18:27:45|4|87|interact.use|{"step":28,"entry":536899,"guid":"GameObject-0-1-0-0-536899-000000001C","quest":86739,"result":"credited","kind":"spawnless_objective","gameobject":536899,"total_from":19,"total_to":20}
+32200|2026-12-28 18:27:45|4|87|quest.objective|{"step":28,"quest":86739,"objective":461548,"objective_type":0,"object":243993,"from":2,"to":3,"required":5}
+32201|2026-12-28 18:27:45|4|87|interact.use|{"step":28,"entry":536899,"guid":"GameObject-0-1-0-0-536899-000000001A","quest":86739,"result":"used","kind":"spawnless_monster","gameobject":536899,"name":"Dropped Tome","dist":0.9928504228591919}
+32203|2026-12-28 18:27:45|4|87|interact.use|{"step":28,"entry":536899,"guid":"GameObject-0-1-0-0-536899-000000001A","quest":86739,"result":"credited","kind":"spawnless_objective","gameobject":536899,"total_from":20,"total_to":21}
+32204|2026-12-28 18:27:46|4|87|quest.objective|{"step":28,"quest":86739,"objective":461548,"objective_type":0,"object":243993,"from":3,"to":4,"required":5}
+32205|2026-12-28 18:27:46|4|87|interact.use|{"step":28,"entry":536899,"guid":"GameObject-0-1-0-0-536899-0000000018","quest":86739,"result":"used","kind":"spawnless_monster","gameobject":536899,"name":"Dropped Tome","dist":3.7160465717315674}
+32207|2026-12-28 18:27:46|4|87|interact.use|{"step":28,"entry":536899,"guid":"GameObject-0-1-0-0-536899-0000000018","quest":86739,"result":"credited","kind":"spawnless_objective","gameobject":536899,"total_from":21,"total_to":23}
+32211|2026-12-28 18:27:46|4|87|quest.objective|{"step":28,"quest":86739,"objective":461536,"objective_type":0,"object":237406,"from":2,"to":3,"required":3}
+32212|2026-12-28 18:27:46|4|87|quest.objective|{"step":28,"quest":86739,"objective":461548,"objective_type":0,"object":243993,"from":4,"to":5,"required":5}
+32802|2026-12-28 18:29:20|4|87|quest.objective|{"step":38,"quest":86739,"objective":461484,"objective_type":0,"object":237407,"from":2,"to":3,"required":4}
+32810|2026-12-28 18:29:20|4|87|step.bound|{"step":39,"kind":"complete","guide":"RestedXP Midnight\\cab) Eversong Woods Route 4 (A)","quest":86739,"objective":3,"action":"kill","group_first":39,"group_end":39}
+32811|2026-12-28 18:29:20|4|87|step.bound|{"step":40,"kind":"complete","guide":"RestedXP Midnight\\cab) Eversong Woods Route 4 (A)","quest":86739,"objective":1,"action":"kill","group_first":40,"group_end":40}
+32812|2026-12-28 18:29:20|4|87|step.bound|{"step":41,"kind":"complete","guide":"RestedXP Midnight\\cab) Eversong Woods Route 4 (A)","quest":86739,"objective":3,"action":"kill","group_first":41,"group_end":41}
+32890|2026-12-28 18:29:29|4|87|quest.objective|{"step":42,"quest":86739,"objective":461484,"objective_type":0,"object":237407,"from":3,"to":4,"required":4}
+32891|2026-12-28 18:29:29|4|87|quest.objectives_done|{"step":42,"quest":86739}
+32892|2026-12-28 18:29:29|4|87|step.bound|{"step":42,"kind":"complete","guide":"RestedXP Midnight\\cab) Eversong Woods Route 4 (A)","quest":86739,"objective":2,"action":"kill","group_first":42,"group_end":42}
+32977|2026-12-28 18:29:36|4|87|quest.turned_in|{"step":46,"quest":86739,"quest_level":83,"to":"npc","entry":236739,"xp":0,"reward_item":0}

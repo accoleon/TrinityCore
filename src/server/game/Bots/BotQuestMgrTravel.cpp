@@ -4947,6 +4947,8 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
             RefreshStepBudget(state, now);
             return true;
         }
+        if (LeaveRouteForPrerequisite(bot, state))
+            return true;
         StopForRoute(bot, state, "no_route", Trinity::StringFormat("from map {} ({:.0f}, {:.0f}) to map {} ({:.0f}, {:.0f}) for guide '{}' step {}: the router finds no route",
             bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), tgtMap, step.WorldX, step.WorldY, state.Route->Key, state.Step));
         return true;

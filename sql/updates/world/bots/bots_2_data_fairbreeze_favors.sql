@@ -87,7 +87,8 @@ UPDATE `creature_template` SET `faction`=14 WHERE `entry`=237400;
 UPDATE `creature_template` SET `KillCredit1`=242513, `faction`=190 WHERE `entry`=237407;
 UPDATE `creature_template` SET `KillCredit1`=237400, `faction`=14 WHERE `entry`=242512;
 UPDATE `creature_template` SET `faction`=35, `npcflag`=1, `AIName`='SmartAI' WHERE `entry`=243960;
-UPDATE `creature_template` SET `KillCredit1`=237406, `faction`=35, `npcflag`=1, `AIName`='SmartAI' WHERE `entry`=244042;
+-- No kill credit: a citizen is friendly and counts by the word alone
+UPDATE `creature_template` SET `KillCredit1`=0, `faction`=35, `npcflag`=1, `AIName`='SmartAI' WHERE `entry`=244042;
 UPDATE `creature_template` SET `KillCredit1`=237407, `faction`=190 WHERE `entry`=244060;
 
 DELETE FROM `creature_template_addon` WHERE `entry`=243960;

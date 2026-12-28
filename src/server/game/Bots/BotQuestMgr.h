@@ -590,7 +590,8 @@ private:
         // The target layer's fight or rest that holds the current step's tick (LayerHoldMs = when it took
         // the tick, 0 = none), keyed by step index and EvStepOpenMs. Its time is not charged to the interaction clock,
         // up to LAYER_HOLD_UNCHARGED_MAX_MS per step (LayerUnchargedMs), so a field of trash that keeps respawning still
-        // ends the step. LayerFightOrRest: this tick's RunTargetLayer engaged or rested.
+        // ends the step. LayerFightOrRest: this tick's RunTargetLayer engaged, rested or
+        // held on the approach.
         uint32 LayerHoldMs = 0;
         uint32 LayerHoldStep = UINT32_MAX;
         uint32 LayerHoldKey = UINT32_MAX;
@@ -3300,6 +3301,12 @@ private:
     /// `level_gate`, not finished) for the selection's next guide, entered at its start without the catch-up. Guides
     /// left this way are excluded until the bot's level changes. False when no other guide is selectable.
     bool LeaveRouteForLevel(Player* bot, State& state, BotGuideStep const& step, std::string const& detail);
+
+    /// The router has no way to the step's map and the route's opening asks for a quest the bot has not done
+    /// (`BotGuideMgr::OpeningPrerequisiteBlock`): the bot of the questing or leveling goal leaves the route (exit reason
+    /// `opening_prereq`, not finished) for the selection's next guide. False when the opening is not blocked or no
+    /// other guide is selectable.
+    bool LeaveRouteForPrerequisite(Player* bot, State& state);
 
     /// The step cannot be completed (any give-up trigger). The first failure of
     /// the cursor's step relogs the bot to retry that same step once (`StepAttempts` = 1,

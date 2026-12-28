@@ -1300,6 +1300,41 @@ bool BotQuestMgr::LeaveRouteForLevel(Player* bot, State& state, BotGuideStep con
     return true;
 }
 
+bool BotQuestMgr::LeaveRouteForPrerequisite(Player* bot, State& state)
+{
+    BotGoal const goal = sBotMgr->GetBotGoal(bot);
+    if (!state.Route || (goal != BotGoal::Questing && goal != BotGoal::Leveling) || state.RouteTransitions >= MAX_ROUTE_TRANSITIONS)
+        return false;
+
+    uint32 openingQuest = 0;
+    uint32 const blocking = BotGuideMgr::OpeningPrerequisiteBlock(bot, *state.Route, &openingQuest);
+    if (!blocking)
+        return false;
+
+    std::string const leftKey = state.Route->Key;
+    std::vector<std::string> excluded = state.FinishedRoutes;
+    excluded.insert(excluded.end(), state.RefusedRoutes.begin(), state.RefusedRoutes.end());
+    excluded.push_back(leftKey);
+    BotGuideRoute const* replacement = SelectRouteFor(bot, state, excluded);
+    if (!replacement || replacement->Key == leftKey)
+        return false;
+
+    ++state.RouteTransitions;
+    std::string const newKey = replacement->Key;
+    uint32 const newSteps = uint32(replacement->Steps.size());
+    TouchRouteHist(bot, state, getMSTime());
+    WriteRouteExit(bot->GetGUID(), state, "opening_prereq", newKey);
+    // No catch-up: it walks the guide chain, which can lead back to the guide being left.
+    EnterRoute(bot, state, replacement, /*catchUp*/ false);
+    state.GrindStep = UINT32_MAX;
+    state.TravelCheckStep = UINT32_MAX;
+    state.TravelStartedStep = UINT32_MAX;
+    GuideEv("selection", "selected", bot, state).Str("guide", newKey).UInt("steps", newSteps).Str("via", "opening_prereq")
+        .Str("left", leftKey).UInt("quest", openingQuest).UInt("prereq", blocking).UInt("level", bot->GetLevel())
+        .Bool("travelling", state.RouteTravelActive).Emit();
+    return true;
+}
+
 bool BotQuestMgr::CatchUpRowApplies(Player* bot, BotGuideStep const& step)
 {
     if (step.HasOnly && !EvaluateBotGuideRole(bot, step, BotGuideStepCondition::Role::Only, true, false, nullptr, nullptr))

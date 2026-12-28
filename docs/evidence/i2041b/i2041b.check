@@ -1,0 +1,9 @@
+# world rows of the three quests, applied by the updater
+db world "SELECT COUNT(*) FROM creature WHERE guid=99872900 AND id=238739" == 1
+db world "SELECT faction FROM creature_template WHERE entry=238739" == 14
+db world "SELECT ContentTuningID FROM creature_template_difficulty WHERE Entry=238739" == 6413
+db world "SELECT ROUND(position_z) FROM creature WHERE guid=99482378" == 43
+db world "SELECT KillCredit1 FROM creature_template WHERE entry=244042" == 0
+db world "SELECT COUNT(*) FROM quest_template_addon WHERE ID IN (92895,92897) AND PrevQuestID=90806" == 2
+db world "SELECT COUNT(*) FROM smart_scripts WHERE entryorguid=-99482816 AND action_param1=254857" == 1
+log DBErrors.log "Entry(OrGuid)? -99482816|238739|99872900" == 0

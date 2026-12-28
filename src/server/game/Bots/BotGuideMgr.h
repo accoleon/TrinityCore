@@ -822,7 +822,8 @@ public:
     /// rewarded, does not hold, and is not variant-excluded from (class/race); it is
     /// blocked when `BotQuestMgr::GetBlockingPrerequisite` names a quest and that
     /// quest has no step anywhere in \a route (a guide that contains its own
-    /// prerequisite walks the bot through it). \a openingQuest receives the quest.
+    /// prerequisite walks the bot through it). An incomplete quest the bot holds before that step blocks it too when
+    /// its `PrevQuestID` is not rewarded and has no step in \a route. \a openingQuest receives the quest.
     static uint32 OpeningPrerequisiteBlock(Player* bot, BotGuideRoute const& route, uint32* openingQuest = nullptr);
 
     /// An areatrigger of template \a entry, the one an AREA_TRIGGER_ENTER objective names, is spawned somewhere or made by a spell.

@@ -5515,6 +5515,33 @@ bool BotQuestMgr::ChestSourcesShortItemObjective(Player* bot, uint32 questId, ui
     return false;
 }
 
+namespace
+{
+    /// The credit entries of the quest's open optional objectives that a spawned object's use spell gives, when the
+    /// row's own open MONSTER objective is credited by the quest's own script and by no spawned object's spell.
+    std::vector<uint32> ScriptCountedOptionalCredits(Player* bot, BotGuideStep const& step)
+    {
+        std::vector<uint32> optional;
+        Quest const* const quest = sObjectMgr->GetQuestTemplate(step.QuestId);
+        QuestObjective const* const own = quest ? GetGuideQuestObjective(quest, step.ObjectiveIndex) : nullptr;
+        if (!own || own->Type != QUEST_OBJECTIVE_MONSTER || own->ObjectID <= 0
+            || bot->GetQuestObjectiveData(*own) >= own->Amount || SpawnedGameObjectSpellCredits(uint32(own->ObjectID)))
+            return optional;
+        auto const& index = GetSaiCreditIndex();
+        auto const sources = index.find(uint32(own->ObjectID));
+        if (sources == index.end() || std::ranges::find(sources->second,
+                SaiCreditSource(SMART_SCRIPT_TYPE_QUEST, int32(step.QuestId))) == sources->second.end())
+            return optional;
+        for (QuestObjective const& objective : quest->GetObjectives())
+            if (objective.Type == QUEST_OBJECTIVE_MONSTER && objective.ObjectID > 0
+                && (objective.Flags & QUEST_OBJECTIVE_FLAG_OPTIONAL)
+                && bot->GetQuestObjectiveData(objective) < objective.Amount
+                && SpawnedGameObjectSpellCredits(uint32(objective.ObjectID)))
+                optional.push_back(uint32(objective.ObjectID));
+        return optional;
+    }
+}
+
 bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, BotGuideStep const& step)
 {
     if (!bot || !step.QuestId || state.ObjectiveCreditStalled)
@@ -5545,34 +5572,17 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
         }
     }
 
-    // An objective row whose open MONSTER objective the quest's own script credits, and no spawned object's spell, is
-    // filled through the quest's open optional objectives: the objects at the row's point that credit one of those by
-    // their spell are what the script counts.
-    if (!ownSpellCreditOnly && step.Action == BotGuideAction::Objective && step.ObjectiveIndex >= 1 && !step.GameObjectId)
+    // An objective or kill row whose open MONSTER objective the quest's own script credits, and no spawned object's
+    // spell, is filled through the quest's open optional objectives: the objects at the row's point that credit one of
+    // those by their spell are what the script counts.
+    if (!ownSpellCreditOnly && step.ObjectiveIndex >= 1 && !step.GameObjectId
+        && (step.Action == BotGuideAction::Objective || step.Action == BotGuideAction::Kill || step.Action == BotGuideAction::Mob))
     {
-        Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId);
-        QuestObjective const* own = GetGuideQuestObjective(quest, step.ObjectiveIndex);
-        if (own && own->Type == QUEST_OBJECTIVE_MONSTER && own->ObjectID > 0
-            && bot->GetQuestObjectiveData(*own) < own->Amount && !SpawnedGameObjectSpellCredits(uint32(own->ObjectID)))
+        std::vector<uint32> optional = ScriptCountedOptionalCredits(bot, step);
+        if (!optional.empty())
         {
-            auto const& index = GetSaiCreditIndex();
-            auto const sources = index.find(uint32(own->ObjectID));
-            if (sources != index.end() && std::ranges::find(sources->second,
-                    SaiCreditSource(SMART_SCRIPT_TYPE_QUEST, int32(step.QuestId))) != sources->second.end())
-            {
-                std::vector<uint32> optional;
-                for (QuestObjective const& objective : quest->GetObjectives())
-                    if (objective.Type == QUEST_OBJECTIVE_MONSTER && objective.ObjectID > 0
-                        && (objective.Flags & QUEST_OBJECTIVE_FLAG_OPTIONAL)
-                        && bot->GetQuestObjectiveData(objective) < objective.Amount
-                        && SpawnedGameObjectSpellCredits(uint32(objective.ObjectID)))
-                        optional.push_back(uint32(objective.ObjectID));
-                if (!optional.empty())
-                {
-                    spawnless = std::move(optional);
-                    ownSpellCreditOnly = true;
-                }
-            }
+            spawnless = std::move(optional);
+            ownSpellCreditOnly = true;
         }
     }
 
@@ -8820,12 +8830,16 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
                     {
                         uint32 const entry = uint32(own->ObjectID);
                         // A sticky row is not waited on: an objective nothing can be killed for is left to the later
-                        // row that names it.
+                        // row that names it, once no creature near the row's own point gives the credit by its gossip
+                        // hello (the later row's point is another source's).
                         if (step.Sticky && !step.Bound && (step.Action == BotGuideAction::Kill || step.Action == BotGuideAction::Mob)
                             && !CreatureEntryIsSpawned(entry) && GetKillCreditCreatures(entry).empty()
                             && !IsGuideQuestObjectiveDone(bot, questId, *own) && state.Route
                             && LaterRowHoldsObjective(*state.Route, state.Step, step))
                         {
+                            if (!bot->IsInCombat() && !state.ObjectiveCreditStalled
+                                && CreditGossipHelloRowObjective(bot, state, step, /*forgetRow*/ true))
+                                return;
                             state.EvDoneWhy = "sticky_left_to_later_row";
                             ForgetObjectiveRow(state);
                             Advance(bot, state);
@@ -8836,7 +8850,8 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
                             && (CreditGossipObjective(bot, state, step)
                                 || (!state.ObjectiveCreditStalled
                                     && CreditGossipHelloRowObjective(bot, state, step, /*forgetRow*/ true))
-                                || (SpawnedGameObjectSpellCredits(entry) && CreditGameObjectDeliveredObjective(bot, state, step))))
+                                || ((SpawnedGameObjectSpellCredits(entry) || !ScriptCountedOptionalCredits(bot, step).empty())
+                                    && CreditGameObjectDeliveredObjective(bot, state, step))))
                             return;
 
                         if (!IsGuideQuestObjectiveDone(bot, questId, *own) && SpellClickIsTheCredit(entry)

@@ -2635,12 +2635,24 @@ uint32 BotGuideMgr::OpeningPrerequisiteBlock(Player* bot, BotGuideRoute const& r
     {
         if (step.Action != BotGuideAction::Accept || !step.QuestId)
             continue;
-        if (bot->IsQuestRewarded(step.QuestId) || bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_NONE)
+        if (bot->IsQuestRewarded(step.QuestId))
             continue;
 
         Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId);
         if (!quest)
             continue;
+
+        // A held quest whose previous quest the bot never finished opens a chain the bot has no way into.
+        if (QuestStatus const status = bot->GetQuestStatus(step.QuestId); status != QUEST_STATUS_NONE)
+        {
+            uint32 const prev = quest->GetPrevQuestId() > 0 ? uint32(quest->GetPrevQuestId()) : 0;
+            if (status != QUEST_STATUS_INCOMPLETE || !prev || bot->IsQuestRewarded(prev)
+                || std::ranges::any_of(route.Steps, [prev](BotGuideStep const& other) { return other.QuestId == prev; }))
+                continue;
+            if (openingQuest)
+                *openingQuest = step.QuestId;
+            return prev;
+        }
 
         // A quest of another class or race - or one waiting on a prerequisite chain
         // that reaches one - is a variant the controller skips, not the opening this

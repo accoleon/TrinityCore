@@ -1365,6 +1365,10 @@ bool BotQuestMgr::RunTargetLayer(Player* bot, State& state, BotGuideStep const* 
             if (bot->isMoving())
                 bot->StopMoving();
             state.HasMoveTarget = false;
+            // An approach hold has its own limits (Bot.Approach.PackWaitMs, Bot.Approach.HoldMaxMs): charged to the step's
+            // interaction clock as well, a step whose budget is no longer than the limit fails before the hold ends.
+            if (state.Layer.LaneHold)
+                state.LayerFightOrRest = true;
             return true;
         case BotTargetDecision::Kind::Walk:
             // The approach lane goes round a block through a detour point; the step walks on from there.

@@ -1,0 +1,9 @@
+PASS  2  db  1 == 1  SELECT COUNT(*) FROM creature WHERE guid=99872900 AND id=238
+PASS  3  db  14 == 14  SELECT faction FROM creature_template WHERE entry=238739
+PASS  4  db  6413 == 6413  SELECT ContentTuningID FROM creature_template_difficulty WHE
+PASS  5  db  43 == 43  SELECT ROUND(position_z) FROM creature WHERE guid=99482378
+PASS  6  db  0 == 0  SELECT KillCredit1 FROM creature_template WHERE entry=244042
+PASS  7  db  2 == 2  SELECT COUNT(*) FROM quest_template_addon WHERE ID IN (92895
+PASS  8  db  1 == 1  SELECT COUNT(*) FROM smart_scripts WHERE entryorguid=-994828
+PASS  9  log  0 == 0  Entry(OrGuid)? -99482816|238739|99872900
+check: 8 passed, 0 failed
