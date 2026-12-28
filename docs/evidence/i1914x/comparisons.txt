@@ -1,0 +1,16 @@
+# model-questions.cpp: random points of a map's navmesh, the same questions to the build before and after the mesh nodes (TriangleTree);
+# every answer (height, line of sight with and without M2 models, hit position, floor with area and liquid) written out and compared.
+# instructions = user instructions a question; memory = what the models of all tiles of the map take.
+map   points  answers    differ  height       sight        hit position  area         memory MiB
+2825  150000  5100000    0       1288 > 1028  1238 > 970   1350 > 1063   1468 > 1165  9.4 > 12.4
+36     40000  1360000    0        708 > 640    690 > 627    742 > 675     246 > 237   ? > 2.3
+631    40000  1360000    0        994 > 804    934 > 802    998 > 860     796 > 638   5.2 > 6.7
+2441   40000  1360000    0        687 > 580    679 > 600    755 > 668     490 > 414   47.7 > 62.4
+2769   40000  1360000    0       2690 > 1831  2455 > 1785  2748 > 1990   2596 > 1803  24.1 > 30.9
+870    40000  1360000    0       1726 > 1465  1781 > 1486  1893 > 1587    732 > 631   136.5 > 171.0
+# Map 2825, 1.02 million questions: 593292 rays into a mesh, 2834986 nodes, 557320 leaves, 1275539 triangles tested.
+
+# corridor-polygon.cpp: the polygon of a path's corridor under a point (GetPathPolyByPosition) with and without the box test, random corridors
+map 2825: 399980 points, 266663 on the corridor, differ 0; closestPointOnPoly 1562750 > 444193
+map 2769: 400000 points, 283704 on the corridor, differ 0; closestPointOnPoly 1559500 > 429856
+map 0631: 400000 points, 254923 on the corridor, differ 0; closestPointOnPoly 1774224 > 457966

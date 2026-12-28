@@ -1964,12 +1964,22 @@ GameObject const* Map::GetClosedDoorOnSegment(PhaseShift const& phaseShift, G3D:
     if (_doors.empty() || !Instanceable())
         return nullptr;
 
+    reach = std::max(reach, 0.0f);
+    // The box around the reach in every direction holds the one below: most segments have no closed door in it.
+    float const wide = reach + 2.0f * BOX_SLACK;
+    G3D::AABox const wideBox(from.min(to) - G3D::Vector3(wide, wide, wide), from.max(to) + G3D::Vector3(wide, wide, wide + LIFTS[std::size(LIFTS) - 1]));
+    if (std::none_of(_doors.begin(), _doors.end(), [&wideBox](GameObject const* door)
+    {
+        GameObjectModel const* const model = door->m_model.get();
+        return model && model->IsCollisionEnabled() && model->getBounds().intersects(wideBox);
+    }))
+        return nullptr;
+
     G3D::Vector3 const delta = to - from;
     float const length = delta.length();
     if (length < 0.01f)
         return nullptr;
     G3D::Vector3 const dir = delta / length;
-    reach = std::max(reach, 0.0f);
     G3D::Vector3 const rayFrom = from - dir * reach;
     G3D::Vector3 const rayTo = to + dir * reach;
     float const maxLift = LIFTS[std::size(LIFTS) - 1];

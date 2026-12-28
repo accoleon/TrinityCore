@@ -296,6 +296,7 @@ namespace VMAP
         triangles = std::move(tri);
         TriBoundFunc bFunc(vertices);
         meshTree.build(triangles, bFunc);
+        BuildTriangleNodes();
     }
 
     bool GroupModel::writeToFile(FILE* wf)
@@ -378,6 +379,7 @@ namespace VMAP
         // read mesh BIH
         if (result && !readChunk(rf, chunk, "MBIH", 4)) result = false;
         if (result) result = meshTree.readFromFile(rf);
+        if (result) BuildTriangleNodes();
 
         // write liquid data
         if (result && !readChunk(rf, chunk, "LIQU", 4)) result = false;
@@ -385,6 +387,17 @@ namespace VMAP
         if (result && chunkSize > 0)
             result = WmoLiquid::readFromFile(rf, iLiquid);
         return result;
+    }
+
+    void GroupModel::BuildTriangleNodes()
+    {
+        TriBoundFunc const boundsOf(vertices);
+        meshTree.BuildNodes([&](uint32 triangle)
+        {
+            G3D::AABox box;
+            boundsOf(triangles[triangle], box);
+            return box;
+        });
     }
 
     struct GModelRayCallback
@@ -400,13 +413,16 @@ namespace VMAP
         bool hit;
     };
 
-    bool GroupModel::IntersectRay(G3D::Ray const& ray, float& distance, bool stopAtFirstHit) const
+    bool GroupModel::IntersectRay(G3D::Ray const& ray, float& distance, bool stopAtFirstHit, bool distanceAsked) const
     {
         if (triangles.empty())
             return false;
 
         GModelRayCallback callback(triangles, vertices);
-        meshTree.intersectRay(ray, callback, distance, stopAtFirstHit);
+        if (stopAtFirstHit && distanceAsked)
+            meshTree.intersectRay(ray, callback, distance, stopAtFirstHit);
+        else
+            meshTree.IntersectNodes(ray, callback, distance, stopAtFirstHit);
         return callback.hit;
     }
 
@@ -476,16 +492,17 @@ namespace VMAP
 
     struct WModelRayCallBack
     {
-        WModelRayCallBack(std::vector<GroupModel> const& mod) : models(mod.data()), hit(false) { }
+        WModelRayCallBack(std::vector<GroupModel> const& mod, bool asked) : models(mod.data()), hit(false), distanceAsked(asked) { }
         bool operator()(G3D::Ray const& ray, uint32 entry, float& distance, bool pStopAtFirstHit)
         {
-            return hit |= models[entry].IntersectRay(ray, distance, pStopAtFirstHit);
+            return hit |= models[entry].IntersectRay(ray, distance, pStopAtFirstHit, distanceAsked);
         }
         GroupModel const* models;
         bool hit;
+        bool distanceAsked;
     };
 
-    bool WorldModel::IntersectRay(G3D::Ray const& ray, float& distance, bool stopAtFirstHit, ModelIgnoreFlags ignoreFlags) const
+    bool WorldModel::IntersectRay(G3D::Ray const& ray, float& distance, bool stopAtFirstHit, ModelIgnoreFlags ignoreFlags, bool distanceAsked) const
     {
         // If the caller asked us to ignore certain objects we should check flags
         if ((ignoreFlags & ModelIgnoreFlags::M2) != ModelIgnoreFlags::Nothing)
@@ -498,9 +515,9 @@ namespace VMAP
         // small M2 workaround, maybe better make separate class with virtual intersection funcs
         // in any case, there's no need to use a bound tree if we only have one submodel
         if (groupModels.size() == 1)
-            return groupModels[0].IntersectRay(ray, distance, stopAtFirstHit);
+            return groupModels[0].IntersectRay(ray, distance, stopAtFirstHit, distanceAsked);
 
-        WModelRayCallBack isc(groupModels);
+        WModelRayCallBack isc(groupModels, distanceAsked);
         groupTree.intersectRay(ray, isc, distance, stopAtFirstHit);
         return isc.hit;
     }

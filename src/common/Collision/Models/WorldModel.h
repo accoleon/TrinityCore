@@ -19,6 +19,7 @@
 #define _WORLDMODEL_H
 
 #include "BoundingIntervalHierarchy.h"
+#include "TriangleTree.h"
 #include "Define.h"
 #include "EnumFlag.h"
 #include "ModelIgnoreFlags.h"
@@ -83,7 +84,9 @@ namespace VMAP
             //! pass mesh data to object and create BIH.
             void setMeshData(std::vector<G3D::Vector3>&& vert, std::vector<MeshTriangle>&& tri);
             void setLiquidData(WmoLiquid* liquid) { iLiquid = liquid; }
-            bool IntersectRay(const G3D::Ray &ray, float &distance, bool stopAtFirstHit) const;
+            //! \a distanceAsked: whether the distance of the hit is used, not only that there is one. With \a stopAtFirstHit it is then the
+            //! distance of the triangle the BIH meets first.
+            bool IntersectRay(const G3D::Ray &ray, float &distance, bool stopAtFirstHit, bool distanceAsked = true) const;
             enum InsideResult { INSIDE = 0, MAYBE_INSIDE = 1, ABOVE = 2, OUT_OF_BOUNDS = -1 };
             InsideResult IsInsideObject(G3D::Ray const& ray, float& z_dist) const;
             bool GetLiquidLevel(const G3D::Vector3 &pos, float &liqHeight) const;
@@ -98,12 +101,14 @@ namespace VMAP
             std::vector<MeshTriangle> const& GetTriangles() const { return triangles; }
             WmoLiquid const* GetLiquid() const { return iLiquid; }
         protected:
+            void BuildTriangleNodes();
+
             G3D::AABox iBound;
             uint32 iMogpFlags;// 0x8 outdor; 0x2000 indoor
             uint32 iGroupWMOID;
             std::vector<G3D::Vector3> vertices;
             std::vector<MeshTriangle> triangles;
-            BIH meshTree;
+            TriangleTree meshTree;
             WmoLiquid* iLiquid;
     };
 
@@ -124,7 +129,7 @@ namespace VMAP
             void setGroupModels(std::vector<GroupModel> &models);
             void setFlags(ModelFlags flags) { Flags = flags; }
             void setRootWmoID(uint32 id) { RootWMOID = id; }
-            bool IntersectRay(const G3D::Ray &ray, float &distance, bool stopAtFirstHit, ModelIgnoreFlags ignoreFlags) const;
+            bool IntersectRay(const G3D::Ray &ray, float &distance, bool stopAtFirstHit, ModelIgnoreFlags ignoreFlags, bool distanceAsked = true) const;
             bool GetLocationInfo(G3D::Vector3 const& p, G3D::Vector3 const& down, WorldModelLocationInfoQueryResult& info) const;
             bool writeFile(const std::string &filename);
             bool readFile(const std::string &filename);

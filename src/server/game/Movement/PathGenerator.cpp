@@ -144,6 +144,31 @@ namespace
         return box;
     }
 
+    // Whether every point of the poly lies further from `point` than the root of `squaredDist` on the ground plane. The margin holds the
+    // rounding of a point found on one of its edges.
+    bool IsPolyBeyond(dtNavMesh const* navMesh, dtPolyRef ref, float const* point, float squaredDist)
+    {
+        static constexpr float ROUNDING_YD = 0.01f;
+        dtMeshTile const* tile = nullptr;
+        dtPoly const* poly = nullptr;
+        if (dtStatusFailed(navMesh->getTileAndPolyByRef(ref, &tile, &poly)) || poly->getType() != DT_POLYTYPE_GROUND)
+            return false;
+
+        float const* corner = &tile->verts[poly->verts[0] * 3];
+        float lowX = corner[0], highX = corner[0], lowZ = corner[2], highZ = corner[2];
+        for (uint32 v = 1; v < poly->vertCount; ++v)
+        {
+            corner = &tile->verts[poly->verts[v] * 3];
+            lowX = std::min(lowX, corner[0]);
+            highX = std::max(highX, corner[0]);
+            lowZ = std::min(lowZ, corner[2]);
+            highZ = std::max(highZ, corner[2]);
+        }
+        float const x = std::max({ lowX - point[0], point[0] - highX, 0.0f }) - ROUNDING_YD;
+        float const z = std::max({ lowZ - point[2], point[2] - highZ, 0.0f }) - ROUNDING_YD;
+        return (x > 0.0f ? x * x : 0.0f) + (z > 0.0f ? z * z : 0.0f) > squaredDist;
+    }
+
     template <typename Next>
     void EachNextPoly(dtNavMesh const* navMesh, dtQueryFilter const& filter, dtPolyRef ref, Next&& next)
     {
@@ -272,14 +297,20 @@ bool PathGenerator::CalculatePath(float srcX, float srcY, float srcZ, float dest
     // A corridor kept from the previous search (BuildPolyPath: both ends are on it) was
     // never searched with the door cost toward this end, and a door it crosses (into a cell the previous end lay in)
     // cuts this path at the mover's feet, and every later search keeps the same prefix: the corridor is searched anew.
-    if (_corridorReused && _filter.HasDoors() && PathCrossesClosedDoor())
+    bool const checked = _corridorReused && _filter.HasDoors();
+    if (checked && !PathCrossesClosedDoor())
+        _doorCut = DoorCut();       // CutAtClosedDoor's answer for a path that crosses none
+    else
     {
-        Clear();
-        UpdateFilter();
-        _filter.SetDoors(map, &_source->GetPhaseShift());
-        build();
+        if (checked)
+        {
+            Clear();
+            UpdateFilter();
+            _filter.SetDoors(map, &_source->GetPhaseShift());
+            build();
+        }
+        CutAtClosedDoor();
     }
-    CutAtClosedDoor();
 
     // The search met a closed door and its path does not cross one. Whether it went around a door is the plain search's
     // answer (no door cost): one more search, only for a path a bot row may be written about - a bot's own, or a creature's
@@ -659,9 +690,14 @@ dtPolyRef PathGenerator::GetPathPolyByPosition(dtPolyRef const* polyPath, uint32
 
     dtPolyRef nearestPoly = INVALID_POLYREF;
     float minDist = FLT_MAX;
+    static constexpr float MAX_SQUARED_DIST = 3.0f;
 
     for (uint32 i = 0; i < polyPathSize; ++i)
     {
+        // Neither nearer than the last one nor near enough to be the answer, by the box of its corners alone.
+        if (IsPolyBeyond(_navMesh, polyPath[i], point, std::min(minDist, MAX_SQUARED_DIST)))
+            continue;
+
         float closestPoint[VERTEX_SIZE];
         if (dtStatusFailed(_navMeshQuery->closestPointOnPoly(polyPath[i], point, closestPoint, nullptr)))
             continue;
@@ -680,7 +716,7 @@ dtPolyRef PathGenerator::GetPathPolyByPosition(dtPolyRef const* polyPath, uint32
     if (distance)
         *distance = dtMathSqrtf(minDist);
 
-    return (minDist < 3.0f) ? nearestPoly : INVALID_POLYREF;
+    return (minDist < MAX_SQUARED_DIST) ? nearestPoly : INVALID_POLYREF;
 }
 
 dtPolyRef PathGenerator::GetPolyByLocation(float const* point, float* distance) const

@@ -45,7 +45,8 @@ namespace VMAP
         Vector3 p = iInvRot * (pRay.origin() - iPos) * iInvScale;
         Ray modRay(p, iInvRot * pRay.direction());
         float distance = pMaxDist * iInvScale;
-        bool hit = iModel->IntersectRay(modRay, distance, pStopAtFirstHit, ignoreFlags);
+        // A ray that stops at its first hit asks for a line of sight: StaticMapTree uses no distance of it.
+        bool hit = iModel->IntersectRay(modRay, distance, pStopAtFirstHit, ignoreFlags, false);
         if (hit)
         {
             distance *= iScale;

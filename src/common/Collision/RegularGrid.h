@@ -209,7 +209,7 @@ public:
         if (!cell.isValid())
             return;
         if (Node* node = nodes[cell.x][cell.y].get())
-            node->intersectRay(ray, intersectCallback, max_dist);
+            node->intersectZAlignedRay(ray, intersectCallback, max_dist);
     }
 
     std::span<T const* const> getObjects(int x, int y) const

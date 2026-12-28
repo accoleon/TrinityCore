@@ -109,6 +109,18 @@ public:
         m_tree.intersectRay(ray, temp_cb, maxDist, true);
     }
 
+    /// As intersectRay, for a ray along z: it meets no object when it runs beside the box of them all.
+    template<typename RayCallback>
+    void intersectZAlignedRay(G3D::Ray const& ray, RayCallback& intersectCallback, float& maxDist)
+    {
+        balance();
+        G3D::Vector3 const& origin = ray.origin();
+        G3D::AABox const& all = m_tree.bound();
+        if (origin.x < all.low().x || origin.x > all.high().x || origin.y < all.low().y || origin.y > all.high().y)
+            return;
+        intersectRay(ray, intersectCallback, maxDist);
+    }
+
     template<typename IsectCallback>
     void intersectPoint(G3D::Vector3 const& point, IsectCallback& intersectCallback)
     {
