@@ -257,6 +257,10 @@ namespace BotGateRules
     /// needs it drawn (\a gathers, `GathersPack`), because a use that needs peace was broken off.
     constexpr bool LeavesPack(bool opening, bool drawn, bool gathers) { return opening && !drawn && !gathers; }
 
+    /// Whether an opened pack is not struck yet for the gathering uses still \a wanted: the spawns left that can be used in combat (\a inCombat)
+    /// are not enough, and one that needs peace is left (\a inPeace), which the pack's fight would close.
+    constexpr bool WantsPeace(uint32 wanted, uint32 inPeace, uint32 inCombat) { return inPeace && wanted > inCombat; }
+
     /// A use that needs peace this near the way the carried pack is drawn along is broken by the pack's blows at random members.
     inline constexpr float PEACE_REACH_YD = 60.0f;
     /// How long after it is engaged a pack strikes a member that does not fight it, at the earliest.

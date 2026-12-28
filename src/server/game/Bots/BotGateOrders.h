@@ -188,6 +188,8 @@ public:
     /// Whether the pack carried into the gated boss \a bossEntry is gathered while its gate is still short
     /// (`BotGateRules::GathersPack`).
     static bool GathersPack(BotInstanceController& controller, Player* puller, BotDungeonMgr::Run const& run, uint32 bossEntry);
+    /// Whether the gate of the boss \a bossEntry is short of gathering uses no member is sent to and only peace gives (`BotGateRules::WantsPeace`).
+    static bool LacksPeaceful(BotInstanceController& controller, Player* puller, BotDungeonMgr::Run const& run, uint32 bossEntry);
     /// What is left of the uses that need peace.
     struct Peace
     {

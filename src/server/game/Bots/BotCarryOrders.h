@@ -66,6 +66,8 @@ public:
     /// the walk on the `Travel carry round` row.
     /// \a all: the walk goes round every creature nobody has pulled, as a member's own way does; where no way round leads there it goes straight.
     static bool WaypointRound(Player* bot, float x, float y, float z, float& wx, float& wy, float& wz, char const* caller = "", bool all = false);
+    /// Whether \a member follows a way over the floor `WaypointRound` found to (\a x, \a y): it leads round what the straight line crosses.
+    static bool OnFoundWay(Player const* member, float x, float y);
     /// The walk to \a head has no way round the waiting \a blocker: the head's route pull is deferred behind \a blocker's
     /// carry (it waits until that boss fights the party or dies). False when the head is on no route pull or is carried.
     static bool Defer(BotDungeonMgr::Run& run, Player* tank, Creature* head, Creature* blocker);

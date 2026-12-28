@@ -61,3 +61,22 @@ TEST_CASE("Carry rules: the puller pulls a carried caster that stands off to the
     CHECK_FALSE(PullsBeside(false, false, 21.0f, 5000)); // the boss is led to where he is fought
     CHECK_FALSE(PullsBeside(true, true, 21.0f, 5000));  // the puller faces his cast
 }
+
+TEST_CASE("Carry rules: a member waits for a patrol rather than go far round it", "[botcarry]")
+{
+    using namespace BotCarryRules;
+    CHECK(GoesRoundWalk(95.0f, 60.0f));
+    CHECK_FALSE(GoesRoundWalk(170.0f, 60.0f));
+}
+
+TEST_CASE("Carry rules: a member goes on along the way it found", "[botcarry]")
+{
+    using namespace BotCarryRules;
+    // West of the Strikers beside the lake to its northern Salmon Pool.
+    std::vector<Point> const way = { { 4179.0f, -5150.0f, 98.0f }, { 4185.0f, -5132.0f, 98.0f }, { 4198.0f, -5103.0f, 98.0f } };
+    CHECK(WayLeft({ 4204.0f, -5174.0f, 98.0f }, way, 3.0f).size() == 3);
+    std::vector<Point> const left = WayLeft({ 4184.0f, -5133.0f, 98.0f }, way, 3.0f);
+    REQUIRE(left.size() == 1);
+    CHECK(left.front().X == 4198.0f);
+    CHECK(WayLeft({ 4198.0f, -5102.0f, 98.0f }, way, 3.0f).empty());
+}

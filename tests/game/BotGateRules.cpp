@@ -138,3 +138,13 @@ TEST_CASE("BotGateRules: a spawn beside a creature nobody pulls is clicked from 
     REQUIRE(StandsApart(4219.1f, -5087.8f, 15.0f, spirit).empty());
     REQUIRE(StandsApart(4219.1f, -5087.8f, 15.0f, {}).empty());
 }
+
+TEST_CASE("Gate rules: an opened pack is not struck while the gate lacks what only peace gives", "[botgate]")
+{
+    using BotGateRules::WantsPeace;
+    CHECK(WantsPeace(1, 1, 0));         // the last offering is a Salmon Pool's
+    CHECK_FALSE(WantsPeace(1, 1, 1));   // a Barrel of Apples gives it in the fight
+    CHECK(WantsPeace(2, 1, 1));
+    CHECK_FALSE(WantsPeace(1, 0, 0));   // no pool is left to wait for
+    CHECK_FALSE(WantsPeace(0, 2, 0));   // every use wanted is given
+}

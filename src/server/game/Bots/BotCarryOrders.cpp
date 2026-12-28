@@ -97,6 +97,16 @@ namespace
     std::mutex RoundLock;
     std::unordered_map<ObjectGuid, RoundAnswer> RoundKept;
 
+    /// The way over the floor a member follows round a patrol's walk to (Tx, Ty): searched again at each step, two ways of a like length
+    /// would lead it back and forth.
+    struct FoundWay
+    {
+        uint32 Ms = 0;                  // when the member was last led along it
+        float Tx = 0.0f, Ty = 0.0f;
+        std::vector<BotCarryRules::Point> Points;
+    };
+    std::unordered_map<ObjectGuid, FoundWay> WaysFound;     // under RoundLock
+
     /// The living creatures of \a spawns on \a map.
     template <typename F>
     void ForSpawns(Map* map, std::vector<uint64> const& spawns, F&& fn)
@@ -142,7 +152,9 @@ namespace
     /// Whether the pack carried into the gated \a boss is left alone for a use beside its way that a blow breaks
     /// (`BotGateRules::HoldsForPeace`): one `peace_holds` row as it begins, one `peace_over` as it ends. For a pack opened already the puller stands on its
     /// way to it (`PeaceWaits`): one `peace_waits` row as it stops, one `peace_walks_on` as it goes on.
-    bool LeftForPeace(BotInstanceController& controller, Run& run, Player* tank, Creature const* boss, BotDungeonRoute::Route const* route)
+    /// \a gathers: the draw of the pack gives the gate what it still lacks (`BotGateOrders::GathersPack`). While it does not, a pack that is opened
+    /// and not struck is left alone too: the next pack's fight closes the spawns that need peace, and the boss would stay shut to the pack.
+    bool LeftForPeace(BotInstanceController& controller, Run& run, Player* tank, Creature const* boss, BotDungeonRoute::Route const* route, bool gathers)
     {
         uint32 const entry = boss->GetEntry();
         uint32 const now = getMSTime();
@@ -159,7 +171,9 @@ namespace
                         nearest = yd;
                 });
         bool const opening = run.Carry.Opening.count(entry) != 0;
-        BotGateOrders::Peace const peace = pack.empty() || struck ? BotGateOrders::Peace() : BotGateOrders::PeaceLeft(controller, tank, run, pack, boss->GetPosition());
+        BotGateOrders::Peace peace = pack.empty() || struck ? BotGateOrders::Peace() : BotGateOrders::PeaceLeft(controller, tank, run, pack, boss->GetPosition());
+        if (opening && !gathers && !pack.empty() && !struck && BotGateOrders::LacksPeaceful(controller, tank, run, entry))
+            peace = { std::max(peace.LeftMs, BotGateRules::PEACE_USE_MS), false };
         uint32 const leftMs = peace.LeftMs;
         // A speed gained for a few seconds does not carry the puller there.
         uint32 const drawMs = nearest > 0.0f ? uint32(nearest / std::min(BotPaceOrders::FootSpeed(tank), BotPaceOrders::SteadySpeed(tank)) * 1000.0f) : 0;
@@ -268,7 +282,7 @@ namespace
             bool const gathers = boss && !pullable && !run.Wipe && BotGateOrders::GathersPack(controller, tank, run, entry);
             // Asked while the last of the pack before still fights the puller too: the use may be ordered in the tick the pack would be opened in.
             bool const asked = gathers || (boss && !pullable && !run.Wipe && carry.Opening.count(entry));
-            bool const left = asked && LeftForPeace(controller, run, tank, boss, route);
+            bool const left = asked && LeftForPeace(controller, run, tank, boss, route, gathers);
             if (!asked && carry.PeaceWaits == entry)
                 carry.PeaceWaits = 0;
             // Once its pack is gathered for the gate's last uses the boss stays ready until it can be pulled; a wipe ends it.
@@ -717,6 +731,7 @@ bool BotCarryOrders::WaypointRound(Player* bot, float x, float y, float z, float
         BotPullApproach::Threat Disk;
         float Z = 0.0f;
         ObjectGuid Guid = ObjectGuid::Empty;
+        bool Walks = false;             // a creature under way, or where its walk leads
     };
     std::vector<Waiter> waiters;
     for (auto const& [guid, boss] : entry->Carry.Waiting)
@@ -735,11 +750,12 @@ bool BotCarryOrders::WaypointRound(Player* bot, float x, float y, float z, float
                 continue;
             bool const moves = creature->isMoving() && !creature->movespline->Finalized();
             float const radius = AggroRadius(creature, bot) + (moves ? BotWayRules::PATROL_MARGIN_YD : CARRY_ROUND_MARGIN_YD);
-            waiters.push_back({ { creature->GetPositionX(), creature->GetPositionY(), radius, spawnId }, creature->GetPositionZ() });
+            waiters.push_back({ { creature->GetPositionX(), creature->GetPositionY(), radius, spawnId }, creature->GetPositionZ(), ObjectGuid::Empty,
+                moves || PatrolPathOf(creature) != 0 });
             if (moves)
             {
                 G3D::Vector3 const end = creature->movespline->FinalDestination();
-                waiters.push_back({ { end.x, end.y, radius, spawnId }, end.z });
+                waiters.push_back({ { end.x, end.y, radius, spawnId }, end.z, ObjectGuid::Empty, true });
             }
         }
     // An errand goes round the walk of a patrol too, where the floor leaves room for it.
@@ -777,6 +793,55 @@ bool BotCarryOrders::WaypointRound(Player* bot, float x, float y, float z, float
     if (threats.empty() && walks.empty())
         return keep(false);
 
+    // On along the way found before, while no creature that stands reaches what is left of it.
+    std::vector<BotCarryRules::Point> onWay;
+    {
+        std::lock_guard<std::mutex> lock(RoundLock);
+        if (auto const way = WaysFound.find(bot->GetGUID()); way != WaysFound.end())
+        {
+            if (all && getMSTimeDiff(way->second.Ms, now) < CARRY_ROUND_WAY_MS && std::hypot(way->second.Tx - x, way->second.Ty - y) <= CARRY_ROUND_KEEP_YD)
+                onWay = BotCarryRules::WayLeft({ bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ() }, way->second.Points, CARRY_ROUND_REACHED_YD);
+            WaysFound.erase(way);
+        }
+    }
+    auto const follow = [&](std::vector<BotCarryRules::Point> points)
+    {
+        wx = points.front().X;
+        wy = points.front().Y;
+        wz = points.front().Z;
+        std::lock_guard<std::mutex> lock(RoundLock);
+        WaysFound[bot->GetGUID()] = { now, x, y, std::move(points) };
+    };
+    if (!onWay.empty())
+    {
+        BotPullApproach::Point at{ bot->GetPositionX(), bot->GetPositionY() };
+        float atZ = bot->GetPositionZ();
+        std::vector<BotCarryRules::Point> legs = onWay;
+        legs.push_back({ x, y, z });
+        bool met = false;
+        for (BotCarryRules::Point const& leg : legs)
+        {
+            for (Waiter const& w : waiters)
+            {
+                if (w.Walks || w.Z < std::min(atZ, leg.Z) - CARRY_ROUND_FLOOR_YD || w.Z > std::max(atZ, leg.Z) + CARRY_ROUND_FLOOR_YD)
+                    continue;
+                // The place the walk leads to, and the member's own, may lie in a creature's reach: only a way deeper into it is shut.
+                BotPullApproach::Threat disk = w.Disk;
+                disk.Radius = std::min({ disk.Radius, std::max(0.0f, bot->GetExactDist2d(disk.X, disk.Y) - 0.1f), std::max(0.0f, float(std::hypot(x - disk.X, y - disk.Y)) - 0.1f) });
+                met = met || BotPullApproach::FirstOnSegment(at, { leg.X, leg.Y }, { disk }) >= 0;
+            }
+            at = { leg.X, leg.Y };
+            atZ = leg.Z;
+        }
+        if (!met)
+        {
+            uint32 const left = uint32(onWay.size());
+            follow(std::move(onWay));
+            row("way_on", left, 0);
+            return keep(true, now ? now : 1);
+        }
+    }
+
     // The path the walk follows (BotSteer::WalkedPath: the wider search's way when the production path is cut short): the
     // first of its segments that enters a disk on its floor. The member walks the path up to the point before it, then from
     // there round the disk to the first path point past it.
@@ -786,6 +851,15 @@ bool BotCarryOrders::WaypointRound(Player* bot, float x, float y, float z, float
         row("no_path", uint32(points.size()), 0);
         return keep(false);
     }
+    auto const pathYd = [&](std::size_t last)
+    {
+        float yd = 0.0f;
+        for (std::size_t i = 1; i <= last && i < points.size(); ++i)
+            yd += std::hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y);
+        return yd;
+    };
+    // A member waits for a patrol rather than go far round it; the puller's meeting with one is a pull.
+    bool const waitsForWalk = all && bot->GetGUID() != entry->Tank;
     // How near the walked path comes to each disk's rim (negative: inside), for the row.
     for (std::size_t i = 0; i + 1 < points.size(); ++i)
         for (Waiter const& w : waiters)
@@ -821,15 +895,21 @@ bool BotCarryOrders::WaypointRound(Player* bot, float x, float y, float z, float
         if (meets && last > 0 && last < points.size())
         {
             BotPullApproach::RoundWay const way = BotPullApproachOrders::FloorRound(bot, { points[last].x, points[last].y }, disks);
-            for (BotPullApproach::WalkPoint const& p : way.Waypoints)
-                if (way.Found && std::hypot(p.X - here.first, p.Y - here.second) > CARRY_ROUND_REACHED_YD)
+            if (way.Found && (!waitsForWalk || BotCarryRules::GoesRoundWalk(way.Length, pathYd(last))))
+            {
+                std::vector<BotCarryRules::Point> legs;
+                for (BotPullApproach::WalkPoint const& p : way.Waypoints)
+                    legs.push_back({ p.X, p.Y, p.Z });
+                legs = BotCarryRules::WayLeft({ here.first, here.second, bot->GetPositionZ() }, std::move(legs), CARRY_ROUND_REACHED_YD);
+                if (!legs.empty())
                 {
-                    wx = p.X;
-                    wy = p.Y;
-                    wz = p.Z;
+                    follow(std::move(legs));
                     row("off_walk", uint32(way.Waypoints.size()), last);
                     return keep(true, now ? now : 1);
                 }
+            }
+            else if (way.Found)
+                row("walk_long", uint32(way.Waypoints.size()), last);
         }
         if (meets)
             row("on_walk", uint32(points.size()), last);
@@ -873,6 +953,24 @@ bool BotCarryOrders::WaypointRound(Player* bot, float x, float y, float z, float
         for (BotPullApproach::Threat& disk : disks)
             disk.Radius = std::min(disk.Radius, std::max(0.0f, std::hypot(disk.X - from.first, disk.Y - from.second) - 0.1f));
         BotPullApproach::RoundWay const way = BotPullApproachOrders::FloorRound(bot, to, disks);
+        // Only a patrol is on the straight way: the member goes there and waits for it.
+        auto const standsOn = [&](Waiter const& w)
+        {
+            for (std::size_t i = 0; !w.Walks && i + 1 < points.size(); ++i)
+                if (w.Z >= std::min(points[i].z, points[i + 1].z) - CARRY_ROUND_FLOOR_YD && w.Z <= std::max(points[i].z, points[i + 1].z) + CARRY_ROUND_FLOOR_YD
+                    && BotPullApproach::FirstOnSegment({ points[i].x, points[i].y }, { points[i + 1].x, points[i + 1].y }, { w.Disk }) >= 0)
+                    return true;
+            return false;
+        };
+        std::size_t end = points.size() - 1;
+        while (end > enter && std::hypot(points[end].x - to.first, points[end].y - to.second) > 0.5f)
+            --end;
+        if (way.Found && waitsForWalk && !BotCarryRules::GoesRoundWalk(way.Length, pathYd(end > enter ? end : points.size() - 1))
+            && std::none_of(waiters.begin(), waiters.end(), standsOn))
+        {
+            row("walk_long", uint32(way.Waypoints.size()), enter);
+            return keep(false);
+        }
         for (BotPullApproach::WalkPoint const& p : way.Waypoints)
             if (way.Found && std::hypot(p.X - from.first, p.Y - from.second) > CARRY_ROUND_REACHED_YD)
             {
@@ -981,6 +1079,14 @@ bool BotCarryOrders::WaypointRound(Player* bot, float x, float y, float z, float
     wz = bot->GetPositionZ();
     row("hold", uint32(points.size()), enter);
     return keep(true);
+}
+
+bool BotCarryOrders::OnFoundWay(Player const* member, float x, float y)
+{
+    std::lock_guard<std::mutex> lock(RoundLock);
+    auto const way = WaysFound.find(member->GetGUID());
+    return way != WaysFound.end() && getMSTimeDiff(way->second.Ms, getMSTime()) < CARRY_ROUND_WAY_MS
+        && std::hypot(way->second.Tx - x, way->second.Ty - y) <= CARRY_ROUND_KEEP_YD;
 }
 
 void BotCarryOrders::NoteResume(Run& run, Player* voice)

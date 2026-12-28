@@ -239,6 +239,23 @@ namespace BotCarryRules
         return way.empty() ? Point() : way.front();
     }
 
+    /// Whether a member goes a way of \a wayYd round a patrol's walk instead of the straight one of \a pathYd: no more than ROUND_WALK_YD longer.
+    /// On the straight one it waits for the patrol to pass (`BotWayOrders`), which takes less time than a longer way round.
+    constexpr float ROUND_WALK_YD = 40.0f;
+    constexpr bool GoesRoundWalk(float wayYd, float pathYd) { return wayYd <= pathYd + ROUND_WALK_YD; }
+
+    /// What is left of a found \a way from \a from: the points past the last one within \a reachedYd.
+    inline std::vector<Point> WayLeft(Point const& from, std::vector<Point> way, float reachedYd)
+    {
+        for (std::size_t i = way.size(); i-- > 0;)
+            if (std::hypot(way[i].X - from.X, way[i].Y - from.Y) <= reachedYd)
+            {
+                way.erase(way.begin(), way.begin() + std::ptrdiff_t(i) + 1);
+                break;
+            }
+        return way;
+    }
+
     /// Whether a member out of the fight goes round every creature nobody has pulled yet on its walk: one more than \a loneYd from the living
     /// tank (\a tankYd, negative without one or for the tank itself), every member of a wiped party, whose walk along the tank's
     /// way cuts its corners into the packs it passed, and the puller on its way to an object (\a ownWay).

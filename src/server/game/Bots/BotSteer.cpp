@@ -2665,6 +2665,7 @@ struct SteerPlan : SteerRun
     Movement::PointsArray legPath;  // the accepted candidate's points, launched along the surface
     PendingDoorCut legRow;          // that candidate's door-cut row (a path closed door cut), written when the leg is launched; a probe otherwise
     bool arrived = false;
+    bool endsHere = false;     // the navmesh reaches (x, y, z), but its smoothed path gives out where the bot stands
     uint32 directType = 0;     // the navmesh path type from the bot to (x, y, z), for the floor exit's drop test (PlanFloorExit)
 
     float pathEndGap(Movement::PointsArray const& pts)
@@ -2744,6 +2745,50 @@ struct SteerPlan : SteerRun
             points = prefix.size();
             pathLen = PathLength(prefix);
             endToDst = pathEndGap(prefix);
+    }
+
+    // The straight path along the corridor whose smoothed path ends where the bot stands (endsHere): PathGenerator's smoothing stops
+    // short of the end without a word at some starts, and the bot would stand there for as long as it is sent on.
+    void tryStraightOn()
+    {
+        PathGenerator straight(bot);
+        straight.SetUseStraightPath(true);
+        straight.CalculatePath(x, y, z, false);
+        if (straight.GetPathType() != PATHFIND_NORMAL || straight.GetPath().size() < 2)
+            return;
+        Movement::PointsArray full = straight.GetPath();
+        LiftSnappedPathPoints(bot->GetMap(), bot->GetPhaseShift(), full);
+        Movement::PointsArray prefix{ full.front() };
+        float left = STEER_HORIZON_YD;
+        for (size_t i = 1; i < full.size() && left > 0.0f; ++i)
+        {
+            float const seg = (full[i] - full[i - 1]).length();
+            prefix.push_back(seg <= left ? full[i] : full[i - 1] + (full[i] - full[i - 1]) * (left / seg));
+            left -= seg;
+        }
+        char const* const refusal = hereLeg(prefix, x, y, z) ? "here"
+            : !WalkOk(bot, prefix, uint32(PATHFIND_NORMAL), caller, "straight_on", walk, &walkTries) ? "walk" : nullptr;
+        if (refusal)
+        {
+            if (events)
+                tries += Trinity::StringFormat(" straight_on:{}", refusal);
+            return;
+        }
+        accepted = true;
+        far = (prefix.back() - full.back()).length() > 1.0f;
+        legPath = prefix;
+        legRow = straight.TakeDoorCutRow();
+        farPlan = "straight_on";
+        awayLeg = false;
+        turn = 0;
+        px = prefix.back().x;
+        py = prefix.back().y;
+        pz = prefix.back().z;
+        pathType = PATHFIND_NORMAL;
+        legCause = ShortcutCause(straight);
+        points = prefix.size();
+        pathLen = PathLength(prefix);
+        endToDst = pathEndGap(prefix);
     }
 
     void tryAvoid(PathGenerator const& path, BotWalkValidator::Result const& refusal)
@@ -2906,6 +2951,7 @@ struct SteerPlan : SteerRun
                 }
             }
             bool const directHere = Walkable(bot, path) && hereLeg(path.GetPath(), x, y, z);
+            endsHere = directHere && path.GetPathType() == PATHFIND_NORMAL;
             bool directOk = false;
             bool directRefused = false;             // the walk validator refused the direct path (tryAvoid's first polygon)
             BotWalkValidator::Result directRefusal;
@@ -3216,9 +3262,12 @@ struct SteerPlan : SteerRun
         if (accepted && hereLeg(legPath, px, py, pz))
         {
             accepted = false;
+            endsHere = directType == uint32(PATHFIND_NORMAL);
             if (events)
                 tries += Trinity::StringFormat(" {}:here", *farPlan ? farPlan : "direct");
         }
+        if (!accepted && endsHere)
+            tryStraightOn();
 
         if (walk.Escaped)
         {

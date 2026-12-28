@@ -100,6 +100,8 @@ namespace
     constexpr float GATE_LEAVE_YD = 16.0f;
     // How much longer than the straight one a member's way round a creature may be.
     constexpr float GATE_ROUND_YD = 40.0f;
+    // A way over the floor that ends this near a spawn leads to it.
+    constexpr float GATE_WAY_ENDS_YD = 5.0f;
     constexpr float GATE_WAKES_YD = 60.0f;
     // The way to a guarded spawn and back from a party that near.
     constexpr float GATE_GUARD_DETOUR_YD = 2.0f * GATE_WAKES_YD;
@@ -821,6 +823,23 @@ bool BotGateOrders::GathersPack(BotInstanceController& controller, Player* pulle
     return BotGateRules::GathersPack(wanted.Gathers, 0, beside);
 }
 
+bool BotGateOrders::LacksPeaceful(BotInstanceController& controller, Player* puller, Run const& run, uint32 bossEntry)
+{
+    Party const* const party = FindParty(controller, run);
+    Map* const map = puller->GetMap();
+    std::vector<Gate> const gates = GatesOf(run.MapId);
+    auto const gate = std::find_if(gates.begin(), gates.end(), [bossEntry](Gate const& of) { return of.BossEntry == bossEntry; });
+    if (gate == gates.end() || !party || party->BuiltBoss != bossEntry
+        || BotGateRules::StandOf(party->GaveUp.count(bossEntry), WorldStateMgr::GetValue(int32(gate->WsId), map), gate->WsValue) != Stand::Short)
+        return false;
+    Wanted const wanted = WantedOf(controller, *party, run, *gate, map, false);
+    uint32 inPeace = 0, inCombat = 0;
+    for (GateSpawn const& sp : party->Spawns)
+        if (GateUse const& use = gate->Uses[sp.UseIdx]; use.Part == Part::Gathers && !wanted.Taken.count(sp.Key) && Usable(*party, *gate, sp, map))
+            ++(NeedsPeace(use) ? inPeace : inCombat);
+    return BotGateRules::WantsPeace(wanted.Gathers, inPeace, inCombat);
+}
+
 std::vector<Position> BotGateOrders::SpendsOpen(BotInstanceController& controller, Player* puller, Run const& run, uint32 bossEntry)
 {
     std::vector<Position> places;
@@ -1209,15 +1228,33 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
                         .Real("puller_yd", member->GetExactDist2d(puller)).Bool("drawing", drawing).Emit();
                 }
 
+    // Whether the way over the floor to a place wakes nothing, where the straight line and one point beside it do.
+    auto const walksClear = [&](Player* member, float x, float y, float z, std::vector<BotDungeonRoute::Threat> const& met)
+    {
+        Movement::PointsArray way;
+        if (!BotSteer::WalkedPath(member, x, y, z, way) || std::hypot(way.back().x - x, way.back().y - y) > GATE_WAY_ENDS_YD)
+            return false;
+        float walkYd = 0.0f;
+        for (std::size_t i = 1; i < way.size(); ++i)
+        {
+            walkYd += std::hypot(way[i].x - way[i - 1].x, way[i].y - way[i - 1].y);
+            if (BotDungeonRoute::ApproachCost(way[i - 1].x, way[i - 1].y, way[i].x, way[i].y, met))
+                return false;
+        }
+        return walkYd <= member->GetExactDist2d(x, y) + GATE_BETWEEN_DETOUR_YD;
+    };
+
     // An errand whose way wakes a creature by now (a patrol) ends before the member gets there. It is asked without the margin
     // the errand was given with: a way that only just clears a creature would end and be given again every other tick. A member the
     // way lane walks (`BotWayOrders`) is led round what the straight line from its place crosses, so it is not asked meanwhile.
     for (Order& order : board.Of(OrderKind::Gate))
         if (order.Party == run.Group && order.Gate.Errand && BotOrder::IsUnfired(order.State))
-            if (Player const* const member = ObjectAccessor::GetPlayer(map, order.Bot); member && !BotWayOrders::Leads(run, order.Bot)
+            if (Player* const member = ObjectAccessor::GetPlayer(map, order.Bot); member && !BotWayOrders::Leads(run, order.Bot)
                 && !leavesSpawn(order.Gate.X, order.Gate.Y))
                 if (!BotGateRules::ClearWay(member->GetPositionX(), member->GetPositionY(), order.Gate.X, order.Gate.Y,
-                    BotGateRules::Without(standing(), BotWayRules::MARGIN_YD), leads || orderDue(order) ? GATE_ROUND_YD : 0.0f))
+                    BotGateRules::Without(standing(), BotWayRules::MARGIN_YD), leads || orderDue(order) ? GATE_ROUND_YD : 0.0f)
+                    && !BotCarryOrders::OnFoundWay(member, order.Gate.X, order.Gate.Y)
+                    && !walksClear(member, order.Gate.X, order.Gate.Y, order.Gate.Z, BotGateRules::Without(standing(), BotWayRules::MARGIN_YD)))
                     board.SetState(order, OrderState::Cancelled, Reason::WindowClosed, now);
 
     if (pullerFights && !drawing && !carries && !walkFight && !fightEnds)
@@ -1483,9 +1520,13 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
                 && BotGateRules::ErrandInReach(helper.Rank == 2, puller->GetExactDist2d(sp.X, sp.Y), healYd)
                 && (!fightEnds || (BotGateRules::NearFight(leftSec, pullerYd)
                     && BotGateRules::LeavesFightEnd(leftSec, std::hypot(site.X - helper.X, site.Y - helper.Y), footSpeed)))
-                && BotGateRules::ClearWay(helper.X, helper.Y, site.X, site.Y, met, roundYd)
-                && (BotGateRules::ClearWay(site.X, site.Y, rallyX, rallyY, met, roundYd)
-                    || BotGateRules::ClearWay(site.X, site.Y, puller->GetPositionX(), puller->GetPositionY(), met, roundYd)));
+                && ((BotGateRules::ClearWay(helper.X, helper.Y, site.X, site.Y, met, roundYd)
+                    && (BotGateRules::ClearWay(site.X, site.Y, rallyX, rallyY, met, roundYd)
+                        || BotGateRules::ClearWay(site.X, site.Y, puller->GetPositionX(), puller->GetPositionY(), met, roundYd)))
+                    // The pack waits for the last spawns that need peace: a member goes the way the floor leads, and back the same.
+                    || (carries && use.Part == Part::Gathers && NeedsPeace(use) && !guard && !leaves
+                        && walksClear(members[std::size_t(&helper - helpers.data())], site.X, site.Y, apart ? apart->GetPositionZ() : sp.Z,
+                            BotGateRules::Without(standing(), apart ? BotWayRules::MARGIN_YD - GATE_APART_CLEAR_YARDS : 0.0f)))));
         for (std::size_t h = 0; h < members.size(); ++h)
             if (site.Clear[h] && !FitForErrand(members[h], site.X, site.Y))
                 site.Clear[h] = false;
