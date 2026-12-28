@@ -1531,6 +1531,9 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
 
         if (!unhandled.empty() && !laterQuestRow)
         {
+            // A defense credits its parts as the attackers fall: the row waits while credits keep coming.
+            if (AwaitsNextCredit(bot, state, step.QuestId))
+                return;
             if (RewindUncreditedStep(bot, state, step.QuestId, PROBLEM_OBJECTIVE_UNHANDLED))
                 return;
             // An objective no handler can credit is a defect - stop, not skip.

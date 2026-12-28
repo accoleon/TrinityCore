@@ -1,0 +1,86 @@
+# Sixteen bots, each at the accept step of its quest with the predecessors rewarded.
+
+defaults
+  level 25
+  gear provision dps normal
+  goal questing
+
+# 69837 Sunscale Behemoth (RestedXP)
+bot Sbeha human male warrior arms
+  quests rewarded 66025
+  at 2444 -1029.4 2047.1 335
+  route "RestedXP Speed Leveling\bs) Ohn'ahran Plains Midnight (A)" step 127
+bot Sbehb human female mage frost
+  quests rewarded 66025
+  at 2444 -1029.4 2047.1 335
+  route "RestedXP Speed Leveling\bs) Ohn'ahran Plains Midnight (A)" step 127
+bot Sbehc orc male hunter marksmanship
+  quests rewarded 66025
+  at 2444 -1029.4 2047.1 335
+  route "RestedXP Speed Leveling\bs) Ohn'ahran Plains Midnight (H)" step 127
+bot Sbehd troll female shaman enhancement
+  quests rewarded 66025
+  at 2444 -1029.4 2047.1 335
+  route "RestedXP Speed Leveling\bs) Ohn'ahran Plains Midnight (H)" step 127
+
+# 66021 Unwelcome Outsider (Zygor)
+bot Sspara human male warrior arms
+  quests rewarded 66016 66017 66018
+  at quest 66021
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 72
+bot Ssparb human female mage frost
+  quests rewarded 66016 66017 66018
+  at quest 66021
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 72
+bot Ssparc orc male hunter marksmanship
+  quests rewarded 66016 66017 66018
+  at quest 66021
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 72
+bot Sspard troll female shaman enhancement
+  quests rewarded 66016 66017 66018
+  at quest 66021
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 72
+
+# 65689 The Many Images of Kalecgos (RestedXP)
+bot Skala human male warrior arms
+  quests rewarded 65688
+  chromietime df
+  at quest 65689
+  route "RestedXP Speed Leveling\bt) The Azure Span Midnight (A)" step 43
+bot Skalb human female mage frost
+  quests rewarded 65688
+  chromietime df
+  at quest 65689
+  route "RestedXP Speed Leveling\bt) The Azure Span Midnight (A)" step 43
+bot Skalc orc male hunter marksmanship
+  quests rewarded 65688
+  chromietime df
+  at quest 65689
+  route "RestedXP Speed Leveling\bt) The Azure Span Midnight (H)" step 43
+bot Skald troll female shaman enhancement
+  quests rewarded 65688
+  chromietime df
+  at quest 65689
+  route "RestedXP Speed Leveling\bt) The Azure Span Midnight (H)" step 43
+
+# 92662 Core Collapse (Zygor)
+bot Scorea human male warrior arms
+  level 90
+  quests rewarded 92660 92661
+  at quest 92662
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 58
+bot Scoreb human female mage frost
+  level 90
+  quests rewarded 92660 92661
+  at quest 92662
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 58
+bot Scorec orc male hunter marksmanship
+  level 90
+  quests rewarded 92660 92661
+  at quest 92662
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 58
+bot Scored troll female shaman enhancement
+  level 90
+  quests rewarded 92660 92661
+  at quest 92662
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 58

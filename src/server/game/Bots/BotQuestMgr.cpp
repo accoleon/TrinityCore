@@ -1125,6 +1125,7 @@ bool BotQuestMgr::AwaitsTaskQuestArea(Player* bot, BotGuideStep const& step)
         return false;
     switch (step.Action)
     {
+        case BotGuideAction::Accept:
         case BotGuideAction::Kill:
         case BotGuideAction::Mob:
         case BotGuideAction::Collect:
@@ -1876,6 +1877,7 @@ void BotQuestMgr::ResetStepInteraction(State& state)
     state.ObjectiveCreditStalled = false;
     state.PaidGossipAttempts = 0;
     state.GossipSelectTotal = -1;
+    state.GossipPointEmpty = false;
     state.SummonTalkSinceMs = 0;
     state.LastPaidGossipMs = 0;
     state.ObjectiveGossipTries = 0;

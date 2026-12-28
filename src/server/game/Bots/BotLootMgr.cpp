@@ -33,6 +33,7 @@
 #include "ObjectMgr.h"
 #include "Player.h"
 #include "SpellInfo.h"
+#include "SpellPackets.h"
 #include "StringFormat.h"
 #include "World.h"
 #include "WorldPacket.h"
@@ -265,6 +266,25 @@ bool BotLootMgr::OpenGameObject(Player* bot, GameObject* go, std::string& outcom
         if (!item.is_looted)
             ++left;
     outcome += Trinity::StringFormat("; stored: took {} left {}", took ? 1 : 0, left);
+    bot->GetSession()->DoLootRelease(loot);
+    return took;
+}
+
+bool BotLootMgr::OpenContainerItem(Player* bot, Item* item)
+{
+    if (!item || !item->GetTemplate()->HasFlag(ITEM_FLAG_HAS_LOOT))
+        return false;
+
+    WorldPackets::Spells::OpenItem packet((WorldPacket(CMSG_OPEN_ITEM)));
+    packet.Slot = item->GetBagSlot();
+    packet.PackSlot = item->GetSlot();
+    bot->GetSession()->HandleOpenItemOpcode(packet);
+
+    Loot* loot = item->m_loot.get();
+    if (!loot)
+        return false;
+
+    bool const took = StoreLootView(bot, *loot);
     bot->GetSession()->DoLootRelease(loot);
     return took;
 }

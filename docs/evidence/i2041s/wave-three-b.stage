@@ -1,0 +1,33 @@
+# 66719 One Step Backwards (Zygor, Evoker rows), beside its giver with the predecessor rewarded.
+
+defaults
+  level 25
+  gear provision dps normal
+  goal questing
+
+bot Xevoa dracthyr male evoker devastation
+  chromietime df
+  quests rewarded 64864 65436 65895
+  at 2444 600.5 2113.5 381.5
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 135
+
+bot Xevob dracthyr male evoker devastation
+  chromietime df
+  quests rewarded 64864 65436 65895
+  at 2444 600.5 2113.5 381.5
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 135
+
+# 66224 Mystic Mystery (RestedXP), the quest in the log, from its first objective
+bot Xmysa human male warrior arms
+  chromietime df
+  quests rewarded 66222 70229 66254
+  quest 66224 held
+  at 2444 -1698 3464 516
+  route "RestedXP Speed Leveling\bs) Ohn'ahran Plains Midnight (A)" step 197
+
+bot Xmysb human female priest shadow
+  chromietime df
+  quests rewarded 66222 70229 66254
+  quest 66224 held
+  at 2444 -1698 3464 516
+  route "RestedXP Speed Leveling\bs) Ohn'ahran Plains Midnight (A)" step 197

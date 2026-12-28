@@ -1,0 +1,50 @@
+# Eight bots, each at the accept step of its quest with the predecessors rewarded.
+
+defaults
+  level 25
+  gear provision dps normal
+  goal questing
+
+# 65689 The Many Images of Kalecgos (RestedXP)
+bot Skbla human male warrior arms
+  quests rewarded 65688
+  chromietime df
+  at quest 65689
+  route "RestedXP Speed Leveling\bt) The Azure Span Midnight (A)" step 43
+bot Skblb human female mage frost
+  quests rewarded 65688
+  chromietime df
+  at quest 65689
+  route "RestedXP Speed Leveling\bt) The Azure Span Midnight (A)" step 43
+bot Skblc orc male hunter marksmanship
+  quests rewarded 65688
+  chromietime df
+  at quest 65689
+  route "RestedXP Speed Leveling\bt) The Azure Span Midnight (H)" step 43
+bot Skbld troll female shaman enhancement
+  quests rewarded 65688
+  chromietime df
+  at quest 65689
+  route "RestedXP Speed Leveling\bt) The Azure Span Midnight (H)" step 43
+
+# 92662 Core Collapse (Zygor)
+bot Scbrea human male warrior arms
+  level 90
+  quests rewarded 92660 92661
+  at quest 92662
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 58
+bot Scbreb human female mage frost
+  level 90
+  quests rewarded 92660 92661
+  at quest 92662
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 58
+bot Scbrec orc male hunter marksmanship
+  level 90
+  quests rewarded 92660 92661
+  at quest 92662
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 58
+bot Scbred troll female shaman enhancement
+  level 90
+  quests rewarded 92660 92661
+  at quest 92662
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 58

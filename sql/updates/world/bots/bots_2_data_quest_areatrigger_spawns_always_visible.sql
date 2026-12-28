@@ -15,7 +15,7 @@ INSERT INTO `areatrigger` (`SpawnId`, `AreaTriggerCreatePropertiesId`, `IsCustom
 (99450308, 99450308, 1, 2444, 425.57, -2428.74, 1035.84, 0, 1, 'Hall of the Aspects (66174) - Enter the Hall of the Aspects through the nearby Teleporter (guide row 383646)'),
 (99450309, 99450309, 1, 2444, 423.55, -2441.9, 1036, 0, 1, 'The Other Side (66636) - Make your way inside (guide row 383630)'),
 (99450310, 99450310, 1, 2444, 473.5, -2378.11, 1029.95, 0, 1, 'The Other Side (66636) - Ascend the scaffolding to the location of the third watcher (guide row 383628)'),
-(99450311, 99450311, 1, 2444, -5123.13, 1012.46, 784.64, 0, 1, 'The Many Images of Kalecgos (65689) - Azure Archives reached (guide row 379987)'),
+(99450311, 99450311, 1, 2444, -5153, 1035, 811, 0, 1, 'The Many Images of Kalecgos (65689) - Azure Archives reached (guide row 379987)'),
 (99450312, 99450312, 1, 2444, -5369.5, 1133.35, 942.4, 0, 1, 'Straight to the Top (65852) - Azure Archives apex reached (guide row 380006)'),
 (99450313, 99450313, 1, 2444, 968.33, 885.11, 127.71, 0, 1, 'It Belongs in a Museum... Eventually (66547) - Meet up with Toddy and Naleidea at the Dragonscale Basecamp (guide row 383678)'),
 (99450314, 99450314, 1, 2444, -2776.51, -1681.11, 967.34, 0, 1, 'To Rhonin\'s Shield (65886) - Rhonin\'s Shield reached (guide row 380497)'),

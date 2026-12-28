@@ -1080,6 +1080,9 @@ private:
         // The gossip NPC the step's walk goes to: kept while it is a candidate, since the nearest of two NPCs at about
         // the same distance changes along the way.
         ObjectGuid GossipChoice;
+        // The bot stood at the step's point and found no NPC to pick a gossip option of: the row's kill fallback owns the walk,
+        // and the point is not walked back to. Cleared when a step opens.
+        bool GossipPointEmpty = false;
         // Until when the credit of the last click's cast is waited for (0 = none), and the quest's objective total before it.
         uint32 ClickCreditUntilMs = 0;
         int32 ClickCreditTotal = 0;
@@ -2798,6 +2801,8 @@ private:
     bool MechanicSkipObjectives(Player* bot, State& state, BotGuideStep const& step);
     /// Whether the bot at the point of an objective row still waits for the quest's C++ script to credit an objective.
     bool AwaitsQuestScriptCredit(Player* bot, State& state, BotGuideStep const& step);
+    /// Whether the quest's objective total moved, or the bot reached the row, less than the script-credit wait ago.
+    bool AwaitsNextCredit(Player* bot, State& state, uint32 questId);
     /// A talk or use row whose own objective nothing credits: walks to the row's point, and there credits it through
     /// MechanicSkipObjectives. True when it walked or credited.
     bool MechanicSkipRowObjective(Player* bot, State& state, BotGuideStep const& step);

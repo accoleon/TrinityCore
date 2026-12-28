@@ -449,3 +449,17 @@ UPDATE `bot_guide_step` SET `npc_id` = 184869, `npc_ids` = '184869,190056,195639
 WHERE `source` = 'zygor' AND `quest_id` = 65453 AND `action` = 'kill' AND `npc_id` = 193806;
 UPDATE `bot_guide_step` SET `npc_id` = 184862, `npc_ids` = '184862,195597'
 WHERE `source` = 'zygor' AND `quest_id` = 65451 AND `action` = 'kill' AND `npc_id` = 193876;
+
+-- "Core Collapse": both guides point the defense at the far end of the bridge, where this server's map has only the ground 55 yards below
+-- the bridge. The rows take the middle of the four defenses, an estimate.
+UPDATE `bot_guide_step` SET `x` = 31.64, `y` = 68.46, `world_x` = 1013.8, `world_y` = 1585.5
+WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 92662 AND `action` = 'objective' AND `objective_index` = 3;
+
+-- "Mystic Mystery": RestedXP's row of the Unidentified Centaur names the Nokhud Marauders beside it and a point 80 yards away. The row
+-- takes the centaur, its option and its place, as Zygor's does.
+UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 190486, `npc_ids` = NULL, `npc_name` = 'Unidentified Centaur', `item_id` = NULL,
+       `gossip_option_id` = 55390, `x` = 46.52, `y` = 63.25, `world_x` = -1810.7, `world_y` = 3229.3
+WHERE `source` = 'rxp' AND `quest_id` = 66224 AND `objective_index` = 4 AND `action` IN ('kill', 'collect');
+-- Its rows of Boku's Belongings collect the item from no creature: they take the bag, its option and its place, as Zygor's do.
+UPDATE `bot_guide_step` SET `action` = 'click', `gameobject_id` = 376461, `item_id` = NULL, `gossip_option_id` = 56253, `x` = 44.55, `y` = 61.94, `world_x` = -1706.6, `world_y` = 3447.1
+WHERE `source` = 'rxp' AND `quest_id` = 66224 AND `objective_index` = 2 AND `action` = 'collect';

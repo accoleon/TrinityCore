@@ -425,8 +425,6 @@ UPDATE `creature_template` SET `KillCredit1`=186396, `faction`=14, `AIName`='Sma
 UPDATE `creature_template` SET `KillCredit1`=186614, `faction`=3295 WHERE `entry` IN (186509, 186511);
 UPDATE `creature_template` SET `KillCredit1`=186614, `faction`=14 WHERE `entry`=186512;
 UPDATE `creature_template` SET `KillCredit1`=186438, `faction`=14, `AIName`='SmartAI' WHERE `entry`=186759;
-UPDATE `creature_template` SET `KillCredit1`=195329, `faction`=35, `AIName`='SmartAI' WHERE `entry`=187297;
-UPDATE `creature_template` SET `KillCredit2`=195329, `faction`=35 WHERE `entry`=187299;
 UPDATE `creature_template` SET `KillCredit1`=163160, `faction`=2031, `npcflag`=129, `AIName`='SmartAI' WHERE `entry`=187403;
 UPDATE `creature_template` SET `KillCredit1`=163160 WHERE `entry`=187412;
 UPDATE `creature_template` SET `KillCredit1`=191596, `KillCredit2`=196477, `faction`=3295, `AIName`='SmartAI' WHERE `entry`=187599;
@@ -661,7 +659,6 @@ UPDATE `creature_template` SET `KillCredit1`=256221, `KillCredit2`=256360, `fact
 UPDATE `creature_template` SET `KillCredit1`=256253, `faction`=35 WHERE `entry`=253790;
 UPDATE `creature_template` SET `KillCredit1`=258871, `faction`=35 WHERE `entry`=254564;
 UPDATE `creature_template` SET `KillCredit1`=258569, `faction`=35, `npcflag`=2 WHERE `entry`=254716;
-UPDATE `creature_template` SET `KillCredit1`=255955, `faction`=35 WHERE `entry`=255954;
 UPDATE `creature_template` SET `KillCredit1`=257776, `faction`=35 WHERE `entry`=256318;
 UPDATE `creature_template` SET `KillCredit1`=257779, `faction`=35 WHERE `entry`=256319;
 UPDATE `creature_template` SET `KillCredit1`=257780, `faction`=35 WHERE `entry`=256320;

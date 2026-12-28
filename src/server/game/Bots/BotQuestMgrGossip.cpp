@@ -1391,7 +1391,8 @@ bool BotQuestMgr::CreditGossipSelectObjective(Player* bot, State& state, BotGuid
     constexpr float GOSSIP_NPC_RANGE = 30.0f;
     constexpr float GOSSIP_POINT_RANGE = 10.0f;
     bool const onMap = at || !step.HasMapId || bot->GetMapId() == step.MapId;
-    if (onMap && bot->GetExactDist2d(x, y) > GOSSIP_NPC_RANGE)
+    bool const pointEmpty = !at && state.GossipPointEmpty;
+    if (onMap && !pointEmpty && bot->GetExactDist2d(x, y) > GOSSIP_NPC_RANGE)
     {
         WalkToTarget(bot, state, x, y, z);
         return true;
@@ -1454,7 +1455,7 @@ bool BotQuestMgr::CreditGossipSelectObjective(Player* bot, State& state, BotGuid
         npc = unreachableNpc;
         npcRank = unreachableRank;
     }
-    if (!npc && onMap && bot->GetExactDist2d(x, y) > GOSSIP_POINT_RANGE)
+    if (!npc && onMap && !pointEmpty && bot->GetExactDist2d(x, y) > GOSSIP_POINT_RANGE)
     {
         WalkToTarget(bot, state, x, y, z);
         return true;
@@ -1462,6 +1463,8 @@ bool BotQuestMgr::CreditGossipSelectObjective(Player* bot, State& state, BotGuid
 
     if (!npc)
     {
+        if (!at)
+            state.GossipPointEmpty = true;
         BOT_QUEST_DIAG(bot, state, "no friendly gossip NPC with a SmartAI gossip-select row within "
             + std::to_string(uint32(GOSSIP_NPC_RANGE)) + " yd of the step point for quest " + std::to_string(step.QuestId),
             std::to_string(creatures.size()) + " creature(s) looked at, bot at ("

@@ -1,0 +1,114 @@
+== Quests rewarded (character_queststatus_rewarded; S wave one, T wave two, U/V/X wave three, Y wave four)
+quest	bots
+65689	Skbla Skblb Skblc Skbld Tkala Tkalb Tkalc Tkald Troue
+66021	Sspara Ssparb Ssparc Sspard Tspara Tsparb Tsparc Tspard Wgdruid Wghunt Wgwarr
+66224	Vmysa Vmysb Xmysa Xmysb Ymysa Ymysb
+66421	Trarec Vscara Vscarb
+66719	Xevoa Xevob
+69837	Sbeha Sbehb Sbehc Sbehd Tbeha Tbehb Tbehc Tbehd Wghunt
+69864	Skalc Skblc Tkala Tkalc
+69872	Traree
+69895	Traref
+69968	Trareb
+70783	Trarea Vmysc Vmysd Wghunt
+72358	Trareg
+92662	Ucorea Ucorec Vcorea Vcoreb Vcorec
+
+== Wave two at its end (deaths, most attackers at once, row, events)
+Tbeha deaths 0 attackers None | now 127 kill 69837 | 
+Tbehb deaths 0 attackers 1 | now 133 talk 66222 | 497:accepted 66222; 504:accepted 66688; 504:accepted 66687; 509:mechanic_skip 66222 None None; 509:problem 66222 mechanic_skip objective 424114 credited by the controller at the guide point: objective 424114 (creature 190167) has no spaw
+Tbehc deaths 0 attackers None | now 144 kill 71027 | 267:problem 66222 mechanic_skip objective 424113 credited by the controller at the guide point: objective 424113 (creature 190166) has no spaw; 277:mechanic_skip 66222 None None; 277:problem 66222 mechanic_skip objective 424122 credited by the controller at the guide point: objective 424122 (creature 190169) has no spaw; 285:turned_in 66222; 285:accepted 70229; 298
+Tbehd deaths 0 attackers 1 | now 131 accept 66687 | 505:accepted 66222; 512:accepted 66688; 512:accepted 66687
+Tcorea deaths 0 attackers 3 | now 64 objective 92662 | 10:accepted 92662
+Tcoreb deaths 1 attackers 3 | now 64 objective 92662 | 0:accepted 92662
+Tcorec deaths 1 attackers 4 | now 64 objective 92662 | 0:accepted 92662
+Tcored deaths 0 attackers 2 | now 64 objective 92662 | 0:accepted 92662; 437:problem 92662 objective_unhandled PROGRESS_BAR objective 465391 is not full: the core computes it from the objectives flagged PART_OF_PROGRESS_B; 437:failed 92662 objective_unhandled PROGRESS_BAR objective 465391 is not full: the core computes it from the objectives flagged PART_OF_PROGRESS_B
+Trarea deaths 0 attackers 2 | now 164 kill 70374 | 387:accepted 70374
+Trareb deaths 0 attackers 4 | now 244 talk 66259 | 56:accepted 66258; 229:turned_in 66258; 229:accepted 66259; 291:problem 66259 objective_no_credit objective total 0 after 30000 ms; objective 427253 (creature 192023) credit sources: smart_scripts action 33 o; 291:failed 66259 objective_no_credit objective total 0 after 30000 ms in place
+Trarec deaths 0 attackers 2 | now 308 kill 66421 | 316:failed 66421 step_timeout interaction budget of 240000 ms spent at step 488 (kill); guide point (-657, 4959) is 2 yd away
+Trared deaths 0 attackers None | now 50 turnin 69864 | 42:problem 69864 objective_no_credit objective total 0 at the give-up after 3 rewind(s); objective 429338 (creature 193214) credit sources: 1 spawn; 42:failed 69864 objective_no_credit objective total 0 unchanged after 3 rewind(s) to its objective steps
+Traree deaths 2 attackers 1 | now 257 kill 66217 | 250:accepted 71234; 269:accepted 66218; 271:accepted 66217; 276:turned_in 66210; 276:accepted 65850; 341:mechanic_skip 65850 None None; 341:problem 65850 mechanic_skip objective 427336 credited by the controller at the guide point: objective 427336 (creature 189271) has no spaw; 349:turned_in 65850; 349:accepted 65911
+Traref deaths 0 attackers 3 | now 355 kill 65958 | 41:accepted 65943; 41:accepted 65944; 41:accepted 66647; 394:turned_in 65944; 395:turned_in 66647; 396:turned_in 65943; 397:accepted 65958; 407:accepted 65977
+Trareg deaths 2 attackers 5 | now 155 objective 0 | 73:accepted 66837; 83:accepted 66838; 90:accepted 66844; 96:accepted 66839
+Troua deaths 0 attackers None | now 1 kill 65780 | 0:accepted 65780
+Troub deaths 0 attackers 3 | now 20 kill 65953 | 80:accepted 65802; 80:accepted 65801; 156:accepted 65951; 156:accepted 65950; 326:turned_in 65951; 327:turned_in 65950; 327:accepted 65953; 327:accepted 65954; 327:accepted 65955
+Trouc deaths 0 attackers 2 | now 26 kill 65950 | 396:accepted 65951; 396:accepted 65950; 402:turned_in 65783; 403:accepted 70174; 405:turned_in 70174; 406:accepted 65801; 406:accepted 65802; 464:turned_in 65802; 489:turned_in 65951
+Troud deaths 0 attackers None | now 2 kill 65780 | 14:accepted 65779; 27:turned_in 65779; 27:accepted 65780
+Troue deaths 0 attackers 1 | now 47 kill 65702 | 241:direct_credit 67036; 248:turned_in 67036; 248:accepted 65688; 263:accepted 66488; 290:turned_in 65688; 290:accepted 65689; 307:turned_in 65689; 307:accepted 65702; 307:accepted 65709
+Trouf deaths 0 attackers 1 | now 15 turnin 67175 | 4:accepted 66228; 7:accepted 67174; 15:accepted 67177; 21:turned_in 67174; 21:accepted 67175; 512:turned_in 67175
+Troug deaths 0 attackers None | now 4 talk 66227 | 34:accepted 65686; 57:turned_in 65686; 58:accepted 66228; 59:accepted 66227; 509:problem 66227 objective_unhandled CRITERIA_TREE objective 424258 (criteria tree 95617) is unmet: the core credits it from the tree, so a criteri; 509:failed 66227 objective_unhandled objective total 0 after 450000 ms in place
+Trouh deaths 0 attackers None | now 4 talk 66227 | 26:accepted 65686; 48:turned_in 65686; 49:accepted 66228; 50:accepted 66227; 500:problem 66227 objective_unhandled CRITERIA_TREE objective 424258 (criteria tree 95617) is unmet: the core credits it from the tree, so a criteri; 500:failed 66227 objective_unhandled objective total 0 after 450000 ms in place
+Tspara deaths 0 attackers 3 | now 113 kill 66024 | 263:turned_in 66021; 272:accepted 66969; 324:turned_in 66969; 328:accepted 66948; 335:turned_in 66948; 335:accepted 66022; 345:turned_in 66022; 345:accepted 66023; 363:accepted 66024
+Tsparb deaths 0 attackers 5 | now 113 kill 66024 | 252:turned_in 66021; 261:accepted 66969; 313:turned_in 66969; 318:accepted 66948; 324:turned_in 66948; 324:accepted 66022; 334:turned_in 66022; 334:accepted 66023; 371:accepted 66024
+Tsparc deaths 0 attackers 3 | now 113 kill 66024 | 242:turned_in 66021; 252:accepted 66969; 303:turned_in 66969; 308:accepted 66948; 314:turned_in 66948; 314:accepted 66022; 325:turned_in 66022; 325:accepted 66023; 347:accepted 66024
+Tspard deaths 0 attackers 5 | now 93 talk 0 | 431:problem 66019 mechanic_skip objective 428403 credited by the controller at the guide point: objective 428403 (creature 191359) has no spaw; 436:mechanic_skip 66019 None None; 436:problem 66019 mechanic_skip objective 428404 credited by the controller at the guide point: objective 428404 (creature 191360) has no spaw; 439:mechanic_skip 66019 None None; 439:problem 6601
+
+== Wave three
+Vcorea deaths 0 attackers 5 | now 69 kill 86562 | 10:accepted 92662; 145:turned_in 92662; 194:accepted 86562; 194:accepted 86561
+Vcoreb deaths 6 attackers 5 | now 68 kill 86562 | 0:accepted 92662; 377:turned_in 92662; 415:accepted 86562; 416:accepted 86561
+Vcorec deaths 0 attackers 6 | now 68 kill 86562 | 10:accepted 92662; 327:turned_in 92662; 358:accepted 86562; 359:accepted 86561
+Vcored deaths 3 attackers 3 | now 64 objective 92662 | 0:accepted 92662
+Vmysa deaths 0 attackers 2 | now 204 kill 70195 | 34:accepted 66224; 115:turned_in 66224; 115:accepted 66225; 116:accepted 70195
+Vmysb deaths 0 attackers 2 | now 204 kill 70195 | 34:accepted 66224; 72:turned_in 66224; 73:accepted 66225; 73:accepted 70195
+Vmysc deaths 0 attackers 1 | now 164 kill 70374 | 25:accepted 66224; 479:accepted 70374
+Vmysd deaths 0 attackers 3 | now 164 kill 70374 | 52:accepted 66224; 474:accepted 70374
+Vscara deaths 0 attackers 2 | now 316 kill 66784 | 417:accepted 66335; 417:accepted 66784
+Vscarb deaths 0 attackers 2 | now 316 kill 66784 | 428:accepted 66335; 428:accepted 66784
+Xevoa deaths 0 attackers None | now 140 click 65898 | 422:accepted 66719; 507:turned_in 66719; 508:accepted 65898
+Xevob deaths 0 attackers None | now 140 click 65898 | 422:accepted 66719; 425:turned_in 66719; 426:accepted 65898
+
+== Wave four
+Xmysa deaths 0 attackers 2 | now 206 kill 70195 | 42:turned_in 66224; 43:accepted 70195; 43:accepted 66225
+Xmysb deaths 0 attackers 3 | now 206 kill 70195 | 44:turned_in 66224; 44:accepted 70195; 44:accepted 66225
+Ymysa deaths 0 attackers 2 | now 206 kill 70195 | 43:turned_in 66224; 44:accepted 70195; 44:accepted 66225
+Ymysb deaths 0 attackers 1 | now 205 kill 66225 | 116:turned_in 66224; 116:accepted 70195; 117:accepted 66225
+
+== Bots of the slice waves with a death event
+2 Hrdruid 1 Nokhud Betrayer
+4 Hrdruid 1 Nokhud Betrayer
+4 Hrwarr 1 Qalashi Pillager
+4 Lumenhald 1 Wandering Stalker
+4 Scorea 2 Vathen the Rebel
+4 Scoreb 2 Voidgrasper,Hovering Siphoid
+4 Scorec 2 Scytheryp the Slicer
+4 Skalc 1 Forgotten Creation
+4 Skblb 2 Insatiable Hornswog,Destabilized Elemental
+5 Hrwarr 1 Qalashi Pillager
+5 Lumenhald 1 Voracious Thornmaw
+5 Phillip 1 Galestrike Proto-Dragon
+5 Sbeha 1 Skaara
+5 Sbehb 2 Mara'nar the Thunderous
+5 Sbehd 1 Mara'nar the Thunderous
+5 Skblb 1 Distressed Marmoni
+5 Ssparb 3 Nokhud Betrayer,Old Arbhog
+5 Tcoreb 1 Stormarion Artificer
+5 Tcorec 1 Stormarion Artificer
+5 Tkalb 2 Nibbling Hornswog,Insatiable Hornswog
+5 Traree 2 Krojek The Shoreprowler
+5 Trareg 2 Thickmane Matriarch
+6 Lumenhald 2 Widecap Blightbinder,Moldy Mycomender
+6 Phillip 4 Galestrike Proto-Dragon,Jadzigeth,Summoned Icestorm
+6 Sbehd 2 Mara'nar the Thunderous
+6 Scored 1 Mature Consumptor
+6 Skalb 4 Frenzied Pollenstag,Mudfin Frenzy,Summoned Scalebiter
+6 Skalc 1 Salty Salamander
+6 Skald 4 Frenzied Pollenstag
+6 Skblb 8 Primal Proto-Whelp,Primal Scythid Queen,Hungry Proto-Dragon,Primal Scythid,Distressed Marmoni
+6 Ssparb 2 Old Arbhog
+6 Tkala 1 Hungry Proto-Dragon
+6 Troug 2 Primal Proto-Drake,Hungry Proto-Dragon
+6 Ucoreb 4 Stormarion Artificer,Void Attacker
+6 Ucored 1 Void Attacker
+6 Umysd 4 Elusive Feral Bakar
+6 Uscara 2 Nokhud Spearman,Primalist Stormsurger
+6 Uscarb 2 Nokhud Skirmisher,Primalist Stormsurger
+6 Vcoreb 6 Stormarion Artificer,Void Attacker,Accretion Drifter
+6 Vcored 3 Void Attacker,Stormarion Artificer
+7 Scored 1 Drifting Stormray
+7 Skalc 1 Primal Proto-Drake
+7 Skblb 2 Primal Scythid Queen
+7 Tbehb 1 Mara'nar the Thunderous
+7 Tkalb 1 Distressed Marmoni
+7 Tkald 1 Baron Ashflow
+7 Umysd 1 Elusive Feral Bakar
+7 Uscara 2 Nokhud Warmonger,Primalist Stormfury

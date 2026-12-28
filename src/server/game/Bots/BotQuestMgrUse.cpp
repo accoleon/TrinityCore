@@ -19,6 +19,7 @@
 #include "BotQuestMgr.h"
 #include "BotConfig.h"
 #include "BotHazardMgr.h"
+#include "BotLootMgr.h"
 #include "Loot.h"
 #include "BotAI.h"
 #include "AreaTrigger.h"
@@ -924,6 +925,18 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
     if (questId && guideItemId && !step.NpcId
         && UseItemAtSpellTargetCreature(bot, state, questId, guideItemId, /*interactionObjective*/ true))
         return;
+
+    // The row's item is a container of the bags with no on-use spell: using it opens it.
+    if (questId && guideItemId && !FindUsableQuestItem(bot, guideItemId))
+        if (Item* container = bot->GetItemByEntry(guideItemId); container && container->GetTemplate()->HasFlag(ITEM_FLAG_HAS_LOOT))
+        {
+            uint64 const containerGuid = container->GetGUID().GetCounter();
+            bool const took = sBotLootMgr->OpenContainerItem(bot, container);
+            InteractEv("use", bot, state, guideItemId, ObjectGuid::Empty, questId, took ? "opened" : "nothing_taken")
+                .Str("kind", "container").UInt("item", guideItemId).UInt("item_guid", containerGuid).Emit();
+            if (took)
+                return;
+        }
 
     // A bound row whose item is used beside its group's kills' corpses (an area spell that takes the dead).
     if (questId && guideItemId && step.Bound && UseItemBesideCorpse(bot, state, step, questId))

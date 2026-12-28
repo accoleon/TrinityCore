@@ -1,0 +1,21 @@
+# 66224 Mystic Mystery (RestedXP) after the correction of its collect rows.
+
+defaults
+  level 25
+  gear provision dps normal
+  goal questing
+
+# 66224 Mystic Mystery (RestedXP), the quest in the log, from its first objective
+bot Ymysa human male warrior arms
+  chromietime df
+  quests rewarded 66222 70229 66254
+  quest 66224 held
+  at 2444 -1698 3464 516
+  route "RestedXP Speed Leveling\bs) Ohn'ahran Plains Midnight (A)" step 197
+
+bot Ymysb human female priest shadow
+  chromietime df
+  quests rewarded 66222 70229 66254
+  quest 66224 held
+  at 2444 -1698 3464 516
+  route "RestedXP Speed Leveling\bs) Ohn'ahran Plains Midnight (A)" step 197

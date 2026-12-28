@@ -112,6 +112,11 @@ public:
     /// @return true when the loot view was found and at least one thing was taken.
     bool OpenGameObject(Player* bot, GameObject* go, std::string& outcome);
 
+    /// Open a container item of the bags the way a client's right click does (CMSG_OPEN_ITEM), store its loot and release it;
+    /// the core destroys the emptied container.
+    /// @return true when at least one thing was taken.
+    bool OpenContainerItem(Player* bot, Item* item);
+
     /// Simulate selling the bot's surplus to a vendor without travelling to one.
     ///
     /// "Surplus" is the gear advisor's verdict, not a quality ceiling: an item the

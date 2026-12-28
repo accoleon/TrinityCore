@@ -347,15 +347,19 @@ bool BotQuestMgr::MechanicSkipObjectives(Player* bot, State& state, BotGuideStep
 
 bool BotQuestMgr::AwaitsQuestScriptCredit(Player* bot, State& state, BotGuideStep const& step)
 {
-    // How long the bot waits for the next credit of a scripted quest: the longest talk or scene of such a quest and the
-    // press of its button.
-    constexpr uint32 QUEST_SCRIPT_CREDIT_WAIT_MS = 45 * IN_MILLISECONDS;
-
     if (std::ranges::none_of(UncreditableObjectives(bot, step.QuestId), [](QuestObjective const* objective) { return QuestScriptMayCredit(*objective); }))
         return false;
+    return AwaitsNextCredit(bot, state, step.QuestId);
+}
+
+bool BotQuestMgr::AwaitsNextCredit(Player* bot, State& state, uint32 questId)
+{
+    // How long the bot waits for the next credit of a scripted quest: the longest talk or scene of such a quest and the
+    // press of its button, or the fight between two credits of an attack.
+    constexpr uint32 QUEST_SCRIPT_CREDIT_WAIT_MS = 90 * IN_MILLISECONDS;
 
     uint32 const now = getMSTime();
-    int32 const total = GetQuestObjectiveTotal(bot, step.QuestId);
+    int32 const total = GetQuestObjectiveTotal(bot, questId);
     if (!state.ScriptCreditSinceMs || state.ScriptCreditStep != state.Step || state.ScriptCreditRoute != state.Route
         || state.ScriptCreditTotal != total)
     {

@@ -1,0 +1,80 @@
+# The reworked quests, each at its accept step with the predecessors rewarded.
+
+defaults
+  level 25
+  gear provision dps normal
+  goal questing
+
+# 92662 Core Collapse (Zygor, Voidstorm), one of each: melee, ranged, tank, healer class
+bot Vcorea human male warrior arms
+  level 90
+  quests rewarded 92660 92661
+  at quest 92662
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 58
+
+bot Vcoreb human female mage frost
+  level 90
+  quests rewarded 92660 92661
+  at quest 92662
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 58
+
+bot Vcorec human female paladin protection
+  level 90
+  quests rewarded 92660 92661
+  at quest 92662
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 58
+
+bot Vcored human female hunter marksmanship
+  level 90
+  quests rewarded 92660 92661
+  at quest 92662
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 58
+
+# 66224 Mystic Mystery, from its accept
+bot Vmysa human male warrior arms
+  chromietime df
+  quests rewarded 66222 70229 66254
+  at quest 66224
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 196
+
+bot Vmysb human female mage frost
+  chromietime df
+  quests rewarded 66222 70229 66254
+  at quest 66224
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 196
+
+bot Vmysc human female hunter marksmanship
+  chromietime df
+  quests rewarded 66222 70229 66254
+  at quest 66224
+  route "RestedXP Speed Leveling\bs) Ohn'ahran Plains Midnight (A)" step 143
+
+bot Vmysd human female priest shadow
+  chromietime df
+  quests rewarded 66222 70229 66254
+  at quest 66224
+  route "RestedXP Speed Leveling\bs) Ohn'ahran Plains Midnight (A)" step 143
+
+# 66719 One Step Backwards (Zygor, Evoker rows), from its accept
+bot Vevoa dracthyr male evoker devastation
+  chromietime df
+  quests rewarded 65895
+  at quest 66719
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 135
+
+bot Vevob dracthyr male evoker devastation
+  chromietime df
+  quests rewarded 65895
+  at quest 66719
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 135
+
+# 66421 The Storm Scar (RestedXP)
+bot Vscara human male warrior arms
+  chromietime df
+  at 2444 -670 4950 17
+  route "RestedXP Speed Leveling\bs) Ohn'ahran Plains Midnight (A)" step 308
+
+bot Vscarb human female hunter marksmanship
+  chromietime df
+  at 2444 -670 4950 17
+  route "RestedXP Speed Leveling\bs) Ohn'ahran Plains Midnight (A)" step 308
