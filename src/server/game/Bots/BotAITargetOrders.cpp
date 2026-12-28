@@ -230,6 +230,20 @@ namespace
     /// A damage area this wide holds the whole party wherever its members stand in a fight.
     constexpr float WholePartyRadiusYd = 30.0f;
 
+    /// Whether the instance's hazard comes before \a held, out of its prison in \a breakMs, has walked to the shelter it is ordered to.
+    bool HazardMeetsFreed(BotInstanceController& controller, Player const* held, uint32 breakMs)
+    {
+        InstanceMap const* const map = held->GetMap()->ToInstanceMap();
+        InstanceScript const* const script = map ? map->GetInstanceScript() : nullptr;
+        BotShelterState state;
+        if (!script || !InstanceBotInfo::Of(script).GetShelterState(state))
+            return false;
+        for (BotOrder::Order const& order : std::as_const(controller.OrderBoard()).Of(BotOrder::OrderKind::Shelter))
+            if (order.Bot == held->GetGUID() && BotOrder::IsOpen(order.State) && order.Shelter.HasSpot)
+                return state.msUntilWind <= breakMs + uint32(held->GetExactDist2d(order.Shelter.X, order.Shelter.Y) / std::max(held->GetSpeed(MOVE_RUN), 1.0f) * 1000.0f);
+        return false;
+    }
+
     /// Whether \a info, or a spell it triggers, damages every enemy within `WholePartyRadiusYd`; \a depth bounds the chain of triggers.
     bool DamagesWholeParty(SpellInfo const* info, uint32 depth)
     {
@@ -1562,6 +1576,13 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                             enemy.KillFirst = true;
                             enemy.Prison = held != nullptr;
                             enemy.Among = held ? BotTargetPlan::PrisonRank(tankHeld, healerHeld, 0, inStrike, exposed, coming, outlives, creature->GetHealthPct()) : 0;
+                            // One the instance's hazard would meet on its way into its shelter, broken out now, comes before them all while no strike
+                            // lands before two prisons are broken.
+                            constexpr int32 BreakMs = 3000;
+                            constexpr int32 HazardFirstRank = 2 * BotTargetPlan::TANK_PRISON_RANK;
+                            if (held && !inStrike && (strikesMs < 0 || strikesMs > 2 * BreakMs) && BotShelterOrders::Exposed(held)
+                                && HazardMeetsFreed(controller, held, uint32(BreakMs)))
+                                enemy.Among += HazardFirstRank;
                         }
                         (away ? killFirstAway : killFirstNear) += 1;
                     }

@@ -295,11 +295,13 @@ namespace BotSoakOrders
             }
         }
 
-        // The way of each member to a circle for one that stands: round what hurts between, as its walk will go.
+        // The way of each member to a circle for one that stands, and to the one for the whole party a cast makes: round what hurts between, as
+        // its walk will go.
         for (BotSoakPlan::Cast& cast : snapshot.Casts)
         {
-            AreaTrigger const* const circle = cast.Standing && cast.RuleSoakers == 1 && !cast.PreferLowAura
-                ? map->GetAreaTrigger(cast.Caster) : nullptr;
+            uint32 const alive = uint32(std::count_if(snapshot.Members.begin(), snapshot.Members.end(), [&cast](BotSoakPlan::Member const& member) { return member.Party == cast.Party && member.Alive; }));
+            WorldObject const* const circle = cast.Standing && cast.RuleSoakers == 1 && !cast.PreferLowAura ? static_cast<WorldObject const*>(map->GetAreaTrigger(cast.Caster))
+                : !cast.Standing && cast.AtCaster && BotSoakPlan::WholeParty(cast, alive) ? map->GetCreature(cast.Caster) : nullptr;
             if (!circle)
                 continue;
             for (BotSoakPlan::Member const& member : snapshot.Members)

@@ -103,7 +103,13 @@ namespace BotSoakPlan
     uint32 WalkInMs(Member const& member, Cast const& cast, Config const& config)
     {
         float const yards = std::max(0.0f, std::hypot(member.X - cast.X, member.Y - cast.Y) - cast.Radius * config.WholeStandShare);
-        return config.ReactionMs + uint32(yards / (std::max(member.RunSpeed, 1.0f) * TravelSlack) * 1000.0f);
+        uint32 const straightMs = config.ReactionMs + uint32(yards / (std::max(member.RunSpeed, 1.0f) * TravelSlack) * 1000.0f);
+        // A way known to lead round something is walked as it lies.
+        auto const way = std::find_if(cast.Ways.begin(), cast.Ways.end(), [&member](auto const& entry) { return entry.first == member.Guid; });
+        if (way == cast.Ways.end())
+            return straightMs;
+        float const wayYd = std::max(0.0f, way->second - cast.Radius * config.WholeStandShare);
+        return std::max(straightMs, config.ReactionMs + uint32(wayYd / (std::max(member.RunSpeed, 1.0f) * config.SidePace) * 1000.0f));
     }
 
     // ---- Lane --------------------------------------------------------------------------------------------------------
@@ -577,7 +583,8 @@ namespace BotSoakPlan
                 return 2;
             if (runReaches)
                 return 1;
-            return !replacement && distance <= config.MaxWalkYd ? 1 : 0;
+            // Nobody else takes a member's place in the whole party's circle: it comes late rather than not at all.
+            return whole || (!replacement && distance <= config.MaxWalkYd) ? 1 : 0;
         }
 
         Order MakeOrder(Member const& member, Cast const& cast, uint32 planned, uint8 rank, bool marked, float distance, uint32 now)

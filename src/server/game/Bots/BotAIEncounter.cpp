@@ -1529,9 +1529,15 @@ void BotAI::MoveIntoSoak(WorldObject const* centre, float offsetYd, float keepYd
     BotGroundWalk::Config way;
     way.Bound = bound;
     std::vector<BotGroundWalk::Disk> const ground = LastingGround(centre, true);
+    // Outside a circle that stands and is the way's bound each second hurts: a touch, which throws the member back, counts for the seconds it
+    // costs, and nothing is waited for.
+    bool const hurtsOutside = bound.Radius > 0.0f && centre->IsAreaTrigger() && !BotGroundWalk::Covered(me->GetPositionX(), me->GetPositionY(), { bound });
+    constexpr float ThrownCostYd = 30.0f;
+    if (hurtsOutside)
+        way.InsideCostYd = ThrownCostYd;
     BotGroundWalk::Step const leg = BotGroundWalk::WalkRound(me->GetPositionX(), me->GetPositionY(), x, y, ground, { 0.0f }, way);
     // A creature that strikes at a touch and closes every way passes first, for as long as the circle leaves time for the walk.
-    if (MeetsTouch(me, leg.X, leg.Y, ground, BotGroundWalk::LOOK_YD))
+    if (!straight && !hurtsOutside && MeetsTouch(me, leg.X, leg.Y, ground, BotGroundWalk::LOOK_YD))
     {
         constexpr uint32 PassMs = 1500;
         if (!_groundLeg.HoldMs || getMSTimeDiff(_groundLeg.HoldSeenMs, now) > GROUND_HOLD_GAP_MS)
@@ -1558,7 +1564,8 @@ void BotAI::MoveIntoSoak(WorldObject const* centre, float offsetYd, float keepYd
         BotEvent("Combat", "encounter", "soak").Bot(me).Str("role", "walk").Real("distance", me->GetExactDist2d(centre)).Bool("around", leg.Around)
             .Real("way_yd", leg.WayYd).Real("inside_yd", leg.InsideYd).Real("straight_inside_yd", leg.StraightInsideYd).Emit();
     }
-    if (straight)
+    // What strikes at a touch throws the walker away from the circle: the straight way through it is the longer one.
+    if (straight && !(leg.Around && MeetsTouch(me, x, y, ground, BotGroundWalk::LOOK_YD)))
     {
         dx = x;
         dy = y;
@@ -1774,7 +1781,8 @@ Optional<bool> BotAI::ExecuteSoakOrder()
             float const runSeconds = float(std::max<int64>(BotOrder::Diff(mine->LandMs, now) - int64(BotTurn::LengthMs()), 0)) / 1000.0f;
             if (me->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING | UNIT_STATE_ROOT))
                 refusal = BotOrder::Reason::Stunned;
-            else if (distance > mine->Radius + me->GetSpeed(MOVE_RUN) * runSeconds)
+            // Nobody takes a member's place in the whole party's circle: one that comes late walks on into it.
+            else if (distance > mine->Radius + me->GetSpeed(MOVE_RUN) * runSeconds && !BotSoakOrders::IsWholePartyCircle(me, mine->Spell))
                 refusal = BotOrder::Reason::Range;
         }
     }
@@ -1935,7 +1943,9 @@ Optional<bool> BotAI::ExecuteSoakOrder()
     // The walk to the centre waits for a strike or a wandering creature it would meet, from outside only while the time left
     // still covers the walk. The area of a circle for the whole party is there while what it keeps off already hits everyone
     // outside, and its time left is its end: no wait there.
-    float const walkMs = std::max(distance - mine->Radius, 0.0f) / std::max(me->GetSpeed(MOVE_RUN), 1.0f) * 1000.0f;
+    // The walk into the whole party's circle is as long as its way round what lies between.
+    float const wayYd = !inside && !hazards.empty() && BotSoakOrders::IsWholePartyCircle(me, mine->Spell) ? WayYards(me, centre) : distance;
+    float const walkMs = std::max(wayYd - mine->Radius, 0.0f) / std::max(me->GetSpeed(MOVE_RUN), 1.0f) * 1000.0f;
     int64 const spareMs = BotOrder::Diff(mine->LandMs, now) - int64(BotTurn::LengthMs());
     // With hardly more time than the walk takes, it goes straight in.
     bool const late = !inside && float(spareMs) <= walkMs + 1000.0f;

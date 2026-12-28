@@ -107,12 +107,22 @@ namespace
             && !carried.Row->GatherEntry && !carried.Row->DropEdge;
     }
 
+    /// Whether \a member is on its way into a circle the whole party stands in: that walk goes round what lies between.
+    bool WalksToPartyCircle(Player* member)
+    {
+        BotControllerRef const controller = BotControllerRef::OfObject(member);
+        if (!controller)
+            return false;
+        Order const* const order = controller->SoakLane().OpenOrderOf(member->GetGUID());
+        return order && BotSoakOrders::IsWholePartyCircle(member, order->Spell);
+    }
+
     /// Whether another order owns the feet of \a member: a gather's wait or draw, the shelter, the recovery, the whole party's circle. A wait point
     /// gives way as the party gathers for a prison (\a musters): it would hold the member there, away from the others.
     bool OwnedElsewhere(Player* member, bool musters)
     {
         return BotRecoveryOrders::Owns(member) || BotShelterOrders::Shelters(member) || BotPullChainOrders::Tagging(member)
-            || (!musters && BotPullChainOrders::WaitsForDraw(member)) || BotAI::PartyCircleOf(member);
+            || (!musters && BotPullChainOrders::WaitsForDraw(member)) || BotAI::PartyCircleOf(member) || WalksToPartyCircle(member);
     }
 
     /// A cast of a creature the party of \a member fights that throws every unit round it away.
