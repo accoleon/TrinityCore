@@ -340,8 +340,6 @@ public:
     static void LoadIncoming();
     /// True while \a group's open decision is `forced` (its creatures in \a creatures when given).
     static bool ForcedFight(BotInstanceController& controller, ObjectGuid group, std::set<ObjectGuid> const** creatures = nullptr);
-    /// The chance of a death \a group's open decision about the gather of \a chain was made at; 0 without one.
-    static double BegunAt(BotInstanceController& controller, ObjectGuid group, uint32 chain);
     /// The projected time left to the kill of \a group's open decision (its projected kill less the time since its first
     /// creature fought), at least 1 s; negative when no decision is open.
     static double KillLeftSec(BotInstanceController& controller, ObjectGuid group, uint32 now);

@@ -2916,12 +2916,6 @@ bool BotGatherCapacity::ForcedFight(BotInstanceController& controller, ObjectGui
     return true;
 }
 
-double BotGatherCapacity::BegunAt(BotInstanceController& controller, ObjectGuid group, uint32 chain)
-{
-    auto const it = controller.GatherCapacity().Parties.find(group);
-    return chain && it != controller.GatherCapacity().Parties.end() && it->second.Open.Open && it->second.Open.Chain == chain ? it->second.Open.ProjChance : 0.0;
-}
-
 double BotGatherCapacity::KillLeftSec(BotInstanceController& controller, ObjectGuid group, uint32 now)
 {
     auto const it = controller.GatherCapacity().Parties.find(group);

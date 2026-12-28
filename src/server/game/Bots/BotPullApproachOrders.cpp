@@ -1148,7 +1148,7 @@ namespace
 
     /// Creatures that joined the gather and are no part of it end the drawing when the party is not projected to live through all that fights
     /// with the creatures still to draw. Asked again when another one joins. The gather of a route given to the party is drawn whole all the same, unless
-    /// a patrol joined: one that brings the chance of a death past the limit, and clearly past the one the gather was begun at, ends it however many seconds the rest drawn along would save. What joined is of the pack from here on: the tank takes it from the members, and the plans of the fight count it.
+    /// a patrol joined: one that brings the chance of a death past the limit ends it however many seconds the rest drawn along would save. What joined is of the pack from here on: the tank takes it from the members, and the plans of the fight count it.
     bool StopsForJoined(BotInstanceController& controller, Player* tank, Run& run, uint32 now)
     {
         if (!run.PullRoute.KeyLevel || run.Pull.WalkRegroup || run.Pull.WalkLegIdx >= run.Pull.WalkLegs.size()
@@ -1194,12 +1194,11 @@ namespace
         BotGatherCapacity::EitherWay together;
         double const share = ownHealth > 0.0 ? joinedHealth / ownHealth : 1.0;
         bool const fits = !undrawn.empty() && BotGatherCapacity::FitsBeside(controller, tank, run, fighting, undrawn, killSec, nullptr, nullptr, nullptr, &together);
-        double const begunAt = BotGatherCapacity::BegunAt(controller, run.Group, run.Chain.GuideChain);
         bool const stops = (!fits || patrol) && (patrol || BotInstanceController::RouteGivenTo(run.Group).empty())
-            && BotPullApproach::StopsForJoined(joined, undrawn.size(), share, together.Chance, BotGatherProjection::MAX_DEATH_CHANCE, patrol, drew, begunAt);
+            && BotPullApproach::StopsForJoined(joined, undrawn.size(), share, together.Chance, BotGatherProjection::MAX_DEATH_CHANCE, patrol, drew);
         RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", "joined").UInt("chain", run.Chain.ChainId).UInt("leg", run.Pull.WalkLegIdx)
             .UInt("joined", uint32(run.Pull.WalkJoined)).UInt("fighting", uint32(fighting.size())).UInt("undrawn", uint32(undrawn.size()))
-            .Real("health_share", share).Real("chance", together.Chance).Real("begun_at", begunAt).Real("proj_kill_s", killSec).Bool("patrol", patrol)
+            .Real("health_share", share).Real("chance", together.Chance).Real("proj_kill_s", killSec).Bool("patrol", patrol)
             .UInt("spawn_id", uint32(strays.front()->GetSpawnId())).Bool("stops", stops).Emit();
         for (Creature const* const creature : strays)
         {
