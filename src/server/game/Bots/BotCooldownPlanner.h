@@ -337,6 +337,7 @@ namespace BotCooldownPlan
         uint32 SinceMs = 0;             // when it was first due: its key, stable while its landing is read again
         uint32 LandMs = 0;
         uint32 EndMs = 0;
+        bool Fells = false;             // a member falls under it whatever its healer casts: it has a window until it ends
 
         uint64 Key() const { return (uint64(SinceMs) << 24) | (Spell & 0xFFFFFF); }
         /// Its cast runs and is not answered yet: no group cooldown is spent on a projection until it is.

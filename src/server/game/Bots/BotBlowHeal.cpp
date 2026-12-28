@@ -287,6 +287,27 @@ namespace BotBlowHeal
         return true;
     }
 
+    bool FillsAll(uint32 startMs, std::vector<Missing> members, Config const& config)
+    {
+        std::sort(members.begin(), members.end(), [](Missing const& a, Missing const& b) { return a.LandMs < b.LandMs; });
+        uint32 atMs = startMs;
+        for (Missing const& one : members)
+        {
+            if (one.Short <= 0.0f)
+                continue;
+            if (one.Amount <= 0.0f)
+                return false;
+            uint32 const stepMs = std::max(one.HealMs, config.GcdMs);
+            for (float left = one.Short; left > 0.0f; left -= one.Amount)
+            {
+                if (atMs + one.HealMs + config.LandSlackMs > one.LandMs)
+                    return false;
+                atMs += stepMs;
+            }
+        }
+        return true;
+    }
+
     bool TankFirst(Dying const& tank, std::vector<Dying> const& others, Config const& config)
     {
         if (!HealsAll(0, { tank }, config))

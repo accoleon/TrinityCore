@@ -22,18 +22,24 @@
 #include "Timer.h"
 #include "Unit.h"
 #include <algorithm>
+#include <map>
 #include <mutex>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 namespace
 {
     constexpr uint32 WINDOW_MS = 6000;
     constexpr std::size_t PRUNE_ABOVE = 64;
+    // A spell of one healer that lands this often in the window goes on: at least every two seconds, as a totem or a rain does.
+    constexpr uint32 STREAM_HEALS = 3;
 
     struct Heal
     {
         uint32 Ms = 0;
+        uint32 Spell = 0;
+        ObjectGuid Healer;
         float Amount = 0.0f;
     };
 
@@ -61,7 +67,8 @@ void BotAmbientHeal::Note(HealInfo const& healInfo)
         std::erase_if(Received, [&](auto const& entry) { return entry.second.empty() || Past(entry.second.back(), now); });
     std::vector<Heal>& heals = Received[target->GetGUID()];
     std::erase_if(heals, [&](Heal const& heal) { return Past(heal, now); });
-    heals.push_back({ now, float(healInfo.GetEffectiveHeal()) });
+    heals.push_back({ now, healInfo.GetSpellInfo()->Id, healInfo.GetHealer() ? healInfo.GetHealer()->GetGUID() : ObjectGuid::Empty,
+        float(healInfo.GetEffectiveHeal()) });
 }
 
 float BotAmbientHeal::PerSec(ObjectGuid player)
@@ -71,12 +78,25 @@ float BotAmbientHeal::PerSec(ObjectGuid player)
     auto const it = Received.find(player);
     if (it == Received.end())
         return 0.0f;
-    float sum = 0.0f, largest = 0.0f;
+    struct Stream
+    {
+        uint32 Count = 0;
+        float Sum = 0.0f;
+        float Largest = 0.0f;
+    };
+    std::map<std::pair<ObjectGuid, uint32>, Stream> streams;
     for (Heal const& heal : it->second)
         if (!Past(heal, now))
         {
-            sum += heal.Amount;
-            largest = std::max(largest, heal.Amount);
+            Stream& stream = streams[{ heal.Healer, heal.Spell }];
+            ++stream.Count;
+            stream.Sum += heal.Amount;
+            stream.Largest = std::max(stream.Largest, heal.Amount);
         }
-    return (sum - largest) * 1000.0f / float(WINDOW_MS);
+    float sum = 0.0f;
+    for (auto const& [source, stream] : streams)
+        if (stream.Count >= STREAM_HEALS)
+            // The largest counts as the mean of the others.
+            sum += (stream.Sum - stream.Largest) * float(stream.Count) / float(stream.Count - 1);
+    return sum * 1000.0f / float(WINDOW_MS);
 }

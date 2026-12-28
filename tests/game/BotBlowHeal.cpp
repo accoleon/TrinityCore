@@ -85,3 +85,14 @@ TEST_CASE("BotBlowHeal: the member the strike itself kills is healed before one 
     KeepFalling(shorts, { false, true }, late, heals, CONFIG);
     CHECK(shorts[0] == 600.0f);
 }
+
+TEST_CASE("BotBlowHeal: whether the healer gives the members what they miss in time", "[BotBlowHeal]")
+{
+    // One heal of 110 a second: 150 are missing in 1.7 s, 220 in 2.7 s.
+    CHECK_FALSE(FillsAll(0, { { 1700, 150.0f, 1000, 110.0f } }, CONFIG));
+    CHECK(FillsAll(0, { { 2700, 220.0f, 1000, 110.0f } }, CONFIG));
+    // The heals of the first are lost to the second.
+    CHECK_FALSE(FillsAll(0, { { 3000, 100.0f, 1000, 110.0f }, { 2700, 220.0f, 1000, 110.0f } }, CONFIG));
+    // Without a healer everything missing is.
+    CHECK_FALSE(FillsAll(0, { { 9000, 100.0f, 0, 0.0f } }, CONFIG));
+}

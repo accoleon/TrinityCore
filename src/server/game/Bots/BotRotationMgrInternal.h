@@ -293,6 +293,9 @@ namespace BotRotationDetail
     bool FallsNow(Player const* member);
     /// Whether \a member dies within seconds of hits certain to strike it, the healing under way counted, or falls (`FallsNow`).
     bool DiesSoon(Player* member);
+    /// Whether a member of \a party falls by the damage known to come to it, whatever its healer casts until then: the blow orders of
+    /// the party miss more than the healer gives in their time.
+    bool FallsPastHealing(BotInstanceController& controller, ObjectGuid party, Map* map);
     /// The ms until the first heal of \a member's healer can land on it; the largest value without a healer in reach.
     uint32 NextHealMs(Player* member);
     /// \a bot cast its pre-pull opener for the countdown under way: `prepull_opener` is false for it until the next one.

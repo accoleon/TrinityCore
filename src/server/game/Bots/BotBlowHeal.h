@@ -264,6 +264,17 @@ namespace BotBlowHeal
     /// Whether the healer, busy for \a startMs, heals each of \a members before it dies, one after the other, the first to die first.
     TC_GAME_API bool HealsAll(uint32 startMs, std::vector<Dying> members, Config const& config);
 
+    /// A member that is \a Short of what it needs by \a LandMs, and the healer's heal that gives it the most for its time.
+    struct Missing
+    {
+        uint32 LandMs = 0;
+        float Short = 0.0f;
+        uint32 HealMs = 0;
+        float Amount = 0.0f;
+    };
+    /// Whether the healer, busy for \a startMs, gives each of \a members what it is short of before its blow, one after the other, the first blow first.
+    TC_GAME_API bool FillsAll(uint32 startMs, std::vector<Missing> members, Config const& config);
+
     /// Whether the healer's next heal goes on its falling \a tank before the \a others that die without one: they are all healed in time after it, or
     /// the tank does not live until the heal after the first of them. A tank that lives until every other has had its heal has the next one after them. A tank that no heal reaches in time gives way: the others live by theirs.
     TC_GAME_API bool TankFirst(Dying const& tank, std::vector<Dying> const& others, Config const& config);

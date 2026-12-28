@@ -584,6 +584,44 @@ bool BotRotationDetail::DiesWithout(Player* member)
     return BotBlowHeal::DiesWithout(Dies(member), member->GetHealthPct(), sBotRotationMgr->AuraLossOf(member).LowestPct, sBotRotationMgr->IsPartyHealer(member) ? HEALER_SPARE_PCT : 0.0f);
 }
 
+bool BotRotationDetail::FallsPastHealing(BotInstanceController& controller, ObjectGuid party, Map* map)
+{
+    constexpr uint32 SEEN_MS = 600;
+    uint32 const now = GameTime::GetGameTimeMS();
+    Player* healer = nullptr;
+    std::vector<BotBlowHeal::Missing> missing;
+    for (BotOrder::Order const& order : controller.OrderBoard().Of(BotOrder::OrderKind::Blow))
+    {
+        if (order.Party != party || !BotOrder::IsUnfired(order.State) || order.Blow.Short <= 0.0f || BotOrder::Diff(now, order.Blow.SeenMs) > int64(SEEN_MS)
+            || !BotOrder::After(order.Blow.LandMs, now))
+            continue;
+        Player* const member = ObjectAccessor::GetPlayer(map, order.Target);
+        if (!member || !member->IsAlive())
+            continue;
+        if (!healer)
+            healer = HealerOf(member);
+        BotBlowHeal::Missing one{ uint32(BotOrder::Diff(order.Blow.LandMs, now)), order.Blow.Short };
+        if (healer)
+        {
+            std::vector<Player*> const on = { member };
+            float best = 0.0f;
+            for (SpellInfo const* const info : HealsOf(healer))
+            {
+                uint32 const castMs = HealCastMs(healer, info);
+                float const amount = HealAmounts(healer, info, member, on, castMs, castMs + 1).front();
+                if (float const perMs = amount / float(std::max(castMs, BLOW.GcdMs)); perMs > best)
+                {
+                    best = perMs;
+                    one.HealMs = castMs;
+                    one.Amount = amount;
+                }
+            }
+        }
+        missing.push_back(one);
+    }
+    return !missing.empty() && !BotBlowHeal::FillsAll(healer ? CastLeftMs(healer) : 0, std::move(missing), BLOW);
+}
+
 bool BotRotationMgr::DiesUnhealed(Player* member)
 {
     return Dies(member) || BotRotationDetail::FallsNow(member);

@@ -29,8 +29,8 @@ namespace BotAmbientHeal
 {
     /// Notes a direct heal that landed. One whose spell has a cost is a choice of its caster and is left out, a periodic tick is not passed here.
     void Note(HealInfo const& healInfo);
-    /// What \a player received a second over the last seconds, overhealing left out, and the largest heal: one alone (Lay on Hands, a potion) does not
-    /// come again.
+    /// What \a player received a second over the last seconds from the spells that kept landing on it, overhealing left out. A heal that came once or
+    /// twice (a potion, a proc of a paid heal) is not taken to come again.
     float PerSec(ObjectGuid player);
 }
 

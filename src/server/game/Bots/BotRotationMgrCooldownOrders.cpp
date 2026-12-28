@@ -1387,7 +1387,8 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
                 }
             // A projection of a gather whose damage has not landed opens no window.
             std::optional<BotCooldownPlan::Pressure> const pressure = GatherPressure(group, map);
-            // A hit on the whole party does: every one of a gather's creature gets one group cooldown as it lands.
+            // A hit on the whole party does, once a member falls under it whatever its healer casts: it gets one group cooldown. One that all outlive by
+            // their healing gets none, the cooldown is there for the next.
             bool struck = false;
             bool strikeAhead = false;
             std::vector<BotCooldownPlan::PartyStrike>& strikes = cooldowns.Strikes[groupGuid];
@@ -1401,9 +1402,11 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
                 for (BotTimeline::PartyHit const& hit : PartyHits(anchor, BOT_COOLDOWN_STRIKE_PCT))
                     if (hit.Casting && hit.Caster.IsCreature())
                         BotCooldownPlan::NoteStrike(strikes, hit.Caster, hit.SpellId, now + hit.InMs, now + hit.EndInMs);
-                for (BotCooldownPlan::PartyStrike const& strike : strikes)
-                    if (strike.Due(now, BOT_COOLDOWN_STRIKE_LEAD_MS))
+                bool const falls = !strikes.empty() && (BotCooldownPlan::NeedsSecond(*pressure) || FallsPastHealing(controller, groupGuid, map));
+                for (BotCooldownPlan::PartyStrike& strike : strikes)
+                    if (bool const due = strike.Due(now, BOT_COOLDOWN_STRIKE_LEAD_MS); due && (strike.Fells || falls))
                     {
+                        strike.Fells = true;
                         BotCooldownPlan::Window window;
                         window.Key = strike.Key();
                         window.Party = groupGuid;
@@ -1417,7 +1420,7 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
                         snapshot.Windows.push_back(window);
                         struck = true;
                     }
-                    else if (strike.Ahead(now, BOT_COOLDOWN_STRIKE_LEAD_MS))
+                    else if (due || strike.Ahead(now, BOT_COOLDOWN_STRIKE_LEAD_MS))
                         strikeAhead = true;
             }
             bool const killed = anchor && !pressure && AurasKillParty(group, map);
@@ -1512,8 +1515,8 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
                         cooldown.RecoveryMs = RecoveryMsOf(info, member);
                         cooldown.EffectMs = EffectMsOf(info);
                         cooldown.ReadyInMs = BotRotationDetail::ReadyInMs(member, info);
-                        // The guide's guard step keeps its spell for its own gather, from the hits on the whole party of an earlier one too.
-                        if (!cooldown.ReadyInMs && KeptForGuard(controller, member, row.Spell, pressure))
+                        // The guide's guard step keeps its spell for its own gather, unless a member falls under a hit on the whole party now.
+                        if (!cooldown.ReadyInMs && !struck && KeptForGuard(controller, member, row.Spell, pressure))
                             continue;
                         cooldown.Reserved = !cooldown.ReadyInMs && pressure && BotCooldownPlan::KeptInReserve(board, agent.Bot, *pressure, now);
                         if (!cooldown.ReadyInMs && cooldown.Deadly && agent.Alive)
