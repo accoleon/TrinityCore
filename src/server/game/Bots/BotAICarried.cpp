@@ -16,6 +16,8 @@
  */
 
 #include "BotAIInternal.h"
+#include "AreaTriggerDataStore.h"
+#include "AreaTriggerTemplate.h"
 #include "BotPlaceOrders.h"
 #include "BotEncounterCover.h"
 #include "BotTurn.h"
@@ -62,6 +64,31 @@ namespace
 
     std::mutex g_chargePlanLock;
     std::unordered_map<ObjectGuid, ChargePlan> g_chargePlans;   // by group
+
+    /// The radius of the area trigger \a areaSpell leaves on the ground; 0 when it leaves none.
+    float LeftGroundYd(uint32 areaSpell)
+    {
+        float yd = 0.0f;
+        if (SpellInfo const* const info = sSpellMgr->GetSpellInfo(areaSpell, DIFFICULTY_NONE))
+            for (SpellEffectInfo const& effect : info->GetEffects())
+                if (effect.IsEffect(SPELL_EFFECT_CREATE_AREATRIGGER) || effect.IsEffect(SPELL_EFFECT_CREATE_AREATRIGGER_2))
+                    if (AreaTriggerCreateProperties const* const area = sAreaTriggerDataStore->GetAreaTriggerCreateProperties({ uint32(effect.MiscValue), false }))
+                        yd = std::max(yd, area->Shape.GetMaxSearchRadius());
+        return yd;
+    }
+
+    /// The places the creatures \a bot fights summon creatures killed first at: the first summon group of each (`creature_summon_groups`).
+    std::vector<Position> KillFirstPlaces(Player const* bot)
+    {
+        std::vector<Position> places;
+        for (auto const& [guid, combat] : bot->GetCombatManager().GetPvECombatRefs())
+            if (Creature const* const creature = combat->GetOther(bot)->ToCreature(); creature && creature->IsAlive())
+                if (std::vector<TempSummonData> const* const group = sObjectMgr->GetSummonGroup(creature->GetEntry(), SUMMONER_TYPE_CREATURE, 0))
+                    for (TempSummonData const& summon : *group)
+                        if (BotInstanceController::IsKillFirst(bot->GetMapId(), summon.entry))
+                            places.push_back(summon.pos);
+        return places;
+    }
 
     Unit* SummonerOf(Creature* creature)
     {
@@ -817,7 +844,17 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
         uint32 candidates = 0;
         uint32 safe = 0;
         query.HasBeyond = beyond;
-        if (BotHazard::IsCarriedSpotSafe(query, query.Base.BotX, query.Base.BotY))
+        // A drop where a creature killed first is summoned later keeps the melee members off that creature: the places out of its reach go first.
+        float const groundYd = LeftGroundYd(carried.Row->AreaSpellId);
+        std::vector<Position> const summonPlaces = groundYd > 0.0f ? KillFirstPlaces(me) : std::vector<Position>();
+        auto const coversPlace = [&](float dropX, float dropY)
+        {
+            // The farthest a melee member's place beside such a creature lies from its centre (`DryStrikePlace`).
+            constexpr float StrikePlaceYd = NOMINAL_MELEE_RANGE - 0.75f;
+            float const coveredYd = groundYd + me->GetCombatReach() + BotHazard::CLOSE_RELEASE_MARGIN - StrikePlaceYd;
+            return std::ranges::any_of(summonPlaces, [&](Position const& place) { return place.GetExactDist2d(dropX, dropY) <= coveredYd; });
+        };
+        if (BotHazard::IsCarriedSpotSafe(query, query.Base.BotX, query.Base.BotY) && !coversPlace(query.Base.BotX, query.Base.BotY))
         {
             x = query.Base.BotX;
             y = query.Base.BotY;
@@ -842,6 +879,8 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
                 for (size_t i = 0; i < memberShapes.size(); ++i)
                     query.Base.Shapes[baseShapes + i].Radius = memberShapes[i].Radius;
             BotHazard::EscapeChoice choice = BotHazard::ChooseCarriedSpot(query);
+            if (!summonPlaces.empty())
+                std::ranges::stable_partition(choice.Safe, [&](BotHazard::EscapeSpot const& spot) { return !coversPlace(spot.X, spot.Y); });
             if (atEnd)
                 BotHazard::PreferCleanWalks(grounds, choice.Safe);
             candidates = choice.Candidates;

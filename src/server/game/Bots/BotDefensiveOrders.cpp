@@ -16,6 +16,7 @@
  */
 
 #include "BotDefensiveOrders.h"
+#include "BotAI.h"
 #include "BotBurstOrders.h"
 #include "BotBurstPlan.h"
 #include "BotDefensiveAura.h"
@@ -685,6 +686,15 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
         one.StandsSec = own.StandsUntilMs ? uint32(std::max<int64>(0, BotOrder::Diff(own.StandsUntilMs, nowMs) + 500) / 1000) : 0;
         longs.push_back(one);
     };
+    // Dispersion 47585 takes the strikes off the member as well: one on a creature killed first keeps it back while it lives through the next blows,
+    // the harm ends sooner with that creature.
+    BotAI const* const ai = dynamic_cast<BotAI const*>(player->GetAI());
+    bool const strikesFirst = lasts && ai && ai->OrderedKillFirst();
+    auto const barsStrikes = [](uint32 spell)
+    {
+        SpellInfo const* const info = sSpellMgr->GetSpellInfo(BotDefensiveAura::Of(spell), DIFFICULTY_NONE);
+        return info && (info->HasAura(SPELL_AURA_MOD_STUN) || info->HasAura(SPELL_AURA_MOD_PACIFY) || info->HasAura(SPELL_AURA_MOD_PACIFY_SILENCE));
+    };
     uint32 answerMs = 0;            // a gathering tank: until the next answer to its loss
     bool justPressed = false;       // one of its own has yet to show in the projection
     for (BotDefensivePlan::Defensive const& own : OwnDefensivesOf(player, state.Decides, nowMs))
@@ -695,6 +705,11 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
         std::optional<uint32> const guardInMs = own.RecoveryMs >= GUARD_KEPT_RECOVERY_MS && !own.StandsUntilMs && !own.ReadyInMs
             ? BotBurstOrders::GuardKeptMs(controller, player, BotBurstPlan::Action::Spell, own.Spell) : std::nullopt;
         if (guardInMs && *guardInMs && !facts.Gathers && lasts)
+        {
+            state.GuardKept.push_back(own.Spell);
+            continue;
+        }
+        if (strikesFirst && !own.StandsUntilMs && !own.ReadyInMs && barsStrikes(own.Spell))
         {
             state.GuardKept.push_back(own.Spell);
             continue;

@@ -1,0 +1,72 @@
+log H1ZwqghDQFAaJWmN#12: second 0 is the start of the key's timer, fight second 8.6 (the fight's 1707.2 s less the clear time's 1698.6 s)
+== Healer's mana: the reading every 10 s, the casts it went to and the gains
+source: reference H1ZwqghDQFAaJWmN#12: the mana (classResources) of Casts/Friendlies, 1300-1660 s; a cast costs what its event says
+source: ours i1903zas-set22: `power_before` of the healer's verified casts, its Combat.heal.done; 1 parties
+source: ours spends the reference's median paid cost a cast, less the share of casts seen to spend under half of it: the next cast's `power_before` within 4 s, the member's regeneration taken off. A cost that is lowered but not below half is priced as paid
+headline: mana spent % a minute ref 48.2; mana spent % a minute ours 65.2
+
+-- Mana, % of the most held, at the end of each 10 s (a party's column ends with its healer's death)
+s     reference  am
++0           77   99
++10          72   99
++20          83   92
++30          80   92
++40          79   99
++50          84   91
++60          93   78
++70          90   65
++80          98   45
++90         100   53
++100         91   41
++110         95   43
++120         98   43
++130         99  100
++140         99  100
++150        100    -
++160        100    -
++170        100    -
++180        100    -
++190         97    -
++200         98    -
++210         99    -
++220         92    -
++230         97    -
++240         99    -
++250        100    -
++260         93    -
++270         91    -
++280         98    -
++290        100    -
++300        100    -
++310        100    -
++320         96    -
++330        100    -
++340        100    -
++350         95    -
+
+-- Casts and mana a minute (cost: % of the full mana; no cost: free, or no cast of it in the reference)
+spell                     id       ref casts  our casts  cost %  ref free %  our casts read  our free %  ref mana %  our mana %  ref healing /s  our healing /s
+Holy Light                  82326       2.17       5.28    7.00        0.00               4        0.00        15.2        37.0           10.6k           24.1k
+Holy Shock                  20473       7.33       6.50    2.00        0.00               -           -        14.7        13.0            0.00            0.00
+Judgment                   275773       8.17       3.25    1.20        0.00               -           -        9.80        3.90            0.00            0.00
+Word of Glory               85673       7.17       8.12    0.60        30.2               -           -        3.00        4.87           37.3k           46.2k
+Flash of Light              19750       5.50       6.91    0.60        0.00               -           -        3.30        4.14           26.8k           26.8k
+Hammer of Wrath           1241413       1.50       1.22    1.20        0.00               -           -        1.80        1.46            0.00            0.00
+Divine Protection             498       0.67       1.22    0.70        0.00               -           -        0.47        0.85            0.00            0.00
+Shield of the Righteous    415091       6.17       6.09       -           -               -           -           -           -            0.00            0.00
+Holy Bulwark               432459       1.17       1.22       -           -               -           -           -           -            0.00            0.00
+Sacred Weapon              432472       1.00       0.81       -           -               -           -           -           -            0.00            0.00
+Divine Steed               190784       1.00       0.00       -           -               -           -           -           -            0.00            0.00
+Defensive Stance          1261781       1.00       0.00       -           -               -           -           -           -            0.00            0.00
+Avenging Wrath              31884       0.50       0.41       -           -               -           -           -           -            0.00            0.00
+Aura Mastery                31821       0.17       0.41       -           -               -           -           -           -            0.00            0.00
+Blessing of Sacrifice        6940       0.00       0.41       -           -               -           -           -           -            0.00            0.00
+Lay on Hands                  633       0.00       0.41       -           -               -           -           -           -            0.00          2519.2
+Soulcoiler Ritual Vessel  1291894       0.33       0.00       -           -               -           -           -           -            0.00            0.00
+
+-- Mana gained by source, % of the full mana a minute (regeneration is in neither)
+spell                    id       reference  ours
+Shield of the Righteous  1270617       6.02     -
+Divine Revelations        387812       2.67     -
+note: no gains of ours: the archive holds no `Combat.metrics.energize` row, written only under `Bot.Debug.SpellHits`
+

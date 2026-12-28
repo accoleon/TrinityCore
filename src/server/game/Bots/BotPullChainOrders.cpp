@@ -37,6 +37,7 @@
 #include "BotWayRules.h"
 #include "Creature.h"
 #include "Group.h"
+#include "InstanceBotInfo.h"
 #include "InstanceScript.h"
 #include "Map.h"
 #include "MotionMaster.h"
@@ -488,23 +489,40 @@ bool BotPullChainOrders::AheadToStand(Player* bot, Player* tank, Run& run)
 
 namespace
 {
-    /// Whether a creature the puller left for the pack of a boss still fights \a bot. The healer goes after the puller once it outlived what it
-    /// was projected to (`Leftover`), the damage dealers strike it until it is dead (`Finish`).
-    bool LeftoverFights(Player const* bot, BotInstanceController::Run const& run)
+    /// Whether \a creature, or what its script does, summons creatures that are killed first.
+    bool SummonsForFight(Creature const* creature)
+    {
+        return BotPullApproachOrders::SummonsKillFirst(creature) || InstanceBotInfo::Of(creature->GetInstanceScript()).GetNextSummonInMs(creature) >= 0;
+    }
+
+    /// Whether \a bot fights \a creature from about where it stands: a melee member walks up to it, one that casts has it in its range.
+    bool FightsFromHere(Player* bot, Creature const* creature)
+    {
+        return bot->GetDistance(creature) <= std::max(Rules::FIGHT_YD, BotAI::PostureReach(bot, BotAI::ResolveCombatPosture(bot)));
+    }
+
+    /// Whether \a bot stays with what the puller left while that still fights the party (`Rules::StaysToFight`). The healer goes after the puller
+    /// once it outlived what it was projected to (`Leftover`), the damage dealers strike it until it is dead (`Finish`).
+    bool StaysWithLeftover(Player* bot, BotInstanceController::Run const& run)
     {
         std::set<ObjectGuid> const& left = sBotRotationMgr->IsPartyHealer(bot) ? run.Pull.Leftover : run.Pull.Finish;
-        return bot->GetGroup() && std::any_of(left.begin(), left.end(), [bot](ObjectGuid const& guid)
-        {
-            Creature const* const creature = ObjectAccessor::GetCreature(*bot, guid);
-            return creature && creature->IsAlive() && BotDungeonMgr::FightsParty(creature, bot->GetGroup());
-        });
+        bool fights = false, summoner = false;
+        if (bot->GetGroup() && run.Tank != bot->GetGUID())
+            for (ObjectGuid const& guid : left)
+                if (Creature const* const creature = ObjectAccessor::GetCreature(*bot, guid); creature && creature->IsAlive()
+                    && BotDungeonMgr::FightsParty(creature, bot->GetGroup()))
+                {
+                    fights = true;
+                    summoner = summoner || (FightsFromHere(bot, creature) && SummonsForFight(creature));
+                }
+        return Rules::StaysToFight(run.Chain.CarryPlace, run.Tank == bot->GetGUID(), fights, summoner);
     }
 }
 
 Position BotPullChainOrders::MemberWaitOf(Player* bot, Run& run)
 {
     BotPerf::Scope const perfScope(BotPerf::Id::MemberWait);
-    if (Rules::StaysToFight(run.Chain.CarryPlace, run.Tank == bot->GetGUID(), LeftoverFights(bot, run)))
+    if (StaysWithLeftover(bot, run))
         return bot->GetPosition();
     if (ToPuller(bot, run))
         return run.Chain.MemberWait[bot->GetGUID()].PullerStep;
@@ -718,6 +736,9 @@ bool BotPullChainOrders::FightReach(Player* bot, Unit* creature)
     bool const killFirst = !victim && creature->IsInCombatWith(bot) && BotInstanceController::IsKillFirst(bot->GetMapId(), creature->GetEntry());
     if (!killFirst && (!player || !bot->GetGroup() || player->GetGroup() != bot->GetGroup()))
         return false;
+    // What the puller left is the fight of the members that stay with it, wherever the puller's walk has taken the wait point.
+    if (entry->Pull.Finish.contains(creature->GetGUID()) && Rules::InMembersFight(bot->GetExactDist2d(creature)) && StaysWithLeftover(bot, *entry))
+        return true;
     // A member that leaves for the stand fights what stands there: a creature on it at the shared wait point comes along at its heels.
     Position const wait = WaitOf(*entry);
     if (!Rules::InMembersFight(creature->GetExactDist2d(wait)) && !Rules::InMembersFight(creature->GetExactDist2d(entry->Chain.StandPos))
@@ -1249,7 +1270,7 @@ bool BotPullChainOrders::OwnsMovement(Player* bot)
         return true;
     }
 
-    if (Rules::StaysToFight(run.Chain.CarryPlace, false, LeftoverFights(bot, run)))
+    if (StaysWithLeftover(bot, run))
         return false;
     BotInstanceController& controller = *entry.Controller();
     // A member with a spot in a shelter goes there and stays until the hazard has passed: the gather waits for it, not it for the gather.

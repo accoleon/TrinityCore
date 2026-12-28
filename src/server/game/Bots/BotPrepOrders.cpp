@@ -879,8 +879,10 @@ void BotPrepOrders::UpdateLeftover(BotInstanceController& controller, InstanceMa
     left.Overrun = BotDungeonPrepRules::Overruns(uint32(std::count_if(fighting.begin(), fighting.end(),
         [&](Creature const* creature) { return creature->GetSpawnId() && run.Pull.AddsSeen.count(creature->GetGUID()); })), run.Deaths - run.Pull.DeathsBefore);
 
-    // What the tank leaves for the pack of a boss that comes soon stands far from where it is by then: it has to be dead without its strikes.
-    bool const fetches = FetchesForComingBoss(tank, run);
+    Summons const summons = SummonsOf(fighting);
+    // What the tank leaves for the pack of a boss that comes soon stands far from where it is by then: it has to be dead without its strikes. So has
+    // one that summons creatures killed first: alive at its next summon it burns a party that is on its way to the tank.
+    bool const withoutTank = summons.Summoner || FetchesForComingBoss(tank, run);
     std::map<ObjectGuid, Party::LeftoverSample> samples;
     double healthSum = 0.0, deathSec = 0.0;
     for (Creature* const creature : fighting)
@@ -902,7 +904,7 @@ void BotPrepOrders::UpdateLeftover(BotInstanceController& controller, InstanceMa
             deathSec = -1.0;
         else if (deathSec >= 0.0)
         {
-            double const sec = fetches ? DownWithoutTank(tank, creature, sample.Rate) : double(sample.Health) / sample.Rate;
+            double const sec = withoutTank ? DownWithoutTank(tank, creature, sample.Rate) : double(sample.Health) / sample.Rate;
             deathSec = sec < 0.0 ? -1.0 : std::max(deathSec, sec);
         }
         samples.emplace(creature->GetGUID(), sample);
@@ -920,7 +922,6 @@ void BotPrepOrders::UpdateLeftover(BotInstanceController& controller, InstanceMa
     BesideAnswer answer;
     // A boss that turns on the party by a script starts while the last creatures die.
     float walkOnSec = left.DeathSec > double(withinSec) ? BotDungeonPrepRules::WalkOnSec(withinSec, BossStartSec(controller, tank, run)) : withinSec;
-    Summons const summons = SummonsOf(fighting);
     // Whether the puller goes \a yd from what the fight summons and back.
     auto const leavesSummoner = [&](float yd)
     {

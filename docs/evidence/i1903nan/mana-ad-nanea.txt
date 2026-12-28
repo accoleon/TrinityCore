@@ -1,0 +1,83 @@
+log t41RFVfwqBxCT8Pr#4: second 0 is the start of the key's timer, fight second 8.2 (the fight's 1637.1 s less the clear time's 1673.9 s without 45 s for deaths)
+== Healer's mana: the reading every 10 s, the casts it went to and the gains
+source: reference t41RFVfwqBxCT8Pr#4: the mana (classResources) of Casts/Friendlies, 1270-1630 s; a cast costs what its event says
+source: ours i1903zas-set22: `power_before` of the healer's verified casts, its Combat.heal.done; 1 parties
+source: ours spends the reference's median paid cost a cast, less the share of casts seen to spend under half of it: the next cast's `power_before` within 4 s, the member's regeneration taken off. A cost that is lowered but not below half is priced as paid
+headline: mana spent % a minute ref 54.8; mana spent % a minute ours 44.7
+
+-- Mana, % of the most held, at the end of each 10 s (a party's column ends with its healer's death)
+s     reference  ad
++0           93   62
++10          91   60
++20          97   60
++30          94   60
++40          96   60
++50          98   60
++60          97  100
++70         100  100
++80          94  100
++90         100  100
++100         97  100
++110         97  100
++120        100  100
++130        100  100
++140         95   94
++150         97   92
++160         91   93
++170         96   91
++180         97   86
++190         94   86
++200         94   77
++210         99   75
++220         98   64
++230        100   65
++240        100   99
++250         88   93
++260         93   93
++270         89   89
++280         93   84
++290         90   86
++300         89   81
++310         91   78
++320         85   74
++330         82   73
++340         85    -
++350         81    -
+
+-- Casts and mana a minute (cost: % of the full mana; no cost: free, or no cast of it in the reference)
+spell                     id       ref casts  our casts  cost %  ref free %  our casts read  our free %  ref mana %  our mana %  ref healing /s  our healing /s
+Riptide                     61295       10.7       7.67    1.45        0.00               -           -        15.4        11.1           15.9k           12.0k
+Surging Totem              444995       2.00       1.43    6.19        0.00               8        0.00        12.4        8.84            0.00            0.00
+Chain Heal                   1064       6.33       2.50    4.08        57.9              10        0.00        10.9        10.2           27.2k           17.7k
+Healing Wave                77472       1.33       6.60    2.27        0.00               5        60.0        3.02        5.99          2202.9           21.9k
+Healing Stream Totem         5394       1.50       2.14    1.71        0.00               8        0.00        2.57        3.67            0.00            0.00
+Lava Burst                  51505       6.33       2.32    0.48        0.00               -           -        3.02        1.10            0.00            0.00
+Stormstream Totem         1267068       1.50       0.71    1.71        0.00               1        0.00        2.57        1.22            0.00            0.00
+Unleash Life                73685       1.33       1.61    0.76        0.00               -           -        1.02        1.22          4220.3          3263.2
+Spiritwalker's Grace        79206       0.33       0.36    2.69        0.00               -           -        0.90        0.96            0.00            0.00
+Flame Shock                470411       3.33       1.07    0.29        0.00               -           -        0.95        0.31            0.00            0.00
+Flame Shock                188389       3.33       0.00    0.29        0.00               -           -        0.95        0.00            0.00            0.00
+Lightning Bolt             188196       1.83       0.00    0.19        0.00               -           -        0.35        0.00            0.00            0.00
+Skyfury                    462854       0.33       0.00    0.95        0.00               -           -        0.32        0.00            0.00            0.00
+Capacitor Totem            192058       0.17       0.00    1.90        0.00               -           -        0.32        0.00            0.00            0.00
+Chain Lightning            188443       0.17       0.71    0.19        0.00               -           -        0.03        0.14            0.00            0.00
+Heroism                     32182       0.17       0.00    0.38        0.00               -           -        0.06        0.00            0.00            0.00
+Healing Surge                8004       0.00       2.50       -           -               -           -           -           -            0.00            0.00
+Totemic Projection         108287       1.00       1.25       -           -               -           -           -           -            0.00            0.00
+Nature's Swiftness         378081       0.67       0.71       -           -               -           -           -           -            0.00            0.00
+Defensive Stance          1261781       1.17       0.00       -           -               -           -           -           -            0.00            0.00
+Wind Shear                  57994       0.33       0.71       -           -               -           -           -           -            0.00            0.00
+Ghost Wolf                   2645       0.83       0.00       -           -               -           -           -           -            0.00            0.00
+Astral Shift               108271       0.33       0.36       -           -               -           -           -           -            0.00            0.00
+Spirit Walk                 58875       0.67       0.00       -           -               -           -           -           -            0.00            0.00
+Soulcoiler Ritual Vessel  1291894       0.50       0.00       -           -               -           -           -           -            0.00            0.00
+Purify Spirit               77130       0.00       0.36       -           -               -           -           -           -            0.00            0.00
+Healing Tide Totem         108280       0.00       0.36       -           -               -           -           -           -            0.00            0.00
+Earth Elemental            198103       0.00       0.18       -           -               -           -           -           -            0.00            0.00
+Spirit Link Totem           98008       0.00       0.18       -           -               -           -           -           -            0.00            0.00
+
+-- Mana gained by source, % of the full mana a minute (regeneration is in neither)
+spell       id      reference  ours
+Resurgence  101033       4.96     -
+note: no gains of ours: the archive holds no `Combat.metrics.energize` row, written only under `Bot.Debug.SpellHits`
+

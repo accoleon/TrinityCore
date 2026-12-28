@@ -749,6 +749,9 @@ bool BotAI::PartsFromParty(Unit const* target) const
     // The prison of a member left behind is where the party goes.
     if (Creature const* const creature = target->ToCreature(); creature && BotPullChainOrders::HoldsMember(me, creature))
         return false;
+    // One that burns the whole party until it is dead costs more than the heals on the way to it.
+    if (Creature const* const creature = target->ToCreature(); creature && !sBotRotationMgr->IsPartyHealer(me) && creature->IsInCombat() && BurnsParty(creature) > 0.0)
+        return false;
     constexpr float RangedReachYd = 30.0f;
     float const reachYd = ResolveCombatPosture(me) == CombatPosture::Melee ? me->GetMeleeRange(target) : target->GetCombatReach() + RangedReachYd;
     float const walkYd = std::max(0.0f, me->GetExactDist2d(target) - reachYd);

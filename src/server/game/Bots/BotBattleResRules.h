@@ -99,7 +99,7 @@ namespace BotBattleResRules
         return (castMs ? 3 : 0) + byRole;
     }
 
-    /// Whether the raiser stays in a form that refuses the spell (`SpellInfo::CheckShapeshift`: Rebirth 20484 in Bear Form): a tank with
+    /// Whether the raiser stays in a form that refuses the spell (`SpellInfo::CheckShapeshift`, no aura of the form lifting it): a tank with
     /// \a attackers on it holds them with the armor and the health of its form. Another member, or a tank nothing attacks, leaves the form for the cast.
     constexpr bool KeepsForm(Role role, bool formRefuses, uint32 attackers) { return role == Role::Tank && formRefuses && attackers; }
 

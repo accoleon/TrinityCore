@@ -30,6 +30,7 @@
 #include "InstanceScript.h"
 #include "MotionMaster.h"
 #include "ObjectAccessor.h"
+#include "ObjectMgr.h"
 #include "Log.h"
 #include "Map.h"
 #include "MapReference.h"
@@ -456,6 +457,7 @@ enum
 constexpr uint32 EARTHQUAKE_TARGETS = 2;
 constexpr float EARTHQUAKE_RANGE = 100.0f;      // 1296722 effect 0
 constexpr uint32 VOLATILE_TOTEMS_PER_CAST = 3;
+constexpr uint8 SUMMON_GROUP_VOLATILE_TOTEMS = 0;
 }
 
 using namespace DenOfNalorakkNanea;
@@ -791,7 +793,7 @@ private:
     uint32 _armsInMs = 1500;
 };
 
-// 1309925 - Volatile Totem (Loa Speaker Nanea): three Volatile Totems 272074 (1309924) on places of the arena (volatile_totem_spots.h).
+// 1309925 - Volatile Totem (Loa Speaker Nanea): three Volatile Totems 272074 (1309924) on places of her summon group (volatile_totem_spots.h).
 class spell_den_of_nalorakk_volatile_totem : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -802,13 +804,17 @@ class spell_den_of_nalorakk_volatile_totem : public SpellScript
     void HandleDummy(SpellEffIndex /*effIndex*/)
     {
         Unit* caster = GetCaster();
-        for (DenOfNalorakkVolatileTotem::Spot const& spot : DenOfNalorakkVolatileTotem::Choose({ caster->GetPositionX(), caster->GetPositionY() },
+        std::vector<DenOfNalorakkVolatileTotem::Spot> spots;
+        if (std::vector<TempSummonData> const* group = sObjectMgr->GetSummonGroup(caster->GetEntry(), SUMMONER_TYPE_CREATURE, SUMMON_GROUP_VOLATILE_TOTEMS))
+            for (TempSummonData const& totem : *group)
+                spots.push_back({ totem.pos.GetPositionX(), totem.pos.GetPositionY(), totem.pos.GetPositionZ() });
+        if (spots.empty())
+            TC_LOG_ERROR("scripts.nalorakk", "Den of Nalorakk: creature {} has no summon group {}: no Volatile Totem is summoned", caster->GetEntry(), SUMMON_GROUP_VOLATILE_TOTEMS);
+        // The height is the place's own: she may cast from the floor below the arena.
+        for (DenOfNalorakkVolatileTotem::Spot const& spot : DenOfNalorakkVolatileTotem::Choose(spots, { caster->GetPositionX(), caster->GetPositionY() },
             VOLATILE_TOTEMS_PER_CAST, [] { return rand_norm(); }))
-        {
-            Position pos(spot.X, spot.Y, caster->GetPositionZ());
-            caster->UpdateGroundPositionZ(pos.GetPositionX(), pos.GetPositionY(), pos.m_positionZ);
-            caster->CastSpell(pos, SPELL_VOLATILE_TOTEM_SUMMON, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetOriginalCastId(GetSpell()->m_castId));
-        }
+            caster->CastSpell(Position(spot.X, spot.Y, spot.Z), SPELL_VOLATILE_TOTEM_SUMMON,
+                CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetOriginalCastId(GetSpell()->m_castId));
     }
 
     void Register() override

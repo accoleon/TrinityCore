@@ -1,0 +1,451 @@
+-- life of the watched creatures
+creature           side                     key s   first hit  last hit  lived  damage k
+Loa Speaker Nanea  log                      1324.2       0.00     109.7  109.7     53.9k
+Volatile Totem     log                      1341.2       17.0      22.6   5.64     449.1
+Volatile Totem     log                      1341.5       17.3      20.1   2.77     449.1
+Volatile Totem     log                      1341.8       17.6      23.5   5.87     449.1
+Volatile Totem     log                      1373.8       49.6      52.4   2.84     449.1
+Volatile Totem     log                      1373.9       49.7      50.4   0.68     449.1
+Volatile Totem     log                      1375.8       51.6      55.3   3.69     449.1
+Volatile Totem     log                      1404.8       80.6      86.5   5.89     449.1
+Volatile Totem     log                      1405.0       80.8      85.0   4.19     449.1
+Volatile Totem     log                      1406.7       82.5      90.0   7.48     449.1
+Loa Speaker Nanea  i1903zas-set22 run 3 am  1434.6       0.00     229.8  229.8     62.4k
+Volatile Totem     i1903zas-set22 run 3 am  1458.1       23.5      37.4   14.0     448.9
+Volatile Totem     i1903zas-set22 run 3 am  1476.1       41.5      42.3   0.80      94.2
+Volatile Totem     i1903zas-set22 run 3 am  1483.2       48.6      64.1   15.5     439.1
+Volatile Totem     i1903zas-set22 run 3 am  1487.6       53.0      64.1   11.1     337.2
+
+-- first damage after the pull (the first damage of each side in 1300 to 1700 s of the key)
+-- members: damage until Loa Speaker Nanea is dead in the log, aims of seconds 0 to 15
+spec               side                     damage M  on Loa Speaker Nanea M  casts  casts at a target, 0-15 s  at Loa Speaker Nanea  at
+DeathKnight-Blood  log                          8.94                    7.71    131                         15                  1.00  Loa Speaker Nanea 100%
+DeathKnight-Blood  i1903zas-set22 run 3 am      5.95                    5.02     72                          8                  1.00  Loa Speaker Nanea 100%
+Paladin-Holy       log                          5.05                    4.98     82                          5                  1.00  Loa Speaker Nanea 100%
+Paladin-Holy       i1903zas-set22 run 3 am      1.42                    1.06     37                          6                  1.00  Loa Speaker Nanea 100%
+Rogue-Subtlety     log                          12.6                    12.3    113                         10                  1.00  Loa Speaker Nanea 100%
+Rogue-Subtlety     i1903zas-set22 run 3 am      1.23                    1.23      9                          7                  1.00  Loa Speaker Nanea 100%
+Shaman-Elemental   log                          15.4                    14.3     80                          9                  1.00  Loa Speaker Nanea 100%
+Shaman-Elemental   i1903zas-set22 run 3 am      0.98                    0.98      8                          2                  1.00  Loa Speaker Nanea 100%
+Warrior-Arms       log                          15.9                    14.6    111                         11                  1.00  Loa Speaker Nanea 100%
+Warrior-Arms       i1903zas-set22 run 3 am      1.56                    1.53     14                          6                  1.00  Loa Speaker Nanea 100%
+
+-- DeathKnight-Blood: casts and damage every 5 s
+s    side  aimed at                               casts                                                                                                                                                                                 Loa Speaker Nanea k  Volatile Totem k  others k  struck
+-15  log                                                                                                                                                                                                                                               0.00              0.00      55.3       1
+-15  ours                                                                                                                                                                                                                                              0.00              0.00      0.00       0
+-10  log   4 Grizzled Warbringer                  Death's Caress, Death Strike, Vampiric Strike, Infliction of Sorrow                                                                                                                                  0.00              0.00     230.0       1
+-10  ours                                                                                                                                                                                                                                              0.00              0.00      0.00       0
+-5   log   3 Grizzled Warbringer                  Heart Strike, Death Strike, Heart Strike, Death and Decay                                                                                                                                            0.00              0.00     315.1       1
+-5   ours                                                                                                                                                                                                                                              0.00              0.00      0.00       0
+0    log   6 Loa Speaker Nanea                    Dark Command, Mind Freeze, Blood Boil, Death Strike, Vampiric Strike, Infliction of Sorrow, Death Strike                                                                                            167.3              0.00      0.00       1
+0    ours  4 Loa Speaker Nanea                    Mind Freeze, Blood Boil x2, Death Strike, Death and Decay, Death Strike                                                                                                                             240.5              0.00      0.00       1
+5    log   5 Loa Speaker Nanea                    Heart Strike x2, Death Strike, Marrowrend, Heart Strike                                                                                                                                             248.4              0.00      0.00       1
+5    ours  2 Loa Speaker Nanea                    Heart Strike, Marrowrend, Vampiric Blood                                                                                                                                                             51.6              0.00      0.00       1
+10   log   4 Loa Speaker Nanea                    Heart Strike, Blood Boil, Heart Strike, Death Strike, Heart Strike                                                                                                                                  228.6              0.00      0.00       1
+10   ours  2 Loa Speaker Nanea                    Mind Freeze, Blood Boil, Heart Strike                                                                                                                                                               112.9              0.00      0.00       1
+15   log   2 Loa Speaker Nanea, 2 Volatile Totem  Death Strike, Death's Advance, Anti-Magic Shell, Blood Boil, Death Strike, Vampiric Strike, Mind Freeze                                                                                             212.2              81.1      0.00       2
+15   ours  3 Loa Speaker Nanea                    Heart Strike, Death Strike, Death and Decay, Blood Boil                                                                                                                                             160.5              0.00      0.00       1
+20   log   4 Volatile Totem, 1 Loa Speaker Nanea  Heart Strike, Death Strike, Heart Strike, Death Strike, Heart Strike                                                                                                                                219.0             343.0      0.00       2
+20   ours  5 Loa Speaker Nanea                    Heart Strike x2, Death Strike, Vampiric Strike, Death Strike                                                                                                                                        288.4              8.09      0.00       2
+25   log   4 Loa Speaker Nanea                    Blood Boil, Heart Strike, Death Strike, Death's Caress, Heart Strike                                                                                                                                270.1              0.00      0.00       1
+25   ours  4 Loa Speaker Nanea                    Vampiric Strike, Dancing Rune Weapon, Voracious Heart of Ula'tek, Lichborne, Mind Freeze, Blood Boil x2, Icebound Fortitude, Death Strike                                                           636.6              8.92      0.00       2
+30   log   4 Loa Speaker Nanea                    Blood Boil, Death and Decay, Death Strike, Vampiric Strike, Infliction of Sorrow, Heart Strike                                                                                                      380.8              0.00      0.00       1
+30   ours  5 Loa Speaker Nanea, 1 Volatile Totem  Vampiric Strike x2, Dark Command, Vampiric Strike, Death Strike, Vampiric Strike                                                                                                                    842.0             101.6      0.00       2
+35   log   5 Loa Speaker Nanea                    Death Strike, Mind Freeze, Heart Strike, Voracious Heart of Ula'tek, Dancing Rune Weapon, Blood Boil, Death Strike                                                                                  473.8              0.00      0.00       1
+35   ours  5 Loa Speaker Nanea                    Vampiric Strike, Death Strike, Vampiric Strike x2, Death Strike                                                                                                                                     801.4              35.1      0.00       2
+40   log   10 Loa Speaker Nanea                   Vampiric Strike, Infliction of Sorrow, Vampiric Strike, Infliction of Sorrow, Vampiric Strike, Infliction of Sorrow, Death Strike, Vampiric Strike, Infliction of Sorrow, Marrowrend                868.3              0.00      0.00       1
+40   ours  4 Loa Speaker Nanea, 1 Volatile Totem  Marrowrend, Death Strike, Vampiric Blood, Death and Decay, Blood Boil, Mind Freeze, Heart Strike, Dark Command                                                                                      372.5              0.00      0.00       1
+45   log   5 Loa Speaker Nanea, 1 Volatile Totem  Death Strike, Vampiric Strike, Infliction of Sorrow, Vampiric Strike, Infliction of Sorrow, Blood Boil, Death Strike                                                                                817.1             199.4      0.00       2
+45   ours  4 Loa Speaker Nanea, 2 Volatile Totem  Heart Strike, Death Strike, Vampiric Strike, Death Grip, Death Strike, Death Grip                                                                                                                   438.1              26.6      0.00       2
+50   log   3 Loa Speaker Nanea, 2 Volatile Totem  Heart Strike, Death Strike, Mind Freeze, Marrowrend, Death Strike                                                                                                                                   469.9             236.7      0.00       2
+50   ours  5 Loa Speaker Nanea                    Blood Boil, Heart Strike x2, Death Strike, Anti-Magic Shell, Heart Strike                                                                                                                           193.7              46.7      0.00       3
+55   log   5 Loa Speaker Nanea                    Vampiric Strike, Infliction of Sorrow, Heart Strike, Death and Decay, Heart Strike, Death Strike                                                                                                    188.8              0.00      0.00       1
+55   ours  4 Loa Speaker Nanea                    Death Strike, Mind Freeze, Death Strike x3, Death and Decay                                                                                                                                         586.5             399.7      0.00       3
+60   log   6 Loa Speaker Nanea                    Vampiric Strike, Infliction of Sorrow, Blood Boil, Death Strike, Vampiric Strike, Infliction of Sorrow, Heart Strike                                                                                384.4              0.00      0.00       1
+60   ours  5 Loa Speaker Nanea                    Vampiric Strike, Death Strike, Heart Strike x2, Death Strike                                                                                                                                        296.2             303.2      0.00       3
+65   log   4 Loa Speaker Nanea                    Death Strike, Heart Strike, Blood Boil, Heart Strike, Death Strike                                                                                                                                  311.2              0.00      0.00       1
+65   ours                                                                                                                                                                                                                                              0.00              0.00      0.00       0
+70   log   3 Loa Speaker Nanea                    Heart Strike, Blood Boil, Death Strike, Heart Strike, Death and Decay                                                                                                                               298.3              0.00      0.00       1
+70   ours                                                                                                                                                                                                                                              0.00              0.00      0.00       0
+75   log   4 Loa Speaker Nanea                    Heart Strike, Death Strike, Vampiric Strike, Infliction of Sorrow, Blood Boil                                                                                                                       335.5              0.00      0.00       1
+75   ours                                                                                                                                                                                                                                              0.00              0.00      0.00       0
+80   log   3 Volatile Totem, 2 Loa Speaker Nanea  Death's Advance, Heart Strike, Anti-Magic Shell, Death Strike, Mind Freeze, Heart Strike, Death Strike                                                                                              200.8             175.1      0.00       2
+80   ours                                                                                                                                                                                                                                              0.00              0.00      0.00       0
+85   log   5 Volatile Totem, 1 Loa Speaker Nanea  Vampiric Strike, Infliction of Sorrow, Vampiric Blood, Marrowrend, Death Strike, Heart Strike, Death Strike                                                                                         348.3             191.9      0.00       2
+85   ours                                                                                                                                                                                                                                              0.00              0.00      0.00       0
+90   log   3 Loa Speaker Nanea                    Heart Strike, Blood Boil, Death Strike, Heart Strike, Blood Boil                                                                                                                                    263.4              0.00      0.00       1
+90   ours                                                                                                                                                                                                                                              0.00              0.00      0.00       0
+
+-- DeathKnight-Blood: abilities until Loa Speaker Nanea is dead in the log
+ability                     casts log  ours  Loa Speaker Nanea M log  Loa Speaker Nanea M ours  Volatile Totem M log  Volatile Totem M ours  others M log  ours  hits log  ours  a hit k log  ours  missing M
+all                                 -     -                     7.71                      5.02                  1.23                   0.93             0     0         -     -            -     -       2.99
+Death Strike                       32  19.0                     3.11                      1.77                  0.80                   0.78          0.00  0.00        63  47.0         62.1  54.3       1.36
+Heart Strike (206930)              31  12.0                     0.66                      0.25                  0.14                   0.00          0.00  0.00        34  12.0         23.4  20.8       0.55
+Auto Attack                         0  0.00                     0.88                      0.67                  0.20                   0.00          0.00  0.00       121  89.0         8.94  7.56       0.41
+Blood Plague                        0  0.00                     0.58                      0.32                  0.00                   0.00          0.00  0.00       156  74.0         3.73  4.33       0.26
+Blood Boil                         14  8.00                     0.61                      0.35                  0.00                   0.00          0.00  0.00        37  21.0         16.4  16.5       0.26
+Bloody Demise                       0  0.00                     0.19                      0.07                  0.05                   0.00          0.00  0.00         4  1.00         58.9  67.9       0.17
+Heart Strike (228645)               0  0.00                     0.12                      0.02                  0.02                   0.00          0.00  0.00        15  4.00         9.03  5.37       0.11
+Marrowrend                          5  2.00                     0.14                      0.05                  0.02                   0.00          0.00  0.00        10  3.00         15.6  16.2       0.11
+Venomfang                           0  0.00                     0.10                      0.03                  0.00                   0.00          0.00  0.00        72  28.0         1.37  1.04       0.07
+Corrupted Blood                     0  0.00                     0.19                      0.12                  0.00                   0.00          0.00  0.00         4  3.00         48.1  41.2       0.07
+Infliction of Sorrow               15  0.00                     0.22                      0.18                  0.00                   0.00          0.00  0.00        15  11.0         14.6  16.7       0.04
+Venomfang Burst                     0  0.00                     0.04                      0.02                  0.00                   0.00          0.00  0.00        16  5.00         2.56  3.08       0.03
+Death and Decay                     4  4.00                     0.10                      0.08                  0.00                   0.00          0.00  0.00        65  43.0         1.60  1.84       0.03
+Blood Draw                          0  0.00                     0.01                      0.00                  0.00                   0.00          0.00  0.00         1  0.00         9.17     -       0.01
+The Blood is Life                   0  0.00                     0.05                      0.04                  0.00                   0.00          0.00  0.00         1  1.00         46.8  39.9       0.01
+Death's Caress                      1  0.00                     0.00                      0.00                  0.00                   0.00          0.00  0.00         1  0.00         2.99     -       0.00
+Death's Advance                     2  0.00                     0.00                      0.00                  0.00                   0.00          0.00  0.00         0  0.00            -     -       0.00
+Dark Command                        1  2.00                     0.00                      0.00                  0.00                   0.00          0.00  0.00         0  0.00            -     -       0.00
+Anti-Magic Shell                    2  1.00                     0.00                      0.00                  0.00                   0.00          0.00  0.00         0  0.00            -     -       0.00
+Mind Freeze                         5  5.00                     0.00                      0.00                  0.00                   0.00          0.00  0.00         0  0.00            -     -       0.00
+Vampiric Blood                      1  2.00                     0.00                      0.00                  0.00                   0.00          0.00  0.00         0  0.00            -     -       0.00
+Insidious Chill                     0  0.00                     0.00                      0.00                  0.00                   0.00          0.00  0.00        10  0.00         0.00     -       0.00
+Voracious Heart of Ula'tek          1  1.00                     0.00                      0.00                  0.00                   0.00          0.00  0.00         0  0.00            -     -       0.00
+Dancing Rune Weapon                 1  1.00                     0.00                      0.00                  0.00                   0.00          0.00  0.00         0  0.00            -     -       0.00
+Claw                                0  0.00                     0.00                      0.01                  0.00                   0.00          0.00  0.00         0  8.00            -  1.17      -0.01
+Rune of Lingering                   0  0.00                     0.03                      0.06                  0.00                   0.00          0.00  0.00        83  57.0         0.36  1.07      -0.03
+Devour Morsel                       0  0.00                     0.07                      0.17                  0.00                   0.00          0.00  0.00         7  12.0         10.6  13.9      -0.09
+Rune of Unleashed Fire              0  0.00                     0.09                      0.26                  0.00                   0.00          0.00  0.00        17  16.0         5.49  16.5      -0.17
+Vampiric Strike                    16  11.0                     0.52                      0.55                  0.00                   0.15          0.00  0.00        31  46.0         16.7  15.2      -0.18
+
+-- Paladin-Holy: casts and damage every 5 s
+s    side  aimed at                               casts                                                                                 Loa Speaker Nanea k  Volatile Totem k  others k  struck
+-15  log                                          Holy Light, Flash of Light, Word of Glory                                                            0.00              0.00      87.7       1
+-15  ours                                                                                                                                              0.00              0.00      0.00       0
+-10  log   1 Grizzled Warbringer                  Flash of Light, Word of Glory, Holy Bulwark, Judgment                                                0.00              0.00     122.7       1
+-10  ours                                                                                                                                              0.00              0.00      0.00       0
+-5   log                                          Shield of the Righteous x2, Sacred Weapon                                                            0.00              0.00     118.3       1
+-5   ours                                                                                                                                              0.00              0.00      0.00       0
+0    log   2 Loa Speaker Nanea                    Judgment, Shield of the Righteous, Holy Shock                                                       225.7              0.00      0.00       1
+0    ours  4 Loa Speaker Nanea                    Holy Shock x2, Shield of the Righteous, Judgment                                                    146.2              0.00      0.00       1
+5    log   2 Loa Speaker Nanea                    Judgment, Shield of the Righteous, Holy Shock, Divine Steed                                         396.9              0.00      0.00       1
+5    ours  2 Loa Speaker Nanea                    Holy Shock, Shield of the Righteous                                                                 181.6              0.00      0.00       1
+10   log   1 Loa Speaker Nanea                    Holy Light, Judgment                                                                                190.4              0.00      0.00       1
+10   ours                                                                                                                                              14.7              0.00      0.00       1
+15   log   1 Loa Speaker Nanea                    Holy Shock, Divine Protection, Avenging Wrath, Holy Light                                            26.6              26.3      0.00       2
+15   ours  1 Loa Speaker Nanea                    Judgment, Divine Protection                                                                          52.5              0.00      0.00       1
+20   log                                          Flash of Light, Word of Glory, Flash of Light, Word of Glory                                        162.0              7.79      0.00       2
+20   ours                                         Divine Shield, Avenging Wrath, Holy Bulwark, Word of Glory, Holy Shock                               70.5              0.00      0.00       1
+25   log   3 Loa Speaker Nanea                    Hammer of Wrath, Holy Shock, Word of Glory, Hammer of Wrath                                         667.5              0.00      0.00       1
+25   ours  1 Volatile Totem, 1 Loa Speaker Nanea  Hammer of Wrath, Shield of the Righteous                                                            263.4             133.5      0.00       2
+30   log   2 Loa Speaker Nanea                    Shield of the Righteous, Holy Bulwark, Holy Shock, Hammer of Wrath                                  475.1              0.00      0.00       1
+30   ours  1 Volatile Totem                       Holy Light, Hammer of Wrath, Holy Light x2, Lay on Hands, Soulcoiler Ritual Vessel                  114.7             132.3      0.00       2
+35   log   2 Loa Speaker Nanea                    Shield of the Righteous, Holy Shock, Judgment, Shield of the Righteous, Divine Steed                494.2              0.00      0.00       1
+35   ours                                         Word of Glory x2, Flash of Light, Word of Glory                                                      18.2              0.00      0.00       1
+40   log   1 Loa Speaker Nanea                    Flash of Light, Judgment                                                                            132.1              0.00      0.00       1
+40   ours  2 Volatile Totem                       Judgment, Holy Shock, Word of Glory x2                                                              113.3              94.2      0.00       2
+45   log   1 Loa Speaker Nanea                    Shield of the Righteous, Holy Shock, Aura Mastery                                                   133.3              0.00      0.00       1
+45   ours                                         Flash of Light, Holy Light, Sacred Weapon, Word of Glory                                             84.4              0.00      0.00       1
+50   log   1 Loa Speaker Nanea                    Holy Light, Flash of Light x2, Word of Glory, Judgment                                              281.1              7.98      0.00       2
+50   ours                                         Flash of Light, Word of Glory                                                                        1.55              0.00      0.00       1
+55   log                                          Shield of the Righteous, Sacred Weapon, Word of Glory, Flash of Light                               115.0              0.00      0.00       1
+55   ours                                                                                                                                              0.00              0.00      0.00       0
+60   log   3 Loa Speaker Nanea                    Judgment, Shield of the Righteous, Holy Shock, Judgment                                             416.6              0.00      0.00       1
+60   ours                                         Beacon of Light                                                                                      0.00              0.00      0.00       0
+65   log   2 Loa Speaker Nanea                    Shield of the Righteous, Holy Shock, Judgment, Word of Glory                                        303.4              0.00      0.00       1
+65   ours                                         Beacon of Faith                                                                                      0.00              0.00      0.00       0
+70   log   1 Loa Speaker Nanea                    Shield of the Righteous, Holy Shock                                                                 142.5              0.00      0.00       1
+70   ours                                                                                                                                              0.00              0.00      0.00       0
+75   log   1 Loa Speaker Nanea                    Judgment, Word of Glory, Soulcoiler Ritual Vessel, Flash of Light                                   134.4              0.00      0.00       1
+75   ours                                                                                                                                              0.00              0.00      0.00       0
+80   log   1 Loa Speaker Nanea, 1 Volatile Totem  Holy Shock, Holy Light, Flash of Light, Judgment                                                     54.9              27.6      0.00       2
+80   ours                                                                                                                                              0.00              0.00      0.00       0
+85   log                                          Word of Glory, Flash of Light x2, Word of Glory, Holy Bulwark                                        0.00              0.00      0.00       0
+85   ours                                                                                                                                              0.00              0.00      0.00       0
+90   log   2 Loa Speaker Nanea                    Word of Glory, Judgment, Word of Glory, Holy Shock                                                  153.1              0.00      0.00       1
+90   ours                                                                                                                                              0.00              0.00      0.00       0
+
+-- Paladin-Holy: abilities until Loa Speaker Nanea is dead in the log
+ability                   casts log  ours  Loa Speaker Nanea M log  Loa Speaker Nanea M ours  Volatile Totem M log  Volatile Totem M ours  others M log  ours  hits log  ours  a hit k log  ours   missing M
+all                               -     -                     4.98                      1.06                  0.07                   0.36             0     0         -     -            -      -       3.63
+Divine Guidance                   0  0.00                     0.80                      0.15                  0.00                   0.00          0.00  0.00        15  3.00         53.3   49.2       0.65
+Judgment                         16  3.00                     0.68                      0.06                  0.03                   0.07          0.00  0.00        16  3.00         44.4   43.0       0.58
+Lesser Weapon                     0  0.00                     0.67                      0.19                  0.03                   0.00          0.00  0.00        45  10.0         15.5   18.8       0.51
+Shining Righteousness             0  0.00                     0.49                      0.08                  0.00                   0.00          0.00  0.00        11  3.00         44.1   25.2       0.41
+Holy Shock                       15  5.00                     0.47                      0.08                  0.00                   0.02          0.00  0.00        14  4.00         33.2   25.8       0.36
+Sacred Weapon                     1  1.00                     0.56                      0.22                  0.00                   0.00          0.00  0.00        24  9.00         23.4   24.5       0.34
+Shield of the Righteous          13  3.00                     0.30                      0.10                  0.00                   0.00          0.00  0.00        11  3.00         27.1   34.0       0.20
+Hammer of Wrath                   3  2.00                     0.45                      0.00                  0.00                   0.27          0.00  0.00         3  2.00        148.4  132.9       0.18
+Forge's Reckoning                 0  0.00                     0.20                      0.04                  0.00                   0.00          0.00  0.00         2  1.00         99.7   39.3       0.16
+Consecration                      0  0.00                     0.22                      0.06                  0.00                   0.00          0.00  0.00       257  61.0         0.84   0.99       0.15
+Luminescent Phoenixblade          0  0.00                     0.06                      0.01                  0.02                   0.00          0.00  0.00         7  1.00         10.3   7.93       0.06
+Auto Attack                       0  0.00                     0.05                      0.03                  0.00                   0.00          0.00  0.00        20  13.0         2.41   2.44       0.02
+Rune of Unleashed Fire            0  0.00                     0.04                      0.03                  0.00                   0.00          0.00  0.00         7  2.00         5.49   16.5       0.01
+Holy Bulwark                      2  1.00                     0.00                      0.00                  0.00                   0.00          0.00  0.00         0  0.00            -      -       0.00
+Word of Glory                    12  8.00                     0.00                      0.00                  0.00                   0.00          0.00  0.00         0  0.00            -      -       0.00
+Soulcoiler Ritual Vessel          1  1.00                     0.00                      0.00                  0.00                   0.00          0.00  0.00         0  0.00            -      -       0.00
+Flash of Light                   10  3.00                     0.00                      0.00                  0.00                   0.00          0.00  0.00         0  0.00            -      -       0.00
+Aura Mastery                      1  0.00                     0.00                      0.00                  0.00                   0.00          0.00  0.00         0  0.00            -      -       0.00
+Divine Protection                 1  1.00                     0.00                      0.00                  0.00                   0.00          0.00  0.00         0  0.00            -      -       0.00
+Avenging Wrath                    1  1.00                     0.00                      0.00                  0.00                   0.00          0.00  0.00         0  0.00            -      -       0.00
+Holy Light                        4  4.00                     0.00                      0.00                  0.00                   0.00          0.00  0.00         0  0.00            -      -       0.00
+Divine Steed                      2  0.00                     0.00                      0.00                  0.00                   0.00          0.00  0.00         0  0.00            -      -       0.00
+Rune of Lingering                 0  0.00                     0.01                      0.02                  0.00                   0.00          0.00  0.00        38  16.0         0.34   1.03      -0.00
+
+-- Rogue-Subtlety: casts and damage every 5 s
+s    side  aimed at                               casts                                                                                Loa Speaker Nanea k  Volatile Totem k  others k  struck
+-15  log   4 Grizzled Warbringer                  Eviscerate, Feint, Backstab, Shadow Dance, Eviscerate, Shuriken Storm, Shadowstrike                 0.00              0.00     902.3       1
+-15  ours                                                                                                                                             0.00              0.00      0.00       0
+-10  log   5 Grizzled Warbringer                  Eviscerate, Shadowstrike, Secret Technique, Eviscerate, Shadowstrike                                0.00              0.00    1378.3       1
+-10  ours                                                                                                                                             0.00              0.00      0.00       0
+-5   log   3 Grizzled Warbringer                  Eviscerate x2, Backstab, Stealth                                                                    0.00              0.00     422.8       1
+-5   ours                                                                                                                                             0.00              0.00      0.00       0
+0    log   6 Loa Speaker Nanea                    Tricks of the Trade, Shadowstep, Eviscerate, Backstab x4                                           354.1              0.00      0.00       1
+0    ours  5 Loa Speaker Nanea                    Shuriken Toss, Backstab, Coup de Grace, Secret Technique, Backstab                                 679.4              0.00      0.00       1
+5    log   2 Loa Speaker Nanea                    Backstab x2, Feint                                                                                  87.6              0.00      0.00       1
+5    ours  2 Loa Speaker Nanea                    Shadow Dance, Shadowstrike, Eviscerate                                                             548.9              0.00      0.00       1
+10   log   2 Loa Speaker Nanea                    Sprint, Backstab x2                                                                                 69.2              0.00      0.00       1
+10   ours                                                                                                                                             6.18              0.00      0.00       1
+15   log   3 Volatile Totem                       Feint, Shadow Dance, Goremaw's Bite, Secret Technique, Shuriken Toss                                19.6              93.9      0.00       2
+15   ours                                                                                                                                             0.00              0.00      0.00       0
+20   log   4 Loa Speaker Nanea                    Shadowstep, Coup de Grace, Black Powder, Shuriken Storm, Eviscerate x2                             951.4              11.1      0.00       2
+20   ours                                                                                                                                             0.00              0.00      0.00       0
+25   log   5 Loa Speaker Nanea                    Vanish, Stealth, Shadowstrike, Coup de Grace, Eviscerate, Kick, Backstab                           705.5              0.00      0.00       1
+25   ours                                                                                                                                             0.00              0.00      0.00       0
+30   log   4 Loa Speaker Nanea                    Backstab x4                                                                                        206.2              0.00      0.00       1
+30   ours                                                                                                                                             0.00              0.00      0.00       0
+35   log   3 Loa Speaker Nanea                    Backstab x2, Shadow Dance, Secret Technique, Shuriken Storm                                        941.6              0.00      0.00       1
+35   ours                                                                                                                                             0.00              0.00      0.00       0
+40   log   5 Loa Speaker Nanea                    Eviscerate x2, Feint, Shadowstrike, Kick, Coup de Grace                                            672.0              0.00      0.00       1
+40   ours                                                                                                                                             0.00              0.00      0.00       0
+45   log   2 Loa Speaker Nanea                    Shadowstrike, Eviscerate, Feint, Black Powder, Shuriken Storm, Shadow Dance                        792.9              0.00      0.00       1
+45   ours                                                                                                                                             0.00              0.00      0.00       0
+50   log   3 Loa Speaker Nanea, 1 Volatile Totem  Eviscerate, Shadowstep, Shuriken Storm, Black Powder, Shadowstrike, Coup de Grace                  710.2             219.7      0.00       3
+50   ours                                                                                                                                             0.00              0.00      0.00       0
+55   log   6 Loa Speaker Nanea                    Shadowstrike x2, Secret Technique, Eviscerate, Backstab, Kick                                      804.8              0.00      0.00       1
+55   ours                                                                                                                                             0.00              0.00      0.00       0
+60   log   5 Loa Speaker Nanea                    Eviscerate x2, Backstab, Eviscerate, Backstab                                                      496.3              0.00      0.00       1
+60   ours                                         Void-Touched                                                                                        0.00              0.00      0.00       0
+65   log   5 Loa Speaker Nanea                    Backstab, Eviscerate, Backstab x3                                                                  450.7              0.00      0.00       1
+65   ours                                                                                                                                             0.00              0.00      0.00       0
+70   log   1 Loa Speaker Nanea                    Backstab, Feint                                                                                     13.7              0.00      0.00       1
+70   ours                                                                                                                                             0.00              0.00      0.00       0
+75   log   3 Loa Speaker Nanea                    Shadow Dance, Secret Technique, Shuriken Storm, Coup de Grace, Evasion, Eviscerate                1234.9              0.00      0.00       1
+75   ours                                                                                                                                             0.00              0.00      0.00       0
+80   log   1 Loa Speaker Nanea                    Shuriken Storm, Black Powder, Shuriken Storm, Kick, Black Powder x2                                599.6              43.2      0.00       2
+80   ours                                                                                                                                             0.00              0.00      0.00       0
+85   log   5 Loa Speaker Nanea                    Shadowstep, Backstab, Feint, Eviscerate, Backstab x2                                               365.1              0.00      0.00       1
+85   ours                                                                                                                                             0.00              0.00      0.00       0
+90   log   3 Loa Speaker Nanea                    Backstab x3                                                                                        145.2              0.00      0.00       1
+90   ours                                                                                                                                             0.00              0.00      0.00       0
+
+-- Rogue-Subtlety: abilities until Loa Speaker Nanea is dead in the log
+ability                              casts log  ours  Loa Speaker Nanea M log  Loa Speaker Nanea M ours  Volatile Totem M log  Volatile Totem M ours  others M log  ours  hits log  ours  a hit k log  ours   missing M
+all                                          -     -                     12.3                      1.23                  0.37                      0             0     0         -     -            -      -       11.4
+Unseen Blade                                 0  0.00                     1.23                      0.08                  0.00                   0.00          0.00  0.00        29  3.00         42.3   25.8       1.15
+Secret Technique (282449)                    0  0.00                     1.23                      0.12                  0.00                   0.00          0.00  0.00         8  2.00        153.3   58.9       1.11
+Eviscerate                                  19  1.00                     1.07                      0.16                  0.16                   0.00          0.00  0.00        19  1.00         64.8  160.9       1.07
+Lashe Macabre                                0  0.00                     1.08                      0.07                  0.06                   0.00          0.00  0.00        27  1.00         42.1   69.6       1.07
+Lingering Shadow                             0  0.00                     0.77                      0.03                  0.01                   0.00          0.00  0.00       105  13.0         7.39   2.59       0.74
+Auto Attack                                  0  0.00                     0.73                      0.07                  0.06                   0.00          0.00  0.00       250  20.0         3.16   3.41       0.72
+Eviscerate (Ancient Arts)                    0  0.00                     0.85                      0.16                  0.00                   0.00          0.00  0.00         9  2.00         95.0   81.5       0.69
+Backstab (53)                               32  2.00                     0.71                      0.03                  0.00                   0.00          0.00  0.00        32  2.00         22.3   15.4       0.68
+Shadowstrike (1269336)                       0  0.00                     0.44                      0.00                  0.00                   0.00          0.00  0.00         6  0.00         72.9      -       0.44
+Secret Technique (Ancient Arts)              0  0.00                     0.43                      0.00                  0.00                   0.00          0.00  0.00         3  0.00        142.8      -       0.43
+Eviscerate (Shadowed Finishers)              0  0.00                     0.42                      0.03                  0.00                   0.00          0.00  0.00        18  1.00         23.1   30.6       0.39
+Secret Technique (280720)                    0  0.00                     0.34                      0.03                  0.00                   0.00          0.00  0.00         4  1.00         86.2   30.0       0.31
+Eviscerate (Coup de Grace) (462241)          0  0.00                     0.29                      0.03                  0.00                   0.00          0.00  0.00         6  1.00         48.2   27.4       0.26
+Shadowstrike (185438)                        8  1.00                     0.38                      0.12                  0.00                   0.00          0.00  0.00         8  1.00         47.2  117.6       0.26
+Shuriken Storm (197835)                      8  0.00                     0.26                      0.00                  0.00                   0.00          0.00  0.00         8  0.00         32.4      -       0.26
+Eviscerate (Coup de Grace) (462243)          0  0.00                     0.37                      0.12                  0.00                   0.00          0.00  0.00         6  1.00         60.9  116.4       0.25
+Black Powder                                 6  0.00                     0.24                      0.00                  0.00                   0.00          0.00  0.00         6  0.00         39.7      -       0.24
+Eviscerate (Coup de Grace) (462242)          0  0.00                     0.25                      0.03                  0.00                   0.00          0.00  0.00         6  1.00         41.6   26.2       0.22
+Eviscerate (Coup de Grace) (462248)          0  0.00                     0.19                      0.02                  0.00                   0.00          0.00  0.00         5  1.00         38.9   23.0       0.17
+Backstab (1269209)                           0  0.00                     0.17                      0.01                  0.00                   0.00          0.00  0.00         9  1.00         18.4   8.80       0.16
+Searing Lightwood                            0  0.00                     0.11                      0.01                  0.01                   0.00          0.00  0.00        13  2.00         9.41   5.62       0.11
+Eviscerate (Coup de Grace) (462244)          0  0.00                     0.10                      0.01                  0.00                   0.00          0.00  0.00         5  1.00         20.6   11.8       0.09
+Eviscerate (Coup de Grace) (462247)          0  0.00                     0.10                      0.01                  0.00                   0.00          0.00  0.00         5  1.00         19.4   11.7       0.09
+Shuriken Storm (1269340)                     0  0.00                     0.07                      0.00                  0.00                   0.00          0.00  0.00         4  0.00         17.8      -       0.07
+Instant Poison                               0  0.00                     0.07                      0.00                  0.00                   0.00          0.00  0.00       113  8.00         0.64   0.60       0.07
+Black Powder (Shadowed Finishers)            0  0.00                     0.07                      0.00                  0.00                   0.00          0.00  0.00         5  0.00         13.2      -       0.07
+Void Eruption                                0  0.00                     0.07                      0.01                  0.00                   0.00          0.00  0.00         7  1.00         10.0   5.50       0.06
+Black Powder (Ancient Arts)                  0  0.00                     0.05                      0.00                  0.00                   0.00          0.00  0.00         1  0.00         45.7      -       0.05
+Acidbrood Scourge                            0  0.00                     0.05                      0.01                  0.00                   0.00          0.00  0.00         6  1.00         8.80   7.34       0.05
+Goremaw's Bite (426592)                      0  0.00                     0.00                      0.00                  0.04                   0.00          0.00  0.00         1  0.00         42.1      -       0.04
+Rune of Unleashed Fire                       0  0.00                     0.07                      0.03                  0.00                   0.00          0.00  0.00        13  2.00         5.49   16.5       0.04
+Breath of Corruption                         0  0.00                     0.04                      0.03                  0.02                   0.00          0.00  0.00         3  2.00         17.4   17.5       0.02
+Rune of Lingering                            0  0.00                     0.03                      0.01                  0.00                   0.00          0.00  0.00        76  12.0         0.34   1.03       0.01
+Nimble Flurry                                0  0.00                     0.01                      0.00                  0.00                   0.00          0.00  0.00         8  0.00         1.65      -       0.01
+Goremaw's Bite (426593)                      0  0.00                     0.00                      0.00                  0.01                   0.00          0.00  0.00         1  0.00         7.91      -       0.01
+Shuriken Toss                                1  1.00                     0.00                      0.00                  0.00                   0.00          0.00  0.00         1  1.00         0.95   0.77       0.00
+Shadowstep                                   4  0.00                     0.00                      0.00                  0.00                   0.00          0.00  0.00         0  0.00            -      -       0.00
+Goremaw's Bite (426591)                      1  0.00                     0.00                      0.00                  0.00                   0.00          0.00  0.00         0  0.00            -      -       0.00
+Feint                                        7  0.00                     0.00                      0.00                  0.00                   0.00          0.00  0.00         0  0.00            -      -       0.00
+Secret Technique (280719)                    5  1.00                     0.00                      0.00                  0.00                   0.00          0.00  0.00         0  0.00            -      -       0.00
+Shadow Dance                                 5  1.00                     0.00                      0.00                  0.00                   0.00          0.00  0.00         0  0.00            -      -       0.00
+Stealth                                      1  0.00                     0.00                      0.00                  0.00                   0.00          0.00  0.00         0  0.00            -      -       0.00
+Evasion                                      1  0.00                     0.00                      0.00                  0.00                   0.00          0.00  0.00         0  0.00            -      -       0.00
+Coup de Grace                                6  1.00                     0.00                      0.00                  0.00                   0.00          0.00  0.00         0  0.00            -      -       0.00
+Vanish                                       1  0.00                     0.00                      0.00                  0.00                   0.00          0.00  0.00         0  0.00            -      -       0.00
+Sprint                                       2  0.00                     0.00                      0.00                  0.00                   0.00          0.00  0.00         0  0.00            -      -       0.00
+Tricks of the Trade                          1  0.00                     0.00                      0.00                  0.00                   0.00          0.00  0.00         0  0.00            -      -       0.00
+Kick                                         5  0.00                     0.00                      0.00                  0.00                   0.00          0.00  0.00         0  0.00            -      -       0.00
+
+-- Shaman-Elemental: casts and damage every 5 s
+s    side  aimed at                               casts                                                                          Loa Speaker Nanea k  Volatile Totem k  others k  struck
+-15  log   4 Grizzled Warbringer                  Elemental Blast, Lava Burst, Elemental Blast, Voltaic Blaze                                   0.00              0.00    1232.9       1
+-15  ours                                                                                                                                       0.00              0.00      0.00       0
+-10  log   1 Grizzled Warbringer                  Lava Burst, Ghost Wolf                                                                        0.00              0.00     297.5       1
+-10  ours                                                                                                                                       0.00              0.00      0.00       0
+-5   log   2 Grizzled Warbringer                  Lightning Bolt, Lava Burst, Ghost Wolf                                                        0.00              0.00     298.6       1
+-5   ours                                                                                                                                       0.00              0.00      0.00       0
+0    log   2 Loa Speaker Nanea                    Ancestral Swiftness, Voltaic Blaze, Lava Burst                                               379.0              0.00      0.00       1
+0    ours  2 Loa Speaker Nanea                    Elemental Blast, Voltaic Blaze, Lava Burst                                                   381.4              0.00      0.00       1
+5    log   4 Loa Speaker Nanea                    Elemental Blast, Lightning Bolt, Lava Burst, Stormkeeper, Lightning Bolt                    1105.2              0.00      0.00       1
+5    ours                                         Lava Burst x2                                                                                384.0              0.00      0.00       1
+10   log   3 Loa Speaker Nanea                    Lightning Bolt, Lava Burst, Elemental Blast                                                 1509.7              0.00      0.00       1
+10   ours                                         Ancestral Swiftness                                                                          195.8              0.00      0.00       1
+15   log   2 Loa Speaker Nanea, 2 Volatile Totem  Lightning Bolt, Lava Burst, Voltaic Blaze, Lava Burst                                        647.4             317.8      0.00       2
+15   ours                                                                                                                                       10.4              0.00      0.00       1
+20   log   1 Loa Speaker Nanea, 1 Volatile Totem  Chain Lightning, Lightning Bolt                                                               61.6              17.3      0.00       2
+20   ours                                                                                                                                       5.88              0.00      0.00       1
+25   log   2 Loa Speaker Nanea                    Elemental Blast, Ghost Wolf, Voltaic Blaze                                                   571.4              0.00      0.00       1
+25   ours                                                                                                                                       0.00              0.00      0.00       0
+30   log   4 Loa Speaker Nanea                    Lava Burst, Elemental Blast, Lava Burst, Ancestral Swiftness, Lightning Bolt                 692.4              0.00      0.00       1
+30   ours                                                                                                                                       0.00              0.00      0.00       0
+35   log   5 Loa Speaker Nanea                    Wind Shear, Lightning Bolt, Lava Burst, Lightning Bolt, Lava Burst                           301.0              0.00      0.00       1
+35   ours                                                                                                                                       0.00              0.00      0.00       0
+40   log   3 Loa Speaker Nanea                    Elemental Blast, Lava Burst, Voltaic Blaze                                                   818.6              0.00      0.00       1
+40   ours                                                                                                                                       0.00              0.00      0.00       0
+45   log   2 Loa Speaker Nanea, 1 Volatile Totem  Lava Burst, Lightning Bolt, Astral Shift, Lava Burst                                         254.4              0.00      0.00       1
+45   ours                                                                                                                                       0.00              0.00      0.00       0
+50   log   2 Volatile Totem                       Voltaic Blaze, Lava Burst                                                                     21.5             165.3      0.00       3
+50   ours                                                                                                                                       0.00              0.00      0.00       0
+55   log   3 Loa Speaker Nanea                    Lightning Bolt, Ghost Wolf, Lava Burst, Voltaic Blaze                                        473.6              11.6      0.00       2
+55   ours                                                                                                                                       0.00              0.00      0.00       0
+60   log   3 Loa Speaker Nanea                    Wind Shear, Elemental Blast, Stormkeeper, Ancestral Swiftness, Lightning Bolt                891.9              0.00      0.00       1
+60   ours                                         Skyfury                                                                                       0.00              0.00      0.00       0
+65   log   4 Loa Speaker Nanea                    Lightning Bolt, Lava Burst, Elemental Blast, Lightning Bolt                                 1503.9              0.00      0.00       1
+65   ours                                         Skyfury                                                                                       0.00              0.00      0.00       0
+70   log   3 Loa Speaker Nanea                    Elemental Blast, Lava Burst, Lightning Bolt                                                  833.0              0.00      0.00       1
+70   ours                                                                                                                                       0.00              0.00      0.00       0
+75   log   4 Loa Speaker Nanea                    Elemental Blast, Lava Burst, Lightning Bolt, Lava Burst                                     1032.8              0.00      0.00       1
+75   ours                                                                                                                                       0.00              0.00      0.00       0
+80   log   3 Volatile Totem, 1 Loa Speaker Nanea  Lava Burst, Voltaic Blaze, Lightning Bolt x2                                                 330.5             292.6      0.00       2
+80   ours                                                                                                                                       0.00              0.00      0.00       0
+85   log   2 Loa Speaker Nanea, 1 Volatile Totem  Lightning Bolt, Lava Burst, Voltaic Blaze                                                    350.9             211.1      0.00       3
+85   ours                                                                                                                                       0.00              0.00      0.00       0
+90   log   2 Loa Speaker Nanea                    Wind Shear, Lava Burst                                                                        79.9              0.00      0.00       1
+90   ours                                                                                                                                       0.00              0.00      0.00       0
+
+-- Shaman-Elemental: abilities until Loa Speaker Nanea is dead in the log
+ability                   casts log  ours  Loa Speaker Nanea M log  Loa Speaker Nanea M ours  Volatile Totem M log  Volatile Totem M ours  others M log  ours  hits log  ours  a hit k log  ours   missing M
+all                               -     -                     14.3                      0.98                  1.02                      0             0     0         -     -            -      -       14.4
+Elemental Blast (117014)         11  1.00                     4.04                      0.13                  0.00                   0.00          0.00  0.00        11  1.00        367.0  130.0       3.91
+Lava Burst (285452)               0  0.00                     3.01                      0.36                  0.17                   0.00          0.00  0.00        27  3.00        118.0  119.0       2.83
+Lava Burst (447419)               0  0.00                     1.47                      0.00                  0.17                   0.00          0.00  0.00        52  0.00         31.5      -       1.64
+Lightning Bolt                   22  0.00                     1.35                      0.00                  0.17                   0.00          0.00  0.00        22  0.00         69.4      -       1.53
+Lava Burst Overload               0  0.00                     1.21                      0.16                  0.08                   0.00          0.00  0.00        32  4.00         40.3   40.0       1.13
+Voltaic Blaze                     9  1.00                     0.42                      0.08                  0.29                   0.00          0.00  0.00        10  1.00         71.5   80.0       0.64
+Lightning Bolt Overload           0  0.00                     0.53                      0.00                  0.03                   0.00          0.00  0.00        25  0.00         22.4      -       0.56
+Elemental Blast Overload          0  0.00                     0.65                      0.11                  0.00                   0.00          0.00  0.00        13  2.00         50.2   56.0       0.54
+Stormfury                         0  0.00                     0.51                      0.00                  0.00                   0.00          0.00  0.00         8  0.00         64.1      -       0.51
+Flame Shock                       0  0.00                     0.42                      0.06                  0.08                   0.00          0.00  0.00        85  15.0         5.82   4.23       0.43
+Elemental Blast (465717)          0  0.00                     0.18                      0.00                  0.02                   0.00          0.00  0.00        10  0.00         19.6      -       0.20
+Wind Gust                         0  0.00                     0.16                      0.00                  0.00                   0.00          0.00  0.00         6  0.00         26.6      -       0.16
+Rune of Unleashed Fire            0  0.00                     0.11                      0.02                  0.00                   0.00          0.00  0.00        20  1.00         5.49   16.5       0.09
+Acidbrood Scourge                 0  0.00                     0.11                      0.02                  0.00                   0.00          0.00  0.00        12  2.00         9.33   12.1       0.09
+Call Lightning                    0  0.00                     0.05                      0.00                  0.00                   0.00          0.00  0.00         2  0.00         26.7      -       0.05
+Chain Lightning (188443)          1  0.00                     0.04                      0.00                  0.00                   0.00          0.00  0.00         1  0.00         41.5      -       0.04
+Rune of Lingering                 0  0.00                     0.03                      0.01                  0.00                   0.00          0.00  0.00        93  8.00         0.34   1.03       0.02
+Void Eruption                     0  0.00                     0.05                      0.03                  0.00                   0.00          0.00  0.00         5  3.00         9.16   8.34       0.02
+Wind Shear                        3  0.00                     0.00                      0.00                  0.00                   0.00          0.00  0.00         0  0.00            -      -       0.00
+Ancestral Swiftness               4  1.00                     0.00                      0.00                  0.00                   0.00          0.00  0.00         0  0.00            -      -       0.00
+Stormkeeper                       2  0.00                     0.00                      0.00                  0.00                   0.00          0.00  0.00         0  0.00            -      -       0.00
+Astral Shift                      1  0.00                     0.00                      0.00                  0.00                   0.00          0.00  0.00         0  0.00            -      -       0.00
+Lava Burst (51505)               25  3.00                     0.00                      0.00                  0.00                   0.00          0.00  0.00         0  0.00            -      -       0.00
+Ghost Wolf                        2  0.00                     0.00                      0.00                  0.00                   0.00          0.00  0.00         0  0.00            -      -       0.00
+Auto Attack                       0  0.00                     0.00                      0.00                  0.00                   0.00          0.00  0.00         0  2.00            -   0.52      -0.00
+
+-- Warrior-Arms: casts and damage every 5 s
+s    side  aimed at                               casts                                                                               Loa Speaker Nanea k  Volatile Totem k  others k  struck
+-15  log   5 Grizzled Warbringer                  Execute, Overpower, Execute, Heroic Strike, Mortal Strike                                          0.00              0.00     939.7       1
+-15  ours                                                                                                                                            0.00              0.00      0.00       0
+-10  log   3 Grizzled Warbringer                  Execute x2, Overpower                                                                              0.00              0.00     546.0       1
+-10  ours                                                                                                                                            0.00              0.00      0.00       0
+-5   log   3 Grizzled Warbringer                  Mortal Strike, Overpower, Execute, Sweeping Strikes                                                0.00              0.00     479.3       1
+-5   ours                                                                                                                                            0.00              0.00      0.00       0
+0    log   2 Loa Speaker Nanea                    Charge, Cleave, Avatar, Colossus Smash, Execute                                                   424.3              0.00      0.00       1
+0    ours  4 Loa Speaker Nanea                    Avatar, Colossus Smash, Cleave, Execute, Mortal Strike                                            759.6              0.00      0.00       1
+5    log   5 Loa Speaker Nanea                    Bladestorm, Mortal Strike x4, Storm Bolt                                                         1363.0              0.00      0.00       1
+5    ours  2 Loa Speaker Nanea                    Execute, Overpower                                                                                453.7              0.00      0.00       1
+10   log   4 Loa Speaker Nanea                    Mortal Strike, Execute, Pummel, Heroic Strike, Cleave                                            1491.6              0.00      0.00       1
+10   ours                                                                                                                                           122.3              0.00      0.00       1
+15   log   4 Volatile Totem, 2 Loa Speaker Nanea  Overpower x2, Charge, Mortal Strike, Slam x2                                                      329.9             241.0      0.00       2
+15   ours                                                                                                                                            5.08              0.00      0.00       1
+20   log   2 Volatile Totem, 2 Loa Speaker Nanea  Execute x2, Charge, Mortal Strike                                                                 217.8             208.2      0.00       2
+20   ours                                                                                                                                            0.00              0.00      0.00       0
+25   log   3 Loa Speaker Nanea                    Heroic Throw, Concentrated Silvermoon Health Potion, Pummel, Heroic Strike, Cleave                151.1              0.00      0.00       1
+25   ours                                                                                                                                            0.00              0.00      0.00       0
+30   log   3 Loa Speaker Nanea                    Mortal Strike, Overpower, Execute, Cleave                                                         406.8              0.00      0.00       1
+30   ours                                         Battle Shout, Pummel                                                                               21.0              0.00      0.00       1
+35   log   2 Loa Speaker Nanea                    Heroic Strike, Colossus Smash, Overpower                                                          321.3              0.00      0.00       1
+35   ours  1 Loa Speaker Nanea                    Impending Victory, Spell Reflection, Sweeping Strikes                                             138.1              29.3      0.00       2
+40   log   5 Loa Speaker Nanea                    Execute x2, Bladestorm, Mortal Strike, Pummel, Mortal Strike                                     1443.5              0.00      0.00       1
+40   ours                                                                                                                                            27.8              0.00      0.00       1
+45   log   4 Loa Speaker Nanea, 1 Volatile Totem  Storm Bolt, Mortal Strike x3, Sweeping Strikes, Overpower                                         818.0             197.3      0.00       2
+45   ours                                                                                                                                            1.03              0.00      0.00       1
+50   log   3 Volatile Totem                       Heroic Leap, Execute, Heroic Strike, Mortal Strike                                                 64.0             309.4      0.00       2
+50   ours                                                                                                                                            0.00              0.00      0.00       0
+55   log   3 Loa Speaker Nanea                    Defensive Stance, Heroic Throw, Charge, Mortal Strike                                             123.2              0.00      0.00       1
+55   ours                                                                                                                                            0.00              0.00      0.00       0
+60   log   5 Loa Speaker Nanea                    Battle Stance, Pummel, Overpower x2, Slam, Overpower                                              618.5              0.00      0.00       1
+60   ours                                         Battle Shout, Void-Touched                                                                         0.00              0.00      0.00       0
+65   log   3 Loa Speaker Nanea                    Mortal Strike, Heroic Strike, Overpower, Spell Reflection                                        1215.9              0.00      0.00       1
+65   ours                                                                                                                                            0.00              0.00      0.00       0
+70   log   4 Loa Speaker Nanea                    Mortal Strike, Execute x2, Avatar, Colossus Smash, Mortal Strike                                  793.5              0.00      0.00       1
+70   ours                                                                                                                                            0.00              0.00      0.00       0
+75   log   5 Loa Speaker Nanea                    Execute, Pummel, Execute, Overpower, Mortal Strike                                               1293.8              0.00      0.00       1
+75   ours                                                                                                                                            0.00              0.00      0.00       0
+80   log   4 Volatile Totem, 1 Loa Speaker Nanea  Heroic Strike, Charge, Overpower, Slam, Die by the Sword, Mortal Strike                           403.1             398.6      0.00       2
+80   ours                                                                                                                                            0.00              0.00      0.00       0
+85   log   1 Volatile Totem, 1 Loa Speaker Nanea  Execute, Heroic Leap, Mortal Strike                                                               268.8              7.30      0.00       2
+85   ours                                                                                                                                            0.00              0.00      0.00       0
+90   log   5 Loa Speaker Nanea                    Heroic Throw, Charge, Execute, Pummel, Execute, Bladestorm                                        395.8              0.00      0.00       1
+90   ours                                                                                                                                            0.00              0.00      0.00       0
+
+-- Warrior-Arms: abilities until Loa Speaker Nanea is dead in the log
+ability                                casts log  ours  Loa Speaker Nanea M log  Loa Speaker Nanea M ours  Volatile Totem M log  Volatile Totem M ours  others M log  ours  hits log  ours  a hit k log  ours   missing M
+all                                            -     -                     14.6                      1.53                  1.36                   0.03             0     0         -     -            -      -       14.4
+Mortal Strike                                 28  1.00                     2.56                      0.08                  0.25                   0.00          0.00  0.00        29  1.00         96.8   76.3       2.73
+Execute                                       19  2.00                     1.78                      0.25                  0.16                   0.00          0.00  0.00        19  2.00        102.1  123.3       1.69
+Overpower                                     14  1.00                     1.31                      0.14                  0.28                   0.00          0.00  0.00        14  1.00        113.4  144.8       1.44
+Slayer's Strike                                0  0.00                     1.48                      0.16                  0.11                   0.00          0.00  0.00        19  1.00         83.5  162.7       1.42
+Bladestorm                                     3  0.00                     1.38                      0.00                  0.00                   0.00          0.00  0.00        29  0.00         47.7      -       1.38
+Auto Attack                                    0  0.00                     1.31                      0.14                  0.22                   0.03          0.00  0.00        52  6.00         29.5   27.6       1.37
+Heroic Strike                                  7  0.00                     1.01                      0.00                  0.18                   0.00          0.00  0.00         7  0.00        170.1      -       1.19
+Deep Wounds                                    0  0.00                     0.87                      0.07                  0.03                   0.00          0.00  0.00       103  11.0         8.67   6.78       0.82
+Spell Reflection                               1  1.00                     0.77                      0.00                  0.00                   0.00          0.00  0.00         1  0.00        773.7      -       0.77
+Reap the Storm                                 0  0.00                     0.85                      0.30                  0.00                   0.00          0.00  0.00        10  2.00         85.4  148.8       0.56
+Perfected Guillotine                           0  0.00                     0.30                      0.04                  0.00                   0.00          0.00  0.00         4  1.00         74.4   44.4       0.25
+Slam                                           4  0.00                     0.09                      0.00                  0.13                   0.00          0.00  0.00         4  0.00         55.5      -       0.22
+Rend                                           0  0.00                     0.22                      0.05                  0.00                   0.00          0.00  0.00        40  7.00         5.51   6.57       0.17
+Venomfang                                      0  0.00                     0.18                      0.05                  0.00                   0.00          0.00  0.00        59  22.0         3.06   2.46       0.13
+Cleave                                         4  1.00                     0.11                      0.03                  0.00                   0.00          0.00  0.00         4  1.00         27.3   25.4       0.08
+Colossus Smash                                 3  1.00                     0.08                      0.04                  0.00                   0.00          0.00  0.00         3  1.00         25.3   43.6       0.03
+Rune of Unleashed Fire                         0  0.00                     0.09                      0.07                  0.00                   0.00          0.00  0.00        17  4.00         5.57   16.9       0.03
+Venomfang Burst                                0  0.00                     0.05                      0.03                  0.00                   0.00          0.00  0.00        13  7.00         4.09   4.42       0.02
+Charge (126664)                                0  0.00                     0.01                      0.00                  0.00                   0.00          0.00  0.00         6  0.00         2.26      -       0.01
+Acidbrood Scourge                              0  0.00                     0.06                      0.04                  0.00                   0.00          0.00  0.00         6  4.00         9.58   11.1       0.01
+Storm Bolt (107570)                            3  0.00                     0.01                      0.00                  0.00                   0.00          0.00  0.00         3  0.00         3.78      -       0.01
+Heroic Throw                                   3  0.00                     0.01                      0.00                  0.00                   0.00          0.00  0.00         3  0.00         3.61      -       0.01
+Rune of Lingering                              0  0.00                     0.03                      0.03                  0.00                   0.00          0.00  0.00        77  25.0         0.35   1.05       0.00
+Overwhelmed                                    0  0.00                     0.00                      0.00                  0.00                   0.00          0.00  0.00         2  0.00         0.00      -       0.00
+Storm Bolt (132169)                            0  0.00                     0.00                      0.00                  0.00                   0.00          0.00  0.00         3  0.00         0.00      -       0.00
+Charge (105771)                                0  0.00                     0.00                      0.00                  0.00                   0.00          0.00  0.00         6  0.00         0.00      -       0.00
+Avatar                                         2  1.00                     0.00                      0.00                  0.00                   0.00          0.00  0.00         0  0.00            -      -       0.00
+Mortal Wounds                                  0  0.00                     0.00                      0.00                  0.00                   0.00          0.00  0.00         3  0.00         0.00      -       0.00
+Die by the Sword                               1  0.00                     0.00                      0.00                  0.00                   0.00          0.00  0.00         0  0.00            -      -       0.00
+Heroic Leap                                    2  0.00                     0.00                      0.00                  0.00                   0.00          0.00  0.00         0  0.00            -      -       0.00
+Concentrated Silvermoon Health Potion          1  0.00                     0.00                      0.00                  0.00                   0.00          0.00  0.00         0  0.00            -      -       0.00
+Pummel                                         7  1.00                     0.00                      0.00                  0.00                   0.00          0.00  0.00         0  0.00            -      -       0.00
+Defensive Stance                               1  0.00                     0.00                      0.00                  0.00                   0.00          0.00  0.00         0  0.00            -      -       0.00
+Battle Stance                                  1  0.00                     0.00                      0.00                  0.00                   0.00          0.00  0.00         0  0.00            -      -       0.00
+Sweeping Strikes                               1  1.00                     0.00                      0.00                  0.00                   0.00          0.00  0.00         0  0.00            -      -       0.00
+Charge (100)                                   6  0.00                     0.00                      0.00                  0.00                   0.00          0.00  0.00         0  0.00            -      -       0.00
+Impending Victory                              0  1.00                     0.00                      0.01                  0.00                   0.00          0.00  0.00         0  1.00            -   7.05      -0.01
+note: no target changes by the auto attack for: Paladin-Holy, Shaman-Elemental
+
+report: /home/accoleon/wowmidnight-runtime/evidence/i1903nan/align-am/report.md

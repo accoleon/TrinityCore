@@ -190,8 +190,13 @@ namespace BotPullChainRules
         return followSet && !stands && (!regroups || pullerStandYd < memberStandYd);
     }
 
-    /// Whether a member fights on where it is while the puller fetches the pack of a \a marked place: what the puller left still fights the party.
-    constexpr bool StaysToFight(bool marked, bool puller, bool leftoverFights) { return marked && !puller && leftoverFights; }
+    /// Whether a member fights on where it is while the puller draws the next pack: what the puller left still fights the party (\a leftoverFights)
+    /// and the pack comes to the \a marked place of that fight, or a creature near the member summons creatures killed first (\a summoner):
+    /// left alive, it summons them behind a party on its way.
+    constexpr bool StaysToFight(bool marked, bool puller, bool leftoverFights, bool summoner)
+    {
+        return !puller && ((marked && leftoverFights) || summoner);
+    }
 
     /// The newest of the trail's points from \a first on that lies at least \a backYd from the tank and stands clear;
     /// \a count when none does. \a clear is asked only of points far enough back.

@@ -328,7 +328,10 @@ void BotRotationMgr::PlanBattleResOrders(BotInstanceController& controller, Map*
                 agent.Spell = spells.BattleRes;
                 agent.ReadyInMs = RemainingMs(member, info);
                 agent.KeepsForm = KeepsFormFromRaising(member);
-                agent.CastMs = uint32(std::max<int32>(0, info->CalcCastTime()));
+                // With the caster's modifiers: Bear Form makes Rebirth instant.
+                int32 castMs = int32(info->CalcCastTime());
+                member->ModSpellCastTime(info, castMs);
+                agent.CastMs = uint32(std::max<int32>(0, castMs));
                 Spell const* const casting = member->GetCurrentSpell(CURRENT_GENERIC_SPELL);
                 agent.Casting = casting && casting->m_spellInfo && casting->m_spellInfo->Id == spells.BattleRes;
                 uint32 hazardSpell = 0;

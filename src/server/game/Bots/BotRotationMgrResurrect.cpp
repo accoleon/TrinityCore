@@ -135,10 +135,14 @@ namespace
         return false;
     }
 
-    /// Whether the form \a bot is in refuses \a info.
+    /// Whether the form \a bot is in refuses \a info. An aura of the caster lifts the form's refusal for the spells it names (`Spell::CheckCast`):
+    /// Bear Form 5487 does for Rebirth 20484.
     bool FormRefuses(Player const* bot, SpellInfo const* info)
     {
-        return bot->GetShapeshiftForm() != FORM_NONE && info->CheckShapeshift(bot->GetShapeshiftForm()) != SPELL_CAST_OK;
+        if (bot->GetShapeshiftForm() == FORM_NONE || info->CheckShapeshift(bot->GetShapeshiftForm()) == SPELL_CAST_OK)
+            return false;
+        return std::ranges::none_of(bot->GetAuraEffectsByType(SPELL_AURA_MOD_IGNORE_SHAPESHIFT),
+            [info](AuraEffect const* effect) { return effect->IsAffectingSpell(info); });
     }
 
     /// What the core would answer to \a info cast at \a target by \a bot out of its form.
@@ -412,7 +416,9 @@ bool BotRotationMgr::TryResurrectPartyMember(Player* bot, bool inCombat)
 
         // The controller's battle res order is cast where the raiser stands: a cast time the move would refuse
         // (SPELL_FAILED_MOVING: a feral druid chasing its victim) stops the walk first, as a player stops to cast.
-        if (ordered && bot->isMoving() && info->CalcCastTime() > 0 && !bot->CanCastSpellWhileMoving(info)
+        int32 castMs = int32(info->CalcCastTime());
+        bot->ModSpellCastTime(info, castMs);
+        if (ordered && bot->isMoving() && castMs > 0 && !bot->CanCastSpellWhileMoving(info)
             && info->InterruptFlags.HasFlag(SpellInterruptFlags::Movement))
         {
             BotEvent("Combat", "rotation", "resurrect").Bot(bot).Str("what", "stop_to_cast").Str("target", target->GetName())

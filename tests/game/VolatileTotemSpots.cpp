@@ -22,6 +22,19 @@
 
 using namespace DenOfNalorakkVolatileTotem;
 
+namespace
+{
+    /// Places 8 yd apart over the arena.
+    std::vector<Spot> const Spots = []
+    {
+        std::vector<Spot> spots;
+        for (int x = 0; x < 7; ++x)
+            for (int y = 0; y < 8; ++y)
+                spots.push_back({ 4958.0f + 8.0f * float(x), -4878.0f + 8.0f * float(y) });
+        return spots;
+    }();
+}
+
 TEST_CASE("Volatile Totems stand on three places of the arena, apart from each other and from Nanea", "[VolatileTotem]")
 {
     std::mt19937 engine(1);
@@ -29,7 +42,7 @@ TEST_CASE("Volatile Totems stand on three places of the arena, apart from each o
     for (Spot const& from : { Spot{ 4985.6f, -4850.9f }, Spot{ 4965.7f, -4837.5f }, Spot{ 4989.3f, -4858.6f }, Spot{ 4959.3f, -4840.6f } })
         for (int i = 0; i < 2000; ++i)
         {
-            std::vector<Spot> const chosen = Choose(from, 3, [&] { return roll(engine); });
+            std::vector<Spot> const chosen = Choose(Spots, from, 3, [&] { return roll(engine); });
             REQUIRE(chosen.size() == 3);
             for (std::size_t a = 0; a < chosen.size(); ++a)
             {
@@ -42,7 +55,7 @@ TEST_CASE("Volatile Totems stand on three places of the arena, apart from each o
 
 TEST_CASE("The ends of the roll pick a place too", "[VolatileTotem]")
 {
-    CHECK(Choose({ 4985.6f, -4850.9f }, 3, [] { return 0.0; }).size() == 3);
-    CHECK(Choose({ 4985.6f, -4850.9f }, 3, [] { return 0.999999999; }).size() == 3);
-    CHECK(Choose({ 4985.6f, -4850.9f }, 0, [] { return 0.5; }).empty());
+    CHECK(Choose(Spots, { 4985.6f, -4850.9f }, 3, [] { return 0.0; }).size() == 3);
+    CHECK(Choose(Spots, { 4985.6f, -4850.9f }, 3, [] { return 0.999999999; }).size() == 3);
+    CHECK(Choose(Spots, { 4985.6f, -4850.9f }, 0, [] { return 0.5; }).empty());
 }
