@@ -1516,6 +1516,17 @@ struct BotTravelMgr::RoutedTripRun
             .UInt("island_edges_before", island.EdgesBefore).Bool("island_reload", island.Reload).UInt("island_reload_grids", island.Grids)
             .Str("island_reload_skip", island.ReloadSkip).UInt("island_edges_after", island.R.UnloadedEdges)
             .UInt("island_missing_tile_edges", island.MissingTileEdges).Bool("island_can_recover", canRecover).Emit();
+        // The stall was called at once because the point tested off the bot's navmesh island and no flight took it there. From
+        // where the bot stands now the walk reaches it: the walk goes on, once per hop, and is timed from here.
+        if (h.Kind == "walk" && trip.FlyBlocked == 4 && trip.FlyBlockedOffIsland && !trip.FlyBlockedFlights
+            && trip.FlyBlockedWhy.rfind("stall", 0) != 0 && island.R.Reached && !island.R.OffIsland())
+        {
+            trip.FlyBlockedOffIsland = false;
+            watchdogEvent("recovery").Str("order", "walk_reaches").Emit();
+            trip.WalkBest = d2;
+            trip.WalkBestMs = now;
+            return Done(true);
+        }
         // The stuck recovery's order: a flight to the hop's point first, the exit object and the island recovery
         // (the Hearthstone, the graveyard / homebind teleport) last. A flight-capable bot whose blocked-walk flight is
         // pending or in the air waits for it; one whose flight came down short flies again (up to
