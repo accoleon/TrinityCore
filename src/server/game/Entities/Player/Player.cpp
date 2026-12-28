@@ -24117,20 +24117,14 @@ void Player::SendRemoveControlBar() const
     SendDirectMessage(packet.Write());
 }
 
-int32 Player::IsAffectedBySpellmod(SpellInfo const* spellInfo, SpellModifier const* mod, Spell const* spell)
+/// Whether \a spellInfo has anything modifiers of \a op act on.
+static bool TakesSpellModOp(SpellInfo const* spellInfo, SpellModOp op)
 {
-    if (!mod || !spellInfo)
-        return 0;
-
-    // First time this aura applies a mod to us and is out of charges
-    if (spell && mod->ownerAura->IsUsingCharges() && !mod->ownerAura->GetCharges() && !spell->m_appliedMods.contains(mod->ownerAura))
-        return 0;
-
-    switch (mod->op)
+    switch (op)
     {
         case SpellModOp::Duration: // +duration to infinite duration spells making them limited
             if (spellInfo->GetDuration() == -1)
-                return 0;
+                return false;
             break;
         case SpellModOp::CritChance: // mod crit to spells that can't crit
             // A spell whose periodic ticks crit (SPELL_ATTR8_PERIODIC_CAN_CRIT) takes crit chance modifiers for those ticks
@@ -24139,34 +24133,51 @@ int32 Player::IsAffectedBySpellmod(SpellInfo const* spellInfo, SpellModifier con
                 && !(spellInfo->HasAttribute(SPELL_ATTR8_PERIODIC_CAN_CRIT) && !spellInfo->HasAttribute(SPELL_ATTR2_CANT_CRIT)
                     && (spellInfo->HasAura(SPELL_AURA_PERIODIC_DAMAGE) || spellInfo->HasAura(SPELL_AURA_PERIODIC_HEAL)
                         || spellInfo->HasAura(SPELL_AURA_PERIODIC_LEECH) || spellInfo->HasAura(SPELL_AURA_PERIODIC_HEALTH_FUNNEL))))
-                return 0;
+                return false;
             break;
         case SpellModOp::PointsIndex0: // check if spell has any effect at that index
         case SpellModOp::Points:
             if (spellInfo->GetEffects().size() <= EFFECT_0)
-                return 0;
+                return false;
             break;
         case SpellModOp::PointsIndex1: // check if spell has any effect at that index
             if (spellInfo->GetEffects().size() <= EFFECT_1)
-                return 0;
+                return false;
             break;
         case SpellModOp::PointsIndex2: // check if spell has any effect at that index
             if (spellInfo->GetEffects().size() <= EFFECT_2)
-                return 0;
+                return false;
             break;
         case SpellModOp::PointsIndex3: // check if spell has any effect at that index
             if (spellInfo->GetEffects().size() <= EFFECT_3)
-                return 0;
+                return false;
             break;
         case SpellModOp::PointsIndex4: // check if spell has any effect at that index
             if (spellInfo->GetEffects().size() <= EFFECT_4)
-                return 0;
+                return false;
             break;
         default:
             break;
     }
 
-    return spellInfo->IsAffectedBySpellMod(mod);
+    return true;
+}
+
+int32 Player::IsAffectedBySpellmod(SpellInfo const* spellInfo, SpellModifier const* mod, Spell const* spell)
+{
+    if (!mod || !spellInfo)
+        return 0;
+
+    // most modifiers do not match: that is asked first
+    int32 const applyCount = spellInfo->IsAffectedBySpellMod(mod);
+    if (!applyCount || !TakesSpellModOp(spellInfo, mod->op))
+        return 0;
+
+    // First time this aura applies a mod to us and is out of charges
+    if (spell && mod->ownerAura->IsUsingCharges() && !mod->ownerAura->GetCharges() && !spell->m_appliedMods.contains(mod->ownerAura))
+        return 0;
+
+    return applyCount;
 }
 
 std::string Player::DescribeSpellMods(SpellInfo const* spellInfo, SpellModOp op) const
@@ -24213,6 +24224,10 @@ void Player::GetSpellModValues(SpellInfo const* spellInfo, SpellModOp op, Spell*
     if (!spellInfo->IsAffectedBySpellMods())
         return;
 
+    // a modifier matches by family flag or by label
+    if ((!spellInfo->SpellFamilyFlags && spellInfo->Labels.empty()) || !TakesSpellModOp(spellInfo, op))
+        return;
+
     auto spellModOpBegin = std::ranges::lower_bound(m_spellMods, op, std::ranges::less(), &SpellModifier::op);
     if (spellModOpBegin == m_spellMods.end() || (*spellModOpBegin)->op != op)
         return;
@@ -24221,40 +24236,17 @@ void Player::GetSpellModValues(SpellInfo const* spellInfo, SpellModOp op, Spell*
     if (m_spellModTakingSpell)
         spell = m_spellModTakingSpell;
 
-    auto spellModTypeBegin = [&](SpellModType type)
+    // m_spellMods is sorted by op and type: one walk over the op finds where each type starts, the last place is the op's end
+    std::array<decltype(spellModOpBegin), SPELLMOD_END + 1> typeBegins;
+    auto next = spellModOpBegin;
+    for (std::size_t type = 0; type < typeBegins.size(); ++type)
     {
-        auto typeBegin = spellModOpBegin;
-        auto end = m_spellMods.end();
-        while (typeBegin != end && (*typeBegin)->op == op)
-        {
-            if ((*typeBegin)->type == type)
-                return typeBegin;
+        while (next != m_spellMods.end() && (*next)->op == op && std::size_t((*next)->type) < type)
+            ++next;
+        typeBegins[type] = next;
+    }
 
-            ++typeBegin;
-        }
-
-        return end;
-    };
-
-    // end of our iterable range will be when we reach a spellmod with different op or type than expected
-    // we can do this because m_spellMods is sorted by op and type
-    auto spellModTypeEnd = [&](SpellModType type)
-    {
-        struct EndSentinel
-        {
-            bool operator==(std::vector<SpellModifier*>::const_iterator const& itr) const
-            {
-                return itr == end || (*itr)->op != op || (*itr)->type != type;
-            }
-
-            std::vector<SpellModifier*>::const_iterator end;
-            SpellModOp op;
-            SpellModType type;
-        };
-        return EndSentinel{ .end = m_spellMods.end(), .op = op, .type = type };
-    };
-
-    auto spellModTypeRange = [&](SpellModType type) { return Trinity::IteratorPair(spellModTypeBegin(type), spellModTypeEnd(type)); };
+    auto spellModTypeRange = [&](SpellModType type) { return Trinity::IteratorPair(typeBegins[type], typeBegins[type + 1]); };
 
     switch (op)
     {

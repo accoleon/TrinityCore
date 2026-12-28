@@ -583,7 +583,7 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // A member using the party's boon at a gather's stand holds its rotation until the use's cast ends: a form shift or
     // a cast would end the boon's form or break its cast. While the run's recovery keeps the member no such use begins: it raises, heals and rebuffs.
     bool const othersHold = BotHoldOrders::HoldsBot(bot) || BotPassageOrders::HoldsBot(bot);
-    if (othersHold || (!BotRecoveryOrders::Owns(bot) && (BotBoonOrders::HoldsBot(bot) || BotGateOrders::HoldsBot(bot))))
+    if (othersHold || ((BotBoonOrders::HoldsBot(bot) || BotGateOrders::HoldsBot(bot)) && !BotRecoveryOrders::Owns(bot)))
     {
         if (!othersHold && !BotPaceOrders::Rides(bot))
             StealthOnErrand(bot);

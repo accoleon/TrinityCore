@@ -217,8 +217,8 @@ BotRunRef BotRunRef::OfBot(ObjectGuid bot)
                 return ref;
         }
 
-        ref._member = controller->HasMember(bot);
         ref._run = controller->FindMemberRun(bot);
+        ref._member = ref._run || controller->HasMember(bot);
         return ref;
     }
 
@@ -231,8 +231,8 @@ BotRunRef BotRunRef::OfBot(ObjectGuid bot)
     if (!ref._lock.Owns())
         return ref;
 
-    ref._member = ref._controller->HasMember(bot);
     ref._run = ref._controller->FindMemberRun(bot);
+    ref._member = ref._run || ref._controller->HasMember(bot);
     return ref;
 }
 
@@ -285,6 +285,14 @@ BotControllerRef BotControllerRef::OfInstance(uint32 instanceId)
     if (!instanceId)
         return ref;
 
+    // The bot's own per-tick view holds the registry's answer while its index has not changed (`BotRunRef::OfBot`).
+    if (tView.Controller && tView.Controller->GetInstanceId() == instanceId && tView.Key.Generation == Registry().Generation())
+    {
+        ref._controller = tView.Controller;
+        ref._lock = BotInstanceController::Lock(*ref._controller);
+        return ref;
+    }
+
     // A controller this thread holds and the registry still names for its instance is the registry's answer.
     for (HeldController const& held : tHeld)
         if (held.Controller->GetInstanceId() == instanceId && held.Controller->IsRegistered())
@@ -295,11 +303,7 @@ BotControllerRef BotControllerRef::OfInstance(uint32 instanceId)
                 return ref;
             }
 
-    // The bot's own per-tick view holds the registry's answer while its index has not changed (`BotRunRef::OfBot`).
-    if (tView.Controller && tView.Controller->GetInstanceId() == instanceId && tView.Key.Generation == Registry().Generation())
-        ref._controller = tView.Controller;
-    else
-        ref._controller = Registry().Find(instanceId);
+    ref._controller = Registry().Find(instanceId);
     if (ref._controller)
         ref._lock = BotInstanceController::Lock(*ref._controller);
     return ref;

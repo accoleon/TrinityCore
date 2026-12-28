@@ -112,20 +112,15 @@ bool BotAI::InBossEncounter(Player const* bot, Unit const* victim)
 bool BotAI::ResolveBossArena(Player const* bot, Unit const* victim, float& x, float& y, float& radius)
 {
     // The victim's row, else the row of what the party's tank fights (a healer holds no victim).
-    std::vector<Unit const*> bosses{ victim };
-    if (Group const* const group = bot->GetGroup())
-        for (GroupReference const& reference : group->GetMembers())
-            if (Player const* const member = reference.GetSource())
-                if (member->IsInMap(bot) && sBotLfgMgr->IsPartyTank(member))
-                    bosses.push_back(member->GetVictim());
-    for (Unit const* boss : bosses)
+    // Few creatures have a row, so that is asked before who the tank is.
+    auto const arenaOf = [&](Unit const* boss, Player const* tank)
     {
         Creature const* const creature = boss ? boss->ToCreature() : nullptr;
         if (!creature || !creature->IsAlive() || creature->GetMap() != bot->GetMap())
-            continue;
+            return false;
         BotHazard::BossArenaRow const* const row = BotHazard::GetBossArena(creature->GetEntry());
-        if (!row || !InBossEncounter(bot, creature))
-            continue;
+        if (!row || (tank && !sBotLfgMgr->IsPartyTank(tank)) || !InBossEncounter(bot, creature))
+            return false;
         if (row->HasCentre)
         {
             x = row->X;
@@ -138,7 +133,14 @@ bool BotAI::ResolveBossArena(Player const* bot, Unit const* victim, float& x, fl
         }
         radius = row->Radius;
         return true;
-    }
+    };
+    if (arenaOf(victim, nullptr))
+        return true;
+    if (Group const* const group = bot->GetGroup())
+        for (GroupReference const& reference : group->GetMembers())
+            if (Player const* const member = reference.GetSource())
+                if (member->IsInMap(bot) && arenaOf(member->GetVictim(), member))
+                    return true;
     return false;
 }
 

@@ -206,6 +206,10 @@ std::string Position::ToString() const
 
 float Position::NormalizeOrientation(float o)
 {
+    // less than a turn is its own remainder, and nearly every orientation is
+    if (std::fabs(o) < 2.0f * static_cast<float>(M_PI))
+        return o < 0 ? o + 2.0f * static_cast<float>(M_PI) : o;
+
     // fmod only supports positive numbers. Thus we have
     // to emulate negative numbers
     if (o < 0)

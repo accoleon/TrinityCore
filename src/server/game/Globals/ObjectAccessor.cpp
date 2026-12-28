@@ -209,6 +209,10 @@ Conversation* ObjectAccessor::GetConversation(WorldObject const& u, ObjectGuid c
 
 Unit* ObjectAccessor::GetUnit(WorldObject const& u, ObjectGuid const& guid)
 {
+    // Most units have no owner, and the reaction and visibility tests ask for it all the time.
+    if (guid.IsEmpty())
+        return nullptr;
+
     if (guid.IsPlayer())
         return GetPlayer(u, guid);
 

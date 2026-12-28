@@ -471,6 +471,40 @@ Unit::~Unit()
     ASSERT(!m_playerMovingMe || (m_playerMovingMe == this));
 }
 
+namespace
+{
+    constexpr uint32 AuraStateMask(AuraStateType state) { return 1u << (state - 1); }
+
+    /// The aura states that follow a unit's share of health.
+    constexpr uint32 HEALTH_AURA_STATES = AuraStateMask(AURA_STATE_WOUNDED_20_PERCENT) | AuraStateMask(AURA_STATE_WOUNDED_25_PERCENT)
+        | AuraStateMask(AURA_STATE_WOUNDED_35_PERCENT) | AuraStateMask(AURA_STATE_WOUND_HEALTH_20_80) | AuraStateMask(AURA_STATE_HEALTHY_75_PERCENT)
+        | AuraStateMask(AURA_STATE_WOUND_HEALTH_35_80) | AuraStateMask(AURA_STATE_WOUNDED_50_PERCENT);
+
+    /// Those of them \a unit has at its present health.
+    uint32 HealthAuraStates(Unit const* unit)
+    {
+        constexpr uint32 above80 = AuraStateMask(AURA_STATE_WOUND_HEALTH_20_80) | AuraStateMask(AURA_STATE_WOUND_HEALTH_35_80);
+        uint32 states = 0;
+        if (unit->HealthAbovePct(75))
+        {
+            states |= AuraStateMask(AURA_STATE_HEALTHY_75_PERCENT);
+            if (unit->HealthAbovePct(80))
+                states |= above80;
+        }
+        if (unit->HealthBelowPct(50))
+        {
+            states |= AuraStateMask(AURA_STATE_WOUNDED_50_PERCENT);
+            if (unit->HealthBelowPct(35))
+                states |= AuraStateMask(AURA_STATE_WOUNDED_35_PERCENT) | AuraStateMask(AURA_STATE_WOUND_HEALTH_35_80);
+            if (unit->HealthBelowPct(25))
+                states |= AuraStateMask(AURA_STATE_WOUNDED_25_PERCENT);
+            if (unit->HealthBelowPct(20))
+                states |= AuraStateMask(AURA_STATE_WOUNDED_20_PERCENT) | AuraStateMask(AURA_STATE_WOUND_HEALTH_20_80);
+        }
+        return states;
+    }
+}
+
 void Unit::Update(uint32 p_time)
 {
     // WARNING! Order of execution here is important, do not change.
@@ -525,13 +559,17 @@ void Unit::Update(uint32 p_time)
 
     if (IsAlive())
     {
-        ModifyAuraState(AURA_STATE_WOUNDED_20_PERCENT, HealthBelowPct(20));
-        ModifyAuraState(AURA_STATE_WOUNDED_25_PERCENT, HealthBelowPct(25));
-        ModifyAuraState(AURA_STATE_WOUNDED_35_PERCENT, HealthBelowPct(35));
-        ModifyAuraState(AURA_STATE_WOUND_HEALTH_20_80, HealthBelowPct(20) || HealthAbovePct(80));
-        ModifyAuraState(AURA_STATE_HEALTHY_75_PERCENT, HealthAbovePct(75));
-        ModifyAuraState(AURA_STATE_WOUND_HEALTH_35_80, HealthBelowPct(35) || HealthAbovePct(80));
-        ModifyAuraState(AURA_STATE_WOUNDED_50_PERCENT, HealthBelowPct(50));
+        // Asked in every update, while the health crosses one of these shares now and then.
+        if ((*m_unitData->AuraState & HEALTH_AURA_STATES) != HealthAuraStates(this))
+        {
+            ModifyAuraState(AURA_STATE_WOUNDED_20_PERCENT, HealthBelowPct(20));
+            ModifyAuraState(AURA_STATE_WOUNDED_25_PERCENT, HealthBelowPct(25));
+            ModifyAuraState(AURA_STATE_WOUNDED_35_PERCENT, HealthBelowPct(35));
+            ModifyAuraState(AURA_STATE_WOUND_HEALTH_20_80, HealthBelowPct(20) || HealthAbovePct(80));
+            ModifyAuraState(AURA_STATE_HEALTHY_75_PERCENT, HealthAbovePct(75));
+            ModifyAuraState(AURA_STATE_WOUND_HEALTH_35_80, HealthBelowPct(35) || HealthAbovePct(80));
+            ModifyAuraState(AURA_STATE_WOUNDED_50_PERCENT, HealthBelowPct(50));
+        }
     }
 
     UpdateSplineMovement(p_time);

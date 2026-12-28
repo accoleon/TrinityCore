@@ -32,7 +32,9 @@ namespace BotTankFacing
     inline float AngleDiff(float a, float b)
     {
         constexpr float Pi = 3.14159265358979323846f;
-        float d = std::fmod(a - b, 2.0f * Pi);
+        float d = a - b;
+        if (!(std::fabs(d) < 2.0f * Pi))    // less than a turn is its own remainder
+            d = std::fmod(d, 2.0f * Pi);
         if (d <= -Pi)
             d += 2.0f * Pi;
         else if (d > Pi)
@@ -210,11 +212,15 @@ namespace BotPackFacing
         best = -1.0f;
         float bestOff = 0.0f;
         int const steps = step > 0.0f ? int(maxOffset / step + 1e-4f) : 0;
+        float const highest = Highest(enemies, shapes, frontWeight);
         for (int i = -steps; i <= steps; ++i)
         {
             float const facing = centre + float(i) * step;
-            float const score = Score(facing, enemies, shapes, frontWeight);
             float const off = std::fabs(BotTankFacing::AngleDiff(facing, current));
+            // No score beats the best one any more, and this facing is no nearer.
+            if (highest <= best + 1e-4f && off >= bestOff)
+                continue;
+            float const score = Score(facing, enemies, shapes, frontWeight);
             if (score > best + 1e-4f || (std::fabs(score - best) <= 1e-4f && off < bestOff))
             {
                 best = score;

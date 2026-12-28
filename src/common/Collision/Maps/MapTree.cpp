@@ -72,7 +72,7 @@ namespace VMAP
     bool StaticMapTree::GetLocationInfo(Vector3 const& pos, StaticMapTreeLocationInfo& info) const
     {
         LocationInfoCallback intersectionCallBack(iTreeValues.data(), info);
-        iTree.IntersectPoint(pos, intersectionCallBack);
+        iAreaTree.IntersectPoint(pos, intersectionCallBack);
         return intersectionCallBack.locInfo.hitInstance != nullptr;
     }
 
@@ -305,6 +305,7 @@ namespace VMAP
 
         iTreeValues.resize(tree.primCount());
         iTree.Build(tree);
+        iAreaTree = iTree;
 
         return LoadResult::Success;
     }
@@ -392,6 +393,8 @@ namespace VMAP
                             }
                         iTreeValues[referencedVal] = ModelInstance(spawn, std::move(model));
                         iTree.Place(referencedVal, spawn.iBound);
+                        if (!iTreeValues[referencedVal].getWorldModel()->IsM2())
+                            iAreaTree.Place(referencedVal, spawn.iBound);
                     }
 #ifdef VMAP_DEBUG
                     else

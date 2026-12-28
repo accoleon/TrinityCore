@@ -51,6 +51,7 @@ namespace VMAP
         private:
             uint32 iMapID;
             WideBoundsTree iTree;       // over the entries, with the bounds of the loaded ones
+            WideBoundsTree iAreaTree;   // the same with the bounds of the loaded WMOs alone: no other model has an area or a liquid
             /// The bounds of the loaded models that hold liquid, never taken back. Read while a tile loads: a bound is written before the
             /// count that shows it. A count past the array: more models hold liquid than are listed.
             std::array<G3D::AABox, 64> iLiquidBounds;

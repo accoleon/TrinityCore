@@ -1036,16 +1036,21 @@ std::optional<Position> BotBoonOrders::WalksTo(BotInstanceController& controller
 
 bool BotBoonOrders::HoldsBot(Player const* bot)
 {
-    // A member the recovery holds at its regroup point renews its raid buffs there; the walk to the boon goes on after it.
-    if (!bot || !bot->IsAlive() || !bot->GetMap() || !bot->GetMap()->IsDungeon() || BotRecoveryOrders::Owns(const_cast<Player*>(bot)))
+    if (!bot || !bot->IsAlive() || !bot->GetMap() || !bot->GetMap()->IsDungeon())
         return false;
-    BotControllerRef const controller = BotControllerRef::OfObject(bot);
-    if (!controller)
+    auto const ordered = [bot]
+    {
+        BotControllerRef const controller = BotControllerRef::OfObject(bot);
+        if (!controller)
+            return false;
+        for (Order const& view : std::as_const(controller->OrderBoard()).Of(OrderKind::Boon))
+            if (view.Bot == bot->GetGUID() && (view.Boon.AtStand || view.Boon.Passing || (view.Boon.Fetch && (!bot->IsInCombat() || bot->getAttackers().empty()))) && BotOrder::IsOpen(view.State))
+                return view.State != OrderState::Fired ? !GroundWait(view, getMSTime()) : bot->HasUnitState(UNIT_STATE_CASTING);
         return false;
-    for (Order const& view : std::as_const(controller->OrderBoard()).Of(OrderKind::Boon))
-        if (view.Bot == bot->GetGUID() && (view.Boon.AtStand || view.Boon.Passing || (view.Boon.Fetch && (!bot->IsInCombat() || bot->getAttackers().empty()))) && BotOrder::IsOpen(view.State))
-            return view.State != OrderState::Fired ? !GroundWait(view, getMSTime()) : bot->HasUnitState(UNIT_STATE_CASTING);
-    return false;
+    };
+    // A member the recovery holds at its regroup point renews its raid buffs there; the walk to the boon goes on after it. Few turns have
+    // an order that holds, so the recovery is asked about for those alone.
+    return ordered() && !BotRecoveryOrders::Owns(const_cast<Player*>(bot));
 }
 
 bool BotBoonOrders::Execute(BotInstanceController& controller, Player* bot, Run& run, uint32 now, bool movementOverridden)
