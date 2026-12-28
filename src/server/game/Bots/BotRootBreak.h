@@ -136,6 +136,7 @@ namespace BotRootBreak
         uint32 RecoveryMs = 0;
         std::vector<Across> OutOfReach;         // the members an area's edge bars it from that its caster can walk to
         bool AwaitsStrike = false;              // it is kept for the prison the jailer's strike follows (`KeptForStrike`)
+        bool ShedsArmor = false;                // it ends auras that guard its caster, a tank
     };
 
     struct Answer
@@ -174,6 +175,9 @@ namespace BotRootBreak
     {
         return member.Held && member.InStrike && strikeMs >= 0 && strikeMs <= leadMs;
     }
+
+    /// Whether a tank ends its prison by a cast that takes its own guard off it (`Release::ShedsArmor`): only out of a strike that kills it, at the last step before it.
+    inline bool ShedsFor(Prisoner const& member, int32 strikeMs) { return !member.Outlives && Caught(member, strikeMs, TankMovesMs(member)); }
 
     /// Below this health a member ends its prison itself.
     constexpr float LOW_HEALTH_PCT = 50.0f;
@@ -216,7 +220,7 @@ namespace BotRootBreak
         auto const waits = [&](std::size_t i, Release const& release)
         {
             Prisoner const& member = members[i];
-            if (member.Freed || (release.AwaitsStrike && member.Held && !CannotAwaitStrike(member)))
+            if (member.Freed || (release.AwaitsStrike && member.Held && !CannotAwaitStrike(member)) || (release.ShedsArmor && !ShedsFor(member, strikeMs)))
                 return false;
             return member.Held ? release.EndsRoot && (member.PrisonPct > NEARLY_BROKEN_PCT || Caught(member, strikeMs, LastCastMs(member))) : member.Slowed && release.EndsSlow;
         };
@@ -226,7 +230,7 @@ namespace BotRootBreak
         {
             return !spent[i] && std::any_of(releases.begin(), releases.end(), [&](Release const& release)
             {
-                return release.Caster == i && !release.ForAlly && (release.Price == Cost::Free || release.Price == Cost::Damage || (release.Price == Cost::Form && changesForm(members[i])))
+                return release.Caster == i && !release.ForAlly && !release.ShedsArmor && (release.Price == Cost::Free || release.Price == Cost::Damage || (release.Price == Cost::Form && changesForm(members[i])))
                     && (members[i].Held ? release.EndsRoot : release.EndsSlow);
             });
         };

@@ -244,7 +244,7 @@ namespace
         bool Touches = false;               // it runs through the reach of a creature that strikes at a touch
     };
 
-    /// Why \a leap is not pressed, null when it is. The landing lies on the floor, in sight, outside the fight's no-go disk and its ground
+    /// Why \a leap is not pressed, null when it is. The landing lies on the floor, in sight, within the fight's arena, outside its no-go disk and its ground
     /// hazards, wakes and strikes nothing nobody has pulled, and is reached by a walk about as long as the leap (not a ledge or a wall's far side).
     char const* LeapRefused(Player* bot, BotAI const& ai, Leap const& leap)
     {
@@ -254,6 +254,12 @@ namespace
             return "landing_los";
         if (noGoOn && BotEncounter::InsideNoGo(noGo, leap.X, leap.Y, bot->GetCombatReach() + 1.0f))
             return "landing_no_go";
+        // Past the rim the bot walks back and strikes nothing. Out of an area it may leap there while the ground outside hurts nobody.
+        BotEncounter::Policy const* const policy = bot->IsInCombat() && bot->GetGroup() && !leap.Passage ? BotEncounter::ActiveArena(bot) : nullptr;
+        if (policy && (!leap.Escapes || policy->Arena.HarmSpell)
+            && !BotEncounter::LegStaysInArena(ai.ArenaLimitAt(*policy, leap.X, leap.Y), ai.ArenaYardsOf(bot),
+                std::hypot(leap.X - policy->Arena.X, leap.Y - policy->Arena.Y)))
+            return "landing_outside_arena";
         if (EncounterSpotHazardAhead(bot, BotHazard::CollectShared(bot, BotHazard::SEARCH_RANGE), noGoOn ? noGo.Rule : nullptr, leap.X, leap.Y, 3000))
             return "landing_hazard";
         if (ai.WayEntersGround(leap.X, leap.Y))

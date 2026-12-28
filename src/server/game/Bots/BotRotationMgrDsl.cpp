@@ -430,6 +430,15 @@ namespace
 
 namespace
 {
+    /// Whether \a bot stands past the rim of an arena whose ground outside hurts everyone; a tank at the spot the guide places it at does not.
+    bool OutsideHurtingArena(Player const* bot)
+    {
+        BotAI const* const ai = dynamic_cast<BotAI const*>(bot->GetAI());
+        BotEncounter::Policy const* const policy = ai && bot->GetGroup() ? BotEncounter::ActiveArena(bot) : nullptr;
+        return policy && policy->Arena.HarmSpell
+            && std::hypot(bot->GetPositionX() - policy->Arena.X, bot->GetPositionY() - policy->Arena.Y) > ai->ArenaLimitAt(*policy, bot->GetPositionX(), bot->GetPositionY());
+    }
+
     // A spell whose explicit target is an enemy and never an ally, party or raid member: it is cast on a hostile unit
     // whatever `IsPositive()` says (a DUMMY-effect spell - Hand of Gul'dan, Call Dreadstalkers - rates positive).
     bool SpellNeedsEnemyTarget(SpellInfo const* info)
@@ -1504,6 +1513,12 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                 FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "hazard_escape")
                     .Str("strategy", strategyName).Str("spell", gateSpell).Str("site", BOT_ROTATION_SITE).Emit();
             noteBlocked("hazard_escape", castId, rule.Line);
+            continue;
+        }
+        // Nor one outside an arena whose ground hurts everyone past its rim: the bot walks back in first.
+        if (bot->IsInCombat() && !bot->HasUnitState(UNIT_STATE_ROOT) && BotAI::CastHoldsInPlace(bot, castInfo) && OutsideHurtingArena(bot))
+        {
+            noteGate("outside_arena", "", 99, castId, gateSpell, rule.Line, castTarget);
             continue;
         }
         // Nor a cast that an ability throwing the bot back breaks before its end: the instants go out meanwhile. What a channel gives before that stays.

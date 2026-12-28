@@ -209,11 +209,24 @@ namespace
         return info;
     }
 
-    /// A druid that enters the form it is in again ends its root and keeps the form: that costs nothing, for a tank neither.
+    /// A druid that enters the form it is in again ends its root and keeps the form: that costs nothing but the auras bound to it (`ShedsArmor`).
     Rules::Cost PriceOf(Player const* member, Row const& row)
     {
         ShapeshiftForm const own = row.Spell == CAT_FORM ? FORM_CAT_FORM : FORM_BEAR_FORM;
         return row.Price == Rules::Cost::Form && member->GetShapeshiftForm() == own ? Rules::Cost::Free : row.Price;
+    }
+
+    /// Whether entering its form again ends an aura that guards \a member: a timed one of its own that lasts no longer than the form (Ironfur, Frenzied Regeneration).
+    bool ShedsArmor(Player const* member, Row const& row)
+    {
+        if (row.Price != Rules::Cost::Form)
+            return false;
+        Unit::AuraApplicationMap const& auras = member->GetAppliedAuras();
+        return std::any_of(auras.begin(), auras.end(), [&](auto const& entry)
+        {
+            Aura const* const aura = entry.second->GetBase();
+            return entry.second->IsPositive() && aura->GetDuration() > 0 && aura->IsRemovedOnShapeLost(const_cast<Player*>(member));
+        });
     }
 
     /// An enemy of the party's fight \a member can cast \a info at from where it is held.
@@ -364,6 +377,7 @@ void BotRootOrders::Plan(BotInstanceController& controller, Map* map)
                 release.Caster = i;
                 release.Spell = row.Spell;
                 release.Price = PriceOf(member, row);
+                release.ShedsArmor = prisoner.Tank && ShedsArmor(member, row);
                 release.ForAlly = row.At == Aim::Ally;
                 release.EndsRoot = row.What != Ends::Slow;
                 release.EndsSlow = row.What != Ends::Root;

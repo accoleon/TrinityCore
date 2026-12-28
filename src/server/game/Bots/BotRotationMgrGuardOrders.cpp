@@ -59,6 +59,7 @@
 #include "StringFormat.h"
 #include "Timer.h"
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <limits>
 #include <map>
@@ -546,6 +547,35 @@ namespace
                         return true;
                 }
             }
+        return false;
+    }
+
+    // Healing Tide Totem, Tranquility, Divine Hymn, Revival, Restoral, Rewind
+    constexpr std::array<uint32, 6> GROUP_HEALS = { 108280, 740, 64843, 115310, 388615, 363534 };
+    /// Whether a group cooldown takes nothing off the damage that comes: it gives health back alone, and none to a party at full health.
+    bool OnlyHeals(uint32 spell) { return std::find(GROUP_HEALS.begin(), GROUP_HEALS.end(), spell) != GROUP_HEALS.end(); }
+
+    /// The group heal \a healer has ready and casts where it stands, on its way too; 0: none.
+    uint32 ReadyGroupHeal(Player* healer)
+    {
+        for (uint32 const spell : GROUP_HEALS)
+            if (SpellInfo const* const info = healer->HasSpell(spell) ? sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE) : nullptr;
+                info && healer->GetSpellHistory()->IsReady(info) && !BotAI::GlobalCooldownBars(healer, info)
+                && !(BotAI::LeavesOnFoot(healer) && BotAI::CastHoldsInPlace(healer, info)))
+                return spell;
+        return 0;
+    }
+
+    /// Whether a member of \a bot's party beside it is hurt enough for a group heal.
+    bool PartyHurt(Player const* bot)
+    {
+        Group const* const group = bot->GetGroup();
+        if (!group)
+            return bot->GetHealthPct() <= BotCooldownPlan::LandedLowPct;
+        for (GroupReference const& reference : group->GetMembers())
+            if (Player const* const member = reference.GetSource(); member && member->IsInWorld() && member->IsAlive() && member->GetMap() == bot->GetMap()
+                && member->GetHealthPct() <= BotCooldownPlan::LandedLowPct)
+                return true;
         return false;
     }
 
@@ -1275,6 +1305,12 @@ void BotRotationMgr::RunGuardOrders(Player* bot)
                 held("casting");
                 continue;
             }
+            // One that only heals waits for the damage it was planned for: without any the step runs out, and the cooldown is there for the next.
+            if (OnlyHeals(press.Spell) && !PartyHurt(bot))
+            {
+                held("party_healthy");
+                continue;
+            }
             BotRotationDsl::Program const* const program = PartyProgram(press.Spell);
             if (!program)
                 continue;
@@ -1814,6 +1850,29 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
                 }
             }
     }
+    // A member falls across the edge of an area that no cast at one member passes: a group heal has no target and passes it.
+    if (!casting)
+        for (std::size_t i = 0; i < members.size(); ++i)
+        {
+            constexpr float GROUP_HEAL_YD = 40.0f;
+            if (shorts[i] <= 0.0f || members[i]->GetHealthPct() > BotBlowHeal::LINK_BELOW_PCT || !(falls[i] || BotRotationDetail::FallsNow(members[i]))
+                || !BotRotationDetail::InterferenceRefuses(bot, members[i]) || !bot->IsWithinDistInMap(members[i], GROUP_HEAL_YD))
+                continue;
+            uint32 const heal = ReadyGroupHeal(bot);
+            BotRotationDsl::Program const* const program = heal ? PartyProgram(heal) : nullptr;
+            if (!program)
+                break;
+            BotRotationState& state = StateFor(bot);
+            state.BurstStep = true;
+            bool const pressed = RunDslRotation(bot, *program, false);
+            state.BurstStep = false;
+            if (!pressed)
+                break;
+            OnTimelineGroupCooldownCast(bot, sSpellMgr->GetSpellInfo(heal, DIFFICULTY_NONE));
+            BotEvent("Combat", "rotation", "blow_heal").Bot(bot).Str("what", "group_across").UInt("spell", heal).Str("target", members[i]->GetName())
+                .UInt("land_in_ms", lands[i]).Real("hp_pct", members[i]->GetHealthPct()).Emit();
+            return true;
+        }
     // The whole party: a chained heal goes on over the members no blow is ordered for, and what it fills on them counts.
     std::vector<Player*> party = members;
     if (Group const* const group = bot->GetGroup())
