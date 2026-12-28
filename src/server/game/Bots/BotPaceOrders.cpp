@@ -848,10 +848,10 @@ float BotPaceOrders::SpeedOver(Player const* member, uint32 ms)
     {
         int32 const leftMs = effect->GetBase()->GetDuration();
         if (leftMs < 0 || uint32(leftMs) >= ms)
-            lasting = std::max(lasting, int32(effect->GetAmount()));
+            lasting = std::max(lasting, effect->GetAmount());
         else
             endsMs = std::max(endsMs, uint32(leftMs));
-        strongest = std::max(strongest, int32(effect->GetAmount()));
+        strongest = std::max(strongest, effect->GetAmount());
     }
     if (!ms || strongest <= lasting)
         return now;
