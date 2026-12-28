@@ -113,6 +113,19 @@ namespace
             }
         return longestMs;
     }
+
+    /// A rogue on an errand for the party's boon or gate, which holds its rotation, goes on in Stealth: after the use it walks on to the fight and
+    /// opens from it. A form the errand's use gave it stays.
+    void StealthOnErrand(Player* bot)
+    {
+        static constexpr uint32 SPELL_ROGUE_STEALTH = 1784;
+        if (bot->GetClass() != CLASS_ROGUE || !bot->IsAlive() || bot->IsInCombat() || bot->IsMounted() || bot->HasStealthAura()
+            || bot->HasUnitState(UNIT_STATE_CASTING) || bot->GetShapeshiftForm() != FORM_NONE || !bot->HasSpell(SPELL_ROGUE_STEALTH))
+            return;
+        SpellInfo const* const stealth = sSpellMgr->GetSpellInfo(SPELL_ROGUE_STEALTH, DIFFICULTY_NONE);
+        if (stealth && bot->GetSpellHistory()->IsReady(stealth))
+            bot->CastSpell(bot, SPELL_ROGUE_STEALTH);
+    }
 }
 
 namespace BotRotationDetail
@@ -569,8 +582,11 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         return;
     // A member using the party's boon at a gather's stand holds its rotation until the use's cast ends: a form shift or
     // a cast would end the boon's form or break its cast. While the run's recovery keeps the member no such use begins: it raises, heals and rebuffs.
-    if ((!BotRecoveryOrders::Owns(bot) && (BotBoonOrders::HoldsBot(bot) || BotGateOrders::HoldsBot(bot))) || BotHoldOrders::HoldsBot(bot) || BotPassageOrders::HoldsBot(bot))
+    bool const othersHold = BotHoldOrders::HoldsBot(bot) || BotPassageOrders::HoldsBot(bot);
+    if (othersHold || (!BotRecoveryOrders::Owns(bot) && (BotBoonOrders::HoldsBot(bot) || BotGateOrders::HoldsBot(bot))))
     {
+        if (!othersHold && !BotPaceOrders::Rides(bot))
+            StealthOnErrand(bot);
         diag(14, "boon_use");
         return;
     }

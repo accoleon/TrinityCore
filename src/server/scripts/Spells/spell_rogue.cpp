@@ -1666,6 +1666,22 @@ private:
     bool _hasPremeditationAura = false;
 };
 
+// 8676 - Ambush, 185438 - Shadowstrike
+// Both are allowed in Stealth, so that their cast does not end it, and Stealth's proc flags have no melee ability: the strike itself ends it.
+class spell_rog_strike_ends_stealth : public SpellScript
+{
+    void HandleAfterHit()
+    {
+        if (GetHitUnit() && GetHitUnit() != GetCaster())
+            GetCaster()->RemoveAurasDueToSpell(SPELL_ROGUE_STEALTH);
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_rog_strike_ends_stealth::HandleAfterHit);
+    }
+};
+
 // Called by 1784 - Stealth and 185313 - Shadow Dance
 class spell_rog_shadow_focus : public AuraScript
 {
@@ -5332,6 +5348,7 @@ void AddSC_rogue_spell_scripts()
     RegisterSpellScript(spell_rog_rupture);
     RegisterSpellScript(spell_rog_ruthlessness);
     RegisterSpellScript(spell_rog_shadowstrike);
+    RegisterSpellScript(spell_rog_strike_ends_stealth);
     RegisterSpellScript(spell_rog_shadow_focus);
     RegisterSpellScript(spell_rog_shot_in_the_dark);
     RegisterSpellScript(spell_rog_shot_in_the_dark_buff);

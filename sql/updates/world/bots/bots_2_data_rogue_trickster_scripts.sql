@@ -6,6 +6,7 @@
 DELETE FROM `spell_script_names` WHERE `spell_id` IN (8676, 13750, 57841, 57842, 271877, 271881, 331850, 381623, 441146, 441776, 462140, 462239, 462240, 470347, 1267220, 1277933);
 DELETE FROM `spell_script_names` WHERE (`spell_id`, `ScriptName`) IN ((13877, 'spell_rog_blade_flurry_cast'), (185314, 'spell_rog_deepening_shadows'), (185763, 'spell_rog_unseen_blade_trigger'), (193315, 'spell_rog_sinister_strike'), (193315, 'spell_rog_unseen_blade_trigger'), (193358, 'spell_rog_grand_melee'), (385627, 'spell_rog_kingsbane'));
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(8676, 'spell_rog_strike_ends_stealth'),
 (8676, 'spell_rog_unseen_blade_trigger'),
 (8676, 'spell_rog_unshakeable_drive'),
 (13750, 'spell_rog_adrenaline_rush'),

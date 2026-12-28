@@ -64,6 +64,7 @@ when knows(381637) and self_level >= 10 and ready(381637) and not in_combat and 
 when knows(5761) and self_level >= 54 and ready(5761) and not in_combat and not own_aura_up(5761) and not weapon_imbued(5761) and not poison_class_up(5761) -> cast 5761
 # step 6: 3408 Crippling Poison
 when knows(3408) and self_level >= 10 and ready(3408) and not in_combat and not own_aura_up(3408) and not weapon_imbued(3408) and not poison_class_up(3408) -> cast 3408
+include _shared/stealth_rogue.dsl
 # Tricks of the Trade 1224098 stays on the party tank (an hour-long threat redirect; the reference recasts it on the
 # Brewmaster nine times a run, before the pull and whenever it fell off) and Slice and Dice 315496 is cast before the pull
 # (the reference: 99% uptime from three casts). A rogue whose spellbook holds only the older Tricks of the Trade 57934
@@ -75,6 +76,11 @@ when knows(315496) and ready(315496) and not in_combat and not movement_is_mount
 # The Trickster priority of the stored Subtlety guide, its open points after SimulationCraft's midnight Subtlety list. Combo points are
 # power(4), energy is power(3); a finisher goes out at one below the combo point cap. Shadow Dance is 185313, Shadow Blades 121471, Secret
 # Technique 280719, Shadow Techniques' stored combo points 196911, Ancient Arts' ready finisher 1269163, Coup de Grace ready 462128, a supercharged combo point left 470398.
+# The opener: Shadowstrike 185438 from Stealth on any number of enemies. Shadow Dance cannot go out in Stealth, and a Shuriken Toss on the way would
+# end it, so nothing else is pressed before; Shadowstep does not end it.
+when has_aura(1784) and knows(185438) and ready(185438) and victim and in_combat and affordable(185438) -> cast 185438 victim
+when has_aura(1784) and knows(36554) and ready(36554) and victim and encounter_in_progress and target_distance > 8 and target_distance <= 25 -> cast 36554 victim
+when has_aura(1784) and knows(185438) and victim and in_combat -> noop
 # The cooldowns go out one after the other: Goremaw's Bite, Shadow Dance, Shadow Blades, the trinket and the potion above, Secret Technique.
 # `burst_waits` keeps one for the stand ahead of the party, `off_pack` until the rogue stands at the pack; once the first is out neither the
 # rows nor the burst plan hold the others (BotBurstPlan::BurstBegun).

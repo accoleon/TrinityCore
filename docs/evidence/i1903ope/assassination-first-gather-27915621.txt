@@ -1,0 +1,100 @@
+log 27915621: second 0 is the start of the key's timer, fight second 8.2 (the fight's 1637.1 s less the clear time's 1673.9 s without 45 s for deaths)
+== One stretch of the key, member beside member on one clock
+source: second 0 = the first hit on Thornclaw Gatherer (241813); damage and casts of the party in the window gather:1: its begin to 29 s past its stand, pets with their owner; damage = amount plus absorbed
+source: abilities: seconds 0 to 42, when the logged Thornclaw Gatherer took its last hit; damage in millions; a cast = one press; ids of one name that deal damage have a row each, the casts on the pressed id's; a cast at a target = one that names a creature, which an area ability does not
+source: log t41RFVfwqBxCT8Pr#4 gather 1 at first gather (18 creatures: 6x Thornclaw Gatherer, 4x Curious Yearling, 4x Keen-Eyed Striker, 2x Territorial Matriarch, 1x Earthwhisper Tender, 1x Spirit of Hunger): at the marked stand
+source: ours at first gather: 18 marked creatures struck
+source: ours at first gather: 3 of 3 parties: at the marked stand
+source: phases: the route's `phase` lines in the dungeon guide. A phase begins at the first blow on a creature it marks and ends at the last death of one; a gather's stand begins at the first second from its begin at which the tank is within 10 yd of the marked stand point; a way runs from the end b
+
+
+-- Rogue-Assassination: casts and damage every 2 s
+s   side  aimed at               casts                         Thornclaw Gatherer k  others k  struck
+-6  log                                                                        0.00      0.00       0
+-6  ours                                                                       0.00      0.00       0
+-6  ours                                                                       0.00      0.00       0
+-6  ours                                                                       0.00      0.00       0
+-4  log                                                                        0.00      0.00       0
+-4  ours                                                                       0.00      0.00       0
+-4  ours                                                                       0.00      0.00       0
+-4  ours                                                                       0.00      0.00       0
+-2  log                                                                        0.00      0.00       0
+-2  ours                                                                       0.00      0.00       0
+-2  ours                                                                       0.00      0.00       0
+-2  ours                                                                       0.00      0.00       0
+0   log   1 Keen-Eyed Striker    Sap                                           0.00      0.00       0
+0   ours                                                                       0.00      0.00       0
+0   ours                                                                       0.00      0.00       0
+0   ours                                                                       0.00      0.00       0
+2   log                                                                        0.00      0.00       0
+2   ours                                                                       0.00      0.00       0
+2   ours                                                                       0.00      0.00       0
+2   ours                                                                       0.00      0.00       0
+4   log                          Gather Berries, Stealth                       0.00      0.00       0
+4   ours                                                                       0.00      0.00       0
+4   ours                                                                       0.00      0.00       0
+4   ours                                                                       0.00      0.00       0
+6   log                                                                        0.00      0.00       0
+6   ours                                                                       0.00      0.00       0
+6   ours                                                                       0.00      0.00       0
+6   ours                                                                       0.00      0.00       0
+8   log                                                                        0.00      0.00       0
+8   ours                                                                       0.00      0.00       0
+8   ours                                                                       0.00      0.00       0
+8   ours                                                                       0.00      0.00       0
+10  log                          Tricks of the Trade                           0.00      0.00       0
+10  ours                                                                       0.00      0.00       0
+10  ours                                                                       0.00      0.00       0
+10  ours                                                                       0.00      0.00       0
+12  log   3 Earthwhisper Tender  Shadowstep, Garrote x2                        17.8      20.3       4
+12  ours                                                                       0.00      0.00       0
+12  ours                                                                       0.00      0.00       0
+12  ours                                                                       0.00      0.00       0
+14  log   2 Earthwhisper Tender  Kick, Fan of Knives, Rupture                  50.1     204.4       5
+14  ours                                                                       0.00      0.00       0
+14  ours                                                                       0.00      0.00       0
+14  ours                         Tricks of the Trade                           0.00      0.00       0
+
+-- Rogue-Assassination: abilities until Thornclaw Gatherer is dead in the log
+ability                              casts log  ours  Thornclaw Gatherer M log  Thornclaw Gatherer M ours  others M log  ours  hits log  ours    a hit k log  ours   missing M
+all                                          -     -                      18.9                       7.26          46.9  16.8         -       -            -      -       41.7
+Caustic Spatter                              0  0.00                      5.99                       1.34          9.32  2.09      5034  1403.7         3.04   2.44       11.9
+Garrote                                      2  3.00                      4.66                       1.93          9.28  2.99       239   133.3         58.3   36.9       9.01
+Rupture                                      2  2.33                      3.67                       1.87          7.37  2.44       237    99.7         46.6   43.2       6.73
+Envenom                                     11  4.67                      0.00                       0.00          4.44  1.15        11    4.67        403.8  245.9       3.29
+Poison Bomb                                  0  0.00                      0.96                       0.17          1.59  0.36       187    30.0         13.7   17.6       2.03
+Deathstalker's Mark (Mass Casualty)          0  0.00                      0.71                       0.22          1.37  0.17        81    13.0         25.7   29.9       1.69
+Deadly Poison (2818)                         0  0.00                      0.85                       0.36          1.31  0.76       323   191.0         6.69   5.88       1.04
+Deadly Poison (113780)                       0  0.00                      0.19                       0.03          1.14  0.33       191    60.3         6.96   6.02       0.97
+Kingsbane                                    1  1.00                      0.00                       0.00          1.32  0.36         8    3.33        165.2  108.2       0.96
+Auto Attack                                  0  0.00                      0.00                       0.01          1.76  0.81       132    62.3         13.4   13.2       0.94
+Fan of Knives                                4  0.00                      0.44                       0.00          0.50  0.00        45    0.00         20.8      -       0.94
+Amplifying Poison                            0  0.00                      0.22                       0.05          1.09  0.38       214    79.0         6.09   5.43       0.87
+Crimson Tempest                              8  6.67                      0.78                       0.50          1.41  1.03       137    99.7         15.9   15.3       0.66
+Deathstalker's Mark                          0  0.00                      0.00                       0.00          0.71  0.19        10    3.00         71.2   61.9       0.53
+Singular Focus                               0  0.00                      0.00                       0.00          1.78  1.30       835   687.0         2.13   1.89       0.48
+Hunt Them Down                               0  0.00                      0.00                       0.00          0.44  0.11        70    19.7         6.26   5.36       0.33
+Devour Morsel                                0  0.00                      0.03                       0.00          0.26  0.13        13    6.00         22.0   21.9       0.15
+Deathmark                                    1  1.00                      0.00                       0.00          0.34  0.19        16    9.00         21.0   20.9       0.15
+Acidbrood Scourge                            0  0.00                      0.15                       0.13          0.34  0.23        54    39.0         9.07   9.34       0.13
+Void Eruption                                0  0.00                      0.18                       0.14          0.28  0.28        66    59.3         7.05   7.07       0.05
+Implacable Strikes (1265794)                 0  0.00                      0.00                       0.00          0.47  0.43         5    5.00         94.5   85.8       0.04
+Implacable Strikes (1265795)                 0  0.00                      0.00                       0.00          0.23  0.20         5    5.00         46.8   39.5       0.04
+Searing Lightwood                            0  0.00                      0.00                       0.00          0.07  0.06         5    5.00         13.3   12.5       0.00
+Shiv                                         1  1.00                      0.00                       0.00          0.01  0.01         1    1.00         11.8   9.01       0.00
+Kick                                         2  0.67                      0.00                       0.00          0.00  0.00         0    0.00            -      -       0.00
+Tricks of the Trade                          1  1.00                      0.00                       0.00          0.00  0.00         0    0.00            -      -       0.00
+Shadowstep                                   1  0.00                      0.00                       0.00          0.00  0.00         0    0.00            -      -       0.00
+Potion of Recklessness                       1  1.00                      0.00                       0.00          0.00  0.00         0    0.00            -      -       0.00
+Cloak of Shadows                             1  0.67                      0.00                       0.00          0.00  0.00         0    0.00            -      -       0.00
+Feint                                        2  1.33                      0.00                       0.00          0.00  0.00         0    0.00            -      -       0.00
+Sap                                          1  0.00                      0.00                       0.00          0.00  0.00         0    0.00            -      -       0.00
+Stealth                                      1  0.00                      0.00                       0.00          0.00  0.00         0    0.00            -      -       0.00
+Voracious Heart of Ula'tek                   1  1.00                      0.00                       0.00          0.00  0.00         0    0.00            -      -       0.00
+Gather Berries                               1  0.00                      0.00                       0.00          0.00  0.00         0    0.00            -      -       0.00
+Poisoned Knife                               0  1.00                      0.00                       0.00          0.00  0.00         0    1.00            -   1.69      -0.00
+Rune of Lingering                            0  0.00                      0.02                       0.01          0.01  0.02        24    28.3         1.06   1.11      -0.01
+Breath of Corruption                         0  0.00                      0.00                       0.00          0.04  0.05         1    1.67         39.5   32.7      -0.01
+Rune of Unleashed Fire                       0  0.00                      0.03                       0.03          0.02  0.05         3    4.33         17.0   17.7      -0.03
+Rune of Critical Mass                        0  0.00                      0.00                       0.47          0.00  0.70         0    36.7            -   32.0      -1.17
+

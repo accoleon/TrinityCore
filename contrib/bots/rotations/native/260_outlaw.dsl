@@ -62,6 +62,7 @@ when knows(381637) and self_level >= 10 and ready(381637) and not in_combat and 
 when knows(5761) and self_level >= 54 and ready(5761) and not in_combat and not own_aura_up(5761) and not weapon_imbued(5761) and not poison_class_up(5761) -> cast 5761
 # step 6: 3408 Crippling Poison
 when knows(3408) and self_level >= 10 and ready(3408) and not in_combat and not own_aura_up(3408) and not weapon_imbued(3408) and not poison_class_up(3408) -> cast 3408
+include _shared/stealth_rogue.dsl
 # Single-target priority after SimulationCraft's midnight Outlaw list. Combo points are power(4); energy is power(3).
 # Roll the Bones 1214909 lands on one set aura: One of a Kind 1214933, Double Trouble 1214934, Triple Threat 1214935, Jackpot 1214937.
 # Cooldowns: Adrenaline Rush, Blade Flurry at 2+ targets, Roll the Bones when no set is up, on One of a Kind, or on

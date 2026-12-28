@@ -51,6 +51,7 @@ when knows(315584) and self_level >= 10 and ready(315584) and not in_combat and 
 when knows(381637) and self_level >= 10 and ready(381637) and not in_combat and not own_aura_up(381637) and (knows(381801) or not poison_class_up(381637)) -> cast 381637
 when knows(3408) and self_level >= 10 and ready(3408) and not in_combat and not own_aura_up(3408) and (knows(381801) or not poison_class_up(3408)) -> cast 3408
 when knows(5761) and self_level >= 54 and ready(5761) and not in_combat and not own_aura_up(5761) and not poison_class_up(5761) -> cast 5761
+include _shared/stealth_rogue.dsl
 # Tricks of the Trade 57934 on the tank on cooldown, within 30 yd: a cast the core refuses for sight or range ends the walk before every row below.
 when knows(57934) and ready(57934) and group_tank and count(party_members, role == tank and distance <= 30) >= 1 and in_combat and not target_aura(57934) -> cast 57934 group_tank
 
@@ -58,6 +59,12 @@ when knows(57934) and ready(57934) and group_tank and count(party_members, role 
 # are power(4), energy is power(3). Garrote is 703, Rupture 1943, Envenom 32645 (its buff has the same id), Crimson Tempest 1247227, Deathstalker's Mark
 # 457129, Darkest Night 457280, Improved Garrote 392403 in stealth and 392401 for 6 s after it. A finisher goes out at five combo points, with
 # Darkest Night at the most the rogue can hold.
+# Garrote with Improved Garrote, which leaves it no cooldown, ahead of everything else: every Crimson Tempest after it copies the stronger bleed.
+# In stealth and for 6 s after it, twice on the target: the second gives the combo points of the first Rupture.
+when knows(703) and ready(703) and victim and in_combat and affordable(703) and (has_aura(392401) or has_aura(392403) or has_aura(1784) or has_aura(11327)) and target_aura_remaining(703) <= 20000 -> cast 703 victim
+# In Stealth nothing else is pressed before that first Garrote: a Poisoned Knife, Fan of Knives or Crimson Tempest would end it. Shadowstep does not.
+when has_aura(1784) and knows(36554) and ready(36554) and victim and encounter_in_progress and target_distance > 8 and target_distance <= 25 -> cast 36554 victim
+when has_aura(1784) and knows(703) and victim and in_combat -> noop
 # The cooldowns: Deathmark 360194, then Kingsbane 385627, then Vanish 1856 for an Improved Garrote. `burst_waits` keeps one for the stand ahead of the
 # party, `off_pack` until the rogue stands at the pack.
 # Deathmark on a target with both bleeds while Envenom runs, Kingsbane ready with it; in a pack once half of it or five enemies have the Rupture:
@@ -65,13 +72,13 @@ when knows(57934) and ready(57934) and group_tank and count(party_members, role 
 when knows(360194) and ready(360194) and victim and in_combat and target_aura_remaining(703) > 0 and target_aura_remaining(1943) > 0 and self_aura_remaining(32645) > 2000 and (target_aura_remaining(385627) > 4000 or (not burst_waits(360194) and not off_pack(8) and (not knows(385627) or cd_remaining(385627) <= 2000) and (enemies_within(10) <= 1 or count(nearby_enemies, has_my_aura(1943)) >= 5 or count(nearby_enemies, has_my_aura(1943)) * 2 >= count(nearby_enemies, hp_pct > 0)))) -> cast 360194 victim
 # Kingsbane right after Deathmark, or by itself when Deathmark is not back for the next one either.
 when knows(385627) and ready(385627) and victim and in_combat and affordable(385627) and target_aura_remaining(703) > 0 and target_aura_remaining(1943) > 0 and has_aura(32645) and (target_aura_remaining(360194) > 0 or (not burst_waits(385627) and not off_pack(8) and (enemies_within(10) <= 1 or count(nearby_enemies, has_my_aura(1943)) >= 5 or count(nearby_enemies, has_my_aura(1943)) * 2 >= count(nearby_enemies, hp_pct > 0)) and (not knows(360194) or cd_remaining(360194) > 52000 or burst_waits(360194)))) -> cast 385627 victim
-# Vanish for Improved Garrote during Deathmark, or while Deathmark is far away; in a group, whose tank keeps the enemies.
-when knows(1856) and ready(1856) and knows(381632) and victim and in_combat and is_in_instance and group_members >= 3 and not (has_aura(392401) or has_aura(392403) or has_aura(1784) or has_aura(11327)) and target_distance <= 5 and affordable(703) and not off_pack(8) and (target_aura_remaining(360194) > 0 or not knows(360194) or cd_remaining(360194) >= 60000) -> cast 1856 self
+# Vanish for Improved Garrote during Deathmark, while Deathmark is far away, or in a pack without any Garrote yet, which the rogue reached
+# out of Stealth: Crimson Tempest copies that Garrote onto the whole pack. In a group, whose tank keeps the enemies.
+when knows(1856) and ready(1856) and knows(381632) and victim and in_combat and is_in_instance and group_members >= 3 and not (has_aura(392401) or has_aura(392403) or has_aura(1784) or has_aura(11327)) and target_distance <= 5 and affordable(703) and not off_pack(8) and (target_aura_remaining(360194) > 0 or not knows(360194) or cd_remaining(360194) >= 60000 or (knows(1247227) and pull_gather != 1 and enemies_within(10) >= 3 and not any(nearby_enemies, has_my_aura(703)))) -> cast 1856 self
 # Mark for Death 1293340 takes the marks left on another enemy over to the target.
 when knows(1293340) and ready(1293340) and victim and in_combat and affordable(1293340) and target_aura_remaining(457129) == 0 and target_hp_pct >= 20 and any(nearby_enemies, has_my_aura(457129)) -> cast 1293340 victim
 
-# Garrote with Improved Garrote, which leaves it no cooldown, then on the target as it runs out.
-when knows(703) and ready(703) and victim and in_combat and affordable(703) and (has_aura(392401) or has_aura(392403) or has_aura(1784) or has_aura(11327)) and target_aura_remaining(703) <= 20000 -> cast 703 victim
+# Garrote on the target as it runs out.
 when knows(703) and ready(703) and victim and in_combat and affordable(703) and power(4) < max_power(4) and not dot_still_running(703) -> cast 703 victim
 # In a pack Garrote and Rupture are renewed together, so that one round of Crimson Tempest copies both: each cast copies both bleeds onto two enemies,
 # and bleeds that end apart take a round each.

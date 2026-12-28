@@ -18,6 +18,7 @@ contrib/bots/rotations/
   _shared/                     # shared blocks (rules only), never a strategy
     recovery.dsl               # out-of-combat recovery: Recuperate below 80 %
     racials.dsl                # the racial abilities: Stoneform, Shadowmeld, Blood Fury, Berserking, Gift of the Naaru
+    stealth_rogue.dsl          # Stealth between the fights of an instance, for the Rogue specs
     ready.dsl                  # the default `ready` condition (one `ready` line); not an include
   _targeting/                  # target blocks: what the target layer engages (engage/rest/noop)
   _templates/                  # reference shapes a spec file is written from, never compiled
