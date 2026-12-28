@@ -843,6 +843,18 @@ private:
         uint32 RetryQuestId = 0;
         uint32 RetryCount = 0;
 
+        // The rewinds a quest on the log has spent since its objective total last rose, persisted with the cursor
+        // (`character_bot_route.rewinds`) so that a relog or a restart does not give them back. Dropped with the quest,
+        // and for all quests when a stop is released.
+        struct RewindBudget
+        {
+            uint32 Rewinds = 0;         // of steps that got no credit (RewindUncreditedStep)
+            uint32 TurnIn = 0;          // of the turn-in (RewindToQuestObjectives, RetryCount)
+            int32 Total = -1;           // the highest objective total seen
+            bool Relogged = false;      // the relog retry was spent too: the next failure stops the bot
+        };
+        std::map<uint32, RewindBudget> RewindBudgets;
+
         // Objective progress tracking: the total quest-objective
         // value last seen for ProgressQuestId. An objective step that keeps
         // increasing its progress gets a fresh watchdog + retry budget, so a
@@ -1722,6 +1734,9 @@ private:
     /// The given-up quests that outlive the session (`character_bot_route.giveups`) and their restore on a resumed cursor.
     static std::string PersistedGiveUps(State const& state);
     static void RestoreGiveUps(State& state, std::string const& stored);
+    /// State::RewindBudgets as `quest=rewinds:turnin:total:relogged;` each, for the quests still incomplete, and its restore.
+    static std::string PersistedRewinds(Player const* bot, State& state);
+    static void RestoreRewinds(State& state, std::string const& stored);
 
     /// \a mapId is a dungeon or raid map (`Map.db2` `InstanceType`) \a bot is not running: it stands outside it,
     /// is in no Dungeon Finder group and no member of its group is inside it.
@@ -2539,9 +2554,15 @@ private:
     /// An `objective` row whose own MONSTER objective names a friendly gossip creature that its own SmartAI credits
     /// (Zygor's `click Lush Seed Pod+` with no creature id): walk to the nearest one in reach and open its gossip the
     /// way a client's click does, one creature after another until the objective is full.
-    /// @return true while the bot is acting on such a creature; false when the row is not that shape, none stands in
-    /// reach, or BOT_OBJECTIVE_GOSSIP_MAX_TRIES hellos in a row credited nothing.
+    /// With none in reach it goes on to the creature's next spawn or waits for a respawn (AwaitGossipCreature).
+    /// @return true while the bot is acting on such a creature; false when the row is not that shape, the creature has no
+    /// spawn near the row's point, or BOT_OBJECTIVE_GOSSIP_MAX_TRIES hellos in a row credited nothing.
     bool GossipObjectiveCreature(Player* bot, State& state, BotGuideStep const& step);
+    /// The open objective of \a step's own when it is the shape GossipObjectiveCreature acts on; nullptr otherwise.
+    static QuestObjective const* OpenGossipCreatureObjective(Player* bot, BotGuideStep const& step);
+    /// No creature \a entry of the row's gossip objective is in reach: walk to its next spawn near the row's point, or
+    /// wait at the point when all stand empty, within the step's budget. False when it has no spawn there.
+    bool AwaitGossipCreature(Player* bot, State& state, BotGuideStep const& step, uint32 entry);
 
     /// A talk row whose NPC's SmartAI gossip hello (`SMART_EVENT_GOSSIP_HELLO` -> `SMART_ACTION_CALL_KILLEDMONSTER`)
     /// credits the row's own MONSTER objective creature (Zygor's `clicknpc Sleeping Whelp##196073 |q 69897/1 |count N`,
@@ -3111,6 +3132,17 @@ private:
     /// the caller must not advance again (a second advance burns the next
     /// quest's first step, which a step group often shares with this one).
     bool RewindToQuestObjectives(Player* bot, State& state, uint32 questId);
+
+    /// A step that is not the turn-in got no credit (\a reason): move the cursor back to OpenLegBefore within the session.
+    /// REWINDS_BEFORE_GIVING_UP rewinds without a rise of the quest's objective total bound it (State::RewindBudget).
+    /// @return true when the cursor moved; the caller fails the step otherwise.
+    bool RewindUncreditedStep(Player* bot, State& state, uint32 questId, char const* reason);
+    /// The row before \a index the bot has to do first: the earliest one of the quest, after its accept, whose own objective
+    /// is open, creditable now and not that of the row at \a index; with none, the Zygor step that interacts for the quest,
+    /// names no objective and so starts what credits the row at \a index. UINT32_MAX when there is none.
+    uint32 OpenLegBefore(Player* bot, State const& state, uint32 questId, uint32 index) const;
+    /// The quest's rewind budget, started over when its objective total has risen.
+    State::RewindBudget& RewindBudgetOf(Player* bot, State& state, uint32 questId) const;
 
     /// Walk the cursor back to the step of \a prereqQuestId that can still make
     /// progress - its turn-in when it is COMPLETE, its accept when it is not on

@@ -1,0 +1,146 @@
+# stack: Trinity / 9d72fb5789cc
+# saved: 2026-12-28 17:31:05 UTC
+# Hrwarr guid 74 account 23 bot, offline, route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 64, stopped: objective_no_credit ("Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 130)
+# Kozal guid 77 account 29 bot, offline, route "RestedXP Speed Leveling\bs) Ohn'ahran Plains Midnight (A)" step 79, stopped: step_timeout ("RestedXP Speed Leveling\bs) Ohn'ahran Plains Midnight (A)" step 128)
+
+bot Hrwarr Haranir Male Warrior Protection 26 alliance
+  talents CkEAAAAAAAAAAAAAAAAAAAAAAEAAwYGYmZAAwYEzYwAGAAAAAAAAAAAIAAhBwAAAAAAAYA
+  gear provision
+  bags
+    bag1=,id=157787
+    bag2=,id=188213
+    bag5=,id=194715
+    0.0=,id=6948
+    0.1=,id=270431
+    0.2=,id=266271
+    0.3=,id=198674
+    0.4=,id=188712,bonus_id=13642
+    0.5=,id=188709,bonus_id=13642
+    0.6=,id=192617,count=6
+    0.7=,id=192605
+    0.8=,id=192624,count=3
+    0.9=,id=192629
+    0.10=,id=188714,bonus_id=13642
+    0.11=,id=188714,bonus_id=13642
+    0.12=,id=192622,count=5
+    0.13=,id=192705
+    0.14=,id=192673,count=3
+    0.15=,id=192657
+    1.0=,id=202070,count=2
+    1.1=,id=197005
+    1.2=,id=192610,count=4
+    1.3=,id=194441
+    1.4=,id=192687
+    5.0=,id=190328,count=7
+    5.1=,id=193050,count=26
+    5.2=,id=197747,count=4
+    5.3=,id=193922,count=11
+    5.4=,id=197741,count=14
+    5.5=,id=197745,count=2
+    5.6=,id=201403
+    5.7=,id=193053,count=25
+    5.8=,id=197743,count=6
+  money 8257328
+  at 2444 -478.18 1528.81 339.55 4.281
+  quests rewarded 65118 65120 65133 65436 65687 65690 65691 65779 65780 65782 65783 65791 65793 65794 65795 65801 65802 65803 65804 65805
+  quests rewarded 65939 65940 65949 65950 65951 65952 65953 65954 65955 65956 65957 65992 65993 65995 65997 66001 66005 66006 66044 66048
+  quests rewarded 66049 66056 66057 66078 66079 66104 66114 66115 66116 66118 66121 66122 66123 66124 66354 66435 66436 66437 66438 66439
+  quests rewarded 66441 66442 66447 66524 66525 66526 66527 66528 66529 66577 66589 66596 66612 66734 66735 66737 66779 66780 66785 66788
+  quests rewarded 66825 66827 66828 66830 66831 66879 66892 66893 66931 66956 66963 66997 67100 67564 67700 68795 68796 68797 68798 68799
+  quests rewarded 69896 69897 69898 69899 69900 69901 69902 69911 70058 70061 70122 70123 70124 70125 70132 70174 70179 70185 70239 70240
+  quests rewarded 70351 70648 70994 71141 72240 72241 77345 90957 90958 90959 90960 90961
+  quest 65989 complete
+  quest 65990 complete
+  quest 65991 complete
+  quest 65998 complete
+  quest 65999 complete
+  quest 66105 complete
+  quest 66106 complete
+  quest 66108 complete
+  quest 66112 complete
+  quest 66998 complete
+  quest 70135 complete
+  quest 72122 complete
+  chromietime 16
+  reputation 2503 600
+  reputation 2507 1700
+  reputation 2510 1350
+  reputation 2544 50
+  currency 2002 1
+  currency 2003 538
+  currency 2021 1
+  currency 2088 2
+  currency 2118 493
+  currency 2122 546
+  skill 2727 1/130
+  skill 2902 1/130
+  skill 2930 1/130
+  goal questing
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 58
+
+bot Kozal Dracthyr Male Evoker Devastation 29 alliance
+  talents CsbBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMDAzAgBMTDmJgBAMzMADAAAAAACAhAAAAA
+  gear provision
+  bags
+    bag1=,id=188213
+    bag2=,id=188213
+    bag3=,id=188213
+    bag4=,id=188213
+    bag5=,id=194715
+    0.0=,id=6948
+    0.1=,id=188213
+    0.2=,id=198674
+    0.3=,id=192617,count=7
+    0.4=,id=192605,count=3
+    0.5=,id=192624,count=4
+    0.6=,id=192622,count=4
+    0.7=,id=192705
+    0.8=,id=192610,count=5
+    0.9=,id=192687
+    1.3=,id=194441
+    5.0=,id=190328,count=4
+    5.1=,id=197747,count=3
+    5.2=,id=193050,count=22
+    5.3=,id=193922,count=9
+    5.4=,id=197741,count=10
+    5.5=,id=197745,count=2
+    5.6=,id=193053,count=30
+    5.7=,id=197743,count=11
+  money 9260069
+  at 2444 -505.49 1529.68 339.87 5.778
+  quests rewarded 64863 64864 64865 64866 64871 64872 64873 65036 65045 65046 65049 65050 65052 65057 65060 65063 65071 65073 65074 65075
+  quests rewarded 65084 65087 65097 65098 65100 65118 65120 65133 65307 65436 65615 65687 65690 65701 65780 65782 65783 65791 65793 65794
+  quests rewarded 65795 65801 65802 65803 65804 65805 65939 65940 65949 65950 65951 65952 65953 65954 65955 65956 65957 65992 65993 65995
+  quests rewarded 65997 66001 66005 66006 66044 66048 66049 66056 66057 66078 66079 66104 66114 66115 66116 66118 66121 66122 66123 66124
+  quests rewarded 66324 66354 66435 66436 66437 66438 66439 66441 66442 66447 66524 66525 66526 66527 66528 66529 66577 66589 66596 66612
+  quests rewarded 66734 66735 66737 66779 66780 66785 66788 66825 66827 66828 66830 66831 66879 66892 66893 66931 66956 66963 66997 67100
+  quests rewarded 67564 67700 68795 68796 68797 68798 68799 69896 69897 69898 69899 69900 69901 69902 69911 70058 70061 70122 70123 70124
+  quests rewarded 70125 70132 70174 70179 70185 70239 70240 70351 70994 71141 72240 72241 72263 77345
+  quest 65989 complete
+  quest 65990 complete
+  quest 65991 complete
+  quest 65998 complete
+  quest 65999 complete
+  quest 66105 complete
+  quest 66106 complete
+  quest 66108 complete
+  quest 66112 complete
+  quest 66998 complete
+  quest 70135 complete
+  quest 72122 complete
+  chromietime 16
+  reputation 2503 600
+  reputation 2507 1700
+  reputation 2510 1200
+  reputation 2544 50
+  currency 2002 1
+  currency 2003 473
+  currency 2021 1
+  currency 2088 2
+  currency 2118 428
+  currency 2122 401
+  skill 2727 1/145
+  skill 2808 145/145
+  skill 2902 1/145
+  goal questing
+  route "RestedXP Speed Leveling\bs) Ohn'ahran Plains Midnight (A)" step 76

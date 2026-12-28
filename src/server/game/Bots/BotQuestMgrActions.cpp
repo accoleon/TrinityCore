@@ -1528,6 +1528,8 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
 
         if (!unhandled.empty() && !laterQuestRow)
         {
+            if (RewindUncreditedStep(bot, state, step.QuestId, PROBLEM_OBJECTIVE_UNHANDLED))
+                return;
             // An objective no handler can credit is a defect - stop, not skip.
             RecordProblem(bot, state, step.QuestId, PROBLEM_OBJECTIVE_UNHANDLED, unhandled);
             FailStep(bot, state, step.QuestId, PROBLEM_OBJECTIVE_UNHANDLED, unhandled);

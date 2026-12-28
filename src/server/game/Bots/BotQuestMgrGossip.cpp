@@ -545,31 +545,115 @@ bool BotQuestMgr::CreditTalkToObjective(Player* bot, State& state, uint32 questI
     return true;
 }
 
-bool BotQuestMgr::GossipObjectiveCreature(Player* bot, State& state, BotGuideStep const& step)
+QuestObjective const* BotQuestMgr::OpenGossipCreatureObjective(Player* bot, BotGuideStep const& step)
 {
     if (!bot || step.Action != BotGuideAction::Objective || !step.QuestId || step.ObjectiveIndex < 1 || step.NpcId
-        || state.ObjectiveCreditStalled || bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_INCOMPLETE)
-        return false;
+        || bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_INCOMPLETE)
+        return nullptr;
 
     Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId);
     QuestObjective const* objective = quest ? GetGuideQuestObjective(quest, step.ObjectiveIndex) : nullptr;
     if (!objective || objective->Type != QUEST_OBJECTIVE_MONSTER || objective->ObjectID <= 0 || objective->StorageIndex < 0
         || bot->IsQuestObjectiveComplete(step.QuestId, objective->ID))
-        return false;
+        return nullptr;
 
     // The creature's own SmartAI gives its own entry's credit, and the creature opens a gossip: the client's click on
     // it, or the option the row names, is the interaction.
     uint32 const entry = uint32(objective->ObjectID);
     CreatureTemplate const* creatureTemplate = sObjectMgr->GetCreatureTemplate(entry);
     if (!creatureTemplate || !(creatureTemplate->npcflag & UNIT_NPC_FLAG_GOSSIP))
-        return false;
+        return nullptr;
     auto const& index = GetSaiCreditIndex();
     auto const sources = index.find(entry);
     if (sources == index.end() || std::ranges::none_of(sources->second, [entry](SaiCreditSource const& source)
         {
             return source.first == SMART_SCRIPT_TYPE_CREATURE && source.second == int32(entry);
         }))
+        return nullptr;
+    return objective;
+}
+
+bool BotQuestMgr::AwaitGossipCreature(Player* bot, State& state, BotGuideStep const& step, uint32 entry)
+{
+    // The spawns this far from the row's point are the row's: the entry's others belong to another place.
+    constexpr float ROW_SPAWN_YD = 300.0f;
+    // A spawn this near was seen standing empty: the search reaches farther than it.
+    constexpr float SEEN_EMPTY_YD = 60.0f;
+    // A spawn found empty this long ago is visited again.
+    constexpr uint32 NEW_ROUND_MS = MINUTE * IN_MILLISECONDS;
+
+    Position point = bot->GetPosition();
+    bool hasPoint = false;
+    if (step.HasCoordinate())
+    {
+        float x = 0.0f, y = 0.0f, z = 0.0f;
+        hasPoint = sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z);
+        if (hasPoint)
+        {
+            DryStandPoint(bot, state, x, y, z);
+            point.Relocate(x, y, z);
+        }
+    }
+
+    uint32 const now = getMSTime();
+    if (state.HuntSpawnStep != state.Step || state.HuntSpawnItemId != entry)
+    {
+        state.HuntSpawnStep = state.Step;
+        state.HuntSpawnItemId = entry;
+        state.HuntEmptiedSpawns.clear();
+    }
+    std::erase_if(state.HuntEmptiedSpawns, [now](State::HuntSpawnPoint const& spawn) { return getMSTimeDiff(spawn.Ms, now) >= NEW_ROUND_MS; });
+
+    BotCreatureSpawnPoint const* next = nullptr;
+    bool spawned = false;
+    for (BotCreatureSpawnPoint const& spawn : GetCreatureSpawnPoints(entry))
+    {
+        if (spawn.Map != bot->GetMapId() || point.GetExactDist2d(spawn.X, spawn.Y) > ROW_SPAWN_YD)
+            continue;
+        spawned = true;
+        if (IsEmptiedHuntSpawn(state, spawn.X, spawn.Y, spawn.Z))
+            continue;
+        if (bot->GetExactDist2d(spawn.X, spawn.Y) <= SEEN_EMPTY_YD)
+            RememberEmptiedHuntSpawnPoint(state, spawn.X, spawn.Y, spawn.Z);
+        else if (!next || bot->GetExactDist2d(spawn.X, spawn.Y) < bot->GetExactDist2d(next->X, next->Y))
+            next = &spawn;
+    }
+    // Only a script brings the creature: the row's other ways to its credit go on.
+    if (!spawned)
         return false;
+
+    state.CurrentQuest = step.QuestId;
+    if (next && HuntSpawnUnreached(bot, state, next->X, next->Y, next->Z))
+    {
+        RememberEmptiedHuntSpawnPoint(state, next->X, next->Y, next->Z);
+        return true;
+    }
+    if (next)
+    {
+        BOT_QUEST_DIAG(bot, state, "no gossip creature " + std::to_string(entry) + " in reach; walking to its next spawn");
+        WalkToTarget(bot, state, next->X, next->Y, next->Z);
+        return true;
+    }
+    if (state.BoundWaitStep != state.Step)
+    {
+        state.BoundWaitStep = state.Step;
+        GuideEv("step", "hold", bot, state).Str("kind", "wait_respawn").UInt("quest", step.QuestId).UInt("entry", entry)
+            .UInt("respawn_s", BotQuestDetail::GossipHelloCreditRespawnS(entry)).UInt("budget_ms", StepInteractionTimeout(bot, step)).Emit();
+    }
+    BOT_QUEST_DIAG(bot, state, "every spawn of gossip creature " + std::to_string(entry) + " is empty; waiting for a respawn");
+    if (hasPoint)
+        WalkToTarget(bot, state, point.GetPositionX(), point.GetPositionY(), point.GetPositionZ());
+    return true;
+}
+
+bool BotQuestMgr::GossipObjectiveCreature(Player* bot, State& state, BotGuideStep const& step)
+{
+    if (state.ObjectiveCreditStalled)
+        return false;
+    QuestObjective const* const objective = OpenGossipCreatureObjective(bot, step);
+    if (!objective)
+        return false;
+    uint32 const entry = uint32(objective->ObjectID);
 
     std::list<Creature*> creatures;
     bot->GetCreatureListWithEntryInGrid(creatures, entry, BOT_OBJECTIVE_GOSSIP_RANGE);
@@ -586,7 +670,7 @@ bool BotQuestMgr::GossipObjectiveCreature(Player* bot, State& state, BotGuideSte
     {
         BOT_QUEST_DIAG(bot, state, "no gossip creature " + std::to_string(entry) + " within "
             + std::to_string(uint32(BOT_OBJECTIVE_GOSSIP_RANGE)) + " yd for the row's objective " + std::to_string(objective->ID));
-        return false;
+        return AwaitGossipCreature(bot, state, step, entry);
     }
 
     state.CurrentQuest = step.QuestId;

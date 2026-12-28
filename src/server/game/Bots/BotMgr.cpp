@@ -1773,6 +1773,7 @@ void BotMgr::ApplyStoredRoute(ObjectGuid guid, PreparedQueryResult result)
     cursor.StepOrder = fields[6].IsNull() ? BOT_ROUTE_STEP_ORDER_NONE : fields[6].GetUInt32();
     cursor.Chained = fields[7].GetUInt8() != 0;
     cursor.GiveUps = fields[8].IsNull() ? std::string() : fields[8].GetString();
+    cursor.Rewinds = fields[9].IsNull() ? std::string() : fields[9].GetString();
     cursor.Valid = true;
     // A cursor saved since the login was asked for is newer than the row.
     std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
@@ -1790,7 +1791,8 @@ BotRouteCursor const* BotMgr::GetBotRouteCursor(ObjectGuid guid) const
 }
 
 void BotMgr::SaveBotRoute(ObjectGuid guid, std::string const& guideKey, uint32 step,
-    uint8 stepAttempts, uint32 failStep, uint32 stepPlayedS, uint32 stepOrder, bool chained, std::string const& giveUps)
+    uint8 stepAttempts, uint32 failStep, uint32 stepPlayedS, uint32 stepOrder, bool chained, std::string const& giveUps,
+    std::string const& rewinds)
 {
     // Record the goal the cursor was produced under, so a later goal change
     // (which reselects the route from scratch) invalidates it.
@@ -1812,6 +1814,7 @@ void BotMgr::SaveBotRoute(ObjectGuid guid, std::string const& guideKey, uint32 s
     cursor.FailStep = failStep;
     cursor.Chained = chained;
     cursor.GiveUps = giveUps;
+    cursor.Rewinds = rewinds;
     cursor.Valid = !guideKey.empty();
 
     if (!cursor.Valid)
@@ -1840,6 +1843,10 @@ void BotMgr::SaveBotRoute(ObjectGuid guid, std::string const& guideKey, uint32 s
         stmt->setNull(9);
     else
         stmt->setString(9, giveUps);
+    if (rewinds.empty())
+        stmt->setNull(10);
+    else
+        stmt->setString(10, rewinds);
     BotDb::Execute(stmt);
 }
 

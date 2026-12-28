@@ -1,0 +1,33 @@
+# Quests whose first open objective the world data credits to nobody: the rewinds and the relog end in the stop.
+
+bot Stopc human male mage frost
+  level 80
+  gear provision
+  quest 91409 held
+  at quest 91409
+  goal questing
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 277
+
+bot Stopd human female warrior arms
+  level 80
+  gear provision
+  quest 91409 held
+  at quest 91409
+  goal questing
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 277
+
+bot Stope human male paladin retribution
+  level 80
+  gear provision
+  quest 91412 held
+  at quest 91412
+  goal questing
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 286
+
+bot Stopf human female priest shadow
+  level 80
+  gear provision
+  quest 93258 held
+  at quest 93258
+  goal questing
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 343

@@ -1,0 +1,6 @@
+PASS  1  db  1 == 1  SELECT COUNT(*) FROM conditions WHERE SourceTypeOrReferenceI
+PASS  2  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='bots_2_data_ohnahra
+PASS  3  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='bots_1_schema_chara
+PASS  4  db  1 == 1  SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_
+PASS  5  log  0 == 0  374996
+check: 5 passed, 0 failed

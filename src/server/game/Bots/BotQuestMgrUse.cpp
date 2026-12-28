@@ -1765,6 +1765,8 @@ bool BotQuestMgr::GatherOwnedSummonsWithItem(Player* bot, State& state, uint32 q
         std::string const detail = "item " + std::to_string(guideItemId) + " (spell " + std::to_string(spellId) + ") used "
             + std::to_string(state.ItemUseLanded) + " time(s) at creatures " + BotQuestDetail::JoinCapped(entries, [](uint32 e) { return std::to_string(e); })
             + " with no new summon " + std::to_string(summonEntry) + ": " + std::to_string(have) + " of " + std::to_string(need);
+        if (RewindUncreditedStep(bot, state, questId, PROBLEM_ITEM_USE_NO_CREDIT))
+            return true;
         RecordProblem(bot, state, questId, PROBLEM_ITEM_USE_NO_CREDIT, detail);
         FailStep(bot, state, questId, PROBLEM_ITEM_USE_NO_CREDIT, detail);
         return true;
@@ -2806,6 +2808,8 @@ bool BotQuestMgr::NoteItemUseResult(Player* bot, State& state, uint32 questId, u
         std::string const detail = "item " + std::to_string(itemId) + " (spell " + std::to_string(spellId) + ") on " + std::to_string(targetEntry)
             + " landed " + std::to_string(state.ItemUseLanded) + " time(s) in a row with no quest objective progress: objective total "
             + std::to_string(total);
+        if (RewindUncreditedStep(bot, state, questId, PROBLEM_ITEM_USE_NO_CREDIT))
+            return true;
         RecordProblem(bot, state, questId, PROBLEM_ITEM_USE_NO_CREDIT, detail);
         FailStep(bot, state, questId, PROBLEM_ITEM_USE_NO_CREDIT, detail);
         return true;

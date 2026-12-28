@@ -347,7 +347,7 @@ bool BotQuestMgr::RewindToQuestObjectives(Player* bot, State& state, uint32 ques
     if (state.RetryQuestId != questId)
     {
         state.RetryQuestId = questId;
-        state.RetryCount = 0;
+        state.RetryCount = RewindBudgetOf(bot, state, questId).TurnIn;
         state.RetryObjectiveTotal = GetQuestObjectiveTotal(bot, questId);
     }
 
@@ -484,23 +484,124 @@ bool BotQuestMgr::RewindToQuestObjectives(Player* bot, State& state, uint32 ques
                 }
         }
 
-    state.Step = rewindIndex;
-    state.EvWhy = "rewind";
-    ResetStepInteraction(state);
-    BotGuideStep const& candidate = state.Route->Steps[state.Step];
-    RefreshStepBudget(state, getMSTime());
-    state.AttackTarget.Clear();
-    state.HasMoveTarget = false;
-    state.HazardAvoidCount = 0;
+    MoveCursorBack(state, rewindIndex);
     state.DeathCount = 0;   // a new step starts with a clean death count
     state.OutmatchedDeaths = 0;
-    state.RetreatActive = false;
-    state.RetreatCount = 0;
-    ClearTravelPlan(state);
-    state.CursorDirty = true;
+    BotGuideStep const& candidate = state.Route->Steps[state.Step];
     ++state.RetryCount;
+    RewindBudgetOf(bot, state, questId).TurnIn = state.RetryCount;
 
     GuideEv("cursor", "rewound", bot, state).Str("result", "retry").Str("reason", "objectives").UInt("quest", questId).UInt("to_step", state.Step).Str("action", ActionName(candidate.Action)).UInt("attempt", state.RetryCount).Emit();
+    return true;
+}
+
+BotQuestMgr::State::RewindBudget& BotQuestMgr::RewindBudgetOf(Player* bot, State& state, uint32 questId) const
+{
+    State::RewindBudget& budget = state.RewindBudgets[questId];
+    if (int32 const total = GetQuestObjectiveTotal(bot, questId); total > budget.Total)
+    {
+        budget = State::RewindBudget();
+        budget.Total = total;
+    }
+    return budget;
+}
+
+uint32 BotQuestMgr::OpenLegBefore(Player* bot, State const& state, uint32 questId, uint32 index) const
+{
+    if (!bot || !state.Route || index >= state.Route->Steps.size() || !questId
+        || bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE || state.GivenUpQuests.count(questId))
+        return UINT32_MAX;
+    std::vector<BotGuideStep> const& steps = state.Route->Steps;
+    BotGuideStep const& failed = steps[index];
+    Quest const* const quest = sObjectMgr->GetQuestTemplate(questId);
+    uint16 const slot = bot->FindQuestSlot(questId);
+    if (!quest || slot >= MAX_QUEST_LOG_SIZE)
+        return UINT32_MAX;
+
+    auto const objectiveOf = [&](BotGuideStep const& row)
+    {
+        return row.QuestId == questId && row.ObjectiveIndex >= 1 ? GetGuideQuestObjective(quest, row.ObjectiveIndex) : nullptr;
+    };
+    auto const creditable = [&](QuestObjective const* objective)
+    {
+        return objective && !IsGuideQuestObjectiveDone(bot, questId, *objective) && bot->IsQuestObjectiveCompletable(slot, quest, *objective);
+    };
+    auto const interacts = [](BotGuideStep const& row)
+    {
+        return row.Action == BotGuideAction::Talk || row.Action == BotGuideAction::Target || row.Action == BotGuideAction::Click
+            || row.Action == BotGuideAction::Use || row.Action == BotGuideAction::Cast;
+    };
+    auto const works = [&](BotGuideStep const& row)
+    {
+        return row.QuestId == questId && row.Action != BotGuideAction::TurnIn && row.Action != BotGuideAction::Goto
+            && BoundRowApplies(bot, row);
+    };
+    QuestObjective const* const own = objectiveOf(failed);
+
+    // The quest's own rows start behind its accept.
+    uint32 first = index;
+    while (first > 0 && !(steps[first - 1].Action == BotGuideAction::Accept && steps[first - 1].QuestId == questId))
+        --first;
+    if (!first)
+        return UINT32_MAX;
+
+    for (uint32 i = first; i < index; ++i)
+    {
+        QuestObjective const* const objective = objectiveOf(steps[i]);
+        if (objective == own || !works(steps[i]) || !creditable(objective))
+            continue;
+        uint32 begin = i, end = 0;
+        if (steps[i].Bound)
+            BoundGroupRange(state, i, begin, end);
+        return std::max(begin, first);
+    }
+
+    // The row's own objective is the only one it waits for: the last Zygor step that interacts for the quest and names no
+    // objective (a gossip option that starts a ride) is what brings its credit.
+    if (creditable(own))
+        for (uint32 i = index; i > first; --i)
+        {
+            BotGuideStep const& row = steps[i - 1];
+            if (!works(row) || row.ObjectiveIndex >= 1 || row.Order == failed.Order)
+                continue;
+            uint32 begin = i - 1;
+            bool interaction = interacts(row);
+            while (begin > first && steps[begin - 1].Order == row.Order)
+                interaction |= interacts(steps[--begin]);
+            if (interaction)
+                return begin;
+        }
+    return UINT32_MAX;
+}
+
+bool BotQuestMgr::RewindUncreditedStep(Player* bot, State& state, uint32 questId, char const* reason)
+{
+    if (!bot || state.Halted || !state.Route || state.Step >= state.Route->Steps.size()
+        || state.Route->Steps[state.Step].Action == BotGuideAction::TurnIn)
+        return false;
+    uint32 const from = state.Step;
+    uint32 const target = OpenLegBefore(bot, state, questId, from);
+    if (target == UINT32_MAX)
+        return false;
+    State::RewindBudget& budget = RewindBudgetOf(bot, state, questId);
+    if (budget.Relogged || budget.Rewinds >= REWINDS_BEFORE_GIVING_UP)
+        return false;
+    uint32 const attempt = ++budget.Rewinds;
+
+    StopCombat(bot, state);
+    state.BoundGuard = false;
+    state.BoundWaitStep = UINT32_MAX;
+    state.BoundTalkTryStep = UINT32_MAX;
+    state.GameObjectTarget.Clear();
+    ClearHuntPoints(state);
+    MoveCursorBack(state, target);
+    state.DeathCount = 0;   // a new step starts with a clean death count
+    state.OutmatchedDeaths = 0;
+    SaveRouteCursor(bot, state);
+    GuideEv("cursor", "rewound", bot, state).Str("result", "retry").Str("reason", "step_not_credited").Str("failed", reason)
+        .UInt("quest", questId).UInt("from_step", from).UInt("to_step", target).UInt("zygor_step", state.Route->Steps[target].Order)
+        .Str("action", ActionName(state.Route->Steps[target].Action)).Int("total", GetQuestObjectiveTotal(bot, questId))
+        .UInt("attempt", attempt).Emit();
     return true;
 }
 

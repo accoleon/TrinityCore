@@ -1,0 +1,19 @@
+# Quest 92865: no script credits its creatures (objectives 2-5), so its later legs fail for want of credit. The guide resumes from level 83.
+
+bot Stopk human male mage frost
+  level 84
+  gear provision
+  quests rewarded 86930
+  quest 92865 held
+  at quest 92865
+  goal questing
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Harandar (Full Zone)" step 81
+
+bot Stopl human female warrior arms
+  level 84
+  gear provision
+  quests rewarded 86930
+  quest 92865 held
+  at quest 92865
+  goal questing
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Harandar (Full Zone)" step 81

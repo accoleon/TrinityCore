@@ -1,0 +1,5 @@
+db world "SELECT COUNT(*) FROM conditions WHERE SourceTypeOrReferenceId=13 AND SourceGroup=2 AND SourceEntry=374996 AND ConditionValue2=190999" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='bots_2_data_ohnahran_ohnir_totems.sql'" == 1
+db "SELECT COUNT(*) FROM updates WHERE name='bots_1_schema_character_bot_route.sql'" == 1
+db "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='character_bot_route' AND COLUMN_NAME='rewinds'" == 1
+log DBErrors.log "374996" == 0

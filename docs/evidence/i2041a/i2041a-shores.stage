@@ -1,0 +1,26 @@
+# The Waking Shores rewinds: each bot stands at a step whose quest still has an earlier objective open.
+defaults
+  level 14
+  gear provision
+  chromietime 16
+  goal questing
+
+bot Corpsa human female priest shadow
+  quest 66104 held
+  at quest 66104
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 153
+
+bot Gathera human male warrior arms
+  quest 66827 held
+  at quest 66827
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 283
+
+bot Gatherb human female paladin retribution
+  quest 66827 held
+  at quest 66827
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 283
+
+bot Ridera human male mage frost
+  quest 66114 held
+  at creature 187290
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 201

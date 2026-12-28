@@ -921,8 +921,8 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     PrepareStatement(CHAR_REP_CHARACTER_BOT_GOAL, "REPLACE INTO character_bot_goal (guid, goal) VALUES (?, ?)", CONNECTION_SYNCH);
 
     // Bots (local): persisted per-character guide route cursor (guide + step)
-    PrepareStatement(CHAR_SEL_CHARACTER_BOT_ROUTE, "SELECT guide_key, step, goal, step_attempts, step_played_s, fail_step, step_order, chained, giveups FROM character_bot_route WHERE guid = ?", CONNECTION_SYNCH);
-    PrepareStatement(CHAR_REP_CHARACTER_BOT_ROUTE, "REPLACE INTO character_bot_route (guid, guide_key, step, goal, step_attempts, step_played_s, fail_step, step_order, chained, giveups) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_SEL_CHARACTER_BOT_ROUTE, "SELECT guide_key, step, goal, step_attempts, step_played_s, fail_step, step_order, chained, giveups, rewinds FROM character_bot_route WHERE guid = ?", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_REP_CHARACTER_BOT_ROUTE, "REPLACE INTO character_bot_route (guid, guide_key, step, goal, step_attempts, step_played_s, fail_step, step_order, chained, giveups, rewinds) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", CONNECTION_SYNCH);
 
     // Bots (local): the transport helper. The saved position is what a parked
     // bot's next login loads, so `.bots teleport` writes it for an offline bot and

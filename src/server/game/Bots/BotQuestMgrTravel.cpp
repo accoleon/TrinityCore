@@ -931,6 +931,9 @@ uint32 BotQuestMgr::StepInteractionTimeout(Player* bot, BotGuideStep const& step
                 if (uint32 const respawnS = ItemSpellHitCreditSources(step.ItemId, uint32(objective->ObjectID)).RespawnS)
                     return std::max<uint32>(normal, respawnS * 1500u);
             }
+    // An objective row greeting its objective's own creatures waits for their respawn the same way.
+    if (QuestObjective const* const objective = OpenGossipCreatureObjective(bot, step))
+        return std::max<uint32>(normal, GossipHelloCreditRespawnS(uint32(objective->ObjectID)) * 1500u);
     return normal;
 }
 
@@ -1106,6 +1109,10 @@ void BotQuestMgr::AbandonSpentStep(Player* bot, State& state, BotGuideStep const
             return;
         }
     }
+
+    // No credit came while the quest has an earlier leg to do first: the bot goes back to it.
+    if (!travel && RewindUncreditedStep(bot, state, step.QuestId ? step.QuestId : ResolveStepQuest(state, step), STOP_STEP_TIMEOUT))
+        return;
 
     // An objective step that burned its whole budget *in place* without crediting its quest
     // (its objective type has no handler, or credit never arrived for one that does). Only

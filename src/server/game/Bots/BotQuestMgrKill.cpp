@@ -87,6 +87,38 @@ using namespace BotQuestDetail;
 
 namespace
 {
+    /// Whether using the objects of the quest's open GAMEOBJECT objectives is what brings \a own, a MONSTER objective of
+    /// the same quest: a use casts its credit, or it is sequenced behind one of them.
+    bool QuestObjectsBringObjective(Player* bot, Quest const* quest, QuestObjective const& own)
+    {
+        bool const completable = bot->IsQuestObjectiveCompletable(quest->GetQuestId(), own.ID);
+        bool before = true;
+        for (QuestObjective const& objective : quest->GetObjectives())
+        {
+            before = before && objective.ID != own.ID;
+            if (objective.Type != QUEST_OBJECTIVE_GAMEOBJECT || objective.ObjectID <= 0 || (objective.Flags & QUEST_OBJECTIVE_FLAG_OPTIONAL)
+                || bot->GetQuestObjectiveData(objective) >= objective.Amount)
+                continue;
+            if (!completable && before)
+                return true;
+            if (GameObjectTemplate const* const info = sObjectMgr->GetGameObjectTemplate(uint32(objective.ObjectID)))
+                if (std::ranges::any_of(GameObjectUseSpells(*info), [&](uint32 spellId) { return SpellCreditsEntry(spellId, uint32(own.ObjectID)); }))
+                    return true;
+        }
+        return false;
+    }
+
+    /// Whether \a entry is spawned only as a friendly stand-in for its own kill credit: no other creature's death gives
+    /// the credit and the bot cannot fight this one.
+    bool IsFriendlyCreditStandIn(Player const* bot, uint32 entry)
+    {
+        CreatureTemplate const* const info = sObjectMgr->GetCreatureTemplate(entry);
+        FactionTemplateEntry const* const mine = bot->GetFactionTemplateEntry();
+        FactionTemplateEntry const* const theirs = info ? sFactionTemplateStore.LookupEntry(info->faction) : nullptr;
+        return mine && theirs && mine->IsFriendlyTo(theirs) && CreatureEntryIsSpawned(entry)
+            && std::ranges::all_of(GetKillCreditCreatures(entry), [entry](uint32 killed) { return killed == entry; });
+    }
+
     // Stop this close to a kill target before it counts as "in melee range".
     constexpr float BOT_KILL_RANGE = 3.0f;
 
@@ -799,6 +831,17 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
                             Advance(bot, state);
                             return;
                         }
+
+                        // The quest's own objects bring the credit: they are used one after another, as a player uses them,
+                        // so each one's own objective is credited too.
+                        if (!bot->IsInCombat() && !IsGuideQuestObjectiveDone(bot, questId, *own) && QuestObjectsBringObjective(bot, quest, *own)
+                            && CreditGameObjectObjective(bot, state, questId, 0, step.GossipOptionId, step.GossipOptionText))
+                            return;
+
+                        // They are all used and the credit one of them gives is still open: that object is used again.
+                        if (!bot->IsInCombat() && !IsGuideQuestObjectiveDone(bot, questId, *own) && IsFriendlyCreditStandIn(bot, entry)
+                            && SpawnedGameObjectSpellCredits(entry) && CreditGameObjectDeliveredObjective(bot, state, step))
+                            return;
 
                         if (!bot->IsInCombat() && !CreatureEntryIsSpawned(entry) && GetKillCreditCreatures(entry).empty()
                             && (CreditGossipObjective(bot, state, step)
@@ -1577,6 +1620,8 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
         {
             InteractEv("talk", bot, state, target->GetEntry(), target->GetGUID(), questId, "credits_nothing")
                 .Str("kind", "not_an_objective").Str("action", ActionName(step.Action)).Emit();
+            if (RewindUncreditedStep(bot, state, questId, STOP_INTERACTION_NO_CREDIT))
+                return;
             FailStep(bot, state, questId, STOP_INTERACTION_NO_CREDIT, "'" + target->GetName() + "' (entry "
                 + std::to_string(target->GetEntry()) + ") is not an objective, starter or ender of quest "
                 + std::to_string(questId));

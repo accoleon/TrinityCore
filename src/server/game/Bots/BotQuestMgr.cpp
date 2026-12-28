@@ -885,7 +885,10 @@ uint32 BotQuestMgr::ResumeStopped(ObjectGuid guid, char const* why)
     // A stopped bot a GM logged in by hand idles with no route state: drop whatever it has,
     // so the resumed route starts from the persisted cursor (the same step) with a fresh budget.
     if (State* state = FindState(guid))
+    {
         state->Halted = false;
+        state->RewindBudgets.clear();
+    }
     return 1;
 }
 
@@ -943,8 +946,20 @@ void BotQuestMgr::FailStep(Player* bot, State& state, uint32 questId, char const
     state.Halted = true;
     state.GrindStep = UINT32_MAX;
 
-    if (state.FailStepIndex != stepIndex || state.StepAttempts < 1)
+    // A quest whose rewinds have had their relog retry stops at the next failing step, whichever of its steps that is:
+    // rewinds move the failure from step to step, so the step index alone would never match.
+    bool relogSpent = false;
+    State::RewindBudget* budget = nullptr;
+    if (questId && state.RewindBudgets.contains(questId))
     {
+        budget = &RewindBudgetOf(bot, state, questId);
+        relogSpent = budget->Relogged;
+    }
+
+    if ((state.FailStepIndex != stepIndex || state.StepAttempts < 1) && !relogSpent)
+    {
+        if (budget && (budget->Rewinds || budget->TurnIn))
+            budget->Relogged = true;
         // Today's budget is spent once: relog (logout + the pool's login) and retry this very
         // step. The step and its count are persisted with the cursor (`fail_step`,
         // `step_attempts`), wherever the resumed cursor lands.
@@ -960,6 +975,7 @@ void BotQuestMgr::FailStep(Player* bot, State& state, uint32 questId, char const
     else
     {
         state.StepAttempts = 2;
+        state.FailStepIndex = stepIndex;
         SaveRouteCursor(bot, state);
 
         std::string const build = GitRevision::GetHash();
@@ -1539,6 +1555,37 @@ void BotQuestMgr::RestoreGiveUps(State& state, std::string const& stored)
     }
 }
 
+
+std::string BotQuestMgr::PersistedRewinds(Player const* bot, State& state)
+{
+    std::erase_if(state.RewindBudgets, [bot](auto const& each) { return bot->GetQuestStatus(each.first) != QUEST_STATUS_INCOMPLETE; });
+    std::string out;
+    for (auto const& [questId, budget] : state.RewindBudgets)
+        if (budget.Rewinds || budget.TurnIn || budget.Relogged)
+            out += Trinity::StringFormat("{}={}:{}:{}:{};", questId, budget.Rewinds, budget.TurnIn, budget.Total, budget.Relogged ? 1 : 0);
+    return out;
+}
+
+void BotQuestMgr::RestoreRewinds(State& state, std::string const& stored)
+{
+    state.RewindBudgets.clear();
+    for (std::string_view item : Trinity::Tokenize(stored, ';', false))
+    {
+        size_t const eq = item.find('=');
+        if (eq == std::string_view::npos)
+            continue;
+        Optional<uint32> const questId = Trinity::StringTo<uint32>(item.substr(0, eq));
+        std::vector<std::string_view> const parts = Trinity::Tokenize(item.substr(eq + 1), ':', true);
+        if (!questId || parts.size() != 4)
+            continue;
+        State::RewindBudget budget;
+        budget.Rewinds = Trinity::StringTo<uint32>(parts[0]).value_or(0);
+        budget.TurnIn = Trinity::StringTo<uint32>(parts[1]).value_or(0);
+        budget.Total = Trinity::StringTo<int32>(parts[2]).value_or(-1);
+        budget.Relogged = parts[3] == "1";
+        state.RewindBudgets.emplace(*questId, budget);
+    }
+}
 
 uint32 BotQuestMgr::FindTakenBranchSibling(Player* bot, Quest const* quest, uint32 blocking) const
 {
@@ -2369,6 +2416,8 @@ bool BotQuestMgr::HoldByUnusableTalkTarget(Player* bot, State& state, BotGuideSt
     uint32 const heldMs = getMSTimeDiff(state.TalkUnusableSinceMs, now);
     if (heldMs >= budget)
     {
+        if (RewindUncreditedStep(bot, state, questId, STOP_BOUND_TALK_CREDITS_NOTHING))
+            return true;
         std::string const detail = "talk row's NPC '" + npc->GetName() + "' (entry " + std::to_string(npc->GetEntry())
             + ", spawn " + std::to_string(uint32(npc->GetSpawnId())) + ") in reach for " + std::to_string(heldMs)
             + " ms but the row cannot talk to it (" + why + "); " + DescribeTalkRowRefusal(bot, step);
@@ -2934,6 +2983,8 @@ void BotQuestMgr::DoBoundTalk(Player* bot, State& state, BotGuideStep const& ste
         }
         if (++state.BoundTalkTries <= BOUND_TALK_MAX_UNCREDITED)
             return false;
+        if (RewindUncreditedStep(bot, state, questId, STOP_BOUND_TALK_CREDITS_NOTHING))
+            return true;
         std::string const detail = DescribeTalkRowRefusal(bot, step);
         GuideEv("quest", "given_up", bot, state).UInt("quest", questId).Str("reason", STOP_BOUND_TALK_CREDITS_NOTHING)
             .Str("then", "fail_step").UInt("entry", step.NpcId).UInt("tries", state.BoundTalkTries - 1).Str("detail", detail).Emit();

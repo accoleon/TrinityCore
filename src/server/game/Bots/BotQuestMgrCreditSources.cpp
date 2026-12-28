@@ -1139,6 +1139,12 @@ namespace BotQuestDetail
             if (!go->InSamePhase(bot) || !GameObjectIsScripted(go))
                 continue;
 
+            // The core ignores the use of a goober whose quest the player is not on.
+            GameObjectTemplate const* const info = go->GetGOInfo();
+            if (info->type == GAMEOBJECT_TYPE_GOOBER && info->goober.questID > 0
+                && bot->GetQuestStatus(uint32(info->goober.questID)) != QUEST_STATUS_INCOMPLETE)
+                continue;
+
             float const distance = go->GetDistance(x, y, z);
             if (distance <= range && IsOppositeFactionPortal(bot, go))
                 continue;
@@ -1917,13 +1923,16 @@ namespace BotQuestDetail
             spells.push_back(info.goober.spell);
         else if (info.type == GAMEOBJECT_TYPE_CHEST && info.chest.spell)
             spells.push_back(info.chest.spell);
-        else if (info.type == GAMEOBJECT_TYPE_CHEST && info.AIName == "SmartGameObjectAI")
+        if ((info.type == GAMEOBJECT_TYPE_GOOBER || (info.type == GAMEOBJECT_TYPE_CHEST && !info.chest.spell))
+            && info.AIName == "SmartGameObjectAI")
         {
             SmartAIEventList const events = sSmartScriptMgr->GetScript(int32(info.entry), SMART_SCRIPT_TYPE_GAMEOBJECT);
             auto const collect = [&spells](SmartScriptHolder const& holder)
             {
+                // SELF_CAST has its target cast the spell on itself.
                 if (holder.action.type == SMART_ACTION_INVOKER_CAST
-                    || (holder.action.type == SMART_ACTION_CAST && holder.target.type == SMART_TARGET_ACTION_INVOKER))
+                    || ((holder.action.type == SMART_ACTION_CAST || holder.action.type == SMART_ACTION_SELF_CAST)
+                        && holder.target.type == SMART_TARGET_ACTION_INVOKER))
                     spells.push_back(holder.action.cast.spell);
             };
             for (SmartScriptHolder const& holder : events)

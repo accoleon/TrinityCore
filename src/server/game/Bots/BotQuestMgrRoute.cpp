@@ -534,6 +534,27 @@ void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
                     .Emit();
             }
 
+    // The rewind budgets last until a stop is released (2). The relog retry and a released stop start at the leg the
+    // failed step waits behind; FailStepIndex keeps naming the failed step, so its second failure is still told apart.
+    if (resumed)
+        if (BotRouteCursor const* cursor = sBotMgr->GetBotRouteCursor(bot->GetGUID()); cursor && cursor->GuideKey == route->Key)
+        {
+            if (cursor->StepAttempts < 2)
+                RestoreRewinds(state, cursor->Rewinds);
+            else
+                state.CursorDirty = true;
+            if (cursor->StepAttempts && step < route->Steps.size())
+            {
+                uint32 const failed = cursor->FailStep < route->Steps.size() && route->Steps[cursor->FailStep].Order == route->Steps[step].Order
+                    ? cursor->FailStep : step;
+                state.Step = failed;
+                uint32 const quest = ResolveStepQuest(state, route->Steps[failed]);
+                if (uint32 const leg = OpenLegBefore(bot, state, quest, failed); leg != UINT32_MAX && leg < step)
+                    step = leg;
+                state.Step = step;
+            }
+        }
+
     // A *selected* route replaces whatever the row still said - including a guide
     // this bot cannot walk, which is exactly why the cursor was refused above.
     // Without this the old key survives until the bot advances
@@ -626,7 +647,7 @@ void BotQuestMgr::SaveRouteCursor(Player* bot, State& state)
     // relog retry's count must survive the relog it is.
     sBotMgr->SaveBotRoute(bot->GetGUID(), state.Route->Key, state.Step,
         state.StepAttempts, state.FailStepIndex, state.StepPlayedS, CursorStepOrder(*state.Route, state.Step),
-        state.RouteChained, PersistedGiveUps(state));
+        state.RouteChained, PersistedGiveUps(state), PersistedRewinds(bot, state));
     state.CursorDirty = false;
     state.LastCursorSaveMs = getMSTime();
 }
@@ -715,6 +736,7 @@ bool BotQuestMgr::StageAtStep(Player* bot, std::string const& key, uint32 stepOr
         ReadRouteHistory(bot, state, true);
     state.Started = true;
     state.Halted = false;
+    state.RewindBudgets.clear();
     EnterRoute(bot, state, route, /*catchUp*/ false);
     state.Step = at;
     state.EvWhy = "stage";
