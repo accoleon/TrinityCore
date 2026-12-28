@@ -923,6 +923,22 @@ namespace
 {
     thread_local uint32 t_forwardedDamageDepth = 0;
     thread_local Unit* t_reflector = nullptr;
+    thread_local ObjectGuid t_departedSummon;
+}
+
+BotEncounterReport::DepartedSummonScope::DepartedSummonScope(ObjectGuid summon) : _outer(t_departedSummon)
+{
+    t_departedSummon = summon;
+}
+
+BotEncounterReport::DepartedSummonScope::~DepartedSummonScope()
+{
+    t_departedSummon = _outer;
+}
+
+ObjectGuid const& BotEncounterReport::DepartedSummon()
+{
+    return t_departedSummon;
 }
 
 BotEncounterReport::ReflectedDamageScope::ReflectedDamageScope(Unit* reflector) : _outer(t_reflector)
@@ -996,7 +1012,8 @@ void BotEncounterReport::OnDamage(BotEncounterBook* book, Unit* attacker, Unit* 
         {
             t.DamagePlayers += removed;
             book->DamageByTarget[{ owner->GetGUID().GetCounter(), victim->GetEntry() }] += removed;
-            SpellRow& r = book->Row(owner->GetGUID().GetCounter(), SourceEntryOf(attacker), spellId, Kind::Damage);
+            SpellRow& r = book->Row(owner->GetGUID().GetCounter(), attacker == owner && !DepartedSummon().IsEmpty() ? DepartedSummon().GetEntry() : SourceEntryOf(attacker),
+                spellId, Kind::Damage);
             book->Ensure(owner, NowMs());
             r.Amount += removed;
             r.Overkill += overkill;

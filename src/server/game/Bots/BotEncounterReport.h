@@ -107,6 +107,20 @@ public:
     private:
         Unit* _outer;
     };
+    /// Damage a player deals for a summon of its own that has left the world (its damage over time goes on) is dealt inside this
+    /// scope: the report and `Combat.damage.done` name \a summon as the source.
+    class TC_GAME_API DepartedSummonScope
+    {
+    public:
+        explicit DepartedSummonScope(ObjectGuid summon);
+        ~DepartedSummonScope();
+        DepartedSummonScope(DepartedSummonScope const&) = delete;
+        DepartedSummonScope& operator=(DepartedSummonScope const&) = delete;
+    private:
+        ObjectGuid _outer;
+    };
+    /// The departed summon this thread's damage is dealt for, empty for none.
+    static ObjectGuid const& DepartedSummon();
     /// The unit whose reflection makes \a attacker hit itself (\a victim is \a attacker), null for any other hit.
     static Unit* ReflectorOf(Unit const* attacker, Unit const* victim);
 

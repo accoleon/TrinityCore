@@ -24,6 +24,7 @@
 #include "Log.h"
 #include "Map.h"
 #include "ObjectGuid.h"
+#include "ObjectMgr.h"
 #include "PathGenerator.h"
 #include "Player.h"
 #include "StringFormat.h"
@@ -734,6 +735,18 @@ int64 BotEventLog::UnitIdLocked(Unit const* unit)
     return itr->second;
 }
 
+int64 BotEventLog::UnitIdLocked(ObjectGuid const& guid)
+{
+    auto const [itr, added] = _unitIds.try_emplace(UnitKey{ guid, guid.GetEntry() }, 0);
+    if (added)
+    {
+        CreatureTemplate const* const info = sObjectMgr->GetCreatureTemplate(guid.GetEntry());
+        itr->second = ++_lastUnit;
+        _queue.Units.push_back({ itr->second, guid, guid.GetEntry(), info ? info->Name : std::string() });
+    }
+    return itr->second;
+}
+
 uint64 BotEventLog::UnitId(Unit const* unit)
 {
     if (!unit || !Enabled())
@@ -758,7 +771,7 @@ void BotEventLog::PushRow(BotRowTable table, int64* cells, std::size_t count, Ro
     }
     RowBuffer& rows = _queue.Rows[index];
     for (std::size_t i = 0; i < unitCount; ++i)
-        cells[units[i].Cell] = UnitIdLocked(units[i].Who);
+        cells[units[i].Cell] = units[i].Who ? UnitIdLocked(units[i].Who) : UnitIdLocked(units[i].Departed);
     for (std::size_t i = 0; i < textCount; ++i)
     {
         cells[texts[i].Cell] = int64(rows.Texts.size());
@@ -1132,7 +1145,17 @@ BotRow& BotRow::Who(Unit const* unit)
     if (_on && unit)
     {
         ASSERT(_units < _unit.size());
-        _unit[_units++] = { _count, unit };
+        _unit[_units++] = { _count, unit, ObjectGuid::Empty };
+    }
+    return Null();
+}
+
+BotRow& BotRow::Departed(ObjectGuid const& creature)
+{
+    if (_on)
+    {
+        ASSERT(_units < _unit.size());
+        _unit[_units++] = { _count, nullptr, creature };
     }
     return Null();
 }

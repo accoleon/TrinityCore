@@ -152,8 +152,14 @@ float HealthPct(Unit const* unit)
             case DIRECT_DAMAGE: kind = spellInfo ? KIND_SPELL : KIND_MELEE; break;
             default: break;
         }
-        BotRow(BotRowTable::DamageDone).Bot(bot).Int(spellInfo ? spellInfo->Id : 0).Who(victim).Int(amount).Int(absorbed).Int(kind)
-            .Int((killed ? 1 : 0) | (crit ? 2 : 0) | (reflected ? 4 : 0)).Who(attacker != bot ? attacker : nullptr).Emit();
+        BotRow row(BotRowTable::DamageDone);
+        row.Bot(bot).Int(spellInfo ? spellInfo->Id : 0).Who(victim).Int(amount).Int(absorbed).Int(kind)
+            .Int((killed ? 1 : 0) | (crit ? 2 : 0) | (reflected ? 4 : 0));
+        if (ObjectGuid const& summon = BotEncounterReport::DepartedSummon(); attacker == bot && !summon.IsEmpty())
+            row.Departed(summon);
+        else
+            row.Who(attacker != bot ? attacker : nullptr);
+        row.Emit();
     }
 
     char const* DamageKind(bool periodic) { return periodic ? "periodic" : "spell"; }

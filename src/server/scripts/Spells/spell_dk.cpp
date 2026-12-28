@@ -30,6 +30,7 @@
 #include "GatheredHitRules.h"
 #include "GridNotifiersImpl.h"
 #include "BloodDeathKnightRules.h"
+#include "BotEncounterReport.h"
 #include "GameTime.h"
 #include "Item.h"
 #include "Log.h"
@@ -761,41 +762,21 @@ static std::vector<Unit*> DancingRuneWeapons(Unit const* owner, uint32 summonSpe
 }
 
 // The buffs one Dancing Rune Weapon gives its death knight: the parry buff 81256 and, with Dance of Midnight rank 2 (1264405, whose trait
-// rank sets the values), one stack of 1264407 per rune weapon alive, refreshed to the weapon's duration.
-static uint32 CountDancingRuneWeapons(Unit const* owner)
+// rank sets the values), one stack of 1264407 per rune weapon.
+// \a weapons new rune weapons stay for \a duration: Everlasting Bond, whose family mask holds both buffs, lengthens those of the cast Dancing
+// Rune Weapon only, so the buffs take the weapons' own duration. A stack of 1264407 ends with its weapon (separate stack durations).
+static void DancingRuneWeaponBuffs(Unit* target, int32 duration, uint32 weapons)
 {
-    uint32 count = 0;
-    for (Unit const* controlled : owner->m_Controlled)
-        if (controlled->GetEntry() == NPC_DK_DANCING_RUNE_WEAPON && controlled->IsAlive())
-            ++count;
-    return count;
-}
-
-// A rune weapon that leaves takes its stack of 1264407 along; the last one's ends with the buff's duration.
-static void DancingRuneWeaponLeaves(Unit* owner)
-{
-    uint32 const left = CountDancingRuneWeapons(owner);
-    if (Aura* dance = owner->GetAura(1264407); dance && left && left < dance->GetStackAmount())
-        dance->SetStackAmount(uint8(left));
-}
-
-static void DancingRuneWeaponBuffs(Unit* target, int32 duration)
-{
-    target->CastSpell(target, 81256, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+    if (Aura const* parry = target->GetAura(81256); !parry || parry->GetDuration() < duration)
+        target->CastSpell(target, 81256, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellMod(SPELLVALUE_DURATION, duration));
     if (!target->HasAura(1264405))
         return;
 
-    target->CastSpell(target, 1264407, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
-    if (Aura* dance = target->GetAura(1264407))
-    {
-        uint32 const maxStacks = dance->GetSpellInfo()->StackAmount ? dance->GetSpellInfo()->StackAmount : 1;
-        dance->SetStackAmount(uint8(std::clamp<uint32>(CountDancingRuneWeapons(target), 1, maxStacks)));
-        int32 const remaining = std::max(dance->GetDuration(), duration);
-        dance->SetMaxDuration(remaining);
-        dance->SetDuration(remaining);
+    for (uint32 i = 0; i < weapons; ++i)
+        target->CastSpell(target, 1264407, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellMod(SPELLVALUE_DURATION, duration));
+    if (Aura const* dance = target->GetAura(1264407))
         TC_LOG_DEBUG("spells.dk", "Dance of Midnight: {} 1264407 x{}, effect 0 amount {}", target->GetName(), dance->GetStackAmount(),
             dance->GetEffect(EFFECT_0) ? dance->GetEffect(EFFECT_0)->GetAmount() : 0);
-    }
 }
 
 // What Rune of Sanguination 326801 makes of the main hand's Death Strike on \a victim.
@@ -861,7 +842,7 @@ class spell_dk_dancing_rune_weapon : public AuraScript
             return;
         Unit* target = GetTarget();
         int32 const duration = GetDuration();
-        DancingRuneWeaponBuffs(target, duration);
+        DancingRuneWeaponBuffs(target, duration, std::max<uint32>(DancingRuneWeapons(target, GetId()).size(), 1));
         SummonBloodBeast(target);
 
         // Insatiable Blade 377637: the cast generates effect 1 charges of Bone Shield
@@ -1031,12 +1012,8 @@ class spell_dk_dance_of_midnight_summon : public AuraScript
     {
         PreventDefaultAction();
         Unit* target = GetTarget();
-        // one weapon of the talent at a time: the new one takes the place of the last
-        for (Unit* weapon : DancingRuneWeapons(target, SPELL_DANCE_OF_MIDNIGHT_SUMMON))
-            if (TempSummon* summon = weapon->ToTempSummon())
-                summon->UnSummon();
         target->CastSpell(target, SPELL_DANCE_OF_MIDNIGHT_SUMMON, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
-        DancingRuneWeaponBuffs(target, sSpellMgr->AssertSpellInfo(SPELL_DANCE_OF_MIDNIGHT_SUMMON, DIFFICULTY_NONE)->GetDuration());
+        DancingRuneWeaponBuffs(target, sSpellMgr->AssertSpellInfo(SPELL_DANCE_OF_MIDNIGHT_SUMMON, DIFFICULTY_NONE)->GetDuration(), 1);
         TC_LOG_DEBUG("spells.dk", "Dance of Midnight: {} summoned a rune weapon ({})", target->GetName(), eventInfo.GetSpellInfo()->Id);
     }
 
@@ -3676,8 +3653,9 @@ class spell_dk_rune_mastery : public AuraScript
     PseudoRandomDistributionState _chance;
 };
 
-// 55078 - Blood Plague: Inevitable 1280658 raises its damage by the target's missing health; a rune weapon's plague takes its owner's stats and
-// goes on ticking after the weapon has left, dealt by its owner.
+// 55078 - Blood Plague: Inevitable 1280658 raises its damage by the target's missing health; a rune weapon's plague takes its owner's stats.
+// After the weapon has left it goes on ticking under the weapon's name, each tick the size and the critical outcome it had when the weapon left;
+// the threat and the kill are the owner's.
 class spell_dk_blood_plague : public AuraScript
 {
     static constexpr uint32 SPELL_INEVITABLE = 1280658;
@@ -3693,17 +3671,31 @@ class spell_dk_blood_plague : public AuraScript
             * (1.0 + (owner->GetRatingBonusValue(CR_VERSATILITY_DAMAGE_DONE) + owner->GetTotalAuraModifier(SPELL_AURA_MOD_VERSATILITY)) / 100.0));
     }
 
-    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    void HandleApply(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/)
     {
         if (Unit const* caster = GetCaster(); caster && caster->GetEntry() == NPC_DK_DANCING_RUNE_WEAPON)
+        {
             _weaponOwner = caster->GetOwnerGUID();
+            KeepWeaponTick(caster, aurEff);
+        }
+    }
+
+    void KeepWeaponTick(Unit const* weapon, AuraEffect const* aurEff)
+    {
+        if (Player const* owner = weapon->GetOwner() ? weapon->GetOwner()->ToPlayer() : nullptr)
+            _weaponTick = int32(WeaponPlagueTick(owner, aurEff) * owner->GetTotalAuraMultiplier(SPELL_AURA_MOD_DAMAGE_PCT_DONE_SUMMON));
     }
 
     // a tick with no caster in the world has nobody to take its damage from
     void HandleTick(AuraEffect const* aurEff)
     {
-        if (_weaponOwner.IsEmpty() || GetCaster())
+        if (_weaponOwner.IsEmpty())
             return;
+        if (Unit const* weapon = GetCaster())
+        {
+            KeepWeaponTick(weapon, aurEff);
+            return;
+        }
         PreventDefaultAction();
         Unit* target = GetTarget();
         Player* owner = ObjectAccessor::GetPlayer(*target, _weaponOwner);
@@ -3711,19 +3703,17 @@ class spell_dk_blood_plague : public AuraScript
             return;
 
         SpellSchoolMask const schoolMask = GetSpellInfo()->GetSchoolMask();
-        int32 const base = int32(WeaponPlagueTick(owner, aurEff) * owner->GetTotalAuraMultiplier(SPELL_AURA_MOD_DAMAGE_PCT_DONE_SUMMON));
-        SpellNonMeleeDamage log(owner, target, GetSpellInfo(), GetAura()->GetSpellVisual(), schoolMask, GetAura()->GetCastId());
-        log.damage = std::max(target->SpellDamageBonusTaken(owner, GetSpellInfo(), base, DOT), 0);
-        if (roll_chance(target->SpellCritChanceTaken(owner, nullptr, aurEff, schoolMask, owner->SpellCritChanceDone(nullptr, aurEff, schoolMask))))
-        {
-            log.damage = Unit::SpellCriticalDamageBonus(owner, GetSpellInfo(), log.damage, target);
-            log.HitInfo |= SPELL_HIT_TYPE_CRIT;
-        }
-        log.originalDamage = log.damage;
-        log.periodicLog = true;
-        CleanDamage const cleanDamage(0, 0, BASE_ATTACK, (log.HitInfo & SPELL_HIT_TYPE_CRIT) ? MELEE_HIT_CRIT : MELEE_HIT_NORMAL);
-        Unit::DealDamage(owner, target, log.damage, &cleanDamage, DOT, schoolMask, GetSpellInfo(), true);
-        owner->SendSpellNonMeleeDamageLog(&log);
+        if (!_departedCrit)
+            _departedCrit = roll_chance(target->SpellCritChanceTaken(owner, nullptr, aurEff, schoolMask, owner->SpellCritChanceDone(nullptr, aurEff, schoolMask)));
+        uint32 damage = std::max(target->SpellDamageBonusTaken(owner, GetSpellInfo(), _weaponTick, DOT), 0);
+        if (*_departedCrit)
+            damage = Unit::SpellCriticalDamageBonus(owner, GetSpellInfo(), damage, target);
+
+        SpellPeriodicAuraLogInfo log(aurEff, damage, damage, damage > target->GetHealth() ? uint32(damage - target->GetHealth()) : 0, 0, 0, 0.0f, *_departedCrit);
+        target->SendPeriodicAuraLog(&log);
+        CleanDamage const cleanDamage(0, 0, BASE_ATTACK, *_departedCrit ? MELEE_HIT_CRIT : MELEE_HIT_NORMAL);
+        BotEncounterReport::DepartedSummonScope const source(GetCasterGUID());
+        Unit::DealDamage(owner, target, damage, &cleanDamage, DOT, schoolMask, GetSpellInfo(), true);
     }
 
     void CalcTick(AuraEffect const* aurEff, Unit* victim, int32& damage, int32& flatMod, float& pctMod) const
@@ -3757,6 +3747,8 @@ class spell_dk_blood_plague : public AuraScript
     }
 
     ObjectGuid _weaponOwner;
+    int32 _weaponTick = 0;
+    Optional<bool> _departedCrit;
 };
 
 // 49576 - Death Grip, 108199 - Gorefiend's Grasp: Bone Collector 458572 grants a charge of Bone Shield for each enemy it would pull.
@@ -6391,12 +6383,6 @@ struct npc_dk_dancing_rune_weapon : public ScriptedAI
     npc_dk_dancing_rune_weapon(Creature* creature) : ScriptedAI(creature) { }
 
     void MoveInLineOfSight(Unit* /*who*/) override { }
-
-    void OnDespawn() override
-    {
-        if (Unit* owner = spell_dk_lord_of_the_dead_impl::SummonOwner(me); owner && owner->IsInWorld())
-            DancingRuneWeaponLeaves(owner);
-    }
 
     void UpdateAI(uint32 /*diff*/) override
     {

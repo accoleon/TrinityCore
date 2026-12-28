@@ -200,7 +200,7 @@ public:
     static constexpr std::size_t MAX_ROW_CELLS = 48;
     /// Appends one row: \a cells holds the time and the table's columns (\a units and \a texts name the cells that hold a
     /// unit's id or a text, filled here).
-    struct RowUnit { uint8 Cell; Unit const* Who; };
+    struct RowUnit { uint8 Cell; Unit const* Who; ObjectGuid Departed; };
     struct RowText { uint8 Cell; std::string Text; };
     void PushRow(BotRowTable table, int64* cells, std::size_t count, RowUnit const* units, std::size_t unitCount,
         RowText* texts, std::size_t textCount);
@@ -249,6 +249,8 @@ private:
     };
 
     int64 UnitIdLocked(Unit const* unit);
+    /// The id of the creature \a guid that has left the world, named after its template.
+    int64 UnitIdLocked(ObjectGuid const& guid);
     void WriteBatch(Batch& batch);
     void WriteRows(BotRowTable table, RowBuffer const& rows);
     void Close();
@@ -415,6 +417,8 @@ public:
     BotRow& Opt(int64 value) { return value ? Int(value) : Null(); }
     /// The unit's `unit` row (nullptr: NULL).
     BotRow& Who(Unit const* unit);
+    /// A creature that has left the world.
+    BotRow& Departed(ObjectGuid const& creature);
     /// NULL when \a text is empty.
     BotRow& Text(std::string text);
 

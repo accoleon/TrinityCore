@@ -19,6 +19,7 @@
 #ifndef TRINITYCORE_BLOOD_DEATH_KNIGHT_RULES_H
 #define TRINITYCORE_BLOOD_DEATH_KNIGHT_RULES_H
 
+#include "GuardianStatRules.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -76,19 +77,20 @@ namespace BloodDeathKnightRules
         return powerPerStep > 0 ? costTimesTen * msPerStep / (powerPerStep * 10) : 0;
     }
 
-    /// Rune of Sanguination on Death Strike: 1.05 percent more damage per percent of health the target misses, up to 80 percent, and Unholy
-    /// Bond's percent on top. The client data has no number; slope, limit and bonus are fitted to logged strikes (SimulationCraft has the same
-    /// form with a steeper slope).
+    /// Rune of Sanguination on Death Strike: more damage per percent of health the target misses, up to 80 percent missing. Unholy Bond's
+    /// percent raises a quarter of the slope, and the whole strike on top. The client data has no number; the form is SimulationCraft's, and
+    /// its slope is the one that brings logged strikes of one cast on targets of different health to the same damage.
     inline double SanguinationFactor(double targetHealthPct, double unholyBondPct)
     {
-        return (1.0 + 1.05 * std::clamp(100.0 - targetHealthPct, 0.0, 80.0) / 100.0) * (1.0 + unholyBondPct / 100.0);
+        double const bond = 1.0 + unholyBondPct / 100.0;
+        return (1.0 + (1.0 + 0.25 * bond) * std::clamp(100.0 - targetHealthPct, 0.0, 80.0) / 100.0) * bond;
     }
 
-    /// What a Dancing Rune Weapon deals of the death knight's hit, from the logged hits of both on one target. The weapon carries no runeforge:
+    /// What a Dancing Rune Weapon deals of the death knight's hit: it has a third of the owner's attack power. The weapon carries no runeforge:
     /// \a runeforgeFactor is what the owner's hit has from it. Each Transfusion stack on the weapon adds its percent.
     inline double RuneWeaponShare(double runeforgeFactor, int transfusionStacks, double transfusionPct)
     {
-        return 0.32 / runeforgeFactor * (1.0 + transfusionStacks * transfusionPct / 100.0);
+        return GuardianStatRules::RUNE_WEAPON_ATTACK_POWER / runeforgeFactor * (1.0 + transfusionStacks * transfusionPct / 100.0);
     }
 
     /// Undoes the chain's repeated \a amplitude on the additional enemy number \a index (from 0): the first already has it once.

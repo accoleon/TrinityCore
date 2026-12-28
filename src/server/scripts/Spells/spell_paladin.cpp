@@ -7271,6 +7271,13 @@ namespace HolyLightsmith
         return true;
     }
 
+    /// Masterwork 1271387: a Holy Armament readies effect 0 Lesser Armaments of its kind (\a readied).
+    void ReadyMasterwork(Unit* paladin, uint32 readied)
+    {
+        if (AuraEffect const* masterwork = paladin->GetAuraEffect(SPELL_MASTERWORK, EFFECT_0))
+            paladin->CastSpell(paladin, readied, Triggered().AddSpellMod(SPELLVALUE_AURA_STACK, masterwork->GetAmountAsInt()));
+    }
+
     /// The shockwave around \a center: Holy heals injured allies, the other specializations strike the enemies there.
     void HammerAndAnvil(Unit* paladin, Unit* center)
     {
@@ -7281,7 +7288,7 @@ namespace HolyLightsmith
 }
 
 // 31884 - Avenging Wrath: Blessing of the Forge 433011 summons a Sacred Weapon, whose echoes 434255 (no duration of its own) end with it, and arms the paladin and an
-// ally with one; Hand of Divinity 1242008 readies effect 0 instant Holy Lights.
+// ally with one, a Holy Armament that readies Masterwork like a cast one; Hand of Divinity 1242008 readies effect 0 instant Holy Lights.
 class spell_pal_holy_avenging_wrath : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -7301,6 +7308,7 @@ class spell_pal_holy_avenging_wrath : public AuraScript
             if (paladin->HasAura(Paladin1169::SPELL_SOLIDARITY))
                 if (Unit* ally = Paladin1169::ArmamentAlly(paladin, Paladin1169::SPELL_SACRED_WEAPON_BUFF, false))
                     paladin->CastSpell(ally, Paladin1169::SPELL_SACRED_WEAPON_BUFF, Triggered());
+            ReadyMasterwork(paladin, SPELL_MASTERWORK_WEAPON);
         }
         if (AuraEffect const* hand = paladin->GetAuraEffect(SPELL_HAND_OF_DIVINITY, EFFECT_0))
             paladin->CastSpell(paladin, SPELL_HAND_OF_DIVINITY_BUFF, Triggered().AddSpellMod(SPELLVALUE_AURA_STACK, hand->GetAmountAsInt()));
@@ -7693,10 +7701,7 @@ class spell_pal_masterwork : public SpellScript
     void HandleAfterCast()
     {
         using namespace HolyLightsmith;
-        Unit* paladin = GetCaster();
-        if (AuraEffect const* masterwork = paladin->GetAuraEffect(SPELL_MASTERWORK, EFFECT_0))
-            paladin->CastSpell(paladin, GetSpellInfo()->Id == Paladin1169::SPELL_HOLY_BULWARK ? SPELL_MASTERWORK_BULWARK : SPELL_MASTERWORK_WEAPON,
-                Triggered().AddSpellMod(SPELLVALUE_AURA_STACK, masterwork->GetAmountAsInt()));
+        ReadyMasterwork(GetCaster(), GetSpellInfo()->Id == Paladin1169::SPELL_HOLY_BULWARK ? SPELL_MASTERWORK_BULWARK : SPELL_MASTERWORK_WEAPON);
     }
 
     void Register() override

@@ -2065,6 +2065,7 @@ bool SpellInfo::IsUpdatingTemporaryAuraValuesBySpellMod() const
     switch (Id)
     {
         case 384669:    // Overflowing Maelstrom
+        case 434153:    // Gift of the San'layn (Essence of the Blood Queen returns to its own amount when the Gift ends)
             return true;
         default:
             break;
