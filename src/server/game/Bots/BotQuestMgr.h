@@ -1094,6 +1094,7 @@ private:
         Position NextGooberSpawn;
         uint32 NextGooberSpawnStep = UINT32_MAX;
         uint32 LastPaidGossipMs = 0;
+        bool PairHello = false;                 // the last gossip hello was the first of a pair: its channel is walked through
         ObjectGuid ApproachCreditGuid;         ///< the creature that credits on approach the bot stands at
         uint32 ApproachCreditSinceMs = 0;      ///< since when
         int32 ApproachCreditTotal = 0;         ///< the quest's objective total then

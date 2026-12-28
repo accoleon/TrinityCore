@@ -1745,6 +1745,13 @@ void BotQuestMgr::PostponePreyCredit(Player* bot)
     sBotPreyMgr->StopBot(bot->GetGUID());
 }
 
+// Whether the channel in flight is the one the first gossip hello of a pair started, and lets the bot walk.
+static bool WalksThroughPairChannel(Player const* bot, bool pairHello)
+{
+    Spell const* channel = pairHello ? bot->GetCurrentSpell(CURRENT_CHANNELED_SPELL) : nullptr;
+    return channel && channel->GetSpellInfo()->IsMoveAllowedChannel() && !bot->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+}
+
 // A possessed unit, a held pull, a bobber, a cast in flight, the vendor's summon.
 bool BotQuestMgr::TickChannelHolds(QuestTick& tick)
 {
@@ -1768,6 +1775,10 @@ bool BotQuestMgr::TickChannelHolds(QuestTick& tick)
     // channel out and let the fish escape.
     if (UseSplashedBobber(bot, state, step))
         return true;
+
+    // The channel the first hello of a pair started runs while the bot walks to the second creature.
+    if (WalksThroughPairChannel(bot, state.PairHello))
+        return false;
 
     // Otherwise a cast or channel in flight must not be disturbed by this
     // controller: a spell with the Movement interrupt flag - the hearthstone the
@@ -2097,7 +2108,7 @@ bool BotQuestMgr::TickStepTravel(QuestTick& tick)
     }
     StartStepTravel(bot, state, step);
 
-    if (BotTravelMgr::WaitsOutCast(bot))
+    if (BotTravelMgr::WaitsOutCast(bot) && !WalksThroughPairChannel(bot, state.PairHello))
         return true;
 
     // Between guide steps (and right after a turn-in, whose next tick lands

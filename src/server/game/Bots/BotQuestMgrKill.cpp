@@ -847,7 +847,8 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
                             && (CreditGossipObjective(bot, state, step)
                                 || (!state.ObjectiveCreditStalled
                                     && CreditGossipHelloRowObjective(bot, state, step, /*forgetRow*/ true))
-                                || ((SpawnedGameObjectSpellCredits(entry) || !ScriptCountedOptionalCredits(bot, step).empty())
+                                || ((SpawnedGameObjectSpellCredits(entry) || GameObjectScriptCredits(entry)
+                                        || !ScriptCountedOptionalCredits(bot, step).empty())
                                     && CreditGameObjectDeliveredObjective(bot, state, step))))
                             return;
 

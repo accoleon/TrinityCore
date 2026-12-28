@@ -606,7 +606,8 @@ UPDATE `creature_template` SET `KillCredit1`=246477, `faction`=35, `npcflag`=2 W
 UPDATE `creature_template` SET `KillCredit2`=248323, `faction`=35 WHERE `entry`=242608;
 UPDATE `creature_template` SET `KillCredit2`=248322, `faction`=35 WHERE `entry`=242610;
 UPDATE `creature_template` SET `KillCredit1`=0 WHERE `entry` IN (242773, 242785, 242787);
-UPDATE `creature_template` SET `KillCredit1`=239477, `faction`=35 WHERE `entry`=243071;
+-- A Shadow Focus is clicked, never killed: its click script gives credit 239477.
+UPDATE `creature_template` SET `KillCredit1`=0, `faction`=35 WHERE `entry`=243071;
 UPDATE `creature_template` SET `KillCredit1`=239788, `faction`=35 WHERE `entry`=243683;
 UPDATE `creature_template` SET `KillCredit1`=239787, `faction`=35 WHERE `entry`=243733;
 UPDATE `creature_template` SET `KillCredit2`=248794, `faction`=35 WHERE `entry` IN (243796, 243797, 244945, 244946);

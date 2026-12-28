@@ -844,6 +844,33 @@ namespace
         }
         return false;
     }
+
+    /// Whether a gossip hello of \a creature that is open for \a bot casts a spell on it: the first click of a pair, whose
+    /// aura the crediting hello of another creature asks for.
+    bool GossipHelloCastsOnBot(Creature const* creature, Player const* bot)
+    {
+        if (creature->GetCreatureTemplate()->AIName != "SmartAI")
+            return false;
+        SmartAIEventList const events = sSmartScriptMgr->GetScript(int32(creature->GetEntry()), SMART_SCRIPT_TYPE_CREATURE);
+        return std::ranges::any_of(events, [&](SmartScriptHolder const& hello)
+        {
+            if (hello.event.type != SMART_EVENT_GOSSIP_HELLO || hello.event.gossipHello.filter == 2
+                || !sConditionMgr->IsObjectMeetingSmartEventConditions(hello.entryOrGuid, hello.event_id, hello.source_type, bot, creature))
+                return false;
+            SmartScriptHolder const* holder = &hello;
+            for (uint32 hop = 0; hop < 8; ++hop)
+            {
+                if (holder->action.type == SMART_ACTION_INVOKER_CAST)
+                    return true;
+                auto const next = std::ranges::find_if(events,
+                    [link = holder->link](SmartScriptHolder const& h) { return link && h.event_id == link; });
+                if (next == events.end())
+                    return false;
+                holder = &*next;
+            }
+            return false;
+        });
+    }
 }
 
 namespace BotQuestDetail
@@ -1005,7 +1032,7 @@ bool BotQuestMgr::CreditGossipHelloProxyObjective(Player* bot, State& state, Bot
     Creature* npc = nullptr;
     bool npcOpen = false;
     float npcDist = 0.0f;
-    auto const pick = [&](float radius)
+    auto const pick = [&](float radius, bool firstOfPair = false)
     {
         for (uint32 entry : entries)
         {
@@ -1021,7 +1048,7 @@ bool BotQuestMgr::CreditGossipHelloProxyObjective(Player* bot, State& state, Bot
                 if (hasPoint && dist > radius)
                     continue;
                 // A creature whose crediting hello row is condition-gated off for the bot gives no credit.
-                if (!gives(entry, bot, creature))
+                if (firstOfPair ? !GossipHelloCastsOnBot(creature, bot) : !gives(entry, bot, creature))
                     continue;
                 if (!npc || (open && !npcOpen) || (open == npcOpen && dist < npcDist))
                 {
@@ -1033,6 +1060,10 @@ bool BotQuestMgr::CreditGossipHelloProxyObjective(Player* bot, State& state, Bot
         }
     };
     pick(PROXY_POINT_RADIUS);
+    // Every crediting hello is gated off: the creature whose hello gives the bot what the others ask for comes first.
+    bool const firstOfPair = !npc && !itemObjective && !labelObjective;
+    if (firstOfPair)
+        pick(PROXY_POINT_RADIUS, /*firstOfPair*/ true);
     // An `objective` row naming no creature whose point has no crediting creature within reach takes the nearest
     // crediting creature in grid range: the point is where the guide stood, not where the creatures are.
     if (!npc && step.Action == BotGuideAction::Objective && !step.NpcId && hasPoint)
@@ -1079,10 +1110,15 @@ bool BotQuestMgr::CreditGossipHelloProxyObjective(Player* bot, State& state, Bot
     bot->GetSession()->HandleGossipHelloOpcode(hello);
     bot->PlayerTalkClass->SendCloseGossip();
     int32 const after = GetQuestObjectiveTotal(bot, step.QuestId);
+    // The spell of the first hello runs out: the crediting hello follows without the pause between hellos.
+    state.PairHello = firstOfPair;
+    if (firstOfPair)
+        state.LastPaidGossipMs = 0;
     InteractEv("talk", bot, state, npc->GetEntry(), npc->GetGUID(), step.QuestId, after != before ? "credited" : "interacted")
         .Str("kind", "gossip_hello_proxy").UInt("objective", objective->ID).UInt("credit", creditEntry).Bool("item", itemObjective)
         .Int("total_from", before).Int("total_to", after).Emit();
-    state.LastObjectiveCreditMs = getMSTime();
+    if (!firstOfPair)
+        state.LastObjectiveCreditMs = getMSTime();
     return true;
 }
 

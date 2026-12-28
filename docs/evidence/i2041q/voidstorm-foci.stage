@@ -1,0 +1,10 @@
+# Voidstorm campaign: two bots per chain start, each at the giver of its first quest, which is not yet accepted.
+defaults
+  level 88
+  gear provision dps
+  goal questing
+bot Vfeara,Vfearb human female paladin retribution
+  quests rewarded 91084 91854 91967 86543
+  at creature 235405
+  route "RestedXP Midnight\ce) Voidstorm Route (A)" step 76
+

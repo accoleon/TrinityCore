@@ -219,10 +219,91 @@ namespace
             if (!info || !go->isSpawned() || !go->InSamePhase(bot) || go->GetExactDist2d(x, y) > range
                 || IsOppositeFactionPortal(bot, go) || !credits(info) || !BotLootMgr::ChestOpenableBy(bot, go))
                 continue;
+            // An object its conditions hide from the bot (a locus it has activated) is no source any more.
+            if (!sConditionMgr->IsObjectMeetingVisibilityByObjectIdConditions(go, bot))
+                continue;
             if (std::ranges::find(used, go->GetGUID()) != used.end())
                 continue;
             if (!nearest || go->GetExactDist2d(x, y) < nearest->GetExactDist2d(x, y))
                 nearest = go;
+        }
+        return nearest;
+    }
+
+    /// The spawns of every object whose use spells credit \a creditEntry, built once per entry.
+    std::vector<GameObjectData const*> const& SpellCreditObjectSpawns(uint32 creditEntry)
+    {
+        static std::mutex lock;
+        static std::unordered_map<uint32, std::vector<GameObjectData const*>> cache;
+        std::scoped_lock const guard(lock);
+        auto const [it, fresh] = cache.try_emplace(creditEntry);
+        if (fresh)
+        {
+            std::unordered_map<uint32, bool> credits;
+            for (auto const& [spawnId, data] : sObjectMgr->GetAllGameObjectData())
+            {
+                auto const [known, unseen] = credits.try_emplace(data.id, false);
+                GameObjectTemplate const* info = unseen ? sObjectMgr->GetGameObjectTemplate(data.id) : nullptr;
+                if (info)
+                    known->second = std::ranges::any_of(GameObjectUseSpells(*info),
+                        [creditEntry](uint32 spellId) { return SpellCreditsEntry(spellId, creditEntry); });
+                if (known->second)
+                    it->second.push_back(&data);
+            }
+        }
+        return it->second;
+    }
+
+    /// The nearest spawn of an object that credits \a creditEntry, is not hidden from \a bot by its conditions and stands
+    /// at one of the row's other points (the loop of points a guide names for one objective).
+    GameObjectData const* SpellCreditSpawnAtRowPoints(Player* bot, uint32 stepId, uint32 creditEntry)
+    {
+        constexpr float AT_POINT_YD = 15.0f;
+        std::vector<BotGuideHuntPoint> const* points = sBotGuideMgr->GetHuntPoints(stepId);
+        if (!points)
+            return nullptr;
+        GameObjectData const* nearest = nullptr;
+        for (GameObjectData const* data : SpellCreditObjectSpawns(creditEntry))
+        {
+            if (data->mapId != bot->GetMapId()
+                || std::ranges::none_of(*points, [data](BotGuideHuntPoint const& point)
+                    { return point.MapId == data->mapId && data->spawnPoint.GetExactDist2d(point.X, point.Y) <= AT_POINT_YD; }))
+                continue;
+            GameObject const* loaded = bot->GetMap()->GetGameObjectBySpawnId(data->spawnId);
+            if (loaded && !sConditionMgr->IsObjectMeetingVisibilityByObjectIdConditions(loaded, bot))
+                continue;
+            if (!nearest || bot->GetExactDist2d(data->spawnPoint) < bot->GetExactDist2d(nearest->spawnPoint))
+                nearest = data;
+        }
+        return nearest;
+    }
+
+    /// The gameobject nearest (\a x, \a y) whose SmartAI credits one of \a creditEntries and that \a bot can see.
+    GameObject* FindScriptCreditGameObject(Player* bot, std::vector<uint32> const& creditEntries, float x, float y, float range)
+    {
+        GameObject* nearest = nullptr;
+        float nearestDistance = range;
+        for (uint32 creditEntry : creditEntries)
+        {
+            auto const sources = GetSaiCreditIndex().find(creditEntry);
+            if (sources == GetSaiCreditIndex().end())
+                continue;
+            for (auto const& [type, entry] : sources->second)
+            {
+                if (type != SMART_SCRIPT_TYPE_GAMEOBJECT || entry <= 0)
+                    continue;
+                std::list<GameObject*> objects;
+                bot->GetGameObjectListWithEntryInGrid(objects, uint32(entry), range + bot->GetExactDist2d(x, y));
+                for (GameObject* object : objects)
+                {
+                    float const distance = object->GetExactDist2d(x, y);
+                    if (distance > nearestDistance || !object->InSamePhase(bot)
+                        || !sConditionMgr->IsObjectMeetingVisibilityByObjectIdConditions(object, bot))
+                        continue;
+                    nearest = object;
+                    nearestDistance = distance;
+                }
+            }
         }
         return nearest;
     }
@@ -775,6 +856,13 @@ bool BotQuestMgr::ChestSourcesShortItemObjective(Player* bot, uint32 questId, ui
 
 namespace BotQuestDetail
 {
+    bool GameObjectScriptCredits(uint32 creditEntry)
+    {
+        auto const sources = GetSaiCreditIndex().find(creditEntry);
+        return sources != GetSaiCreditIndex().end() && std::ranges::any_of(sources->second,
+            [](SaiCreditSource const& source) { return source.first == SMART_SCRIPT_TYPE_GAMEOBJECT; });
+    }
+
     std::vector<uint32> ScriptCountedOptionalCredits(Player* bot, BotGuideStep const& step)
     {
         std::vector<uint32> optional;
@@ -973,6 +1061,20 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
                 go = FindSpellCreditGameObject(bot, spawnless, x, y, BOT_OBJECTIVE_OBJECT_RANGE, state.UsedGoobers);
             }
         }
+        // Nothing left at the row's point: the object at another point of the row.
+        if (!go && ownSpellCreditOnly)
+            if (GameObjectData const* spawn = SpellCreditSpawnAtRowPoints(bot, step.StepId, spawnless.front()))
+            {
+                x = spawn->spawnPoint.GetPositionX();
+                y = spawn->spawnPoint.GetPositionY();
+                z = spawn->spawnPoint.GetPositionZ();
+                go = FindSpellCreditGameObject(bot, spawnless, x, y, 1.0f, state.UsedGoobers);
+                if (!go && bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
+                {
+                    WalkToTarget(bot, state, x, y, z);
+                    return true;
+                }
+            }
         spellCredit = go != nullptr;
         if (ownSpellCreditOnly && !go)
             return false;
@@ -987,6 +1089,9 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
                 go = onPoint;
                 spellCredit = false;
             }
+        // A kill row's object is the one whose script credits the row's objective, wherever around the point it stands.
+        if (!go && (step.Action == BotGuideAction::Kill || step.Action == BotGuideAction::Mob))
+            go = FindScriptCreditGameObject(bot, spawnless, x, y, BOT_OBJECTIVE_OBJECT_RANGE);
         if (!go && bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
             return false;
 

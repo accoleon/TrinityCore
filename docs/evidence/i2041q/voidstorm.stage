@@ -1,0 +1,25 @@
+# Voidstorm campaign: two bots per chain start, each at the giver of its first quest, which is not yet accepted.
+defaults
+  level 88
+  gear provision dps
+  goal questing
+
+bot Vdeepa,Vdeepb human male warrior arms
+  quests rewarded 91084
+  at creature 248631
+  route "RestedXP Midnight\ce) Voidstorm Route (A)" step 4
+
+bot Vknowa,Vknowb nightelf female hunter beastmastery
+  quests rewarded 91084 91854
+  at creature 235787
+  route "RestedXP Midnight\ce) Voidstorm Route (A)" step 16
+
+bot Vfeara,Vfearb human female paladin retribution
+  quests rewarded 91084 91854 91967 86543
+  at creature 235405
+  route "RestedXP Midnight\ce) Voidstorm Route (A)" step 76
+
+bot Vprayera,Vprayerb nightelf male warrior fury
+  quests rewarded 91084 91854 91967 86543 86549 86558 86557 86559 86560 86561 86562
+  at creature 235535
+  route "RestedXP Midnight\ce) Voidstorm Route (A)" step 128
