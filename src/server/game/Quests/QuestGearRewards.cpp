@@ -16,6 +16,8 @@
  */
 
 #include "QuestGearRewards.h"
+#include "DatabaseEnv.h"
+#include "DB2Stores.h"
 #include "Item.h"
 #include "ItemBonusMgr.h"
 #include "Log.h"
@@ -26,6 +28,7 @@
 #include "QuestDef.h"
 #include "Timer.h"
 #include <algorithm>
+#include <limits>
 
 namespace
 {
@@ -81,8 +84,63 @@ QuestGearRewardMgr* QuestGearRewardMgr::instance()
     return &instance;
 }
 
+QuestGearRewardMgr::Piece QuestGearRewardMgr::MakePiece(ItemTemplate const* proto, uint32 quantity)
+{
+    Piece piece{ .Proto = proto, .Quantity = quantity };
+    piece.BonusListIDs = ItemBonusMgr::GetBonusListsForItem(proto->GetId(), ItemBonusMgr::ItemBonusGenerationParams(ItemContext::Quest_Reward));
+
+    // A scaling reward replaces the level its template asks for
+    BonusData const bonusData = GetBonusData(proto, piece.BonusListIDs);
+    if (bonusData.RequiredLevelCurve)
+        piece.RequiredLevel = int32(sDB2Manager.GetCurveValueAt(bonusData.RequiredLevelCurve, 0.0f));
+    else if (bonusData.RequiredLevelOverride)
+        piece.RequiredLevel = bonusData.RequiredLevelOverride;
+    else
+        piece.RequiredLevel = bonusData.RequiredLevel;
+    return piece;
+}
+
+void QuestGearRewardMgr::LoadListedItems()
+{
+    uint32 oldMSTime = getMSTime();
+    _listed.clear();
+
+    QueryResult result = WorldDatabase.Query("SELECT QuestID, ItemID, Quantity FROM quest_treasure_picker_item ORDER BY QuestID, ItemID");
+    if (!result)
+    {
+        TC_LOG_INFO("server.loading", ">> Loaded 0 treasure picker items of quests. DB table `quest_treasure_picker_item` is empty.");
+        return;
+    }
+
+    uint32 count = 0;
+    do
+    {
+        Field* fields = result->Fetch();
+        uint32 const questId = fields[0].GetUInt32();
+        uint32 const itemId = fields[1].GetUInt32();
+        uint32 const quantity = fields[2].GetUInt32();
+        ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId);
+        if (!sObjectMgr->GetQuestTemplate(questId) || !proto || !quantity)
+        {
+            TC_LOG_ERROR("sql.sql", "Table `quest_treasure_picker_item` has quest {} with item {} x{}: no such quest, no such item or no quantity, skipped.",
+                questId, itemId, quantity);
+            continue;
+        }
+
+        ListedItems& listed = _listed[questId];
+        bool const isEquipment = (proto->GetClass() == ITEM_CLASS_ARMOR || proto->GetClass() == ITEM_CLASS_WEAPON)
+            && proto->GetInventoryType() != INVTYPE_NON_EQUIP && proto->GetInventoryType() < MAX_INVTYPE;
+        (isEquipment ? listed.Equipment : listed.Others).push_back(MakePiece(proto, quantity));
+        ++count;
+    } while (result->NextRow());
+
+    TC_LOG_INFO("server.loading", ">> Loaded {} treasure picker items of {} quests in {} ms", count, _listed.size(), GetMSTimeDiffToNow(oldMSTime));
+}
+
 void QuestGearRewardMgr::Load()
 {
+    LoadListedItems();
+
     uint32 oldMSTime = getMSTime();
     uint32 count = 0;
     for (std::vector<Piece>& pieces : _pieces)
@@ -103,12 +161,12 @@ void QuestGearRewardMgr::Load()
             continue;
 
         // Only leveling equipment scales with the character
-        std::vector<int32> bonusListIDs = ItemBonusMgr::GetBonusListsForItem(itemId, ItemBonusMgr::ItemBonusGenerationParams(ItemContext::Quest_Reward));
-        BonusData const bonusData = GetBonusData(proto, bonusListIDs);
+        Piece piece = MakePiece(proto, 1);
+        BonusData const bonusData = GetBonusData(proto, piece.BonusListIDs);
         if (!bonusData.PlayerLevelToItemLevelCurveId && !(bonusData.ItemLevelOffsetCurveId && bonusData.ScalingConfigUsesPlayerLevel))
             continue;
 
-        _pieces[proto->GetInventoryType()].push_back({ .Proto = proto, .BonusListIDs = std::move(bonusListIDs) });
+        _pieces[proto->GetInventoryType()].push_back(std::move(piece));
         ++count;
     }
 
@@ -121,15 +179,51 @@ void QuestGearRewardMgr::Load()
 
 bool QuestGearRewardMgr::GivesGear(Quest const* quest) const
 {
-    return !quest->GetTreasurePickerId().empty()
+    return (!quest->GetTreasurePickerId().empty() || _listed.contains(quest->GetQuestId()))
         && !quest->GetRewItemsCount() && !quest->GetRewChoiceItemsCount() && !quest->GetQuestPackageID()
         && !quest->IsRepeatable() && !quest->IsDaily() && !quest->IsWeekly() && !quest->IsMonthly() && !quest->IsSeasonal()
         && !quest->IsWorldQuest() && !quest->IsDFQuest() && !sPreyRewardMgr->GetHuntDifficulty(quest->GetQuestId())
-        && (quest->GetQuestId() % QUESTS_PER_PIECE == 0 || std::ranges::any_of(quest->GetTreasurePickerId(), [this](int32 treasurePickerId)
+        && (_listed.contains(quest->GetQuestId()) || quest->GetQuestId() % QUESTS_PER_PIECE == 0 || std::ranges::any_of(quest->GetTreasurePickerId(), [this](int32 treasurePickerId)
         {
             auto itr = _questsByPicker.find(treasurePickerId);
             return itr != _questsByPicker.end() && itr->second <= MAX_QUESTS_OF_OWN_PICKER;
         }));
+}
+
+uint32 QuestGearRewardMgr::GetItemLevelFor(Player const* player, Piece const& piece)
+{
+    return Item::GetItemLevel(piece.Proto, GetBonusData(piece.Proto, piece.BonusListIDs), player->GetLevel(), 0, 0, 0, 0, false, 0, 0);
+}
+
+bool QuestGearRewardMgr::CanUse(Player const* player, Piece const& piece)
+{
+    return piece.RequiredLevel <= int32(player->GetLevel()) && player->CanUseItem(piece.Proto, true) == EQUIP_ERR_OK
+        && piece.Proto->IsUsableByLootSpecialization(player, false) && Prey::HasMainStatOf(piece.Proto, Prey::GetLootSpecialization(player));
+}
+
+// Of a quest's own equipment, the usable piece that improves its slot most; without an improvement, the first usable one
+QuestGearRewardMgr::Piece const* QuestGearRewardMgr::PickListed(Player const* player, std::vector<Piece> const& pieces, std::vector<std::pair<uint32, uint8>> const& slots) const
+{
+    Piece const* best = nullptr;
+    int64 bestGain = 0;
+    for (Piece const& piece : pieces)
+    {
+        if (!CanUse(player, piece))
+            continue;
+
+        int64 gain = std::numeric_limits<int64>::min();
+        for (auto const& [wornItemLevel, slot] : slots)
+            if (std::ranges::contains(GetInventoryTypesFor(player, slot), uint32(piece.Proto->GetInventoryType())))
+                gain = std::max(gain, int64(GetItemLevelFor(player, piece)) - int64(wornItemLevel));
+
+        if (!best || gain > bestGain)
+        {
+            best = &piece;
+            bestGain = gain;
+        }
+    }
+
+    return best;
 }
 
 QuestGearRewardMgr::Piece const* QuestGearRewardMgr::PickForSlot(Player const* player, Quest const* quest, uint8 slot, uint32 wornItemLevel, bool sameExpansion) const
@@ -144,14 +238,14 @@ QuestGearRewardMgr::Piece const* QuestGearRewardMgr::PickForSlot(Player const* p
             ItemTemplate const* proto = piece.Proto;
             if (sameExpansion && int32(proto->GetRequiredExpansion()) != quest->GetExpansion())
                 continue;
-            if (proto->GetBaseRequiredLevel() > int32(player->GetLevel()) || !(uint32(proto->GetAllowableClass()) & player->GetClassMask())
+            if (piece.RequiredLevel > int32(player->GetLevel()) || !(uint32(proto->GetAllowableClass()) & player->GetClassMask())
                 || !proto->IsUsableByLootSpecialization(player, false) || !Prey::HasMainStatOf(proto, specialization))
                 continue;
 
-            uint32 const itemLevel = Item::GetItemLevel(proto, GetBonusData(proto, piece.BonusListIDs), player->GetLevel(), 0, 0, 0, 0, false, 0, 0);
+            uint32 const itemLevel = GetItemLevelFor(player, piece);
             if (itemLevel <= wornItemLevel || itemLevel < bestItemLevel)
                 continue;
-            if (player->CanUseItem(proto) != EQUIP_ERR_OK || player->GetItemCount(proto->GetId(), true))
+            if (player->CanUseItem(proto, true) != EQUIP_ERR_OK || player->GetItemCount(proto->GetId(), true))
                 continue;
 
             if (itemLevel > bestItemLevel)
@@ -194,6 +288,15 @@ QuestGearRewardMgr::Piece const* QuestGearRewardMgr::PickFor(Player const* playe
     });
     std::ranges::sort(slots);
 
+    // A quest with known items gives its own piece, or a comparable one when none of them fits the character
+    if (auto itr = _listed.find(quest->GetQuestId()); itr != _listed.end())
+    {
+        if (itr->second.Equipment.empty())
+            return nullptr;
+        if (Piece const* piece = PickListed(player, itr->second.Equipment, slots))
+            return piece;
+    }
+
     for (bool sameExpansion : { true, false })
         for (auto const& [itemLevel, slot] : slots)
             if (Piece const* piece = PickForSlot(player, quest, slot, itemLevel, sameExpansion))
@@ -202,25 +305,32 @@ QuestGearRewardMgr::Piece const* QuestGearRewardMgr::PickFor(Player const* playe
     return nullptr;
 }
 
-void QuestGearRewardMgr::OnQuestRewarded(Player* player, Quest const* quest) const
+void QuestGearRewardMgr::Give(Player* player, Quest const* quest, Piece const& piece)
 {
-    Piece const* piece = PickFor(player, quest);
-    if (!piece)
-        return;
-
-    uint32 const itemId = piece->Proto->GetId();
+    uint32 const itemId = piece.Proto->GetId();
     ItemPosCountVec dest;
-    if (player->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, itemId, 1) == EQUIP_ERR_OK)
+    if (player->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, itemId, piece.Quantity) == EQUIP_ERR_OK)
     {
-        if (Item* item = player->StoreNewItem(dest, itemId, true, GenerateItemRandomBonusListId(itemId), {}, ItemContext::Quest_Reward, &piece->BonusListIDs))
+        if (Item* item = player->StoreNewItem(dest, itemId, true, GenerateItemRandomBonusListId(itemId), {}, ItemContext::Quest_Reward, &piece.BonusListIDs))
         {
-            player->SendNewItem(item, 1, true, false);
-            TC_LOG_INFO("server.questgear", "QuestGear: {} (level {}) turned in quest {}: item {} '{}', item level {}", player->GetName(), player->GetLevel(),
-                quest->GetQuestId(), itemId, piece->Proto->GetName(DEFAULT_LOCALE), item->GetItemLevel(player));
+            player->SendNewItem(item, piece.Quantity, true, false);
+            TC_LOG_INFO("server.questgear", "QuestGear: {} (level {}) turned in quest {}: item {} '{}' x{}, item level {}", player->GetName(), player->GetLevel(),
+                quest->GetQuestId(), itemId, piece.Proto->GetName(DEFAULT_LOCALE), piece.Quantity, item->GetItemLevel(player));
         }
     }
     else
-        player->SendItemRetrievalMail(itemId, 1, ItemContext::Quest_Reward);
+        player->SendItemRetrievalMail(itemId, piece.Quantity, ItemContext::Quest_Reward);
+}
+
+void QuestGearRewardMgr::OnQuestRewarded(Player* player, Quest const* quest) const
+{
+    if (Piece const* piece = PickFor(player, quest))
+        Give(player, quest, *piece);
+
+    if (auto itr = _listed.find(quest->GetQuestId()); itr != _listed.end() && GivesGear(quest))
+        for (Piece const& item : itr->second.Others)
+            if (player->CanUseItem(item.Proto, true) == EQUIP_ERR_OK)
+                Give(player, quest, item);
 }
 
 void QuestGearRewardMgr::FillRewardPreview(Player const* player, Quest const* quest, uint32 treasurePickerId, WorldPackets::Query::TreasurePickerPick& treasure) const
@@ -230,17 +340,24 @@ void QuestGearRewardMgr::FillRewardPreview(Player const* player, Quest const* qu
     if (pickers.empty() || uint32(*std::ranges::min_element(pickers)) != treasurePickerId)
         return;
 
-    Piece const* piece = PickFor(player, quest);
-    if (!piece)
-        return;
-
-    WorldPackets::Query::TreasurePickItem& pick = treasure.ItemPicks.emplace_back();
-    pick.Item.ItemID = piece->Proto->GetId();
-    pick.Quantity = 1;
-    if (!piece->BonusListIDs.empty())
+    auto addPick = [&treasure](Piece const& piece)
     {
-        pick.Item.ItemBonus.emplace();
-        pick.Item.ItemBonus->Context = ItemContext::Quest_Reward;
-        pick.Item.ItemBonus->BonusListIDs = piece->BonusListIDs;
-    }
+        WorldPackets::Query::TreasurePickItem& pick = treasure.ItemPicks.emplace_back();
+        pick.Item.ItemID = piece.Proto->GetId();
+        pick.Quantity = piece.Quantity;
+        if (!piece.BonusListIDs.empty())
+        {
+            pick.Item.ItemBonus.emplace();
+            pick.Item.ItemBonus->Context = ItemContext::Quest_Reward;
+            pick.Item.ItemBonus->BonusListIDs = piece.BonusListIDs;
+        }
+    };
+
+    if (Piece const* piece = PickFor(player, quest))
+        addPick(*piece);
+
+    if (auto itr = _listed.find(quest->GetQuestId()); itr != _listed.end() && GivesGear(quest))
+        for (Piece const& item : itr->second.Others)
+            if (player->CanUseItem(item.Proto, true) == EQUIP_ERR_OK)
+                addPick(item);
 }
