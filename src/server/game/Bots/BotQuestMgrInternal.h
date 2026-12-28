@@ -329,6 +329,10 @@ namespace BotQuestDetail
     bool LaterRowHoldsObjective(BotGuideRoute const& route, uint32 index, BotGuideStep const& step);
     bool SpellClickIsTheCredit(uint32 creditEntry);
 
+    /// Whether \a entry is spawned only as a friendly stand-in for its own kill credit: no other creature's death gives
+    /// the credit and the bot cannot fight this one.
+    bool IsFriendlyCreditStandIn(Player const* bot, uint32 entry);
+
     /// True when a spell click of creature \a clickNpc gives \a creditEntry's credit (GetSpellClickCreditIndex), whether
     /// or not that entry has a spawn.
     bool SpellClickCreditsEntry(uint32 clickNpc, uint32 creditEntry);

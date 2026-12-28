@@ -108,17 +108,6 @@ namespace
         return false;
     }
 
-    /// Whether \a entry is spawned only as a friendly stand-in for its own kill credit: no other creature's death gives
-    /// the credit and the bot cannot fight this one.
-    bool IsFriendlyCreditStandIn(Player const* bot, uint32 entry)
-    {
-        CreatureTemplate const* const info = sObjectMgr->GetCreatureTemplate(entry);
-        FactionTemplateEntry const* const mine = bot->GetFactionTemplateEntry();
-        FactionTemplateEntry const* const theirs = info ? sFactionTemplateStore.LookupEntry(info->faction) : nullptr;
-        return mine && theirs && mine->IsFriendlyTo(theirs) && CreatureEntryIsSpawned(entry)
-            && std::ranges::all_of(GetKillCreditCreatures(entry), [entry](uint32 killed) { return killed == entry; });
-    }
-
     // Stop this close to a kill target before it counts as "in melee range".
     constexpr float BOT_KILL_RANGE = 3.0f;
 

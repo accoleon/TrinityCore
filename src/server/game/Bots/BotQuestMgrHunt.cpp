@@ -192,7 +192,8 @@ bool BotQuestMgr::HuntOwns(Player* bot, State& state, BotGuideStep const* step, 
     }
     if (h.OffUntilMs && int32(h.OffUntilMs - now) > 0)
         return false;
-    if (h.Active || (h.ActiveCheckMs && getMSTimeDiff(h.ActiveCheckMs, now) < ACTIVE_CHECK_MS))
+    bool const waitsForNone = h.Active && h.Now == Phase::Wait && h.NoneAlive;
+    if ((h.Active && !waitsForNone) || (h.ActiveCheckMs && getMSTimeDiff(h.ActiveCheckMs, now) < ACTIVE_CHECK_MS))
         return h.Active;
     h.ActiveCheckMs = now;
 
@@ -211,8 +212,12 @@ bool BotQuestMgr::HuntOwns(Player* bot, State& state, BotGuideStep const* step, 
             near = true;
             friendly |= !bot->IsValidAttackTarget(c) && !c->IsInEvadeMode();
         }
+        else
+            friendly |= SpellClickIsTheCredit(entry) || IsFriendlyCreditStandIn(bot, entry);
     }
     // A creature the bot may not attack is credited another way: the row's own action knows how.
+    if (h.Active)
+        return friendly ? no("credited_another_way") : true;
     if (!near || friendly)
         return false;
     h.Active = true;

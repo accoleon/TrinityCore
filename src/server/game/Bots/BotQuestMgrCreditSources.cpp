@@ -1829,6 +1829,15 @@ namespace BotQuestDetail
             });
     }
 
+    bool IsFriendlyCreditStandIn(Player const* bot, uint32 entry)
+    {
+        CreatureTemplate const* const info = sObjectMgr->GetCreatureTemplate(entry);
+        FactionTemplateEntry const* const mine = bot->GetFactionTemplateEntry();
+        FactionTemplateEntry const* const theirs = info ? sFactionTemplateStore.LookupEntry(info->faction) : nullptr;
+        return mine && theirs && mine->IsFriendlyTo(theirs) && CreatureEntryIsSpawned(entry)
+            && std::ranges::all_of(GetKillCreditCreatures(entry), [entry](uint32 killed) { return killed == entry; });
+    }
+
     bool SpellClickCreditsEntry(uint32 clickNpc, uint32 creditEntry)
     {
         auto const& index = GetSpellClickCreditIndex();
