@@ -4,6 +4,8 @@
 -- player who bought the pudding and whose objective is open cast it.
 -- Estimate: the trigger (no sniff); the quest's own pudding objective 431216 counts only after the later objectives.
 
+DELETE FROM `quest_template_addon` WHERE `ID`=70730 AND `ScriptName`='quest_shikaar_giver';
+
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=17 AND `SourceEntry`=389383;
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `ConditionStringValue1`, `Comment`) VALUES
 (17, 0, 389383, 0, 0, 2, 0, 199919, 1, 0, '', 'Yak Milk Pudding purchased - the caster carries the pudding'),

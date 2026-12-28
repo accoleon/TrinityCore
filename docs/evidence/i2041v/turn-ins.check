@@ -1,0 +1,37 @@
+# Turn-ins of the staged bots per quest and guide source (rewarded rows after saveall), and the rows the quests stand on.
+# 70374, Zygor
+db "SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN characters c USING(guid) WHERE q.quest=70374 AND c.name REGEXP '^[A-F]himz'" >= 6
+# 70374, RestedXP
+db "SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN characters c USING(guid) WHERE q.quest=70374 AND c.name REGEXP '^[A-F]himr'" >= 6
+# 65852, Zygor
+db "SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN characters c USING(guid) WHERE q.quest=65852 AND c.name REGEXP '^Atopz'" >= 3
+# 65852, RestedXP
+db "SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN characters c USING(guid) WHERE q.quest=65852 AND c.name REGEXP '^Atopr'" >= 3
+# 66222, Zygor
+db "SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN characters c USING(guid) WHERE q.quest=66222 AND c.name REGEXP '^[A-F]calmz'" >= 3
+# 66222, RestedXP
+db "SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN characters c USING(guid) WHERE q.quest=66222 AND c.name REGEXP '^Acalmr'" >= 3
+# 66688, Zygor
+db "SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN characters c USING(guid) WHERE q.quest=66688 AND c.name REGEXP '^Awindz'" >= 3
+# 66688, RestedXP
+db "SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN characters c USING(guid) WHERE q.quest=66688 AND c.name REGEXP '^Awindr'" >= 3
+# 66019, Zygor
+db "SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN characters c USING(guid) WHERE q.quest=66019 AND c.name REGEXP '^Ahonz'" >= 3
+# 66019, RestedXP
+db "SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN characters c USING(guid) WHERE q.quest=66019 AND c.name REGEXP '^Ahonr'" >= 3
+# 70730, Zygor, credited beside the vendor
+db "SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN characters c USING(guid) WHERE q.quest=70730 AND c.name REGEXP '^[BDFG]giv'" >= 3
+# 66259, Zygor
+db "SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN characters c USING(guid) WHERE q.quest=66259 AND c.name REGEXP '^Aillz'" >= 3
+# 66259, RestedXP
+db "SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN characters c USING(guid) WHERE q.quest=66259 AND c.name REGEXP '^Aillr'" >= 3
+# 65850, Zygor
+db "SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN characters c USING(guid) WHERE q.quest=65850 AND c.name REGEXP '^Aseaz'" >= 3
+# 65850, RestedXP
+db "SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN characters c USING(guid) WHERE q.quest=65850 AND c.name REGEXP '^Asear'" >= 3
+# 66227, Zygor
+db "SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN characters c USING(guid) WHERE q.quest=66227 AND c.name REGEXP '^[BC]fis'" >= 6
+db world "SELECT COUNT(*) FROM gameobject WHERE guid BETWEEN 99578000 AND 99578007" == 8
+db world "SELECT COUNT(*) FROM creature WHERE guid=99578010 AND id=189271" == 1
+db world "SELECT COUNT(*) FROM quest_template_addon WHERE ID=70730" == 0
+log DBErrors.log "99578|quest_honoring|npc_himia|SourceEntry (375680|375765|375771|389383)" == 0
