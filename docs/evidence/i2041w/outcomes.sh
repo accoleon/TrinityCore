@@ -1,3 +1,0 @@
-#!/bin/bash
-# usage: w41.sh DB  -> outcome lines of the wave per bot
-sqlite3 -readonly -separator ' | ' "$1" "select t/1000-(select min(t/1000) from event_row where run_id=(select max(run_id) from event_row)),guid,type,json_extract(payload,'$.step') s,json_extract(payload,'$.quest') q,json_extract(payload,'$.quest_id') qi,substr(coalesce(json_extract(payload,'$.reason'),json_extract(payload,'$.kind'),''),1,30),substr(coalesce(json_extract(payload,'$.detail'),''),1,110) from event_row where run_id=(select max(run_id) from event_row) and subsystem='Guide' and (type in ('failed','mechanic_skip','given_up') or (type in('turned_in','accepted') and json_extract(payload,'$.quest') in (40047,48070,65998,65939,40519,86739,91341,43926,65436))) order by guid,id"
