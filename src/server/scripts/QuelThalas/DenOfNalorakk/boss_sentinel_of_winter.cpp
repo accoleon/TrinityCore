@@ -19,7 +19,6 @@
 #include "AreaTriggerAI.h"
 #include "BotHazardMgr.h"
 #include "BotSoakOrders.h"
-#include "ChallengeModeRun.h"
 #include "GameTime.h"
 #include "Log.h"
 #include "InstanceScript.h"
@@ -37,7 +36,6 @@
 #include "den_of_nalorakk.h"
 #include "enemy_recast.h"
 #include <algorithm>
-#include <any>
 #include <array>
 #include <cmath>
 #include <limits>
@@ -456,12 +454,8 @@ struct at_sentinel_rimeshatter : AreaTriggerAI
 
     bool HasSource() const { return !_source.IsEmpty(); }
 
-    /// \a source: the dead Fractured Shivercore whose hits the circle deals; \a damageFactor: the keystone's share of its damage while it lived.
-    void SetSource(ObjectGuid source, float damageFactor)
-    {
-        _source = source;
-        _damageFactor = damageFactor;
-    }
+    /// \a source: the dead Fractured Shivercore whose hits the circle deals. Its Challenger's Might ended with it: they land without the keystone's factor.
+    void SetSource(ObjectGuid source) { _source = source; }
 
     void OnRemove() override
     {
@@ -480,38 +474,16 @@ struct at_sentinel_rimeshatter : AreaTriggerAI
             GameTime::GetGameTimeMS(), caster->GetGUID().ToString(), caster->GetInstanceId(), at->GetPositionX(), at->GetPositionY(), soakers.size(),
             soakers.empty() ? ": Rime Detonation 1263597" : "");
         BotSoakOrders::NoteCastLanded(at, at->GetGUID(), SPELL_RIMESHATTER, soakers);
-        // The boss deals them where the corpse is gone, with the keystone's share of its own aura.
+        // The boss deals them where the corpse is gone.
         Unit* const corpse = ObjectAccessor::GetCreature(*at, _source);
         Unit* const source = corpse ? corpse : caster;
-        CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
-        if (corpse && !corpse->IsAlive())
-            args.SetCustomArg(_damageFactor);
-        source->CastSpell(at->GetPosition(), SPELL_RIMESHATTER_HIT, args);
+        source->CastSpell(at->GetPosition(), SPELL_RIMESHATTER_HIT, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
         if (soakers.empty())
-            source->CastSpell(at->GetPosition(), SPELL_RIME_DETONATION, args);
+            source->CastSpell(at->GetPosition(), SPELL_RIME_DETONATION, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
     }
 
 private:
     ObjectGuid _source;
-    float _damageFactor = 1.0f;
-};
-
-// 1263590 - Rimeshatter, 1263597 - Rime Detonation: dealt by the dead Fractured Shivercore, whose Challenger's Might ended with it. The cast
-// carries the factor the aura had.
-class spell_sentinel_rimeshatter_damage : public SpellScript
-{
-    PrepareSpellScript(spell_sentinel_rimeshatter_damage);
-
-    void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod)
-    {
-        if (float const* const factor = std::any_cast<float>(&GetSpell()->m_customArg))
-            pctMod *= *factor;
-    }
-
-    void Register() override
-    {
-        CalcDamage += SpellCalcDamageFn(spell_sentinel_rimeshatter_damage::CalculateDamage);
-    }
 };
 
 // 244759 - Fractured Shivercore: casts Winter's Shroud over and over (enemy_recast.h) until killed; its death leaves a Snowdrift and a
@@ -568,7 +540,7 @@ struct npc_sentinel_fractured_shivercore : public ScriptedAI, public ScriptedCas
         SpellCastResult const result = summoner->CastSpell(spot, SPELL_RIMESHATTER, TRIGGERED_FULL_MASK);
         for (AreaTrigger* const circle : summoner->GetAreaTriggers(SPELL_RIMESHATTER))
             if (at_sentinel_rimeshatter* const ai = dynamic_cast<at_sentinel_rimeshatter*>(circle->AI()); ai && !ai->HasSource())
-                ai->SetSource(me->GetGUID(), _damageFactor);
+                ai->SetSource(me->GetGUID());
         TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Fractured Shivercore {} died: Rimeshatter {} at {:.1f} {:.1f}, {:.1f} yd from it, result {}",
             GameTime::GetGameTimeMS(), me->GetInstanceId(), me->GetGUID().ToString(), uint32(SPELL_RIMESHATTER), spot.GetPositionX(),
             spot.GetPositionY(), me->GetExactDist2d(spot), uint32(result));
@@ -576,7 +548,6 @@ struct npc_sentinel_fractured_shivercore : public ScriptedAI, public ScriptedCas
 
     void UpdateAI(uint32 /*diff*/) override
     {
-        _damageFactor = float(ChallengeModeRun::GetDamageFactor(me));
         if (!UpdateVictim() || !_nextShroudMs)
             return;
 
@@ -607,7 +578,6 @@ struct npc_sentinel_fractured_shivercore : public ScriptedAI, public ScriptedCas
 
 private:
     ObjectGuid _summonerGuid;
-    float _damageFactor = 1.0f;     // the keystone's share of its damage while it lives: its death ends the aura that gives it
     uint32 _nextShroudMs = 0;
     uint32 _lastBeginMs = 0;
 };
@@ -894,7 +864,6 @@ void AddSC_boss_sentinel_of_winter()
     RegisterSpellScript(spell_sentinel_raging_squall);
     RegisterSpellScript(spell_sentinel_shattering_frostspike);
     RegisterSpellScript(spell_sentinel_frostspike_impact);
-    RegisterSpellScript(spell_sentinel_rimeshatter_damage);
 
     RegisterAreaTriggerAI(at_sentinel_tempest_eye);
     RegisterAreaTriggerAI(at_sentinel_tempest_storm);
