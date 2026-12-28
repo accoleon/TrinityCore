@@ -1,0 +1,26 @@
+# Breach, Rupture and Echoes of Compassion on the corrected rows: fresh pairs.
+defaults
+  gear provision dps normal
+bot Sewali,Sewalj human male warrior fury 71
+  quests rewarded 91843 79105
+  quest 91864 held 0/1 1/1 1/1
+  at 2731 2192 -1325 2045 5.2
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 12
+# Breach from its start: four in one plaza.
+bot Breacc,Breacd human male warrior fury 70
+  quests rewarded 91843
+  quest 91864 held 0/1 1/1
+  at 2731 2317 -1451 2034.5 5.1
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 7
+# Echoes of Compassion and the Tome after it.
+bot Echoc,Echod human male warrior fury 72
+  quests rewarded 91843 79105 79106 80321 78529 78530 78531 78532 80334 78533 78459 78461
+  quest 91864 held 1/1 1/1 1/1 1/1 1/1 1/1
+  at 2552 1003 -1916 77 1.0
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 67
+# Urgent Recovery and Erratic Artifacts on the beach.
+bot Beacha,Beachb human male warrior fury 71
+  quests rewarded 91843 79105 79106 80321 78529 78530 80334
+  quest 91864 held 1/1 1/1 1/1
+  at 2552 2004 -856 24 1.0
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 33

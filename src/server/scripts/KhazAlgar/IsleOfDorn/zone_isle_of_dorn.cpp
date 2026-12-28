@@ -373,15 +373,6 @@ namespace FourthSeat
     }
 
 
-    /// The players that have already credited one object or creature: a shared spawn is clicked once per player.
-    struct PlayersCredited
-    {
-        bool First(Player* player) { return _players.insert(player->GetGUID()).second; }
-
-    private:
-        std::unordered_set<ObjectGuid> _players;
-    };
-
     static bool InProgress(Player* player, uint32 questId)
     {
         return player->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE;
@@ -438,7 +429,7 @@ struct npc_adelgonn_find : public ScriptedAI
     }
 };
 
-// 215765, 223459 - Injured Earthen (78462): the click heals one, once per player.
+// 215765, 223459 - Injured Earthen (78462): the click heals one, who gets up and leaves; another lies there after its respawn time.
 struct npc_injured_earthen_echoes : public ScriptedAI
 {
     npc_injured_earthen_echoes(Creature* creature) : ScriptedAI(creature) { }
@@ -447,13 +438,11 @@ struct npc_injured_earthen_echoes : public ScriptedAI
     {
         using namespace FourthSeat;
         Player* player = clicker->ToPlayer();
-        if (!player || !InProgress(player, Quests::EchoesOfCompassion) || !_credited.First(player))
+        if (!player || !InProgress(player, Quests::EchoesOfCompassion))
             return;
         player->KilledMonsterCredit(Credits::InjuredEarthen, me->GetGUID());
+        me->DespawnOrUnsummon(0s, 10s);
     }
-
-private:
-    FourthSeat::PlayersCredited _credited;
 };
 
 // 216109 - Findorn: "<Carry Findorn to the pool.>" is "Pick up Findorn" (78462).

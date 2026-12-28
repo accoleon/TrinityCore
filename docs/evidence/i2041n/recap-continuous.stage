@@ -1,0 +1,9 @@
+# The whole built stretch, from the Tome of History in each faction's capital, by one pair per faction.
+defaults
+  gear provision dps normal
+bot Runala,Runalb human male warrior fury 70
+  at 0 -8186 604 74.8 2.0
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 2
+bot Runhoa,Runhob orc male warrior fury 70
+  at 1 1820 -4448 106.5 5.5
+  route "RestedXP Midnight\bv) War Within Recap (H) 2" step 2

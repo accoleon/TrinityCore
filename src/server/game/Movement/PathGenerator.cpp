@@ -1324,8 +1324,9 @@ void PathGenerator::NormalizePath(bool navmeshPoints)
         // liquid: the mmaps hold no gameobjects) walks on that floor, not in the liquid under it.
         if (ground && RaiseOntoGameObjectDeck(_source, p.x, p.y, navZ, p.z))
             continue;
-        // A point put on a liquid surface (max_z above the ground) is the swimmer's height, not a ground search.
-        if (!ground || p.z != groundZ || p.z >= navZ - SURFACE_MISS_DROP_YD)
+        // A point put on a liquid surface is the swimmer's height, unless that surface lies far under the navmesh point: a
+        // city floor over the open sea, where the ground search missed the floor.
+        if (!ground || p.z >= navZ - SURFACE_MISS_DROP_YD)
             continue;
 
         float const searched = p.z;

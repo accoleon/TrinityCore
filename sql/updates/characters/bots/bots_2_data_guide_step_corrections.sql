@@ -220,3 +220,198 @@ WHERE `source` = 'rxp' AND `quest_id` IN (72266, 72267, 72268, 72269, 72293) AND
 -- Ebyssian and to Archmage Khadgar.
 UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 190239 WHERE `source` = 'rxp' AND `quest_id` = 65437 AND `action` = 'kill' AND `npc_id` = 184790;
 UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 193450, `npc_name` = 'Archmage Khadgar' WHERE `source` = 'rxp' AND `quest_id` = 65439 AND `action` = 'kill' AND `npc_id` = 193469;
+
+-- The War Within Recap: the rows at the Tome of History take one point per faction, the Tome in its capital. The addon lists the Tomes of
+-- five cities as alternatives, and the import gives an accept and the talk after it different ones.
+DELETE p FROM `bot_guide_step_point` p JOIN `bot_guide_step` s ON s.`id` = p.`step_id`
+WHERE s.`source` = 'rxp' AND s.`guide` LIKE '%War Within Recap%'
+  AND (s.`quest_id` IN (91843, 93929) OR (s.`quest_id` = 91864 AND (s.`action` = 'accept' OR s.`objective_index` = 1)));
+UPDATE `bot_guide_step` SET `map_id` = 0, `area_id` = 1519, `loc_uimap` = 84, `x` = 64.17, `y` = 16.65, `world_x` = -8188.7, `world_y` = 607.96
+WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `faction` <> 'Horde'
+  AND (`quest_id` IN (91843, 93929) OR (`quest_id` = 91864 AND (`action` = 'accept' OR `objective_index` = 1)));
+UPDATE `bot_guide_step` SET `map_id` = 1, `area_id` = 1637, `loc_uimap` = 85, `x` = 53.53, `y` = 58.42, `world_x` = 1827, `world_y` = -4455
+WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `faction` = 'Horde'
+  AND (`quest_id` IN (91843, 93929) OR (`quest_id` = 91864 AND (`action` = 'accept' OR `objective_index` = 1)));
+
+-- The rows of "Rupture" (79106) that end by reaching a place take the place their credit is given at: the addon's points are the turns of
+-- the way there, on another floor of the city. The city is uiMap 2305, the sewers 2306.
+DELETE p FROM `bot_guide_step_point` p JOIN `bot_guide_step` s ON s.`id` = p.`step_id`
+WHERE s.`source` = 'rxp' AND s.`guide` LIKE '%War Within Recap%' AND s.`quest_id` = 79106 AND s.`action` = 'kill' AND s.`objective_index` IN (1, 2);
+UPDATE `bot_guide_step` SET `world_x` = 2264, `world_y` = -1381, `loc_uimap` = 2305
+WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `quest_id` = 79106 AND `action` = 'kill' AND `objective_index` = 1;
+UPDATE `bot_guide_step` SET `world_x` = 2274, `world_y` = -1383, `loc_uimap` = 2306
+WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `quest_id` = 79106 AND `action` = 'kill' AND `objective_index` = 2;
+
+-- "Breach" (79105): the addon's rows name a point beside the walkway and no uiMap; the nerubians and the citizens stand around the plaza.
+UPDATE `bot_guide_step` SET `world_x` = 2259, `world_y` = -1442, `loc_uimap` = 2305
+WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `quest_id` = 79105 AND `action` IN ('kill', 'talk') AND `map_id` = 2731;
+DELETE p FROM `bot_guide_step_point` p JOIN `bot_guide_step` s ON s.`id` = p.`step_id`
+WHERE s.`source` = 'rxp' AND s.`guide` LIKE '%War Within Recap%' AND s.`quest_id` = 79105 AND s.`action` = 'kill';
+INSERT INTO `bot_guide_step_point` (`step_id`, `idx`, `map_id`, `x`, `y`, `z`, `source`)
+SELECT s.`id`, p.`idx`, 2731, p.`x`, p.`y`, p.`z`, 'spawns'
+FROM (SELECT MIN(`id`) AS `id` FROM `bot_guide_step`
+      WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `quest_id` = 79105 AND `action` = 'kill' GROUP BY `guide`, `step_order`) s
+JOIN (SELECT 0 AS `idx`, 2239 AS `x`, -1481 AS `y`, 2035 AS `z`
+      UNION ALL SELECT 1, 2238, -1507, 2031
+      UNION ALL SELECT 2, 2294, -1518, 2030
+      UNION ALL SELECT 3, 2318, -1496, 2029
+      UNION ALL SELECT 4, 2293, -1469, 2033
+      UNION ALL SELECT 5, 2324, -1372, 2035
+      UNION ALL SELECT 6, 2294, -1379, 2036
+      UNION ALL SELECT 7, 2258, -1397, 2037
+      UNION ALL SELECT 8, 2229, -1417, 2038) p;
+
+-- "State of the Union" (78459): the addon's `.skipgossipid` 122306 is Merrix's greeting after the talk; the option that counts is 122305.
+UPDATE `bot_guide_step` SET `gossip_option_id` = 122305
+WHERE `source` = 'rxp' AND `quest_id` = 78459 AND `action` = 'talk' AND `objective_index` = 1 AND `npc_id` = 217861 AND `gossip_option_id` = 122306;
+
+-- "Breach" (79105), "Citizens saved": the ten citizens on the plaza with their own points. The addon gives names only, four of them of citizens who
+-- stand nowhere on this map; three of those rows take the other citizens, the fourth goes.
+UPDATE `bot_guide_step` SET `npc_id` = 222425, `world_x` = 2318, `world_y` = -1528
+WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `quest_id` = 79105 AND `action` = 'talk' AND `npc_name` = 'Professor Pallin';
+UPDATE `bot_guide_step` SET `npc_id` = 222424, `world_x` = 2303, `world_y` = -1519
+WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `quest_id` = 79105 AND `action` = 'talk' AND `npc_name` = 'Sabriana Sorrowgaze';
+UPDATE `bot_guide_step` SET `npc_id` = 222426, `world_x` = 2294, `world_y` = -1529
+WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `quest_id` = 79105 AND `action` = 'talk' AND `npc_name` = 'Lianna Tai';
+UPDATE `bot_guide_step` SET `npc_id` = 222474, `world_x` = 2277, `world_y` = -1521
+WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `quest_id` = 79105 AND `action` = 'talk' AND `npc_name` = 'Glaciela Rimebang';
+UPDATE `bot_guide_step` SET `npc_id` = 222446, `world_x` = 2299, `world_y` = -1480, `npc_name` = 'Sandra Bartan'
+WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `quest_id` = 79105 AND `action` = 'talk' AND `npc_name` IN ('Imindril Spearsong', 'Sandra Bartan');
+UPDATE `bot_guide_step` SET `npc_id` = 222447, `world_x` = 2301, `world_y` = -1467, `npc_name` = 'Ol\' Toomba'
+WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `quest_id` = 79105 AND `action` = 'talk' AND `npc_name` IN ('Tassia Whisperglen', 'Ol\' Toomba');
+UPDATE `bot_guide_step` SET `npc_id` = 222445, `world_x` = 2277, `world_y` = -1464, `npc_name` = 'Amisi Azuregaze'
+WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `quest_id` = 79105 AND `action` = 'talk' AND `npc_name` IN ('Aerith Primrose', 'Amisi Azuregaze');
+UPDATE `bot_guide_step` SET `npc_id` = 222473, `world_x` = 2247, `world_y` = -1459
+WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `quest_id` = 79105 AND `action` = 'talk' AND `npc_name` = 'Fialla Sweetberry';
+UPDATE `bot_guide_step` SET `npc_id` = 222433, `world_x` = 2225, `world_y` = -1462
+WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `quest_id` = 79105 AND `action` = 'talk' AND `npc_name` = 'Lucian Trias';
+UPDATE `bot_guide_step` SET `npc_id` = 222449, `world_x` = 2220, `world_y` = -1479
+WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `quest_id` = 79105 AND `action` = 'talk' AND `npc_name` = 'Kizi Copperclip';
+DELETE FROM `bot_guide_step`
+WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `quest_id` = 79105 AND `action` = 'talk' AND `npc_name` = 'Mei Francis';
+
+-- "Urgent Recovery" (78531): the addon names the credit 214512, which stands nowhere; five objects and the sheep give it, each at its row's point.
+UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `npc_name` = NULL, `gameobject_id` = 414957
+WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `quest_id` = 78531 AND `npc_id` = 214512 AND ABS(`world_x` - 2031) < 3 AND ABS(`world_y` - -920) < 3;
+UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `npc_name` = NULL, `gameobject_id` = 414871
+WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `quest_id` = 78531 AND `npc_id` = 214512 AND ABS(`world_x` - 2000) < 3 AND ABS(`world_y` - -980) < 3;
+UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `npc_name` = NULL, `gameobject_id` = 414927
+WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `quest_id` = 78531 AND `npc_id` = 214512 AND ABS(`world_x` - 2053) < 3 AND ABS(`world_y` - -1021) < 3;
+UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `npc_name` = NULL, `gameobject_id` = 414919
+WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `quest_id` = 78531 AND `npc_id` = 214512 AND ABS(`world_x` - 2073) < 3 AND ABS(`world_y` - -951) < 3;
+UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `npc_name` = NULL, `gameobject_id` = 415005
+WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `quest_id` = 78531 AND `npc_id` = 214512 AND ABS(`world_x` - 2137) < 3 AND ABS(`world_y` - -932) < 3;
+UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 214543, `npc_name` = 'Polymorphed Victim'
+WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `quest_id` = 78531 AND `npc_id` = 214512 AND `npc_name` = 'Polymorphed Victim';
+-- The seventh credit comes from the Tower Fragment, which aids two survivors: the addon's last point has nothing left to give.
+DELETE FROM `bot_guide_step`
+WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `quest_id` = 78531 AND `npc_id` = 214512;
+
+-- "Erratic Artifacts" (78532): the addon names the credit 214605, which stands nowhere; a click on a Damaged Arcane Relic (212795) gives it.
+UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 212795, `npc_name` = 'Damaged Arcane Relic'
+WHERE `source` = 'rxp' AND `quest_id` = 78532 AND `action` = 'kill' AND `npc_id` = 214605;
+
+-- "Echoes of Compassion" (78462): the addon names the credits of the pool and of Ebona, which stand nowhere; the creatures that give them are
+-- Findorn in the pool (217502, a click) and Ebona (216111, an option); the five injured earthen (215765, 223459) are clicked.
+UPDATE `bot_guide_step` SET `action` = 'kill', `npc_id` = 215765, `npc_ids` = '215765,223459'
+WHERE `source` = 'rxp' AND `quest_id` = 78462 AND `action` IN ('kill', 'talk') AND `npc_id` IN (215763, 215765);
+UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 217502, `npc_name` = 'Findorn'
+WHERE `source` = 'rxp' AND `quest_id` = 78462 AND `action` = 'kill' AND `npc_id` = 217501;
+UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 216111, `npc_name` = 'Ebona'
+WHERE `source` = 'rxp' AND `quest_id` = 78462 AND `action` = 'kill' AND `npc_id` = 217506;
+
+-- The recap's Dalaran and beach chapters list the corners of a patrol beside the quest rows, with no quest and no condition: a bot walks
+-- each of them to its end before the quest's own rows.
+DELETE p FROM `bot_guide_step_point` p JOIN `bot_guide_step` s ON s.`id` = p.`step_id`
+WHERE s.`source` = 'rxp' AND s.`guide` LIKE '%War Within Recap%' AND s.`action` = 'objective' AND s.`sticky` = 1 AND s.`quest_id` IS NULL
+  AND s.`only_cond` IS NULL AND s.`complete_cond` IS NULL;
+DELETE FROM `bot_guide_step`
+WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `action` = 'objective' AND `sticky` = 1 AND `quest_id` IS NULL
+  AND `only_cond` IS NULL AND `complete_cond` IS NULL;
+
+-- The recap is playable up to "Echoes of Compassion" (78462) and the Tome's talk after it; the next quest, "Calling the Stormriders", is a
+-- dungeon run. From its accept row the bot goes on with the Isle of Dorn route.
+DELETE FROM `bot_condition` WHERE `owner` = 'guide' AND `cond_id` = 917864752;
+INSERT INTO `bot_condition` (`owner`, `cond_id`, `alt`, `kind`, `arg1`, `arg2`, `arg3`, `op`, `negate`, `raw`)
+VALUES ('guide', 917864752, 0, 'quest_completed', 78462, NULL, NULL, NULL, 0, NULL);
+DELETE j FROM `bot_guide_step_jump` j JOIN `bot_guide_step` s ON s.`id` = j.`step_id`
+WHERE s.`source` = 'rxp' AND s.`guide` LIKE '%War Within Recap%' AND j.`cond_id` = 917864752;
+INSERT INTO `bot_guide_step_jump` (`step_id`, `ord`, `on_complete`, `cond_id`, `target_order`, `target_guide`, `label`)
+SELECT s.`id`, 0, 0, 917864752, NULL,
+    IF(s.`faction` = 'Horde', 'RestedXP Speed Leveling\\a) Isle of Dorn Route', 'RestedXP Midnight\\bv) Isle of Dorn Route (A) 2'), 'Isle of Dorn Route'
+FROM `bot_guide_step` s
+WHERE s.`source` = 'rxp' AND s.`guide` LIKE '%War Within Recap%' AND s.`action` = 'accept' AND s.`quest_id` = 80022;
+-- The Horde's copy of the route serves both factions and opens with the Alliance's quest in Stormwind (81930), a map the Horde has no route to: a guide
+-- starts on the map of its first row, so the Horde's copy begins at its own row in Orgrimmar.
+DELETE FROM `bot_guide_step`
+WHERE `source` = 'rxp' AND `guide` = 'RestedXP Speed Leveling\\a) Isle of Dorn Route' AND `step_order` = 0 AND `quest_id` = 81930;
+-- The Isle of Dorn route opens with the War Within introduction, whose Violent Impact, Secure the Beach and State of the Union the recap has played:
+-- a character that comes from the recap starts at the row after "State of the Union" (78459).
+DELETE j FROM `bot_guide_step_jump` j JOIN `bot_guide_step` s ON s.`id` = j.`step_id`
+WHERE s.`source` = 'rxp' AND s.`guide` IN ('RestedXP Speed Leveling\\a) Isle of Dorn Route', 'RestedXP Midnight\\bv) Isle of Dorn Route (A) 2') AND j.`cond_id` = 917864752;
+INSERT INTO `bot_guide_step_jump` (`step_id`, `ord`, `on_complete`, `cond_id`, `target_order`, `target_guide`, `label`)
+SELECT s.`id`, 0, 0, 917864752, 138, NULL, 'After the recap'
+FROM `bot_guide_step` s
+WHERE s.`source` = 'rxp' AND s.`guide` IN ('RestedXP Speed Leveling\\a) Isle of Dorn Route', 'RestedXP Midnight\\bv) Isle of Dorn Route (A) 2') AND s.`step_order` <= 1;
+
+-- The leveling order of the RestedXP guides: the Dragonflight intro, The Waking Shores, Val'sharah, Highmountain, The War Within Recap from
+-- level 70, the Midnight route from level 80. The addon's Horde chain leaves The Waking Shores for a guide it does not have.
+UPDATE `bot_guide_next` SET `next_guide` = 'RestedXP Midnight\\ba) Horde Val''sharah 2'
+WHERE `source` = 'rxp' AND `guide` = 'RestedXP Midnight\\br) The Waking Shores Midnight (H) 2';
+UPDATE `bot_guide_next` SET `next_guide` = 'RestedXP Midnight\\bc) Val''sharah Speedrun Midnight (A) 2'
+WHERE `source` = 'rxp' AND `guide` = 'RestedXP Midnight\\br) The Waking Shores Midnight (A) 2';
+UPDATE `bot_guide_next` SET `next_guide` = 'RestedXP Midnight\\bf) Tiragarde Sound Midnight (A) 2'
+WHERE `source` = 'rxp' AND `guide` = 'RestedXP Midnight\\be) Highmountain Speedrun 2 Midnight (A) 2';
+UPDATE `bot_guide_next` SET `next_guide` = 'RestedXP Midnight\\bc) Horde Silverpine Forest 2'
+WHERE `source` = 'rxp' AND `guide` = 'RestedXP Midnight\\bba) Horde Highmountain 2 2';
+DELETE FROM `bot_guide_next` WHERE `source` = 'rxp' AND `guide` = 'RestedXP Speed Leveling\\a) Isle of Dorn Route';
+INSERT INTO `bot_guide_next` (`source`, `guide`, `next_guide`)
+VALUES ('rxp', 'RestedXP Speed Leveling\\a) Isle of Dorn Route', 'RestedXP Midnight\\caa) Midnight Intro Route (H)');
+
+-- Their level bands: a guide of an older expansion and a starting experience end at level 70, where the bot leaves the guide it is on, and
+-- the order above is the order of `priority` within a band. A bot that has done Highmountain below level 70 goes on with the addon's next
+-- chapters until it is 70.
+UPDATE `bot_guide_map` SET `max_level` = 70
+WHERE `source` = 'rxp' AND `max_level` = 90 AND `min_level` = 1 AND `guide` REGEXP '^RestedXP (Midnight|Speed Leveling).ab?[)] ';
+UPDATE `bot_guide_map` SET `max_level` = 70
+WHERE `source` = 'rxp' AND `max_level` IN (80, 90) AND `min_level` < 70 AND `guide` REGEXP '^RestedXP (Midnight|Speed Leveling).b[a-z0-9]*[)] '
+  AND `guide` NOT LIKE '%Recap%' AND `guide` NOT LIKE '%Isle of Dorn%' AND `guide` NOT LIKE '%70-80%';
+UPDATE `bot_guide_map` SET `min_level` = 10, `priority` = CASE
+    WHEN `guide` LIKE '%) DF % Intro Midnight (_) 2' THEN 69900
+    WHEN `guide` LIKE '%The Waking Shores Midnight (_) 2' THEN 69890
+    WHEN `guide` LIKE '%Val''sharah%' THEN 69880
+    WHEN `guide` LIKE '%bb) Horde Highmountain 2' OR `guide` LIKE '%Highmountain Speedrun Midnight 1 (A) 2' THEN 69870
+    ELSE 69860 END
+WHERE `source` = 'rxp' AND `guide` IN (
+    'RestedXP Midnight\\ba) DF Alliance Intro Midnight (A) 2', 'RestedXP Midnight\\bq) DF Horde Intro Midnight (H) 2',
+    'RestedXP Midnight\\bb) The Waking Shores Midnight (A) 2', 'RestedXP Midnight\\br) The Waking Shores Midnight (H) 2',
+    'RestedXP Midnight\\bc) Val''sharah Speedrun Midnight (A) 2', 'RestedXP Midnight\\ba) Horde Val''sharah 2',
+    'RestedXP Midnight\\bd) Highmountain Speedrun Midnight 1 (A) 2', 'RestedXP Midnight\\bb) Horde Highmountain 2',
+    'RestedXP Midnight\\be) Highmountain Speedrun 2 Midnight (A) 2', 'RestedXP Midnight\\bba) Horde Highmountain 2 2');
+UPDATE `bot_guide_map` SET `min_level` = 10, `priority` = CASE
+    WHEN `guide` LIKE '%Tiragarde Sound Midnight (A) 2' OR `guide` LIKE '%Horde Silverpine Forest 2' THEN 69850
+    WHEN `guide` LIKE '%Kun-Lai Summit 1 (A) 2' OR `guide` LIKE '%Horde Hillsbrad Foothills 2' THEN 69840
+    ELSE 69830 END
+WHERE `source` = 'rxp' AND `guide` IN (
+    'RestedXP Midnight\\bf) Tiragarde Sound Midnight (A) 2', 'RestedXP Midnight\\bg) Kun-Lai Summit 1 (A) 2',
+    'RestedXP Midnight\\bh) Kun-Lai Summit 2 Midnight (A) 2', 'RestedXP Midnight\\bc) Horde Silverpine Forest 2',
+    'RestedXP Midnight\\bd) Horde Hillsbrad Foothills 2', 'RestedXP Midnight\\be) Horde Hinterlands 2');
+-- 79 and not 80: guides of one band that name each other as the next are put in that chain's order whatever their priority, and the addon
+-- chains the Isle of Dorn to the recap.
+UPDATE `bot_guide_map` SET `min_level` = 70, `max_level` = 79, `priority` = 79900
+WHERE `source` = 'rxp' AND `guide` IN ('RestedXP Midnight\\bw) War Within Recap (A) 2', 'RestedXP Midnight\\bv) War Within Recap (H) 2');
+UPDATE `bot_guide_map` SET `min_level` = 70, `max_level` = 80, `priority` = 79800
+WHERE `source` = 'rxp' AND `guide` = 'RestedXP Midnight\\bv) Isle of Dorn Route (A) 2';
+DELETE FROM `bot_guide_map` WHERE `source` = 'rxp' AND `guide` = 'RestedXP Speed Leveling\\a) Isle of Dorn Route';
+INSERT INTO `bot_guide_map` (`race`, `class`, `faction`, `min_level`, `max_level`, `source`, `guide`, `kind`, `priority`, `enabled`)
+VALUES (0, 0, 2, 70, 80, 'rxp', 'RestedXP Speed Leveling\\a) Isle of Dorn Route', 'zone', 79800, 1);
+UPDATE `bot_guide_map` SET `min_level` = 80, `max_level` = 90, `priority` = CASE
+    WHEN `guide` LIKE '%caa) Midnight Intro Route%' THEN 89900
+    WHEN `guide` LIKE '%cab) Eversong Woods Route%' THEN 89890
+    WHEN `guide` LIKE '%cac) Eversong Woods Route%' THEN 89880
+    WHEN `guide` LIKE '%cb) Arator Route%' THEN 89870
+    WHEN `guide` LIKE '%cca) Harandar Route%' THEN 89860
+    WHEN `guide` LIKE '%ccb) Harandar Route%' THEN 89850
+    WHEN `guide` LIKE '%cd) Zul''Aman Route%' THEN 89840
+    ELSE 89830 END
+WHERE `source` = 'rxp' AND `guide` REGEXP '^RestedXP Midnight.(caa[)] Midnight Intro Route [(][AH][)]|cab[)] Eversong Woods Route [(][AH][)]|cac[)] Eversong Woods Route [(][AH][)] 2|cb[)] Arator Route [(][AH][)]|cca[)] Harandar Route [(][AH][)]|ccb[)] Harandar Route [(][AH][)] 2|cd[)] Zul.Aman Route [(][AH][)]|ce[)] Voidstorm Route [(][AH][)])$';

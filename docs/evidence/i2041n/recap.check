@@ -1,0 +1,16 @@
+# The recap's rows as the slice's updater applied them.
+db world "SELECT COUNT(*) FROM updates WHERE name IN ('bots_2_data_tww_recap.sql','bots_2_data_azsuna_orgrimmar_portal.sql')" == 2
+db "SELECT COUNT(*) FROM updates WHERE name IN ('bots_2_data_guide_step_corrections.sql','bots_2_data_travel_azsuna_orgrimmar_portal.sql','bots_2_data_travel_dalaran_scenario.sql')" == 3
+db world "SELECT COUNT(*) FROM creature WHERE guid BETWEEN 99604100 AND 99604104 AND id=248956" == 5
+db world "SELECT COUNT(*) FROM spell_target_position WHERE ID IN (1250082,1249166,1256123,440284)" >= 4
+db world "SELECT COUNT(DISTINCT OptionID) FROM gossip_menu_option WHERE GossipOptionID IN (135075,135151,135191,136140)" >= 1
+db world "SELECT COUNT(*) FROM npc_spellclick_spells WHERE npc_entry=219873 AND spell_id=440240" == 1
+db world "SELECT COUNT(*) FROM graveyard_zone WHERE ID=99604100 AND GhostZone=15177" == 1
+db "SELECT COUNT(*) FROM bot_guide_step WHERE source='rxp' AND guide LIKE '%War Within Recap%' AND npc_id IN (214512,214605,215763,217501,217506)" == 0
+db "SELECT COUNT(*) FROM bot_guide_step WHERE source='rxp' AND guide='RestedXP Midnight\\\\bw) War Within Recap (A) 2' AND quest_id=79105 AND action='talk' AND npc_id IS NOT NULL AND world_x<>2259" == 10
+db "SELECT COUNT(DISTINCT target_guide) FROM bot_guide_step_jump WHERE cond_id=917864752 AND target_guide IS NOT NULL" == 2
+db "SELECT COUNT(*) FROM bot_guide_step_jump WHERE cond_id=917864752 AND target_order=138" >= 2
+db world "SELECT COUNT(*) FROM smart_scripts WHERE source_type=12 AND action_type=33 AND action_param1 IN (219859,227371)" == 2
+db world "SELECT state FROM gameobject WHERE guid=10000006" == 1
+log Server.log "duplicate|Duplicate entry" == 0
+db "SELECT COUNT(*) FROM bot_travel_edge WHERE id IN (9000201,9000212)" == 2

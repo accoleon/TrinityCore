@@ -1,0 +1,296 @@
+== Runala
+12:15:17.909  281295  Guide.quest.accepted      bot  6599        {"step":2,"quest":91843,"quest_level":70,"from":"npc","entry":248956,"giver_guid":"Creature-0-1-0-0-248956-00000001F3"}
+12:15:18.410  281369  Guide.quest.turned_in     bot  6606        {"step":4,"quest":91843,"quest_level":70,"to":"npc","entry":248956,"xp":0,"reward_item":0}
+12:15:18.663  281390  Guide.quest.accepted      bot  6608        {"step":5,"quest":91864,"quest_level":70,"from":"npc","entry":248956,"giver_guid":"Creature-0-1-0-0-248956-00000001F3"}
+12:15:21.951  281547  Guide.quest.accepted      bot  6616        {"step":7,"quest":79105,"quest_level":70,"from":"npc","entry":223256,"giver_guid":"Creature-0-1-2731-0-223256-0000000001"}
+12:22:44.641  294394  Guide.quest.turned_in     bot  6791        {"step":28,"quest":79105,"quest_level":70,"to":"npc","entry":223256,"xp":9500,"reward_item":0}
+12:22:44.893  294403  Guide.quest.accepted      bot  6807        {"step":29,"quest":79106,"quest_level":70,"from":"npc","entry":223256,"giver_guid":"Creature-0-1-2731-0-223256-0000000002"}
+12:23:46.053  296009  Guide.quest.turned_in     bot  6848        {"step":44,"quest":79106,"quest_level":70,"to":"npc","entry":223982,"xp":9500,"reward_item":0}
+12:23:46.306  296028  Guide.quest.accepted      bot  6852        {"step":45,"quest":80321,"quest_level":70,"from":"npc","entry":223982,"giver_guid":"Creature-0-1-2731-0-223982-0000000004"}
+12:25:04.944  298004  Guide.quest.turned_in     bot  6895        {"step":50,"quest":80321,"quest_level":70,"to":"gameobject","entry":433329,"xp":11900,"reward_item":0}
+12:25:15.040  298193  Guide.quest.accepted      bot  6906        {"step":51,"quest":78529,"quest_level":70,"from":"gameobject","entry":433329,"giver_guid":"GameObject-0-1-2731-0-433329-0000000002"}
+12:25:33.742  298666  Guide.quest.turned_in     bot  6918        {"step":61,"quest":78529,"quest_level":71,"to":"npc","entry":211993,"xp":9500,"reward_item":0}
+12:25:33.992  298676  Guide.quest.accepted      bot  6927        {"step":62,"quest":78530,"quest_level":71,"from":"npc","entry":211994,"giver_guid":"Creature-0-1-2552-0-211994-00000002E1"}
+12:25:34.244  298682  Guide.quest.accepted      bot  6928        {"step":63,"quest":78531,"quest_level":71,"from":"npc","entry":211993,"giver_guid":"Creature-0-1-2552-0-211993-00000002E2"}
+12:25:34.505  298695  Guide.quest.accepted      bot  6930        {"step":64,"quest":80334,"quest_level":71,"from":"npc","entry":211994,"giver_guid":"Creature-0-1-2552-0-211994-00000002E1"}
+12:27:39.523  302300  Guide.quest.turned_in     bot  7080        {"step":70,"quest":80334,"quest_level":71,"to":"npc","entry":223166,"xp":1200,"reward_item":0}
+12:27:39.783  302315  Guide.quest.accepted      bot  7081        {"step":71,"quest":78532,"quest_level":71,"from":"npc","entry":223166,"giver_guid":"Creature-0-1-2552-0-223166-00000002E4"}
+12:28:42.523  304255  Guide.quest.turned_in     bot  7190        {"step":83,"quest":78530,"quest_level":71,"to":"npc","entry":211994,"xp":9650,"reward_item":0}
+12:28:42.783  304259  Guide.quest.turned_in     bot  7193        {"step":84,"quest":78532,"quest_level":71,"to":"npc","entry":211994,"xp":9650,"reward_item":0}
+12:28:43.034  304271  Guide.quest.turned_in     bot  7194        {"step":85,"quest":78531,"quest_level":71,"to":"npc","entry":211993,"xp":9650,"reward_item":0}
+12:28:43.286  304279  Guide.quest.accepted      bot  7195        {"step":86,"quest":78533,"quest_level":71,"from":"npc","entry":212450,"giver_guid":"Creature-0-1-2552-0-212450-00000002E3"}
+12:29:47.512  305530  Guide.quest.turned_in     bot  7223        {"step":90,"quest":78533,"quest_level":71,"to":"npc","entry":211859,"xp":9650,"reward_item":0}
+12:29:50.796  305587  Guide.quest.accepted      bot  7225        {"step":93,"quest":78459,"quest_level":71,"from":"npc","entry":217861,"giver_guid":"Creature-0-1-2552-0-217861-0000001134"}
+12:30:01.669  305738  Guide.quest.turned_in     bot  7230        {"step":95,"quest":78459,"quest_level":71,"to":"npc","entry":217861,"xp":1200,"reward_item":0}
+12:30:03.193  305747  Guide.quest.accepted      bot  7231        {"step":96,"quest":78461,"quest_level":71,"from":"npc","entry":217864,"giver_guid":"Creature-0-1-2552-0-217864-0000001135"}
+12:31:17.111  306743  Guide.quest.turned_in     bot  7267        {"step":100,"quest":78461,"quest_level":71,"to":"npc","entry":217879,"xp":1200,"reward_item":0}
+12:31:17.370  306753  Guide.quest.accepted      bot  7269        {"step":101,"quest":78462,"quest_level":71,"from":"npc","entry":217879,"giver_guid":"Creature-0-1-2552-0-217879-000000154B"}
+12:31:41.589  307042  Guide.quest.turned_in     bot  7283        {"step":106,"quest":78462,"quest_level":72,"to":"npc","entry":217879,"xp":4850,"reward_item":0}
+12:31:42.092  307056  Guide.step.jump           bot              {"guide":"RestedXP Midnight\\bw) War Within Recap (A) 2","zygor_step":75,"ord":0,"why":"condition","label":"Isle of Dorn Route","from_step":109,"to_step":428,"target_guide":"RestedXP Midnight\\bv) Isle of Dorn Route (A) 2","detail":"alt 0: quest_completed 784
+12:31:42.093  307060  Guide.selection.selected  bot              {"guide":"Leveling Guides\\The War Within (70-80)\\Full Zones (Story + Side Quests)\\Intro & Isle of Dorn (Full Zone)","steps":964,"via":"level_match","level":72,"map":2552,"content_min":70,"band_min":70,"band_max":80,"skipped_content_above":1,"skipped_prereq
+12:31:42.093  307061  Guide.selection.selected  bot              {"step":0,"guide":"Leveling Guides\\The War Within (70-80)\\Full Zones (Story + Side Quests)\\Intro & Isle of Dorn (Full Zone)","steps":964,"via":"next_guide","travelling":true,"next_map":0,"jump":"not_taken","jump_guide":"RestedXP Midnight\\bv) Isle of Dorn 
+12:32:50.666  307963  Guide.quest.accepted      bot  7287        {"step":0,"quest":81930,"quest_level":70,"from":"npc","entry":221967,"giver_guid":"Creature-0-1-0-0-221967-000000229B"}
+12:34:21.902  309009  Guide.quest.turned_in     bot  7324        {"step":6,"quest":81930,"quest_level":70,"to":"npc","entry":213625,"xp":950,"reward_item":0}
+12:34:23.414  309076  Guide.quest.accepted      bot  7332        {"step":108,"quest":83543,"quest_level":72,"from":"npc","entry":206017,"giver_guid":"Creature-0-1-2552-0-206017-0000000FCD"}
+12:34:24.690  309088  Guide.quest.accepted      bot  7333        {"step":109,"quest":83548,"quest_level":72,"from":"npc","entry":227038,"giver_guid":"Creature-0-1-2552-0-227038-0000000FC0"}
+12:34:24.943  309094  Guide.quest.turned_in     bot  7334        {"step":114,"quest":83543,"quest_level":72,"to":"self","entry":0,"xp":1250,"reward_item":0}
+12:35:10.457  309809  Guide.quest.turned_in     bot  7335        {"step":119,"quest":83548,"quest_level":72,"to":"npc","entry":211994,"xp":1250,"reward_item":0}
+12:35:13.991  309880  Guide.quest.accepted      bot  7368        {"step":148,"quest":78534,"quest_level":72,"from":"npc","entry":211859,"giver_guid":"Creature-0-1-2552-0-211859-00000002E7"}
+== Runalb
+12:15:17.926  281311  Guide.quest.accepted       bot  6600        {"step":2,"quest":91843,"quest_level":70,"from":"npc","entry":248956,"giver_guid":"Creature-0-1-0-0-248956-00000001F3"}
+12:15:18.429  281378  Guide.quest.turned_in      bot  6607        {"step":4,"quest":91843,"quest_level":70,"to":"npc","entry":248956,"xp":0,"reward_item":0}
+12:15:18.683  281395  Guide.quest.accepted       bot  6609        {"step":5,"quest":91864,"quest_level":70,"from":"npc","entry":248956,"giver_guid":"Creature-0-1-0-0-248956-00000001F3"}
+12:15:21.960  281550  Guide.quest.accepted       bot  6617        {"step":7,"quest":79105,"quest_level":70,"from":"npc","entry":223256,"giver_guid":"Creature-0-1-2731-0-223256-0000000001"}
+12:22:43.965  294355  Guide.quest.turned_in      bot  6793        {"step":28,"quest":79105,"quest_level":70,"to":"npc","entry":223256,"xp":9500,"reward_item":0}
+12:22:44.215  294370  Guide.quest.accepted       bot  6803        {"step":29,"quest":79106,"quest_level":70,"from":"npc","entry":223256,"giver_guid":"Creature-0-1-2731-0-223256-0000000002"}
+12:25:10.912  298105  Guide.quest.turned_in      bot  6900        {"step":44,"quest":79106,"quest_level":70,"to":"npc","entry":223982,"xp":9500,"reward_item":0}
+12:25:11.164  298110  Guide.quest.accepted       bot  6902        {"step":45,"quest":80321,"quest_level":70,"from":"npc","entry":223982,"giver_guid":"Creature-0-1-2731-0-223982-0000000004"}
+12:27:11.085  301471  Guide.quest.turned_in      bot  6980        {"step":50,"quest":80321,"quest_level":71,"to":"gameobject","entry":433329,"xp":11900,"reward_item":0}
+12:27:21.177  301738  Guide.quest.accepted       bot  7015        {"step":51,"quest":78529,"quest_level":71,"from":"gameobject","entry":433329,"giver_guid":"GameObject-0-1-2731-0-433329-0000000002"}
+12:27:39.593  302305  Guide.quest.turned_in      bot  7079        {"step":61,"quest":78529,"quest_level":71,"to":"npc","entry":211993,"xp":9650,"reward_item":0}
+12:27:39.852  302327  Guide.quest.accepted       bot  7082        {"step":62,"quest":78530,"quest_level":71,"from":"npc","entry":211994,"giver_guid":"Creature-0-1-2552-0-211994-00000002E1"}
+12:27:40.113  302339  Guide.quest.accepted       bot  7084        {"step":63,"quest":78531,"quest_level":71,"from":"npc","entry":211993,"giver_guid":"Creature-0-1-2552-0-211993-00000002E2"}
+12:27:40.363  302350  Guide.quest.accepted       bot  7085        {"step":64,"quest":80334,"quest_level":71,"from":"npc","entry":211994,"giver_guid":"Creature-0-1-2552-0-211994-00000002E1"}
+12:30:13.798  305897  Guide.quest.turned_in      bot  7237        {"step":70,"quest":80334,"quest_level":71,"to":"npc","entry":223166,"xp":1200,"reward_item":0}
+12:30:14.048  305906  Guide.quest.accepted       bot  7238        {"step":71,"quest":78532,"quest_level":71,"from":"npc","entry":223166,"giver_guid":"Creature-0-1-2552-0-223166-00000002E4"}
+12:31:16.487  306720  Guide.quest.turned_in      bot  7263        {"step":83,"quest":78530,"quest_level":71,"to":"npc","entry":211994,"xp":9650,"reward_item":0}
+12:31:16.739  306725  Guide.quest.turned_in      bot  7265        {"step":84,"quest":78532,"quest_level":71,"to":"npc","entry":211994,"xp":9650,"reward_item":0}
+12:31:16.991  306734  Guide.quest.turned_in      bot  7266        {"step":85,"quest":78531,"quest_level":71,"to":"npc","entry":211993,"xp":9650,"reward_item":0}
+12:31:17.250  306748  Guide.quest.accepted       bot  7268        {"step":86,"quest":78533,"quest_level":71,"from":"npc","entry":212450,"giver_guid":"Creature-0-1-2552-0-212450-00000002E3"}
+12:32:24.834  307681  Guide.quest.turned_in      bot  7289        {"step":90,"quest":78533,"quest_level":71,"to":"npc","entry":211859,"xp":9650,"reward_item":0}
+12:32:28.117  307745  Guide.quest.accepted       bot  7291        {"step":93,"quest":78459,"quest_level":71,"from":"npc","entry":217861,"giver_guid":"Creature-0-1-2552-0-217861-0000001134"}
+12:32:39.247  307870  Guide.quest.turned_in      bot  7293        {"step":95,"quest":78459,"quest_level":71,"to":"npc","entry":217861,"xp":1200,"reward_item":0}
+12:32:40.766  307879  Guide.quest.accepted       bot  7294        {"step":96,"quest":78461,"quest_level":71,"from":"npc","entry":217864,"giver_guid":"Creature-0-1-2552-0-217864-0000001135"}
+12:33:54.343  308626  Guide.quest.turned_in      bot  7312        {"step":100,"quest":78461,"quest_level":72,"to":"npc","entry":217879,"xp":1200,"reward_item":0}
+12:33:54.592  308636  Guide.quest.accepted       bot  7313        {"step":101,"quest":78462,"quest_level":72,"from":"npc","entry":217879,"giver_guid":"Creature-0-1-2552-0-217879-000000154B"}
+12:34:42.874  309371  Guide.quest.turned_in      bot  7351        {"step":106,"quest":78462,"quest_level":72,"to":"npc","entry":217879,"xp":4900,"reward_item":0}
+12:34:43.378  309384  Guide.step.jump            bot              {"guide":"RestedXP Midnight\\bw) War Within Recap (A) 2","zygor_step":75,"ord":0,"why":"condition","label":"Isle of Dorn Route","from_step":109,"to_step":428,"target_guide":"RestedXP Midnight\\bv) Isle of Dorn Route (A) 2","detail":"alt 0: quest_completed 78
+12:34:43.378  309387  Guide.selection.selected   bot              {"guide":"RestedXP Speed Leveling\\a) Isle of Dorn Campaign (A)","steps":385,"via":"level_match","level":72,"map":2552,"content_min":70,"band_min":70,"band_max":76,"skipped_content_above":0,"skipped_prereq":0,"skipped_unreachable":0,"chain_on_map":true}
+12:34:43.378  309390  Guide.selection.selected   bot              {"step":0,"guide":"RestedXP Midnight\\bv) Isle of Dorn Route (A) 2","steps":485,"via":"next_guide","travelling":true,"next_map":0,"jump":"taken","jump_guide":"RestedXP Midnight\\bv) Isle of Dorn Route (A) 2"}
+12:34:46.438  309472  Guide.step.jump            bot              {"guide":"RestedXP Midnight\\bv) Isle of Dorn Route (A) 2","zygor_step":0,"ord":0,"why":"condition","label":"After the recap","from_step":0,"to_step":208,"target_guide":"","detail":"alt 0: quest_completed 78462 (timeline 0)"}
+12:34:59.576  309618  Guide.quest.accepted       bot  7357        {"step":208,"quest":82747,"quest_level":72,"from":"npc","entry":224544,"giver_guid":"Creature-0-1-2552-0-224544-000000102F"}
+12:35:08.439  309781  Guide.quest.accepted       bot  7362        {"step":209,"quest":80207,"quest_level":72,"from":"npc","entry":219393,"giver_guid":"Creature-0-1-2552-0-219393-0000001C53"}
+12:35:30.907  310283  Guide.quest.accepted       bot  7367        {"step":210,"quest":79724,"quest_level":72,"from":"npc","entry":217763,"giver_guid":"Creature-0-1-2552-0-217763-000000205E"}
+12:35:33.706  310404  Guide.quest.accepted       bot  7434        {"step":211,"quest":83337,"quest_level":72,"from":"npc","entry":226792,"giver_guid":"Creature-0-1-2552-0-226792-0000002066"}
+12:35:38.763  310590  Guide.quest.accepted       bot  7450        {"step":214,"quest":83339,"quest_level":72,"from":"npc","entry":226791,"giver_guid":"Creature-0-1-2552-0-226791-0000002063"}
+12:35:39.016  310602  Guide.quest.accepted       bot  7456        {"step":215,"quest":83338,"quest_level":72,"from":"npc","entry":226791,"giver_guid":"Creature-0-1-2552-0-226791-0000002063"}
+12:36:20.482  312137  Guide.quest.accepted       bot  7533        {"step":220,"quest":78291,"quest_level":72,"from":"npc","entry":211740,"giver_guid":"Creature-0-1-2552-0-211740-0000000173"}
+12:36:20.985  312151  Guide.quest.accepted       bot  7546        {"step":224,"quest":78290,"quest_level":72,"from":"npc","entry":211740,"giver_guid":"Creature-0-1-2552-0-211740-0000000173"}
+12:37:35.030  313386  Guide.quest.mechanic_skip  bot  7558        {"step":226,"quest":78290,"kind":"credit","objective":445128,"objective_type":0,"creature":212363,"from":0,"to":1,"required":1,"row":"kill","missing_credit":"objective 445128 (creature 212363) has no spawn anywhere, no creature_template names 212363 in KillC
+12:38:10.963  314036  Guide.quest.accepted       bot  7576        {"step":227,"quest":78754,"quest_level":72,"from":"gameobject","entry":423987,"giver_guid":"GameObject-0-1-2552-0-423987-0000000281"}
+== Runhoa
+12:15:18.480  281381  Guide.quest.accepted      bot  6602        {"step":2,"quest":91843,"quest_level":70,"from":"npc","entry":248956,"giver_guid":"Creature-0-1-1-0-248956-00000002A9"}
+12:15:18.986  281419  Guide.quest.turned_in     bot  6614        {"step":4,"quest":91843,"quest_level":70,"to":"npc","entry":248956,"xp":0,"reward_item":0}
+12:15:19.236  281441  Guide.quest.accepted      bot  6618        {"step":5,"quest":91864,"quest_level":70,"from":"npc","entry":248956,"giver_guid":"Creature-0-1-1-0-248956-00000002A9"}
+12:15:22.511  281589  Guide.quest.accepted      bot  6623        {"step":7,"quest":79105,"quest_level":70,"from":"npc","entry":223256,"giver_guid":"Creature-0-1-2731-0-223256-0000000001"}
+12:23:19.275  295287  Guide.quest.turned_in     bot  6816        {"step":28,"quest":79105,"quest_level":70,"to":"npc","entry":223256,"xp":9500,"reward_item":0}
+12:23:19.526  295312  Guide.quest.accepted      bot  6827        {"step":29,"quest":79106,"quest_level":70,"from":"npc","entry":223256,"giver_guid":"Creature-0-1-2731-0-223256-0000000002"}
+12:24:31.568  297155  Guide.quest.turned_in     bot  6882        {"step":44,"quest":79106,"quest_level":70,"to":"npc","entry":223982,"xp":9500,"reward_item":0}
+12:24:31.821  297172  Guide.quest.accepted      bot  6887        {"step":45,"quest":80321,"quest_level":70,"from":"npc","entry":223982,"giver_guid":"Creature-0-1-2731-0-223982-0000000004"}
+12:26:04.983  299556  Guide.quest.turned_in     bot  6936        {"step":50,"quest":80321,"quest_level":70,"to":"gameobject","entry":433329,"xp":11900,"reward_item":0}
+12:26:15.086  299765  Guide.quest.accepted      bot  6954        {"step":51,"quest":78529,"quest_level":70,"from":"gameobject","entry":433329,"giver_guid":"GameObject-0-1-2731-0-433329-0000000002"}
+12:26:32.776  300235  Guide.quest.turned_in     bot  6964        {"step":57,"quest":78529,"quest_level":71,"to":"npc","entry":211993,"xp":9500,"reward_item":0}
+12:26:33.025  300242  Guide.quest.accepted      bot  6967        {"step":58,"quest":78531,"quest_level":71,"from":"npc","entry":211993,"giver_guid":"Creature-0-1-2552-0-211993-00000002E2"}
+12:26:33.278  300250  Guide.quest.accepted      bot  6968        {"step":59,"quest":78530,"quest_level":71,"from":"npc","entry":211994,"giver_guid":"Creature-0-1-2552-0-211994-00000002E1"}
+12:26:33.529  300265  Guide.quest.accepted      bot  6970        {"step":60,"quest":80334,"quest_level":71,"from":"npc","entry":211994,"giver_guid":"Creature-0-1-2552-0-211994-00000002E1"}
+12:28:59.772  304656  Guide.quest.turned_in     bot  7206        {"step":70,"quest":80334,"quest_level":71,"to":"npc","entry":223166,"xp":1200,"reward_item":0}
+12:29:00.031  304664  Guide.quest.accepted      bot  7207        {"step":71,"quest":78532,"quest_level":71,"from":"npc","entry":223166,"giver_guid":"Creature-0-1-2552-0-223166-00000002E4"}
+12:30:38.821  306239  Guide.quest.turned_in     bot  7247        {"step":83,"quest":78530,"quest_level":71,"to":"npc","entry":211994,"xp":9650,"reward_item":0}
+12:30:39.073  306253  Guide.quest.turned_in     bot  7253        {"step":84,"quest":78532,"quest_level":71,"to":"npc","entry":211994,"xp":9650,"reward_item":0}
+12:30:39.324  306261  Guide.quest.turned_in     bot  7254        {"step":85,"quest":78531,"quest_level":71,"to":"npc","entry":211993,"xp":9650,"reward_item":0}
+12:30:39.576  306267  Guide.quest.accepted      bot  7255        {"step":86,"quest":78533,"quest_level":71,"from":"npc","entry":212450,"giver_guid":"Creature-0-1-2552-0-212450-00000002E3"}
+12:31:17.822  306774  Guide.quest.turned_in     bot  7264        {"step":90,"quest":78533,"quest_level":71,"to":"npc","entry":211859,"xp":9650,"reward_item":0}
+12:31:21.081  306837  Guide.quest.accepted      bot  7273        {"step":93,"quest":78459,"quest_level":71,"from":"npc","entry":217861,"giver_guid":"Creature-0-1-2552-0-217861-0000001134"}
+12:31:24.623  306895  Guide.quest.turned_in     bot  7277        {"step":95,"quest":78459,"quest_level":71,"to":"npc","entry":217861,"xp":1200,"reward_item":0}
+12:31:25.881  306908  Guide.quest.accepted      bot  7278        {"step":96,"quest":78461,"quest_level":71,"from":"npc","entry":217864,"giver_guid":"Creature-0-1-2552-0-217864-0000001135"}
+12:32:42.746  307901  Guide.quest.turned_in     bot  7296        {"step":100,"quest":78461,"quest_level":71,"to":"npc","entry":217879,"xp":1200,"reward_item":0}
+12:32:43.004  307905  Guide.quest.accepted      bot  7297        {"step":101,"quest":78462,"quest_level":71,"from":"npc","entry":217879,"giver_guid":"Creature-0-1-2552-0-217879-000000154B"}
+12:33:07.273  308162  Guide.quest.turned_in     bot  7305        {"step":106,"quest":78462,"quest_level":72,"to":"npc","entry":217879,"xp":4850,"reward_item":0}
+12:33:07.774  308182  Guide.step.jump           bot              {"guide":"RestedXP Midnight\\bv) War Within Recap (H) 2","zygor_step":75,"ord":0,"why":"condition","label":"Isle of Dorn Route","from_step":109,"to_step":428,"target_guide":"RestedXP Speed Leveling\\a) Isle of Dorn Route","detail":"alt 0: quest_completed 7846
+12:36:18.445  312021  Guide.step.jump           bot              {"guide":"RestedXP Midnight\\bv) War Within Recap (H) 2","zygor_step":75,"ord":0,"why":"condition","label":"Isle of Dorn Route","from_step":109,"to_step":428,"target_guide":"RestedXP Speed Leveling\\a) Isle of Dorn Route","detail":"alt 0: quest_completed 7846
+12:39:50.725  316467  Guide.step.jump           bot              {"guide":"RestedXP Midnight\\bv) War Within Recap (H) 2","zygor_step":75,"ord":0,"why":"condition","label":"Isle of Dorn Route","from_step":109,"to_step":428,"target_guide":"RestedXP Speed Leveling\\a) Isle of Dorn Route","detail":"alt 0: quest_completed 7846
+12:39:50.726  316471  Guide.selection.selected  bot              {"guide":"Leveling Guides\\The War Within (70-80)\\Full Zones (Story + Side Quests)\\Intro & Isle of Dorn (Full Zone)","steps":964,"via":"level_match","level":72,"map":2552,"content_min":70,"band_min":70,"band_max":80,"skipped_content_above":1,"skipped_prereq
+12:39:50.726  316472  Guide.selection.selected  bot              {"step":0,"guide":"Leveling Guides\\The War Within (70-80)\\Full Zones (Story + Side Quests)\\Intro & Isle of Dorn (Full Zone)","steps":964,"via":"next_guide","travelling":true,"next_map":0,"jump":"not_taken","jump_guide":"RestedXP Speed Leveling\\a) Isle of 
+12:40:25.177  317347  Guide.step.failed         bot              {"guide":"Leveling Guides\\The War Within (70-80)\\Full Zones (Story + Side Quests)\\Intro & Isle of Dorn (Full Zone)","step":0,"quest_id":81930,"reason":"no_route","detail":"from map 2552 (2917, -2337, 266) to map 0 (-8830, 625) after edge 9000212 'Click the
+== Runhob
+12:15:18.481  281383  Guide.quest.accepted   bot  6601        {"step":2,"quest":91843,"quest_level":70,"from":"npc","entry":248956,"giver_guid":"Creature-0-1-1-0-248956-00000002A9"}
+12:15:18.987  281426  Guide.quest.turned_in  bot  6615        {"step":4,"quest":91843,"quest_level":70,"to":"npc","entry":248956,"xp":0,"reward_item":0}
+12:15:19.247  281445  Guide.quest.accepted   bot  6619        {"step":5,"quest":91864,"quest_level":70,"from":"npc","entry":248956,"giver_guid":"Creature-0-1-1-0-248956-00000002A9"}
+12:15:22.531  281592  Guide.quest.accepted   bot  6624        {"step":7,"quest":79105,"quest_level":70,"from":"npc","entry":223256,"giver_guid":"Creature-0-1-2731-0-223256-0000000001"}
+12:38:13.717  314080  Guide.quest.turned_in  bot  7577        {"step":28,"quest":79105,"quest_level":70,"to":"npc","entry":223256,"xp":9500,"reward_item":0}
+12:38:13.976  314086  Guide.quest.accepted   bot  7626        {"step":29,"quest":79106,"quest_level":70,"from":"npc","entry":223256,"giver_guid":"Creature-0-1-2731-0-223256-0000000002"}
+12:39:32.872  315411  Guide.quest.turned_in  bot  7745        {"step":44,"quest":79106,"quest_level":70,"to":"npc","entry":223982,"xp":9500,"reward_item":0}
+12:39:33.124  315416  Guide.quest.accepted   bot  7746        {"step":45,"quest":80321,"quest_level":70,"from":"npc","entry":223982,"giver_guid":"Creature-0-1-2731-0-223982-0000000004"}
+12:41:05.205  317926  Guide.quest.turned_in  bot  7772        {"step":50,"quest":80321,"quest_level":71,"to":"gameobject","entry":433329,"xp":11900,"reward_item":0}
+12:41:15.285  318134  Guide.quest.accepted   bot  7776        {"step":51,"quest":78529,"quest_level":71,"from":"gameobject","entry":433329,"giver_guid":"GameObject-0-1-2731-0-433329-0000000002"}
+12:41:32.918  318371  Guide.quest.turned_in  bot  7783        {"step":57,"quest":78529,"quest_level":71,"to":"npc","entry":211993,"xp":9650,"reward_item":0}
+12:41:33.169  318377  Guide.quest.accepted   bot  7785        {"step":58,"quest":78531,"quest_level":71,"from":"npc","entry":211993,"giver_guid":"Creature-0-1-2552-0-211993-0000000CC0"}
+12:41:33.421  318382  Guide.quest.accepted   bot  7786        {"step":59,"quest":78530,"quest_level":71,"from":"npc","entry":211994,"giver_guid":"Creature-0-1-2552-0-211994-0000000CBF"}
+12:41:33.673  318388  Guide.quest.accepted   bot  7787        {"step":60,"quest":80334,"quest_level":71,"from":"npc","entry":211994,"giver_guid":"Creature-0-1-2552-0-211994-0000000CBF"}
+== Breacc
+11:55:20.918  154077  Guide.quest.accepted       bot  2707        {"step":7,"quest":79105,"quest_level":70,"from":"npc","entry":223256,"giver_guid":"Creature-0-1-2731-0-223256-0000000001"}
+12:10:05.138  243596  Guide.quest.turned_in      bot  5250        {"step":28,"quest":79105,"quest_level":70,"to":"npc","entry":223256,"xp":9500,"reward_item":0}
+12:10:05.390  243636  Guide.quest.accepted       bot  5345        {"step":29,"quest":79106,"quest_level":70,"from":"npc","entry":223256,"giver_guid":"Creature-0-1-2731-0-223256-0000000002"}
+12:11:25.160  254066  Guide.quest.turned_in      bot  5710        {"step":44,"quest":79106,"quest_level":70,"to":"npc","entry":223982,"xp":9500,"reward_item":0}
+12:11:25.411  254101  Guide.quest.accepted       bot  5732        {"step":45,"quest":80321,"quest_level":70,"from":"npc","entry":223982,"giver_guid":"Creature-0-1-2731-0-223982-0000000004"}
+12:13:50.126  274655  Guide.quest.turned_in      bot  6329        {"step":50,"quest":80321,"quest_level":70,"to":"gameobject","entry":433329,"xp":11900,"reward_item":0}
+12:14:00.196  275804  Guide.quest.accepted       bot  6437        {"step":51,"quest":78529,"quest_level":70,"from":"gameobject","entry":433329,"giver_guid":"GameObject-0-1-2731-0-433329-0000000002"}
+12:14:19.937  277533  Guide.quest.turned_in      bot  6478        {"step":61,"quest":78529,"quest_level":71,"to":"npc","entry":211993,"xp":9500,"reward_item":0}
+12:14:20.188  277551  Guide.quest.accepted       bot  6498        {"step":62,"quest":78530,"quest_level":71,"from":"npc","entry":211994,"giver_guid":"Creature-0-1-2552-0-211994-00000002E1"}
+12:14:20.449  277606  Guide.quest.accepted       bot  6501        {"step":63,"quest":78531,"quest_level":71,"from":"npc","entry":211993,"giver_guid":"Creature-0-1-2552-0-211993-00000002E2"}
+12:14:20.702  277645  Guide.quest.accepted       bot  6503        {"step":64,"quest":80334,"quest_level":71,"from":"npc","entry":211994,"giver_guid":"Creature-0-1-2552-0-211994-00000002E1"}
+12:17:52.858  286649  Guide.quest.turned_in      bot  6684        {"step":70,"quest":80334,"quest_level":71,"to":"npc","entry":223166,"xp":1200,"reward_item":0}
+12:17:53.108  286666  Guide.quest.accepted       bot  6685        {"step":71,"quest":78532,"quest_level":71,"from":"npc","entry":223166,"giver_guid":"Creature-0-1-2552-0-223166-00000002E4"}
+12:20:09.808  289893  Guide.quest.turned_in      bot  6738        {"step":83,"quest":78530,"quest_level":71,"to":"npc","entry":211994,"xp":9650,"reward_item":0}
+12:20:10.068  289903  Guide.quest.turned_in      bot  6743        {"step":84,"quest":78532,"quest_level":71,"to":"npc","entry":211994,"xp":9650,"reward_item":0}
+12:20:10.318  289922  Guide.quest.turned_in      bot  6745        {"step":85,"quest":78531,"quest_level":71,"to":"npc","entry":211993,"xp":9650,"reward_item":0}
+12:20:10.578  289934  Guide.quest.accepted       bot  6746        {"step":86,"quest":78533,"quest_level":71,"from":"npc","entry":212450,"giver_guid":"Creature-0-1-2552-0-212450-00000002E3"}
+12:20:45.155  290827  Guide.quest.turned_in      bot  6759        {"step":90,"quest":78533,"quest_level":71,"to":"npc","entry":211859,"xp":9650,"reward_item":0}
+12:21:36.650  292389  Guide.quest.accepted       bot  6773        {"step":93,"quest":78459,"quest_level":71,"from":"npc","entry":217861,"giver_guid":"Creature-0-1-2552-0-217861-0000001134"}
+12:21:38.162  292445  Guide.quest.turned_in      bot  6775        {"step":95,"quest":78459,"quest_level":71,"to":"npc","entry":217861,"xp":1200,"reward_item":0}
+12:21:39.175  292504  Guide.quest.accepted       bot  6776        {"step":96,"quest":78461,"quest_level":71,"from":"npc","entry":217864,"giver_guid":"Creature-0-1-2552-0-217864-0000001135"}
+12:22:53.762  294582  Guide.quest.turned_in      bot  6812        {"step":100,"quest":78461,"quest_level":71,"to":"npc","entry":217879,"xp":1200,"reward_item":0}
+12:22:54.012  294589  Guide.quest.accepted       bot  6813        {"step":101,"quest":78462,"quest_level":71,"from":"npc","entry":217879,"giver_guid":"Creature-0-1-2552-0-217879-000000154B"}
+12:23:18.334  295250  Guide.quest.turned_in      bot  6824        {"step":106,"quest":78462,"quest_level":72,"to":"npc","entry":217879,"xp":4850,"reward_item":0}
+12:23:18.833  295268  Guide.step.jump            bot              {"guide":"RestedXP Midnight\\bw) War Within Recap (A) 2","zygor_step":75,"ord":0,"why":"condition","label":"Isle of Dorn Route","from_step":109,"to_step":428,"target_guide":"RestedXP Midnight\\bv) Isle of Dorn Route (A) 2","detail":"alt 0: quest_completed 78
+12:23:18.834  295272  Guide.selection.selected   bot              {"guide":"Leveling Guides\\The War Within (70-80)\\Full Zones (Story + Side Quests)\\Intro & Isle of Dorn (Full Zone)","steps":964,"via":"level_match","level":72,"map":2552,"content_min":70,"band_min":70,"band_max":80,"skipped_content_above":1,"skipped_prere
+12:23:18.834  295273  Guide.selection.selected   bot              {"step":0,"guide":"Leveling Guides\\The War Within (70-80)\\Full Zones (Story + Side Quests)\\Intro & Isle of Dorn (Full Zone)","steps":964,"via":"next_guide","travelling":true,"next_map":0,"jump":"not_taken","jump_guide":"RestedXP Midnight\\bv) Isle of Dorn
+12:24:24.595  296862  Guide.quest.accepted       bot  6856        {"step":0,"quest":81930,"quest_level":70,"from":"npc","entry":221967,"giver_guid":"Creature-0-1-0-0-221967-00000018D3"}
+12:25:56.071  299284  Guide.quest.turned_in      bot  6938        {"step":6,"quest":81930,"quest_level":70,"to":"npc","entry":213625,"xp":950,"reward_item":0}
+12:25:57.610  299381  Guide.quest.accepted       bot  6945        {"step":108,"quest":83543,"quest_level":72,"from":"npc","entry":206017,"giver_guid":"Creature-0-1-2552-0-206017-0000000FCD"}
+12:25:58.893  299430  Guide.quest.accepted       bot  6946        {"step":109,"quest":83548,"quest_level":72,"from":"npc","entry":227038,"giver_guid":"Creature-0-1-2552-0-227038-0000000FC0"}
+12:25:59.144  299441  Guide.quest.turned_in      bot  6947        {"step":114,"quest":83543,"quest_level":72,"to":"self","entry":0,"xp":1250,"reward_item":0}
+12:26:44.713  300547  Guide.quest.turned_in      bot  6948        {"step":119,"quest":83548,"quest_level":72,"to":"npc","entry":211994,"xp":1250,"reward_item":0}
+12:26:48.272  300635  Guide.quest.accepted       bot  6974        {"step":148,"quest":78534,"quest_level":72,"from":"npc","entry":211859,"giver_guid":"Creature-0-1-2552-0-211859-00000002E7"}
+12:34:12.042  308861  Guide.quest.turned_in      bot  7317        {"step":151,"quest":78534,"quest_level":72,"to":"npc","entry":216628,"xp":9800,"reward_item":0}
+12:34:12.293  308866  Guide.quest.accepted       bot  7318        {"step":152,"quest":78535,"quest_level":72,"from":"npc","entry":216628,"giver_guid":"Creature-0-1-2552-0-216628-000000139C"}
+12:34:21.382  308991  Guide.quest.mechanic_skip  bot  7321        {"step":155,"quest":78535,"kind":"credit","objective":447768,"objective_type":0,"creature":219753,"from":0,"to":1,"required":1,"row":"objective","missing_credit":"objective 447768 (creature 219753) has no spawn anywhere, no creature_template names 219753 in 
+12:34:21.893  309006  Guide.quest.turned_in      bot  7323        {"step":157,"quest":78535,"quest_level":72,"to":"npc","entry":217852,"xp":12250,"reward_item":0}
+12:34:22.145  309017  Guide.quest.accepted       bot  7325        {"step":158,"quest":78536,"quest_level":72,"from":"npc","entry":217852,"giver_guid":"Creature-0-1-2552-0-217852-000000139E"}
+12:34:35.305  309272  Guide.quest.turned_in      bot  7344        {"step":162,"quest":78536,"quest_level":72,"to":"npc","entry":217852,"xp":1250,"reward_item":0}
+12:34:35.555  309280  Guide.quest.accepted       bot  7345        {"step":163,"quest":78460,"quest_level":72,"from":"npc","entry":217852,"giver_guid":"Creature-0-1-2552-0-217852-000000139E"}
+12:35:41.306  310632  Guide.quest.turned_in      bot  7458        {"step":173,"quest":78460,"quest_level":72,"to":"npc","entry":217853,"xp":4900,"reward_item":0}
+12:35:41.808  310644  Guide.quest.accepted       bot  7460        {"step":175,"quest":78468,"quest_level":72,"from":"npc","entry":217857,"giver_guid":"Creature-0-1-2552-0-217857-00000013A4"}
+12:35:42.310  310653  Guide.quest.accepted       bot  7462        {"step":177,"quest":78457,"quest_level":72,"from":"npc","entry":217854,"giver_guid":"Creature-0-1-2552-0-217854-00000013A5"}
+12:35:46.873  310704  Guide.quest.mechanic_skip  bot  7463        {"step":178,"quest":78468,"kind":"credit","objective":449147,"objective_type":0,"creature":222335,"from":0,"to":1,"required":1,"row":"use","missing_credit":"objective 449147 (creature 222335) has no spawn anywhere, no creature_template names 222335 in KillCr
+12:35:52.700  310847  Guide.quest.turned_in      bot  7466        {"step":181,"quest":78468,"quest_level":72,"to":"npc","entry":217857,"xp":4900,"reward_item":0}
+12:36:49.284  312754  Guide.step.failed          bot  7530        {"guide":"Leveling Guides\\The War Within (70-80)\\Full Zones (Story + Side Quests)\\Intro & Isle of Dorn (Full Zone)","step":182,"zygor_step":119,"action":"talk","quest_id":78457,"reason":"walk_oscillation","detail":"the step's walk flipped 86 times in 3018
+12:37:23.753  313352  Guide.step.failed          bot  7560        {"guide":"Leveling Guides\\The War Within (70-80)\\Full Zones (Story + Side Quests)\\Intro & Isle of Dorn (Full Zone)","step":182,"zygor_step":119,"action":"talk","quest_id":78457,"reason":"walk_oscillation","detail":"the step's walk flipped 113 times in 300
+== Hbreaca
+11:59:30.199  173948  Guide.quest.accepted      bot  3306        {"step":7,"quest":79105,"quest_level":70,"from":"npc","entry":223256,"giver_guid":"Creature-0-1-2731-0-223256-0000000001"}
+12:16:41.046  284419  Guide.quest.turned_in     bot  6641        {"step":28,"quest":79105,"quest_level":70,"to":"npc","entry":223256,"xp":9500,"reward_item":0}
+12:16:41.297  284431  Guide.quest.accepted      bot  6651        {"step":29,"quest":79106,"quest_level":70,"from":"npc","entry":223256,"giver_guid":"Creature-0-1-2731-0-223256-0000000002"}
+12:20:57.657  291526  Guide.quest.turned_in     bot  6763        {"step":44,"quest":79106,"quest_level":70,"to":"npc","entry":223982,"xp":9500,"reward_item":0}
+12:20:57.907  291542  Guide.quest.accepted      bot  6764        {"step":45,"quest":80321,"quest_level":70,"from":"npc","entry":223982,"giver_guid":"Creature-0-1-2731-0-223982-0000000004"}
+12:22:16.267  293606  Guide.quest.turned_in     bot  6785        {"step":50,"quest":80321,"quest_level":71,"to":"gameobject","entry":433329,"xp":11900,"reward_item":0}
+12:22:26.337  293877  Guide.quest.accepted      bot  6794        {"step":51,"quest":78529,"quest_level":71,"from":"gameobject","entry":433329,"giver_guid":"GameObject-0-1-2731-0-433329-0000000002"}
+12:22:43.966  294357  Guide.quest.turned_in     bot  6801        {"step":57,"quest":78529,"quest_level":71,"to":"npc","entry":211993,"xp":9650,"reward_item":0}
+12:22:44.215  294368  Guide.quest.accepted      bot  6802        {"step":58,"quest":78531,"quest_level":71,"from":"npc","entry":211993,"giver_guid":"Creature-0-1-2552-0-211993-00000002E2"}
+12:22:44.468  294383  Guide.quest.accepted      bot  6804        {"step":59,"quest":78530,"quest_level":71,"from":"npc","entry":211994,"giver_guid":"Creature-0-1-2552-0-211994-00000002E1"}
+12:22:44.721  294399  Guide.quest.accepted      bot  6806        {"step":60,"quest":80334,"quest_level":71,"from":"npc","entry":211994,"giver_guid":"Creature-0-1-2552-0-211994-00000002E1"}
+12:26:09.124  299648  Guide.quest.turned_in     bot  6949        {"step":70,"quest":80334,"quest_level":71,"to":"npc","entry":223166,"xp":1200,"reward_item":0}
+12:26:09.373  299652  Guide.quest.accepted      bot  6950        {"step":71,"quest":78532,"quest_level":71,"from":"npc","entry":223166,"giver_guid":"Creature-0-1-2552-0-223166-00000002E4"}
+12:28:05.343  303344  Guide.quest.turned_in     bot  7144        {"step":83,"quest":78530,"quest_level":71,"to":"npc","entry":211994,"xp":9650,"reward_item":0}
+12:28:05.594  303351  Guide.quest.turned_in     bot  7172        {"step":84,"quest":78532,"quest_level":71,"to":"npc","entry":211994,"xp":9650,"reward_item":0}
+12:28:05.847  303359  Guide.quest.turned_in     bot  7174        {"step":85,"quest":78531,"quest_level":71,"to":"npc","entry":211993,"xp":9650,"reward_item":0}
+12:28:06.100  303366  Guide.quest.accepted      bot  7176        {"step":86,"quest":78533,"quest_level":71,"from":"npc","entry":212450,"giver_guid":"Creature-0-1-2552-0-212450-00000002E3"}
+12:28:53.918  304491  Guide.quest.turned_in     bot  7192        {"step":90,"quest":78533,"quest_level":72,"to":"npc","entry":211859,"xp":9650,"reward_item":0}
+12:28:57.214  304555  Guide.quest.accepted      bot  7200        {"step":93,"quest":78459,"quest_level":72,"from":"npc","entry":217861,"giver_guid":"Creature-0-1-2552-0-217861-0000001134"}
+12:28:57.969  304584  Guide.quest.turned_in     bot  7202        {"step":95,"quest":78459,"quest_level":72,"to":"npc","entry":217861,"xp":1250,"reward_item":0}
+12:28:58.972  304614  Guide.quest.accepted      bot  7203        {"step":96,"quest":78461,"quest_level":72,"from":"npc","entry":217864,"giver_guid":"Creature-0-1-2552-0-217864-0000001135"}
+12:30:11.119  305829  Guide.quest.turned_in     bot  7234        {"step":100,"quest":78461,"quest_level":72,"to":"npc","entry":217879,"xp":1250,"reward_item":0}
+12:30:11.368  305834  Guide.quest.accepted      bot  7235        {"step":101,"quest":78462,"quest_level":72,"from":"npc","entry":217879,"giver_guid":"Creature-0-1-2552-0-217879-000000154B"}
+12:30:35.674  306176  Guide.quest.turned_in     bot  7250        {"step":106,"quest":78462,"quest_level":72,"to":"npc","entry":217879,"xp":4900,"reward_item":0}
+12:30:36.184  306187  Guide.step.jump           bot              {"guide":"RestedXP Midnight\\bv) War Within Recap (H) 2","zygor_step":75,"ord":0,"why":"condition","label":"Isle of Dorn Route","from_step":109,"to_step":428,"target_guide":"RestedXP Speed Leveling\\a) Isle of Dorn Route","detail":"alt 0: quest_completed 7846
+12:36:18.340  311956  Guide.step.jump           bot              {"guide":"RestedXP Midnight\\bv) War Within Recap (H) 2","zygor_step":75,"ord":0,"why":"condition","label":"Isle of Dorn Route","from_step":109,"to_step":428,"target_guide":"RestedXP Speed Leveling\\a) Isle of Dorn Route","detail":"alt 0: quest_completed 7846
+12:39:50.664  316393  Guide.step.jump           bot              {"guide":"RestedXP Midnight\\bv) War Within Recap (H) 2","zygor_step":75,"ord":0,"why":"condition","label":"Isle of Dorn Route","from_step":109,"to_step":428,"target_guide":"RestedXP Speed Leveling\\a) Isle of Dorn Route","detail":"alt 0: quest_completed 7846
+12:39:50.669  316399  Guide.selection.selected  bot              {"guide":"Leveling Guides\\The War Within (70-80)\\Full Zones (Story + Side Quests)\\Intro & Isle of Dorn (Full Zone)","steps":964,"via":"level_match","level":72,"map":2552,"content_min":70,"band_min":70,"band_max":80,"skipped_content_above":1,"skipped_prereq
+12:39:50.669  316400  Guide.selection.selected  bot              {"step":0,"guide":"Leveling Guides\\The War Within (70-80)\\Full Zones (Story + Side Quests)\\Intro & Isle of Dorn (Full Zone)","steps":964,"via":"next_guide","travelling":true,"next_map":0,"jump":"not_taken","jump_guide":"RestedXP Speed Leveling\\a) Isle of 
+12:40:25.066  317340  Guide.step.failed         bot              {"guide":"Leveling Guides\\The War Within (70-80)\\Full Zones (Story + Side Quests)\\Intro & Isle of Dorn (Full Zone)","step":0,"quest_id":81930,"reason":"no_route","detail":"from map 2552 (2918, -2337, 266) to map 0 (-8830, 625) after edge 9000212 'Click the
+== Portalc
+11:38:47.166   71257  Guide.quest.accepted       bot  1165        {"step":46,"quest":80321,"quest_level":71,"from":"npc","entry":223982,"giver_guid":"Creature-0-1-2731-0-223982-0000000004"}
+11:39:43.785   76122  Guide.quest.turned_in      bot  1263        {"step":51,"quest":80321,"quest_level":71,"to":"gameobject","entry":433329,"xp":12050,"reward_item":0}
+11:40:13.048   79321  Guide.quest.accepted       bot  1281        {"step":52,"quest":78529,"quest_level":71,"from":"gameobject","entry":433329,"giver_guid":"GameObject-0-1-2731-0-433329-0000000002"}
+11:40:43.628   82146  Guide.quest.turned_in      bot  1335        {"step":62,"quest":78529,"quest_level":71,"to":"npc","entry":211993,"xp":9650,"reward_item":0}
+11:40:43.879   82163  Guide.quest.accepted       bot  1341        {"step":63,"quest":78530,"quest_level":71,"from":"npc","entry":211994,"giver_guid":"Creature-0-1-2552-0-211994-0000000126"}
+11:40:44.131   82181  Guide.quest.accepted       bot  1342        {"step":64,"quest":78531,"quest_level":71,"from":"npc","entry":211993,"giver_guid":"Creature-0-1-2552-0-211993-0000000127"}
+11:40:44.382   82199  Guide.quest.accepted       bot  1343        {"step":65,"quest":80334,"quest_level":71,"from":"npc","entry":211994,"giver_guid":"Creature-0-1-2552-0-211994-0000000126"}
+11:44:39.901  104380  Guide.quest.mechanic_skip  bot  1608        {"step":69,"quest":78531,"kind":"credit","objective":445324,"objective_type":0,"creature":214512,"from":0,"to":7,"required":7,"row":"kill","missing_credit":"objective 445324 (creature 214512) has no spawn anywhere, no creature_template names 214512 in KillCr
+11:44:46.475  104961  Guide.quest.turned_in      bot  1717        {"step":71,"quest":80334,"quest_level":71,"to":"npc","entry":223166,"xp":1200,"reward_item":0}
+11:44:46.728  104974  Guide.quest.accepted       bot  1732        {"step":72,"quest":78532,"quest_level":71,"from":"npc","entry":223166,"giver_guid":"Creature-0-1-2552-0-223166-000000012C"}
+11:53:41.325  146397  Guide.quest.turned_in      bot  2550        {"step":85,"quest":78530,"quest_level":71,"to":"npc","entry":211994,"xp":9650,"reward_item":0}
+11:53:41.576  146411  Guide.quest.turned_in      bot  2563        {"step":86,"quest":78532,"quest_level":71,"to":"npc","entry":211994,"xp":9650,"reward_item":0}
+11:53:41.828  146423  Guide.quest.turned_in      bot  2564        {"step":87,"quest":78531,"quest_level":72,"to":"npc","entry":211993,"xp":9650,"reward_item":0}
+11:53:42.078  146444  Guide.quest.accepted       bot  2565        {"step":88,"quest":78533,"quest_level":72,"from":"npc","entry":212450,"giver_guid":"Creature-0-1-2552-0-212450-000000013C"}
+11:54:12.246  148940  Guide.quest.turned_in      bot  2610        {"step":92,"quest":78533,"quest_level":72,"to":"npc","entry":211859,"xp":9800,"reward_item":0}
+11:54:15.526  149129  Guide.quest.accepted       bot  2613        {"step":95,"quest":78459,"quest_level":72,"from":"npc","entry":217861,"giver_guid":"Creature-0-1-2552-0-217861-0000000A05"}
+11:54:21.879  149553  Guide.quest.turned_in      bot  2625        {"step":97,"quest":78459,"quest_level":72,"to":"npc","entry":217861,"xp":1250,"reward_item":0}
+11:54:23.393  149691  Guide.quest.accepted       bot  2626        {"step":98,"quest":78461,"quest_level":72,"from":"npc","entry":217864,"giver_guid":"Creature-0-1-2552-0-217864-0000000A06"}
+11:56:00.513  157687  Guide.quest.turned_in      bot  2803        {"step":101,"quest":78461,"quest_level":72,"to":"npc","entry":217879,"xp":1250,"reward_item":0}
+11:56:00.764  157698  Guide.quest.accepted       bot  2804        {"step":102,"quest":78462,"quest_level":72,"from":"npc","entry":217879,"giver_guid":"Creature-0-1-2552-0-217879-00000008B7"}
+11:56:25.337  159587  Guide.step.failed          bot  2806        {"guide":"RestedXP Midnight\\bw) War Within Recap (A) 2","step":103,"zygor_step":68,"action":"kill","quest_id":78462,"reason":"interaction_no_credit","detail":"'Injured Earthen' (entry 215765) is not an objective, starter or ender of quest 78462","framework_
+11:56:53.971  162102  Guide.quest.turned_in      bot  2965        {"step":107,"quest":78462,"quest_level":72,"to":"npc","entry":217879,"xp":4900,"reward_item":0}
+11:56:54.474  162163  Guide.step.jump            bot              {"guide":"RestedXP Midnight\\bw) War Within Recap (A) 2","zygor_step":75,"ord":0,"why":"condition","label":"Isle of Dorn Route","from_step":110,"to_step":429,"target_guide":"RestedXP Midnight\\bv) Isle of Dorn Route (A) 2","detail":"alt 0: quest_completed 78
+11:56:54.475  162167  Guide.selection.selected   bot              {"guide":"Leveling Guides\\The War Within (70-80)\\Full Zones (Story + Side Quests)\\Intro & Isle of Dorn (Full Zone)","steps":964,"via":"level_match","level":72,"map":2552,"content_min":70,"band_min":70,"band_max":80,"skipped_content_above":1,"skipped_prere
+11:56:54.475  162168  Guide.selection.selected   bot              {"step":0,"guide":"Leveling Guides\\The War Within (70-80)\\Full Zones (Story + Side Quests)\\Intro & Isle of Dorn (Full Zone)","steps":964,"via":"next_guide","travelling":true,"next_map":0,"jump":"not_taken","jump_guide":"RestedXP Midnight\\bv) Isle of Dorn
+11:57:59.426  166896  Guide.quest.accepted       bot  3036        {"step":0,"quest":81930,"quest_level":70,"from":"npc","entry":221967,"giver_guid":"Creature-0-1-0-0-221967-00000007A8"}
+11:59:55.812  176230  Guide.quest.turned_in      bot  3368        {"step":6,"quest":81930,"quest_level":70,"to":"npc","entry":213625,"xp":950,"reward_item":0}
+11:59:57.330  176361  Guide.quest.accepted       bot  3374        {"step":108,"quest":83543,"quest_level":72,"from":"npc","entry":206017,"giver_guid":"Creature-0-1-2552-0-206017-00000009F7"}
+11:59:58.587  176467  Guide.quest.accepted       bot  3375        {"step":109,"quest":83548,"quest_level":72,"from":"npc","entry":227038,"giver_guid":"Creature-0-1-2552-0-227038-00000009EA"}
+11:59:58.838  176501  Guide.quest.turned_in      bot  3376        {"step":114,"quest":83543,"quest_level":72,"to":"self","entry":0,"xp":1250,"reward_item":0}
+12:00:44.223  180540  Guide.quest.turned_in      bot  3377        {"step":119,"quest":83548,"quest_level":72,"to":"npc","entry":211994,"xp":1250,"reward_item":0}
+12:00:47.746  180814  Guide.quest.accepted       bot  3466        {"step":148,"quest":78534,"quest_level":72,"from":"npc","entry":211859,"giver_guid":"Creature-0-1-2552-0-211859-0000000149"}
+12:00:50.783  181035  Guide.quest.mechanic_skip  bot  3475        {"step":149,"quest":78534,"kind":"glide_to_point","objective":449029,"creature":222003,"ender":216628,"from_x":1958.9493408203125,"from_y":-903.7444458007812,"from_z":130.2738037109375,"to_x":2247.199951171875,"to_y":-2238.300048828125,"to_z":192.03999328613
+12:00:51.033  181056  Guide.quest.mechanic_skip  bot  3475        {"step":149,"quest":78534,"kind":"credit","objective":449029,"objective_type":0,"creature":222003,"from":0,"to":1,"required":1,"row":"objective","missing_credit":"objective 449029 (creature 222003) has no spawn anywhere, no creature_template names 222003 in 
+12:00:51.537  181103  Guide.quest.turned_in      bot  3482        {"step":151,"quest":78534,"quest_level":72,"to":"npc","entry":216628,"xp":9800,"reward_item":0}
+12:00:51.787  181127  Guide.quest.accepted       bot  3483        {"step":152,"quest":78535,"quest_level":72,"from":"npc","entry":216628,"giver_guid":"Creature-0-1-2552-0-216628-000000046B"}
+12:01:02.400  181906  Guide.quest.mechanic_skip  bot  3509        {"step":155,"quest":78535,"kind":"credit","objective":447768,"objective_type":0,"creature":219753,"from":0,"to":1,"required":1,"row":"objective","missing_credit":"objective 447768 (creature 219753) has no spawn anywhere, no creature_template names 219753 in 
+12:01:02.905  181936  Guide.quest.turned_in      bot  3513        {"step":157,"quest":78535,"quest_level":72,"to":"npc","entry":217852,"xp":12250,"reward_item":0}
+12:01:03.155  181962  Guide.quest.accepted       bot  3518        {"step":158,"quest":78536,"quest_level":72,"from":"npc","entry":217852,"giver_guid":"Creature-0-1-2552-0-217852-000000046D"}
+12:01:16.294  182864  Guide.quest.turned_in      bot  3561        {"step":162,"quest":78536,"quest_level":72,"to":"npc","entry":217852,"xp":1250,"reward_item":0}
+12:01:16.543  182878  Guide.quest.accepted       bot  3567        {"step":163,"quest":78460,"quest_level":72,"from":"npc","entry":217852,"giver_guid":"Creature-0-1-2552-0-217852-000000046D"}
+12:02:22.666  188572  Guide.quest.turned_in      bot  3738        {"step":173,"quest":78460,"quest_level":73,"to":"npc","entry":217853,"xp":4900,"reward_item":0}
+12:02:23.184  188652  Guide.quest.accepted       bot  3748        {"step":175,"quest":78468,"quest_level":73,"from":"npc","entry":217857,"giver_guid":"Creature-0-1-2552-0-217857-0000000473"}
+12:02:23.690  188718  Guide.quest.accepted       bot  3751        {"step":177,"quest":78457,"quest_level":73,"from":"npc","entry":217854,"giver_guid":"Creature-0-1-2552-0-217854-0000000474"}
+12:02:26.226  189086  Guide.quest.mechanic_skip  bot  3753        {"step":178,"quest":78468,"kind":"credit","objective":449147,"objective_type":0,"creature":222335,"from":0,"to":1,"required":1,"row":"use","missing_credit":"objective 449147 (creature 222335) has no spawn anywhere, no creature_template names 222335 in KillCr
+12:02:32.570  189757  Guide.quest.turned_in      bot  3761        {"step":181,"quest":78468,"quest_level":73,"to":"npc","entry":217857,"xp":4950,"reward_item":0}
+12:03:12.000  192996  Guide.step.failed          bot  3778        {"guide":"Leveling Guides\\The War Within (70-80)\\Full Zones (Story + Side Quests)\\Intro & Isle of Dorn (Full Zone)","step":182,"zygor_step":119,"action":"talk","quest_id":78457,"reason":"walk_oscillation","detail":"the step's walk flipped 120 times in 300
+12:04:07.971  198740  Guide.step.failed          bot  3883        {"guide":"Leveling Guides\\The War Within (70-80)\\Full Zones (Story + Side Quests)\\Intro & Isle of Dorn (Full Zone)","step":182,"zygor_step":119,"action":"talk","quest_id":78457,"reason":"walk_oscillation","detail":"the step's walk flipped 106 times in 301
+12:12:39.616  262992  Guide.step.failed          bot  5202        {"guide":"Leveling Guides\\The War Within (70-80)\\Full Zones (Story + Side Quests)\\Intro & Isle of Dorn (Full Zone)","step":182,"zygor_step":119,"action":"talk","quest_id":78457,"reason":"objective_no_credit","detail":"objective total 0 after 180000 ms in 
+== Beachb
+11:55:23.296  154480  Guide.quest.accepted       bot  2723        {"step":63,"quest":78531,"quest_level":71,"from":"npc","entry":211993,"giver_guid":"Creature-0-1-2552-0-211993-0000000146"}
+11:56:16.990  159025  Guide.quest.accepted       bot  2869        {"step":71,"quest":78532,"quest_level":71,"from":"npc","entry":223166,"giver_guid":"Creature-0-1-2552-0-223166-0000000148"}
+12:02:26.237  189090  Guide.step.failed          bot  3298        {"guide":"RestedXP Midnight\\bw) War Within Recap (A) 2","step":79,"zygor_step":46,"action":"click","quest_id":78531,"reason":"objective_no_credit","detail":"objective total 8 after 180000 ms in place (objective 445324 (creature 214512) 4/7)","framework_atte
+12:03:53.903  197315  Guide.quest.turned_in      bot  3948        {"step":84,"quest":78532,"quest_level":71,"to":"npc","entry":211994,"xp":9650,"reward_item":0}
+12:03:54.154  197367  Guide.quest.turned_in      bot  3966        {"step":85,"quest":78531,"quest_level":71,"to":"npc","entry":211993,"xp":9650,"reward_item":0}
+12:03:54.653  197427  Guide.quest.accepted       bot  3968        {"step":86,"quest":78533,"quest_level":71,"from":"npc","entry":212450,"giver_guid":"Creature-0-1-2552-0-212450-0000000138"}
+12:04:29.048  200738  Guide.quest.turned_in      bot  4040        {"step":90,"quest":78533,"quest_level":71,"to":"npc","entry":211859,"xp":9650,"reward_item":0}
+12:04:32.331  201078  Guide.quest.accepted       bot  4044        {"step":93,"quest":78459,"quest_level":71,"from":"npc","entry":217861,"giver_guid":"Creature-0-1-2552-0-217861-0000000A03"}
+12:04:38.634  201656  Guide.quest.turned_in      bot  4055        {"step":95,"quest":78459,"quest_level":71,"to":"npc","entry":217861,"xp":1200,"reward_item":0}
+12:04:40.157  201804  Guide.quest.accepted       bot  4056        {"step":96,"quest":78461,"quest_level":71,"from":"npc","entry":217864,"giver_guid":"Creature-0-1-2552-0-217864-0000000A04"}
+12:05:53.990  207970  Guide.quest.turned_in      bot  4257        {"step":100,"quest":78461,"quest_level":71,"to":"npc","entry":217879,"xp":1200,"reward_item":0}
+12:05:54.240  208000  Guide.quest.accepted       bot  4259        {"step":101,"quest":78462,"quest_level":71,"from":"npc","entry":217879,"giver_guid":"Creature-0-1-2552-0-217879-000000050C"}
+12:08:17.508  227810  Guide.step.failed          bot  4409        {"guide":"RestedXP Midnight\\bw) War Within Recap (A) 2","step":102,"zygor_step":68,"action":"talk","quest_id":78462,"reason":"objective_no_credit","detail":"objective total 4 after 30000 ms in place (objective 445900 (creature 215763) 4/5, last credit 54 s 
+12:10:10.896  244403  Guide.quest.turned_in      bot  5368        {"step":106,"quest":78462,"quest_level":71,"to":"npc","entry":217879,"xp":4850,"reward_item":0}
+12:10:11.407  244466  Guide.step.jump            bot              {"guide":"RestedXP Midnight\\bw) War Within Recap (A) 2","zygor_step":75,"ord":0,"why":"condition","label":"Isle of Dorn Route","from_step":109,"to_step":428,"target_guide":"RestedXP Midnight\\bv) Isle of Dorn Route (A) 2","detail":"alt 0: quest_completed 78
+12:10:11.408  244471  Guide.selection.selected   bot              {"guide":"RestedXP Speed Leveling\\a) Isle of Dorn Campaign (A)","steps":385,"via":"level_match","level":71,"map":2552,"content_min":70,"band_min":70,"band_max":76,"skipped_content_above":0,"skipped_prereq":0,"skipped_unreachable":0,"chain_on_map":true}
+12:10:11.408  244474  Guide.selection.selected   bot              {"step":0,"guide":"RestedXP Midnight\\bv) Isle of Dorn Route (A) 2","steps":485,"via":"next_guide","travelling":true,"next_map":0,"jump":"taken","jump_guide":"RestedXP Midnight\\bv) Isle of Dorn Route (A) 2"}
+12:10:14.435  244929  Guide.step.jump            bot              {"guide":"RestedXP Midnight\\bv) Isle of Dorn Route (A) 2","zygor_step":0,"ord":0,"why":"condition","label":"After the recap","from_step":0,"to_step":208,"target_guide":"","detail":"alt 0: quest_completed 78462 (timeline 0)"}
+12:10:27.622  246454  Guide.quest.accepted       bot  5376        {"step":208,"quest":82747,"quest_level":71,"from":"npc","entry":224544,"giver_guid":"Creature-0-1-2552-0-224544-0000000B2F"}
+12:10:36.501  247602  Guide.quest.accepted       bot  5424        {"step":209,"quest":80207,"quest_level":71,"from":"npc","entry":219393,"giver_guid":"Creature-0-1-2552-0-219393-0000000671"}
+12:10:58.776  250736  Guide.quest.accepted       bot  5466        {"step":210,"quest":79724,"quest_level":71,"from":"npc","entry":217763,"giver_guid":"Creature-0-1-2552-0-217763-0000000328"}
+12:11:01.577  251083  Guide.quest.accepted       bot  5584        {"step":211,"quest":83337,"quest_level":71,"from":"npc","entry":226792,"giver_guid":"Creature-0-1-2552-0-226792-0000000330"}
+12:11:04.609  251415  Guide.quest.accepted       bot  5604        {"step":214,"quest":83339,"quest_level":71,"from":"npc","entry":226791,"giver_guid":"Creature-0-1-2552-0-226791-000000032D"}
+12:11:04.860  251435  Guide.quest.accepted       bot  5616        {"step":215,"quest":83338,"quest_level":71,"from":"npc","entry":226791,"giver_guid":"Creature-0-1-2552-0-226791-000000032D"}
+12:11:31.191  254680  Guide.quest.accepted       bot  5688        {"step":220,"quest":78291,"quest_level":71,"from":"npc","entry":211740,"giver_guid":"Creature-0-1-2552-0-211740-0000000327"}
+12:11:31.695  254732  Guide.quest.accepted       bot  5753        {"step":224,"quest":78290,"quest_level":71,"from":"npc","entry":211740,"giver_guid":"Creature-0-1-2552-0-211740-0000000327"}
+12:14:36.411  279119  Guide.quest.mechanic_skip  bot  6313        {"step":226,"quest":78290,"kind":"credit","objective":445128,"objective_type":0,"creature":212363,"from":0,"to":1,"required":1,"row":"kill","missing_credit":"objective 445128 (creature 212363) has no spawn anywhere, no creature_template names 212363 in KillC
+== Echopb
+12:39:53.999  316616  Guide.quest.accepted      bot  7754        {"step":101,"quest":78462,"quest_level":72,"from":"npc","entry":217879,"giver_guid":"Creature-0-1-2552-0-217879-0000000935"}
+12:40:45.992  317698  Guide.quest.turned_in     bot  7770        {"step":106,"quest":78462,"quest_level":72,"to":"npc","entry":217879,"xp":4900,"reward_item":0}
+12:41:32.285  318347  Guide.step.jump           bot              {"guide":"RestedXP Midnight\\bv) War Within Recap (H) 2","zygor_step":75,"ord":0,"why":"condition","label":"Isle of Dorn Route","from_step":109,"to_step":428,"target_guide":"RestedXP Speed Leveling\\a) Isle of Dorn Route","detail":"alt 0: quest_completed 7846
+12:41:32.289  318354  Guide.selection.selected  bot              {"guide":"RestedXP Midnight\\bk) 70-80 First Crafts (H) 2","steps":77,"via":"level_match","level":72,"map":2552,"content_min":0,"band_min":1,"band_max":90,"skipped_content_above":6,"skipped_prereq":0,"skipped_unreachable":0,"chain_on_map":false}
+12:41:32.290  318357  Guide.selection.selected  bot              {"step":0,"guide":"RestedXP Speed Leveling\\a) Isle of Dorn Route","steps":484,"via":"next_guide","travelling":true,"next_map":1,"jump":"taken","jump_guide":"RestedXP Speed Leveling\\a) Isle of Dorn Route"}
+12:41:35.308  318418  Guide.step.jump           bot              {"guide":"RestedXP Speed Leveling\\a) Isle of Dorn Route","zygor_step":1,"ord":0,"why":"condition","label":"After the recap","from_step":0,"to_step":207,"target_guide":"","detail":"alt 0: quest_completed 78462 (timeline 0)"}
+12:41:48.486  318637  Guide.quest.accepted      bot  7789        {"step":207,"quest":82747,"quest_level":72,"from":"npc","entry":224544,"giver_guid":"Creature-0-1-2552-0-224544-000000074A"}
+12:41:57.331  318772  Guide.quest.accepted      bot  7790        {"step":208,"quest":80207,"quest_level":72,"from":"npc","entry":219393,"giver_guid":"Creature-0-1-2552-0-219393-000000046A"}

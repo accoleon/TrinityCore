@@ -1360,9 +1360,14 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
             // tick ("giver 46339 not in range ...") and never try the gameobject. A giver with no spawn anywhere is
             // therefore treated like a guess when the quest has another source to
             // try; with none, the bot walks there.
-            bool const giverHasNoSpawn = GetCreatureSpawnPoints(npcId).empty();
+            std::vector<BotCreatureSpawnPoint> const& giverSpawns = GetCreatureSpawnPoints(npcId);
+            bool const giverHasNoSpawn = giverSpawns.empty();
+            // A giver whose spawns are all on other maps gives way to the quest's starter gameobject beside the bot.
+            bool const objectStarterBeside = goEntry
+                && std::ranges::none_of(giverSpawns, [bot](BotCreatureSpawnPoint const& spawn) { return spawn.Map == bot->GetMapId(); })
+                && std::ranges::any_of(goEntries, [bot](uint32 entry) { return bot->FindNearestGameObject(entry, BOT_NPC_SEARCH_RANGE) != nullptr; });
 
-            if ((!npcIsGuess && !giverHasNoSpawn) || (!goEntry && !itemEntry))
+            if ((!npcIsGuess && !giverHasNoSpawn && !objectStarterBeside) || (!goEntry && !itemEntry))
             {
                 BOT_QUEST_DIAG(bot, state, "giver " + std::to_string(npcId) + " not in range",
                     DescribeTravelTarget(bot, step));
@@ -1373,7 +1378,7 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
             }
 
             BOT_QUEST_DIAG(bot, state, "giver " + std::to_string(npcId) + " not in range and has no spawn"
-                " anywhere for this quest; using its "
+                " on this map for this quest; using its "
                 + std::string(goEntry ? "gameobject" : "item") + " source instead");
         }
         else

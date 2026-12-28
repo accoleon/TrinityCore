@@ -52,6 +52,14 @@
 -- Nerubian burrow / check-up stand-in, Alleria Windrunner 56.26,50.25
 -- Nerubian invader
 
+-- 78459 and 78462 follow their quest of the story, or stand on their own while The War Within Recap (91864) is taken.
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=19 AND `SourceGroup`=0 AND `SourceEntry` IN (78459, 78462);
+INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `ConditionStringValue1`, `Comment`) VALUES
+(19, 0, 78459, 0, 0, 8, 0, 78457, 0, 0, '', 'State of the Union - Stones of Dornogal rewarded'),
+(19, 0, 78459, 0, 1, 9, 0, 91864, 0, 0, '', 'State of the Union - The War Within Recap in progress'),
+(19, 0, 78462, 0, 0, 8, 0, 79553, 0, 0, '', 'Echoes of Compassion - A Natural Remedy rewarded'),
+(19, 0, 78462, 0, 1, 9, 0, 91864, 0, 0, '', 'Echoes of Compassion - The War Within Recap in progress');
+
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=15 AND (`SourceGroup`, `SourceEntry`) IN ((91320, 0), (91321, 0), (91322, 0), (91323, 0), (91324, 0), (91325, 0), (91326, 0), (91326, 1), (91328, 0), (91329, 0), (91330, 0));
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `ConditionStringValue1`, `Comment`) VALUES
 (15, 91320, 0, 0, 0, 9, 0, 78457, 0, 0, '', 'Oathsworn Peacekeeper - Profession Trainer - Stones of Dornogal in progress'),
@@ -289,9 +297,9 @@ INSERT INTO `npc_spellclick_spells` (`npc_entry`, `spell_id`, `cast_flags`) VALU
 DELETE FROM `quest_template_addon` WHERE `ID` IN (78457, 78459, 78461, 78462, 78463, 78464, 78468, 78470, 78471, 79553, 79701, 79721);
 INSERT INTO `quest_template_addon` (`ID`, `PrevQuestID`, `ProvidedItemCount`) VALUES
 (78457, 78460, 1),
-(78459, 78457, 0),
+(78459, 0, 0),
 (78461, 78459, 0),
-(78462, 79553, 0),
+(78462, 0, 0),
 (78463, 78464, 0),
 (78464, 78461, 0),
 (78468, 78460, 0),

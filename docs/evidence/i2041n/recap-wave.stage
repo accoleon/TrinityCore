@@ -1,0 +1,53 @@
+# The War Within Recap, one pair of bots per chapter, and the route-order bots. After the stage: `.bots level` the
+# Hmalc, Hmald, Hmhoc, Hmhod bots to 70 (the ding that ends the Highmountain guide) and log Fornac, Fornad out and in (the
+# quest log's criteria objectives count rewarded quests at login).
+defaults
+  gear provision dps normal
+
+# chapter 1: the Tome of History in the faction's capital
+bot Recalc,Recald human male warrior fury 70
+  at 0 -8186 604 74.8 2.0
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 2
+bot Rechoc,Rechod orc male warrior fury 70
+  at 1 1820 -4448 106.5 5.5
+  route "RestedXP Midnight\bv) War Within Recap (H) 2" step 2
+
+# chapter 2: Rupture, from Alleria's second place
+bot Sewalc,Sewald human male warrior fury 71
+  quests rewarded 91843 79105
+  quest 91864 held 0/1 1/1 1/1
+  at 2731 2192 -1325 2045 5.2
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 12
+
+# chapter 3: Departure and Violent Impact
+bot Portalc,Portald human male warrior fury 71
+  quests rewarded 91843 79105 79106
+  quest 91864 held 0/1 1/1 1/1
+  at 2731 2403 -1494 2004.6 5.2
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 22
+
+# chapter 4: the Tome on the beach, Dornogal and Freywold
+bot Fornac,Fornad human male warrior fury 72
+  quests rewarded 91843 79105 79106 80321 78529 78530 78531 78532 80334
+  quest 91864 held 1/1 1/1 1/1 1/1
+  quest 78533 complete
+  at 2552 1968 -935 21.5 3.0
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 57
+
+# route order: the end of the Highmountain guide at the ding to 70 and at 64
+bot Hmalc,Hmald human male warrior fury 69
+  quest 39780 held
+  at quest 39780
+  route "RestedXP Midnight\be) Highmountain Speedrun 2 Midnight (A) 2" step 186
+bot Hmhoc,Hmhod orc male warrior fury 69
+  quest 39780 held
+  at quest 39780
+  route "RestedXP Midnight\bba) Horde Highmountain 2 2" step 187
+bot Lowalc,Lowald human male warrior fury 64
+  quest 39780 complete
+  at quest 39780
+  route "RestedXP Midnight\be) Highmountain Speedrun 2 Midnight (A) 2" step 189
+bot Lowhoc,Lowhod orc male warrior fury 64
+  quest 39780 complete
+  at quest 39780
+  route "RestedXP Midnight\bba) Horde Highmountain 2 2" step 190

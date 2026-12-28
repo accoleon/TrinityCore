@@ -1,0 +1,13 @@
+# The end of the built stretch and the Horde plaza: Echoes of Compassion, the Tome, the jump to the Isle of Dorn; the Horde's Breach.
+defaults
+  gear provision dps normal
+bot Echok,Echol human male warrior fury 72
+  quests rewarded 91843 79105 79106 80321 78529 78530 78531 78532 80334 78533 78459 78461
+  quest 91864 held 1/1 1/1 1/1 1/1 1/1 1/1
+  at 2552 1003 -1916 77 1.0
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 67
+bot Hbreacg,Hbreach orc male warrior fury 70
+  quests rewarded 91843
+  quest 91864 held 0/1 1/1
+  at 2731 2317 -1451 2034.5 5.1
+  route "RestedXP Midnight\bv) War Within Recap (H) 2" step 7

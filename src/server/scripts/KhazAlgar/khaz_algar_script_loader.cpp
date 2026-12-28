@@ -29,6 +29,9 @@ void AddSC_zone_hall_of_awakening();
 // Campaign: Visions of a Shadowed Sun
 void AddSC_campaign_visions_of_a_shadowed_sun();
 
+// Campaign: The War Within Recap
+void AddSC_campaign_war_within_recap();
+
 // The Stonevault
 void AddSC_instance_the_stonevault();
 void AddSC_boss_edna();
@@ -61,6 +64,9 @@ void AddKhazAlgarScripts()
 
     // Campaign: Visions of a Shadowed Sun
     AddSC_campaign_visions_of_a_shadowed_sun();
+
+    // Campaign: The War Within Recap
+    AddSC_campaign_war_within_recap();
 
     // The Stonevault
     AddSC_instance_the_stonevault();
