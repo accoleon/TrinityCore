@@ -415,3 +415,11 @@ UPDATE `bot_guide_map` SET `min_level` = 80, `max_level` = 90, `priority` = CASE
     WHEN `guide` LIKE '%cd) Zul''Aman Route%' THEN 89840
     ELSE 89830 END
 WHERE `source` = 'rxp' AND `guide` REGEXP '^RestedXP Midnight.(caa[)] Midnight Intro Route [(][AH][)]|cab[)] Eversong Woods Route [(][AH][)]|cac[)] Eversong Woods Route [(][AH][)] 2|cb[)] Arator Route [(][AH][)]|cca[)] Harandar Route [(][AH][)]|ccb[)] Harandar Route [(][AH][)] 2|cd[)] Zul.Aman Route [(][AH][)]|ce[)] Voidstorm Route [(][AH][)])$';
+
+-- Zygor's Horde rows of the Wild Coast repeat the Alliance rows' creatures: the Primal Proto-Drake 193806 credits the Alliance's quest 70123
+-- and not "Primal Pests" (65453), and the Primal Proto-Whelp 193876 holds the scale of the Alliance's 70124 and not that of 65451. The rows
+-- take the creatures that count, as the RestedXP rows do.
+UPDATE `bot_guide_step` SET `npc_id` = 184869, `npc_ids` = '184869,190056,195639'
+WHERE `source` = 'zygor' AND `quest_id` = 65453 AND `action` = 'kill' AND `npc_id` = 193806;
+UPDATE `bot_guide_step` SET `npc_id` = 184862, `npc_ids` = '184862,195597'
+WHERE `source` = 'zygor' AND `quest_id` = 65451 AND `action` = 'kill' AND `npc_id` = 193876;
