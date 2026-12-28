@@ -592,7 +592,7 @@ UPDATE `creature_template` SET `KillCredit1`=245673, `faction`=35, `npcflag`=2 W
 UPDATE `creature_template` SET `KillCredit1`=243826, `faction`=35 WHERE `entry`=240227;
 UPDATE `creature_template` SET `KillCredit1`=247225, `faction`=35 WHERE `entry`=240264;
 UPDATE `creature_template` SET `KillCredit1`=253508, `faction`=35 WHERE `entry`=240267;
-UPDATE `creature_template` SET `KillCredit1`=240354, `faction`=14 WHERE `entry`=240272;
+UPDATE `creature_template` SET `KillCredit1`=240354, `KillCredit2`=240524, `faction`=14 WHERE `entry`=240272;
 UPDATE `creature_template` SET `KillCredit1`=240535, `faction`=35 WHERE `entry`=240532;
 UPDATE `creature_template` SET `KillCredit1`=236630, `faction`=35 WHERE `entry`=240538;
 UPDATE `creature_template` SET `KillCredit1`=250843, `faction`=14 WHERE `entry` IN (240645, 240647);

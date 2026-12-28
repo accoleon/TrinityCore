@@ -87,6 +87,7 @@ DELETE FROM `phase_area` WHERE `AreaId`=15355 AND `PhaseId`=169;
 INSERT INTO `phase_area` (`AreaId`, `PhaseId`, `Comment`) VALUES
 (15355, 169, 'Harandar - Prey hunt, final part'),
 (15458, 169, 'Voidstorm - Prey hunt, final part'),
+(15458, 23677, 'Voidstorm - Flicker in the Dark, fight against T\'era'),
 (15947, 169, 'Zul\'Aman - Prey hunt, final part'),
 (15968, 169, 'Eversong Woods - Prey hunt, final part');
 
