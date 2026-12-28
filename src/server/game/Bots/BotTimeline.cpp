@@ -483,10 +483,11 @@ BotTimeline::View BotTimeline::Evaluate(List const& list, uint32 memberIndex, ui
     view.ClaimCount = uint32(claims.size());
     view.Claimed = !claims.empty();
     {
-        int32 ignored = -1;
-        view.DeadlyIfNoKick = walk(false, ignored, false) < floorAbs;
         for (uint32 i = 0; i < kickedCache.size(); ++i)
             view.KickedEntries += kickedCache[i] == 1 ? 1 : 0;
+        // With no cast kicked on it the walk above is the walk without kicks.
+        int32 ignored = -1;
+        view.DeadlyIfNoKick = (view.KickedEntries ? walk(false, ignored, false) : lowest) < floorAbs;
     }
     if (claims.empty())
     {

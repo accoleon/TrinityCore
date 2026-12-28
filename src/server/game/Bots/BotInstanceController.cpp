@@ -48,6 +48,7 @@
 #include "LFGMgr.h"
 #include "World.h"
 #include <algorithm>
+#include <array>
 #include <atomic>
 #include <optional>
 #include <set>
@@ -104,8 +105,24 @@ namespace
         uint32 Locks = 0;
     };
 
-    /// The controllers this thread holds, innermost last.
-    thread_local std::vector<HeldController> tHeld;
+    /// The controllers a thread holds, innermost last. It has a fixed room, so reading it asks for no set up of the thread's variables.
+    struct HeldStack
+    {
+        std::array<HeldController, 64> Controllers{};
+        uint32 Count = 0;
+
+        HeldController* begin() { return Controllers.data(); }
+        HeldController* end() { return Controllers.data() + Count; }
+        bool Full() const { return Count == Controllers.size(); }
+        void Add(BotInstanceController* controller) { Controllers[Count++] = { controller, 1 }; }
+        void Drop(HeldController* held)
+        {
+            std::copy(held + 1, end(), held);
+            --Count;
+        }
+    };
+
+    constinit thread_local HeldStack tHeld;
 
     /// The open `BotRunRef::TickScope` of this thread: whose it is, the registry generation of its lookup and the
     /// controller the lookup found (null: the bot was indexed to none).
@@ -138,39 +155,18 @@ BotInstanceController::Lock::Lock(BotInstanceController& controller)
         return;
     }
 
-    if (tHeld.empty())
+    if (!tHeld.Count)
         controller._mutex.lock();
-    else if (!controller._mutex.try_lock())
+    else if (tHeld.Full() || !controller._mutex.try_lock())
     {
         // Another map worker holds it and this thread holds a controller of its own: waiting could deadlock.
         TC_LOG_DEBUG("bots", "BotInstanceController: instance {} busy, a lookup from inside instance {} answers no run",
-            controller._instanceId, tHeld.back().Controller->_instanceId);
+            controller._instanceId, tHeld.Controllers[tHeld.Count - 1].Controller->_instanceId);
         return;
     }
 
-    tHeld.push_back({ &controller, 1 });
+    tHeld.Add(&controller);
     _controller = &controller;
-}
-
-BotInstanceController::Lock::~Lock()
-{
-    Release();
-}
-
-BotInstanceController::Lock::Lock(Lock&& other) noexcept : _controller(other._controller)
-{
-    other._controller = nullptr;
-}
-
-BotInstanceController::Lock& BotInstanceController::Lock::operator=(Lock&& other) noexcept
-{
-    if (this != &other)
-    {
-        Release();
-        _controller = other._controller;
-        other._controller = nullptr;
-    }
-    return *this;
 }
 
 void BotInstanceController::Lock::Release()
@@ -183,7 +179,7 @@ void BotInstanceController::Lock::Release()
     if (held != tHeld.end() && --held->Locks)
         return;
     if (held != tHeld.end())
-        tHeld.erase(held);
+        tHeld.Drop(held);
     controller->_mutex.unlock();
 }
 

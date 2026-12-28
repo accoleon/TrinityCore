@@ -338,10 +338,10 @@ namespace BotPositionPlan
     Order const* Lane::AreaOrderOf(ObjectGuid bot, ObjectGuid bearer, ObjectGuid castId) const
     {
         Order const* found = nullptr;
-        for (Order const& order : _board.All())
-            if ((order.Kind == OrderKind::Spread || order.Kind == OrderKind::Stack) && order.Bot == bot && order.Target == bearer
-                && order.Position.CastId == castId)
-                found = &order;
+        for (OrderKind const kind : { OrderKind::Spread, OrderKind::Stack })
+            for (Order const& order : std::as_const(_board).Of(kind))
+                if (order.Bot == bot && order.Target == bearer && order.Position.CastId == castId && (!found || order.Id > found->Id))
+                    found = &order;
         return found;
     }
 
@@ -356,10 +356,10 @@ namespace BotPositionPlan
 
     bool Lane::HoldsMoveOrder(ObjectGuid bot) const
     {
-        for (Order const& order : _board.All())
-            if ((order.Kind == OrderKind::WalkOut || order.Kind == OrderKind::Spread || order.Kind == OrderKind::Stack) && order.Bot == bot
-                && IsOpen(order.State))
-                return true;
+        for (OrderKind const kind : { OrderKind::WalkOut, OrderKind::Spread, OrderKind::Stack })
+            for (Order const& order : std::as_const(_board).Of(kind))
+                if (order.Bot == bot && IsOpen(order.State))
+                    return true;
         return false;
     }
 
@@ -418,9 +418,11 @@ namespace BotPositionPlan
     {
         uint32 const now = snapshot.NowMs;
         std::vector<uint64> ids;
-        for (Order const& order : _board.All())
-            if (IsPositionKind(order.Kind) && IsOpen(order.State))
-                ids.push_back(order.Id);
+        for (OrderKind const kind : { OrderKind::WalkOut, OrderKind::Stand, OrderKind::Spread, OrderKind::Stack })
+            for (Order const& order : std::as_const(_board).Of(kind))
+                if (IsOpen(order.State))
+                    ids.push_back(order.Id);
+        std::ranges::sort(ids);
         for (uint64 const id : ids)
         {
             Order* const order = Find(id);

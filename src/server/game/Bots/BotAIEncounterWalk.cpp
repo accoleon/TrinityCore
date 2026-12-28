@@ -1765,13 +1765,13 @@ void BotAI::AckPositionOrders()
         return;
     BotOrder::Board& board = controller->OrderBoard();
     std::vector<uint64> ids;
-    for (BotOrder::Order const& order : board.All())
-        if ((order.Kind == BotOrder::OrderKind::WalkOut || order.Kind == BotOrder::OrderKind::Stand
-                || order.Kind == BotOrder::OrderKind::Spread || order.Kind == BotOrder::OrderKind::Stack) && order.Bot == me->GetGUID()
-            && order.State == BotOrder::OrderState::Issued)
-            ids.push_back(order.Id);
+    for (BotOrder::OrderKind const kind : { BotOrder::OrderKind::WalkOut, BotOrder::OrderKind::Stand, BotOrder::OrderKind::Spread, BotOrder::OrderKind::Stack })
+        for (BotOrder::Order const& order : std::as_const(board).Of(kind))
+            if (order.Bot == me->GetGUID() && order.State == BotOrder::OrderState::Issued)
+                ids.push_back(order.Id);
     if (ids.empty())
         return;
+    std::ranges::sort(ids);
     bool const held = me->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING | UNIT_STATE_ROOT);
     BotOrder::Reason const refusal = !me->IsAlive() ? BotOrder::Reason::Dead : held ? BotOrder::Reason::Stunned : BotOrder::Reason::None;
     uint32 const now = getMSTime();

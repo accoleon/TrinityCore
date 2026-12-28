@@ -253,8 +253,8 @@ bool BotPrepOrders::PartyGathered(BotInstanceController& controller, Player* bot
         // beside the puller or its eyes and the puller's meet (`BotSteer::UnitsEyesMeet`: two-way, eye height, M2s ignored - the follower's own
         // stop test and spell line of sight). A follower held for sight re-picks a stop that sees the anchor every
         // `BOT_STOP_TEST_MS`, so the hold releases; sight is required both to start and to release the hold. The
-        // core's `IsWithinLOSInMap` default is one way and M2-blocked: where the two disagree on a member inside the
-        // radius the run says so once per relog (`Group.lead.sight`).
+        // core's `IsWithinLOSInMap` default is one way and M2-blocked: where it sees a member inside the
+        // radius whose eyes do not meet the puller's the run says so once per relog (`Group.lead.sight`).
         // The eyes are measured only where the answer turns on them: a member out of every radius below is not gathered either way.
         std::optional<bool> seen;
         auto const sight = [&]()
@@ -265,10 +265,10 @@ bool BotPrepOrders::PartyGathered(BotInstanceController& controller, Player* bot
         };
         if (member->IsAlive())
         {
-            if (distance <= radius && (!gather.SightLogMs || getMSTimeDiff(gather.SightLogMs, now) >= BOT_DUNGEON_HOLD_RELOG_MS))
+            if (distance <= radius && (!gather.SightLogMs || getMSTimeDiff(gather.SightLogMs, now) >= BOT_DUNGEON_HOLD_RELOG_MS) && !sight())
             {
                 bool const core = member->IsWithinLOSInMap(bot);
-                if (core != sight())
+                if (core)
                 {
                     gather.SightLogMs = now ? now : 1;
                     RunRow("lead", "sight", bot, run.Group, run.InstanceId).Str("member", member->GetName())

@@ -16,6 +16,7 @@
  */
 
 #include "BotOrderBoard.h"
+#include <utility>
 
 namespace BotOrder
 {
@@ -282,18 +283,21 @@ namespace BotOrder
 
     Order* Board::Find(uint64 id)
     {
-        for (Order& order : _orders)
-            if (order.Id == id)
-                return &order;
-        return nullptr;
+        return const_cast<Order*>(std::as_const(*this).Find(id));
     }
 
     Order const* Board::Find(uint64 id) const
     {
-        for (Order const& order : _orders)
-            if (order.Id == id)
-                return &order;
-        return nullptr;
+        auto const found = std::ranges::lower_bound(_orders, id, {}, &Order::Id);
+        return found != _orders.end() && found->Id == id ? &*found : nullptr;
+    }
+
+    void Board::Place()
+    {
+        for (std::vector<uint32>& places : _places)
+            places.clear();
+        for (std::size_t i = 0; i < _orders.size(); ++i)
+            _places[std::size_t(_orders[i].Kind)].push_back(uint32(i));
     }
 
     void Board::SetState(Order& order, OrderState state, Reason why, uint32 nowMs)
@@ -329,6 +333,7 @@ namespace BotOrder
     Order& Board::Add(Order order)
     {
         order.Id = _nextId++;
+        _places[std::size_t(order.Kind)].push_back(uint32(_orders.size()));
         _orders.push_back(std::move(order));
         return _orders.back();
     }
@@ -361,19 +366,11 @@ namespace BotOrder
 
     bool BusyForOtherKind(Board const& board, ObjectGuid bot, OrderKind own)
     {
-        for (Order const& order : board.All())
-            if (order.Bot == bot && order.Kind != OrderKind::Kick && order.Kind != OrderKind::Soak && order.Kind != OrderKind::WalkOut
-                && order.Kind != OrderKind::Stand && order.Kind != OrderKind::Spread && order.Kind != OrderKind::Stack
-                && order.Kind != OrderKind::Gate
-                && order.Kind != OrderKind::Target && order.Kind != OrderKind::Tank && order.Kind != OrderKind::Defensive
-                && order.Kind != OrderKind::Keystone && order.Kind != OrderKind::Boon && order.Kind != OrderKind::PullWalk
-                && order.Kind != OrderKind::Recovery && order.Kind != OrderKind::Prep && order.Kind != OrderKind::Shelter
-                && order.Kind != OrderKind::Cross && order.Kind != OrderKind::Hold && order.Kind != OrderKind::Pull
-                && order.Kind != OrderKind::Forces && order.Kind != OrderKind::PullChain && order.Kind != OrderKind::Passage
-                && order.Kind != OrderKind::Place && order.Kind != OrderKind::Burst && order.Kind != OrderKind::Guard && order.Kind != OrderKind::Blow
-                && order.Kind != own
-                && IsUnfired(order.State))
-                return true;
+        for (OrderKind const kind : { OrderKind::Tactic, OrderKind::GroupCooldown, OrderKind::External, OrderKind::Dispel, OrderKind::BattleRes, OrderKind::Lust })
+            if (kind != own)
+                for (Order const& order : board.Of(kind))
+                    if (order.Bot == bot && IsUnfired(order.State))
+                        return true;
         return false;
     }
 

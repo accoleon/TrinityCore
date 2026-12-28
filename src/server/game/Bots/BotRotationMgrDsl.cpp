@@ -850,6 +850,12 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         // Cocoon whenever the healer had one, and Time Dilation / Blessing of Sacrifice read the
         // tank's projection the same way). The early answer still gates the rule's "heals nothing"
         // line, as before.
+        // A row that casts a spell the bot does not have never casts: its guard is not read.
+        if (rule.Action.SpellId && rule.Action.Derived == BotRotationDsl::DerivedSpell::None && !bot->HasSpell(rule.Action.SpellId)
+            && (rule.Action.Kind == BotRotationDsl::ActionKind::Cast || rule.Action.Kind == BotRotationDsl::ActionKind::CastAt
+                || rule.Action.Kind == BotRotationDsl::ActionKind::PetCast))
+            continue;
+
         BotPerf::CountShort<BotPerf::Id::RotationGuardMatch>();
         bool const earlyMatch = BotRotationDsl::Program::EarlyMatch(rule, ctx);
         if (!earlyMatch && rule.Action.Target != BotRotationDsl::TargetKind::PartyMember

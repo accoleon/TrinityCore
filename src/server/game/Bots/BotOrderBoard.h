@@ -22,7 +22,9 @@
 #include "BotPullApproach.h"
 #include "ObjectGuid.h"
 #include <algorithm>
+#include <array>
 #include <functional>
+#include <iterator>
 #include <ranges>
 #include <string>
 #include <vector>
@@ -743,10 +745,50 @@ namespace BotOrder
     /// One state change, as the order stood after it.
     using Change = Order;
 
-    struct OfKind
+    inline constexpr std::size_t ORDER_KINDS = std::size_t(OrderKind::Blow) + 1;
+
+    /// The records of one kind on a board, in issue order: the places the board keeps for the kind, read as the records. It is good until a record
+    /// is added to the board or dropped from it.
+    template<typename T>
+    class KindView : public std::ranges::view_interface<KindView<T>>
     {
-        OrderKind Kind;
-        bool operator()(Order const& order) const { return order.Kind == Kind; }
+    public:
+        class iterator
+        {
+        public:
+            using iterator_concept = std::bidirectional_iterator_tag;
+            using iterator_category = std::bidirectional_iterator_tag;
+            using value_type = std::remove_const_t<T>;
+            using difference_type = std::ptrdiff_t;
+            using pointer = T*;
+            using reference = T&;
+
+            iterator() = default;
+            iterator(T* orders, uint32 const* place) : _orders(orders), _place(place) { }
+
+            reference operator*() const { return _orders[*_place]; }
+            pointer operator->() const { return _orders + *_place; }
+            iterator& operator++() { ++_place; return *this; }
+            iterator operator++(int) { iterator const was = *this; ++_place; return was; }
+            iterator& operator--() { --_place; return *this; }
+            iterator operator--(int) { iterator const was = *this; --_place; return was; }
+            bool operator==(iterator const& other) const { return _place == other._place; }
+
+        private:
+            T* _orders = nullptr;
+            uint32 const* _place = nullptr;
+        };
+
+        KindView() = default;
+        KindView(T* orders, std::vector<uint32> const& places) : _orders(orders), _first(places.data()), _last(places.data() + places.size()) { }
+
+        iterator begin() const { return iterator(_orders, _first); }
+        iterator end() const { return iterator(_orders, _last); }
+
+    private:
+        T* _orders = nullptr;
+        uint32 const* _first = nullptr;
+        uint32 const* _last = nullptr;
     };
 
     class Board
@@ -754,8 +796,8 @@ namespace BotOrder
     public:
         std::vector<Order> const& All() const { return _orders; }
         /// The records of one kind, in issue order.
-        auto Of(OrderKind kind) { return _orders | std::views::filter(OfKind{ kind }); }
-        auto Of(OrderKind kind) const { return _orders | std::views::filter(OfKind{ kind }); }
+        KindView<Order> Of(OrderKind kind) { return { _orders.data(), _places[std::size_t(kind)] }; }
+        KindView<Order const> Of(OrderKind kind) const { return { _orders.data(), _places[std::size_t(kind)] }; }
 
         Order* Find(uint64 id);
         Order const* Find(uint64 id) const;
@@ -771,13 +813,17 @@ namespace BotOrder
         Order& Issue(Order order, uint32 nowMs);
         /// Drops every record \a drop is true for.
         template<typename Pred>
-        void EraseIf(Pred drop) { std::erase_if(_orders, drop); }
+        void EraseIf(Pred drop)
+        {
+            if (std::erase_if(_orders, drop))
+                Place();
+        }
 
         /// The state changes since the last call, in order.
         std::vector<Change> TakeChanges();
         bool HasChanges() const { return !_changes.empty(); }
 
-        void Clear() { _orders.clear(); _changes.clear(); _refusals.clear(); }
+        void Clear() { _orders.clear(); Place(); _changes.clear(); _refusals.clear(); }
 
         /// Called with every order `Issue` adds, before its change is recorded: the pull plan's link (`BotPullPlan`).
         void SetLinker(std::function<void(Order&)> linker) { _linker = std::move(linker); }
@@ -787,7 +833,11 @@ namespace BotOrder
         std::vector<Order> TakeRefusals();
 
     private:
-        std::vector<Order> _orders;
+        /// Writes `_places` anew from the records.
+        void Place();
+
+        std::vector<Order> _orders;         // in the order of their ids; a record's kind never changes
+        std::array<std::vector<uint32>, ORDER_KINDS> _places;   // per kind, where its records stand in `_orders`
         std::vector<Change> _changes;
         std::vector<Order> _refusals;
         std::function<void(Order&)> _linker;

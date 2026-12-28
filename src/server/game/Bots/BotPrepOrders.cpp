@@ -135,9 +135,9 @@ namespace
 
 Order* BotPrepOrders::OpenOf(BotOrder::Board& board, ObjectGuid bot, PrepStep step, std::string_view hold)
 {
-    for (Order const& order : std::as_const(board).Of(OrderKind::Prep))
+    for (Order& order : board.Of(OrderKind::Prep))
         if (order.Bot == bot && order.Prep.Step == step && BotOrder::IsOpen(order.State) && (hold.empty() || order.Prep.Detail == hold))
-            return board.Find(order.Id);
+            return &order;
     return nullptr;
 }
 

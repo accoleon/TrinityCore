@@ -606,9 +606,22 @@ public:
     public:
         Lock() = default;
         explicit Lock(BotInstanceController& controller);
-        ~Lock();
-        Lock(Lock&& other) noexcept;
-        Lock& operator=(Lock&& other) noexcept;
+        ~Lock()
+        {
+            if (_controller)
+                Release();
+        }
+        Lock(Lock&& other) noexcept : _controller(std::exchange(other._controller, nullptr)) { }
+        Lock& operator=(Lock&& other) noexcept
+        {
+            if (this != &other)
+            {
+                if (_controller)
+                    Release();
+                _controller = std::exchange(other._controller, nullptr);
+            }
+            return *this;
+        }
         Lock(Lock const&) = delete;
         Lock& operator=(Lock const&) = delete;
 
