@@ -1,0 +1,40 @@
+  6 FOLLOWABLE passage-24504698-1
+  6 FOLLOWABLE passage-26218741-1
+  2 UNANCHORED passage-27700909-1
+  2 FOLLOWABLE passage-27700909-1
+  4 FOLLOWABLE passage-27700909-2
+ 11 FOLLOWABLE passage-27700909-3
+  2 UNANCHORED passage-27700909-3
+  4 FOLLOWABLE passage-27700909-4
+  2 UNANCHORED passage-27915621-1
+  2 FOLLOWABLE passage-27915621-1
+  4 FOLLOWABLE passage-27915621-2
+ 11 FOLLOWABLE passage-27915621-3
+  2 UNANCHORED passage-27915621-3
+  4 FOLLOWABLE passage-27915621-4
+  2 UNANCHORED passage-24504698-2
+  2 FOLLOWABLE passage-24504698-2
+  4 FOLLOWABLE passage-24504698-3
+  2 UNANCHORED passage-26218741-2
+  2 FOLLOWABLE passage-26218741-2
+  4 FOLLOWABLE passage-26218741-3
+ 11 FOLLOWABLE passage-26218741-4
+  2 UNANCHORED passage-26218741-4
+ 14 FOLLOWABLE corridor-24504698-9
+ 19 FOLLOWABLE corridor-24504698-19
+ 19 FOLLOWABLE corridor-26218741-21
+
+passage-27700909-1 | UNANCHORED | from ( 4590.000, -4906.000, -16.400) -> tile(4,4)#6680 dheight 0.095 | to ( 4602.000, -4912.300, -17.500) -> off-mesh
+passage-27700909-1 | UNANCHORED | from ( 4602.000, -4912.300, -17.500) -> off-mesh | to ( 4620.000, -4918.000, -20.300) -> tile(4,4)#7147 dheight 0.039
+passage-27700909-3 | UNANCHORED | from ( 4739.400, -4869.800, -27.600) -> tile(4,4)#10127 dheight 0.118 | to ( 4741.600, -4870.600, -28.000) -> off-mesh
+passage-27700909-3 | UNANCHORED | from ( 4741.600, -4870.600, -28.000) -> off-mesh | to ( 4755.000, -4871.000, -28.100) -> tile(4,4)#10129 dheight 0.026
+passage-27915621-1 | UNANCHORED | from ( 4590.000, -4906.000, -16.400) -> tile(4,4)#6680 dheight 0.095 | to ( 4602.000, -4912.300, -17.500) -> off-mesh
+passage-27915621-1 | UNANCHORED | from ( 4602.000, -4912.300, -17.500) -> off-mesh | to ( 4620.000, -4918.000, -20.300) -> tile(4,4)#7147 dheight 0.039
+passage-27915621-3 | UNANCHORED | from ( 4739.400, -4869.800, -27.600) -> tile(4,4)#10127 dheight 0.118 | to ( 4741.600, -4870.600, -28.000) -> off-mesh
+passage-27915621-3 | UNANCHORED | from ( 4741.600, -4870.600, -28.000) -> off-mesh | to ( 4755.000, -4871.000, -28.100) -> tile(4,4)#10129 dheight 0.026
+passage-24504698-2 | UNANCHORED | from ( 4590.000, -4906.000, -16.400) -> tile(4,4)#6680 dheight 0.095 | to ( 4602.000, -4912.300, -17.500) -> off-mesh
+passage-24504698-2 | UNANCHORED | from ( 4602.000, -4912.300, -17.500) -> off-mesh | to ( 4620.000, -4918.000, -20.300) -> tile(4,4)#7147 dheight 0.039
+passage-26218741-2 | UNANCHORED | from ( 4590.000, -4906.000, -16.400) -> tile(4,4)#6680 dheight 0.095 | to ( 4602.000, -4912.300, -17.500) -> off-mesh
+passage-26218741-2 | UNANCHORED | from ( 4602.000, -4912.300, -17.500) -> off-mesh | to ( 4620.000, -4918.000, -20.300) -> tile(4,4)#7147 dheight 0.039
+passage-26218741-4 | UNANCHORED | from ( 4739.400, -4869.800, -27.600) -> tile(4,4)#10127 dheight 0.118 | to ( 4741.600, -4870.600, -28.000) -> off-mesh
+passage-26218741-4 | UNANCHORED | from ( 4741.600, -4870.600, -28.000) -> off-mesh | to ( 4755.000, -4871.000, -28.100) -> tile(4,4)#10129 dheight 0.026

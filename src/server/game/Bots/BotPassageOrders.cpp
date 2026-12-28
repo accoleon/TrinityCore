@@ -780,10 +780,13 @@ bool BotPassageOrders::Choose(BotInstanceController& controller, Player* tank, R
             std::vector<Player*> others;
             std::copy_if(members.begin(), members.end(), std::back_inserter(others), [](Player* member)
                 { return !sBotRotationMgr->IsPartyHealer(member) && !BearsHealersAura(member); });
-            if (Player* const lures = ReadiestOf(others, sSpellMgr->GetSpellInfo(row.Spell, DIFFICULTY_NONE), nullptr))
+            // A guard that protects its caster alone is the luring member's own; the tank lures before the others.
+            SpellInfo const* const info = row.TurnSpell ? sSpellMgr->GetSpellInfo(row.TurnSpell, DIFFICULTY_NONE) : nullptr;
+            if (info && SelfOnly(info))
+                std::erase_if(others, [&](Player const* member) { return !member->HasSpell(info->Id); });
+            if (Player* const lures = ReadiestOf(others, sSpellMgr->GetSpellInfo(row.Spell, DIFFICULTY_NONE), tank))
             {
                 offer.ReadyMs = ReadyMs(lures, sSpellMgr->GetSpellInfo(row.Spell, DIFFICULTY_NONE));
-                SpellInfo const* const info = row.TurnSpell ? sSpellMgr->GetSpellInfo(row.TurnSpell, DIFFICULTY_NONE) : nullptr;
                 Player* const guards = ReadiestOf(info && SelfOnly(info) ? std::vector<Player*>{ lures } : members, info, lures);
                 if (!row.TurnSpell || guards)
                     caster = lures->GetGUID();

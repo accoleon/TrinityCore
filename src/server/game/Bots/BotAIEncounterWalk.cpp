@@ -608,10 +608,12 @@ namespace
         return uint32(std::clamp<int64>(leftMs, 0, std::numeric_limits<uint32>::max()));
     }
 
-    /// Whether \a row is a speed ability (\a leap: a leap) a passage counts on and \a bot has it, ready within \a withinMs.
+    /// Whether \a row is a speed ability, the bot's own or one for the party round it (\a leap: a leap), a passage counts on and \a bot has it,
+    /// ready within \a withinMs.
     bool PassageRow(Player* bot, WalkAbility const& row, bool leap, uint32 withinMs = 0)
     {
-        if (row.Kind != (leap ? WalkAbilityKind::PointLeap : WalkAbilityKind::SelfSpeed) || row.Use == WalkUse::Urgent
+        if (!(leap ? row.Kind == WalkAbilityKind::PointLeap : row.Kind == WalkAbilityKind::SelfSpeed || row.Kind == WalkAbilityKind::GroupSpeed)
+            || row.Use == WalkUse::Urgent
             || (row.Forms && !(row.Forms & (uint64(1) << bot->GetShapeshiftForm()))))
             return false;
         return WalkAbilityReady(bot, row) || (withinMs && bot->HasSpell(row.Spell) && (!row.NeedsSpell || bot->HasSpell(row.NeedsSpell))
@@ -656,17 +658,25 @@ std::vector<uint32> BotAI::PassageWaits(Player* bot)
 std::pair<float, float> BotAI::PassageAllySpeed(Player* bot, uint32 withinMs)
 {
     constexpr uint32 SPELL_DEATHS_ADVANCE = 48265, SPELL_VAMPIRIC_SPEED = 434028, SPELL_VAMPIRIC_SPEED_ALLIES = 434029;
-    if (!bot->HasSpell(SPELL_VAMPIRIC_SPEED) || std::none_of(std::begin(WalkAbilities), std::end(WalkAbilities), [&](WalkAbility const& row)
-        { return row.Spell == SPELL_DEATHS_ADVANCE && PassageRow(bot, row, false, withinMs); }))
-        return { 0.0f, 0.0f };
-    SpellInfo const* const info = sSpellMgr->GetSpellInfo(SPELL_VAMPIRIC_SPEED_ALLIES, bot->GetMap()->GetDifficultyID());
-    if (!info)
-        return { 0.0f, 0.0f };
-    float share = 0.0f;
-    for (SpellEffectInfo const& effect : info->GetEffects())
-        if (effect.IsAura(SPELL_AURA_MOD_INCREASE_SPEED))
-            share = std::max(share, float(effect.CalcValue(bot)) / 100.0f);
-    return { share, std::max(0, info->CalcDuration(bot)) / 1000.0f };
+    std::pair<float, float> best{ 0.0f, 0.0f };
+    for (WalkAbility const& row : WalkAbilities)
+    {
+        // Allies gain from a speed cast on the party, and from Death's Advance with Vampiric Speed.
+        bool const vampiric = row.Spell == SPELL_DEATHS_ADVANCE && bot->HasSpell(SPELL_VAMPIRIC_SPEED);
+        if ((row.Kind != WalkAbilityKind::GroupSpeed && !vampiric) || !PassageRow(bot, row, false, withinMs))
+            continue;
+        SpellInfo const* const info = vampiric ? sSpellMgr->GetSpellInfo(SPELL_VAMPIRIC_SPEED_ALLIES, bot->GetMap()->GetDifficultyID()) : PassageSpell(bot, row);
+        if (!info)
+            continue;
+        float share = 0.0f;
+        for (SpellEffectInfo const& effect : info->GetEffects())
+            if (effect.IsAura(SPELL_AURA_MOD_INCREASE_SPEED))
+                share = std::max(share, float(effect.CalcValue(bot)) / 100.0f);
+        float const sec = std::max(0, info->CalcDuration(bot)) / 1000.0f;
+        if (share * sec > best.first * best.second)
+            best = { share, sec };
+    }
+    return best;
 }
 
 BotPassageRules::Gain BotAI::PassageGain(Player* bot, uint32 withinMs)
