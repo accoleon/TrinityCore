@@ -1,0 +1,21 @@
+PASS  3  db  6 >= 6  SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN c
+PASS  5  db  9 >= 6  SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN c
+PASS  7  db  3 >= 3  SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN c
+PASS  9  db  3 >= 3  SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN c
+PASS  11  db  3 >= 3  SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN c
+PASS  13  db  3 >= 3  SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN c
+PASS  15  db  3 >= 3  SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN c
+PASS  17  db  3 >= 3  SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN c
+PASS  19  db  3 >= 3  SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN c
+PASS  21  db  3 >= 3  SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN c
+PASS  23  db  3 >= 3  SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN c
+PASS  25  db  3 >= 3  SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN c
+PASS  27  db  3 >= 3  SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN c
+PASS  29  db  3 >= 3  SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN c
+PASS  31  db  3 >= 3  SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN c
+PASS  33  db  6 >= 6  SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN c
+PASS  34  db  8 == 8  SELECT COUNT(*) FROM gameobject WHERE guid BETWEEN 99578000 
+PASS  35  db  1 == 1  SELECT COUNT(*) FROM creature WHERE guid=99578010 AND id=189
+PASS  36  db  0 == 0  SELECT COUNT(*) FROM quest_template_addon WHERE ID=70730
+PASS  37  log  0 == 0  99578|quest_honoring|npc_himia|SourceEntry (375680|375765|37
+check: 20 passed, 0 failed
