@@ -348,7 +348,8 @@ namespace BotCommands
         }
         else if (Optional<float> const parsedX = ParseFloatArgument(args[0]))
         {
-            if (args.size() < 2 || !ParseFloatArgument(args[1]))
+            Optional<float> const parsedY = args.size() < 2 ? Optional<float>() : ParseFloatArgument(args[1]);
+            if (!parsedY)
             {
                 handler->SendSysMessage("Usage: .bots teleport <botname> <x> <y> [z] [map]");
                 handler->SetSentErrorMessage(true);
@@ -356,7 +357,7 @@ namespace BotCommands
             }
 
             x = *parsedX;
-            y = *ParseFloatArgument(args[1]);
+            y = *parsedY;
 
             // The bot's own map unless one is given, exactly like `.go xyz`.
             std::string locationError;
@@ -752,7 +753,7 @@ namespace BotCommands
         {
             Optional<uint64> const spawnId = Trinity::StringTo<uint64>(word);
             Creature* creature = spawnId ? map->GetCreatureBySpawnId(*spawnId) : nullptr;
-            if (!creature)
+            if (!spawnId || !creature)
             {
                 handler->SendSysMessage(Trinity::StringFormat("unitpos {} not found on map {} instance {}", word, map->GetId(), map->GetInstanceId()));
                 continue;

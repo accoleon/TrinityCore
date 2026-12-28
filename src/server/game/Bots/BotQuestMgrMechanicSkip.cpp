@@ -266,7 +266,7 @@ bool BotQuestMgr::MechanicSkipObjectives(Player* bot, State& state, BotGuideStep
         again = false;
         for (QuestObjective const* objective : open)
         {
-            if (objective != own && laterRowNames(objective))
+            if (!(own && objective == own) && laterRowNames(objective))
                 continue;
             uint32 const entry = uint32(objective->ObjectID);
             int32 const before = bot->GetQuestObjectiveData(*objective);

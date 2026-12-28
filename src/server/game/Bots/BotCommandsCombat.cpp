@@ -388,7 +388,7 @@ namespace BotCommands
             if (bySpawn)
             {
                 Creature* creature = restSeconds ? bot->GetMap()->GetCreatureBySpawnId(*restSeconds) : nullptr;
-                if (!creature || !creature->IsAlive())
+                if (!restSeconds || !creature || !creature->IsAlive())
                 {
                     handler->SendSysMessage("Usage: .bots target <bot> victim spawn <spawnId> (a living creature on the bot's map)");
                     handler->SetSentErrorMessage(true);
