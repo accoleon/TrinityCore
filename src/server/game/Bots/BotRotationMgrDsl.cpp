@@ -841,6 +841,15 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         return *keepsUpAsked;
     };
 
+    // Asked by a spell with a cast time at most once a walk.
+    std::optional<uint32> thrownAsked;
+    auto const thrownInMs = [&]()
+    {
+        if (!thrownAsked)
+            thrownAsked = BotRotationDetail::ThrownInMs(bot);
+        return *thrownAsked;
+    };
+
     for (BotRotationDsl::Rule const& rule : program.Rules())
     {
         // The early match reads the target-side gates on the victim, whatever target the previous rule
@@ -1232,6 +1241,13 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             noteBlocked("gather_draw", castId, rule.Line);
             continue;
         }
+        if (!orderedCast && BotRotationDetail::HealsFirstScope::Stands() && castTarget && castTarget != bot && !castInfo->HasEffect(SPELL_EFFECT_INTERRUPT_CAST)
+            && !castInfo->HasEffect(SPELL_EFFECT_DISPEL) && !castInfo->HasAura(SPELL_AURA_MOD_ROOT) && !castInfo->HasAura(SPELL_AURA_MOD_STUN)
+            && !castInfo->HasAura(SPELL_AURA_MOD_CONFUSE) && bot->IsValidAttackTarget(castTarget))
+        {
+            noteBlocked("heals_first", castId, rule.Line);
+            continue;
+        }
         // The healer behind that draw stands for no cast on a member in good health: its instants go out from the walk.
         if (!orderedCast && castInfo->IsPositive() && castTarget && castTarget->GetHealthPct() >= BotHealerReach::STAND_BELOW_PCT)
         {
@@ -1486,6 +1502,17 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             noteBlocked("hazard_escape", castId, rule.Line);
             continue;
         }
+        // Nor a cast that an ability throwing the bot back breaks before its end: the instants go out meanwhile. What a channel gives before that stays.
+        if (!orderedCast && !castInfo->IsChanneled() && bot->IsInCombat())
+            if (int32 castMs = int32(castInfo->CalcCastTime()); castMs > 0)
+            {
+                bot->ModSpellCastTime(castInfo, castMs);
+                if (castMs > 0 && uint32(castMs) >= thrownInMs() && BotAI::CastHoldsInPlace(bot, castInfo))
+                {
+                    noteBlocked("thrown_back", castId, rule.Line);
+                    continue;
+                }
+            }
         // Nor a cast or channel that would still run when a scripted impact the bot stands in is due to be walked out of
         // (`BotHazard::ImpactDueInMs`): the walk would stop it. The instants go out meanwhile.
         if (BotAI::CastHoldsInPlace(bot, castInfo))

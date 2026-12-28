@@ -626,6 +626,55 @@ bool BotRotationDetail::FallsNow(Player const* member)
         && BotBlowHeal::FallsByLoss(member->GetHealthPct(), BotDefensiveOrders::LostPctOf(member), BotDefensiveValue::LOST_MS);
 }
 
+uint32 BotRotationDetail::ThrownInMs(Player* member)
+{
+    uint32 thrownMs = std::numeric_limits<uint32>::max();
+    BotTimeline::ListPtr const list = member->IsInCombat() ? AcquireTimeline(member) : nullptr;
+    if (!list)
+        return thrownMs;
+    uint32 const ageMs = GameTime::GetGameTimeMS() - list->BuiltMs;
+    for (BotTimeline::Entry const& entry : list->Entries)
+    {
+        if (!entry.SpellId || entry.Chance < 100)
+            continue;
+        auto const hit = std::ranges::find_if(entry.Targets, [member](BotTimeline::Target const& target) { return target.Member == member->GetGUID() && target.SplitOver <= 1; });
+        if (hit == entry.Targets.end() || hit->ImpactMs <= ageMs || hit->ImpactMs - ageMs >= thrownMs)
+            continue;
+        SpellInfo const* const info = sSpellMgr->GetSpellInfo(entry.SpellId, member->GetMap()->GetDifficultyID());
+        if (info && (info->HasEffect(SPELL_EFFECT_KNOCK_BACK) || info->HasEffect(SPELL_EFFECT_KNOCK_BACK_DEST)))
+            thrownMs = hit->ImpactMs - ageMs;
+    }
+    return thrownMs;
+}
+
+bool BotRotationDetail::HurtUnderDamage(Player* healer)
+{
+    /// The damage counted is what comes within this long: a heal cast after one more damage cast still lands before the end of it.
+    constexpr uint32 AHEAD_MS = 5000;
+    /// Less than this share of its health is what heals over time and totems make good.
+    constexpr float LOSS_PCT = 10.0f;
+    Group const* const group = healer->GetGroup();
+    if (!group || group->GetMembersCount() > PARTY_MEMBERS || !healer->IsInCombat() || !sBotRotationMgr->IsPartyHealer(healer))
+        return false;
+    // The damage of Discipline and of a Mistweaver heals.
+    ChrSpecialization const spec = healer->GetPrimarySpecialization();
+    if (spec == ChrSpecialization::PriestDiscipline || spec == ChrSpecialization::MonkMistweaver)
+        return false;
+    float const rangeYd = sBotRotationMgr->HealRange(healer);
+    for (GroupReference const& reference : group->GetMembers())
+    {
+        Player* const member = reference.GetSource();
+        if (!member || !member->IsAlive() || member->GetHealthPct() > HEALED_PCT || !healer->IsInMap(member)
+            || (member != healer && !healer->IsWithinDistInMap(member, rangeYd)))
+            continue;
+        BotRotationMgr::HealProjection projection;
+        sBotRotationMgr->ProjectedHealthPct(healer, member, &projection, AHEAD_MS, false);
+        if (projection.LossPct >= LOSS_PCT && (member == healer || healer->IsWithinLOSInMap(member)))
+            return true;
+    }
+    return false;
+}
+
 uint32 BotRotationDetail::NextHealMs(Player* member)
 {
     Player* const healer = HealerOf(member);
@@ -1684,11 +1733,12 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
     std::vector<BotBlowHeal::Heal> heals;
     std::vector<bool> instant(members.size(), false);   // whether a heal without a cast time reaches it
     uint32 fastestMs = landMs + 1;
+    uint32 const thrownMs = casting ? std::numeric_limits<uint32>::max() : BotRotationDetail::ThrownInMs(bot);
     for (SpellInfo const* const info : HealsOf(bot))
     {
-        if (leaves && BotAI::CastHoldsInPlace(bot, info))
-            continue;
         uint32 const castMs = HealCastMs(bot, info);
+        if ((leaves || castMs >= thrownMs) && BotAI::CastHoldsInPlace(bot, info))
+            continue;
         bool const kept = HealKept(bot, info);
         float const mana = HealMana(bot, info);
         for (std::size_t i = 0; i < members.size(); ++i)

@@ -489,6 +489,23 @@ namespace BotRotationDetail
     /// before its passing damage taken auras, \a Taken the share they leave over time (`TickAt`), \a FirstMs the next tick, \a Ticks the ticks within the look-ahead, \a TickSpell the spell whose hit lands.
     /// What the harmful periodic effects on \a member still take off it, in percent of its health.
     float PeriodicLossPct(Player const* member);
+    /// Whether a member \a healer reaches misses health while more damage is on its way to it: the healer's heals go before its damage.
+    bool HurtUnderDamage(Player* healer);
+    /// The ms until an enemy ability whose hit is sure throws \a member back, which breaks a cast that runs then; the largest value: none is on its way.
+    uint32 ThrownInMs(Player* member);
+    /// While one that is \a on lives, the rotation walks of this thread pass over the spells aimed at an enemy, stops and dispels apart.
+    class HealsFirstScope
+    {
+    public:
+        explicit HealsFirstScope(bool on) : _was(_on) { _on = on; }
+        ~HealsFirstScope() { _on = _was; }
+        HealsFirstScope(HealsFirstScope const&) = delete;
+        HealsFirstScope& operator=(HealsFirstScope const&) = delete;
+        static bool Stands() { return _on; }
+    private:
+        inline static thread_local bool _on = false;
+        bool const _was;
+    };
     /// The ms until the harmful periodic effects on \a member, nothing else counted, take the last of its health; nothing when it outlives them.
     std::optional<uint32> PeriodicDeathMs(Player* member);
     /// Whether they leave it so little (`BotAftercare::Deadly`) that its party plans its defensives and externals although no fight is on.

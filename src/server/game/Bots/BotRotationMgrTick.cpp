@@ -852,7 +852,16 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     BotPerf::Scope dslScope(BotPerf::Id::RotationDsl);
     BotRotationState& poolState = state;
     poolState.Pool.SeenThisTick = false;
-    bool const acted = RunDslRotation(bot, *program, debug);
+    bool acted = false;
+    // A hurt member that is about to lose more has the healer's next global cooldown. When no heal goes out, on a walk or with the heals on
+    // cooldown, the damage spells have it.
+    if (BotRotationDetail::HurtUnderDamage(bot))
+    {
+        BotRotationDetail::HealsFirstScope const healsFirst(true);
+        acted = RunDslRotation(bot, *program, debug);
+    }
+    if (!acted)
+        acted = RunDslRotation(bot, *program, debug);
     if (acted)
         BotPerf::CountActed(BotPerf::Id::RotationDsl);
     if (poolState.Pool.Open && !poolState.Pool.SeenThisTick)
