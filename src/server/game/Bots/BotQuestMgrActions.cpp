@@ -1005,6 +1005,9 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
                     return;
                 detail += std::string("; vendor fallback: ") + reason;
             }
+            // The accept hands it out, and a quest taken before its data did so never got it.
+            if (RetakeQuestForSourceItem(bot, state, step.QuestId, itemId))
+                return;
             RecordProblem(bot, state, step.QuestId, PROBLEM_NO_DROP_SOURCE, detail);
             FailStep(bot, state, step.QuestId, PROBLEM_NO_DROP_SOURCE,
                 "nothing in this world loots item " + std::to_string(itemId) + ": " + detail);

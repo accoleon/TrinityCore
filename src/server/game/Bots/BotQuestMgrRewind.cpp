@@ -605,6 +605,38 @@ bool BotQuestMgr::RewindUncreditedStep(Player* bot, State& state, uint32 questId
     return true;
 }
 
+bool BotQuestMgr::RetakeQuestForSourceItem(Player* bot, State& state, uint32 questId, uint32 itemId)
+{
+    Quest const* const quest = sObjectMgr->GetQuestTemplate(questId);
+    if (!bot || !quest || quest->GetSrcItemId() != itemId || bot->HasItemCount(itemId, 1, true) || state.Halted || !state.Route
+        || state.Step >= state.Route->Steps.size() || bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE)
+        return false;
+
+    uint32 const from = state.Step;
+    uint32 target = from;
+    while (target > 0 && !(state.Route->Steps[target].Action == BotGuideAction::Accept && state.Route->Steps[target].QuestId == questId))
+        --target;
+    if (state.Route->Steps[target].Action != BotGuideAction::Accept || state.Route->Steps[target].QuestId != questId)
+        return false;
+
+    State::RewindBudget& budget = RewindBudgetOf(bot, state, questId);
+    if (budget.Relogged || budget.Rewinds >= REWINDS_BEFORE_GIVING_UP)
+        return false;
+    uint32 const attempt = ++budget.Rewinds;
+    if (!AbandonLogQuest(bot, questId, "source_item_missing"))
+        return false;
+
+    StopCombat(bot, state);
+    MoveCursorBack(state, target);
+    state.DeathCount = 0;
+    state.OutmatchedDeaths = 0;
+    SaveRouteCursor(bot, state);
+    GuideEv("cursor", "rewound", bot, state).Str("result", "retake").Str("reason", "source_item_missing")
+        .UInt("quest", questId).UInt("item", itemId).UInt("from_step", from).UInt("to_step", target)
+        .UInt("attempt", attempt).Emit();
+    return true;
+}
+
 bool BotQuestMgr::RewindToUnfinishedQuest(Player* bot, State& state)
 {
     if (!bot || !state.Route)
