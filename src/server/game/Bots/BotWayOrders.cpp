@@ -1160,6 +1160,9 @@ void BotWayOrders::AddStandingReach(Player* bot, float x, float y, std::vector<B
     {
         if (body.Walks() || std::fabs(body.Places[0].Z - bot->GetPositionZ()) > BotWayRules::FLOOR_YD)
             continue;
+        // One that was drawn since the bodies were read bars no way.
+        if (Creature const* const creature = CreatureOf(bot, body.Id); !creature || creature->IsInCombat())
+            continue;
         BotGroundWalk::Disk const reach{ body.Places[0].X, body.Places[0].Y, body.Radius };
         if (BotGroundWalk::KeepsOut(reach, bot->GetPositionX(), bot->GetPositionY(), x, y))
             disks.push_back(reach);

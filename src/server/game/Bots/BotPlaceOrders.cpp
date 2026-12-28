@@ -323,6 +323,7 @@ void BotPlaceOrders::PlanParty(BotInstanceController& controller, ObjectGuid gro
         BotPlacePlan::Member member;
         member.Guid = player->GetGUID();
         member.Part = RoleOf(player);
+        member.FightsInMelee = BotAI::ResolveCombatPosture(player) == BotAI::CombatPosture::Melee;
         if (member.Part == Role::Healer && !healer)
             healer = player;
         if (member.Part == Role::Tank)
@@ -373,7 +374,7 @@ void BotPlaceOrders::PlanParty(BotInstanceController& controller, ObjectGuid gro
             member.VictimX = hold.Victim->GetPositionX();
             member.VictimY = hold.Victim->GetPositionY();
             member.KeepsVictim = hold.Ordered;
-            bool const melee = member.Part == Role::Tank || member.Part == Role::Melee;
+            bool const melee = member.FightsInMelee;
             member.VictimReachYd = melee ? player->GetMeleeRange(hold.Victim) - PLACE_PACK_SLACK_YD
                 : BotAI::PostureReach(player, BotAI::ResolveCombatPosture(player)) + player->GetCombatReach() + hold.Victim->GetCombatReach();
             if (Unit const* const struck = hold.Victim->GetVictim(); struck && struck != player)
@@ -479,9 +480,16 @@ void BotPlaceOrders::PlanParty(BotInstanceController& controller, ObjectGuid gro
     std::deque<BotAIDetail::EscapeGround> grounds;
     for (Player* const player : players)
         grounds.emplace_back(player, BotAIDetail::ESCAPE_GROUND_YD);
+    // Why each member's better places were refused: `x,y:reason` in the order they were asked.
+    std::vector<std::string> refusals(players.size());
     std::vector<BotPlacePlan::Place> const places = BotPlacePlan::Assign(plan, config, [&](std::size_t index, float x, float y, float& pathYd)
     {
         Player* const player = players[index];
+        auto const refuse = [&](char const* why)
+        {
+            refusals[index] += Trinity::StringFormat("{}{:.1f},{:.1f}:{}", refusals[index].empty() ? "" : " ", x, y, why);
+            return false;
+        };
         float z = 0.0f;
         // A place beside the anchor of a muster is not bound to the member's victim.
         std::size_t const anchor = plan.MusterInSec >= 0.0f ? BotPlacePlan::MusterAnchor(plan) : players.size();
@@ -489,17 +497,21 @@ void BotPlaceOrders::PlanParty(BotInstanceController& controller, ObjectGuid gro
             : players[anchor]->GetExactDist2d(x, y)) <= config.MusterYd;
         // Nor is one that keeps a member alive.
         bool const free = musters || (plan.Members[index].Dying && plan.Members[index].OutOfReach);
-        if (BotHazard::WalkMeetsWanderer(player, seen[index], x, y)
-            || !BotAIDetail::EscapeSpotUsable(player, free ? BotAIDetail::VictimHold() : holds[index], x, y, z, nullptr, &pathYd))
-            return false;
+        if (BotHazard::WalkMeetsWanderer(player, seen[index], x, y))
+            return refuse("wanderer");
+        BotAIDetail::SpotRejects rejects;
+        if (!BotAIDetail::EscapeSpotUsable(player, free ? BotAIDetail::VictimHold() : holds[index], x, y, z, &rejects, &pathYd))
+            return refuse(rejects.Move ? "unpulled" : rejects.Path ? "path" : rejects.Long ? "long" : rejects.Strike ? "strike" : rejects.Floor ? "floor"
+                : rejects.Liquid ? "liquid" : "sight");
         Player const* const partner = player == healer ? tank : healer;
         if (partner && partner != player && !partner->IsWithinLOS(x, y, z + PLACE_EYE_YD))
-            return false;
+            return refuse("partner_sight");
         if (BotWayOrders::WalkMeets(player, x, y, z))
-            return false;
+            return refuse("way_meets");
         floors[index] = z;
         return true;
-    }, [&grounds](std::size_t index, float x, float y) { return grounds[index].CutOff(x, y); });
+    }, [&grounds](std::size_t index, float x, float y) { return grounds[index].CutOff(x, y); },
+        [&players](std::size_t index, BotHazard::EscapeQuery& query) { BotHazard::NoteTicks(players[index], query); });
     party.Dangers = std::move(plan.Dangers);
 
     for (BotPlacePlan::Place const& place : places)
@@ -531,6 +543,11 @@ void BotPlaceOrders::PlanParty(BotInstanceController& controller, ObjectGuid gro
                 if (float const yd = mate->GetExactDist2d(place.X, place.Y); nearest < 0.0f || yd < nearest)
                     nearest = yd;
         position.ClearYd = nearest;
+        // A long way out of a danger, and what kept the member from the nearer places.
+        constexpr float PLACE_LONG_YD = 6.0f;
+        if (place.Why == Need::Hazard && place.WalkYd > PLACE_LONG_YD)
+            BotEvent("Group", "controller", "place_far").Bot(player).Real("walk_yd", place.WalkYd).Real("cost", place.Cost).Real("spot_x", place.X)
+                .Real("spot_y", place.Y).Str("refused", refusals[place.Member]).Emit();
         board.Issue(std::move(order), now);
         // Its reach is judged again PLACE_OUT_MS from now: the healer moves too, and a walk is not turned every plan.
         if (place.Why == Need::Reach)

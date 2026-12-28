@@ -19,6 +19,7 @@
 #define TRINITYCORE_BOT_GROUND_CROSS_H
 
 #include "BotGroundWalk.h"
+#include "BotHazardMgr.h"
 
 class Player;
 class WorldObject;
@@ -40,6 +41,12 @@ namespace BotGroundCross
     constexpr uint32 Ticks(uint32 leaveMs, uint32 firstMs, uint32 periodMs)
     {
         return leaveMs + WALK_LAG_MS < firstMs ? 0 : 1 + (periodMs ? (leaveMs + WALK_LAG_MS - firstMs) / periodMs : 0);
+    }
+
+    /// When the first tick falls on a walker that steps into the ground \a enterMs from now (0: it stands inside).
+    inline uint32 FirstTickMs(BotHazard::GroundTicks const& ticks, uint32 enterMs)
+    {
+        return !enterMs && ticks.DueMs >= 0 ? uint32(ticks.DueMs) : std::max(enterMs + ticks.FirstMs, ticks.ArmsMs);
     }
 
     /// Whether a member with \a healthPct left has the health for a crossing that takes \a lossPct.

@@ -1162,9 +1162,9 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
             // In a dungeon run a melee damage dealer's spot round its target stays out of the lasting ground areas there
             // (area triggers, persistent area auras, announced impacts: Rotten Ground in a stacked pack) and out of the
             // reaches and cast areas of the creatures a data row names (an Echo of Nalorakk by the boss): a spot in one is
-            // turned round the target to the nearest angle out of every one, off the target's front unless the target
-            // fights this bot. The combat hazard escape walks the bot out of an area it stands in; this keeps the chase
-            // from walking it back in.
+            // turned round the target to the free one with the shortest walk, off the target's front unless the target
+            // fights this bot; creatures bar no walk, so one past the target or in the middle of the pack counts like any other.
+            // The combat hazard escape walks the bot out of an area it stands in; this keeps the chase from walking it back in.
             bool groundTurn = false;
             bool groundFar = false;
             if (!isTank && me->GetMap()->IsDungeon())
@@ -1223,32 +1223,48 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
                         float found = 0.0f;
                         bool any = false;
                         bool far = false;
+                        float foundYd = 0.0f;
+                        // The edge of melee reach is left by the target's next step: the place next to it may be this much farther away.
+                        constexpr float FAR_RING_COST_YD = 2.0f;
+                        // The place the chase goes to now stays until another is this much nearer.
+                        constexpr float KEEP_YD = 1.0f;
+                        std::vector<BotGroundWalk::Disk> touches;
+                        for (Ground const& ground : grounds)
+                            if (ground.Creature)
+                                touches.push_back({ ground.X, ground.Y, ground.Radius });
+                        auto const consider = [&](float rel, bool farRing, bool front, float keepYd)
+                        {
+                            float const offFront = std::min(rel, 2.0f * float(M_PI) - rel);
+                            if (!front && !frontOkay && offFront < float(M_PI) / 3.0f)
+                                return;
+                            reachYd = farRing ? farYd : contactYd;
+                            float const spotX = target->GetPositionX() + std::cos(target->GetOrientation() + rel) * reachYd;
+                            float const spotY = target->GetPositionY() + std::sin(target->GetOrientation() + rel) * reachYd;
+                            // A creature that strikes at a touch is passed only where every place lies behind one.
+                            constexpr float TOUCH_COST_YD = 1000.0f;
+                            float const yd = me->GetExactDist2d(spotX, spotY) + (farRing ? FAR_RING_COST_YD : 0.0f) - keepYd
+                                + (BotGroundWalk::InsideYards(me->GetPositionX(), me->GetPositionY(), spotX, spotY, touches) > 0.0f ? TOUCH_COST_YD : 0.0f);
+                            if ((any && yd >= foundYd) || spotInGround(rel))
+                                return;
+                            any = true;
+                            found = rel;
+                            foundYd = yd;
+                            far = farRing;
+                        };
                         // A spot well off every area first: the chase's tolerance and the target's own steps would carry a closer one in.
                         for (float const offYd : { BotHazard::CLOSE_RELEASE_MARGIN, BotHazard::EDGE_MARGIN })
-                        for (float const ringYd : { contactYd, farYd })
-                        for (bool const front : { false, true })
-                        {
-                            if (any)
-                                break;
-                            marginYd = offYd;
-                            reachYd = ringYd;
-                            far = ringYd > contactYd;
-                            for (uint32 step = 0; step <= 9 && !any; ++step)
-                                for (float const sign : { 1.0f, -1.0f })
-                                {
-                                    if (step == 0 && sign < 0.0f)
-                                        continue;
-                                    float const rel = Position::NormalizeOrientation(from + sign * float(step) * float(M_PI) / 9.0f);
-                                    float const offFront = std::min(rel, 2.0f * float(M_PI) - rel);
-                                    if (!front && !frontOkay && offFront < float(M_PI) / 3.0f)
-                                        continue;
-                                    if (spotInGround(rel))
-                                        continue;
-                                    found = rel;
-                                    any = true;
+                            for (bool const front : { false, true })
+                            {
+                                if (any)
                                     break;
-                                }
-                        }
+                                marginYd = offYd;
+                                if (installedBehind)
+                                    consider(Position::NormalizeOrientation(_meleeChaseAngle), _meleeChaseFar, front, KEEP_YD);
+                                for (bool const farRing : { false, true })
+                                    for (uint32 step = 0; step < 18; ++step)
+                                        consider(Position::NormalizeOrientation(from + float(step) * float(M_PI) / 9.0f), farRing, front, 0.0f);
+                            }
+                        reachYd = far ? farYd : contactYd;
                         if (any)
                         {
                             groundTurn = !(installedBehind && std::fabs(_meleeChaseAngle - found) < 0.01f && _meleeChaseFar == far);
@@ -1262,7 +1278,8 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
                                 BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", "ground_turn").Str("target", target->GetName())
                                     .UInt("entry", target->GetEntry()).UInt("grounds", uint32(grounds.size()))
                                     .Real("from_deg", from * 180.0f / float(M_PI)).Real("to_deg", found * 180.0f / float(M_PI))
-                                    .Real("ring_yd", reachYd).Bool("in_reach", inReach).Emit();
+                                    .Real("ring_yd", reachYd).Real("walk_yd", me->GetExactDist2d(target->GetPositionX() + std::cos(target->GetOrientation() + found) * reachYd,
+                                        target->GetPositionY() + std::sin(target->GetOrientation() + found) * reachYd)).Bool("in_reach", inReach).Emit();
                             }
                         }
                         else if (!inReach && !inGround(me->GetPositionX(), me->GetPositionY()) && (WaitsForOrdered(target) || SetAsideTarget(target, "ground_ring")))

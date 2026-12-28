@@ -32,7 +32,7 @@
 /// A member keeps its place while it is good: outside every danger that counts for it, outside the circle another member carries, and,
 /// for a member the lane reports out of the healer's reach, back within it. A member that needs a place gets the cheapest one of rings
 /// round itself and round its target. A place inside a danger is none; a walk that is still inside an area when it strikes is late, taken
-/// only where every other is late too. The cost counts, in yards: the walk, ground crossed on the way, the target's or the pack's reach
+/// only where every other is late too. The cost counts, in yards: the walk, ground that hurts on the way, the target's or the pack's reach
 /// lost, the distance to the healer and to the tank past a slack, the tank's to the place of its gather, and another's carried circle.
 ///
 /// The members are placed one after the other against the places already given - the tank, the bearers of a circle, the healer, the melee,
@@ -87,6 +87,7 @@ namespace BotPlacePlan
     {
         ObjectGuid Guid;
         Role Part = Role::Ranged;
+        bool FightsInMelee = false;     // the tank, a melee dealer, a healer that strikes beside its target
         bool Ordered = true;            // a bot whose movement no other order owns; any other stands where it is
         bool CanMove = true;
         float X = 0.0f;
@@ -192,7 +193,7 @@ namespace BotPlacePlan
         float ReachStepYd = 3.0f;       // a place back in the healer's reach is at least this far: a shorter step changes nothing
         float HomeSlackYd = 4.0f;       // and to the place of the gather, for the tank
         float RefusedYd = 1.5f;         // a place this near a refused one is refused
-        uint32 Queries = 6;             // the places asked of `UsableFn` per member and pass
+        uint32 Queries = 8;             // the places asked of `UsableFn` per member and pass
         float MusterYd = 4.5f;          // a member this near the anchor stands with it as the holding cast lands
         float MusterSpanYd = 35.0f;     // a member farther from it than this does not go
         float MusterSlackSec = 2.5f;    // the walk to it begins this long before the last moment
@@ -210,6 +211,9 @@ namespace BotPlacePlan
     /// Whether nothing leads member \a member to (\a x, \a y), past a wall or a drop: asked once a place was refused, and no query of `UsableFn`'s
     /// count.
     using CutOffFn = std::function<bool(std::size_t member, float x, float y)>;
+
+    /// Notes in a member's query when the pools tick on it, asked once for a member that needs a place.
+    using TicksFn = std::function<void(std::size_t member, BotHazard::EscapeQuery& query)>;
 
     struct Place
     {
@@ -263,7 +267,8 @@ namespace BotPlacePlan
         BotHazard::EscapeQuery const& query, Config const& config, bool& late);
 
     /// The places of the members that need one, in the order they were given.
-    std::vector<Place> Assign(Party const& party, Config const& config, UsableFn const& usable, CutOffFn const& cutOff = {});
+    std::vector<Place> Assign(Party const& party, Config const& config, UsableFn const& usable, CutOffFn const& cutOff = {},
+        TicksFn const& ticks = {});
 }
 
 #endif // TRINITYCORE_BOT_PLACE_PLAN_H

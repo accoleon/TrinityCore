@@ -36,11 +36,11 @@ namespace
     constexpr float LATE_YARD_COST = 3.0f;
     constexpr float THROUGH_STRIKE_COST = 40.0f;    // a walk into an area as it strikes
     constexpr float ENTER_STRIKE_COST = 1000.0f;    // the same by a member that stands outside every strike: it waits at the edge
-    constexpr float CROSS_COST = 6.0f;          // a walk over ground the member stands outside
-    constexpr float PACK_ONLY_COST = 2.0f;      // in reach of another creature than its target
+    constexpr float CROSS_COST = 6.0f;          // a walk over ground the member stands outside, where its ticks are not known
+    constexpr float PACK_ONLY_COST = BotHazard::PACK_ONLY_COST_YD; // in reach of another creature than its target
     constexpr float NO_MELEE_COST = 10.0f;      // out of every creature's reach
     constexpr float NO_RANGE_COST = 25.0f;
-    constexpr float FRONT_COST = 3.0f;          // before a creature that strikes another member
+    constexpr float FRONT_COST = BotHazard::FRONT_COST_YD; // before a creature that strikes another member
     constexpr float OUT_OF_HEAL_COST = 40.0f;
     constexpr float HEAL_YARD_COST = 0.6f;
     constexpr float TANK_YARD_COST = 0.4f;
@@ -84,7 +84,7 @@ namespace
         shape.Radius += member.CombatReach;
         if (shape.HalfWidth > 0.0f)
             shape.HalfWidth += member.CombatReach;
-        if (member.Part == Role::Melee && !shape.Frontal && shape.StrikesInSec < 0.0f && shape.Clearance < 0.0f)
+        if (member.FightsInMelee && member.Part != Role::Tank && !shape.Frontal && shape.StrikesInSec < 0.0f && shape.Clearance < 0.0f)
             shape.Clearance = config.CloseClearYd;
         return shape;
     }
@@ -311,7 +311,7 @@ float BotPlacePlan::CostOf(Party const& party, std::size_t index, float x, float
                 member.Speed))
                 cost += struck ? THROUGH_STRIKE_COST : ENTER_STRIKE_COST;
         }
-        else if (!inside && !shape.Frontal)
+        else if (!inside && !shape.Frontal && !shape.Ticks.PeriodMs)
         {
             float const along = walkYd > 0.01f
                 ? std::clamp(((shape.X - member.X) * (x - member.X) + (shape.Y - member.Y) * (y - member.Y)) / (walkYd * walkYd), 0.0f, 1.0f) : 0.0f;
@@ -319,11 +319,12 @@ float BotPlacePlan::CostOf(Party const& party, std::size_t index, float x, float
                 cost += CROSS_COST;
         }
     }
+    cost += BotHazard::TickCostOnWalk(query, x, y);
 
     if (member.HasVictim)
     {
         float const victimYd = Yd(x, y, member.VictimX, member.VictimY);
-        bool const melee = member.Part == Role::Melee || member.Part == Role::Tank;
+        bool const melee = member.FightsInMelee;
         if (victimYd > member.VictimReachYd)
         {
             bool const inPack = !member.KeepsVictim && std::any_of(member.Pack.begin(), member.Pack.end(),
@@ -332,7 +333,7 @@ float BotPlacePlan::CostOf(Party const& party, std::size_t index, float x, float
             if (!inPack)
                 cost += (victimYd - member.VictimReachYd) * PAST_REACH_YARD_COST;
         }
-        else if (member.Part == Role::Melee && member.HasVictimFacing)
+        else if (melee && member.Part != Role::Tank && member.HasVictimFacing)
         {
             float const off = std::remainder(std::atan2(y - member.VictimY, x - member.VictimX) - member.VictimFacing, float(2.0 * M_PI));
             if (std::fabs(off) < FRONT_HALF_ARC)
@@ -378,7 +379,7 @@ float BotPlacePlan::CostOf(Party const& party, std::size_t index, float x, float
     return cost;
 }
 
-std::vector<BotPlacePlan::Place> BotPlacePlan::Assign(Party const& party, Config const& config, UsableFn const& usable, CutOffFn const& cutOff)
+std::vector<BotPlacePlan::Place> BotPlacePlan::Assign(Party const& party, Config const& config, UsableFn const& usable, CutOffFn const& cutOff, TicksFn const& ticks)
 {
     std::size_t const count = std::min(party.Members.size(), MAX_MEMBERS);
     Places places;
@@ -411,6 +412,8 @@ std::vector<BotPlacePlan::Place> BotPlacePlan::Assign(Party const& party, Config
         if (spots.empty())
         {
             queries[index] = QueryOf(party, index, config);
+            if (ticks)
+                ticks(index, queries[index]);
             auto const ring = [&](float centreX, float centreY, float radius, float from = 0.0f)
             {
                 for (uint32 step = 0; step < BotHazard::RING_ANGLES; ++step)
@@ -439,7 +442,7 @@ std::vector<BotPlacePlan::Place> BotPlacePlan::Assign(Party const& party, Config
             for (EscapeShape const& shape : queries[index].Shapes)
                 if (float const clearYd = shape.Clearance < 0.0f ? config.ClearYd : shape.Clearance; !shape.Frontal && Inside(shape, member.X, member.Y, clearYd))
                     ring(shape.X, shape.Y, shape.Radius + clearYd + EDGE_PAST_YD, std::atan2(member.Y - shape.Y, member.X - shape.X));
-            if (member.HasVictim && (member.Part == Role::Melee || member.Part == Role::Tank))
+            if (member.HasVictim && member.FightsInMelee)
                 for (float const share : VICTIM_RINGS)
                     ring(member.VictimX, member.VictimY, member.VictimReachYd * share);
             if (need == Need::Reach)
@@ -477,7 +480,8 @@ std::vector<BotPlacePlan::Place> BotPlacePlan::Assign(Party const& party, Config
             bool late = false;
             limit = CostOf(party, index, last->X, last->Y, places, queries[index], config, late) - config.GainYd;
         }
-        // The queries are few: only the front of the order is ever read, and neighbours of a refused place are passed over.
+        // The queries are few: only the front of the order is ever read, and neighbours of a refused place are passed over: the nearer the place,
+        // the closer to it they lie, or one refused step aside would leave only places far away.
         std::vector<std::pair<float, float>> missed;
         for (uint32 query = 0; query < config.Queries && !ranked.empty();)
         {
@@ -488,7 +492,8 @@ std::vector<BotPlacePlan::Place> BotPlacePlan::Assign(Party const& party, Config
             if (pick.Cost >= limit)
                 break;
             auto const [x, y] = spots[pick.Spot];
-            if (std::any_of(missed.begin(), missed.end(), [x, y](std::pair<float, float> const& spot) { return Yd(x, y, spot.first, spot.second) < 3.0f; }))
+            float const apartYd = std::clamp(Yd(member.X, member.Y, x, y) * 0.5f, 1.0f, 3.0f);
+            if (std::any_of(missed.begin(), missed.end(), [x, y, apartYd](std::pair<float, float> const& spot) { return Yd(x, y, spot.first, spot.second) < apartYd; }))
                 continue;
             if (!missed.empty() && cutOff && cutOff(index, x, y))
                 continue;

@@ -51,6 +51,8 @@ namespace
     constexpr float BOT_HAZARD_CROSS_MAX_YD = 20.0f;
     // An escape spot inside the area the fight is held in lies this far inside its edge.
     constexpr float BOT_HAZARD_AREA_RIM_YD = 1.0f;
+    /// The arc before a creature that strikes another member in which a melee dealer's strikes are parried and its cleave lands.
+    constexpr float BOT_HAZARD_FRONT_HALF_ARC = float(M_PI) / 3.0f;
 
     /// One refusal line per refused source - `escape_too_far` with a victim, `Combat.avoid.hazard what=no_spot`
     /// without one: a bot standing in a mechanic it must not (or cannot) leave says so once per streak.
@@ -861,6 +863,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
     BotHazard::EscapeQuery query;
     query.BotX = me->GetPositionX();
     query.BotY = me->GetPositionY();
+    query.Speed = std::min(query.Speed, me->GetSpeed(MOVE_RUN));
     VictimHold const hold = GetVictimHold(me);
     // An announced impact whose ground the fight leaves (`NotePendingImpactToward`): the escape goes toward its point.
     auto const towardImpact = std::find_if(candidates.begin(), candidates.end(),
@@ -933,7 +936,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
 
         // Where `UpdateCombatPosture` keeps this bot, so the spot is not one the posture walks it straight
         // back from: the ranged / healer band's inner edge (`GetDistance` there, a centre distance here), or
-        // for a melee damage dealer whose target fights someone else, the spot behind the target.
+        // for a melee damage dealer whose target fights someone else, every side of the target but its front.
         CombatPosture const posture = ResolveCombatPosture(me);
         if (posture != CombatPosture::Melee)
         {
@@ -949,7 +952,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
         {
             query.HasPreferArc = true;
             query.PreferBearing = hold.Victim->GetOrientation() + float(M_PI);
-            query.PreferHalfArc = BOT_MELEE_BEHIND_TOLERANCE;
+            query.PreferHalfArc = float(M_PI) - BOT_HAZARD_FRONT_HALF_ARC;
         }
     }
     // A fight held in an area that blocks targeting across its edge goes on inside it: an escape from another effect stays in
@@ -1314,6 +1317,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
             float sweepZ = 0.0f;
             // A spot out of the ground areas, reached without crossing one, first.
             std::vector<std::pair<float, float>> sweepPoints;
+            BotHazard::NoteTicks(me, query);
             for (bool const groundClear : { true, false })
                 for (std::pair<float, float> const& point : sweepResult.Points)
                     if (BotHazard::EscapeWalkOutOfGround(query, point.first, point.second) == groundClear)
@@ -1415,6 +1419,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
             }
         }
 
+        BotHazard::NoteTicks(me, query);
         BotHazard::EscapeChoice const choice = BotHazard::ChooseEscapeSpot(query);
         SpotRejects rejects;
         uint32 relaxedSafe = 0;
@@ -1439,6 +1444,48 @@ bool BotAI::UpdateCombatHazardAvoidance()
             lateZ = pickedZ;
             lateRelaxed = relaxed;
         };
+        // Out of a lasting ground area on trash a melee member of a dungeon party other than its tank takes the shortest walk to a spot in reach
+        // of its victim or of another creature of the pack, close to the area's edge, unless that is BOT_HAZARD_PACK_REACH_EXTRA_YD longer than
+        // the way straight out.
+        if (!bossFight && BotHazard::IsLastingGround(*candidate) && ResolveCombatPosture(me) == CombatPosture::Melee && PartyMemberNotTank(me))
+        {
+            // One that keeps to the summoner its order names has no other creature to strike.
+            std::vector<BotHazard::ReachDisk> pack = hold.Ordered ? std::vector<BotHazard::ReachDisk>() : PackReach(me);
+            BotHazard::EscapeShape const area = BotHazard::ShapeOf(me, *candidate);
+            float const longestYd = std::max(0.0f, area.Radius + BotHazard::CLOSE_SPOT_CLEARANCE - me->GetExactDist2d(area.X, area.Y))
+                + BOT_HAZARD_PACK_REACH_EXTRA_YD;
+            std::erase_if(pack, [&](BotHazard::ReachDisk const& disk) { return me->GetExactDist2d(disk.X, disk.Y) > longestYd + disk.Radius; });
+            uint32 closeQueries = 0;
+            for (BotHazard::ReachSpot const& spot : BotHazard::ChooseReachSpots(query, pack))
+            {
+                if (spot.Spot.Travel > longestYd || blockedSpot(spot.Spot.X, spot.Spot.Y))
+                    continue;
+                if (closeQueries >= BOT_HAZARD_SPOT_QUERIES * BOT_HAZARD_GATE_REFUSALS_PER_QUERY)
+                    break;
+                if (cutOff(rejects, spot.Spot.X, spot.Spot.Y))
+                    continue;
+                uint32 const gateRefused = rejects.Move;
+                float spotPathYd = 0.0f;
+                bool const usable = EscapeSpotUsable(me, spot.OfVictim ? hold : VictimHold(), spot.Spot.X, spot.Spot.Y, pickedZ, &rejects, &spotPathYd);
+                closeQueries += rejects.Move > gateRefused ? 1 : BOT_HAZARD_GATE_REFUSALS_PER_QUERY;
+                if (!usable || (budgetYd >= 0.0f && spotPathYd > budgetYd))
+                    continue;
+                threat = candidate;
+                x = spot.Spot.X;
+                y = spot.Spot.Y;
+                z = pickedZ;
+                chosenKind = BotHazard::EscapeKind::Ring;
+                chosenVictimYd = spot.Spot.VictimYd;
+                chosenKeepsPosture = spot.Spot.KeepsPosture;
+                chosenPathYd = spotPathYd;
+                chosenClose = spot.OfVictim ? "victim" : "pack";
+                _hazardHoldLimit = spot.OfVictim ? query.HoldLimit : std::numeric_limits<float>::max();
+                break;
+            }
+            if (threat)
+                break;
+        }
+
         for (BotHazard::EscapeSpot const& spot : choice.Safe)
         {
             if (blockedSpot(spot.X, spot.Y))
@@ -1499,42 +1546,6 @@ bool BotAI::UpdateCombatHazardAvoidance()
             chosenPathYd = pickedPathYd;
             _hazardHoldLimit = query.HoldLimit;
             break;
-        }
-
-        // A lasting ground area on trash whose clear spots all lie out of the victim's reach: a melee dealer of a dungeon party
-        // stands closer to its edge, in reach of its victim or of another creature of the pack.
-        if (!bossFight && BotHazard::IsLastingGround(*candidate) && ResolveCombatPosture(me) == CombatPosture::Melee && PartyMemberNotTank(me))
-        {
-            std::vector<BotHazard::ReachDisk> const pack = PackReach(me);
-            uint32 closeQueries = 0;
-            for (BotHazard::ReachSpot const& spot : BotHazard::ChooseReachSpots(query, pack))
-            {
-                if (blockedSpot(spot.Spot.X, spot.Spot.Y))
-                    continue;
-                if (closeQueries >= BOT_HAZARD_SPOT_QUERIES * BOT_HAZARD_GATE_REFUSALS_PER_QUERY)
-                    break;
-                if (cutOff(rejects, spot.Spot.X, spot.Spot.Y))
-                    continue;
-                uint32 const gateRefused = rejects.Move;
-                float spotPathYd = 0.0f;
-                bool const usable = EscapeSpotUsable(me, spot.OfVictim ? hold : VictimHold(), spot.Spot.X, spot.Spot.Y, pickedZ, &rejects, &spotPathYd);
-                closeQueries += rejects.Move > gateRefused ? 1 : BOT_HAZARD_GATE_REFUSALS_PER_QUERY;
-                if (!usable || (budgetYd >= 0.0f && spotPathYd > budgetYd))
-                    continue;
-                threat = candidate;
-                x = spot.Spot.X;
-                y = spot.Spot.Y;
-                z = pickedZ;
-                chosenKind = BotHazard::EscapeKind::Ring;
-                chosenVictimYd = spot.Spot.VictimYd;
-                chosenKeepsPosture = spot.Spot.KeepsPosture;
-                chosenPathYd = spotPathYd;
-                chosenClose = spot.OfVictim ? "victim" : "pack";
-                _hazardHoldLimit = spot.OfVictim ? query.HoldLimit : std::numeric_limits<float>::max();
-                break;
-            }
-            if (threat)
-                break;
         }
 
         // A hazard a data row names (a creature reach row, a spell-area cast row), and every hazard during a

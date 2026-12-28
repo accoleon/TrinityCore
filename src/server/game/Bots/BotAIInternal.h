@@ -371,9 +371,9 @@ namespace BotAIDetail
     constexpr std::size_t BOT_HAZARD_GROUND_SPOTS_FIRST = 4;
     /// A spot refused for an un-engaged creature's aggro radius asks no path: this many of them count as one asked spot.
     constexpr uint32 BOT_HAZARD_GATE_REFUSALS_PER_QUERY = 4;
-    /// A melee damage dealer's escape that gives up its victim's reach: how much farther than the nearest safe spot a spot in
-    /// melee reach of another creature of the pack may be and still come first, and how far inside that reach it has to lie.
-    constexpr float BOT_HAZARD_PACK_REACH_EXTRA_YD = 4.0f;
+    /// A melee damage dealer's escape that gives up its victim's reach: how much farther than the nearest way out a spot in
+    /// melee reach of a creature of the pack may be and still come first, and how far inside that reach it has to lie.
+    constexpr float BOT_HAZARD_PACK_REACH_EXTRA_YD = 10.0f;
     constexpr float BOT_HAZARD_PACK_REACH_SLACK_YD = 0.75f;
 
     /// Whether a hazard's escape point still leaves the bot able

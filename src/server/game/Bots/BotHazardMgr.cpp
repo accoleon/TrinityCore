@@ -21,6 +21,7 @@
 #include "AreaTriggerTemplate.h"
 #include "BotAI.h"
 #include "BotEventLog.h"
+#include "BotGroundCross.h"
 #include "BotHealerReach.h"
 #include "BotLfgMgr.h"
 #include "BotPerf.h"
@@ -1869,6 +1870,11 @@ BotHazard::EscapeShape BotHazard::ShapeOf(Player const* bot, Hazard const& hazar
         shape.Weight = BotHazard::REACH_SHAPE_WEIGHT;
         shape.Touch = true;
     }
+    else if (IsStandingPool(hazard) && hazard.Source->IsAreaTrigger())
+    {
+        shape.Ground = hazard.Source->GetGUID();
+        shape.GroundSpellId = hazard.SpellId;
+    }
     // An area at a point strikes when it lands, a creature's cast area when the cast ends.
     if (int64 const strikesAtMs = StrikesSpot(hazard) ? hazard.StrikesAtMs : hazard.CastEndsAtMs)
         shape.StrikesInSec = float(std::max<int64>(strikesAtMs - int64(GameTime::GetGameTimeMS()), 0)) / 1000.0f;
@@ -2456,22 +2462,27 @@ bool BotHazard::IsEscapeSpotSafe(EscapeQuery const& query, float x, float y)
     return true;
 }
 
+namespace
+{
+    /// Whether (x, y) lies in the arc round the victim the posture of `query` keeps the bot in.
+    bool InPreferArc(BotHazard::EscapeQuery const& query, float x, float y)
+    {
+        return !query.HasVictim || !query.HasPreferArc
+            || std::fabs(WrapAngle(std::atan2(y - query.VictimY, x - query.VictimX) - query.PreferBearing)) <= query.PreferHalfArc;
+    }
+
+    /// Whether (x, y) lies in the area the bot's fight is held in and in its band round the victim.
+    bool InPreferBand(BotHazard::EscapeQuery const& query, float x, float y)
+    {
+        if (query.HasPreferDisk && std::hypot(x - query.PreferDiskX, y - query.PreferDiskY) > query.PreferDiskRadius)
+            return false;
+        return !query.HasVictim || query.PreferMin <= 0.0f || std::hypot(x - query.VictimX, y - query.VictimY) >= query.PreferMin;
+    }
+}
+
 bool BotHazard::KeepsEscapePosture(EscapeQuery const& query, float x, float y)
 {
-    if (query.HasPreferDisk && std::hypot(x - query.PreferDiskX, y - query.PreferDiskY) > query.PreferDiskRadius)
-        return false;
-
-    if (!query.HasVictim)
-        return true;
-
-    if (query.PreferMin > 0.0f && std::hypot(x - query.VictimX, y - query.VictimY) < query.PreferMin)
-        return false;
-
-    if (query.HasPreferArc
-        && std::fabs(WrapAngle(std::atan2(y - query.VictimY, x - query.VictimX) - query.PreferBearing)) > query.PreferHalfArc)
-        return false;
-
-    return true;
+    return InPreferBand(query, x, y) && InPreferArc(query, x, y);
 }
 
 float BotHazard::ScoreSpotDepth(EscapeQuery const& query, float x, float y)
@@ -2572,25 +2583,97 @@ void BotHazard::PreferClearWays(std::vector<EscapeSpot>& spots, std::vector<floa
     scores = std::move(orderedScores);
 }
 
+BotHazard::GroundTicks BotHazard::TicksOf(Player* bot, AreaTrigger const* ground, uint32 spellId)
+{
+    GroundTicks ticks;
+    if (!ground)
+        return ticks;
+    std::optional<GroundTick> const told = NextGroundTick(bot, ground);
+    ticks.SpellId = told ? told->SpellId : spellId;
+    SpellInfo const* const info = sSpellMgr->GetSpellInfo(ticks.SpellId, bot->GetMap()->GetDifficultyID());
+    if (!info || info->HasEffect(SPELL_EFFECT_SCHOOL_DAMAGE) || info->HasEffect(SPELL_EFFECT_HEALTH_LEECH))
+        return ticks;
+    for (SpellEffectInfo const& effect : info->GetEffects())
+        if (effect.IsAura(SPELL_AURA_PERIODIC_DAMAGE) && effect.ApplyAuraPeriod)
+            ticks.PeriodMs = effect.ApplyAuraPeriod;
+    ticks.FirstMs = info->HasAttribute(SPELL_ATTR5_EXTRA_INITIAL_PERIOD) ? 0 : ticks.PeriodMs;
+    // Ground that has not begun to hurt begins its first period then.
+    ticks.ArmsMs = told ? uint32(std::max(told->InMs, 0)) : 0;
+    for (AuraEffect const* const effect : bot->GetAuraEffectsByType(SPELL_AURA_PERIODIC_DAMAGE))
+        if (effect->GetId() == ticks.SpellId)
+        {
+            int32 const dueMs = std::max(effect->GetPeriod() - effect->GetPeriodicTimer(), 0);
+            ticks.DueMs = ticks.DueMs < 0 ? dueMs : std::min(ticks.DueMs, dueMs);
+        }
+    return ticks;
+}
+
+void BotHazard::NoteTicks(Player* bot, EscapeQuery& query)
+{
+    for (EscapeShape& shape : query.Shapes)
+    {
+        if (shape.Ground.IsEmpty() || shape.Ticks.PeriodMs)
+            continue;
+        AreaTrigger const* const ground = ObjectAccessor::GetAreaTrigger(*bot, shape.Ground);
+        shape.Ticks = TicksOf(bot, ground, shape.GroundSpellId);
+        if (!shape.Ticks.PeriodMs)
+            continue;
+        Unit* const caster = ObjectAccessor::GetUnit(*bot, ground->GetCasterGuid());
+        SpellInfo const* const info = sSpellMgr->GetSpellInfo(shape.Ticks.SpellId, bot->GetMap()->GetDifficultyID());
+        uint32 unused = 0;
+        shape.Ticks.CostYd = caster && BotGroundCross::Survives(BotRotationDetail::AuraTickDamage(caster, info, bot, unused) * 100.0f
+            / float(std::max<uint64>(bot->GetMaxHealth(), 1)), bot->GetHealthPct()) ? TICK_COST_YD : DEADLY_TICK_COST_YD;
+    }
+}
+
+float BotHazard::TickCostOnWalk(EscapeQuery const& query, float x, float y, bool ownOnly)
+{
+    float const msPerYd = 1000.0f / std::max(query.Speed, 1.0f);
+    float costYd = 0.0f;
+    for (auto first = query.Shapes.begin(); first != query.Shapes.end(); ++first)
+    {
+        auto const sameAura = [&](EscapeShape const& shape) { return shape.Ticks.PeriodMs && shape.Ticks.SpellId == first->Ticks.SpellId; };
+        if (!first->Ticks.PeriodMs || std::any_of(query.Shapes.begin(), first, sameAura))
+            continue;
+        GroundTicks ticks = first->Ticks;
+        std::vector<BotGroundWalk::Disk> disks;
+        for (auto shape = first; shape != query.Shapes.end(); ++shape)
+            if (sameAura(*shape) && (!ownOnly || std::hypot(query.BotX - shape->X, query.BotY - shape->Y) <= shape->Radius))
+            {
+                disks.push_back({ shape->X, shape->Y, shape->Radius });
+                ticks.ArmsMs = std::min(ticks.ArmsMs, shape->Ticks.ArmsMs);
+            }
+        for (auto const& [fromYd, toYd] : BotGroundWalk::InsideStretches(query.BotX, query.BotY, x, y, disks))
+            costYd += ticks.CostYd * float(BotGroundCross::Ticks(uint32(toYd * msPerYd), BotGroundCross::FirstTickMs(ticks, uint32(fromYd * msPerYd)),
+                ticks.PeriodMs));
+    }
+    return costYd;
+}
+
 namespace
 {
     /// Whether the straight walk from the bot to (x, y) passes through a ground shape of `query` that the bot stands
-    /// outside; with `touchOnly` a still creature's reach alone.
+    /// outside; with `touchOnly` a still creature's reach alone. Pools whose ticks are known count only when the way through them takes
+    /// more ticks than the way out of those the bot stands in.
     bool WalkCrossesOtherShape(BotHazard::EscapeQuery const& query, float x, float y, bool touchOnly = false)
     {
         float const sx = x - query.BotX;
         float const sy = y - query.BotY;
         float const lengthSq = sx * sx + sy * sy;
+        bool pools = false;
         for (BotHazard::EscapeShape const& shape : query.Shapes)
         {
             if (shape.Frontal || (touchOnly && !shape.Touch) || std::hypot(query.BotX - shape.X, query.BotY - shape.Y) <= shape.Radius)
                 continue;
             float t = lengthSq > 0.0f ? ((shape.X - query.BotX) * sx + (shape.Y - query.BotY) * sy) / lengthSq : 0.0f;
             t = std::clamp(t, 0.0f, 1.0f);
-            if (std::hypot(query.BotX + t * sx - shape.X, query.BotY + t * sy - shape.Y) < shape.Radius)
+            if (std::hypot(query.BotX + t * sx - shape.X, query.BotY + t * sy - shape.Y) >= shape.Radius)
+                continue;
+            if (!shape.Ticks.PeriodMs)
                 return true;
+            pools = true;
         }
-        return false;
+        return pools && BotHazard::TickCostOnWalk(query, x, y) > BotHazard::TickCostOnWalk(query, x, y, true);
     }
 
     /// Whether the straight walk from the bot to (x, y), begun at once or WALK_START_SEC later, stands in the area of a creature's
@@ -2607,6 +2690,14 @@ namespace
                 return true;
         }
         return false;
+    }
+
+    /// What the straight walk to (x, y) meets, in the yards it ranks behind: a creature's area as its cast ends before everything else, then a
+    /// creature's reach, which strikes at once, then ground that hurts on the way, then each tick on the way out of the pools round the bot.
+    float WalkRank(BotHazard::EscapeQuery const& query, float x, float y)
+    {
+        return (WalkMeetsCastEnd(query, x, y) ? 40000.0f : WalkCrossesOtherShape(query, x, y, true) ? 20000.0f
+            : WalkCrossesOtherShape(query, x, y) ? 1000.0f : 0.0f) + BotHazard::TickCostOnWalk(query, x, y, true);
     }
 }
 
@@ -2628,14 +2719,9 @@ BotHazard::EscapeChoice BotHazard::ChooseEscapeSpot(EscapeQuery const& query)
         spot.Travel = std::hypot(x - query.BotX, y - query.BotY);
         spot.VictimYd = query.HasVictim ? std::hypot(x - query.VictimX, y - query.VictimY) : 0.0f;
         spot.KeepsPosture = KeepsEscapePosture(query, x, y);
-        // A spot the posture keeps outranks every spot it does not, whatever the travel. Among those, a spot whose
-        // straight walk crosses another ground shape (one the bot stands outside) comes after every spot whose walk
-        // does not: the walk round that shape starts inside the one being left, or runs through it.
-        float const postureRank = spot.KeepsPosture ? 0.0f : 10000.0f;
-        // One whose walk is in a creature's area when its cast ends comes after all of them, the posture's too, and before it one whose
-        // walk passes through a creature's reach, which strikes at once.
-        float const crossRank = WalkMeetsCastEnd(query, x, y) ? 40000.0f : WalkCrossesOtherShape(query, x, y, true) ? 20000.0f
-            : WalkCrossesOtherShape(query, x, y) ? 1000.0f : 0.0f;
+        // A spot in the posture's band and the fight's area outranks every spot outside, whatever the travel. The side of the victim is worth
+        // a few yards only: creatures bar no way, and a spot past the victim is as good as one on this side.
+        float const postureRank = !InPreferBand(query, x, y) ? 10000.0f : spot.KeepsPosture ? 0.0f : FRONT_COST_YD;
         // With no victim, a spot that takes the bot more than TOWARD_SLACK_YD farther from its group comes after every
         // spot that does not.
         // An announced impact's toward point: a spot no nearer to it than the bot comes after every spot that is, and before
@@ -2645,7 +2731,7 @@ BotHazard::EscapeChoice BotHazard::ChooseEscapeSpot(EscapeQuery const& query)
         float const awayRank = !query.HasToward ? 0.0f
             : query.TowardImpact ? (towardSpotYd >= towardBotYd ? 5000.0f : 0.0f)
             : towardSpotYd > towardBotYd + TOWARD_SLACK_YD ? 500.0f : 0.0f;
-        ranked.push_back({ postureRank + crossRank + awayRank + spot.Travel - bonus, spot });
+        ranked.push_back({ postureRank + WalkRank(query, x, y) + awayRank + spot.Travel - bonus, spot });
     };
 
     // Today's point first: its direction is the one the manoeuvre has always used.
@@ -2711,7 +2797,9 @@ std::vector<BotHazard::ReachSpot> BotHazard::ChooseReachSpots(EscapeQuery const&
         for (EscapeSpot spot : ChooseEscapeSpot(of).Safe)
         {
             spot.VictimYd = query.HasVictim ? std::hypot(spot.X - query.VictimX, spot.Y - query.VictimY) : 0.0f;
-            float const rank = (WalkCrossesOtherShape(of, spot.X, spot.Y) ? 1000.0f : 0.0f) + (ofVictim ? 0.0f : 100.0f) + spot.Travel;
+            // Before the victim only as far as its reach goes, whichever creature the spot is for.
+            bool const front = query.HasVictim && spot.VictimYd <= query.HoldLimit && !InPreferArc(query, spot.X, spot.Y);
+            float const rank = WalkRank(of, spot.X, spot.Y) + (ofVictim ? 0.0f : PACK_ONLY_COST_YD) + (front ? FRONT_COST_YD : 0.0f) + spot.Travel;
             ranked.push_back({ rank, ReachSpot{ spot, ofVictim } });
         }
     };

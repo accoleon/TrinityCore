@@ -22,7 +22,6 @@
 #include "Map.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
-#include "SpellAuraEffects.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
 #include "AreaTrigger.h"
@@ -59,37 +58,20 @@ float BotGroundCross::LossPct(Player* bot, float x, float y, WorldObject const* 
     float lossPct = 0.0f;
     for (auto const& [spellId, pool] : pools)
     {
-        std::optional<BotHazard::GroundTick> const told = BotHazard::NextGroundTick(bot, pool.Ground);
-        uint32 const tickSpell = told ? told->SpellId : spellId;
-        SpellInfo const* const info = sSpellMgr->GetSpellInfo(tickSpell, bot->GetMap()->GetDifficultyID());
-        uint32 periodMs = 0;
-        if (info)
-            for (SpellEffectInfo const& effect : info->GetEffects())
-                if (effect.IsAura(SPELL_AURA_PERIODIC_DAMAGE) && effect.ApplyAuraPeriod)
-                    periodMs = effect.ApplyAuraPeriod;
-        if (!periodMs)
+        BotHazard::GroundTicks const known = BotHazard::TicksOf(bot, pool.Ground, spellId);
+        if (!known.PeriodMs)
             return DEADLY_PCT;
 
         uint32 ticks = 0;
         for (auto const& [fromYd, toYd] : BotGroundWalk::InsideStretches(mx, my, x, y, pool.Disks))
-        {
-            uint32 const enterMs = uint32(fromYd * msPerYd);
-            uint32 firstMs = enterMs + (info->HasAttribute(SPELL_ATTR5_EXTRA_INITIAL_PERIOD) ? 0 : periodMs);
-            // Ground that has not begun to hurt begins its first period then.
-            if (told)
-                firstMs = std::max(firstMs, uint32(std::max(told->InMs, 0)));
-            if (fromYd <= 0.0f)
-                for (AuraEffect const* const effect : bot->GetAuraEffectsByType(SPELL_AURA_PERIODIC_DAMAGE))
-                    if (effect->GetId() == tickSpell)
-                        firstMs = uint32(std::max(effect->GetPeriod() - effect->GetPeriodicTimer(), 0));
-            ticks += Ticks(uint32(toYd * msPerYd), firstMs, periodMs);
-        }
+            ticks += Ticks(uint32(toYd * msPerYd), FirstTickMs(known, uint32(fromYd * msPerYd)), known.PeriodMs);
         if (!ticks)
             continue;
         Unit* const caster = ObjectAccessor::GetUnit(*bot, pool.Ground->GetCasterGuid());
         if (!caster)
             return DEADLY_PCT;
         uint32 unused = 0;
+        SpellInfo const* const info = sSpellMgr->GetSpellInfo(known.SpellId, bot->GetMap()->GetDifficultyID());
         lossPct += float(ticks) * BotRotationDetail::AuraTickDamage(caster, info, bot, unused) * 100.0f / float(std::max<uint64>(bot->GetMaxHealth(), 1));
     }
     return lossPct;

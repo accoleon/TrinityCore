@@ -516,6 +516,18 @@ namespace BotHazard
     }
 
     /// One shape the escape chooser must stay out of: a plain circle (or front arc) - no WorldObject.
+    /// When lasting ground ticks on a member that walks into it: the aura it puts on comes off as the member leaves, and an area that is left
+    /// before its first tick takes nothing.
+    struct GroundTicks
+    {
+        uint32 SpellId = 0;             // the aura that ticks: overlapping areas of one spell put one on
+        uint32 PeriodMs = 0;            // 0: what the ground does is not known
+        uint32 FirstMs = 0;             // from the step inside to the first tick
+        uint32 ArmsMs = 0;              // no tick falls before this time from now
+        int32 DueMs = -1;               // the next tick of the aura the member has now (below 0: it has none)
+        float CostYd = 0.0f;            // the yards of walk a tick counts for: TICK_COST_YD, or DEADLY_TICK_COST_YD
+    };
+
     struct EscapeShape
     {
         float X = 0.0f;
@@ -530,6 +542,9 @@ namespace BotHazard
         float StrikesInSec = -1.0f;     // >= 0: the area strikes in this time, once
         bool Touch = false;             // a still creature's reach: it strikes at once whoever comes inside
         float PassesInSec = -1.0f;      // >= 0: the area goes with a member that carries it and is over in about this time
+        ObjectGuid Ground;              // the area trigger of a pool that lies still, and its spell
+        uint32 GroundSpellId = 0;
+        GroundTicks Ticks;              // what a walk through that pool meets, once `NoteTicks` has asked
     };
 
     /// How long an area a member carries lasts, its aura \a ageMs old with \a leftMs left (-1: no end): it is dispelled, or its bearer steps
@@ -683,7 +698,8 @@ namespace BotHazard
         // Where the combat posture keeps the bot (HasVictim): a spot outside it is still an escape, but the
         // posture walks the bot straight back from it - often into the effect it left - so a spot inside it
         // ranks first. PreferMin: the ranged band's inner edge, as a centre distance from the victim.
-        // PreferArc: the bearing from the victim a melee damage dealer is chased to (behind the victim).
+        // PreferArc: the bearings from the victim a melee damage dealer fights at (all but the front of a victim that strikes
+        // another member); a spot outside it counts FRONT_COST_YD.
         float PreferMin = 0.0f;
         bool HasPreferArc = false;
         float PreferBearing = 0.0f;
@@ -723,6 +739,22 @@ namespace BotHazard
     {
         return shape.Clearance >= 0.0f ? shape.Clearance : query.Clearance;
     }
+
+    /// What a place costs beside a yard of walk: a tick of lasting ground on the way, one that leaves the member less health than
+    /// `BotGroundCross::Survives` asks, a place before a creature that strikes another member
+    /// (its parry, its cleave), one that reaches another creature of the pack and not the target.
+    constexpr float TICK_COST_YD = 6.0f;
+    constexpr float DEADLY_TICK_COST_YD = 24.0f;
+    constexpr float FRONT_COST_YD = 3.0f;
+    constexpr float PACK_ONLY_COST_YD = 0.5f;
+
+    /// When \a ground, whose spell is \a spellId, ticks on \a bot. Ground that also strikes who steps inside is not known.
+    GroundTicks TicksOf(Player* bot, AreaTrigger const* ground, uint32 spellId);
+    /// Asks `TicksOf` for every pool of \a query, just before places are chosen by it.
+    void NoteTicks(Player* bot, EscapeQuery& query);
+    /// What the ticks cost (`GroundTicks::CostYd`) that fall on the bot on its straight walk to (\a x, \a y) in the pools of \a query whose
+    /// ticks are known; \a ownOnly: in those it stands in now.
+    float TickCostOnWalk(EscapeQuery const& query, float x, float y, bool ownOnly = false);
 
     struct EscapeSpot
     {
@@ -764,8 +796,8 @@ namespace BotHazard
     /// Whether a spot is where the combat posture keeps the bot (EscapeQuery::PreferMin / PreferArc).
     bool KeepsEscapePosture(EscapeQuery const& query, float x, float y);
 
-    /// The candidate spots, geometry only, best first: the spots that keep the posture before those that
-    /// do not, and within each, today's point (when safe, preferred within PRIMARY_PREFERENCE_YD), then
+    /// The candidate spots, geometry only, best first: the spots that keep the posture's band and the fight's area before
+    /// those that do not (one before the victim counts FRONT_COST_YD), and within each, today's point (when safe, preferred within PRIMARY_PREFERENCE_YD), then
     /// rings around the victim - or the bot when it has none - shortest travel first. An empty `Safe` means
     /// refuse.
     EscapeChoice ChooseEscapeSpot(EscapeQuery const& query);
@@ -801,8 +833,8 @@ namespace BotHazard
     };
 
     /// The spots at CLOSE_SPOT_CLEARANCE that keep the bot in melee reach of the query's victim or of another creature of
-    /// `pack`: those whose straight walk crosses no other ground shape first, among these the victim's first, then the shortest
-    /// travel.
+    /// `pack`: those whose straight walk is hurt by no other ground shape first, among these the shortest travel, in the middle of the
+    /// pack and on its far side too.
     std::vector<ReachSpot> ChooseReachSpots(EscapeQuery const& query, std::vector<ReachDisk> const& pack);
 
     /// Whether \a hazard is a circle on the ground that stays (an area trigger or a dynamic object) or an announced impact.
@@ -825,7 +857,8 @@ namespace BotHazard
     constexpr int32 CARRIED_EARLY_MS = 1000;
     TC_GAME_API bool CarriedMayWait(float travelYd, float speed, int32 remainingMs);
 
-    /// Whether the straight walk from the bot to (\a x, \a y) crosses a ground shape of `grounds` the bot stands outside.
+    /// Whether the straight walk from the bot to (\a x, \a y) crosses a ground shape of `grounds` the bot stands outside. A pool that is left
+    /// before it ticks (`NoteTicks`) is none, here and in the choices below.
     TC_GAME_API bool WalkCrosses(EscapeQuery const& grounds, float x, float y);
     /// Moves the spots whose straight walk crosses none of `grounds`' shapes the bot stands outside to the front, the order kept.
     TC_GAME_API void PreferCleanWalks(EscapeQuery const& grounds, std::vector<EscapeSpot>& spots);

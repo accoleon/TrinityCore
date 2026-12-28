@@ -708,6 +708,8 @@ bool BotAI::UpdateCarriedAreaAvoidance(BotHazard::CarriedArea const& carried, Bo
     grounds.Shapes.resize(baseShapes);
     // The melee ground round the creature that casts a cast_members area stays free for those that fight there.
     if (atEnd)
+        BotHazard::NoteTicks(me, grounds);
+    if (atEnd)
         if (Unit const* const caster = ObjectAccessor::GetUnit(*me, carried.Caster))
         {
             BotHazard::EscapeShape shape;
