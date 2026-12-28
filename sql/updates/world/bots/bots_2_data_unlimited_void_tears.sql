@@ -2,7 +2,7 @@
 -- them), and the full bar gives the Filled Reliquary of Darkness 247854, which the quest's hidden item objective wants. A tear is used
 -- by a click, credits the player and closes. The places (beside the lair's own creatures, on their floor), the respawn of 60 s and the
 -- click by gossip are estimates. The Shadow Essences 246687 and 247094, the bar's other optional sources, have no spawn. Lucia Nightbreaker
--- 239720 waits a second time on the lowest floor, where the addon has the quest turned in; her exact place is an estimate.
+-- 239720 waits a second time on the lowest floor, where the addon has the quest turned in; her exact place and her respawn are estimates.
 DELETE FROM `creature` WHERE `guid` BETWEEN 99579600 AND 99579612;
 INSERT INTO `creature` (`guid`, `id`, `map`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`) VALUES
 (99579600, 247110, 2771, 317.7, -79.3, -540, 0, 60),

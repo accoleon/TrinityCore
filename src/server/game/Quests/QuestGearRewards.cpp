@@ -238,14 +238,15 @@ QuestGearRewardMgr::Piece const* QuestGearRewardMgr::PickForSlot(Player const* p
             ItemTemplate const* proto = piece.Proto;
             if (sameExpansion && int32(proto->GetRequiredExpansion()) != quest->GetExpansion())
                 continue;
-            if (piece.RequiredLevel > int32(player->GetLevel()) || !(uint32(proto->GetAllowableClass()) & player->GetClassMask())
+            // The template's own level: a reward's scaled one is low even for equipment whose item level starts at a later expansion's
+            if (proto->GetBaseRequiredLevel() > int32(player->GetLevel()) || !(uint32(proto->GetAllowableClass()) & player->GetClassMask())
                 || !proto->IsUsableByLootSpecialization(player, false) || !Prey::HasMainStatOf(proto, specialization))
                 continue;
 
             uint32 const itemLevel = GetItemLevelFor(player, piece);
             if (itemLevel <= wornItemLevel || itemLevel < bestItemLevel)
                 continue;
-            if (player->CanUseItem(proto, true) != EQUIP_ERR_OK || player->GetItemCount(proto->GetId(), true))
+            if (player->CanUseItem(proto) != EQUIP_ERR_OK || player->GetItemCount(proto->GetId(), true))
                 continue;
 
             if (itemLevel > bestItemLevel)
