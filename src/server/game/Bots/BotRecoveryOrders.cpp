@@ -24,6 +24,7 @@
 #include "BotCrossOrders.h"
 #include "BotDungeonMgrInternal.h"
 #include "BotGroupEvent.h"
+#include "BotHazardMgr.h"
 #include "BotInstanceController.h"
 #include "BotLfgMgr.h"
 #include "BotNavLinks.h"
@@ -338,6 +339,29 @@ namespace
         run.Recovery.Y = route[index][1];
         run.Recovery.Z = route[index][2];
         run.Recovery.RouteGoal = uint32(index);
+    }
+
+    /// A member this near the regroup point counts as regrouped.
+    float RegroupYd()
+    {
+        return std::max(REGROUP_HOLD_YD * 2.0f, sBotConfig->Dungeon.WipeRegroupRadius);
+    }
+
+    /// Whether \a bot, near enough to count as regrouped, has a lasting ground area on the rest of its way to the point: it would
+    /// walk in and out of it, and no cast of it would end.
+    bool StopsAtGround(Player* bot, float x, float y, float z)
+    {
+        if (bot->GetExactDist(x, y, z) > RegroupYd())
+            return false;
+        std::vector<BotPullApproach::Threat> grounds;
+        for (BotHazard::Hazard const& hazard : BotHazard::CollectShared(bot, BotHazard::SEARCH_RANGE))
+            if (BotPullApproachOrders::StandGround(hazard))
+            {
+                float cx = 0.0f, cy = 0.0f;
+                BotHazard::GetCentre(hazard, cx, cy);
+                grounds.push_back({ cx, cy, hazard.Radius + bot->GetCombatReach() });
+            }
+        return BotPullApproach::EndsAtGround({ bot->GetPositionX(), bot->GetPositionY() }, { x, y }, grounds);
     }
 }
 
@@ -862,7 +886,7 @@ bool BotRecoveryOrders::PlanRun(BotInstanceController& controller, InstanceMap* 
             ready.push_back(m);
         }
         BotRecoveryRules::ResumeConfig config;
-        config.RegroupYd = std::max(REGROUP_HOLD_YD * 2.0f, sBotConfig->Dungeon.WipeRegroupRadius);
+        config.RegroupYd = RegroupYd();
         bool allThere = true;
         for (BotRecoveryRules::MemberReady const& m : ready)
             allThere = allThere && m.DistanceYd <= config.RegroupYd && !m.InCombat;
@@ -1247,9 +1271,9 @@ bool BotRecoveryOrders::Execute(BotInstanceController& controller, Player* bot, 
             return finish(true);
         }
     }
-    else if (bot->GetExactDist(gx, gy, gz) <= REGROUP_HOLD_YD)
+    else if (bot->GetExactDist(gx, gy, gz) <= REGROUP_HOLD_YD || StopsAtGround(bot, gx, gy, gz))
     {
-        // At the point: the member holds (its rotation rebuffs and its healer drinks out of combat).
+        // At the point, or at the ground area on it: the member holds (its rotation rebuffs and raises the dead, its healer drinks out of combat).
         if (ai)
             ai->ClaimMove(MoveOwner::Run, "dungeon_regroup_hold", getMSTime() + 1000);
         f.WalkTarget = 0xFFFFFFFF;

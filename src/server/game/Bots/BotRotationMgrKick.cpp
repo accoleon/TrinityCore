@@ -1981,7 +1981,15 @@ void BotRotationMgr::ExecuteKickOrders(Player* bot, uint32 nowMs)
                 {
                     if (way == BotAI::WandererWay::Round)
                         bot->UpdateAllowedPositionZ(toX, toY, toZ);
-                    if (way == BotAI::WandererWay::Round || active->Kick.Cost < BOT_KICK_GRAVE_COST || !BotAI::UseKickWalkAbility(bot, caster))
+                    // Straight through a lasting ground area the escape turns the walk back at its edge, again and again.
+                    BotGroundWalk::GroundLeg const ground = ai && way == BotAI::WandererWay::Clear
+                        ? ai->WalkPastGround(toX, toY, toZ, "kick_step_in", 0) : BotGroundWalk::GroundLeg::Clear;
+                    if (ground == BotGroundWalk::GroundLeg::Hold)
+                    {
+                        blocked = "ground_on_the_way";
+                        bot->StopMoving();
+                    }
+                    else if (way == BotAI::WandererWay::Round || active->Kick.Cost < BOT_KICK_GRAVE_COST || !BotAI::UseKickWalkAbility(bot, caster))
                         bot->GetMotionMaster()->MovePoint(0, toX, toY, toZ);
                 }
             }
