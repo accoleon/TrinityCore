@@ -36,6 +36,8 @@ namespace
 {
     // A relaxed front-arc escape straight out reaches this far past the arc's clearance edge.
     constexpr float BOT_HAZARD_ARC_EXIT_YD = 1.0f;
+    /// How long a stay in a cast area for a member's prison is remembered: longer than any such cast.
+    constexpr uint32 PRISON_STAY_MEMORY_MS = 5000;
     // How long an escape spot the steering refused stays out of the pick, and how near another spot must be to count as it.
     constexpr uint32 BOT_HAZARD_BLOCKED_SPOT_MS = 10000;
     constexpr float BOT_HAZARD_BLOCKED_SPOT_YD = 1.5f;
@@ -1422,7 +1424,12 @@ bool BotAI::UpdateCombatHazardAvoidance()
         {
             BotPlaceOrders::Answer const ordered = BotPlaceOrders::Ask(me, query, BotPlacePlan::Need::Hazard);
             ownWhy = ordered.Why;
-            if (ordered.Order)
+            // A member that stayed for another's prison leaves by the nearest way once the ordered place is too far for the time left.
+            bool const stayed = castArea && _hazardStayMs && getMSTimeDiff(_hazardStayMs, nowMs) <= PRISON_STAY_MEMORY_MS && ordered.PathYd > budgetYd
+                && (!_hazardAvoidActive || _hazardKind != BotHazard::EscapeKind::Ordered);
+            if (ordered.Order && stayed)
+                ownWhy = "stayed_for_prison";
+            else if (ordered.Order)
             {
                 threat = candidate;
                 x = ordered.X;
@@ -1851,7 +1858,16 @@ bool BotAI::UpdateCombatHazardAvoidance()
     if (Spell const* const cast = !_hazardAvoidActive && BotHazard::IsCastArea(*threat) && threat->Source->ToUnit()
         ? threat->Source->ToUnit()->GetCurrentSpell(CURRENT_GENERIC_SPELL) : nullptr)
     {
-        float const walkYd = std::max(chosenPathYd, std::hypot(x - me->GetPositionX(), y - me->GetPositionY()));
+        float walkYd = std::max(chosenPathYd, std::hypot(x - me->GetPositionX(), y - me->GetPositionY()));
+        // The ordered place gathers the members and may lie on the far side: the straight way over the nearest edge decides how long it can stay.
+        float edgeX = 0.0f, edgeY = 0.0f;
+        if (chosenKind == BotHazard::EscapeKind::Ordered && BotHazard::GetEscapePoint(me, *threat, BotHazard::MARGIN, BotHazard::BUFFER, edgeX, edgeY))
+        {
+            float edgeZ = me->GetPositionZ();
+            me->UpdateAllowedPositionZ(edgeX, edgeY, edgeZ);
+            if (!BotFloor::StepRefused(me, edgeX, edgeY, edgeZ) && me->IsWithinLOS(edgeX, edgeY, edgeZ + me->GetCollisionHeight()))
+                walkYd = std::min(walkYd, me->GetExactDist2d(edgeX, edgeY));
+        }
         float centreX = 0.0f, centreY = 0.0f;
         BotHazard::GetCentre(*threat, centreX, centreY);
         CombatPosture const posture = ResolveCombatPosture(me);
@@ -1880,7 +1896,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
         }
         if (pick >= 0)
         {
-            if (!_hazardStayMs || getMSTimeDiff(_hazardStayMs, nowMs) > 5000)
+            if (!_hazardStayMs || getMSTimeDiff(_hazardStayMs, nowMs) > PRISON_STAY_MEMORY_MS)
             {
                 _hazardStayMs = nowMs ? nowMs : 1;
                 BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "stay_for_prison").Str("source", BotHazard::GetSourceName(*threat))

@@ -557,13 +557,15 @@ bool BotThreatPictures::AreaAllowed(Player* bot, std::vector<Creature*> const& c
     if (!reader || reader.Me->Tank)
         return true;
     SpellInfo const* const info = sSpellMgr->GetSpellInfo(spellId, bot->GetMap()->GetDifficultyID());
+    // An area round the caster (Bladestorm) strikes every creature alike: what it did to the one the bot faced it does to each.
+    bool const round = info && !info->NeedsExplicitUnitTarget();
     std::vector<float> adds, most;
     adds.reserve(creatures.size());
     most.reserve(creatures.size());
     for (Creature* const creature : creatures)
     {
-        adds.push_back(Adds(bot, creature, info, true));
-        most.push_back(Adds(bot, creature, info, true, true));
+        adds.push_back(std::max(Adds(bot, creature, info, true), round ? Adds(bot, creature, info, false) : 0.0f));
+        most.push_back(std::max(Adds(bot, creature, info, true, true), round ? Adds(bot, creature, info, false, true) : 0.0f));
     }
     return Allowed(reader, bot, creatures, adds, most, info ? float(info->CalcCastTime()) / 1000.0f : 0.0f, spellId, kind, log);
 }

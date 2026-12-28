@@ -2615,34 +2615,6 @@ int32 BotRotationMgr::TouchShellMs(Player* bot, uint32 spell) const
     return answers ? lane.NextTouchMs(bot->GetGUID(), group->GetGUID(), getMSTime()) : -1;
 }
 
-Player* BotRotationMgr::ReflectorOf(Spell const* cast)
-{
-    static constexpr uint32 SpellReflection = 23920;
-    if (!cast || !cast->m_spellInfo || cast->getState() != SPELL_STATE_PREPARING || cast->IsTriggered())
-        return nullptr;
-    Unit* const target = cast->m_targets.GetUnitTarget();
-    Player* const member = target ? target->ToPlayer() : nullptr;
-    if (!member || !member->IsAlive() || !member->HasSpell(SpellReflection) || !sBotMgr->IsBotLoggedIn(member->GetGUID()))
-        return nullptr;
-
-    // It turns back the casts of the creatures it fights (`Reflectable`): before that its rotation does not press.
-    Unit* const caster = cast->GetCaster()->ToUnit();
-    if (!caster || !member->GetCombatManager().IsInCombatWith(caster))
-        return nullptr;
-
-    SpellInfo const* const info = cast->m_spellInfo;
-    if (ReflectOf(info, member->GetMapId()) != BotInstanceController::Reflect::Yes)
-        return nullptr;
-
-    // The core rolls the reflection as the cast ends.
-    int32 const leftMs = std::max<int32>(0, cast->GetRemainingCastTime());
-    if (Aura const* const reflection = member->GetAura(SpellReflection); reflection && reflection->GetDuration() > leftMs)
-        return member;
-    if (member->HasUnitState(UNIT_STATE_CONTROLLED) || member->HasAuraType(SPELL_AURA_MOD_PACIFY_SILENCE))
-        return nullptr;
-    return BotRotationDetail::ReadyInMs(member, sSpellMgr->AssertSpellInfo(SpellReflection, DIFFICULTY_NONE)) == 0 ? member : nullptr;
-}
-
 float BotRotationDetail::DrawnAheadPct(Player const* member, uint32 withinMs)
 {
     Group const* const group = member->GetGroup();
@@ -2688,35 +2660,56 @@ namespace
                 ++beside;
         return beside ? std::min(1.0f, float(arcs) / float(beside)) : 0.0f;
     }
+
+    /// Whether a Spell Reflection turns \a cast back on \a mapId, a cast the party still interrupts too.
+    bool TurnedBack(SpellInfo const* cast, uint32 mapId)
+    {
+        using Reflect = BotInstanceController::Reflect;
+        Reflect const reflect = cast ? ReflectOf(cast, mapId) : Reflect::No;
+        return reflect == Reflect::Yes || reflect == Reflect::Kicked;
+    }
+
+    /// The hits a Spell Reflection of \a bot turns back, each as milliseconds until it strikes and its chance to be aimed at the bot: the open
+    /// casts but \a except of the creatures it fights, and those predicted within \a withinMs.
+    std::vector<std::pair<uint32, float>> ReflectableHits(Player* bot, uint32 withinMs, Spell const* except)
+    {
+        uint32 const mapId = bot->GetMapId();
+        std::vector<std::pair<uint32, float>> hits;
+        for (auto const& [guid, reference] : bot->GetCombatManager().GetPvECombatRefs())
+        {
+            Unit* const enemy = reference->GetOther(bot);
+            if (!enemy->IsAlive())
+                continue;
+            if (Spell const* const cast = enemy->GetCurrentSpell(CURRENT_GENERIC_SPELL); cast && cast != except && cast->getState() == SPELL_STATE_PREPARING
+                && TurnedBack(cast->m_spellInfo, mapId))
+                if (float const chance = CastReachChance(cast, bot); chance > 0.0f)
+                    hits.emplace_back(uint32(std::max<int32>(0, cast->GetRemainingCastTime())), chance);
+            std::vector<BotRotationDetail::PredictedCast> casts;
+            BotRotationDetail::CollectPredictedCasts(enemy, withinMs, casts);
+            for (BotRotationDetail::PredictedCast const& cast : casts)
+                if (TurnedBack(cast.Info, mapId))
+                    if (float const chance = AimChance(cast, enemy, bot); chance > 0.0f)
+                        hits.emplace_back(cast.LandMs, chance);
+        }
+        return hits;
+    }
+
+    /// Whether the one charge of \a member's Spell Reflection is more likely than not gone when \a cast ends in \a leftMs.
+    bool ReflectionSpentBefore(Player* member, Spell const* cast, uint32 leftMs)
+    {
+        float kept = 1.0f;
+        for (auto const& [inMs, chance] : ReflectableHits(member, leftMs, cast))
+            if (inMs < leftMs)
+                kept *= 1.0f - chance;
+        return 1.0f - kept >= REFLECT_MIN_CHANCE;
+    }
 }
 
 bool BotRotationMgr::Reflectable(Player* bot, uint32 withinMs) const
 {
     // Every spell counts by its chance to be aimed at the bot: a cast bar's target is known, a throw is drawn among several members.
-    using Reflect = BotInstanceController::Reflect;
-    auto const turnedBack = [mapId = bot->GetMapId()](SpellInfo const* info)
-    {
-        Reflect const reflect = info ? ReflectOf(info, mapId) : Reflect::No;
-        return reflect == Reflect::Yes || reflect == Reflect::Kicked;
-    };
-    std::vector<std::pair<uint32, float>> hits;
-    for (auto const& [guid, reference] : bot->GetCombatManager().GetPvECombatRefs())
-    {
-        Unit* const enemy = reference->GetOther(bot);
-        if (!enemy->IsAlive())
-            continue;
-        if (Spell const* const cast = enemy->GetCurrentSpell(CURRENT_GENERIC_SPELL); cast && cast->getState() == SPELL_STATE_PREPARING
-            && turnedBack(cast->m_spellInfo))
-            if (float const chance = CastReachChance(cast, bot); chance > 0.0f)
-                hits.emplace_back(uint32(std::max<int32>(0, cast->GetRemainingCastTime())), chance);
-        std::vector<BotRotationDetail::PredictedCast> casts;
-        BotRotationDetail::CollectPredictedCasts(enemy, withinMs + REFLECT_STANDS_MS, casts);
-        for (BotRotationDetail::PredictedCast const& cast : casts)
-            if (turnedBack(cast.Info))
-                if (float const chance = AimChance(cast, enemy, bot); chance > 0.0f)
-                    hits.emplace_back(cast.LandMs, chance);
-    }
-    if (std::optional<uint32> const touchMs = ReflectableTouchMs(bot, turnedBack))
+    std::vector<std::pair<uint32, float>> hits = ReflectableHits(bot, withinMs + REFLECT_STANDS_MS, nullptr);
+    if (std::optional<uint32> const touchMs = ReflectableTouchMs(bot, [mapId = bot->GetMapId()](SpellInfo const* info) { return TurnedBack(info, mapId); }))
         hits.emplace_back(*touchMs, 1.0f);
     std::sort(hits.begin(), hits.end());
 
@@ -2730,6 +2723,37 @@ bool BotRotationMgr::Reflectable(Player* bot, uint32 withinMs) const
             return true;
     }
     return false;
+}
+
+Player* BotRotationMgr::ReflectorOf(Spell const* cast)
+{
+    static constexpr uint32 SpellReflection = 23920;
+    if (!cast || !cast->m_spellInfo || cast->getState() != SPELL_STATE_PREPARING || cast->IsTriggered())
+        return nullptr;
+    Unit* const target = cast->m_targets.GetUnitTarget();
+    Player* const member = target ? target->ToPlayer() : nullptr;
+    if (!member || !member->IsAlive() || !member->HasSpell(SpellReflection) || !sBotMgr->IsBotLoggedIn(member->GetGUID()))
+        return nullptr;
+
+    // It turns back the casts of the creatures it fights (`Reflectable`): before that its rotation does not press.
+    Unit* const caster = cast->GetCaster()->ToUnit();
+    if (!caster || !member->GetCombatManager().IsInCombatWith(caster))
+        return nullptr;
+
+    SpellInfo const* const info = cast->m_spellInfo;
+    if (ReflectOf(info, member->GetMapId()) != BotInstanceController::Reflect::Yes)
+        return nullptr;
+
+    // The core rolls the reflection as the cast ends, and the first hit it turns back spends it: a cast that ends behind another one more likely
+    // than not aimed at the member is not left to it.
+    int32 const leftMs = std::max<int32>(0, cast->GetRemainingCastTime());
+    if (ReflectionSpentBefore(member, cast, uint32(leftMs)))
+        return nullptr;
+    if (Aura const* const reflection = member->GetAura(SpellReflection); reflection && reflection->GetDuration() > leftMs)
+        return member;
+    if (member->HasUnitState(UNIT_STATE_CONTROLLED) || member->HasAuraType(SPELL_AURA_MOD_PACIFY_SILENCE))
+        return nullptr;
+    return BotRotationDetail::ReadyInMs(member, sSpellMgr->AssertSpellInfo(SpellReflection, DIFFICULTY_NONE)) == 0 ? member : nullptr;
 }
 
 std::vector<BotDefensivePlan::DeclaredHit> BotRotationMgr::DeclaredRandomHits(Player* bot) const
