@@ -6093,6 +6093,53 @@ class spell_item_hunters_ritual_stone : public AuraScript
     }
 };
 
+// 1296881 - Adorned Fang (linked by the equip aura 1296870): "Your spells and abilities have a chance to imbue you with Rush of Fangs.
+// Attacking or healing targets at lower health will increase this chance". The equip aura's effect 0 is the Haste rating of one
+// stack. The share of the target's health that is missing is the share of the 4 procs per minute that grant one: over a key's targets,
+// half of their health missing on average, that is the 2 a minute of Warcraft Logs. A further stack leaves the duration as it is:
+// Warcraft Logs shows every Rush of Fangs end 15 s after its first stack.
+class spell_item_adorned_fang : public AuraScript
+{
+    static constexpr uint32 SPELL_EQUIP = 1296870;
+    static constexpr uint32 SPELL_RUSH_OF_FANGS = 1296884;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_RUSH_OF_FANGS }) && ValidateSpellEffect({ { SPELL_EQUIP, EFFECT_0 } });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        return eventInfo.GetActionTarget() != nullptr;
+    }
+
+    void HandleProc(AuraEffect* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* wearer = GetTarget();
+        if (!roll_chance(100.0f - eventInfo.GetActionTarget()->GetHealthPct()))
+            return;
+
+        if (Aura* rush = wearer->GetAura(SPELL_RUSH_OF_FANGS, wearer->GetGUID()))
+        {
+            if (rush->GetStackAmount() < rush->CalcMaxStackAmount())
+                rush->SetStackAmount(rush->GetStackAmount() + 1);
+            return;
+        }
+
+        int32 const rating = OnUseTrinkets::EquipAmount(wearer, SPELL_EQUIP, EFFECT_0);
+        TC_LOG_DEBUG("spells.item", "Rush of Fangs: wearer {} rating {}", wearer->GetName(), rating);
+        if (rating > 0)
+            wearer->CastSpell(wearer, SPELL_RUSH_OF_FANGS, CastSpellExtraArgs(aurEff).AddSpellMod(SPELLVALUE_BASE_POINT0, rating));
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_item_adorned_fang::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_item_adorned_fang::HandleProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
 // 1252457 - Hunt (linked by the embellishment's equip aura 1245054 and the trinket's 1245050): "Your spells and abilities have the
 // chance to grant $s1 secondary stats for $1252487d based on the target creature's type". The equip aura's effect 0 is the rating.
 // Humanoids and dragonkin give Mastery, beasts and mechanicals Critical Strike, elementals, demons and aberrations Haste, all others
@@ -6690,6 +6737,7 @@ void AddSC_item_spell_scripts()
     RegisterSpellScript(spell_item_rite_of_the_hashey);
     RegisterSpellScript(spell_item_hunters_ritual_stone);
     RegisterSpellScript(spell_item_darkmoon_hunt);
+    RegisterSpellScript(spell_item_adorned_fang);
     RegisterSpellScript(spell_item_vile_vial_venom);
     RegisterSpellScript(spell_item_seed_of_the_devouring_wild);
     RegisterSpellScript(spell_item_font_of_venomous_rage);
