@@ -568,6 +568,24 @@ namespace
         return spell->Id == 73920 || spell->Id == 444995 || spell->Id == 108287 ? BotAreaReach::LyingYd(BotDungeonMgr::HealingAreaStrikeYd(bot)) : 0.0f;
     }
 
+    /// Whether the rings of \a spell reach nobody the party has not pulled on \a bot's walk to the stand of a gather under way (`BotAreaReach::RingsOnWay`).
+    bool RingsClearOnWay(Player* bot, SpellInfo const* spell, float radius)
+    {
+        std::optional<Position> const stand = BotPullChainOrders::StandAhead(bot);
+        if (!stand)
+            return true;
+        float const longYd = bot->GetExactDist2d(*stand);
+        for (float yd = BotAreaReach::RING_STEP_YD; yd < longYd + BotAreaReach::RING_STEP_YD; yd += BotAreaReach::RING_STEP_YD)
+        {
+            float const share = std::min(1.0f, yd / longYd);
+            if (!sBotDungeonMgr->AreaOpenAllowed(bot, std::lerp(bot->GetPositionX(), stand->GetPositionX(), share), std::lerp(bot->GetPositionY(), stand->GetPositionY(), share),
+                    std::lerp(bot->GetPositionZ(), stand->GetPositionZ(), share), radius, "ring_way", spell->Id, true, bot, bot,
+                    BotAreaReach::INSTANT_MARGIN_YD))
+                return false;
+        }
+        return true;
+    }
+
     /// Whether the heal \a spell of \a bot on \a target may lay an area that also strikes enemies and reaches a creature nobody has pulled: the Restoration
     /// set 1296629 lets Healing Wave and Chain Heal lay a Healing Rain at a healed ally, Chain Heal at one it jumps to as well.
     bool HealLaysOnSleeper(Player* bot, SpellInfo const* spell, Unit const* target)
@@ -1685,6 +1703,11 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                     BotAreaReach::MarginYd(walkYd <= 0.0f && BotDungeonMgr::AreaStrikesAtOnce(castInfo)), walkYd))
             {
                 noteGate("only_tank_opens", "area", 70, castId, gateSpell, rule.Line, castTarget);
+                continue;
+            }
+            if (areaRadius > 0.0f && BotAreaReach::RingsOnWay(castInfo->Id) && !RingsClearOnWay(bot, castInfo, areaRadius))
+            {
+                noteGate("only_tank_opens", "ring_way", 95, castId, gateSpell, rule.Line, castTarget);
                 continue;
             }
             if (HealLaysOnSleeper(bot, castInfo, castTarget))

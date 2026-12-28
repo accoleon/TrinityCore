@@ -302,11 +302,13 @@ namespace BotPullApproach
         return healthPct < (summonerYd >= 0.0f && summonerYd <= STOP_LAST_YD ? STOP_LAST_PCT : STOP_PCT);
     }
     /// Whether that ends the draw now: the health has been below `STOP_PCT` for \a lowMs. Two hits of a pack on the run take half of it, and the
-    /// puller's own heals and the healer's answer them; health that does not come back in `STOP_HOLD_MS`, or falls below `STOP_LAST_PCT`, does.
+    /// puller's own heals and the healer's answer them; health that does not come back in `STOP_HOLD_MS`, or stays below `STOP_LAST_PCT` past
+    /// `STOP_LAST_HOLD_MS`, does: blows that land together take that much in one tick, and the heals under way bring it back in the next ones.
     constexpr uint32 STOP_HOLD_MS = 1500;
+    constexpr uint32 STOP_LAST_HOLD_MS = 600;
     constexpr bool EndsDraw(float healthPct, float summonerYd, uint32 lowMs)
     {
-        return StopsDraw(healthPct, summonerYd) && (healthPct < STOP_LAST_PCT || lowMs >= STOP_HOLD_MS);
+        return StopsDraw(healthPct, summonerYd) && lowMs >= (healthPct < STOP_LAST_PCT ? STOP_LAST_HOLD_MS : STOP_HOLD_MS);
     }
     /// Where its healer reaches it, low health ends the draw of a gather's puller only when nothing brings it back. It walks on through a dip that is
     /// answered within `STOP_HOLD_MS`: of the pack that runs behind it fewer creatures strike than of one it stands in. From then on it stands
@@ -574,8 +576,8 @@ namespace BotPullApproach
     /// of the pull (\a clearYd below 0). The patrol would join the whole fight; the leg's own pack is drawn once it has gone by, or with the next pull.
     constexpr bool ShutByPatrol(bool drawn, float clearYd)
     {
-        constexpr float INSIDE_YD = 1.5f;       // the margin the reach is read with
-        return drawn && clearYd <= -INSIDE_YD;
+        constexpr float INSIDE_YD = 2.0f;       // the margin the reach is read with: up to it the patrol does not notice the puller
+        return drawn && clearYd < -INSIDE_YD;
     }
 
     /// Whether the puller leads the drawn pack round the whole walk of a patrol that is no part of the pull: its way enters the patrol's notice range

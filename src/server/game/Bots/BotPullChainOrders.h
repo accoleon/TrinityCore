@@ -24,6 +24,7 @@
 #include "Define.h"
 #include "ObjectGuid.h"
 #include "Position.h"
+#include <optional>
 
 class BotInstanceController;
 class InstanceMap;
@@ -58,6 +59,8 @@ public:
     static bool OwnsMovement(Player* bot);
     /// Whether the gather holds \a bot at its wait point while the puller still draws (`OwnsMovement` before the stand), read without moving it.
     static bool WaitsForDraw(Player const* bot);
+    /// Where a gather under way leads the member \a bot, its stand; nothing once the party stands there.
+    static std::optional<Position> StandAhead(Player const* bot);
     /// Whether \a creature is the prison that holds the puller of \a bot's run: the members leave the wait point to break it.
     static bool HoldsPuller(Player const* bot, Creature const* creature);
     /// Whether \a creature is the prison that holds a living member of \a bot's party, \a bot included.

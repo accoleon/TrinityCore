@@ -648,7 +648,7 @@ namespace
                 patrol.WalkReach -= FETCH_MARGIN_YD;
             if (int32 const sec = BotPatrolRules::FetchDelay(fetches, patrols, { pace }, maxSec, sees, &walked); sec >= 0)
                 return answer(sec);
-            uint32 const farthest = BotPatrolRules::FetchFarthest(fetches, patrols, pace, maxSec, sees);
+            uint32 const farthest = BotPatrolRules::FetchFarthest(fetches, patrols, pace, BotPatrolRules::FarthestSec(maxSec, maxMs / 1000), sees);
             return farthest ? int32(farthest) : -1;
         });
     }

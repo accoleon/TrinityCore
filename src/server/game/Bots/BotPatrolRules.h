@@ -570,6 +570,15 @@ namespace BotPatrolRules
         return best;
     }
 
+    /// How many of the \a leftSec seconds a tank may still wait are spent on such a wait: the patrol notices it all the same, so of a wait of
+    /// \a wholeSec only the first `FARTHEST_SEC` are worth it.
+    constexpr uint32 FARTHEST_SEC = 15;
+    constexpr uint32 FarthestSec(uint32 leftSec, uint32 wholeSec)
+    {
+        uint32 const waitedSec = wholeSec > leftSec ? wholeSec - leftSec : 0;
+        return waitedSec >= FARTHEST_SEC ? 0 : std::min(leftSec, FARTHEST_SEC - waitedSec);
+    }
+
     /// How near the whole walk \a track of a patrol leads to \a at, wherever on it the patrol is now.
     inline float WalkYd(std::vector<TrackPoint> const& track, TrackPoint const& at)
     {

@@ -436,7 +436,18 @@ bool BotDungeonMgr::TankHoldsSpotLocked(BotInstanceController& controller, Playe
             && tank->isMoving();
         if (!pointing)
             if (BotAI::MayMoveBot(tank, MoveOwner::Run, "tank_hold"))
-                motion->MovePoint(0, run.Spot.HoldX, run.Spot.HoldY, run.Spot.HoldZ, true);
+            {
+                Position next(run.Spot.HoldX, run.Spot.HoldY, run.Spot.HoldZ);
+                // In a keystone the pack is led back point by point clear of the creatures nobody pulled: the straight way may pass beside them.
+                if (run.PullRoute.KeyLevel && run.PullRoute.Route)
+                    if (auto const ways = BotPullApproachOrders::BackWays(tank, run, tank->GetPosition(), next); !ways.empty())
+                        if (auto const point = std::ranges::find_if(ways.front(), [&](BotPatrolRules::TrackPoint const& at)
+                            {
+                                return at.Sec > 0.0f && tank->GetExactDist2d(at.X, at.Y) > BOT_DUNGEON_HOLD_SPOT_AT_YD;
+                            }); point != ways.front().end())
+                            next.Relocate(point->X, point->Y, point->Z);
+                motion->MovePoint(0, next.GetPositionX(), next.GetPositionY(), next.GetPositionZ(), true);
+            }
         return true;
     }
 

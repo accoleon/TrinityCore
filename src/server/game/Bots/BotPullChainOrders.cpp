@@ -1216,6 +1216,16 @@ bool BotPullChainOrders::WaitsForDraw(Player const* bot)
             ClockOf(*entry, getMSTime()), entry->Pull.WalkRegroup);
 }
 
+std::optional<Position> BotPullChainOrders::StandAhead(Player const* bot)
+{
+    if (!OnDungeonMap(bot) || !bot->IsInWorld())
+        return std::nullopt;
+    BotRunRef const entry = RunHere(bot);
+    if (!entry || entry->Tank == bot->GetGUID() || !entry->Pull.WalkGather || entry->Pull.WalkCollapseMs)
+        return std::nullopt;
+    return entry->Chain.StandKind == BotPullChain::StandKind::Party ? entry->Chain.StandPos : entry->Chain.FightPos;
+}
+
 Player* BotPullChainOrders::ImprisonedPuller(Player const* bot, Run const& run)
 {
     Player* const tank = run.Tank == bot->GetGUID() ? nullptr : ObjectAccessor::GetPlayer(*bot, run.Tank);
