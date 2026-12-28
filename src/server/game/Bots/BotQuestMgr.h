@@ -2914,6 +2914,9 @@ private:
     /// is the event's reason. False when the bot possesses nothing.
     bool ReleasePossession(Player* bot, State& state, char const* why);
     bool WalkOutOfHeldPull(Player* bot, State& state, BotGuideStep const& step);
+    /// The same for a spell-clicked creature: the click's aura on the bot and on the creature ticks a periodic dummy, and
+    /// the credit comes from the walk away. True while the pull is held.
+    bool WalkOutOfHeldCreaturePull(Player* bot, State& state, BotGuideStep const& step);
     bool UseSplashedBobber(Player* bot, State& state, BotGuideStep const& step);
     /// One `quest Q objective N ... credited` line per objective of the quest the pet actions serve.
     void TrackPetActionCredits(Player* bot, State& state);

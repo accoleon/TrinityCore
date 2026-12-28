@@ -11147,12 +11147,46 @@ GameObject* BotQuestMgr::PickClickObject(Player* bot, std::vector<uint32> const&
     return nearestNamed ? nearestNamed : nearestAlike;
 }
 
+bool BotQuestMgr::WalkOutOfHeldCreaturePull(Player* bot, State& state, BotGuideStep const& step)
+{
+    if (!bot || !step.QuestId || state.SpellClickGuid.IsEmpty() || !bot->IsAlive() || bot->IsInCombat())
+        return false;
+    Creature const* creature = ObjectAccessor::GetCreature(*bot, state.SpellClickGuid);
+    if (!creature || !creature->IsAlive())
+        return false;
+    SpellInfo const* pull = nullptr;
+    for (auto const& [entry, click] : sObjectMgr->GetSpellClickInfoMapBounds(creature->GetEntry()))
+        if (Aura const* held = bot->GetAura(click.spellId, bot->GetGUID());
+            held && creature->HasAura(click.spellId, bot->GetGUID()) && held->GetSpellInfo()->HasAura(SPELL_AURA_PERIODIC_DUMMY)
+            && !held->GetSpellInfo()->HasAuraInterruptFlag(SpellAuraInterruptFlags::Moving))
+            pull = held->GetSpellInfo();
+    if (!pull)
+        return false;
+    if (bot->isMoving())
+        return true;    // the pull ends with the credit or with the aura
+
+    // The distance is the spell script's: a walk that ended short of it is followed by a longer one.
+    constexpr float PULL_WALK_YD = 14.0f;
+    float const fromYd = bot->GetExactDist2d(creature);
+    float const angle = fromYd > 0.5f ? creature->GetAbsoluteAngle(bot) : bot->GetOrientation();
+    float px = 0.0f;
+    float py = 0.0f;
+    float pz = 0.0f;
+    creature->GetNearPoint(bot, px, py, pz, fromYd + PULL_WALK_YD, angle);
+    InteractEv("click", bot, state, creature->GetEntry(), creature->GetGUID(), step.QuestId, "pull_walk")
+        .UInt("spell", pull->Id).Real("yd", fromYd + PULL_WALK_YD).Real("from_yd", fromYd).Emit();
+    WalkToTarget(bot, state, px, py, pz);
+    return true;
+}
+
 bool BotQuestMgr::WalkOutOfHeldPull(Player* bot, State& state, BotGuideStep const& step)
 {
     // A `click` step whose object's use left the bot holding it: an aura of the object's own use spell that ticks a
     // periodic dummy and that moving does not break (a channel that credits when the user walks away from the
     // object). The credit comes from the walk, so the bot walks
     // away from the object while the aura lasts instead of standing in the channel until it expires.
+    if (WalkOutOfHeldCreaturePull(bot, state, step))
+        return true;
     if (!bot || state.ClickCastStep != state.Step || !step.QuestId || !step.GameObjectId || bot->isMoving()
         || GetQuestObjectiveTotal(bot, step.QuestId) != state.ClickCastBefore)
         return false;
