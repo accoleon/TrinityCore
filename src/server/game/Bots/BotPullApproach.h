@@ -358,14 +358,25 @@ namespace BotPullApproach
 
     /// Whether the puller stops drawing because \a joined creatures that are no part of the gather fight along: \a chance, of a death in the fight of
     /// all that fights and the \a undrawn creatures still to draw, is past \a limit. Drawing nobody more is all it can still do about them.
+    /// A gather begun at a chance \a begunAt near or past the limit ends only when what joined adds JOINED_ADDS to it: the party took the rest already.
     /// Joined creatures of less than JOINED_SHARE of the gather's health (\a healthShare, both as they stand) never do: a stray creature, or the last ones
     /// of the fight before it that came along, change little of a gather the guide plans, and a gather in parts loses its stand and the haste.
     /// A \a patrol does whatever its share: it is a pack of its own that no plan of the gather holds. Before anything of the gather is drawn (\a drew) it
     /// of JOINED_SHARE does at any chance: the party fights it where it is and draws the gather after it. A nearly dead one of the pull before comes along.
     constexpr double JOINED_SHARE = 0.25;
-    constexpr bool StopsForJoined(std::size_t joined, std::size_t undrawn, double healthShare, double chance, double limit, bool patrol = false, bool drew = true)
+    constexpr double JOINED_ADDS = 0.10;
+    constexpr bool StopsForJoined(std::size_t joined, std::size_t undrawn, double healthShare, double chance, double limit, bool patrol = false, bool drew = true,
+        double begunAt = 0.0)
     {
-        return joined > 0 && undrawn > 0 && (patrol || healthShare >= JOINED_SHARE) && ((patrol && !drew && healthShare >= JOINED_SHARE) || chance > limit);
+        return joined > 0 && undrawn > 0 && (patrol || healthShare >= JOINED_SHARE)
+            && ((patrol && !drew && healthShare >= JOINED_SHARE) || (chance > limit && chance >= begunAt + JOINED_ADDS));
+    }
+    /// Whether a pull that is the whole of its chain is a gather too: the guide marks a place for the party (\a partyStand) that lies farther from
+    /// its nearest creature (\a nearestYd) than \a ownYd, the reach of a pack that stands at the place. The puller brings it there; walked to
+    /// as any pull, it would be fought where it stands. One that fights the party already (\a fights) stays where it is fought.
+    constexpr bool BringsToPlace(bool partyStand, std::size_t living, bool fights, float nearestYd, float ownYd)
+    {
+        return partyStand && living > 0 && !fights && nearestYd > ownYd;
     }
     /// Whether that ends the gather where the puller stands, to be decided again beside what joined: nothing of it is drawn yet (\a drew), and
     /// the walk to its stand leads through the packs it leaves out.

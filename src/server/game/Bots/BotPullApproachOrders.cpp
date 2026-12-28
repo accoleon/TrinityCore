@@ -1142,7 +1142,7 @@ namespace
 
     /// Creatures that joined the gather and are no part of it end the drawing when the party is not projected to live through all that fights
     /// with the creatures still to draw. Asked again when another one joins. The gather of a route given to the party is drawn whole all the same, unless
-    /// a patrol joined: one that brings the chance of a death past the limit ends it however many seconds the rest drawn along would save. What joined is of the pack from here on: the tank takes it from the members, and the plans of the fight count it.
+    /// a patrol joined: one that brings the chance of a death past the limit, and clearly past the one the gather was begun at, ends it however many seconds the rest drawn along would save. What joined is of the pack from here on: the tank takes it from the members, and the plans of the fight count it.
     bool StopsForJoined(BotInstanceController& controller, Player* tank, Run& run, uint32 now)
     {
         if (!run.PullRoute.KeyLevel || run.Pull.WalkRegroup || run.Pull.WalkLegIdx >= run.Pull.WalkLegs.size()
@@ -1188,11 +1188,12 @@ namespace
         BotGatherCapacity::EitherWay together;
         double const share = ownHealth > 0.0 ? joinedHealth / ownHealth : 1.0;
         bool const fits = !undrawn.empty() && BotGatherCapacity::FitsBeside(controller, tank, run, fighting, undrawn, killSec, nullptr, nullptr, nullptr, &together);
+        double const begunAt = BotGatherCapacity::BegunAt(controller, run.Group, run.Chain.GuideChain);
         bool const stops = (!fits || patrol) && (patrol || BotInstanceController::RouteGivenTo(run.Group).empty())
-            && BotPullApproach::StopsForJoined(joined, undrawn.size(), share, together.Chance, BotGatherProjection::MAX_DEATH_CHANCE, patrol, drew);
+            && BotPullApproach::StopsForJoined(joined, undrawn.size(), share, together.Chance, BotGatherProjection::MAX_DEATH_CHANCE, patrol, drew, begunAt);
         RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", "joined").UInt("chain", run.Chain.ChainId).UInt("leg", run.Pull.WalkLegIdx)
             .UInt("joined", uint32(run.Pull.WalkJoined)).UInt("fighting", uint32(fighting.size())).UInt("undrawn", uint32(undrawn.size()))
-            .Real("health_share", share).Real("chance", together.Chance).Real("proj_kill_s", killSec).Bool("patrol", patrol)
+            .Real("health_share", share).Real("chance", together.Chance).Real("begun_at", begunAt).Real("proj_kill_s", killSec).Bool("patrol", patrol)
             .UInt("spawn_id", uint32(strays.front()->GetSpawnId())).Bool("stops", stops).Emit();
         for (Creature const* const creature : strays)
         {
@@ -3184,7 +3185,20 @@ void BotPullApproachOrders::MakePlan(BotInstanceController& controller, Player* 
                 ordinal.push_back(1);
             }
     }
-    bool const gather = gathersMore || (brings && !stops.empty());
+    // A pull that is its whole chain adds nobody, and its marked place may lie far from it.
+    bool const toPlace = chain && !gathersMore && !carryBoss && !brings && !run.Pull.OverlapPull && [&]()
+    {
+        BotDungeonMgr::ChainStand const place = sBotDungeonMgr->ChainStandOf(run.MapId, chain);
+        float nearestYd = std::numeric_limits<float>::max();
+        bool fights = false;
+        for (Creature* const creature : stops)
+        {
+            nearestYd = std::min(nearestYd, creature->GetExactDist2d(place.Pos));
+            fights = fights || BotDungeonMgr::FightsParty(creature, group);
+        }
+        return BotPullApproach::BringsToPlace(place.Kind == BotDungeonMgr::ChainStandKind::Party, stops.size(), fights, nearestYd, STAND_OWN_YD);
+    }();
+    bool const gather = gathersMore || toPlace || (brings && !stops.empty());
     std::vector<WalkLeg> legs;
     BotDungeonMgr::ChainStand stand = gather && !carryBoss ? sBotDungeonMgr->ChainStandOf(run.MapId, chain) : BotDungeonMgr::ChainStand();
     bool const marked = gather && carryBoss && carryPlace.Kind == BotDungeonMgr::ChainStandKind::Party;

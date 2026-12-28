@@ -55,6 +55,7 @@ public:
         std::set<uint64> Spawns;        // and their creatures
         uint32 Boss = 0;
         Position Place;                 // where the tank stops and fights a gather
+        float Radius = 0.0f;            // a tank this near it is there; 0: the default
     };
 
     struct PartyState

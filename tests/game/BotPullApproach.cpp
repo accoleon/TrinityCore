@@ -239,6 +239,23 @@ TEST_CASE("BotPullApproach: creatures that join a gather end its draw when the f
     // One stray creature at a whole gather, and two that are nearly dead.
     REQUIRE_FALSE(StopsForJoined(1, 6, 0.07, 0.99, 0.25));
     REQUIRE_FALSE(StopsForJoined(2, 9, 0.005, 1.0, 0.25));
+    // A patrol at a gather begun past the limit: it ends the draw only when it makes the fight clearly worse than the one the party took.
+    REQUIRE_FALSE(StopsForJoined(2, 6, 0.11, 0.46, 0.25, true, true, 0.46));
+    REQUIRE_FALSE(StopsForJoined(2, 8, 0.18, 0.58, 0.25, true, true, 0.51));
+    REQUIRE(StopsForJoined(1, 4, 0.19, 1.0, 0.25, true, true, 0.41));
+    REQUIRE(StopsForJoined(2, 6, 0.11, 0.46, 0.25, true, true, 0.10));
+    // Nothing of the gather is drawn yet.
+    REQUIRE(StopsForJoined(2, 6, 0.30, 0.10, 0.25, true, false, 0.46));
+}
+
+TEST_CASE("BotPullApproach: a pull that is its whole chain is brought to the place marked for the party", "[bots][BotPullApproach]")
+{
+    REQUIRE(BringsToPlace(true, 5, false, 185.0f, 20.0f));
+    // It stands at the place, fights already, is dead, or its chain has no place for the party.
+    REQUIRE_FALSE(BringsToPlace(true, 5, false, 15.0f, 20.0f));
+    REQUIRE_FALSE(BringsToPlace(true, 5, true, 185.0f, 20.0f));
+    REQUIRE_FALSE(BringsToPlace(true, 0, false, 185.0f, 20.0f));
+    REQUIRE_FALSE(BringsToPlace(false, 5, false, 185.0f, 20.0f));
 }
 
 TEST_CASE("BotPullApproach: a puller whose every way back wakes a pack stands where it is", "[bots][BotPullApproach]")

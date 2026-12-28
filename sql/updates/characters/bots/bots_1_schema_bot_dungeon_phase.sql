@@ -10,7 +10,13 @@ CREATE TABLE IF NOT EXISTS `bot_dungeon_phase` (
   `x` FLOAT NOT NULL DEFAULT 0 COMMENT 'where the tank stops and fights a gather',
   `y` FLOAT NOT NULL DEFAULT 0,
   `z` FLOAT NOT NULL DEFAULT 0,
+  `radius` FLOAT NOT NULL DEFAULT 0 COMMENT 'of a gather: a tank within this many yards of the point is at it, 0 = 10',
   `begins_on` TINYINT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'of a phase of a fight: 1 = a cast, 2 = an aura, 3 = a health share',
   `begins_value` INT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'the spell, or the percent',
   PRIMARY KEY (`map_id`, `route`, `ordinal`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Bots: the phases of a dungeon route in its order';
+SET @ddl := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'bot_dungeon_phase' AND COLUMN_NAME = 'radius') = 0,
+  'ALTER TABLE `bot_dungeon_phase` ADD COLUMN `radius` FLOAT NOT NULL DEFAULT 0 COMMENT ''of a gather: a tank within this many yards of the point is at it, 0 = 10'' AFTER `z`', 'DO 0');
+PREPARE stmt FROM @ddl;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;

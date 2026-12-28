@@ -49,7 +49,7 @@ namespace
     Marks MarksOfRoute;             // (map, route) -> its phases without their creatures; guarded by MarksLock
 
     constexpr uint32 PLAN_MS = 100;
-    /// A tank this near the marked point is at it, as `mplus-compare` reads the logs.
+    /// A tank this near the marked point is at it, as `mplus-compare` reads the logs, unless the guide gives the phase a radius.
     constexpr float AT_YD = 10.0f;
     /// No creature of a gather fights the party this long: it is drawn anew.
     constexpr uint32 GAP_MS = 6000;
@@ -237,7 +237,11 @@ namespace
                 SetStep(party, run, tank, Step::Draw, "drawn_again", count, now);
             return;
         }
-        bool const atPlace = tank->GetGUID() == run.Tank && tank->IsAlive() && !count.Undrawn && tank->GetExactDist2d(phase.Place) <= AT_YD;
+        // A tank that still brings the gather to a stand of its own only passes a marked point on the way there.
+        bool const passes = draws && (run.Chain.StandKind == BotDungeonMgr::ChainStandKind::Party || run.Chain.TankPlace)
+            && tank->GetExactDist2d(run.Chain.StandPos) > AT_YD;
+        bool const atPlace = tank->GetGUID() == run.Tank && tank->IsAlive() && !count.Undrawn && !passes
+            && tank->GetExactDist2d(phase.Place) <= (phase.Radius > 0.0f ? phase.Radius : AT_YD);
         bool const ended = !draws && count.UndrawnHealth <= count.FightHealth;
         if (!arrived && !atPlace && !ended)
             return;
@@ -317,6 +321,7 @@ void BotRoutePhase::Load(bool reload)
                     phase.Pulls.insert(*pull);
             phase.Boss = fields[6].GetUInt32();
             phase.Place.Relocate(fields[7].GetFloat(), fields[8].GetFloat(), fields[9].GetFloat());
+            phase.Radius = fields[10].GetFloat();
             fresh[{ fields[0].GetUInt32(), fields[1].GetUInt32() }].push_back(std::move(phase));
             ++rows;
         } while (result->NextRow());
