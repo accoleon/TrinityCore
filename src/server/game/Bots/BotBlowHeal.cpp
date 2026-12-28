@@ -51,6 +51,28 @@ namespace BotBlowHeal
         return std::nullopt;
     }
 
+    void CountBefore(Member& member, std::vector<Beat> const& beats, std::size_t count)
+    {
+        float health = member.Health;
+        float absorb = member.Absorb;
+        for (std::size_t i = 0; i < count && i < beats.size(); ++i)
+        {
+            if (float const amount = beats[i].Amount; amount < 0.0f)
+            {
+                float const filled = std::clamp(-amount, 0.0f, std::max(0.0f, member.Max - health));
+                member.Heals += filled;
+                health += filled;
+            }
+            else
+            {
+                float const absorbed = std::min(absorb, amount);
+                member.Loss += amount;
+                absorb -= absorbed;
+                health -= amount - absorbed;
+            }
+        }
+    }
+
     float TakenIn(float amount, float health, float max, float perSec, uint32 castMs)
     {
         return std::clamp(max - health + perSec * float(castMs) / 1000.0f, 0.0f, amount);

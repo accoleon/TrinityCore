@@ -34,6 +34,8 @@ namespace BotBlowHeal
         uint32 LandSlackMs = 150;       // a heal lands at least this long before the blow
         uint32 GcdMs = 1000;            // the time an instant heal takes from the healer
         uint32 DrainMs = 12000;         // damage under way that takes a member's whole health within this time is healed like a blow
+        float AmbientShare = 0.7f;      // of the healing a member receives without a paid cast, the part that is taken to go on ...
+        uint32 AmbientFromMs = 2000;    // ... from this moment on
         uint32 NearMs = 2000;           // a death farther ahead than this is still the healer's to turn
         float TakenShare = 0.4f;        // a heal that fills less than this share of its amount waits while the blow is farther than TogetherMs
         uint32 KeepMs = 12000;          // a heal with a cooldown is kept for a strike on several members this near, no longer
@@ -60,6 +62,9 @@ namespace BotBlowHeal
     };
     /// The beat that takes the last of \a health (no more than \a max) and \a absorb, within `DrainMs`; nothing when the member lives.
     TC_GAME_API std::optional<std::size_t> DrainedBy(float health, float max, float absorb, std::vector<Beat> const& beats, Config const& config);
+
+    /// Adds to \a member what the first \a count of \a beats take and give before its blow: only the healing that fills health missing then.
+    TC_GAME_API void CountBefore(Member& member, std::vector<Beat> const& beats, std::size_t count);
 
     /// The healing that lands on a member after a blow: none for \a FirstMs, then \a PerSec.
     struct Flow

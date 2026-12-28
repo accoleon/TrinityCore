@@ -16,6 +16,7 @@
  */
 
 #include "BotAIInternal.h"
+#include "BotAmbientHeal.h"
 #include "BotEncounterReport.h"
 #include "BotTankTools.h"
 
@@ -234,6 +235,8 @@ void BotAI::FillKill(EvKill& k, Player* bot, Unit* attacker)
 
 void BotAI::NoteHealDone(HealInfo const& healInfo, bool crit, bool periodic)
 {
+    if (!periodic)
+        BotAmbientHeal::Note(healInfo);
     // A direct heal the bot's own spell landed on any unit verifies an area heal (always, events or not).
     if (!periodic && healInfo.GetSpellInfo() && healInfo.GetHealer() && healInfo.GetHealer()->GetTypeId() == TYPEID_PLAYER)
     {

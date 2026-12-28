@@ -16,6 +16,7 @@
  */
 
 #include "BotAftercare.h"
+#include "BotAmbientHeal.h"
 #include "BotRotationMgr.h"
 #include "BotPullApproachOrders.h"
 #include "BotAuraLoss.h"
@@ -229,6 +230,30 @@ namespace
                 if (uint32 const atMs = part.AtMs + k * everyMs; atMs > ageMs)
                     beats.push_back({ atMs - ageMs, -part.Amount / float(part.Ticks) });
         }
+    }
+
+    /// The healing of \a member past what the timeline looks ahead, or not on it: the ticks left of the heals over time that run, and
+    /// what it receives without a paid cast, as beats from now up to `DrainMs`.
+    void AddHealsToCome(BotTimeline::List const& list, BotTimeline::Member const& member, Player* player, uint32 ageMs, std::vector<BotBlowHeal::Beat>& beats)
+    {
+        for (AuraEffect const* const effect : player->GetAuraEffectsByType(SPELL_AURA_PERIODIC_HEAL))
+        {
+            Unit const* const caster = effect->GetCaster();
+            int32 const period = effect->GetPeriod();
+            if (!caster || period <= 0)
+                continue;
+            auto const part = std::ranges::find_if(member.Parts, [&](BotTimeline::HealPart const& one)
+                { return std::string_view(one.Kind) == "hot" && one.SpellId == effect->GetId() && one.Ticks && one.Healer == caster->GetName(); });
+            if (part == member.Parts.end())
+                continue;
+            int32 const duration = effect->GetBase()->GetDuration();
+            for (int32 at = std::max(1, period - effect->GetPeriodicTimer()); at <= int32(BLOW.DrainMs) && (duration < 0 || at <= duration); at += period)
+                if (uint32(at) + ageMs > list.HorizonMs)
+                    beats.push_back({ uint32(at), -part->Amount / float(part->Ticks) });
+        }
+        if (float const perSec = BotAmbientHeal::PerSec(player->GetGUID()) * BLOW.AmbientShare; perSec > 0.0f)
+            for (uint32 at = BLOW.AmbientFromMs; at <= BLOW.DrainMs; at += IN_MILLISECONDS)
+                beats.push_back({ at, -perSec });
     }
 
     /// The living healer of \a member's party that reaches it now; null when there is none or it cannot act.
@@ -1178,18 +1203,22 @@ void BotRotationMgr::PlanBlowOrders(BotInstanceController& controller, Map* map)
                 for (auto const& [atMs, amount] : later)
                     if (atMs + ageMs > list->HorizonMs)
                         beats.push_back({ atMs, amount });
+                // So is the healing that needs no cast of the healer, over the same time: a loss it makes good is no blow.
+                AddHealsUnderWay(*list, member, ageMs, healing, beats);
+                AddHealsToCome(*list, member, player, ageMs, beats);
+                std::stable_sort(beats.begin(), beats.end(), [](BotBlowHeal::Beat const& a, BotBlowHeal::Beat const& b) { return a.Ms < b.Ms; });
                 std::optional<std::size_t> const last = BotBlowHeal::DrainedBy(health, before.Max, before.Absorb, beats, BLOW);
                 if (!last)
                     continue;
                 blowMs = beats[*last].Ms + ageMs;
                 before.Blow = beats[*last].Amount;
-                for (std::size_t i = 0; i < *last; ++i)
-                    before.Loss += beats[i].Amount;
+                BotBlowHeal::CountBefore(before, beats, *last);
             }
-            for (BotTimeline::HealPart const& part : member.Parts)
-                if (std::string_view const kind = part.Kind; ((kind == "cast" && healing) || kind == "hot") && part.AtMs > ageMs && part.AtMs < blowMs)
-                    before.Heals += part.Ticks > 1 && list->HorizonMs > part.AtMs
-                        ? part.Amount * std::min(1.0f, float(blowMs - part.AtMs) / float(list->HorizonMs - part.AtMs)) : part.Amount;
+            if (blow)
+                for (BotTimeline::HealPart const& part : member.Parts)
+                    if (std::string_view const kind = part.Kind; ((kind == "cast" && healing) || kind == "hot") && part.AtMs > ageMs && part.AtMs < blowMs)
+                        before.Heals += part.Ticks > 1 && list->HorizonMs > part.AtMs
+                            ? part.Amount * std::min(1.0f, float(blowMs - part.AtMs) / float(list->HorizonMs - part.AtMs)) : part.Amount;
             BotBlowHeal::Standing const standing = BotBlowHeal::StandingOf(before, BLOW);
             uint32 const landMs = list->BuiltMs + blowMs;
 

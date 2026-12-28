@@ -1,0 +1,35 @@
+hw full health    441 casts  3.19 %/min  member under 20% within 8 s without it 14, dead 3
+drain blow        283 casts  1.83 %/min  member under 20% within 8 s without it 10, dead 2
+riptide           369 casts  1.70 %/min  member under 20% within 8 s without it 5, dead 1
+vigor             106 casts  1.38 %/min  member under 20% within 8 s without it 0, dead 0
+hw top-up         117 casts  0.85 %/min  member under 20% within 8 s without it 1, dead 0
+unleash             6 casts  0.01 %/min  member under 20% within 8 s without it 1, dead 0
+total 8.95 minutes 311
+share of the mana spent on other heals 0
+102 ours at Sentinel 62 expected 80
+107 ours at Sentinel 100 expected 100
+112 ours at Sentinel 66 expected 88
+122 ours at Sentinel 91 expected 95
+127 ours at Sentinel 61 expected 94
+132 ours at Sentinel 85 expected 95
+142 ours at Sentinel 95 expected 95
+147 ours at Sentinel 94 expected 94
+152 ours at Sentinel 68 expected 85
+162 ours at Sentinel 95 expected 95
+share of the mana spent on other heals 0.5
+102 ours at Sentinel 62 expected 73
+107 ours at Sentinel 100 expected 100
+112 ours at Sentinel 66 expected 77
+122 ours at Sentinel 91 expected 95
+127 ours at Sentinel 61 expected 77
+132 ours at Sentinel 85 expected 91
+142 ours at Sentinel 95 expected 95
+147 ours at Sentinel 94 expected 94
+152 ours at Sentinel 68 expected 77
+162 ours at Sentinel 95 expected 95
+--- mana at the end of the ridge
+0 [(102, 62, 80), (107, 100, 100), (112, 66, 88), (122, 91, 95), (127, 61, 94), (132, 85, 95), (142, 95, 95), (147, 94, 94), (152, 68, 85), (162, 95, 95)]
+0.5 [(102, 62, 73), (107, 100, 100), (112, 66, 77), (122, 91, 95), (127, 61, 77), (132, 85, 91), (142, 95, 95), (147, 94, 94), (152, 68, 77), (162, 95, 95)]
+--- lowest mana in the ridge window, the expected mana at that moment
+0 [(102, 56, 73), (107, 39, 91), (112, 55, 76), (122, 56, 97), (127, 41, 75), (132, 80, 90), (142, 71, 80), (147, 35, 81), (152, 60, 74), (162, 62, 80)]
+0.5 [(102, 56, 67), (107, 39, 65), (112, 55, 65), (122, 56, 78), (127, 41, 58), (132, 80, 86), (142, 71, 76), (147, 35, 58), (152, 60, 67), (162, 62, 71)]

@@ -617,6 +617,34 @@ namespace
         return best;
     }
 
+    /// `BotRotationMgr::PartyHitMs` of the abilities with a single hit of \a strikePct percent or more of a member's maximum health.
+    int32 PartyStrikeMs(Player* bot, float pct, float strikePct)
+    {
+        std::vector<BotTimeline::PartyHit> const hits = sBotRotationMgr->PartyHits(bot, pct);
+        BotTimeline::ListPtr const list = hits.empty() ? nullptr : AcquireTimeline(bot);
+        if (!list)
+            return -1;
+        auto const strikes = [&](BotTimeline::PartyHit const& hit)
+        {
+            return std::ranges::any_of(list->Entries, [&](BotTimeline::Entry const& entry)
+            {
+                return entry.Caster == hit.Caster && entry.SpellId == hit.SpellId && std::ranges::any_of(entry.Targets, [&](BotTimeline::Target const& target)
+                {
+                    auto const member = std::ranges::find(list->Members, target.Member, &BotTimeline::Member::Guid);
+                    if (member == list->Members.end() || target.SplitOver > 1)
+                        return false;
+                    float const single = std::max(target.StrikeUnreduced, target.TotalUnreduced / float(target.HitCount()));
+                    return single * 100.0f >= strikePct * float(std::max<uint64>(1, member->MaxHealth));
+                });
+            });
+        };
+        int32 next = -1;
+        for (BotTimeline::PartyHit const& hit : hits)
+            if ((next < 0 || int32(hit.InMs) < next) && strikes(hit))
+                next = int32(hit.InMs);
+        return next;
+    }
+
     int64 ManaBudgetPct(Player* bot, Unit* victim)
     {
         int64 const maxMana = bot->GetMaxPower(POWER_MANA);
@@ -1299,7 +1327,8 @@ namespace BotRotationDsl
         { "party_taken_pct",         G_PartyTakenPct,        false, 1 },
         { "party_lost_pct",          G_PartyLostPct,         false },
         { "pack_arrivals",           G_PackArrivals,         false, 1 },
-        // Milliseconds until a hit of N percent of their maximum health or more on two members other than the tank, -1 with none.
+        // Milliseconds until a hit of N percent of their maximum health or more on two members other than the tank, -1 with none; (N, M): of an
+        // ability one of whose hits takes M percent or more at once, not one that comes to N in small ticks.
         { "party_hit_ms",            G_PartyHitMs,           false, 1 },
         { "group_cooldown_members",  G_GroupCooldownMembers, false },
         { "raid_cooldown_window",    G_RaidCooldownWindow,   false },
@@ -3650,7 +3679,8 @@ namespace BotRotationDsl
                 case G_PartyLostPct:        return Value::Num(int64(sBotRotationMgr->PartyLostPct(bot)));
                 case G_PartyHitMs:
                     return Value::Num(node.Args.empty() ? -1
-                        : int64(sBotRotationMgr->PartyHitMs(bot, float(EvalNumber(*node.Args[0], ctx, element)))));
+                        : node.Args.size() == 1 ? int64(sBotRotationMgr->PartyHitMs(bot, float(EvalNumber(*node.Args[0], ctx, element))))
+                        : int64(PartyStrikeMs(bot, float(EvalNumber(*node.Args[0], ctx, element)), float(EvalNumber(*node.Args[1], ctx, element)))));
                 case G_PackArrivals:
                 {
                     uint32 const ms = LookAheadArg(node, ctx, element);

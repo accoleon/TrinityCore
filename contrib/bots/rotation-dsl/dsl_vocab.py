@@ -396,7 +396,8 @@ GATES.update({
     # the health the party's members really lost in the last 5 s, absorbs and Stagger left out (% of each one's maximum, summed)
     "party_lost_pct":              ("int",  0),
     # ms until the first damage of the next ability that takes N % or more of the maximum health of two members other than the
-    # tank (a cast in progress or one its caster's timer starts within Bot.Timeline.HorizonMs); 0 while it ticks, -1 with none
+    # tank (a cast in progress or one its caster's timer starts within Bot.Timeline.HorizonMs); 0 while it ticks, -1 with none;
+    # (N, M): only an ability one of whose hits takes M % or more at once
     "party_hit_ms":                ("int",  1),
     # the attackers on a party member, out of their reach, that arrive within N ms
     "pack_arrivals":               ("int",  1),
