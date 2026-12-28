@@ -165,6 +165,15 @@ namespace
         return uint32(std::max<int32>(0, castMs));
     }
 
+    float HealMana(Player* bot, SpellInfo const* info)
+    {
+        float mana = 0.0f;
+        for (SpellPowerCost const& cost : info->CalcPowerCost(bot, info->GetSchoolMask()))
+            if (cost.Power == POWER_MANA)
+                mana += float(cost.Amount);
+        return mana;
+    }
+
     std::vector<float> HealAmounts(Player* bot, SpellInfo const* info, Player* target, std::vector<Player*> const& members, uint32 castMs, uint32 landMs)
     {
         std::vector<HealHit> hits;
@@ -1439,6 +1448,7 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
             continue;
         uint32 const castMs = HealCastMs(bot, info);
         bool const kept = HealKept(bot, info);
+        float const mana = HealMana(bot, info);
         for (std::size_t i = 0; i < members.size(); ++i)
         {
             // A kept heal is only for one that the strike itself kills: the others get it afterwards.
@@ -1461,7 +1471,7 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
                         amounts[k] = 0.0f;
                 }
             }
-            heals.push_back({ info->Id, i, castMs, std::move(amounts), kept, restores });
+            heals.push_back({ info->Id, i, castMs, std::move(amounts), kept, restores, mana });
             fastestMs = std::min(fastestMs, castMs);
         }
     }

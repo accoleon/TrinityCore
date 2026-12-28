@@ -47,3 +47,23 @@ TEST_CASE("BotBlowHeal: what a member misses before a blow", "[BotBlowHeal]")
     REQUIRE(standing.Before == 1100.0f);
     REQUIRE(standing.Short == 0.0f);
 }
+
+TEST_CASE("BotBlowHeal: the cheaper of the heals that leave nobody short", "[BotBlowHeal]")
+{
+    std::vector<float> const shorts = { 100.0f };
+    Heal const large{ 1, 0, 1000, { 100.0f }, false, 0.0f, 23625.0f };
+    Heal const small{ 2, 0, 1500, { 100.0f }, false, 0.0f, 1500.0f };
+    REQUIRE(Pick(shorts, { large, small }, 4000, CONFIG) == 1u);
+
+    // A cheap heal that leaves the member short does not keep it alive.
+    Heal const partial{ 3, 0, 0, { 90.0f }, false, 0.0f, 500.0f };
+    REQUIRE(Pick(shorts, { partial, large }, 4000, CONFIG) == 1u);
+
+    // One that would land after the blow is no choice at any price.
+    REQUIRE(Pick(shorts, { small, large }, 1200, CONFIG) == 1u);
+
+    // On a member that stands low the heal that fills the most goes first.
+    Heal const largeOnLow{ 1, 0, 1000, { 100.0f }, false, 500.0f, 23625.0f };
+    Heal const smallOnLow{ 2, 0, 1500, { 100.0f }, false, 200.0f, 1500.0f };
+    REQUIRE(Pick(shorts, { smallOnLow, largeOnLow }, 4000, CONFIG) == 1u);
+}

@@ -170,8 +170,9 @@ when group_members >= 3 and group_members < 10 and knows(432459) and knows(82326
 # Infusion of Light 54149 empowers the next Flash of Light or Judgment, whichever comes first. The logged player spends it on Flash of Light (lowest member
 # at 61, 75 and 88 percent, quartiles; 197 casts beside 179 Judgments), so Judgment waits while a member is hurt, and below
 # 60 percent it gives its global cooldown to the heals (3.0 a minute at 50-75, 2.2 at 35-50, 7 to 9 above). At 5 Holy Power the spender comes first.
+# With every member above 80 percent Judgment takes it instead: Divine Revelations 387808 then returns mana and the Flash of Light would mostly overheal.
 # The heal choice takes a member with one of the paladin's beacons for it while nobody else is in danger (Moment of Compassion 387786: half as much again).
-when group_members >= 3 and group_members < 10 and knows(432459) and knows(19750) and ready(19750) and has_aura(54149) and in_combat and power(9) < 5 and target_projected_hp_pct < 90 -> cast 19750 party_member
+when group_members >= 3 and group_members < 10 and knows(432459) and knows(19750) and ready(19750) and has_aura(54149) and in_combat and power(9) < 5 and target_projected_hp_pct < 80 -> cast 19750 party_member
 # Beside a tank that defers its damage the empowered Flash of Light goes on any member that has room for it.
 when group_members >= 3 and group_members < 10 and knows(432459) and knows(19750) and ready(19750) and has_aura(54149) and in_combat and power(9) < 5 and (any(party_members, role == tank and has_aura(115069)) and enemies_within(15) >= 5) and target_projected_hp_pct < 98 -> cast 19750 party_member
 # Shield of the Righteous at five Holy Power or free goes before the generators, at three behind them (the guide's damage priority).
@@ -184,7 +185,9 @@ when group_members >= 3 and group_members < 10 and knows(432459) and knows(27577
 # A hurt member gets Holy Light before any Holy Shock while Infusion of Light is away: with the set's four pieces it grants Infusion, whose two charges
 # (Inflorescence of the Sunwell 392907) are the next two Flash of Light, and the three together give the Holy Power for a Word of Glory. The logged player's
 # 97 Holy Light and 197 Flash of Light run in that order and none of its Flash of Light is a plain one.
-when group_members >= 3 and group_members < 10 and knows(432459) and knows(82326) and ready(82326) and in_combat and self_mana_pct >= 30 and power(9) < 3 and not has_aura(54149) and target_projected_hp_pct < 90 -> cast 82326 party_member
+# Holy Light takes more than nine times the mana of Holy Shock on an enemy, so with no member below 60 percent, now or projected, a ready Holy Shock goes first
+# (the guide: Holy Light once no Infusion of Light, Holy Power or Holy Shock is left, and fewer of them when mana runs down).
+when group_members >= 3 and group_members < 10 and knows(432459) and knows(82326) and ready(82326) and in_combat and self_mana_pct >= 30 and power(9) < 3 and not has_aura(54149) and target_projected_hp_pct < 90 and (not victim or not ready(20473) or group_lowest_hp_pct < 60 or any(party_members, alive and projected_hp_pct < 60)) -> cast 82326 party_member
 # Behind a tank that draws its gather there is no creature to strike: Holy Shock goes on the tank for its Holy Power, as the logged player casts it on the way.
 when group_members >= 3 and group_members < 10 and knows(432459) and knows(20473) and ready(20473) and not victim and pull_gather == 1 and in_combat and group_tank and group_lowest_hp_pct >= 60 and power(9) < 5 -> cast 20473 group_tank
 when group_members >= 3 and group_members < 10 and knows(432459) and knows(20473) and ready(20473) and in_combat and burning_enemy(40) and group_lowest_hp_pct >= 60 and not any(party_members, alive and projected_hp_pct < 50) and power(9) < 5 -> cast 20473 burning_enemy(40)
@@ -267,9 +270,9 @@ when not knows(415091) and knows(53600) and ready(53600) and victim and in_comba
 # Consecration by hand only before Righteous Judgment is known.
 when knows(26573) and not knows(414113) and ready(26573) and in_combat and enemies_within(8) >= 1 and not own_aura_up(26573) -> cast 26573
 # The filler for the topped-off window with the set's four pieces (1296657): Holy Light on the tank gives 1 Holy Power as Flash of Light does and
-# two charges of Infusion of Light, each a Holy Power more from the next Judgment. Before the
+# two charges of Infusion of Light, each a Holy Power more from the next Judgment. Only with the mana near full, as the logged paladins cast it with nobody hurt. Before the
 # Flash of Light filler, which gives the Holy Power alone.
-when group_members < 10 and knows(82326) and ready(82326) and in_combat and group_tank and has_aura(1296657) and not has_aura(54149) and self_mana_pct >= 60 and power(9) < 5 -> cast 82326 group_tank
+when group_members < 10 and knows(82326) and ready(82326) and in_combat and group_tank and has_aura(1296657) and not has_aura(54149) and self_mana_pct >= 95 and power(9) < 5 -> cast 82326 group_tank
 # Item 1170: the filler for the topped-off window (no member in a heal band, Holy Shock and Judgment recharging, Holy Power
 # below 3). Flash of Light (0.6 percent mana) on the tank grants 1 Holy Power through Tower of Radiance 231642 (energize
 # 88852 on every Flash of Light and Holy Light cast), which feeds the Shield of the Righteous row (mana back: item 1129).

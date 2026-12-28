@@ -129,10 +129,12 @@ namespace BotBlowHeal
         std::vector<float> Amounts;     // on each member
         bool Kept = false;              // `KeepsForStrike`
         float Restores = 0.0f;          // the missing health it fills on a target below `FULL_HEAL_PCT`, past what that one is short of
+        float Mana = 0.0f;              // what it costs
     };
     /// The heal to cast now, \a landMs before the blow, for the members' missing healing \a shorts: one that lands in time, first the one
     /// that brings the most members over, then the one that gives the most of what is missing for its time, on a
-    /// member that stands low all it fills. A kept one comes after every other that brings as many over, and is not cast when it brings nobody. The
+    /// member that stands low all it fills. Of those that each leave nobody short and go to a member that does not stand low, the one that costs the least
+    /// mana: what the dearer one heals beyond that is no use against the blow. A kept one comes after every other that brings as many over, and is not cast when it brings nobody. The
     /// healer, \a self of the members,
     /// counts twice: the others live by it. Nothing when none gives any.
     TC_GAME_API std::optional<std::size_t> Pick(std::vector<float> const& shorts, std::vector<Heal> const& heals, uint32 landMs, Config const& config,
