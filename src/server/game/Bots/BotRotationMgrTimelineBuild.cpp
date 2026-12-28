@@ -24,6 +24,7 @@
 #include "BotDungeonMgr.h"
 #include "BotEncounter.h"
 #include "BotEncounterBoss.h"
+#include "BotGatherCapacity.h"
 #include "BotPullApproachOrders.h"
 #include "BotPullPlanOrders.h"
 #include "BotInstanceController.h"
@@ -49,6 +50,7 @@
 #include "GameTime.h"
 #include "GridNotifiers.h"
 #include "GridNotifiersImpl.h"
+#include "InstanceBotInfo.h"
 #include "Item.h"
 #include "SpellAuraEffects.h"
 #include "Log.h"
@@ -980,46 +982,69 @@ namespace
                 }
             }
 
-            // (d) The strikes on every member of a creature that burns the party, for as long as it lives.
-            if (Creature const* const burner = predict ? enemy->ToCreature() : nullptr)
-                if (std::optional<BotAI::BurnStrike> const strike = BotAI::BurnStrikeOf(burner))
+            // (d) The strikes on every member of a creature that burns the party, for as long as it lives, and the first strike of each one \a enemy's
+            // script summons next: how long those live is told once they stand.
+            Creature* const burner = predict ? enemy->ToCreature() : nullptr;
+            auto const addStrikes = [&](SpellInfo const* aura, uint32 firstMs, uint32 periodMs, uint32 endMs, float onTank, float onOthers)
+            {
+                uint32 const strikes = BotHealProjectMath::StrikesWithin(firstMs, periodMs, endMs, horizonMs);
+                if (!strikes)
+                    return;
+                TL::Entry entry;
+                entry.Caster = enemy->GetGUID();
+                entry.CasterEntry = enemy->GetEntry();
+                entry.CasterName = enemy->GetName();
+                entry.SpellId = aura->Id;
+                entry.SpellName = (*aura->SpellName)[LOCALE_enUS];
+                entry.Source = BotTimeline::BURN_SOURCE;
+                entry.TargetKind = PT_AREA;
+                entry.Shape = TL::Shape::Area;
+                entry.DueMs = entry.LandMs = firstMs;
+                entry.PeriodMs = entry.IntervalMs = periodMs;
+                entry.EndMs = endMs;
+                entry.SchoolMask = aura->GetSchoolMask();
+                entry.AreaHit = true;
+                for (Player* const member : members)
                 {
-                    uint32 const endMs = BotAI::BurnerDiesInMs(burner, members);
-                    if (uint32 const strikes = BotHealProjectMath::StrikesWithin(strike->NextMs, strike->PeriodMs, endMs, horizonMs))
-                    {
-                        TL::Entry entry;
-                        entry.Caster = enemy->GetGUID();
-                        entry.CasterEntry = enemy->GetEntry();
-                        entry.CasterName = enemy->GetName();
-                        entry.SpellId = strike->Aura->Id;
-                        entry.SpellName = (*strike->Aura->SpellName)[LOCALE_enUS];
-                        entry.Source = BotTimeline::BURN_SOURCE;
-                        entry.TargetKind = PT_AREA;
-                        entry.Shape = TL::Shape::Area;
-                        entry.DueMs = entry.LandMs = strike->NextMs;
-                        entry.PeriodMs = entry.IntervalMs = strike->PeriodMs;
-                        entry.EndMs = endMs;
-                        entry.SchoolMask = strike->Aura->GetSchoolMask();
-                        entry.AreaHit = true;
-                        for (Player* const member : members)
-                        {
-                            TL::Target target;
-                            target.Member = member->GetGUID();
-                            target.Name = member->GetName();
-                            target.Share = 1.0f;
-                            target.ImpactMs = target.LaunchMs = target.TickStartMs = strike->NextMs;
-                            target.Hits = float(strikes);
-                            target.DurationMs = strikes * strike->PeriodMs;
-                            target.HitUnreduced = sBotLfgMgr->IsPartyTank(member) ? strike->OnTank : strike->OnOthers;
-                            target.TotalUnreduced = target.HitUnreduced * float(strikes);
-                            target.Taken = BotTakenDamage::CurveOf(member, enemy, BotTakenDamage::KindOf(strike->Aura, SPELL_DIRECT_DAMAGE));
-                            target.HitDamage = target.HitUnreduced * target.Taken.At(strike->NextMs);
-                            target.SumHits();
-                            entry.Targets.push_back(std::move(target));
-                        }
-                        list->Entries.push_back(std::move(entry));
-                    }
+                    TL::Target target;
+                    target.Member = member->GetGUID();
+                    target.Name = member->GetName();
+                    target.Share = 1.0f;
+                    target.ImpactMs = target.LaunchMs = target.TickStartMs = firstMs;
+                    target.Hits = float(strikes);
+                    target.DurationMs = strikes * periodMs;
+                    target.HitUnreduced = sBotLfgMgr->IsPartyTank(member) ? onTank : onOthers;
+                    target.TotalUnreduced = target.HitUnreduced * float(strikes);
+                    target.Taken = BotTakenDamage::CurveOf(member, enemy, BotTakenDamage::KindOf(aura, SPELL_DIRECT_DAMAGE));
+                    target.HitDamage = target.HitUnreduced * target.Taken.At(firstMs);
+                    target.SumHits();
+                    entry.Targets.push_back(std::move(target));
                 }
+                list->Entries.push_back(std::move(entry));
+            };
+            if (burner)
+                if (std::optional<BotAI::BurnStrike> const strike = BotAI::BurnStrikeOf(burner))
+                    addStrikes(strike->Aura, strike->NextMs, strike->PeriodMs, BotAI::BurnerDiesInMs(burner, members), strike->OnTank, strike->OnOthers);
+            if (BotComingBurners coming; burner && burner->IsInCombat() && InstanceBotInfo::Of(burner->GetInstanceScript()).GetComingBurners(burner, coming))
+            {
+                InstanceMap const* const instance = map->ToInstanceMap();
+                ChallengeModeRun const* const challenge = instance ? instance->GetChallengeModeRun() : nullptr;
+                double tankPerSec = 0.0, othersPerSec = 0.0;
+                SpellInfo const* const aura = sSpellMgr->GetSpellInfo(coming.aura, map->GetDifficultyID());
+                uint32 periodMs = 0;
+                if (aura)
+                    for (SpellEffectInfo const& effect : aura->GetEffects())
+                        periodMs = std::max(periodMs, effect.ApplyAuraPeriod);
+                if (periodMs && BotGatherCapacity::TankIncoming(coming.entry, std::max<uint32>(challenge && challenge->GetState() == ChallengeModeRunState::Running ? challenge->GetLevel() : 2, 2), tankPerSec, &othersPerSec))
+                {
+                    uint32 const firstMs = coming.inMs + periodMs;
+                    // The damage a second of a row on the others is that of the four beside the tank together.
+                    constexpr uint32 MEMBERS_BESIDE_TANK = 4;
+                    float const periodSec = float(periodMs) / 1000.0f;
+                    for (uint32 i = 0; i < coming.count; ++i)
+                        addStrikes(aura, firstMs, periodMs, firstMs + 1, float(tankPerSec) * periodSec, float(othersPerSec) * periodSec / float(MEMBERS_BESIDE_TANK));
+                }
+            }
 
             // (b) The melee swing stream on a member.
             Unit* const victim = enemy->GetVictim();

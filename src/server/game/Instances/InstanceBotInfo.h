@@ -77,6 +77,15 @@ struct BotShelterState
     bool Reaches(uint32 area, Position const& at) const { return Reaches(area, at.GetPositionX(), at.GetPositionY()); }
 };
 
+// Creatures a script summons into the fight, each of which strikes the whole party with a periodic aura of its own until it is dead.
+struct BotComingBurners
+{
+    uint32 entry = 0;
+    uint32 count = 0;
+    uint32 aura = 0;        // the periodic aura they strike with
+    uint32 inMs = 0;        // until they are summoned
+};
+
 // What an instance script tells the bot framework of its instance. A script that has something to tell implements this class and returns itself, or
 // an object that lives as long as it does, from InstanceScript::GetBotInfo. No precompiled header holds this file.
 class InstanceBotInfo
@@ -99,6 +108,9 @@ class InstanceBotInfo
         virtual uint32 GetBossAttackableInMs(Creature const* /*boss*/) const { return 0; }
         // The milliseconds until \a creature's script summons creatures into its fight; below 0 when it summons none or no moment is known.
         virtual int32 GetNextSummonInMs(Creature const* /*creature*/) const { return -1; }
+        // The next creatures that strike the whole party \a creature's script summons: true with \a out filled, false when it summons none, no moment is
+        // known or the fight is over before.
+        virtual bool GetComingBurners(Creature const* /*creature*/, BotComingBurners& /*out*/) const { return false; }
         // The milliseconds until the channel a player holds at \a spawn gives what it is for; while nobody channels there the shortest it can take.
         // Nothing when the script knows no moment.
         virtual Optional<uint32> GetUseLeftMs(Creature const* /*spawn*/) const { return {}; }

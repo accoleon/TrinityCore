@@ -445,18 +445,15 @@ enum
     SPELL_EARTHQUAKE_AURA           = 1247367, // periodic Nature + screen effect while inside areatrigger 38933
     SPELL_NANEA_VOLATILE_TOTEM      = 1309925, // 3 s, dummy on self (spell_den_of_nalorakk_volatile_totem)
     SPELL_VOLATILE_TOTEM_SUMMON     = 1309924, // summon Volatile Totem 272074 at the destination, SummonProperties 5066
-    SPELL_VOLATILE_FLAMES_PERIODIC  = 1309932, // the totem's 2.5 s periodic aura with no trigger spell in its data
     SPELL_VOLATILE_FLAMES           = 1309931, // Fire damage to every enemy in range
     SPELL_GRAVELY_WOUNDED           = 1251027, // the trial lost: dummy aura
     SPELL_NANEA_HEAL                = 1264753, // heals 100% of her health
-    NPC_VOLATILE_TOTEM              = 272074,
 
     EVENT_NANEA_RECOVER             = 1
 };
 
 constexpr uint32 EARTHQUAKE_TARGETS = 2;
 constexpr float EARTHQUAKE_RANGE = 100.0f;      // 1296722 effect 0
-constexpr uint32 VOLATILE_TOTEMS_PER_CAST = 3;
 constexpr uint8 SUMMON_GROUP_VOLATILE_TOTEMS = 0;
 }
 
@@ -465,8 +462,9 @@ using namespace DenOfNalorakkNanea;
 // 244889 - Loa Speaker Nanea. In the dream she only speaks (the instance plays her lines); beside the snow pyre (her
 // spirit, spawn group on Sentinel of Winter DONE) she calls the party back; in Nalorakk's arena she is the trial.
 // The trial (Mythic+ logs): Lightning Bolt from the pull and between her other casts (enemy_recast.h), Earthquake at 6 s then every
-// 15.8 s (at two players, never the tank, in turns), Volatile Totem at 13.5 s then every 31 s; one that waits for a cast moves
-// none of the later ones. At 1 health she is beaten, not killed: Gravely Wounded and a full
+// 15.8 s (at two players, never the tank, in turns), Volatile Totem at 12 s then every 31 s; one that waits for a cast moves
+// none of the later ones. The first Earthquake runs on past 10 s and a Lightning Bolt follows it, so the totems are cast at 12 to 14 s, six or seven
+// steps after the Earthquake's begin, and the next Earthquake lands 7 s or more after their first Volatile Flames. At 1 health she is beaten, not killed: Gravely Wounded and a full
 // Heal, and she stands down.
 struct npc_den_of_nalorakk_loa_speaker_nanea : public ScriptedAI
 {
@@ -515,7 +513,7 @@ struct npc_den_of_nalorakk_loa_speaker_nanea : public ScriptedAI
         _lastBeginMs = _engagedAt;
         _nextTryMs = _engagedAt;
         _earthquakeDueMs = _engagedAt + 6000;
-        _totemDueMs = _engagedAt + 13400;
+        _totemDueMs = _engagedAt + 12000;
         _healths.clear();
         _falls = false;
         TC_LOG_INFO("scripts.nalorakk", "Den of Nalorakk: Loa Speaker Nanea {} engaged, trial abilities scheduled", me->GetGUID().ToString());

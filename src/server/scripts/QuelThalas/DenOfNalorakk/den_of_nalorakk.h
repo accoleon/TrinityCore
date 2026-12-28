@@ -132,6 +132,10 @@ enum DenOfNalorakkMisc
     DATA_NANEA_BEATEN_IN_MS        = 1,      // to her defeat at the damage she takes, once that is near; 0 before
     DATA_NANEA_TOTEMS_IN_MS        = 2,      // to her next Volatile Totems
 
+    NPC_VOLATILE_TOTEM             = 272074,
+    VOLATILE_TOTEMS_PER_CAST       = 3,
+    SPELL_VOLATILE_FLAMES_PERIODIC = 1309932, // the totem's 2.5 s periodic aura with no trigger spell in its data
+
     DISPLAY_LOA_SPEAKER_NANEA      = 138584,
 
     // The Harsh Winds gauntlet in Enduring Winter (docs/reference/den-of-nalorakk-harsh-winds.md)

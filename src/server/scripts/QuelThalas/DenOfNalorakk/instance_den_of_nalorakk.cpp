@@ -873,6 +873,16 @@ public:
             return ms ? int32(ms) : -1;
         }
 
+        bool GetComingBurners(Creature const* creature, BotComingBurners& out) const override
+        {
+            int32 const ms = GetNextSummonInMs(creature);
+            uint32 const beatenInMs = ms >= 0 ? creature->AI()->GetData(DATA_NANEA_BEATEN_IN_MS) : 0;
+            if (ms < 0 || (beatenInMs && beatenInMs < uint32(ms)))
+                return false;
+            out = { NPC_VOLATILE_TOTEM, VOLATILE_TOTEMS_PER_CAST, SPELL_VOLATILE_FLAMES_PERIODIC, uint32(ms) };
+            return true;
+        }
+
         // The cycle's clock and the shelter patches, read by the bot framework: the same constants and patches the
         // cycle itself applies Harsh Winds and Sheltered by.
         bool GetShelterState(BotShelterState& out) const override

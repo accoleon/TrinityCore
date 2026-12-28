@@ -34,6 +34,7 @@
 #include "BotRotationMgrInternal.h"
 #include "BotEncounter.h"
 #include "BotSoakPlanner.h"
+#include "CombatManager.h"
 #include "Creature.h"
 #include "DatabaseEnv.h"
 #include "Group.h"
@@ -1486,6 +1487,24 @@ namespace
 
 namespace
 {
+    /// Whether the trinket of \a bot that shields every member is kept for the creatures an enemy it fights summons next, which strike the whole party
+    /// (`InstanceBotInfo::GetComingBurners`): used now it is not back by then. From `SHIELD_BEFORE_SUMMON_MS` before the summon it is free, so that its
+    /// channel ends before their first strike.
+    bool ShieldKeptForSummon(Player const* bot, uint32 spell)
+    {
+        constexpr uint32 SHIELD_BEFORE_SUMMON_MS = 3000;
+        InstanceBotInfo const& info = InstanceBotInfo::Of(bot->GetInstanceScript());
+        std::optional<uint32> inMs;
+        for (auto const& [guid, reference] : bot->GetCombatManager().GetPvECombatRefs())
+            if (Creature const* const creature = reference->GetOther(bot)->ToCreature(); creature && creature->IsAlive())
+                if (BotComingBurners coming; info.GetComingBurners(creature, coming))
+                    inMs = std::min(inMs.value_or(coming.inMs), coming.inMs);
+        if (!inMs || *inMs <= SHIELD_BEFORE_SUMMON_MS)
+            return false;
+        std::optional<BotConsumables::PartyShield> const shield = BotConsumables::PartyShieldTrinket(bot);
+        return shield && shield->Spell == spell && shield->RecoveryMs > *inMs - SHIELD_BEFORE_SUMMON_MS;
+    }
+
     /// Whether the trinket of \a bot that shields every member (`BotConsumables::PartyShieldTrinket`) is kept for a boss's window that names a trinket for
     /// its specialization: used now it is not back by then. The fight now may end sooner than projected.
     bool ShieldKeptForBoss(BotInstanceController& controller, Player const* bot, uint32 spell)
@@ -1530,7 +1549,7 @@ std::optional<bool> BotBurstOrders::Holds(Player const* bot, Action what, uint32
     if (!controller)
         return std::nullopt;
     if (what == Action::Trinket && spell)
-        return sBotRotationMgr->IsPartyHealer(bot) && ShieldKeptForBoss(*controller, bot, spell);
+        return sBotRotationMgr->IsPartyHealer(bot) && (ShieldKeptForSummon(bot, spell) || ShieldKeptForBoss(*controller, bot, spell));
     bool named = false;
     std::optional<uint32> const keptMs = KeptMs(*controller, bot, Kind::Burst, what, spell, named);
     bool const kept = keptMs.has_value();

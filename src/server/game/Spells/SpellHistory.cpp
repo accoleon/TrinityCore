@@ -556,8 +556,9 @@ void SpellHistory::SendCooldownEvent(SpellInfo const* spellInfo, uint32 itemId /
 void SpellHistory::AddCooldown(uint32 spellId, uint32 itemId, TimePoint cooldownEnd, uint32 categoryId, TimePoint categoryEnd, bool onHold /*= false*/)
 {
     CooldownEntry& cooldownEntry = _spellCooldowns[spellId];
-    // scripts can start multiple cooldowns for a given spell, only store the longest one
-    if (cooldownEnd > cooldownEntry.CooldownEnd || categoryEnd > cooldownEntry.CategoryEnd || onHold)
+    // scripts can start multiple cooldowns for a given spell, only store the longest one; the cooldown that starts on the spell's event always takes the
+    // place of its hold: an aura lost in the update of its cast ends with the same times as the hold, which would never end otherwise
+    if (cooldownEnd > cooldownEntry.CooldownEnd || categoryEnd > cooldownEntry.CategoryEnd || onHold || cooldownEntry.OnHold)
     {
         cooldownEntry.SpellId = spellId;
         cooldownEntry.CooldownEnd = cooldownEnd;
