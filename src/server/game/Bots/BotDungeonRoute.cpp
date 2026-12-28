@@ -16,6 +16,7 @@
  */
 
 #include "BotDungeonRoute.h"
+#include "BotHypot.h"
 #include <algorithm>
 #include <cmath>
 #include <iterator>
@@ -300,7 +301,7 @@ namespace BotDungeonRoute
         {
             float t = len2 > 0.0f ? ((threat.X - fromX) * dx + (threat.Y - fromY) * dy) / len2 : 0.0f;
             t = std::clamp(t, 0.0f, 1.0f);
-            if (std::hypot(fromX + t * dx - threat.X, fromY + t * dy - threat.Y) <= threat.Radius)
+            if (BotHypot(fromX + t * dx - threat.X, fromY + t * dy - threat.Y) <= threat.Radius)
                 cost += threat.Weight;
         }
         return cost;
@@ -315,7 +316,7 @@ namespace BotDungeonRoute
         for (std::size_t i = 0; i < targets.size(); ++i)
         {
             uint32 const c = ApproachCost(fromX, fromY, targets[i].first, targets[i].second, threats);
-            float const d = std::hypot(targets[i].first - fromX, targets[i].second - fromY);
+            float const d = BotHypot(targets[i].first - fromX, targets[i].second - fromY);
             if (best == targets.size() || c < bestCost || (c == bestCost && d < bestDist))
             {
                 best = i;

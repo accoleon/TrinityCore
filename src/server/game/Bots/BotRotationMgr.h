@@ -30,6 +30,7 @@
 #include <atomic>
 #include "QueryCallback.h"
 #include <map>
+#include <optional>
 #include <memory>
 #include <deque>
 #include <set>
@@ -392,6 +393,13 @@ struct BotRotationState
         BotStrategy const* Strategy = nullptr;
         BotStrategy const* Owner = nullptr;
         BotRotationDsl::Program const* Program = nullptr;
+        /// `Owner`'s posture rows for `Spec` (`StrategyRangedPosture`): no value without one; the spells 0 for none.
+        std::optional<bool> Ranged;
+        uint32 PostureFrom = 0;
+        uint32 MeleeWhileAura = 0;
+
+        /// Whether it holds for \a bot while the strategies are of \a generation.
+        bool IsOf(Player const* bot, uint32 generation) const;
     };
     ResolvedRotation Resolved;
 

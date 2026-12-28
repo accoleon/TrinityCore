@@ -21,6 +21,7 @@
 #include <cmath>
 #include <limits>
 #include <queue>
+#include <span>
 
 namespace BotGroundWalk
 {
@@ -29,15 +30,18 @@ namespace BotGroundWalk
         return std::any_of(disks.begin(), disks.end(), [x, y](Disk const& disk) { return BotHypot(x - disk.X, y - disk.Y) <= disk.Radius; });
     }
 
-    std::vector<std::pair<float, float>> InsideStretches(float ax, float ay, float bx, float by, std::vector<Disk> const& disks)
+    namespace
     {
+    /// `InsideStretches` into \a covered, whose room is used again.
+    void CollectStretches(float ax, float ay, float bx, float by, std::span<Disk const> disks, std::vector<std::pair<float, float>>& covered)
+    {
+        covered.clear();
         float const length = BotHypot(bx - ax, by - ay);
         if (length <= 0.0f)
-            return {};
+            return;
         float const ux = (bx - ax) / length;
         float const uy = (by - ay) / length;
         // The stretch of the line each disk covers; stretches that overlap count once.
-        std::vector<std::pair<float, float>> covered;
         for (Disk const& disk : disks)
         {
             float const along = (disk.X - ax) * ux + (disk.Y - ay) * uy;
@@ -62,15 +66,29 @@ namespace BotGroundWalk
         }
         if (!covered.empty())
             covered.resize(last + 1);
+    }
+
+    float YardsInside(float ax, float ay, float bx, float by, std::span<Disk const> disks)
+    {
+        thread_local std::vector<std::pair<float, float>> covered;
+        CollectStretches(ax, ay, bx, by, disks, covered);
+        float inside = 0.0f;
+        for (auto const& [from, to] : covered)
+            inside += to - from;
+        return inside;
+    }
+    }
+
+    std::vector<std::pair<float, float>> InsideStretches(float ax, float ay, float bx, float by, std::vector<Disk> const& disks)
+    {
+        std::vector<std::pair<float, float>> covered;
+        CollectStretches(ax, ay, bx, by, disks, covered);
         return covered;
     }
 
     float InsideYards(float ax, float ay, float bx, float by, std::vector<Disk> const& disks)
     {
-        float inside = 0.0f;
-        for (auto const& [from, to] : InsideStretches(ax, ay, bx, by, disks))
-            inside += to - from;
-        return inside;
+        return YardsInside(ax, ay, bx, by, disks);
     }
 
     Step NextStep(float fromX, float fromY, float toX, float toY, std::vector<Disk> const& disks, Config const& config)
@@ -96,7 +114,7 @@ namespace BotGroundWalk
         auto const costOf = [&](float ax, float ay, float bx, float by)
         {
             float const length = BotHypot(bx - ax, by - ay);
-            float const outside = config.Bound.Radius > 0.0f ? std::max(0.0f, length - InsideYards(ax, ay, bx, by, { config.Bound })) : 0.0f;
+            float const outside = config.Bound.Radius > 0.0f ? std::max(0.0f, length - YardsInside(ax, ay, bx, by, { &config.Bound, 1 })) : 0.0f;
             return length + config.InsideCostYd * InsideYards(ax, ay, bx, by, disks) + config.OutsideCostYd * outside;
         };
 

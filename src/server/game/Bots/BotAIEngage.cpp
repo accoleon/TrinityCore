@@ -114,6 +114,20 @@ namespace
 }
 
 
+namespace
+{
+    /// Whether \a healer, the party's healer, fights in melee. In a boss encounter it takes the healer band (its heal reach, line of sight) whatever
+    /// its strategy row's posture: a melee healer stands in every area the boss lands on the tank. A row with
+    /// `boss_melee_from <spell>` keeps a healer that knows the spell in melee there too (a build whose rotation spends
+    /// its resources on melee-range damage abilities).
+    bool HealsInMelee(Player* healer)
+    {
+        Optional<bool> const rowPosture = sBotRotationMgr->StrategyRangedPosture(healer);
+        return rowPosture && !*rowPosture
+            && (!BotAI::InBossEncounter(healer, healer->GetVictim()) || sBotRotationMgr->KeepsMeleeInBossEncounter(healer));
+    }
+}
+
 BotAI::CombatPosture BotAI::ResolveCombatPosture(Player* bot)
 {
     // The tank, by the framework's own definition of one - the finder's role for
@@ -130,7 +144,7 @@ BotAI::CombatPosture BotAI::ResolveCombatPosture(Player* bot)
     // row says `posture melee` (Holy Paladin, Mistweaver) fights in melee instead;
     // its heal targeting stays the healer's.
     if (sBotRotationMgr->IsPartyHealer(bot))
-        return IsMeleeHealer(bot) ? CombatPosture::Melee : CombatPosture::Healer;
+        return HealsInMelee(bot) ? CombatPosture::Melee : CombatPosture::Healer;
 
     // The strategy row's own posture directive (`posture melee|ranged`) outranks the class/spec tables.
     if (Optional<bool> const rowPosture = sBotRotationMgr->StrategyRangedPosture(bot))
@@ -153,20 +167,13 @@ BotAI::CombatPosture BotAI::ResolveCombatPosture(Player* bot)
 
 bool BotAI::IsMeleeHealer(Player* bot)
 {
-    if (!sBotRotationMgr->IsPartyHealer(bot))
-        return false;
-    Optional<bool> const rowPosture = sBotRotationMgr->StrategyRangedPosture(bot);
-    // In a boss encounter the party healer takes the healer band (its heal reach, line of sight) whatever
-    // its strategy row's posture: a melee healer stands in every area the boss lands on the tank. A row with
-    // `boss_melee_from <spell>` keeps a healer that knows the spell in melee there too (a build whose rotation spends
-    // its resources on melee-range damage abilities).
-    return rowPosture && !*rowPosture
-        && (!InBossEncounter(bot, bot->GetVictim()) || sBotRotationMgr->KeepsMeleeInBossEncounter(bot));
+    return sBotRotationMgr->IsPartyHealer(bot) && HealsInMelee(bot);
 }
 
 bool BotAI::HoldsHealerPosture(Player* bot)
 {
-    return ResolveCombatPosture(bot) == CombatPosture::Healer || IsMeleeHealer(bot);
+    // A tank's posture is melee; it counts as a healer only when it holds that role too and heals in melee.
+    return sBotLfgMgr->IsPartyTank(bot) ? IsMeleeHealer(bot) : sBotRotationMgr->IsPartyHealer(bot);
 }
 
 float BotAI::ResolveEngageStandOff(Player* bot, uint32* spellId, float* spellRange)

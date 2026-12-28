@@ -54,6 +54,7 @@
 #include "BotLfgMgr.h"
 #include "BotMgr.h"
 #include "BotPerf.h"
+#include "BotPerfCount.h"
 #include "BotPlanMemo.h"
 #include "BotRotationMgr.h"
 #include "BotRunTick.h"
@@ -190,7 +191,8 @@ namespace
 
     BotInstanceRegistry& Registry()
     {
-        return sBotMgr->GetInstanceRegistry();
+        static BotInstanceRegistry& registry = sBotMgr->GetInstanceRegistry();
+        return registry;
     }
 }
 
@@ -246,13 +248,13 @@ BotRunRef BotRunRef::OfBot(ObjectGuid bot)
     // this thread already holds it. The run and the membership are read below, as on the registry's path.
     if (tView.Key.Answers(bot, Registry().Generation()))
     {
-        BotPerf::CountCall(BotPerf::Id::DungeonRunLookup, true);
+        BotPerf::CountShort<BotPerf::Id::DungeonRunLookup>(true);
         BotInstanceController* const controller = tView.Controller.get();
         if (!controller)
             return ref;
 
         bool const held = HeldByThisThread(controller);
-        BotPerf::CountCall(BotPerf::Id::DungeonRunLock, held);
+        BotPerf::CountShort<BotPerf::Id::DungeonRunLock>(held);
         if (held)
             ref._borrowed = controller;
         else
@@ -268,7 +270,7 @@ BotRunRef BotRunRef::OfBot(ObjectGuid bot)
         return ref;
     }
 
-    BotPerf::CountCall(BotPerf::Id::DungeonRunLookup, false);
+    BotPerf::CountShort<BotPerf::Id::DungeonRunLookup>(false);
     ref._controller = Registry().FindForBot(bot);
     if (!ref._controller)
         return ref;
@@ -291,7 +293,7 @@ BotRunRef::TickScope::TickScope(ObjectGuid bot)
     tView.Key.Bot = bot;
     tView.Key.Active = true;
     tView.Controller = Registry().FindForBot(bot, tView.Key.Generation);
-    BotPerf::CountCall(BotPerf::Id::DungeonRunView, tView.Controller != nullptr);
+    BotPerf::CountShort<BotPerf::Id::DungeonRunView>(tView.Controller != nullptr);
 }
 
 BotRunRef::TickScope::~TickScope()

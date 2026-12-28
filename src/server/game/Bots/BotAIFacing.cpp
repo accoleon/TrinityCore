@@ -1128,7 +1128,7 @@ namespace
         round.From = bot->GetPosition();
         round.Range = range;
         round.Units.clear();
-        std::list<Unit*> units;
+        std::vector<Unit*> units;
         LivingUnitInRangeCheck check(bot, range);
         Trinity::UnitListSearcher searcher(bot, units, check);
         Cell::VisitAllObjects(bot, searcher, range);

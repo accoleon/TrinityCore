@@ -24,6 +24,7 @@
 #include <algorithm>
 #include <cerrno>
 #include <cmath>
+#include <fstream>
 #include <functional>
 #include <mutex>
 #include <set>
@@ -311,6 +312,29 @@ void EmitWindow(char const* name, uint32_t online, uint32_t windowSeconds, doubl
         .UInt("p99_us", PercentileUpperUs(s, 0.99)).UInt("max_us", s.MaxNs / 1000).Real("core_pct", corePct).Emit();
 }
 
+void SetScopeClock()
+{
+    if (g_nsPerTick.load(std::memory_order_relaxed) > 0.0)
+        return;
+    double nsPerTick = 1.0;
+#if defined(__x86_64__) && defined(__linux__)
+    std::string source;
+    std::ifstream("/sys/devices/system/clocksource/clocksource0/current_clocksource") >> source;
+    if (source == "tsc")
+    {
+        auto const since = std::chrono::steady_clock::now();
+        uint64_t const first = __rdtsc();
+        std::chrono::steady_clock::duration passed{};
+        while (passed < std::chrono::milliseconds(5))
+            passed = std::chrono::steady_clock::now() - since;
+        uint64_t const ticks = __rdtsc() - first;
+        nsPerTick = std::chrono::duration<double, std::nano>(passed).count() / static_cast<double>(ticks);
+        g_scopeReadsTsc.store(true, std::memory_order_relaxed);
+    }
+#endif
+    g_nsPerTick.store(nsPerTick, std::memory_order_relaxed);
+}
+
 void ReloadConfig()
 {
     bool const enable = sBotConfig->Perf.Enable;
@@ -333,7 +357,8 @@ void ReloadConfig()
     {
         ResetTimers();
         s_windowOpen = false;           // Update opens the first window on its next call
-        g_enabled.store(true, std::memory_order_relaxed);
+        SetScopeClock();
+        g_enabled.store(true, std::memory_order_release);
         BotEvent("Debug", "startup", "perf").By("framework").Str("phase", phase).Bool("enabled", true).UInt("window_s", window).Emit();
     }
     else

@@ -19,6 +19,7 @@
 #include "BotRotationMgr.h"
 #include "BotKickBoard.h"
 #include "BotPerf.h"
+#include "BotPerfCount.h"
 #include "BotGatherCapacity.h"
 #include "BotCooldownPlanner.h"
 #include "BotInstanceController.h"
@@ -214,12 +215,8 @@ BotTimeline::View BotRotationMgr::TimelineViewOf(Unit* member, BotTimeline::Exte
     uint32 const age = now - list->BuiltMs;
     auto const [partyKey, mapKey] = PartyKeyOf(member);
     std::vector<BotTimeline::ExternalClaim> claims = sBotTimeline->ClaimsFor(partyKey, mapKey, member->GetGUID(), now);
-    // With \a afterOut the view is walked twice on the same kick decisions: as it stands, and with \a extra's effect.
-    std::vector<BotTimeline::ExternalClaim> claimsWithExtra = claims;
-    if (extra)
-        claimsWithExtra.push_back(*extra);
     if (extra && !afterOut)
-        claims = claimsWithExtra;
+        claims.push_back(*extra);
 
     // A cast bar entry is covered when its caster holds an open kick assignment (not yet kicked) whose kicker is ready
     // and reaches the caster (in range, or a step-in that arrives with the cast's last 350 ms).
@@ -286,10 +283,15 @@ BotTimeline::View BotRotationMgr::TimelineViewOf(Unit* member, BotTimeline::Exte
             return found->second;
         return memo[entryIndex] = kicked(entryIndex);
     };
-    BotPerf::CountCall(BotPerf::Id::TimelineWalk, afterOut != nullptr);
+    BotPerf::CountShort<BotPerf::Id::TimelineWalk>(afterOut != nullptr);
     BotTimeline::View const result = sBotTimeline->Evaluate(*list, index, now, memoKicked, claims);
+    // With \a afterOut the view is walked twice on the same kick decisions: as it stands, and with \a extra's effect.
     if (afterOut)
-        *afterOut = sBotTimeline->Evaluate(*list, index, now, memoKicked, claimsWithExtra);
+    {
+        if (extra)
+            claims.push_back(*extra);
+        *afterOut = sBotTimeline->Evaluate(*list, index, now, memoKicked, claims);
+    }
     return result;
 }
 

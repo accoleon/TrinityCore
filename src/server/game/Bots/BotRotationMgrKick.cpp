@@ -3001,7 +3001,7 @@ void BotRotationMgr::PlanLooseStops(BotInstanceController& controller, Map* map)
 
         // The tank's taunt takes the first of them in its reach.
         Creature const* taunted = nullptr;
-        if (uint32 const taunt = tank ? BotTankTools::ClassTaunt(tank) : 0)
+        if (uint32 const taunt = tank ? ResolveDerivedSpellId(tank, BotRotationDsl::DerivedSpell::Taunt) : 0)
             if (SpellInfo const* const info = sSpellMgr->GetSpellInfo(taunt, DIFFICULTY_NONE); info && tank->GetSpellHistory()->IsReady(info)
                 && !tank->HasUnitState(UNIT_STATE_CONTROLLED))
                 for (Coming const& c : coming)

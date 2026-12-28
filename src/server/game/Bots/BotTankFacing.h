@@ -171,12 +171,58 @@ namespace BotPackFacing
         return count;
     }
 
+    /// The scores of the facings toward one pack: what does not depend on the facing is worked out once.
+    class Scorer
+    {
+    public:
+        Scorer(std::vector<Enemy> const& enemies, std::vector<Shape> const& shapes, float frontWeight)
+            : _enemies(enemies), _shapes(shapes), _frontWeight(frontWeight), _off(enemies.size())
+        {
+            _within.reserve(enemies.size() * shapes.size());
+            for (Shape const& shape : shapes)
+                for (Enemy const& enemy : enemies)
+                    _within.push_back(enemy.Dist > shape.Radius + enemy.Reach ? Never
+                        : shape.LineWidth <= 0.0f && enemy.Dist <= enemy.Reach ? Always
+                        : shape.HalfCone + ConeReach::HalfAngle(enemy.Dist, enemy.Reach));
+        }
+
+        float At(float facing)
+        {
+            constexpr float HalfPi = 1.57079632679489661923f;
+            unsigned front = 0;
+            for (std::size_t i = 0; i < _enemies.size(); ++i)
+            {
+                _off[i] = std::fabs(BotTankFacing::AngleDiff(_enemies[i].Bearing, facing));
+                front += _enemies[i].Melee && _off[i] < HalfPi ? 1 : 0;
+            }
+            float score = _frontWeight * float(front);
+            float const* within = _within.data();
+            for (Shape const& shape : _shapes)
+            {
+                unsigned struck = 0;
+                for (std::size_t i = 0; i < _enemies.size(); ++i, ++within)
+                    struck += shape.LineWidth > 0.0f
+                        ? (*within != Never && _off[i] < HalfPi && std::fabs(std::sin(_off[i])) * _enemies[i].Dist < shape.LineWidth + _enemies[i].Reach ? 1 : 0)
+                        : (_off[i] <= *within ? 1 : 0);
+                score += shape.Weight * float(struck);
+            }
+            return score;
+        }
+
+    private:
+        static constexpr float Never = -1.0f;
+        static constexpr float Always = 100.0f;     // more than any angle
+
+        std::vector<Enemy> const& _enemies;
+        std::vector<Shape> const& _shapes;
+        float _frontWeight;
+        std::vector<float> _within;                 // per shape and enemy: how far off its bearing a facing still strikes it
+        std::vector<float> _off;                    // per enemy: how far the facing asked about is off its bearing
+    };
+
     inline float Score(float facing, std::vector<Enemy> const& enemies, std::vector<Shape> const& shapes, float frontWeight)
     {
-        float score = frontWeight * float(MeleeInFront(facing, enemies));
-        for (Shape const& shape : shapes)
-            score += shape.Weight * float(Struck(facing, enemies, shape));
-        return score;
+        return Scorer(enemies, shapes, frontWeight).At(facing);
     }
 
     /// What no facing scores more than: every shape strikes each enemy it reaches, every attacker in melee reach is in front.
@@ -206,6 +252,7 @@ namespace BotPackFacing
         float bestOff = 0.0f;
         int const steps = step > 0.0f ? int(maxOffset / step + 1e-4f) : 0;
         float const highest = Highest(enemies, shapes, frontWeight);
+        Scorer scorer(enemies, shapes, frontWeight);
         for (int i = -steps; i <= steps; ++i)
         {
             float const facing = centre + float(i) * step;
@@ -213,7 +260,7 @@ namespace BotPackFacing
             // No score beats the best one any more, and this facing is no nearer.
             if (highest <= best + 1e-4f && off >= bestOff)
                 continue;
-            float const score = Score(facing, enemies, shapes, frontWeight);
+            float const score = scorer.At(facing);
             if (score > best + 1e-4f || (std::fabs(score - best) <= 1e-4f && off < bestOff))
             {
                 best = score;

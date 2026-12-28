@@ -87,11 +87,16 @@ BotBoardRef<BotTimeline::Board> BotTimeline::BoardOf(uint64 mapKey) const
 
 BotTimeline::ListPtr BotTimeline::Fresh(ObjectGuid key, uint64 mapKey, uint32 nowMs) const
 {
+    // A list gives way to a newer one only once it is older than the refresh period, so the one this thread read last answers until then.
+    thread_local ListPtr last;
+    if (last && last->Key == key && last->MapKey == mapKey && nowMs - last->BuiltMs < _refreshMs)
+        return last;
     BotBoardRef<Board> const board = BoardOf(mapKey);
     auto const itr = board->Fights.find(CacheKey(key, mapKey));
-    if (itr == board->Fights.end() || !itr->second.Last)
+    if (itr == board->Fights.end() || !itr->second.Last || nowMs - itr->second.Last->BuiltMs >= _refreshMs)
         return nullptr;
-    return nowMs - itr->second.Last->BuiltMs < _refreshMs ? itr->second.Last : nullptr;
+    last = itr->second.Last;
+    return last;
 }
 
 std::string BotTimeline::EntryText(Entry const& entry)

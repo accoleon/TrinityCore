@@ -569,7 +569,7 @@ namespace
     /// The nearest live creature of \a entry within BossSearchYards of \a bot, by the tests of FindNearestCreature.
     Creature* NearestBoss(Player const* bot, MapBosses const& bosses, uint32 entry)
     {
-        BotPerf::CountCall(BotPerf::Id::EncounterPolicyCache, true);
+        BotPerf::CountShort<BotPerf::Id::EncounterPolicyCache>(true);
         Creature* nearest = nullptr;
         float range = BossSearchYards;
         for (auto const& [bossEntry, boss] : bosses.Creatures)
@@ -605,7 +605,7 @@ std::vector<Creature*> EngagedBosses(Player const* bot, Policy const& policy)
     for (uint32 entry : policy.BossEntries)
     {
         Creature* const boss = NearestBoss(bot, map, entry);
-        BotPerf::CountCall(BotPerf::Id::EncounterBossFind, boss && boss->IsInCombat());
+        BotPerf::CountShort<BotPerf::Id::EncounterBossFind>(boss && boss->IsInCombat());
         if (boss && boss->IsInCombat())
             bosses.push_back(boss);
     }
@@ -638,7 +638,7 @@ Policy const* ActivePolicy(Player const* bot, Creature** bossOut)
     if (fighting == 1 && std::ranges::count(map.Creatures, fought->GetEntry(), &std::pair<uint32, Creature*>::first) == 1)
     {
         Creature* const boss = NearestBoss(bot, map, fought->GetEntry());
-        BotPerf::CountCall(BotPerf::Id::EncounterBossFind, boss != nullptr);
+        BotPerf::CountShort<BotPerf::Id::EncounterBossFind>(boss != nullptr);
         auto const policy = boss ? std::ranges::find_if(map.Policies, [fought](Policy const* one)
             { return std::ranges::find(one->BossEntries, fought->GetEntry()) != one->BossEntries.end(); }) : map.Policies.end();
         if (policy == map.Policies.end())
@@ -659,7 +659,7 @@ Policy const* ActivePolicy(Player const* bot, Creature** bossOut)
             if (std::ranges::none_of(map.Creatures, [entry](std::pair<uint32, Creature*> const& boss) { return boss.first == entry && boss.second->IsInCombat(); }))
                 continue;
             Creature* const boss = NearestBoss(bot, map, entry);
-            BotPerf::CountCall(BotPerf::Id::EncounterBossFind, boss && boss->IsInCombat());
+            BotPerf::CountShort<BotPerf::Id::EncounterBossFind>(boss && boss->IsInCombat());
             if (boss && boss->IsInCombat() && (!nearest || bot->GetExactDistSq(boss) < bot->GetExactDistSq(nearest)))
                 nearest = boss;
         }

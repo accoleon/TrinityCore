@@ -263,7 +263,7 @@ namespace
     float WindowTakenShare(Unit const* member, Unit const* caster, uint32 hitSpell, uint32 landMs, uint32 hitsMs, uint32 now)
     {
         uint32 const inMs = uint32(std::max<int64>(0, BotCooldownPlan::Diff(landMs, now)));
-        return BotTakenDamage::CurveOf(member, caster, LearnedCastKind(caster->GetEntry(), hitSpell, caster->GetMap()->GetDifficultyID()))
+        return BotTakenDamage::CurveOf(member, caster, LearnedCastKind(caster->GetEntry(), hitSpell, caster->GetMap()->GetDifficultyID()), inMs, inMs + hitsMs)
             .MeanOver(inMs, inMs + hitsMs);
     }
 

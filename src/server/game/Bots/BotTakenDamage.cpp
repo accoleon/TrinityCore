@@ -100,7 +100,7 @@ namespace BotTakenDamage
         return innate > 0.0 ? double(Total(member, caster, kind, nullptr)) / innate : 1.0;
     }
 
-    BotTakenCurve CurveOf(Unit const* member, Unit const* caster, HitKind const& kind)
+    BotTakenCurve CurveOf(Unit const* member, Unit const* caster, HitKind const& kind, uint32 fromMs, uint32 toMs)
     {
         // The auras the core asks the filter about are the ones that bear on this hit.
         std::vector<BotTakenRule::Timing> auras;
@@ -112,7 +112,7 @@ namespace BotTakenDamage
         return BotTakenCurve::Build(auras, [&](auto const& stands) -> double
         {
             return Total(member, caster, kind, [&](AuraEffect const* effect) { return stands(TimingOf(effect)); });
-        });
+        }, fromMs, toMs);
     }
 
     std::vector<uint32> PassingAuras(Unit const* member)

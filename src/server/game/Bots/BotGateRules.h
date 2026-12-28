@@ -21,6 +21,7 @@
 #include "BotGatePart.h"
 #include "BotDungeonRoute.h"
 #include "BotPatrolRules.h"
+#include "BotHypot.h"
 #include "Define.h"
 #include <algorithm>
 #include <cmath>
@@ -276,7 +277,7 @@ namespace BotGateRules
         for (std::size_t i = 0; i < walk.size(); ++i)
         {
             bool const last = i + 1 == walk.size();
-            yd += std::hypot((last ? x : walk[i + 1].X) - walk[i].X, (last ? y : walk[i + 1].Y) - walk[i].Y);
+            yd += BotHypot((last ? x : walk[i + 1].X) - walk[i].X, (last ? y : walk[i + 1].Y) - walk[i].Y);
         }
         return yd;
     }
@@ -326,7 +327,7 @@ namespace BotGateRules
         {
             float yd = std::numeric_limits<float>::max();
             for (BotDungeonRoute::Threat const& threat : threats)
-                yd = std::min(yd, float(std::hypot(threat.X - atX, threat.Y - atY)) - threat.Radius);
+                yd = std::min(yd, float(BotHypot(threat.X - atX, threat.Y - atY)) - threat.Radius);
             return yd;
         };
         if (spare(x, y) > 0.0f)
@@ -355,7 +356,7 @@ namespace BotGateRules
     /// The yards a member at (\a x, \a y) walks more than its party when it goes to \a site first and then to the rally point.
     inline float DetourOf(float x, float y, Site const& site, float rallyX, float rallyY)
     {
-        return std::hypot(site.X - x, site.Y - y) + std::hypot(rallyX - site.X, rallyY - site.Y) - std::hypot(rallyX - x, rallyY - y);
+        return BotHypot(site.X - x, site.Y - y) + BotHypot(rallyX - site.X, rallyY - site.Y) - BotHypot(rallyX - x, rallyY - y);
     }
 
     /// Whether the gate leads the party's walk: the puller walks for the gate's spawns (\a walked) and none of the route's pulls
@@ -383,8 +384,8 @@ namespace BotGateRules
     template <typename Place>
     bool DueHere(float x, float y, Place const& fought, std::vector<Place> const& later)
     {
-        float const yd = std::hypot(fought.X - x, fought.Y - y);
-        return std::none_of(later.begin(), later.end(), [&](Place const& place) { return std::hypot(place.X - x, place.Y - y) < yd; });
+        float const yd = BotHypot(fought.X - x, fought.Y - y);
+        return std::none_of(later.begin(), later.end(), [&](Place const& place) { return BotHypot(place.X - x, place.Y - y) < yd; });
     }
 
     /// Whether the fight of a route pull ends: the creatures are dead in \a leftSec at the party's damage now (below 0: not known), within
@@ -426,7 +427,7 @@ namespace BotGateRules
             return {};
         auto const yd = [&](Errand const& errand)
         {
-            return std::hypot(sites[errand.Site].X - helpers[errand.Helper].X, sites[errand.Site].Y - helpers[errand.Helper].Y);
+            return BotHypot(sites[errand.Site].X - helpers[errand.Helper].X, sites[errand.Site].Y - helpers[errand.Helper].Y);
         };
         return { *std::max_element(errands.begin(), errands.end(), [&](Errand const& a, Errand const& b) { return yd(a) < yd(b); }) };
     }
@@ -474,7 +475,7 @@ namespace BotGateRules
     {
         if (!BotDungeonRoute::ApproachCost(x, y, toX, toY, threats))
             return true;
-        float const yd = std::hypot(toX - x, toY - y);
+        float const yd = BotHypot(toX - x, toY - y);
         if (moreYd <= 0.0f || yd < 1.0f || BotDungeonRoute::ApproachCost(toX, toY, toX, toY, threats))
             return false;
         float const ux = (toX - x) / yd, uy = (toY - y) / yd;
@@ -487,7 +488,7 @@ namespace BotGateRules
                 // Past the creature's reach on this side, where the way passes it.
                 float const off = met.Radius + 1.0f;
                 float const px = met.X - uy * off * side, py = met.Y + ux * off * side;
-                if (std::hypot(px - x, py - y) + std::hypot(toX - px, toY - py) <= yd + moreYd
+                if (BotHypot(px - x, py - y) + BotHypot(toX - px, toY - py) <= yd + moreYd
                     && !BotDungeonRoute::ApproachCost(x, y, px, py, threats) && !BotDungeonRoute::ApproachCost(px, py, toX, toY, threats))
                     return true;
             }
@@ -621,7 +622,7 @@ namespace BotGateRules
             std::vector<std::size_t> fight{ first };
             for (std::size_t k = 0; k < fight.size(); ++k)
                 for (std::size_t i = 0; i < places.size(); ++i)
-                    if (!placed[i] && std::hypot(places[i].X - places[fight[k]].X, places[i].Y - places[fight[k]].Y) <= linkYd)
+                    if (!placed[i] && BotHypot(places[i].X - places[fight[k]].X, places[i].Y - places[fight[k]].Y) <= linkYd)
                     {
                         placed[i] = true;
                         fight.push_back(i);
@@ -716,8 +717,8 @@ namespace BotGateRules
                         float const bound = site.MaxDetourYd > 0.0f ? site.MaxDetourYd : maxDetourYd;
                         if (bound > 0.0f && detour > bound)
                             continue;
-                        float const yd = std::hypot(site.X - helpers[h].X, site.Y - helpers[h].Y);
-                        float const trip = yd + site.UseYd + std::hypot(rallyX - site.X, rallyY - site.Y);
+                        float const yd = BotHypot(site.X - helpers[h].X, site.Y - helpers[h].Y);
+                        float const trip = yd + site.UseYd + BotHypot(rallyX - site.X, rallyY - site.Y);
                         int32 const given = orderOf(site);
                         int32 const bestGiven = found ? orderOf(sites[best.Site]) : given;
                         if (given > bestGiven)
@@ -759,7 +760,7 @@ namespace BotGateRules
         std::pair<float, float> at = from;
         for (std::size_t i = 0; i < legs.size(); ++i)
         {
-            yd += std::hypot(legs[i].first - at.first, legs[i].second - at.second);
+            yd += BotHypot(legs[i].first - at.first, legs[i].second - at.second);
             at = legs[i];
             if (takes[i])
                 last = yd;

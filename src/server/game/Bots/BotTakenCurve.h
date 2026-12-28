@@ -20,6 +20,7 @@
 
 #include "Define.h"
 #include <algorithm>
+#include <limits>
 #include <vector>
 
 /// The one rule for a member's damage reductions in every estimate of a hit, kept free of units so the offline tests read it.
@@ -61,9 +62,11 @@ struct BotTakenCurve
     float Rest = 1.0f;          // after the last step
 
     /// \a auras: the passing auras that bear on the hit. \a total(stands) is the core's product of the member's damage taken
-    /// auras over those \a stands(timing) accepts, the innate ones among them.
+    /// auras over those \a stands(timing) accepts, the innate ones among them. The curve is read from \a fromMs to \a toMs alone: what it is
+    /// outside of them is not worked out.
     template <class Total>
-    static BotTakenCurve Build(std::vector<BotTakenRule::Timing> const& auras, Total const& total)
+    static BotTakenCurve Build(std::vector<BotTakenRule::Timing> const& auras, Total const& total, uint32 fromMs = 0,
+        uint32 toMs = std::numeric_limits<uint32>::max())
     {
         BotTakenCurve curve;
         std::vector<uint32> ends;
@@ -89,9 +92,14 @@ struct BotTakenCurve
         uint32 from = 0;
         for (uint32 const end : ends)
         {
-            curve.Steps.push_back({ end, shareAt(from) });
+            if (from > fromMs && from >= toMs)
+                return curve;
+            if (end > fromMs)
+                curve.Steps.push_back({ end, shareAt(from) });
             from = end;
         }
+        if (from > fromMs && from >= toMs)
+            return curve;
         curve.Rest = shareAt(from);
         return curve;
     }

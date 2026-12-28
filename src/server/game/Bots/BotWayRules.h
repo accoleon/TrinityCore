@@ -22,6 +22,7 @@
 #include "BotWayTypes.h"
 #include "BotPatrolRules.h"
 #include "BotPullApproach.h"
+#include "BotHypot.h"
 #include "Define.h"
 #include <algorithm>
 #include <cmath>
@@ -235,7 +236,7 @@ namespace BotWayRules
             Body const& body = bodies[i];
             if (body.Places.empty() || body.Walks() || std::fabs(at.Z - body.Places[0].Z) > FLOOR_YD)
                 continue;
-            float const deep = body.Radius - std::hypot(at.X - body.Places[0].X, at.Y - body.Places[0].Y);
+            float const deep = body.Radius - BotHypot(at.X - body.Places[0].X, at.Y - body.Places[0].Y);
             if (deep > deepest && counts(body, body.Places[0], at))
             {
                 deepest = deep;
@@ -257,7 +258,7 @@ namespace BotWayRules
         std::size_t at = trail.size();
         float nearest = ON_TRAIL_YD;
         for (std::size_t i = 0; i < trail.size(); ++i)
-            if (float const yd = std::hypot(trail[i].X - goal.X, trail[i].Y - goal.Y); yd <= nearest)
+            if (float const yd = BotHypot(trail[i].X - goal.X, trail[i].Y - goal.Y); yd <= nearest)
             {
                 nearest = yd;
                 at = i;
@@ -284,8 +285,8 @@ namespace BotWayRules
                 {
                     if (body.Places.empty() || body.Walks() || std::fabs(here.Z - body.Places[0].Z) > FLOOR_YD)
                         continue;
-                    float const from = std::hypot(here.X - body.Places[0].X, here.Y - body.Places[0].Y);
-                    float const away = std::hypot(at.X - body.Places[0].X, at.Y - body.Places[0].Y);
+                    float const from = BotHypot(here.X - body.Places[0].X, here.Y - body.Places[0].Y);
+                    float const away = BotHypot(at.X - body.Places[0].X, at.Y - body.Places[0].Y);
                     if (away >= body.Radius + OUT_SLACK_YD)
                         continue;
                     inside = true;
@@ -329,7 +330,7 @@ namespace BotWayRules
     {
         for (std::size_t i = 1; i < way.size(); ++i)
         {
-            float const len = std::hypot(way[i].X - way[i - 1].X, way[i].Y - way[i - 1].Y);
+            float const len = BotHypot(way[i].X - way[i - 1].X, way[i].Y - way[i - 1].Y);
             if (yd < len)
             {
                 float const f = std::max(0.0f, yd) / len;
@@ -345,7 +346,7 @@ namespace BotWayRules
     {
         float yd = 0.0f;
         for (std::size_t i = 1; i < way.size(); ++i)
-            yd += std::hypot(way[i].X - way[i - 1].X, way[i].Y - way[i - 1].Y);
+            yd += BotHypot(way[i].X - way[i - 1].X, way[i].Y - way[i - 1].Y);
         return yd;
     }
 
@@ -391,7 +392,7 @@ namespace BotWayRules
             if (body.Places.empty() || bx1 < minX - body.Radius || bx0 > maxX + body.Radius || by1 < minY - body.Radius || by0 > maxY + body.Radius)
                 continue;
             BotPatrolRules::TrackPoint const at = BotPatrolRules::PlaceAt(body.Places, 0.0f);
-            near.push_back({ int32(i), std::hypot(way[0].X - at.X, way[0].Y - at.Y) });
+            near.push_back({ int32(i), BotHypot(way[0].X - at.X, way[0].Y - at.Y) });
         }
         if (near.empty())
             return none;
@@ -405,7 +406,7 @@ namespace BotWayRules
             {
                 Body const& body = bodies[n.Body];
                 BotPatrolRules::TrackPoint const at = BotPatrolRules::PlaceAt(body.Places, yd / speed);
-                float const away = std::hypot(member.X - at.X, member.Y - at.Y);
+                float const away = BotHypot(member.X - at.X, member.Y - at.Y);
                 if (away >= body.Less(lessYd) || away >= n.StartYd - CLOSER_YD || std::fabs(member.Z - at.Z) > FLOOR_YD)
                     continue;
                 if (counts(body, at, member))
@@ -438,9 +439,9 @@ namespace BotWayRules
         std::vector<std::size_t> picks;
         for (std::size_t i = walked.size(); i-- > first && picks.size() < WALKED_TRIES;)
         {
-            if (std::hypot(walked[i][0] - from.X, walked[i][1] - from.Y) > WALKED_NEAR_YD)
+            if (BotHypot(walked[i][0] - from.X, walked[i][1] - from.Y) > WALKED_NEAR_YD)
                 continue;
-            if (!picks.empty() && std::hypot(walked[i][0] - walked[picks.back()][0], walked[i][1] - walked[picks.back()][1]) < WALKED_APART_YD)
+            if (!picks.empty() && BotHypot(walked[i][0] - walked[picks.back()][0], walked[i][1] - walked[picks.back()][1]) < WALKED_APART_YD)
                 continue;
             picks.push_back(i);
         }
@@ -456,7 +457,7 @@ namespace BotWayRules
             return between;
         std::size_t end = from;
         for (std::size_t i = 0; i < walked.size(); ++i)
-            if (std::hypot(walked[i][0] - to.X, walked[i][1] - to.Y) < std::hypot(walked[end][0] - to.X, walked[end][1] - to.Y))
+            if (BotHypot(walked[i][0] - to.X, walked[i][1] - to.Y) < BotHypot(walked[end][0] - to.X, walked[end][1] - to.Y))
                 end = i;
         for (std::size_t i = from; i != end;)
         {
@@ -478,7 +479,7 @@ namespace BotWayRules
     inline bool LeadsBack(std::vector<BotPullApproach::Point> const& left, BotPullApproach::Point point)
     {
         return std::any_of(left.begin(), left.end(), [&](BotPullApproach::Point const& at)
-            { return std::hypot(at.first - point.first, at.second - point.second) < LEADS_BACK_YD; });
+            { return BotHypot(at.first - point.first, at.second - point.second) < LEADS_BACK_YD; });
     }
 
     /// How far along the walk on from a point of the tank's trail, \a pointYd from the member, it is tested: past the place at \a meetingYd of its own
@@ -493,7 +494,7 @@ namespace BotWayRules
             if (body.Walks())
                 for (float t = 0.0f; t <= sec; t += 0.5f)
                     if (BotPatrolRules::TrackPoint const place = BotPatrolRules::PlaceAt(body.Places, t);
-                        std::fabs(at.Z - place.Z) <= FLOOR_YD && std::hypot(at.X - place.X, at.Y - place.Y) < body.Radius)
+                        std::fabs(at.Z - place.Z) <= FLOOR_YD && BotHypot(at.X - place.X, at.Y - place.Y) < body.Radius)
                         return true;
         return false;
     }
@@ -505,7 +506,7 @@ namespace BotWayRules
             if (body.Walks())
                 for (float t = fromSec; t <= toSec; t += 0.5f)
                     if (BotPatrolRules::TrackPoint const place = BotPatrolRules::PlaceAt(body.Places, t); std::fabs(at.Z - place.Z) <= FLOOR_YD
-                        && std::hypot(at.X - place.X, at.Y - place.Y) < (body.ReachYd > 0.0f ? body.ReachYd : body.Radius))
+                        && BotHypot(at.X - place.X, at.Y - place.Y) < (body.ReachYd > 0.0f ? body.ReachYd : body.Radius))
                         return true;
         return false;
     }
@@ -518,7 +519,7 @@ namespace BotWayRules
             if (body.Walks())
                 for (float t = 0.0f; t <= sec; t += 0.5f)
                     if (BotPatrolRules::TrackPoint const place = BotPatrolRules::PlaceAt(body.Places, t); std::fabs(at.Z - place.Z) <= FLOOR_YD)
-                        least = std::min(least, std::hypot(at.X - place.X, at.Y - place.Y) - body.Radius);
+                        least = std::min(least, BotHypot(at.X - place.X, at.Y - place.Y) - body.Radius);
         return least;
     }
 
@@ -544,7 +545,7 @@ namespace BotWayRules
     /// from the call; a patrol walks meanwhile.
     inline bool CalledWake(std::vector<Body> const& bodies, Step const& from, Step const& to, Called const& called, float sec)
     {
-        float const way = called.Runs ? std::hypot(to.X - from.X, to.Y - from.Y) : 0.0f;
+        float const way = called.Runs ? BotHypot(to.X - from.X, to.Y - from.Y) : 0.0f;
         for (float t = 0.0f; t <= sec; t += 0.25f)
         {
             float const gone = way > 0.0f ? std::min(1.0f, CALLED_YD_SEC * t / way) : 0.0f;
@@ -553,7 +554,7 @@ namespace BotWayRules
             {
                 float const reach = (body.ReachYd > 0.0f ? body.ReachYd : body.Radius) + called.ReachMoreYd + called.OffsetYd * (1.0f - gone) + NOTICE_SLACK_YD;
                 if (BotPatrolRules::TrackPoint const place = BotPatrolRules::PlaceAt(body.Places, body.Walks() ? t : 0.0f);
-                    std::fabs(at.Z - place.Z) <= FLOOR_YD && std::hypot(at.X - place.X, at.Y - place.Y) < reach)
+                    std::fabs(at.Z - place.Z) <= FLOOR_YD && BotHypot(at.X - place.X, at.Y - place.Y) < reach)
                     return true;
             }
         }
@@ -567,7 +568,7 @@ namespace BotWayRules
             float const reach = (body.ReachYd > 0.0f ? body.ReachYd : body.Radius) + spreadYd;
             for (float t = 0.0f; t <= (body.Walks() ? sec : 0.0f); t += 0.5f)
                 if (BotPatrolRules::TrackPoint const place = BotPatrolRules::PlaceAt(body.Places, t);
-                    std::fabs(at.Z - place.Z) <= FLOOR_YD && std::hypot(at.X - place.X, at.Y - place.Y) < reach)
+                    std::fabs(at.Z - place.Z) <= FLOOR_YD && BotHypot(at.X - place.X, at.Y - place.Y) < reach)
                     return true;
         }
         return false;
@@ -592,7 +593,7 @@ namespace BotWayRules
                 if (bodies[i].Places.empty())
                     continue;
                 BotPatrolRules::TrackPoint const place = BotPatrolRules::PlaceAt(bodies[i].Places, yd / speed);
-                if (std::fabs(at.Z - place.Z) <= FLOOR_YD && std::hypot(at.X - place.X, at.Y - place.Y) <= strikeYd + bodies[i].ReachYd
+                if (std::fabs(at.Z - place.Z) <= FLOOR_YD && BotHypot(at.X - place.X, at.Y - place.Y) <= strikeYd + bodies[i].ReachYd
                     && (withinSec[i] += STEP_YD / speed) >= (walkerSec >= 0.0f && bodies[i].Walks() ? walkerSec : forSec))
                     return int32(i);
             }
@@ -615,7 +616,7 @@ namespace BotWayRules
         {
             Step const& at = run.back();
             Step const goal = way.size() < 2 ? way.front() : AlongWay(way, std::min(length, walkerSpeed * TICK_SEC * float(tick)));
-            float const yd = std::hypot(goal.X - at.X, goal.Y - at.Y);
+            float const yd = BotHypot(goal.X - at.X, goal.Y - at.Y);
             if (yd <= BESIDE_YD)
                 break;
             float const share = std::min(1.0f, speed * TICK_SEC / yd);
@@ -654,7 +655,7 @@ namespace BotWayRules
         for (float yd = length; yd >= 0.0f; yd -= STEP_YD)
         {
             Step const at = AlongWay(way, yd);
-            if (std::any_of(disks.begin(), disks.end(), [&](Threat const& t) { return std::hypot(at.X - t.X, at.Y - t.Y) <= t.Radius; }))
+            if (std::any_of(disks.begin(), disks.end(), [&](Threat const& t) { return BotHypot(at.X - t.X, at.Y - t.Y) <= t.Radius; }))
                 break;
             past = yd;
         }
@@ -665,11 +666,11 @@ namespace BotWayRules
         disks.insert(disks.end(), beside.begin(), beside.end());
         // A disk the member stands in already is gone round at the distance it has.
         for (Threat& t : disks)
-            t.Radius = std::min(t.Radius, std::max(0.1f, std::hypot(from.first - t.X, from.second - t.Y) - 0.1f));
+            t.Radius = std::min(t.Radius, std::max(0.1f, BotHypot(from.first - t.X, from.second - t.Y) - 0.1f));
         for (Plan const& plan : Plans(from, { exit.X, exit.Y }, disks))
             if (!plan.Blocked)
                 for (Point const& p : plan.Waypoints)
-                    if (std::hypot(p.first - from.first, p.second - from.second) > reachedYd)
+                    if (BotHypot(p.first - from.first, p.second - from.second) > reachedYd)
                     {
                         out.push_back(p);
                         break;

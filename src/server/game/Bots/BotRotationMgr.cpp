@@ -87,6 +87,7 @@
 #include <mutex>
 #include <set>
 #include "BotPerf.h"
+#include "BotPerfCount.h"
 #include "BotRotationMgrInternal.h"
 #include "BotDispelPlanner.h"
 
@@ -4260,14 +4261,15 @@ namespace BotRotationDsl
         {
             if (!node.Shared || element || !ctx.KeepsGuards)
                 return EvaluateNode(node, ctx, element);
-            if (node.Shared >= GuardAnswers.size())
-                GuardAnswers.resize(node.Shared + 1);
-            bool const kept = GuardAnswers[node.Shared].Round == ctx.GuardRound;
-            BotPerf::CountCall(BotPerf::Id::GuardShared, kept);
+            std::vector<GuardAnswer>& answers = GuardAnswers;
+            if (node.Shared >= answers.size())
+                answers.resize(node.Shared + 1);
+            bool const kept = answers[node.Shared].Round == ctx.GuardRound;
+            BotPerf::CountShort<BotPerf::Id::GuardShared>(kept);
             if (kept)
-                return GuardAnswers[node.Shared].Answer;
+                return answers[node.Shared].Answer;
             Value const answer = EvaluateNode(node, ctx, element);
-            GuardAnswers[node.Shared] = { ctx.GuardRound, answer };
+            answers[node.Shared] = { ctx.GuardRound, answer };
             return answer;
         }
 
@@ -5610,31 +5612,24 @@ bool BotRotationMgr::RunsOutOfMeleeRotation(Player* bot) const
 Optional<bool> BotRotationMgr::StrategyRangedPosture(Player* bot) const
 {
     BotRotationState::ResolvedRotation const& resolved = ResolveRotationCached(bot, StateFor(bot));
-    uint32 const spec = resolved.Spec;
-    BotStrategy const* const owner = resolved.Program ? resolved.Owner : nullptr;
-    if (!owner)
-        return {};
-    auto const itr = owner->RangedPostureBySpec.find(spec);
-    if (itr == owner->RangedPostureBySpec.end())
+    if (!resolved.Ranged)
         return {};
     // `posture_from <spell>` - the posture applies once the bot knows the spell (a Mistweaver's
     // `posture melee` from Ancient Teachings 388023); before that the row has no posture.
-    auto const from = owner->PostureFromBySpec.find(spec);
-    if (from != owner->PostureFromBySpec.end() && !bot->HasSpell(from->second))
+    if (resolved.PostureFrom && !bot->HasSpell(resolved.PostureFrom))
         return {};
     // `melee_while_aura <spell>` - the bot fights in melee while it carries the aura (a Devourer in Void Metamorphosis,
     // whose slashes strike around it) and its victim is within MELEE_WHILE_AURA_REACH_YD. A victim farther out (an add
     // across the room) is approached in the row's ranged posture: the encounter's ranged stand walks the bot to it, where
     // the melee chase beyond that reach left the bot standing.
     constexpr float MELEE_WHILE_AURA_REACH_YD = 40.0f;
-    auto const melee = owner->MeleeWhileAuraBySpec.find(spec);
-    if (itr->second && melee != owner->MeleeWhileAuraBySpec.end() && bot->HasAura(melee->second))
+    if (*resolved.Ranged && resolved.MeleeWhileAura && bot->HasAura(resolved.MeleeWhileAura))
     {
         Unit const* const victim = bot->GetVictim();
         if (!victim || victim->GetMap() != bot->GetMap() || bot->GetExactDist2d(victim) <= MELEE_WHILE_AURA_REACH_YD)
             return false;
     }
-    return itr->second;
+    return *resolved.Ranged;
 }
 
 bool BotRotationMgr::KeepsMeleeInBossEncounter(Player* bot) const
@@ -5803,6 +5798,13 @@ BotRotationDsl::Program const* BotRotationMgr::ResolveRotationProgram(Player* bo
     // The same choice `ResolveRotation` makes, on the rotation itself: the bot's own strategy's, else
     // the config-default strategy's, else any strategy's. The spell list and the rules are two
     // halves of one row, so the two cannot disagree about *which* strategy a spec plays.
+    if (BotRotationState const* const state = bot && specId ? FindState(bot) : nullptr; state && state->Resolved.Spec == specId
+        && state->Resolved.IsOf(bot, _resolveGeneration.load(std::memory_order_acquire)))
+    {
+        if (owner)
+            *owner = state->Resolved.Owner;
+        return state->Resolved.Program;
+    }
     if (BotStrategy const* strategy = ResolveStrategy(bot))
         if (BotRotationDsl::Program const* program = strategy->DslFor(specId))
         {
@@ -6051,16 +6053,20 @@ uint32 BotRotationMgr::GetRotationSpec(Player* bot) const
     return SelectRotationSpec(bot->GetGUID(), bot->GetClass(), bot->GetLevel(), uint32(bot->GetPrimarySpecialization()));
 }
 
+bool BotRotationState::ResolvedRotation::IsOf(Player const* bot, uint32 generation) const
+{
+    return Generation == generation && Class == bot->GetClass() && Level == bot->GetLevel() && PrimarySpec == uint32(bot->GetPrimarySpecialization());
+}
+
 BotRotationState::ResolvedRotation const& BotRotationMgr::ResolveRotationCached(Player* bot, BotRotationState& state) const
 {
     BotRotationState::ResolvedRotation& resolved = state.Resolved;
     uint32 const generation = _resolveGeneration.load(std::memory_order_acquire);
-    uint32 const primarySpec = uint32(bot->GetPrimarySpecialization());
-    if (resolved.Generation == generation && resolved.Class == bot->GetClass() && resolved.Level == bot->GetLevel()
-        && resolved.PrimarySpec == primarySpec)
+    if (resolved.IsOf(bot, generation))
         return resolved;
 
-    resolved.Generation = generation;
+    uint32 const primarySpec = uint32(bot->GetPrimarySpecialization());
+    resolved.Generation = 0;        // it answers nobody until it is whole
     resolved.Class = bot->GetClass();
     resolved.Level = bot->GetLevel();
     resolved.PrimarySpec = primarySpec;
@@ -6068,6 +6074,22 @@ BotRotationState::ResolvedRotation const& BotRotationMgr::ResolveRotationCached(
     resolved.Strategy = ResolveStrategy(bot);
     resolved.Owner = nullptr;
     resolved.Program = resolved.Spec ? ResolveRotationProgram(bot, resolved.Spec, &resolved.Owner) : nullptr;
+    resolved.Ranged.reset();
+    resolved.PostureFrom = 0;
+    resolved.MeleeWhileAura = 0;
+    if (BotStrategy const* const owner = resolved.Program ? resolved.Owner : nullptr)
+    {
+        auto const spellOf = [&resolved](std::map<uint32, uint32> const& bySpec)
+        {
+            auto const itr = bySpec.find(resolved.Spec);
+            return itr == bySpec.end() ? 0 : itr->second;
+        };
+        if (auto const itr = owner->RangedPostureBySpec.find(resolved.Spec); itr != owner->RangedPostureBySpec.end())
+            resolved.Ranged = itr->second;
+        resolved.PostureFrom = spellOf(owner->PostureFromBySpec);
+        resolved.MeleeWhileAura = spellOf(owner->MeleeWhileAuraBySpec);
+    }
+    resolved.Generation = generation;
     return resolved;
 }
 

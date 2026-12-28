@@ -18,6 +18,7 @@
 #ifndef TRINITYCORE_BOT_PATROL_RULES_H
 #define TRINITYCORE_BOT_PATROL_RULES_H
 
+#include "BotHypot.h"
 #include "Define.h"
 #include <algorithm>
 #include <cmath>
@@ -71,7 +72,7 @@ namespace BotPatrolRules
     {
         for (std::size_t i = 1; i < way.size(); ++i)
         {
-            float const len = std::hypot(way[i].X - way[i - 1].X, way[i].Y - way[i - 1].Y);
+            float const len = BotHypot(way[i].X - way[i - 1].X, way[i].Y - way[i - 1].Y);
             if (yd < len)
             {
                 float const f = std::max(0.0f, yd) / len;
@@ -86,7 +87,7 @@ namespace BotPatrolRules
     {
         float yd = 0.0f;
         for (std::size_t i = 1; i < way.size(); ++i)
-            yd += std::hypot(way[i].X - way[i - 1].X, way[i].Y - way[i - 1].Y);
+            yd += BotHypot(way[i].X - way[i - 1].X, way[i].Y - way[i - 1].Y);
         return yd;
     }
 
@@ -105,7 +106,7 @@ namespace BotPatrolRules
             for (float const behind : { 0.0f, tailYd * 0.5f, tailYd })
             {
                 Point const p = Along(way, yd - behind);
-                if (std::hypot(p.X - patrol.X, p.Y - patrol.Y) <= reach)
+                if (BotHypot(p.X - patrol.X, p.Y - patrol.Y) <= reach)
                     return true;
             }
         }
@@ -154,7 +155,7 @@ namespace BotPatrolRules
         for (float sec = std::max(0.0f, fromSec); sec <= toSec; sec += STEP_SEC)
         {
             TrackPoint const at = PlaceAt(track, sec);
-            float const yd = std::hypot(at.X - x, at.Y - y);
+            float const yd = BotHypot(at.X - x, at.Y - y);
             if ((out.Yd < 0.0f || yd < out.Yd) && sees(at))
                 out = { yd, sec };
         }
@@ -210,7 +211,7 @@ namespace BotPatrolRules
     {
         return std::any_of(track.begin(), track.end(), [&](TrackPoint const& point)
         {
-            return std::hypot(point.X - track.front().X, point.Y - track.front().Y) > yd;
+            return BotHypot(point.X - track.front().X, point.Y - track.front().Y) > yd;
         });
     }
 
@@ -218,7 +219,7 @@ namespace BotPatrolRules
     /// \a searchYd of either. The walk to a gather's stand is longer than the search.
     inline bool Watched(Point at, Point tank, Point place, float searchYd)
     {
-        return std::min(std::hypot(at.X - tank.X, at.Y - tank.Y), std::hypot(at.X - place.X, at.Y - place.Y)) <= searchYd;
+        return std::min(BotHypot(at.X - tank.X, at.Y - tank.Y), BotHypot(at.X - place.X, at.Y - place.Y)) <= searchYd;
     }
 
     /// The first second from \a fromSec to \a toSec at which the patrol on \a track stands within \a reach of (\a x, \a y) and
@@ -232,7 +233,7 @@ namespace BotPatrolRules
         for (float sec = std::max(0.0f, fromSec); sec <= toSec; sec += STEP_SEC)
         {
             TrackPoint const at = PlaceAt(track, sec);
-            if (std::hypot(at.X - x, at.Y - y) <= reach && sees(at))
+            if (BotHypot(at.X - x, at.Y - y) <= reach && sees(at))
                 return sec;
         }
         return -1.0f;
@@ -257,7 +258,7 @@ namespace BotPatrolRules
 
         void Add(float x, float y, float z)
         {
-            Way.push_back({ x, y, Way.empty() ? 0.0f : Way.back().Sec + std::hypot(x - Way.back().X, y - Way.back().Y), z });
+            Way.push_back({ x, y, Way.empty() ? 0.0f : Way.back().Sec + BotHypot(x - Way.back().X, y - Way.back().Y), z });
         }
         float Yards() const { return Way.empty() ? 0.0f : Way.back().Sec; }
     };
@@ -284,7 +285,7 @@ namespace BotPatrolRules
             for (float sec = 0.0f; sec <= end && !comes; sec += STEP_SEC)
             {
                 TrackPoint const patrol = PlaceAt(track, sec);
-                auto const near = [&](TrackPoint const& at, float reach) { return std::hypot(at.X - patrol.X, at.Y - patrol.Y) <= reach && sees(patrol, at); };
+                auto const near = [&](TrackPoint const& at, float reach) { return BotHypot(at.X - patrol.X, at.Y - patrol.Y) <= reach && sees(patrol, at); };
                 float const head = sec * pace;
                 comes = head >= yards && near(course.Way.back(), standReach);
                 for (int32 k = 0; k <= TAIL_POINTS && !comes; ++k)
@@ -355,7 +356,7 @@ namespace BotPatrolRules
             if (sec && !course.Way.empty() && std::any_of(patrols.begin(), patrols.end(), [&](Patrol const& patrol)
                 {
                     TrackPoint const at = PlaceAt(patrol.Track, float(sec));
-                    return std::hypot(at.X - course.Way.front().X, at.Y - course.Way.front().Y) <= patrol.StandReach && sees(at, course.Way.front());
+                    return BotHypot(at.X - course.Way.front().X, at.Y - course.Way.front().Y) <= patrol.StandReach && sees(at, course.Way.front());
                 }))
                 return -1;
             if (std::none_of(patrols.begin(), patrols.end(), [&](Patrol const& patrol)
@@ -379,7 +380,7 @@ namespace BotPatrolRules
     inline std::vector<TrackPoint> WayOf(std::vector<TrackPoint> points)
     {
         for (std::size_t i = 0; i < points.size(); ++i)
-            points[i].Sec = i ? points[i - 1].Sec + std::hypot(points[i].X - points[i - 1].X, points[i].Y - points[i - 1].Y) : 0.0f;
+            points[i].Sec = i ? points[i - 1].Sec + BotHypot(points[i].X - points[i - 1].X, points[i].Y - points[i - 1].Y) : 0.0f;
         return points;
     }
 
@@ -396,7 +397,7 @@ namespace BotPatrolRules
                 continue;
             }
             TrackPoint const from = track[i - 1];
-            float const len = std::hypot(to.X - from.X, to.Y - from.Y);
+            float const len = BotHypot(to.X - from.X, to.Y - from.Y);
             uint32 const steps = uint32(std::ceil(len / std::max(1.0f, yd)));
             for (uint32 k = 1; k <= steps; ++k)
             {
@@ -413,7 +414,7 @@ namespace BotPatrolRules
         if (points.empty())
             return;
         TrackPoint const from = points.back();
-        float const far = std::hypot(target.X - from.X, target.Y - from.Y);
+        float const far = BotHypot(target.X - from.X, target.Y - from.Y);
         if (far <= yd)
             return;
         float const f = (far - yd) / far;
@@ -481,10 +482,10 @@ namespace BotPatrolRules
                     continue;
                 TrackPoint const at = PlaceAt(patrol.Track, delaySec + sec);
                 TrackPoint nearest = tank;
-                float clear = std::hypot(at.X - tank.X, at.Y - tank.Y) - patrol.WalkReach;
+                float clear = BotHypot(at.X - tank.X, at.Y - tank.Y) - patrol.WalkReach;
                 auto const also = [&](TrackPoint const& place, float reach)
                 {
-                    if (float const yd = std::hypot(at.X - place.X, at.Y - place.Y) - reach; yd < clear)
+                    if (float const yd = BotHypot(at.X - place.X, at.Y - place.Y) - reach; yd < clear)
                     {
                         clear = yd;
                         nearest = place;
@@ -522,7 +523,7 @@ namespace BotPatrolRules
             if (sec && std::any_of(patrols.begin(), patrols.end(), [&](Patrol const& patrol)
                 {
                     TrackPoint const at = PlaceAt(patrol.Track, float(sec));
-                    return !patrol.Track.empty() && std::hypot(at.X - here.X, at.Y - here.Y) <= patrol.WalkReach && sees(at, here);
+                    return !patrol.Track.empty() && BotHypot(at.X - here.X, at.Y - here.Y) <= patrol.WalkReach && sees(at, here);
                 }))
                 return -1;
             auto const free = std::find_if(fetches.begin(), fetches.end(), [&](Fetch const& fetch)
@@ -555,7 +556,7 @@ namespace BotPatrolRules
             if (sec && std::any_of(patrols.begin(), patrols.end(), [&](Patrol const& patrol)
                 {
                     TrackPoint const at = PlaceAt(patrol.Track, float(sec));
-                    return !patrol.Track.empty() && std::hypot(at.X - here.X, at.Y - here.Y) <= patrol.WalkReach && sees(at, here);
+                    return !patrol.Track.empty() && BotHypot(at.X - here.X, at.Y - here.Y) <= patrol.WalkReach && sees(at, here);
                 }))
                 break;
             float farthest = std::numeric_limits<float>::lowest();
@@ -590,7 +591,7 @@ namespace BotPatrolRules
             float const dx = b.X - a.X, dy = b.Y - a.Y;
             float const long2 = dx * dx + dy * dy;
             float const share = long2 > 0.0f ? std::clamp(((at.X - a.X) * dx + (at.Y - a.Y) * dy) / long2, 0.0f, 1.0f) : 0.0f;
-            nearest = std::min(nearest, std::hypot(a.X + share * dx - at.X, a.Y + share * dy - at.Y));
+            nearest = std::min(nearest, BotHypot(a.X + share * dx - at.X, a.Y + share * dy - at.Y));
         }
         return nearest;
     }
@@ -637,7 +638,7 @@ namespace BotPatrolRules
             {
                 if (!free(at))
                     break;
-                wayYd += std::hypot(at.X - last.X, at.Y - last.Y);
+                wayYd += BotHypot(at.X - last.X, at.Y - last.Y);
                 last = at;
                 place = { true, at, wayYd };
             }
@@ -674,7 +675,7 @@ namespace BotPatrolRules
     inline bool KeepsFetch(bool holds, TrackPoint const& from, TrackPoint const& at)
     {
         constexpr float MOVED_YD = 3.0f;
-        return holds && std::hypot(from.X - at.X, from.Y - at.Y) <= MOVED_YD;
+        return holds && BotHypot(from.X - at.X, from.Y - at.Y) <= MOVED_YD;
     }
 
     /// What a pull that has waited \a waitedMs for the patrols may still wait, of \a maxMs. A wait that runs (\a waits) was begun because its end lies
@@ -752,7 +753,7 @@ namespace BotPatrolRules
         float yd = 0.0f;
         for (std::size_t i = 0; i < way.size(); ++i)
         {
-            float const len = i ? std::hypot(way[i].X - way[i - 1].X, way[i].Y - way[i - 1].Y) : 0.0f;
+            float const len = i ? BotHypot(way[i].X - way[i - 1].X, way[i].Y - way[i - 1].Y) : 0.0f;
             if (yd + len > maxYd)
             {
                 out.push_back(Along(way, maxYd));

@@ -20,6 +20,7 @@
 
 #include "BotTakenCurve.h"
 #include "Unit.h"
+#include <limits>
 
 /// `BotTakenRule` on live units. Which auras bear on a hit is the core's own answer: `Unit::SpellTakenAuraMultiplier`,
 /// `Unit::MeleeTakenAuraMultiplier` and `Unit::AOEAvoidanceAuraMultiplier`, the ones a landing hit goes through, asked with a
@@ -46,8 +47,8 @@ namespace BotTakenDamage
 
     /// The share of a hit of \a caster landing on \a member now that the member's passing auras leave.
     double ShareNow(Unit const* member, Unit const* caster, HitKind const& kind);
-    /// The same over the time from now.
-    BotTakenCurve CurveOf(Unit const* member, Unit const* caster, HitKind const& kind);
+    /// The same over the time from now, worked out for the time from \a fromMs to \a toMs alone.
+    BotTakenCurve CurveOf(Unit const* member, Unit const* caster, HitKind const& kind, uint32 fromMs = 0, uint32 toMs = std::numeric_limits<uint32>::max());
 
     /// The spells of \a member's passing damage taken auras: a protection whose aura is here is in the curves already.
     std::vector<uint32> PassingAuras(Unit const* member);

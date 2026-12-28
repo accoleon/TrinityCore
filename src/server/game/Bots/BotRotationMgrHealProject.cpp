@@ -209,7 +209,7 @@ namespace BotRotationDetail
             periodMs = effect.ApplyAuraPeriod;
             int32 const base = std::max(0, int32(effect.CalcValue(caster, nullptr, member)));
             float const done = float(caster->SpellDamageBonusDone(member, info, base, DOT, effect, 1)) * caster->GetDamageMultiplierForTarget(member);
-            return DamageTakenBy(member, caster, info, effect, done, DOT) * BotTakenDamage::CurveOf(member, caster, BotTakenDamage::KindOf(info, DOT)).At(0);
+            return DamageTakenBy(member, caster, info, effect, done, DOT) * BotTakenDamage::CurveOf(member, caster, BotTakenDamage::KindOf(info, DOT), 0, 0).At(0);
         }
         return 0.0f;
     }
@@ -326,7 +326,7 @@ namespace BotRotationDetail
         bool skipLearned /*= false*/, uint32 damageSplit /*= 1*/)
     {
         float const damage = UnreducedHitDamage(caster, info, member, spell, learned, skipLearned, damageSplit);
-        return damage > 0.0f ? damage * BotTakenDamage::CurveOf(member, caster, BotTakenDamage::KindOf(info, SPELL_DIRECT_DAMAGE)).At(inMs) : 0.0f;
+        return damage > 0.0f ? damage * BotTakenDamage::CurveOf(member, caster, BotTakenDamage::KindOf(info, SPELL_DIRECT_DAMAGE), inMs, inMs).At(inMs) : 0.0f;
     }
 
     /// The bearing of the middle line of a cone \a caster casts at \a unitTarget (a cast bar) or at its victim (`PT_VICTIM`),

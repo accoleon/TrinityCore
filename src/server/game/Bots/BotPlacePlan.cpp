@@ -16,6 +16,7 @@
  */
 
 #include "BotPlacePlan.h"
+#include "BotHypot.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -65,7 +66,7 @@ namespace
     constexpr std::array<float, 5> MUSTER_RINGS = { 1.5f, 3.0f, 3.5f, 5.0f, 8.0f }; // round the anchor; four members on the third are 5 yd apart
     constexpr std::array<float, 2> VICTIM_RINGS = { 0.55f, 0.9f };      // of the reach
 
-    float Yd(float x, float y, float toX, float toY) { return std::hypot(x - toX, y - toY); }
+    float Yd(float x, float y, float toX, float toY) { return BotHypot(x - toX, y - toY); }
     float Past(float yd, float slack) { return std::max(0.0f, yd - slack); }
 
     /// Whether (\a x, \a y) lies in \a shape or within \a clearance of it.

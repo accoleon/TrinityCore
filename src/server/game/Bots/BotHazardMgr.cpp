@@ -897,12 +897,14 @@ namespace
     /// Whether one of \a applied has a row in `g_auraAreas`: the two lists, both sorted by spell, are walked together.
     bool CarriesAreaAura(Unit::AuraApplicationMap const& applied)
     {
+        if (g_auraAreaIds.empty())
+            return false;
         auto id = g_auraAreaIds.begin();
-        for (auto aura = applied.begin(); aura != applied.end(); aura = applied.lower_bound(*id))
+        for (auto aura = applied.lower_bound(*id); aura != applied.end(); ++aura)
         {
-            id = std::lower_bound(id, g_auraAreaIds.end(), aura->first);
-            if (id == g_auraAreaIds.end())
-                return false;
+            while (*id < aura->first)
+                if (++id == g_auraAreaIds.end())
+                    return false;
             if (*id == aura->first)
                 return true;
         }

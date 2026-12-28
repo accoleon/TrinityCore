@@ -308,14 +308,28 @@ namespace BotSoakPlan
                 return { std::count_if(ground.begin(), ground.end(), [&](GroundArea const& area) { return over(area, area.Radius); }) + (floor && !over(*floor, floor->Radius) ? 1 : 0),
                     std::none_of(holds.begin(), holds.end(), [&](GroundArea const& area) { return over(area, area.Radius - insetYd); }) };
             };
+            // With nothing that holds and nothing that hurts in the circle any place is as good.
+            bool const onFloor = !floor || BotHypot(floor->X - x, floor->Y - y) + radius <= floor->Radius;
+            bool const harmless = onFloor && std::none_of(ground.begin(), ground.end(), [&](GroundArea const& area) { return BotHypot(area.X - x, area.Y - y) < area.Radius + radius; });
+            if (harmless && holds.empty())
+                return {};
+            static std::array<std::pair<float, float>, Bearings> const directions = []
+            {
+                std::array<std::pair<float, float>, Bearings> all;
+                for (uint32 i = 0; i < Bearings; ++i)
+                {
+                    float const angle = float(i) * 2.0f * float(M_PI) / float(Bearings);
+                    all[i] = { std::cos(angle), std::sin(angle) };
+                }
+                return all;
+            }();
             std::pair<float, float> best{ x, y };
             Worth bestWorth = worthAt(best, HoldInsetYd);
             float bestYd = BotHypot(x - member.first, y - member.second);
             for (float ring = RingStepYd; ring <= radius; ring += RingStepYd)
-                for (uint32 i = 0; i < Bearings; ++i)
+                for (auto const& [directionX, directionY] : directions)
                 {
-                    float const angle = float(i) * 2.0f * float(M_PI) / float(Bearings);
-                    std::pair<float, float> const spot{ x + ring * std::cos(angle), y + ring * std::sin(angle) };
+                    std::pair<float, float> const spot{ x + ring * directionX, y + ring * directionY };
                     Worth const worth = worthAt(spot, HoldInsetYd);
                     float const yd = BotHypot(spot.first - member.first, spot.second - member.second);
                     if (worth < bestWorth || (worth == bestWorth && yd < bestYd))
@@ -325,9 +339,7 @@ namespace BotSoakPlan
                         bestYd = yd;
                     }
                 }
-            // Nothing in the circle holds and nothing in it hurts: any place is as good.
-            bool const onFloor = !floor || BotHypot(floor->X - x, floor->Y - y) + radius <= floor->Radius;
-            if (bestWorth.second && onFloor && std::none_of(ground.begin(), ground.end(), [&](GroundArea const& area) { return BotHypot(area.X - x, area.Y - y) < area.Radius + radius; }))
+            if (bestWorth.second && harmless)
                 return {};
             auto const stays = [&](std::pair<float, float> spot, float slackYd)
             {

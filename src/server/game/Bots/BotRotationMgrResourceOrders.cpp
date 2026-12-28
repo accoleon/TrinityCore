@@ -826,7 +826,7 @@ void BotRotationMgr::PlanDefensiveOrders(BotInstanceController& controller, Map*
                     for (PlannedAreaHit const& hit : planned)
                     {
                         Creature const* const boss = map->GetCreature(hit.Caster);
-                        float const damage = boss ? hit.Damage * BotTakenDamage::CurveOf(player, boss, hit.Kind).At(hit.LandMs - now) : hit.Damage;
+                        float const damage = boss ? hit.Damage * BotTakenDamage::CurveOf(player, boss, hit.Kind, hit.LandMs - now, hit.LandMs - now).At(hit.LandMs - now) : hit.Damage;
                         if (float(player->GetHealth()) - damage < floor)
                             member.Hits.push_back({ hit.Caster, hit.Spell, hit.LandMs, (float(player->GetHealth()) - damage) * 100.0f / maxHealth });
                     }

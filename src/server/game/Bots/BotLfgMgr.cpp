@@ -51,6 +51,7 @@
 #include "World.h"
 #include "WorldSession.h"
 #include <algorithm>
+#include <array>
 #include <map>
 #include <set>
 #include <cmath>
@@ -146,12 +147,20 @@ namespace
     /// the answer for a class *before* any character of it exists.
     uint8 ClassLfgRoles(uint8 charClass)
     {
-        uint8 allowed = lfg::PLAYER_ROLE_LEADER;
-        for (uint32 i = 0; i < MAX_SPECIALIZATIONS; ++i)
-            if (ChrSpecializationEntry const* specialization = sDB2Manager.GetChrSpecializationByIndex(charClass, i))
-                allowed |= 1 << (uint8(specialization->Role) + 1);
-
-        return allowed;
+        // The specializations are loaded once, before the first bot logs in.
+        static std::array<uint8, MAX_CLASSES> const byClass = []
+        {
+            std::array<uint8, MAX_CLASSES> roles{};
+            for (uint8 of = 0; of < MAX_CLASSES; ++of)
+            {
+                roles[of] = lfg::PLAYER_ROLE_LEADER;
+                for (uint32 i = 0; i < MAX_SPECIALIZATIONS; ++i)
+                    if (ChrSpecializationEntry const* specialization = sDB2Manager.GetChrSpecializationByIndex(of, i))
+                        roles[of] |= 1 << (uint8(specialization->Role) + 1);
+            }
+            return roles;
+        }();
+        return charClass < MAX_CLASSES ? byClass[charClass] : uint8(lfg::PLAYER_ROLE_LEADER);
     }
 
     /// The roles this bot's *class* can declare before the finder's own filter.

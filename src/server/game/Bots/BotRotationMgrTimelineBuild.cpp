@@ -754,7 +754,7 @@ namespace
                 float const half = target.Halved ? 0.5f : 1.0f;
                 target.HitUnreduced = raw * factor * half;
                 target.HitDamage = target.HitUnreduced > 0.0f ? target.HitUnreduced
-                    * BotTakenDamage::CurveOf(member, enemy, BotTakenDamage::KindOf(info, SPELL_DIRECT_DAMAGE)).At(landMs) : 0.0f;
+                    * BotTakenDamage::CurveOf(member, enemy, BotTakenDamage::KindOf(info, SPELL_DIRECT_DAMAGE), landMs, landMs).At(landMs) : 0.0f;
                 target.Learned = learned;
                 target.TotalUnreduced = target.HitUnreduced;
                 target.Taken = BotTakenDamage::CurveOf(member, enemy, LearnedCastKind(enemy->GetEntry(), info->Id, map->GetDifficultyID()));

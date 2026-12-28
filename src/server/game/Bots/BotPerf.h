@@ -25,6 +25,9 @@
 #include <string>
 #include <utility>
 #include <vector>
+#if defined(__x86_64__) && defined(__linux__)
+#include <x86intrin.h>
+#endif
 
 /**
  * BotPerf: a permanent, off-by-default metrics facility for the bot framework.
@@ -411,6 +414,24 @@ namespace BotPerf
     /// Keeps a long span for the StallTrace open on this thread, if any.
     void NoteLongScope(Timer const* timer, std::chrono::steady_clock::time_point start, uint64_t ns);
 
+    /// What a tick of `ScopeClock` lasts; 0 until `SetScopeClock` ran.
+    inline std::atomic<double> g_nsPerTick{0.0};
+    inline std::atomic<bool> g_scopeReadsTsc{false};
+
+    /// The clock of the scopes, in ticks: the processor's counter where the system's own steady clock is that counter, else the steady clock.
+    inline uint64_t ScopeClock()
+    {
+#if defined(__x86_64__) && defined(__linux__)
+        if (g_scopeReadsTsc.load(std::memory_order_relaxed))
+            return __rdtsc();
+#endif
+        return static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(
+            std::chrono::steady_clock::now().time_since_epoch()).count());
+    }
+
+    /// Chooses the counter `ScopeClock` reads and measures its tick, once, before the first scope is armed.
+    void SetScopeClock();
+
     /// RAII span. Disabled: one relaxed load, nothing else. A scope opened while disabled stays inert
     /// even if the facility is enabled before it ends.
     class Scope
@@ -423,7 +444,7 @@ namespace BotPerf
                 _timer = &g_timers[static_cast<std::size_t>(id)];
                 if (TimesCpu(id))
                     _cpuStart = ThreadCpuNs();
-                _start = std::chrono::steady_clock::now();
+                _start = ScopeClock();
             }
         }
 
@@ -435,7 +456,7 @@ namespace BotPerf
                 _timer = &MapTimer(mapId, kind);
                 if (kind == 1)
                     _cpuStart = ThreadCpuNs();
-                _start = std::chrono::steady_clock::now();
+                _start = ScopeClock();
             }
         }
 
@@ -449,13 +470,13 @@ namespace BotPerf
         {
             if (_timer)
             {
-                std::chrono::steady_clock::time_point const now = std::chrono::steady_clock::now();
-                uint64_t const ns = static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(now - _start).count());
+                uint64_t const now = ScopeClock();
+                uint64_t const ns = now > _start ? static_cast<uint64_t>(static_cast<double>(now - _start) * g_nsPerTick.load(std::memory_order_relaxed)) : 0;
                 _timer->Record(ns);
                 if (_cpuStart)
                     _timer->CpuNs.fetch_add(ThreadCpuNs() - _cpuStart, std::memory_order_relaxed);
                 if (ns >= STALL_PART_NS)
-                    NoteLongScope(_timer, _start, ns);
+                    NoteLongScope(_timer, std::chrono::steady_clock::now() - std::chrono::nanoseconds(ns), ns);
                 _timer = nullptr;
             }
         }
@@ -466,7 +487,7 @@ namespace BotPerf
     private:
         Timer* _timer = nullptr;
         uint64_t _cpuStart = 0;         // 0 = this timer does not read the processor time
-        std::chrono::steady_clock::time_point _start;
+        uint64_t _start = 0;
     };
 
     /// CPU use of the calling thread since it started: its processor time and its context switches.
