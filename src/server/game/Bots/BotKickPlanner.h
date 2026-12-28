@@ -305,11 +305,14 @@ namespace BotKickPlan
     {
         float NearestYd = -1.0f;
         uint32 NearerMs = 0;
+        uint32 AskedMs = 0;
 
         /// Whether the walk leads no nearer (a shut door, a ledge between them): the member stands, \a yd from the caster and out of its reach,
-        /// and has come no nearer for STUCK_MS.
+        /// and has come no nearer for STUCK_MS. It is asked only while the member is out of reach: after a pause of AWAY_MS the walk begins anew, since the
+        /// member stood in reach until the caster walked on.
         bool Stuck(float yd, bool moving, uint32 nowMs);
         static constexpr uint32 STUCK_MS = 700;
+        static constexpr uint32 AWAY_MS = 300;
     };
 
     /// Whether a cast that ends at \a endMs is left to a stop that is seen to have failed at \a failedMs: an interrupt ordered then still comes

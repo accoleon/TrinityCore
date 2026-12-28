@@ -585,6 +585,9 @@ namespace BotKickPlan
     bool Approach::Stuck(float yd, bool moving, uint32 nowMs)
     {
         constexpr float NEARER_YD = 0.5f;
+        if (Diff(nowMs, AskedMs) >= int64(AWAY_MS))
+            NearestYd = -1.0f;
+        AskedMs = nowMs;
         if (NearestYd < 0.0f || yd <= NearestYd - NEARER_YD || moving)
         {
             NearestYd = NearestYd < 0.0f ? yd : std::min(NearestYd, yd);
