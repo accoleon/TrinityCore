@@ -11449,3 +11449,9 @@ UPDATE `creature_template_difficulty` SET `SkinLootID` = `Entry` WHERE `Difficul
 UPDATE `creature_template_difficulty` SET `GoldMin` = 16773, `GoldMax` = 25160 WHERE `DifficultyID` = 0 AND `Entry` = 244608;
 UPDATE `creature_template_difficulty` SET `GoldMin` = 18316, `GoldMax` = 27474 WHERE `DifficultyID` = 0 AND `Entry` = 244936;
 UPDATE `creature_template_difficulty` SET `GoldMin` = 18478, `GoldMax` = 27717 WHERE `DifficultyID` = 0 AND `Entry` = 247625;
+
+-- Gomphusta drops the Carved Key of quest 90602 (the quest's ItemDrop1; Wowhead's drop list of 242765).
+DELETE FROM `creature_loot_template` WHERE `Entry` = 242765;
+INSERT INTO `creature_loot_template` (`Entry`, `ItemType`, `Item`, `Chance`, `QuestRequired`, `GroupId`, `MinCount`, `MaxCount`, `Comment`) VALUES
+(242765, 0, 246117, 100, 1, 0, 1, 1, 'Gomphusta - Carved Key');
+UPDATE `creature_template_difficulty` SET `LootID` = 242765 WHERE `Entry` = 242765;
