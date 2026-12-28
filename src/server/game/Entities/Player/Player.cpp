@@ -18,6 +18,7 @@
 #include "BotEventLog.h"
 #include "Player.h"
 #include "BotAI.h"
+#include "BotMapTick.h"
 #include "BotMgr.h"
 #include "AreaTrigger.h"
 #include "Account.h"
@@ -1362,6 +1363,8 @@ bool Player::TeleportTo(TeleportLocation const& teleportLocation, TeleportToOpti
         // code for finish transfer called in WorldSession::HandleMovementOpcodes()
         // at client packet CMSG_MOVE_TELEPORT_ACK
         SetTeleportState(GetPlayerMovingMe() ? TeleportState::WaitingForTeleportAck : TeleportState::NotTeleporting);
+        if (GetSession()->IsBotSession())
+            BotMapTick::AskSettle();
         // near teleport, triggering send CMSG_MOVE_TELEPORT_ACK from client at landing
         if (!GetSession()->PlayerLogout())
             SendTeleportPacket(m_teleport_dest);
@@ -1488,6 +1491,8 @@ bool Player::TeleportTo(TeleportLocation const& teleportLocation, TeleportToOpti
         // this will be used instead of the current location in SaveToDB
 
         SetTeleportState(TeleportState::WaitingForSuspendTokenResponse);
+        if (GetSession()->IsBotSession())
+            BotMapTick::AskSettle();
 
         if (!GetSession()->PlayerLogout())
         {

@@ -620,10 +620,35 @@ Policy const* ActivePolicy(Player const* bot, Creature** bossOut)
 
     MapBosses const& map = BossesOf(bot->GetMap());
     // Only a boss in combat makes a policy active, so distances are measured only for the entries that have one.
-    if (std::ranges::none_of(map.Creatures, [](std::pair<uint32, Creature*> const& boss) { return boss.second->IsInCombat(); }))
+    Creature* fought = nullptr;
+    uint32 fighting = 0;
+    for (auto const& [entry, boss] : map.Creatures)
+        if (boss->IsInCombat())
+        {
+            fought = boss;
+            ++fighting;
+        }
+    if (!fighting)
     {
         BotPerf::CountShort<BotPerf::Id::EncounterActivePolicy>();
         return nullptr;
+    }
+    // A boss that fights alone and is the only one of its entry decides by itself: the first policy with its entry, if the bot is in its reach.
+    if (fighting == 1 && std::ranges::count(map.Creatures, fought->GetEntry(), &std::pair<uint32, Creature*>::first) == 1)
+    {
+        Creature* const boss = NearestBoss(bot, map, fought->GetEntry());
+        BotPerf::CountCall(BotPerf::Id::EncounterBossFind, boss != nullptr);
+        auto const policy = boss ? std::ranges::find_if(map.Policies, [fought](Policy const* one)
+            { return std::ranges::find(one->BossEntries, fought->GetEntry()) != one->BossEntries.end(); }) : map.Policies.end();
+        if (policy == map.Policies.end())
+        {
+            BotPerf::CountShort<BotPerf::Id::EncounterActivePolicy>();
+            return nullptr;
+        }
+        BotPerf::CountShort<BotPerf::Id::EncounterActivePolicy>(true);
+        if (bossOut)
+            *bossOut = boss;
+        return *policy;
     }
     for (Policy const* const policy : map.Policies)
     {

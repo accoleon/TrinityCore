@@ -54,6 +54,7 @@
 #include "BotTankTools.h"
 #include "BotThreatPictures.h"
 #include "BotTrailWait.h"
+#include "BotTurnMemo.h"
 #include "BotAI.h"
 #include "BotHazardMgr.h"
 #include "BotInstanceController.h"
@@ -567,18 +568,42 @@ namespace
         constexpr float APART_YD = 5.0f;
         /// Past the margin the draw waits for a patrol at (`BotPatrolOrders`), and no wider: a corridor beside a patrol's round is narrow.
         constexpr float MARGIN_YD = 2.0f;
+        /// The answer for the open turn: a controller plans many ways in one, and no creature moves within it.
+        struct Kept
+        {
+            uint64 Turn = 0;
+            ObjectGuid Tank;
+            BotDungeonRoute::Route const* Route = nullptr;
+            bool TankFights = false;
+            float X = 0.0f, Y = 0.0f;
+            std::vector<Creature const*> Patrols;
+            std::vector<BotPullApproach::Threat> Walks;
+            std::vector<float> Aggro;
+        };
+        thread_local Kept kept;
         std::vector<BotPullApproach::Threat> walks;
         BotDungeonRoute::Route const* const route = run.PullRoute.Route.get();
         if (!route || !run.PullRoute.KeyLevel)
             return walks;
+        if (BotTurnMemo::t_turn && kept.Turn == BotTurnMemo::t_turn && kept.Tank == tank->GetGUID() && kept.Route == route
+            && kept.TankFights == tank->IsInCombat() && kept.X == tank->GetPositionX() && kept.Y == tank->GetPositionY()
+            && std::all_of(kept.Patrols.begin(), kept.Patrols.end(), [](Creature const* patrol)
+                { return patrol->IsInWorld() && patrol->IsAlive() && !patrol->IsInCombat() && patrol->HasReactState(REACT_AGGRESSIVE); }))
+        {
+            aggro.insert(aggro.end(), kept.Aggro.begin(), kept.Aggro.end());
+            return kept.Walks;
+        }
+        std::vector<Creature const*> patrols;
         for (auto const& [spawnId, creature] : tank->GetMap()->GetCreatureBySpawnIdStore())
         {
             if (!creature || !creature->IsInWorld() || !creature->IsAlive() || creature->IsInCombat() || route->Holds(spawnId)
-                || !creature->HasReactState(REACT_AGGRESSIVE) || tank->GetExactDist2d(creature) > BOT_DUNGEON_ROAM_SEARCH_YARDS || !IsFightableHostile(tank, creature))
+                || !creature->HasReactState(REACT_AGGRESSIVE) || tank->GetExactDist2d(creature) > BOT_DUNGEON_ROAM_SEARCH_YARDS)
                 continue;
+            // Most creatures walk nowhere: that is asked before whether it is an enemy.
             uint32 const path = PatrolPathOf(creature);
-            if (!path)
+            if (!path || !IsFightableHostile(tank, creature))
                 continue;
+            patrols.push_back(creature);
             float const reach = AggroRadius(creature, tank);
             for (BotPatrolRules::TrackPoint const& at : BotPatrolRules::Spread(PatrolTrackOf(creature, path, ROUND_SEC), APART_YD))
             {
@@ -586,6 +611,7 @@ namespace
                 aggro.push_back(reach);
             }
         }
+        kept = { BotTurnMemo::t_turn, tank->GetGUID(), route, tank->IsInCombat(), tank->GetPositionX(), tank->GetPositionY(), std::move(patrols), walks, aggro };
         return walks;
     }
 

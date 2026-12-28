@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "BotMapTick.h"
 #include "BotMgrInternal.h"
 #include "TerrainMgr.h"
 
@@ -313,6 +314,7 @@ void BotMgr::AcknowledgeTeleport(Player* bot, WorldSession* session, bool waitFo
             if (!sTerrainMgr.ReadAhead(to.GetMapId(), to.GetPositionX(), to.GetPositionY(), ARRIVAL_GROUND_YD))
             {
                 left->PutOffUnload(LEFT_MAP_STAYS_MS);
+                BotMapTick::AskSettle();
                 return;
             }
         session->HandleMoveWorldportAck();
@@ -569,7 +571,10 @@ void BotMgr::ReportAreaTriggers(Player* bot, WorldSession* session)
     }
     if (int32(now - presence.NextScanMs) < 0)
         return;
-    presence.NextScanMs = now + AREA_TRIGGER_SCAN_MS;
+    // Counted from when this scan was due, so that the wait for the maps' next update does not add up.
+    presence.NextScanMs += AREA_TRIGGER_SCAN_MS;
+    if (int32(now - presence.NextScanMs) >= 0)
+        presence.NextScanMs = now + AREA_TRIGGER_SCAN_MS;
 
     BotPerf::Scope const perfScope(BotPerf::Id::AreaTriggerScan);
 

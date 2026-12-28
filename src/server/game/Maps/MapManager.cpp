@@ -18,6 +18,7 @@
 #include "MapManager.h"
 #include "BattlefieldMgr.h"
 #include "Battleground.h"
+#include "BotMapTick.h"
 #include "BotPerf.h"
 #include "BattlegroundScript.h"
 #include "CharacterCache.h"
@@ -387,6 +388,7 @@ void MapManager::Update(uint32 diff)
     if (!i_timer.Passed())
         return;
 
+    BotMapTick::Ran();
     BotPerf::MapRuns const mapRuns;
     BotPerf::StallTrace stall("world_maps");
     MapMapType::iterator iter = i_maps.begin();

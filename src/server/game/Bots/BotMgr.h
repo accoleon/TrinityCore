@@ -840,6 +840,8 @@ private:
     static std::string MakeProblemKey(uint32 questId, std::string const& reason, uint8 race, uint8 botClass);
 
     std::map<ObjectGuid, WorldSession*> _botSessions;   // bot-state: teardown BotMgr::RunTeardown
+    /// The answers a client would have given since the last map update, for every bot session; a bot new in the world gets its AI.
+    void SettleBotSessions();
     /// Enter the queued bot characters into the world until the tick's login budget is spent.
     void DrainBotLogins();
     struct QueuedBotLogin

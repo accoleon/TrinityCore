@@ -17,6 +17,7 @@
 
 #include "BotDb.h"
 #include "BotBurstOrders.h"
+#include "BotMapTick.h"
 #include "BotMgrInternal.h"
 #include "BotInstanceLog.h"
 #include "BotAfterTankOrders.h"
@@ -31,6 +32,35 @@
 #include "BotThreatPictures.h"
 #include "BotNavLinks.h"
 #include "BotInstanceController.h"
+#include "LFGMgr.h"
+
+namespace
+{
+    /// The diffs of the world updates since the maps last ran, as `MapManager`'s own timer sums them.
+    uint32 g_sinceMapsMs = 0;
+    std::atomic<bool> g_settleAsked{ false };
+}
+
+bool BotMapTick::Begin(uint32 diff)
+{
+    g_sinceMapsMs += diff;
+    return g_sinceMapsMs >= sWorld->getIntConfig(CONFIG_INTERVAL_MAPUPDATE);
+}
+
+void BotMapTick::Ran()
+{
+    g_sinceMapsMs = 0;
+}
+
+void BotMapTick::AskSettle()
+{
+    g_settleAsked.store(true, std::memory_order_release);
+}
+
+bool BotMapTick::TakeSettle()
+{
+    return g_settleAsked.exchange(false, std::memory_order_acq_rel);
+}
 
 namespace
 {
@@ -496,6 +526,11 @@ void BotMgr::Update(uint32 diff)
 {
     BotPerf::Scope const perfScope(BotPerf::Id::BotMgrUpdate);
 
+    // The walks over all bots settle what a map update left (a landing, a request to answer) before the next one: they run in
+    // the world updates whose maps run. A teleport is acknowledged in the update after it began, and a stage run's lines read
+    // their bots in every update.
+    bool const mapsRun = BotMapTick::Begin(diff);
+
     // The loaded logins enter first; the pool's reconcile gets what is left of the tick's login budget.
     _loginTickSpentUs = 0;
     _loginTickBudgetUs = std::max(LOGIN_TICK_BUDGET_MIN_US, uint32(std::min<uint64>(uint64(diff) * 1000 / LOGIN_TICK_BUDGET_DIFF_DIVISOR, 1000000)));
@@ -507,7 +542,7 @@ void BotMgr::Update(uint32 diff)
     // The learned enemy spell damage's periodic write-back.
     sBotHealPredict->Update(diff);
     // The timeline fights that went quiet get their summary.
-    if (sBotTimeline->IsEnabled())
+    if (mapsRun && sBotTimeline->IsEnabled())
         sBotTimeline->Sweep(GameTime::GetGameTimeMS());
 
     // The logouts the quest controller queued from a map thread (a failed step's
@@ -582,7 +617,49 @@ void BotMgr::Update(uint32 diff)
     //
     // SetAI() asserts that no AI update is in progress, which cannot happen
     // here: World::Update() calls this before sMapMgr->Update().
-    BotPerf::Scope perfSessions(BotPerf::Id::BotSessionsLoop);
+    bool const settle = BotMapTick::TakeSettle() || mapsRun || sBotStageMgr->IsRunning();
+    if (settle)
+        SettleBotSessions();
+
+    // The Dungeon Finder layer, on the world thread. It writes the core finder's state
+    // and the bot managers' tables (login, pool holds, stuck records), none of which are safe
+    // from a map worker, so it is driven from here and not from BotAI::UpdateAI. Collected
+    // first: a sweep may log a bot in and so write _botSessions.
+    // The passes over the bots watch their maps, groups and specializations; an open role check or proposal is answered in every update.
+    {
+        std::vector<Player*> lfgBots;
+        if (settle || sLFGMgr->HasHandshakes())
+        {
+            lfgBots.reserve(_botSessions.size());
+            for (auto const& entry : _botSessions)
+                if (Player* player = entry.second->GetPlayer())
+                    if (player->IsInWorld())
+                        lfgBots.push_back(player);
+        }
+        sBotLfgMgr->WorldTick(lfgBots);
+    }
+
+    // the read-only group stuck watchdog's scan, throttled
+    // internally and a no-op while Bot.Dungeon.GroupStuck.Enabled = 0. It observes
+    // every grouped bot on a dungeon map and never changes one.
+    sBotGroupStuckMgr->Update(getMSTime());
+
+    // Window rollover / config refresh of the metrics facility (no-op while off).
+    BotPerf::Update(GetBotCount());
+    sBotFightMgr->MaybeReloadConfig();
+
+    // `.bots view` observers follow their bot; after the teleport acknowledgements above, so a bot's
+    // far teleport of this tick has put it on its new map already.
+    if (!_views.empty() && now >= _nextViewUpdateMs)
+    {
+        _nextViewUpdateMs = now + 250;
+        UpdateViews();
+    }
+}
+
+void BotMgr::SettleBotSessions()
+{
+    BotPerf::Scope const perfSessions(BotPerf::Id::BotSessionsLoop);
     for (auto const& entry : _botSessions)
     {
         WorldSession* session = entry.second;
@@ -657,12 +734,8 @@ void BotMgr::Update(uint32 diff)
         // bot is in a state that takes items rather than lost for the session.
         // This sits above the `GetAI()` guard below because the retry has to keep
         // running after the AI was attached.
-        bool bagsDone;
-        {
-            std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
-            bagsDone = _bagsEnsured.contains(entry.first);
-        }
-        if (player->IsInWorld() && !bagsDone)
+        // The set is written on the world thread alone (here, in `StopBot` and in `EnableSelfBot`), so it is read without the lock.
+        if (player->IsInWorld() && !_bagsEnsured.contains(entry.first))
         {
             EnsureBotBags(player);
             if (player->IsAlive() && !player->IsInCombat())
@@ -690,38 +763,6 @@ void BotMgr::Update(uint32 diff)
         perfAttach.Stop();
         BotEvent("Pool", "login", "attached").Bot(player).UInt("us", uint64(std::chrono::duration_cast<std::chrono::microseconds>(
             std::chrono::steady_clock::now() - attachStart).count())).Emit();
-    }
-    perfSessions.Stop();
-
-    // The Dungeon Finder layer, on the world thread. It writes the core finder's state
-    // and the bot managers' tables (login, pool holds, stuck records), none of which are safe
-    // from a map worker, so it is driven from here and not from BotAI::UpdateAI. Collected
-    // first: a sweep may log a bot in and so write _botSessions.
-    {
-        std::vector<Player*> lfgBots;
-        lfgBots.reserve(_botSessions.size());
-        for (auto const& entry : _botSessions)
-            if (Player* player = entry.second->GetPlayer())
-                if (player->IsInWorld())
-                    lfgBots.push_back(player);
-        sBotLfgMgr->WorldTick(lfgBots);
-    }
-
-    // the read-only group stuck watchdog's scan, throttled
-    // internally and a no-op while Bot.Dungeon.GroupStuck.Enabled = 0. It observes
-    // every grouped bot on a dungeon map and never changes one.
-    sBotGroupStuckMgr->Update(getMSTime());
-
-    // Window rollover / config refresh of the metrics facility (no-op while off).
-    BotPerf::Update(GetBotCount());
-    sBotFightMgr->MaybeReloadConfig();
-
-    // `.bots view` observers follow their bot; after the teleport acknowledgements above, so a bot's
-    // far teleport of this tick has put it on its new map already.
-    if (!_views.empty() && now >= _nextViewUpdateMs)
-    {
-        _nextViewUpdateMs = now + 250;
-        UpdateViews();
     }
 }
 

@@ -485,6 +485,8 @@ class TC_GAME_API LFGMgr
         /// A caller with no socket (a server-side bot) has no popup to react to,
         /// so this is how it finds the proposal it must answer.
         uint32 GetActiveProposalIdForPlayer(ObjectGuid guid) const;
+        /// Whether any role check or proposal is open: with none, no player has one to answer.
+        bool HasHandshakes() const { return !RoleChecksStore.empty() || !ProposalsStore.empty(); }
         /// True while `gguid` has a role check waiting on `player_guid`'s answer.
         /// Read-only; the same clientless caller uses it to answer the role check
         /// (`UpdateRoleCheck`) instead of receiving `SMSG_LFG_ROLE_CHECK_UPDATE`.

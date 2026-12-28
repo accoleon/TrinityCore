@@ -909,10 +909,14 @@ namespace
     }
 }
 
-bool BotHazard::GetCarriedArea(Player* bot, CarriedArea& carried)
+namespace
 {
-    Unit::AuraApplicationMap const& applied = bot->GetAppliedAuras();
-    if (CarriesAreaAura(applied))
+    /// The part of `GetCarriedArea` an aura on \a bot answers: the only one whose row has its centre at the bearer.
+    bool CarriedByAura(Player* bot, BotHazard::CarriedArea& carried)
+    {
+        Unit::AuraApplicationMap const& applied = bot->GetAppliedAuras();
+        if (!CarriesAreaAura(applied))
+            return false;
         for (auto const& [spellId, row] : g_auraAreas)
         {
             Aura const* const aura = applied.contains(spellId) ? bot->GetAura(spellId) : nullptr;
@@ -921,10 +925,18 @@ bool BotHazard::GetCarriedArea(Player* bot, CarriedArea& carried)
             Unit const* const caster = aura->GetCaster();
             carried.Row = &row;
             carried.AuraCastId = aura->GetCastId();
-            carried.Radius = row.CountedRadius(std::max(row.AreaYd, GetAreaSpellRadius(row.AreaSpellId, caster ? static_cast<WorldObject const*>(caster) : bot)));
+            carried.Radius = row.CountedRadius(std::max(row.AreaYd, BotHazard::GetAreaSpellRadius(row.AreaSpellId, caster ? static_cast<WorldObject const*>(caster) : bot)));
             carried.RemainingMs = aura->GetDuration();
             return true;
         }
+        return false;
+    }
+}
+
+bool BotHazard::GetCarriedArea(Player* bot, CarriedArea& carried)
+{
+    if (CarriedByAura(bot, carried))
+        return true;
     if (g_memberAreas.empty() || !bot->IsInCombat() || !bot->GetMap()->IsDungeon())
         return false;
     for (auto const& [guid, reference] : bot->GetThreatManager().GetThreatenedByMeList())
@@ -1293,9 +1305,13 @@ namespace
         // 1) Persistent area auras (dynamic objects): burning ground, Flamestrike, Blizzard, ... (only those whose caster can
         //    attack `reference`; a friendly caster's Rain of Fire is not a hazard)
         std::vector<WorldObject*> objects;
-        DynamicObjectCheck check;
-        Trinity::WorldObjectListSearcher searcher(centre, objects, check);
-        Cell::VisitGridObjects(centre, searcher, range);
+        MapStoredObjectTypesContainer& onMap = centre->GetMap()->GetObjectsStore();
+        if (!onMap.Data.FindContainer<DynamicObject>().empty())
+        {
+            DynamicObjectCheck check;
+            Trinity::WorldObjectListSearcher searcher(centre, objects, check);
+            Cell::VisitGridObjects(centre, searcher, range);
+        }
 
         for (WorldObject* object : objects)
         {
@@ -1314,9 +1330,12 @@ namespace
         // 2) Area triggers: the modern ground effect (Consecration, Leymor's Ley-Line Sprouts, ...), created
         //    by SPELL_EFFECT_CREATE_AREATRIGGER / SPELL_AURA_AREA_TRIGGER, which neither scan can see.
         std::vector<WorldObject*> triggers;
-        AreaTriggerCheck triggerCheck;
-        Trinity::WorldObjectListSearcher triggerSearcher(centre, triggers, triggerCheck);
-        Cell::VisitGridObjects(centre, triggerSearcher, range);
+        if (!onMap.Data.FindContainer<AreaTrigger>().empty())
+        {
+            AreaTriggerCheck triggerCheck;
+            Trinity::WorldObjectListSearcher triggerSearcher(centre, triggers, triggerCheck);
+            Cell::VisitGridObjects(centre, triggerSearcher, range);
+        }
 
         for (WorldObject* object : triggers)
         {
@@ -1720,7 +1739,7 @@ namespace
             {
                 Player* const member = reference.GetSource();
                 BotHazard::CarriedArea carried;
-                if (!member || member == bot || !member->IsAlive() || !member->IsInMap(bot) || !near(member) || !BotHazard::GetCarriedArea(member, carried)
+                if (!member || member == bot || !member->IsAlive() || !member->IsInMap(bot) || !near(member) || !CarriedByAura(member, carried)
                     || carried.Row->Centre != BotHazard::SpellAreaCentre::Bearer || carried.Row->GatherEntry || carried.Row->DropEdge
                     || !BotHazard::LeavesCircle(BotShelterOrders::Seeking(member), carried.RemainingMs, sBotRotationMgr->DispelDueMs(member, carried.Row->TriggerSpellId)))
                     continue;

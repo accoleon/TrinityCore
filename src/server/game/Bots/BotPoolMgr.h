@@ -315,6 +315,8 @@ private:
     std::map<ObjectGuid, BotRosterEntry> _roster;   // bot-state: kept world-thread the persisted roster (character_bot_roster) the pool logs bots in from
     /// Retry bookkeeping per bot the pool tried to log in.
     std::map<ObjectGuid, LoginState> _logins;   // bot-state: kept world-thread the pool's login retry bookkeeping, which brings an enabled bot back after a logout
+    /// Whether an entry of `_logins` may be waiting (`Pending`, `RetryIn`): with none, `Update` has nothing to count down.
+    bool _loginsPaced = false;
     /// Name, and id and email of the Battle.net account, per game account: a login does not make the world thread wait for the login database.
     struct GameAccount
     {

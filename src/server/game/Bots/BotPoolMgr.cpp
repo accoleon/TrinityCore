@@ -159,11 +159,17 @@ void BotPoolMgr::Update(uint32 diff)
 
     // Pace the retries and collect the logins whose grace expired. The GUIDs are
     // collected first because judging one may insert into _logins.
+    if (!_loginsPaced)
+        return;
+    _loginsPaced = false;
     std::vector<ObjectGuid> expired;
     for (auto& [guid, state] : _logins)
     {
         if (state.RetryIn)
+        {
             state.RetryIn = state.RetryIn > diff ? state.RetryIn - diff : 0;
+            _loginsPaced = true;
+        }
 
         if (!state.Pending)
             continue;
@@ -178,6 +184,7 @@ void BotPoolMgr::Update(uint32 diff)
             continue;
         }
 
+        _loginsPaced = true;
         state.PendingIn = state.PendingIn > diff ? state.PendingIn - diff : 0;
         if (!state.PendingIn)
         {
@@ -901,6 +908,7 @@ bool BotPoolMgr::AttemptLogin(BotRosterEntry const& entry)
     }
 
     LoginState& state = _logins[entry.Guid];
+    _loginsPaced = true;
 
     // A game account holds one session in World: a character whose account-mate is online waits, it
     // has not failed.
@@ -936,6 +944,7 @@ void BotPoolMgr::RecordLoginFailure(ObjectGuid guid, LoginState& state, std::str
 {
     ++state.Failures;
     state.RetryIn = LOGIN_RETRY_MS * std::min(state.Failures, MAX_LOGIN_BACKOFF);
+    _loginsPaced = true;
 
     // A login that never produced a player still has a session in the world
     // session map: tear it down so the next attempt starts clean.
@@ -1091,6 +1100,7 @@ void BotPoolMgr::MarkBotLoginIssued(ObjectGuid guid)
     // The same grace a login the pool issued gets: the login holder resolves on a
     // following world tick, and this is the window the reconcile must not touch.
     LoginState& state = _logins[guid];
+    _loginsPaced = true;
     state.Pending = true;
     state.PendingIn = LOGIN_GRACE_MS;
 }
