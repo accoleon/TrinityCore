@@ -378,6 +378,8 @@ namespace BotBurstPlan
                 return what == Action::DamagePotion || (what == Action::Spell && (spell == 13750 || spell == 315341));
             case 250:   // Blood: Dancing Rune Weapon, Raise Dead, the trinket that goes with Dancing Rune Weapon, and Vampiric Blood, which Red Thirst returns
                 return what == Action::Trinket || (what == Action::Spell && (spell == 49028 || spell == 46585 || spell == 55233));
+            case 104:   // Guardian: Berserk, Incarnation, which Ursoc's Guidance returns for the Rage spent sooner than a plan can tell, and the trinket that goes with it
+                return what == Action::Trinket || (what == Action::Spell && (spell == 50334 || spell == 102558));
             default:
                 return false;
         }

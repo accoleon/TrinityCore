@@ -12,6 +12,12 @@ INSERT INTO `spell_proc` (`SpellId`, `SpellFamilyName`, `SpellFamilyMask0`, `Spe
 (1269617, 7, 2048, 64, 16, 1, 2, 0, 100, 0),
 (1278886, 0, 0, 0, 0, 1, 2, 9283, 0, 0);
 UPDATE `spell_proc` SET `SpellFamilyMask1`=256 WHERE `SpellId`=377210;
+-- 210706 Gore: "Thrash, Swipe, Moonfire, and Maul have a chance to reset the cooldown on Mangle": each creature a strike hits rolls the DB2
+-- chance (SpellPhaseMask 2; SimulationCraft's trigger_gore_t::impact), once per 200 ms at most (DB2 ProcCategoryRecovery). Moonfire's damage is 164812
+-- (family mask 0x40000), which 8921 triggers, and Flashing Claws' Thrash is triggered as well (AttributesMask 2). A tick is no strike (DB2 ProcFlags).
+DELETE FROM `spell_proc` WHERE `SpellId`=210706;
+INSERT INTO `spell_proc` (`SpellId`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`, `SpellFamilyMask2`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`) VALUES
+(210706, 7, 264192, 1048576, 134217728, 1, 2, 1027, 2);
 -- 1301286 Gorestained Claws: the Mangle it raised spends it, as Gore 93622.
 DELETE FROM `spell_proc` WHERE `SpellId`=1301286;
 INSERT INTO `spell_proc` (`SpellId`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `Charges`) VALUES

@@ -2589,8 +2589,9 @@ class spell_monk_spinning_crane_kick_shuffle : public SpellScript
 
 // 205523 - Blackout Kick (Brewmaster)
 // Invoke Niuzao, the Black Ox 132578: "Niuzao ... Stomps when you cast Blackout Kick, damaging all nearby enemies": while the
-// monk's Niuzao 73967 stands, each Blackout Kick makes it cast Stomp 227291 (8 yd around Niuzao), behind Stomp's own 5 s
-// cooldown (SimulationCraft blackout_kick_t::execute). The guardian is the test, not the 132578 aura on the monk.
+// monk's Niuzao 73967 stands, each Blackout Kick makes it cast Stomp 227291 (8 yd around Niuzao). A Blackout Kick inside
+// Stomp's own 5 s cooldown is answered as that ends: Blackout Kick is back after 4 s, and the logged Niuzao stomps once for each
+// one, up to five times in its 25 s. The guardian is the test, not the 132578 aura on the monk.
 class spell_monk_blackout_kick_niuzao_stomp : public SpellScript
 {
     static constexpr uint32 InvokeNiuzao = 132578;
@@ -2600,6 +2601,19 @@ class spell_monk_blackout_kick_niuzao_stomp : public SpellScript
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
         return ValidateSpellInfo({ InvokeNiuzao, Stomp });
+    }
+
+    static void DoStomp(Unit* niuzao)
+    {
+        SpellInfo const* stomp = sSpellMgr->AssertSpellInfo(Stomp, niuzao->GetMap()->GetDifficultyID());
+        if (!niuzao->IsAlive() || niuzao->GetSpellHistory()->HasCooldown(stomp))
+            return;
+        SpellCastResult const result = niuzao->CastSpell(niuzao, Stomp, CastSpellExtraArgsInit{
+            .TriggerFlags = TriggerCastFlags(TRIGGERED_FULL_MASK & ~TRIGGERED_IGNORE_SPELL_AND_CATEGORY_CD)
+        });
+        if (result == SPELL_CAST_OK && !niuzao->GetSpellHistory()->HasCooldown(stomp))
+            niuzao->GetSpellHistory()->StartCooldown(stomp, 0, nullptr);
+        TC_LOG_DEBUG("spells.monk", "Niuzao Stomp 227291: {} stomps (result {})", niuzao->GetName(), uint32(result));
     }
 
     void HandleAfterCast() const
@@ -2613,17 +2627,10 @@ class spell_monk_blackout_kick_niuzao_stomp : public SpellScript
             if (!niuzao->IsAlive())
                 continue;
             if (niuzao->GetSpellHistory()->HasCooldown(stomp))
-            {
-                TC_LOG_DEBUG("spells.monk", "Niuzao Stomp 227291: {} Blackout Kick, Stomp on cooldown", monk->GetName());
-                continue;
-            }
-            SpellCastResult const result = niuzao->CastSpell(niuzao, Stomp, CastSpellExtraArgsInit{
-                .TriggerFlags = TriggerCastFlags(TRIGGERED_FULL_MASK & ~TRIGGERED_IGNORE_SPELL_AND_CATEGORY_CD),
-                .TriggeringSpell = GetSpell()
-            });
-            if (result == SPELL_CAST_OK && !niuzao->GetSpellHistory()->HasCooldown(stomp))
-                niuzao->GetSpellHistory()->StartCooldown(stomp, 0, nullptr);
-            TC_LOG_DEBUG("spells.monk", "Niuzao Stomp 227291: {} Blackout Kick, Niuzao stomps (result {})", monk->GetName(), uint32(result));
+                niuzao->m_Events.AddEventAtOffset([niuzao] { DoStomp(niuzao); },
+                    duration_cast<Milliseconds>(niuzao->GetSpellHistory()->GetRemainingCooldown(stomp)) + 1ms);
+            else
+                DoStomp(niuzao);
         }
     }
 
