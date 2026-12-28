@@ -413,6 +413,9 @@ public:
     /// target, or the open-sky point a covered target is walked from) and the bot stands there: flown again it lands at
     /// the same place, so the walk goes on from here.
     bool LandedAtFlightEnd(Player const* bot, float x, float y);
+    /// The bot's last leg to (x, y) came down at its planned end, wherever the bot has walked since: the rest of the way is
+    /// walked, and a flight from another launch place lands there again.
+    bool FlewToFlightEnd(Player const* bot, float x, float y);
     /// The bot is in the air on a flight leg TryFlyTo launched (mounted, flying, its spline running): a fight or a cast
     /// waits for the landing rather than dismounting it out of the sky.
     static bool OnFlightLeg(Player const* bot);

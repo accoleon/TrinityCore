@@ -2717,9 +2717,14 @@ bool BotTravelMgr::LaunchedFlightTarget(Player const* bot, float& x, float& y)
 bool BotTravelMgr::LandedAtFlightEnd(Player const* bot, float x, float y)
 {
     Optional<BotTravelState::FlightLeg> const& flight = StateFor(bot).Flight;
-    return flight && flight->Done && flight->LandedAtEnd && !flight->Refused
-        && std::fabs(flight->X - x) < 1.0f && std::fabs(flight->Y - y) < 1.0f && !InAir(bot)
+    return FlewToFlightEnd(bot, x, y) && !InAir(bot)
         && Distance3D(bot, flight->EndX, flight->EndY, flight->EndZ) <= FLIGHT_CUT_SHORT_YD;
+}
+
+bool BotTravelMgr::FlewToFlightEnd(Player const* bot, float x, float y)
+{
+    Optional<BotTravelState::FlightLeg> const& flight = StateFor(bot).Flight;
+    return flight && flight->Done && flight->LandedAtEnd && !flight->Refused && LegIsTo(*flight, x, y);
 }
 
 bool BotTravelMgr::CancelFlightLeg(Player* bot, char const* why)
@@ -4813,12 +4818,14 @@ struct BotTravelMgr::RoutedTripRun
 
     // A bot under a roof whose hop is long enough to fly, and whose point no plain navmesh path reaches from here, walks out to
     // the nearest open launch place at once: the walk toward the point ends at a wall or a drop inside. A launch place farther
-    // than the point is not taken. The hop has no blocked walk (that one asks walksToLaunch).
+    // than the point is not taken, nor any once a flight to the point has landed: the bot is walking in from there. The hop has
+    // no blocked walk (that one asks walksToLaunch).
     void walksOutToFly()
     {
         BotRouterHop const& h = *hp;
         if ((h.Kind != "walk" && h.Kind != "fly") || trip.FlyBlocked > 1 || trip.NoTravel || host.WalksOnly() || !CanFlyByTravel(bot)
-            || d2 < sBotConfig->Travel.Flight.MinDistance || mgr.GetLaunchState(bot, x, y) != BotTravelMgr::LaunchState::None)
+            || d2 < sBotConfig->Travel.Flight.MinDistance || mgr.GetLaunchState(bot, x, y) != BotTravelMgr::LaunchState::None
+            || mgr.FlewToFlightEnd(bot, x, y))
             return;
         PathGenerator path(bot);
         path.CalculatePath(x, y, z, false);
