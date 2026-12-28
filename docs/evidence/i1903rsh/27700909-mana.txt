@@ -1,0 +1,214 @@
+log 27700909: second 0 is the start of the key's timer, fight second 8.1 (the fight's 1565.0 s less the clear time's 1586.8 s without 30 s for deaths)
+== Healer's mana: the reading every 10 s, the casts it went to and the gains
+source: each side of a key ends with the last gather or boss fight the key killed before its window's end, the log's at its phases of the names the key killed: ac ours 1881 s, log 0-1557 s (Nalorakk); ag ours 1797 s, log 0-1557 s (Nalorakk); ak ours 1805 s, log 0-1557 s (Nalorakk)
+source: reference KdxzMVGT7PgJZ4LW#4: the mana (classResources) of Casts/Friendlies, 0-1556.85 s; a cast costs what its event says
+source: ours zbe: `power_before` of the healer's verified casts, its Combat.heal.done; 3 parties
+source: ours spends the reference's median paid cost a cast, less the share of casts seen to spend under half of it: the next cast's `power_before` within 4 s, the member's regeneration taken off. A cost that is lowered but not below half is priced as paid
+headline: mana spent % a minute ref 47.4; mana spent % a minute ours 58.1
+
+-- Mana, % of the most held, at the end of each 10 s (a party's column ends with its healer's death)
+s      reference  ac   ag   ak
++0           100  100  100  100
++10          100   99  100  100
++20           98  100  100  100
++30           94   98   93   94
++40           85   90   91   88
++50           83   86   94   89
++60           84   81   92   81
++70           80   73   87   77
++80           83   67   81   77
++90           76   73   74   81
++100          76   70   74   82
++110          88   89   74   93
++120          89   90  100   91
++130          91   95   94   90
++140          88   94   97   93
++150          87   95  100   89
++160          93   93   94   85
++170         100   90   91   84
++180         100   90   90   89
++190         100   83   92   93
++200         100   83   92   93
++210         100   99  100   93
++220         100  100   93  100
++230         100   86   99   94
++240          96   86  100   98
++250         100   86   95   99
++260         100   86   96   98
++270         100   87   95  100
++280          95   85   95   90
++290          94   85   97   88
++300         100   84   88   93
++310         100   76   79   94
++320          97   65   76   88
++330          93   64   72   82
++340          99   53   76   77
++350          92   54   70   73
++360          92   55   75   72
++370          88   43   73   70
++380          88   42   66   67
++390          92   44   62   67
++400          78   39   56   58
++410          71   40   52   56
++420          71   38   53   54
++430          66   34   48   50
++440          67   34   42   46
++450          64   28   43   38
++460          65   24   43   39
++470          65   17   42   41
++480          65   16   72   38
++490          80   15   82   38
++500          84   15   76   38
++510          88   81   76   82
++520          87   82   77   84
++530          88   83   65   80
++540          92   81   67   83
++550          84   83   69   77
++560          90   75   59   81
++570          91   79   59   84
++580          91   77   59   83
++590          91   78   59   84
++600          98   82  100   80
++610          97   80   97   83
++620          91   85   99   89
++630          85   84   96   89
++640          83   83   90  100
++650          88   95   93  100
++660          90   94   78  100
++670          88   98   71   90
++680          93   94   71   87
++690          98   99   68   92
++700          97  100   70   82
++710          98   96   71   73
++720         100   86   71   72
++730         100   83  100   66
++740          98   76   99   69
++750         100   76   94   72
++760         100   79   96   72
++770         100   72   90   71
++780         100   69   93   77
++790         100   71   94   73
++800          96   76   81   79
++810          90   79   79   77
++820          86   78   77   79
++830          93   74    -   79
++840          91   66    -   95
++850          87   66    -   92
++860          85   66    -   89
++870          91    -    -   92
++880          96    -    -   94
++890          96    -    -   94
++900          99    -    -   94
++910          97    -    -   94
++920          96    -    -  100
++930          98    -    -  100
++940          88    -    -   94
++950          93    -    -   92
++960          95    -    -   87
++970          90    -    -   73
++980          86    -    -   76
++990          81    -    -   71
++1000         80    -    -   70
++1010         88    -    -   73
++1020         88    -    -   73
++1030         92    -    -   71
++1040         84    -    -   64
++1050         80    -    -   66
++1060         84    -    -   69
++1070         92    -    -   56
++1080         97    -    -   63
++1090        100    -    -   64
++1100        100    -    -   56
++1110        100    -    -   55
++1120        100    -    -   54
++1130        100    -    -   52
++1140        100    -    -   53
++1150         98    -    -   43
++1160         97    -    -   45
++1170         90    -    -   46
++1180         97    -    -   39
++1190         88    -    -   42
++1200         98    -    -   37
++1210         96    -    -   38
++1220         85    -    -   34
++1230         90    -    -   31
++1240         93    -    -   31
++1250         96    -    -   38
++1260         95    -    -   29
++1270         95    -    -   32
++1280         85    -    -   31
++1290         82    -    -   28
++1300         87    -    -   27
++1310         87    -    -   27
++1320         79    -    -   27
++1330         82    -    -   27
++1340         84    -    -   27
++1350         84    -    -   76
++1360         98    -    -   76
++1370         99    -    -   96
++1380         96    -    -   87
++1390         98    -    -   90
++1400         93    -    -   82
++1410         92    -    -   73
++1420         92    -    -   69
++1430         94    -    -   62
++1440         97    -    -   64
++1450         97    -    -   67
++1460         96    -    -   67
++1470         94    -    -   94
++1480         97    -    -   93
++1490         92    -    -   84
++1500         92    -    -   86
++1510         93    -    -   81
++1520         96    -    -   75
++1530         93    -    -   74
++1540         94    -    -   77
++1550         98    -    -   89
+
+-- Casts and mana a minute (cost: % of the full mana; no cost: free, or no cast of it in the reference)
+spell                     id       ref casts  our casts  cost %  ref free %  our casts read  our free %  ref mana %  our mana %  ref healing /s  our healing /s
+Riptide                     61295       6.09       8.48    1.46        0.00             241        4.98        8.90        11.8           14.0k           11.3k
+Chain Heal                   1064       7.44       2.46    4.12        62.2             123        6.50        11.6        9.45           26.9k           15.0k
+Surging Totem              444995       1.66       1.84    6.25        0.00              88        0.00        10.4        11.5            0.00            0.00
+Healing Wave                77472       1.27       6.34    2.29        0.00              90        21.1        2.91        11.4          4625.1           15.8k
+Healing Stream Totem         5394       2.66       3.33    1.73        0.00             148        1.35        4.60        5.69            0.00            0.00
+Stormstream Totem         1267068       0.96       1.37    1.73        0.00              60        1.67        1.67        2.34            0.00            0.00
+Unleash Life                73685       1.81       1.39    0.77        0.00               -           -        1.39        1.07          4249.3          3156.1
+Chain Lightning            188443       6.90       4.57    0.19        0.00               -           -        1.33        0.88            0.00            0.00
+Lava Burst                  51505       2.12       1.82    0.48        0.00               -           -        1.02        0.88            0.00            0.00
+Purify Spirit               77130       0.66       0.76    1.25        0.00              20        0.00        0.82        0.94            0.00            0.00
+Spiritwalker's Grace        79206       0.27       0.27    2.71        0.00               6        0.00        0.73        0.75            0.00            0.00
+Flame Shock                470411       1.85       1.55    0.29        0.00               -           -        0.53        0.45            0.00            0.00
+Flame Shock                188389       1.85       0.00    0.29        0.00               -           -        0.53        0.00            0.00            0.00
+Spirit Link Totem           98008       0.08       0.22    2.12        0.00               8        0.00        0.16        0.47            0.00            0.00
+Healing Tide Totem         108280       0.31       0.31    1.08        0.00               8        12.5        0.33        0.29            0.00            0.00
+Lightning Bolt             188196       0.81       0.40    0.19        0.00               -           -        0.16        0.08            0.00            0.00
+Capacitor Totem            192058       0.04       0.03    1.92        0.00               2        0.00        0.07        0.07            0.00            0.00
+Wind Rush Totem            192077       0.08       0.00    0.96        0.00               -           -        0.07        0.00            0.00            0.00
+Earth Shield                  974       0.04       0.00    1.92        0.00               -           -        0.07        0.00            0.00            0.00
+Purge                         370       0.04       0.00    1.54        0.00               -           -        0.06        0.00            0.00            0.00
+Poison Cleansing Totem     383013       0.08       0.10    0.48        0.00               -           -        0.04        0.05            0.00            0.00
+Bloodlust                    2825       0.12       0.00    0.38        0.00               -           -        0.04        0.00            0.00            0.00
+Skyfury                    462854       0.04       0.00    0.96        0.00               -           -        0.04        0.00            0.00            0.00
+Healing Surge                8004       0.00       2.89       -           -               -           -           -           -            0.00            0.00
+Totemic Projection         108287       1.04       1.08       -           -               -           -           -           -            0.00            0.00
+Nature's Swiftness         378081       0.62       0.84       -           -               -           -           -           -            0.00            0.00
+Ghost Wolf                   2645       1.35       0.00       -           -               -           -           -           -            0.00            0.00
+Wind Shear                  57994       0.62       0.48       -           -               -           -           -           -            0.00            0.00
+Astral Shift               108271       0.19       0.46       -           -               -           -           -           -            0.00            0.00
+Soulcoiler Ritual Vessel  1291894       0.39       0.00       -           -               -           -           -           -            0.00            0.00
+Sheltered                 1233904       0.27       0.00       -           -               -           -           -           -            0.00            0.00
+Defensive Stance          1261781       0.23       0.00       -           -               -           -           -           -            0.00            0.00
+Light's Potential         1236616       0.19       0.00       -           -               -           -           -           -            0.00            0.00
+Snowdrift                 1235841       0.15       0.00       -           -               -           -           -           -            0.00            0.00
+Harsh Winds               1252825       0.15       0.00       -           -               -           -           -           -            0.00            0.00
+Snowdrift                 1266193       0.08       0.00       -           -               -           -           -           -            0.00            0.00
+Primal Awakening          1250701       0.04       0.00       -           -               -           -           -           -            0.00            0.00
+Ancestral Call             274738       0.04       0.00       -           -               -           -           -           -            0.00            0.00
+Earth Elemental            198103       0.00       0.03       -           -               -           -           -           -            0.00            0.00
+
+-- Mana gained by source, % of the full mana a minute (regeneration is in neither)
+spell       id      reference  ours
+Resurgence  101033       4.83     -
+note: no gains of ours: the archive holds no `Combat.metrics.energize` row, written only under `Bot.Debug.SpellHits`
+

@@ -1,0 +1,82 @@
+log 26218741: second 0 is the start of the key's timer, fight second 6.7 (the fight's 1548.9 s less the clear time's 1557.2 s without 15 s for deaths)
+== The single heals that are not critical and the shields by application, reference against ours
+source: reference nMHxvArXQThRCywN#8 Healing/Friendlies, gather 3 at third gather (6 creatures: 2x Thornclaw Gatherer, 2x Curious Yearling, 1x Earthwhisper Tender, 1x Territorial Matriarch): begin 220.3 s, stand 254.906 s (at the marked point); window 251.906-283.906 s
+source: ours zbe: heal_done, damage_taken.absorbs, 4 parties
+source: a heal = restored + overheal + absorbed by a heal absorb; a minute = of the window; % of health = the median heal of the target's maximum health
+source: log nMHxvArXQThRCywN#8 gather 3 at third gather (6 creatures: 2x Thornclaw Gatherer, 2x Curious Yearling, 1x Earthwhisper Tender, 1x Territorial Matriarch): at the marked stand
+source: ours at third gather: 6 marked creatures struck
+source: ours at third gather: 4 of 4 parties: at the marked stand
+source: phases: the route's `phase` lines in the dungeon guide. A phase begins at the first blow on a creature it marks and ends at the last death of one; a gather's stand begins at the first second from its begin at which the tank is within 10 yd of the marked stand point; a way runs from the end before it to the next begin
+
+-- Monk-Brewmaster: heals
+spell    ability                       log /min  ours /min  log plain  ours plain  ratio  log % of health  ours % of health  log crit %  ours crit %  log over %  ours over %
+216521   Celestial Fortune                504.4      527.8       1612        1631   1.01             0.10              0.10        0.00         0.00        13.7         66.2
+1265145  Refreshing Drink (periodic)       71.2       90.0      33727       32356   0.96             2.92              2.96        0.00         0.00        16.2         34.4
+1263408  Vital Flame                      731.2      810.5       1848        1815   0.98             0.12              0.11        0.00         0.00        6.99         59.4
+383701   Gai Plin's Imperial Brew          7.50       10.3     331394      172125   0.52             19.0              10.3        0.00         0.00        2.39         48.2
+124507   Gift of the Ox                    20.6       15.9      28422       27858   0.98             1.64              1.67        45.5         38.2        6.03         22.9
+143924   Leech                             46.9       33.3      10929        7771   0.71             0.65              0.49        0.00         0.00        1.39         15.1
+1271045  Harmonic Surge                    46.9       22.5       4285        4173   0.97             0.40              0.38        48.0         35.4        62.3         22.8
+130654   Chi Burst                         0.00       6.56          -       52296      -                -              4.75           -         50.0           -         85.6
+1287665  Rune of Lingering (periodic)      0.00       2.34          -        2400      -                -              0.16           -         0.00           -         60.0
+
+-- Monk-Brewmaster: shields on it, absorbed by one application
+spell    shield              log /min  ours /min  log middle  ours middle  log 95 % below  ours 95 % below  ratio
+1241059  Celestial Infusion      1.88       2.81      571405       487454          571405           732913   1.28
+1300642  Condensation            11.2       9.84       18188        39239           38553            42993   1.12
+
+-- Shaman-Restoration: heals
+spell    ability                                log /min  ours /min  log plain  ours plain  ratio  log % of health  ours % of health  log crit %  ours crit %  log over %  ours over %
+1064     Chain Heal                                 46.9       44.5      65471       44704   0.68             4.74              3.19        48.0         49.5        11.0         73.9
+73921    Healing Rain                              138.8      139.7       7968        8250   1.04             0.76              0.73        56.8         46.0        39.7         60.6
+77472    Healing Wave                               7.50       7.97     178214      183979   1.03             10.2              16.9        25.0         52.9        20.0         54.0
+61295    Riptide                                    9.38       11.7      74928       72663   0.97             7.43              6.42        60.0         44.0        29.2         71.5
+462425   Tidewaters                                 7.50       21.1      48741       35213   0.72             4.39              3.24        75.0         42.2        6.28         80.2
+52042    [pet] Healing Stream Totem                 0.00       90.0          -       10860      -                -              0.83           -         51.0           -         47.5
+1267745  [pet] Stormstream Totem (periodic)         73.1       0.00      16992           -      -             1.52                 -        38.5            -        16.6            -
+382024   Earthliving Weapon (periodic)              80.6      138.8       4451        3664   0.82             0.35              0.32        41.9         47.3        13.6         60.0
+52042    [pet] Healing Stream Totem (periodic)      75.0       0.00       8193           -      -             0.55                 -        35.0            -        4.83            -
+61295    Riptide (periodic)                         56.2       86.7       6109        5252   0.86             0.47              0.49        20.0         46.5        10.7         59.5
+379      Earth Shield                               18.8       15.0      23823       12504   0.52             1.40              0.81        60.0         56.2        0.00         0.00
+382311   Ancestral Awakening                        3.75       3.75     178896       78748   0.44             16.1              7.25        0.00         0.00        58.5         21.8
+1267745  [pet] Stormstream Totem                    0.00       45.0          -       12447      -                -              1.09           -         40.6           -         48.5
+458357   [pet] Chain Heal                           28.1       8.91       9451       10805   1.14             0.79              0.86        40.0         36.8        3.66         56.5
+1263002  Rune of Unleashed Fire                     7.50       8.91      12330       38469   3.12             1.11              2.90        0.00         0.00        0.00         29.5
+1287665  Rune of Lingering (periodic)               60.0       51.1        794        2404   3.03             0.07              0.18        0.00         0.00        40.7         46.0
+294020   Restorative Mists                          0.00       3.28          -       41451      -                -              3.73           -         71.4           -         62.3
+73921    [pet] Healing Rain                         0.00       7.97          -        6678      -                -              0.62           -         35.3           -         65.1
+
+-- Shaman-Restoration: shields on it, absorbed by one application
+spell    shield        log /min  ours /min  log middle  ours middle  log 95 % below  ours 95 % below  ratio
+1300642  Condensation      1.88       4.22       13269        13152           13269            28276   2.13
+
+-- Druid-Feral: heals
+spell    ability                       log /min  ours /min  log plain  ours plain  ratio  log % of health  ours % of health  log crit %  ours crit %  log over %  ours over %
+48438    Wild Growth (periodic)            0.00       72.2          -       62302      -                -              5.76           -         38.3           -         57.3
+143924   Leech                             15.0       19.2      43302       39665   0.92             4.18              3.82        0.00         0.00        13.3         24.1
+1287665  Rune of Lingering (periodic)      9.38       3.75        797        2493   3.13             0.08              0.14        0.00         0.00        80.1         12.5
+
+-- Druid-Feral: shields on it, absorbed by one application
+spell    shield        log /min  ours /min  log middle  ours middle  log 95 % below  ours 95 % below  ratio
+1300642  Condensation      0.00       7.50           -        13999               -            30097      -
+
+-- Rogue-Outlaw: heals
+spell    ability                       log /min  ours /min  log plain  ours plain  ratio  log % of health  ours % of health  log crit %  ours crit %  log over %  ours over %
+143924   Leech                             22.5       15.0      34654       30351   0.88             3.43              2.99        0.00         0.00        14.2         30.9
+426605   Slice and Dice (periodic)         20.6       5.62      10089       10138   1.00             1.00              1.00        0.00         0.00        53.4         4.65
+1287665  Rune of Lingering (periodic)      15.0       0.00        789           -      -             0.09                 -        0.00            -       100.0            -
+
+-- Rogue-Outlaw: shields on it, absorbed by one application
+spell    shield        log /min  ours /min  log middle  ours middle  log 95 % below  ours 95 % below  ratio
+1300642  Condensation      1.88       4.22       13269        22653           13269            28543   2.15
+
+-- Warrior-Arms: heals
+spell   ability             log /min  ours /min  log plain  ours plain  ratio  log % of health  ours % of health  log crit %  ours crit %  log over %  ours over %
+383104  Fueled by Violence      20.6       12.7      41098       37906   0.92             3.79              3.48        0.00         0.00        11.8         12.7
+143924  Leech                   15.0       15.0      35871       32148   0.90             3.31              2.95        0.00         0.00        15.7         16.3
+445630  Death Drive             22.5       12.7      27992       29169   1.04             2.84              2.69        0.00         0.00        68.9         56.3
+
+-- Warrior-Arms: shields on it, absorbed by one application
+spell    shield        log /min  ours /min  log middle  ours middle  log 95 % below  ours 95 % below  ratio
+1300642  Condensation      9.38       3.75       28528        13152           28837            28543   0.99
+

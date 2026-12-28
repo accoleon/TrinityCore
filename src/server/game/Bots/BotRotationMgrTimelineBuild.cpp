@@ -29,6 +29,7 @@
 #include "BotInstanceController.h"
 #include "BotOrderEmit.h"
 #include "BotTacticPlanner.h"
+#include "ChainHealReach.h"
 #include "ChallengeModeRun.h"
 #include "SpellAuras.h"
 #include "BotHazardMgr.h"
@@ -371,8 +372,8 @@ namespace
 
     /// The members one effect of \a healer's \a info reaches: the cast's unit target for a single-target effect, the
     /// members inside the radius of the centre for an area effect (capped by the spell's target cap) and the chain's
-    /// jumps (`ChainTargets`, each within the radius of the one before) for a chain effect. Chain jumps come in
-    /// order, so the caller scales each by `ChainAmplitude`.
+    /// jumps (`ChainTargets`, each to the most injured within the reach of the one before, as `Spell::SearchChainTargets` picks them)
+    /// for a chain effect. Chain jumps come in order, so the caller scales each by `ChainAmplitude`.
     std::vector<Player*> ResolveHealTargets(Player* healer, SpellInfo const* info, SpellEffectInfo const& effect, Unit* explicitTarget,
         std::vector<Player*> const& members)
     {
@@ -422,21 +423,23 @@ namespace
                 Player* current = isMember(explicitTarget);
                 if (!current)
                     return out;
-                float const radius = std::max(effect.CalcRadius(healer, index).Max, 0.0f);
-                uint32 const count = uint32(std::max(1, effect.ChainTargets));
+                float radius = ChainHealReach::JumpYd(info, pick.GetTarget() == TARGET_UNIT_TARGET_CHAINHEAL_ALLY);
+                healer->ApplySpellMod(info, SpellModOp::ChainJumpDistance, radius);
+                int32 count = std::max(1, effect.ChainTargets);
+                healer->ApplySpellMod(info, SpellModOp::ChainTargets, count);
                 out.push_back(current);
-                while (out.size() < count)
+                while (int32(out.size()) < count)
                 {
                     Player* next = nullptr;
-                    float best = radius * radius;
+                    uint64 most = 0;
                     for (Player* const member : members)
                     {
                         if (std::find(out.begin(), out.end(), member) != out.end())
                             continue;
-                        float const distSq = current->GetExactDistSq(member);
-                        if (distSq <= best)
+                        uint64 const deficit = member->GetMaxHealth() - member->GetHealth();
+                        if ((!next || deficit > most) && current->IsWithinDist(member, radius))
                         {
-                            best = distSq;
+                            most = deficit;
                             next = member;
                         }
                     }
@@ -516,7 +519,7 @@ namespace BotRotationDetail
             if (!IsHealEffect(effect) && !hot && !shield)
                 continue;
             std::vector<Player*> const victims = ResolveHealTargets(healer, info, effect, explicitTarget, members);
-            float const amplitude = effect.ChainAmplitude > 0.0f ? effect.ChainAmplitude : 1.0f;
+            float const amplitude = effect.ChainAmplitude > 0.0f ? effect.CalcDamageMultiplier(healer) : 1.0f;
             float scale = 1.0f;
             SpellImplicitTargetInfo const& chainPick = effect.TargetB.GetTarget() ? effect.TargetB : effect.TargetA;
             bool const chain = chainPick.GetTarget() == TARGET_UNIT_TARGET_CHAINHEAL_ALLY || (effect.ChainTargets > 1 && !chainPick.IsArea());

@@ -81,6 +81,8 @@ namespace
     constexpr float HEALER_SPARE_PCT = 20.0f;
     // A member at this much of its health takes little of a heal in before the next hit on it.
     constexpr float HEALED_PCT = 90.0f;
+    // A healer with this much of its mana weighs what a heal fills in the whole party; under it the cheapest that is enough goes.
+    constexpr float FILL_MANA_PCT = 35.0f;
     // A health potion or healthstone of the plan is for a member at this health or less: above it one goes only before a death that is near.
     constexpr float ITEM_HEAL_PCT = 65.0f;
     // The healer stands for a death this near.
@@ -1535,6 +1537,13 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
                     .Str("target", members[i]->GetName()).UInt("land_in_ms", lands[i]).Real("short", shorts[i]).Emit();
             }
     }
+    // The whole party: a chained heal goes on over the members no blow is ordered for, and what it fills on them counts.
+    std::vector<Player*> party = members;
+    if (Group const* const group = bot->GetGroup())
+        for (GroupReference const& reference : group->GetMembers())
+            if (Player* const one = reference.GetSource(); one && one->IsAlive() && one->GetMap() == bot->GetMap() && std::find(party.begin(), party.end(), one) == party.end())
+                party.push_back(one);
+    bool const fills = bot->GetPowerPct(POWER_MANA) >= FILL_MANA_PCT;
     std::vector<BotBlowHeal::Heal> heals;
     std::vector<bool> instant(members.size(), false);   // whether a heal without a cast time reaches it
     uint32 fastestMs = landMs + 1;
@@ -1550,7 +1559,12 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
             // A kept heal is only for one that the strike itself kills: the others get it afterwards.
             if (shorts[i] <= 0.0f || (kept && !falls[i]) || (members[i] != bot && (!bot->IsWithinDistInMap(members[i], info->GetMaxRange(true, bot)) || !bot->IsWithinLOSInMap(members[i]))))
                 continue;
-            std::vector<float> amounts = HealAmounts(bot, info, members[i], members, castMs, landMs);
+            std::vector<float> amounts = HealAmounts(bot, info, members[i], party, castMs, landMs);
+            float filled = 0.0f;
+            for (std::size_t k = 0; fills && k < party.size(); ++k)
+                if (float const health = float(party[k]->GetHealth()), max = float(party[k]->GetMaxHealth()); party[k]->GetHealthPct() <= HEALED_PCT)
+                    filled += BotBlowHeal::TakenIn(amounts[k], health, max, k < members.size() ? runs[k] : 0.0f, castMs) * (1.0f - health / max);
+            amounts.resize(members.size());
             instant[i] = instant[i] || (!castMs && amounts[i] > 0.0f);
             float const restores = members[i]->GetHealthPct() > BotBlowHeal::FULL_HEAL_PCT ? 0.0f
                 : BotBlowHeal::TakenIn(amounts[i], float(members[i]->GetHealth()), float(members[i]->GetMaxHealth()), runs[i], castMs);
@@ -1568,7 +1582,7 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
                         amounts[k] = 0.0f;
                 }
             }
-            heals.push_back({ info->Id, i, castMs, std::move(amounts), kept, restores, mana });
+            heals.push_back({ info->Id, i, castMs, std::move(amounts), kept, restores, mana, filled });
             fastestMs = std::min(fastestMs, castMs);
         }
     }

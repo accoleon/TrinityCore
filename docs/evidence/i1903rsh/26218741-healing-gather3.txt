@@ -1,0 +1,112 @@
+log 26218741: second 0 is the start of the key's timer, fight second 6.7 (the fight's 1548.9 s less the clear time's 1557.2 s without 15 s for deaths)
+== Healing and absorbs by the player that gives them and the spell, reference against ours
+source: reference nMHxvArXQThRCywN#8: Healing/Friendlies (heal and absorbed, pets on their owner), gather 3 at third gather (6 creatures: 2x Thornclaw Gatherer, 2x Curious Yearling, 1x Earthwhisper Tender, 1x Territorial Matriarch): begin 220.3 s, stand 254.906 s (at the marked point); window 251.906-283.906 s
+source: ours zbe: heal_done (effective) and damage_taken.absorbs; 4 parties, gather:3: stand -3 s to +29 s
+source: per second of the window, on players only; abilities of one name merge
+source: log nMHxvArXQThRCywN#8 gather 3 at third gather (6 creatures: 2x Thornclaw Gatherer, 2x Curious Yearling, 1x Earthwhisper Tender, 1x Territorial Matriarch): at the marked stand
+source: ours at third gather: 6 marked creatures struck
+source: ours at third gather: 4 of 4 parties: at the marked stand
+source: phases: the route's `phase` lines in the dungeon guide. A phase begins at the first blow on a creature it marks and ends at the last death of one; a gather's stand begins at the first second from its begin at which the tank is within 10 yd of the marked stand point; a way runs from the end before it to the next begin
+
+-- Monk-Brewmaster: heals given, per second
+spell    ability                   reference  ours    ratio
+         all                          189.5k  106.7k   0.56
+216521   Celestial Fortune             56.7k   22.1k   0.39
+383701   Gai Plin's Imperial Brew      37.8k   15.4k   0.41
+1263408  Vital Flame                   34.8k   20.3k   0.58
+1265145  Refreshing Drink              33.6k   31.8k   0.95
+124507   Gift of the Ox                13.5k  8045.2   0.60
+143924   Leech                        9073.6  5073.4   0.56
+1271045  Harmonic Surge               2925.0  2364.3   0.81
+130654   Chi Burst                      0.00  1373.8      -
+1287908  Rune of Self-Mending         1015.2    0.00   0.00
+1263002  Rune of Unleashed Fire         0.00    93.6      -
+1287665  Rune of Lingering              0.00    37.5      -
+
+-- Shaman-Restoration: heals given, per second
+spell    ability                 reference  ours    ratio
+         all                        215.0k   97.7k   0.45
+1064     Chain Heal                  59.9k   14.1k   0.23
+61295    Riptide                     21.7k   10.4k   0.48
+1267745  Stormstream Totem           20.7k  7442.7   0.36
+52042    Healing Stream Totem        20.6k   13.0k   0.63
+77472    Healing Wave                20.3k   13.0k   0.64
+73921    Healing Rain                20.0k   12.4k   0.62
+1268684  Stormswell                  11.1k    0.00   0.00
+379      Earth Shield                10.6k  5862.0   0.55
+462425   Tidewaters                 9520.1  3592.4   0.38
+382024   Earthliving Weapon         8465.2  5875.9   0.69
+73685    Unleash Life               5126.2  1833.2   0.36
+382311   Ancestral Awakening        3960.5  4199.1   1.06
+1263002  Rune of Unleashed Fire     1556.9  3995.9   2.57
+1287665  Rune of Lingering           465.2  1094.5   2.35
+1287908  Rune of Self-Mending       1021.0    0.00   0.00
+294020   Restorative Mists            0.00   907.5      -
+
+-- Druid-Feral: heals given, per second
+spell    ability                 reference  ours    ratio
+         all                         13.2k   59.1k   4.46
+48438    Wild Growth                  0.00   44.0k      -
+143924   Leech                       10.3k   11.7k   1.14
+474683   Aessina's Renewal          2945.2  2796.2   0.95
+1263002  Rune of Unleashed Fire       0.00   311.7      -
+1287665  Rune of Lingering            24.9   136.3   5.47
+441688   Wildshape Mastery            0.00    45.3      -
+8936     Regrowth                     0.00    0.00      -
+
+-- Rogue-Outlaw: heals given, per second
+spell    ability                 reference  ours    ratio
+         all                         10.8k  8111.3   0.75
+143924   Leech                      9238.1  7202.2   0.78
+426605   Slice and Dice             1576.5   909.0   0.58
+1287665  Rune of Lingering            0.00    0.00      -
+1263002  Rune of Unleashed Fire       0.00    0.00      -
+
+-- Warrior-Arms: heals given, per second
+spell    ability               reference  ours    ratio
+         all                       24.6k   22.2k   0.90
+383104   Fueled by Violence        12.4k  6917.9   0.56
+143924   Leech                    8097.9  6313.4   0.78
+202166   Impending Victory          0.00  5475.2      -
+445630   Death Drive              3318.7  2435.6   0.73
+382551   Pain and Gain             788.4   791.8   1.00
+1287908  Rune of Self-Mending       0.00   306.8      -
+
+-- Monk-Brewmaster: absorbs that stopped damage on it, per second
+spell    ability                    reference  ours    ratio
+         all                           469.2k  278.2k   0.59
+115069   Stagger                       429.9k  228.8k   0.53
+1241059  Celestial Infusion             17.9k   18.5k   1.04
+1307578  Soulcoil Barrier               16.9k   18.5k   1.10
+1255200  Unstable Felheart Crystal       0.00  7296.9      -
+1300642  Condensation                  4624.7  5049.5   1.09
+
+-- Shaman-Restoration: absorbs that stopped damage on it, per second
+spell    ability                    reference  ours    ratio
+         all                            15.1k   22.7k   1.51
+1307578  Soulcoil Barrier               12.6k   12.7k   1.01
+1255200  Unstable Felheart Crystal       0.00  7296.9      -
+457387   Wind Barrier                  2081.7  1517.7   0.73
+1300642  Condensation                   414.7  1265.8   3.05
+
+-- Druid-Feral: absorbs that stopped damage on it, per second
+spell    ability           reference  ours    ratio
+         all                   18.8k   21.2k   1.13
+1307578  Soulcoil Barrier      12.6k   12.7k   1.01
+385787   Matted Fur           6182.4  6180.9   1.00
+1300642  Condensation           0.00  2365.7      -
+
+-- Rogue-Outlaw: absorbs that stopped damage on it, per second
+spell    ability                     reference  ours    ratio
+         all                             16.9k   17.4k   1.03
+1307578  Soulcoil Barrier                12.6k   12.7k   1.01
+1267220  Danger Sense                   3264.8  2228.0   0.68
+1300642  Condensation                    414.7  1470.0   3.55
+1287955  Rune of Void-Tainted Shell      633.3  1040.6   1.64
+
+-- Warrior-Arms: absorbs that stopped damage on it, per second
+spell    ability           reference  ours    ratio
+         all                   16.6k   13.7k   0.83
+1307578  Soulcoil Barrier      12.6k   12.7k   1.01
+1300642  Condensation         3980.6  1044.0   0.26
+

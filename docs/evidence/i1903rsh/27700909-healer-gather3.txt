@@ -1,0 +1,56 @@
+log 27700909: second 0 is the start of the key's timer, fight second 8.1 (the fight's 1565.0 s less the clear time's 1586.8 s without 30 s for deaths)
+== Healer: per-second timeline, heal targets, proactive casts, the projection against actual damage
+source: reference KdxzMVGT7PgJZ4LW#4 healer Shaman-Restoration: DamageTaken/Friendlies, Healing/Friendlies, Casts/Friendlies 209.3-302.34 s (gather 3 at third gather (6 creatures: 2x Thornclaw Gatherer, 2x Curious Yearling, 1x Territorial Matriarch, 1x Earthwhisper Tender): begin 211.3 s, stand 271.34 s (at the marked point); window 268.34-300.34 s)
+source: ours zbe: the healer's Combat.heal.cast (the projection the heal pick read), Combat.heal.done, Combat.rotation.cast_verified, the members' Combat.damage.taken; 3 parties, gather begin - 2 s to stand + 31 s
+source: projection check: the pick's numbers against the target's damage in the next 2.5 s (`original`, pool ticks out) and the health removed (pool ticks in), % of max health; taken = amount + absorbed, pool ticks out
+source: log KdxzMVGT7PgJZ4LW#4 gather 3 at third gather (6 creatures: 2x Thornclaw Gatherer, 2x Curious Yearling, 1x Territorial Matriarch, 1x Earthwhisper Tender): at the marked stand
+source: ours at third gather: 6 marked creatures struck
+source: ours at third gather: 3 of 3 parties: at the marked stand
+source: phases: the route's `phase` lines in the dungeon guide. A phase begins at the first blow on a creature it marks and ends at the last death of one; a gather's stand begins at the first second from its begin at which the tank is within 10 yd of the marked stand point; a way runs from the end before it to the next begin
+headline: tank picks at the stand 2; predicted loss % 23.6; actual original % 27.1; actual removed % 21.4; projected 0 0; proactive share ref 0.22; proactive share ours 0.57
+
+-- Per-second timeline from the stand (2-s means; ours median over the parties)
+s from stand  ref party taken /s  ref healer effective /s  ours party taken /s  ours healer effective /s
+-6..-4                      0.00                     0.00               387.8k                    166.1k
+-4..-2                      0.00                     0.00                37.5k                     74.6k
+-2..+0                      0.00                     0.00               186.0k                    2618.5
++0..+2                      0.00                     0.00               237.2k                     21.2k
++2..+4                    204.3k                     0.00               142.5k                     15.1k
++4..+6                      0.00                    42.6k               248.5k                     935.0
++6..+8                    194.7k                    72.4k               712.2k                    131.0k
++8..+10                   252.7k                     0.00               697.5k                    392.0k
++10..+12                  336.4k                   160.5k               539.0k                    160.9k
++12..+14                  334.2k                   142.1k               539.1k                    257.5k
++14..+16                   2.05M                   857.4k               319.4k                     86.5k
++16..+18                  814.8k                   321.3k               550.2k                    112.7k
++18..+20                  618.8k                   716.8k               299.2k                    100.3k
++20..+22                  922.6k                   226.4k               208.4k                     82.6k
++22..+24                  785.7k                   196.2k               308.9k                    153.7k
++24..+26                  750.7k                   104.6k               713.0k                    172.8k
++26..+28                   60.6k                    76.1k               681.5k                    321.8k
++28..+30                    0.00                   232.9k               662.0k                    265.7k
+
+-- Heal targets, stand 0-30 s: share of the healer's effective healing by target role
+role    reference  ours
+tank         0.23  0.24
+healer       0.31  0.39
+dps          0.46  0.37
+
+-- Casts on a target at 90% health or more (proactive), stand 0-30 s
+side       proactive  casts with a known target health  share
+reference          2                                 9   0.22
+ours              20                                35   0.57
+
+-- Ours: projection at the heal pick against the damage that arrived (medians, % of max health)  [Combat.heal.cast against Combat.damage.taken in the next 2.5 s]
+target                     phase   picks  now %  projected %  predicted loss %  rate loss %  actual original %  actual removed %  projected 0  swing term
+dps DemonHunter-Havoc      gather      9    100         84.6              16.5         10.5               17.8              0.00            0           0
+dps DemonHunter-Havoc      stand       9    100         82.4              28.5            0               28.3              17.6            0           0
+dps Rogue-Subtlety         gather      5   75.3         70.4              28.6         17.6               0.00              0.00            0           0
+dps Rogue-Subtlety         stand       4  100.0         91.4              17.6         6.63               0.00              0.00            0           0
+dps Warrior-Arms           gather      6  100.0         63.7              35.7         0.00               0.37              0.00            1           0
+dps Warrior-Arms           stand       1    100         96.2              3.91            0               0.00              0.00            0           0
+healer Shaman-Restoration  gather     13   93.6         81.1              29.2         7.11               16.9              15.6            1           0
+healer Shaman-Restoration  stand       5   79.2         72.3              27.9         22.3               36.7              34.5            0           0
+tank Druid-Guardian        gather      8   90.4         85.3              22.6         13.2               26.7              4.16            0           8
+tank Druid-Guardian        stand       2   78.1         79.2              23.6         22.2               27.1              21.4            0           2
+

@@ -178,7 +178,10 @@ when has_aura(378081) and knows(188196) and victim and count(party_members, hp_p
 # can place the class set's Healing Rain at the tank, whose Acid Rain strikes the creatures standing by its walk. The +24
 # reference Restoration's first totem of the first gather is the stand's.
 # In a party a totem due in the last seconds before a party-wide hit waits until its first pulse comes with the hit.
-when knows(5394) and has_aura(1267089) and in_combat and (pull_gather != 1 or count(party_members, hp_pct <= 50) >= 1) and not (group_members < 10 and party_hit_ms(25) > 1200 and party_hit_ms(25) <= 6000) -> cast 5394 self
+# In a party the grant is kept for hurt members, as the logged Restoration Shamans do (their lowest member stands at 62 to 69 percent, the second at 76
+# to 84): its Stormswell and its Lively Totems Chain Heal land at once and are lost on full health. It lasts 60 s and holds two; the second one, or
+# one about to end, goes out whatever the party's health.
+when knows(5394) and has_aura(1267089) and in_combat and (pull_gather != 1 or count(party_members, hp_pct <= 50) >= 1) and not (group_members < 10 and party_hit_ms(25) > 1200 and party_hit_ms(25) <= 6000) and (group_members >= 10 or count(party_members, alive and distance <= 40 and hp_pct <= 80) >= 2 or any(party_members, alive and distance <= 40 and hp_pct <= 65) or aura_stacks(1267089) >= 2 or self_aura_remaining(1267089) <= 8000) -> cast 5394 self
 # In a party (under 10 members) while the tank draws a chained gather (`pull_gather` 1), Riptide on the tank when it carries
 # none: the reference Restoration (Rq8vjW6TXLaMwYPA#1, +24) puts Riptide on its tank at full health 14 s before the stand and
 # again 1.2 s before it, so the heal over time is running when the pack lands.
@@ -198,8 +201,14 @@ when knows(444995) and ready(444995) and not has_aura(462488) and in_combat and 
 # +24) drops Healing Stream Totem at the Feast of Misery cast or its first tick in all four, casts Chain Heal 1-4 times and
 # Healing Wave 0-2 times in each Feast's 5 s (61 percent of its first stand's healing on itself), and Spirit Link Totem at
 # the third tick of one Feast.
-when knows(5394) and ready(5394) and in_combat and group_members < 10 and self_mana_pct >= 10 and count(party_members, alive and role != tank and projected_loss_pct(4000) >= 20) >= 2 and not (party_hit_ms(25) > 1200 and party_hit_ms(25) <= 6000) -> cast 5394 self
+when knows(5394) and ready(5394) and in_combat and group_members < 10 and self_mana_pct >= 10 and count(party_members, alive and role != tank and projected_loss_pct(4000) >= 20) >= 2 and (not has_aura(1267089) or count(party_members, alive and distance <= 40 and hp_pct <= 85) >= 2) and not (party_hit_ms(25) > 1200 and party_hit_ms(25) <= 6000) -> cast 5394 self
 when knows(98008) and ready(98008) and in_combat and group_members < 10 and not group_cooldown_claimed and count(party_members, alive and hp_pct <= 60 and distance <= 40) >= 2 and count(party_members, alive and role != tank and projected_loss_pct(3000) >= 20) >= 2 and ally_link_count(10, 40) >= 2 -> cast_at 98008 at ally_link(10, 40)
+# Three or more members at 85 percent or less: Riptide on one without it, Unleash Life, then Chain Heal, ahead of every Healing Wave for one of them. Its five
+# hits heal the party for more than a Healing Wave does (the guides: any situation with at least three injured targets favors Chain Heal). A member at 35
+# percent or less has its own heal first.
+when knows(1064) and knows(61295) and ready(61295) and in_combat and group_members < 10 and self_mana_pct >= 30 and not has_aura(73685) and not has_aura(378081) and count(party_members, alive and distance <= 40 and hp_pct <= 85) >= 3 and any(party_members, alive and distance <= 40 and hp_pct <= 85 and not has_my_aura(61295)) -> cast 61295 lowest_hp(party_members, alive and distance <= 40 and hp_pct <= 85 and not has_my_aura(61295))
+when knows(1064) and knows(73685) and ready(73685) and in_combat and group_members < 10 and self_mana_pct >= 30 and not has_aura(378081) and count(party_members, alive and distance <= 40 and hp_pct <= 85) >= 3 -> cast 73685 lowest_hp(party_members, alive and distance <= 40 and hp_pct <= 85)
+when knows(1064) and ready(1064) and in_combat and group_members < 10 and self_mana_pct >= 30 and (not encounter_in_progress or self_mana_pct >= 50 or mana_budget_pct >= 90) and count(party_members, alive and distance <= 40 and hp_pct <= 85) >= 3 and count(party_members, alive and distance <= 40 and hp_pct <= 35) == 0 -> cast 1064 lowest_hp(party_members, alive and distance <= 40 and hp_pct <= 85)
 when knows(8004) and ready(8004) and in_combat and group_members < 10 and (self_hp_pct <= 70 or (self_hp_pct <= 90 and projected_hp_pct <= 70)) and (self_hp_pct <= 50 or count(party_members, alive and not is_self and (hp_pct <= 35 or (role != tank and projected_loss_pct(5000) >= hp_pct)) and distance <= 40) == 0) -> cast 8004 self
 # In a party's encounter the lowest member at 60 percent or less gets Healing Wave ahead of every Chain Heal: it heals that
 # member about twice as much for half the mana, and a dungeon boss fight outlasts a mana pool spent on Chain Heal.
@@ -279,10 +288,11 @@ when knows(444995) and ready(444995) and not has_aura(462488) and in_combat and 
 # Healing Rain on the most hurt member with 3+ at 90 percent or less (a shaman without Surging Totem), Healing Stream Totem
 # and Surging Totem once two members are hurt, Chain Heal from 3 members at 90 percent, in a party from 80 percent mana up.
 when knows(73920) and ready(73920) and not has_aura(462488) and in_combat and self_mana_pct >= 20 and not is_moving and count(party_members, hp_pct <= 90) >= 3 -> cast_at 73920 at lowest_friend
-# Healing Stream Totem on cooldown in combat in a party (the reference: 2.6-2.8 a minute; Water Totem Mastery, Totemic
-# Momentum, Primal Catalyst, Splitstream, Quickstream and Lively Totems ride on it); in a raid once two members are hurt.
+# Healing Stream Totem in combat in a party (the reference: 1.6 to 2.8 a minute; Water Totem Mastery, Totemic
+# Momentum, Primal Catalyst, Splitstream, Quickstream and Lively Totems ride on it) for two hurt members or one at 70 percent, and once a
+# second charge or 15 s of waiting would be lost; not while a Stormstream Totem is kept, which the button casts. In a raid once two members are hurt.
 # During the draw of a chained gather it waits as the Stormstream Totem above does, and likewise before a party-wide hit.
-when knows(5394) and ready(5394) and in_combat and self_mana_pct >= 15 and (pull_gather != 1 or count(party_members, hp_pct <= 50) >= 1) and (group_members < 10 or count(party_members, hp_pct <= 95) >= 2) and not (group_members < 10 and party_hit_ms(25) > 1200 and party_hit_ms(25) <= 6000) -> cast 5394 self
+when knows(5394) and ready(5394) and in_combat and self_mana_pct >= 15 and (pull_gather != 1 or count(party_members, hp_pct <= 50) >= 1) and ((group_members >= 10 and count(party_members, hp_pct <= 95) >= 2) or (group_members < 10 and not has_aura(1267089) and (charges(5394) >= 2 or ready_ms(5394) >= 15000 or count(party_members, alive and distance <= 40 and hp_pct <= 85) >= 2 or any(party_members, alive and distance <= 40 and hp_pct <= 70)))) and not (group_members < 10 and party_hit_ms(25) > 1200 and party_hit_ms(25) <= 6000) -> cast 5394 self
 when knows(444995) and ready(444995) and not has_aura(462488) and in_combat and self_mana_pct >= 15 and pull_gather == 0 and count(party_members, hp_pct <= 95) >= 2 -> cast 444995 self
 when knows(1064) and self_level >= 10 and ready(1064) and (group_members >= 10 or (mana_budget_pct >= 100 and self_mana_pct >= 80)) and count(party_members, hp_pct <= 90) >= 3 and target_hp_pct <= 90 -> cast 1064 party_member
 # Chain Lightning 188443 into a pack of three or more in a party, behind the Chain Heals for two hurt members: one member at three quarters of

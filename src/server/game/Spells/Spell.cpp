@@ -34,6 +34,7 @@
 #include "BotHazardMgr.h"
 #include "BotPositionOrders.h"
 #include "CellImpl.h"
+#include "ChainHealReach.h"
 #include "CharmInfo.h"
 #include "CollectionMgr.h"
 #include "CombatLogPackets.h"
@@ -1863,7 +1864,7 @@ void Spell::SelectImplicitChainTargets(SpellEffectInfo const& spellEffectInfo, S
 
         std::list<WorldObject*> targets;
         SearchChainTargets(targets, maxTargets - 1, target, targetType.GetObjectType(), targetType.GetCheckType()
-            , spellEffectInfo, targetType.GetTarget() == TARGET_UNIT_TARGET_CHAINHEAL_ALLY);
+            , spellEffectInfo, targetType.GetTarget() == TARGET_UNIT_TARGET_CHAINHEAL_ALLY || ChainHealReach::ShamanJumpYd(m_spellInfo) > 0.0f);
 
         // Chain primary target is added earlier
         CallScriptObjectAreaTargetSelectHandlers(targets, spellEffectInfo.EffectIndex, targetType);
@@ -2249,12 +2250,8 @@ void Spell::SearchChainTargets(std::list<WorldObject*>& targets, uint32 chainTar
             break;
         case SPELL_DAMAGE_CLASS_NONE:
         case SPELL_DAMAGE_CLASS_MAGIC:
-            // 12.5y for chain heal spell since 3.2 patch
-            if (isChainHeal)
-                jumpRadius = 12.5f;
-            // 10y as default for magic chain spells
-            else
-                jumpRadius = 10.0f;
+            // 10y as default for magic chain spells, a chained heal by its own data
+            jumpRadius = ChainHealReach::JumpYd(m_spellInfo, isChainHeal);
             break;
     }
 

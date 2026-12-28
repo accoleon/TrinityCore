@@ -8513,7 +8513,7 @@ class spell_sha_riptide_unleash_life : public SpellScript
 // 1064 - Chain Heal
 // Totemic Rebound 445025 (not Enhancement): once Chain Heal reaches its last target it jumps to a totem of the shaman within
 // 20 yd of that target (458357 effect 2's radius), and the totem casts Chain Heal 458357 on the most injured group member
-// within its 40 yd range.
+// within its 40 yd range, on a party at full health too.
 class spell_sha_chain_heal_totemic_rebound : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -8546,7 +8546,7 @@ class spell_sha_chain_heal_totemic_rebound : public SpellScript
             return;
         Unit* target = nullptr;
         for (Unit* member : ShamanGroupMembers(shaman))
-            if (member->IsWithinDist(totem, 40.0f) && member->GetHealthPct() < 100.0f && totem->IsWithinLOSInMap(member)
+            if (member->IsWithinDist(totem, 40.0f) && totem->IsWithinLOSInMap(member)
                 && (!target || member->GetHealthPct() < target->GetHealthPct()))
                 target = member;
         if (!target)

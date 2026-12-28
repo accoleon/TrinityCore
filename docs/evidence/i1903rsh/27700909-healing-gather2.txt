@@ -1,0 +1,106 @@
+log 27700909: second 0 is the start of the key's timer, fight second 8.1 (the fight's 1565.0 s less the clear time's 1586.8 s without 30 s for deaths)
+== Healing and absorbs by the player that gives them and the spell, reference against ours
+source: reference KdxzMVGT7PgJZ4LW#4: Healing/Friendlies (heal and absorbed, pets on their owner), gather 2 at second gather (9 creatures: 4x Curious Yearling, 2x Thornclaw Gatherer, 1x Spirit of Hunger, 1x Earthwhisper Tender, 1x Territorial Matriarch): begin 114.9 s, stand 116.264 s (at the marked point); window 113.264-145.264 s
+source: ours zbe: heal_done (effective) and damage_taken.absorbs; 3 parties, gather:2: stand -3 s to +29 s
+source: per second of the window, on players only; abilities of one name merge
+source: log KdxzMVGT7PgJZ4LW#4 gather 2 at second gather (9 creatures: 4x Curious Yearling, 2x Thornclaw Gatherer, 1x Spirit of Hunger, 1x Earthwhisper Tender, 1x Territorial Matriarch): at the marked stand
+source: ours at second gather: 9 marked creatures struck
+source: ours at second gather: 3 of 3 parties: at the marked stand
+source: phases: the route's `phase` lines in the dungeon guide. A phase begins at the first blow on a creature it marks and ends at the last death of one; a gather's stand begins at the first second from its begin at which the tank is within 10 yd of the marked stand point; a way runs from the end before it to the next begin
+
+-- Druid-Guardian: heals given, per second
+spell   ability                reference  ours    ratio
+        all                        55.9k   30.8k   0.55
+227034  Nature's Guardian          24.4k   13.2k   0.54
+204069  Lunar Beam                 11.6k  3989.6   0.34
+143924  Leech                      10.1k  3608.1   0.36
+371982  After the Wildfire        3416.2  5285.5   1.55
+474683  Aessina's Renewal         5109.9  2011.5   0.39
+22842   Frenzied Regeneration       0.00  2058.4      -
+425206  Boundless Moonlight       1161.0   686.9   0.59
+
+-- Shaman-Restoration: heals given, per second
+spell    ability                 reference  ours    ratio
+         all                        143.3k  101.9k   0.71
+1064     Chain Heal                  34.5k   19.4k   0.56
+114942   Healing Tide                26.5k  1614.3   0.06
+61295    Riptide                     18.2k  4921.0   0.27
+52042    Healing Stream Totem        10.7k   14.5k   1.36
+73921    Healing Rain               5699.8   11.7k   2.06
+1267745  Stormstream Totem           11.2k   10.4k   0.93
+1268684  Stormswell                 9457.8  2739.2   0.29
+98021    Spirit Link                  0.00  7808.8      -
+382024   Earthliving Weapon         6922.4  4281.8   0.62
+379      Earth Shield               6546.2  5521.7   0.84
+382311   Ancestral Awakening        6408.1  2230.4   0.35
+462425   Tidewaters                 1633.8  4429.9   2.71
+462384   Spouting Spirits             0.00  4155.6      -
+1263002  Rune of Unleashed Fire     1154.2  3412.6   2.96
+143924   Leech                      2284.5  2191.3   0.96
+73685    Unleash Life               1790.4    0.00   0.00
+1325540  Rune of Critical Mass        0.00  1751.5      -
+1287665  Rune of Lingering           288.5   736.3   2.55
+294020   Restorative Mists            0.00    0.00      -
+
+-- DemonHunter-Havoc: heals given, per second
+spell    ability                 reference  ours    ratio
+         all                         27.9k   12.9k   0.46
+143924   Leech                       13.8k   10.1k   0.74
+228532   Consume Soul                11.9k  1749.8   0.15
+213011   Charred Warblades          2202.8   987.9   0.45
+1287665  Rune of Lingering            0.00    0.00      -
+1263002  Rune of Unleashed Fire       0.00    0.00      -
+
+-- Rogue-Subtlety: heals given, per second
+spell   ability                 reference  ours    ratio
+        all                         19.1k   12.2k   0.64
+143924  Leech                       12.5k  6279.3   0.50
+428488  Exhilarating Execution     6562.7  2825.2   0.43
+185311  Crimson Vial                 0.00  2697.4      -
+426605  Slice and Dice               0.00   415.4      -
+
+-- Warrior-Arms: heals given, per second
+spell   ability             reference  ours    ratio
+        all                     11.7k   11.0k   0.94
+383104  Fueled by Violence     6314.2  5896.9   0.93
+143924  Leech                  3142.7  3934.3   1.25
+445630  Death Drive            1477.7    76.9   0.05
+382551  Pain and Gain           799.8  1065.8   1.33
+
+-- Druid-Guardian: absorbs that stopped damage on it, per second
+spell    ability             reference  ours    ratio
+         all                     85.9k  101.5k   1.18
+372505   Ursoc's Fury            73.5k   41.3k   0.56
+1278800  Natural Resilience       0.00   41.2k      -
+385787   Matted Fur             8679.6   13.2k   1.52
+1300642  Condensation           3782.4  5746.2   1.52
+
+-- Shaman-Restoration: absorbs that stopped damage on it, per second
+spell    ability                     reference  ours    ratio
+         all                            4864.7  5642.4   1.16
+1300642  Condensation                   2983.3  1780.9   0.60
+457387   Wind Barrier                   1881.4  2010.8   1.07
+1287955  Rune of Void-Tainted Shell       0.00  1850.7      -
+
+-- DemonHunter-Havoc: absorbs that stopped damage on it, per second
+spell    ability               reference  ours    ratio
+         all                       13.7k  6674.9   0.49
+427901   Deflecting Dance          11.2k  3170.3   0.28
+442788   Incorruptible Spirit     2113.8  1992.4   0.94
+1300642  Condensation              406.5  1223.4   3.01
+1266619  First In, Last Out         0.00   288.8      -
+
+-- Rogue-Subtlety: absorbs that stopped damage on it, per second
+spell    ability                     reference  ours    ratio
+         all                            3916.4   13.5k   3.46
+428488   Exhilarating Execution         3194.0  8141.9   2.55
+1267220  Danger Sense                     0.00  2331.7      -
+1300642  Condensation                     0.00  1802.7      -
+1287955  Rune of Void-Tainted Shell      722.3  1270.0   1.76
+
+-- Warrior-Arms: absorbs that stopped damage on it, per second
+spell    ability                     reference  ours    ratio
+         all                                 0  2702.3      -
+1287955  Rune of Void-Tainted Shell       0.00  1530.5      -
+1300642  Condensation                     0.00  1171.8      -
+

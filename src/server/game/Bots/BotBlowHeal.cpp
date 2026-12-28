@@ -178,7 +178,7 @@ namespace BotBlowHeal
     std::optional<std::size_t> Pick(std::vector<float> const& shorts, std::vector<Heal> const& heals, uint32 landMs, Config const& config, std::size_t self)
     {
         std::optional<std::size_t> best;
-        std::tuple<uint32, bool, bool, float, float> bestWorth;
+        std::tuple<uint32, bool, bool, float, float, float> bestWorth;
         for (std::size_t i = 0; i < heals.size(); ++i)
         {
             Heal const& heal = heals[i];
@@ -200,8 +200,9 @@ namespace BotBlowHeal
             if (heal.Target < shorts.size() && shorts[heal.Target] > 0.0f)
                 given = std::max(given, float(heal.Target == self ? 2 : 1) * heal.Restores);
             bool const low = heal.Restores > 0.0f;
-            std::tuple<uint32, bool, bool, float, float> const worth = { saved, !heal.Kept, all && low, all && !low ? -heal.Mana : 0.0f,
-                given / float(std::max(heal.CastMs, config.GcdMs)) };
+            float const timeMs = float(std::max(heal.CastMs, config.GcdMs));
+            std::tuple<uint32, bool, bool, float, float, float> const worth = { saved, !heal.Kept, all && low, all ? heal.Fills / timeMs : 0.0f,
+                all && !low ? -heal.Mana : 0.0f, given / timeMs };
             if (!best || worth > bestWorth)
             {
                 best = i;

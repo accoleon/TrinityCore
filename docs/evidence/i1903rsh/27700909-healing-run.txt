@@ -1,0 +1,132 @@
+log 27700909: second 0 is the start of the key's timer, fight second 8.1 (the fight's 1565.0 s less the clear time's 1586.8 s without 30 s for deaths)
+== Healing and absorbs by the player that gives them and the spell, reference against ours
+source: reference KdxzMVGT7PgJZ4LW#4: Healing/Friendlies (heal and absorbed, pets on their owner), seconds 0-1556.85
+source: ours zbe: heal_done (effective) and damage_taken.absorbs; 3 parties, run
+source: per second of the window, on players only; abilities of one name merge
+
+-- Druid-Guardian: heals given, per second
+spell    ability                                reference  ours    ratio
+         all                                        67.9k   40.1k   0.59
+22842    Frenzied Regeneration                      25.1k   13.8k   0.55
+227034   Nature's Guardian                          15.0k   10.2k   0.68
+371982   After the Wildfire                        7412.7  4292.3   0.58
+143924   Leech                                     5047.4  2544.8   0.50
+204069   Lunar Beam                                3672.3  2259.4   0.62
+8936     Regrowth                                  3296.6  1986.9   0.60
+474683   Aessina's Renewal                         2654.0  2714.5   1.02
+425206   Boundless Moonlight                       2401.5  1169.1   0.49
+1325540  Rune of Critical Mass                     1373.7   440.6   0.32
+1295247  Concentrated Silvermoon Health Potion      654.6   263.5   0.40
+1287908  Rune of Self-Mending                       599.9   215.5   0.36
+1263002  Rune of Unleashed Fire                     489.0   135.5   0.28
+1287665  Rune of Lingering                          164.7    43.0   0.26
+1231418  Recuperate                                  0.00    24.8      -
+
+-- Shaman-Restoration: heals given, per second
+spell    ability                 reference  ours    ratio
+         all                        144.2k  108.1k   0.75
+1064     Chain Heal                  29.9k   15.9k   0.53
+52042    Healing Stream Totem        17.5k   10.4k   0.59
+77472    Healing Wave               4625.1   14.7k   3.19
+61295    Riptide                     14.0k   10.3k   0.74
+73921    Healing Rain                12.1k  8710.1   0.72
+1267745  Stormstream Totem           11.1k  6526.8   0.59
+114942   Healing Tide               7280.7  3374.2   0.46
+382311   Ancestral Awakening        4218.7  6331.5   1.50
+382024   Earthliving Weapon         6246.3  4325.9   0.69
+379      Earth Shield               5768.0  4005.3   0.69
+1325540  Rune of Critical Mass      5714.6  4349.7   0.76
+1268684  Stormswell                 4346.2  2267.9   0.52
+73685    Unleash Life               4249.2  2999.1   0.71
+462425   Tidewaters                 3844.4  3820.2   0.99
+227034   Nature's Guardian          3583.6  1269.1   0.35
+143924   Leech                      3037.3  2020.7   0.67
+1263002  Rune of Unleashed Fire     2488.5  2614.7   1.05
+98021    Spirit Link                2412.5  2278.3   0.94
+1287665  Rune of Lingering           788.0   673.9   0.86
+462384   Spouting Spirits            395.0   787.4   1.99
+294020   Restorative Mists           552.9   312.6   0.57
+
+-- DemonHunter-Havoc: heals given, per second
+spell    ability                                reference  ours    ratio
+         all                                        21.9k   15.2k   0.70
+143924   Leech                                      12.7k  8598.2   0.68
+228532   Consume Soul                              6604.2  4004.8   0.61
+213011   Charred Warblades                         1907.6   841.8   0.44
+1325540  Rune of Critical Mass                       0.00   861.7      -
+1263002  Rune of Unleashed Fire                      0.00   418.9      -
+1287908  Rune of Self-Mending                       318.2   144.5   0.45
+1295247  Concentrated Silvermoon Health Potion      311.2   211.7   0.68
+1287665  Rune of Lingering                           0.00   115.5      -
+1231418  Recuperate                                  0.00    26.6      -
+
+-- Rogue-Subtlety: heals given, per second
+spell    ability                 reference  ours    ratio
+         all                         12.6k  7196.6   0.57
+143924   Leech                      7411.4  3945.8   0.53
+428487   Exhilarating Execution     2696.0  1751.0   0.65
+426605   Slice and Dice              899.5   637.5   0.71
+185311   Crimson Vial                676.5   837.1   1.24
+1263002  Rune of Unleashed Fire      665.4    0.00   0.00
+1287665  Rune of Lingering           229.7    0.00   0.00
+1231418  Recuperate                   0.00    25.2      -
+
+-- Warrior-Arms: heals given, per second
+spell    ability                                reference  ours    ratio
+         all                                        18.6k   12.5k   0.67
+383104   Fueled by Violence                        9362.1  5511.4   0.59
+143924   Leech                                     4248.7  2847.3   0.67
+202166   Impending Victory                         1383.9  1950.1   1.41
+445630   Death Drive                               1782.5   810.4   0.45
+382551   Pain and Gain                             1275.1   998.7   0.78
+1295247  Concentrated Silvermoon Health Potion      512.7   360.4   0.70
+
+-- Druid-Guardian: absorbs that stopped damage on it, per second
+spell    ability             reference  ours    ratio
+         all                     83.1k   67.5k   0.81
+372505   Ursoc's Fury            50.2k   34.2k   0.68
+1278800  Natural Resilience      16.2k   21.6k   1.33
+385787   Matted Fur             8844.8  5950.0   0.67
+1300642  Condensation           4352.8  3192.0   0.73
+1307578  Soulcoil Barrier       3429.8  2321.4   0.68
+209426   Darkness                 0.00   264.9      -
+
+-- Shaman-Restoration: absorbs that stopped damage on it, per second
+spell    ability                     reference  ours    ratio
+         all                            5216.6  5709.1   1.09
+1307578  Soulcoil Barrier               1902.6  1794.8   0.94
+457387   Wind Barrier                   1596.2  1590.9   1.00
+1300642  Condensation                   1123.0  1202.5   1.07
+1287955  Rune of Void-Tainted Shell      594.8  1021.2   1.72
+209426   Darkness                         0.00    99.7      -
+
+-- DemonHunter-Havoc: absorbs that stopped damage on it, per second
+spell    ability               reference  ours    ratio
+         all                       10.6k   12.0k   1.12
+427901   Deflecting Dance         2816.2  4781.3   1.70
+442788   Incorruptible Spirit     3986.3  3158.0   0.79
+1307578  Soulcoil Barrier         1840.2  1554.6   0.84
+1300642  Condensation             1022.1  1218.1   1.19
+1266619  First In, Last Out        831.0   864.2   1.04
+209426   Darkness                   0.00   389.6      -
+205411   Desperate Instincts       151.6    0.00   0.00
+
+-- Rogue-Subtlety: absorbs that stopped damage on it, per second
+spell    ability                     reference  ours    ratio
+         all                             10.8k  9022.3   0.83
+428487   Exhilarating Execution         4934.0  4244.2   0.86
+1267220  Danger Sense                   2152.7  1106.6   0.51
+1307578  Soulcoil Barrier               2048.8  1551.5   0.76
+1300642  Condensation                    931.4  1065.9   1.14
+1287955  Rune of Void-Tainted Shell      782.6   911.1   1.16
+209426   Darkness                         0.00   143.0      -
+
+-- Warrior-Arms: absorbs that stopped damage on it, per second
+spell    ability                     reference  ours    ratio
+         all                            4076.4  4175.2   1.02
+1307578  Soulcoil Barrier               2032.1  1714.1   0.84
+1300642  Condensation                    695.5  1235.5   1.78
+1287955  Rune of Void-Tainted Shell      736.4   928.1   1.26
+386208   Defensive Stance                612.3    0.00   0.00
+209426   Darkness                         0.00   297.5      -
+

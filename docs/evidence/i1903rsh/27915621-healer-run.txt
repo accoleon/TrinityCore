@@ -1,0 +1,54 @@
+log 27915621: second 0 is the start of the key's timer, fight second 8.2 (the fight's 1637.1 s less the clear time's 1673.9 s without 45 s for deaths)
+== Healer: per-second timeline, heal targets, proactive casts, the projection against actual damage
+source: reference t41RFVfwqBxCT8Pr#4 healer Shaman-Restoration: DamageTaken/Friendlies, Healing/Friendlies, Casts/Friendlies 12.9-59.008 s (gather 1 at first gather (18 creatures: 6x Thornclaw Gatherer, 4x Curious Yearling, 4x Keen-Eyed Striker, 2x Territorial Matriarch, 1x Earthwhisper Tender, 1x Spirit of Hunger): begin 14.9 s, stand 28.008 s (at the marked point); window 25.008-57.008 s)
+source: ours zbe: the healer's Combat.heal.cast (the projection the heal pick read), Combat.heal.done, Combat.rotation.cast_verified, the members' Combat.damage.taken; 3 parties, gather begin - 2 s to stand + 31 s
+source: projection check: the pick's numbers against the target's damage in the next 2.5 s (`original`, pool ticks out) and the health removed (pool ticks in), % of max health; taken = amount + absorbed, pool ticks out
+source: log t41RFVfwqBxCT8Pr#4 gather 1 at first gather (18 creatures: 6x Thornclaw Gatherer, 4x Curious Yearling, 4x Keen-Eyed Striker, 2x Territorial Matriarch, 1x Earthwhisper Tender, 1x Spirit of Hunger): at the marked stand
+source: ours at first gather: 18 marked creatures struck
+source: ours at first gather: 3 of 3 parties: at the marked stand
+source: phases: the route's `phase` lines in the dungeon guide. A phase begins at the first blow on a creature it marks and ends at the last death of one; a gather's stand begins at the first second from its begin at which the tank is within 10 yd of the marked stand point; a way runs from the end before it to the next begin
+headline: proactive share ref 0.55; proactive share ours 0.77
+
+-- Per-second timeline from the stand (2-s means; ours median over the parties)
+s from stand  ref party taken /s  ref healer effective /s  ours party taken /s  ours healer effective /s
+-6..-4                      0.00                     0.00               107.1k                     93.3k
+-4..-2                    312.3k                    24.5k               236.6k                    120.7k
+-2..+0                    300.9k                    70.8k               226.2k                     38.5k
++0..+2                    139.9k                    71.4k               416.0k                    231.4k
++2..+4                    434.1k                   174.2k               820.4k                    232.3k
++4..+6                    474.3k                   303.8k               941.2k                    167.7k
++6..+8                    834.0k                   165.1k               527.6k                    227.4k
++8..+10                    1.08M                    94.3k               559.8k                    187.2k
++10..+12                  988.9k                   263.5k                1.10M                    361.4k
++12..+14                   1.76M                   220.3k                1.05M                    467.2k
++14..+16                   1.56M                   258.6k               736.4k                    448.1k
++16..+18                   1.25M                    78.3k               501.6k                     21.6k
++18..+20                   1.11M                   283.8k               265.0k                     53.5k
++20..+22                  675.2k                   118.8k               441.9k                     78.5k
++22..+24                  744.0k                   126.9k               587.1k                     36.5k
++24..+26                  926.3k                    23.1k               440.6k                    8483.0
++26..+28                  479.7k                   111.7k               754.8k                    126.5k
++28..+30                  960.4k                   109.4k               772.9k                     74.2k
+
+-- Heal targets, stand 0-30 s: share of the healer's effective healing by target role
+role    reference  ours
+tank         0.23  0.13
+healer       0.32  0.29
+dps          0.45  0.58
+
+-- Casts on a target at 90% health or more (proactive), stand 0-30 s
+side       proactive  casts with a known target health  share
+reference         11                                20   0.55
+ours              23                                30   0.77
+
+-- Ours: projection at the heal pick against the damage that arrived (medians, % of max health)  [Combat.heal.cast against Combat.damage.taken in the next 2.5 s]
+target                     phase   picks  now %  projected %  predicted loss %  rate loss %  actual original %  actual removed %  projected 0  swing term
+dps Priest-Shadow          gather      1   95.3         78.9              26.1         11.7               14.9              8.78            0           0
+dps Priest-Shadow          stand       3   81.1         82.8              32.0         29.0               32.0              31.3            0           0
+dps Rogue-Assassination    gather      1   99.9         46.5              53.4            0               49.0              49.0            0           0
+dps Rogue-Assassination    stand       3    100         56.9              32.3            0               25.6              20.0            0           0
+dps Warrior-Arms           stand       7    100         78.6              52.0         36.3               23.0              21.7            0           0
+healer Shaman-Restoration  gather      4   92.4         75.9              30.4         0.00               7.32              7.32            0           0
+healer Shaman-Restoration  stand       4   91.9         74.7              46.9         37.1               16.1              16.1            0           0
+tank Druid-Guardian        gather      3    100         75.9              29.9         6.97               5.78              5.20            0           2
+

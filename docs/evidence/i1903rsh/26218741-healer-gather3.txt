@@ -1,0 +1,56 @@
+log 26218741: second 0 is the start of the key's timer, fight second 6.7 (the fight's 1548.9 s less the clear time's 1557.2 s without 15 s for deaths)
+== Healer: per-second timeline, heal targets, proactive casts, the projection against actual damage
+source: reference nMHxvArXQThRCywN#8 healer Shaman-Restoration: DamageTaken/Friendlies, Healing/Friendlies, Casts/Friendlies 218.3-285.906 s (gather 3 at third gather (6 creatures: 2x Thornclaw Gatherer, 2x Curious Yearling, 1x Earthwhisper Tender, 1x Territorial Matriarch): begin 220.3 s, stand 254.906 s (at the marked point); window 251.906-283.906 s)
+source: ours zbe: the healer's Combat.heal.cast (the projection the heal pick read), Combat.heal.done, Combat.rotation.cast_verified, the members' Combat.damage.taken; 4 parties, gather begin - 2 s to stand + 31 s
+source: projection check: the pick's numbers against the target's damage in the next 2.5 s (`original`, pool ticks out) and the health removed (pool ticks in), % of max health; taken = amount + absorbed, pool ticks out
+source: log nMHxvArXQThRCywN#8 gather 3 at third gather (6 creatures: 2x Thornclaw Gatherer, 2x Curious Yearling, 1x Earthwhisper Tender, 1x Territorial Matriarch): at the marked stand
+source: ours at third gather: 6 marked creatures struck
+source: ours at third gather: 4 of 4 parties: at the marked stand
+source: phases: the route's `phase` lines in the dungeon guide. A phase begins at the first blow on a creature it marks and ends at the last death of one; a gather's stand begins at the first second from its begin at which the tank is within 10 yd of the marked stand point; a way runs from the end before it to the next begin
+headline: tank picks at the stand 2; predicted loss % 27.4; actual original % 136.3; actual removed % 35.5; projected 0 0; proactive share ref 0.31; proactive share ours 0.64
+
+-- Per-second timeline from the stand (2-s means; ours median over the parties)
+s from stand  ref party taken /s  ref healer effective /s  ours party taken /s  ours healer effective /s
+-6..-4                    370.1k                    46.4k               169.3k                     41.4k
+-4..-2                    398.3k                    68.3k                 0.00                     49.1k
+-2..+0                      0.00                   5466.0                 0.00                     43.1k
++0..+2                    486.7k                    35.9k                 0.00                     24.6k
++2..+4                    982.0k                    20.9k               281.5k                     37.9k
++4..+6                    917.9k                   177.9k               166.4k                     34.5k
++6..+8                    469.0k                   273.5k               433.4k                     27.6k
++8..+10                   903.6k                   124.8k               561.7k                     29.8k
++10..+12                   2.36M                    1.10M                1.71M                    142.8k
++12..+14                   1.23M                   495.7k                1.23M                    225.5k
++14..+16                   1.36M                   509.6k               947.5k                    169.0k
++16..+18                   1.39M                   220.4k               771.3k                    164.7k
++18..+20                  645.4k                   262.4k                1.00M                    130.1k
++20..+22                  570.4k                    88.0k               656.8k                    168.2k
++22..+24                  228.3k                   153.8k               446.9k                     99.2k
++24..+26                  387.2k                   137.5k               356.7k                     79.5k
++26..+28                  551.7k                    53.3k               115.6k                     34.0k
++28..+30                   1.16M                   147.5k               598.4k                     49.1k
+
+-- Heal targets, stand 0-30 s: share of the healer's effective healing by target role
+role    reference  ours
+tank         0.36  0.32
+healer       0.31  0.29
+dps          0.33  0.39
+
+-- Casts on a target at 90% health or more (proactive), stand 0-30 s
+side       proactive  casts with a known target health  share
+reference          4                                13   0.31
+ours              27                                42   0.64
+
+-- Ours: projection at the heal pick against the damage that arrived (medians, % of max health)  [Combat.heal.cast against Combat.damage.taken in the next 2.5 s]
+target                     phase   picks  now %  projected %  predicted loss %  rate loss %  actual original %  actual removed %  projected 0  swing term
+dps Druid-Feral            gather      5   87.2         67.1              11.4            0               0.00              0.00            0           0
+dps Druid-Feral            stand       6  100.0         86.0              22.0         7.69               33.4              20.1            1           0
+dps Rogue-Outlaw           gather      3    100         59.6              43.0            0               0.00              0.00            0           0
+dps Rogue-Outlaw           stand       2   97.4         46.0              79.2         8.45               33.9              16.2            1           0
+dps Warrior-Arms           gather      4   79.5         65.0              26.2         0.00               0.00              0.00            0           0
+dps Warrior-Arms           stand       8   99.9         85.9              40.3         19.1               26.2              26.2            2           0
+healer Shaman-Restoration  gather      3    100         77.5              35.6            0               0.00              0.00            0           0
+healer Shaman-Restoration  stand       5   85.9         83.2              23.5         23.5               20.3              4.16            0           0
+tank Monk-Brewmaster       gather      9   89.7         78.0              30.4         23.8               57.4              25.1            0           7
+tank Monk-Brewmaster       stand       2   93.0         94.8              27.4         27.4              136.3              35.5            0           1
+

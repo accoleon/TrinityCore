@@ -1,0 +1,55 @@
+log 26218741: second 0 is the start of the key's timer, fight second 6.7 (the fight's 1548.9 s less the clear time's 1557.2 s without 15 s for deaths)
+== Healer: per-second timeline, heal targets, proactive casts, the projection against actual damage
+source: reference nMHxvArXQThRCywN#8 healer Shaman-Restoration: DamageTaken/Friendlies, Healing/Friendlies, Casts/Friendlies 87.1-142.193 s (gather 2 at second gather (11 creatures: 4x Curious Yearling, 3x Keen-Eyed Striker, 1x Territorial Matriarch, 1x Earthwhisper Tender, 1x Spirit of Hunger, 1x Thornclaw Gatherer): begin 89.1 s, stand 111.193 s (at the marked point); window 108.193-140.193 s)
+source: ours zbe: the healer's Combat.heal.cast (the projection the heal pick read), Combat.heal.done, Combat.rotation.cast_verified, the members' Combat.damage.taken; 4 parties, gather begin - 2 s to stand + 31 s
+source: projection check: the pick's numbers against the target's damage in the next 2.5 s (`original`, pool ticks out) and the health removed (pool ticks in), % of max health; taken = amount + absorbed, pool ticks out
+source: log nMHxvArXQThRCywN#8 gather 2 at second gather (11 creatures: 4x Curious Yearling, 3x Keen-Eyed Striker, 1x Territorial Matriarch, 1x Earthwhisper Tender, 1x Spirit of Hunger, 1x Thornclaw Gatherer): at the marked stand
+source: ours at second gather: 11 marked creatures struck
+source: ours at second gather: 4 of 4 parties: at the marked stand
+source: phases: the route's `phase` lines in the dungeon guide. A phase begins at the first blow on a creature it marks and ends at the last death of one; a gather's stand begins at the first second from its begin at which the tank is within 10 yd of the marked stand point; a way runs from the end before it to the next begin
+headline: tank picks at the stand 7; predicted loss % 46.6; actual original % 125.1; actual removed % 37.9; projected 0 0; proactive share ref 0.22; proactive share ours 0.67
+
+-- Per-second timeline from the stand (2-s means; ours median over the parties)
+s from stand  ref party taken /s  ref healer effective /s  ours party taken /s  ours healer effective /s
+-6..-4                    646.7k                   124.2k               572.1k                    105.0k
+-4..-2                    821.3k                    16.3k               291.4k                    262.9k
+-2..+0                      0.00                   191.1k               316.9k                    129.2k
++0..+2                    694.5k                   102.1k               253.0k                    211.7k
++2..+4                    872.1k                    99.0k               742.6k                     45.2k
++4..+6                    993.2k                    99.2k               521.3k                     79.7k
++6..+8                     1.95M                   452.8k                1.04M                    159.1k
++8..+10                    2.03M                   174.8k               913.7k                    157.9k
++10..+12                   1.67M                   323.1k                1.24M                    607.6k
++12..+14                   1.98M                   272.7k                1.43M                    690.3k
++14..+16                   1.04M                   361.7k                1.12M                    300.1k
++16..+18                  528.0k                   429.0k               821.6k                    130.8k
++18..+20                  454.6k                   279.3k               824.1k                    122.4k
++20..+22                  550.7k                   169.3k                1.05M                     80.0k
++22..+24                  727.4k                   150.8k               926.5k                    177.4k
++24..+26                  466.3k                    18.9k               935.9k                    206.3k
++26..+28                  535.1k                   247.8k               944.0k                    215.2k
++28..+30                  838.6k                   215.9k               721.9k                    124.0k
+
+-- Heal targets, stand 0-30 s: share of the healer's effective healing by target role
+role    reference  ours
+tank         0.38  0.22
+healer       0.42  0.27
+dps          0.20  0.51
+
+-- Casts on a target at 90% health or more (proactive), stand 0-30 s
+side       proactive  casts with a known target health  share
+reference          4                                18   0.22
+ours              28                                42   0.67
+
+-- Ours: projection at the heal pick against the damage that arrived (medians, % of max health)  [Combat.heal.cast against Combat.damage.taken in the next 2.5 s]
+target                     phase   picks  now %  projected %  predicted loss %  rate loss %  actual original %  actual removed %  projected 0  swing term
+dps Druid-Feral            stand       3    100         79.0              28.4         28.4               19.7              18.4            0           0
+dps Rogue-Outlaw           gather      3   80.9         37.3              42.4         11.0               30.9              24.9            0           0
+dps Rogue-Outlaw           stand       4   97.3         93.6              47.9         47.9               18.6              17.9            0           0
+dps Warrior-Arms           gather      4   67.8         34.6              41.7         23.9               39.3              39.3            1           1
+dps Warrior-Arms           stand       6   95.9         89.8              38.3         36.7               9.19              9.19            0           0
+healer Shaman-Restoration  gather      3   61.2         52.6              26.9         25.6               20.8              20.8            0           0
+healer Shaman-Restoration  stand       5    100         88.0              28.4         26.0               20.7              20.7            0           0
+tank Monk-Brewmaster       gather      2   96.3         75.4              21.4         0.00               0.00              3.11            0           1
+tank Monk-Brewmaster       stand       7   94.0         87.9              46.6         46.1              125.1              37.9            0           7
+
