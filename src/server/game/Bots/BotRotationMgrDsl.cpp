@@ -1243,15 +1243,17 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         // A charge or leap is not started while an encounter's mechanic keeps the bot on a place (Metamorphosis 191427 out of a cover),
         // while it walks out of an encounter cast aimed at it, carries a carried aura's area to its drop or waits on the drop for the aura to end, escapes a hazard, or waits at the edge of harmful ground
         // for its victim to come out: a Charge back to its victim undoes the walk.
-        // In the open world this includes a charge that the spell's script casts (Felblade).
-        bool const carriesCaster = movesCaster || (castTarget && castTarget != bot && !bot->GetMap()->IsDungeon() && SpellLandsCaster(castInfo));
+        // In the open world, and on such a place out of the target's reach, this includes a charge that the spell's script casts (Felblade).
+        bool const placeHeld = !orderedCast && BotLeapLanding::PlaceHeld(bot);
+        bool const carriesCaster = movesCaster || (castTarget && castTarget != bot && (!bot->GetMap()->IsDungeon() || (placeHeld && !bot->IsWithinMeleeRange(castTarget)))
+            && SpellLandsCaster(castInfo));
         if (carriesCaster && !orderedGrave)
             if (BotAI const* const walker = dynamic_cast<BotAI const*>(bot->GetAI()))
             {
                 float dropX = 0.0f;
                 float dropY = 0.0f;
                 if (walker->IsEncounterWalkingOut() || walker->IsHazardEscaping() || walker->IsChaseHeldAtGround() || walker->GetCarriedSpot(dropX, dropY)
-                    || (!orderedCast && BotLeapLanding::PlaceHeld(bot)))
+                    || placeHeld)
                 {
                     noteGate("walking_out", "", 67, castId, gateSpell, rule.Line, castTarget);
                     continue;

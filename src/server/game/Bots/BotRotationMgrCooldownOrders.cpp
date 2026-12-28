@@ -234,6 +234,22 @@ namespace
         return damage;
     }
 
+    /// The part of all the damage of a cast of \a info that its strike deals as it lands, the ticks of its own aura over \a hitsMs the rest: 1 without
+    /// such ticks, 0 without a strike.
+    float StrikeShareOf(SpellInfo const* info, uint32 hitsMs)
+    {
+        float strike = 0.0f, ticks = 0.0f;
+        if (info)
+            for (SpellEffectInfo const& effect : info->GetEffects())
+            {
+                if (effect.IsEffect(SPELL_EFFECT_SCHOOL_DAMAGE))
+                    strike += std::max(float(effect.CalcValue()), 0.0f);
+                else if (effect.IsAura(SPELL_AURA_PERIODIC_DAMAGE) && effect.ApplyAuraPeriod)
+                    ticks += std::max(float(effect.CalcValue()), 0.0f) * float(std::max<uint32>(1, hitsMs / effect.ApplyAuraPeriod));
+            }
+        return ticks > 0.0f ? strike / (strike + ticks) : 1.0f;
+    }
+
     /// The share \a member's passing reductions leave of a window's damage by \a caster, over its hits.
     float WindowTakenShare(Unit const* member, Unit const* caster, uint32 hitSpell, uint32 landMs, uint32 hitsMs, uint32 now)
     {
@@ -2221,7 +2237,17 @@ std::vector<BotSoakPlan::PartyHit> BotRotationMgr::ComingHits(BotInstanceControl
     float lossPct = SpanDamageOn(member, *next, now) * lossShare(next->LandMs, next->HitSpell) * 100.0f / maxHealth;
     if (planned(board.Sequence) || planned(board.Later))
         lossPct -= BOT_RAID_COOLDOWN_SAVES_PCT;
-    out.push_back({ uint32(BotCooldownPlan::Diff(next->LandMs, now)), next->HitsMs, std::max(lossPct, 1.0f) });
+    uint32 const landInMs = uint32(BotCooldownPlan::Diff(next->LandMs, now));
+    // A strike whose aura ticks on takes its part in one moment. The absorbs that swallow a share of small hits are nothing beside it.
+    float const strike = next->HitsMs ? StrikeShareOf(sSpellMgr->GetSpellInfo(next->HitSpell, member->GetMap()->GetDifficultyID()), next->HitsMs) : 1.0f;
+    if (strike > 0.0f && strike < 1.0f)
+    {
+        SpellInfo const* const hit = sSpellMgr->GetSpellInfo(next->HitSpell, member->GetMap()->GetDifficultyID());
+        float const healthShare = std::max(hit && hit->GetSchoolMask() == SPELL_SCHOOL_MASK_NORMAL ? physical : other, 0.01f);
+        out.push_back({ landInMs, 0, std::max(lossPct * strike / healthShare, 1.0f) });
+        lossPct *= 1.0f - strike;
+    }
+    out.push_back({ landInMs, next->HitsMs, std::max(lossPct, 1.0f) });
     return out;
 }
 

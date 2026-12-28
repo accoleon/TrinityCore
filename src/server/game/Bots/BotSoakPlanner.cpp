@@ -690,9 +690,11 @@ namespace BotSoakPlan
         return StackCost(member, cast.PreferLowAura, WalkMs(member, cast)) + AwayCostOf(member, cast, config);
     }
 
+    /// The course of a member's health is reckoned in steps of this length: a strike of one moment takes one.
+    static constexpr uint32 StepMs = 250;
+
     std::vector<float> LowestAtHits(Member const& member, uint32 aura, std::optional<uint32> touchMs)
     {
-        constexpr uint32 StepMs = 250;
         std::vector<float> out(member.Hits.size(), member.HealthPct);
         TouchAura const* const touch = member.TouchOf(aura);
         float const tickPerMs = touch && touch->PeriodMs ? touch->TickPct / float(touch->PeriodMs) : 0.0f;
@@ -720,7 +722,10 @@ namespace BotSoakPlan
             for (std::size_t i = 0; i < member.Hits.size(); ++i)
                 if (lands(member.Hits[i]))
                 {
-                    out[i] = landed[i] ? std::min(out[i], health) : health;
+                    // Healing comes and ticks take in steps: a strike of one moment may land right after a tick.
+                    float const tick = !member.Hits[i].SpanMs && touch ? touch->TickPct * float(ticking) : 0.0f;
+                    float const left = health - tick;
+                    out[i] = landed[i] ? std::min(out[i], left) : left;
                     landed[i] = true;
                 }
         }
@@ -738,7 +743,11 @@ namespace BotSoakPlan
     {
         float risk = 0.0f;
         for (std::size_t i = 0; i < with.size(); ++i)
-            risk += config.RiskCost * std::max(without[i] - with[i], 0.0f) / std::max(with[i], config.RiskFloorPct);
+        {
+            // One that dies of the hit with it alone loses all it has.
+            float const lostPct = with[i] <= 0.0f && without[i] > 0.0f ? 100.0f : std::max(without[i] - with[i], 0.0f);
+            risk += config.RiskCost * lostPct / std::max(with[i], config.RiskFloorPct);
+        }
         return risk;
     }
 
@@ -766,7 +775,7 @@ namespace BotSoakPlan
         risk = TouchRisk(member, cast.PreferLowAura, best, config);
         for (PartyHit const& hit : member.Hits)
         {
-            uint32 const overMs = hit.InMs + hit.SpanMs;
+            uint32 const overMs = hit.InMs + std::max(hit.SpanMs, StepMs);
             if (overMs <= best || int64(overMs) + int64(config.ReactionMs + config.LateMs) > int64(cast.RemainingMs))
                 continue;
             if (float const later = TouchRisk(member, cast.PreferLowAura, overMs, config); later < risk)

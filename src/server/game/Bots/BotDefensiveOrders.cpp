@@ -694,7 +694,8 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
     bool const lasts = healthPct - std::max(Value::LossPct(near, 0, Value::BLOW_MS), facts.LostPct) > Value::DIES_PCT;
     // One other than the tank keeps what the guard plan needs later while it lives through the next blow and what stands on it by the heals that come: a boss's
     // blow on the whole party leaves everyone next to nothing each time, and the plan has the members answer it in turn.
-    bool const outlives = tank ? lasts : !dies;
+    // What strikes it again and again kills it past that blow: the projection has all of it, with the heals that come.
+    bool const outlives = tank ? lasts : !dies && !(view.DeadlyStaying && view.StayingLowestPct <= 0.0f);
     auto const planned = [&](BotDefensivePlan::Defensive const& own, Value::Effect const& effect, bool free)
     {
         MemberState::Recovery& recovery = state.Recoveries[own.Spell];

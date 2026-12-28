@@ -2435,6 +2435,9 @@ bool BotAI::UpdateOrderedWalk()
     // It waits outside an area about to strike on its way, and strikes what it passes there as on the walk itself.
     if (BotHazard::StepMeetsStrike(me, target->GetPositionX(), target->GetPositionY()))
     {
+        // On ground that hurts it does not wait: the way out has its feet.
+        if (InLastingGround(me->GetPositionX(), me->GetPositionY()))
+            return false;
         StrikeFromHeldSpot(nullptr, true, target);
         halt();
         return true;
