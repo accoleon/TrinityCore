@@ -114,6 +114,9 @@ namespace BotPullJail
         return view.PrisonMs >= 0 && float(view.PrisonMs) >= view.LegYd / WALK_YD_S * 1000.0f ? 0 : PRISON_PAUSE_MS;
     }
 
+    /// How long before the hazard the party has to be at the stand: no longer than the walk itself where every damage dealer sets out beside the puller.
+    constexpr uint32 TogetherMs(View const& view) { return view.Dealers && view.Close >= view.Dealers ? 0 : TOGETHER_MS; }
+
     /// The puller's milliseconds to where it draws the leg from.
     constexpr uint32 DrawWalkMs(View const& view) { return uint32(std::max(0.0f, view.LegYd - DRAW_YD) / WALK_YD_S * 1000.0f); }
 

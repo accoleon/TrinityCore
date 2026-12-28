@@ -288,6 +288,19 @@ namespace
         return uint32((clearFrom - arriveSec) * 1000.0f);
     }
 
+    /// Whether the party that arrives at the way's \a end in \a arriveSec has a shelter beside it that no patrol outside the route comes near while the
+    /// party waits there for the hazard's end.
+    bool ShelteredAtEnd(Player* tank, Run const& run, Position const& end, float arriveSec)
+    {
+        BotDungeonRoute::Route const* const route = run.PullRoute.Route.get();
+        std::optional<Position> const spot = BotShelterOrders::ShelterBeside(tank, end, BotPassageRules::END_SHELTER_MS);
+        if (!route || !spot)
+            return false;
+        BotPatrolOrders::StandWatch const watch = BotPatrolOrders::WatchOf(tank, *spot, [&](Creature const* creature) { return route->Holds(creature->GetSpawnId()); },
+            arriveSec, float(BotPassageRules::END_SHELTER_CLEAR_MS) / 1000.0f);
+        return BotPatrolOrders::ReachedAt(tank, watch, spot->GetPositionX(), spot->GetPositionY(), spot->GetPositionZ(), nullptr, true) < 0.0f;
+    }
+
     /// Whether one of \a passage's creatures is on a pull of the run's route other than the one it leads to, which is the party's next thing.
     bool OnPull(Run const& run, Passage const& passage)
     {
@@ -1006,7 +1019,8 @@ void BotPassageOrders::Advance(BotInstanceController& controller, Player* tank, 
                 if (!active.PatrolComes)
                 {
                     pullWaitMs = PullWaitMs(tank, run, active.Of, arriveSec, by);
-                    active.PatrolComes = pullWaitMs && !BotShelterOrders::CalmHolds(tank, way, uint32(arriveSec * 1000.0f) + pullWaitMs, active.Of.CalmMs);
+                    active.PatrolComes = pullWaitMs && !BotShelterOrders::CalmHolds(tank, way, uint32(arriveSec * 1000.0f) + pullWaitMs, active.Of.CalmMs)
+                        && (active.Of.CalmMs || !ShelteredAtEnd(tank, run, way.back(), arriveSec));
                 }
                 if (active.PatrolComes && !active.PatrolWaits)
                     Row("patrol", tank, run, active.Of).UInt("ms", getMSTimeDiff(active.SinceMs, now)).UInt("walk_ms", reading.WalkMs).Real("reached_s", reachedSec)

@@ -1992,6 +1992,20 @@ bool BotShelterOrders::CalmHolds(Player* tank, std::vector<Position> const& way,
     return !ref->Seek && !BotShelterPlan::Leave(neededMs + (endMs ? endMs : BotShelterPlan::EndLeadMs(shelterMs, AWAY_LEAD_MS)), CalmMs(state), state.msUntilWind).Hold;
 }
 
+std::optional<Position> BotShelterOrders::ShelterBeside(Player* tank, Position const& at, uint32 maxMs)
+{
+    PartyRef const ref(tank);
+    BotShelterState state;
+    float yd = 0.0f;
+    int32 to = -1;
+    if (!ref || !ReadState(tank->GetMap(), ref.RunOf(), state)
+        || !ShelterYdFrom(tank, state, IdleOf(tank, ref.RunOf(), nullptr), at.GetPositionX(), at.GetPositionY(), at.GetPositionZ(), yd, to)
+        || to < 0 || std::size_t(to) >= state.shelters.size() || WalkMs(tank, yd) > maxMs)
+        return std::nullopt;
+    BotShelterEllipse const& shelter = state.shelters[to];
+    return Position(shelter.X, shelter.Y, GroundZ(tank, shelter.X, shelter.Y, at.GetPositionZ()));
+}
+
 bool BotShelterOrders::LegEntersTooLate(Player* tank, Unit* target, float reachYd, uint32 now)
 {
     PartyRef const ref(tank);

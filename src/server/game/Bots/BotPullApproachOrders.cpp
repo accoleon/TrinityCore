@@ -2370,7 +2370,7 @@ namespace
             if (asks && (!jail.HazardCheckMs || getMSTimeDiff(jail.HazardCheckMs, now) >= LEG_CHECK_MS))
             {
                 jail.HazardCheckMs = now ? now : 1;
-                jail.HazardMeets = BotShelterOrders::WindMeets(tank, target, view.JailerFights ? BotPullJail::PauseMs(view) : BotPullJail::TOGETHER_MS)
+                jail.HazardMeets = BotShelterOrders::WindMeets(tank, target, view.JailerFights ? BotPullJail::PauseMs(view) : BotPullJail::TogetherMs(view))
                     && (view.JailerFights || !BotShelterOrders::DrawsThrough(tank));
             }
             view.HazardMeets = jail.HazardMeets;
@@ -3007,9 +3007,12 @@ namespace
     /// comes first: the gather waits for the next calm. Nothing when it begins now. The walk is counted straight on without the drawn packs:
     /// their detours are ridden out faster than a plain run. The wait lasts one hazard at most, however long another wait holds the pull after
     /// it (\a sincePullMs: since the pull was chosen).
-    std::optional<uint32> CalmEndsDraw(Player* tank, Position const* stand, uint32 sincePullMs)
+    /// The gather begins all the same where the calm holds the draw of its nearest creature (\a pack) and the walk with it to a shelter beside the
+    /// puller: the party fights what is drawn there through the hazard, and the puller draws the rest after it.
+    std::optional<uint32> CalmEndsDraw(Player* tank, Position const* stand, std::vector<Creature*> const& pack, uint32 sincePullMs)
     {
         constexpr uint32 ONE_HAZARD_MS = 50000;
+        constexpr uint32 BESIDE_MS = 6000;
         if (!stand || tank->IsInCombat() || sincePullMs >= ONE_HAZARD_MS)
             return std::nullopt;
         Movement::PointsArray way;
@@ -3020,7 +3023,15 @@ namespace
             yd += (way[i] - way[i - 1]).length();
         uint32 const drawMs = uint32(yd / std::max(baseMoveSpeed[MOVE_RUN], tank->GetSpeed(MOVE_RUN)) * float(IN_MILLISECONDS));
         // Nothing is left of the calm at the stand: the gather is fought there or at the shelter next to it.
-        return BotShelterOrders::CalmHolds(tank, { tank->GetPosition() }, drawMs, 1) ? std::nullopt : std::optional<uint32>(drawMs);
+        if (BotShelterOrders::CalmHolds(tank, { tank->GetPosition() }, drawMs, 1))
+            return std::nullopt;
+        auto const nearest = std::min_element(pack.begin(), pack.end(),
+            [tank](Creature const* a, Creature const* b) { return tank->GetExactDist2d(a) < tank->GetExactDist2d(b); });
+        float const reachYd = BotTankTools::GatherTag(tank).RangeYd;
+        if (nearest != pack.end() && !BotPullApproachOrders::Jails(*nearest) && tank->GetExactDist2d(*nearest) <= reachYd
+            && BotShelterOrders::ShelterBeside(tank, tank->GetPosition(), BESIDE_MS) && !BotShelterOrders::WindMeets(tank, *nearest, 0, reachYd))
+            return std::nullopt;
+        return drawMs;
     }
 }
 
@@ -3072,7 +3083,7 @@ void BotPullApproachOrders::MakePlan(BotInstanceController& controller, Player* 
             }
             BotDungeonMgr::ChainStand const fixed = sBotDungeonMgr->ChainStandOf(run.MapId, chain);
             uint32 const sincePullMs = run.Pull.PackStartedMs ? getMSTimeDiff(run.Pull.PackStartedMs, now) : 0;
-            if (std::optional<uint32> const drawMs = CalmEndsDraw(tank, fixed.Place(), sincePullMs))
+            if (std::optional<uint32> const drawMs = CalmEndsDraw(tank, fixed.Place(), pack, sincePullMs))
             {
                 RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", "calm_wait").UInt("chain", chain).UInt("draw_ms", *drawMs)
                     .UInt("since_pull_ms", sincePullMs).Emit();
@@ -3906,7 +3917,8 @@ namespace
     }
 
     /// The gather draws first the leg whose way stays off the walk of a patrol, where the one that is next leads through it: that one's way is looked for
-    /// again from the drawn pack. The stand's own pack counts too: the puller comes by it and goes on. True when a later leg came before it.
+    /// again from the drawn pack. The stand's own pack counts too: the puller comes by it and goes on. A creature that jails members is not drawn before
+    /// its turn: its tombs hold the party while the rest is still to be drawn. True when a later leg came before it.
     bool DrawsOffWalkFirst(BotOrder::Board& board, Player* tank, Run& run, G3D::Vector3 const& from, Creature const* target, uint32 now)
     {
         std::vector<WalkLeg>& legs = run.Pull.WalkLegs;
@@ -3915,7 +3927,7 @@ namespace
         for (std::size_t i = index + 1; i < legs.size(); ++i)
         {
             Creature* const other = ObjectAccessor::GetCreature(*tank, legs[i].Target);
-            if (legs[i].Deferred || !other || !other->IsAlive() || other->IsInCombat()
+            if (legs[i].Deferred || !other || !other->IsAlive() || other->IsInCombat() || BotPullApproachOrders::Jails(other)
                 || !BotPullApproach::OffWalkFirst(tank->GetExactDist2d(other) + other->GetExactDist2d(target), tank->GetExactDist2d(target)))
                 continue;
             std::rotate(legs.begin() + index, legs.begin() + i, legs.begin() + i + 1);
@@ -5384,7 +5396,13 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
         moved.Waypoints.clear();
         moved.ReachYd = 0.0f;
         run.Pull.WalkLegs.erase(run.Pull.WalkLegs.begin() + run.Pull.WalkLegIdx);
-        run.Pull.WalkLegs.push_back(std::move(moved));
+        // A jailing creature that was moved there before stays the last: its way is looked for from the packs drawn before it.
+        auto const jails = [tank](WalkLeg const& of) { Creature* const creature = ObjectAccessor::GetCreature(*tank, of.Target); return creature && Jails(creature); };
+        auto at = run.Pull.WalkLegs.end();
+        if (!jails(moved))
+            while (at != run.Pull.WalkLegs.begin() + run.Pull.WalkLegIdx && std::prev(at)->Deferred && jails(*std::prev(at)))
+                --at;
+        run.Pull.WalkLegs.insert(at, std::move(moved));
         return;
     }
     if (leaves)

@@ -111,6 +111,10 @@ namespace BotPassageRules
     constexpr uint32 PATROL_CLEAR_MS = 10000;
     constexpr uint32 PATROL_WAIT_MS = 60000;
     constexpr uint32 PATROL_LOOK_MS = 500;
+    /// A shelter this near to the way's end, clear of the patrols for this long after the party arrives, takes the party for the hazard: the wait for
+    /// the next pull's patrol is then spent there, not at the start.
+    constexpr uint32 END_SHELTER_MS = 6000;
+    constexpr uint32 END_SHELTER_CLEAR_MS = 30000;
     /// The pull after the way waits at its end until no patrol comes to its creatures for this long.
     constexpr uint32 PULL_CLEAR_MS = 15000;
     /// The means takes effect within this once everybody stands at the start.

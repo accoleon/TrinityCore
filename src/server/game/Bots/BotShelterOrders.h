@@ -23,6 +23,7 @@
 #include "Define.h"
 #include "ObjectGuid.h"
 #include <map>
+#include <optional>
 
 namespace BotHazard { struct Hazard; }
 namespace BotShelterPlan { enum class DrawPause : uint8; }
@@ -190,6 +191,8 @@ public:
     /// without a hazard cycle and for a way outside the hazard's reach; false while the party seeks shelter. \a endMs: what is left of the calm at
     /// the way's end (0: the walk from there to the nearest shelter, `BotShelterPlan::PassedLeadMs`).
     static bool CalmHolds(Player* tank, std::vector<Position> const& way, uint32 neededMs, uint32 endMs = 0);
+    /// The middle of the shelter nearest to \a at by path, walked to from there in at most \a maxMs. Nothing without a hazard cycle or such a shelter.
+    static std::optional<Position> ShelterBeside(Player* tank, Position const& at, uint32 maxMs);
     /// Whether \a tank, outside the hazard's reach, would enter it on the way to \a target too late to reach a shelter before the hazard
     /// (`BotShelterPlan::EntersTooLate`). Asked again every EVAL_MS.
     static bool LegEntersTooLate(Player* tank, Unit* target, float reachYd, uint32 now);
