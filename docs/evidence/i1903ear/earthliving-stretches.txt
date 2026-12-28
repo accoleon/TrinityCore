@@ -1,0 +1,17 @@
+Strengthened Earthliving 382024 (150 percent, Whirling Earth 453406): stretches of strengthened ticks per side, set zba beside the logs.
+From heal-hits --spell 379 --spell 382024 --list; a crit is divided by 2.25, missing health by half its share.
+log 27700909
+the log stretches 210 seconds p25 8.1 med 9.1 p75 11.3 p90 12.8 sum 1995 {'begins new': 90, 'weaker': 200, 'begins on running': 120, 'ends': 10}
+ag stretches 203 seconds p25 3.2 med 6.5 p75 8.2 p90 11.5 sum 1276 {'begins on running': 125, 'weaker': 187, 'begins new': 81, 'ends': 16}
+ak stretches 208 seconds p25 3.2 med 6.4 p75 9.9 p90 11.4 sum 1334 {'begins on running': 139, 'weaker': 193, 'begins new': 70, 'ends': 15}
+ac stretches 198 seconds p25 3.2 med 6.5 p75 8.9 p90 11.4 sum 1292 {'begins on running': 133, 'weaker': 193, 'begins new': 65, 'ends': 5}
+log 27915621
+the log stretches 203 seconds p25 8.6 med 8.8 p75 11.5 p90 12.2 sum 1968 {'begins on running': 117, 'weaker': 184, 'begins new': 91, 'ends': 19}
+ad stretches 173 seconds p25 3.3 med 5.2 p75 8.5 p90 11.9 sum 1033 {'begins on running': 110, 'weaker': 169, 'begins new': 64, 'ends': 4}
+ah stretches 182 seconds p25 3.2 med 5.2 p75 8.7 p90 11.4 sum 1110 {'begins on running': 128, 'weaker': 178, 'begins new': 54, 'ends': 4}
+al stretches 195 seconds p25 3.2 med 5.1 p75 8.7 p90 12.0 sum 1194 {'begins on running': 139, 'weaker': 191, 'begins new': 56, 'ends': 4}
+log 26218741
+the log stretches 199 seconds p25 8.5 med 9.7 p75 11.8 p90 12.1 sum 1977 {'begins on running': 110, 'weaker': 187, 'ends': 12, 'begins new': 89}
+af stretches 184 seconds p25 1.6 med 5.1 p75 8.6 p90 11.8 sum 1101 {'begins new': 80, 'weaker': 182, 'begins on running': 104, 'ends': 2}
+ab stretches 199 seconds p25 3.3 med 6.4 p75 8.7 p90 11.8 sum 1282 {'begins on running': 117, 'weaker': 193, 'ends': 6, 'begins new': 82}
+an stretches 182 seconds p25 3.3 med 7.0 p75 10.0 p90 11.9 sum 1243 {'begins new': 64, 'weaker': 177, 'begins on running': 119, 'ends': 5}

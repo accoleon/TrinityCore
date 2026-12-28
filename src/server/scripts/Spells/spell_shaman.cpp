@@ -464,15 +464,31 @@ static void Tidewaters(Unit* shaman)
 }
 
 // 382024 - Earthliving
-// Its healing is all spell power coefficient, so the effectiveness of an application scales the calculated tick.
+// Its healing is all spell power coefficient, so the effectiveness of an application scales the calculated tick. A strengthened
+// application lasts its whole time: an ordinary one that lands meanwhile only goes on after it.
 class spell_sha_earthliving_heal : public AuraScript
 {
 public:
-    void SetEffectiveness(int32 effectivenessPct) { _effectivenessPct = effectivenessPct; }
+    void HandleApplication(int32 effectivenessPct)
+    {
+        if (effectivenessPct < _effectivenessPct && GameTime::Now() < _strengthenedUntil)
+        {
+            _ordinaryFollows = true;
+            return;
+        }
+        _effectivenessPct = effectivenessPct;
+        _strengthenedUntil = GameTime::Now() + Milliseconds(GetDuration());
+        _ordinaryFollows = false;
+    }
 
 private:
-    void ScaleHeal(AuraEffect const* /*aurEff*/, Unit* /*victim*/, int32& /*healing*/, int32& /*flatMod*/, float& pctMod) const
+    void ScaleHeal(AuraEffect const* /*aurEff*/, Unit* /*victim*/, int32& /*healing*/, int32& /*flatMod*/, float& pctMod)
     {
+        if (_ordinaryFollows && GameTime::Now() >= _strengthenedUntil)
+        {
+            _effectivenessPct = 100;
+            _ordinaryFollows = false;
+        }
         pctMod *= float(_effectivenessPct) / 100.0f;
     }
 
@@ -482,6 +498,8 @@ private:
     }
 
     int32 _effectivenessPct = 100;
+    TimePoint _strengthenedUntil = TimePoint::min();
+    bool _ordinaryFollows = false;
 };
 
 // Earthliving 382024 on the target, its heal over time at effectivenessPct percent (Whirling Earth's 150).
@@ -496,7 +514,7 @@ static void ApplyEarthliving(Unit* shaman, Unit* target, int32 effectivenessPct 
 
     if (Aura* earthliving = target->GetAura(SPELL_SHAMAN_EARTHLIVING_HEAL, shaman->GetGUID()))
         if (spell_sha_earthliving_heal* script = earthliving->GetScript<spell_sha_earthliving_heal>())
-            script->SetEffectiveness(effectivenessPct);
+            script->HandleApplication(effectivenessPct);
 }
 
 // Splitstream 445035: a Healing Stream or Stormstream Totem heals one more ally at effect 2's percent.
