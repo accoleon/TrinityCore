@@ -136,10 +136,11 @@ WorldPacket const* ChallengeModeComplete::Write()
     _worldPacket << Run;
     _worldPacket << float(NewDungeonScore);
     _worldPacket << Size<uint32>(Members);
-    _worldPacket << Bits<1>(IsPracticeRun);
-    _worldPacket << Bits<1>(IsAffixRecord);
-    _worldPacket << Bits<1>(IsMapRecord);
-    _worldPacket.FlushBits();
+    _worldPacket << uint32(0);      // entries of a list between the members and the flags, 10 bytes each when empty
+    _worldPacket << uint32(0);      // entries of a second such list
+    _worldPacket << int32(0);       // three values the client reads before the members, their meaning is unknown
+    _worldPacket << int32(0);
+    _worldPacket << int32(0);
 
     for (ChallengeModeCompletionMember const& member : Members)
     {
@@ -149,6 +150,11 @@ WorldPacket const* ChallengeModeComplete::Write()
         _worldPacket.FlushBits();
         _worldPacket << SizedString::Data(member.Name);
     }
+
+    _worldPacket << Bits<1>(IsPracticeRun);
+    _worldPacket << Bits<1>(IsMapRecord);
+    _worldPacket << Bits<1>(IsAffixRecord);
+    _worldPacket.FlushBits();
 
     return &_worldPacket;
 }
