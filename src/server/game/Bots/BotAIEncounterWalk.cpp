@@ -1021,8 +1021,9 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
         NoteWalkGate(gate);
         return 0;
     }
-    // The puller of a gather spends none on a creature that is on it: that one follows, and a leap to it leaves the planned way back.
-    if (tank && target && target->GetVictim() == me && sBotDungeonMgr->PullGatherPhase(me) == 1)
+    // The puller of a gather spends none on a creature that is on it: that one follows, and a leap to it leaves the planned way. Nor while the draw
+    // waits for the healer or the trail: the way goes on from there.
+    if (tank && target && target->GetVictim() == me && BotPullApproachOrders::DrawsGather(me))
     {
         NoteWalkGate("gather_follows");
         return 0;

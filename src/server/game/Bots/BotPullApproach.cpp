@@ -147,7 +147,7 @@ namespace BotPullApproach
                     continue;
                 float const sec = std::max(walkYd / run, ClosesSec(at, pack));
                 float const lateSec = PartyLateSec(at, walkYd / run, members);
-                if (sec + lateSec + MEET_SAVES_SEC <= placeSec)
+                if (sec + lateSec + MEET_SAVES_SEC + MEET_PLACE_SEC * Dist(at, place) <= placeSec)
                     spots.push_back({ at, sec, walkYd, lateSec });
             }
         }

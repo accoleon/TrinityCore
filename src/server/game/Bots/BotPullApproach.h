@@ -254,7 +254,7 @@ namespace BotPullApproach
     constexpr float MEET_WALK_YD = 35.0f;       // the longest way back
     constexpr float MEET_PLACE_YD = 30.0f;      // how far from the place of the stand
     constexpr float MEET_SAVES_SEC = 1.0f;      // less than this is not worth the turn
-    constexpr float MEET_PLACE_SEC = 0.02f;     // what a yard from the place counts, in seconds: of two spots as good the one nearer the place
+    constexpr float MEET_PLACE_SEC = 0.1f;      // what a yard from the place counts, in seconds: a turn back off it has to save that much more
     constexpr float MEET_NEVER_SEC = 60.0f;     // what a creature that does not come counts
     /// The seconds until `MEET_SHARE` of \a pack is within `MEET_NEAR_YD` of \a spot.
     TC_GAME_API float ClosesSec(Point spot, std::vector<Comer> const& pack);
@@ -417,6 +417,7 @@ namespace BotPullApproach
 
     /// How near its stand the puller's walk back ends: a stand \a moved off a waiting creature is walked to, since each yard short of it is one
     /// nearer to that creature.
+    /// So is the stand of a gather that brings a boss along: its casters stop at their range of the puller, out of the party's when it stops short.
     constexpr float RegroupYd(bool moved, float regroupYd) { return moved ? STAND_LEAVE_MIN_YD : regroupYd; }
 
     /// Whether a gather whose stand has \a begun goes on closing its pack while the puller is off the wait point: it kites or takes shelter with
@@ -442,10 +443,11 @@ namespace BotPullApproach
 
     /// Whether the puller draws a creature as it comes past it and not from range: it stands alone or with its pack round it (\a together, each within
     /// BESIDE_PACK_YD), and another pack of the gather waits \a nextYd behind it, \a turnDeg off the way to it. Drawn from range the creatures come back
-    /// toward the puller, stand for their first casts on the way they came, and follow it to the stand that much later.
+    /// toward the puller, stand for their first casts on the way they came, and follow it to the stand that much later. Where the way turns off at the
+    /// creature the walk up to it is walked back again: that one is drawn from range.
     constexpr float BESIDE_PACK_YD = 10.0f;
     constexpr float BESIDE_NEXT_YD = 30.0f;
-    constexpr float BESIDE_TURN_DEG = 60.0f;
+    constexpr float BESIDE_TURN_DEG = 40.0f;
     constexpr bool DrawsBeside(bool together, float nextYd, float turnDeg) { return together && nextYd >= BESIDE_NEXT_YD && turnDeg <= BESIDE_TURN_DEG; }
 
     /// Whether the puller of a drawn pack pulls a caster of it to itself on the walk to the stand: the creature stands for its cast (\a casts)
