@@ -245,6 +245,40 @@ namespace BotRotationDetail
         return standing <= share + 0.01f ? 1.0f : share;
     }
 
+    /// What the armor of \a member makes of a hit of the physical \a info that has struck others of its group: its size by the spell's own numbers over
+    /// theirs, times what it dealt them. The shared average is that of the tank a creature mostly strikes. 1 with nothing to compare; a member
+    /// that was struck itself keeps its own mean, except where that still leans on the average of members in thicker armor.
+    float ArmorShare(Unit* caster, SpellInfo const* info, Unit* member)
+    {
+        Player const* const player = member->ToPlayer();
+        Group const* const group = player && Unit::IsDamageReducedByArmor(info->GetSchoolMask(), info) ? player->GetGroup() : nullptr;
+        if (!group)
+            return 1.0f;
+        uint8 const difficulty = uint8(caster->GetMap()->GetDifficultyID());
+        auto const shareOf = [&](Player const* of) { return sBotHealPredict->MemberHitShare(of->GetGUID(), caster->GetEntry(), info->Id, difficulty); };
+        // Exactly 1: the member was not struck by it yet.
+        float const ownShare = shareOf(player);
+        bool unused = false;
+        float shares = 0.0f, others = 0.0f;
+        uint32 struck = 0;
+        for (GroupReference const& reference : group->GetMembers())
+            if (Player* const other = reference.GetSource(); other && other != player && other->IsInMap(player))
+                if (float const share = shareOf(other); share != 1.0f)
+                    if (float const own = UnreducedHitDamage(caster, info, other, nullptr, unused, true); own > 0.0f)
+                    {
+                        shares += share / own;
+                        others += own;
+                        ++struck;
+                    }
+        float const mine = struck ? UnreducedHitDamage(caster, info, member, nullptr, unused, true) : 0.0f;
+        if (mine <= 0.0f)
+            return 1.0f;
+        float const ratio = mine * shares / float(struck);
+        if (ownShare == 1.0f)
+            return ratio;
+        return ownShare > 0.0f && mine > others / float(struck) ? std::max(1.0f, ratio / ownShare) : 1.0f;
+    }
+
     /// One hit of \a caster's \a info on \a member - the learned store's average for the
     /// creature's entry, spell and difficulty once it has seen the spell land, by what it dealt this member before (`MemberHitShare`), else the SpellInfo
     /// estimate: the school-damage effects as `Spell::EffectSchoolDMG` computes them for this caster
@@ -265,7 +299,8 @@ namespace BotRotationDetail
                 ChallengeModeRun::GetDamageFactor(caster), average, hits))
             {
                 learned = true;
-                return average * sBotHealPredict->MemberHitShare(member->GetGUID(), caster->GetEntry(), info->Id, uint8(caster->GetMap()->GetDifficultyID()));
+                return average * sBotHealPredict->MemberHitShare(member->GetGUID(), caster->GetEntry(), info->Id, uint8(caster->GetMap()->GetDifficultyID()))
+                    * ArmorShare(caster, info, member);
             }
         }
 
@@ -1642,7 +1677,7 @@ float BotRotationMgr::HealthLeftPct(Unit* caster, uint32 spellId, Player* member
         return member->GetHealthPct();
     bool learned = false;
     float hit = EstimateHitDamage(caster, info, member, nullptr, learned, 0);
-    if (Group const* const group = learned ? member->GetGroup() : nullptr)
+    if (Group const* const group = learned && ArmorShare(caster, info, member) == 1.0f ? member->GetGroup() : nullptr)
     {
         // By the spell's own numbers, which know the armor of each: only their ratio counts, the size is the learned one.
         bool unused = false;

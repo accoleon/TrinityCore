@@ -190,6 +190,9 @@ public:
     static bool GathersPack(BotInstanceController& controller, Player* puller, BotDungeonMgr::Run const& run, uint32 bossEntry);
     /// Whether the gate of the boss \a bossEntry is short of gathering uses no member is sent to and only peace gives (`BotGateRules::WantsPeace`).
     static bool LacksPeaceful(BotInstanceController& controller, Player* puller, BotDungeonMgr::Run const& run, uint32 bossEntry);
+    /// Whether the creatures left of the pack before stay a pack left behind: a member is on its way to a use that is refused in combat, the pack carried
+    /// into the gate's boss is not struck yet, and they have lived for \a leftMs, less than such a use is waited for.
+    static bool KeepsLeftover(BotInstanceController& controller, InstanceMap* map, BotDungeonMgr::Run const& run, uint32 leftMs);
     /// What is left of the uses that need peace.
     struct Peace
     {

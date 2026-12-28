@@ -121,7 +121,10 @@ public:
     /// Where \a bot, a member, waits: the stand once its walk there takes no less than what the puller still has to walk, draws
     /// included, so that it arrives with it, and it has a way there (`BotPullChainRules::HasWay`); else the shared wait point. No creature the gather leaves out may reach the stand,
     /// and it stops short of one the puller has still to draw. One a drawn creature goes for goes to the puller (`ToPuller`).
+    /// While its rings still go out (`RingsReachAhead`) it stands short of a creature nobody has pulled.
     static Position MemberWaitOf(Player* bot, Run& run);
+    /// The place itself, whatever \a bot still sends out.
+    static Position PlaceOf(Player* bot, Run& run);
     /// Whether \a bot is the member that stays in reach of a caster the puller left behind (`BotPullChainRules::KeptNear`, `StayerOf`); looked at
     /// again every `PULLER_WAY_MS`.
     static bool ToCaster(Player* bot, Run& run);

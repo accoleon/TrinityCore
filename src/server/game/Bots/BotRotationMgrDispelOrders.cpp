@@ -17,6 +17,7 @@
 
 
 #include "BotRotationMgr.h"
+#include "AreaTrigger.h"
 #include "BotAI.h"
 #include "BotAuraLoss.h"
 #include "BotDispelPlanner.h"
@@ -54,6 +55,22 @@ namespace
 
     /// How far ahead an aura's ticks are counted as a known loss.
     constexpr uint32 BOT_AURA_LOSS_MAX_MS = 20000;
+
+    /// In how many ms \a member is out of the ground area whose creature \a caster keeps the lasting \a effect on it while it stands inside, at a run; 0: no
+    /// such area holds the effect, or the member cannot walk.
+    uint32 LeavesAreaMs(Player const* member, Unit* caster, AuraEffect const* effect)
+    {
+        if (!caster || !effect->GetBase()->IsPermanent() || member->HasUnitState(UNIT_STATE_CONTROLLED))
+            return 0;
+        uint32 leavesMs = 0;
+        for (AreaTrigger const* const area : caster->GetAreaTriggers([](AreaTrigger const* at) { return !at->HasAreaTriggerFlag(AreaTriggerFieldFlags::Attached); }))
+            if (area->GetInsideUnits().contains(member->GetGUID()))
+            {
+                float const outYd = area->GetMaxSearchRadius() + member->GetCombatReach() - area->GetExactDist2d(member);
+                leavesMs = std::max(leavesMs, uint32(std::max(1.0f, 1000.0f * outYd / std::max(1.0f, member->GetSpeed(MOVE_RUN)))));
+            }
+        return leavesMs;
+    }
 
     /// How far ahead the ticks on the party are read for who dies of them unless it is healed: a few of the healer's global cooldowns.
     constexpr uint32 BOT_DISPEL_STRUCK_MS = 8000;
@@ -591,7 +608,9 @@ BotRotationMgr::AuraLoss BotRotationMgr::AuraLossOf(Player* bot, uint32 dispelTy
     std::vector<BotAuraLoss::Ticks> auras;
     for (HostilePeriodicTick const& tick : ticks)
     {
-        BotAuraLoss::Ticks aura{ tick.Amount, tick.FirstMs, uint32(tick.PeriodMs), tick.Ticks, tick.LastShare, tick.LastMs, 0, tick.Taken };
+        // A ground area's effect ends as its bearer steps out of the area.
+        BotAuraLoss::Ticks aura{ tick.Amount, tick.FirstMs, uint32(tick.PeriodMs), tick.Ticks, tick.LastShare, tick.LastMs,
+            LeavesAreaMs(bot, tick.Caster, tick.Effect), tick.Taken };
         for (BotDispelPlan::Need const& need : needs)
             if (need.Aura == tick.Effect->GetId() && need.Caster == tick.Effect->GetCasterGUID())
                 aura.RemovedMs = uint32(std::max<int64>(1, BotDispelPlan::Diff(need.RemovedMs, now)));

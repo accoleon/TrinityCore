@@ -135,6 +135,7 @@ namespace BotRootBreak
         bool Kept = false;                      // it is kept for a circle ahead (`BotBurstOrders::KeptForSoak`) and its caster lives without it
         uint32 RecoveryMs = 0;
         std::vector<Across> OutOfReach;         // the members an area's edge bars it from that its caster can walk to
+        bool AwaitsStrike = false;              // it is kept for the prison the jailer's strike follows (`KeptForStrike`)
     };
 
     struct Answer
@@ -187,6 +188,16 @@ namespace BotRootBreak
             || member.HeldMs >= LASTING_MS || Caught(member, strikeMs, CLEAR_MS);
     }
 
+    /// Whether a spell that frees another member is kept while the jailer's strike, in \a strikeMs, is further than `CLEAR_MS`: another prison lands before
+    /// that strike, in \a nextPrisonMs, and the spell, away for \a recoveryMs, would come back too late to walk out of the strike after it.
+    constexpr bool KeptForStrike(uint32 recoveryMs, int32 strikeMs, int32 nextPrisonMs)
+    {
+        return strikeMs > CLEAR_MS && nextPrisonMs >= 0 && nextPrisonMs < strikeMs && int32(recoveryMs) + LIFE_MS > strikeMs;
+    }
+
+    /// Whether \a member is freed now by a spell kept for the strike: its prison alone endangers it.
+    constexpr bool CannotAwaitStrike(Prisoner const& member) { return member.Exposed || member.Alone || member.HealthPct <= LOW_HEALTH_PCT; }
+
     /// Whether the caster of a freeing spell walks \a walkMs to \a member, which the spell does not reach: the member is freed in time to leave the jailer's strike,
     /// or stands outside its shelter and the way is short.
     inline bool WalksTo(Prisoner const& member, uint32 walkMs, int32 strikeMs)
@@ -209,7 +220,7 @@ namespace BotRootBreak
         auto const waits = [&](std::size_t i, Release const& release)
         {
             Prisoner const& member = members[i];
-            if (member.Freed)
+            if (member.Freed || (release.AwaitsStrike && member.Held && !CannotAwaitStrike(member)))
                 return false;
             return member.Held ? release.EndsRoot && (member.PrisonPct > NEARLY_BROKEN_PCT || Caught(member, strikeMs, LastCastMs(member))) : member.Slowed && release.EndsSlow;
         };

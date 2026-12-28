@@ -229,7 +229,8 @@ bool BotBossFloorOrders::LeavesOutside(Creature const* boss, Player const* tank,
         return DoorPartsAt(boss, from);
     return DoorPartsAt(boss, from, [&](float doorYd)
     {
-        return BotCarryRules::InsideByPull(boss->GetExactDist2d(one), boss->GetExactDist2d(tank), doorYd);
+        return (creature && !creature->CanMelee() ? BotCarryRules::CasterInsideByPull : BotCarryRules::InsideByPull)(boss->GetExactDist2d(one),
+            boss->GetExactDist2d(tank), doorYd);
     });
 }
 

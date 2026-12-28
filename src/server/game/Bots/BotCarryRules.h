@@ -214,6 +214,14 @@ namespace BotCarryRules
         return yd - std::max(0.0f, pullerYd - PULL_YD) + FALLS_BACK_YD <= doorYd - DOOR_SILL_YD;
     }
 
+    /// The same for one that only casts: it comes no nearer to the puller than its casts reach, so it stays before a door that lies within that
+    /// reach of where the puller strikes the boss.
+    constexpr float CASTS_FROM_YD = 40.0f;
+    constexpr bool CasterInsideByPull(float yd, float pullerYd, float doorYd)
+    {
+        return InsideByPull(yd, pullerYd, doorYd) && PULL_YD + CASTS_FROM_YD <= doorYd - DOOR_SILL_YD;
+    }
+
     /// Whether \a way ends at \a place: a path over many navmesh polygons is cut short, and its last point is any point of the way.
     inline bool EndsAt(std::vector<Point> const& way, Point const& place)
     {

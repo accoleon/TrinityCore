@@ -99,6 +99,7 @@ namespace
     // The way off the party's own between two pulls, and how much nearer a free member stands to the puller's spawn to take it.
     constexpr float GATE_BETWEEN_DETOUR_YD = 90.0f;
     constexpr float GATE_LEAVE_YD = 16.0f;
+    constexpr float GATE_FINISH_YD = 30.0f;         // a use this near the puller is no way off the creatures it still fights
     // How much longer than the straight one a member's way round a creature may be.
     constexpr float GATE_ROUND_YD = 40.0f;
     // A way over the floor that ends this near a spawn leads to it.
@@ -856,6 +857,32 @@ std::vector<Position> BotGateOrders::SpendsOpen(BotInstanceController& controlle
     return places;
 }
 
+bool BotGateOrders::KeepsLeftover(BotInstanceController& controller, InstanceMap* map, Run const& run, uint32 leftMs)
+{
+    if (leftMs >= BotGateRules::PEACE_HOLD_MS)
+        return false;
+    std::vector<Gate> const gates = GatesOf(run.MapId);
+    uint32 boss = 0;
+    for (Order const& order : std::as_const(controller.OrderBoard()).Of(OrderKind::Gate))
+    {
+        if (order.Party != run.Group || !order.Gate.Errand || order.Gate.Step != GateStep::Use || !BotOrder::IsUnfired(order.State))
+            continue;
+        for (Gate const& gate : gates)
+            if (gate.BossEntry == order.Gate.BossEntry && std::any_of(gate.Uses.begin(), gate.Uses.end(), [&order](GateUse const& use)
+                { return use.UseType == order.Gate.UseType && use.Entry == order.TargetEntry && NeedsPeace(use); }))
+                boss = gate.BossEntry;
+    }
+    if (!boss)
+        return false;
+    Player const* const puller = ObjectAccessor::GetPlayer(map, run.Tank);
+    return puller && std::ranges::none_of(map->GetCreatureBySpawnIdStore(), [&](auto const& spawned)
+    {
+        Creature* const creature = spawned.second;
+        return creature && creature->IsInWorld() && creature->IsAlive() && creature->IsInCombat() && BotCarryOrders::IntoOf(run, creature) == boss
+            && BotDungeonMgr::FightsParty(creature, puller->GetGroup());
+    });
+}
+
 bool BotGateOrders::CarriedFights(Run const& run, Player const* puller, uint32 bossEntry)
 {
     if (!run.Carry.Opening.count(bossEntry))
@@ -1403,6 +1430,15 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
                 users.push_back({ { order.Gate.X, order.Gate.Y }, member->GetExactDist2d(order.Gate.X, order.Gate.Y) });
     float const footSpeed = BotPaceOrders::FootSpeed(puller);
 
+    // A use refused in combat waits for the last creatures of the pack before: the members not sent to one kill them before they go far.
+    bool const finishes = std::any_of(run.Pull.Leftover.begin(), run.Pull.Leftover.end(), [map](ObjectGuid const& guid)
+        { Creature const* const creature = map->GetCreature(guid); return creature && creature->IsAlive(); })
+        && std::any_of(party.Spawns.begin(), party.Spawns.end(), [&](GateSpawn const& sp)
+        {
+            GateUse const& use = gate.Uses[sp.UseIdx];
+            return use.Part == Part::Gathers && NeedsPeace(use) && (wanted.Taken.count(sp.Key) || (wanted.Gathers && Usable(party, gate, sp, map)));
+        });
+
     struct Hold { Creature* Guard = nullptr; BotHoldOrders::Choice Who; uint32 NeedMs = 0; };
     std::vector<Hold> holds;
     std::vector<GateSpawn const*> spawns;
@@ -1416,6 +1452,8 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
             continue;
         float const pullerYd = std::hypot(sp.X - puller->GetPositionX(), sp.Y - puller->GetPositionY());
         if (use.Wakes && std::min(pullerYd, std::hypot(sp.X - rallyX, sp.Y - rallyY)) > GATE_WAKES_YD)
+            continue;
+        if (finishes && !NeedsPeace(use) && pullerYd > GATE_FINISH_YD)
             continue;
         Hold hold;
         Creature* const guard = hold.Guard = GuardOf(use, sp, map, group);

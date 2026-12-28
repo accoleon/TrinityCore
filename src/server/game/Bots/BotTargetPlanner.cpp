@@ -537,6 +537,29 @@ namespace BotTargetPlan
                 for (Enemy const& enemy : party.Enemies)
                     if (strikable(*dealer, enemy) && (!first || key(enemy) < key(*first)))
                         first = &enemy;
+                // One that others already strike, and kill before this dealer would have walked to an alike one nobody strikes: it goes to that one now.
+                if (first && !first->Prison)
+                {
+                    auto const strikersRate = [&](Enemy const& enemy)
+                    {
+                        float rate = 0.0f;
+                        for (Dealer const* other : free)
+                            if (auto const on = shared.find(other->Bot); on != shared.end() && on->second == enemy.Guid)
+                                rate += rateOf(*other);
+                        return rate;
+                    };
+                    if (float const rate = strikersRate(*first); rate > 0.0f)
+                    {
+                        Enemy const* apart = nullptr;
+                        for (Enemy const& enemy : party.Enemies)
+                            if (enemy.Entry == first->Entry && enemy.Rank == first->Rank && strikable(*dealer, enemy) && strikersRate(enemy) <= 0.0f
+                                && (!apart || key(enemy) < key(*apart)))
+                                apart = &enemy;
+                        if (apart && LeavesToOthers(float(first->Health) / rate, ReachOf(*dealer, first->Guid)->WalkToStrikeYd(),
+                                ReachOf(*dealer, apart->Guid)->WalkToStrikeYd(), config.RunYdPerSec))
+                            first = apart;
+                    }
+                }
                 if (first)
                     shared[dealer->Bot] = first->Guid;
             }

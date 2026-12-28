@@ -376,16 +376,25 @@ void BotRootOrders::Plan(BotInstanceController& controller, Map* map)
             }
         }
 
+        // The first member in the jailer's fight knows its next prison.
+        int32 nextPrisonMs = -1;
+        for (std::size_t i = 0; i < members.size() && nextPrisonMs < 0; ++i)
+            if (prisoners[i].Held)
+                nextPrisonMs = BotPullApproachOrders::NextPrisonMs(members[i]);
+        for (Rules::Release& release : releases)
+            release.AwaitsStrike = release.ForAlly && Rules::KeptForStrike(release.RecoveryMs, strikeMs, nextPrisonMs);
+
         if (fresh)
         {
             std::string ready;
             for (Rules::Release const& release : releases)
-                ready += (ready.empty() ? "" : ", ") + members[release.Caster]->GetName() + ": " + NameOf(release.Spell);
+                ready += (ready.empty() ? "" : ", ") + members[release.Caster]->GetName() + ": " + NameOf(release.Spell)
+                    + (release.AwaitsStrike ? " (kept for the strike)" : "");
             BotEvent("Group", "controller", "root_wave").By("framework").UInt("party", groupGuid.GetCounter())
                 .UInt("held", uint32(std::count_if(prisoners.begin(), prisoners.end(), [](Rules::Prisoner const& prisoner) { return prisoner.Held; })))
                 .UInt("slowed", uint32(std::count_if(prisoners.begin(), prisoners.end(), [](Rules::Prisoner const& prisoner) { return prisoner.Slowed; })))
                 .UInt("in_strike", uint32(std::count_if(prisoners.begin(), prisoners.end(), [](Rules::Prisoner const& prisoner) { return prisoner.InStrike; })))
-                .Int("strike_ms", strikeMs).Str("ready", ready).UInt("instance_id", map->GetInstanceId()).Emit();
+                .Int("strike_ms", strikeMs).Int("next_prison_ms", nextPrisonMs).Str("ready", ready).UInt("instance_id", map->GetInstanceId()).Emit();
         }
         std::map<ObjectGuid, Walk> const before = std::move(party.Walks);
         party.Walks.clear();

@@ -521,6 +521,13 @@ namespace BotTargetPlan
     /// Whether carried \a enemy, which hurts the whole party, outlives \a longSec in the cleave on the boss by its loss of health over the
     /// \a watchSec it was measured at least.
     bool OutlivesCleave(Enemy const& enemy, float longSec, float watchSec);
+    /// Whether a dealer leaves a kill-first creature to those on it, who kill it in \a killSec, and walks \a apartYd to an alike one nobody strikes: the
+    /// walk there takes longer than they need, so waiting for the kill (\a hereYd is the dealer's own way to it) only lengthens that one's life.
+    constexpr bool LeavesToOthers(float killSec, float hereYd, float apartYd, float runYdPerSec)
+    {
+        return apartYd > hereYd && apartYd > killSec * runYdPerSec;
+    }
+
     /// Whether carried \a enemy needs a guard: a caster out of the cleave on the bosses, and no priority add to kill first.
     bool NeedsGuard(Party const& party, Enemy const& enemy, float gapYd);
     /// The focus of \a party (null: none takes damage).

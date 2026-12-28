@@ -18,6 +18,7 @@
 #include "BotPullChainOrders.h"
 #include "BotAfterTankOrders.h"
 #include "BotAI.h"
+#include "BotAreaReach.h"
 #include "BotBoonOrders.h"
 #include "BotBossFloorOrders.h"
 #include "BotDungeonMgrInternal.h"
@@ -517,11 +518,43 @@ namespace
                 }
         return Rules::StaysToFight(run.Chain.CarryPlace, run.Tank == bot->GetGUID(), fights, summoner);
     }
+
+    /// Whether a ring \a bot already sent for (Halo: Power Surge sends more after the cast, Divine Halo brings each back, and all go with the priest)
+    /// would strike a creature nobody has pulled from its next steps to \a place, and strikes none from where it stands.
+    bool RingsReachAhead(Player* bot, Position const& place)
+    {
+        static constexpr uint32 HALO_HOLY = 120517, HALO_SHADOW = 120644;
+        static constexpr uint32 RUNNING[] = { HALO_HOLY, HALO_SHADOW, 449840, 453094, 453112, 453113 };
+        float const yd = bot->GetExactDist2d(place);
+        if (bot->GetClass() != CLASS_PRIEST || yd < 1.0f || std::none_of(std::begin(RUNNING), std::end(RUNNING), [&](uint32 aura) { return bot->HasAura(aura); }))
+            return false;
+        uint32 const halo = bot->HasSpell(HALO_SHADOW) ? HALO_SHADOW : HALO_HOLY;
+        SpellInfo const* const info = sSpellMgr->GetSpellInfo(halo, bot->GetMap()->GetDifficultyID());
+        bool centred = false;
+        float const radius = info ? BotDungeonMgr::EnemyAreaRadius(info, bot, centred) : 0.0f;
+        if (radius <= 0.0f)
+            return false;
+        auto const open = [&](Position const& at, bool log)
+        {
+            return sBotDungeonMgr->AreaOpenAllowed(bot, at.GetPositionX(), at.GetPositionY(), at.GetPositionZ(), radius, "ring_walk", halo, log, bot, bot,
+                BotAreaReach::INSTANT_MARGIN_YD);
+        };
+        float const share = std::min(1.0f, BotAreaReach::RING_STEP_YD / yd);
+        Position const next(std::lerp(bot->GetPositionX(), place.GetPositionX(), share), std::lerp(bot->GetPositionY(), place.GetPositionY(), share),
+            std::lerp(bot->GetPositionZ(), place.GetPositionZ(), share));
+        return open(bot->GetPosition(), false) && !open(next, true);
+    }
 }
 
 Position BotPullChainOrders::MemberWaitOf(Player* bot, Run& run)
 {
     BotPerf::Scope const perfScope(BotPerf::Id::MemberWait);
+    Position const place = PlaceOf(bot, run);
+    return RingsReachAhead(bot, place) ? bot->GetPosition() : place;
+}
+
+Position BotPullChainOrders::PlaceOf(Player* bot, Run& run)
+{
     if (StaysWithLeftover(bot, run))
         return bot->GetPosition();
     if (ToPuller(bot, run))

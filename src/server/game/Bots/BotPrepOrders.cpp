@@ -807,7 +807,8 @@ void BotPrepOrders::UpdateLeftover(BotInstanceController& controller, InstanceMa
                     break;
             }
         }
-        else if (getMSTimeDiff(run.Pull.LeftoverSinceMs, now) >= party.LeftoverMaxMs)
+        else if (uint32 const leftMs = getMSTimeDiff(run.Pull.LeftoverSinceMs, now); leftMs >= party.LeftoverMaxMs
+            && !BotGateOrders::KeepsLeftover(controller, map, run, leftMs))
             over("fight_long");
         return;
     }
