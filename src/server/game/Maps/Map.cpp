@@ -79,7 +79,9 @@
 #include "WorldSession.h"
 #include "WorldStateMgr.h"
 #include "WorldStatePackets.h"
+#include <algorithm>
 #include <array>
+#include <bit>
 #include <boost/heap/fibonacci_heap.hpp>
 #include <sstream>
 
@@ -643,6 +645,54 @@ bool Map::IsGridLoaded(GridCoord const& p) const
     return grid && grid->isGridObjectDataLoaded();
 }
 
+namespace
+{
+    struct MarkedCells
+    {
+        uint32 GridX;
+        uint32 GridY;
+        uint64 Cells;   // one bit a cell: x * MAX_NUMBER_OF_CELLS + y within the grid
+    };
+
+    /// The marked cells of the map this thread updates, by grid: the relocation notifies visit these instead of asking every cell.
+    thread_local std::vector<MarkedCells> MarkedCellsByGrid;
+
+    static_assert(MAX_NUMBER_OF_CELLS * MAX_NUMBER_OF_CELLS <= 64);
+
+    void NoteMarkedCell(uint32 x, uint32 y)
+    {
+        uint32 const gridX = x / MAX_NUMBER_OF_CELLS;
+        uint32 const gridY = y / MAX_NUMBER_OF_CELLS;
+        uint64 const cell = UI64LIT(1) << ((x % MAX_NUMBER_OF_CELLS) * MAX_NUMBER_OF_CELLS + y % MAX_NUMBER_OF_CELLS);
+        for (MarkedCells& marked : MarkedCellsByGrid)
+        {
+            if (marked.GridX == gridX && marked.GridY == gridY)
+            {
+                marked.Cells |= cell;
+                return;
+            }
+        }
+        MarkedCellsByGrid.push_back({ gridX, gridY, cell });
+    }
+
+    /// Calls \a visit with the coordinates of each marked cell of \a grid, x before y.
+    template <typename Visit>
+    void ForEachMarkedCell(NGridType const& grid, Visit&& visit)
+    {
+        uint32 const gridX = grid.getX();
+        uint32 const gridY = grid.getY();
+        auto itr = std::ranges::find_if(MarkedCellsByGrid, [&](MarkedCells const& marked) { return marked.GridX == gridX && marked.GridY == gridY; });
+        if (itr == MarkedCellsByGrid.end())
+            return;
+
+        for (uint64 cells = itr->Cells; cells; cells &= cells - 1)
+        {
+            uint32 const cell = uint32(std::countr_zero(cells));
+            visit(CellCoord(gridX * MAX_NUMBER_OF_CELLS + cell / MAX_NUMBER_OF_CELLS, gridY * MAX_NUMBER_OF_CELLS + cell % MAX_NUMBER_OF_CELLS));
+        }
+    }
+}
+
 void Map::VisitNearbyCellsOf(WorldObject* obj, TypeContainerVisitor<Trinity::ObjectUpdater, GridTypeMapContainer> &gridVisitor, TypeContainerVisitor<Trinity::ObjectUpdater, WorldTypeMapContainer> &worldVisitor)
 {
     // Check for valid position
@@ -663,6 +713,7 @@ void Map::VisitNearbyCellsOf(WorldObject* obj, TypeContainerVisitor<Trinity::Obj
                 continue;
 
             markCell(cell_id);
+            NoteMarkedCell(x, y);
             CellCoord pair(x, y);
             Cell cell(pair);
             Visit(cell, gridVisitor);
@@ -767,11 +818,10 @@ bool Map::TakeUpdateTime(GameObject* gameObject, uint32& diff) const
 void Map::Update(uint32 t_diff)
 {
     BotPerf::StallTrace stall("map_update", GetId());
-    _dynamicTree.update(t_diff);
     if (m_mmapTileRebuilder)
         m_mmapTileRebuilder->Update(Milliseconds(t_diff));
 
-    stall.Mark("dynamic_tree");
+    stall.Mark("mmap_tiles");
     /// update worldsessions for existing players
     for (m_mapRefIter = m_mapRefManager.begin(); m_mapRefIter != m_mapRefManager.end(); ++m_mapRefIter)
     {
@@ -811,6 +861,7 @@ void Map::Update(uint32 t_diff)
 
     /// update active cells around players and active objects
     resetMarkedCells();
+    MarkedCellsByGrid.clear();
 
     // a walk over every aura of every player, so not in each update: a caster's cells are found from its next round on
     constexpr uint32 auraCasterRound = 200;
@@ -995,29 +1046,16 @@ void Map::ProcessRelocationNotifies(const uint32 diff)
         if (grid->GetGridState() != GRID_STATE_ACTIVE)
             continue;
 
-        uint32 gx = grid->getX(), gy = grid->getY();
-
-        CellCoord cell_min(gx*MAX_NUMBER_OF_CELLS, gy*MAX_NUMBER_OF_CELLS);
-        CellCoord cell_max(cell_min.x_coord + MAX_NUMBER_OF_CELLS, cell_min.y_coord+MAX_NUMBER_OF_CELLS);
-
-        for (uint32 x = cell_min.x_coord; x < cell_max.x_coord; ++x)
+        ForEachMarkedCell(*grid, [&](CellCoord pair)
         {
-            for (uint32 y = cell_min.y_coord; y < cell_max.y_coord; ++y)
-            {
-                uint32 cell_id = (y * TOTAL_NUMBER_OF_CELLS_PER_MAP) + x;
-                if (!isCellMarked(cell_id))
-                    continue;
+            Cell cell(pair);
 
-                CellCoord pair(x, y);
-                Cell cell(pair);
-
-                Trinity::DelayedUnitRelocation cell_relocation(cell, pair, *this, MAX_VISIBILITY_DISTANCE, _relocationNotifySchedule);
-                TypeContainerVisitor<Trinity::DelayedUnitRelocation, GridTypeMapContainer  > grid_object_relocation(cell_relocation);
-                TypeContainerVisitor<Trinity::DelayedUnitRelocation, WorldTypeMapContainer > world_object_relocation(cell_relocation);
-                Visit(cell, grid_object_relocation);
-                Visit(cell, world_object_relocation);
-            }
-        }
+            Trinity::DelayedUnitRelocation cell_relocation(cell, pair, *this, MAX_VISIBILITY_DISTANCE, _relocationNotifySchedule);
+            TypeContainerVisitor<Trinity::DelayedUnitRelocation, GridTypeMapContainer  > grid_object_relocation(cell_relocation);
+            TypeContainerVisitor<Trinity::DelayedUnitRelocation, WorldTypeMapContainer > world_object_relocation(cell_relocation);
+            Visit(cell, grid_object_relocation);
+            Visit(cell, world_object_relocation);
+        });
     }
 
     ResetNotifier reset(_relocationNotifySchedule);
@@ -1030,25 +1068,12 @@ void Map::ProcessRelocationNotifies(const uint32 diff)
         if (grid->GetGridState() != GRID_STATE_ACTIVE)
             continue;
 
-        uint32 gx = grid->getX(), gy = grid->getY();
-
-        CellCoord cell_min(gx*MAX_NUMBER_OF_CELLS, gy*MAX_NUMBER_OF_CELLS);
-        CellCoord cell_max(cell_min.x_coord + MAX_NUMBER_OF_CELLS, cell_min.y_coord+MAX_NUMBER_OF_CELLS);
-
-        for (uint32 x = cell_min.x_coord; x < cell_max.x_coord; ++x)
+        ForEachMarkedCell(*grid, [&](CellCoord pair)
         {
-            for (uint32 y = cell_min.y_coord; y < cell_max.y_coord; ++y)
-            {
-                uint32 cell_id = (y * TOTAL_NUMBER_OF_CELLS_PER_MAP) + x;
-                if (!isCellMarked(cell_id))
-                    continue;
-
-                CellCoord pair(x, y);
-                Cell cell(pair);
-                Visit(cell, grid_notifier);
-                Visit(cell, world_notifier);
-            }
-        }
+            Cell cell(pair);
+            Visit(cell, grid_notifier);
+            Visit(cell, world_notifier);
+        });
     }
 }
 

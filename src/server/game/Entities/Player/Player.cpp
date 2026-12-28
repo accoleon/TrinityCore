@@ -24248,6 +24248,22 @@ void Player::GetSpellModValues(SpellInfo const* spellInfo, SpellModOp op, Spell*
 
     auto spellModTypeRange = [&](SpellModType type) { return Trinity::IteratorPair(typeBegins[type], typeBegins[type + 1]); };
 
+    // most modifiers miss the spell's family flags: those are asked here, without a call
+    auto applyCountOf = [&](SpellModifier const* mod) -> int32
+    {
+        if (mod->type == SPELLMOD_FLAT || mod->type == SPELLMOD_PCT)
+        {
+            flag128 const& mask = static_cast<SpellModifierByClassMask const*>(mod)->mask;
+            flag128 const& flags = spellInfo->SpellFamilyFlags;
+            if (!((mask[0] & flags[0]) | (mask[1] & flags[1]) | (mask[2] & flags[2]) | (mask[3] & flags[3])))
+                return 0;
+        }
+        else if (spellInfo->Labels.empty())
+            return 0;
+
+        return IsAffectedBySpellmod(spellInfo, mod, spell);
+    };
+
     switch (op)
     {
         // special case, if a mod makes spell instant, only consume that mod
@@ -24256,7 +24272,7 @@ void Player::GetSpellModValues(SpellInfo const* spellInfo, SpellModOp op, Spell*
             SpellModifier* modInstantSpell = nullptr;
             for (SpellModifier* mod : spellModTypeRange(SPELLMOD_PCT))
             {
-                if (!IsAffectedBySpellmod(spellInfo, mod, spell))
+                if (!applyCountOf(mod))
                     continue;
 
                 if (base < 10000.0 && static_cast<SpellPctModifierByClassMask*>(mod)->value <= -100)
@@ -24270,7 +24286,7 @@ void Player::GetSpellModValues(SpellInfo const* spellInfo, SpellModOp op, Spell*
             {
                 for (SpellModifier* mod : spellModTypeRange(SPELLMOD_LABEL_PCT))
                 {
-                    if (!IsAffectedBySpellmod(spellInfo, mod, spell))
+                    if (!applyCountOf(mod))
                         continue;
 
                     if (base < 10000.0 && static_cast<SpellPctModifierByLabel*>(mod)->value.ModifierValue <= -1.0f)
@@ -24295,7 +24311,7 @@ void Player::GetSpellModValues(SpellInfo const* spellInfo, SpellModOp op, Spell*
             SpellModifier* modCritical = nullptr;
             for (SpellModifier* mod : spellModTypeRange(SPELLMOD_FLAT))
             {
-                if (!IsAffectedBySpellmod(spellInfo, mod, spell))
+                if (!applyCountOf(mod))
                     continue;
 
                 if (static_cast<SpellFlatModifierByClassMask*>(mod)->value >= 100)
@@ -24309,7 +24325,7 @@ void Player::GetSpellModValues(SpellInfo const* spellInfo, SpellModOp op, Spell*
             {
                 for (SpellModifier* mod : spellModTypeRange(SPELLMOD_LABEL_FLAT))
                 {
-                    if (!IsAffectedBySpellmod(spellInfo, mod, spell))
+                    if (!applyCountOf(mod))
                         continue;
 
                     if (static_cast<SpellFlatModifierByLabel*>(mod)->value.ModifierValue >= 100)
@@ -24334,7 +24350,7 @@ void Player::GetSpellModValues(SpellInfo const* spellInfo, SpellModOp op, Spell*
 
     for (SpellModifier* mod : spellModTypeRange(SPELLMOD_FLAT))
     {
-        int32 applyCount = IsAffectedBySpellmod(spellInfo, mod, spell);
+        int32 applyCount = applyCountOf(mod);
         if (!applyCount)
             continue;
 
@@ -24348,7 +24364,7 @@ void Player::GetSpellModValues(SpellInfo const* spellInfo, SpellModOp op, Spell*
 
     for (SpellModifier* mod : spellModTypeRange(SPELLMOD_LABEL_FLAT))
     {
-        int32 applyCount = IsAffectedBySpellmod(spellInfo, mod, spell);
+        int32 applyCount = applyCountOf(mod);
         if (!applyCount)
             continue;
 
@@ -24362,7 +24378,7 @@ void Player::GetSpellModValues(SpellInfo const* spellInfo, SpellModOp op, Spell*
 
     for (SpellModifier* mod : spellModTypeRange(SPELLMOD_PCT))
     {
-        int32 applyCount = IsAffectedBySpellmod(spellInfo, mod, spell);
+        int32 applyCount = applyCountOf(mod);
         if (!applyCount)
             continue;
 
@@ -24387,7 +24403,7 @@ void Player::GetSpellModValues(SpellInfo const* spellInfo, SpellModOp op, Spell*
 
     for (SpellModifier* mod : spellModTypeRange(SPELLMOD_LABEL_PCT))
     {
-        int32 applyCount = IsAffectedBySpellmod(spellInfo, mod, spell);
+        int32 applyCount = applyCountOf(mod);
         if (!applyCount)
             continue;
 

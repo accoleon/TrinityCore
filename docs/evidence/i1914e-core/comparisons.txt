@@ -1,0 +1,67 @@
+Model questions of model-questions.cpp, base (slice/i1903zbj) and slice/i1914e; 'differ' counts floats of all answers. Pathing points of the map's mmaps; the walk parts take 100 steps of 0.3 yd.
+== map 2825
+old
+model tiles 29, load 18 ms, memory 0.0 MiB
+height            240000 questions    1005 instructions     98 ns each
+sight             180000 questions     948 instructions    101 ns each
+sight no M2       180000 questions     947 instructions     99 ns each
+hit position      180000 questions    1043 instructions    110 ns each
+area              240000 questions    1146 instructions     94 ns each
+walk height       240000 questions    1065 instructions     76 ns each
+walk area         240000 questions    1150 instructions     73 ns each
+walk both         240000 questions    2213 instructions    152 ns each
+new
+model tiles 29, load 19 ms, memory 0.0 MiB
+height            240000 questions     896 instructions    219 ns each
+sight             180000 questions     948 instructions    193 ns each
+sight no M2       180000 questions     947 instructions    142 ns each
+hit position      180000 questions    1043 instructions    182 ns each
+area              240000 questions    1183 instructions    255 ns each
+walk height       240000 questions     901 instructions     97 ns each
+walk area         240000 questions    1148 instructions    161 ns each
+walk both         240000 questions    2016 instructions    304 ns each
+differ 0 of 3960000
+== map 0036
+old
+model tiles 22, load 21 ms, memory 0.0 MiB
+height            160000 questions     615 instructions     58 ns each
+sight             120000 questions     606 instructions     59 ns each
+sight no M2       120000 questions     516 instructions     48 ns each
+hit position      120000 questions     654 instructions     67 ns each
+area              160000 questions     227 instructions     39 ns each
+walk height       160000 questions     655 instructions     54 ns each
+walk area         160000 questions     219 instructions     16 ns each
+walk both         160000 questions     872 instructions    109 ns each
+new
+model tiles 22, load 13 ms, memory 0.0 MiB
+height            160000 questions     545 instructions     44 ns each
+sight             120000 questions     606 instructions     47 ns each
+sight no M2       120000 questions     516 instructions     36 ns each
+hit position      120000 questions     654 instructions     51 ns each
+area              160000 questions     302 instructions     35 ns each
+walk height       160000 questions     548 instructions     30 ns each
+walk area         160000 questions     269 instructions     15 ns each
+walk both         160000 questions     797 instructions     49 ns each
+differ 0 of 2640000
+== map 0631
+old
+model tiles 27, load 13 ms, memory 0.0 MiB
+height            160000 questions     782 instructions     63 ns each
+sight             120000 questions     785 instructions     71 ns each
+sight no M2       120000 questions     785 instructions     67 ns each
+hit position      120000 questions     844 instructions     74 ns each
+area              160000 questions     622 instructions     47 ns each
+walk height       160000 questions     758 instructions     49 ns each
+walk area         160000 questions     614 instructions     37 ns each
+walk both         160000 questions    1370 instructions     87 ns each
+new
+model tiles 27, load 12 ms, memory 0.0 MiB
+height            160000 questions     690 instructions     58 ns each
+sight             120000 questions     785 instructions     73 ns each
+sight no M2       120000 questions     785 instructions     67 ns each
+hit position      120000 questions     844 instructions     73 ns each
+area              160000 questions     670 instructions     53 ns each
+walk height       160000 questions     641 instructions     38 ns each
+walk area         160000 questions     639 instructions     38 ns each
+walk both         160000 questions    1260 instructions     74 ns each
+differ 0 of 2640000

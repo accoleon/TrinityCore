@@ -58,9 +58,13 @@ class BIHWrap
     std::vector<T const*> m_objects;
     std::unordered_map<T const*, std::size_t> m_obj2Idx;
     int unbalanced_times;
+    int unbalanced_points;
+
+    /// Points asked of an unbalanced tree without building it: an object that moves in every update is asked about a few of them each time.
+    static constexpr int MAX_UNBALANCED_POINTS = 8;
 
 public:
-    BIHWrap() : unbalanced_times(0) { }
+    BIHWrap() : unbalanced_times(0), unbalanced_points(0) { }
 
     void insert(T const& obj)
     {
@@ -70,6 +74,7 @@ public:
 
         m_objects.push_back(itr->first);
         ++unbalanced_times;
+        unbalanced_points = 0;
     }
 
     void remove(T const& obj)
@@ -90,6 +95,7 @@ public:
         m_objects.pop_back();
 
         ++unbalanced_times;
+        unbalanced_points = 0;
     }
 
     void balance()
@@ -121,9 +127,18 @@ public:
         intersectRay(ray, intersectCallback, maxDist);
     }
 
+    /// The callback tests the bounds of the objects it is handed, so an unbalanced tree hands it all of them for the first points.
     template<typename IsectCallback>
     void intersectPoint(G3D::Vector3 const& point, IsectCallback& intersectCallback)
     {
+        if (unbalanced_times != 0 && unbalanced_points < MAX_UNBALANCED_POINTS)
+        {
+            ++unbalanced_points;
+            for (T const* object : m_objects)
+                intersectCallback(point, *object);
+            return;
+        }
+
         balance();
         MDLCallback<IsectCallback> callback(intersectCallback, m_objects.data(), m_objects.size());
         m_tree.intersectPoint(point, callback);

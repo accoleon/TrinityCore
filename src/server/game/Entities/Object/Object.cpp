@@ -863,6 +863,16 @@ bool WorldObject::CanSeeOrDetect(WorldObject const* obj, CanSeeOrDetectExtraArgs
     if (this == obj)
         return true;
 
+    // A creature has the distance check first: most objects a relocation asks for are out of its sight.
+    bool distanceCheck = args.DistanceCheck;
+    if (distanceCheck && IsCreature() && obj->IsUnit())
+    {
+        if (!IsWithinDist(obj, GetSightRange(obj), false) && !obj->IsAlwaysVisibleFor(this) && !CanAlwaysSee(obj))
+            return false;
+
+        distanceCheck = false;
+    }
+
     if (obj->IsNeverVisibleFor(this, args.ImplicitDetection) || CanNeverSee(obj, args.IgnorePhaseShift))
         return false;
 
@@ -872,7 +882,7 @@ bool WorldObject::CanSeeOrDetect(WorldObject const* obj, CanSeeOrDetectExtraArgs
     // The distance check runs before the private-object, smooth-phasing, visibility-condition and spawn-tracking checks:
     // each of those only returns false and has no side effect, and most objects a relocation visits are out of range.
     bool corpseVisibility = false;
-    if (args.DistanceCheck)
+    if (distanceCheck)
     {
         bool corpseCheck = false;
         if (Player const* thisPlayer = ToPlayer())
@@ -970,6 +980,9 @@ bool WorldObject::CanNeverSee(WorldObject const* obj, bool ignorePhaseShift /*= 
 
 bool WorldObject::CanDetect(WorldObject const* obj, bool implicitDetect, bool checkAlert) const
 {
+    if (implicitDetect)
+        return true;
+
     WorldObject const* seer = this;
 
     // If a unit is possessing another one, it uses the detection of the latter
@@ -988,10 +1001,10 @@ bool WorldObject::CanDetect(WorldObject const* obj, bool implicitDetect, bool ch
     if (obj->IsAlwaysDetectableFor(seer))
         return true;
 
-    if (!implicitDetect && !seer->CanDetectInvisibilityOf(obj))
+    if (!seer->CanDetectInvisibilityOf(obj))
         return false;
 
-    if (!implicitDetect && !seer->CanDetectStealthOf(obj, checkAlert))
+    if (!seer->CanDetectStealthOf(obj, checkAlert))
         return false;
 
     return true;
@@ -2099,6 +2112,8 @@ FactionTemplateEntry const* WorldObject::GetFactionTemplateEntry() const
 }
 
 // function based on function Unit::UnitReaction from 13850 client
+static ReputationRank FactionReactionTo(FactionTemplateEntry const* factionTemplateEntry, WorldObject const* target, Player const* targetPlayerOwner);
+
 ReputationRank WorldObject::GetReactionTo(WorldObject const* target) const
 {
     // always friendly to self
@@ -2125,21 +2140,23 @@ ReputationRank WorldObject::GetReactionTo(WorldObject const* target) const
         return REP_NEUTRAL;
 
     // always friendly to charmer or owner
-    Unit const* const selfMaster = GetCharmerOrOwner();
-    Unit const* const targetMaster = target->GetCharmerOrOwner();
+    bool const selfHasMaster = !GetCharmerOrOwnerGUID().IsEmpty();
+    bool const targetHasMaster = !target->GetCharmerOrOwnerGUID().IsEmpty();
+    Unit const* const selfMaster = selfHasMaster ? GetCharmerOrOwner() : nullptr;
+    Unit const* const targetMaster = targetHasMaster ? target->GetCharmerOrOwner() : nullptr;
     if ((selfMaster ? selfMaster : ToUnit()) == (targetMaster ? targetMaster : target->ToUnit()))
         return REP_FRIENDLY;
 
     // `GetAffectingPlayer` with the charmer or owner found above
-    auto affectingPlayer = [](WorldObject const* object, Unit const* master) -> Player const*
+    auto affectingPlayer = [](WorldObject const* object, bool hasMaster, Unit const* master) -> Player const*
     {
-        if (!object->GetCharmerOrOwnerGUID())
+        if (!hasMaster)
             return object->ToPlayer();
 
         return master ? master->GetCharmerOrOwnerPlayerOrPlayerItself() : nullptr;
     };
-    Player const* selfPlayerOwner = affectingPlayer(this, selfMaster);
-    Player const* targetPlayerOwner = affectingPlayer(target, targetMaster);
+    Player const* selfPlayerOwner = affectingPlayer(this, selfHasMaster, selfMaster);
+    Player const* targetPlayerOwner = affectingPlayer(target, targetHasMaster, targetMaster);
 
     // check forced reputation to support SPELL_AURA_FORCE_REACTION
     if (selfPlayerOwner)
@@ -2212,10 +2229,16 @@ ReputationRank WorldObject::GetReactionTo(WorldObject const* target) const
     }
 
     // do checks dependant only on our faction
-    return WorldObject::GetFactionReactionTo(GetFactionTemplateEntry(), target);
+    return FactionReactionTo(GetFactionTemplateEntry(), target, targetPlayerOwner);
 }
 
 /*static*/ ReputationRank WorldObject::GetFactionReactionTo(FactionTemplateEntry const* factionTemplateEntry, WorldObject const* target)
+{
+    return FactionReactionTo(factionTemplateEntry, target, target->GetAffectingPlayer());
+}
+
+/// `WorldObject::GetFactionReactionTo` with the target's `GetAffectingPlayer`
+static ReputationRank FactionReactionTo(FactionTemplateEntry const* factionTemplateEntry, WorldObject const* target, Player const* targetPlayerOwner)
 {
     // always neutral when no template entry found
     if (!factionTemplateEntry)
@@ -2225,7 +2248,7 @@ ReputationRank WorldObject::GetReactionTo(WorldObject const* target) const
     if (!targetFactionTemplateEntry)
         return REP_NEUTRAL;
 
-    if (Player const* targetPlayerOwner = target->GetAffectingPlayer())
+    if (targetPlayerOwner)
     {
         // check contested flags
         if ((factionTemplateEntry->Flags & FACTION_TEMPLATE_FLAG_CONTESTED_GUARD) &&

@@ -715,7 +715,7 @@ void Aura::UpdateTargetMap(Unit* caster, bool apply)
 
             // check target immunities (for existing targets)
             for (SpellEffectInfo const& spellEffectInfo : GetSpellInfo()->GetEffects())
-                if (itr->first->IsImmunedToSpellEffect(GetSpellInfo(), spellEffectInfo, caster, true))
+                if ((itr->second & (1 << spellEffectInfo.EffectIndex)) && itr->first->IsImmunedToSpellEffect(GetSpellInfo(), spellEffectInfo, caster, true))
                     itr->second &= ~(1 << spellEffectInfo.EffectIndex);
 
             // needs to add/remove effects from application, don't remove from map so it gets updated

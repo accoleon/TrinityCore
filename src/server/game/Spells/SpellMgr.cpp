@@ -41,6 +41,7 @@
 #include <boost/multi_index/member.hpp>
 #include <boost/multi_index_container.hpp>
 #include <array>
+#include <bitset>
 #include <map>
 #include <set>
 #include <string>
@@ -497,6 +498,14 @@ Trinity::IteratorPair<SpellTargetPositionMap::const_iterator> SpellMgr::GetSpell
     return Trinity::Containers::MapEqualRange(mSpellTargetPositions, { spell_id, effIndex });
 }
 
+// The spells of mSpellSpellGroup by the low bits of their id: most spells are in no group and need no look up.
+static std::bitset<65536> SpellsInGroups;
+
+static bool MayBeInSpellGroup(uint32 firstRankSpellId)
+{
+    return SpellsInGroups[firstRankSpellId % SpellsInGroups.size()];
+}
+
 SpellSpellGroupMapBounds SpellMgr::GetSpellSpellGroupMapBounds(uint32 spell_id) const
 {
     spell_id = GetFirstSpellInChain(spell_id);
@@ -549,6 +558,9 @@ void SpellMgr::GetSetOfSpellsInSpellGroup(SpellGroup group_id, std::set<uint32>&
 bool SpellMgr::AddSameEffectStackRuleSpellGroups(SpellInfo const* spellInfo, AuraType auraType, SpellEffectValue amount, std::map<SpellGroup, SpellEffectValue>& groups) const
 {
     uint32 spellId = spellInfo->GetFirstRankSpell()->Id;
+    if (!MayBeInSpellGroup(spellId))
+        return false;
+
     auto spellGroupBounds = GetSpellSpellGroupMapBounds(spellId);
     // Find group with SPELL_GROUP_STACK_RULE_EXCLUSIVE_SAME_EFFECT if it belongs to one
     for (auto itr = spellGroupBounds.first; itr != spellGroupBounds.second; ++itr)
@@ -587,6 +599,8 @@ SpellGroupStackRule SpellMgr::CheckSpellGroupStackRules(SpellInfo const* spellIn
 
     uint32 spellid_1 = spellInfo1->GetFirstRankSpell()->Id;
     uint32 spellid_2 = spellInfo2->GetFirstRankSpell()->Id;
+    if (!MayBeInSpellGroup(spellid_1) || !MayBeInSpellGroup(spellid_2))
+        return SPELL_GROUP_STACK_RULE_DEFAULT;
 
     // find SpellGroups which are common for both spells
     SpellSpellGroupMapBounds spellGroup1 = GetSpellSpellGroupMapBounds(spellid_1);
@@ -1402,6 +1416,7 @@ void SpellMgr::LoadSpellGroups()
 
     mSpellSpellGroup.clear();                                  // need for reload case
     mSpellGroupSpell.clear();
+    SpellsInGroups.reset();
 
     //                                                0     1
     QueryResult result = WorldDatabase.Query("SELECT id, spell_id FROM spell_group");
@@ -1469,6 +1484,7 @@ void SpellMgr::LoadSpellGroups()
         {
             ++count;
             mSpellSpellGroup.emplace(*spellItr, SpellGroup(*groupItr));
+            SpellsInGroups.set(*spellItr % SpellsInGroups.size());
         }
     }
 
