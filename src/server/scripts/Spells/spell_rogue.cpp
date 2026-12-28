@@ -246,6 +246,7 @@ namespace RogueAssassination
     static constexpr uint32 CausticSpatterDamage = 421979;
     static constexpr uint32 DeathstalkersMarkTalent = 457052;
     static constexpr uint32 DeathstalkersMark = 457129;
+    static constexpr uint32 MarkForDeathEnabler = 1293579;
     static constexpr uint32 DeathstalkersMarkDamage = 457157;
     static constexpr uint32 QuietusCeleris = 1273017;
     static constexpr uint32 UnshakeableDriveTalent = 1248774;
@@ -5102,11 +5103,20 @@ class spell_rog_deathstalkers_mark : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ RogueAssassination::DarkestNight });
+        return ValidateSpellInfo({ RogueAssassination::DarkestNight, RogueAssassination::MarkForDeathEnabler });
+    }
+
+    // Mark for Death 1293340 is castable while the rogue has this aura: a mark stands on an enemy.
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        if (Unit* caster = GetCaster())
+            caster->CastSpell(caster, RogueAssassination::MarkForDeathEnabler, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
     }
 
     void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
     {
+        if (Unit* caster = GetCaster())
+            caster->RemoveAurasDueToSpell(RogueAssassination::MarkForDeathEnabler);
         if (GetTargetApplication()->GetRemoveMode() == AURA_REMOVE_BY_DEATH)
             if (Unit* caster = GetCaster())
                 RogueAssassination::GainDarkestNight(caster);
@@ -5114,6 +5124,7 @@ class spell_rog_deathstalkers_mark : public AuraScript
 
     void Register() override
     {
+        AfterEffectApply += AuraEffectApplyFn(spell_rog_deathstalkers_mark::HandleApply, EFFECT_0, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
         AfterEffectRemove += AuraEffectRemoveFn(spell_rog_deathstalkers_mark::HandleRemove, EFFECT_0, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
     }
 };
@@ -5203,6 +5214,7 @@ class spell_rog_hunt_them_down : public AuraScript
 };
 
 // 457055 - Singular Focus
+// Auto attacks, Caustic Spatter and Hunt Them Down send none: no logged Singular Focus hit follows one of them.
 class spell_rog_singular_focus : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -5215,7 +5227,8 @@ class spell_rog_singular_focus : public AuraScript
         using namespace RogueAssassination;
         DamageInfo const* damageInfo = eventInfo.GetDamageInfo();
         return damageInfo && damageInfo->GetDamage() && eventInfo.GetActionTarget() && eventInfo.GetActionTarget() != GetTarget()
-            && (!eventInfo.GetSpellInfo() || eventInfo.GetSpellInfo()->Id != SingularFocusDamage)
+            && eventInfo.GetSpellInfo() && eventInfo.GetSpellInfo()->Id != SingularFocusDamage && eventInfo.GetSpellInfo()->Id != CausticSpatterDamage
+            && eventInfo.GetSpellInfo()->Id != HuntThemDownDamage
             && !eventInfo.GetActionTarget()->HasAura(DeathstalkersMark, GetTarget()->GetGUID());
     }
 

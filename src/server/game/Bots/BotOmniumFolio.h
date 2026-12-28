@@ -30,10 +30,10 @@ namespace BotOmniumFolio
     /// Every rune spell, in tier order.
     std::vector<uint32> const& AllRunes();
 
-    /// The Folio tier (1-5) of a rune spell, 0 when the spell is not a rune.
+    /// The Folio tier (1-7) of a rune spell, 0 when the spell is not a rune.
     uint32 TierOf(uint32 spellId);
 
-    /// The default build of a specialization: Core Rune, tier 2, Lingering, stat rune, capstone.
+    /// The default build of a specialization: Core Rune, tier 2, Lingering, stat rune, capstone, Empowerment, Critical Mass.
     std::vector<uint32> DefaultBuild(uint32 specId);
 
     /// Learns exactly `runes` and unlearns every other rune. `owned`: the build was set by a stage file and the

@@ -22,12 +22,13 @@
  * (SpellDescriptionVariables 971):
  *   basePoints  = Folio power aura 1288183 effect 0 / 100
  *   statsvalue  = Folio power aura 1288183 effect 2 / 100
- *   Core Rune damage  = basePoints * (damage spell effect 1)   (977)
- *   Core Rune healing = basePoints * (heal spell effect 1)     (2051)
- *   Lingering         = basePoints * 977 damage / 2051 healing over 1287663 / 1287665's 8 s
- *   Self-Mending      = basePoints * 1287908 effect 1          (2051)
+ *   Core Rune damage  = basePoints * (damage spell effect 1)   (2931)
+ *   Core Rune healing = basePoints * (heal spell effect 1)     (6153)
+ *   Lingering         = basePoints * the Core Rune's damage / 1287665 effect 1 healing over 1287663 / 1287665's 8 s
+ *   Self-Mending      = basePoints * 1287908 effect 1          (6153)
  *   Void-Tainted Shell= basePoints * 1287955 effect 1 absorb / effect 3 damage over 10 s
- *   stat runes        = statsvalue * buff effect 1             (170; 250 for Lynxlike Reflexes)
+ *   stat runes        = statsvalue * buff effect 1             (170; 250 for Lynxlike Reflexes), 50 percent more with Empowerment
+ *   Critical Mass     = basePoints * 1325140 / 1325431 / 1325540 effect 1 per blast, three of them, split among the units struck
  * The caster's versatility from auras (Mark of the Wild, a party boon) raises damage and healing, versatility rating does not.
  * 1288183's effects scale by RandPropPoints (scaling classes -9, -8, -7, -1) at the Folio item level.
  */
@@ -81,11 +82,16 @@ enum Spells : uint32
     SPELL_ECHOES_CURSE               = 1289063,
     SPELL_ECHOES_DAMAGE              = 1303048,
     SPELL_ECHOES_HEAL                = 1303071,
+    SPELL_RUNE_EMPOWERMENT           = 1324888,
+    SPELL_RUNE_CRITICAL_MASS         = 1324904,
+    SPELL_CRITICAL_MASS_FIRE         = 1325140,
+    SPELL_CRITICAL_MASS_VOID         = 1325431,
+    SPELL_CRITICAL_MASS_HEAL         = 1325540,
 };
 
 // The item level the Folio power aura scales at. The client data gives the scaling (RandPropPoints
 // DamageSecondary * 0.7717 for basePoints) but not the item level; 289 is fitted to logged dungeon hits, where an
-// unmodified Core Rune hit is 2745 (977 * 2.81), and is SimulationCraft's value.
+// unmodified Core Rune hit is 8236 (2931 * 2.81), and is SimulationCraft's value.
 constexpr int32 FOLIO_ITEM_LEVEL = 289;
 
 // The item level the stat runes' share of the power (effect 2) scales at, fitted to logged character sheets: one application gives
@@ -94,6 +100,13 @@ constexpr int32 FOLIO_RATING_ITEM_LEVEL = 306;
 
 // The Core Rune and the Lingering spells search their targets within this radius (1286970 radius index 11).
 constexpr float RUNE_RADIUS = 45.0f;
+
+// Critical Mass, from logged volleys: the void rune calls down three orbs this far apart, the fire rune sends the three as one blast. Each unit
+// struck beyond the first raises the whole by a share, up to the sixth unit, before it is split evenly.
+constexpr int32 CRITICAL_MASS_BLASTS = 3;
+constexpr Milliseconds CRITICAL_MASS_INTERVAL = 1400ms;
+constexpr float CRITICAL_MASS_SHARE_PER_UNIT = 0.3f;
+constexpr std::size_t CRITICAL_MASS_MAX_UNITS = 6;
 
 double FolioValue(Unit const* unit, SpellEffIndex effIndex)
 {
@@ -162,6 +175,9 @@ bool IsRuneSpell(SpellInfo const* spellInfo)
         case SPELL_ECHOES_CURSE:
         case SPELL_ECHOES_DAMAGE:
         case SPELL_ECHOES_HEAL:
+        case SPELL_CRITICAL_MASS_FIRE:
+        case SPELL_CRITICAL_MASS_VOID:
+        case SPELL_CRITICAL_MASS_HEAL:
             return true;
         default:
             return false;
@@ -224,10 +240,13 @@ Unit* StruckEnemy(Unit* caster, ProcEventInfo const& eventInfo)
     return hostile && caster->IsValidAttackTarget(hostile) ? hostile : nullptr;
 }
 
-// A stat rune's buff on the caster, its rating the Folio's stat share times the buff's effect 1.
+// A stat rune's buff on the caster, its rating the Folio's stat share times the buff's effect 1. Empowerment raises the four core stats' runes.
 void CastStatBuff(Unit* caster, uint32 buff)
 {
-    int32 const rating = int32(std::lround(FolioValue(caster, EFFECT_2) * SpellPoints(buff, EFFECT_1)));
+    double amount = FolioValue(caster, EFFECT_2) * SpellPoints(buff, EFFECT_1);
+    if (AuraEffect const* empowerment = caster->GetAuraEffect(SPELL_RUNE_EMPOWERMENT, EFFECT_0); empowerment && buff != SPELL_LYNXLIKE_REFLEXES)
+        amount *= 1.0 + empowerment->GetAmount() / 100.0;
+    int32 const rating = int32(std::lround(amount));
     TC_LOG_DEBUG("spells.item", "Omnium Folio {}: caster {} rating {}", buff, caster->GetName(), rating);
     caster->CastSpell(caster, buff, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellMod(SPELLVALUE_BASE_POINT0, std::max(rating, 1)));
 }
@@ -267,7 +286,7 @@ void Activate(Unit* caster, Unit* target, bool heal, bool statBuff = true)
     {
         uint32 const spellId = heal ? SPELL_LINGERING_HEAL : SPELL_LINGERING_DAMAGE;
         SpellInfo const* spellInfo = sSpellMgr->AssertSpellInfo(spellId, DIFFICULTY_NONE);
-        // 1287555's description: 977 damage or 1287665's 2051 healing per basePoints, over the aura's duration.
+        // 1287555's description: the Core Rune's damage or 1287665's healing per basePoints, over the aura's duration.
         double total = basePoints * SpellPoints(heal ? SPELL_LINGERING_HEAL : SPELL_UNLEASHED_FIRE_DAMAGE, EFFECT_1);
         if (AuraEffect const* residual = caster->GetAuraEffect(SPELL_RUNE_RESIDUAL_ENERGY, EFFECT_0))
             total *= 1.0 + residual->GetAmount() / 100.0;
@@ -310,6 +329,15 @@ void Echo(Unit* caster, Unit* target, int32 amount, bool startsCurse)
     if (curse)
         if (AuraEffect* stored = curse->GetEffect(EFFECT_0))
             stored->ChangeAmount(stored->GetAmount() + share, false, true);
+}
+
+// A Critical Mass blast round \a target worth \a blasts of the spell's effect 1; the split is the hit script's.
+void CastCriticalMass(Unit* caster, Unit* target, uint32 spellId, int32 blasts)
+{
+    CombatRating const rating = spellId == SPELL_CRITICAL_MASS_HEAL ? CR_VERSATILITY_HEALING_DONE : CR_VERSATILITY_DAMAGE_DONE;
+    double const amount = blasts * FolioValue(caster, EFFECT_0) * SpellPoints(spellId, EFFECT_1) / RatingVersatilityFactor(caster, rating);
+    if (amount >= 1.0)
+        caster->CastSpell(target, spellId, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellMod(SPELLVALUE_BASE_POINT0, int32(std::lround(amount))));
 }
 }
 
@@ -608,8 +636,102 @@ class spell_omnium_folio_void_tainted_shell_buff : public AuraScript
     uint32 _remaining = 0;
 };
 
+// 1324904 - Rune of Critical Mass: the Core Rune's hits, at the aura's procs per minute, blast the area round their target.
+class spell_omnium_folio_critical_mass : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_CRITICAL_MASS_FIRE, EFFECT_1 }, { SPELL_CRITICAL_MASS_VOID, EFFECT_1 }, { SPELL_CRITICAL_MASS_HEAL, EFFECT_1 } });
+    }
+
+    static bool IsHeal(uint32 spellId)
+    {
+        return spellId == SPELL_UNLEASHED_FIRE_HEAL || spellId == SPELL_VOID_ORB_HEAL;
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* const spellInfo = eventInfo.GetSpellInfo();
+        return spellInfo && eventInfo.GetActionTarget() && eventInfo.GetActionTarget()->IsAlive()
+            && (IsHeal(spellInfo->Id) || spellInfo->Id == SPELL_UNLEASHED_FIRE_DAMAGE || spellInfo->Id == SPELL_VOID_ORB_DAMAGE);
+    }
+
+    void HandleProc(AuraEffect* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* const caster = GetTarget();
+        Unit* const target = eventInfo.GetActionTarget();
+        if (IsHeal(eventInfo.GetSpellInfo()->Id))
+        {
+            CastCriticalMass(caster, target, SPELL_CRITICAL_MASS_HEAL, CRITICAL_MASS_BLASTS);
+            return;
+        }
+        if (eventInfo.GetSpellInfo()->Id == SPELL_UNLEASHED_FIRE_DAMAGE)
+        {
+            CastCriticalMass(caster, target, SPELL_CRITICAL_MASS_FIRE, CRITICAL_MASS_BLASTS);
+            return;
+        }
+        CastCriticalMass(caster, target, SPELL_CRITICAL_MASS_VOID, 1);
+        for (int32 blast = 1; blast < CRITICAL_MASS_BLASTS; ++blast)
+            caster->m_Events.AddEventAtOffset([caster, struck = target->GetGUID()]()
+            {
+                // The later orbs fall on the caster's own target once the struck enemy is dead.
+                Unit* enemy = ObjectAccessor::GetUnit(*caster, struck);
+                if (!enemy || !enemy->IsAlive())
+                    enemy = caster->GetVictim();
+                if (caster->IsAlive() && enemy && enemy->IsAlive() && caster->IsValidAttackTarget(enemy) && caster->IsWithinDistInMap(enemy, RUNE_RADIUS))
+                    CastCriticalMass(caster, enemy, SPELL_CRITICAL_MASS_VOID, 1);
+            }, CRITICAL_MASS_INTERVAL * blast);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_omnium_folio_critical_mass::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_omnium_folio_critical_mass::HandleProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+// 1325140, 1325431 (damage), 1325540 (heal) - Rune of Critical Mass: the amount is split among the units struck.
+class spell_omnium_folio_critical_mass_blast : public SpellScript
+{
+    // An enemy that nobody fights stays out of it: the rune draws no new creature.
+    void FilterTargets(std::list<WorldObject*>& targets)
+    {
+        if (m_scriptSpellId != SPELL_CRITICAL_MASS_HEAL)
+            targets.remove_if([struck = GetExplTargetUnit()](WorldObject const* object)
+            {
+                Unit const* const unit = object->ToUnit();
+                return !unit || (unit != struck && !unit->IsInCombat());
+            });
+        _units = std::max<std::size_t>(targets.size(), 1);
+    }
+
+    void Split(SpellEffectInfo const& /*spellEffectInfo*/, Unit const* /*victim*/, int32 const& /*amount*/, int32 const& /*flatMod*/, float& pctMod) const
+    {
+        pctMod *= (1.0f + CRITICAL_MASS_SHARE_PER_UNIT * float(std::min(_units, CRITICAL_MASS_MAX_UNITS) - 1)) / float(_units);
+    }
+
+    void Register() override
+    {
+        if (m_scriptSpellId == SPELL_CRITICAL_MASS_HEAL)
+        {
+            OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_omnium_folio_critical_mass_blast::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ALLY);
+            CalcHealing += SpellCalcHealingFn(spell_omnium_folio_critical_mass_blast::Split);
+        }
+        else
+        {
+            OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_omnium_folio_critical_mass_blast::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ENEMY);
+            CalcDamage += SpellCalcDamageFn(spell_omnium_folio_critical_mass_blast::Split);
+        }
+    }
+
+    std::size_t _units = 1;
+};
+
 void AddSC_omnium_folio_spell_scripts()
 {
+    RegisterSpellScript(spell_omnium_folio_critical_mass);
+    RegisterSpellScript(spell_omnium_folio_critical_mass_blast);
     RegisterSpellScript(spell_omnium_folio_power);
     RegisterSpellScript(spell_omnium_folio_unleashed_fire);
     RegisterSpellScript(spell_omnium_folio_void_touched_orbs);

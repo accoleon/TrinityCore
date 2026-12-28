@@ -44,6 +44,8 @@ namespace
         OVERLOAD           = 1279614,
         RESIDUAL_ENERGY    = 1279615,
         ECHOES             = 1279616,
+        EMPOWERMENT        = 1324888,
+        CRITICAL_MASS      = 1324904,
     };
 
     // The Folio opens at the level cap of the expansion.
@@ -94,6 +96,7 @@ std::vector<uint32> const& BotOmniumFolio::AllRunes()
         LINGERING,
         CRITICAL_POWER, BURNING_HASTE, MASTERFUL_CUNNING, VERSATILE_WARRIOR,
         OVERLOAD, RESIDUAL_ENERGY, ECHOES,
+        EMPOWERMENT, CRITICAL_MASS,
     };
     return runes;
 }
@@ -107,6 +110,8 @@ uint32 BotOmniumFolio::TierOf(uint32 spellId)
         case LINGERING: return 3;
         case CRITICAL_POWER: case BURNING_HASTE: case MASTERFUL_CUNNING: case VERSATILE_WARRIOR: return 4;
         case OVERLOAD: case RESIDUAL_ENERGY: case ECHOES: return 5;
+        case EMPOWERMENT: return 6;
+        case CRITICAL_MASS: return 7;
         default: return 0;
     }
 }
@@ -130,7 +135,7 @@ std::vector<uint32> BotOmniumFolio::DefaultBuild(uint32 specId)
     if (!build.Capstone)
         build.Capstone = OVERLOAD;
 
-    return { build.Core, build.Tier2, LINGERING, build.Stat, build.Capstone };
+    return { build.Core, build.Tier2, LINGERING, build.Stat, build.Capstone, EMPOWERMENT, CRITICAL_MASS };
 }
 
 std::string BotOmniumFolio::ApplyBuild(Player* bot, std::vector<uint32> const& runes, bool owned)

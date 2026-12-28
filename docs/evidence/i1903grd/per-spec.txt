@@ -1,0 +1,162 @@
+== a run
+headline: party ratio 1.04; party ratio 7+ tgt 0.88; Druid-Guardian ratio 1.08; Shaman-Restoration ratio 0.84; Priest-Shadow ratio 1.07; Rogue-Assassination ratio 1.01; Warrior-Arms ratio 1.05
+spec                 ref dmg    ref cs  ref /cs  ours dmg/party  ours cs/party  ours /cs  ratio /cs  tgt/s ref  tgt/s ours  ref /s 7+ tgt  ours /s 7+ tgt  ratio 7+ tgt
+Druid-Guardian       424015456  1504.4   281.8k         285.25M          933.8    305.5k       1.08       5.17        6.25         631.9k          587.8k          0.93
+Shaman-Restoration    87492289  1380.3    63.4k          48.04M          897.5     53.5k       0.84       2.90        3.45         224.4k          188.6k          0.84
+Priest-Shadow        694217549  1421.2   488.5k         453.27M          865.6    523.6k       1.07       5.25        6.19          1.08M           1.00M          0.93
+Rogue-Assassination  819804470  1426.0   574.9k         426.07M          731.4    582.6k       1.01       5.18        6.96          1.30M          963.8k          0.74
+Warrior-Arms         636275893  1387.1   458.7k         414.81M          860.4    482.1k       1.05       5.00        5.72         950.8k          936.8k          0.99
+party (sum of /cs)           -       -    1.87M               -              -     1.95M       1.04          -           -              -               -             -
+== a g1
+headline: party ratio 0.66; party ratio 7+ tgt 0.67; Druid-Guardian ratio 0.90; Shaman-Restoration ratio 0.71; Priest-Shadow ratio 0.39; Rogue-Assassination ratio 0.53; Warrior-Arms ratio 1.05
+spec                 ref dmg   ref cs  ref /cs  ours dmg/party  ours cs/party  ours /cs  ratio /cs  tgt/s ref  tgt/s ours  ref /s 7+ tgt  ours /s 7+ tgt  ratio 7+ tgt
+Druid-Guardian       48517284    32.9    1.47M          43.43M           32.8     1.32M       0.90       15.0        16.4          1.51M           1.37M          0.91
+Shaman-Restoration    3500048    31.6   110.8k           2.43M           30.8     78.8k       0.71       7.43        6.04         265.1k          176.9k          0.67
+Priest-Shadow        56928239    31.0    1.84M          23.48M           32.7    717.5k       0.39       15.9        13.3          2.11M          877.2k          0.42
+Rogue-Assassination  66415935    31.6    2.10M          36.14M           32.7     1.10M       0.53       14.8        14.8          2.45M           1.26M          0.51
+Warrior-Arms         36938701    32.6    1.13M          38.91M           32.6     1.19M       1.05       13.3        13.7          1.38M           1.45M          1.05
+party (sum of /cs)          -       -    6.66M               -              -     4.42M       0.66          -           -              -               -             -
+== a g2
+headline: party ratio 0.96; party ratio 7+ tgt 0.82; Druid-Guardian ratio 1.00; Shaman-Restoration ratio 1.18; Priest-Shadow ratio 0.95; Rogue-Assassination ratio 1.09; Warrior-Arms ratio 0.76
+spec                 ref dmg   ref cs  ref /cs  ours dmg/party  ours cs/party  ours /cs  ratio /cs  tgt/s ref  tgt/s ours  ref /s 7+ tgt  ours /s 7+ tgt  ratio 7+ tgt
+Druid-Guardian       19130164    32.7   585.8k          19.30M           32.9    586.5k       1.00       9.55        10.6         723.7k          614.8k          0.85
+Shaman-Restoration    1914481    29.2    65.6k           1.63M           21.1     77.5k       1.18       5.81        5.79         179.3k          194.6k          1.08
+Priest-Shadow        16155248    31.8   508.7k          13.04M           27.0    482.4k       0.95       10.1        8.23         645.1k          635.4k          0.99
+Rogue-Assassination  21721080    32.4   670.3k          23.33M           31.9    730.6k       1.09       9.22        10.6          1.07M          767.9k          0.72
+Warrior-Arms         19986711    32.3   618.3k          13.88M           29.6    468.3k       0.76       9.76        7.92         859.7k          655.2k          0.76
+party (sum of /cs)          -       -    2.45M               -              -     2.35M       0.96          -           -              -               -             -
+== a g3
+headline: party ratio 0.49; party ratio 7+ tgt -; Druid-Guardian ratio 0.34; Shaman-Restoration ratio 0.16; Priest-Shadow ratio 0.54; Rogue-Assassination ratio 0.43; Warrior-Arms ratio 0.86
+spec                 ref dmg   ref cs  ref /cs  ours dmg/party  ours cs/party  ours /cs  ratio /cs  tgt/s ref  tgt/s ours  ref /s 7+ tgt  ours /s 7+ tgt  ratio 7+ tgt
+Druid-Guardian       12824783    32.9   390.1k           4.26M           32.5    131.1k       0.34       5.27        1.88              -               -             -
+Shaman-Restoration    2701848    31.5    85.7k          424.8k           31.9     13.3k       0.16       4.29        1.38              -               -             -
+Priest-Shadow        13699459    33.0   415.6k           7.37M           32.7    225.1k       0.54       5.42        1.88              -               -             -
+Rogue-Assassination  25284140    32.8   770.5k          10.85M           32.9    329.7k       0.43       5.36        1.88              -               -             -
+Warrior-Arms         10626816    32.8   323.5k           9.09M           32.7    277.8k       0.86       4.18        1.88              -               -             -
+party (sum of /cs)          -       -    1.99M               -              -    977.1k       0.49          -           -              -               -             -
+== a g4
+headline: party ratio 0.96; party ratio 7+ tgt 0.91; Druid-Guardian ratio 1.33; Shaman-Restoration ratio 1.40; Priest-Shadow ratio 0.86; Rogue-Assassination ratio 0.85; Warrior-Arms ratio 0.95
+spec                 ref dmg   ref cs  ref /cs  ours dmg/party  ours cs/party  ours /cs  ratio /cs  tgt/s ref  tgt/s ours  ref /s 7+ tgt  ours /s 7+ tgt  ratio 7+ tgt
+Druid-Guardian       22746466    32.6   696.9k          30.25M           32.8    923.8k       1.33       13.1        15.1         710.8k          945.5k          1.33
+Shaman-Restoration    1964528    32.4    60.6k           2.76M           32.5     85.0k       1.40       7.13        5.15         158.9k          179.9k          1.13
+Priest-Shadow        37055336    31.9    1.16M          32.96M           33.0    999.0k       0.86       12.9        13.2          1.32M           1.10M          0.83
+Rogue-Assassination  39678906    29.4    1.35M          37.58M           32.9     1.14M       0.85       13.3        15.1          1.58M           1.21M          0.76
+Warrior-Arms         29536721    32.6   905.6k          28.01M           32.7    856.9k       0.95       11.8        12.6          1.12M           1.01M          0.90
+party (sum of /cs)          -       -    4.17M               -              -     4.01M       0.96          -           -              -               -             -
+== a g5
+headline: party ratio 0.82; party ratio 7+ tgt 0.85; Druid-Guardian ratio 0.99; Shaman-Restoration ratio 1.07; Priest-Shadow ratio 0.76; Rogue-Assassination ratio 0.63; Warrior-Arms ratio 1.07
+spec                 ref dmg   ref cs  ref /cs  ours dmg/party  ours cs/party  ours /cs  ratio /cs  tgt/s ref  tgt/s ours  ref /s 7+ tgt  ours /s 7+ tgt  ratio 7+ tgt
+Druid-Guardian       36301287    32.8    1.11M          35.90M           32.9     1.09M       0.99       20.9        18.9          1.10M           1.12M          1.02
+Shaman-Restoration    3794043    31.5   120.3k           4.15M           32.1    129.1k       1.07       7.30        8.06         251.3k          228.8k          0.91
+Priest-Shadow        81212607    32.9    2.47M          61.42M           32.9     1.86M       0.76       20.9        19.2          2.46M           1.92M          0.78
+Rogue-Assassination  64109024    32.6    1.96M          41.06M           32.9     1.25M       0.63       21.2        18.9          1.94M           1.28M          0.66
+Warrior-Arms         43937310    32.8    1.34M          47.08M           32.8     1.44M       1.07       19.4        18.2          1.33M           1.47M          1.11
+party (sum of /cs)          -       -    7.00M               -              -     5.77M       0.82          -           -              -               -             -
+== a g6
+headline: party ratio 0.74; party ratio 7+ tgt 0.86; Druid-Guardian ratio 0.90; Shaman-Restoration ratio 1.04; Priest-Shadow ratio 0.53; Rogue-Assassination ratio 0.91; Warrior-Arms ratio 0.66
+spec                 ref dmg   ref cs  ref /cs  ours dmg/party  ours cs/party  ours /cs  ratio /cs  tgt/s ref  tgt/s ours  ref /s 7+ tgt  ours /s 7+ tgt  ratio 7+ tgt
+Druid-Guardian       21149987    32.6   649.4k          19.10M           32.8    582.9k       0.90       8.09        8.51         692.4k          612.9k          0.89
+Shaman-Restoration    1686143    29.3    57.5k           1.92M           32.1     59.7k       1.04       3.52        4.88         135.1k          182.9k          1.35
+Priest-Shadow        23003920    28.3   814.2k          13.95M           32.1    435.3k       0.53       8.54        7.54         947.8k          542.7k          0.57
+Rogue-Assassination  24058804    32.7   735.2k          21.82M           32.8    666.2k       0.91       8.03        7.79         808.9k          841.7k          1.04
+Warrior-Arms         26837271    32.7   820.1k          17.08M           31.3    545.0k       0.66       8.09        6.30         957.0k          863.3k          0.90
+party (sum of /cs)          -       -    3.08M               -              -     2.29M       0.74          -           -              -               -             -
+== a hoard
+headline: party ratio 1.02; party ratio 7+ tgt -; Druid-Guardian ratio 0.89; Shaman-Restoration ratio 0.73; Priest-Shadow ratio 1.07; Rogue-Assassination ratio 0.98; Warrior-Arms ratio 1.15
+spec                 ref dmg   ref cs  ref /cs  ours dmg/party  ours cs/party  ours /cs  ratio /cs  tgt/s ref  tgt/s ours  ref /s 7+ tgt  ours /s 7+ tgt  ratio 7+ tgt
+Druid-Guardian       33931212   225.6   150.4k          31.35M          234.4    133.8k       0.89       1.76        2.10              -          484.3k             -
+Shaman-Restoration    8471492   225.2    37.6k           6.38M          233.6     27.3k       0.73       1.44        1.62              -          256.5k             -
+Priest-Shadow        56304526   225.8   249.3k          62.62M          234.3    267.2k       1.07       1.76        2.12              -          514.7k             -
+Rogue-Assassination  70559407   226.0   312.2k          71.84M          233.9    307.1k       0.98       1.77        2.12              -          663.5k             -
+Warrior-Arms         57120149   225.9   252.8k          67.94M          233.7    290.8k       1.15       1.65        1.98              -          839.7k             -
+party (sum of /cs)          -       -    1.00M               -              -     1.03M       1.02          -           -              -               -             -
+== a sentinel
+headline: party ratio 0.81; party ratio 7+ tgt 0.99; Druid-Guardian ratio 0.74; Shaman-Restoration ratio 0.70; Priest-Shadow ratio 0.79; Rogue-Assassination ratio 0.94; Warrior-Arms ratio 0.76
+spec                 ref dmg   ref cs  ref /cs  ours dmg/party  ours cs/party  ours /cs  ratio /cs  tgt/s ref  tgt/s ours  ref /s 7+ tgt  ours /s 7+ tgt  ratio 7+ tgt
+Druid-Guardian       45226571   224.0   201.9k          48.82M          325.8    149.8k       0.74       3.29        2.71         433.3k          335.9k          0.78
+Shaman-Restoration   15216888   223.5    68.1k          15.52M          325.0     47.7k       0.70       2.38        2.02         275.6k          288.3k          1.05
+Priest-Shadow        81982072   224.2   365.7k          93.73M          325.3    288.2k       0.79       3.38        2.83         835.4k          962.4k          1.15
+Rogue-Assassination  84832576   223.7   379.1k          44.54M          125.5    355.0k       0.94       3.32        2.80         674.2k          614.9k          0.91
+Warrior-Arms         86843253   223.4   388.8k          96.13M          324.8    296.0k       0.76       3.17        2.53         726.3k          728.0k          1.00
+party (sum of /cs)          -       -    1.40M               -              -     1.14M       0.81          -           -              -               -             -
+== b run
+headline: party ratio 1.02; party ratio 7+ tgt 0.91; Druid-Guardian ratio 1.01; Shaman-Restoration ratio 0.81; DemonHunter-Havoc ratio 1.05; Rogue-Subtlety ratio 1.05; Warrior-Arms ratio 1.01
+spec                ref dmg    ref cs  ref /cs  ours dmg/party  ours cs/party  ours /cs  ratio /cs  tgt/s ref  tgt/s ours  ref /s 7+ tgt  ours /s 7+ tgt  ratio 7+ tgt
+Druid-Guardian      418666459  1440.7   290.6k         346.40M         1175.2    294.8k       1.01       5.28        5.92         621.6k          567.4k          0.91
+Shaman-Restoration  114014464  1288.1    88.5k          80.01M         1120.0     71.4k       0.81       3.12        3.60         299.1k          224.3k          0.75
+DemonHunter-Havoc   657204420  1423.2   461.8k         486.15M         1006.5    483.0k       1.05       5.01        5.36         978.1k          909.8k          0.93
+Rogue-Subtlety      847905807  1331.4   636.8k         721.09M         1082.9    665.9k       1.05       4.89        5.78          1.51M           1.31M          0.87
+Warrior-Arms        642919899  1238.7   519.0k         567.85M         1083.3    524.2k       1.01       4.98        5.60         991.0k          989.8k          1.00
+party (sum of /cs)          -       -    2.00M               -              -     2.04M       1.02          -           -              -               -             -
+== b g1
+headline: party ratio 0.97; party ratio 7+ tgt 0.95; Druid-Guardian ratio 1.10; Shaman-Restoration ratio 0.95; DemonHunter-Havoc ratio 1.01; Rogue-Subtlety ratio 0.79; Warrior-Arms ratio 1.26
+spec                ref dmg   ref cs  ref /cs  ours dmg/party  ours cs/party  ours /cs  ratio /cs  tgt/s ref  tgt/s ours  ref /s 7+ tgt  ours /s 7+ tgt  ratio 7+ tgt
+Druid-Guardian      32637920    33.0   990.0k          35.79M           32.8     1.09M       1.10       13.0        14.4          1.02M           1.12M          1.10
+Shaman-Restoration   4598084    32.5   141.4k           4.16M           31.1    133.9k       0.95       5.80        6.92         335.0k          244.3k          0.73
+DemonHunter-Havoc   40892877    32.5    1.26M          41.45M           32.7     1.27M       1.01       11.9        12.1          1.40M           1.61M          1.15
+Rogue-Subtlety      85721047    32.9    2.61M          66.89M           32.5     2.06M       0.79       11.4        13.4          3.05M           2.18M          0.71
+Warrior-Arms        33782597    32.2    1.05M          42.83M           32.5     1.32M       1.26       12.5        12.6          1.25M           1.58M          1.26
+party (sum of /cs)         -       -    6.04M               -              -     5.87M       0.97          -           -              -               -             -
+== b g2
+headline: party ratio 1.00; party ratio 7+ tgt 0.93; Druid-Guardian ratio 1.04; Shaman-Restoration ratio 0.82; DemonHunter-Havoc ratio 0.96; Rogue-Subtlety ratio 0.96; Warrior-Arms ratio 1.12
+spec                ref dmg   ref cs  ref /cs  ours dmg/party  ours cs/party  ours /cs  ratio /cs  tgt/s ref  tgt/s ours  ref /s 7+ tgt  ours /s 7+ tgt  ratio 7+ tgt
+Druid-Guardian      12074938    31.3   385.3k          12.63M           31.4    402.0k       1.04       6.62        7.12         561.5k          557.5k          0.99
+Shaman-Restoration   3367201    28.8   116.9k           2.86M           29.9     95.9k       0.82       3.48        4.82         397.0k          238.2k          0.60
+DemonHunter-Havoc   19257515    32.9   584.8k          11.90M           21.1    563.6k       0.96       5.73        7.00         842.4k          722.1k          0.86
+Rogue-Subtlety      39137460    31.0    1.26M          37.28M           30.6     1.22M       0.96       6.34        7.06          1.91M           1.84M          0.96
+Warrior-Arms        18224069    29.7   612.7k          13.29M           19.3    688.2k       1.12       5.90        7.08         966.6k          997.5k          1.03
+party (sum of /cs)         -       -    2.96M               -              -     2.97M       1.00          -           -              -               -             -
+== b g3
+headline: party ratio 0.66; party ratio 7+ tgt 0.39; Druid-Guardian ratio 0.94; Shaman-Restoration ratio 0.67; DemonHunter-Havoc ratio 0.48; Rogue-Subtlety ratio 0.51; Warrior-Arms ratio 1.15
+spec                ref dmg   ref cs  ref /cs  ours dmg/party  ours cs/party  ours /cs  ratio /cs  tgt/s ref  tgt/s ours  ref /s 7+ tgt  ours /s 7+ tgt  ratio 7+ tgt
+Druid-Guardian       9760771    32.6   299.2k           9.23M           33.0    279.9k       0.94       5.47        6.19         304.1k          341.2k          1.12
+Shaman-Restoration   2866949    32.2    89.0k           1.87M           31.5     59.3k       0.67       3.04        3.00              -          186.1k             -
+DemonHunter-Havoc   22864596    32.7   699.5k          10.96M           32.8    334.1k       0.48       5.06        5.50         834.5k          427.3k          0.51
+Rogue-Subtlety      30108227    30.2   996.7k          16.82M           32.9    511.5k       0.51       4.79        5.44          3.47M          767.3k          0.22
+Warrior-Arms        11526887    28.9   399.5k          15.00M           32.8    457.8k       1.15       4.52        5.70         870.9k          586.6k          0.67
+party (sum of /cs)         -       -    2.48M               -              -     1.64M       0.66          -           -              -               -             -
+== b g4
+headline: party ratio 1.35; party ratio 7+ tgt 1.33; Druid-Guardian ratio 1.89; Shaman-Restoration ratio 0.93; DemonHunter-Havoc ratio 0.96; Rogue-Subtlety ratio 1.94; Warrior-Arms ratio 0.98
+spec                ref dmg   ref cs  ref /cs  ours dmg/party  ours cs/party  ours /cs  ratio /cs  tgt/s ref  tgt/s ours  ref /s 7+ tgt  ours /s 7+ tgt  ratio 7+ tgt
+Druid-Guardian      13664387    32.8   416.1k          25.84M           32.8    787.7k       1.89       9.94        13.6         426.1k          815.2k          1.91
+Shaman-Restoration   4095010    30.9   132.4k           3.88M           31.6    122.5k       0.93       4.55        6.89         296.5k          221.0k          0.75
+DemonHunter-Havoc   31281120    32.9   949.4k          29.97M           32.9    911.1k       0.96       10.5        12.7         947.9k           1.03M          1.08
+Rogue-Subtlety      32676721    32.4    1.01M          63.77M           32.7     1.95M       1.94       9.59        13.9          1.16M           1.99M          1.71
+Warrior-Arms        34350366    32.9    1.04M          33.23M           32.7     1.02M       0.98       10.3        13.3          1.06M           1.12M          1.06
+party (sum of /cs)         -       -    3.55M               -              -     4.79M       1.35          -           -              -               -             -
+== b g5
+headline: party ratio 0.75; party ratio 7+ tgt 0.80; Druid-Guardian ratio 0.69; Shaman-Restoration ratio 0.61; DemonHunter-Havoc ratio 0.69; Rogue-Subtlety ratio 0.74; Warrior-Arms ratio 0.88
+spec                ref dmg   ref cs  ref /cs  ours dmg/party  ours cs/party  ours /cs  ratio /cs  tgt/s ref  tgt/s ours  ref /s 7+ tgt  ours /s 7+ tgt  ratio 7+ tgt
+Druid-Guardian      29236997    32.9   888.0k          20.08M           32.9    611.0k       0.69       15.9        15.0         886.0k          627.6k          0.71
+Shaman-Restoration   3978552    32.1   123.9k           2.43M           32.0     75.8k       0.61       5.78        6.94         299.4k          220.8k          0.74
+DemonHunter-Havoc   36361505    32.9    1.11M          25.31M           32.9    768.5k       0.69       14.2        12.3          1.20M          998.1k          0.83
+Rogue-Subtlety      52905254    32.0    1.65M          39.74M           32.6     1.22M       0.74       11.5        13.0          2.09M           1.45M          0.69
+Warrior-Arms        35804125    32.9    1.09M          31.65M           32.9    961.2k       0.88       15.4        13.3          1.08M           1.15M          1.06
+party (sum of /cs)         -       -    4.86M               -              -     3.64M       0.75          -           -              -               -             -
+== b g6
+headline: party ratio 1.01; party ratio 7+ tgt 1.02; Druid-Guardian ratio 0.83; Shaman-Restoration ratio 0.87; DemonHunter-Havoc ratio 0.86; Rogue-Subtlety ratio 1.31; Warrior-Arms ratio 0.96
+spec                ref dmg   ref cs  ref /cs  ours dmg/party  ours cs/party  ours /cs  ratio /cs  tgt/s ref  tgt/s ours  ref /s 7+ tgt  ours /s 7+ tgt  ratio 7+ tgt
+Druid-Guardian      19715751    32.9   599.1k          16.29M           32.9    495.3k       0.83       10.1        8.82         616.1k          521.2k          0.85
+Shaman-Restoration   4412642    31.8   138.8k           3.83M           31.8    120.5k       0.87       5.23        4.97         306.8k          235.0k          0.77
+DemonHunter-Havoc   34707512    33.0    1.05M          18.56M           20.5    906.4k       0.86       9.48        8.03          1.22M           1.15M          0.94
+Rogue-Subtlety      38202050    32.9    1.16M          47.80M           31.3     1.53M       1.31       8.97        8.68          1.41M           1.93M          1.37
+Warrior-Arms        29993215    32.7   918.6k          28.88M           32.8    880.2k       0.96       8.09        8.40          1.24M           1.06M          0.86
+party (sum of /cs)         -       -    3.87M               -              -     3.93M       1.01          -           -              -               -             -
+== b hoard
+headline: party ratio 0.85; party ratio 7+ tgt 0.50; Druid-Guardian ratio 0.87; Shaman-Restoration ratio 0.70; DemonHunter-Havoc ratio 0.77; Rogue-Subtlety ratio 0.92; Warrior-Arms ratio 0.89
+spec                ref dmg   ref cs  ref /cs  ours dmg/party  ours cs/party  ours /cs  ratio /cs  tgt/s ref  tgt/s ours  ref /s 7+ tgt  ours /s 7+ tgt  ratio 7+ tgt
+Druid-Guardian      29602031   193.1   153.3k          29.49M          220.1    134.0k       0.87       2.26        2.18         304.1k          381.2k          1.25
+Shaman-Restoration   9681229   192.4    50.3k           7.78M          219.8     35.4k       0.70       1.67        1.62              -          243.0k             -
+DemonHunter-Havoc   73525049   193.2   380.6k          64.77M          219.7    294.8k       0.77       2.23        2.04         834.5k          674.4k          0.81
+Rogue-Subtlety      70557945   192.2   367.1k          73.95M          219.8    336.5k       0.92       2.13        2.04          3.47M           1.11M          0.32
+Warrior-Arms        59504860   191.8   310.3k          60.82M          219.7    276.9k       0.89       2.12        2.02         870.9k          598.8k          0.69
+party (sum of /cs)         -       -    1.26M               -              -     1.08M       0.85          -           -              -               -             -
+== b sentinel
+headline: party ratio 0.65; party ratio 7+ tgt 0.56; Druid-Guardian ratio 0.73; Shaman-Restoration ratio 0.65; DemonHunter-Havoc ratio 0.65; Rogue-Subtlety ratio 0.61; Warrior-Arms ratio 0.66
+spec                ref dmg   ref cs  ref /cs  ours dmg/party  ours cs/party  ours /cs  ratio /cs  tgt/s ref  tgt/s ours  ref /s 7+ tgt  ours /s 7+ tgt  ratio 7+ tgt
+Druid-Guardian      34308162   179.9   190.8k          31.86M          229.4    138.9k       0.73       3.31        2.38         434.0k          391.1k          0.90
+Shaman-Restoration  13540276   179.1    75.6k          11.26M          229.0     49.2k       0.65       2.46        1.73         254.9k          145.8k          0.57
+DemonHunter-Havoc   88990209   179.4   496.1k          73.35M          229.2    320.0k       0.65       3.32        2.16          1.28M          691.1k          0.54
+Rogue-Subtlety      89798868   179.6   500.1k          70.53M          229.6    307.1k       0.61       3.13        2.29          1.30M          653.4k          0.50
+Warrior-Arms        75746166   179.9   421.0k          63.70M          229.2    277.9k       0.66       3.09        2.13         853.9k          436.9k          0.51
+party (sum of /cs)         -       -    1.68M               -              -     1.09M       0.65          -           -              -               -             -

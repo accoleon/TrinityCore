@@ -1586,9 +1586,10 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             if (areaRadius <= 0.0f)
                 areaRadius = AcidRainYd(bot, castInfo);
             // An area that ticks round the caster for the aura's duration moves with it: the walk the caster may make
-            // meanwhile is part of what it reaches (`AreaOpenAllowed` says which creatures it counts for).
+            // meanwhile is part of what it reaches (`AreaOpenAllowed` says which creatures it counts for). Only a melee member walks: any other
+            // stands to cast, so its ring (Halo) reaches its radius round that place.
             float walkYd = 0.0f;
-            if (areaRadius > 0.0f && (casterCentered || castTarget == bot) && castInfo->GetDuration() > 0
+            if (areaRadius > 0.0f && BotAI::ResolveCombatPosture(bot) == BotAI::CombatPosture::Melee && (casterCentered || castTarget == bot) && castInfo->GetDuration() > 0
                 && std::any_of(castInfo->GetEffects().begin(), castInfo->GetEffects().end(), [](SpellEffectInfo const& effect)
                     {
                         return effect.IsAura(SPELL_AURA_PERIODIC_TRIGGER_SPELL) || effect.IsAura(SPELL_AURA_PERIODIC_TRIGGER_SPELL_WITH_VALUE)

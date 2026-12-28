@@ -1,0 +1,83 @@
+log 27915621: second 0 is the start of the key's timer, fight second 8.2 (the fight's 1637.1 s less the clear time's 1673.9 s without 45 s for deaths)
+== Tank survival: damage taken, avoidance, absorbs, the deferred-damage pool, healing received
+source: reference t41RFVfwqBxCT8Pr#4 Druid-Guardian (actor 59): DamageTaken/Friendlies and Healing/Friendlies events, gather 1 at first gather (18 creatures: 6x Thornclaw Gatherer, 4x Curious Yearling, 4x Keen-Eyed Striker, 2x Territorial Matriarch, 1x Earthwhisper Tender, 1x Spirit of Hunger): begin 14.9 s, stand 28.008 s (at the marked point); window 25.008-57.008 s
+source: ours i1903zar-set22: the Druid-Guardian tank's Combat.damage.taken and Combat.damage.stagger_cleared, the members' Combat.heal.done on the tank; 3 parties, gather:1: stand -3 s to +29 s, cut at the tank's death; rates per alive second pooled over the parties
+source: units: after armor and damage-taken modifiers, before absorbs (Warcraft Logs amount + absorbed, ours `original`); no deferred-damage pool for this spec
+source: log t41RFVfwqBxCT8Pr#4 gather 1 at first gather (18 creatures: 6x Thornclaw Gatherer, 4x Curious Yearling, 4x Keen-Eyed Striker, 2x Territorial Matriarch, 1x Earthwhisper Tender, 1x Spirit of Hunger): at the marked stand
+source: ours at first gather: 18 marked creatures struck
+source: ours at first gather: 3 of 3 parties: at the marked stand
+source: phases: the route's `phase` lines in the dungeon guide. A phase begins at the first blow on a creature it marks and ends at the last death of one; a gather's stand begins at the first second from its begin at which the tank is within 10 yd of the marked stand point; a way runs from the end before it to the next begin
+headline: effective loss ref /s -9866.6; effective loss ours /s -2957.2
+
+-- Druid-Guardian: per second of the window (reference 32 s; ours 96 tank-alive s over 3 parties)
+term                                                            reference  ours     ratio
+effective health loss /s (health lost + pool growth - healing)    -9866.6  -2957.2   0.30
+health removed /s (pool ticks included)                            103.8k    40.4k   0.39
+incoming after mitigation /s                                       504.3k   330.3k   0.65
+healing received /s (effective)                                    113.7k    43.3k   0.38
+absorbs other than the pool /s                                     400.5k   289.9k   0.72
+melee swings per s                                                   6.28     6.61   1.05
+share of swings avoided                                              0.31     0.35   1.12
+
+-- Healing received by spell, per second
+spell                  reference  ours
+Nature's Guardian          23.2k  8771.9
+Boundless Moonlight        17.0k   10.4k
+Leech                      15.3k  2570.7
+Vampiric Embrace           13.0k    0.00
+Lunar Beam                7045.2  2698.3
+Chain Heal                6725.2  1353.3
+Earth Shield              5668.4   988.7
+Unleash Life              5649.4    0.00
+Frenzied Regeneration     5612.5    0.00
+Stormstream Totem         2756.5  1982.6
+Healing Rain              3649.4  1067.4
+Aessina's Renewal         3959.4    0.00
+Tidewaters                  0.00  3380.7
+Healing Tide                0.00  3199.2
+Healing Stream Totem      2137.1   783.3
+
+-- Absorbs other than the pool, per second
+spell               reference  ours
+Ursoc's Fury           314.4k  252.7k
+Natural Resilience      68.3k   16.7k
+Condensation            16.2k  2649.6
+Matted Fur             1526.8   13.6k
+Soulcoil Barrier         0.00  4296.8
+
+-- Damage taken in the window by member and enemy ability, a member (reference 32 s; ours 32.0 s, 3 parties)  [hits = the hits that land (no miss, dodge, parry or immune); unmitigated = the log's amount ahead of armor and every reduction, which ours does not record; before absorbs = after armor and damage-taken modifiers (log amount + absorbed + blocked, ours `original`); taken = health removed; absorbed holds what Stagger takes; a death does not cut the window; damage redirected from an ally (Blessing of Sacrifice) is left out]
+member               ability             ref hits  ref unmitigated  ref before absorbs  ref absorbed  ref taken  ours hits  ours before absorbs  ours absorbed  ours taken
+Druid-Guardian       all                    147.0          112.44M              16.14M        12.82M      3.32M      143.0               10.57M          9.28M       1.29M
+Druid-Guardian       Melee                  138.0          109.85M              14.33M        11.62M      2.71M      137.3                9.77M          8.50M       1.27M
+Druid-Guardian       Feast of Misery         5.00           956.4k              708.0k        613.8k      94.2k       5.00               670.1k         670.1k        0.00
+Druid-Guardian       Rotten Ground           4.00            1.63M               1.10M        583.6k     514.3k       0.67               126.1k         105.4k       20.7k
+Shaman-Restoration   all                     16.0            5.37M               4.04M         69.4k      3.97M       7.67                1.12M         239.8k      881.8k
+Shaman-Restoration   Rotten Ground           5.00            2.58M               1.90M         69.4k      1.83M          0                    0              0           0
+Shaman-Restoration   Feast of Misery         5.00            1.28M              962.3k          0.00     962.3k       5.00               623.4k          82.3k      541.1k
+Shaman-Restoration   Rotten Supplies         4.00            1.06M              817.1k          0.00     817.1k       2.33               456.3k         148.7k      307.6k
+Shaman-Restoration   Razor Dive              2.00           447.5k              356.7k          0.00     356.7k       0.33                41.9k         8835.3       33.1k
+Priest-Shadow        all                     12.0            2.69M               2.53M        609.4k      1.92M       14.0                2.08M         625.4k       1.45M
+Priest-Shadow        Razor Dive              5.00            1.12M               1.10M        193.2k     908.7k       5.33               806.8k         292.1k      514.7k
+Priest-Shadow        Feast of Misery         5.00            1.28M               1.17M        295.3k     875.9k       5.00               613.0k         110.5k      502.5k
+Priest-Shadow        Rotten Supplies         1.00           268.6k              233.8k         98.3k     135.4k       3.67               659.0k         222.8k      436.3k
+Priest-Shadow        Shadow Word: Death      1.00            24.6k               22.5k         22.5k       0.00          0                    0              0           0
+Rogue-Assassination  all                     3.00           767.1k              684.8k         37.5k     647.3k       7.33                1.45M         210.4k       1.24M
+Rogue-Assassination  Rotten Supplies         3.00           767.1k              684.8k         37.5k     647.3k       2.67               616.1k          93.6k      522.5k
+Rogue-Assassination  Razor Dive                 0                0                   0             0          0       4.67               837.2k         116.8k      720.4k
+Warrior-Arms         all                     19.0            4.55M               3.81M        113.5k      3.70M       9.33                1.88M         305.0k       1.58M
+Warrior-Arms         Razor Dive              11.0            2.46M               1.94M         67.0k      1.87M       6.33                1.22M         185.5k       1.03M
+Warrior-Arms         Feast of Misery         5.00            1.28M               1.18M         13.4k      1.17M       1.67               372.6k         8963.7      363.6k
+Warrior-Arms         Rotten Supplies         3.00           805.8k              687.1k         33.1k     654.0k       1.33               288.5k         110.5k      178.0k
+
+-- Incoming damage by source creature and ability, per second
+source | ability                    reference  ours
+Thornclaw Gatherer | Melee             157.3k  103.8k
+Territorial Matriarch | Melee          117.0k   69.8k
+Keen-Eyed Striker | Melee              102.9k   73.9k
+Curious Yearling | Melee                33.2k   29.8k
+Spirit of Hunger | Feast of Misery      22.1k   20.9k
+Spirit of Hunger | Melee                23.3k   17.5k
+Thornclaw Gatherer | Rotten Ground      34.3k  3939.8
+Earthwhisper Tender | Melee             14.1k   10.6k
+note: ours: 40 of 412 landed swings came from behind the tank (`front` false)
+
