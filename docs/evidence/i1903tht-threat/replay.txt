@@ -1,0 +1,37 @@
+clean swing: spec n next p95 max (k)
+  65 290 4.9 6.8 45
+  71 1431 85.9 148.1 495
+  103 392 20.9 30.9 118
+  104 115 18.1 25.4 53
+  250 78 25.7 35.0 88
+  258 34 30.8 44.1 268
+  259 387 50.1 76.1 327
+  260 115 59.8 101.8 200
+  261 437 92.2 218.0 649
+  262 75 5.1 16.6 33
+  264 176 3.1 1.2 40
+  268 112 19.9 31.5 37
+  577 134 48.4 70.6 109
+zbh refused: rows, still refused (mean chance the first creature turned), let through (chance)
+   ('cast', 'one turns') 527 | kept 266 0.58 | through 261 0.011
+   ('cast', 'several') 373 | kept 285 0.74 | through 88 0.017
+   ('cast', 'tank 0') 13 | kept 13 1.0 | through 0 0.0
+   ('swing', 'one turns') 573 | kept 267 0.79 | through 306 0.008
+   ('swing', 'tank 0') 192 | kept 192 0.99 | through 0 0.0
+zbg refused: rows, still refused (mean chance the first creature turned), let through (chance)
+   ('cast', 'one turns') 505 | kept 431 0.52 | through 74 0.031
+   ('cast', 'several') 284 | kept 259 0.64 | through 25 0.04
+   ('cast', 'tank 0') 13 | kept 13 1.0 | through 0 0.0
+   ('swing', 'one turns') 197 | kept 196 0.93 | through 1 0.101
+   ('swing', 'tank 0') 240 | kept 240 1.0 | through 0 0.0
+zbf refused: rows, still refused (mean chance the first creature turned), let through (chance)
+   ('cast', 'one turns') 383 | kept 321 0.54 | through 62 0.033
+   ('cast', 'several') 290 | kept 260 0.72 | through 30 0.033
+   ('cast', 'tank 0') 13 | kept 13 0.85 | through 0 0.0
+   ('swing', 'one turns') 188 | kept 186 0.97 | through 2 0.028
+   ('swing', 'tank 0') 198 | kept 198 1.0 | through 0 0.0
+f Arms swing next 87 p95 155
+1061.56 cast 7384 006B adds 164699 p95 226527 room 66246 +tank 0 tank 50958 turned 1 chance 0.84
+g Arms swing next 87 p95 154
+832.75 leap_area 52174 0121 adds 3857 p95 6865 room 0 +tank 0 tank 0 turned 1 chance 1.0
+834.31 cast 845 0120 adds 330166 p95 478862 room 337921 +tank 36272 tank 381654 turned 2 chance 0.17

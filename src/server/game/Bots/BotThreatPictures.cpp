@@ -240,6 +240,27 @@ namespace
         return float(info->CalcCastTime()) / 1000.0f + flight;
     }
 
+    /// What the swings of \a bot add on \a creature beside a cast until the creature looks again whom it attacks. Each is judged by itself too (`Holds`).
+    float SwingsBeside(Member const& me, Player* bot, Creature* creature, float landSec)
+    {
+        if (bot->GetVictim() != creature || !bot->HasUnitState(UNIT_STATE_MELEE_ATTACKING) || !bot->IsWithinMeleeRange(creature))
+            return 0.0f;
+        float const intervalSec = std::max(0.5f, float(bot->GetBaseAttackTime(BASE_ATTACK)) * bot->m_modAttackSpeedPct[BASE_ATTACK] / 1000.0f);
+        return me.Light * (bot->haveOffhandWeapon() ? 2.0f : 1.0f) * (landSec + LOOKS_SEC) / intervalSec;
+    }
+
+    /// Whether a tank of the party has its taunt ready and \a creature in its reach.
+    bool TauntStandsReady(Player* bot, Picture const& picture, Creature* creature)
+    {
+        return std::ranges::any_of(picture.Members, [&](Member const& member)
+        {
+            Player* const tank = member.Tank ? ObjectAccessor::GetPlayer(*bot, member.Guid) : nullptr;
+            uint32 const taunt = tank ? sBotRotationMgr->ResolveDerivedSpellId(tank, BotRotationDsl::DerivedSpell::Taunt) : 0;
+            SpellInfo const* const info = taunt ? sSpellMgr->GetSpellInfo(taunt, bot->GetMap()->GetDifficultyID()) : nullptr;
+            return info && tank->GetSpellHistory()->IsReady(info) && tank->IsWithinDistInMap(creature, info->GetMaxRange(false, tank)) && tank->IsWithinLOSInMap(creature);
+        });
+    }
+
     void KeepBack(Foe& foe, float adds)
     {
         uint32 const now = getMSTime();
@@ -249,8 +270,8 @@ namespace
         foe.WantedMs = now ? now : 1;
     }
 
-    void WriteRefusal(Picture const& picture, Member& me, Foe const& foe, Player* bot, Creature* creature, Strike const& strike, uint32 spell, char const* kind,
-        uint32 turned, float blows)
+    void WriteRefusal(Picture const& picture, Member& me, Foe const& foe, Player* bot, Creature* creature, Strike const& strike, float most, uint32 spell,
+        char const* kind, uint32 turned, std::size_t struck, float blows)
     {
         uint32 const now = getMSTime();
         me.Refused = foe.Guid;
@@ -260,8 +281,8 @@ namespace
             return;
         me.RowMs = now ? now : 1;
         BotEvent("Combat", "target", "threat_kept").Bot(bot).Str("kind", kind).UInt("spell", spell).Str("target", creature->GetName()).UInt("entry", foe.Entry)
-            .Str("target_guid", foe.Guid.ToString()).Real("adds", strike.Adds).Real("mine", strike.Mine).Real("room", Room(foe, strike)).Real("tank", foe.TankThreat)
-            .Real("tank_per_sec", foe.TankPerSec).Real("land_s", strike.LandSec).UInt("turned", turned).Real("blow_share", blows).UInt("left_ms", strike.LeftMs)
+            .Str("target_guid", foe.Guid.ToString()).Real("adds", strike.Adds).Real("most", most).Real("mine", strike.Mine).Real("room", Room(foe, strike)).Real("tank", foe.TankThreat)
+            .Real("tank_per_sec", foe.TankPerSec).Real("land_s", strike.LandSec).UInt("turned", turned).UInt("struck", uint32(struck)).Real("blow_share", blows).UInt("left_ms", strike.LeftMs)
             .UInt("foes", uint32(picture.Foes.size())).Emit();
     }
 
@@ -286,7 +307,7 @@ namespace
     }
 
     /// Judges a cast on every creature it reaches, the first of them its target, and notes what is kept back. On one whose blow kills the member the cast
-    /// counts as the \a most it does, with a weapon blow beside it.
+    /// counts as the \a most it does. The member's swings go on beside it.
     bool Allowed(Reader& reader, Player* bot, std::vector<Creature*> const& creatures, std::vector<float> const& adds, std::vector<float> const& most, float landSec, uint32 spell, char const* kind, bool log)
     {
         uint32 turned = 0;
@@ -295,6 +316,7 @@ namespace
         Foe* first = nullptr;
         Creature* firstCreature = nullptr;
         Strike firstStrike;
+        float firstMost = 0.0f;
         std::vector<std::pair<Foe*, float>> kept;
         std::vector<Foe> joined;
         joined.reserve(creatures.size());
@@ -311,9 +333,11 @@ namespace
                 joined.push_back({ .Guid = creatures[i]->GetGUID(), .Victim = victim->GetGUID(), .Entry = creatures[i]->GetEntry(), .Health = float(creatures[i]->GetHealth()), .OnTank = true });
                 foe = &joined.back();
             }
-            Strike strike = StrikeOf(*reader.Shown, *foe, *reader.Me, bot, creatures[i], std::max(adds[i], most[i]) + reader.Me->Light, landSec);
+            float const swings = spell ? SwingsBeside(*reader.Me, bot, creatures[i], landSec) : 0.0f;
+            float const atMost = std::max(adds[i], most[i]) + swings;
+            Strike strike = StrikeOf(*reader.Shown, *foe, *reader.Me, bot, creatures[i], atMost, landSec);
             Verdict const mostly = Judge(*foe, strike);
-            strike.Adds = adds[i];
+            strike.Adds = adds[i] + swings;
             Verdict const verdict = Judge(*foe, strike);
             // One that kills the member is not taken over from another member either: it is the tank's to take.
             bool const takes = verdict == Verdict::Relieves && strike.Adds >= Room(*foe, strike) && strike.LeftMs < TANK_IDLE_MS;
@@ -331,12 +355,13 @@ namespace
                 first = foe;
                 firstCreature = creatures[i];
                 firstStrike = strike;
+                firstMost = atMost;
             }
         }
-        if (!first || Bears(blows, turned, priority))
+        if (!first || Bears(blows, turned, priority) || TakenBack(blows, turned, creatures.size(), blows < DEADLY_SHARE && TauntStandsReady(bot, *reader.Shown, firstCreature)))
         {
-            // The tank is asked for the priority target the member strikes before it.
-            if (first && priority)
+            // The tank is asked for the one the member turns on itself.
+            if (first && (priority || blows >= LIGHT_SHARE))
                 KeepBack(*first, firstStrike.Adds);
             return true;
         }
@@ -344,7 +369,7 @@ namespace
             KeepBack(*foe, amount);
         if (log)
         {
-            WriteRefusal(*reader.Shown, *reader.Me, *first, bot, firstCreature, firstStrike, spell, kind, turned, blows);
+            WriteRefusal(*reader.Shown, *reader.Me, *first, bot, firstCreature, firstStrike, firstMost, spell, kind, turned, creatures.size(), blows);
             HandOver(bot, *reader.Shown);
         }
         return false;
@@ -720,27 +745,33 @@ void BotThreatPictures::NoteHit(Player* bot, Unit const* victim, float amount, b
     if (sBotLfgMgr->IsPartyTank(bot))
         if (Reader const reader(bot); reader && !std::ranges::contains(reader.Shown->Struck, victim->GetGUID()))
             reader.Shown->Struck.push_back(victim->GetGUID());
+    // The later cast that has landed by now is the hit's.
+    auto& casts = ai->ThreatCasts();
+    BotThreatCast* of = nullptr;
+    for (BotThreatCast& cast : casts)
+        if (cast.Spell && int32(now - cast.LandMs) >= -150 && int32(now - cast.LandMs) <= int32(CAST_HITS_MS))
+            of = &cast;
+    // A swing that falls beside a cast is not learned: its procs cannot be told from the cast's hits. Those that fall alone show what a swing does.
     BotThreatRunning& running = ai->ThreatRunning();
     bool const same = running.Swing > 0.0f && getMSTimeDiff(running.SwingMs, now) <= SWING_HITS_MS;
     if (swing && !same)
     {
         LearnSwing(bot, running);
-        running.SwingAt = victim->GetGUID();
-        running.SwingMs = now;
-        running.Swing = amount;
+        if (!of)
+        {
+            running.SwingAt = victim->GetGUID();
+            running.SwingMs = now;
+            running.Swing = amount;
+        }
     }
-    else if (same && running.SwingAt == victim->GetGUID())
+    else if (same && !of && running.SwingAt == victim->GetGUID())
         running.Swing += amount;
-    // A swing is counted beside every cast (`Member::Light`).
+    // A swing is judged by itself and counted beside the casts (`SwingsBeside`).
     if (swing)
         return;
-    auto& casts = ai->ThreatCasts();
-    // The later cast that has landed by now is the hit's.
-    for (std::size_t i = casts.size(); i-- > 0;)
+    if (of)
     {
-        BotThreatCast& cast = casts[i];
-        if (!cast.Spell || int32(now - cast.LandMs) < -150 || int32(now - cast.LandMs) > int32(CAST_HITS_MS))
-            continue;
+        BotThreatCast& cast = *of;
         if (victim->GetGUID() == cast.Target)
             cast.OnTarget += amount;
         else

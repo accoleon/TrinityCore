@@ -21,8 +21,8 @@
 #include "Define.h"
 #include "ObjectGuid.h"
 #include <algorithm>
+#include <array>
 #include <cmath>
-#include <utility>
 #include <vector>
 
 /// One party's fight as the unit plates show it to a player: every creature that fights a member, whom it attacks, the threat of each member and how
@@ -34,6 +34,8 @@ namespace BotThreatPicture
     inline constexpr float TURN_RANGED = 1.3f;
     /// What of the tank's threat a second so far is counted on until a cast lands.
     inline constexpr float TANK_GOES_ON = 0.5f;
+    /// A creature looks once a second whom it attacks (`ThreatManager::THREAT_UPDATE_INTERVAL`): so long after a strike lands on average.
+    inline constexpr float LOOKS_SEC = 0.5f;
     /// A creature that dies within this after a cast lands turns on nobody in time.
     inline constexpr float DIES_SEC = 1.5f;
     /// Blows that take less than this share of a member's health together are borne.
@@ -43,6 +45,11 @@ namespace BotThreatPicture
     inline constexpr float PRIORITY_SHARE = 0.6f;
     /// A blow that takes this share of a member's health kills it as a critical strike.
     inline constexpr float DEADLY_SHARE = 0.5f;
+    /// How seldom a cast may turn a creature whose blow kills. A death costs the key the seconds of its penalty and the member's damage until it stands again,
+    /// some twenty times what one held cast does.
+    inline constexpr float DEADLY_CHANCE = 0.05f;
+    /// A cast that strikes so many creatures is not held for one of them.
+    inline constexpr uint32 AREA_COUNT = 5;
     /// A creature on which the tank wins no threat for this long is not left to it any more. The picture shows the tank's threat, not whether the tank comes.
     inline constexpr uint32 TANK_IDLE_MS = 6000;
 
@@ -77,7 +84,7 @@ namespace BotThreatPicture
         ObjectGuid Guid;
         bool Tank = false;
         float Light = 0.0f;             // the threat of a swing with what it sets off ...
-        float LightMost = 0.0f;         // ... and the most one adds
+        float LightMost = 0.0f;         // ... and what one adds at the most
         ObjectGuid Refused;             // the creature its last cast was kept off ...
         uint32 RefusedSpell = 0;        // ... that cast
         uint32 RefusedMs = 0;
@@ -131,10 +138,10 @@ namespace BotThreatPicture
         uint32 LeftMs = 0;              // how long the creature has been left to the tank, from its last threat on
     };
 
-    /// How much threat the member may still add before the creature turns on it.
+    /// How much threat the member may still add before the creature turns on it: what the tank adds until the creature looks again counts.
     inline float Room(Foe const& foe, Strike const& strike)
     {
-        float const until = std::max(strike.LandSec, float(foe.TauntMs) / 1000.0f);
+        float const until = std::max(strike.LandSec + LOOKS_SEC, float(foe.TauntMs) / 1000.0f);
         float const held = foe.VictimThreat + (foe.OnTank ? foe.TankPerSec * TANK_GOES_ON * until : 0.0f);
         return held * (strike.Melee ? TURN_MELEE : TURN_RANGED) - strike.Mine;
     }
@@ -186,6 +193,13 @@ namespace BotThreatPicture
         return blowShare < LIGHT_SHARE || (priority && turned == 1 && blowShare * PRIORITY_BLOWS <= PRIORITY_SHARE);
     }
 
+    /// Whether a cast on \a struck creatures goes ahead although one of them turns: the tank takes it back at once (\a taunt: it stands ready), and the blow
+    /// until then does not kill as a critical strike either.
+    constexpr bool TakenBack(float blowShare, uint32 turned, std::size_t struck, bool taunt)
+    {
+        return taunt && turned == 1 && struck >= AREA_COUNT && blowShare < DEADLY_SHARE;
+    }
+
     /// Of two creatures the tank does not hold firmly the one it strikes first: a priority target, then the one more damage waits for, then the nearer.
     struct Claim
     {
@@ -202,14 +216,20 @@ namespace BotThreatPicture
         return a.TankYd < b.TankYd;
     }
 
-    /// The average of what a cast does and how far it strays, the last ones weighing most, and the most one of the last ones did.
+    /// The average of what a cast does and how far it strays, the last ones weighing most, and how the amounts of the last ones are spread.
     struct Learned
     {
+        static constexpr std::size_t BANDS = 48;
+        static constexpr float PER_OCTAVE = 3.0f;       // bands from an amount to its double
+        static constexpr float LOWEST = 1.0f / 64.0f;   // the first band ends one step above it
+        /// After so many casts the earlier ones weigh half: a proc that comes with one cast in dozens is in them.
+        static constexpr uint32 BLOCK = 200;
+
         float Mean = 0.0f;
         float Stray = 0.0f;
-        float Highest = 0.0f;           // of the block of casts that runs now ...
-        float Earlier = 0.0f;           // ... and of the full block before it
         uint32 Count = 0;
+        float Weight = 0.0f;                            // of all bands
+        std::array<float, BANDS> Bands{};
 
         void Note(float amount)
         {
@@ -218,16 +238,28 @@ namespace BotThreatPicture
             Mean += off * weight;
             Stray += (std::abs(off) - Stray) * weight;
             if (Count % BLOCK == 0)
-                Earlier = std::exchange(Highest, 0.0f);
-            Highest = std::max(Highest, amount);
+            {
+                Weight *= 0.5f;
+                for (float& band : Bands)
+                    band *= 0.5f;
+            }
+            float const at = amount > LOWEST ? std::log2(amount / LOWEST) * PER_OCTAVE : 0.0f;
+            Bands[std::min(std::size_t(at), BANDS - 1)] += 1.0f;
+            Weight += 1.0f;
         }
         /// What the next one is counted as: a proc that comes with every other cast is in it.
         float Next() const { return Mean + Stray; }
+        /// The amount that only the share \a chance of the casts exceeds.
+        float Within(float chance) const
+        {
+            float left = chance * Weight;
+            for (std::size_t band = BANDS; band-- > 0; left -= Bands[band])
+                if (Bands[band] > left)
+                    return LOWEST * std::exp2((float(band + 1) - left / Bands[band]) / PER_OCTAVE);
+            return 0.0f;
+        }
         /// What it may do where being wrong once kills.
-        float Most() const { return std::max({ Next(), Highest, Earlier }); }
-
-        /// A proc that comes with one cast in dozens and strikes critically once in a few of those is in a block.
-        static constexpr uint32 BLOCK = 200;
+        float Most() const { return std::max(Next(), Within(DEADLY_CHANCE)); }
     };
 }
 
