@@ -1,0 +1,24 @@
+# build 1 (data fixes only), harandar-16.stage
+92864 Quaaria PASS {'accepted': '09:46:45 npc 253312', 'objectives_done': '10:18:45', 'turned_in': '10:19:14 npc 253312'} controller credits: none
+91551 Quabela PASS {'accepted': '09:46:45 npc 247658', 'objectives_done': '09:47:03', 'turned_in': '09:47:10 npc 247736'} controller credits: none
+91553 Quacora PASS {'accepted': '09:46:45 npc 247736', 'objectives_done': '09:47:10', 'turned_in': '09:47:18 npc 248574'} controller credits: none
+91587 Quadena PASS {'accepted': '09:46:35 npc 247936', 'objectives_done': '09:47:56', 'turned_in': '09:48:15 npc 247936'} controller credits: none
+91588 Quaelin PASS {'accepted': '09:46:35 npc 247936', 'objectives_done': '09:47:14', 'turned_in': '09:47:25 npc 247936'} controller credits: none
+91589 Quafira PASS {'accepted': '09:46:35 npc 247936', 'problem': '09:51:32 (objective_no_credit)', 'objectives_done': '10:15:53', 'turned_in': '10:15:53 npc 248117'} controller credits: none
+91873 Quagora PASS {'accepted': '09:46:36 npc 252495', 'objectives_done': '09:48:49', 'turned_in': '09:48:58 npc 252495'} controller credits: none
+91875 Quahela PASS {'accepted': '09:46:46 npc 252495', 'objectives_done': '09:48:26', 'turned_in': '09:48:34 npc 252495'} controller credits: none
+90569 Quaiona PASS {'accepted': '09:46:46 npc 243053', 'objectives_done': '09:47:40', 'turned_in': '09:47:54 npc 243053'} controller credits: none
+90601 Quajara PASS {'accepted': '09:46:36 npc 245166', 'objectives_done': '10:17:43', 'turned_in': '10:18:08 npc 245166'} controller credits: none
+90602 Quakira PASS {'accepted': '09:46:47 npc 245166', 'objectives_done': '09:47:25', 'turned_in': '09:48:31 npc 245166'} controller credits: none
+90468 Qualena PASS {'accepted': '09:46:36 npc 242358', 'objectives_done': '09:47:43', 'turned_in': '09:47:52 npc 242689'} controller credits: none
+91085 Quamora PASS {'accepted': '09:46:46 npc 245639', 'objectives_done': '09:54:11', 'turned_in': '09:54:33 npc 245639'} controller credits: none
+91086 Quanora PASS {'accepted': '09:46:36 npc 245639', 'objectives_done': '09:50:49', 'turned_in': '09:51:18 npc 245639'} controller credits: none
+91359 Quaopal PASS {'accepted': '09:46:36 npc 246607', 'objectives_done': '09:48:04', 'turned_in': '09:48:12 npc 246607'} controller credits: none
+91376 Quapira PASS {'accepted': '09:46:47 npc 246777', 'objectives_done': '09:49:35', 'turned_in': '09:49:41 npc 246777'} controller credits: none
+# build 1, drifters.stage
+92864 Quaarib PASS {'accepted': '09:50:37 npc 253312', 'objectives_done': '09:52:32', 'turned_in': '09:53:02 npc 253312'} controller credits: none
+# build 2 (90f8899fe837), second-wave.stage
+90601 Quajarb PASS {'accepted': '10:16:07 npc 245166', 'objectives_done': '10:16:49', 'turned_in': '10:17:05 npc 245166'} controller credits: none
+91589 Quafirb PASS {'accepted': '10:16:07 npc 247936', 'objectives_done': '10:18:20', 'turned_in': '10:18:20 npc 248117'} controller credits: none
+91085 Quamorb PASS {'accepted': '10:16:07 npc 245639', 'objectives_done': '10:23:23', 'turned_in': '10:23:48 npc 245639'} controller credits: none
+92864 Quaaric PASS {'accepted': '10:16:07 npc 253312', 'objectives_done': '10:19:01', 'turned_in': '10:19:31 npc 253312'} controller credits: none

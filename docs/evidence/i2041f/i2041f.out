@@ -1,0 +1,7 @@
+PASS  2  db  16 == 16  SELECT COUNT(DISTINCT r.quest) FROM character_queststatus_re
+PASS  3  db  2 == 2  SELECT COUNT(*) FROM creature WHERE id = 242358
+PASS  4  db  1057 == 1057  SELECT ROUND(position_z) FROM creature WHERE id = 248574
+PASS  5  db  1 == 1  SELECT COUNT(*) FROM gameobject WHERE id = 553808
+PASS  6  db  1 == 1  SELECT COUNT(*) FROM creature_loot_template WHERE Entry = 24
+PASS  7  db  18 == 18  SELECT COUNT(*) FROM creature WHERE id = 237709
+check: 6 passed, 0 failed

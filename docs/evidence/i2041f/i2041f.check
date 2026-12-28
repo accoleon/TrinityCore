@@ -1,0 +1,7 @@
+# The 16 Harandar quests, each turned in by its own bot of harandar-16.stage, drifters.stage or second-wave.stage.
+db "SELECT COUNT(DISTINCT r.quest) FROM character_queststatus_rewarded r JOIN characters c USING(guid) WHERE (c.name, r.quest) IN (('Quabela',91551),('Quacora',91553),('Quadena',91587),('Quaelin',91588),('Quafirb',91589),('Quagora',91873),('Quahela',91875),('Quaiona',90569),('Quajarb',90601),('Quakira',90602),('Qualena',90468),('Quamorb',91085),('Quanora',91086),('Quaopal',91359),('Quapira',91376),('Quaaric',92864))" == 16
+db world "SELECT COUNT(*) FROM creature WHERE id = 242358" == 2
+db world "SELECT ROUND(position_z) FROM creature WHERE id = 248574" == 1057
+db world "SELECT COUNT(*) FROM gameobject WHERE id = 553808" == 1
+db world "SELECT COUNT(*) FROM creature_loot_template WHERE Entry = 242765 AND Item = 246117" == 1
+db world "SELECT COUNT(*) FROM creature WHERE id = 237709" == 18
