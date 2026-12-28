@@ -1,0 +1,307 @@
+# Wave D, on the final build: 70374 with four classes per guide source, 66222 on the Zygor route (turned in after 70374) and
+# 70730, all in equipment whose item level follows the character (bonus list 13617, the one of quest reward equipment).
+
+defaults
+  money 500000
+  chromietime df
+  goal questing
+
+bot Dhimza human male warrior arms
+  level 37
+  gear
+    head=,id=82911,bonus_id=13617
+    neck=,id=101291,bonus_id=13617
+    shoulder=,id=82896,bonus_id=13617
+    chest=,id=101296,bonus_id=13617
+    waist=,id=82902,bonus_id=13617
+    legs=,id=82899,bonus_id=13617
+    feet=,id=82901,bonus_id=13617
+    wrist=,id=82900,bonus_id=13617
+    hands=,id=101281,bonus_id=13617
+    finger1=,id=101292,bonus_id=13617
+    finger2=,id=117335,bonus_id=13617
+    trinket1=,id=101294,bonus_id=13617
+    trinket2=,id=117337,bonus_id=13617
+    back=,id=101297,bonus_id=13617
+    main_hand=,id=101287,bonus_id=13617
+  quests rewarded 66688
+  at quest 70374
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 176
+
+bot Dhimzb human female mage frost
+  level 37
+  gear
+    head=,id=101075,bonus_id=13617
+    neck=,id=101068,bonus_id=13617
+    shoulder=,id=101078,bonus_id=13617
+    chest=,id=101077,bonus_id=13617
+    waist=,id=101079,bonus_id=13617
+    legs=,id=101076,bonus_id=13617
+    feet=,id=101073,bonus_id=13617
+    wrist=,id=101080,bonus_id=13617
+    hands=,id=101074,bonus_id=13617
+    finger1=,id=101070,bonus_id=13617
+    finger2=,id=117113,bonus_id=13617
+    trinket1=,id=101072,bonus_id=13617
+    trinket2=,id=117115,bonus_id=13617
+    back=,id=101082,bonus_id=13617
+    main_hand=,id=101083,bonus_id=13617
+  quests rewarded 66688
+  at quest 70374
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 176
+
+bot Dhimzc human female hunter marksmanship
+  level 37
+  gear
+    head=,id=101061,bonus_id=13617
+    neck=,id=101053,bonus_id=13617
+    shoulder=,id=101063,bonus_id=13617
+    chest=,id=101058,bonus_id=13617
+    waist=,id=101064,bonus_id=13617
+    legs=,id=101062,bonus_id=13617
+    feet=,id=101059,bonus_id=13617
+    wrist=,id=101065,bonus_id=13617
+    hands=,id=101060,bonus_id=13617
+    finger1=,id=101055,bonus_id=13617
+    finger2=,id=117098,bonus_id=13617
+    trinket1=,id=101057,bonus_id=13617
+    trinket2=,id=117100,bonus_id=13617
+    back=,id=101052,bonus_id=13617
+    main_hand=,id=101066,bonus_id=13617
+  quests rewarded 66688
+  at quest 70374
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 176
+
+bot Dhimzd human male rogue assassination
+  level 37
+  gear
+    chest=,id=58913,bonus_id=13617
+    waist=,id=57405,bonus_id=13617
+    legs=,id=2237,bonus_id=13617
+    feet=,id=57526,bonus_id=13617
+    wrist=,id=58922,bonus_id=13617
+    hands=,id=2988,bonus_id=13617
+    back=,id=58906,bonus_id=13617
+    main_hand=,id=3490,bonus_id=13617
+    off_hand=,id=4840,bonus_id=13617
+  quests rewarded 66688
+  at quest 70374
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 176
+
+bot Dhimra human male warrior arms
+  level 37
+  gear
+    head=,id=82911,bonus_id=13617
+    neck=,id=101291,bonus_id=13617
+    shoulder=,id=82896,bonus_id=13617
+    chest=,id=101296,bonus_id=13617
+    waist=,id=82902,bonus_id=13617
+    legs=,id=82899,bonus_id=13617
+    feet=,id=82901,bonus_id=13617
+    wrist=,id=82900,bonus_id=13617
+    hands=,id=101281,bonus_id=13617
+    finger1=,id=101292,bonus_id=13617
+    finger2=,id=117335,bonus_id=13617
+    trinket1=,id=101294,bonus_id=13617
+    trinket2=,id=117337,bonus_id=13617
+    back=,id=101297,bonus_id=13617
+    main_hand=,id=101287,bonus_id=13617
+  quests rewarded 66688
+  at quest 70374
+  route "RestedXP Speed Leveling\bs) Ohn'ahran Plains Midnight (A)" step 163
+
+bot Dhimrb human female mage frost
+  level 37
+  gear
+    head=,id=101075,bonus_id=13617
+    neck=,id=101068,bonus_id=13617
+    shoulder=,id=101078,bonus_id=13617
+    chest=,id=101077,bonus_id=13617
+    waist=,id=101079,bonus_id=13617
+    legs=,id=101076,bonus_id=13617
+    feet=,id=101073,bonus_id=13617
+    wrist=,id=101080,bonus_id=13617
+    hands=,id=101074,bonus_id=13617
+    finger1=,id=101070,bonus_id=13617
+    finger2=,id=117113,bonus_id=13617
+    trinket1=,id=101072,bonus_id=13617
+    trinket2=,id=117115,bonus_id=13617
+    back=,id=101082,bonus_id=13617
+    main_hand=,id=101083,bonus_id=13617
+  quests rewarded 66688
+  at quest 70374
+  route "RestedXP Speed Leveling\bs) Ohn'ahran Plains Midnight (A)" step 163
+
+bot Dhimrc human female hunter marksmanship
+  level 37
+  gear
+    head=,id=101061,bonus_id=13617
+    neck=,id=101053,bonus_id=13617
+    shoulder=,id=101063,bonus_id=13617
+    chest=,id=101058,bonus_id=13617
+    waist=,id=101064,bonus_id=13617
+    legs=,id=101062,bonus_id=13617
+    feet=,id=101059,bonus_id=13617
+    wrist=,id=101065,bonus_id=13617
+    hands=,id=101060,bonus_id=13617
+    finger1=,id=101055,bonus_id=13617
+    finger2=,id=117098,bonus_id=13617
+    trinket1=,id=101057,bonus_id=13617
+    trinket2=,id=117100,bonus_id=13617
+    back=,id=101052,bonus_id=13617
+    main_hand=,id=101066,bonus_id=13617
+  quests rewarded 66688
+  at quest 70374
+  route "RestedXP Speed Leveling\bs) Ohn'ahran Plains Midnight (A)" step 163
+
+bot Dhimrd human male rogue assassination
+  level 37
+  gear
+    chest=,id=58913,bonus_id=13617
+    waist=,id=57405,bonus_id=13617
+    legs=,id=2237,bonus_id=13617
+    feet=,id=57526,bonus_id=13617
+    wrist=,id=58922,bonus_id=13617
+    hands=,id=2988,bonus_id=13617
+    back=,id=58906,bonus_id=13617
+    main_hand=,id=3490,bonus_id=13617
+    off_hand=,id=4840,bonus_id=13617
+  quests rewarded 66688
+  at quest 70374
+  route "RestedXP Speed Leveling\bs) Ohn'ahran Plains Midnight (A)" step 163
+
+bot Dcalmza human male warrior arms
+  level 37
+  gear
+    head=,id=82911,bonus_id=13617
+    neck=,id=101291,bonus_id=13617
+    shoulder=,id=82896,bonus_id=13617
+    chest=,id=101296,bonus_id=13617
+    waist=,id=82902,bonus_id=13617
+    legs=,id=82899,bonus_id=13617
+    feet=,id=82901,bonus_id=13617
+    wrist=,id=82900,bonus_id=13617
+    hands=,id=101281,bonus_id=13617
+    finger1=,id=101292,bonus_id=13617
+    finger2=,id=117335,bonus_id=13617
+    trinket1=,id=101294,bonus_id=13617
+    trinket2=,id=117337,bonus_id=13617
+    back=,id=101297,bonus_id=13617
+    main_hand=,id=101287,bonus_id=13617
+  quests rewarded 66201
+  quest 66222 held
+  at quest 66222
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 169
+
+bot Dgivza human male warrior arms
+  level 35
+  gear
+    head=,id=82911,bonus_id=13617
+    neck=,id=101291,bonus_id=13617
+    shoulder=,id=82896,bonus_id=13617
+    chest=,id=101296,bonus_id=13617
+    waist=,id=82902,bonus_id=13617
+    legs=,id=82899,bonus_id=13617
+    feet=,id=82901,bonus_id=13617
+    wrist=,id=82900,bonus_id=13617
+    hands=,id=101281,bonus_id=13617
+    finger1=,id=101292,bonus_id=13617
+    finger2=,id=117335,bonus_id=13617
+    trinket1=,id=101294,bonus_id=13617
+    trinket2=,id=117337,bonus_id=13617
+    back=,id=101297,bonus_id=13617
+    main_hand=,id=101287,bonus_id=13617
+  quests rewarded 66016
+  at quest 70730
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 93
+
+bot Dcalmzb human female mage frost
+  level 37
+  gear
+    head=,id=101075,bonus_id=13617
+    neck=,id=101068,bonus_id=13617
+    shoulder=,id=101078,bonus_id=13617
+    chest=,id=101077,bonus_id=13617
+    waist=,id=101079,bonus_id=13617
+    legs=,id=101076,bonus_id=13617
+    feet=,id=101073,bonus_id=13617
+    wrist=,id=101080,bonus_id=13617
+    hands=,id=101074,bonus_id=13617
+    finger1=,id=101070,bonus_id=13617
+    finger2=,id=117113,bonus_id=13617
+    trinket1=,id=101072,bonus_id=13617
+    trinket2=,id=117115,bonus_id=13617
+    back=,id=101082,bonus_id=13617
+    main_hand=,id=101083,bonus_id=13617
+  quests rewarded 66201
+  quest 66222 held
+  at quest 66222
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 169
+
+bot Dgivzb human female mage frost
+  level 35
+  gear
+    head=,id=101075,bonus_id=13617
+    neck=,id=101068,bonus_id=13617
+    shoulder=,id=101078,bonus_id=13617
+    chest=,id=101077,bonus_id=13617
+    waist=,id=101079,bonus_id=13617
+    legs=,id=101076,bonus_id=13617
+    feet=,id=101073,bonus_id=13617
+    wrist=,id=101080,bonus_id=13617
+    hands=,id=101074,bonus_id=13617
+    finger1=,id=101070,bonus_id=13617
+    finger2=,id=117113,bonus_id=13617
+    trinket1=,id=101072,bonus_id=13617
+    trinket2=,id=117115,bonus_id=13617
+    back=,id=101082,bonus_id=13617
+    main_hand=,id=101083,bonus_id=13617
+  quests rewarded 66016
+  at quest 70730
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 93
+
+bot Dcalmzc human female hunter marksmanship
+  level 37
+  gear
+    head=,id=101061,bonus_id=13617
+    neck=,id=101053,bonus_id=13617
+    shoulder=,id=101063,bonus_id=13617
+    chest=,id=101058,bonus_id=13617
+    waist=,id=101064,bonus_id=13617
+    legs=,id=101062,bonus_id=13617
+    feet=,id=101059,bonus_id=13617
+    wrist=,id=101065,bonus_id=13617
+    hands=,id=101060,bonus_id=13617
+    finger1=,id=101055,bonus_id=13617
+    finger2=,id=117098,bonus_id=13617
+    trinket1=,id=101057,bonus_id=13617
+    trinket2=,id=117100,bonus_id=13617
+    back=,id=101052,bonus_id=13617
+    main_hand=,id=101066,bonus_id=13617
+  quests rewarded 66201
+  quest 66222 held
+  at quest 66222
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 169
+
+bot Dgivzc human female hunter marksmanship
+  level 35
+  gear
+    head=,id=101061,bonus_id=13617
+    neck=,id=101053,bonus_id=13617
+    shoulder=,id=101063,bonus_id=13617
+    chest=,id=101058,bonus_id=13617
+    waist=,id=101064,bonus_id=13617
+    legs=,id=101062,bonus_id=13617
+    feet=,id=101059,bonus_id=13617
+    wrist=,id=101065,bonus_id=13617
+    hands=,id=101060,bonus_id=13617
+    finger1=,id=101055,bonus_id=13617
+    finger2=,id=117098,bonus_id=13617
+    trinket1=,id=101057,bonus_id=13617
+    trinket2=,id=117100,bonus_id=13617
+    back=,id=101052,bonus_id=13617
+    main_hand=,id=101066,bonus_id=13617
+  quests rewarded 66016
+  at quest 70730
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 93
+

@@ -1,0 +1,9 @@
+# Reads which pieces a level 37 rogue is provisioned with; the final wave's rogues wear them scaled to their level.
+
+defaults
+  goal questing
+
+bot Kitrog human male rogue assassination
+  level 37
+  gear provision dps
+  goal none

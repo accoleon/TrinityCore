@@ -2307,7 +2307,7 @@ bool BotQuestMgr::SummonByTalk(Player* bot, State& state, BotGuideStep const& st
     }
 
     // The talk starts a fight: the bot recovers first.
-    if (GoalRest(bot, uint8(sBotConfig->Retreat.RecoverPct)))
+    if (GoalRest(bot, BOT_EVENT_TALK_HEALTH_PCT))
         return true;
 
     if (ShowGossipToClient(bot, state, npc))

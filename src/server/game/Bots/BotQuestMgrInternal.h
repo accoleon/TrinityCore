@@ -84,6 +84,7 @@ namespace BotQuestDetail
     // Stop this close to an NPC before interacting. Must stay below
     // INTERACTION_DISTANCE (5.0) so the core accepts the interaction.
     constexpr float BOT_INTERACT_RANGE = 4.0f;
+    constexpr uint8 BOT_EVENT_TALK_HEALTH_PCT = 95;     // the health a bot rests to before a talk that summons the creatures it fights
 
     // Beyond this the bot walks to its target with a point move instead of a
     // chase. ChaseMovementGenerator gives up silently when the spline for a long
