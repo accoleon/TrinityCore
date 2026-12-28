@@ -1,0 +1,12 @@
+24504698 learn tank_lost/tank_proj_raw n 42 median ours/projected 0.24 quartiles [0.18, 0.24, 0.3]
+24504698 outcome inflow/proj_inflow n 24 median ours/projected 0.41 quartiles [0.27, 0.41, 0.5]
+26218741 learn tank_lost/tank_proj_raw n 41 median ours/projected 0.36 quartiles [0.33, 0.36, 0.42]
+26218741 outcome inflow/proj_inflow n 21 median ours/projected 0.32 quartiles [0.23, 0.32, 0.48]
+27700909 learn tank_lost/tank_proj_raw n 31 median ours/projected 0.17 quartiles [0.11, 0.17, 0.24]
+27700909 outcome inflow/proj_inflow n 13 median ours/projected 0.28 quartiles [0.23, 0.28, 0.39]
+27915621 learn tank_lost/tank_proj_raw n 30 median ours/projected 0.14 quartiles [0.12, 0.14, 0.2]
+27915621 outcome inflow/proj_inflow n 13 median ours/projected 0.21 quartiles [0.16, 0.21, 0.27]
+24504698 gathers 24 expected 9.7 outcomes {'kill': 23, 'reset': 1}
+26218741 gathers 22 expected 8.9 outcomes {'kill': 21, 'overlapped': 1}
+27700909 gathers 15 expected 5.1 outcomes {'kill': 13, 'overlapped': 2}
+27915621 gathers 15 expected 5.1 outcomes {'kill': 13, 'overlapped': 2}

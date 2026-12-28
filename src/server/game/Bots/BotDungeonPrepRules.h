@@ -381,6 +381,15 @@ namespace BotDungeonPrepRules
         return carried || FoughtHolds(foughtSec, living, arriveSec, yd);
     }
 
+    /// Whether the puller fetches a pull to a fight that is far from over: it is at the pull at \a arriveSec, within OVERLAP_LEFT_SEC, so the party
+    /// strikes on where it stands and the creatures fought run after the puller and back. The one fight \a passes the limit of the chance of a death with
+    /// all of them alive, and \a savedSec, what it saves over two, is worth the way.
+    constexpr double FETCH_SAVES_SEC = 10.0;
+    constexpr bool FetchedToFight(bool passes, double arriveSec, double savedSec)
+    {
+        return passes && arriveSec <= OVERLAP_LEFT_SEC && savedSec >= FETCH_SAVES_SEC;
+    }
+
     /// Whether a pull may wait for the end of the \a living creatures' fight while the key can spare the seconds. Not for a few, and not for ones that are
     /// \a nearlyDead when it \a passes the chance of a death beside them: they are dead before the pull stands, and the wait buys nothing.
     constexpr bool MayEndFirst(std::size_t living, bool nearlyDead, bool passes) { return !FewFought(living) && !(nearlyDead && passes); }

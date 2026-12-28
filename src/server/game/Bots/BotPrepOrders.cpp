@@ -163,6 +163,11 @@ BotPrepOrders::Party& BotPrepOrders::PartyOf(BotInstanceController& controller, 
     return controller.PrepState().Parties[run.Group];
 }
 
+bool BotPrepOrders::FetchesToFight(BotInstanceController& controller, Run const& run)
+{
+    return run.Pull.OverlapPull && PartyOf(controller, run).OverlapFetched;
+}
+
 void BotPrepOrders::Plan(BotInstanceController& controller, InstanceMap* map)
 {
     uint32 const now = getMSTime();
@@ -646,6 +651,10 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
         answer.FoughtSec = together.FoughtSec;
         answer.ArriveSec = together.ArriveSec;
         bool const carried = BotCarryOrders::IntoOf(run, pack.front()) != 0;
+        answer.Fetched = !carried && !BotDungeonPrepRules::FoughtHolds(together.FoughtSec, living, together.ArriveSec, answer.Yd)
+            && BotDungeonPrepRules::FetchedToFight(together.Passes, together.ArriveSec, together.SavedSec);
+        if (answer.Fetched)
+            return together.Waits ? "spare" : "";
         if (!BotDungeonPrepRules::LeavesFought(carried, together.FoughtSec, living, together.ArriveSec, answer.Yd))
             return "fought";
         if (!carried && !endsBefore())
@@ -1022,6 +1031,7 @@ void BotPrepOrders::UpdateLeftover(BotInstanceController& controller, InstanceMa
     }
     run.Pull.LeftoverSinceMs = now ? now : 1;
     run.Pull.OverlapPull = answer.Pull;
+    party.OverlapFetched = answer.Fetched;
     run.Pull.OverlapBoss = answer.Boss;
     run.Pull.OverlapPickMs = OVERLAP_PICK_MS;
     // The boss's rest of immunity and the puller's walk to it.
@@ -1033,7 +1043,7 @@ void BotPrepOrders::UpdateLeftover(BotInstanceController& controller, InstanceMa
     party.Fighting.clear();
     party.FightingMs = 0;
     RunRow("pull", "leftover", tank, run.Group, run.InstanceId).Str("result", answer.Pull ? "overlap" : "walk_on").UInt("pull_n", run.Pulls)
-        .UInt("route_pull", answer.Pull).Bool("boss", !answer.Boss.IsEmpty()).UInt("wakes_ms", wakeScript ? InstanceBotInfo::Of(wakeScript).GetBossAttackableInMs(wakes) : 0)
+        .UInt("route_pull", answer.Pull).Bool("fetched", answer.Fetched).Bool("boss", !answer.Boss.IsEmpty()).UInt("wakes_ms", wakeScript ? InstanceBotInfo::Of(wakeScript).GetBossAttackableInMs(wakes) : 0)
         .Real("wake_walk_yd", wakeScript ? run.Carry.WakeWalkYd : -1.0f).Real("within_s", walkOnSec).UInt("beside", answer.Creatures).Real("beside_yd", answer.Yd)
         .Real("proj_kill_s", answer.KillSec).Real("healer_mana_pct", left.HealerManaPct).Real("healer_mana_need", answer.HealerManaNeed)
         .UInt("creatures", left.Creatures).UInt("let_go", letGo).Real("health", healthSum).Real("death_s", left.DeathSec).Real("chance", answer.Chance).Real("added_chance", answer.Added).Real("saved_s", answer.SavedSec).Real("spare_s", answer.SpareSec).Real("spare_share_s", answer.ShareSec).Real("fought_health", answer.FoughtHealth).Real("fought_s", std::isfinite(answer.FoughtSec) ? answer.FoughtSec : -1.0).Real("arrive_s", answer.ArriveSec).Real("end_s", std::isfinite(answer.EndSec) ? answer.EndSec : -1.0)

@@ -261,6 +261,8 @@ public:
         uint32 LeftSinceMs = 0;
         /// Why the next pull is not brought to the fight, as last written (`UpdateLeftover`'s `refused` rows).
         std::string OverlapWhy;
+        /// The pull under way to the fight is brought to where the party stands, however far it is (`BotDungeonPrepRules::FetchedToFight`).
+        bool OverlapFetched = false;
         /// The bosses named as too heavy beside a fight (one row each).
         std::set<ObjectGuid> OverlapTooHeavy;   // bot-state: owner Party
         /// How long the creatures the puller left may live on while they only die out.
@@ -490,6 +492,9 @@ public:
     /// they are back by the \a puller.
     static void TrackAway(BotInstanceController& controller, Map* map, BotDungeonMgr::Run& run, Player* puller, uint32 now);
 
+    /// Whether the pull \a run brings to its fight is fought where the party stands (`Party::OverlapFetched`).
+    static bool FetchesToFight(BotInstanceController& controller, BotDungeonMgr::Run const& run);
+
 private:
     using Run = BotDungeonMgr::Run;
 
@@ -535,6 +540,7 @@ private:
         double ArriveSec = 0.0;         // and the one the puller is at the pull
         double EndSec = -1.0;           // the one by which those who stay with them have ended them (`BotGatherCapacity::EndSec`; -1: not asked)
         float HealerManaNeed = 0.0f;    // the mana the healers begin that boss with (`BotDungeonPrepRules::BossManaNeed`)
+        bool Fetched = false;           // the fight it comes to goes on where it is (`BotDungeonPrepRules::FetchedToFight`)
         bool Far = false;               // that pack stands too far to be brought to the fight
         std::string Why;                // `route pull:reason` for each one refused, comma separated
     };

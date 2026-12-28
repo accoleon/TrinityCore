@@ -123,7 +123,7 @@ namespace BotPullChain
         };
         std::map<ObjectGuid, MemberWay> MemberWait;   // bot-state: owner State
         std::set<uint32> ChainsDone;   // bot-state: owner State
-        /// Walks to a chain's first creature that ran out of time with nothing drawn (`BotPullApproach::WalksAgain`).
+        /// Walks to a chain's first creature that ended with nothing drawn (`BotPullApproach::WalksAgain`).
         std::map<uint32, uint32> ChainWalks;   // bot-state: owner State
         std::set<ObjectGuid> ChainSkipped;   // bot-state: owner State
         /// The chain's creatures in the gather's order (`bot_dungeon_pull_chain.ordinal`): the tank walks to the first of

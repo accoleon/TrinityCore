@@ -3055,8 +3055,9 @@ void BotPullApproachOrders::MakePlan(BotInstanceController& controller, Player* 
     }
     else if (gather && carryBoss && CarryStand(controller, tank, run, carryBoss, stops, stand.Pos))
         stand.Kind = BotDungeonMgr::ChainStandKind::Party;
-    // A pack far from the fight is fought where it stands: the party and what is left of the fight go there with the puller.
-    bool const goesThere = brings && std::any_of(stops.begin(), stops.end(),
+    // A pack far from the fight is fought where it stands: the party and what is left of the fight go there with the puller. Not from a fight that
+    // goes on where it is.
+    bool const goesThere = brings && !BotPrepOrders::FetchesToFight(controller, run) && std::any_of(stops.begin(), stops.end(),
         [&](Creature const* creature) { return tank->GetExactDist2d(creature) > BotDungeonPrepRules::OVERLAP_NEAR_YD; });
     if (gather && goesThere)
     {
@@ -4214,8 +4215,16 @@ bool BotPullApproachOrders::WaitsForHealer(BotOrder::Board& board, Player* tank,
 bool BotPullApproachOrders::HealthReached(Player* tank, Run const& run)
 {
     Player* const healer = StandHealer(tank);
-    if (!healer || !run.Pull.WalkCarryBoss.IsEmpty() || !run.Chain.ContactMs || !tank->IsInCombat() || run.Pull.WalkCollapseMs || tank->HasUnitState(UNIT_STATE_JUMPING)
-        || !healer->IsWithinDistInMap(tank, sBotRotationMgr->HealRange(healer)) || !healer->IsWithinLOSInMap(tank))
+    if (!healer || !run.Pull.WalkCarryBoss.IsEmpty() || run.Pull.WalkCollapseMs || tank->HasUnitState(UNIT_STATE_JUMPING))
+        return false;
+    if (BotPullApproach::HealsBeforeDraw(run.Chain.ContactMs != 0, tank->IsInCombat()))
+    {
+        // The healer comes to it while it stands.
+        Creature const* const next = run.Pull.WalkLegIdx < run.Pull.WalkLegs.size() ? ObjectAccessor::GetCreature(*tank, run.Pull.WalkLegs[run.Pull.WalkLegIdx].Target) : nullptr;
+        if (!next || !BotPullApproach::HealsHere(tank->GetExactDist2d(next)))
+            return false;
+    }
+    else if (!run.Chain.ContactMs || !tank->IsInCombat() || !healer->IsWithinDistInMap(tank, sBotRotationMgr->HealRange(healer)) || !healer->IsWithinLOSInMap(tank))
         return false;
     // Any wait under way has its place already.
     return run.Pull.Jail.Wait != BotPullJail::Wait::None || BotWayOrders::StandsUnnoticed(tank, tank->GetPositionX(), tank->GetPositionY(), tank->GetPositionZ(),
@@ -4506,6 +4515,8 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
         {
             run.Chain.ContactMs = now ? now : 1;
             run.Chain.ContactHeldMs = run.Pull.Jail.HeldMs;
+            // Health that was low on the way to them is judged anew under their blows.
+            run.Pull.WalkLowMs = 0;
         }
         run.Chain.WalkWaitMs = BotPullChainRules::WalkWaited(run.Chain.WalkWaitMs, run.Chain.WalkTickMs ? getMSTimeDiff(run.Chain.WalkTickMs, now) : 0,
             controller.PatrolState().Gathers[run.Group].Holds || BotShelterOrders::OwnsMovement(tank) || BotPrepOrders::RestHolding(controller, run, now), run.Chain.ContactMs != 0);
@@ -4516,8 +4527,9 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
             run.Pull.WalkLowMs = now ? now : 1;
         uint32 const lowMs = run.Pull.WalkLowMs ? getMSTimeDiff(run.Pull.WalkLowMs, now) : 0;
         bool const stands = run.Pull.WalkLowMs && run.Pull.Jail.HealthMs < BotPullApproach::HEALTH_WAITS_MS && HealthReached(tank, run);
+        bool const heals = run.Pull.WalkCarryBoss.IsEmpty() && BotPullApproach::HealsBeforeDraw(run.Chain.ContactMs != 0, tank->IsInCombat());
         char const* const stop = BotPullChainRules::GatherSpent(BotPullChainOrders::ClockOf(run, now)) ? "timeout"
-            : BotPullApproach::EndsDrawStanding(stands, tank->GetHealthPct(), summonerYd, lowMs) ? "tank_health"
+            : !heals && BotPullApproach::EndsDrawStanding(stands, tank->GetHealthPct(), summonerYd, lowMs) ? "tank_health"
             : StopsForJoined(controller, tank, run, now) ? "joined" : nullptr;
         if (stop && !run.Pull.WalkRegroup && run.Pull.WalkLegIdx < run.Pull.WalkLegs.size())
         {
@@ -4532,11 +4544,12 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
                 return BotPullerOrders::LetGo(controller, run, OrderState::Cancelled, Reason::OtherOrder, now);
             }
             if (run.Pull.WalkCarryBoss.IsEmpty() && run.Chain.GuideChain
-                && BotPullApproach::WalksAgain(std::string_view(stop) == "timeout", run.Chain.ContactMs != 0, run.Chain.ChainWalks[run.Chain.GuideChain] + 1))
+                && BotPullApproach::WalksAgain(true, run.Chain.ContactMs != 0, run.Chain.ChainWalks[run.Chain.GuideChain] + 1))
             {
                 ++run.Chain.ChainWalks[run.Chain.GuideChain];
                 run.Chain.ChainsDone.erase(run.Chain.GuideChain);
-                return EndPlan(board, tank, run, now, "walks_again", OrderState::Expired, Reason::Deadline, "walks_again");
+                bool const spent = std::string_view(stop) == "timeout";
+                return EndPlan(board, tank, run, now, "walks_again", spent ? OrderState::Expired : OrderState::Cancelled, spent ? Reason::Deadline : Reason::OtherOrder, "walks_again");
             }
             CloseOrder(board, run, std::string_view(stop) == "timeout" ? OrderState::Expired : OrderState::Cancelled,
                 std::string_view(stop) == "timeout" ? Reason::Deadline : Reason::OtherOrder, now);
@@ -4544,7 +4557,7 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
             run.Pull.WalkLegIdx = uint32(run.Pull.WalkLegs.size());
         }
         // Its health would stop the drawing but for the summoner: that one is next, and the rest is left once it is drawn.
-        else if (!run.Pull.WalkRegroup && summonerLeg != run.Pull.WalkLegIdx && summonerLeg < run.Pull.WalkLegs.size()
+        else if (!heals && !run.Pull.WalkRegroup && summonerLeg != run.Pull.WalkLegIdx && summonerLeg < run.Pull.WalkLegs.size()
             && BotPullApproach::EndsDraw(tank->GetHealthPct(), -1.0f, lowMs))
         {
             RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", "summoner_next").UInt("chain", run.Chain.ChainId)

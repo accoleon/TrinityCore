@@ -319,8 +319,8 @@ namespace BotPullApproach
     constexpr uint32 HEALTH_WAITS_MS = 3 * HEALTH_WAIT_MS;  // all such waits of one gather
     struct HealthView
     {
-        bool Draws = false;         // it has drawn creatures and has some left to draw
-        bool Reached = false;       // its healer reaches it and no patrol comes by
+        bool Draws = false;         // it has some left to draw
+        bool Reached = false;       // its healer reaches it, or nothing fights it (`HealsBeforeDraw`), and no patrol comes by
         bool Waiting = false;       // it stands already
         float HealthPct = 100.0f;
         float SummonerYd = -1.0f;   // `StopsDraw`
@@ -340,6 +340,13 @@ namespace BotPullApproach
         return stands ? StopsDraw(healthPct, summonerYd) && lowMs >= HEALTH_WAIT_MS : EndsDraw(healthPct, summonerYd, lowMs);
     }
 
+    /// Whether low health ends nothing yet: the puller has drawn nobody of its gather (\a drew) and is out of combat (\a fights). What it still loses is
+    /// what the last fight left on it (Stagger, a bleed), and its heals and the healer answer that on the walk.
+    constexpr bool HealsBeforeDraw(bool drew, bool fights) { return !drew && !fights; }
+    /// It stands for its health (`WaitsForHealth`) only where the next step is the draw: with \a nextYd to the next creature.
+    constexpr float HEAL_NEAR_YD = 45.0f;
+    constexpr bool HealsHere(float nextYd) { return nextYd <= HEAL_NEAR_YD; }
+
     /// Whether the puller stops drawing because \a joined creatures that are no part of the gather fight along: \a chance, of a death in the fight of
     /// all that fights and the \a undrawn creatures still to draw, is past \a limit. Drawing nobody more is all it can still do about them.
     /// Joined creatures of less than JOINED_SHARE of the gather's health (\a healthShare, both as they stand) never do: a stray creature, or the last ones
@@ -354,10 +361,11 @@ namespace BotPullApproach
     /// Whether that ends the gather where the puller stands, to be decided again beside what joined: nothing of it is drawn yet (\a drew), and
     /// the walk to its stand leads through the packs it leaves out.
     constexpr bool JoinedEndsGather(bool stops, bool drew) { return stops && !drew; }
-    /// Whether a gather whose time is \a spent on the walk to its first creature is decided again from where the puller stands: nothing of it is
-    /// drawn (\a drew), so its packs still stand as the route gathers them. After WALKS_MAX walks its packs are pulled one by one.
+    /// Whether a gather that \a ends on the walk to its first creature, its time spent or the puller's health low, is decided again from where the
+    /// puller stands: nothing of it is drawn (\a drew), so its packs still stand as the route gathers them. After WALKS_MAX walks its packs are
+    /// pulled one by one.
     constexpr uint32 WALKS_MAX = 3;
-    constexpr bool WalksAgain(bool spent, bool drew, uint32 walks) { return spent && !drew && walks < WALKS_MAX; }
+    constexpr bool WalksAgain(bool ends, bool drew, uint32 walks) { return ends && !drew && walks < WALKS_MAX; }
 
     /// Whether the puller's own pet stays with it: while it draws a gather and brings it to the stand (\a gathers, \a stands: not there yet). A pet
     /// beside a drawn creature runs with it past packs the puller keeps clear of, and they turn on it.
