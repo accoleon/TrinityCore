@@ -7260,15 +7260,13 @@ namespace HolyLightsmith
 
     double MissingHealth(Unit const* unit) { return HolyPaladinRules::MissingHealth(unit->GetHealthPct()); }
 
-    /// Reflection of Radiance 1271466: each target a Sacred Weapon strikes or heals and each hit a Holy Bulwark absorbs has effect 0 percent to ready
-    /// Awakening. Returns whether it did.
-    bool ReflectionOfRadiance(Unit* paladin)
+    /// Reflection of Radiance 1271466 readies Awakening: \a chance percent for a strike of the Sacred Weapon, effect 0 percent for a hit a Holy
+    /// Bulwark absorbs.
+    void ReflectionOfRadiance(Unit* paladin, Optional<double> chance = {})
     {
         AuraEffect const* reflection = paladin->GetAuraEffect(SPELL_REFLECTION_OF_RADIANCE, EFFECT_0);
-        if (!reflection || !paladin->HasAura(Paladin1169::SPELL_HOLY_PALADIN_PASSIVE) || !roll_chance(float(reflection->GetAmount())))
-            return false;
-        paladin->CastSpell(paladin, SPELL_AWAKENING_READY, Triggered());
-        return true;
+        if (reflection && paladin->HasAura(Paladin1169::SPELL_HOLY_PALADIN_PASSIVE) && roll_chance(float(chance.value_or(reflection->GetAmount()))))
+            paladin->CastSpell(paladin, SPELL_AWAKENING_READY, Triggered());
     }
 
     /// Masterwork 1271387: a Holy Armament readies effect 0 Lesser Armaments of its kind (\a readied).
@@ -7789,7 +7787,8 @@ class spell_pal_lesser_weapon : public AuraScript
     }
 };
 
-// 432616, 441590 - Sacred Weapon (damage, heal): the damage half as much again and the heal twice as much on a single target (SimulationCraft), and Reflection of Radiance.
+// 432616, 441590 - Sacred Weapon (damage, heal): the damage half as much again and the heal twice as much on a single target (SimulationCraft), and Reflection of Radiance,
+// rolled once for the strike and not for each target.
 class spell_pal_sacred_weapon_strike : public SpellScript
 {
     static constexpr uint32 SPELL_DAMAGE = 432616;
@@ -7805,9 +7804,9 @@ class spell_pal_sacred_weapon_strike : public SpellScript
             AddPct(pctMod, effectInfo.IsEffect(SPELL_EFFECT_HEAL) ? 100 : 50);
     }
 
-    void HandleHit()
+    void HandleOnCast()
     {
-        _readied = _readied || HolyLightsmith::ReflectionOfRadiance(GetCaster());
+        HolyLightsmith::ReflectionOfRadiance(GetCaster(), HolyPaladinRules::REFLECTION_STRIKE_CHANCE);
     }
 
     void Register() override
@@ -7816,11 +7815,8 @@ class spell_pal_sacred_weapon_strike : public SpellScript
             CalcDamage += SpellCalcDamageFn(spell_pal_sacred_weapon_strike::CalcSingleTarget);
         else
             CalcHealing += SpellCalcHealingFn(spell_pal_sacred_weapon_strike::CalcSingleTarget);
-        AfterHit += SpellHitFn(spell_pal_sacred_weapon_strike::HandleHit);
+        OnCast += SpellCastFn(spell_pal_sacred_weapon_strike::HandleOnCast);
     }
-
-    /// one strike readies one Awakening at most
-    bool _readied = false;
 };
 
 // 414193 - Awakening: spent by the Judgment it empowers.

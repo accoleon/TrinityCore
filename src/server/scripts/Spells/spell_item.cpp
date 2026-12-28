@@ -24,18 +24,21 @@
 #include "ScriptMgr.h"
 #include <bit>
 #include "Battleground.h"
+#include "CellImpl.h"
 #include "CommonPredicates.h"
 #include "Containers.h"
 #include "Creature.h"
 #include "CreatureAIImpl.h"
 #include "DB2Stores.h"
 #include "GameTime.h"
+#include "GridNotifiersImpl.h"
 #include "Group.h"
 #include "Item.h"
 #include "Log.h"
 #include "LootMgr.h"
 #include "Map.h"
 #include "ObjectMgr.h"
+#include "Pet.h"
 #include "Player.h"
 #include "Random.h"
 #include "SkillDiscovery.h"
@@ -5811,6 +5814,89 @@ class spell_item_arcanoweave_lining : public AuraScript
     }
 };
 
+// 1310252 - Luminescent Phoenixblade (equip): a healing spell smites a nearby foe with 1310255, a damaging one or a swing heals a nearby ally with
+// 1310258; the equip aura holds the item-level scaled heal (effect 0) and damage (effect 1). The ally is any other member or its pet, hurt or not.
+class spell_item_luminescent_phoenixblade : public AuraScript
+{
+    static constexpr uint32 SPELL_SMITE = 1310255;
+    static constexpr uint32 SPELL_MEND = 1310258;
+    static constexpr uint32 SPELL_CONSECRATION_TICK = 81297;
+
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } }) && ValidateSpellInfo({ SPELL_SMITE, SPELL_MEND });
+    }
+
+    static bool Heals(ProcEventInfo const& eventInfo) { return eventInfo.GetHealInfo() != nullptr; }
+
+    // Of the triggered spells the class's own count (logged: the strikes of Sacred Weapon and Lesser Weapon); item effects, leech and the ticks of
+    // Consecration, two a second in every fight and never followed by a heal of the blade, do not.
+    static bool Counts(Spell const* spell)
+    {
+        return !spell || !spell->IsTriggered() || (spell->GetSpellInfo()->SpellFamilyName != SPELLFAMILY_GENERIC && spell->GetSpellInfo()->Id != SPELL_CONSECRATION_TICK);
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        if (!Counts(eventInfo.GetProcSpell()))
+            return false;
+        return Heals(eventInfo) || (eventInfo.GetDamageInfo() && eventInfo.GetDamageInfo()->GetOriginalDamage());
+    }
+
+    static Unit* NearbyFoe(Unit* wearer, float range)
+    {
+        std::vector<Unit*> foes;
+        Trinity::AnyUnfriendlyUnitInObjectRangeCheck check(wearer, wearer, range);
+        Trinity::UnitListSearcher searcher(wearer, foes, check);
+        Cell::VisitAllObjects(wearer, searcher, range);
+        std::erase_if(foes, [&](Unit const* foe) { return !foe->IsInCombatWith(wearer) || !wearer->IsValidAttackTarget(foe) || !wearer->IsWithinLOSInMap(foe); });
+        return foes.empty() ? nullptr : Trinity::Containers::SelectRandomContainerElement(foes);
+    }
+
+    static Unit* NearbyAlly(Unit* wearer, float range)
+    {
+        Player const* player = wearer->ToPlayer();
+        Group const* group = player ? player->GetGroup() : nullptr;
+        if (!group)
+            return wearer;
+
+        std::vector<Unit*> allies;
+        auto add = [&](Unit* unit)
+        {
+            if (unit && unit != wearer && unit->IsAlive() && unit->IsInMap(wearer) && wearer->IsWithinDist(unit, range) && wearer->IsWithinLOSInMap(unit))
+                allies.push_back(unit);
+        };
+        for (GroupReference const& ref : group->GetMembers())
+        {
+            if (Player* member = ref.GetSource())
+            {
+                add(member);
+                add(member->GetGuardianPet());
+            }
+        }
+        return allies.empty() ? wearer : Trinity::Containers::SelectRandomContainerElement(allies);
+    }
+
+    void HandleProc(ProcEventInfo& eventInfo)
+    {
+        Unit* wearer = GetTarget();
+        bool const smites = Heals(eventInfo);
+        uint32 const spellId = smites ? SPELL_SMITE : SPELL_MEND;
+        AuraEffect const* amount = GetEffect(smites ? EFFECT_1 : EFFECT_0);
+        float const range = sSpellMgr->AssertSpellInfo(spellId, DIFFICULTY_NONE)->GetMaxRange(!smites);
+        Unit* target = smites ? NearbyFoe(wearer, range) : NearbyAlly(wearer, range);
+        if (amount && target)
+            wearer->CastSpell(target, spellId, CastSpellExtraArgs(amount).SetTriggeringSpell(eventInfo.GetProcSpell())
+                .AddSpellMod(SPELLVALUE_BASE_POINT0, amount->GetAmount()));
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_item_luminescent_phoenixblade::CheckProc);
+        OnProc += AuraProcFn(spell_item_luminescent_phoenixblade::HandleProc);
+    }
+};
+
 // 1307767 - Latent Purifier: the heal on nearby allies is the equip aura's (1307640) effect 0 amount.
 class spell_item_latent_purifier_heal : public SpellScript
 {
@@ -6617,6 +6703,7 @@ void AddSC_item_spell_scripts()
     RegisterSpellScript(spell_item_unstable_felheart_crystal);
     RegisterSpellScript(spell_item_soulcoiler_ritual_vessel);
     RegisterSpellAndAuraScriptPair(spell_item_soulcoil_barrier, spell_item_soulcoil_barrier_aura);
+    RegisterSpellScript(spell_item_luminescent_phoenixblade);
     RegisterSpellScript(spell_item_latent_purifier_heal);
     RegisterSpellScript(spell_item_arcanoweave_lining);
     RegisterSpellScript(spell_item_zuljins_guillotine_technique);

@@ -37,6 +37,10 @@ namespace HolyPaladinRules
     constexpr double DIVINE_INSPIRATION_HOLY = 2.7;
     constexpr double DIVINE_INSPIRATION_PROTECTION = 1.6;
 
+    /// Reflection of Radiance 1271466, the percent of the Sacred Weapon's strikes and heals that ready Awakening, the same for one target as for ten
+    /// and more (reference logs; the client data's 3 percent is the chance of a hit the Holy Bulwark absorbs).
+    constexpr double REFLECTION_STRIKE_CHANCE = 10.0;
+
     /// The chance, 0 to 100, that an attempt \a sinceSec after the last one grants an effect that comes \a perMinute times a minute: the targets an
     /// area strike hits at once are one attempt. As for the core's procs per minute an attempt counts for 10 s at most.
     constexpr double TimedProcChance(double perMinute, double sinceSec) { return std::clamp(perMinute * std::min(sinceSec, 10.0) / 60.0, 0.0, 1.0) * 100.0; }
