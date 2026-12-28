@@ -1692,6 +1692,11 @@ void Spell::SelectImplicitTargetDestTargets(SpellEffectInfo const& spellEffectIn
             Position pos = dest._position.GetPosition();
             MovePosition(pos, target, dist, angle);
 
+            // Beside a wall or a ledge the place next to the target can have its floor far under the target's, inside the terrain: it is the target's own place then.
+            constexpr float LEDGE_YD = 5.0f;
+            if (dest._position.GetPositionZ() - pos.GetPositionZ() > dist + LEDGE_YD)
+                pos = dest._position.GetPosition();
+
             dest.Relocate(pos);
             break;
         }
