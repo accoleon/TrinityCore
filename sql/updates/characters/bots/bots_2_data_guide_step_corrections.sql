@@ -215,3 +215,8 @@ VALUES ('guide', 328591930, 0, 'quest_completed', 66221, NULL, NULL, NULL, 0, NU
 UPDATE `bot_guide_step` SET `only_cond` = 328591930
 WHERE `source` = 'rxp' AND `quest_id` IN (72266, 72267, 72268, 72269, 72293) AND (`only_cond` IS NULL OR `only_cond` = 328591930)
   AND (`guide` LIKE '%DF Horde Intro Midnight%' OR `guide` LIKE '%A1The Waking Shores Multibox' OR `guide` LIKE '%A1The Waking Shores ToF');
+
+-- "Aspectral Invitation" (65437) and "Whispers on the Winds" (65439): the RestedXP rows of the talk name the credit; the guide talks to
+-- Ebyssian and to Archmage Khadgar.
+UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 190239 WHERE `source` = 'rxp' AND `quest_id` = 65437 AND `action` = 'kill' AND `npc_id` = 184790;
+UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 193450, `npc_name` = 'Archmage Khadgar' WHERE `source` = 'rxp' AND `quest_id` = 65439 AND `action` = 'kill' AND `npc_id` = 193469;
