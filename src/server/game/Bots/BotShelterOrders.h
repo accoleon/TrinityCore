@@ -187,7 +187,7 @@ public:
     static bool WindMeets(Player* tank, Unit* target, uint32 stayMs = 0, float reachYd = 0.0f);
     /// Whether the calm holds a walk of the party along \a way that takes \a neededMs: it is over before the party would seek a shelter again. True
     /// without a hazard cycle and for a way outside the hazard's reach; false while the party seeks shelter. \a endMs: what is left of the calm at
-    /// the way's end (0: the walk from there to the nearest shelter).
+    /// the way's end (0: the walk from there to the nearest shelter, `BotShelterPlan::PassedLeadMs`).
     static bool CalmHolds(Player* tank, std::vector<Position> const& way, uint32 neededMs, uint32 endMs = 0);
     /// Whether \a tank, outside the hazard's reach, would enter it on the way to \a target too late to reach a shelter before the hazard
     /// (`BotShelterPlan::EntersTooLate`). Asked again every EVAL_MS.

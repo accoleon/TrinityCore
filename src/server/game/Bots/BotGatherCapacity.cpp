@@ -1327,7 +1327,7 @@ bool BotGatherCapacity::FitsBeside(BotInstanceController& controller, Player* ta
             either->ShareSec = BotGatherSpare::WorthSec(spare.Sec, expected - after, spare.RouteLeft);
             either->Waits = BotGatherSpare::Waits(expected, after, either->SavedSec + BotGatherSpare::BETWEEN_SEC, spare.Sec, spare.RouteLeft);
             if (TakesTogether(with, proj.TankDeaths, apart, std::max(fought.Deaths, later.Deaths), limit, drawn.Scale)
-                || WorthTogether(with, proj.TankDeaths, apart, fought.TankDeaths + later.TankDeaths, proj.KillSec, fought.Sec + walkSec + later.Sec, drawn.Scale))
+                || WorthTogether(with, proj.TankDeaths, apart, fought.TankDeaths + later.TankDeaths, proj.KillSec, fought.Sec + walkSec + later.Sec + BotGatherSpare::BETWEEN_SEC, drawn.Scale))
                 proj.Min = -1.0;
         }
     }
@@ -2001,7 +2001,7 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
         bool together = false, worth = false;
         // The last few creatures, and nearly dead ones beside which the gather passes, are no fight to end: they come along.
         bool const mayWait = !first && !beside.empty() && spare.Known && BotDungeonPrepRules::MayEndFirst(beside.size(), nearlyDead, pass);
-        bool const mayPass = !pass && !first && !subset && nearlyDead;
+        bool const mayPass = !pass && !first && !subset && (beside.empty() ? nearlyDead : BotDungeonPrepRules::WeighsPastLimit(beside.size(), nearlyDead));
         if ((mayWait || mayPass) && proj.Killed && proj.Deaths > 0.0 && !proj.PartySpikes)
         {
             double apart = 0.0, tankApart = 0.0, worst = 0.0, apartSec = walked, after = 0.0;
@@ -2034,7 +2034,9 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
                 refusal = "spare";
                 return false;
             }
-            worth = mayPass && WorthTogether(DeathsOf(proj.Chance), proj.TankDeaths, apart, tankApart, proj.KillSec, apartSec, drawn.Scale);
+            // Fought after the fight that runs, each pack waits for the party to gather and recover first.
+            double const between = beside.empty() ? 0.0 : BotGatherSpare::BETWEEN_SEC * double(fights);
+            worth = mayPass && WorthTogether(DeathsOf(proj.Chance), proj.TankDeaths, apart, tankApart, proj.KillSec, apartSec + between, drawn.Scale);
             together = worth || (mayPass && GathersPastLimit(DeathsOf(proj.Chance), proj.TankDeaths, apart, worst, limit, drawn.Scale));
         }
         char a[16], b[16];

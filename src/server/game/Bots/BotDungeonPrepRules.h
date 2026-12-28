@@ -370,6 +370,10 @@ namespace BotDungeonPrepRules
         return FewFought(living) || NearlyDead(foughtSec, arriveSec, yd);
     }
 
+    /// Whether a pull past the limit of the chance of a death is weighed by the seconds it saves (`BotGatherProjection::WorthTogether`): beside
+    /// creatures that are \a nearlyDead, and beside so few that they keep no puller, however long they live in the joined fight.
+    constexpr bool WeighsPastLimit(std::size_t living, bool nearlyDead) { return nearlyDead || FewFought(living); }
+
     /// The same for a next pack that is \a carried into its boss: the creatures fought go there with it and die beside the boss, so neither their
     /// health nor the seconds a wait for their end would take speak against it.
     constexpr bool LeavesFought(bool carried, double foughtSec, std::size_t living, double arriveSec, float yd)

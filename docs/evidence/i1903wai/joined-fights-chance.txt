@@ -1,0 +1,23 @@
+packs drawn beside a fight that went on (overlap rows, boss or not): projected chance, deaths in the next 90 s
+  0-5 % pack: 15, mean 3 %, with a death 0, 4+ dead 0
+  0-5 % boss: 5, mean 3 %, with a death 1, 4+ dead 0
+  5-10 % pack: 3, mean 7 %, with a death 0, 4+ dead 0
+  5-10 % boss: 11, mean 8 %, with a death 0, 4+ dead 0
+  10-15 % pack: 14, mean 13 %, with a death 0, 4+ dead 0
+  10-15 % boss: 7, mean 12 %, with a death 1, 4+ dead 0
+  15-20 % pack: 2, mean 18 %, with a death 0, 4+ dead 0
+  15-20 % boss: 7, mean 17 %, with a death 0, 4+ dead 0
+  20-25 % boss: 3, mean 22 %, with a death 0, 4+ dead 0
+  25-30 % boss: 2, mean 29 %, with a death 0, 4+ dead 0
+  35-40 % pack: 1, mean 38 %, with a death 0, 4+ dead 0
+  40-45 % pack: 1, mean 41 %, with a death 0, 4+ dead 0
+  45-50 % pack: 1, mean 46 %, with a death 0, 4+ dead 0
+[('ah', 315, 0.05, True, 2), ('ad', 1611, 0.11, True, 1)]
+gathers: projected chance against deaths before their outcome
+  chance 0-10 %: 3 gathers, mean projected 7 %, with a death 0 (0 %), 4+ members dead 0
+  chance 10-20 %: 4 gathers, mean projected 17 %, with a death 0 (0 %), 4+ members dead 0
+  chance 20-30 %: 7 gathers, mean projected 27 %, with a death 0 (0 %), 4+ members dead 0
+  chance 30-40 %: 14 gathers, mean projected 37 %, with a death 1 (7 %), 4+ members dead 1
+  chance 40-50 %: 30 gathers, mean projected 44 %, with a death 4 (13 %), 4+ members dead 0
+  chance 50-60 %: 9 gathers, mean projected 56 %, with a death 1 (11 %), 4+ members dead 0
+  chance 60-70 %: 3 gathers, mean projected 63 %, with a death 0 (0 %), 4+ members dead 0

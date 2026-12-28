@@ -650,7 +650,8 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
             return "fought";
         if (!carried && !endsBefore())
             return "left_lives";
-        if (!fits || (!together.Passes && !BotDungeonPrepRules::NearlyDead(together.FoughtSec, together.ArriveSec, answer.Yd)))
+        if (!fits || (!together.Passes
+            && !BotDungeonPrepRules::WeighsPastLimit(living, BotDungeonPrepRules::NearlyDead(together.FoughtSec, together.ArriveSec, answer.Yd))))
             return partySpikes ? "party_spikes" : "projection";
         if (carried)
             return "";

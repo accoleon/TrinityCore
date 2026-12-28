@@ -156,6 +156,7 @@ public:
         bool PatrolWaits = false;       // the wait is in the log
         std::size_t From = 0;           // the way's point at which the means takes effect
         bool Nears = false;             // the party has gathered at the start and walks to that point
+        ObjectGuid Hurries;             // the member whose speed for the party the hazard's calm asks for: cast as the party sets out
         std::map<ObjectGuid, MemberWalk> Members;   // bot-state: owner Active
         std::map<ObjectGuid, ReactStates> Summons;  // bot-state: owner Active - the members' summons made passive, and what they were
     };

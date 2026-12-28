@@ -1984,7 +1984,7 @@ bool BotShelterOrders::CalmHolds(Player* tank, std::vector<Position> const& way,
     float yd = 0.0f;
     int32 to = -1;
     if (ShelterYdFrom(tank, state, IdleOf(tank, ref.RunOf(), nullptr), way.back().GetPositionX(), way.back().GetPositionY(), way.back().GetPositionZ(), yd, to))
-        shelterMs = WalkMs(tank, yd) + PullSlackMs(state, to);
+        shelterMs = BotShelterPlan::PassedLeadMs(WalkMs(tank, yd));
     return !ref->Seek && !BotShelterPlan::Leave(neededMs + (endMs ? endMs : BotShelterPlan::EndLeadMs(shelterMs, AWAY_LEAD_MS)), CalmMs(state), state.msUntilWind).Hold;
 }
 

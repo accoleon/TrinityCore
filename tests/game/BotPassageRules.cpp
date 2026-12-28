@@ -17,6 +17,7 @@
 
 #include "tc_catch2.h"
 #include "BotPassageRules.h"
+#include "BotShelterPlan.h"
 
 using namespace BotPassageRules;
 
@@ -30,4 +31,21 @@ TEST_CASE("BotPassageRules: a party on a clear way walks on without its concealm
     for (Passed const& at : std::vector<Passed>{ { 4453.5f, -5487.0f, 18.5f }, { 4458.0f, -5487.0f, 18.5f }, { 4462.0f, -5468.0f, 18.5f },
         { 4466.5f, -5460.0f, 18.5f }, { 4472.6f, -5436.0f, 18.5f }, { 4475.5f, -5419.0f, 18.5f } })
         REQUIRE(WayClear(way, { at }));
+}
+
+TEST_CASE("BotPassageRules: a short calm holds the way to the ridge with the party's speed", "[bots][passage]")
+{
+    // From the snow field to the ridge: the walk, the concealment on the way and the shelter beyond its end.
+    uint32 const walkMs = 17500, shelterMs = 3300;
+    auto const needs = [&](float share, float sec)
+    {
+        return walkMs + TAKE_NEEDS_MS - HurrySavesMs(share, sec, walkMs, TAKE_NEEDS_MS) + BotShelterPlan::PassedLeadMs(shelterMs);
+    };
+    // Stampeding Roar takes the party along in a calm it would wait out without it.
+    REQUIRE(needs(0.0f, 0.0f) <= 22000);
+    REQUIRE(needs(0.0f, 0.0f) > 19000);
+    REQUIRE(needs(0.6f, 8.0f) <= 19000);
+    REQUIRE(needs(0.6f, 8.0f) > 15000);
+    // Vampiric Speed gives too little to be spent on it.
+    REQUIRE(needs(0.2f, 5.0f) == needs(0.0f, 0.0f));
 }

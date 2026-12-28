@@ -828,6 +828,7 @@ bool BotPassageOrders::Choose(BotInstanceController& controller, Player* tank, R
     active.WaitMs = found ? std::max(offers[pick].WaitMs, BotPassageRules::COOLDOWN_WAIT_MS) : BotPassageRules::COOLDOWN_WAIT_MS;
     active.From = found ? covers[pick] : 0;
     active.Nears = false;
+    active.Hurries = ObjectGuid::Empty;
     Player const* const caster = active.Caster.IsEmpty() ? nullptr : ObjectAccessor::GetPlayer(tank->GetMap(), active.Caster);
     Row("means", caster ? caster : tank, run, active.Of).Str("means", found ? BotPassageRules::MeansName(offers[pick].Kind) : "pull").Str("offers", answers)
         .UInt("walk_ms", walkMs).UInt("from", active.From).UInt("ready_ms", found ? offers[pick].ReadyMs : 0).UInt("lasts_ms", found ? offers[pick].LastsMs : 0)
@@ -901,7 +902,32 @@ void BotPassageOrders::Advance(BotInstanceController& controller, Player* tank, 
         std::vector<Position> way;
         for (Point const& point : active.Of.Way)
             way.emplace_back(point.X, point.Y, point.Z);
-        reading.Hazard = !active.Nears && !BotShelterOrders::CalmHolds(tank, way, reading.WalkMs + (means.Kind == Means::Walk ? 0 : BotPassageRules::TAKE_NEEDS_MS), active.Of.CalmMs);
+        uint32 const takeMs = means.Kind == Means::Walk ? 0 : BotPassageRules::TAKE_NEEDS_MS;
+        if (!active.Nears)
+        {
+            reading.Hazard = !BotShelterOrders::CalmHolds(tank, way, reading.WalkMs + takeMs, active.Of.CalmMs);
+            active.Hurries = ObjectGuid::Empty;
+            // A calm too short for the party's own pace may hold the walk with a member's speed for the party, cast before a concealment is laid.
+            if (reading.Hazard && (means.Kind == Means::Walk || (means.Kind == Means::Conceal && active.From)))
+            {
+                uint32 savesMs = 0;
+                ObjectGuid hurries;
+                for (Player* const member : members)
+                {
+                    auto const [share, sec] = BotAI::PassageAllySpeed(member, 0);
+                    if (uint32 const ms = BotPassageRules::HurrySavesMs(share, sec, reading.WalkMs, takeMs); ms > savesMs)
+                    {
+                        savesMs = ms;
+                        hurries = member->GetGUID();
+                    }
+                }
+                if (savesMs && BotShelterOrders::CalmHolds(tank, way, reading.WalkMs + takeMs - savesMs, active.Of.CalmMs))
+                {
+                    reading.Hazard = false;
+                    active.Hurries = hurries;
+                }
+            }
+        }
         uint32 const tickMs = getMSTimeDiff(active.TickMs ? active.TickMs : active.StepMs, now);
         // From the first patrol waited for on, the time counts for that wait, the hazard's between two looks at the patrol included.
         if (active.PatrolWaits && active.PatrolMs < BotPassageRules::PATROL_WAIT_MS)
@@ -1036,7 +1062,8 @@ void BotPassageOrders::Advance(BotInstanceController& controller, Player* tank, 
         active.PlacedMs = 0;
         active.HazardMs = active.PatrolMs = 0;
         Place(active, active.From);
-        Row("step", tank, run, active.Of).Str("step", "near").UInt("from", active.From).UInt("ms", getMSTimeDiff(active.SinceMs, now)).Emit();
+        Row("step", tank, run, active.Of).Str("step", "near").UInt("from", active.From).UInt("ms", getMSTimeDiff(active.SinceMs, now))
+            .Bool("hurries", !active.Hurries.IsEmpty()).Emit();
         return;
     }
     if (result == Result::Next)
@@ -1060,7 +1087,8 @@ void BotPassageOrders::Advance(BotInstanceController& controller, Player* tank, 
         active.Cast = active.Cast || means.Kind == Means::Hold;
         Row("step", tank, run, active.Of).Str("step", BotPassageRules::StepName(active.At)).Str("means", BotPassageRules::MeansName(means.Kind))
             .UInt("members", reading.Members).UInt("ms", getMSTimeDiff(active.SinceMs, now)).UInt("walk_ms", reading.WalkMs).Real("way_yd", wayYd)
-            .UInt("placed_ms", active.PlacedMs ? getMSTimeDiff(active.PlacedMs, now) : 0).UInt("hazard_ms", active.HazardMs).UInt("patrol_ms", active.PatrolMs).Emit();
+            .UInt("placed_ms", active.PlacedMs ? getMSTimeDiff(active.PlacedMs, now) : 0).UInt("hazard_ms", active.HazardMs).UInt("patrol_ms", active.PatrolMs)
+            .Bool("hurries", !active.Hurries.IsEmpty()).Emit();
         return;
     }
     // The means did not take effect and nothing woke: the next one is tried from the start point.
@@ -1482,6 +1510,11 @@ bool BotPassageOrders::Execute(BotInstanceController& controller, Player* bot, R
     // Speed is cast before the concealment is laid, which a cast of the member's own takes off for half a second.
     if (active.At == Step::Take && conceals && active.Leaps && active.Sped && bot->GetGUID() != active.Caster)
         BotAI::UsePassageAbility(bot, false, BotPassageRules::LONG_SPEED_SEC, way.back().X, way.back().Y, way.back().Z);
+    // The party's speed against the hazard: once, as the party sets out and before anything conceals it.
+    if (active.Hurries == bot->GetGUID() && (active.At == Step::Gather ? active.Nears : active.At == Step::Walk && !conceals)
+        && BotAI::PassageAllySpeed(bot, 0).first > 0.0f
+        && BotAI::UsePassageAbility(bot, false, BotPassageRules::LONG_SPEED_SEC, way.back().X, way.back().Y, way.back().Z))
+        active.Hurries = ObjectGuid::Empty;
     if (active.At != Step::Walk)
     {
         // From the start to where the means takes effect: point by point along the way.

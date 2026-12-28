@@ -267,6 +267,17 @@ namespace BotPassageRules
     /// effects the stronger one counts.
     constexpr float AllySavesSec(float share, float sec, float rate) { return sec * (std::max(rate, 1.0f + share) / rate - 1.0f); }
 
+    /// The milliseconds one member's speed effect of \a share for \a sec seconds saves the party on a passage the dungeon's hazard hurries: the
+    /// time in which the means takes effect (\a takeMs) is lost of it, and it saves nothing past the walk of \a walkMs. An effect that saves less
+    /// than `HURRY_LEAST_MS` is not spent.
+    constexpr uint32 HURRY_LEAST_MS = 1500;
+    constexpr uint32 HurrySavesMs(float share, float sec, uint32 walkMs, uint32 takeMs)
+    {
+        float const runsMs = std::max(0.0f, sec * 1000.0f - float(takeMs));
+        float const savesMs = std::min(runsMs * share, float(walkMs) * share / (1.0f + share));
+        return savesMs >= float(HURRY_LEAST_MS) ? uint32(savesMs) : 0;
+    }
+
     /// Whether the member that lured a creature drops out of its sight now: the others are out of the reach of the creature's place and the
     /// creature would not see the member (\a hidden), or its cast on more than its victim is about to end (\a castLeftMs, below 0: none runs).
     constexpr bool DropsLure(bool othersPast, bool hidden, int32 castLeftMs)
