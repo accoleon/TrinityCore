@@ -20,6 +20,7 @@
 // both parts use are in BotRotationMgrInternal.h.
 
 #include "BotDb.h"
+#include "BotTurnMemo.h"
 #include "BotRotationMgr.h"
 #include "BotConfig.h"
 #include "BotMgr.h"
@@ -2594,10 +2595,10 @@ namespace BotRotationDsl
         std::vector<Unit*> FightingEnemiesWithin(Player* bot, float range)
         {
             std::vector<Unit*> units;
-            EnemyCountCheck check{ bot, bot, range };
+            // Who fights is asked first; `MayAttack` refuses a friend of the bot itself.
+            auto check = [bot, range](Unit* unit) { return unit->IsAlive() && unit->IsInCombat() && bot->IsWithinDist(unit, range) && BotTurnMemo::MayAttack(bot, unit); };
             Trinity::UnitListSearcher searcher(bot, units, check);
             Cell::VisitAllObjects(bot, searcher, range);
-            std::erase_if(units, [bot](Unit* unit) { return !unit->IsInCombat() || !bot->IsValidAttackTarget(unit); });
             return units;
         }
 
@@ -2657,7 +2658,7 @@ namespace BotRotationDsl
             Creature* best = nullptr;
             for (Creature* const burner : BotAI::BurnersOf(bot, range))
             {
-                if (!bot->IsValidAttackTarget(burner) || !bot->IsWithinLOSInMap(burner))
+                if (!BotTurnMemo::MayAttack(bot, burner) || !bot->IsWithinLOSInMap(burner))
                     continue;
                 if (burner == bot->GetVictim())
                     return burner;
@@ -2929,7 +2930,7 @@ namespace BotRotationDsl
                 // flags it in combat - `Unit::Attack` from range sets the victim but no combat until a
                 // swing or a hit lands, so without this a ranged opener gated on `in_combat` never fires.
                 case G_InCombat:            return Value::Num(bot->IsInCombat()
-                    || (victim && victim->IsAlive() && bot->IsValidAttackTarget(victim)) ? 1 : 0);
+                    || (victim && victim->IsAlive() && BotTurnMemo::MayAttack(bot, victim)) ? 1 : 0);
                 case G_IsAlive:             return Value::Num(bot->IsAlive() ? 1 : 0);
                 case G_Caught:              return Value::Num(ctx.Source.BotFactOf(bot, BotFact::Caught));
                 case G_Reach:               return Value::Num(ctx.Source.BotFactOf(bot, BotFact::Reach));
@@ -3196,7 +3197,7 @@ namespace BotRotationDsl
                             continue;
                         if (gate != G_Attackers && !attacker->IsAlive())
                             continue;
-                        if (gate == G_FightableAttackers && !bot->IsValidAttackTarget(attacker))
+                        if (gate == G_FightableAttackers && !BotTurnMemo::MayAttack(bot, attacker))
                             continue;
                         ++count;
                     }
@@ -3363,7 +3364,7 @@ namespace BotRotationDsl
                     float const range = node.Args.empty() ? 10.0f : float(EvalNumber(*node.Args[0], ctx, element));
                     int64 count = 0;
                     for (Unit* const mob : BotAI::PartyFightEnemies(bot))
-                        if (ThreatManager::CanHaveThreatList(mob) && bot->IsValidAttackTarget(mob)
+                        if (ThreatManager::CanHaveThreatList(mob) && BotTurnMemo::MayAttack(bot, mob)
                             && bot->IsWithinDistInMap(mob, range) && BotAI::LooseVictim(bot, mob))
                             ++count;
                     return Value::Num(count);
@@ -3997,7 +3998,7 @@ namespace BotRotationDsl
                     {
                         if (!attacker || !attacker->IsAlive())
                             continue;
-                        if (!bot->IsValidAttackTarget(attacker))
+                        if (!BotTurnMemo::MayAttack(bot, attacker))
                             continue;
                         if (bot->GetDistance(attacker) > range)
                             continue;
@@ -6502,7 +6503,7 @@ namespace
         Unit* nearest = nullptr;
         float nearestDistance = 0.0f;
         for (Unit* unit : units)
-            if (unit->IsInCombat() && bot->IsValidAttackTarget(unit) && !unit->HasAura(aura, bot->GetGUID()) && unit->GetHealthPct() >= minHealthPct)
+            if (unit->IsInCombat() && BotTurnMemo::MayAttack(bot, unit) && !unit->HasAura(aura, bot->GetGUID()) && unit->GetHealthPct() >= minHealthPct)
                 if (float const distance = bot->GetDistance(unit); (!nearest || distance < nearestDistance) && bot->IsWithinLOSInMap(unit))
                 {
                     nearest = unit;
@@ -6523,7 +6524,7 @@ namespace
         int32 bestLeft = 0;
         for (Unit* unit : units)
         {
-            if (!bot->IsValidAttackTarget(unit) || !bot->IsInCombatWith(unit))
+            if (!BotTurnMemo::MayAttack(bot, unit) || !bot->IsInCombatWith(unit))
                 continue;
             if (uint64(unit->GetMaxHealth()) < uint64(bot->GetMaxHealth()) * 20)
                 continue;
@@ -6558,7 +6559,7 @@ namespace
         for (Unit* unit : units)
         {
             Player* const player = unit->ToPlayer();
-            if (!player || !player->IsAlive() || !bot->IsValidAttackTarget(player))
+            if (!player || !player->IsAlive() || !BotTurnMemo::MayAttack(bot, player))
                 continue;
             if (!sBotRotationMgr->IsPartyHealer(player) || !IsCastingInterruptible(player, bot))
                 continue;

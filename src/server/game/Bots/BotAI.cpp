@@ -16,6 +16,7 @@
  */
 
 #include "BotAIInternal.h"
+#include "BotTurnMemo.h"
 
 namespace
 {
@@ -123,6 +124,7 @@ void BotAI::UpdateAI(uint32 diff)
 {
     // Declared first so the whole tick, the facing tail and an update left out included, is inside it.
     BotPerf::Scope const perfTick(BotPerf::Id::AIUpdate);
+    BotTurnMemo::Scope const turn;
     if (WaitsForTurn(diff))
     {
         // The swing after this update reads the facing.

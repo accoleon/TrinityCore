@@ -16,6 +16,7 @@
  */
 
 #include "BotAIInternal.h"
+#include "BotTurnMemo.h"
 #include "BotBoonOrders.h"
 #include "BotBossFloorOrders.h"
 #include "BotCrossOrders.h"
@@ -793,7 +794,7 @@ bool BotAI::IsAssistTargetInReach(Unit* target, bool leashed, bool setAside)
 
     // The same validity test every other attack in the framework uses (never a
     // friendly, never an unattackable, never a GM).
-    if (!me->IsValidAttackTarget(target))
+    if (!BotTurnMemo::MayAttack(me, target))
         return false;
 
     // A non-tank never takes a unit immune to every school (a boss under its encounter's shield, its adds the fight):

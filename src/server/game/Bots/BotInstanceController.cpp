@@ -16,6 +16,7 @@
  */
 
 #include "BotInstanceController.h"
+#include "BotTurnMemo.h"
 #include "BotThreatPictures.h"
 #include "BotConfig.h"
 #include "BotAI.h"
@@ -1183,7 +1184,10 @@ void BotInstanceController::PlanTargetsNow()
 void BotInstanceController::OnInstanceMapUpdate(InstanceMap* map, uint32 diff)
 {
     if (std::shared_ptr<BotInstanceController> const controller = Registry().Find(map->GetInstanceId()))
+    {
+        BotTurnMemo::Scope const turn;
         controller->Update(map, diff);
+    }
 }
 
 void BotInstanceController::OnInstanceMapUnload(InstanceMap* map)

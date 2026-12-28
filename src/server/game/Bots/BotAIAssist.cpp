@@ -16,6 +16,7 @@
  */
 
 #include "BotAIInternal.h"
+#include "BotTurnMemo.h"
 #include "BotPaceOrders.h"
 #include "ChallengeModeRun.h"
 #include "BotEncounterBoss.h"
@@ -159,7 +160,8 @@ bool BotAI::HealerDamageOutOfReach(Unit* target)
 {
     // A ranged healer stands where it heals from (its healer spot, its heal band) and never walks to an enemy; an
     // enemy beyond its damage spells is one it only refuses casts at. A melee healer closes in like a melee dealer.
-    if (!target || ResolveCombatPosture(me) != CombatPosture::Healer)
+    // Only the party's healer has the healer's posture.
+    if (!target || !sBotRotationMgr->IsPartyHealer(me) || ResolveCombatPosture(me) != CombatPosture::Healer)
         return false;
 
     float range = 0.0f;
@@ -187,7 +189,7 @@ bool BotAI::HealerDamageOutOfReach(Unit* target)
             !encounter || !encounter->BossShieldAura || !shieldBoss || !shieldBoss->HasAura(encounter->BossShieldAura))
             shieldBoss = nullptr;
         for (Unit* const enemy : PartyFightEnemies(me))
-            if (enemy != shieldBoss && enemy->IsAlive() && me->IsValidAttackTarget(enemy) && me->GetDistance(enemy) <= pickRange
+            if (enemy != shieldBoss && enemy->IsAlive() && BotTurnMemo::MayAttack(me, enemy) && me->GetDistance(enemy) <= pickRange
                 && !CarriesNoDamageMark(enemy) && me->IsWithinLOSInMap(enemy))
             {
                 _healerReachHasEnemy = true;
@@ -612,7 +614,7 @@ BotAI::TankThreatEntry BotAI::ClassifyForTank(Unit* mob)
         entry.LooseOn = on;
         entry.OnHealer = sBotRotationMgr->IsPartyHealer(on);
     }
-    else if (ThreatVictimOf(mob) == me && (entry.MyThreat <= 0.0f || entry.OtherTop >= 0.9f * entry.MyThreat))
+    else if ((entry.MyThreat <= 0.0f || entry.OtherTop >= 0.9f * entry.MyThreat) && ThreatVictimOf(mob) == me)
         entry.Hold = TankHold::Slipping;
     else
         entry.Hold = TankHold::Held;
@@ -1217,7 +1219,7 @@ bool BotAI::AssistHoldsForThreat(Unit* target, Player* anchor)
             {
                 if (!enemy || !enemy->IsAlive() || !ThreatManager::CanHaveThreatList(enemy))
                     return;
-                if (enemy != target && (!me->IsValidAttackTarget(enemy)
+                if (enemy != target && (!BotTurnMemo::MayAttack(me, enemy)
                         || BotInstanceController::IsKillFirst(enemy->GetMapId(), enemy->GetEntry())))
                     return;
                 if (!heldByReference(enemy))
@@ -1448,7 +1450,7 @@ bool BotAI::UpdatePartyAssist(Player* anchor)
     auto const chainUsable = [&](Unit* unit)
     {
         Creature* const creature = unit ? unit->ToCreature() : nullptr;
-        return creature && creature->IsAlive() && !creature->IsControlledByPlayer() && me->IsValidAttackTarget(creature)
+        return creature && creature->IsAlive() && !creature->IsControlledByPlayer() && BotTurnMemo::MayAttack(me, creature)
             && !CarriesNoDamageMark(creature) && IsAssistTargetInReach(creature) && IsPartyFighting(creature)
             && sBotDungeonMgr->OpenAllowed(me, creature, "assist");
     };
@@ -1595,7 +1597,7 @@ void BotAI::UpdateChainGatherAssist()
     {
         BotAssistRules::GatheredView view;
         Creature* const creature = unit ? unit->ToCreature() : nullptr;
-        view.Attackable = creature && creature->IsAlive() && !creature->IsControlledByPlayer() && me->IsValidAttackTarget(creature)
+        view.Attackable = creature && creature->IsAlive() && !creature->IsControlledByPlayer() && BotTurnMemo::MayAttack(me, creature)
             && !CarriesNoDamageMark(creature) && !IsSetAside(creature->GetGUID());
         if (!view.Attackable)
             return BotAssistRules::GatheredOf(view);
@@ -1625,7 +1627,7 @@ void BotAI::UpdateChainGatherAssist()
     // The controller's order on a kill-first creature takes the member to it: such a creature neither walks nor strikes, so none of the
     // picks below, which are made among the creatures that attack a member, finds it.
     Creature* ordered = _targetOrder.Accepted ? ObjectAccessor::GetCreature(*me, _targetOrder.Target) : nullptr;
-    if (ordered && (!ordered->IsAlive() || IsSetAside(ordered->GetGUID()) || CarriesNoDamageMark(ordered) || !me->IsValidAttackTarget(ordered) || !me->IsWithinLOSInMap(ordered)
+    if (ordered && (!ordered->IsAlive() || IsSetAside(ordered->GetGUID()) || CarriesNoDamageMark(ordered) || !BotTurnMemo::MayAttack(me, ordered) || !me->IsWithinLOSInMap(ordered)
         || (posture == CombatPosture::Melee ? !me->IsWithinMeleeRange(ordered) && !frees(ordered) && !BotPullChainOrders::FightReach(me, ordered)
                                             : me->GetDistance(ordered) > reach)
         || !BotStandOpener::TakesOrder(sBotDungeonMgr->PullGatherPhase(me) == 2,

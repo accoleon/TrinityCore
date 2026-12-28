@@ -16,6 +16,7 @@
  */
 
 #include "BotSoakPlanner.h"
+#include "BotHypot.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -103,7 +104,7 @@ namespace BotSoakPlan
 
     uint32 WalkInMs(Member const& member, Cast const& cast, Config const& config)
     {
-        float const yards = std::max(0.0f, std::hypot(member.X - cast.X, member.Y - cast.Y) - cast.Radius * config.WholeStandShare);
+        float const yards = std::max(0.0f, BotHypot(member.X - cast.X, member.Y - cast.Y) - cast.Radius * config.WholeStandShare);
         uint32 const straightMs = config.ReactionMs + uint32(yards / (std::max(member.RunSpeed, 1.0f) * TravelSlack) * 1000.0f);
         // A way known to lead round something is walked as it lies.
         auto const way = std::find_if(cast.Ways.begin(), cast.Ways.end(), [&member](auto const& entry) { return entry.first == member.Guid; });
@@ -240,7 +241,7 @@ namespace BotSoakPlan
     {
         if (&cast == &whole || !WholeParty(whole, alive) || whole.Party != cast.Party || cast.RuleSoakers >= alive)
             return std::nullopt;
-        float const apart = std::hypot(cast.X - whole.X, cast.Y - whole.Y);
+        float const apart = BotHypot(cast.X - whole.X, cast.Y - whole.Y);
         // A circle that lands early enough to walk back into the whole party's before that one begins is soaked first.
         float const backYd = std::max(0.0f, apart - whole.Radius);
         int32 const backMs = int32(config.ReactionMs) + int32(backYd / 7.0f * 1000.0f);
@@ -303,20 +304,20 @@ namespace BotSoakPlan
             using Worth = std::pair<std::ptrdiff_t, bool>;
             auto const worthAt = [&](std::pair<float, float> spot, float insetYd) -> Worth
             {
-                auto const over = [spot](GroundArea const& area, float yd) { return std::hypot(spot.first - area.X, spot.second - area.Y) <= yd; };
+                auto const over = [spot](GroundArea const& area, float yd) { return BotHypot(spot.first - area.X, spot.second - area.Y) <= yd; };
                 return { std::count_if(ground.begin(), ground.end(), [&](GroundArea const& area) { return over(area, area.Radius); }) + (floor && !over(*floor, floor->Radius) ? 1 : 0),
                     std::none_of(holds.begin(), holds.end(), [&](GroundArea const& area) { return over(area, area.Radius - insetYd); }) };
             };
             std::pair<float, float> best{ x, y };
             Worth bestWorth = worthAt(best, HoldInsetYd);
-            float bestYd = std::hypot(x - member.first, y - member.second);
+            float bestYd = BotHypot(x - member.first, y - member.second);
             for (float ring = RingStepYd; ring <= radius; ring += RingStepYd)
                 for (uint32 i = 0; i < Bearings; ++i)
                 {
                     float const angle = float(i) * 2.0f * float(M_PI) / float(Bearings);
                     std::pair<float, float> const spot{ x + ring * std::cos(angle), y + ring * std::sin(angle) };
                     Worth const worth = worthAt(spot, HoldInsetYd);
-                    float const yd = std::hypot(spot.first - member.first, spot.second - member.second);
+                    float const yd = BotHypot(spot.first - member.first, spot.second - member.second);
                     if (worth < bestWorth || (worth == bestWorth && yd < bestYd))
                     {
                         best = spot;
@@ -325,12 +326,12 @@ namespace BotSoakPlan
                     }
                 }
             // Nothing in the circle holds and nothing in it hurts: any place is as good.
-            bool const onFloor = !floor || std::hypot(floor->X - x, floor->Y - y) + radius <= floor->Radius;
-            if (bestWorth.second && onFloor && std::none_of(ground.begin(), ground.end(), [&](GroundArea const& area) { return std::hypot(area.X - x, area.Y - y) < area.Radius + radius; }))
+            bool const onFloor = !floor || BotHypot(floor->X - x, floor->Y - y) + radius <= floor->Radius;
+            if (bestWorth.second && onFloor && std::none_of(ground.begin(), ground.end(), [&](GroundArea const& area) { return BotHypot(area.X - x, area.Y - y) < area.Radius + radius; }))
                 return {};
             auto const stays = [&](std::pair<float, float> spot, float slackYd)
             {
-                return std::hypot(spot.first - x, spot.second - y) <= radius + slackYd && worthAt(spot, 0.0f) <= bestWorth;
+                return BotHypot(spot.first - x, spot.second - y) <= radius + slackYd && worthAt(spot, 0.0f) <= bestWorth;
             };
             if (stays(member, OwnSlackYd))
                 return member;
@@ -363,9 +364,9 @@ namespace BotSoakPlan
         std::optional<GroundArea> const& floor)
     {
         std::optional<std::pair<float, float>> const near = CircleStand(x, y, nearYd, ground, holds, member, held, floor);
-        bool const offFloor = near && floor && std::hypot(near->first - floor->X, near->second - floor->Y) > floor->Radius;
+        bool const offFloor = near && floor && BotHypot(near->first - floor->X, near->second - floor->Y) > floor->Radius;
         if (!near || (!offFloor && std::none_of(ground.begin(), ground.end(), [&](GroundArea const& area)
-            { return std::hypot(near->first - area.X, near->second - area.Y) <= area.Radius; })))
+            { return BotHypot(near->first - area.X, near->second - area.Y) <= area.Radius; })))
             return near;
         return CircleStand(x, y, radius, ground, holds, member, held, floor);
     }
@@ -373,7 +374,7 @@ namespace BotSoakPlan
     std::optional<std::pair<float, float>> ClearOfTouch(float x, float y, float radius, std::vector<GroundArea> const& touches, float marginYd,
         std::pair<float, float> member, std::optional<std::pair<float, float>> const& held)
     {
-        if (std::none_of(touches.begin(), touches.end(), [&](GroundArea const& area) { return std::hypot(area.X - x, area.Y - y) < area.Radius + radius; }))
+        if (std::none_of(touches.begin(), touches.end(), [&](GroundArea const& area) { return BotHypot(area.X - x, area.Y - y) < area.Radius + radius; }))
             return {};
         // A creature that mills about takes the margin back with a step: the strike itself is kept off by this much.
         constexpr float StrikeGapYd = 0.5f;
@@ -384,7 +385,7 @@ namespace BotSoakPlan
                 area.Radius -= lessYd;
             // With the margin gone none may reach into the circle any more: its centre is as good as any spot then.
             std::pair<float, float> const spot = CircleStand(x, y, radius, ground, {}, member, held).value_or(std::pair{ x, y });
-            if (std::none_of(ground.begin(), ground.end(), [spot](GroundArea const& area) { return std::hypot(spot.first - area.X, spot.second - area.Y) <= area.Radius; }))
+            if (std::none_of(ground.begin(), ground.end(), [spot](GroundArea const& area) { return BotHypot(spot.first - area.X, spot.second - area.Y) <= area.Radius; }))
                 return spot;
         }
         return {};
@@ -397,7 +398,7 @@ namespace BotSoakPlan
 
     uint32 SideWalkMs(Member const& member, SideStand const& stand, Config const& config)
     {
-        float const yards = std::hypot(member.X - stand.X, member.Y - stand.Y);
+        float const yards = BotHypot(member.X - stand.X, member.Y - stand.Y);
         return config.SideSpareMs + uint32(yards / (std::max(member.RunSpeed, 1.0f) * config.SidePace) * 1000.0f);
     }
 
@@ -422,7 +423,7 @@ namespace BotSoakPlan
 
     std::pair<float, float> ShellWait(float wholeX, float wholeY, float wholeYd, float standX, float standY, Config const& config)
     {
-        float const apart = std::hypot(standX - wholeX, standY - wholeY);
+        float const apart = BotHypot(standX - wholeX, standY - wholeY);
         float const share = apart > 0.0f ? std::min(std::max(wholeYd - config.ShellWaitInsetYd, 0.0f) / apart, 1.0f) : 0.0f;
         return { wholeX + (standX - wholeX) * share, wholeY + (standY - wholeY) * share };
     }
@@ -508,7 +509,7 @@ namespace BotSoakPlan
             Tracked const* const tracked = FindTracked(cast.Caster, cast.CastId);
             if (!tracked || !tracked->Planned || tracked->Resolved)
                 continue;
-            auto const distance = [&cast](Member const& member) { return std::hypot(member.X - cast.X, member.Y - cast.Y); };
+            auto const distance = [&cast](Member const& member) { return BotHypot(member.X - cast.X, member.Y - cast.Y); };
             uint32 humans = 0;
             uint32 present = 0;
             for (Member const& member : snapshot.Members)
@@ -597,7 +598,7 @@ namespace BotSoakPlan
     {
         float DistanceTo(Member const& member, Cast const& cast)
         {
-            return std::hypot(member.X - cast.X, member.Y - cast.Y);
+            return BotHypot(member.X - cast.X, member.Y - cast.Y);
         }
 
         /// How well \a member reaches the circle of \a cast before it lands: 0 = not at all, 1 = only at its full run speed
@@ -668,9 +669,9 @@ namespace BotSoakPlan
     {
         if (member.WorkYd < 0.0f)
             return 0.0f;
-        float const walk = std::max(std::hypot(member.X - cast.X, member.Y - cast.Y) - cast.Radius, 0.0f);
-        float const outThere = std::max(std::hypot(cast.X - member.WorkX, cast.Y - member.WorkY) - cast.Radius - member.WorkYd, 0.0f);
-        float const outNow = std::max(std::hypot(member.X - member.WorkX, member.Y - member.WorkY) - member.WorkYd, 0.0f);
+        float const walk = std::max(BotHypot(member.X - cast.X, member.Y - cast.Y) - cast.Radius, 0.0f);
+        float const outThere = std::max(BotHypot(cast.X - member.WorkX, cast.Y - member.WorkY) - cast.Radius - member.WorkYd, 0.0f);
+        float const outNow = std::max(BotHypot(member.X - member.WorkX, member.Y - member.WorkY) - member.WorkYd, 0.0f);
         // Out of its reach already, it would have had to walk back there anyway.
         float const yards = (member.WorkStands ? walk : std::min(walk, outNow + outThere)) + outThere - outNow;
         return std::max(yards, 0.0f) / std::max(member.RunSpeed, 1.0f);
@@ -685,7 +686,7 @@ namespace BotSoakPlan
     float TouchCost(Member const& member, Cast const& cast, Config const& config)
     {
         if (member.WorkYd < 0.0f)
-            return TouchCost(member, cast.PreferLowAura, std::hypot(member.X - cast.X, member.Y - cast.Y), config);
+            return TouchCost(member, cast.PreferLowAura, BotHypot(member.X - cast.X, member.Y - cast.Y), config);
         return StackCost(member, cast.PreferLowAura, WalkMs(member, cast)) + AwayCostOf(member, cast, config);
     }
 
@@ -779,7 +780,7 @@ namespace BotSoakPlan
 
     float WayYd(Member const& member, Cast const& cast)
     {
-        float const straightYd = std::hypot(member.X - cast.X, member.Y - cast.Y);
+        float const straightYd = BotHypot(member.X - cast.X, member.Y - cast.Y);
         auto const way = std::find_if(cast.Ways.begin(), cast.Ways.end(), [&member](auto const& entry) { return entry.first == member.Guid; });
         return way == cast.Ways.end() || straightYd <= cast.Radius ? straightYd : std::max(straightYd, way->second);
     }
@@ -828,7 +829,7 @@ namespace BotSoakPlan
             float x = tank.X, y = tank.Y, ms = 0.0f;
             auto const walkMs = [&](Cast const& cast)
             {
-                return std::max(std::hypot(cast.X - x, cast.Y - y) - cast.Radius, 0.0f) / speed * 1000.0f;
+                return std::max(BotHypot(cast.X - x, cast.Y - y) - cast.Radius, 0.0f) / speed * 1000.0f;
             };
             auto const go = [&](Cast const& cast, float arrive)
             {

@@ -91,7 +91,7 @@ namespace
     /// out (the transition and the "gathered" line are logged at once).
     constexpr uint32 BOT_DUNGEON_COHESION_RELOG_MS = 20000;
     // The shape of the party is measured for its row this often.
-    constexpr uint32 BOT_DUNGEON_COHESION_READ_MS = 100;
+    constexpr uint32 BOT_DUNGEON_COHESION_READ_MS = 250;
     /// How long the next pull is held for a member recovering from corpse recovery (`BotAI`'s
     /// `BOT_CORPSE_RECOVERY_DELAY_MS` is 4 s): the party does not open the next pack while one of
     /// its own is on the floor: a corpse that comes back into the same pack every 4 s freezes the

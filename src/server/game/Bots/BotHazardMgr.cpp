@@ -546,6 +546,7 @@ namespace
 {
     /// `bot_hazard_spell_area`, by trigger spell: written once at boot (`LoadSpellAreas`), read by every map thread.
     std::unordered_map<uint32, BotHazard::SpellAreaRow> g_auraAreas;
+    std::vector<uint32> g_auraAreaIds;      // the keys of `g_auraAreas`, sorted
     std::unordered_map<uint32, BotHazard::SpellAreaRow> g_castAreas;
     std::unordered_map<uint32, BotHazard::SpellAreaRow> g_memberAreas;
     std::unordered_map<uint32, BotHazard::SpellAreaRow> g_lineAreas;
@@ -711,6 +712,7 @@ std::vector<BotHazard::ChargeHit> BotHazard::ChargeHitsFrom(ObjectGuid const& su
 void BotHazard::LoadSpellAreas()
 {
     g_auraAreas.clear();
+    g_auraAreaIds.clear();
     g_castAreas.clear();
     g_memberAreas.clear();
     g_spotAreas.clear();
@@ -740,6 +742,7 @@ void BotHazard::LoadSpellAreas()
             {
                 row.Centre = SpellAreaCentre::Bearer;
                 g_auraAreas[row.TriggerSpellId] = row;
+                g_auraAreaIds.insert(std::lower_bound(g_auraAreaIds.begin(), g_auraAreaIds.end(), row.TriggerSpellId), row.TriggerSpellId);
             }
             else if (kind == "cast_spots")
             {
@@ -888,21 +891,40 @@ BotHazard::SpellAreaRow const* BotHazard::CarriedAreaRowOf(uint32 auraSpellId)
     return found != g_auraAreas.end() ? &found->second : nullptr;
 }
 
+namespace
+{
+    /// Whether one of \a applied has a row in `g_auraAreas`: the two lists, both sorted by spell, are walked together.
+    bool CarriesAreaAura(Unit::AuraApplicationMap const& applied)
+    {
+        auto id = g_auraAreaIds.begin();
+        for (auto aura = applied.begin(); aura != applied.end(); aura = applied.lower_bound(*id))
+        {
+            id = std::lower_bound(id, g_auraAreaIds.end(), aura->first);
+            if (id == g_auraAreaIds.end())
+                return false;
+            if (*id == aura->first)
+                return true;
+        }
+        return false;
+    }
+}
+
 bool BotHazard::GetCarriedArea(Player* bot, CarriedArea& carried)
 {
     Unit::AuraApplicationMap const& applied = bot->GetAppliedAuras();
-    for (auto const& [spellId, row] : g_auraAreas)
-    {
-        Aura const* const aura = applied.contains(spellId) ? bot->GetAura(spellId) : nullptr;
-        if (!aura)
-            continue;
-        Unit const* const caster = aura->GetCaster();
-        carried.Row = &row;
-        carried.AuraCastId = aura->GetCastId();
-        carried.Radius = row.CountedRadius(std::max(row.AreaYd, GetAreaSpellRadius(row.AreaSpellId, caster ? static_cast<WorldObject const*>(caster) : bot)));
-        carried.RemainingMs = aura->GetDuration();
-        return true;
-    }
+    if (CarriesAreaAura(applied))
+        for (auto const& [spellId, row] : g_auraAreas)
+        {
+            Aura const* const aura = applied.contains(spellId) ? bot->GetAura(spellId) : nullptr;
+            if (!aura)
+                continue;
+            Unit const* const caster = aura->GetCaster();
+            carried.Row = &row;
+            carried.AuraCastId = aura->GetCastId();
+            carried.Radius = row.CountedRadius(std::max(row.AreaYd, GetAreaSpellRadius(row.AreaSpellId, caster ? static_cast<WorldObject const*>(caster) : bot)));
+            carried.RemainingMs = aura->GetDuration();
+            return true;
+        }
     if (g_memberAreas.empty() || !bot->IsInCombat() || !bot->GetMap()->IsDungeon())
         return false;
     for (auto const& [guid, reference] : bot->GetThreatManager().GetThreatenedByMeList())

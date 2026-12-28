@@ -16,6 +16,7 @@
  */
 
 #include "BotAIInternal.h"
+#include "BotTurnMemo.h"
 #include "BotEncounterBoss.h"
 #include "BotFloor.h"
 #include "BotPerf.h"
@@ -196,7 +197,7 @@ namespace BotAIDetail
                 hold.Ordered = true;
             }
         if (!victim || !victim->IsAlive() || victim->GetMap() != bot->GetMap()
-            || !bot->IsValidAttackTarget(victim))
+            || !BotTurnMemo::MayAttack(bot, victim))
             return hold;
         // A victim under the ground (a boss that submerged) has no reach to keep: the escape goes where the ground is safe.
         if (victim->GetStandState() == UNIT_STAND_STATE_SUBMERGED)
@@ -267,7 +268,7 @@ namespace BotAIDetail
         {
             Creature* const creature = unit ? unit->ToCreature() : nullptr;
             return creature && creature->IsAlive() && !creature->IsInCombat() && !creature->HasReactState(REACT_PASSIVE)
-                && creature->IsHostileTo(bot) && bot->IsValidAttackTarget(creature);
+                && creature->IsHostileTo(bot) && BotTurnMemo::MayAttack(bot, creature);
         };
         std::vector<Unit*> found;
         Trinity::UnitListSearcher searcher(bot->GetPhaseShift(), found, check);

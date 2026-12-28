@@ -16,6 +16,7 @@
  */
 
 #include "BotAI.h"
+#include "BotTurnMemo.h"
 #include "BotBurstOrders.h"
 #include "BotDefensiveOrders.h"
 #include "BotFinishRules.h"
@@ -131,7 +132,7 @@ namespace
         for (auto const& [spawnId, creature] : caster->GetMap()->GetCreatureBySpawnIdStore())
             if (creature && creature->IsInWorld() && creature->IsAlive() && !creature->IsInCombat() && creature->HasReactState(REACT_AGGRESSIVE)
                 && creature->GetExactDist2d(caster) <= 2.0f * BotCasterEscort::MAX_WALK_YD && std::fabs(creature->GetPositionZ() - caster->GetPositionZ()) <= 15.0f
-                && member->IsValidAttackTarget(creature) && creature->IsHostileTo(member))
+                && BotTurnMemo::MayAttack(member, creature) && creature->IsHostileTo(member))
             {
                 /// What a creature may come nearer while the member passes it.
                 constexpr float PASSING_YD = 1.5f;
@@ -453,7 +454,7 @@ namespace
                 float const stackYd = std::find(summoners.begin(), summoners.end(), creature) != summoners.end() ? StandSummonerYards
                     : StandCleaveYards + (kept ? StandCleaveSlackYards : 0.0f);
                 if (tank->GetExactDist2d(creature) - creature->GetCombatReach() <= stackYd && !Contains(killFirst, creature->GetEntry())
-                    && tank->IsValidAttackTarget(creature) && !creature->HasBreakableByDamageCrowdControlAura()
+                    && BotTurnMemo::MayAttack(tank, creature) && !creature->HasBreakableByDamageCrowdControlAura()
                     && !creature->IsImmunedToDamage(SPELL_SCHOOL_MASK_ALL) && std::find(stack.begin(), stack.end(), creature) == stack.end())
                     stack.push_back(creature);
             }
@@ -1172,13 +1173,13 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
             {
                 for (ObjectGuid const& guid : run->Carry.Carried)
                     if (Creature* const c = ObjectAccessor::GetCreature(*reader, guid); c && c->IsAlive()
-                        && reader->IsValidAttackTarget(c) && fightsParty(c))
+                        && BotTurnMemo::MayAttack(reader, c) && fightsParty(c))
                         carried.push_back(c);
                 // A creature of the dungeon that joins the boss's fight uncalled and strikes the whole party again and again is one of them.
                 for (Player* const member : members)
                     for (auto const& [guid, combat] : member->GetCombatManager().GetPvECombatRefs())
                         if (Creature* const c = combat->GetOther(member)->ToCreature(); c && c != b && c->IsAlive() && c->GetSpawnId()
-                            && !c->IsDungeonBoss() && !c->IsControlledByPlayer() && HurtsWholeParty(c) && reader->IsValidAttackTarget(c)
+                            && !c->IsDungeonBoss() && !c->IsControlledByPlayer() && HurtsWholeParty(c) && BotTurnMemo::MayAttack(reader, c)
                             && std::find(carried.begin(), carried.end(), c) == carried.end())
                             carried.push_back(c);
                 if (!carried.empty())
@@ -1246,7 +1247,7 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                 {
                     Creature* const caster = reference->GetOther(member)->ToCreature();
                     if (!caster || !caster->IsAlive() || caster->GetMap() != map || caster->IsControlledByPlayer() || BotDungeonDetail::IsEncounterBoss(caster)
-                        || std::find(guards.begin(), guards.end(), caster) != guards.end() || !reader->IsValidAttackTarget(caster)
+                        || std::find(guards.begin(), guards.end(), caster) != guards.end() || !BotTurnMemo::MayAttack(reader, caster)
                         || !nearParty(caster) || !BotDungeonMgr::AnswersFight(caster))
                         continue;
                     if (guardRun && guardRun->Carry.Carried.count(caster->GetGUID()))
@@ -1355,7 +1356,7 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                     ++atStand;
                 for (auto const& [guid, reference] : member->GetCombatManager().GetPvECombatRefs())
                     if (Creature* const creature = reference->GetOther(member)->ToCreature(); creature && creature->IsAlive()
-                        && creature->GetMap() == map && !creature->IsControlledByPlayer() && reader->IsValidAttackTarget(creature)
+                        && creature->GetMap() == map && !creature->IsControlledByPlayer() && BotTurnMemo::MayAttack(reader, creature)
                         && nearParty(creature) && BotDungeonMgr::AnswersFight(creature) && !Contains(killFirst, creature->GetEntry())
                         && std::find(fighters.begin(), fighters.end(), creature) == fighters.end())
                         fighters.push_back(creature);
@@ -1548,7 +1549,7 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                         found.insert(round.begin(), round.end());
                     }
                 for (Creature* const creature : found)
-                    if (creature->IsAlive() && reader->IsValidAttackTarget(creature) && fightsParty(creature))
+                    if (creature->IsAlive() && BotTurnMemo::MayAttack(reader, creature) && fightsParty(creature))
                     {
                         Player* const held = PrisonerOf(creature, members);
                         if (held)
@@ -1652,7 +1653,7 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
         }
         if (policy)
             for (Creature* const engaged : BotEncounter::EngagedBosses(reader, *policy))
-                if (engaged->IsAlive() && reader->IsValidAttackTarget(engaged))
+                if (engaged->IsAlive() && BotTurnMemo::MayAttack(reader, engaged))
                     addEnemy(engaged, BotTargetPlan::UnitKind::Boss, 0);
         if (party.Enemies.empty())
             continue;
@@ -1663,7 +1664,7 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
             reader->GetCreatureListWithEntryInGrid(found, entry, TargetPlanSearchYards);
             for (Creature* const add : found)
             {
-                if (!add->IsAlive() || !add->IsInCombat() || !reader->IsValidAttackTarget(add))
+                if (!add->IsAlive() || !add->IsInCombat() || !BotTurnMemo::MayAttack(reader, add))
                     continue;
                 // A walking add on a ledge has not come down to the floor yet: it is no one's share until it does.
                 if (walking && !BotEncounter::OnArenaFloor(add))
@@ -1989,7 +1990,7 @@ std::vector<Creature*> BotAI::PrisonsAround(float x, float y, float radius) cons
             members.push_back(member);
     if (members.empty())
         return prisons;
-    auto const holds = [&](Creature* creature) { return creature->IsAlive() && creature->GetExactDist2d(x, y) <= radius && PrisonerOf(creature, members) && me->IsValidAttackTarget(creature); };
+    auto const holds = [&](Creature* creature) { return creature->IsAlive() && creature->GetExactDist2d(x, y) <= radius && PrisonerOf(creature, members) && BotTurnMemo::MayAttack(me, creature); };
     Trinity::CreatureListSearcher searcher(me->GetPhaseShift(), prisons, holds);
     Cell::VisitAllObjects(x, y, me->GetMap(), searcher, radius);
     return prisons;
@@ -2359,7 +2360,7 @@ bool BotAI::UpdateOrderedWalk()
 {
     Creature* const target = me->IsAlive() && !sBotRotationMgr->IsPartyHealer(me) ? OrderedKillFirst() : nullptr;
     // The tank strikes it from its place, and a prison is walked to as any other enemy.
-    if (!target || sBotLfgMgr->IsPartyTank(me) || BotPullChainOrders::HoldsMember(me, target) || !me->IsValidAttackTarget(target) || CarriesNoDamageMark(target) || BotBossFloorOrders::OutOfFloor(me, target) || BotShelterOrders::OwnsMovement(me) || BotPullChainOrders::Tagging(me)
+    if (!target || sBotLfgMgr->IsPartyTank(me) || BotPullChainOrders::HoldsMember(me, target) || !BotTurnMemo::MayAttack(me, target) || CarriesNoDamageMark(target) || BotBossFloorOrders::OutOfFloor(me, target) || BotShelterOrders::OwnsMovement(me) || BotPullChainOrders::Tagging(me)
         || me->HasUnitState(UNIT_STATE_ROOT))
         return false;
     if (InstanceScript const* const script = me->GetInstanceScript(); script && script->IsEncounterInProgress())
@@ -2492,7 +2493,7 @@ bool BotAI::UpdateCasterEscort()
         || BotPullChainOrders::Tagging(me))
         return false;
     Unit* const caster = ObjectAccessor::GetUnit(*me, _targetOrder.Target);
-    if (!caster || !caster->IsAlive() || !me->IsValidAttackTarget(caster) || BotBossFloorOrders::OutOfFloor(me, caster))
+    if (!caster || !caster->IsAlive() || !BotTurnMemo::MayAttack(me, caster) || BotBossFloorOrders::OutOfFloor(me, caster))
         return false;
     // An open cast of another enemy it is ordered to kick goes first: its walk there and its kick keep the feet (`ExecuteKickOrders`).
     if (Unit const* const kicked = sBotRotationMgr->AssignedKickCaster(me); kicked && kicked != caster)

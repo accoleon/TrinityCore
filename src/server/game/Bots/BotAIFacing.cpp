@@ -16,6 +16,7 @@
  */
 
 #include "BotConsumables.h"
+#include "BotTurnMemo.h"
 #include "BotDefensiveAura.h"
 #include "BotEncounterBoss.h"
 #include "BotInstanceController.h"
@@ -258,7 +259,7 @@ Unit* BotAI::TakeAttackCancelledVictim(Player* bot, bool& melee, uint32& spellId
     if (getMSTimeDiff(ai->_attackCancelledMs, getMSTime()) > BOT_ATTACK_CANCEL_RETAKE_MS)
         return nullptr;
     Unit* const victim = ObjectAccessor::GetUnit(*bot, guid);
-    if (!victim || !victim->IsAlive() || !bot->IsInCombatWith(victim) || !bot->IsValidAttackTarget(victim))
+    if (!victim || !victim->IsAlive() || !bot->IsInCombatWith(victim) || !BotTurnMemo::MayAttack(bot, victim))
         return nullptr;
     // A spell whose purpose is to drop the attack (Vanish, Feign Death, a crowd control on the victim, an escape
     // while leaving or retreating) keeps it dropped: re-attacking would break the aura or the crowd control. A rogue that
@@ -730,7 +731,7 @@ void BotAI::RestoreFaceHoldChase()
     if (!me->IsInWorld() || !me->IsAlive() || me->IsBeingTeleported())
         return;
     Unit* const target = ObjectAccessor::GetUnit(*me, _faceHold.RestoreTarget);
-    if (!target || !target->IsInWorld() || !target->IsAlive() || target->GetMap() != me->GetMap() || !me->IsValidAttackTarget(target)
+    if (!target || !target->IsInWorld() || !target->IsAlive() || target->GetMap() != me->GetMap() || !BotTurnMemo::MayAttack(me, target)
         || me->GetDistance(target) > 40.0f)
         return;
     MotionMaster* const motion = me->GetMotionMaster();
@@ -1077,7 +1078,7 @@ namespace
     /// by that alone, before their visibility is asked.
     bool IsPackEnemy(Player const* bot, Unit const* unit)
     {
-        return !(unit->HasUnitFlag(UNIT_FLAG_PLAYER_CONTROLLED) && bot->IsFriendlyTo(unit)) && bot->IsValidAttackTarget(unit);
+        return !(unit->HasUnitFlag(UNIT_FLAG_PLAYER_CONTROLLED) && bot->IsFriendlyTo(unit)) && BotTurnMemo::MayAttack(bot, unit);
     }
 
     class LivingUnitInRangeCheck
@@ -1225,7 +1226,7 @@ Unit* BotAI::TankPackTarget(Unit* target)
     std::vector<Unit*> inReach;
     std::vector<float> bearings;
     for (Unit* attacker : me->getAttackers())
-        if (attacker->IsAlive() && attacker->IsWithinMeleeRange(me) && me->IsValidAttackTarget(attacker))
+        if (attacker->IsAlive() && attacker->IsWithinMeleeRange(me) && BotTurnMemo::MayAttack(me, attacker))
         {
             inReach.push_back(attacker);
             bearings.push_back(me->GetAbsoluteAngle(attacker));
@@ -1553,7 +1554,7 @@ Unit* BotAI::ReachTarget(Unit* attacker)
     Cell::VisitAllObjects(bot, searcher, range);
     std::erase_if(units, [bot, victim](Unit const* unit)
     {
-        return unit == victim || !unit->IsCreature() || !bot->IsWithinMeleeRange(unit) || !bot->IsValidAttackTarget(unit);
+        return unit == victim || !unit->IsCreature() || !bot->IsWithinMeleeRange(unit) || !BotTurnMemo::MayAttack(bot, unit);
     });
     std::vector<BotReachTarget::Enemy> enemies;
     enemies.reserve(units.size());

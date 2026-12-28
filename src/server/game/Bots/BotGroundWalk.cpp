@@ -16,6 +16,7 @@
  */
 
 #include "BotGroundWalk.h"
+#include "BotHypot.h"
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -25,12 +26,12 @@ namespace BotGroundWalk
 {
     bool Covered(float x, float y, std::vector<Disk> const& disks)
     {
-        return std::any_of(disks.begin(), disks.end(), [x, y](Disk const& disk) { return std::hypot(x - disk.X, y - disk.Y) <= disk.Radius; });
+        return std::any_of(disks.begin(), disks.end(), [x, y](Disk const& disk) { return BotHypot(x - disk.X, y - disk.Y) <= disk.Radius; });
     }
 
     std::vector<std::pair<float, float>> InsideStretches(float ax, float ay, float bx, float by, std::vector<Disk> const& disks)
     {
-        float const length = std::hypot(bx - ax, by - ay);
+        float const length = BotHypot(bx - ax, by - ay);
         if (length <= 0.0f)
             return {};
         float const ux = (bx - ax) / length;
@@ -77,7 +78,7 @@ namespace BotGroundWalk
         Step step;
         step.X = toX;
         step.Y = toY;
-        step.WayYd = std::hypot(toX - fromX, toY - fromY);
+        step.WayYd = BotHypot(toX - fromX, toY - fromY);
         step.StraightInsideYd = InsideYards(fromX, fromY, toX, toY, disks);
         step.InsideYd = step.StraightInsideYd;
         if (step.StraightInsideYd <= 0.0f || step.WayYd > config.MaxWalkYd || config.CellYd <= 0.0f)
@@ -94,7 +95,7 @@ namespace BotGroundWalk
         auto const yOf = [&](int32 node) { return fromY + float(node / cols - startRow) * config.CellYd; };
         auto const costOf = [&](float ax, float ay, float bx, float by)
         {
-            float const length = std::hypot(bx - ax, by - ay);
+            float const length = BotHypot(bx - ax, by - ay);
             float const outside = config.Bound.Radius > 0.0f ? std::max(0.0f, length - InsideYards(ax, ay, bx, by, { config.Bound })) : 0.0f;
             return length + config.InsideCostYd * InsideYards(ax, ay, bx, by, disks) + config.OutsideCostYd * outside;
         };
@@ -107,7 +108,7 @@ namespace BotGroundWalk
         using Entry = std::pair<float, int32>;
         std::priority_queue<Entry, std::vector<Entry>, std::greater<>> open;
         cost[start] = 0.0f;
-        open.emplace(std::hypot(xOf(goal) - fromX, yOf(goal) - fromY), start);
+        open.emplace(BotHypot(xOf(goal) - fromX, yOf(goal) - fromY), start);
         while (!open.empty())
         {
             auto const [estimate, node] = open.top();
@@ -116,7 +117,7 @@ namespace BotGroundWalk
                 break;
             float const nx = xOf(node);
             float const ny = yOf(node);
-            if (estimate > cost[node] + std::hypot(xOf(goal) - nx, yOf(goal) - ny) + 0.01f)
+            if (estimate > cost[node] + BotHypot(xOf(goal) - nx, yOf(goal) - ny) + 0.01f)
                 continue;
             for (int32 dRow = -1; dRow <= 1; ++dRow)
                 for (int32 dCol = -1; dCol <= 1; ++dCol)
@@ -126,12 +127,15 @@ namespace BotGroundWalk
                     if ((!dRow && !dCol) || col < 0 || row < 0 || col >= cols || row >= rows)
                         continue;
                     int32 const next = row * cols + col;
+                    // A way costs its yards at least.
+                    if (cost[node] + BotHypot(xOf(next) - nx, yOf(next) - ny) >= cost[next])
+                        continue;
                     float const total = cost[node] + costOf(nx, ny, xOf(next), yOf(next));
                     if (total >= cost[next])
                         continue;
                     cost[next] = total;
                     parent[next] = node;
-                    open.emplace(total + std::hypot(xOf(goal) - xOf(next), yOf(goal) - yOf(next)), next);
+                    open.emplace(total + BotHypot(xOf(goal) - xOf(next), yOf(goal) - yOf(next)), next);
                 }
         }
         if (parent[goal] < 0)
@@ -162,7 +166,7 @@ namespace BotGroundWalk
                 }
             if (!first)
                 first = next;
-            length += std::hypot(way[next].first - way[at].first, way[next].second - way[at].second);
+            length += BotHypot(way[next].first - way[at].first, way[next].second - way[at].second);
             inside += InsideYards(way[at].first, way[at].second, way[next].first, way[next].second, disks);
             whole += costOf(way[at].first, way[at].second, way[next].first, way[next].second);
             at = next;
@@ -203,7 +207,7 @@ namespace BotGroundWalk
 
     bool PassesBesideTouch(std::vector<std::pair<float, float>> const& path, Disk const& touch)
     {
-        if (path.size() < 2 || std::hypot(path.back().first - touch.X, path.back().second - touch.Y) <= touch.Radius)
+        if (path.size() < 2 || BotHypot(path.back().first - touch.X, path.back().second - touch.Y) <= touch.Radius)
             return false;
         std::vector<Disk> const reach{ { touch.X, touch.Y, touch.Radius - touch.Slack } };
         return !Covered(path.front().first, path.front().second, reach) && PathClear(path, reach);
@@ -215,11 +219,11 @@ namespace BotGroundWalk
         Step step;
         step.X = toX;
         step.Y = toY;
-        step.WayYd = std::hypot(toX - fromX, toY - fromY);
+        step.WayYd = BotHypot(toX - fromX, toY - fromY);
         auto const planned = [&](std::vector<Disk> const& wide, Config const& grid)
         {
             float x = toX, y = toY;
-            if (float const yd = std::hypot(toX - fromX, toY - fromY); yd > grid.MaxWalkYd)
+            if (float const yd = BotHypot(toX - fromX, toY - fromY); yd > grid.MaxWalkYd)
             {
                 float at = grid.MaxWalkYd * 2.0f / 3.0f;
                 do
@@ -228,7 +232,7 @@ namespace BotGroundWalk
                     y = fromY + (toY - fromY) * at / yd;
                     at += 1.0f;
                 } while (at < grid.MaxWalkYd && std::any_of(wide.begin(), wide.end(),
-                    [&](Disk const& disk) { return std::hypot(x - disk.X, y - disk.Y) <= disk.Radius; }));
+                    [&](Disk const& disk) { return BotHypot(x - disk.X, y - disk.Y) <= disk.Radius; }));
             }
             return NextStep(fromX, fromY, x, y, wide, grid);
         };
@@ -259,9 +263,9 @@ namespace BotGroundWalk
             if (step.InsideYd > 0.0f)
                 return std::nullopt;
             // From a corner under the walker the way goes on to the next one.
-            if (step.Around && std::hypot(step.X - fromX, step.Y - fromY) < LEG_LEAST_YD)
+            if (step.Around && BotHypot(step.X - fromX, step.Y - fromY) < LEG_LEAST_YD)
             {
-                float const cornerYd = std::hypot(step.X - fromX, step.Y - fromY);
+                float const cornerYd = BotHypot(step.X - fromX, step.Y - fromY);
                 Step const on = NextStep(step.X, step.Y, toX, toY, wide, grid);
                 if (on.InsideYd > 0.0f || InsideYards(fromX, fromY, on.X, on.Y, wide) > 0.0f)
                     return std::nullopt;
@@ -291,14 +295,14 @@ namespace BotGroundWalk
         PathMeets meets;
         auto const inside = [&disks](float x, float y, float clear)
         {
-            return std::any_of(disks.begin(), disks.end(), [&](Disk const& disk) { return std::hypot(x - disk.X, y - disk.Y) <= disk.Radius + clear; });
+            return std::any_of(disks.begin(), disks.end(), [&](Disk const& disk) { return BotHypot(x - disk.X, y - disk.Y) <= disk.Radius + clear; });
         };
         float walked = 0.0f;
         for (std::size_t i = 1; i < path.size(); ++i)
         {
             float const dx = path[i].first - path[i - 1].first;
             float const dy = path[i].second - path[i - 1].second;
-            float const length = std::hypot(dx, dy);
+            float const length = BotHypot(dx, dy);
             int32 const steps = std::max(1, int32(std::ceil(length / StepYd)));
             for (int32 step = i == 1 ? 0 : 1; step <= steps; ++step)
             {
@@ -338,7 +342,7 @@ namespace BotGroundWalk
 
     float ThrowLowYards(Throw const& knock, float x, float y, std::vector<Disk> const& disks, ThrowConfig const& config)
     {
-        float const yd = std::hypot(x - knock.X, y - knock.Y);
+        float const yd = BotHypot(x - knock.X, y - knock.Y);
         if (yd <= 0.0f || knock.Yd <= 0.0f)
             return 0.0f;
         float const ux = (x - knock.X) / yd, uy = (y - knock.Y) / yd;
@@ -363,7 +367,7 @@ namespace BotGroundWalk
                 ThrowSpot spot;
                 spot.X = knock.X + std::cos(angle) * yd;
                 spot.Y = knock.Y + std::sin(angle) * yd;
-                float const way = std::hypot(spot.X - fromX, spot.Y - fromY);
+                float const way = BotHypot(spot.X - fromX, spot.Y - fromY);
                 if (way > config.MaxWalkYd)
                     continue;
                 spot.LowYd = ThrowLowYards(knock, spot.X, spot.Y, disks, config);
@@ -394,7 +398,7 @@ namespace BotGroundWalk
                 float const px = x + ring * std::cos(angle), py = y + ring * std::sin(angle);
                 if (Covered(px, py, disks))
                     continue;
-                float const yd = std::hypot(px - fromX, py - fromY);
+                float const yd = BotHypot(px - fromX, py - fromY);
                 if (!best || yd < bestYd)
                 {
                     best = std::pair(px, py);

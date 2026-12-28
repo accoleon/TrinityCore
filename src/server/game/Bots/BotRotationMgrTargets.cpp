@@ -17,6 +17,7 @@
 // BotRotationMgr: where a rotation row gets its target (UnitFor, sets, enemy counts, nearby enemies and attackers).
 
 #include "BotRotationMgr.h"
+#include "BotTurnMemo.h"
 #include "BotConfig.h"
 #include "BotPerf.h"
 #include "BotAI.h"
@@ -199,7 +200,7 @@ Unit* BotRotationMgr::ResolvePeelTarget(Player* bot, float range) const
             continue;
         if (tankLane && std::find(tankLane->BossEntries.begin(), tankLane->BossEntries.end(), mob->GetEntry()) != tankLane->BossEntries.end())
             continue;
-        if (!bot->IsValidAttackTarget(mob) || !bot->IsWithinDistInMap(mob, range))
+        if (!BotTurnMemo::MayAttack(bot, mob) || !bot->IsWithinDistInMap(mob, range))
             continue;
         if (mob->HasAuraTypeWithCaster(SPELL_AURA_MOD_TAUNT, bot->GetGUID()))
             continue;
@@ -247,16 +248,18 @@ namespace
     uint32 CountNearbyEnemies(Player* bot, WorldObject* center, float range)
     {
         BotPerf::Scope const scanScope(BotPerf::Id::RotationEnemyScan);
-        std::vector<Unit*> units;
-        EnemyCountCheck check{ center, bot, range };
-        Trinity::UnitListSearcher searcher(center, units, check);
-        Cell::VisitGridObjects(center, searcher, range);
-
+        // As `EnemyCountCheck`, whose friends of the bot `MayAttack` refuses itself.
         uint32 count = 0;
-        for (Unit* unit : units)
-            if (bot->IsValidAttackTarget(unit))
+        auto counts = [&](Unit* unit)
+        {
+            if (unit->IsAlive() && center->IsWithinDist(unit, range) && !(unit->IsCreature() && !unit->IsInCombat() && unit->GetCreatureType() == CREATURE_TYPE_CRITTER)
+                && BotTurnMemo::MayAttack(bot, unit))
                 ++count;
-
+            return false;
+        };
+        std::vector<Unit*> none;
+        Trinity::UnitListSearcher searcher(center, none, counts);
+        Cell::VisitGridObjects(center, searcher, range);
         return count;
     }
 }
@@ -314,7 +317,7 @@ namespace BotRotationDetail
         {
             if (!attacker || !attacker->IsAlive())
                 continue;
-            if (!bot->IsValidAttackTarget(attacker))
+            if (!BotTurnMemo::MayAttack(bot, attacker))
                 continue;
 
             float const distance = bot->GetDistance(attacker);
@@ -344,7 +347,7 @@ namespace
         float bestDistance = 0.0f;
         for (Unit* unit : units)
         {
-            if (!bot->IsValidAttackTarget(unit))
+            if (!BotTurnMemo::MayAttack(bot, unit))
                 continue;
 
             float const distance = bot->GetDistance(unit);
@@ -497,7 +500,7 @@ Unit* BotRotationMgr::UnitFor(Player* bot, Unit* victim, BotRotationDsl::TargetK
             // other selection in this file does.
             ObjectGuid const guid = bot->GetTarget();
             Unit* const target = !guid.IsEmpty() ? ObjectAccessor::GetUnit(*bot, guid) : nullptr;
-            return target && target->IsAlive() && target->GetMap() == bot->GetMap() && bot->IsValidAttackTarget(target) ? target : nullptr;
+            return target && target->IsAlive() && target->GetMap() == bot->GetMap() && BotTurnMemo::MayAttack(bot, target) ? target : nullptr;
         }
         case BotRotationDsl::TargetKind::DispelCandidate:
         {
@@ -586,7 +589,7 @@ void BotRotationMgr::CollectSet(Player* bot, Unit* /*victim*/, BotRotationDsl::S
                     continue;
                 if (set != BotRotationDsl::Set::Attackers && !attacker->IsAlive())
                     continue;
-                if (set == BotRotationDsl::Set::FightableAttackers && !bot->IsValidAttackTarget(attacker))
+                if (set == BotRotationDsl::Set::FightableAttackers && !BotTurnMemo::MayAttack(bot, attacker))
                     continue;
 
                 out.push_back(BotRotationDsl::Element{ attacker, nullptr });
@@ -601,7 +604,7 @@ void BotRotationMgr::CollectSet(Player* bot, Unit* /*victim*/, BotRotationDsl::S
             Cell::VisitGridObjects(bot, searcher, AOE_COUNT_RANGE);
 
             for (Unit* unit : units)
-                if (bot->IsValidAttackTarget(unit))
+                if (BotTurnMemo::MayAttack(bot, unit))
                     out.push_back(BotRotationDsl::Element{ unit, nullptr });
             return;
         }

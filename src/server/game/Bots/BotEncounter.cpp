@@ -517,6 +517,14 @@ namespace
         uint32 const now = GameTime::GetGameTimeMS();
         uint32 const changes = CreatureChangesOf(map).load(std::memory_order_acquire);
         std::vector<Policy> const* const table = &Policies();
+        // A thread asks for the map it updates again and again.
+        thread_local std::size_t last = 0;
+        if (last < cache.size() && cache[last].InstanceId == map->GetInstanceId() && cache[last].MapId == map->GetId()
+            && cache[last].Changes == changes && cache[last].Table == table)
+        {
+            cache[last].ReadMs = now;
+            return cache[last];
+        }
         MapBosses* free = nullptr;
         for (MapBosses& entry : cache)
         {
@@ -525,6 +533,7 @@ namespace
                 if (entry.Changes == changes && entry.Table == table)
                 {
                     entry.ReadMs = now;
+                    last = std::size_t(&entry - cache.data());
                     return entry;
                 }
                 free = &entry;

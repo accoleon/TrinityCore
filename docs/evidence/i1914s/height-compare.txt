@@ -1,0 +1,13 @@
+navmesh tiles 48, model tiles 29
+points 20000, asked 2523360, model floors found 35954, floor chosen over ground 272626, differ 0
+ground 0.0 yd under the point, 50 yd: 121 ns a question
+ground 0.0 yd under the point, to the ground: 86 ns a question
+ground 0.5 yd under the point, 50 yd: 108 ns a question
+ground 0.5 yd under the point, to the ground: 92 ns a question
+ground 3.0 yd under the point, 50 yd: 108 ns a question
+ground 3.0 yd under the point, to the ground: 97 ns a question
+rays 20000000, box entered within reach 313615, of those refused 0, refused past the reach 91729
+
+real	0m26.221s
+user	0m26.124s
+sys	0m0.019s

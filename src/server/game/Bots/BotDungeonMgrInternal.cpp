@@ -16,6 +16,7 @@
  */
 
 #include "BotDungeonMgrInternal.h"
+#include "BotTurnMemo.h"
 #include "BotWayRules.h"
 #include "InstanceBotInfo.h"
 #include "ScriptedCreature.h"
@@ -104,7 +105,7 @@ namespace BotDungeonDetail
     /// the same exclusion `BotQuestMgr::CountNearbyHostiles` makes).
     bool IsFightableHostile(Player* bot, Creature* creature)
     {
-        if (!creature || !creature->IsAlive() || !bot->IsValidAttackTarget(creature))
+        if (!creature || !creature->IsAlive() || !BotTurnMemo::MayAttack(bot, creature))
             return false;
 
         if (CreatureTemplate const* const info = creature->GetCreatureTemplate())
