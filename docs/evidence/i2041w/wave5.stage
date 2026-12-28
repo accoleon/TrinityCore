@@ -1,0 +1,57 @@
+defaults
+  gear provision dps normal
+  goal questing
+
+template THuf
+  level 41
+  quests rewarded 40244 40045 40049
+  quest 40047 held
+  at creature 98067
+  route "RestedXP Midnight\be) Highmountain Speedrun 2 Midnight (A) 2" step 143
+
+template TTir
+  level 46
+  at 0 -8840 645 97
+  route "RestedXP Midnight\bf) Tiragarde Sound Midnight (A) 2" step 1
+
+template TEgz
+  level 14
+  at creature 187406
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 182
+
+template TEgr
+  level 14
+  at creature 187406
+  route "RestedXP Midnight\br) The Waking Shores Midnight (A) 2" step 78
+
+template TCoz
+  level 24
+  at creature 186681
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 463
+
+template TCor
+  level 24
+  at creature 186681
+  route "RestedXP Midnight\br) The Waking Shores Midnight (A) 2" step 281
+
+template TLeg
+  level 10
+  at 0 -9001 864 130
+  route "RestedXP Midnight\ac) Dwarf & Gnome Dun Morogh 2" step 145
+
+template TFav
+  level 88
+  quests rewarded 86738
+  quest 86739 held
+  at creature 236739
+  route "RestedXP Midnight\cab) Eversong Woods Route 4 (A)" step 14
+
+template TUnl
+  level 89
+  quests rewarded 91339 91340
+  at creature 239720
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 183
+
+bot Unlquina human male mage frost from TUnl
+bot Unlquinb human female paladin retribution from TUnl
+bot Unlquinc human male hunter beastmastery from TUnl

@@ -492,7 +492,7 @@ WHERE `source` = 'rxp' AND `quest_id` = 86739 AND `objective_index` = 4 AND `act
 -- "Unlimited": the bar's Void Power comes from the Void Tears, which the addons name in their text only. The
 -- addons' point lies over a floor nothing can stand on; the rows take the lowest tear's.
 UPDATE `bot_guide_step` SET `action` = 'kill', `npc_id` = 247110, `npc_name` = 'Void Tear', `item_id` = NULL, `world_x` = 280, `world_y` = -20
-WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 91341 AND `objective_index` = 1 AND `action` IN ('collect', 'objective');
+WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 91341 AND `objective_index` = 1 AND `action` IN ('collect', 'objective', 'talk');
 
 -- "The Dragon Isles Await": the Lost Dragonscale is an optional way to Wrathion that only a player with the item has; its credit 228215 is
 -- no creature to kill. The next step walks to Wrathion.
