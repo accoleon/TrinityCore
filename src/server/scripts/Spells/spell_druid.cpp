@@ -2014,7 +2014,7 @@ class spell_dru_twin_claw : public AuraScript
     }
 };
 
-// 1079 - Rip, 155722 - Rake, 405233 - Thrash, 441812 - Dreadful Wound
+// 1079 - Rip, 155722 - Rake, 405233 - Thrash, 441812 - Dreadful Wound, 274838 - Feral Frenzy, 1244079 - Frantic Frenzy
 // a bleed applied or refreshed during Tiger's Fury 5217 keeps Tiger's Fury's periodic bonus (its effect 2) for its full duration,
 // and a Tiger's Fury that starts after the bleed's application leaves its ticks alone. "If a Dreadful Wound benefiting from Tiger's
 // Fury is re-applied, the new Dreadful Wound deals damage as if Tiger's Fury was active": its bonus stays while the wound does.
@@ -2041,8 +2041,8 @@ class spell_dru_tigers_fury_bleed_snapshot : public AuraScript
 
     void Register() override
     {
-        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_dru_tigers_fury_bleed_snapshot::Snapshot, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE);
-        DoEffectCalcDamageAndHealing += AuraEffectCalcDamageFn(spell_dru_tigers_fury_bleed_snapshot::CalcTick, EFFECT_0, SPELL_AURA_PERIODIC_DAMAGE);
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_dru_tigers_fury_bleed_snapshot::Snapshot, EFFECT_ALL, SPELL_AURA_PERIODIC_DAMAGE);
+        DoEffectCalcDamageAndHealing += AuraEffectCalcDamageFn(spell_dru_tigers_fury_bleed_snapshot::CalcTick, EFFECT_ALL, SPELL_AURA_PERIODIC_DAMAGE);
     }
 
     float _snapshotPct = 0.0f;

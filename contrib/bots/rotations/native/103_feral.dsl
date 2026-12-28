@@ -93,6 +93,9 @@ when knows(449193) and knows(106839) and ready(106839) and in_combat and victim 
 when knows(449193) and knows(1822) and ready(1822) and in_combat and victim and target_distance <= 5 and not own_aura_up(768) and affordable(1822) and not (has_aura(5487) and (projected_loss_pct(900) >= 20 or marked_hit_pct(2500) >= 1)) -> cast 1822 victim
 # step 3: 768 Cat Form
 when knows(768) and self_level >= 10 and ready(768) and in_combat and not own_aura_up(768) and not (has_aura(5487) and (projected_loss_pct(900) >= 20 or marked_hit_pct(2500) >= 1)) -> cast 768
+# Predatory Swiftness 69369 makes a Regrowth 8936 free, instant and castable in Cat Form: at once on a druid at 45 percent health or less,
+# outside Incarnation/Berserk, whose global cooldowns belong to damage. The filler Regrowth stands above the builders.
+when knows(8936) and ready(8936) and in_combat and has_aura(69369) and self_hp_pct <= 45 and not has_aura(102543) and not has_aura(106951) and not has_aura(5215) -> cast 8936 self
 # step 4: 5217 Tiger's Fury (on cooldown; Killing Strikes makes the first one after entering combat give Ravage)
 # Tiger's Fury and Incarnation wait for the chained gather's pack to stack (`pack_stacked(8, 60)`: 60 percent of the creatures
 # fighting the party within 8 yd of the tank or of the target; both outlast the last arrivals), and in a small fight with a
@@ -106,8 +109,9 @@ when knows(5217) and self_level >= 10 and ready(5217) and in_combat and victim a
 # (SimulationCraft: `berserk,if=buff.tigers_fury.up`)
 when knows(102543) and self_level >= 10 and ready(102543) and in_combat and victim and target_distance <= 10 and not burst_waits_for_stand and pack_stacked(8, 60) and (has_aura(5217) or not knows(5217)) and not own_aura_up(102543) -> cast 102543
 when knows(106951) and not knows(102543) and self_level >= 10 and ready(106951) and in_combat and victim and target_distance <= 10 and not burst_waits_for_stand and pack_stacked(8, 60) and (has_aura(5217) or not knows(5217)) and not own_aura_up(106951) -> cast 106951
-# The damage potion on the rule of `_shared/trinkets.dsl`, behind the cooldowns it lands with.
-when in_combat and victim and target_distance <= 10 and carries(damage_potion) > 0 and not potion_waits_for_lust and (pull_gather == 0 or stand_ms > 0) and (boss_fight or stand_ms > 0 or (keystone_running and (has_aura(2825) or has_aura(32182) or has_aura(80353) or has_aura(390386) or has_aura(264667)))) -> use_item damage_potion
+# The damage potion on the rule of `_shared/trinkets.dsl`, inside Incarnation/Berserk or the party's Bloodlust: every potion of the reference
+# Feral goes out within ten seconds of an Incarnation.
+when in_combat and victim and target_distance <= 10 and carries(damage_potion) > 0 and not potion_waits_for_lust and (pull_gather == 0 or stand_ms > 0) and (boss_fight or stand_ms > 0 or (keystone_running and (has_aura(2825) or has_aura(32182) or has_aura(80353) or has_aura(390386) or has_aura(264667)))) and (has_aura(102543) or has_aura(106951) or (not knows(102543) and not knows(106951)) or has_aura(2825) or has_aura(32182) or has_aura(80353) or has_aura(390386) or has_aura(264667)) -> use_item damage_potion
 # On-use trinkets on the damage dealer's rule of `_shared/trinkets.dsl`, inside Incarnation/Berserk; one that comes ready with more
 # than 30 s left on that cooldown is used at once, and does not lose a use to the wait.
 when in_combat and victim and target_distance <= 10 and (pull_gather == 0 or stand_ms > 0) and (boss_fight or (is_in_instance and group_members <= 5 and (enemies_within(10) >= 4 or (victim and target_enemies_within(10) >= 4)))) and (has_aura(102543) or has_aura(106951) or (cd_remaining(102543) > 30000) or (not knows(102543) and cd_remaining(106951) > 30000) or (not knows(102543) and not knows(106951))) -> use_trinket
@@ -125,10 +129,11 @@ when knows(5215) and in_combat and victim and has_aura(252071) and not has_aura(
 # target that lives to take it, and gives way to Incarnation's Prowl.
 when knows(58984) and in_combat and victim and ready(58984) and not has_aura(252071) and not has_aura(102547) and not has_aura(5215) and not is_moving and pull_gather != 1 and target_distance <= 5 and knows(1822) and ready(1822) and affordable(1822) and power(4) <= 4 and target_aura_remaining(155722) <= 7000 and target_hp_pct >= 50 -> cast 58984 self
 when knows(1822) and in_combat and victim and (has_aura(102547) or has_aura(5215) or has_aura(58984)) and ready(1822) -> cast 1822 victim
-# step 7: 274837 Feral Frenzy (5 combo points over its channel: cast at 2 or fewer, as SimulationCraft's Feral list does).
+# step 7: 274837 Feral Frenzy (5 combo points over its channel: cast at 2 or fewer, at 4 or fewer inside Incarnation/Berserk, as
+# SimulationCraft's Feral list does).
 # With the Frantic Frenzy talent the core casts this row as Frantic Frenzy 1243807 (a spell override), so it is held as the
 # Frantic Frenzy row below is: for the stacked pack and a target in melee reach.
-when knows(274837) and self_level >= 10 and ready(274837) and in_combat and victim and pack_stacked(8, 70) and target_distance <= 5 and (power(4) <= 2 or (knows(1243807) and own_aura_up(5217) and target_enemies_within(8) >= 2)) and (target_enemies_within(8) < 3 or not knows(5217) or own_aura_up(5217) or cd_remaining(5217) > 10000) -> cast 274837 victim
+when knows(274837) and self_level >= 10 and ready(274837) and in_combat and victim and pack_stacked(8, 70) and target_distance <= 5 and (power(4) <= 2 or (power(4) <= 4 and (has_aura(102543) or has_aura(106951))) or (knows(1243807) and own_aura_up(5217) and target_enemies_within(8) >= 2)) and (target_enemies_within(8) < 3 or not knows(5217) or own_aura_up(5217) or cd_remaining(5217) > 10000) -> cast 274837 victim
 # step 8: 1243807 Frantic Frenzy
 # Frantic Frenzy waits for the chained gather's pack to stack (`pack_stacked(8, 70)`):
 # its five strikes each claw every enemy within 8 yd of the struck one, so it goes on the collapsed pack at the stand (the
@@ -138,9 +143,11 @@ when knows(274837) and self_level >= 10 and ready(274837) and in_combat and vict
 # SimulationCraft's cooldown list casts it inside Tiger's Fury on two or more enemies, else at 2 combo points or fewer (its
 # strikes award 5): the reference casts it 1.4 s after Tiger's Fury at its first stand, into 14 creatures.
 # On three or more enemies it waits up to 10 s for Tiger's Fury, so that its strikes and bleeds land inside it.
-when knows(1243807) and self_level >= 10 and ready(1243807) and in_combat and victim and pack_stacked(8, 70) and target_distance <= 5 and (power(4) <= 2 or (own_aura_up(5217) and target_enemies_within(8) >= 2)) and (target_enemies_within(8) < 3 or not knows(5217) or own_aura_up(5217) or cd_remaining(5217) > 10000) -> cast 1243807 victim
-# step 9: 391528 Convoke the Spirits (inside Tiger's Fury)
-when knows(391528) and self_level >= 48 and ready(391528) and in_combat and victim and has_aura(5217) -> cast 391528 victim
+when knows(1243807) and self_level >= 10 and ready(1243807) and in_combat and victim and pack_stacked(8, 70) and target_distance <= 5 and (power(4) <= 2 or (power(4) <= 4 and (has_aura(102543) or has_aura(106951))) or (own_aura_up(5217) and target_enemies_within(8) >= 2)) and (target_enemies_within(8) < 3 or not knows(5217) or own_aura_up(5217) or cd_remaining(5217) > 10000) -> cast 1243807 victim
+# step 9: 391528 Convoke the Spirits inside Tiger's Fury and Incarnation/Berserk, right after a finisher (2 combo points or fewer: it gives its
+# own) or in Tiger's Fury's last seconds; without them only with Ashamane's Guidance 391548 and the cooldown more than 45 s away
+# (SimulationCraft `convoke_the_spirits`). It strikes the pack that stands round the druid.
+when knows(391528) and self_level >= 48 and ready(391528) and in_combat and victim and target_distance <= 5 and pack_stacked(8, 60) and not burst_waits_for_stand and has_aura(5217) and (has_aura(102543) or has_aura(106951) or (not knows(102543) and not knows(106951)) or (knows(391548) and (cd_remaining(102543) > 45000 or (not knows(102543) and cd_remaining(106951) > 45000)))) and (power(4) <= 2 or self_aura_remaining(5217) <= 5000) -> cast 391528 victim
 # The finishers wait for 5 combo points (power 4), as SimulationCraft's Feral list spends them; Ferocious Bite also goes
 # under Apex Predator's Craving 391882 (a free bite at full damage). Ravage 441585 turns the Ferocious Bite cast into
 # Ravage 441591. Two enemies in cleave range of the target (the twins of The Twin Fangs) make Primal Wrath the Rip: it
@@ -165,8 +172,9 @@ when knows(285381) and self_level >= 10 and ready(285381) and victim and in_comb
 # Two enemies in a keystone are what a pack left over, not twins that die together: Primal Wrath only while both are without Rip, else Rip
 # on the target and bites, and Shred before Swipe (it deals a third more there, all of it on the target). The reference Ferals of the
 # stored keystones cast Shred 33, Swipe 16 and Primal Wrath 5 of 100 abilities at two enemies.
-# step 12: 1079 Rip (one target)
-when knows(1079) and self_level >= 21 and ready(1079) and in_combat and victim and power(4) >= 5 and (target_enemies_within(8) < 2 or (keystone_running and target_enemies_within(8) == 2)) and target_aura_remaining(1079) <= 5700 -> cast 1079 victim
+# step 12: 1079 Rip (one target). A bleed keeps the Tiger's Fury it was applied under for its whole duration, so the refresh goes out inside
+# Tiger's Fury, or outside it only when Rip would run out before the next one (SimulationCraft `rip`), or a ready Tiger's Fury is being held (its row stands above).
+when knows(1079) and self_level >= 21 and ready(1079) and in_combat and victim and power(4) >= 5 and (target_enemies_within(8) < 2 or (keystone_running and target_enemies_within(8) == 2)) and target_aura_remaining(1079) <= 5700 and (not knows(5217) or own_aura_up(5217) or target_aura_remaining(1079) < cd_remaining(5217) or (ready(5217) and target_aura_remaining(1079) <= 1000)) -> cast 1079 victim
 # step 13: 22568 Ferocious Bite at 50 Energy or more: its 25 Energy cost and the 25 extra Energy it consumes for up to 100%
 # more damage (the reference Feral bites at a median of 106 Energy). Incarnation 102543 takes a quarter off both, so 38 Energy
 # pays the full bite in it. The builders below need 4 combo points or fewer, so at 5 the druid pools Energy for the bite.
@@ -183,8 +191,11 @@ when knows(5221) and self_level >= 7 and ready(5221) and in_combat and victim an
 # press deals less than a Swipe into seven or more, and with less than a fifth less than a Swipe into three to six. Inside
 # Incarnation/Berserk every Swipe can turn the next Ferocious Bite into Ravage (Claw Rampage 441835), so it goes before Rake there
 # (SimulationCraft's aoe_builder: `swipe_cat,if=hero_tree.druid_of_the_claw&buff.bs_inc.up` ahead of its Rake lines).
-# step 14: 1822 Rake (target)
-when knows(1822) and self_level >= 10 and ready(1822) and in_combat and victim and power(4) <= 4 and target_aura_remaining(155722) <= 4500 and (target_enemies_within(8) < 3 or (target_hp_pct >= 20 and (target_enemies_within(8) < 7 or target_hp_pct >= 35) and not (knows(441835) and (has_aura(102543) or has_aura(106951))))) -> cast 1822 victim
+# On one target Sudden Ambush 1244483 (the next Shred or Rake strikes as from stealth) goes to Shred for a Druid of the Claw (SimulationCraft
+# `shred,if=buff.sudden_ambush.up&hero_tree.druid_of_the_claw`).
+when knows(5221) and knows(441835) and ready(5221) and in_combat and victim and target_distance <= 5 and power(4) <= 4 and has_aura(1244483) and target_enemies_within(8) < 2 -> cast 5221 victim
+# step 14: 1822 Rake (target). Below three enemies it follows Rip's rule for Tiger's Fury, and goes out in its last two seconds in any case.
+when knows(1822) and self_level >= 10 and ready(1822) and in_combat and victim and power(4) <= 4 and target_aura_remaining(155722) <= 4500 and (target_enemies_within(8) >= 3 or not knows(5217) or own_aura_up(5217) or target_aura_remaining(155722) <= 2000 or target_aura_remaining(155722) < cd_remaining(5217)) and (target_enemies_within(8) < 3 or (target_hp_pct >= 20 and (target_enemies_within(8) < 7 or target_hp_pct >= 35) and not (knows(441835) and (has_aura(102543) or has_aura(106951))))) -> cast 1822 victim
 # step 15: 1822 Rake (another boss), not in a pack: at +24 `boss_missing_my_aura` takes any trash creature within 40 yd
 when knows(1822) and self_level >= 10 and ready(1822) and in_combat and power(4) <= 4 and target_enemies_within(8) < 3 and boss_missing_my_aura(155722, 4500) -> cast 1822 boss_missing_my_aura(155722, 4500)
 # Double-Clawed Rake 391700 in a pack (SimulationCraft aoe_builder `rake,target_if=refreshable` before Swipe, the +24
@@ -192,6 +203,9 @@ when knows(1822) and self_level >= 10 and ready(1822) and in_combat and power(4)
 # on Clearcasting 135700 too, under the two conditions above.
 when knows(1822) and knows(391700) and self_level >= 10 and ready(1822) and in_combat and victim and power(4) <= 4 and target_enemies_within(8) >= 7 and not (knows(441835) and (has_aura(102543) or has_aura(106951))) and enemy_without_my_aura(155722, 5, 35) -> cast 1822 enemy_without_my_aura(155722, 5, 35)
 when knows(1822) and knows(391700) and self_level >= 10 and ready(1822) and in_combat and victim and power(4) <= 4 and target_enemies_within(8) >= 2 and target_enemies_within(8) < 7 and (target_enemies_within(8) < 3 or not (knows(441835) and (has_aura(102543) or has_aura(106951)))) and enemy_without_my_aura(155722, 5, 20) -> cast 1822 enemy_without_my_aura(155722, 5, 20)
+# Predatory Swiftness's free Regrowth fills a global cooldown the druid has no Energy for (no builder can be paid, or the finisher is still
+# more than a second away) on the lowest hurt member: the reference Feral casts it at a median of 40 percent Energy.
+when knows(8936) and ready(8936) and in_combat and has_aura(69369) and group_members < 10 and not has_aura(391882) and not has_aura(5215) and not has_aura(102547) and ((power(4) <= 4 and not affordable(5221)) or (power(4) >= 5 and power(3) < 30)) -> cast 8936 lowest_hp(party_members, alive and hp_pct <= 85 and distance <= 40)
 # step 16: 1249752 Waiting for Energy
 include _kits/buff.dsl 1249752 10
 # step 17: 213764 Swipe (every enemy within 8 yd of the druid, so two of them there and not only round the target)

@@ -9,7 +9,6 @@ out_of_melee_rotation 0
 
 include _shared/recovery.dsl
 include _shared/racials.dsl
-include _shared/trinkets.dsl
 include _shared/leaving_rogue.dsl
 # Cloak of Shadows ends a magic root.
 include _kits/break_root.dsl 31224
@@ -68,7 +67,7 @@ when knows(3408) and self_level >= 10 and ready(3408) and not in_combat and not 
 # Cooldowns: Adrenaline Rush, Blade Flurry at 2+ targets, Roll the Bones when no set is up, on One of a Kind, or on
 # Double Trouble with Loaded Dice 256171 (SimulationCraft `roll_the_bones`), Keep It Rolling only on Triple Threat or Jackpot, the sets it keeps (the +24
 # reference Outlaw, Rq8vjW6TXLaMwYPA#1, rolls Jackpot with Loaded Dice and keeps it 0-125 s with Keep It Rolling at 1.3
-# and 54.9 s after the roll: Jackpot on 95% of its hits), Blade Rush on cooldown, on a pack also inside Adrenaline Rush (the
+# and 54.9 s after the roll: Jackpot on 95% of its hits), Blade Rush on cooldown, inside Adrenaline Rush too (the
 # reference's Blade Rush every 7-12 s through its Adrenaline Rushes), Preparation.
 # Tricks of the Trade 1224098 stays on the party tank (an hour-long threat redirect; the reference recasts it on the
 # Brewmaster nine times a run, before the pull and whenever it fell off) and Slice and Dice 315496 is cast before the pull
@@ -85,14 +84,19 @@ when knows(1214909) and ready(1214909) and not victim and pull_gather == 2 and a
 # Adrenaline Rush 13750 waits until the chained gather's pack stacks (`pack_stacked(8, 60)`: 60 percent of the creatures
 # fighting the party within 8 yd of the tank or of the target), and in a small fight with a far larger stand seconds away
 # (`burst_waits_for_stand`) for that stand: the reference Outlaw casts it 1.9 to 3 s into its stands.
-when knows(13750) and ready(13750) and in_combat and victim and not burst_waits_for_stand and pack_stacked(8, 60) and not has_aura(13750) -> cast 13750
+# With Improved Adrenaline Rush 395422 it fills the combo points as it starts, so it waits for a finisher to have spent them (2 or fewer).
+when knows(13750) and ready(13750) and in_combat and victim and not burst_waits_for_stand and pack_stacked(8, 60) and not has_aura(13750) and (not knows(395422) or power(4) <= 2) -> cast 13750
+# The damage potion on the rule of `_shared/trinkets.dsl`, inside Adrenaline Rush or the party's Bloodlust; the on-use trinkets on its damage
+# dealer's rule inside Adrenaline Rush, one that comes ready with more than 30 s left on that cooldown at once.
+when in_combat and victim and target_distance <= 10 and carries(damage_potion) > 0 and not potion_waits_for_lust and (pull_gather == 0 or stand_ms > 0) and (boss_fight or stand_ms > 0 or (keystone_running and (has_aura(2825) or has_aura(32182) or has_aura(80353) or has_aura(390386) or has_aura(264667)))) and (has_aura(13750) or not knows(13750) or has_aura(2825) or has_aura(32182) or has_aura(80353) or has_aura(390386) or has_aura(264667)) -> use_item damage_potion
+when in_combat and victim and target_distance <= 10 and not burst_waits_for_stand and (pull_gather == 0 or stand_ms > 0) and (boss_fight or (is_in_instance and group_members <= 5 and (enemies_within(10) >= 4 or target_enemies_within(10) >= 4))) and (has_aura(13750) or not knows(13750) or cd_remaining(13750) > 30000) -> use_trinket
 when knows(13877) and ready(13877) and in_combat and affordable(13877) and not has_aura(13877) and target_enemies_within(8) >= 2 -> cast 13877
 when knows(1214909) and ready(1214909) and in_combat and victim and affordable(1214909) and not has_aura(1214933) and not has_aura(1214934) and not has_aura(1214935) and not has_aura(1214937) -> cast 1214909
 when knows(1214909) and ready(1214909) and in_combat and victim and affordable(1214909) and (has_aura(1214933) or (has_aura(1214934) and has_aura(256171))) -> cast 1214909
 when knows(381989) and ready(381989) and in_combat and (has_aura(1214935) or has_aura(1214937)) -> cast 381989
-# Below three enemies Blade Rush waits for the end of Adrenaline Rush, whose global cooldowns belong to Sinister Strike and the
-# finishers (SimulationCraft `cds`: 3 targets, or no Adrenaline Rush; its clause for the two-piece set is left out).
-when knows(271877) and ready(271877) and in_combat and victim and (target_enemies_within(8) >= 3 or not has_aura(13750)) -> cast 271877 victim
+# Blade Rush on cooldown at any number of enemies, inside Adrenaline Rush too: the reference Outlaw gives it 5 percent of its casts on one
+# enemy and 3 to 9 percent on more.
+when knows(271877) and ready(271877) and in_combat and victim -> cast 271877 victim
 # Preparation 1277933 on cooldown, but not in a fight's last seconds (`burst_waits_for_stand`): the Adrenaline Rush it gives back would
 # start with nothing left to strike.
 when knows(1277933) and ready(1277933) and in_combat and not burst_waits_for_stand and cd_remaining(13750) > 30000 and cd_remaining(315341) > 0 and cd_remaining(51690) > 0 -> cast 1277933
