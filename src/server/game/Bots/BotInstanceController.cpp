@@ -186,6 +186,17 @@ namespace
     };
     thread_local RunTickView tView;
 
+    /// The controller of the open `BotRunRef::TickScope`. Its mutex stays taken between two `Lock`s of the scope (`Taken`, with no `Lock`
+    /// of this thread left): most of a bot's turn asks its own controller again and again. A thread that asks for another controller
+    /// gives it back first, so it waits for one controller while it has none, as without the scope.
+    struct ScopeController
+    {
+        BotInstanceController* Controller = nullptr;
+        bool Taken = false;
+    };
+
+    constinit thread_local ScopeController tScope;
+
     /// The open view's controller for a reference taken inside its scope: the view keeps the controller alive until the scope ends, after
     /// every such reference, so the reference counts no owner of its own (the count is one all threads that share the controller write).
     std::shared_ptr<BotInstanceController> OfView()
@@ -216,6 +227,15 @@ BotInstanceController::Lock::Lock(BotInstanceController& controller)
         return;
     }
 
+    if (tScope.Taken && tScope.Controller == &controller)
+    {
+        tScope.Taken = false;
+        tHeld.Add(&controller);
+        _controller = &controller;
+        return;
+    }
+
+    GiveBackScopeController();
     if (!tHeld.Count)
         controller._mutex.lock();
     else if (tHeld.Full() || !controller._mutex.try_lock())
@@ -241,7 +261,16 @@ void BotInstanceController::Lock::Release()
         return;
     if (held != tHeld.end())
         tHeld.Drop(held);
-    controller->_mutex.unlock();
+    if (controller == tScope.Controller && !tHeld.Count)
+        tScope.Taken = true;
+    else
+        controller->_mutex.unlock();
+}
+
+void BotInstanceController::Lock::GiveBackScopeController()
+{
+    if (std::exchange(tScope.Taken, false))
+        tScope.Controller->_mutex.unlock();
 }
 
 // ---- BotRunRef --------------------------------------------------------------------------------------------------------
@@ -302,6 +331,7 @@ BotRunRef::TickScope::TickScope(ObjectGuid bot)
     tView.Key.Bot = bot;
     tView.Key.Active = true;
     tView.Controller = Registry().FindForBot(bot, tView.Key.Generation);
+    tScope.Controller = tView.Controller.get();
     BotPerf::CountShort<BotPerf::Id::DungeonRunView>(tView.Controller != nullptr);
 }
 
@@ -310,6 +340,8 @@ BotRunRef::TickScope::~TickScope()
     if (!_owner)
         return;
 
+    BotInstanceController::Lock::GiveBackScopeController();
+    tScope.Controller = nullptr;
     tView.Key = BotRunTick::ViewKey();
     // The last reference to a controller released during the tick lets go here; a scope opened in UpdateBot is
     // destroyed while the caller's controller lock may still be held, so a release here can run under that lock.

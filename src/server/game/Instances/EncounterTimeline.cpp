@@ -16,6 +16,7 @@
  */
 
 #include "EncounterTimeline.h"
+#include "BotEncounter.h"
 #include "BotHealPredict.h"
 #include "Creature.h"
 #include "DB2Stores.h"
@@ -117,12 +118,18 @@ void EncounterTimeline::Tick()
 
     // The schedule right now: (boss, event) -> spell with an EncounterEvent row of the active encounter.
     std::vector<Entry> current;
-    for (auto const& [spawnId, creature] : _map->GetCreatureBySpawnIdStore())
+    // The casts of a boss are listed by its script's name: a creature without one adds nothing.
+    if (uint32 const changes = BotEncounter::CreatureChangesOn(_map); _scriptedChanges != changes)
+    {
+        _scripted.clear();
+        for (auto const& [spawnId, creature] : _map->GetCreatureBySpawnIdStore())
+            if (creature->GetScriptId())
+                _scripted.push_back(creature);
+        _scriptedChanges = changes;
+    }
+    for (Creature* const creature : _scripted)
     {
         if (!creature->IsInWorld() || !creature->IsAlive())
-            continue;
-        // The casts of a boss are listed by its script's name: a creature without one adds nothing.
-        if (!creature->GetScriptId())
             continue;
         EventMap const* events = nullptr;
         CreatureAI* const ai = creature->AI();

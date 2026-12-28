@@ -201,6 +201,9 @@ public:
 
         bool Owns() const { return _controller != nullptr; }
 
+        /// Gives back the controller this thread keeps taken between the `Lock`s of a `BotRunRef::TickScope`, if it does.
+        static void GiveBackScopeController();
+
     private:
         void Release();
         BotInstanceController* _controller = nullptr;
@@ -469,8 +472,11 @@ public:
     BotInstanceController* Controller() const { return _controller ? _controller.get() : _borrowed; }
 
     /// One registry lookup of \a bot's controller for the bot's instance work of one tick: `OfBot(bot)` answers from
-    /// it until the scope ends or the registry's index changes. The controller is kept alive, not locked. A scope
-    /// opened while one is open on this thread is inert.
+    /// it until the scope ends or the registry's index changes. The controller is kept alive, and from its first `Lock` on
+    /// it stays taken until the scope ends or the thread asks for another one. The members of a party update on one map
+    /// thread and the world thread waits for the map threads, so nobody waits for it but a bot that left the instance. No
+    /// mutex may be held where a controller is asked for that a turn takes without one. A scope opened while one is open on
+    /// this thread is inert.
     class TC_GAME_API TickScope
     {
     public:

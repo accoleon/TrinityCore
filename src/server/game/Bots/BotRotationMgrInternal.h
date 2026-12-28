@@ -35,6 +35,7 @@
 #include <mutex>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 namespace BotDefensivePlan { struct Defensive; struct FightUse; }
@@ -365,6 +366,10 @@ namespace BotRotationDetail
 namespace BotRotationDsl
 {
     void FindHealBand(Expr const& node, uint8& band);
+
+    /// `bot_dispel_skip` - harmful auras whose dispel backfires on the dispeller or the
+    /// group. Filled once in `BotRotationMgr::Load`, read-only afterwards (no write on the tick path).
+    extern std::unordered_set<uint32> DoNotDispelAuras;
 } // namespace BotRotationDsl
 
 namespace BotRotationDetail
@@ -589,6 +594,9 @@ namespace BotRotationDetail
     };
     int64 KickWindowFor(Player* bot, Unit* caster, uint8& rank, bool& scheduled);
     Unit* FindNearbyAttacker(Player* bot, Unit* attacked = nullptr);
+    bool IsHealSpell(SpellInfo const* spellInfo);
+    std::string ToLower(std::string text);
+    void TrimLowerInPlace(std::string& text);
     void NoteConjureCast(Player* bot, uint32 spellId);
     void CheckConjure(Player* bot);
 

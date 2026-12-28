@@ -66,6 +66,7 @@
 #include "TerrainMgr.h"
 #include "WorldPacket.h"
 #include <algorithm>
+#include <atomic>
 #include <cstring>
 #include <map>
 #include <sstream>
@@ -322,6 +323,9 @@ namespace BotQuestDetail
         std::lock_guard<std::mutex> lock(s_openHintMutex);
         return s_seenThisBoot.insert(guid).second;
     }
+
+    /// Whether any `.bots moveto` run was given since the start: until then no bot asks for its own under the lock.
+    std::atomic<bool> g_moveToGiven{ false };
 }
 
 bool BotQuestMgr::BlockedWalkFlight(Player const* bot) const
@@ -366,12 +370,13 @@ bool BotQuestMgr::StartMoveTo(Player* bot, float x, float y, float z, uint32 tim
         job.PrevImmune = itr->second.PrevImmune;
     }
     _moveTo[bot->GetGUID()] = job;
+    g_moveToGiven.store(true, std::memory_order_release);
     return true;
 }
 
 bool BotQuestMgr::UpdateMoveTo(Player* bot)
 {
-    if (!bot || !bot->IsInWorld())
+    if (!g_moveToGiven.load(std::memory_order_acquire) || !bot || !bot->IsInWorld())
         return false;
     {
         std::lock_guard<std::mutex> lock(_moveToMutex);

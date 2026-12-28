@@ -150,6 +150,9 @@ void BotAI::UpdateAI(uint32 diff)
     }
     diff += std::exchange(_turnSkippedMs, 0);
     BotPerf::CountActed(BotPerf::Id::AIUpdate);
+    // One look at the registry for all the turn asks of its run, the facing at its end included.
+    Map const* const turnMap = me->FindMap();
+    BotRunRef::TickScope const turnRun(turnMap && turnMap->IsDungeon() ? me->GetGUID() : ObjectGuid::Empty);
     // The combat facing controller runs last, on every return path below, so the facing
     // it sets is the one `Player::Update`'s `DoMeleeAttackIfReady` reads right after this tick.
     struct CombatFacingTail

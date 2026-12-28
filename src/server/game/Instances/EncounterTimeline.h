@@ -20,8 +20,10 @@
 
 #include "Define.h"
 #include "ObjectGuid.h"
+#include "Optional.h"
 #include <vector>
 
+class Creature;
 class InstanceMap;
 class Player;
 struct EncounterEventEntry;
@@ -60,6 +62,9 @@ private:
     void SendSequenceToMap() const;
 
     InstanceMap* _map;
+    // The spawned creatures of the map that have a script, in the order of its store, and the count of creature changes they were read at.
+    std::vector<Creature*> _scripted;
+    Optional<uint32> _scriptedChanges;
     int64 _clockMs = 0;
     uint32 _sinceTickMs = 0;
     uint32 _nextInstanceId = 1;

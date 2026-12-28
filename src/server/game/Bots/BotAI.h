@@ -150,7 +150,7 @@ TC_GAME_API bool MoveOwnerRefuses(MoveOwner owner, MoveOwner asker, bool carried
 /// The follow target is re-evaluated every tick, so the bot reacts to being
 /// invited/removed from a group, a leader change, the leader logging out, and
 /// the target moving to another map.
-class TC_GAME_API BotAI : public PlayerAI
+class TC_GAME_API BotAI final : public PlayerAI
 {
 public:
     explicit BotAI(Player* player);

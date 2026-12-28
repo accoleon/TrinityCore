@@ -35,7 +35,7 @@ struct BotPoolIdleMember;
 class Player;
 
 /// One bot a wait's fill is creating. Defined in
-/// `BotLfgMgr.cpp`; the manager holds it and advances it one phase per sweep.
+/// `BotLfgMgrFill.cpp`; the manager holds it and advances it one phase per sweep.
 struct BotLfgGeneration;
 
 /// Per-bot LFG snapshot for `.bots dungeon status`.

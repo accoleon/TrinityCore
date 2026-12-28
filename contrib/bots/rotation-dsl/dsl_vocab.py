@@ -2,7 +2,7 @@
 
 One home for the gate table both importers emit against and `dslcheck.py` validates:
 `GATES[name] = (kind, arity)`. It is declared vocabulary, not the authority - the engine's own
-`GATES[]` in `BotRotationMgr.cpp` is, and `dslcheck.py --check-engine` re-reads it and reports
+`GATES[]` in `BotRotationMgrDslParser.cpp` is, and `dslcheck.py --check-engine` re-reads it and reports
 every name the two sides disagree about, so this table cannot drift silently.
 
 `tools/voidspark-compiler/compile_voidspark.py` depends on this module for the Voidspark APL family;

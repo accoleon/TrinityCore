@@ -25,7 +25,7 @@
 /// the cast itself when it applies the periodic aura (Shadow Word: Pain 589); otherwise the first spell its
 /// trigger effects reach, breadth first, that does (Flame Shock 470411 -> 188389, Rake 1822 -> 155722); otherwise
 /// the same-named periodic aura a script's triggered cast was seen applying with this cast as its original cast (Thrash 106830
-/// -> 405233, `BotRotationMgr::NoteTriggeredAura`). BotRotationMgr.cpp's `dot_still_running` gate calls it;
+/// -> 405233, `BotRotationMgr::NoteTriggeredAura`). BotRotationMgrDslGates.cpp's `dot_still_running` gate calls it;
 /// tests/game/BotDotAura.cpp checks it offline.
 namespace BotDotAura
 {

@@ -18,7 +18,7 @@ Three checks, each reading the client's DB2 files through `dev-tools/wowdb2` (no
   `--all` lists and the default run only counts. A file with no single class (`0_any`, `_shared/recovery`)
   gets the existence check only.
 * **empower** - `cast N ... empower R`: spell N has a `SpellEmpower` row and 1 <= R <= its
-  `SpellEmpowerStage` count (the engine refuses the rotation otherwise: `BotRotationMgr.cpp` Parser).
+  `SpellEmpowerStage` count (the engine refuses the rotation otherwise: `BotRotationMgrDslParser.cpp` Parser).
 
 The class of a file: its `spec` directive when that is a `ChrSpecialization` id; `100000 + class id` for the
 `native` baseline rows; `_shared/leaving_<class>.dsl` for the class's leave block. Exit status 1 when any

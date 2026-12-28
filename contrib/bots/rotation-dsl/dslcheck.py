@@ -158,7 +158,7 @@ DERIVED_GATES = frozenset((
 
 ENGINE_GATES = frozenset(GATES) | DERIVED_GATES
 
-# The enum constants a bare name may be (`BotRotationMgr.cpp`'s `SYMBOLS[]`): the family's globals
+# The enum constants a bare name may be (`BotRotationMgrDslParser.cpp`'s `SYMBOLS[]`): the family's globals
 # plus the values its own vocabulary compares against.
 ENGINE_SYMBOLS = frozenset((
     "true", "false", "unknown", "none", "self", "tank", "healer", "damage", "dps",
@@ -169,7 +169,7 @@ ENGINE_SYMBOLS = frozenset((
     "lead_absorb", "lead_external", "lead_heal",
 ))
 
-# The aggregate sets `any(<set>, ...)` / `count(<set>, ...)` iterate (`BotRotationMgr.cpp`'s
+# The aggregate sets `any(<set>, ...)` / `count(<set>, ...)` iterate (`BotRotationMgrDslParser.cpp`'s
 # `SETS[]`; `nearby_enemies` is its alias for the same set as `alive_nearby_enemies`).
 ENGINE_SETS = frozenset((
     "attackers", "fightable_attackers", "alive_nearby_enemies",
@@ -187,7 +187,7 @@ ENGINE_SETS = frozenset((
 # `is_casting`, 2026-10-05).
 ENGINE_ELEMENT_FIELDS = frozenset(ELEMENT_FIELDS)
 
-# The **derived spells** a bare name may be (`BotRotationMgr.cpp`'s `DERIVED_SPELLS[]`). A derived
+# The **derived spells** a bare name may be (`BotRotationMgrInternal.h`'s `DERIVED_SPELLS[]`). A derived
 # spell is not a constant - its value is resolved from the bot itself (roadmap item 269), which is
 # why it is a vocabulary of its own and not a `SYMBOLS[]` row. `taunt` is the class's own taunt
 # spell, read from the class's ability data, so one rule line serves every class that has one
