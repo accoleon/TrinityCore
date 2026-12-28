@@ -234,8 +234,9 @@ namespace BotBurstPlan
     };
 
     /// The first of a gather's windows opens at the stand of a part of it; a window that hangs on another pull of the gather waits for that
-    /// pull, and is passed when that pull stood along with the first. A later window of the same pull, once the first was played in this fight, opens
-    /// at its time with what is left of the pack (`Remains`), and is passed when only the last creatures are left, so that it keeps nothing for them.
+    /// pull, and is passed when that pull stood along with the first and the window has no longer distance to the stand than the first. A later window of
+    /// the same stand, once the first was played in this fight, opens at its time with what is left of the pack (`Remains`), and is passed when only the
+    /// last creatures are left, so that it keeps nothing for them.
     /// Moves \a progress (one entry a window) on to \a facts and returns what changed, in the order of the key.
     TC_GAME_API std::vector<Change> Advance(Plan const& plan, std::vector<Progress>& progress, Facts const& facts, Config const& config);
 

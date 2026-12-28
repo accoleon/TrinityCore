@@ -58,6 +58,8 @@ namespace BotTankTools
     /// The spell of \a tank that pulls \a creature to it now: ready, in range and in sight, the creature neither immune to it nor held
     /// in place. 0 with none. \a cooldown: whether the global cooldown counts.
     uint32 ReadyPull(Player* tank, Creature const* creature, bool cooldown = true);
+    /// Whether \a spell is one of the spells that pull a creature to their caster.
+    bool IsPull(uint32 spell);
     /// How far the spells that pull a creature to \a tank reach, of those it knows and has ready; 0 with none.
     float PullRangeYd(Player* tank);
 

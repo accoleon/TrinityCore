@@ -31,6 +31,7 @@
 #include "SpellHistory.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
+#include <algorithm>
 #include <bit>
 #include <set>
 #include <string>
@@ -203,6 +204,11 @@ namespace
 {
     // Death Grip: its pull is done by scripts, so its data names none.
     constexpr uint32 PULLS[] = { 49576 };
+}
+
+bool BotTankTools::IsPull(uint32 spell)
+{
+    return std::ranges::find(PULLS, spell) != std::ranges::end(PULLS);
 }
 
 float BotTankTools::PullRangeYd(Player* tank)

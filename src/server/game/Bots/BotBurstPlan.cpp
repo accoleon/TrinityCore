@@ -159,11 +159,13 @@ namespace BotBurstPlan
             return changes;
         }
 
-        // Whether a stand's window before \a index, of another pull, starts no more than `MergeMs` before \a startMs, or after it.
+        // Whether a stand's window before \a index, of another pull, starts no more than `MergeMs` before \a startMs, or after it. A window with a longer
+        // distance to its stand than that one is a later part of the same burst and holds other presses.
         auto const sameStand = [&](std::size_t index, uint32 startMs)
         {
             for (std::size_t i = 0; i < index; ++i)
                 if (plan.Windows[i].At == Anchor::Stand && plan.Windows[i].AnchorId != plan.Windows[index].AnchorId
+                    && plan.Windows[index].AnchorMs <= plan.Windows[i].AnchorMs
                     && (progress[i].At == Phase::Anchored || progress[i].At == Phase::Open)
                     && !Reached(progress[i].AnchoredMs + plan.Windows[i].AnchorMs + config.MergeMs, startMs))
                     return true;
@@ -264,12 +266,12 @@ namespace BotBurstPlan
                 ++state.Openings;
                 change(index, Phase::Open, Event::Opened);
             }
-        // Whether a window before \a index hangs on the same pull and was played in this fight.
+        // Whether a window before \a index hangs on the same stand, by the same pull or another one of the gather, and was played in this fight.
         auto const later = [&](std::size_t index)
         {
             for (std::size_t i = 0; i < index; ++i)
-                if (plan.Windows[i].At == Anchor::Stand && plan.Windows[i].AnchorId == plan.Windows[index].AnchorId && progress[i].At == Phase::Open
-                    && progress[i].AnchoredMs == progress[index].AnchoredMs)
+                if (plan.Windows[i].At == Anchor::Stand && progress[i].At == Phase::Open && progress[i].AnchoredMs == progress[index].AnchoredMs
+                    && (plan.Windows[i].AnchorId == plan.Windows[index].AnchorId || plan.Windows[i].AnchorMs < plan.Windows[index].AnchorMs))
                     return true;
             return false;
         };

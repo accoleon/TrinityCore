@@ -1536,6 +1536,12 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             noteGate("only_tank_opens", "awaits_place", 77, castId, gateSpell, rule.Line, castTarget);
             continue;
         }
+        // Nor does it spend the pull its next draw needs on a creature that is drawn already.
+        if (castTarget != bot && !orderedCast && BotPullApproachOrders::KeepsPull(bot, castId, castTarget))
+        {
+            noteGate("draw", "keeps_pull", 82, castId, gateSpell, rule.Line, castTarget);
+            continue;
+        }
         // ... nor on one whose neighbour nobody has pulled a worn proc would strike. While the puller draws a gather that holds for an
         // ordered interrupt too: the neighbour is on its way to the puller, and the proc's hit turns it on the member.
         bool const kickSpills = orderedKick && sBotDungeonMgr->PullGatherPhase(bot) == 1 && !BotPullChainOrders::IsTagger(bot);

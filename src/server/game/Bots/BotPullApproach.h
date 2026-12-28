@@ -209,6 +209,15 @@ namespace BotPullApproach
     /// Whether the puller's rotation leaves a creature of that pack alone on the way: its strike would draw the pack as the leg's own does. Once
     /// the creature fights (\a fights) or the draw is over (\a drawing) nothing is left to wait for.
     constexpr bool StrikeAwaitsPlace(bool drawing, bool fights, bool awaitsPlace) { return drawing && !fights && awaitsPlace; }
+    /// Whether the puller keeps its pull for the pack it draws next instead of a drawn creature on a member: the way to that pack ends out of its
+    /// notice (\a endsFar), the puller is in the pull's range of it in \a reachSec and the taunt is back only in \a tauntSec, after that. Without the
+    /// pull it walks into the pack and past what stands behind it. A member with less than KEEP_MEMBER_PCT health (\a memberPct) has the pull first.
+    constexpr float KEEP_REACH_SEC = 3.0f;
+    constexpr float KEEP_MEMBER_PCT = 60.0f;
+    constexpr bool KeepsPull(bool endsFar, float reachSec, float tauntSec, float memberPct)
+    {
+        return endsFar && reachSec <= KEEP_REACH_SEC && tauntSec > reachSec && memberPct >= KEEP_MEMBER_PCT;
+    }
     /// Whether a creature of a later leg that stands in the puller's reach is drawn ahead of its turn. One that plants a creature where it fights
     /// (\a summons, its first \a summonSec after it was drawn, 0: not known) only when the puller stands before that (\a standSec): drawn
     /// sooner it plants it on the way, out of the party's reach at the stand.

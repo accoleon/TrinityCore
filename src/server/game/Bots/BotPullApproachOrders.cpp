@@ -3894,6 +3894,26 @@ bool BotPullApproachOrders::StrikeAwaitsPlace(Player const* bot, Unit const* tar
     return BotPullApproach::StrikeAwaitsPlace(run.Pull.WalkGather && !run.Pull.WalkRegroup, target->IsInCombat(), awaits);
 }
 
+bool BotPullApproachOrders::KeepsPull(Player* bot, uint32 spell, Unit const* target)
+{
+    if (!bot || !target || !BotTankTools::IsPull(spell) || !bot->GetMap()->IsDungeon())
+        return false;
+    BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
+    if (!entry || entry->Tank != bot->GetGUID() || entry->MapId != bot->GetMapId() || !entry->Pull.WalkGather || entry->Pull.WalkRegroup
+        || entry->Pull.WalkLegIdx >= entry->Pull.WalkLegs.size())
+        return false;
+    WalkLeg const& leg = entry->Pull.WalkLegs[entry->Pull.WalkLegIdx];
+    Creature const* const next = ObjectAccessor::GetCreature(*bot, leg.Target);
+    SpellInfo const* const info = sSpellMgr->GetSpellInfo(spell, bot->GetMap()->GetDifficultyID());
+    if (!info || !next || next == target || leg.Drawn || !next->IsAlive() || next->IsInCombat() || next->IsSessile() || next->IsDungeonBoss()
+        || next->IsImmunedToSpell(info, MAX_EFFECT_MASK, bot))
+        return false;
+    Unit const* const member = target->GetVictim();
+    uint32 const taunt = sBotRotationMgr->ResolveDerivedSpellId(bot, BotRotationDsl::DerivedSpell::Taunt);
+    float const reachSec = std::max(0.0f, bot->GetDistance(next) - info->GetMaxRange(false, bot)) / std::max(1.0f, BotPaceOrders::FootSpeed(bot));
+    return BotPullApproach::KeepsPull(EndsFar(leg, next, bot), reachSec, BotTankTools::RemainingSec(bot, taunt), member ? member->GetHealthPct() : 100.0f);
+}
+
 bool BotPullApproachOrders::DrawsBoss(Player* tank)
 {
     BotRunRef const entry = BotRunRef::OfBot(tank->GetGUID());

@@ -162,6 +162,37 @@ TEST_CASE("BotBurstPlan: the steps count from the gathered pack without the time
     REQUIRE(changes[1].StartMs + 3600 == 11000);
 }
 
+TEST_CASE("BotBurstPlan: the later windows of a stand hang on any pull of its gather", "[BotBurstPlan]")
+{
+    Plan plan;
+    plan.Windows.push_back({ 1, Anchor::Stand, 25, 0, { { ROGUE, 1, Action::Spell, BLADES, 0 } } });
+    plan.Windows.push_back({ 2, Anchor::Stand, 21, 3000, { { 264, 1, Action::RaidHaste, 0, 6000 } } });
+    plan.Windows.push_back({ 3, Anchor::Stand, 23, 35000, { { ROGUE, 1, Action::Spell, 185313, 800 } } });
+    plan.Windows.push_back({ 4, Anchor::Stand, 24, 0, { { ROGUE, 1, Action::Spell, BLADES, 0 } } });
+
+    // The whole gather stands at once and is gathered 2 s later.
+    std::vector<Progress> progress;
+    Facts facts = Fight(10000);
+    facts.WaitsForPack = true;
+    for (uint32 const pull : { 21, 23, 24, 25 })
+        facts.Stands[pull] = 10000;
+    Advance(plan, progress, facts, CONFIG);
+    CHECK(progress[3].At == Phase::Over);       // another stand's opening: the first one's was it
+    facts.NowMs = 12000;
+    facts.Gathered = true;
+    facts.Remains = PackIs::Gathered;
+    Advance(plan, progress, facts, CONFIG);
+    CHECK(progress[0].At == Phase::Open);
+    CHECK(progress[1].At == Phase::Anchored);
+    facts.NowMs = 15000;
+    Advance(plan, progress, facts, CONFIG);
+    CHECK(progress[1].At == Phase::Open);
+    CHECK(progress[2].At == Phase::Anchored);
+    facts.NowMs = 47000;
+    Advance(plan, progress, facts, CONFIG);
+    CHECK(progress[2].At == Phase::Open);
+}
+
 TEST_CASE("BotBurstPlan: a member's cooldowns begin with the gathered pack", "[BotBurstPlan]")
 {
     constexpr uint32 WARRIOR = 71, DANCE = 185313, STRIKE = 280719, BITE = 426591;
