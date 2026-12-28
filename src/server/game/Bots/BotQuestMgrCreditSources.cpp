@@ -1820,6 +1820,25 @@ namespace BotQuestDetail
         return false;
     }
 
+    bool StickyKillsGoAlong(BotGuideRoute const& route, uint32 index)
+    {
+        uint32 const order = route.Steps[index].Order;
+        uint32 first = index, end = index;
+        while (first > 0 && route.Steps[first - 1].Order == order)
+            --first;
+        for (; end < route.Steps.size() && route.Steps[end].Order == order; ++end)
+        {
+            BotGuideStep const& row = route.Steps[end];
+            if (!row.Sticky || !row.QuestId || row.ObjectiveIndex < 1 || (row.Action != BotGuideAction::Kill && row.Action != BotGuideAction::Mob)
+                || !LaterRowHoldsObjective(route, end, row))
+                return false;
+        }
+        for (uint32 i = end; i < route.Steps.size() && route.Steps[i].Order <= order + BOT_STICKY_HOLD_STEPS; ++i)
+            if (std::ranges::find(route.Steps[i].StickyOrders, order) != route.Steps[i].StickyOrders.end())
+                return true;
+        return false;
+    }
+
     bool SpellClickIsTheCredit(uint32 creditEntry)
     {
         return GetSpellClickCreditIndex().contains(creditEntry)

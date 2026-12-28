@@ -327,6 +327,11 @@ namespace BotQuestDetail
     std::unordered_map<uint32, std::vector<std::pair<uint32, uint32>>> const& GetSpellClickCreditIndex();
     /// True when a spell click gives \a creditEntry's credit and every creature whose death would give it is one to click for it.
     bool LaterRowHoldsObjective(BotGuideRoute const& route, uint32 index, BotGuideStep const& step);
+
+    /// Whether the guide step of row \a index is a sticky kill step that is done beside the steps after it: each of its
+    /// rows is a kill whose objective a later step holds, and a step between shows it (`sticky_orders`), so
+    /// CollectStickyEntries hands its creatures to the target layer there.
+    bool StickyKillsGoAlong(BotGuideRoute const& route, uint32 index);
     bool SpellClickIsTheCredit(uint32 creditEntry);
 
     /// Whether \a entry is spawned only as a friendly stand-in for its own kill credit: no other creature's death gives

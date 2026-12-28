@@ -791,6 +791,15 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
             return;
         }
 
+        // The kills are taken on the way through the steps after this one instead of in a trip of their own.
+        if (step.Sticky && state.Route && StickyKillsGoAlong(*state.Route, state.Step))
+        {
+            state.EvDoneWhy = "sticky_goes_along";
+            ForgetObjectiveRow(state);
+            AdvancePastBoundGroup(bot, state);
+            return;
+        }
+
         // The row's own objective is a credit entry nothing spawns or gives a kill for: a priced gossip option credits it,
         // and the quest's other such objectives with it, so it is paid for before the row's own count ends the row;
         // else a creature near the row's point whose gossip hello gives that credit is greeted, retried a few times

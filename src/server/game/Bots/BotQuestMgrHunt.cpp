@@ -169,6 +169,8 @@ bool BotQuestMgr::HuntOwns(Player* bot, State& state, BotGuideStep const* step, 
     if (hints.Grinding || hints.HoldPosition || !hints.EntryGuids.empty() || !hints.EventActors.empty() || step->HasScriptedEvent()
         || hints.Entries.empty())
         return no("own_rules");
+    if (step->Sticky && StickyKillsGoAlong(*state.Route, state.Step))
+        return no("goes_along");
     uint32 const questId = ResolveStepQuest(state, *step);
     if (!questId || bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE || StepOwnObjectiveFull(bot, *step, questId))
         return no("objective_done");
