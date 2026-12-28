@@ -242,6 +242,51 @@ namespace
         return {};
     }
 
+    /// How long the pull \a passage leads to waits at the way's end, reached in \a arriveSec, for the patrols outside the route that walk past its
+    /// creatures (`BotPassageRules::PULL_CLEAR_MS`). 0 when it begins at once or no wait helps. \a by receives the patrol it waits for.
+    uint32 PullWaitMs(Player* tank, Run const& run, Passage const& passage, float arriveSec, Creature*& by)
+    {
+        BotDungeonRoute::Route const* const route = run.PullRoute.Route.get();
+        if (!route)
+            return 0;
+        Position const end(passage.Way.back().X, passage.Way.back().Y, passage.Way.back().Z);
+        Creature const* head = nullptr;
+        for (BotDungeonRoute::Pull const& pull : route->Pulls)
+            if (!pull.Added && pull.Number == passage.BeforePull)
+                for (uint64 const spawn : pull.Spawns)
+                {
+                    auto const range = tank->GetMap()->GetCreatureBySpawnIdStore().equal_range(spawn);
+                    for (auto it = range.first; it != range.second; ++it)
+                        if (Creature const* const one = it->second; one && one->IsInWorld() && one->IsAlive()
+                            && (!head || one->GetExactDist2d(end) < head->GetExactDist2d(end)))
+                            head = one;
+                }
+        if (!head)
+            return 0;
+        std::vector<RoamSpot> const spots{
+            { end.GetPositionX(), end.GetPositionY(), end.GetPositionZ(), BOT_DUNGEON_PARTY_SPREAD_YD },
+            { head->GetPositionX(), head->GetPositionY(), head->GetPositionZ(), 0.0f } };
+        constexpr float WAIT_SEC = float(BotPassageRules::PATROL_WAIT_MS) / 1000.0f, CLEAR_SEC = float(BotPassageRules::PULL_CLEAR_MS) / 1000.0f;
+        BotPatrolOrders::StandWatch const watch = BotPatrolOrders::WatchOf(tank, head->GetPosition(),
+            [&](Creature const* creature) { return route->Holds(creature->GetSpawnId()); }, arriveSec, WAIT_SEC + CLEAR_SEC);
+        float clearFrom = arriveSec;
+        for (float sec = arriveSec; sec < clearFrom + CLEAR_SEC; sec += 1.0f)
+        {
+            for (BotPatrolOrders::StandWatch::Walker const& walker : watch.Walkers)
+            {
+                BotPatrolRules::TrackPoint const at = BotPatrolRules::PlaceAt(walker.Track, sec);
+                if (BotDungeonPackMath::RoamSpotMargin(spots, walker.Patrol->GetAttackDistance(tank), BOT_DUNGEON_CLEAR_SPOT_MARGIN, BOT_DUNGEON_CLEAR_SPOT_HEIGHT,
+                        at.X, at.Y, at.Z) > 0.0f)
+                    continue;
+                clearFrom = sec + 1.0f;
+                by = walker.Patrol;
+            }
+            if (clearFrom - arriveSec > WAIT_SEC)
+                return 0;
+        }
+        return uint32((clearFrom - arriveSec) * 1000.0f);
+    }
+
     /// Whether one of \a passage's creatures is on a pull of the run's route other than the one it leads to, which is the party's next thing.
     bool OnPull(Run const& run, Passage const& passage)
     {
@@ -955,9 +1000,16 @@ void BotPassageOrders::Advance(BotInstanceController& controller, Player* tank, 
                 Creature* by = nullptr;
                 float const reachedSec = BotPatrolOrders::ReachedAt(tank, watch, way.back().GetPositionX(), way.back().GetPositionY(), way.back().GetPositionZ(), &by, true);
                 active.PatrolComes = reachedSec >= 0.0f;
+                // The next pull's wait for a patrol is spent here when the calm does not last through it at the way's end.
+                uint32 pullWaitMs = 0;
+                if (!active.PatrolComes)
+                {
+                    pullWaitMs = PullWaitMs(tank, run, active.Of, arriveSec, by);
+                    active.PatrolComes = pullWaitMs && !BotShelterOrders::CalmHolds(tank, way, uint32(arriveSec * 1000.0f) + pullWaitMs, active.Of.CalmMs);
+                }
                 if (active.PatrolComes && !active.PatrolWaits)
                     Row("patrol", tank, run, active.Of).UInt("ms", getMSTimeDiff(active.SinceMs, now)).UInt("walk_ms", reading.WalkMs).Real("reached_s", reachedSec)
-                        .UInt("spawn_id", uint32(by ? by->GetSpawnId() : 0)).Emit();
+                        .UInt("pull_wait_ms", pullWaitMs).UInt("spawn_id", uint32(by ? by->GetSpawnId() : 0)).Emit();
                 active.PatrolWaits = active.PatrolWaits || active.PatrolComes;
             }
             reading.Patrol = active.PatrolComes;

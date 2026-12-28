@@ -1105,6 +1105,30 @@ namespace
         tank->StopMoving();
     }
 
+    /// The creatures of the legs still ahead that do not fight are no part of this pull any more: the route picks them again, and a walk counts them
+    /// among those it must not wake.
+    void LeaveUndrawn(Player* tank, Run& run)
+    {
+        uint32 left = 0;
+        for (std::size_t i = run.Pull.WalkLegIdx; i < run.Pull.WalkLegs.size(); ++i)
+        {
+            std::vector<ObjectGuid> guids = run.Pull.WalkLegs[i].Members;
+            guids.push_back(run.Pull.WalkLegs[i].Target);
+            for (ObjectGuid const& guid : guids)
+                if (Creature* const creature = ObjectAccessor::GetCreature(*tank, guid); creature && creature->IsAlive()
+                    && !BotDungeonMgr::FightsParty(creature, tank->GetGroup()) && std::erase(run.Pack, guid))
+                {
+                    run.PackAlive.erase(guid);
+                    run.Pull.PackHealth.erase(guid);
+                    ++left;
+                }
+        }
+        if (!left)
+            return;
+        run.Chain.ChainsDone.erase(run.Chain.GuideChain);
+        RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", "undrawn_left").UInt("chain", run.Chain.ChainId).UInt("left", left).Emit();
+    }
+
     /// Creatures that joined the gather and are no part of it end the drawing when the party is not projected to live through all that fights
     /// with the creatures still to draw. Asked again when another one joins. The gather of a route given to the party is drawn whole all the same, unless
     /// a patrol joined: one that brings the chance of a death past the limit ends it however many seconds the rest drawn along would save. What joined is of the pack from here on: the tank takes it from the members, and the plans of the fight count it.
@@ -4660,6 +4684,9 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
             CloseOrder(board, run, std::string_view(stop) == "timeout" ? OrderState::Expired : OrderState::Cancelled,
                 std::string_view(stop) == "timeout" ? Reason::Deadline : Reason::OtherOrder, now);
             run.Pull.WalkStopWhy = stop;
+            // What joined ends the drawing: the walk to the stand keeps clear of the creatures left undrawn, or the party fights here.
+            if (std::string_view(stop) == "joined" && run.Pull.WalkCarryBoss.IsEmpty())
+                LeaveUndrawn(tank, run);
             run.Pull.WalkLegIdx = uint32(run.Pull.WalkLegs.size());
         }
         // Its health would stop the drawing but for the summoner: that one is next, and the rest is left once it is drawn.

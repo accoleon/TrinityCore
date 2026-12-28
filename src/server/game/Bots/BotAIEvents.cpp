@@ -304,8 +304,8 @@ void BotAI::NoteDamageDone(Unit* attacker, Unit* victim, uint32 amount, uint32 a
         ai->_fightDamage += amount;
         ai->_damageByUnit[victim->GetGUID()] += amount;
     }
-    if (attacker == bot && spellInfo && damageType != DOT && !reflector)
-        BotThreatPictures::NoteHit(bot, victim, float(amount) + float(absorbed));
+    if (attacker == bot && damageType != DOT && !reflector)
+        BotThreatPictures::NoteHit(bot, victim, float(amount) + float(absorbed), !spellInfo);
     WriteDamageDone(bot, attacker, victim, amount, absorbed, damageType, spellInfo, killed, crit, reflector != nullptr);
 }
 

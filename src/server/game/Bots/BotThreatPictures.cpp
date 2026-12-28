@@ -57,6 +57,8 @@ namespace
 {
     /// A hit this long after a cast lands is still its own: triggered strikes and procs follow at once.
     constexpr uint32 CAST_HITS_MS = 900;
+    /// What strikes a swing's target this long after it belongs to the swing.
+    constexpr uint32 SWING_HITS_MS = 100;
     /// The picture is built anew after this.
     constexpr uint32 BUILD_MS = 100;
     /// A refusal is written again after this, and a cast within it is the one chosen instead.
@@ -69,7 +71,7 @@ namespace
     constexpr float BESIDE_YD = 8.0f;
     constexpr float BESIDE_MAX_YD = 30.0f;
 
-    /// What the casts of each specialization do, in shares of the caster's power, over all parties since the start.
+    /// What the casts of each specialization do, in shares of the caster's power, over all parties since the start. Its swings have no spell (0).
     struct CastModel
     {
         Learned Target;
@@ -108,6 +110,17 @@ namespace
                 model.ReachYd.Note(cast.BesideYd);
         }
         cast = BotThreatCast();
+    }
+
+    /// The swing of the moment, once its strikes are over.
+    void LearnSwing(Player const* bot, BotThreatRunning& running)
+    {
+        if (running.Swing > 0.0f)
+        {
+            std::unique_lock<std::shared_mutex> guard(ModelLock);
+            Models[{ SpecOf(bot), 0 }].Target.Note(running.Swing / PowerOf(bot));
+        }
+        running.Swing = 0.0f;
     }
 
     /// The damage spells of the classes by family and name: a script casts the one that shares its ability's name.
@@ -365,8 +378,11 @@ void BotThreatPictures::Build(BotInstanceController& controller, InstanceMap* ma
                 Member kept = before ? *before : Member();
                 kept.Guid = member->GetGUID();
                 kept.Tank = member == tank || sBotLfgMgr->IsPartyTank(member);
-                // One weapon blow: what a member adds without a cast.
-                kept.Light = PowerOf(member) * 0.5f;
+                // What a member adds without a cast: a weapon blow at least, and what its swings have done.
+                std::optional<CastModel> const swings = ModelOf(SpecOf(member), 0);
+                float const power = PowerOf(member) * member->GetTotalAuraMultiplierByMiscMask(SPELL_AURA_MOD_THREAT, SPELL_SCHOOL_MASK_NORMAL);
+                kept.Light = power * std::max(0.5f, swings ? swings->Target.Next() : 0.0f);
+                kept.LightMost = std::max(kept.Light, power * (swings ? swings->Target.Most() : 0.0f));
                 members.push_back(kept);
                 players.push_back(member);
             }
@@ -452,6 +468,7 @@ void BotThreatPictures::Build(BotInstanceController& controller, InstanceMap* ma
                     BotEvent("Combat", "target", "threat_turned").Bot(players[on - members.begin()]).Str("target", creature->GetName()).UInt("entry", foe.Entry)
                         .Str("target_guid", foe.Guid.ToString()).Real("mine", foe.VictimThreat).Real("tank", tankThreat).Real("tank_before", before->TankThreat)
                         .UInt("spell", struck ? on->StruckSpell : 0).Bool("on_struck", struck && on->Struck == foe.Guid).Real("foreseen", !struck ? 0.0f : on->Struck == foe.Guid ? on->StruckAdds : on->StruckBeside)
+                        .Real("foreseen_most", struck && on->Struck == foe.Guid ? on->StruckMost : 0.0f).Real("swing", on->Light).Real("swing_most", on->LightMost)
                         .Bool("tank_struck", foe.TankStruck)
                         .Bool("priority", foe.Priority).UInt("held_ms", foe.HeldMs).Emit();
                 }
@@ -579,7 +596,8 @@ bool BotThreatPictures::Holds(Player* bot, Unit* target, bool held)
     if (!reader || reader.Me->Tank)
         return false;
     std::vector<float> const adds = { reader.Me->Light * (held ? 2.0f : 1.0f) };
-    return !Allowed(reader, bot, { creature }, adds, adds, 0.0f, 0, "target", !held);
+    std::vector<float> const most = { std::max(adds.front(), reader.Me->LightMost) };
+    return !Allowed(reader, bot, { creature }, adds, most, 0.0f, 0, "target", !held);
 }
 
 Unit* BotThreatPictures::Instead(Player* bot, Unit* except)
@@ -667,6 +685,7 @@ static void NoteBegun(Player* bot, Unit* target, SpellInfo const* info, uint32 l
     me.StruckSpell = info->Id;
     me.StruckMs = landMs ? landMs : 1;
     me.StruckAdds = Adds(bot, target, info, target == bot);
+    me.StruckMost = Adds(bot, target, info, target == bot, true);
     me.StruckBeside = Adds(bot, target, info, true);
 }
 
@@ -692,7 +711,7 @@ void BotThreatPictures::NoteCast(Player* bot, Unit* target, SpellInfo const* inf
     casts[1] = BotThreatCast{ .Spec = SpecOf(bot), .Spell = info->Id, .Target = target->GetGUID(), .LandMs = now, .Power = PowerOf(bot) };
 }
 
-void BotThreatPictures::NoteHit(Player* bot, Unit const* victim, float amount)
+void BotThreatPictures::NoteHit(Player* bot, Unit const* victim, float amount, bool swing)
 {
     BotAI* const ai = dynamic_cast<BotAI*>(bot->GetAI());
     if (!ai)
@@ -701,6 +720,20 @@ void BotThreatPictures::NoteHit(Player* bot, Unit const* victim, float amount)
     if (sBotLfgMgr->IsPartyTank(bot))
         if (Reader const reader(bot); reader && !std::ranges::contains(reader.Shown->Struck, victim->GetGUID()))
             reader.Shown->Struck.push_back(victim->GetGUID());
+    BotThreatRunning& running = ai->ThreatRunning();
+    bool const same = running.Swing > 0.0f && getMSTimeDiff(running.SwingMs, now) <= SWING_HITS_MS;
+    if (swing && !same)
+    {
+        LearnSwing(bot, running);
+        running.SwingAt = victim->GetGUID();
+        running.SwingMs = now;
+        running.Swing = amount;
+    }
+    else if (same && running.SwingAt == victim->GetGUID())
+        running.Swing += amount;
+    // A swing is counted beside every cast (`Member::Light`).
+    if (swing)
+        return;
     auto& casts = ai->ThreatCasts();
     // The later cast that has landed by now is the hit's.
     for (std::size_t i = casts.size(); i-- > 0;)
@@ -724,7 +757,6 @@ void BotThreatPictures::NoteHit(Player* bot, Unit const* victim, float amount)
         }
         return;
     }
-    BotThreatRunning& running = ai->ThreatRunning();
     running.Most = running.AtMs && getMSTimeDiff(running.AtMs, now) < RUNNING_MS ? std::max(running.Most, amount) : amount;
     running.AtMs = now ? now : 1;
 }

@@ -111,6 +111,8 @@ namespace BotPassageRules
     constexpr uint32 PATROL_CLEAR_MS = 10000;
     constexpr uint32 PATROL_WAIT_MS = 60000;
     constexpr uint32 PATROL_LOOK_MS = 500;
+    /// The pull after the way waits at its end until no patrol comes to its creatures for this long.
+    constexpr uint32 PULL_CLEAR_MS = 15000;
     /// The means takes effect within this once everybody stands at the start.
     constexpr uint32 TAKE_NEEDS_MS = 2000;
 

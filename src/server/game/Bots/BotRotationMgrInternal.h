@@ -291,6 +291,9 @@ namespace BotRotationDetail
     bool InterferenceRefuses(Player* bot, Unit const* target);
     /// Whether \a member loses the last of its health as fast as over the last seconds (`BotBlowHeal::FallsByLoss`).
     bool FallsNow(Player const* member);
+    /// The most health \a info, cast by \a healer on \a target now, gives back to the party: a critical heal on each member it reaches, no more than
+    /// that member lacks as it lands (at least a tenth of its health: it is struck while the heal is cast).
+    float MostHealed(Player* healer, SpellInfo const* info, Player* target);
     /// Whether \a member dies within seconds of hits certain to strike it, the healing under way counted, or falls (`FallsNow`).
     bool DiesSoon(Player* member);
     /// Whether a member of \a party falls by the damage known to come to it, whatever its healer casts until then: the blow orders of

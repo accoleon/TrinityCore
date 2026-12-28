@@ -22,6 +22,7 @@
 #include "BotPullApproachOrders.h"
 #include "BotPullChainOrders.h"
 #include "BotDungeonMgrInternal.h"
+#include "BotRotationMgrInternal.h"
 #include "BotWayRules.h"
 #include "BotAreaReach.h"
 #include "BotStrikeAreas.h"
@@ -698,7 +699,7 @@ void BotDungeonMgr::NoteOpenHit(WorldObject* caster, Unit* victim, SpellInfo con
         .UInt("pull_n", run.Pulls).UInt("pack", uint32(run.Pack.size())).Emit();
 }
 
-bool BotDungeonMgr::HealWaitsForTank(Player* healer, Player* on)
+bool BotDungeonMgr::HealWaitsForTank(Player* healer, Player* on, SpellInfo const* spell)
 {
     if (!on || !healer->GetMap()->IsDungeon())
         return false;
@@ -709,10 +710,9 @@ bool BotDungeonMgr::HealWaitsForTank(Player* healer, Player* on)
     Player* const tank = ObjectAccessor::GetPlayer(*healer, run.Tank);
     if (!tank || !tank->IsAlive() || (on != tank && !BotRotationMgr::BeaconOn(healer, tank)))
         return false;
-    /// The heal is not known here: a tenth of the member's health, a small one.
-    constexpr float SMALL_HEAL = 0.1f;
     uint32 creatures = 0;
-    float const shares = BotThreatPictures::HealTurns(healer, float(on->GetMaxHealth()) * SMALL_HEAL, creatures);
+    float const amount = BotRotationDetail::MostHealed(healer, spell, on);
+    float const shares = BotThreatPictures::HealTurns(healer, amount, creatures);
     if (shares < BotThreatPicture::LIGHT_SHARE)
         return false;
     // A hold not asked for in this time is over: the next creatures are waited for anew.
@@ -727,7 +727,7 @@ bool BotDungeonMgr::HealWaitsForTank(Player* healer, Player* on)
         BotRotationMgr::DiesUnhealed(tank) || (on != tank && BotRotationMgr::DiesUnhealed(on)), getMSTimeDiff(since, now));
     if (fresh && waits)
         BotEvent("Combat", "target", "heal_waits").Bot(healer).Str("target", on->GetName()).Real("hp_pct", on->GetHealthPct()).Real("tank_hp_pct", tank->GetHealthPct())
-            .UInt("unstruck", creatures).Real("blow_shares", shares).Real("tank_yd", healer->GetExactDist2d(tank)).Emit();
+            .UInt("unstruck", creatures).Real("amount", amount).Real("blow_shares", shares).Real("tank_yd", healer->GetExactDist2d(tank)).Emit();
     return waits;
 }
 

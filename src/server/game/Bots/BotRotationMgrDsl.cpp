@@ -1570,7 +1570,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         }
         // A heal that reaches the tank waits for its first strike on the creatures that run at it.
         if (!orderedCast && castTarget && castTarget->IsPlayer() && sBotRotationMgr->IsPartyHealer(bot) && SpellHealsOrShields(castInfo)
-            && sBotDungeonMgr->HealWaitsForTank(bot, castTarget->ToPlayer()))
+            && sBotDungeonMgr->HealWaitsForTank(bot, castTarget->ToPlayer(), castInfo))
         {
             noteBlocked("unstruck_pack", castId, rule.Line);
             continue;

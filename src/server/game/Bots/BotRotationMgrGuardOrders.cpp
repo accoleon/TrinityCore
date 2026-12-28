@@ -258,6 +258,35 @@ namespace
                 beats.push_back({ at, -perSec });
     }
 
+    /// How long until what fights \a member next hits it: a swing or a cast of a creature that attacks it, a tick of a harmful effect on it. 0 when
+    /// no creature swings at it: what it loses then has a source that is not read here.
+    uint32 NextHarmMs(Player* member)
+    {
+        uint32 nextMs = std::numeric_limits<uint32>::max();
+        bool swings = false;
+        for (Unit* const enemy : member->getAttackers())
+        {
+            if (!enemy->IsAlive())
+                continue;
+            uint32 swingMs = 0;
+            if (enemy->HasUnitState(UNIT_STATE_CHARGING))
+                return 0;
+            if (MeleeSwingDelayMs(enemy, swingMs))
+            {
+                swings = true;
+                nextMs = std::min(nextMs, swingMs);
+            }
+            if (Spell const* const spell = enemy->GetCurrentSpell(CURRENT_GENERIC_SPELL); spell && spell->getState() == SPELL_STATE_PREPARING)
+                nextMs = std::min(nextMs, uint32(std::max<int32>(0, spell->GetTimer())));
+        }
+        if (!swings)
+            return 0;
+        for (AuraEffect const* const effect : member->GetAuraEffectsByType(SPELL_AURA_PERIODIC_DAMAGE))
+            if (int32 const period = effect->GetPeriod(); period > 0)
+                nextMs = std::min(nextMs, uint32(std::max(0, period - effect->GetPeriodicTimer())));
+        return nextMs;
+    }
+
     /// The living healer of \a member's party that reaches it now; null when there is none or it cannot act.
     Player* HealerOf(Player* member)
     {
@@ -562,6 +591,28 @@ uint32 BotRotationDetail::ImmunityBarredBy(Player const* bot, BotRotationDsl::Pr
     return 0;
 }
 
+float BotRotationDetail::MostHealed(Player* healer, SpellInfo const* info, Player* target)
+{
+    constexpr float CRITICAL = 2.0f, LACKS_SHARE = 0.1f;
+    std::vector<Player*> members;
+    if (Group* const group = healer->GetGroup())
+        for (GroupReference const& reference : group->GetMembers())
+            if (Player* const one = reference.GetSource(); one && one->GetMap() == healer->GetMap() && one->IsAlive())
+                members.push_back(one);
+    if (std::ranges::find(members, target) == members.end())
+        members.push_back(target);
+    uint32 const castMs = HealCastMs(healer, info);
+    std::vector<float> const amounts = HealAmounts(healer, info, target, members, castMs, castMs + 1);
+    float most = 0.0f;
+    for (std::size_t i = 0; i < members.size(); ++i)
+    {
+        float const whole = float(members[i]->GetMaxHealth());
+        most += std::min(amounts[i] * CRITICAL, std::max(whole - float(members[i]->GetHealth()), whole * LACKS_SHARE));
+    }
+    // What a heal over time or a shield gives comes later: it counts as a small heal.
+    return std::max(most, float(target->GetMaxHealth()) * LACKS_SHARE);
+}
+
 bool BotRotationDetail::FallsNow(Player const* member)
 {
     // The health is read first: the plan's losses are asked for a member that is low alone.
@@ -822,7 +873,7 @@ void BotRotationMgr::RunFullHeal(Player* bot)
             BotTimeline::ListPtr list;
             BotTimeline::View const view = TimelineViewOf(bot, nullptr, &list);
             uint32 const deadInMs = !FallsNow(bot) && list && view.Present && view.DeadlyStaying
-                ? uint32(std::max<int64>(0, BotOrder::Diff(list->BuiltMs + view.StayingCrossMs, now))) : 0;
+                ? uint32(std::max<int64>(0, BotOrder::Diff(list->BuiltMs + view.StayingCrossMs, now))) : NextHarmMs(bot);
             bool const waits = BotBlowHeal::WaitsForImmunity(target == bot, falling[*pick].Tank, globalMs, immunity != 0, deadInMs);
             if (sBotTimeline->Throttle(Trinity::StringFormat("immunity_waits:{}", bot->GetGUID().GetCounter()), now, 1000))
                 BotEvent("Combat", "rotation", "immunity_first").Bot(bot).Str("what", waits ? "waits" : "too_late").UInt("spell", immunity).UInt("before", button->Id)

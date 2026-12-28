@@ -19,6 +19,7 @@
 #include "BotTurnMemo.h"
 #include "BotWayRules.h"
 #include "InstanceBotInfo.h"
+#include "MoveSpline.h"
 #include "ScriptedCreature.h"
 #include <array>
 #include <atomic>
@@ -366,6 +367,13 @@ namespace BotDungeonDetail
 
         out.BackAndForth = path->Flags.HasFlag(WaypointPathFlags::FollowPathBackwardsFromEndToStart);
         out.Direction = BotDungeonPackMath::CourseStartDirection(nodes, out.At, out.BackAndForth, px, py);
+        // While it walks, its spline's end tells the direction: its position follows the spline in steps, so just past a node it still lies before it.
+        if (out.BackAndForth && !out.Walker->movespline->Finalized())
+        {
+            G3D::Vector3 const& end = out.Walker->movespline->FinalDestination();
+            if (std::size_t const to = BotDungeonPackMath::NearestNode2D(nodes, end.x, end.y); to != out.At)
+                out.Direction = to > out.At ? 1 : -1;
+        }
         out.Next = BotDungeonPackMath::CourseStep(out.At, out.Direction, count, out.BackAndForth);
         out.Speed = std::max(0.5f, path->Velocity ? *path->Velocity
             : out.Walker->GetSpeed(path->MoveType == WaypointMoveType::Run ? MOVE_RUN : MOVE_WALK));

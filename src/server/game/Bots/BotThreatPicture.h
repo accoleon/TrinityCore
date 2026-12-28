@@ -22,6 +22,7 @@
 #include "ObjectGuid.h"
 #include <algorithm>
 #include <cmath>
+#include <utility>
 #include <vector>
 
 /// One party's fight as the unit plates show it to a player: every creature that fights a member, whom it attacks, the threat of each member and how
@@ -75,7 +76,8 @@ namespace BotThreatPicture
     {
         ObjectGuid Guid;
         bool Tank = false;
-        float Light = 0.0f;             // the threat of its lightest strike
+        float Light = 0.0f;             // the threat of a swing with what it sets off ...
+        float LightMost = 0.0f;         // ... and the most one adds
         ObjectGuid Refused;             // the creature its last cast was kept off ...
         uint32 RefusedSpell = 0;        // ... that cast
         uint32 RefusedMs = 0;
@@ -83,7 +85,8 @@ namespace BotThreatPicture
         ObjectGuid Struck;              // the target of its last cast ...
         uint32 StruckSpell = 0;
         uint32 StruckMs = 0;
-        float StruckAdds = 0.0f;        // ... and what that was expected to add there
+        float StruckAdds = 0.0f;        // ... and what that was expected to add there ...
+        float StruckMost = 0.0f;        // ... at the most
         float StruckBeside = 0.0f;      // ... and on another creature it reaches
     };
 
@@ -199,12 +202,13 @@ namespace BotThreatPicture
         return a.TankYd < b.TankYd;
     }
 
-    /// The average of what a cast does and how far it strays, the last ones weighing most, and the most it did, which fades slowly.
+    /// The average of what a cast does and how far it strays, the last ones weighing most, and the most one of the last ones did.
     struct Learned
     {
         float Mean = 0.0f;
         float Stray = 0.0f;
-        float Highest = 0.0f;
+        float Highest = 0.0f;           // of the block of casts that runs now ...
+        float Earlier = 0.0f;           // ... and of the full block before it
         uint32 Count = 0;
 
         void Note(float amount)
@@ -213,14 +217,17 @@ namespace BotThreatPicture
             float const off = amount - Mean;
             Mean += off * weight;
             Stray += (std::abs(off) - Stray) * weight;
-            Highest = std::max(amount, Highest + (Mean - Highest) * FADES);
+            if (Count % BLOCK == 0)
+                Earlier = std::exchange(Highest, 0.0f);
+            Highest = std::max(Highest, amount);
         }
         /// What the next one is counted as: a proc that comes with every other cast is in it.
         float Next() const { return Mean + Stray; }
         /// What it may do where being wrong once kills.
-        float Most() const { return std::max(Next(), Highest); }
+        float Most() const { return std::max({ Next(), Highest, Earlier }); }
 
-        static constexpr float FADES = 0.02f;
+        /// A proc that comes with one cast in dozens and strikes critically once in a few of those is in a block.
+        static constexpr uint32 BLOCK = 200;
     };
 }
 

@@ -48,6 +48,10 @@ struct BotThreatRunning
 {
     float Most = 0.0f;                  // the hardest of the last ones
     uint32 AtMs = 0;                    // the last one (0: none)
+    // The swing of the moment: both weapons, a second blow and the procs they set off strike its target at once.
+    ObjectGuid SwingAt;
+    float Swing = 0.0f;
+    uint32 SwingMs = 0;
 };
 
 /// Fills the threat picture of each run (`BotThreatPicture::Picture`, `Run::Threat`) once an update and answers from it, on the map's thread.
@@ -82,8 +86,8 @@ public:
 
     /// \a bot is about to cast, or has \a begun: the hits of an instant land before the cast call returns.
     static void NoteCast(Player* bot, Unit* target, SpellInfo const* info, bool begun);
-    /// A direct hit of \a bot, no pet's and no periodic one.
-    static void NoteHit(Player* bot, Unit const* victim, float amount);
+    /// A direct hit of \a bot, no pet's and no periodic one. \a swing: of its weapon, not of a spell.
+    static void NoteHit(Player* bot, Unit const* victim, float amount, bool swing);
 };
 
 #endif
