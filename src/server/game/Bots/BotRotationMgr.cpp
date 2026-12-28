@@ -2604,9 +2604,29 @@ namespace BotRotationDsl
                     lowest = points.size() - 1;
                 }
             }
-            BotGatherKit::LinkSpot const best = BotGatherKit::BestLink(points, lowest, { bot->GetPositionX(), bot->GetPositionY() }, radius, range);
+            BotGatherKit::LinkSpot best = BotGatherKit::BestLink(points, lowest, { bot->GetPositionX(), bot->GetPositionY() }, radius, range);
             if (!best.Count)
                 return 0;
+            // A caster that needs the health itself and stands outside: the circle comes as near to it as it still holds all it holds, a step short of its edge.
+            constexpr float CASTER_LOW_PCT = 50.0f;
+            constexpr float STEP_YD = 0.5f;
+            if (bot->GetHealthPct() <= CASTER_LOW_PCT)
+            {
+                float const reach = radius - 1.0f;
+                auto const held = [&](float x, float y)
+                {
+                    return std::size_t(std::count_if(points.begin(), points.end(), [&](BotGatherKit::Point const& point) { return std::hypot(point.X - x, point.Y - y) <= reach; }));
+                };
+                for (float yd = bot->GetExactDist2d(best.X, best.Y); yd > reach; yd -= STEP_YD)
+                {
+                    float const x = best.X + (bot->GetPositionX() - best.X) * STEP_YD / yd;
+                    float const y = best.Y + (bot->GetPositionY() - best.Y) * STEP_YD / yd;
+                    std::size_t const count = held(x, y);
+                    if (count < best.Count || std::hypot(points[lowest].X - x, points[lowest].Y - y) > reach)
+                        break;
+                    best = { x, y, count };
+                }
+            }
             float z = bot->GetMap()->GetHeight(bot->GetPhaseShift(), best.X, best.Y, bot->GetPositionZ() + 5.0f, true, 30.0f);
             if (!std::isfinite(z) || z <= INVALID_HEIGHT)
                 z = bot->GetPositionZ();

@@ -258,6 +258,10 @@ namespace BotDefensiveValue
     /// ... or a blow of `HEAVY_PCT` and more anywhere up to the horizon takes it there: nothing is kept back from it, though it is early to press.
     constexpr float HEAVY_PCT = 20.0f;
     bool BlowAhead(Facts const& facts, Outlook const& outlook);
+    /// Whether a tank with a plan of its gather that is projected to die gives itself its short heal instead of what the plan keeps: it lives until that
+    /// lands (\a strikePct: what the projection takes within `LEAST_ANSWER_MS`) and past it, by the projection and by the loss of the last seconds, and
+    /// the casts due within `BLOW_MS`, \a castPct of its health, do not kill it.
+    bool HealsFirst(Facts const& facts, float strikePct, float castPct);
     /// Whether nothing is kept back from the member: it dies, or it is in danger or has such a blow ahead (\a blowAhead) and none of its own stands.
     /// Under one that stands the next goes from half health on. A tank with a plan of its gather gets one at a time unless it dies.
     bool Opens(Facts const& facts, bool blowAhead);
@@ -285,8 +289,9 @@ namespace BotDefensiveValue
     char const* NameOf(Verdict verdict);
     /// Of the ready \a options the one to press now: it meets its bar and takes the most off. A member in danger gets the one that takes the
     /// most off whatever its bar, one that is projected to die also over another that stands. None while waiting is better; \a verdict says why.
-    /// A tank with a plan of its gather gets what the plan presses now, and an absorb once the stretch spends most of it. In danger it gets what the plan
-    /// does not keep for later as well; what is kept goes only when it falls or dies, and then after a free one that takes off `FREE_SHARE` as much.
+    /// A tank with a plan of its gather gets what the plan presses now, and an absorb once the stretch spends most of it (`FREE_SHARE` of it at its planned
+    /// moment and for a tank that dies). In danger it gets what the plan does not keep for later as well, but not under one that stands; what is kept goes
+    /// only when it falls or dies, and then after a free one that takes off `FREE_SHARE` as much.
     constexpr float FREE_SHARE = 0.5f;
     std::optional<Choice> Choose(Facts const& facts, Outlook const& outlook, std::vector<Effect> const& options, Track const& track, Verdict* verdict = nullptr,
         Ahead const& ahead = { });

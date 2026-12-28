@@ -784,14 +784,21 @@ BotAI::AssistPick BotAI::ResolveTankThreatPick(Player* anchor, Unit* current)
         }
         // A kill-first creature is the tank's until it is dead: the pack
         // loses only its single-target strikes. The threat view leaves such creatures out.
+        // The one it strikes, else the nearest: the damage dealers are shared out round it (`BotTargetPlan::Plan`).
         if (!best || rank(*best) < 2)
+        {
+            Unit* first = nullptr;
             for (Unit* mob : PartyFightEnemies(me))
                 if (mob->GetTypeId() == TYPEID_UNIT && me->IsWithinMeleeRange(mob) && BotInstanceController::IsKillFirst(me->GetMapId(), mob->GetEntry())
-                    && IsAssistTargetInReach(mob) && !CarriesNoDamageMark(mob))
-                {
-                    take(ClassifyForTank(mob), me, "it is a kill-first creature in its reach, at the gather's stand");
-                    return pick;
-                }
+                    && IsAssistTargetInReach(mob) && !CarriesNoDamageMark(mob)
+                    && (!first || mob == me->GetVictim() || (first != me->GetVictim() && me->GetExactDist(mob) < me->GetExactDist(first))))
+                    first = mob;
+            if (first)
+            {
+                take(ClassifyForTank(first), me, "it is a kill-first creature in its reach, at the gather's stand");
+                return pick;
+            }
+        }
         // The next pull waits for the death of a creature that imprisons members, and the damage dealers strike a summoner before it: it is the tank's
         // from the stand on.
         if (jailer && BotAssistRules::TankIsFree(rank(*best) > 0, curInReach && cur->Hold == TankHold::Slipping))

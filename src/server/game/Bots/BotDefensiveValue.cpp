@@ -312,6 +312,13 @@ namespace BotDefensiveValue
         return facts.HealthPct <= HALF_PCT || facts.HealthPct - loss <= DiesPct(heaviest);
     }
 
+    bool HealsFirst(Facts const& facts, float strikePct, float castPct)
+    {
+        float const healed = facts.HealthPct + facts.ShortHealPct;
+        return facts.ShortHealPct > 0.0f && healed > std::max(facts.ReachesPct, facts.LostPct)
+            && facts.HealthPct > std::max(strikePct, facts.LostPct * float(LEAST_ANSWER_MS) / float(LOST_MS)) && facts.HealthPct - castPct > DIES_PCT;
+    }
+
     bool Opens(Facts const& facts, bool blowAhead)
     {
         if (facts.Gathers)
@@ -445,12 +452,16 @@ namespace BotDefensiveValue
             if (facts.Gathers)
             {
                 bool const absorb = options[i].AbsorbPct > 0.0f;
-                bool const planned = absorb ? choice.LossPct >= options[i].AbsorbPct * WORTH_SHARE : i < ahead.Goes.size() && ahead.Goes[i];
+                bool const goes = i < ahead.Goes.size() && ahead.Goes[i];
+                bool const planned = absorb ? choice.LossPct >= options[i].AbsorbPct * (goes ? FREE_SHARE : WORTH_SHARE) : goes;
                 bool const keeps = !planned && i < ahead.Kept.size() && ahead.Kept[i];
                 bool const falls = facts.Deadly || facts.Falls;
                 if (!planned && (keeps ? !falls : !falls && !facts.Endangered))
                     continue;
-                if (!planned && choice.WorthPct < LEAST_WORTH_PCT)
+                if (!planned && (choice.WorthPct < LEAST_WORTH_PCT || (absorb && choice.LossPct < options[i].AbsorbPct * FREE_SHARE)))
+                    continue;
+                // One after the other: under one that stands the next waits while the tank neither falls nor is at half its health.
+                if (!planned && !falls && facts.Covered && facts.HealthPct > HALF_PCT)
                     continue;
                 std::optional<Choice>& of = keeps ? later : best;
                 if (!of || choice.WorthPct > of->WorthPct)

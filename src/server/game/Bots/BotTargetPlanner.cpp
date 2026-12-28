@@ -361,6 +361,27 @@ namespace BotTargetPlan
                 hands.push_back(hand);
                 dealers.push_back(dealer);
             }
+            // The tank strikes the nearest one within its melee reach and walks to none: what it takes needs fewer dealers.
+            for (Dealer const& tank : party.Dealers)
+            {
+                if (tank.Role != MemberRole::Tank || !tank.Alive || !tank.CanAct || dealers.empty() || hands.size() >= BotStrikeShare::MOST_HANDS)
+                    continue;
+                BotStrikeShare::Hand hand;
+                hand.PerSec = std::max(1.0f, rateOf(tank));
+                float nearestYd = std::numeric_limits<float>::max();
+                for (std::size_t m = 0; m < alike.size(); ++m)
+                {
+                    Reach const* const reach = ReachOf(tank, alike[m]->Guid);
+                    hand.WalkSec[m] = reach && reach->FromSpot ? 0.0f : -1.0f;
+                    if (hand.WalkSec[m] >= 0.0f && reach->DistanceYd < nearestYd)
+                    {
+                        nearestYd = reach->DistanceYd;
+                        hand.On = int(m);
+                    }
+                }
+                if (hand.On >= 0)
+                    hands.push_back(hand);
+            }
             BotStrikeShare::Choice const choice = BotStrikeShare::Share(hands, marks, runYdPerSec);
             for (std::size_t h = 0; h < dealers.size() && h < choice.On.size(); ++h)
                 if (choice.On[h] >= 0 && hands[h].On < 0)

@@ -687,6 +687,7 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
     // A defensive that takes this long to come back is kept for the guard plan's moment of it. Its place in `longs`, and the ms until that moment.
     uint32 const guardKeptRecoveryMs = tank ? 120000 : BotTankRelief::SHORT_DEFENSIVE_MS;
     std::map<std::size_t, uint32> guardMs;
+    std::map<std::size_t, uint32> absorbGuardMs;    // the same of an absorb, by option
     state.GuardKept.clear();
     state.PlanKept.clear();
     // A member without a gather's plan gives it up when the next blows leave it next to nothing.
@@ -770,6 +771,9 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
             options.push_back(effect);
             ready.push_back(own);
             longOf.push_back(effect.AbsorbPct <= 0.0f ? int32(longs.size()) : -1);
+            if (effect.AbsorbPct > 0.0f && facts.Gathers)
+                if (std::optional<uint32> const inMs = BotBurstOrders::GuardKeptMs(controller, player, BotBurstPlan::Action::Spell, own.Spell))
+                    absorbGuardMs[options.size() - 1] = *inMs;
             if (effect.AbsorbPct <= 0.0f)
             {
                 planned(own, effect, false);
@@ -862,6 +866,12 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
                 ahead.Kept.push_back(guard->second != 0);
                 continue;
             }
+            if (auto const guard = absorbGuardMs.find(ahead.Goes.size()); guard != absorbGuardMs.end())
+            {
+                ahead.Goes.push_back(!guard->second && gather.front().Pct > 0.0f);
+                ahead.Kept.push_back(guard->second != 0);
+                continue;
+            }
             ahead.Goes.push_back(at >= 0 && uses[std::size_t(at)].Now && gather.front().Pct > 0.0f);
             ahead.Kept.push_back(at >= 0 && Value::KeptForGather(uses[std::size_t(at)], longs[std::size_t(at)].RecoverySec, peakSec));
         }
@@ -880,7 +890,11 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
         // The next one waits until the forecast shows what the last one takes off.
         facts.Endangered = Value::InDanger(facts, near) && !justPressed;
         facts.Falls = facts.Endangered && facts.HealthPct + facts.ShortHealPct <= Value::ReachesPct(gather, longs, answerMs, Value::FALLS_DEVIATIONS);
-        facts.Deadly = facts.Deadly && !justPressed;
+        Value::Outlook casts = near;
+        std::erase_if(casts.Hits, [](Value::Incoming const& hit) { return hit.Melee; });
+        std::erase_if(casts.Streams, [](Value::Incoming const& stream) { return stream.Melee; });
+        facts.Deadly = facts.Deadly && !justPressed
+            && !Value::HealsFirst(facts, Value::ReachesPct(gather, longs, Value::LEAST_ANSWER_MS, Value::DANGER_DEVIATIONS), Value::LossPct(casts, 0, Value::BLOW_MS));
     }
     state.Open = Value::Opens(facts, blowAhead);
     Value::Verdict verdict = Value::Verdict::NoneReady;

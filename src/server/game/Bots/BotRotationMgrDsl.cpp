@@ -1111,7 +1111,15 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         Unit* dying = nullptr;
         if (action.Kind == BotRotationDsl::ActionKind::Cast && castTarget != bot && castTarget == bot->GetVictim())
             if (Unit* const other = OutlivesCast(bot, castTarget, castInfo))
+            {
+                // The last of a prison is struck by what lands at once: a member stands in it until then, the bot itself perhaps.
+                if (BotAI::PrisonerIn(castTarget, bot->GetGroup()))
+                {
+                    noteBlocked("prison_dies", castId, rule.Line);
+                    continue;
+                }
                 dying = std::exchange(castTarget, other);
+            }
         BotPerf::Scope gatesScope(BotPerf::Id::RotationCastGates);
 
         // A charge or leap is not started while one is already moving the bot (see
