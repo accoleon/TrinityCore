@@ -767,8 +767,9 @@ namespace
     // asked first, and a link is considered only when that path is not NORMAL and its navmesh end lies no closer to
     // the target than the bot (the bot stands at its island's edge). a path with a near-vertical step is no
     // progress, NORMAL or not, and for a target on another floor the path also has to end nearer the target's height.
-    // An incomplete path that ends nearer the target gives way to a `walk` link that is the complete way to it or the way
-    // off a closed island: it can end in the corner of an island nearest a target the island does not hold.
+    // An incomplete path that ends nearer the target gives way to a `walk` or `drop` link that is the complete way to it, or a
+    // `walk` link that is the way off a closed island: it can end in the corner of an island nearest a target the island does
+    // not hold, or be the first stretch of a way round that the jump down saves.
     bool PlanNavLink(Player* bot, float x, float y, float z, uint32 now, NavLinkPlan& plan, std::string& refused, bool stalled)
     {
         // The open world only, and only `walk`, `drop` and `teleport` links. An instance's links (climb/jump/drop) are crossed by
@@ -849,7 +850,7 @@ namespace
         for (NavLinkMouth const& m : mouths)
         {
             bool const walk = m.Link->Kind == "walk";
-            if (m.Link->Id == cooldownLink || (partial && !walk))
+            if (m.Link->Id == cooldownLink || (partial && m.Link->Kind == "teleport"))
                 continue;
             // The far side must reach the target, or end closer to it than the bot's own path does.
             PathGenerator farSide(bot);
@@ -881,7 +882,10 @@ namespace
                 refused += Trinity::StringFormat("{}link{}:island", refused.empty() ? "" : " ", m.Link->Id);
                 continue;
             }
-            if ((!leavesIsland && farGap > botGap - NAV_LINK_GAIN_YD) || (found && farGap >= plan.FarGap))
+            // Of two links whose far sides end as near the target, the one with a whole walk to its mouth, then the shorter walk.
+            constexpr float SAME_GAP_YD = 0.5f;
+            bool const tie = found && std::fabs(farGap - plan.FarGap) <= SAME_GAP_YD;
+            if ((!leavesIsland && farGap > botGap - NAV_LINK_GAIN_YD) || (found && !tie && farGap >= plan.FarGap))
             {
                 if (!found)
                     refused += Trinity::StringFormat("{}link{}:gap:{:.1f}/{:.1f}", refused.empty() ? "" : " ", m.Link->Id, farGap, botGap);
@@ -992,6 +996,8 @@ namespace
                 candidate.Points = uint32(toMouth.GetPath().size());
                 candidate.PathLen = PathLength(toMouth.GetPath());
             }
+            if (tie && (candidate.Capped != plan.Capped ? candidate.Capped : candidate.PathLen >= plan.PathLen))
+                continue;
             plan = candidate;
             found = true;
         }
