@@ -1,0 +1,557 @@
+['who', 'creature', 'ability', 'log M', 'ours M', 'difference', 'by alive', 'by hits', 'by lands', 'by size', 's alive a key', 'a s alive', 'lands %', 'size, k']
+tank | Territorial Matriarch | swing
+    698 zbh 32.0 24.9 -7.1 | alive 437 / 387 | rate 0.396 / 0.383 | lands 45 / 46 | size 410 / 368
+    698 zbj 32.0 27.4 -4.6 | alive 437 / 396 | rate 0.396 / 0.392 | lands 45 / 48 | size 410 / 367
+    741 zbh 91.0 57.7 -33.3 | alive 600 / 584 | rate 0.372 / 0.356 | lands 44 / 35 | size 928 / 787
+    741 zbj 91.0 66.8 -24.2 | alive 600 / 607 | rate 0.372 / 0.362 | lands 44 / 39 | size 928 / 784
+    909 zbh 32.9 19.2 -13.7 | alive 622 / 533 | rate 0.392 / 0.398 | lands 73 / 64 | size 184 / 142
+    909 zbj 32.9 20.8 -12.1 | alive 622 / 592 | rate 0.392 / 0.395 | lands 73 / 64 | size 184 / 138
+    621 zbh 30.1 22.3 -7.8 | alive 669 / 700 | rate 0.412 / 0.346 | lands 66 / 65 | size 166 / 142
+    621 zbj 30.1 25.1 -5.0 | alive 669 / 720 | rate 0.412 / 0.351 | lands 66 / 66 | size 166 / 149
+tank | Frigid Mauler | swing
+    698 zbh 26.0 25.2 -0.8 | alive 688 / 658 | rate 0.382 / 0.340 | lands 36 / 43 | size 273 / 263
+    698 zbj 26.0 27.2 1.2 | alive 688 / 667 | rate 0.382 / 0.343 | lands 36 / 45 | size 273 / 264
+    741 zbh 64.9 46.2 -18.7 | alive 674 / 675 | rate 0.346 / 0.295 | lands 48 / 38 | size 584 / 606
+    741 zbj 64.9 41.1 -23.8 | alive 674 / 654 | rate 0.346 / 0.293 | lands 48 / 36 | size 584 / 595
+    909 zbh 15.6 13.4 -2.2 | alive 640 / 598 | rate 0.327 / 0.327 | lands 69 / 65 | size 108 / 105
+    621 zbh 15.5 14.2 -1.3 | alive 713 / 626 | rate 0.328 / 0.296 | lands 68 / 73 | size 97 / 104
+    621 zbj 15.5 17.0 1.5 | alive 713 / 727 | rate 0.328 / 0.282 | lands 68 / 62 | size 97 / 133
+tank | The Hoardmonger | swing
+    741 zbh 37.0 18.0 -19.0 | alive 206 / 217 | rate 0.456 / 0.460 | lands 54 / 28 | size 725 / 654
+    741 zbj 37.0 18.9 -18.1 | alive 206 / 226 | rate 0.456 / 0.484 | lands 54 / 26 | size 725 / 650
+    909 zbh 13.9 11.9 -2.0 | alive 192 / 202 | rate 0.458 / 0.482 | lands 80 / 65 | size 199 / 188
+    909 zbj 13.9 12.1 -1.8 | alive 192 / 208 | rate 0.458 / 0.499 | lands 80 / 63 | size 199 / 185
+    621 zbh 10.4 13.4 3.0 | alive 225 / 234 | rate 0.453 / 0.471 | lands 64 / 64 | size 160 / 190
+    621 zbj 10.4 13.1 2.7 | alive 225 / 232 | rate 0.453 / 0.471 | lands 64 / 63 | size 160 / 191
+tank | Frostfang | swing
+    698 zbh 28.8 25.6 -3.2 | alive 1240 / 1175 | rate 0.422 / 0.369 | lands 41 / 44 | size 135 / 134
+    698 zbj 28.8 30.9 2.1 | alive 1240 / 1271 | rate 0.422 / 0.396 | lands 41 / 46 | size 135 / 133
+    741 zbh 61.2 47.3 -13.9 | alive 1255 / 1259 | rate 0.363 / 0.292 | lands 45 / 43 | size 296 / 302
+    741 zbj 61.2 48.0 -13.2 | alive 1255 / 1246 | rate 0.363 / 0.304 | lands 45 / 43 | size 296 / 297
+    909 zbh 20.0 19.4 -0.5 | alive 1261 / 1281 | rate 0.380 / 0.385 | lands 74 / 66 | size 56 / 60
+    909 zbj 20.0 22.7 2.7 | alive 1261 / 1345 | rate 0.380 / 0.386 | lands 74 / 64 | size 56 / 69
+    621 zbh 15.3 13.9 -1.5 | alive 1179 / 1193 | rate 0.371 / 0.296 | lands 70 / 66 | size 50 / 60
+    621 zbj 15.3 19.5 4.1 | alive 1179 / 1380 | rate 0.371 / 0.293 | lands 70 / 66 | size 50 / 72
+others | Magma Totem | Searing Magma
+    698 zbh 15.7 2.9 -12.8 | alive 30 / 5 | rate 3.595 / 4.599 | lands 100 / 91 | size 145 / 137
+    698 zbj 15.7 3.6 -12.1 | alive 30 / 6 | rate 3.595 / 4.531 | lands 100 / 97 | size 145 / 138
+    741 zbh 7.9 1.7 -6.2 | alive 15 / 3 | rate 3.580 / 4.140 | lands 91 / 98 | size 158 / 148
+    741 zbj 7.9 2.4 -5.6 | alive 15 / 4 | rate 3.580 / 4.259 | lands 91 / 100 | size 158 / 152
+    909 zbh 9.7 4.5 -5.2 | alive 21 / 8 | rate 3.340 / 4.162 | lands 100 / 100 | size 137 / 138
+    909 zbj 9.7 3.7 -6.0 | alive 21 / 6 | rate 3.340 / 4.387 | lands 100 / 99 | size 137 / 139
+    621 zbh 6.5 5.6 -0.8 | alive 11 / 10 | rate 3.700 / 3.596 | lands 100 / 97 | size 155 / 155
+    621 zbj 6.5 5.8 -0.7 | alive 11 / 10 | rate 3.700 / 3.887 | lands 100 / 97 | size 155 / 148
+others | Keen-Eyed Striker | Razor Dive
+    698 zbh 16.4 14.9 -1.5 | alive 352 / 377 | rate 0.284 / 0.249 | lands 97 / 95 | size 169 / 167
+    698 zbj 16.4 13.8 -2.6 | alive 352 / 358 | rate 0.284 / 0.242 | lands 97 / 96 | size 169 / 166
+    741 zbh 45.2 36.4 -8.8 | alive 597 / 501 | rate 0.443 / 0.428 | lands 98 / 98 | size 175 / 172
+    741 zbj 45.2 35.6 -9.6 | alive 597 / 525 | rate 0.443 / 0.404 | lands 98 / 98 | size 175 / 171
+    909 zbh 34.6 22.6 -12.0 | alive 408 / 395 | rate 0.487 / 0.362 | lands 99 / 97 | size 175 / 162
+    909 zbj 34.6 27.9 -6.8 | alive 408 / 423 | rate 0.487 / 0.401 | lands 99 / 97 | size 175 / 169
+    621 zbh 45.0 41.1 -4.0 | alive 625 / 624 | rate 0.381 / 0.382 | lands 99 / 98 | size 192 / 176
+    621 zbj 45.0 51.1 6.1 | alive 625 / 648 | rate 0.381 / 0.437 | lands 99 / 99 | size 192 / 182
+others | The Hoardmonger | Hearty Bellow
+    698 zbh 23.4 21.0 -2.4 | alive 213 / 228 | rate 0.635 / 0.607 | lands 99 / 99 | size 176 / 153
+    698 zbj 23.4 14.7 -8.6 | alive 213 / 230 | rate 0.635 / 0.435 | lands 99 / 99 | size 176 / 149
+    741 zbh 21.8 27.6 5.8 | alive 206 / 216 | rate 0.640 / 0.725 | lands 100 / 100 | size 165 / 176
+    741 zbj 21.8 26.2 4.4 | alive 206 / 226 | rate 0.640 / 0.650 | lands 100 / 100 | size 165 / 178
+    909 zbj 22.3 23.8 1.5 | alive 192 / 208 | rate 0.687 / 0.641 | lands 100 / 100 | size 169 / 179
+    621 zbh 32.2 33.5 1.3 | alive 225 / 234 | rate 0.782 / 0.816 | lands 100 / 100 | size 183 / 176
+    621 zbj 32.2 20.7 -11.6 | alive 225 / 232 | rate 0.782 / 0.494 | lands 100 / 100 | size 183 / 181
+others | Thornclaw Gatherer | Rotten Ground
+    698 zbh 5.9 0.2 -5.7 | alive 1061 / 1068 | rate 0.015 / 0.003 | lands 88 / 17 | size 419 / 414
+    698 zbj 5.9 0.4 -5.5 | alive 1075 / 1076 | rate 0.015 / 0.002 | lands 88 / 50 | size 419 / 394
+    741 zbh 2.9 0.7 -2.2 | alive 909 / 958 | rate 0.011 / 0.003 | lands 80 / 70 | size 364 / 384
+    741 zbj 2.9 0.3 -2.6 | alive 1047 / 1124 | rate 0.010 / 0.002 | lands 80 / 43 | size 364 / 404
+    909 zbh 10.8 0.5 -10.3 | alive 1207 / 1121 | rate 0.026 / 0.004 | lands 94 / 29 | size 373 / 400
+    909 zbj 10.8 1.1 -9.7 | alive 1166 / 1211 | rate 0.027 / 0.006 | lands 94 / 43 | size 373 / 357
+    621 zbh 6.1 0.4 -5.6 | alive 1116 / 1146 | rate 0.021 / 0.001 | lands 65 / 60 | size 403 / 407
+    621 zbj 6.1 0.9 -5.2 | alive 1165 / 1260 | rate 0.020 / 0.002 | lands 65 / 88 | size 403 / 375
+others | The Hoardmonger | Ravenous Bellow
+    698 zbh 14.3 16.1 1.9 | alive 213 / 228 | rate 0.414 / 0.449 | lands 100 / 99 | size 162 / 159
+    698 zbj 14.3 23.0 8.7 | alive 213 / 230 | rate 0.414 / 0.627 | lands 100 / 99 | size 162 / 160
+    741 zbh 16.4 14.5 -2.0 | alive 206 / 216 | rate 0.427 / 0.406 | lands 100 / 100 | size 187 / 164
+    741 zbj 16.4 18.5 2.0 | alive 206 / 226 | rate 0.427 / 0.486 | lands 100 / 100 | size 187 / 168
+    909 zbh 16.8 14.2 -2.6 | alive 192 / 202 | rate 0.458 / 0.435 | lands 99 / 100 | size 193 / 162
+    909 zbj 16.8 14.4 -2.4 | alive 192 / 208 | rate 0.458 / 0.423 | lands 99 / 100 | size 193 / 164
+    621 zbh 15.4 12.2 -3.1 | alive 225 / 234 | rate 0.391 / 0.314 | lands 100 / 100 | size 175 / 167
+    621 zbj 15.4 24.7 9.3 | alive 225 / 232 | rate 0.391 / 0.633 | lands 100 / 100 | size 175 / 168
+others | Volatile Totem | Volatile Flames
+    698 zbh 14.5 8.8 -5.7 | alive 41 / 28 | rate 1.761 / 1.774 | lands 100 / 92 | size 201 / 195
+    698 zbj 14.5 7.4 -7.0 | alive 41 / 24 | rate 1.761 / 1.826 | lands 100 / 90 | size 201 / 193
+    741 zbh 18.6 9.9 -8.8 | alive 39 / 28 | rate 2.050 / 1.693 | lands 98 / 97 | size 239 / 212
+    741 zbj 18.6 10.3 -8.3 | alive 39 / 26 | rate 2.050 / 1.865 | lands 98 / 99 | size 239 / 212
+    909 zbh 15.0 5.8 -9.1 | alive 37 / 17 | rate 1.953 / 1.934 | lands 93 / 88 | size 224 / 209
+    909 zbj 15.0 8.8 -6.2 | alive 37 / 24 | rate 1.953 / 1.919 | lands 93 / 92 | size 224 / 203
+    621 zbh 13.2 10.2 -3.0 | alive 27 / 29 | rate 2.040 / 1.688 | lands 100 / 100 | size 236 / 207
+    621 zbj 13.2 16.1 2.8 | alive 27 / 43 | rate 2.040 / 1.847 | lands 100 / 95 | size 236 / 214
+tank | Sentinel of Winter | swing
+    698 zbh 14.6 12.8 -1.9 | alive 216 / 223 | rate 0.273 / 0.294 | lands 54 / 43 | size 458 / 456
+    698 zbj 14.6 12.7 -2.0 | alive 216 / 221 | rate 0.273 / 0.289 | lands 54 / 43 | size 458 / 461
+    741 zbh 21.6 12.4 -9.1 | alive 182 / 215 | rate 0.335 / 0.326 | lands 36 / 17 | size 980 / 1037
+    741 zbj 21.6 12.7 -8.9 | alive 182 / 202 | rate 0.335 / 0.323 | lands 36 / 19 | size 980 / 1017
+    909 zbj 12.0 12.8 0.8 | alive 179 / 214 | rate 0.319 / 0.319 | lands 79 / 66 | size 266 / 285
+others | Terra Rumbler | Rumbling Ward
+    698 zbh 37.1 39.8 2.7 | alive 300 / 295 | rate 1.078 / 1.252 | lands 99 / 98 | size 116 / 110
+    698 zbj 37.1 41.8 4.7 | alive 300 / 312 | rate 1.078 / 1.244 | lands 99 / 99 | size 116 / 109
+    741 zbh 25.2 34.3 9.0 | alive 202 / 254 | rate 1.067 / 1.168 | lands 99 / 99 | size 118 / 117
+    741 zbj 25.2 31.4 6.2 | alive 202 / 258 | rate 1.067 / 1.055 | lands 99 / 99 | size 118 / 117
+    909 zbh 34.7 36.5 1.8 | alive 299 / 302 | rate 1.041 / 1.082 | lands 99 / 98 | size 113 / 114
+    909 zbj 34.7 40.4 5.7 | alive 299 / 328 | rate 1.041 / 1.089 | lands 99 / 99 | size 113 / 114
+    621 zbh 36.7 37.6 0.8 | alive 294 / 295 | rate 1.049 / 1.113 | lands 98 / 99 | size 121 / 116
+    621 zbj 36.7 40.2 3.4 | alive 294 / 298 | rate 1.049 / 1.174 | lands 98 / 98 | size 121 / 117
+tank | Avatar of Determination | swing
+    698 zbh 10.0 11.9 1.9 | alive 146 / 187 | rate 0.274 / 0.280 | lands 52 / 49 | size 476 / 465
+    741 zbh 22.2 15.2 -7.0 | alive 204 / 195 | rate 0.334 / 0.317 | lands 31 / 23 | size 1057 / 1067
+    741 zbj 22.2 13.3 -8.9 | alive 204 / 184 | rate 0.334 / 0.319 | lands 31 / 21 | size 1057 / 1062
+    909 zbh 4.8 5.9 1.1 | alive 132 / 168 | rate 0.304 / 0.304 | lands 65 / 66 | size 186 / 177
+    909 zbj 4.8 8.4 3.5 | alive 132 / 161 | rate 0.304 / 0.286 | lands 65 / 63 | size 186 / 288
+    621 zbh 5.3 6.0 0.7 | alive 114 / 176 | rate 0.360 / 0.313 | lands 73 / 61 | size 177 / 179
+    621 zbj 5.3 8.8 3.5 | alive 114 / 166 | rate 0.360 / 0.311 | lands 73 / 64 | size 177 / 267
+tank | Thornclaw Gatherer | swing
+    698 zbh 38.5 37.8 -0.7 | alive 1119 / 1122 | rate 0.386 / 0.395 | lands 41 / 40 | size 220 / 213
+    698 zbj 38.5 39.3 0.9 | alive 1119 / 1120 | rate 0.386 / 0.383 | lands 41 / 43 | size 220 / 214
+    741 zbh 94.7 91.9 -2.8 | alive 1306 / 1352 | rate 0.372 / 0.367 | lands 42 / 40 | size 460 / 462
+    741 zbj 94.7 98.8 4.1 | alive 1306 / 1437 | rate 0.372 / 0.363 | lands 42 / 41 | size 460 / 460
+    909 zbh 31.8 23.3 -8.6 | alive 1287 / 1189 | rate 0.361 / 0.382 | lands 72 / 62 | size 94 / 82
+    909 zbj 31.8 26.6 -5.2 | alive 1287 / 1307 | rate 0.361 / 0.383 | lands 72 / 62 | size 94 / 85
+    621 zbj 33.3 26.7 -6.7 | alive 1283 / 1396 | rate 0.413 / 0.400 | lands 70 / 59 | size 90 / 80
+tank | Bonded Beasttamer | Shoot
+    698 zbh 29.7 28.0 -1.6 | alive 320 / 321 | rate 0.306 / 0.286 | lands 93 / 94 | size 326 / 323
+    698 zbj 29.7 22.4 -7.3 | alive 320 / 237 | rate 0.306 / 0.305 | lands 93 / 97 | size 326 / 322
+    741 zbh 34.7 32.2 -2.5 | alive 275 / 324 | rate 0.320 / 0.331 | lands 52 / 40 | size 755 / 749
+    741 zbj 34.7 27.7 -7.0 | alive 275 / 303 | rate 0.320 / 0.329 | lands 52 / 37 | size 755 / 760
+    909 zbh 12.0 13.0 1.0 | alive 327 / 324 | rate 0.296 / 0.323 | lands 77 / 78 | size 160 / 160
+    909 zbj 9.2 8.8 -0.4 | alive 260 / 247 | rate 0.291 / 0.327 | lands 77 / 71 | size 158 / 155
+    621 zbh 10.6 9.5 -1.0 | alive 262 / 276 | rate 0.324 / 0.313 | lands 79 / 75 | size 158 / 148
+    621 zbj 10.6 9.9 -0.6 | alive 262 / 267 | rate 0.324 / 0.308 | lands 79 / 72 | size 158 / 167
+tank | Ruthless Totemcaller | swing
+    698 zbh 13.1 11.5 -1.6 | alive 235 / 207 | rate 0.856 / 0.840 | lands 41 / 44 | size 158 / 150
+    698 zbj 13.1 12.2 -0.9 | alive 235 / 216 | rate 0.856 / 0.848 | lands 41 / 44 | size 158 / 153
+    741 zbh 19.9 13.1 -6.8 | alive 138 / 125 | rate 0.886 / 0.784 | lands 50 / 39 | size 327 / 343
+    741 zbj 19.9 13.5 -6.5 | alive 138 / 125 | rate 0.886 / 0.811 | lands 50 / 40 | size 327 / 337
+    909 zbh 5.8 4.1 -1.7 | alive 154 / 124 | rate 0.836 / 0.857 | lands 76 / 70 | size 59 / 55
+    909 zbj 5.8 3.0 -2.8 | alive 154 / 112 | rate 0.836 / 0.833 | lands 76 / 61 | size 59 / 53
+    621 zbh 5.2 4.4 -0.9 | alive 135 / 144 | rate 0.917 / 0.859 | lands 70 / 65 | size 60 / 55
+    621 zbj 5.2 4.7 -0.6 | alive 135 / 135 | rate 0.917 / 0.852 | lands 70 / 68 | size 60 / 59
+others | Spirit of Hunger | Feast of Misery
+    698 zbh 10.9 13.4 2.5 | alive 92 / 123 | rate 0.651 / 0.652 | lands 100 / 98 | size 182 / 170
+    741 zbh 10.4 16.8 6.3 | alive 97 / 143 | rate 0.606 / 0.647 | lands 95 / 99 | size 186 / 184
+    741 zbj 10.4 13.3 2.8 | alive 97 / 112 | rate 0.606 / 0.676 | lands 95 / 99 | size 186 / 178
+    909 zbh 11.0 8.4 -2.7 | alive 74 / 96 | rate 0.756 / 0.522 | lands 98 / 97 | size 201 / 171
+    909 zbj 11.0 9.5 -1.6 | alive 74 / 100 | rate 0.756 / 0.551 | lands 98 / 98 | size 201 / 174
+    621 zbh 11.7 16.9 5.3 | alive 85 / 150 | rate 0.645 / 0.612 | lands 100 / 99 | size 212 / 186
+    621 zbj 11.7 9.5 -2.2 | alive 85 / 115 | rate 0.645 / 0.482 | lands 100 / 100 | size 212 / 171
+tank | The Hoardmonger | Toxic Spores
+    698 zbh 0.0 5.2 5.2 | alive 213 / 228 | rate 0.075 / 0.134 | lands 0 / 92 | size - / 187
+    698 zbj 0.0 6.2 6.2 | alive 213 / 230 | rate 0.075 / 0.142 | lands 0 / 91 | size - / 210
+    741 zbh 2.7 6.4 3.7 | alive 206 / 216 | rate 0.073 / 0.135 | lands 100 / 100 | size 181 / 218
+    741 zbj 2.7 7.3 4.6 | alive 206 / 226 | rate 0.073 / 0.143 | lands 100 / 100 | size 181 / 228
+    909 zbh 2.3 4.7 2.4 | alive 192 / 202 | rate 0.151 / 0.155 | lands 100 / 100 | size 80 / 150
+    909 zbj 2.3 4.7 2.3 | alive 192 / 208 | rate 0.151 / 0.139 | lands 100 / 100 | size 80 / 161
+    621 zbh 4.9 6.5 1.6 | alive 225 / 234 | rate 0.178 / 0.175 | lands 100 / 100 | size 123 / 160
+    621 zbj 4.9 7.5 2.6 | alive 225 / 232 | rate 0.178 / 0.190 | lands 100 / 100 | size 123 / 171
+others | Grizzled Warbringer | Primal Echo
+    698 zbh 32.5 26.4 -6.1 | alive 218 / 201 | rate 0.733 / 0.683 | lands 100 / 99 | size 203 / 193
+    698 zbj 32.5 27.8 -4.6 | alive 218 / 206 | rate 0.733 / 0.707 | lands 100 / 99 | size 203 / 193
+    741 zbh 20.2 18.8 -1.4 | alive 146 / 122 | rate 0.658 / 0.745 | lands 100 / 100 | size 211 / 207
+    741 zbj 20.2 19.0 -1.3 | alive 146 / 127 | rate 0.658 / 0.721 | lands 100 / 100 | size 211 / 208
+    909 zbh 23.6 19.4 -4.3 | alive 156 / 134 | rate 0.671 / 0.705 | lands 100 / 100 | size 225 / 206
+    909 zbj 23.6 18.7 -4.9 | alive 156 / 129 | rate 0.671 / 0.725 | lands 100 / 100 | size 225 / 201
+others | Sentinel of Winter | Glacial Torment
+    698 zbh 9.3 6.1 -3.2 | alive 216 / 223 | rate 0.130 / 0.084 | lands 100 / 100 | size 331 / 323
+    698 zbj 9.3 5.0 -4.2 | alive 216 / 221 | rate 0.130 / 0.072 | lands 100 / 100 | size 331 / 316
+    741 zbh 5.8 11.6 5.8 | alive 182 / 215 | rate 0.099 / 0.169 | lands 100 / 100 | size 320 / 319
+    741 zbj 5.8 11.5 5.7 | alive 182 / 202 | rate 0.099 / 0.185 | lands 100 / 100 | size 320 / 309
+    909 zbh 12.6 11.2 -1.4 | alive 179 / 206 | rate 0.218 / 0.170 | lands 100 / 100 | size 323 / 319
+    909 zbj 12.6 11.2 -1.4 | alive 179 / 214 | rate 0.218 / 0.164 | lands 100 / 100 | size 323 / 320
+    621 zbh 6.2 8.7 2.5 | alive 223 / 216 | rate 0.076 / 0.130 | lands 100 / 100 | size 363 / 310
+    621 zbj 6.2 7.1 0.9 | alive 223 / 233 | rate 0.076 / 0.090 | lands 100 / 100 | size 363 / 336
+tank | Keen-Eyed Striker | Razor Dive
+    621 zbh 5.8 0.3 -5.5 | alive 330 / 299 | rate 0.058 / 0.012 | lands 100 / 100 | size 306 / 95
+    621 zbj 5.8 0.0 -5.8 | alive 257 / 229 | rate 0.074 / 0.000 | lands 100 / - | size 306 / -
+tank | Glacial Revenant | swing
+    698 zbh 6.3 8.7 2.3 | alive 142 / 237 | rate 0.429 / 0.381 | lands 51 / 49 | size 205 / 197
+    698 zbj 6.3 10.3 4.0 | alive 142 / 260 | rate 0.429 / 0.414 | lands 51 / 49 | size 205 / 195
+    741 zbh 15.5 10.1 -5.4 | alive 161 / 158 | rate 0.397 / 0.350 | lands 55 / 40 | size 442 / 454
+    741 zbj 15.5 17.7 2.3 | alive 161 / 270 | rate 0.397 / 0.398 | lands 55 / 37 | size 442 / 449
+    909 zbj 3.5 4.2 0.6 | alive 158 / 160 | rate 0.373 / 0.424 | lands 75 / 66 | size 80 / 93
+    621 zbh 3.6 4.6 1.0 | alive 136 / 237 | rate 0.456 / 0.373 | lands 84 / 68 | size 68 / 76
+    621 zbj 3.6 4.2 0.6 | alive 136 / 171 | rate 0.456 / 0.359 | lands 84 / 63 | size 68 / 108
+others | Sentinel of Winter | Frozen Tempest
+    698 zbh 18.8 15.7 -3.1 | alive 216 / 223 | rate 0.500 / 0.485 | lands 100 / 100 | size 174 / 145
+    698 zbj 18.8 15.5 -3.3 | alive 216 / 221 | rate 0.500 / 0.489 | lands 100 / 100 | size 174 / 144
+    741 zbh 15.1 17.7 2.6 | alive 182 / 215 | rate 0.462 / 0.503 | lands 100 / 100 | size 179 / 164
+    741 zbj 15.1 17.3 2.3 | alive 182 / 202 | rate 0.462 / 0.532 | lands 100 / 100 | size 179 / 162
+    909 zbh 12.1 17.5 5.4 | alive 179 / 206 | rate 0.402 / 0.524 | lands 100 / 100 | size 168 / 162
+    909 zbj 12.1 16.9 4.8 | alive 179 / 214 | rate 0.402 / 0.500 | lands 100 / 100 | size 168 / 158
+    621 zbh 18.4 16.5 -1.9 | alive 223 / 216 | rate 0.488 / 0.500 | lands 95 / 97 | size 177 / 158
+    621 zbj 18.4 16.3 -2.2 | alive 223 / 233 | rate 0.488 / 0.463 | lands 95 / 97 | size 177 / 155
+others | Glacial Revenant | Cryo Surge
+    698 zbh 5.0 6.2 1.2 | alive 142 / 237 | rate 0.155 / 0.125 | lands 100 / 99 | size 227 / 212
+    698 zbj 5.0 7.7 2.7 | alive 142 / 260 | rate 0.155 / 0.144 | lands 100 / 97 | size 227 / 210
+    741 zbh 6.2 4.5 -1.7 | alive 161 / 158 | rate 0.167 / 0.115 | lands 100 / 100 | size 231 / 247
+    741 zbj 6.2 11.7 5.4 | alive 161 / 270 | rate 0.167 / 0.203 | lands 100 / 99 | size 231 / 215
+    909 zbh 8.0 4.8 -3.2 | alive 158 / 172 | rate 0.228 / 0.122 | lands 100 / 100 | size 222 / 228
+    909 zbj 8.0 5.5 -2.5 | alive 158 / 160 | rate 0.228 / 0.159 | lands 100 / 99 | size 222 / 221
+    621 zbh 5.2 7.1 1.9 | alive 136 / 237 | rate 0.154 / 0.131 | lands 100 / 100 | size 246 / 228
+    621 zbj 5.2 3.9 -1.2 | alive 136 / 171 | rate 0.154 / 0.098 | lands 100 / 100 | size 246 / 237
+tank | Grizzled Warbringer * | swing
+    741 zbh 15.2 10.2 -5.0 | alive 91 / 102 | rate 0.669 / 0.458 | lands 48 / 41 | size 522 / 535
+    741 zbj 15.2 9.9 -5.3 | alive 91 / 99 | rate 0.669 / 0.494 | lands 48 / 37 | size 522 / 548
+    909 zbh 4.0 3.2 -0.8 | alive 165 / 158 | rate 0.371 / 0.337 | lands 67 / 62 | size 98 / 97
+    909 zbj 4.0 3.6 -0.4 | alive 165 / 231 | rate 0.371 / 0.227 | lands 67 / 62 | size 98 / 110
+    621 zbh 3.9 3.4 -0.5 | alive 192 / 170 | rate 0.322 / 0.322 | lands 60 / 71 | size 106 / 88
+tank | Spirit of Hunger | swing
+    698 zbh 2.3 5.1 2.8 | alive 92 / 123 | rate 0.250 / 0.274 | lands 30 / 45 | size 327 / 335
+    698 zbj 2.3 2.9 0.6 | alive 92 / 104 | rate 0.250 / 0.276 | lands 30 / 30 | size 327 / 335
+    741 zbj 12.7 7.6 -5.1 | alive 97 / 112 | rate 0.319 / 0.315 | lands 52 / 27 | size 793 / 800
+    909 zbh 2.6 2.1 -0.5 | alive 74 / 96 | rate 0.311 / 0.311 | lands 57 / 59 | size 197 / 116
+    621 zbh 3.0 5.2 2.2 | alive 85 / 150 | rate 0.317 / 0.313 | lands 70 / 68 | size 158 / 162
+    621 zbj 3.0 3.8 0.8 | alive 85 / 115 | rate 0.317 / 0.329 | lands 70 / 68 | size 158 / 150
+tank | Terra Rumbler | swing
+    698 zbh 9.1 8.2 -0.9 | alive 300 / 295 | rate 0.391 / 0.360 | lands 38 / 38 | size 207 / 203
+    698 zbj 9.1 10.4 1.3 | alive 300 / 312 | rate 0.391 / 0.369 | lands 38 / 46 | size 207 / 197
+    741 zbh 12.3 14.5 2.2 | alive 202 / 254 | rate 0.410 / 0.377 | lands 34 / 33 | size 439 / 459
+    741 zbj 12.3 17.2 4.9 | alive 202 / 258 | rate 0.410 / 0.391 | lands 34 / 37 | size 439 / 457
+    909 zbh 6.3 5.6 -0.8 | alive 299 / 302 | rate 0.338 / 0.376 | lands 70 / 60 | size 89 / 81
+    909 zbj 6.3 7.2 0.9 | alive 299 / 328 | rate 0.338 / 0.371 | lands 70 / 63 | size 89 / 94
+    621 zbh 7.0 6.5 -0.5 | alive 294 / 295 | rate 0.446 / 0.392 | lands 69 / 65 | size 78 / 87
+others | Avatar of Determination | Glacial Tomb
+    698 zbh 8.9 7.7 -1.3 | alive 146 / 187 | rate 0.322 / 0.216 | lands 96 / 98 | size 199 / 193
+    698 zbj 8.9 8.1 -0.8 | alive 146 / 184 | rate 0.322 / 0.243 | lands 96 / 95 | size 199 / 191
+    741 zbh 10.2 5.7 -4.5 | alive 204 / 195 | rate 0.265 / 0.156 | lands 94 / 93 | size 199 / 201
+    741 zbj 10.2 5.2 -4.9 | alive 204 / 184 | rate 0.265 / 0.154 | lands 94 / 95 | size 199 / 196
+    909 zbh 8.1 7.1 -1.1 | alive 132 / 168 | rate 0.349 / 0.236 | lands 98 / 94 | size 181 / 189
+    621 zbh 11.3 7.8 -3.5 | alive 114 / 176 | rate 0.527 / 0.231 | lands 97 / 94 | size 195 / 203
+    621 zbj 11.3 8.3 -3.0 | alive 114 / 166 | rate 0.527 / 0.251 | lands 97 / 98 | size 195 / 205
+others | The Winter Squall * | Harsh Winds
+    698 zbh 0.0 2.7 2.7 | alive 320 / 410 | rate 0.000 / 0.042 | lands - / 100 | size - / 154
+    698 zbj 0.0 2.8 2.8 | alive 255 / 312 | rate 0.000 / 0.063 | lands - / 100 | size - / 145
+    741 zbh 0.0 2.8 2.8 | alive 254 / 317 | rate 0.000 / 0.055 | lands - / 100 | size - / 157
+    741 zbj 0.0 4.8 4.8 | alive 217 / 326 | rate 0.000 / 0.090 | lands - / 100 | size - / 163
+    909 zbh 0.0 3.1 3.1 | alive 212 / 299 | rate 0.000 / 0.070 | lands - / 100 | size - / 149
+    909 zbj 0.0 3.1 3.1 | alive 223 / 325 | rate 0.000 / 0.066 | lands - / 100 | size - / 143
+    621 zbh 0.0 3.0 3.0 | alive 222 / 411 | rate 0.000 / 0.045 | lands - / 100 | size - / 163
+    621 zbj 0.0 3.9 3.9 | alive 222 / 398 | rate 0.000 / 0.062 | lands - / 100 | size - / 159
+tank | Keen-Eyed Striker | swing
+    698 zbh 10.6 13.5 2.9 | alive 352 / 377 | rate 0.427 / 0.437 | lands 32 / 37 | size 221 / 221
+    698 zbj 10.6 12.8 2.2 | alive 352 / 358 | rate 0.427 / 0.447 | lands 32 / 38 | size 221 / 213
+    741 zbh 37.6 33.0 -4.6 | alive 597 / 501 | rate 0.382 / 0.370 | lands 36 / 38 | size 453 / 464
+    741 zbj 37.6 32.8 -4.8 | alive 597 / 525 | rate 0.382 / 0.365 | lands 36 / 37 | size 453 / 460
+    909 zbh 9.2 8.1 -1.1 | alive 408 / 395 | rate 0.394 / 0.412 | lands 67 / 64 | size 85 / 78
+    909 zbj 9.2 8.5 -0.7 | alive 408 / 423 | rate 0.394 / 0.415 | lands 67 / 60 | size 85 / 80
+    621 zbh 14.9 12.7 -2.2 | alive 625 / 624 | rate 0.425 / 0.384 | lands 64 / 63 | size 88 / 84
+    621 zbj 14.9 12.8 -2.1 | alive 625 / 648 | rate 0.425 / 0.391 | lands 64 / 64 | size 88 / 78
+tank | Frostfang | Frostbite
+    698 zbh 10.4 11.1 0.8 | alive 1240 / 1175 | rate 0.026 / 0.031 | lands 100 / 100 | size 324 / 309
+    698 zbj 10.4 13.8 3.5 | alive 1240 / 1271 | rate 0.026 / 0.035 | lands 100 / 100 | size 324 / 307
+    741 zbh 13.0 10.4 -2.6 | alive 1255 / 1259 | rate 0.033 / 0.026 | lands 100 / 100 | size 310 / 319
+    741 zbj 13.0 9.5 -3.5 | alive 1255 / 1246 | rate 0.033 / 0.024 | lands 100 / 100 | size 310 / 312
+    909 zbh 16.8 18.0 1.3 | alive 1261 / 1281 | rate 0.061 / 0.061 | lands 100 / 100 | size 218 / 231
+    909 zbj 16.8 16.0 -0.8 | alive 1261 / 1345 | rate 0.061 / 0.052 | lands 100 / 100 | size 218 / 231
+    621 zbh 16.4 12.3 -4.0 | alive 1179 / 1193 | rate 0.062 / 0.046 | lands 100 / 100 | size 224 / 226
+    621 zbj 16.4 13.0 -3.4 | alive 1179 / 1380 | rate 0.062 / 0.041 | lands 100 / 100 | size 224 / 231
+others | Earthwhisper Tender | Earth Bolt
+    698 zbh 2.4 1.3 -1.0 | alive 190 / 225 | rate 0.021 / 0.013 | lands 100 / 83 | size 592 / 528
+    698 zbj 2.4 0.6 -1.8 | alive 190 / 236 | rate 0.021 / 0.007 | lands 100 / 57 | size 592 / 588
+    741 zbh 1.1 3.6 2.5 | alive 309 / 351 | rate 0.006 / 0.019 | lands 100 / 88 | size 546 / 629
+    741 zbj 1.1 3.6 2.5 | alive 271 / 366 | rate 0.007 / 0.023 | lands 100 / 73 | size 546 / 596
+    909 zbh 1.9 0.5 -1.5 | alive 168 / 277 | rate 0.018 / 0.007 | lands 100 / 50 | size 640 / 462
+    909 zbj 1.9 2.3 0.4 | alive 168 / 312 | rate 0.018 / 0.016 | lands 100 / 87 | size 640 / 529
+    621 zbh 0.0 4.0 4.0 | alive 152 / 347 | rate 0.000 / 0.025 | lands - / 77 | size - / 598
+    621 zbj 0.0 1.7 1.7 | alive 132 / 274 | rate 0.000 / 0.016 | lands - / 77 | size - / 522
+tank | Avatar of Determination | Glacial Tomb
+    698 zbh 0.9 1.4 0.5 | alive 146 / 187 | rate 0.055 / 0.048 | lands 62 / 83 | size 174 / 182
+    698 zbj 0.9 1.3 0.5 | alive 146 / 184 | rate 0.055 / 0.062 | lands 62 / 67 | size 174 / 172
+    741 zbh 4.5 0.8 -3.7 | alive 204 / 195 | rate 0.123 / 0.022 | lands 100 / 100 | size 181 / 188
+    741 zbj 4.5 1.3 -3.2 | alive 204 / 184 | rate 0.123 / 0.039 | lands 100 / 100 | size 181 / 183
+    909 zbh 1.8 1.1 -0.6 | alive 132 / 168 | rate 0.091 / 0.054 | lands 100 / 100 | size 146 / 127
+    909 zbj 1.8 0.0 -1.8 | alive 132 / 161 | rate 0.091 / 0.000 | lands 100 / - | size 146 / -
+    621 zbj 1.6 0.0 -1.6 | alive 114 / 166 | rate 0.105 / 0.000 | lands 100 / - | size 136 / -
+tank | Grizzled Warbringer * | Melee
+    741 zbh 12.8 9.1 -3.7 | alive 91 / 102 | rate 0.690 / 0.574 | lands 49 / 37 | size 413 / 420
+    741 zbj 12.8 9.2 -3.6 | alive 91 / 99 | rate 0.690 / 0.618 | lands 49 / 36 | size 413 / 418
+    909 zbh 3.3 4.0 0.7 | alive 165 / 158 | rate 0.389 / 0.410 | lands 62 / 72 | size 82 / 85
+    909 zbj 3.3 3.8 0.5 | alive 165 / 231 | rate 0.389 / 0.274 | lands 62 / 67 | size 82 / 90
+    621 zbh 4.7 3.2 -1.5 | alive 192 / 170 | rate 0.354 / 0.395 | lands 72 / 63 | size 96 / 77
+    621 zbj 4.7 3.7 -1.0 | alive 192 / 163 | rate 0.354 / 0.398 | lands 72 / 65 | size 96 / 87
+tank | Magma Totem | Searing Magma
+    698 zbh 4.2 0.9 -3.4 | alive 30 / 5 | rate 0.932 / 1.300 | lands 100 / 100 | size 151 / 136
+    698 zbj 4.2 0.9 -3.4 | alive 30 / 6 | rate 0.932 / 1.091 | lands 100 / 100 | size 151 / 132
+    741 zbh 1.6 0.6 -1.1 | alive 15 / 3 | rate 0.716 / 1.380 | lands 100 / 100 | size 149 / 147
+    741 zbj 1.6 0.5 -1.1 | alive 15 / 4 | rate 0.716 / 0.962 | lands 100 / 100 | size 149 / 148
+    909 zbh 2.5 0.8 -1.7 | alive 21 / 8 | rate 1.082 / 0.977 | lands 100 / 100 | size 110 / 105
+    909 zbj 2.5 0.9 -1.6 | alive 21 / 6 | rate 1.082 / 0.975 | lands 100 / 100 | size 110 / 152
+tank | Echo of Nalorakk | Nalorakk | Echoing Fury
+    698 zbh 3.6 4.4 0.7 | alive 223 / 227 | rate 0.058 / 0.064 | lands 100 / 100 | size 280 / 301
+    741 zbh 1.0 4.2 3.2 | alive 186 / 203 | rate 0.016 / 0.058 | lands 100 / 100 | size 322 / 357
+    741 zbj 1.0 4.2 3.3 | alive 186 / 210 | rate 0.016 / 0.057 | lands 100 / 100 | size 322 / 353
+    909 zbh 2.1 2.9 0.8 | alive 191 / 195 | rate 0.057 / 0.046 | lands 100 / 100 | size 195 / 321
+    621 zbh 1.6 2.7 1.1 | alive 144 / 150 | rate 0.051 / 0.062 | lands 100 / 100 | size 214 / 286
+    621 zbj 1.6 3.4 1.8 | alive 144 / 154 | rate 0.051 / 0.067 | lands 100 / 100 | size 214 / 327
+tank | Thornclaw Gatherer | Rotten Ground
+    698 zbh 1.8 0.0 -1.8 | alive 1002 / 976 | rate 0.005 / 0.000 | lands 100 / - | size 359 / -
+    698 zbj 1.8 0.2 -1.6 | alive 1017 / 1016 | rate 0.005 / 0.000 | lands 100 / 100 | size 359 / 358
+    741 zbh 0.4 1.0 0.6 | alive 842 / 876 | rate 0.001 / 0.003 | lands 100 / 100 | size 368 / 336
+    909 zbh 1.0 0.1 -0.9 | alive 1036 / 1014 | rate 0.004 / 0.000 | lands 100 / 100 | size 243 / 286
+    909 zbj 1.0 0.4 -0.6 | alive 1079 / 1159 | rate 0.004 / 0.002 | lands 100 / 100 | size 243 / 174
+    621 zbh 3.0 0.0 -3.0 | alive 1116 / 1146 | rate 0.010 / 0.000 | lands 100 / - | size 272 / -
+    621 zbj 3.0 0.0 -3.0 | alive 1116 / 1202 | rate 0.010 / 0.000 | lands 100 / - | size 272 / -
+others | The Hoardmonger | Toxic Spores
+    698 zbh 4.8 4.2 -0.6 | alive 213 / 228 | rate 0.212 / 0.174 | lands 98 / 97 | size 108 / 108
+    741 zbh 2.8 3.3 0.5 | alive 206 / 216 | rate 0.126 / 0.156 | lands 100 / 100 | size 108 / 98
+    741 zbj 2.8 4.2 1.4 | alive 206 / 226 | rate 0.126 / 0.185 | lands 100 / 99 | size 108 / 102
+    909 zbh 6.3 3.2 -3.0 | alive 192 / 202 | rate 0.203 / 0.160 | lands 95 / 100 | size 169 / 100
+    909 zbj 6.3 4.0 -2.3 | alive 192 / 208 | rate 0.203 / 0.181 | lands 95 / 99 | size 169 / 107
+    621 zbh 7.6 4.8 -2.9 | alive 225 / 234 | rate 0.302 / 0.187 | lands 96 / 98 | size 117 / 111
+    621 zbj 7.6 4.9 -2.8 | alive 225 / 232 | rate 0.302 / 0.189 | lands 96 / 98 | size 117 / 114
+tank | Earthwhisper Tender | swing
+    698 zbh 5.9 8.3 2.4 | alive 324 / 372 | rate 0.235 / 0.242 | lands 34 / 45 | size 226 / 207
+    698 zbj 5.9 8.7 2.9 | alive 324 / 372 | rate 0.235 / 0.241 | lands 34 / 47 | size 226 / 208
+    741 zbh 16.2 17.2 1.0 | alive 399 / 442 | rate 0.225 / 0.234 | lands 40 / 36 | size 449 / 468
+    741 zbj 16.2 14.4 -1.7 | alive 399 / 507 | rate 0.225 / 0.193 | lands 40 / 32 | size 449 / 462
+    909 zbh 3.9 4.8 1.0 | alive 289 / 393 | rate 0.218 / 0.245 | lands 70 / 61 | size 88 / 82
+    909 zbj 3.9 5.6 1.8 | alive 289 / 440 | rate 0.218 / 0.222 | lands 70 / 64 | size 88 / 91
+    621 zbh 4.1 4.9 0.7 | alive 285 / 507 | rate 0.242 / 0.190 | lands 68 / 65 | size 88 / 78
+    621 zbj 4.1 5.2 1.0 | alive 285 / 458 | rate 0.242 / 0.204 | lands 68 / 70 | size 88 / 79
+tank | The Hoardmonger | Ravenous Bellow
+    698 zbh 4.3 5.2 0.9 | alive 213 / 228 | rate 0.104 / 0.121 | lands 100 / 100 | size 193 / 189
+    698 zbj 4.3 7.1 2.9 | alive 213 / 230 | rate 0.104 / 0.167 | lands 100 / 100 | size 193 / 185
+    741 zbj 3.7 4.7 1.0 | alive 206 / 226 | rate 0.107 / 0.122 | lands 100 / 100 | size 168 / 170
+    621 zbh 2.9 2.3 -0.6 | alive 225 / 234 | rate 0.098 / 0.078 | lands 100 / 100 | size 130 / 125
+    621 zbj 2.9 3.6 0.8 | alive 225 / 232 | rate 0.098 / 0.158 | lands 100 / 100 | size 130 / 99
+tank | The Hoardmonger | Hearty Bellow
+    698 zbh 7.5 6.7 -0.8 | alive 213 / 228 | rate 0.174 / 0.165 | lands 100 / 100 | size 203 / 178
+    698 zbj 7.5 4.8 -2.7 | alive 213 / 230 | rate 0.174 / 0.120 | lands 100 / 100 | size 203 / 176
+    741 zbh 5.8 7.1 1.3 | alive 206 / 216 | rate 0.160 / 0.181 | lands 100 / 100 | size 174 / 181
+    741 zbj 5.8 6.7 0.9 | alive 206 / 226 | rate 0.160 / 0.163 | lands 100 / 100 | size 174 / 182
+    909 zbh 3.6 3.1 -0.5 | alive 192 / 202 | rate 0.172 / 0.163 | lands 100 / 100 | size 108 / 94
+    621 zbh 4.8 5.6 0.8 | alive 225 / 234 | rate 0.196 / 0.204 | lands 100 / 100 | size 109 / 117
+    621 zbj 4.8 3.2 -1.6 | alive 225 / 232 | rate 0.196 / 0.127 | lands 100 / 100 | size 109 / 111
+tank | Volatile Totem | Volatile Flames
+    698 zbh 4.2 2.6 -1.6 | alive 41 / 28 | rate 0.440 / 0.444 | lands 100 / 100 | size 235 / 212
+    698 zbj 4.2 2.2 -2.0 | alive 41 / 24 | rate 0.440 / 0.456 | lands 100 / 100 | size 235 / 208
+    741 zbh 5.1 2.9 -2.2 | alive 39 / 28 | rate 0.512 / 0.423 | lands 100 / 100 | size 254 / 242
+    741 zbj 5.1 3.0 -2.1 | alive 39 / 26 | rate 0.512 / 0.466 | lands 100 / 100 | size 254 / 247
+    909 zbh 4.3 1.7 -2.7 | alive 37 / 17 | rate 0.488 / 0.483 | lands 100 / 100 | size 239 / 207
+    909 zbj 4.3 2.3 -2.0 | alive 37 / 24 | rate 0.488 / 0.490 | lands 100 / 100 | size 239 / 193
+    621 zbh 3.7 2.7 -1.0 | alive 27 / 29 | rate 0.510 / 0.433 | lands 100 / 100 | size 262 / 209
+others | The Hoardmonger | Spoiled Supplies
+    698 zbj 13.8 12.8 -1.0 | alive 213 / 230 | rate 0.141 / 0.162 | lands 100 / 81 | size 461 / 428
+    741 zbh 14.7 12.9 -1.8 | alive 206 / 216 | rate 0.155 / 0.167 | lands 100 / 79 | size 459 / 448
+    741 zbj 14.7 13.6 -1.1 | alive 206 / 226 | rate 0.155 / 0.158 | lands 100 / 84 | size 459 / 452
+    909 zbh 11.2 13.8 2.7 | alive 192 / 202 | rate 0.130 / 0.185 | lands 100 / 86 | size 447 / 432
+    909 zbj 11.2 13.9 2.7 | alive 192 / 208 | rate 0.130 / 0.184 | lands 100 / 84 | size 447 / 431
+    621 zbh 15.4 16.6 1.2 | alive 225 / 234 | rate 0.147 / 0.170 | lands 100 / 90 | size 468 / 466
+    621 zbj 15.4 15.8 0.4 | alive 225 / 232 | rate 0.147 / 0.167 | lands 100 / 88 | size 468 / 466
+tank | Sentinel of Winter | Frozen Tempest
+    698 zbh 6.9 4.4 -2.5 | alive 216 / 223 | rate 0.153 / 0.121 | lands 91 / 100 | size 230 / 162
+    698 zbj 6.9 4.3 -2.6 | alive 216 / 221 | rate 0.153 / 0.122 | lands 91 / 100 | size 230 / 161
+    741 zbh 3.5 4.8 1.3 | alive 182 / 215 | rate 0.115 / 0.126 | lands 100 / 100 | size 167 / 177
+    741 zbj 3.5 4.7 1.2 | alive 182 / 202 | rate 0.115 / 0.134 | lands 100 / 100 | size 167 / 173
+    621 zbh 5.8 3.6 -2.1 | alive 223 / 216 | rate 0.170 / 0.125 | lands 100 / 100 | size 152 / 135
+    621 zbj 5.8 3.6 -2.2 | alive 223 / 233 | rate 0.170 / 0.116 | lands 100 / 100 | size 152 / 132
+tank | Curious Yearling | swing
+    698 zbh 4.6 3.4 -1.2 | alive 264 / 290 | rate 0.372 / 0.349 | lands 44 / 34 | size 108 / 99
+    698 zbj 4.6 4.0 -0.6 | alive 264 / 278 | rate 0.372 / 0.340 | lands 44 / 40 | size 108 / 107
+    741 zbh 10.4 11.3 0.9 | alive 326 / 354 | rate 0.331 / 0.351 | lands 41 / 38 | size 237 / 239
+    741 zbj 10.4 13.0 2.6 | alive 326 / 367 | rate 0.331 / 0.328 | lands 41 / 46 | size 237 / 236
+    909 zbh 6.0 4.0 -2.0 | alive 477 / 425 | rate 0.325 / 0.307 | lands 74 / 62 | size 52 / 50
+    909 zbj 6.0 4.0 -2.0 | alive 477 / 451 | rate 0.325 / 0.291 | lands 74 / 65 | size 52 / 46
+    621 zbh 5.6 4.8 -0.8 | alive 487 / 572 | rate 0.332 / 0.274 | lands 67 / 65 | size 52 / 47
+    621 zbj 5.6 4.8 -0.8 | alive 487 / 572 | rate 0.332 / 0.270 | lands 67 / 65 | size 52 / 47
+tank | Nalorakk | swing
+    698 zbj 2.8 3.2 0.5 | alive 223 / 233 | rate 0.040 / 0.060 | lands 56 / 41 | size 551 / 564
+    741 zbh 3.6 1.0 -2.6 | alive 186 / 203 | rate 0.059 / 0.052 | lands 27 / 7 | size 1194 / 1311
+    741 zbj 3.6 1.0 -2.6 | alive 186 / 210 | rate 0.059 / 0.052 | lands 27 / 7 | size 1194 / 1350
+    909 zbh 3.4 1.8 -1.6 | alive 191 / 195 | rate 0.063 / 0.056 | lands 75 / 55 | size 373 / 292
+    909 zbj 2.2 1.5 -0.7 | alive 128 / 127 | rate 0.063 / 0.061 | lands 75 / 57 | size 373 / 356
+others | The Hoardmonger | Putrid Burst
+    741 zbh 2.6 0.0 -2.6 | alive 206 / 216 | rate 0.019 / 0.000 | lands 100 / - | size 640 / -
+    741 zbj 2.6 0.0 -2.6 | alive 206 / 226 | rate 0.019 / 0.000 | lands 100 / - | size 640 / -
+tank | Stormbound Mystic | swing
+    698 zbh 1.1 2.8 1.7 | alive 154 / 163 | rate 0.234 / 0.213 | lands 17 / 45 | size 184 / 179
+    698 zbj 1.1 2.4 1.3 | alive 154 / 131 | rate 0.234 / 0.261 | lands 17 / 39 | size 184 / 177
+    741 zbh 7.5 5.1 -2.4 | alive 174 / 184 | rate 0.253 / 0.211 | lands 43 / 34 | size 393 / 385
+    741 zbj 7.5 5.4 -2.0 | alive 174 / 182 | rate 0.253 / 0.209 | lands 43 / 37 | size 393 / 388
+    909 zbh 2.2 1.8 -0.4 | alive 201 / 169 | rate 0.228 / 0.235 | lands 70 / 62 | size 69 / 72
+    909 zbj 1.9 1.4 -0.5 | alive 178 / 119 | rate 0.230 / 0.251 | lands 67 / 68 | size 68 / 67
+    621 zbh 1.9 1.5 -0.4 | alive 133 / 173 | rate 0.275 / 0.225 | lands 69 / 68 | size 76 / 58
+tank | Spirit of Hunger | Feast of Misery
+    698 zbh 2.5 1.9 -0.6 | alive 92 / 123 | rate 0.163 / 0.111 | lands 100 / 82 | size 166 / 166
+    698 zbj 2.5 1.4 -1.1 | alive 92 / 104 | rate 0.163 / 0.101 | lands 100 / 76 | size 166 / 175
+    741 zbh 2.8 5.2 2.4 | alive 97 / 143 | rate 0.154 / 0.196 | lands 100 / 100 | size 187 / 187
+    741 zbj 2.8 4.3 1.5 | alive 97 / 112 | rate 0.154 / 0.201 | lands 100 / 100 | size 187 / 190
+    909 zbh 1.9 2.5 0.6 | alive 74 / 96 | rate 0.203 / 0.183 | lands 100 / 100 | size 125 / 143
+    909 zbj 1.9 2.3 0.4 | alive 74 / 100 | rate 0.203 / 0.182 | lands 100 / 100 | size 125 / 126
+    621 zbh 2.0 4.0 2.0 | alive 85 / 150 | rate 0.176 / 0.197 | lands 100 / 100 | size 132 / 133
+    621 zbj 2.0 2.9 0.9 | alive 85 / 115 | rate 0.176 / 0.173 | lands 100 / 100 | size 132 / 144
+others | The Winter Squall | Harsh Winter
+    698 zbh 12.0 12.7 0.6 | alive 33 / 49 | rate 1.819 / 1.381 | lands 100 / 100 | size 200 / 189
+    698 zbj 12.0 11.3 -0.7 | alive 33 / 50 | rate 1.819 / 1.223 | lands 100 / 100 | size 200 / 186
+    741 zbh 9.4 10.6 1.2 | alive 28 / 36 | rate 1.728 / 1.558 | lands 100 / 100 | size 192 / 187
+    909 zbh 8.3 10.7 2.4 | alive 26 / 40 | rate 1.989 / 1.462 | lands 85 / 99 | size 188 / 184
+    909 zbj 8.3 9.2 0.9 | alive 26 / 40 | rate 1.989 / 1.288 | lands 85 / 99 | size 188 / 179
+    621 zbh 11.3 13.2 1.8 | alive 31 / 55 | rate 2.047 / 1.179 | lands 89 / 100 | size 199 / 201
+    621 zbj 11.3 11.9 0.6 | alive 31 / 42 | rate 2.047 / 1.451 | lands 89 / 100 | size 199 / 196
+others | The Hoardmonger | Bonespiked
+    909 zbh 2.6 0.6 -2.0 | alive 192 / 202 | rate 0.135 / 0.031 | lands 100 / 100 | size 100 / 101
+    909 zbj 2.6 0.2 -2.4 | alive 192 / 208 | rate 0.135 / 0.010 | lands 100 / 100 | size 100 / 106
+    621 zbh 1.3 0.4 -0.9 | alive 225 / 234 | rate 0.062 / 0.016 | lands 100 / 100 | size 96 / 108
+    621 zbj 1.3 0.8 -0.6 | alive 225 / 232 | rate 0.062 / 0.030 | lands 100 / 100 | size 96 / 111
+tank | Loa Speaker Nanea | Earthquake
+    698 zbh 2.3 0.2 -2.2 | alive 110 / 113 | rate 0.109 / 0.002 | lands 25 / 100 | size 783 / 752
+    698 zbj 2.3 0.0 -2.3 | alive 110 / 111 | rate 0.109 / 0.000 | lands 25 / - | size 783 / -
+tank | Terra Rumbler | Rumbling Ward
+    741 zbh 5.7 7.9 2.2 | alive 202 / 254 | rate 0.267 / 0.291 | lands 100 / 100 | size 105 / 107
+    741 zbj 5.7 7.3 1.6 | alive 202 / 258 | rate 0.267 / 0.264 | lands 100 / 100 | size 105 / 107
+    909 zbh 7.1 6.7 -0.4 | alive 299 / 302 | rate 0.281 / 0.270 | lands 100 / 100 | size 84 / 82
+    621 zbh 6.2 7.1 0.9 | alive 294 / 295 | rate 0.279 / 0.312 | lands 100 / 100 | size 76 / 77
+    621 zbj 6.2 7.3 1.1 | alive 294 / 298 | rate 0.279 / 0.293 | lands 100 / 100 | size 76 / 83
+others | Grizzled Warbringer * | Primal Echo
+    621 zbh 21.4 19.2 -2.2 | alive 128 / 104 | rate 0.747 / 0.915 | lands 100 / 100 | size 223 / 203
+    621 zbj 21.4 19.2 -2.2 | alive 128 / 97 | rate 0.747 / 0.930 | lands 100 / 100 | size 223 / 212
+tank | Grizzled Warbringer | Melee
+    698 zbh 5.1 6.7 1.6 | alive 218 / 201 | rate 0.380 / 0.455 | lands 33 / 42 | size 189 / 175
+    698 zbj 5.1 7.3 2.1 | alive 218 / 206 | rate 0.380 / 0.450 | lands 33 / 42 | size 189 / 185
+others | Loa Speaker Nanea | Earthquake
+    698 zbh 7.1 6.1 -1.0 | alive 110 / 113 | rate 0.137 / 0.113 | lands 100 / 98 | size 472 / 487
+    698 zbj 7.1 5.9 -1.1 | alive 110 / 111 | rate 0.137 / 0.104 | lands 100 / 100 | size 472 / 517
+    741 zbj 6.2 5.6 -0.6 | alive 97 / 105 | rate 0.155 / 0.109 | lands 80 / 98 | size 514 / 497
+    909 zbh 6.1 4.0 -2.1 | alive 74 / 79 | rate 0.162 / 0.105 | lands 100 / 100 | size 506 / 480
+    909 zbj 6.1 4.5 -1.5 | alive 74 / 82 | rate 0.162 / 0.118 | lands 100 / 100 | size 506 / 469
+    621 zbj 4.0 5.6 1.6 | alive 68 / 107 | rate 0.118 / 0.100 | lands 100 / 100 | size 499 / 528
+others | Nalorakk | Overwhelming Onslaught
+    698 zbh 22.0 21.2 -0.8 | alive 223 / 227 | rate 0.377 / 0.385 | lands 98 / 97 | size 268 / 250
+    698 zbj 22.0 20.9 -1.1 | alive 223 / 233 | rate 0.377 / 0.369 | lands 98 / 96 | size 268 / 253
+    741 zbh 21.9 20.4 -1.5 | alive 186 / 203 | rate 0.387 / 0.358 | lands 100 / 99 | size 304 / 283
+    741 zbj 21.9 19.9 -2.0 | alive 186 / 210 | rate 0.387 / 0.345 | lands 100 / 99 | size 304 / 276
+    909 zbh 22.1 20.1 -2.1 | alive 191 / 195 | rate 0.376 / 0.375 | lands 100 / 99 | size 307 / 279
+    909 zbj 14.7 13.5 -1.2 | alive 128 / 127 | rate 0.376 / 0.379 | lands 100 / 100 | size 307 / 281
+    621 zbh 14.6 15.7 1.1 | alive 144 / 150 | rate 0.324 / 0.379 | lands 100 / 98 | size 312 / 280
+    621 zbj 14.6 16.1 1.5 | alive 144 / 154 | rate 0.324 / 0.385 | lands 100 / 99 | size 312 / 274
+tank | Earthwhisper Tender | Earth Bolt
+    698 zbj 0.7 0.2 -0.4 | alive 65 / 88 | rate 0.015 / 0.006 | lands 100 / 100 | size 660 / 479
+    741 zbj 1.0 3.1 2.1 | alive 163 / 192 | rate 0.012 / 0.027 | lands 100 / 100 | size 509 / 598
+    909 zbh 0.3 1.0 0.7 | alive 151 / 226 | rate 0.007 / 0.009 | lands 100 / 100 | size 262 / 488
+    909 zbj 0.3 0.7 0.5 | alive 115 / 238 | rate 0.009 / 0.010 | lands 100 / 100 | size 262 / 309
+    621 zbj 0.4 1.0 0.6 | alive 150 / 305 | rate 0.007 / 0.008 | lands 100 / 100 | size 429 / 448
+tank | Loyal Saberfang | swing
+    698 zbh 7.5 9.5 2.0 | alive 236 / 235 | rate 0.369 / 0.359 | lands 36 / 48 | size 241 / 233
+    741 zbj 12.9 14.0 1.1 | alive 185 / 192 | rate 0.308 / 0.339 | lands 44 / 42 | size 517 / 518
+    909 zbh 5.5 5.1 -0.4 | alive 182 / 186 | rate 0.363 / 0.353 | lands 80 / 68 | size 105 / 115
+    909 zbj 4.4 4.0 -0.4 | alive 148 / 175 | rate 0.362 / 0.346 | lands 81 / 65 | size 102 / 102
+    621 zbh 5.2 3.4 -1.8 | alive 150 / 177 | rate 0.448 / 0.310 | lands 66 / 64 | size 118 / 96
+    621 zbj 5.2 3.6 -1.6 | alive 150 / 188 | rate 0.448 / 0.304 | lands 66 / 62 | size 118 / 102
+others | Echo of Nalorakk | Nalorakk | Echoing Fury
+    698 zbj 5.0 5.7 0.6 | alive 223 / 233 | rate 0.076 / 0.074 | lands 94 / 94 | size 314 / 349
+    741 zbh 5.2 7.0 1.9 | alive 186 / 203 | rate 0.081 / 0.089 | lands 100 / 100 | size 346 / 391
+    741 zbj 5.2 7.0 1.8 | alive 186 / 210 | rate 0.081 / 0.085 | lands 100 / 100 | size 346 / 395
+    909 zbh 3.4 5.3 1.9 | alive 191 / 195 | rate 0.052 / 0.077 | lands 100 / 98 | size 342 / 360
+    909 zbj 2.3 3.9 1.6 | alive 128 / 129 | rate 0.052 / 0.088 | lands 100 / 94 | size 342 / 365
+    621 zbh 4.6 4.1 -0.5 | alive 144 / 150 | rate 0.088 / 0.071 | lands 100 / 100 | size 362 / 384
+    621 zbj 4.6 3.9 -0.7 | alive 144 / 154 | rate 0.088 / 0.063 | lands 100 / 100 | size 362 / 402
+others | Nalorakk | Echoing Maul
+    698 zbh 14.7 15.5 0.9 | alive 223 / 227 | rate 0.094 / 0.096 | lands 100 / 98 | size 698 / 730
+    698 zbj 14.7 15.7 1.1 | alive 223 / 233 | rate 0.094 / 0.100 | lands 100 / 95 | size 698 / 715
+    741 zbh 14.5 14.1 -0.5 | alive 186 / 203 | rate 0.097 / 0.096 | lands 100 / 97 | size 808 / 740
+    741 zbj 14.5 16.2 1.7 | alive 186 / 210 | rate 0.097 / 0.100 | lands 100 / 100 | size 808 / 772
+    909 zbh 14.0 13.3 -0.7 | alive 191 / 195 | rate 0.094 / 0.093 | lands 100 / 100 | size 778 / 741
+    909 zbj 9.3 8.8 -0.5 | alive 128 / 127 | rate 0.094 / 0.095 | lands 100 / 97 | size 778 / 755
+    621 zbh 10.1 11.2 1.1 | alive 144 / 150 | rate 0.097 / 0.100 | lands 95 / 98 | size 758 / 762
+    621 zbj 10.1 10.8 0.7 | alive 144 / 154 | rate 0.097 / 0.097 | lands 95 / 96 | size 758 / 757
+others | Thornclaw Gatherer | Rotten Supplies
+    698 zbh 12.7 11.2 -1.5 | alive 1119 / 1122 | rate 0.057 / 0.059 | lands 97 / 88 | size 205 / 193
+    698 zbj 12.7 11.4 -1.3 | alive 1119 / 1120 | rate 0.057 / 0.059 | lands 97 / 89 | size 205 / 193
+    741 zbh 15.3 14.2 -1.1 | alive 1306 / 1352 | rate 0.057 / 0.058 | lands 100 / 91 | size 204 / 196
+    909 zbh 13.7 12.1 -1.5 | alive 1287 / 1189 | rate 0.056 / 0.058 | lands 97 / 93 | size 196 / 190
+    909 zbj 13.7 13.4 -0.3 | alive 1287 / 1307 | rate 0.056 / 0.058 | lands 97 / 93 | size 196 / 190
+    621 zbh 15.8 17.3 1.4 | alive 1283 / 1548 | rate 0.057 / 0.058 | lands 100 / 94 | size 217 / 202
+    621 zbj 15.8 15.1 -0.7 | alive 1283 / 1396 | rate 0.057 / 0.057 | lands 100 / 92 | size 217 / 208
+tank | Grizzled Warbringer | swing
+    698 zbh 7.8 6.3 -1.5 | alive 218 / 201 | rate 0.325 / 0.318 | lands 45 / 42 | size 244 / 235
+    698 zbj 7.8 6.6 -1.3 | alive 218 / 206 | rate 0.325 / 0.313 | lands 45 / 41 | size 244 / 245
+others | Stormbound Mystic | Arc Lightning
+    698 zbh 0.0 0.8 0.8 | alive 15 / 27 | rate 0.000 / 0.038 | lands - / 100 | size - / 832
+    909 zbh 0.0 0.7 0.7 | alive 6 / 12 | rate 0.000 / 0.056 | lands - / 100 | size - / 991
+    909 zbj 0.0 1.4 1.4 | alive 29 / 30 | rate 0.000 / 0.044 | lands - / 100 | size - / 1014
+tank | Grizzled Warbringer * | Primal Echo
+    621 zbh 4.3 2.8 -1.4 | alive 192 / 170 | rate 0.146 / 0.141 | lands 100 / 100 | size 152 / 118
+    621 zbj 4.3 2.8 -1.4 | alive 192 / 163 | rate 0.146 / 0.139 | lands 100 / 100 | size 152 / 124
+tank | The Winter Squall | Harsh Winter
+    741 zbh 2.6 3.2 0.6 | alive 28 / 36 | rate 0.494 / 0.467 | lands 100 / 100 | size 187 / 188
+    621 zbh 1.7 3.2 1.4 | alive 31 / 55 | rate 0.480 / 0.469 | lands 100 / 100 | size 115 / 121
+tank | Avatar of Determination | Pulverize
+    698 zbh 0.5 0.0 -0.5 | alive 80 / 103 | rate 0.012 / 0.000 | lands 100 / - | size 451 / -
+    698 zbj 0.5 0.0 -0.5 | alive 80 / 107 | rate 0.012 / 0.000 | lands 100 / - | size 451 / -
+    741 zbh 1.3 0.0 -1.3 | alive 90 / 91 | rate 0.011 / 0.000 | lands 100 / - | size 1261 / -
+    741 zbj 1.3 0.0 -1.3 | alive 90 / 88 | rate 0.011 / 0.000 | lands 100 / - | size 1261 / -
+tank | The Winter Squall * | Harsh Winds
+    741 zbj 0.0 1.2 1.2 | alive 217 / 326 | rate 0.000 / 0.023 | lands - / 100 | size - / 154
+    909 zbj 0.0 0.4 0.4 | alive 134 / 212 | rate 0.000 / 0.013 | lands - / 100 | size - / 141
+tank | Grizzled Warbringer | Primal Echo
+    698 zbh 8.7 8.0 -0.8 | alive 218 / 201 | rate 0.183 / 0.179 | lands 100 / 100 | size 218 / 221
+    909 zbh 4.4 3.4 -1.0 | alive 156 / 134 | rate 0.179 / 0.179 | lands 100 / 100 | size 157 / 140
+    909 zbj 4.4 3.2 -1.2 | alive 156 / 129 | rate 0.179 / 0.186 | lands 100 / 100 | size 157 / 132
+others | The Hoardmonger | swing
+    621 zbh 1.2 0.0 -1.2 | alive 0 / 0 | rate 2.262 / - | lands 100 / - | size 1158 / -
+    621 zbj 1.2 0.0 -1.2 | alive 0 / 0 | rate 2.262 / 0.000 | lands 100 / - | size 1158 / -
+others | Frigid Mauler | swing
+    621 zbh 1.2 0.0 -1.2 | alive 190 / 121 | rate 0.016 / 0.000 | lands 100 / - | size 414 / -
+    621 zbj 1.2 0.9 -0.4 | alive 292 / 283 | rate 0.010 / 0.004 | lands 100 / 100 | size 414 / 863
+tank | Glacial Revenant | Cryo Surge
+    698 zbj 0.9 1.3 0.4 | alive 129 / 242 | rate 0.031 / 0.026 | lands 100 / 100 | size 218 / 208
+    741 zbh 1.7 0.6 -1.1 | alive 161 / 158 | rate 0.050 / 0.017 | lands 100 / 100 | size 213 / 216
+    909 zbh 0.9 0.5 -0.4 | alive 158 / 172 | rate 0.038 / 0.021 | lands 100 / 100 | size 151 / 149
+    909 zbj 0.9 0.2 -0.7 | alive 158 / 160 | rate 0.038 / 0.010 | lands 100 / 100 | size 151 / 142
+    621 zbh 0.2 0.9 0.7 | alive 136 / 231 | rate 0.022 / 0.025 | lands 100 / 100 | size 69 / 152
+tank | Loa Speaker Nanea | swing
+    698 zbh 2.2 2.6 0.4 | alive 110 / 113 | rate 0.109 / 0.118 | lands 50 / 49 | size 361 / 400
+    741 zbh 1.6 0.8 -0.7 | alive 97 / 105 | rate 0.124 / 0.114 | lands 17 / 8 | size 780 / 815
+    741 zbj 1.6 0.8 -0.8 | alive 97 / 105 | rate 0.124 / 0.119 | lands 17 / 8 | size 780 / 794
+    909 zbh 0.7 1.8 1.1 | alive 74 / 79 | rate 0.135 / 0.135 | lands 40 / 69 | size 173 / 248
+    909 zbj 0.7 1.5 0.8 | alive 74 / 82 | rate 0.135 / 0.131 | lands 40 / 62 | size 173 / 230
+    621 zbh 1.2 2.0 0.8 | alive 68 / 91 | rate 0.118 / 0.117 | lands 50 / 75 | size 299 / 250
+    621 zbj 1.2 1.9 0.7 | alive 68 / 107 | rate 0.118 / 0.140 | lands 50 / 73 | size 299 / 175
+others | Stormbound Mystic | Lightning Bolt
+    698 zbh 1.0 0.2 -0.8 | alive 89 / 88 | rate 0.023 / 0.006 | lands 100 / 50 | size 492 / 647
+    698 zbj 1.0 0.0 -1.0 | alive 89 / 90 | rate 0.023 / 0.008 | lands 100 / 0 | size 492 / -
+    741 zbh 0.5 0.0 -0.5 | alive 107 / 104 | rate 0.009 / 0.012 | lands 100 / 0 | size 519 / -
+    909 zbj 0.6 0.2 -0.4 | alive 132 / 102 | rate 0.008 / 0.003 | lands 100 / 100 | size 579 / 553
+    621 zbh 0.7 0.2 -0.5 | alive 91 / 135 | rate 0.011 / 0.012 | lands 100 / 20 | size 713 / 614
+    621 zbj 0.7 0.0 -0.7 | alive 102 / 129 | rate 0.010 / 0.008 | lands 100 / 0 | size 713 / -
+tank | The Hoardmonger | Spoiled Supplies
+    698 zbj 4.7 3.8 -1.0 | alive 213 / 230 | rate 0.052 / 0.040 | lands 100 / 100 | size 428 / 406
+    909 zbj 2.7 2.3 -0.4 | alive 192 / 208 | rate 0.042 / 0.032 | lands 100 / 100 | size 343 / 344
+tank | Nalorakk | Forceful Slam
+    698 zbj 7.4 7.9 0.5 | alive 223 / 233 | rate 0.027 / 0.030 | lands 100 / 100 | size 1233 / 1129
+    909 zbh 3.7 3.2 -0.5 | alive 191 / 195 | rate 0.031 / 0.031 | lands 100 / 100 | size 619 / 527
+    621 zbj 1.9 2.7 0.8 | alive 144 / 154 | rate 0.028 / 0.028 | lands 100 / 100 | size 487 / 626
+others | Avatar of Determination | Pulverize
+    741 zbh 0.8 0.0 -0.8 | alive 114 / 104 | rate 0.009 / 0.000 | lands 100 / - | size 754 / -
+    741 zbj 0.8 0.0 -0.8 | alive 114 / 96 | rate 0.009 / 0.000 | lands 100 / - | size 754 / -
+    621 zbh 0.0 0.6 0.6 | alive 24 / 55 | rate 0.000 / 0.006 | lands - / 100 | size - / 1675
+tank | The Hoardmonger | Bonespiked
+    741 zbh 0.6 0.1 -0.5 | alive 206 / 216 | rate 0.034 / 0.006 | lands 100 / 100 | size 92 / 90
+    621 zbh 0.9 0.1 -0.8 | alive 225 / 234 | rate 0.062 / 0.007 | lands 100 / 100 | size 63 / 48
+    621 zbj 0.9 0.3 -0.6 | alive 225 / 232 | rate 0.062 / 0.020 | lands 100 / 100 | size 63 / 56
+others | Fractured Shivercore | Sentinel of Winter | Rimeshatter
+    909 zbh 0.3 0.9 0.7 | alive 278 / 270 | rate 0.004 / 0.012 | lands 100 / 100 | size 260 / 274
+    909 zbj 0.3 0.8 0.5 | alive 278 / 294 | rate 0.004 / 0.010 | lands 100 / 100 | size 260 / 265
+tank | Stormbound Mystic | Lightning Bolt
+    698 zbj 0.0 0.4 0.4 | alive 52 / 60 | rate 0.000 / 0.013 | lands - / 100 | size - / 530
+    909 zbh 0.6 0.0 -0.5 | alive 60 / 74 | rate 0.017 / 0.005 | lands 100 / 100 | size 554 / 130
+    909 zbj 0.6 0.0 -0.6 | alive 18 / 54 | rate 0.057 / 0.000 | lands 100 / - | size 554 / -
+tank | The Hoardmonger | Putrid Burst
+    741 zbh 0.6 0.0 -0.6 | alive 206 / 216 | rate 0.005 / 0.000 | lands 100 / - | size 620 / -
+    741 zbj 0.6 0.0 -0.6 | alive 206 / 226 | rate 0.005 / 0.000 | lands 100 / - | size 620 / -
+tank | Fractured Shivercore | Sentinel of Winter | Rimeshatter
+    909 zbh 1.2 0.6 -0.6 | alive 278 / 270 | rate 0.014 / 0.010 | lands 100 / 100 | size 297 / 219
+    909 zbj 1.2 0.7 -0.5 | alive 278 / 294 | rate 0.014 / 0.014 | lands 100 / 100 | size 297 / 179
+tank | Nalorakk | Overwhelming Onslaught
+    698 zbh 6.6 6.1 -0.4 | alive 223 / 227 | rate 0.094 / 0.095 | lands 100 / 100 | size 312 / 285
+    698 zbj 6.6 6.1 -0.5 | alive 223 / 233 | rate 0.094 / 0.090 | lands 100 / 100 | size 312 / 290
+others | Ruthless Totemcaller | swing
+    698 zbh 0.0 0.4 0.4 | alive 95 / 84 | rate 0.000 / 0.018 | lands - / 100 | size - / 274
+    698 zbj 0.0 0.4 0.4 | alive 95 / 93 | rate 0.000 / 0.021 | lands - / 75 | size - / 294

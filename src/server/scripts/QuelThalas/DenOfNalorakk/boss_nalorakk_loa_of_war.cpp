@@ -402,7 +402,8 @@ struct npc_nalorakk_echo : public ScriptedAI
             if (Player* player = me->SelectNearestPlayer(ECHO_INTERCEPT_RANGE))
             {
                 TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Echo of Nalorakk {}: Echoing Fury {} on {} (max health {})", GameTime::GetGameTimeMS(), me->GetInstanceId(), me->GetGUID().ToString(), uint32(SPELL_ECHOING_FURY), player->GetName(), player->GetMaxHealth());
-                DoCast(player, SPELL_ECHOING_FURY, TRIGGERED_FULL_MASK);
+                // The damage is Nalorakk's: a debuff that lessens what he deals lessens it.
+                me->CastSpell(player, SPELL_ECHOING_FURY, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetOriginalCaster(NalorakkGuid()));
                 Resolve("Echoing Fury");
                 return;
             }
@@ -413,7 +414,7 @@ struct npc_nalorakk_echo : public ScriptedAI
                 {
                     TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Echo of Nalorakk {} reached Zul'jarra: Demoralizing Scream {}", GameTime::GetGameTimeMS(), me->GetInstanceId(), me->GetGUID().ToString(), uint32(SPELL_DEMORALIZING_SCREAM));
                     // Zul'jarra is friendly and carries no keystone scaling: the scream deals its damage as Nalorakk's.
-                    zuljarra->CastSpell(zuljarra, SPELL_DEMORALIZING_SCREAM, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetOriginalCaster(me->ToTempSummon() ? me->ToTempSummon()->GetSummonerGUID() : ObjectGuid::Empty));
+                    zuljarra->CastSpell(zuljarra, SPELL_DEMORALIZING_SCREAM, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetOriginalCaster(NalorakkGuid()));
                     Resolve("Demoralizing Scream");
                     return;
                 }
@@ -459,6 +460,12 @@ struct npc_nalorakk_echo : public ScriptedAI
     }
 
 private:
+    ObjectGuid NalorakkGuid() const
+    {
+        TempSummon const* const summon = me->ToTempSummon();
+        return summon ? summon->GetSummonerGUID() : ObjectGuid::Empty;
+    }
+
     EchoStates _state = ECHO_IDLE;
     ObjectGuid _zuljarra;
     uint32 _scanTimer = 0;
