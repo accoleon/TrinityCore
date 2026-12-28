@@ -235,7 +235,6 @@ public:
         /// The bounded between-pulls hold for the healers' `ready` (`HealersHold`): when it began, and the
         /// pull count it was spent for (a spent hold does not hold again until the next pull opens).
         uint32 HealerHoldSinceMs = 0;
-        bool HealerHoldDrinks = false;  // it began for a healer whose mana does not last the next pull
         uint32 HealerHoldAskedMs = 0;   // the last tick that asked it (a gap ends the hold, `HoldLapsed`)
         uint32 HealerHoldSpentPull = std::numeric_limits<uint32>::max();
         /// The pull number the `Waiting:` held line was announced for, and whether its ready/pulling-anyway end was.
@@ -269,6 +268,24 @@ public:
         uint32 HealerDryLoggedPull = std::numeric_limits<uint32>::max();
         uint32 HealerLastsLoggedPull = std::numeric_limits<uint32>::max();
         uint32 HealerPassageLoggedPull = std::numeric_limits<uint32>::max();
+        /// The healer of a keystone party that stays behind to drink while the tank and the others go on (`BeginRest`, `UpdateRest`), and the
+        /// puller's wait for it before a draw, a boss or a ranged pull (`RestHolds`).
+        struct RestState
+        {
+            ObjectGuid Healer;
+            uint32 SinceMs = 0;         // 0: none stays behind
+            uint32 LeftMs = 0;          // it is on its way to the party
+            uint32 CheckMs = 0;         // the last look at its place
+            bool Safe = true;
+            bool AtOnce = false;        // the party waits for it: it comes as soon as it has the mana
+            float NeedPct = 0.0f;
+            float FromPct = 0.0f;
+            uint32 HoldSinceMs = 0;     // the puller waits
+            uint32 HoldAskedMs = 0;
+            uint32 HeldMs = 0;          // its waits before this one, for pull HoldPull
+            uint32 HoldPull = std::numeric_limits<uint32>::max();
+        };
+        RestState Rest;
         GatherState Gather;
         PrePullState PrePull;
     };
@@ -421,7 +438,22 @@ public:
     /// The bounded between-pulls hold for the healers: true while no member is in combat and a living
     /// healer on the run's map is not at its rotation row's `ready` condition (drinking back to its mana
     /// line); one hold per pull, bounded by BOT_DUNGEON_HEALER_HOLD_MS.
-    static bool HealersHold(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, uint32 now, bool movementOverridden);
+    /// \a goesOn: the puller may walk on. A keystone party then leaves its healer to drink and holds at the draw (`RestHolds`).
+    static bool HealersHold(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, uint32 now, bool movementOverridden, bool goesOn);
+    /// The party waits for its healer at the first draw's place, before a pull that comes to where the party stands, or before a boss.
+    enum class RestAt : uint8 { Draw, Place, Boss };
+    /// In a keystone party the healer that is short of mana drinks where it is while the others go on. True while the puller waits here
+    /// for it, bounded by BOT_DUNGEON_HEALER_HOLD_MS a pull: until it has the mana and is in reach by the time the pack stands.
+    static bool RestHolds(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, RestAt at, uint32 now);
+    static bool RestHolding(BotInstanceController& controller, BotDungeonMgr::Run const& run, uint32 now);
+    /// Whether \a member is that healer, drinking or on its way after the party.
+    static bool RestsBehind(BotInstanceController& controller, BotDungeonMgr::Run const& run, Player const* member);
+    /// Whether \a healer is, and is in reach of the stand by the time \a tank brings the pack there.
+    static bool ResterComes(Player* tank, BotDungeonMgr::Run const& run, Player* healer);
+    /// A healer below its mana line that carries no drink and is not drinking: no hold gives it its mana back.
+    static bool HealerRegainsNoMana(Player const* healer);
+    /// The mana \a healer has at the stand of the next pull: more than now while it stays behind to drink.
+    static uint32 StandMana(Player* healer);
     /// The healers' hold before the puller re-opens on a pack a wipe left committed, once per wipe.
     static bool ReopenHolds(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, uint32 now, bool movementOverridden);
     /// The party resumed after a death or a wipe: a new between-fights moment, so the healers' hold runs again.
@@ -548,12 +580,13 @@ private:
     static constexpr uint32 PREPULL_SPOT_GRACE_MS = 1500;
 
     /// \a tank's hold order named \a hold: issued when the hold begins, kept while it is asked.
+    /// The healer left behind: begun where it stands, watched each tick of the controller, and over once it is back.
+    static bool BeginRest(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, Player* healer, uint32 now);
+    static void UpdateRest(BotInstanceController& controller, Map* map, BotDungeonMgr::Run& run, uint32 now);
     static void GiveHold(BotInstanceController& controller, Player* tank, Run const& run, char const* hold, uint32 now);
     /// The hold \a hold is over: landed, or expired when its bound ran out (\a spent).
     static void EndHold(BotInstanceController& controller, Player* tank, char const* hold, bool spent, uint32 now);
 
-    /// A healer below its mana line that carries no drink and is not drinking: no hold gives it its mana back.
-    static bool HealerRegainsNoMana(Player const* healer);
 
     /// Whether every other alive member of the run stands within
     /// `Bot.Dungeon.PartyGatherRadius` of \a bot - what the puller waits for

@@ -206,13 +206,79 @@ namespace BotDungeonPrepRules
         return fightSec >= 0.0 && double(manaPct) - double(HEALER_FIGHT_MANA_PCT_S) * fightSec >= double(HEALER_RESERVE_PCT);
     }
 
-    /// Whether a healer below its `ready` line still lasts the next pull of a keystone run: no hold begins for it. A hold that has
-    /// begun for one that does not last goes on to the `ready` line; one begun for its health alone ends with it.
+    /// Whether a healer below its `ready` line still lasts the next pull of a keystone run: no hold stands for it.
     constexpr double PULL_FIGHT_SEC = 120.0;
     constexpr float PULL_HEALER_HEALTH_PCT = 80.0f;
-    constexpr bool HealerPullsOn(bool keystone, bool drinks, float manaPct, float healthPct)
+    constexpr float PULL_HEALER_MANA_PCT = HEALER_RESERVE_PCT + HEALER_FIGHT_MANA_PCT_S * float(PULL_FIGHT_SEC);
+    constexpr bool HealerPullsOn(bool keystone, float manaPct, float healthPct)
     {
-        return keystone && !drinks && healthPct >= PULL_HEALER_HEALTH_PCT && HealerLasts(manaPct, PULL_FIGHT_SEC);
+        return keystone && healthPct >= PULL_HEALER_HEALTH_PCT && manaPct >= PULL_HEALER_MANA_PCT;
+    }
+
+    /// What a drink gives a second, and the seconds until a healer that stands sits with one.
+    constexpr float DRINK_PCT_S = 5.0f;
+    constexpr float DRINK_BEGIN_SEC = 1.5f;
+    constexpr float DrinkSec(float manaPct, float needPct, bool drinking)
+    {
+        return manaPct >= needPct ? 0.0f : (needPct - manaPct) / DRINK_PCT_S + (drinking ? 0.0f : DRINK_BEGIN_SEC);
+    }
+
+    /// A healer of a keystone party that stays behind to drink while the others go on to the next draw.
+    struct Rester
+    {
+        float ManaPct = 0.0f;
+        float NeedPct = PULL_HEALER_MANA_PCT;
+        bool Ready = false;         // at its `ready` line
+        bool Drinking = false;
+        bool Drinks = true;         // it drinks or carries a drink
+        bool Safe = true;           // no creature comes to notice it where it sits
+        bool Wanted = false;        // a member is hurt, or the party waits for it at the place of the next step
+        float WaySec = 0.0f;        // its way to within a heal's reach of the stand
+        float StandSec = -1.0f;     // until the puller is at the stand with what it draws; negative: no draw is planned
+        float BehindYd = 0.0f;      // from the tank
+    };
+
+    enum class RestStep : uint8 { Drinks, Unsafe, Dry, Ready, Wanted, InTime, Far };
+    inline char const* RestStepName(RestStep step)
+    {
+        switch (step)
+        {
+            case RestStep::Drinks: return "drinks";
+            case RestStep::Unsafe: return "unsafe";
+            case RestStep::Dry:    return "no_drink";
+            case RestStep::Ready:  return "ready";
+            case RestStep::Wanted: return "wanted";
+            case RestStep::InTime: return "in_time";
+            case RestStep::Far:    return "far";
+        }
+        return "?";
+    }
+
+    /// Whether it drinks on. With the mana for the pull it stays only while it still comes in time, and with no draw planned no farther than
+    /// REST_BEHIND_YD behind the tank.
+    constexpr float REST_BEHIND_YD = 120.0f;
+    constexpr RestStep StepRest(Rester const& rester)
+    {
+        if (!rester.Safe)
+            return RestStep::Unsafe;
+        if (rester.Ready)
+            return RestStep::Ready;
+        if (!rester.Drinks)
+            return RestStep::Dry;
+        if (rester.ManaPct < rester.NeedPct)
+            return RestStep::Drinks;
+        if (rester.Wanted)
+            return RestStep::Wanted;
+        if (rester.StandSec >= 0.0f)
+            return rester.WaySec + DRINK_BEGIN_SEC >= rester.StandSec ? RestStep::InTime : RestStep::Drinks;
+        return rester.BehindYd > REST_BEHIND_YD ? RestStep::Far : RestStep::Drinks;
+    }
+
+    /// Whether the puller waits with its first draw for that healer: begun now, its pack would stand before the healer has the mana
+    /// (\a left: it is on its way, and drinks no more) and is there.
+    constexpr bool DrawWaitsForRester(bool left, Rester const& rester)
+    {
+        return (left ? 0.0f : DrinkSec(rester.ManaPct, rester.NeedPct, rester.Drinking)) + rester.WaySec > rester.StandSec;
     }
 
     /// Whether the party waits where it stands for a healer below its `ready` line: not when it walks past creatures without a fight next
@@ -702,6 +768,13 @@ namespace BotDungeonPrepRules
     /// A spawn farther than this from the puller is fetched by a member other than the puller and the healer; a member away
     /// is back once it stands this close to the puller, and is waited for again this long after its order at the latest.
     inline constexpr float FETCH_YARDS = 40.0f;
+
+    /// Whether the puller of a keystone party goes on with its farthest member \a behindYd back: that one closes up while the puller walks the
+    /// \a aheadYd to its pull. Up to FAR_BEHIND_YD; negative \a aheadYd: a walk with no pull at its end yet.
+    constexpr bool GoesOnAhead(bool keystone, float behindYd, float aheadYd)
+    {
+        return keystone && behindYd <= FAR_BEHIND_YD && (aheadYd < 0.0f || behindYd <= aheadYd);
+    }
     inline constexpr uint32 FETCH_RETURN_MS = 90000;
     /// A boon farther than this from the member that would fetch it is left: the party goes on meanwhile and fights its next gather
     /// without that member for the walk there and back, which costs more than the boon's aura gives.

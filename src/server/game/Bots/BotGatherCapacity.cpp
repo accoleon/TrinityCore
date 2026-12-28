@@ -30,6 +30,7 @@
 #include "BotLustOrders.h"
 #include "BotOutputModel.h"
 #include "BotPerf.h"
+#include "BotPrepOrders.h"
 #include "BotPullApproachOrders.h"
 #include "BotRotationMgr.h"
 #include "BotWayRules.h"
@@ -968,7 +969,7 @@ namespace
             double const regen = projection.HasRow && projection.Fit.ManaRegenPerSec > 0.0 ? projection.Fit.ManaRegenPerSec : 0.0;
             if (spend > regen && maxMana > 0.0)
             {
-                out.OomSec = double(healer->GetPower(POWER_MANA)) / (spend - regen);
+                out.OomSec = double(BotPrepOrders::StandMana(healer)) / (spend - regen);
                 afterOom = out.Heal * regen / spend;
             }
         }

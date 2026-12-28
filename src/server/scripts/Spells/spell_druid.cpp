@@ -210,6 +210,7 @@ enum DruidSpells
     SPELL_DRUID_SUNFIRE_DAMAGE                 = 164815,
     SPELL_DRUID_SURVIVAL_INSTINCTS             = 50322,
     SPELL_DRUID_TRAVEL_FORM                    = 783,
+    SPELL_DRUID_TRAVEL_FORM_RANK_2             = 159456,
     SPELL_DRUID_TREE_OF_LIFE                   = 33891,
     SPELL_DRUID_THRASH_BEAR                    = 77758,
     SPELL_DRUID_THRASH_BEAR_BLEED              = 192090,
@@ -6865,7 +6866,7 @@ public:
         if (player->HasSpell(SPELL_DRUID_FORM_AQUATIC_PASSIVE) && player->IsInWater()) // Aquatic form
             return SPELL_DRUID_FORM_AQUATIC;
 
-        if (!player->IsInCombat() && player->GetSkillValue(SKILL_RIDING) >= 225 && CheckLocationForForm(player, difficulty, requiresOutdoor, SPELL_DRUID_FORM_FLIGHT) == SPELL_CAST_OK) // Flight form
+        if (!player->IsInCombat() && player->GetSkillValue(SKILL_RIDING) >= 225 && AllowsFlying(player) && CheckLocationForForm(player, difficulty, requiresOutdoor, SPELL_DRUID_FORM_FLIGHT) == SPELL_CAST_OK) // Flight form
             return player->GetSkillValue(SKILL_RIDING) >= 300 ? SPELL_DRUID_FORM_SWIFT_FLIGHT : SPELL_DRUID_FORM_FLIGHT;
 
         if (!player->IsInWater() && CheckLocationForForm(player, difficulty, requiresOutdoor, SPELL_DRUID_FORM_STAG) == SPELL_CAST_OK) // Stag form
@@ -6875,6 +6876,13 @@ public:
     }
 
 private:
+    // The flight forms carry no area restriction of their own: where no flying mount is allowed the land form is taken.
+    static bool AllowsFlying(Player const* player)
+    {
+        AreaTableEntry const* area = sAreaTableStore.LookupEntry(player->GetAreaId());
+        return !area || !player->GetMap()->IsDungeon() || area->GetMountFlags().HasFlag(AreaMountFlags::AllowFlyingMounts);
+    }
+
     static SpellCastResult CheckLocationForForm(Player const* targetPlayer, Difficulty difficulty, bool requireOutdoors, uint32 spell_id)
     {
         SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spell_id, difficulty);
@@ -6886,6 +6894,29 @@ private:
     }
 
     uint32 triggeredSpellId = 0;
+};
+
+// 165961 - Stag Form
+// Travel Form (Rank 2) 159456 adds its speed to a form taken out of combat, outside battlegrounds and arenas.
+class spell_dru_travel_form_speed : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { SPELL_DRUID_TRAVEL_FORM_RANK_2, EFFECT_0 }, { spellInfo->Id, EFFECT_3 } });
+    }
+
+    void CalcSpeed(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/) const
+    {
+        Unit const* target = GetUnitOwner();
+        if (!target->IsInCombat() && !target->GetMap()->IsBattlegroundOrArena())
+            if (AuraEffect const* rank2 = target->GetAuraEffect(SPELL_DRUID_TRAVEL_FORM_RANK_2, EFFECT_0))
+                amount = rank2->GetAmount();
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_dru_travel_form_speed::CalcSpeed, EFFECT_3, SPELL_AURA_MOD_INCREASE_SPEED);
+    }
 };
 
 // 783 - Travel Form (dummy)
@@ -8787,6 +8818,7 @@ void AddSC_druid_spell_scripts()
     RegisterSpellScript(spell_dru_thorns_of_iron_damage);
     RegisterSpellScript(spell_dru_thrash);
     RegisterSpellScript(spell_dru_travel_form);
+    RegisterSpellScript(spell_dru_travel_form_speed);
     RegisterSpellAndAuraScriptPair(spell_dru_travel_form_dummy, spell_dru_travel_form_dummy_aura);
     RegisterSpellAndAuraScriptPair(spell_dru_tiger_dash, spell_dru_tiger_dash_aura);
     RegisterSpellScript(spell_dru_twin_moonfire);

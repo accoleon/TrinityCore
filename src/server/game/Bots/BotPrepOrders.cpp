@@ -18,6 +18,7 @@
 #include "BotPrepOrders.h"
 #include "BotInstanceLog.h"
 #include "BotShelterPlan.h"
+#include "BotBoonOrders.h"
 #include "BotBossFloorOrders.h"
 #include "BotCarryOrders.h"
 #include "BotCarryRules.h"
@@ -39,6 +40,10 @@
 #include "BotPullerOrders.h"
 #include "BotRaidBuffs.h"
 #include "BotTankTools.h"
+#include "BotWayOrders.h"
+#include "BotShelterOrders.h"
+#include "BotAI.h"
+#include "MotionMaster.h"
 #include "BotWayRules.h"
 #include "GameObject.h"
 #include "Vehicle.h"
@@ -164,7 +169,10 @@ void BotPrepOrders::Plan(BotInstanceController& controller, InstanceMap* map)
     BotOrder::Board& board = controller.OrderBoard();
     for (ObjectGuid const& groupGuid : controller.RunGroups())
         if (Run* const run = controller.FindRun(groupGuid); run && run->MapId == map->GetId())
+        {
             UpdateLeftover(controller, map, *run, now);
+            UpdateRest(controller, map, *run, now);
+        }
     std::vector<std::pair<uint64, Reason>> over;
     for (Order const& order : std::as_const(board).Of(OrderKind::Prep))
     {
@@ -1547,6 +1555,9 @@ bool BotPrepOrders::OwnsMovement(Player* bot)
         return false;
 
     Run const& run = *entry;
+    // The healer that stays behind drinks where it is.
+    if (Party::RestState const& rest = PartyOf(*entry.Controller(), run).Rest; rest.SinceMs && !rest.LeftMs && rest.Healer == bot->GetGUID())
+        return true;
     BotOrder::Board& board = entry.Controller()->OrderBoard();
     if (OpenOf(board, bot->GetGUID(), PrepStep::Quest))
         return !run.Pulls && !run.Wipe && !run.Ending;
@@ -1596,7 +1607,8 @@ bool BotPrepOrders::HealerRegainsNoMana(Player const* healer)
         sBotQuestMgr->IsDrinking(healer), BotConsumables::Count(healer, BotConsumables::Category::Drink));
 }
 
-bool BotPrepOrders::HealersHold(BotInstanceController& controller, Player* bot, Run& run, uint32 now, bool movementOverridden)
+bool BotPrepOrders::HealersHold(BotInstanceController& controller, Player* bot, Run& run, uint32 now, bool movementOverridden,
+    bool goesOn)
 {
     Party& party = PartyOf(controller, run);
     if (run.Wipe || run.Entry || run.Ending || party.HealerHoldSpentPull == run.Pulls)
@@ -1617,6 +1629,9 @@ bool BotPrepOrders::HealersHold(BotInstanceController& controller, Player* bot, 
     std::vector<Player*> dry;
     std::vector<Player*> lasts;
     std::size_t healers = 0;
+    // The dungeon's hazard has the party stand in its shelters, and a passage is walked together: the healer is not left behind there.
+    bool const leaves = goesOn && run.PullRoute.KeyLevel && !group->isRaidGroup() && !BotShelterOrders::Active(bot);
+    std::vector<Player*> stay;
     for (GroupReference const& reference : group->GetMembers())
     {
         Player* const member = reference.GetSource();
@@ -1632,6 +1647,8 @@ bool BotPrepOrders::HealersHold(BotInstanceController& controller, Player* bot, 
         if (IsRealPlayer(member) || !sBotRotationMgr->IsPartyHealer(member))
             continue;
         ++healers;
+        if (RestsBehind(controller, run, member))
+            continue;
         if (!sBotRotationMgr->IsReadyForCombat(member))
         {
             // A healer short on mana that carries no drink and is not drinking does not regain it in a hold: the
@@ -1641,15 +1658,24 @@ bool BotPrepOrders::HealersHold(BotInstanceController& controller, Player* bot, 
                 dry.push_back(member);
                 continue;
             }
-            if (BotDungeonPrepRules::HealerPullsOn(run.PullRoute.KeyLevel != 0, party.HealerHoldSinceMs != 0 && party.HealerHoldDrinks,
+            if (BotDungeonPrepRules::HealerPullsOn(run.PullRoute.KeyLevel != 0,
                 member->GetMaxPower(POWER_MANA) > 0 ? member->GetPowerPct(POWER_MANA) : 100.0f, member->GetHealthPct()))
             {
                 lasts.push_back(member);
                 continue;
             }
+            // One that is short of health alone heals itself on the way.
+            if (leaves)
+            {
+                if (member->GetMaxPower(POWER_MANA) > 0 && member->GetPowerPct(POWER_MANA) < BotDungeonPrepRules::PULL_HEALER_MANA_PCT)
+                    stay.push_back(member);
+                continue;
+            }
             waiting.push_back(member);
         }
     }
+    if (!stay.empty() && !BotPassageOrders::ComesNext(controller, bot, run))
+        BeginRest(controller, bot, run, stay.front(), now);
     if (!dry.empty() && party.HealerDryLoggedPull != run.Pulls)
     {
         party.HealerDryLoggedPull = run.Pulls;
@@ -1744,8 +1770,6 @@ bool BotPrepOrders::HealersHold(BotInstanceController& controller, Player* bot, 
             party.HealerAnnounceEnded = false;
         }
         party.HealerHoldSinceMs = now ? now : 1;
-        party.HealerHoldDrinks = std::any_of(waiting.begin(), waiting.begin() + std::ptrdiff_t(lowMana), [](Player const* member)
-            { return member->GetMaxPower(POWER_MANA) > 0 && !BotDungeonPrepRules::HealerLasts(member->GetPowerPct(POWER_MANA), BotDungeonPrepRules::PULL_FIGHT_SEC); });
         RunRow("pull", "healer_hold", bot, run.Group, run.InstanceId).Str("result", "held").UInt("pull_n", run.Pulls)
             .UInt("healers", waiting.size()).Str("waiting", describe()).Emit();
     }
@@ -1771,12 +1795,245 @@ bool BotPrepOrders::HealersHold(BotInstanceController& controller, Player* bot, 
     return false;
 }
 
+namespace
+{
+    /// How far a healer's way is over the straight line to its end.
+    constexpr float REST_WAY_FACTOR = 1.15f;
+    /// A healer within this of the tank is back, and heals a member this far from it.
+    constexpr float REST_REACH_YD = 30.0f;
+    /// A healer that is not back after this long on its way is a straggler like any other.
+    constexpr uint32 REST_BACK_MS = 30000;
+    /// Its place is looked at this often, for the drink's next seconds.
+    constexpr uint32 REST_CHECK_MS = 1000;
+    constexpr float REST_SAFE_SEC = 5.0f;
+    /// The wait is asked every tick: after this long without one it has ended.
+    constexpr uint32 REST_HOLD_GAP_MS = 1000;
+    /// With its healer out of reach the puller draws nothing below this health of its own, nor with a member below the second.
+    constexpr float REST_TANK_PCT = 70.0f;
+    constexpr float REST_MEMBER_PCT = 50.0f;
+
+    bool SafeToSit(Player* healer)
+    {
+        return BotWayOrders::StandsUnnoticed(healer, healer->GetPositionX(), healer->GetPositionY(), healer->GetPositionZ(), REST_SAFE_SEC, healer->GetCombatReach());
+    }
+
+    bool PartyHurt(Player const* tank)
+    {
+        if (tank->GetHealthPct() < REST_TANK_PCT)
+            return true;
+        for (GroupReference const& reference : tank->GetGroup()->GetMembers())
+            if (Player const* const member = reference.GetSource(); member && member->IsInWorld() && member->GetMap() == tank->GetMap()
+                && member->IsAlive() && member->GetHealthPct() < REST_MEMBER_PCT)
+                return true;
+        return false;
+    }
+
+    template <typename Run, typename Rest>
+    BotDungeonPrepRules::Rester ResterOf(Player* tank, Run const& run, Rest const& rest, Player* healer)
+    {
+        BotDungeonPrepRules::Rester rester;
+        rester.ManaPct = healer->GetPowerPct(POWER_MANA);
+        rester.NeedPct = rest.NeedPct;
+        rester.Ready = sBotRotationMgr->IsReadyForCombat(healer);
+        rester.Drinking = sBotQuestMgr->IsDrinking(healer);
+        rester.Drinks = !BotPrepOrders::HealerRegainsNoMana(healer);
+        rester.Safe = rest.Safe;
+        rester.Wanted = rest.AtOnce || PartyHurt(tank);
+        rester.BehindYd = healer->GetExactDist2d(tank);
+        Position place = tank->GetPosition();
+        if (!rest.AtOnce)
+            rester.StandSec = BotPullApproachOrders::DrawStandSec(tank, run, place);
+        float const yards = healer->GetExactDist2d(place) * REST_WAY_FACTOR - REST_REACH_YD;
+        rester.WaySec = yards > 0.0f ? BotPaceOrders::CatchUpSec(healer, yards) : 0.0f;
+        return rester;
+    }
+}
+
+bool BotPrepOrders::RestsBehind(BotInstanceController& controller, Run const& run, Player const* member)
+{
+    Party::RestState const& rest = PartyOf(controller, run).Rest;
+    return rest.SinceMs && rest.Healer == member->GetGUID();
+}
+
+bool BotPrepOrders::RestHolding(BotInstanceController& controller, Run const& run, uint32 now)
+{
+    Party::RestState const& rest = PartyOf(controller, run).Rest;
+    return rest.HoldSinceMs && getMSTimeDiff(rest.HoldAskedMs, now) <= REST_HOLD_GAP_MS;
+}
+
+bool BotPrepOrders::ResterComes(Player* tank, Run const& run, Player* healer)
+{
+    BotRunRef const entry = BotRunRef::OfBot(healer->GetGUID());
+    if (!entry || !RestsBehind(*entry.Controller(), run, healer))
+        return false;
+    Party::RestState const& rest = PartyOf(*entry.Controller(), run).Rest;
+    return !BotDungeonPrepRules::DrawWaitsForRester(rest.LeftMs != 0, ResterOf(tank, run, rest, healer));
+}
+
+uint32 BotPrepOrders::StandMana(Player* healer)
+{
+    uint32 const mana = uint32(std::max(0, healer->GetPower(POWER_MANA)));
+    BotRunRef const entry = BotRunRef::OfBot(healer->GetGUID());
+    if (!entry || !RestsBehind(*entry.Controller(), *entry, healer) || HealerRegainsNoMana(healer))
+        return mana;
+    Party::RestState const& rest = PartyOf(*entry.Controller(), *entry).Rest;
+    return rest.LeftMs ? mana : std::max(mana, uint32(healer->GetMaxPower(POWER_MANA) * rest.NeedPct / 100.0f));
+}
+
+bool BotPrepOrders::BeginRest(BotInstanceController& controller, Player* tank, Run& run, Player* healer, uint32 now)
+{
+    Party::RestState& rest = PartyOf(controller, run).Rest;
+    // A place that was not safe a moment ago is looked at again later.
+    if (rest.SinceMs || (rest.CheckMs && getMSTimeDiff(rest.CheckMs, now) < REST_CHECK_MS) || healer->IsInCombat() || BotCrossOrders::IsCrossing(healer)
+        || BotBoonOrders::HoldsBot(healer) || BotGateOrders::HoldsBot(healer) || healer->GetVehicle() || healer->HasUnitState(UNIT_STATE_JUMPING))
+        return false;
+    rest.CheckMs = now ? now : 1;
+    if (!SafeToSit(healer))
+        return false;
+    rest.Healer = healer->GetGUID();
+    rest.SinceMs = now ? now : 1;
+    rest.LeftMs = 0;
+    rest.Safe = true;
+    rest.AtOnce = false;
+    rest.NeedPct = BotDungeonPrepRules::PULL_HEALER_MANA_PCT;
+    rest.FromPct = healer->GetPowerPct(POWER_MANA);
+    if (healer->isMoving() && BotAI::MayMoveBot(healer, MoveOwner::Run, "healer_rest"))
+    {
+        healer->GetMotionMaster()->MoveIdle();
+        healer->StopMoving();
+    }
+    RunRow("pull", "healer_rest", healer, run.Group, run.InstanceId).Str("result", "stays").UInt("pull_n", run.Pulls).Real("mana_pct", rest.FromPct)
+        .Real("tank_yd", healer->GetExactDist2d(tank)).Emit();
+    return true;
+}
+
+void BotPrepOrders::UpdateRest(BotInstanceController& controller, Map* map, Run& run, uint32 now)
+{
+    Party::RestState& rest = PartyOf(controller, run).Rest;
+    if (!rest.SinceMs)
+        return;
+    Player* const healer = ObjectAccessor::GetPlayer(map, rest.Healer);
+    Player* const tank = ObjectAccessor::GetPlayer(map, run.Tank);
+    auto const ends = [&](char const* result)
+    {
+        if (healer)
+            RunRow("pull", "healer_rest", healer, run.Group, run.InstanceId).Str("result", result).UInt("pull_n", run.Pulls)
+                .Real("mana_pct", healer->GetPowerPct(POWER_MANA)).Real("from_pct", rest.FromPct).Real("tank_yd", tank ? healer->GetExactDist2d(tank) : -1.0f)
+                .Real("seconds", getMSTimeDiff(rest.SinceMs, now) / 1000.0).Real("way_s", rest.LeftMs ? getMSTimeDiff(rest.LeftMs, now) / 1000.0 : 0.0).Emit();
+        rest.SinceMs = rest.LeftMs = rest.CheckMs = 0;
+        rest.Healer.Clear();
+    };
+    if (!healer || !healer->IsAlive() || !tank || !tank->IsAlive() || !tank->GetGroup() || run.Wipe || run.Ending || run.Recovery.Active)
+        return ends("ended");
+    if (healer->IsInCombat())
+        return ends("fights");
+    if (rest.LeftMs)
+    {
+        if (healer->GetExactDist2d(tank) <= REST_REACH_YD)
+            return ends("back");
+        if (getMSTimeDiff(rest.LeftMs, now) > REST_BACK_MS)
+            return ends("late");
+        return;
+    }
+    bool passage = false;
+    if (getMSTimeDiff(rest.CheckMs, now) >= REST_CHECK_MS)
+    {
+        rest.CheckMs = now ? now : 1;
+        rest.Safe = SafeToSit(healer);
+        passage = BotShelterOrders::PartySeeks(tank) || BotPassageOrders::ComesNext(controller, tank, run);
+    }
+    BotDungeonPrepRules::Rester const rester = ResterOf(tank, run, rest, healer);
+    BotDungeonPrepRules::RestStep const step = BotDungeonPrepRules::StepRest(rester);
+    if (step == BotDungeonPrepRules::RestStep::Drinks && !passage)
+        return;
+    rest.LeftMs = now ? now : 1;
+    // Standing up ends the drink.
+    if (!healer->IsStandState())
+        healer->SetStandState(UNIT_STAND_STATE_STAND);
+    RunRow("pull", "healer_rest", healer, run.Group, run.InstanceId).Str("result", "leaves").Str("why", passage ? "together" : BotDungeonPrepRules::RestStepName(step))
+        .UInt("pull_n", run.Pulls).Real("mana_pct", rester.ManaPct).Real("from_pct", rest.FromPct).Real("need_pct", rest.NeedPct).Real("tank_yd", rester.BehindYd)
+        .Real("way_s", rester.WaySec).Real("stand_s", rester.StandSec).Real("seconds", getMSTimeDiff(rest.SinceMs, now) / 1000.0).Emit();
+}
+
+bool BotPrepOrders::RestHolds(BotInstanceController& controller, Player* tank, Run& run, RestAt at, uint32 now)
+{
+    Group* const group = tank->GetGroup();
+    if (!group || !run.PullRoute.KeyLevel || group->isRaidGroup() || run.Wipe || run.Entry || run.Ending)
+        return false;
+    Party::RestState& rest = PartyOf(controller, run).Rest;
+    if (rest.HoldPull != run.Pulls)
+    {
+        rest.HoldPull = run.Pulls;
+        rest.HoldSinceMs = rest.HeldMs = 0;
+    }
+    // A wait nobody asked for a moment has ended.
+    if (rest.HoldSinceMs && getMSTimeDiff(rest.HoldAskedMs, now) > REST_HOLD_GAP_MS)
+    {
+        rest.HeldMs += getMSTimeDiff(rest.HoldSinceMs, rest.HoldAskedMs);
+        rest.HoldSinceMs = 0;
+    }
+    Player* healer = nullptr;
+    bool fights = false;
+    for (GroupReference const& reference : group->GetMembers())
+        if (Player* const member = reference.GetSource(); member && member->IsInWorld() && member->GetMap() == tank->GetMap() && member->IsAlive())
+        {
+            fights = fights || member->IsInCombat();
+            if (!healer && member != tank && !IsRealPlayer(member) && sBotRotationMgr->IsPartyHealer(member))
+                healer = member;
+        }
+    if (!healer || fights || rest.HeldMs >= BOT_DUNGEON_HEALER_HOLD_MS)
+        return false;
+
+    float const need = at == RestAt::Boss ? BotDungeonPrepRules::BOSS_HEALER_MANA_PCT : BotDungeonPrepRules::PULL_HEALER_MANA_PCT;
+    bool const lacksMana = healer->GetMaxPower(POWER_MANA) > 0 && healer->GetPowerPct(POWER_MANA) < need && !HealerRegainsNoMana(healer);
+    if (lacksMana && !rest.SinceMs)
+        BeginRest(controller, tank, run, healer, now);
+    bool const behind = RestsBehind(controller, run, healer);
+    if (behind)
+    {
+        rest.NeedPct = std::max(rest.NeedPct, need);
+        rest.AtOnce = at != RestAt::Draw;
+    }
+    BotDungeonPrepRules::Rester const rester = ResterOf(tank, run, rest, healer);
+    bool const near = rester.BehindYd <= REST_REACH_YD;
+    bool const waits = !behind ? lacksMana || (near && healer->GetHealthPct() < BotDungeonPrepRules::PULL_HEALER_HEALTH_PCT)
+        : at != RestAt::Draw || (!near && PartyHurt(tank)) || BotDungeonPrepRules::DrawWaitsForRester(rest.LeftMs != 0, rester);
+    auto const row = [&](char const* result, double seconds)
+    {
+        RunRow("pull", "healer_hold", tank, run.Group, run.InstanceId).Str("result", result).Str("at", at == RestAt::Draw ? "draw" : at == RestAt::Boss ? "boss" : "place")
+            .UInt("pull_n", run.Pulls).Real("mana_pct", rester.ManaPct).Real("need_pct", need).Real("hp_pct", healer->GetHealthPct()).Bool("behind", behind)
+            .Bool("on_way", rest.LeftMs != 0).Real("healer_yd", rester.BehindYd).Real("way_s", rester.WaySec).Real("stand_s", rester.StandSec)
+            .Real("tank_hp_pct", tank->GetHealthPct()).Real("seconds", seconds).Emit();
+    };
+    uint32 const heldMs = rest.HeldMs + (rest.HoldSinceMs ? getMSTimeDiff(rest.HoldSinceMs, now) : 0);
+    if (!waits || heldMs >= BOT_DUNGEON_HEALER_HOLD_MS)
+    {
+        if (rest.HoldSinceMs)
+        {
+            EndHold(controller, tank, HOLD_HEALERS, waits, now);
+            row(waits ? "gave_up" : "ready", heldMs / 1000.0);
+            rest.HoldSinceMs = 0;
+        }
+        rest.HeldMs = heldMs;
+        return false;
+    }
+    if (!rest.HoldSinceMs)
+    {
+        rest.HoldSinceMs = now ? now : 1;
+        row("held", heldMs / 1000.0);
+    }
+    rest.HoldAskedMs = now;
+    GiveHold(controller, tank, run, HOLD_HEALERS, now);
+    BotDungeonMgr::KeepGuideClocks(run, now);
+    return true;
+}
+
 bool BotPrepOrders::ReopenHolds(BotInstanceController& controller, Player* tank, Run& run, uint32 now, bool movementOverridden)
 {
     Party& party = PartyOf(controller, run);
     if (!party.HealerHoldReopen)
         return false;
-    if (HealersHold(controller, tank, run, now, movementOverridden))
+    if (HealersHold(controller, tank, run, now, movementOverridden, /*goesOn=*/false))
         return true;
     party.HealerHoldReopen = false;
     return false;
@@ -1812,13 +2069,14 @@ void BotPrepOrders::NoteResume(BotInstanceController& controller, Player const* 
     party.OverlapAskMs = 0;
     party.OverlapRetryMs = 0;
     party.HealerHoldSinceMs = 0;
+    party.Rest = {};
     party.HealerHoldSpentPull = std::numeric_limits<uint32>::max();
     party.HealerHoldReopen = !run.Pack.empty();
 }
 
 bool BotPrepOrders::HealersHolding(BotInstanceController& controller, Run const& run)
 {
-    return PartyOf(controller, run).HealerHoldSinceMs != 0;
+    return PartyOf(controller, run).HealerHoldSinceMs != 0 || RestHolding(controller, run, getMSTime());
 }
 
 bool BotPrepOrders::HealersGaveUp(BotInstanceController& controller, Run const& run)

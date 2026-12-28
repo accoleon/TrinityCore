@@ -77,6 +77,11 @@ bool BotPrepOrders::WalkInHolds(BotInstanceController& controller, Player* bot, 
             prePull.HoldY = bot->GetPositionY();
             prePull.HoldZ = bot->GetPositionZ();
         }
+        if (!(prePull.Boss == boss->GetGUID() && prePull.EndMs) && RestHolds(controller, bot, run, RestAt::Boss, now))
+        {
+            sBotDungeonMgr->HoldAnchor(bot, movementOverridden);
+            return true;
+        }
         if (PrePullHolds(controller, bot, run, boss, now, movementOverridden))
         {
             run.Walk.GuideProgressMs = now;

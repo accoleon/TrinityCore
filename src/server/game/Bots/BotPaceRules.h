@@ -129,9 +129,10 @@ namespace BotPaceRules
     constexpr float RIDE_LAG_YD = 60.0f;
 
     /// The seconds a ride saves over a walk of \a yd: the summon, then the way at the mount's speed.
-    constexpr float RideSavesSec(float yd, float runYdS, float rideYdS)
+    /// \a castSec: 0 for a form taken on the run.
+    constexpr float RideSavesSec(float yd, float runYdS, float rideYdS, float castSec = MOUNT_CAST_SEC)
     {
-        return yd <= 0.0f || runYdS <= 0.0f || rideYdS <= 0.0f ? 0.0f : yd / runYdS - MOUNT_CAST_SEC - yd / rideYdS;
+        return yd <= 0.0f || runYdS <= 0.0f || rideYdS <= 0.0f ? 0.0f : yd / runYdS - castSec - yd / rideYdS;
     }
 
     /// A walk a member may ride. \a LeftYd: up to the place where the rider goes on foot.
@@ -146,6 +147,7 @@ namespace BotPaceRules
         float LeftYd = 0.0f;
         float RunYdS = 7.0f;
         float RideYdS = 14.0f;
+        float CastSec = MOUNT_CAST_SEC;
         float AbilitySec = 0.0f;   // what the ready speed abilities save on this walk
     };
 
@@ -168,7 +170,7 @@ namespace BotPaceRules
     {
         if (way.Fights)
             return Ride::Fights;
-        if (RideSavesSec(way.LeftYd, way.RunYdS, way.RideYdS) < RIDE_MIN_SAVE_SEC + way.AbilitySec)
+        if (RideSavesSec(way.LeftYd, way.RunYdS, way.RideYdS, way.CastSec) < RIDE_MIN_SAVE_SEC + way.AbilitySec)
             return Ride::Short;
         if (!way.Mountable)
             return Ride::NoMount;

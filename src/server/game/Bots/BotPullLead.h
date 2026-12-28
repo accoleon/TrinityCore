@@ -72,6 +72,7 @@ namespace BotPullLead
         float HealerYd = 0.0f;
         float ApartYdS = 0.0f;      // how fast the two part (below 0: the healer closes up)
         bool Held = false;          // a patrol, or its use of a boon, holds the healer on its way to the puller
+        bool Comes = false;         // it stayed behind to drink and is at the stand before the puller
         bool Noticed = false;       // a creature nobody has pulled comes to notice the puller where it is
         bool Hurt = false;          // the healer, or a member behind the puller, is hurt or dies of its auras
         float PullerPct = 100.0f;
@@ -92,7 +93,7 @@ namespace BotPullLead
         bool const healthy = view.PullerPct >= HEALTHY_PCT, bound = view.Held || far;
         uint32 const waitMs = bound ? HELD_WAIT_MS : WAIT_MS, waitsMs = bound ? HELD_WAITS_MS : WAITS_MS;
         bool const low = draws && view.LowestPct < (view.Waiting ? LOW_ON_PCT : LOW_PCT);
-        if (view.HealerAhead && !low)
+        if ((view.HealerAhead || (view.Comes && !view.Hurt)) && !low)
             return false;
         if (view.Waiting)
             return (low || view.Held || view.HealerYd > (healthy ? HEALTHY_CLOSED_YD : CLOSED_YD)) && view.WaitMs < waitMs && view.WaitsMs + view.WaitMs < waitsMs;

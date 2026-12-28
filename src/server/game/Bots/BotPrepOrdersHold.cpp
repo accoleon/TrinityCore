@@ -187,6 +187,10 @@ bool BotPrepOrders::PartyGathered(BotInstanceController& controller, Player* bot
 
         ++outMembers;
 
+        // The healer that stays behind to drink comes after the party: the draw and a boss wait for it themselves (`RestHolds`).
+        if (member->IsAlive() && RestsBehind(controller, run, member))
+            continue;
+
         // A member away for the party's boon or a dungeon gate's spawn (`Gates.Away`) comes back by itself: the walk does not wait, and a
         // keyed run's pull only for one that is neither beside the puller nor ahead of it on the way to the pull.
         if (member->IsAlive() && run.Gates.Away.count(member->GetGUID())
@@ -636,9 +640,13 @@ BotPrepOrders::Decision BotPrepOrders::GatherHolds(BotInstanceController& contro
     float const releaseRadius = beforeWalk && clock.SinceMs
         ? GatherRadiusFor(bot) * BOT_DUNGEON_WALK_RELEASE_FRACTION
         : 0.0f;
-    bool const gathered = PartyGathered(controller, bot, run, gather, worstName, worstDistance, near, members, recovering, &blind, beforeWalk, &crossing,
+    bool gathered = PartyGathered(controller, bot, run, gather, worstName, worstDistance, near, members, recovering, &blind, beforeWalk, &crossing,
         &worst,
         releaseRadius, pull);
+    // A boss and a nav link are gone to together.
+    if (!gathered && !recovering && worst && worst->IsAlive() && !IsRealPlayer(worst) && (question == Gather::Walk || (pull && !IsEncounterBoss(pull)))
+        && BotDungeonPrepRules::GoesOnAhead(run.PullRoute.KeyLevel != 0, worstDistance, beforeWalk ? -1.0f : bot->GetExactDist2d(pull)))
+        gathered = true;
     // A member whose hop is in flight lands at the link's far mouth: the walk waits there for it (the anchor that
     // crossed first stands at that mouth) instead of walking on while it is in the air - the same hold and bound.
     bool const waitCrossing = beforeWalk && gathered && crossing;

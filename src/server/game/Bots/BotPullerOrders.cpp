@@ -483,10 +483,10 @@ bool BotPullerOrders::PullerPrePickHolds(BotInstanceController& controller, Play
     if (BotPrepOrders::FirstGatherHolds(controller, bot, run, now, movementOverridden))
         return true;
 
-    // Between pulls (the first, after a kill and after a wipe regroup alike) the party waits, bounded, for
-    // its healers to stand at their rotation row's `ready` line: a raid that pulls the next boss with its
-    // healers at a quarter of their mana loses it.
-    if (BotPrepOrders::HealersHold(controller, bot, run, now, movementOverridden))
+    // Between pulls (the first, after a kill and after a wipe regroup alike) a keystone party goes on while its healer drinks behind it,
+    // and waits at the next draw (`BotPrepOrders::RestHolds`). Any other party waits here, bounded, for its healers to stand at their
+    // rotation row's `ready` line: a raid that pulls the next boss with its healers at a quarter of their mana loses it.
+    if (BotPrepOrders::HealersHold(controller, bot, run, now, movementOverridden, /*goesOn=*/true))
         return true;
 
     // While the party shelters from an instance hazard the tank opens no pack and does not walk on; the fight it is
@@ -921,6 +921,20 @@ bool BotPullerOrders::PullerCommit(BotInstanceController& controller, Player* bo
     Creature*& target = pick.Target;
     BotPullerRules::Picker& picker = pick.Picker;
     PullDensity const& density = pick.Density;
+
+    // A pull that comes to where the party stands and a boss begin with the healer there and its mana back. A draw waits at its own place
+    // (`BotPullApproachOrders::Execute`).
+    if (target && BotPullerRules::OpensFight(picker) && !run.Pull.OverlapPull)
+    {
+        Creature const* const head = target->ToCreature();
+        bool const boss = head && IsEncounterBoss(head) && !head->IsInCombat();
+        if ((boss || party.RangedPullTarget == target->GetGUID())
+            && BotPrepOrders::RestHolds(controller, bot, run, boss ? BotPrepOrders::RestAt::Boss : BotPrepOrders::RestAt::Place, now))
+        {
+            sBotDungeonMgr->HoldAnchor(bot, movementOverridden);
+            return false;
+        }
+    }
 
     // The run's *party hold*, in one place: the pull
     // waits for the party. A person in it is waited for on her own terms - closer

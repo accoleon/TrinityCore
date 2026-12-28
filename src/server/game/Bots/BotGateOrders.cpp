@@ -16,6 +16,7 @@
  */
 
 #include "BotGateOrders.h"
+#include "BotInstanceLog.h"
 #include "BotAfterTankOrders.h"
 #include "BotAggroMap.h"
 #include "BotCarryOrders.h"
@@ -1966,6 +1967,7 @@ bool BotGateOrders::CarryOut(BotInstanceController& controller, Player* puller, 
     // Arrived: the puller stands, the member nearest the spawn uses it.
     CloseWalk(board, run.Group, OrderState::Landed, Reason::None, now);
     sBotDungeonMgr->HoldAnchor(puller, movementOverridden);
+    BotInstanceLog::Else("gate_uses");
     if (target.Wait)
         return true;
     if (party.TryMs && getMSTimeDiff(party.TryMs, now) < GATE_TRY_MS)

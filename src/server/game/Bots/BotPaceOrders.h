@@ -42,6 +42,8 @@ public:
     /// Whether \a bot summons its mount or rides for this lane: it takes no target and casts nothing of its own until it is on foot.
     static bool Rides(Player const* bot);
     /// The yards a second \a bot runs on foot: a plan of a fight does not count on the mount it rides to it.
+    /// The seconds \a member takes for \a yards after its party, ridden when that is faster and the place it stands on allows it.
+    static float CatchUpSec(Player* member, float yards);
     static float FootSpeed(Player const* bot);
     /// The run speed rate the speed effects on \a bot make, without its Speed rating.
     static float EffectRate(Player const* bot);

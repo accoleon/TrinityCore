@@ -20,6 +20,7 @@
 #include "BotFloor.h"
 #include "BotForcesOrders.h"
 #include "BotPaceRules.h"
+#include "BotInstanceLog.h"
 #include "BotPaceOrders.h"
 #include "BotPrepOrders.h"
 #include "BotDungeonPrepRules.h"
@@ -4121,6 +4122,7 @@ bool BotPullApproachOrders::WaitsForHealer(BotOrder::Board& board, Player* tank,
                     view.Hurt = member->GetHealthPct() < BotHealerReach::HURT_PCT || sBotRotationMgr->AuraLossOf(member).LowestPct <= BotHealerReach::DYING_PCT;
             }
     }
+    view.Comes = view.Healer && BotPrepOrders::ResterComes(tank, run, healer);
     if (view.Healer)
     {
         /// How long the place of a wait stays free of a patrol.
@@ -4454,7 +4456,7 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
             run.Chain.ContactHeldMs = run.Pull.Jail.HeldMs;
         }
         run.Chain.WalkWaitMs = BotPullChainRules::WalkWaited(run.Chain.WalkWaitMs, run.Chain.WalkTickMs ? getMSTimeDiff(run.Chain.WalkTickMs, now) : 0,
-            controller.PatrolState().Gathers[run.Group].Holds || BotShelterOrders::OwnsMovement(tank), run.Chain.ContactMs != 0);
+            controller.PatrolState().Gathers[run.Group].Holds || BotShelterOrders::OwnsMovement(tank) || BotPrepOrders::RestHolding(controller, run, now), run.Chain.ContactMs != 0);
         run.Chain.WalkTickMs = now ? now : 1;
         if (!BotPullApproach::StopsDraw(tank->GetHealthPct(), -1.0f))
             run.Pull.WalkLowMs = 0;
@@ -5333,6 +5335,42 @@ float BotPullApproachOrders::PullerStandSec(Player* tank, Run const& run)
     BotPullApproach::Point const from = { tank->GetPositionX(), tank->GetPositionY() };
     BotPullApproach::Point const stand = { run.Chain.StandPos.GetPositionX(), run.Chain.StandPos.GetPositionY() };
     return BotPullApproach::StandSec(PullerDrawSec(tank, run), BotPullApproach::DrawSec(from, {}, stand, BotPaceOrders::SteadySpeed(tank)));
+}
+
+float BotPullApproachOrders::DrawStandSec(Player* tank, Run const& run, Position& place)
+{
+    if (run.Pull.Walk == WalkPlanState::None || (run.Pull.WalkLegs.empty() && !run.Pull.WalkRegroup))
+        return -1.0f;
+    bool const party = run.Pull.WalkGather && run.Chain.StandKind == BotDungeonMgr::ChainStandKind::Party;
+    if (run.Pull.WalkRegroup)
+    {
+        place = party ? run.Chain.StandPos : tank->GetPosition();
+        return party ? PullerStandSec(tank, run) : 0.0f;
+    }
+    std::vector<Creature const*> left;
+    for (std::size_t i = run.Pull.WalkLegIdx; i < run.Pull.WalkLegs.size(); ++i)
+        if (Creature const* const creature = ObjectAccessor::GetCreature(*tank, run.Pull.WalkLegs[i].Target);
+            creature && creature->IsAlive() && !BotDungeonMgr::FightsParty(creature, tank->GetGroup()))
+            left.push_back(creature);
+    float seconds = 0.0f;
+    if (party)
+    {
+        place = run.Chain.StandPos;
+        seconds = PullerStandSec(tank, run);
+    }
+    else if (!left.empty())
+    {
+        // It stands where it has drawn the last one.
+        place = left.back()->GetPosition();
+        std::vector<BotPullApproach::Point> points;
+        for (Creature const* const creature : left)
+            points.emplace_back(creature->GetPositionX(), creature->GetPositionY());
+        seconds = BotPullApproach::DrawSec({ tank->GetPositionX(), tank->GetPositionY() }, points, points.back(), BotPaceOrders::SteadySpeed(tank));
+    }
+    // A mount is that much earlier at the first one.
+    if (!left.empty() && BotPaceOrders::Rides(tank))
+        seconds -= std::max(0.0f, tank->GetExactDist2d(left.front()) - BotPaceRules::FOOT_PULL_YD) * 0.5f / BotPaceOrders::SteadySpeed(tank);
+    return std::max(0.0f, seconds);
 }
 
 float BotPullApproachOrders::PullerDrawSec(Player* tank, Run const& run)
@@ -7659,6 +7697,24 @@ namespace
     }
 }
 
+namespace
+{
+    /// Whether the next steps of the \a tank bring it to the first creature of its pull: into the reach of its draw, or into one's notice.
+    bool AtFirstDraw(Player* tank, Run const& run, Creature const* target)
+    {
+        constexpr float SHORT_YD = 6.0f;
+        if (std::any_of(run.Pull.WalkLegs.begin(), run.Pull.WalkLegs.end(), [](WalkLeg const& leg) { return leg.Drawn; }))
+            return false;
+        if (tank->GetExactDist2d(target) <= std::max(BotPullApproachOrders::TauntReach(tank), AggroRadius(target, tank)) + SHORT_YD)
+            return true;
+        return std::any_of(run.Pack.begin(), run.Pack.end(), [&](ObjectGuid const& guid)
+        {
+            Creature const* const creature = ObjectAccessor::GetCreature(*tank, guid);
+            return creature && creature->IsAlive() && !creature->IsInCombat() && tank->GetExactDist2d(creature) <= AggroRadius(creature, tank) + SHORT_YD;
+        });
+    }
+}
+
 bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* tank, Run& run, uint32 now, bool movementOverridden)
 {
     if (run.Pull.Walk == WalkPlanState::None)
@@ -7762,6 +7818,7 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
 
     if (order->Walk.Hold)
     {
+        BotInstanceLog::Else(run.Carry.PeaceWaits ? "use_peace" : "way_blocked");
         hold();
         if (run.Pull.WalkGather)
             if (Creature const* const held = order->Target.IsEmpty() ? nullptr : ObjectAccessor::GetCreature(*tank, order->Target))
@@ -7773,19 +7830,18 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
     if (!order->Target.IsEmpty() && (!target || !target->IsAlive()))
         return finish(true);
 
+    if (tank->HasUnitState(UNIT_STATE_CASTING) && BotPaceOrders::Rides(tank))
+        BotInstanceLog::Else("summons_mount");
+
     // A patrol that would come to the party on the way left or at the fight goes by before anything is drawn.
     if (target && !movementOverridden)
     {
-        std::vector<Position> ahead;
-        for (std::size_t i = order->Walk.Next; i < order->Walk.Waypoints.size(); ++i)
-            ahead.emplace_back(order->Walk.Waypoints[i].X, order->Walk.Waypoints[i].Y, order->Walk.Waypoints[i].Z);
-        std::vector<Position> taken;
-        if (order->State != OrderState::Fired && BotPatrolOrders::DrawHolds(controller, tank, run, ahead, now, taken))
+        // The leg's bound counts the walk left, not the wait.
+        auto const waits = [&](std::vector<Position> const& way)
         {
-            // The leg's bound counts the walk left, not the wait.
             Position at = tank->GetPosition();
             float leftYd = 0.0f;
-            for (Position const& to : ahead)
+            for (Position const& to : way)
             {
                 leftYd += at.GetExactDist2d(to);
                 at = to;
@@ -7796,6 +7852,21 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
             order->Walk.MovedIdx = UINT32_MAX;
             hold();
             return finish(true);
+        };
+        std::vector<Position> ahead;
+        for (std::size_t i = order->Walk.Next; i < order->Walk.Waypoints.size(); ++i)
+            ahead.emplace_back(order->Walk.Waypoints[i].X, order->Walk.Waypoints[i].Y, order->Walk.Waypoints[i].Z);
+        std::vector<Position> taken;
+        if (order->State != OrderState::Fired && BotPatrolOrders::DrawHolds(controller, tank, run, ahead, now, taken))
+        {
+            return waits(ahead);
+        }
+        // The puller stops short of what it draws first until its healer comes with the mana for the fight.
+        if (order->State != OrderState::Fired && !tank->IsInCombat() && !run.Pull.OverlapPull && AtFirstDraw(tank, run, target)
+            && BotPrepOrders::RestHolds(controller, tank, run, BotPrepOrders::RestAt::Draw, now))
+        {
+            run.Pull.PackIdleMs = 0;
+            return waits(ahead);
         }
         // Another way to the draw that no patrol comes to: its last point lies beside the pack.
         if (!taken.empty())

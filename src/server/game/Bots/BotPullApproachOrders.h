@@ -234,6 +234,9 @@ public:
     static BotPullApproach::FloorStep FloorStepOf(Player* walker);
     /// The same without `StandSec`'s earliest arrival: the seconds its draws and walk take when it draws every creature left.
     static float PullerDrawSec(Player* tank, BotDungeonMgr::Run const& run);
+    /// The seconds until the puller stands with all of its planned draw, from where it is, and the \a place of that stand; negative: no draw
+    /// is planned and \a place stays as it is.
+    static float DrawStandSec(Player* tank, BotDungeonMgr::Run const& run, Position& place);
     /// The way of \a walker to \a to inside the run's corridor round \a disks, up to the pull after the run's last one; not found where there is none.
     static BotPullApproach::RoundWay CorridorRound(Player* walker, BotDungeonMgr::Run& run, BotPullApproach::WalkPoint const& to,
         std::vector<BotPullApproach::Threat> const& disks);

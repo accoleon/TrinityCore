@@ -127,3 +127,64 @@ TEST_CASE("Prep rules: a member goes by a boon on its way to a gather's stand as
         CHECK_FALSE(pays({ 4250.0f, -5240.0f }, dream, stand));
     }
 }
+
+TEST_CASE("BotDungeonPrepRules: a healer that stays behind to drink leaves in time for the stand", "[bots][dungeonprep]")
+{
+    Rester rester;
+    rester.ManaPct = 40.0f;
+    rester.Drinking = true;
+    rester.WaySec = 8.0f;
+    rester.StandSec = 30.0f;
+    // Short of the pull's mana it stays, however late that makes it: the puller waits, not the drink.
+    CHECK(StepRest(rester) == RestStep::Drinks);
+    rester.StandSec = 2.0f;
+    CHECK(StepRest(rester) == RestStep::Drinks);
+    CHECK(DrawWaitsForRester(false, rester));
+    // With that mana it drinks on while there is time, and goes when its way takes what is left.
+    rester.ManaPct = 75.0f;
+    rester.StandSec = 30.0f;
+    CHECK(StepRest(rester) == RestStep::Drinks);
+    CHECK_FALSE(DrawWaitsForRester(false, rester));
+    rester.StandSec = 9.0f;
+    CHECK(StepRest(rester) == RestStep::InTime);
+    // It is let go before the puller would have to wait for it.
+    CHECK_FALSE(DrawWaitsForRester(true, rester));
+    // Before the tank has a draw it stays, but not out of the party's reach.
+    rester.StandSec = -1.0f;
+    rester.BehindYd = 60.0f;
+    CHECK(StepRest(rester) == RestStep::Drinks);
+    rester.BehindYd = 180.0f;
+    CHECK(StepRest(rester) == RestStep::Far);
+    // A creature on its way to it moves it at any mana.
+    rester.ManaPct = 10.0f;
+    rester.Safe = false;
+    CHECK(StepRest(rester) == RestStep::Unsafe);
+}
+
+TEST_CASE("BotDungeonPrepRules: the draw waits for the drink and the way together", "[bots][dungeonprep]")
+{
+    Rester rester;
+    rester.Drinking = true;
+    rester.ManaPct = 12.0f;
+    rester.WaySec = 10.0f;
+    // 55 percent of its mana at 5 a second and 10 s of way against the seconds until the pack stands.
+    rester.StandSec = 20.0f;
+    CHECK(DrawWaitsForRester(false, rester));
+    rester.StandSec = 22.0f;
+    CHECK_FALSE(DrawWaitsForRester(false, rester));
+    // One on its way drinks no more.
+    rester.StandSec = 11.0f;
+    CHECK_FALSE(DrawWaitsForRester(true, rester));
+    rester.StandSec = 9.0f;
+    CHECK(DrawWaitsForRester(true, rester));
+}
+
+TEST_CASE("BotDungeonPrepRules: the puller goes on ahead of a member that closes up on the way", "[bots][dungeonprep]")
+{
+    CHECK(GoesOnAhead(true, 44.0f, -1.0f));
+    CHECK(GoesOnAhead(true, 44.0f, 80.0f));
+    // The pull is nearer than the member: it would be fought without it.
+    CHECK_FALSE(GoesOnAhead(true, 44.0f, 25.0f));
+    CHECK_FALSE(GoesOnAhead(true, 90.0f, -1.0f));
+    CHECK_FALSE(GoesOnAhead(false, 14.0f, -1.0f));
+}

@@ -27,6 +27,7 @@
 #include "BotPassageOrders.h"
 #include "BotPaceRules.h"
 #include "BotPerf.h"
+#include "BotPrepOrders.h"
 #include "BotPullerOrders.h"
 #include "BotQuestMgr.h"
 #include "BotRecoveryRules.h"
@@ -188,7 +189,24 @@ namespace
         return rides;
     }
 
-    bool Mounted(Player const* player) { return player->IsMounted() || player->HasAuraType(SPELL_AURA_MOUNTED); }
+    /// A Druid rides in Travel Form: 783 puts on 165961 on the ground, at once and at a mount's speed out of combat.
+    constexpr uint32 SPELL_TRAVEL_FORM = 783;
+    constexpr uint32 SPELL_TRAVEL_FORM_GROUND = 165961;
+
+    bool InTravelForm(Player const* player) { return player->GetClass() == CLASS_DRUID && player->HasAura(SPELL_TRAVEL_FORM_GROUND); }
+    bool TakesTravelForm(Player const* player) { return player->GetClass() == CLASS_DRUID && player->HasSpell(SPELL_TRAVEL_FORM) && !player->IsInWater(); }
+
+    bool Mounted(Player const* player) { return player->IsMounted() || player->HasAuraType(SPELL_AURA_MOUNTED) || InTravelForm(player); }
+
+    void LeaveRide(Player* member)
+    {
+        if (InTravelForm(member))
+            member->RemoveAurasDueToSpell(SPELL_TRAVEL_FORM);
+        else
+            BotTravelMgr::Dismount(member);
+    }
+
+    float SummonSec(Player const* member) { return TakesTravelForm(member) ? 0.0f : BotPaceRules::MOUNT_CAST_SEC; }
 
     /// Whether \a member can summon its mount where it stands once its cast has ended. A real player mounts by itself, and a healer heals a member
     /// that still bleeds first.
@@ -357,7 +375,7 @@ namespace
             return way;
         }
         if (!BotPaceRules::CatchUpRides(BotGateOrders::OnErrand(controller, run, member), Gathers(run), rides,
-            run.Gates.Away.count(member->GetGUID()) || BotBoonOrders::UsedPassing(controller, run, member), BotPaceOrders::Rides(tank),
+            run.Gates.Away.count(member->GetGUID()) || BotBoonOrders::UsedPassing(controller, run, member) || BotPrepOrders::RestsBehind(controller, run, member), BotPaceOrders::Rides(tank),
             member->GetExactDist2d(tank)))
             return std::nullopt;
         way.Case = "catch_up";
@@ -400,7 +418,7 @@ namespace
             BotEvent row("Group", "pace", "ride_refused");
             row.Bot(member).By("framework");
             GroupJoinKey(row, run.Group, run.InstanceId);
-            row.Str("case", left.Case).Str("why", why).Real("plan_yd", way.LeftYd).Real("saves_s", BotPaceRules::RideSavesSec(way.LeftYd, way.RunYdS, way.RideYdS))
+            row.Str("case", left.Case).Str("why", why).Real("plan_yd", way.LeftYd).Real("saves_s", BotPaceRules::RideSavesSec(way.LeftYd, way.RunYdS, way.RideYdS, way.CastSec))
                 .Real("ability_s", way.AbilitySec).Real("farthest_yd", way.FarthestYd).Bool("party_rides", way.PartyRides).Emit();
         }
         rider.Refused = why;
@@ -414,9 +432,21 @@ namespace
         rider.Case = what;
         rider.SinceMs = now;
         rider.PlanYd = yd;
-        rider.SavesSec = BotPaceRules::RideSavesSec(yd, BotPaceOrders::FootSpeed(member), RideSpeed());
+        rider.SavesSec = BotPaceRules::RideSavesSec(yd, BotPaceOrders::FootSpeed(member), RideSpeed(), SummonSec(member));
         rider.X = member->GetPositionX();
         rider.Y = member->GetPositionY();
+        // The form is taken on the run.
+        if (TakesTravelForm(member))
+        {
+            SpellCastResult const result = member->CastSpell(member, SPELL_TRAVEL_FORM);
+            if (!InTravelForm(member))
+            {
+                CloseRide(run, member, rider, result == SPELL_CAST_OK ? "other_form" : "refused", now, true);
+                return;
+            }
+            rider.Open = true;
+            return;
+        }
         BotAI* const ai = dynamic_cast<BotAI*>(member->GetAI());
         if (!ai || !ai->ClaimMove(MoveOwner::Ride, "BotPaceOrders", now + SUMMON_BOUND_MS))
         {
@@ -514,7 +544,7 @@ namespace
                 { return member->GetExactDist2d(threat.X, threat.Y) <= threat.Radius; });
             if (BotPaceRules::RideEnd const end = BotPaceRules::EndOf(view); end != BotPaceRules::RideEnd::Rides)
             {
-                BotTravelMgr::Dismount(member);
+                LeaveRide(member);
                 CloseRide(run, member, rider, BotPaceRules::RideEndName(end), now);
             }
         }
@@ -544,9 +574,10 @@ namespace
                 way.LeftYd = std::min(way.LeftYd, left->Route ? way.LeftYd : yd - BotPaceRules::FOOT_FIGHT_YD);
             way.RunYdS = BotPaceOrders::FootSpeed(member);
             way.RideYdS = RideSpeed();
+            way.CastSec = SummonSec(member);
             way.Together = member == tank && !left->Route && !left->Alone;
             way.Mountable = CanMount(member);
-            if (BotPaceRules::RideSavesSec(way.LeftYd, way.RunYdS, way.RideYdS) < BotPaceRules::RIDE_MIN_SAVE_SEC)
+            if (BotPaceRules::RideSavesSec(way.LeftYd, way.RunYdS, way.RideYdS, way.CastSec) < BotPaceRules::RIDE_MIN_SAVE_SEC)
                 continue;
             if (!left->Route)
                 way.LeftYd = std::min(way.LeftYd, RideableYd(member, *left));
@@ -554,7 +585,9 @@ namespace
             {
                 way.PartyRides = true;
                 for (Player* const other : members)
-                    if (other != tank && !BotGateOrders::OnErrand(controller, run, other) && !BotBoonOrders::OnErrand(controller, run, other))
+                    // A healer that stays behind to drink rides after them by itself.
+                    if (other != tank && !BotGateOrders::OnErrand(controller, run, other) && !BotBoonOrders::OnErrand(controller, run, other)
+                        && !BotPrepOrders::RestsBehind(controller, run, other))
                     {
                         way.FarthestYd = std::max(way.FarthestYd, other->GetExactDist2d(tank));
                         // A damage dealer that casts now rides after the others; the healer rides with the tank.
@@ -589,7 +622,7 @@ namespace
             while (ride == BotPaceRules::Ride::Yes && WayWakes(member, ridden))
             {
                 ridden.LeftYd -= RIDE_CUT_YD;
-                way.Wakes = BotPaceRules::RideSavesSec(ridden.LeftYd, way.RunYdS, way.RideYdS) < BotPaceRules::RIDE_MIN_SAVE_SEC + way.AbilitySec;
+                way.Wakes = BotPaceRules::RideSavesSec(ridden.LeftYd, way.RunYdS, way.RideYdS, way.CastSec) < BotPaceRules::RIDE_MIN_SAVE_SEC + way.AbilitySec;
                 ride = BotPaceRules::DecideRide(way);
             }
             if (ride != BotPaceRules::Ride::Yes)
@@ -604,7 +637,8 @@ namespace
                 rider.CutYd = way.LeftYd;
             if (way.Together && BotPaceOrders::Rides(tank))
                 for (Player* const other : members)
-                    if (other != tank && CanMount(other) && joins(other) && !BotGateOrders::OnErrand(controller, run, other) && !BotBoonOrders::OnErrand(controller, run, other))
+                    if (other != tank && CanMount(other) && joins(other) && !BotGateOrders::OnErrand(controller, run, other)
+                        && !BotBoonOrders::OnErrand(controller, run, other) && !BotPrepOrders::RestsBehind(controller, run, other))
                         StartRide(run, other, "party", way.LeftYd, now);
         }
     }
@@ -669,7 +703,8 @@ void BotPaceOrders::Plan(BotInstanceController& controller, InstanceMap* map)
             {
                 members.push_back(member);
                 // A member away to use an object comes back by itself: the walk does not wait for it.
-                if (!BotGateOrders::OnErrand(controller, run, member) && !BotBoonOrders::OnErrand(controller, run, member))
+                if (!BotGateOrders::OnErrand(controller, run, member) && !BotBoonOrders::OnErrand(controller, run, member)
+                    && !BotPrepOrders::RestsBehind(controller, run, member))
                     farthest = std::max(farthest, member->GetExactDist2d(tank));
                 fights = fights || member->IsInCombat();
             }
@@ -728,6 +763,14 @@ bool BotPaceOrders::Rides(Player const* bot)
         return false;
     auto const rider = run->Ride.Riders.find(bot->GetGUID());
     return rider != run->Ride.Riders.end() && rider->second.Open;
+}
+
+float BotPaceOrders::CatchUpSec(Player* member, float yards)
+{
+    bool const rides = !member->IsInCombat() && MountableAt(member->GetMap(), member->GetPhaseShift(), member->GetPositionX(), member->GetPositionY(), member->GetPositionZ());
+    float const runYdS = std::max(1.0f, FootSpeed(member));
+    float const saves = rides ? BotPaceRules::RideSavesSec(yards, runYdS, RideSpeed(), SummonSec(member)) : 0.0f;
+    return yards / runYdS - (saves >= BotPaceRules::RIDE_MIN_SAVE_SEC ? saves : 0.0f);
 }
 
 float BotPaceOrders::FootSpeed(Player const* bot)
