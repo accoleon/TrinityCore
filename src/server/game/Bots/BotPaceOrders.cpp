@@ -209,15 +209,31 @@ namespace
 
     float SummonSec(Player const* member) { return TakesTravelForm(member) ? 0.0f : BotPaceRules::MOUNT_CAST_SEC; }
 
-    /// Whether \a member can summon its mount where it stands once its cast has ended. A real player mounts by itself, and a healer heals a member
-    /// that still bleeds first.
-    bool MayMount(Player* member)
+    /// Why \a member cannot summon its mount where it stands, nor could once its cast has ended; empty when it can. A real player mounts by itself, and
+    /// a healer heals a member that still bleeds first.
+    char const* MountRefused(Player* member)
     {
+        if (member->IsInCombat())
+            return "combat";
+        if (Mounted(member))
+            return "mounted";
+        if (member->GetVehicle() || member->GetTransport())
+            return "vehicle";
+        if (sBotQuestMgr->IsDrinking(member) || sBotQuestMgr->IsEating(member) || sBotQuestMgr->IsResting(member))
+            return "rests";
+        if (!member->IsStandState())
+            return "sits";
         AreaTableEntry const* const area = sAreaTableStore.LookupEntry(member->GetAreaId());
-        return !member->IsInCombat() && !Mounted(member) && !member->GetVehicle() && !member->GetTransport()
-            && member->IsStandState() && member->IsOutdoors() && area && area->GetMountFlags().HasFlag(AreaMountFlags::AllowGroundMounts)
-            && sBotMgr->IsBotLoggedIn(member->GetGUID()) && !sBotQuestMgr->IsResting(member) && !sBotRotationMgr->AftercarePatient(member);
+        if (!member->IsOutdoors() || !area || !area->GetMountFlags().HasFlag(AreaMountFlags::AllowGroundMounts))
+            return "area";
+        if (!sBotMgr->IsBotLoggedIn(member->GetGUID()))
+            return "player";
+        if (sBotRotationMgr->AftercarePatient(member))
+            return "heals";
+        return "";
     }
+
+    bool MayMount(Player* member) { return !*MountRefused(member); }
 
     /// Whether it can now.
     bool CanMount(Player* member) { return MayMount(member) && !member->HasUnitState(UNIT_STATE_CASTING); }
@@ -410,7 +426,8 @@ namespace
     }
 
     /// Logs once why \a member walks a way worth a ride, and asks again soon.
-    void RefuseRide(Run& run, Player* member, WayLeft const& left, BotPaceRules::RideWay const& way, BotPaceRules::Ride ride, uint32 now)
+    void RefuseRide(Run& run, Player* member, WayLeft const& left, BotPaceRules::RideWay const& way, BotPaceRules::Ride ride, Player const* lags,
+        uint32 now)
     {
         Run::RideState::Rider& rider = run.Ride.Riders[member->GetGUID()];
         char const* const why = BotPaceRules::RideName(ride);
@@ -420,7 +437,8 @@ namespace
             row.Bot(member).By("framework");
             GroupJoinKey(row, run.Group, run.InstanceId);
             row.Str("case", left.Case).Str("why", why).Real("plan_yd", way.LeftYd).Real("saves_s", BotPaceRules::RideSavesSec(way.LeftYd, way.RunYdS, way.RideYdS, way.CastSec))
-                .Real("ability_s", way.AbilitySec).Real("farthest_yd", way.FarthestYd).Bool("party_rides", way.PartyRides).Emit();
+                .Real("ability_s", way.AbilitySec).Real("farthest_yd", way.FarthestYd).Bool("party_rides", way.PartyRides)
+                .Str("member", lags ? lags->GetName() : "").Str("member_why", way.Lags).Emit();
         }
         rider.Refused = why;
         AskAgain(rider, now, RIDE_ASK_MS);
@@ -590,6 +608,8 @@ namespace
                 continue;
             if (!left->Route)
                 way.LeftYd = std::min(way.LeftYd, RideableYd(member, *left));
+            Player const* lags = nullptr;       // the first member that keeps the tank from its ride
+            Player* drinker = nullptr;          // the healer that keeps its drink and rides after them
             if (way.Together)
             {
                 way.PartyRides = true;
@@ -599,9 +619,23 @@ namespace
                         && !BotPrepOrders::RestsBehind(controller, run, other))
                     {
                         way.FarthestYd = std::max(way.FarthestYd, other->GetExactDist2d(tank));
+                        if (!drinker && Gathers(run) && BotPrepOrders::MayStayToDrink(run, other))
+                        {
+                            drinker = other;
+                            continue;
+                        }
+                        if (Mounted(other))
+                            continue;
                         // A damage dealer that casts now rides after the others; the healer rides with the tank.
-                        way.PartyRides = way.PartyRides && (Mounted(other)
-                            || (sBotRotationMgr->IsPartyHealer(other) ? CanMount(other) && joins(other) : MayMount(other)));
+                        bool const heals = sBotRotationMgr->IsPartyHealer(other);
+                        char const* const refused = MountRefused(other);
+                        char const* const why = *refused || !heals ? refused : !CanMount(other) ? "casts" : !joins(other) ? "asked" : "";
+                        if (*why && !lags)
+                        {
+                            lags = other;
+                            way.Lags = why;
+                        }
+                        way.PartyRides = way.PartyRides && !*why;
                     }
                 BotPaceRules::Walk walk;
                 walk.Tank = true;
@@ -634,9 +668,15 @@ namespace
                 way.Wakes = BotPaceRules::RideSavesSec(ridden.LeftYd, way.RunYdS, way.RideYdS, way.CastSec) < BotPaceRules::RIDE_MIN_SAVE_SEC + way.AbilitySec;
                 ride = BotPaceRules::DecideRide(way);
             }
+            if (ride == BotPaceRules::Ride::Yes && drinker && !BotPrepOrders::StayToDrink(controller, tank, run, drinker, now))
+            {
+                ride = BotPaceRules::Ride::PartyLags;
+                lags = drinker;
+                way.Lags = "rests";
+            }
             if (ride != BotPaceRules::Ride::Yes)
             {
-                RefuseRide(run, member, *left, way, ride, now);
+                RefuseRide(run, member, *left, way, ride, lags, now);
                 continue;
             }
             bool const cut = ridden.LeftYd < way.LeftYd;

@@ -803,6 +803,14 @@ bool BotPullChainOrders::IsTagger(Player* bot)
     return entry && entry->Chain.ChainGathering && entry->Chain.Tagger == bot->GetGUID();
 }
 
+bool BotPullChainOrders::Tags(Player* bot)
+{
+    if (!OnDungeonMap(bot))
+        return false;
+    BotRunRef const entry = RunHere(bot);
+    return entry && entry->Chain.ChainGathering && entry->Chain.Tagger == bot->GetGUID() && !entry->Chain.TagTarget.IsEmpty();
+}
+
 bool BotPullChainOrders::PullFocus(Player* bot)
 {
     if (!OnDungeonMap(bot) || !bot->IsInWorld() || !bot->IsAlive())

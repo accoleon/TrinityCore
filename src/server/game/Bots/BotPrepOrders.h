@@ -451,6 +451,10 @@ public:
     static bool RestHolding(BotInstanceController& controller, BotDungeonMgr::Run const& run, uint32 now);
     /// Whether \a member is that healer, drinking or on its way after the party.
     static bool RestsBehind(BotInstanceController& controller, BotDungeonMgr::Run const& run, Player const* member);
+    /// Whether \a healer sits with its drink and may be left with it by a puller that rides to its next draw.
+    static bool MayStayToDrink(BotDungeonMgr::Run const& run, Player const* healer);
+    /// It stays behind for that drink (`BeginRest`): it comes in time for the stand, and the draw waits for it. False: it does not stay.
+    static bool StayToDrink(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, Player* healer, uint32 now);
     /// Whether \a healer is, and is in reach of the stand by the time \a tank brings the pack there.
     static bool ResterComes(Player* tank, BotDungeonMgr::Run const& run, Player* healer);
     /// A healer below its mana line that carries no drink and is not drinking: no hold gives it its mana back.

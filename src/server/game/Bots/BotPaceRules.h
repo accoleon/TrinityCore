@@ -143,6 +143,7 @@ namespace BotPaceRules
         bool Together = false;     // the tank's ride: it takes its whole party along
         bool PartyRides = false;   // every member that goes with the tank can ride too, now or once its cast has ended
         float FarthestYd = 0.0f;   // from the tank to its farthest member
+        char const* Lags = "";     // why the member that cannot ride does not
         bool Wakes = false;        // the way comes within a waiting creature's reach: a struck rider is dazed
         float LeftYd = 0.0f;
         float RunYdS = 7.0f;

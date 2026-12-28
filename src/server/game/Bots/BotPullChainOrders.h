@@ -82,6 +82,8 @@ public:
     static bool Tagging(Player* bot);
     /// Whether \a bot is the tagger of its run's chained gather while that gather is drawn or fought, near the stand or not.
     static bool IsTagger(Player* bot);
+    /// Whether \a bot has a creature of its run's chained gather to tag now.
+    static bool Tags(Player* bot);
     /// Whether the puller of \a bot's run left a fight for the next pull and it still runs (`Run::PullState::Leftover`):
     /// the members stay on what they fight, and neither pack focus takes them off it.
     static bool LeftoverRuns(Player* bot);

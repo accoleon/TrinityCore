@@ -1885,6 +1885,17 @@ bool BotPrepOrders::RestsBehind(BotInstanceController& controller, Run const& ru
     return rest.SinceMs && rest.Healer == member->GetGUID();
 }
 
+bool BotPrepOrders::MayStayToDrink(Run const& run, Player const* healer)
+{
+    return run.PullRoute.KeyLevel && healer->GetGroup() && !healer->GetGroup()->isRaidGroup() && sBotRotationMgr->IsPartyHealer(healer)
+        && !healer->IsInCombat() && sBotQuestMgr->IsDrinking(healer);
+}
+
+bool BotPrepOrders::StayToDrink(BotInstanceController& controller, Player* tank, Run& run, Player* healer, uint32 now)
+{
+    return MayStayToDrink(run, healer) && BeginRest(controller, tank, run, healer, now);
+}
+
 bool BotPrepOrders::RestHolding(BotInstanceController& controller, Run const& run, uint32 now)
 {
     Party::RestState const& rest = PartyOf(controller, run).Rest;

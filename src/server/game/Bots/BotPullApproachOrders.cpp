@@ -7376,8 +7376,9 @@ bool BotPullApproachOrders::TaggerStops(Player* tagger, Run& run, Creature const
         if (SpellInfo const* const shot = BotPullChainOrders::RangedTag(tagger))
         {
             float const range = BotPullChainRules::TagRange(shot->GetMaxRange(false, tagger));
-            // A tag it is about to cast is cast: its creature is not left out of the gather for the last steps of the walk to it.
-            if (walked && BotPullChainRules::TagLands(std::max(0.0f, tagger->GetExactDist2d(next) - range), BotPaceOrders::FootSpeed(tagger)))
+            // A tag it is about to cast is cast, also the next one that stands beside the last: its creature is not left out of the gather for
+            // the last steps of the walk to it.
+            if (BotPullChainRules::TagLands(std::max(0.0f, tagger->GetExactDist2d(next) - range), BotPaceOrders::FootSpeed(tagger)))
                 return false;
             if (BotPullChainRules::TagsLate(std::max(0.0f, tagger->GetExactDist2d(next) - range), next->GetExactDist2d(run.Chain.StandPos),
                 BotPaceOrders::FootSpeed(tagger), run.Chain.StandAtMs ? 0.0f : puller->GetExactDist2d(run.Chain.StandPos), BotPaceOrders::FootSpeed(puller)))

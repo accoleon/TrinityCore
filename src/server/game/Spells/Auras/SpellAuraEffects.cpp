@@ -6383,8 +6383,8 @@ void AuraEffect::HandlePeriodicHealAurasTick(Unit* target, Unit* caster) const
     if (caster)
         target->GetThreatManager().ForwardThreatForAssistingMe(caster, healInfo.GetEffectiveHeal() * 0.5f, GetSpellInfo());
 
-    // %-based heal - does not proc auras
-    if (GetAuraType() == SPELL_AURA_OBS_MOD_HEALTH)
+    // %-based heals proc auras only when they are a class's own (Slice and Dice's Recuperator, Frenzied Regeneration): food and drink do not
+    if (GetAuraType() == SPELL_AURA_OBS_MOD_HEALTH && GetSpellInfo()->SpellFamilyName == SPELLFAMILY_GENERIC)
         return;
 
     ProcFlagsInit procAttacker = PROC_FLAG_DEAL_HELPFUL_PERIODIC;

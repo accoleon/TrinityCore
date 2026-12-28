@@ -37,6 +37,7 @@
 #include "BotEncounter.h"
 #include "BotPullPlanOrders.h"
 #include "BotPullApproachOrders.h"
+#include "BotPullChainOrders.h"
 #include "BotInstanceController.h"
 #include "BotOrderEmit.h"
 #include "BotTacticPlanner.h"
@@ -1092,6 +1093,12 @@ namespace
         if (BotGateOrders::HoldsBot(bot))
         {
             reach.Why = "gate_use";
+            return reach;
+        }
+        // Nor does the tagger of a gather with creatures left to tag: what it does not tag is fetched after the whole gather.
+        if (BotPullChainOrders::Tags(bot))
+        {
+            reach.Why = "tags";
             return reach;
         }
         float const distance = reach.DistanceYd;
