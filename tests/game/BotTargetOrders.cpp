@@ -286,6 +286,42 @@ TEST_CASE("Target planner: the prisons a strike kills in are broken before the o
     CHECK(struckBy(false, 90, 5) == tank);
 }
 
+TEST_CASE("Target planner: the dealers divide the prisons so that every one is open before the strike", "[bottarget]")
+{
+    ObjectGuid const beside = Guid(601), healer = Guid(602);
+    auto const prison = [](ObjectGuid guid, MemberRole holds, uint64 left, float dueSec)
+    {
+        Enemy enemy = MakeEnemy(guid, 246591, UnitKind::Priority, 0, left);
+        enemy.MaxHealth = 1000;
+        enemy.Prison = true;
+        enemy.Holds = holds;
+        enemy.DueSec = dueSec;
+        enemy.Among = PrisonRank(false, holds == MemberRole::Healer, 0, false, false, true, false, float(left) / 10.0f);
+        return enemy;
+    };
+    // The first is held and reaches one prison, the second reaches both.
+    Dealer held = MakeDealer(1, false, 100.0f, {});
+    held.Reaches = { { beside, 1.0f, true } };
+    Dealer loose = MakeDealer(2, false, 100.0f, {});
+    loose.Reaches = { { beside, 1.0f, true }, { healer, 4.0f, true } };
+    auto const targetOf = [&](float dueSec, uint64 besideLeft, uint64 healerLeft, float heldRate = 100.0f)
+    {
+        Fixture f;
+        held.RatePerSec = heldRate;
+        f.PlanAndCommit(Fight({ prison(beside, MemberRole::Dealer, besideLeft, dueSec), prison(healer, MemberRole::Healer, healerLeft, dueSec) }, { held, loose }));
+        REQUIRE(f.OpenOf(held.Bot));
+        CHECK(f.OpenOf(held.Bot)->Target == beside);
+        REQUIRE(f.OpenOf(loose.Bot));
+        return f.OpenOf(loose.Bot)->Target;
+    };
+    // The held dealer breaks its prison in time alone.
+    CHECK(targetOf(6.0f, 500, 900) == healer);
+    // It does not, and the loose one helps it: the healer's comes after it.
+    CHECK(targetOf(12.0f, 1300, 1400) == beside);
+    // Only one of the two is still broken before the strike.
+    CHECK(targetOf(3.0f, 200, 300, 50.0f) == healer);
+}
+
 TEST_CASE("Target planner: a dealer leaves a prison no strike kills in for one it reaches where the strike does", "[bottarget]")
 {
     ObjectGuid const tank = Guid(601), dealer = Guid(603);

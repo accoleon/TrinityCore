@@ -1876,18 +1876,31 @@ bool BotAI::UpdateCombatHazardAvoidance()
     if (Spell const* const cast = !_hazardAvoidActive && BotHazard::IsCastArea(*threat) && threat->Source->ToUnit()
         ? threat->Source->ToUnit()->GetCurrentSpell(CURRENT_GENERIC_SPELL) : nullptr)
     {
-        float walkYd = std::max(chosenPathYd, std::hypot(x - me->GetPositionX(), y - me->GetPositionY()));
-        // The ordered place gathers the members and may lie on the far side: the straight way over the nearest edge decides how long it can stay.
-        float edgeX = 0.0f, edgeY = 0.0f;
-        if (chosenKind == BotHazard::EscapeKind::Ordered && BotHazard::GetEscapePoint(me, *threat, BotHazard::MARGIN, BotHazard::BUFFER, edgeX, edgeY))
-        {
-            float edgeZ = me->GetPositionZ();
-            me->UpdateAllowedPositionZ(edgeX, edgeY, edgeZ);
-            if (!BotFloor::StepRefused(me, edgeX, edgeY, edgeZ) && me->IsWithinLOS(edgeX, edgeY, edgeZ + me->GetCollisionHeight()))
-                walkYd = std::min(walkYd, me->GetExactDist2d(edgeX, edgeY));
-        }
         float centreX = 0.0f, centreY = 0.0f;
         BotHazard::GetCentre(*threat, centreX, centreY);
+        // How long it can stay is the way to the strike's edge: the rest of the walk to its spot lies outside.
+        float const outsideYd = BotHazard::ShapeOf(me, *threat).Radius + BotHazard::COMBAT_TRIGGER_MARGIN;
+        float const atX = me->GetPositionX() - centreX, atY = me->GetPositionY() - centreY;
+        auto const wayOutYd = [&](float toX, float toY, float pathYd)
+        {
+            float const dx = toX - me->GetPositionX(), dy = toY - me->GetPositionY();
+            float const straightYd = std::hypot(dx, dy);
+            return straightYd < 0.1f ? pathYd : std::max(0.0f, pathYd - straightYd) + std::min(straightYd, BotHazard::YardsOut(atX, atY, dx / straightYd, dy / straightYd, outsideYd));
+        };
+        float walkYd = wayOutYd(x, y, std::max(chosenPathYd, me->GetExactDist2d(x, y)));
+        // The ordered place gathers the members and may lie on the far side: the straight way over the nearest edge decides then, where that is a spot of the
+        // member's own (`stayed_for_prison`).
+        if (float const atYd = std::hypot(atX, atY); chosenKind == BotHazard::EscapeKind::Ordered && atYd > 0.1f)
+        {
+            BotHazard::EscapeQuery own = query;
+            own.HasVictim = false;
+            float const spotYd = BotHazard::ShapeOf(me, *threat).Radius + query.Clearance + 0.1f;
+            float const edgeX = centreX + atX / atYd * spotYd, edgeY = centreY + atY / atYd * spotYd;
+            float edgeZ = me->GetPositionZ();
+            float edgePathYd = 0.0f;
+            if (BotHazard::IsEscapeSpotSafe(own, edgeX, edgeY) && EscapeSpotUsable(me, VictimHold(), edgeX, edgeY, edgeZ, nullptr, &edgePathYd))
+                walkYd = std::min(walkYd, wayOutYd(edgeX, edgeY, std::max(edgePathYd, me->GetExactDist2d(edgeX, edgeY))));
+        }
         CombatPosture const posture = ResolveCombatPosture(me);
         auto const view = [&](Creature const* prison)
         {

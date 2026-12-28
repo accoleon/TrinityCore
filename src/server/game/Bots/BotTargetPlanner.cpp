@@ -610,6 +610,43 @@ namespace BotTargetPlan
             std::map<ObjectGuid, ObjectGuid> const together = ShareAlike(party, free, firstOf, strikable, rateOf,
                 [&](Dealer const& dealer) { Order const* const open = lane.OpenOrderOf(dealer.Bot); return open && open->Party == party.Guid && open->Pick.Role == TargetRole::Focus ? open->Target : ObjectGuid::Empty; },
                 config.RunYdPerSec);
+            auto const struck = [&](Dealer const& dealer, Enemy const& enemy) { return enemy.Prison && StruckPrison(enemy.Among) && strikable(dealer, enemy); };
+            // Whether the dealers that reach no other prison a strike kills in break \a prison from their places in time, without \a dealer.
+            auto const brokenInTime = [&](Dealer const& dealer, Enemy const& prison)
+            {
+                float rate = 0.0f;
+                for (Dealer const* other : free)
+                    if (other != &dealer && struck(*other, prison) && ReachOf(*other, prison.Guid)->WalkToStrikeYd() <= 0.0f
+                        && std::ranges::none_of(party.Enemies, [&](Enemy const& enemy) { return enemy.Guid != prison.Guid && struck(*other, enemy); }))
+                        rate += rateOf(*other);
+                return rate * prison.DueSec >= float(prison.Health);
+            };
+            // The prison \a dealer strikes in place of \a on, which holds another dealer in a strike: the healer's when those that reach it break it in time, but not
+            // both one after the other; else, where others break this one in time, the first that nobody else does. Null: it strikes \a on.
+            auto const insteadOf = [&](Dealer const& dealer, Enemy const& on) -> Enemy const*
+            {
+                if (on.Holds != MemberRole::Dealer || on.DueSec <= 0.0f || !struck(dealer, on))
+                    return nullptr;
+                Enemy const* next = nullptr;
+                bool const broken = brokenInTime(dealer, on);
+                for (Enemy const& enemy : party.Enemies)
+                {
+                    if (enemy.Guid == on.Guid || !struck(dealer, enemy) || ReachOf(dealer, enemy.Guid)->WalkToStrikeYd() >= enemy.DueSec * config.RunYdPerSec)
+                        continue;
+                    if (enemy.Holds == MemberRole::Healer)
+                    {
+                        float rate = 0.0f;
+                        for (Dealer const* other : free)
+                            if (struck(*other, enemy))
+                                rate += rateOf(*other);
+                        if (float const breaks = rate * enemy.DueSec; float(enemy.Health) <= breaks && float(enemy.Health + on.Health) > breaks)
+                            return &enemy;
+                    }
+                    if (broken && !brokenInTime(dealer, enemy) && (!next || keyOf(dealer, enemy) < keyOf(dealer, *next)))
+                        next = &enemy;
+                }
+                return next;
+            };
             for (Dealer const* dealer : free)
             {
                 // It leaves a prison no strike kills in for one within its reach where the jailer's next strike does: a member just freed was ordered while its
@@ -624,7 +661,8 @@ namespace BotTargetPlan
                 if (Order const* const open = lane.OpenOrderOf(dealer->Bot); open && open->Party == party.Guid && open->Pick.Role == TargetRole::Focus)
                     if (Enemy const* const enemy = party.FindEnemy(open->Target); enemy && strikable(*dealer, *enemy) && !leaves(*enemy))
                     {
-                        shared[dealer->Bot] = enemy->Guid;
+                        Enemy const* const instead = insteadOf(*dealer, *enemy);
+                        shared[dealer->Bot] = instead ? instead->Guid : enemy->Guid;
                         continue;
                     }
                 if (auto const share = together.find(dealer->Bot); share != together.end())
@@ -633,6 +671,8 @@ namespace BotTargetPlan
                     continue;
                 }
                 Enemy const* first = firstOf(*dealer);
+                if (Enemy const* const instead = first ? insteadOf(*dealer, *first) : nullptr)
+                    first = instead;
                 // One that others already strike, and kill before this dealer would have walked to an alike one nobody strikes: it goes to that one now.
                 if (first && !first->Prison)
                 {

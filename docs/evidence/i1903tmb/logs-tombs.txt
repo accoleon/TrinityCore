@@ -1,0 +1,25 @@
+== 24504698 Pulverize finished 5 hits [(828, 'DeathKnight-Blood', 450807)]
+  tomb 624, strike +8.1: Subtl 2yd 4.0; Arms 4yd 2.0; Holy 8yd 4.0; Eleme 10yd -; Blood 4yd - | tomb damage {'Subtl': '57%', 'Blood': '27%', 'Arms': '13%', 'Holy': '1%', 'Eleme': '1%'}
+  tomb 820, strike +8.1: Subtl 2yd 4.0; Arms 3yd 4.0; Holy 6yd 4.0; Eleme 9yd 4.0; Blood 5yd 6.0 | tomb damage {'Subtl': '39%', 'Arms': '18%', 'Eleme': '18%', 'Blood': '18%', 'Holy': '7%'}
+== 26218741 Pulverize finished 7 hits [(641, 'Monk-Brewmaster', 1260608), (828, 'Shaman-Restoration', 753731)]
+  tomb 633, strike +8.1: Resto 4yd 4.0; Arms 31yd 2.0; Feral 22yd -; Brewm 5yd 12.0; Outla 34yd - | tomb damage {'Brewm': '44%', 'Outla': '22%', 'Arms': '16%', 'Feral': '11%', 'Resto': '7%'}
+  tomb 667, strike +8.0: Resto 3yd 4.0; Arms 5yd 4.0; Feral 7yd -; Brewm 4yd 4.0; Outla 3yd 4.0 | tomb damage {'Outla': '37%', 'Feral': '24%', 'Arms': '19%', 'Brewm': '18%', 'Resto': '1%'}
+  tomb 757, strike +8.1: Resto 4yd 4.0; Arms 6yd 2.0; Feral 8yd -; Brewm 6yd 4.0; Outla 3yd - | tomb damage {'Arms': '38%', 'Feral': '21%', 'Brewm': '21%', 'Outla': '18%', 'Resto': '2%'}
+  tomb 820, strike +8.1: Resto 11yd 6.0; Arms 5yd 4.0; Feral 5yd -; Brewm 3yd 2.0; Outla 4yd 4.0 | tomb damage {'Outla': '36%', 'Arms': '31%', 'Brewm': '19%', 'Feral': '12%', 'Resto': '3%'}
+== 27700909 Pulverize finished 5 hits []
+  tomb 706, strike +8.1: Resto 11yd 2.0; Arms 4yd 2.0; Guard 6yd 2.0; Subtl 5yd 2.0; Havoc 4yd 2.0 | tomb damage {'Havoc': '46%', 'Subtl': '31%', 'Arms': '12%', 'Guard': '10%', 'Resto': '1%'}
+  tomb 803, strike +8.1: Resto 7yd 4.0; Arms 4yd 2.0; Guard 6yd 4.0; Subtl 7yd 4.0; Havoc 10yd 2.0 | tomb damage {'Havoc': '38%', 'Arms': '32%', 'Guard': '16%', 'Subtl': '13%', 'Resto': '1%'}
+  tomb 863, strike +8.1: Resto 6yd 6.0; Arms 5yd 0.0; Guard 5yd 6.0; Subtl 3yd 2.0; Havoc 3yd 2.0 | tomb damage {'Havoc': '34%', 'Arms': '31%', 'Subtl': '18%', 'Resto': '9%', 'Guard': '9%'}
+== 27915621 Pulverize finished 3 hits []
+  tomb 673, strike +7.7: Shado 7yd 4.0; Arms 1yd -; Assas 6yd -; Guard 6yd 2.0; Resto 16yd 8.0 | tomb damage {'Shado': '39%', 'Assas': '26%', 'Arms': '25%', 'Guard': '10%', 'Resto': '1%'}
+  tomb 780, strike +8.1: Shado 13yd 4.0; Arms 8yd -; Assas 6yd 4.0; Guard 6yd 4.0; Resto 18yd 6.0 | tomb damage {'Arms': '38%', 'Guard': '26%', 'Shado': '20%', 'Assas': '14%', 'Resto': '2%'}
+{'casts': 20, 'hits tank': 2, 'hits others': 1}
+yd to the Avatar as the tomb comes tank n 11 median 5.3 beyond 13.5 yd 0
+yd to the Avatar as the tomb comes healer n 11 median 7.2 beyond 13.5 yd 2
+yd to the Avatar as the tomb comes dps n 33 median 5.4 beyond 13.5 yd 3
+last tick s after the cast ('none', 'dps') n 44 median 4.0 p90 6.0
+last tick s after the cast ('none', 'healer') n 16 median 6.0 p90 10.0
+last tick s after the cast ('none', 'tank') n 17 median 4.0 p90 6.0
+last tick s after the cast ('strike', 'dps') n 23 median 4.0 p90 4.0
+last tick s after the cast ('strike', 'healer') n 11 median 4.0 p90 6.0
+last tick s after the cast ('strike', 'tank') n 11 median 4.0 p90 6.0

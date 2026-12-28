@@ -1595,12 +1595,15 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                         int32 const strikesMs = jailer ? BotPullApproachOrders::JailerStrikesMs(jailer, &strikeYd) : -1;
                         float const leaveSec = strikesMs < 0 ? 0.0f : BotTargetPlan::LeaveStrikeSec(strikeYd > 0.0f ? strikeYd + held->GetCombatReach() : 0.0f, BotPullApproachOrders::JailerStrikeYd(jailer, held), held->GetSpeed(MOVE_RUN));
                         bool const coming = leaveSec > 0.0f && strikesMs <= BotPullJail::CLEAR_HOLD_MS;
-                        bool const outlives = tankHeld && coming && BotPullApproachOrders::OutlivesStrike(jailer, held);
+                        bool const outlives = coming && BotPullApproachOrders::OutlivesStrike(jailer, held);
                         addEnemy(creature, BotTargetPlan::UnitKind::Priority, int32(rank));
                         if (BotTargetPlan::Enemy& enemy = party.Enemies.back(); enemy.Guid == creature->GetGUID())
                         {
                             enemy.KillFirst = true;
                             enemy.Prison = held != nullptr;
+                            enemy.Holds = tankHeld ? BotTargetPlan::MemberRole::Tank : healerHeld ? BotTargetPlan::MemberRole::Healer : BotTargetPlan::MemberRole::Dealer;
+                            // Its strikers leave the area over the same way as the member, with their spare.
+                            enemy.DueSec = coming ? std::max(0.0f, float(strikesMs - BotHazard::PRISON_STAY_SPARE_MS) / 1000.0f - leaveSec) : 0.0f;
                             enemy.Among = held ? BotTargetPlan::PrisonRank(tankHeld, healerHeld, 0, inStrike, exposed, coming, outlives, creature->GetHealthPct()) : 0;
                             // One the instance's hazard would meet on its way into its shelter, broken out now, comes before them all while no strike
                             // lands before two prisons are broken.

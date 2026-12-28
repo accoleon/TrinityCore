@@ -90,6 +90,10 @@ namespace BotTargetPlan
 
     enum class UnitKind : uint8 { Boss, Priority, Walking, Guard, Carried };
 
+    /// A member's role for the target lane: dealers take the focus and the add split; a healer's damage goes only on the
+    /// focus; a tank takes the focus only while the focus is a priority add and it tanks no other enemy.
+    enum class MemberRole : uint8 { Dealer, Healer, Tank };
+
     /// One enemy of the engaged encounter.
     struct Enemy
     {
@@ -109,6 +113,8 @@ namespace BotTargetPlan
         bool KillFirst = false;         // Priority: the guide has it killed first, or a shield on it strikes the party: every dealer strikes it until it is dead
         int32 Among = 0;                // its place among the kill-first creatures of its rank (`PrisonRank`)
         bool Prison = false;            // it holds a member until it is dead
+        MemberRole Holds = MemberRole::Dealer;  // Prison: the role of that member
+        float DueSec = 0.0f;            // Prison: broken within this time its member still leaves its jailer's next strike (0: none comes, or not known)
         float OwnPerSec = -1.0f;        // the health this one loses a second, the dealers on it included (Carried; negative: not measured yet)
         float WatchedSec = 0.0f;        // how long that has been measured
         bool HurtsParty = false;        // Carried: a cast it repeats damages the whole party
@@ -127,8 +133,8 @@ namespace BotTargetPlan
     /// other, since a held tank avoids no hit of the pack, then the healer's, which it cannot break itself; whatever the jailer
     /// casts next lands on the members still held. A member that stands in the area of a creature's cast under way (\a inStrike) comes
     /// before every member that does not, then one in the area of its jailer's next strike (\a coming). The tank in either is before them all: it
-    /// avoids nothing in its prison, and the party does not outlive it. A tank whose armor and health take the strike (\a outlives) is ranked as if none
-    /// came: the strike kills the others, and what breaks its prison first is missing at theirs. Of the members in a strike the one whose prison has the least
+    /// avoids nothing in its prison, and the party does not outlive it. A member whose armor, defensives and health take the strike (\a outlives) is ranked
+    /// as if none came: the strike kills the others, and what breaks its prison first is missing at theirs. Of the members in a strike the one whose prison has the least
     /// health left (\a leftPct) goes first: as many as possible are out before it lands. After them comes a member the instance's hazard finds outside a shelter
     /// (\a exposed), which has the walk there still before it.
     constexpr int32 STRIKE_PRISON_RANK = -3000;
@@ -139,7 +145,7 @@ namespace BotTargetPlan
     constexpr float PRISON_LEFT_STEP_PCT = 10.0f;
     constexpr int32 PrisonRank(bool tank, bool healer, int32 shared, bool inStrike, bool exposed, bool coming, bool outlives, float leftPct)
     {
-        bool const struck = (inStrike || coming) && !(tank && outlives);
+        bool const struck = (inStrike || coming) && !outlives;
         if (tank && struck)
             return TANK_PRISON_RANK;
         // Two places a step: the healer goes before a dealer whose prison is as far gone.
@@ -187,10 +193,6 @@ namespace BotTargetPlan
     {
         return packStands && summoned && !killFirst;
     }
-
-    /// A member's role for the target lane: dealers take the focus and the add split; a healer's damage goes only on the
-    /// focus; a tank takes the focus only while the focus is a priority add and it tanks no other enemy.
-    enum class MemberRole : uint8 { Dealer, Healer, Tank };
 
     /// One member that may be ordered.
     struct Dealer

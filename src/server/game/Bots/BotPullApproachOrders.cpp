@@ -82,6 +82,7 @@
 #include "SpellAuraEffects.h"
 #include "Spell.h"
 #include "SpellMgr.h"
+#include "SpellHistory.h"
 #include "SpellInfo.h"
 #include "Timer.h"
 #include "World.h"
@@ -7575,6 +7576,17 @@ namespace
                     radius = std::max(radius, effect.CalcRadius(const_cast<Creature*>(caster), index).Max);
         return radius;
     }
+
+    /// When \a creature ends its next cast of \a info: its script's timer has run out by then, the spell is off its cooldown (the script of another cast
+    /// may have set one) and the cast under way is over.
+    int32 NextCastEndsMs(Creature const* creature, SmartScriptHolder const& holder, SpellInfo const* info)
+    {
+        int64 const cooldownMs = duration_cast<Milliseconds>(creature->GetSpellHistory()->GetRemainingCooldown(info)).count();
+        int32 startsMs = int32(std::min<int64>(std::max<int64>(holder.timer, cooldownMs), HOUR * IN_MILLISECONDS));
+        if (Spell const* const spell = creature->GetCurrentSpell(CURRENT_GENERIC_SPELL); spell && spell->getState() == SPELL_STATE_PREPARING)
+            startsMs = std::max(startsMs, spell->GetTimer());
+        return startsMs + int32(info->CalcCastTime());
+    }
 }
 
 int32 BotPullApproachOrders::JailerStrikesMs(Creature const* jailer, float* radiusYd, uint32* spellId)
@@ -7597,7 +7609,7 @@ int32 BotPullApproachOrders::JailerStrikesMs(Creature const* jailer, float* radi
     for (SmartScriptHolder const& holder : const_cast<SmartAI*>(ai)->GetScript()->GetEvents())
         if (holder.GetEventType() == SMART_EVENT_UPDATE_IC && holder.GetActionType() == SMART_ACTION_CAST)
             if (SpellInfo const* const info = sSpellMgr->GetSpellInfo(holder.action.cast.spell, DIFFICULTY_NONE); info && !info->IsPositive() && !JailSpellOf(info))
-                if (int32 const ms = int32(holder.timer + info->CalcCastTime()); next < 0 || ms < next)
+                if (int32 const ms = NextCastEndsMs(jailer, holder, info); next < 0 || ms < next)
                 {
                     next = ms;
                     if (radiusYd)
@@ -7625,8 +7637,11 @@ bool BotPullApproachOrders::OutlivesStrike(Creature const* jailer, Player* membe
 {
     float yd = 0.0f;
     uint32 spell = 0;
-    return JailerStrikesMs(jailer, &yd, &spell) >= 0 && yd > 0.0f
-        && BotPullJail::Outlives(sBotRotationMgr->HealthLeftPct(const_cast<Creature*>(jailer), spell, member));
+    if (JailerStrikesMs(jailer, &yd, &spell) < 0 || yd <= 0.0f)
+        return false;
+    float const leftPct = sBotRotationMgr->HealthLeftPct(const_cast<Creature*>(jailer), spell, member);
+    // A strike that takes nothing off a member without a tank's armor is one of unknown damage.
+    return BotPullJail::Outlives(leftPct) && (sBotLfgMgr->IsPartyTank(member) || leftPct < member->GetHealthPct());
 }
 
 namespace
@@ -7733,7 +7748,7 @@ int32 BotPullApproachOrders::PrisonLandsMs(Creature const* jailer)
     for (SmartScriptHolder const& holder : const_cast<SmartAI*>(ai)->GetScript()->GetEvents())
         if (holder.GetEventType() == SMART_EVENT_UPDATE_IC && holder.GetActionType() == SMART_ACTION_CAST)
             if (SpellInfo const* const info = sSpellMgr->GetSpellInfo(holder.action.cast.spell, DIFFICULTY_NONE); info && JailSpellOf(info))
-                if (int32 const ms = int32(holder.timer + info->CalcCastTime()); next < 0 || ms < next)
+                if (int32 const ms = NextCastEndsMs(jailer, holder, info); next < 0 || ms < next)
                     next = ms;
     return next;
 }
