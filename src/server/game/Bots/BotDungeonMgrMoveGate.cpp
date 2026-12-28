@@ -906,6 +906,14 @@ namespace
             }
         return strike;
     }
+
+    /// The seconds between the hit that sets off the worn \a strike and the strike: Venomfang Burst comes as its debuff ends.
+    float StrikeDelaySec(Player const* bot, uint32 strike)
+    {
+        constexpr uint32 VENOMFANG_BURST = 1306639, VENOMFANG = 1306635;
+        SpellInfo const* const debuff = strike == VENOMFANG_BURST ? sSpellMgr->GetSpellInfo(VENOMFANG, bot->GetMap()->GetDifficultyID()) : nullptr;
+        return debuff ? float(std::max(0, debuff->GetDuration())) / 1000.0f : 0.0f;
+    }
 }
 
 float BotDungeonMgr::HealingAreaStrikeYd(Player const* healer)
@@ -947,7 +955,7 @@ bool BotDungeonMgr::ProcOpenAllowed(Player* bot, Unit* target, bool strikes)
     hold.Target = target->GetGUID();
     hold.TestMs = now ? now : 1;
     bool const walksBy = PatrolComesBy(bot, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), radius + BotAreaReach::INSTANT_MARGIN_YD,
-        BotAreaReach::PROC_LOOK_SEC + (BotThreatPictures::Runs(bot) ? BotAreaReach::RUNNING_LOOK_SEC : 0.0f));
+        BotAreaReach::PROC_LOOK_SEC + std::max(StrikeDelaySec(bot, strike), BotThreatPictures::Runs(bot) ? BotAreaReach::RUNNING_LOOK_SEC : 0.0f));
     bool const reached = !AreaOpenAllowed(bot, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), radius, "proc_area", strike,
         true, nullptr, nullptr, BotAreaReach::INSTANT_MARGIN_YD);
     hold.Allowed = BotAreaReach::ProcAttacks(hold.Hold, reached || walksBy, now, sBotLfgMgr->IsPartyTank(bot), walksBy);

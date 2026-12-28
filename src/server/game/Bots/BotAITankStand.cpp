@@ -19,6 +19,7 @@
 #include "BotConeStand.h"
 #include "BotShelterOrders.h"
 #include "BotTankOrders.h"
+#include "BotThrowLanding.h"
 #include "BotTankRules.h"
 #include "Spell.h"
 #include <limits>
@@ -1028,7 +1029,7 @@ bool BotAI::UpdateConeBossStand(CombatPosture posture)
     if (knock.SpeedXY > 0.0f && !me->isMoving() && getMSTimeDiff(stand.ThrownMs, now) >= ThrownEveryMs)
     {
         stand.ThrownMs = now;
-        stand.Thrown = ThrownToResting(me, RestingReaches(me), knock, bossX, bossY, me->GetPositionX(), me->GetPositionY());
+        stand.Thrown = ThrownToResting(me, RestingReaches(me, BotThrowLanding::RingYd(me)), knock, bossX, bossY, me->GetPositionX(), me->GetPositionY());
         if (stand.Thrown)
             stand.Has = false;
     }
@@ -1084,9 +1085,24 @@ bool BotAI::UpdateConeBossStand(CombatPosture posture)
         constexpr std::size_t MaxPaths = 6;
         if (knock.SpeedXY > 0.0f)
         {
-            std::vector<RestingReach> const resting = RestingReaches(me);
-            auto const thrown = std::stable_partition(spots.begin(), spots.end(), [&](auto const& spot)
-                { return !ThrownToResting(me, resting, knock, bossX, bossY, std::get<1>(spot), std::get<2>(spot)); });
+            auto const keptFrom = [&](float carriedYd)
+            {
+                return std::stable_partition(spots.begin(), spots.end(), [&, resting = RestingReaches(me, carriedYd)](auto const& spot)
+                    { return !ThrownToResting(me, resting, knock, bossX, bossY, std::get<1>(spot), std::get<2>(spot)); });
+            };
+            // Where the rings a priest takes along reach none from any landing, no place counts for them, only for what notices the priest.
+            float const ringYd = BotThrowLanding::RingYd(me);
+            auto thrown = keptFrom(ringYd);
+            if (ringYd > 0.0f && thrown == spots.begin())
+            {
+                if (stand.Thrown && fits(me->GetPositionX(), me->GetPositionY(), HereYd)
+                    && !ThrownToResting(me, RestingReaches(me), knock, bossX, bossY, me->GetPositionX(), me->GetPositionY()))
+                {
+                    stand.Thrown = false;
+                    return true;
+                }
+                thrown = keptFrom(0.0f);
+            }
             // With no better place the bot keeps the one it has.
             if (thrown == spots.begin())
                 stand.Thrown = false;

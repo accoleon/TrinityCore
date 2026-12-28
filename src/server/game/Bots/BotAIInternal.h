@@ -455,7 +455,10 @@ namespace BotAIDetail
         float X = 0.0f, Y = 0.0f, Z = 0.0f;
         float Radius = 0.0f;
     };
-    std::vector<RestingReach> RestingReaches(Player* bot);
+    /// \a carriedYd: the radius of an area the bot takes along, which wakes them from farther off than they notice it.
+    std::vector<RestingReach> RestingReaches(Player* bot, float carriedYd = 0.0f);
+    /// Where \a knock, cast at (\a fromX, \a fromY), carries a member that stands at (\a x, \a y): over a floor that falls away it flies on.
+    Position ThrowLanding(Player* bot, RadialKnock const& knock, float fromX, float fromY, float x, float y);
     /// Whether \a knock, cast at (\a fromX, \a fromY), throws a member that stands at (\a x, \a y) to a place where one of \a resting notices it.
     bool ThrownToResting(Player* bot, std::vector<RestingReach> const& resting, RadialKnock const& knock, float fromX, float fromY, float x, float y);
 

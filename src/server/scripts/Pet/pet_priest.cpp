@@ -127,6 +127,8 @@ struct npc_pet_pri_idol_summon : public ScriptedAI
     {
         if (me->HasUnitState(UNIT_STATE_CASTING))
             return;
+        if (_walks && GoesAfterOwner())
+            return;
         if (Unit* target = CastTarget())
         {
             if (!me->IsWithinDistInMap(target, 40.0f) || !me->IsWithinLOSInMap(target))
@@ -148,6 +150,22 @@ struct npc_pet_pri_idol_summon : public ScriptedAI
     }
 
 private:
+    // One that walks goes with its priest: left behind, it is noticed by creatures the party has passed.
+    bool GoesAfterOwner()
+    {
+        constexpr float LeftBehindRange = 12.0f;
+        constexpr float BesideRange = 5.0f;
+        Unit* owner = me->GetOwner();
+        if (!owner || !owner->IsAlive() || me->GetMap() != owner->GetMap())
+            return false;
+        bool const follows = me->GetMotionMaster()->GetCurrentMovementGeneratorType() == FOLLOW_MOTION_TYPE;
+        if (me->IsWithinDist(owner, follows ? BesideRange : LeftBehindRange))
+            return false;
+        if (!follows)
+            me->GetMotionMaster()->MoveFollow(owner, 2.0f);
+        return true;
+    }
+
     uint32 _spell;
     bool _walks;
 };

@@ -18,6 +18,7 @@
 
 #include "BotBurstOrders.h"
 #include "BotThreatPictures.h"
+#include "BotThrowLanding.h"
 #include "BotRotationMgr.h"
 #include "BotConfig.h"
 #include "BotPerf.h"
@@ -599,6 +600,16 @@ namespace
                 return false;
         }
         return true;
+    }
+
+    /// Whether an area that goes with \a bot for \a runMs reaches nobody the party has not pulled from where a throw that comes meanwhile lands the bot.
+    bool AreaClearAtLanding(Player* bot, SpellInfo const* spell, float radius, uint32 runMs)
+    {
+        if (!bot->GetMap()->IsDungeon() || !bot->IsInCombat())
+            return true;
+        std::optional<Position> const land = BotThrowLanding::Ahead(bot, runMs);
+        return !land || sBotDungeonMgr->AreaOpenAllowed(bot, land->GetPositionX(), land->GetPositionY(), land->GetPositionZ(), radius, "area_thrown", spell->Id, true,
+            bot, bot, BotAreaReach::LASTING_MARGIN_YD);
     }
 
     /// Whether the heal \a spell of \a bot on \a target may lay an area that also strikes enemies and reaches a creature nobody has pulled: the Restoration
@@ -1773,6 +1784,12 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             if (areaRadius > 0.0f && BotAreaReach::RingsOnWay(castInfo->Id) && !RingsClearOnWay(bot, castInfo, areaRadius))
             {
                 noteGate("only_tank_opens", "ring_way", 95, castId, gateSpell, rule.Line, castTarget);
+                continue;
+            }
+            if (bool const rings = BotAreaReach::RingsOnWay(castInfo->Id); areaRadius > 0.0f && (rings || walkYd > 0.0f)
+                && !AreaClearAtLanding(bot, castInfo, areaRadius, rings ? BotThrowLanding::RingsRunMs(bot) : uint32(std::max(0, castInfo->CalcDuration(bot)))))
+            {
+                noteGate("only_tank_opens", "area_thrown", 98, castId, gateSpell, rule.Line, castTarget);
                 continue;
             }
             if (HealLaysOnSleeper(bot, castInfo, castTarget))
