@@ -583,9 +583,11 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
 // faction split) is skipped here, as the step itself would skip it, before it can start a trip to that map.
 void BotQuestMgr::SkipOffMapOnlyFalse(Player* bot, State& state)
 {
-    if (state.RouteTravelActive || bot->IsBeingTeleported())
+    if (state.RouteTravelActive || bot->IsBeingTeleported() || !state.Route)
         return;
-    for (uint32 guard = 0; guard < 64 && state.Route && state.Step < state.Route->Steps.size(); ++guard)
+    // One faction's block can be over a hundred steps long, so the pass is bounded by the route's length.
+    std::size_t const maxSkips = state.Route->Steps.size();
+    for (std::size_t skips = 0; skips < maxSkips && state.Route && state.Step < state.Route->Steps.size(); ++skips)
     {
         BotGuideStep const& step = state.Route->Steps[state.Step];
         uint32 const stepMap = StepTargetMap(state.Route, state.Step);

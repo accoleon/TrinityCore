@@ -1,0 +1,14 @@
+# skip.check on build e201f8106f25, bots of skip.stage with the name suffix e
+PASS  3  db  4 == 4  SELECT COUNT(*) FROM characters WHERE name RLIKE '^Skip(war|
+PASS  4  db  0 == 0  SELECT COUNT(*) FROM characters WHERE name RLIKE '^Skip(war|
+PASS  5  db  4 == 4  SELECT COUNT(DISTINCT c.guid) FROM characters c JOIN (SELECT
+PASS  6  db  4 == 4  SELECT COUNT(DISTINCT c.guid) FROM characters c JOIN charact
+PASS  7  db  0 == 0  SELECT COUNT(*) FROM characters c JOIN character_queststatus
+PASS  8  log  0 == 0  9993600[12]|spell_target_position.*(1258476|1258484|1252453|
+check: 6 passed, 0 failed
+
+name|created|s_to_level10|s_to_capital|s_to_df_quest
+Skiphune|2026-12-28 11:37:31|59.1|66.1|94.5
+Skipmage|2026-12-28 11:37:31|71.3|76.3|106.4
+Skipprie|2026-12-28 11:37:31|84.5|90.0|136.5
+Skipware|2026-12-28 11:37:31|62.5|68.1|106.9

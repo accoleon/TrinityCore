@@ -1,0 +1,6 @@
+# client-arrival - after the click on "Go to Housing": level 10 in Founder's Point (map 2735), no Exile's Reach quest left.
+wth-char Clientskip
+expect 'eval return UnitLevel("player")' 'results[0]' == 10
+expect 'eval return (select(8,GetInstanceInfo()))' 'results[0]' == 2735
+expect 'eval return C_QuestLog.IsOnQuest(55122)' 'results[0]' == false
+shot client-arrival

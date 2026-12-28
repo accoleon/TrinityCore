@@ -1,0 +1,10 @@
+# client-choice - a real client, a level 2 Human warrior on the beach after the shipwreck scene, is shown player choice 986.
+# Start state (played by hand): 56775, 58209 and 58208 turned in on the ship, the scene seen to its end, the choice open.
+wth-char Clientskip
+expect 'eval return UnitLevel("player")' 'results[0]' == 2
+expect 'eval return C_PlayerChoice.GetCurrentPlayerChoiceInfo().choiceID' 'results[0]' == 986
+expect 'eval return PlayerChoiceFrame:IsShown()' 'results[0]' == true
+expect 'eval return #C_PlayerChoice.GetCurrentPlayerChoiceInfo().options' 'results[0]' == 2
+expect 'eval return C_PlayerChoice.GetCurrentPlayerChoiceInfo().options[1].buttons[1].text' 'results[0]' == 'Go to Housing'
+expect 'eval return C_PlayerChoice.GetCurrentPlayerChoiceInfo().options[2].buttons[1].text' 'results[0]' == 'Stay'
+shot client-choice
