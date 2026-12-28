@@ -1,14 +1,34 @@
-# skip.check on build e201f8106f25, bots of skip.stage with the name suffix e
-PASS  3  db  4 == 4  SELECT COUNT(*) FROM characters WHERE name RLIKE '^Skip(war|
+# skip.check on build 2ec213b07a36, two concurrent copies of skip.stage (name suffixes i and j), staged right after boot
+PASS  3  db  8 == 8  SELECT COUNT(*) FROM characters WHERE name RLIKE '^Skip(war|
 PASS  4  db  0 == 0  SELECT COUNT(*) FROM characters WHERE name RLIKE '^Skip(war|
-PASS  5  db  4 == 4  SELECT COUNT(DISTINCT c.guid) FROM characters c JOIN (SELECT
-PASS  6  db  4 == 4  SELECT COUNT(DISTINCT c.guid) FROM characters c JOIN charact
+PASS  5  db  8 == 8  SELECT COUNT(DISTINCT c.guid) FROM characters c JOIN (SELECT
+PASS  6  db  8 == 8  SELECT COUNT(DISTINCT c.guid) FROM characters c JOIN charact
 PASS  7  db  0 == 0  SELECT COUNT(*) FROM characters c JOIN character_queststatus
 PASS  8  log  0 == 0  9993600[12]|spell_target_position.*(1258476|1258484|1252453|
 check: 6 passed, 0 failed
 
+# seconds from creation
 name|created|s_to_level10|s_to_capital|s_to_df_quest
-Skiphune|2026-12-28 11:37:31|59.1|66.1|94.5
-Skipmage|2026-12-28 11:37:31|71.3|76.3|106.4
-Skipprie|2026-12-28 11:37:31|84.5|90.0|136.5
-Skipware|2026-12-28 11:37:31|62.5|68.1|106.9
+Skipwari|1798488547663|64.3|69.9|117.3
+Skipwarj|1798488549699|65.1|69.8|116.7
+Skipprii|1798488547664|78.6|85.1|124.9
+Skipprij|1798488549702|97.6|102.4|143.4
+Skiphuni|1798488547680|53.3|61.3|91.3
+Skiphunj|1798488549705|46.8|52.3|82.2
+Skipmagi|1798488547680|61.5|67.0|91.5
+Skipmagj|1798488549707|73.4|78.9|103.5
+median/worst level10 64.7 97.6  quest 110.1 143.4
+
+# characters after saveall (Clientskip: the real client's character)
+name	level	map	equipped	traits
+Clientskip	10	0	8	9
+Skipwari	10	2444	10	10
+Skipprii	10	0	9	10
+Skiphuni	10	1	9	7
+Skipmagi	10	1	9	7
+Skipwarj	10	2444	10	10
+Skipprij	10	0	9	10
+Skiphunj	10	1	9	7
+Skipmagj	10	1	9	7
+
+# the same two-copy sequence on build b73188f8406c, without the Transport fix: Horde 4 of 4 on 65435, Alliance 0 of 4 (none had accepted 58209 two minutes after staging; Private Cole's spawn 1050146 was not on the map)
