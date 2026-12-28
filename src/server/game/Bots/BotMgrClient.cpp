@@ -522,6 +522,9 @@ void BotMgr::CompleteBotMovie(Player* bot, WorldSession* session)
 
 void BotMgr::AnswerPlayerChoice(Player* bot, WorldSession* session)
 {
+    static constexpr uint32 EXIT_EXILES_REACH_CHOICE = 986;
+    static constexpr uint32 GO_TO_HOUSING_RESPONSE = 5403;
+
     if (!bot->IsInWorld())
         return;
 
@@ -534,7 +537,11 @@ void BotMgr::AnswerPlayerChoice(Player* bot, WorldSession* session)
 
     uint32 const choiceId = choice->GetChoiceId();
     uint32 specId = 0;
-    uint32 const responseId = sBotSpecMgr->ChooseSpecChoiceResponse(bot, choiceId, specId);
+    uint32 responseId = sBotSpecMgr->ChooseSpecChoiceResponse(bot, choiceId, specId);
+    // Exile's Reach's exit choice: the bot goes to the neighborhood at level 10, as the guides' housing skip does.
+    bool const leavesGuide = !responseId && choiceId == EXIT_EXILES_REACH_CHOICE;
+    if (leavesGuide)
+        responseId = GO_TO_HOUSING_RESPONSE;
     if (!responseId)
         return;
 
@@ -554,6 +561,9 @@ void BotMgr::AnswerPlayerChoice(Player* bot, WorldSession* session)
     packet.ChoiceID = int32(choiceId);
     packet.ResponseIdentifier = *identifier;
     session->HandlePlayerChoiceResponse(packet);
+
+    if (leavesGuide)
+        sBotQuestMgr->LeaveGuide(bot, "housing_skip");
 
     // The client closes the choice frame once it answered.
     if (bot->IsInWorld() && bot->PlayerTalkClass->GetInteractionData().Type == PlayerInteractionType::PlayerChoice)

@@ -3492,6 +3492,9 @@ public:
     void OnGoalChange(ObjectGuid guid);
     /// Called from the bot's own tick (BotAI): writes the pending 'goal_change' row.
     void ConsumeGoalChange(Player* bot);
+    /// Moves the bot's cursor past the end of its guide: its next tick takes the guide's successor.
+    /// World thread only, between the bot's map ticks.
+    void LeaveGuide(Player* bot, char const* why);
 private:
 
     std::map<ObjectGuid, State> _states;   // bot-state: teardown BotQuestMgr::StopBot

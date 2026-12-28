@@ -22,6 +22,7 @@
 #include "CombatAI.h"
 #include "Containers.h"
 #include "Conversation.h"
+#include "DB2Stores.h"
 #include "GridNotifiers.h"
 #include "GridNotifiersImpl.h"
 #include "MapUtils.h"
@@ -30,6 +31,7 @@
 #include "PassiveAI.h"
 #include "PhasingHandler.h"
 #include "Player.h"
+#include "PlayerChoice.h"
 #include "ScriptedCreature.h"
 #include "SpellAuras.h"
 #include "SpellHistory.h"
@@ -998,6 +1000,88 @@ enum ExilesReachShipCrashBeachData
     SPELL_CRASHED_LANDED_HORDE      = 325136
 };
 
+enum ExilesReachHousingSkipData
+{
+    MAP_EXILES_REACH                            = 2175,
+
+    QUEST_MY_FIRST_HOME                         = 91863,
+
+    PLAYERCHOICE_RESPONSE_GO_TO_HOUSING         = 5403,
+
+    SPELL_EXIT_EXILES_REACH                     = 1256330, // opens player choice 986
+    SPELL_HOUSING_TELEPORT                      = 1258123,
+    SPELL_TELEPORT_TO_FOUNDERS_POINT            = 1258476,
+    SPELL_TELEPORT_TO_RAZORWIND_SHORES          = 1258484,
+    SPELL_TELEPORT_STORMWIND                    = 1252453,
+    SPELL_TELEPORT_ORGRIMMAR                    = 1252454
+};
+
+static constexpr uint8 HOUSING_SKIP_LEVEL = 10;
+
+// The quest packages of the quests the skip passes over, in the order Exile's Reach rewards them.
+static constexpr std::array<uint32, 9> HOUSING_SKIP_QUEST_PACKAGES = { 19005, 19000, 19003, 19004, 19006, 18998, 18999, 19002, 19001 };
+
+static bool CanSkipToHousing(Player const* player)
+{
+    return player->GetMapId() == MAP_EXILES_REACH && player->GetLevel() < HOUSING_SKIP_LEVEL && !player->GetQuestRewardStatus(QUEST_MY_FIRST_HOME);
+}
+
+// 986 - Exit Exile's Reach (sent by spell 1256330)
+class playerchoice_exit_exiles_reach : public PlayerChoiceScript
+{
+public:
+    playerchoice_exit_exiles_reach() : PlayerChoiceScript("playerchoice_exit_exiles_reach") { }
+
+    static void GiveSkippedEquipment(Player* player)
+    {
+        for (uint32 packageId : HOUSING_SKIP_QUEST_PACKAGES)
+        {
+            std::vector<QuestPackageItemEntry const*> const* items = sDB2Manager.GetQuestPackageItems(packageId);
+            if (!items)
+                continue;
+
+            auto itr = std::ranges::find_if(*items, [player](QuestPackageItemEntry const* item) { return player->CanSelectQuestPackageItem(item); });
+            if (itr != items->end())
+                player->RewardQuestPackage(packageId, ItemContext::Quest_Reward, (*itr)->ItemID);
+        }
+    }
+
+    void OnResponse(WorldObject* /*object*/, Player* player, PlayerChoice const* /*choice*/, PlayerChoiceResponse const* response, uint16 /*clientIdentifier*/) override
+    {
+        if (response->ResponseId != PLAYERCHOICE_RESPONSE_GO_TO_HOUSING || !CanSkipToHousing(player))
+            return;
+
+        player->GiveLevel(HOUSING_SKIP_LEVEL);
+        player->InitTalentForLevel();
+        player->SetXP(0);
+        GiveSkippedEquipment(player);
+
+        player->CastSpell(player, SPELL_HOUSING_TELEPORT, true);
+    }
+};
+
+// 1258123 - Housing Teleport (DNT)
+// 1235764 - Portal to the capital (clicked in the neighborhood)
+template<uint32 AllianceSpellId, uint32 HordeSpellId>
+class spell_neighborhood_faction_teleport : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ AllianceSpellId, HordeSpellId });
+    }
+
+    void HandleTeleport(SpellEffIndex /*effIndex*/)
+    {
+        if (Player* player = GetHitPlayer())
+            player->CastSpell(player, player->GetTeam() == ALLIANCE ? AllianceSpellId : HordeSpellId, true);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_neighborhood_faction_teleport::HandleTeleport, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
 // Script scene for washed up on beach to cast spells Alliance and Horde
 class scene_alliance_and_horde_crash : public SceneScript
 {
@@ -1013,6 +1097,9 @@ public:
     void OnSceneComplete(Player* player, uint32 /*sceneInstanceID*/, SceneTemplate const* /*sceneTemplate*/) override
     {
         player->CastSpell(player, player->GetTeam() == ALLIANCE ? SPELL_CRASHED_LANDED_ALLIANCE : SPELL_CRASHED_LANDED_HORDE, true);
+
+        if (CanSkipToHousing(player))
+            player->CastSpell(player, SPELL_EXIT_EXILES_REACH, true);
     }
 };
 
@@ -6923,6 +7010,9 @@ void AddSC_zone_exiles_reach()
     // Beach
     RegisterSpellScript(spell_knocked_down_exiles_reach_beach);
     new scene_alliance_and_horde_crash();
+    new playerchoice_exit_exiles_reach();
+    RegisterSpellScriptWithArgs((spell_neighborhood_faction_teleport<SPELL_TELEPORT_TO_FOUNDERS_POINT, SPELL_TELEPORT_TO_RAZORWIND_SHORES>), "spell_housing_teleport_dnt");
+    RegisterSpellScriptWithArgs((spell_neighborhood_faction_teleport<SPELL_TELEPORT_STORMWIND, SPELL_TELEPORT_ORGRIMMAR>), "spell_neighborhood_portal_to_capital");
     RegisterSpellScriptWithArgs(spell_crash_landed_generic<NPC_CAPTAIN_GARRICK_BEACH>, "spell_crash_landed_alliance");
     RegisterSpellScriptWithArgs(spell_crash_landed_generic<NPC_WARLORD_BREKA_GRIMAXE_BEACH>, "spell_crash_landed_horde");
     new FactoryCreatureScript<CreatureAI, &CaptainGarrickBeachAISelector>("npc_captain_garrick_beach");

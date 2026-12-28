@@ -1,0 +1,8 @@
+# Four new level 1 characters on the ship to Exile's Reach (Bot.Test.UseNPE = 1), different classes
+defaults
+  goal questing
+
+bot Skipwar Human Male Warrior
+bot Skippri NightElf Female Priest
+bot Skiphun Orc Male Hunter
+bot Skipmag Troll Female Mage

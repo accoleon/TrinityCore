@@ -1181,6 +1181,28 @@ void BotQuestMgr::OnGoalChange(ObjectGuid guid)
         ++_pendingGoalChangeCount;
 }
 
+void BotQuestMgr::LeaveGuide(Player* bot, char const* why)
+{
+    State* state = nullptr;
+    {
+        std::lock_guard<std::shared_mutex> lock(_statesMutex);
+        auto itr = _states.find(bot->GetGUID());
+        if (itr != _states.end())
+            state = &itr->second;
+    }
+    if (!state || !state->Started || !state->Route)
+        return;
+
+    GuideEv("cursor", "guide_left", bot, *state).Str("guide", state->Route->Key).Str("why", why).UInt("step", state->Step)
+        .UInt("level", bot->GetLevel()).Emit();
+    ClearTravelPlan(*state);
+    state->HasMoveTarget = false;
+    state->Step = uint32(state->Route->Steps.size());
+    state->StepAttempts = 0;
+    state->FailStepIndex = UINT32_MAX;
+    state->CursorDirty = true;
+}
+
 void BotQuestMgr::ConsumeGoalChange(Player* bot)
 {
     if (!bot || !_pendingGoalChangeCount.load())
