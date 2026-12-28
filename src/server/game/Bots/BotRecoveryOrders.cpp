@@ -1079,6 +1079,9 @@ bool BotRecoveryOrders::Execute(BotInstanceController& controller, Player* bot, 
         f.WipeWait = 0;
         f.WipeReleased = true;
     }
+    // A target of a pull that was dropped would lead the member away again between two steps to its party.
+    if (Unit const* const victim = bot->GetVictim(); victim && !bot->IsInCombat() && !victim->IsInCombat())
+        bot->AttackStop();
     std::vector<BotRecoveryRules::Point> const& route = run.Recovery.Route;
 
     // The walk's target: the regroup point, or on a run-back the route point RUN_BACK_LOOKAHEAD points past the
