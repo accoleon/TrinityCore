@@ -2062,6 +2062,9 @@ private:
     /// point, nor, after a restart, for one that still stands at the spawn of the route's last accept: the way back is
     /// planned and flown as any other. A trip under way keeps what it was started with.
     static bool RowNoTravel(Player const* bot, State const& state, BotGuideStep const& step);
+    /// The same for a new trip to \a dest: the flag speaks of the walk to the row's own point, so it does not hold for a
+    /// target that stands far from that point.
+    static bool RowNoTravelTo(Player const* bot, State const& state, BotGuideStep const& step, WorldLocation const& dest);
     /// The nearest teleport object (a goober or spellcaster whose spell teleports to a spell_target_position on
     /// the bot's map, 50 to 1000 yd away, where the navmesh cannot walk the bot) from whose landing the router reaches
     /// \a dest: the way out of an enclosed place the travel data does not know. False when none, and always while the

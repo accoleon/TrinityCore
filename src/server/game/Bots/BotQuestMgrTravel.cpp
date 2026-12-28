@@ -3961,7 +3961,7 @@ bool BotQuestMgr::WatchQuestWalk(Player* bot, State& state, float x, float y, fl
     state.QuestWalkEvWatch = 0;
     TravelHost host(*this, bot, state);
     sBotTravelMgr->StartStallTrip(bot, state.Trip, host, dest, gstep ? gstep->LocUiMap : 0u, gstep ? gstep->TravelCfg : std::string(),
-        gstep && RowNoTravel(bot, state, *gstep), r);
+        gstep && RowNoTravelTo(bot, state, *gstep, dest), r);
     return true;
 }
 
@@ -5053,7 +5053,7 @@ bool BotQuestMgr::HearthForNoRoute(Player* bot, State& state, WorldLocation cons
 BotRouterResult BotQuestMgr::PlanRoute(Player* bot, State const& state, WorldLocation const& dest) const
 {
     BotGuideStep const* gstep = state.Route && state.Step < state.Route->Steps.size() ? &state.Route->Steps[state.Step] : nullptr;
-    bool const noTravel = gstep && RowNoTravel(bot, state, *gstep);
+    bool const noTravel = gstep && RowNoTravelTo(bot, state, *gstep, dest);
     BotRouterResult r = sBotRouter->Reach(bot, dest.GetMapId(), dest.GetPositionX(), dest.GetPositionY(), dest.GetPositionZ(),
         gstep ? gstep->LocUiMap : 0u, gstep ? &gstep->TravelCfg : nullptr, noTravel);
     // The way back from a starter's spawn whose place the travel data has no exit from for this bot: one leg across the
@@ -5069,6 +5069,15 @@ BotRouterResult BotQuestMgr::PlanRoute(Player* bot, State const& state, WorldLoc
         r.Hops.assign(1, std::move(hop));
     }
     return r;
+}
+
+bool BotQuestMgr::RowNoTravelTo(Player const* bot, State const& state, BotGuideStep const& step, WorldLocation const& dest)
+{
+    constexpr float ROW_TARGET_YD = 250.0f;
+    if (step.HasCoordinate() && step.HasMapId && step.MapId == dest.GetMapId()
+        && dest.GetExactDist2d(step.WorldX, step.WorldY) > ROW_TARGET_YD)
+        return false;
+    return RowNoTravel(bot, state, step);
 }
 
 bool BotQuestMgr::RowNoTravel(Player const* bot, State const& state, BotGuideStep const& step)
@@ -6347,7 +6356,7 @@ void BotQuestMgr::StartStepTravel(Player* bot, State& state, BotGuideStep const&
         }
     }
     TravelHost host(*this, bot, state);
-    sBotTravelMgr->StartTrip(bot, state.Trip, host, "same", dest, step.LocUiMap, step.TravelCfg, RowNoTravel(bot, state, step), r, /*forRoute*/ false);
+    sBotTravelMgr->StartTrip(bot, state.Trip, host, "same", dest, step.LocUiMap, step.TravelCfg, RowNoTravelTo(bot, state, step, dest), r, /*forRoute*/ false);
 }
 
 float BotQuestMgr::GoalDirectSeconds(Player const* bot, Position const& from, Position const& to)
