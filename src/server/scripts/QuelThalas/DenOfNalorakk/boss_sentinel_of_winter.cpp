@@ -447,7 +447,8 @@ private:
 };
 
 // 244759 - Fractured Shivercore: casts Winter's Shroud over and over (enemy_recast.h) until killed; its death leaves a Snowdrift and a
-// Rimeshatter circle
+// Rimeshatter circle. It follows its victim while an interrupt keeps it from casting: in the Mythic+ logs both stand where they
+// landed until the first interrupt and end beside the boss
 struct npc_sentinel_fractured_shivercore : public ScriptedAI, public ScriptedCastTimeline
 {
     npc_sentinel_fractured_shivercore(Creature* creature) : ScriptedAI(creature) { SetCombatMovement(false); }
@@ -522,6 +523,11 @@ struct npc_sentinel_fractured_shivercore : public ScriptedAI, public ScriptedCas
         {
             _lastBeginMs = now;
             _nextShroudMs = DenOfNalorakkRecast::NextTry(now, now);
+            if (!IsCombatMovementAllowed())
+            {
+                SetCombatMovement(true);
+                DoStartMovement(me->GetVictim());
+            }
         }
         TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Fractured Shivercore {}: Winter's Shroud {} result {}", now, me->GetInstanceId(),
             me->GetGUID().ToString(), uint32(SPELL_WINTERS_SHROUD), uint32(result));

@@ -434,7 +434,7 @@ void BotThreatPictures::Build(BotInstanceController& controller, InstanceMap* ma
                 foe.OnTank = true;
             }
             bool const killFirst = BotInstanceController::IsKillFirst(creature->GetMapId(), foe.Entry);
-            foe.Harmless = (creature->IsSessile() && !creature->CanMelee()) || (!victim && (killFirst || tankThreat <= 0.0f))
+            foe.Harmless = (!creature->CanMelee() && (creature->IsSessile() || killFirst)) || (!victim && (killFirst || tankThreat <= 0.0f))
                 || (HoldsItsGround(creature) && !creature->isWorldBoss() && !BotDungeonDetail::IsEncounterBoss(creature) && !reachesDealer);
             foe.Priority = killFirst || BotInstanceController::FocusRank(creature->GetMapId(), foe.Entry) >= 0
                 || BotEncounter::IsPriorityAddInCombat(creature);

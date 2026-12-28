@@ -492,7 +492,7 @@ BotAssistRules::IdleView BotAI::IdleViewOf(Unit* unit) const
         return view;
     view.KillFirst = BotInstanceController::IsKillFirst(creature->GetMapId(), creature->GetEntry());
     view.InCombat = creature->IsInCombat();
-    view.Harmless = creature->IsSessile() && !creature->CanMelee();
+    view.Harmless = !creature->CanMelee() && (creature->IsSessile() || view.KillFirst);
     if (TempSummon const* const summon = view.KillFirst ? creature->ToTempSummon() : nullptr)
         if (Player const* const summoner = ObjectAccessor::GetPlayer(*me, summon->GetSummonerGUID()))
             view.HoldsMember = summoner == me || (me->GetGroup() && summoner->GetGroup() == me->GetGroup());
@@ -1104,7 +1104,7 @@ bool BotAI::AssistHoldsForThreat(Unit* target, Player* anchor)
             return false;
         }
 
-    // Nor on a kill-first creature that neither walks nor swings, whoever it has for a victim.
+    // Nor on a kill-first creature that never swings, whoever it has for a victim.
     if (BotAssistRules::NeedsNoThreat(IdleViewOf(target)))
     {
         _assistThreatHold = false;

@@ -34,7 +34,7 @@ namespace BotAssistRules
         bool InCombat = false;
         bool HoldsMember = false;       // a member of the party summoned it: a prison around that member
         bool Ordered = false;           // the member's accepted target order names it
-        bool Harmless = false;          // it neither walks nor swings: whoever leads its threat, it strikes nobody
+        bool Harmless = false;          // it never swings, and stands still or is a kill-first creature: whoever leads its threat, it strikes nobody
     };
 
     /// Whether the creature is one the party kills although it attacks nobody: a priority add, or a kill-first creature that

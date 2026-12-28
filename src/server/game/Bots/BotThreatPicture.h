@@ -61,7 +61,7 @@ namespace BotThreatPicture
         bool OnMember = false;          // it attacks a member that is no tank ...
         bool Strikes = false;           // ... and has it in reach
         bool Fixed = false;             // a fixate, not threat, names its victim
-        bool Harmless = false;          // it neither walks nor strikes
+        bool Harmless = false;          // it neither walks nor strikes, or is a kill-first creature that never swings
         bool Priority = false;          // the party kills it first
         bool TankStruck = false;        // a strike of the tank has landed on it since it joined
         // Kept from one picture to the next.

@@ -2163,14 +2163,15 @@ namespace
     /// A pull moves a caster that stands at least this far off.
     constexpr float STOP_PULL_LEAST_YD = 8.0f;
 
-    /// Whether \a unit fights from the place it stands at: it follows nobody.
+    /// Whether \a unit fights from the place it stands at: it follows nobody, or it is a kill-first creature that never swings.
     bool FightsFromItsPlace(Unit* unit)
     {
         Creature* const creature = unit->ToCreature();
         if (!creature)
             return false;
         ScriptedAI const* const ai = dynamic_cast<ScriptedAI const*>(creature->AI());
-        return creature->IsSessile() || (ai && !ai->IsCombatMovementAllowed());
+        return creature->IsSessile() || (ai && !ai->IsCombatMovementAllowed())
+            || (!creature->CanMelee() && BotInstanceController::IsKillFirst(creature->GetMapId(), creature->GetEntry()));
     }
 
     /// Whether the stop of \a hold is one for \a unit (`BotPickUpRules::StopFits`).
