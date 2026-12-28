@@ -26,6 +26,7 @@
 #include "BotPassageOrders.h"
 #include "BotTankFacing.h"
 #include "BotTankTools.h"
+#include "BotThreatPictures.h"
 #include "BotReachTarget.h"
 #include "GameTime.h"
 
@@ -1552,9 +1553,11 @@ Unit* BotAI::ReachTarget(Unit* attacker)
     Trinity::AnyUnfriendlyUnitInObjectRangeCheck check(bot, bot, range);
     Trinity::UnitListSearcher searcher(bot, units, check);
     Cell::VisitAllObjects(bot, searcher, range);
-    std::erase_if(units, [bot, victim](Unit const* unit)
+    // A swing at a creature the tank has barely struck turns it on the bot, as a cast there would.
+    std::erase_if(units, [bot, victim](Unit* unit)
     {
-        return unit == victim || !unit->IsCreature() || !bot->IsWithinMeleeRange(unit) || !BotTurnMemo::MayAttack(bot, unit);
+        return unit == victim || !unit->IsCreature() || !bot->IsWithinMeleeRange(unit) || !BotTurnMemo::MayAttack(bot, unit)
+            || (unit->GetVictim() != bot && BotThreatPictures::Holds(bot, unit, true));
     });
     std::vector<BotReachTarget::Enemy> enemies;
     enemies.reserve(units.size());

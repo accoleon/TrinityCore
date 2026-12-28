@@ -336,6 +336,10 @@ bool BotBossFloorOrders::Holds(Player* bot, Run const& run, Position& place)
     Creature const* const boss = ObjectAccessor::GetCreature(*bot, state.Boss);
     if (!boss || !boss->IsAlive() || boss->IsInCombat() || !BeginsBoss(run, boss))
         return false;
+    // To the ground round a boss without a floor the members go with the puller: while it waits on its way and fights, they fight beside it.
+    if (Player* const tank = !state.Hurts ? ObjectAccessor::GetPlayer(*bot, run.Tank) : nullptr; tank && tank->IsInCombat())
+        if (BotAI const* const ai = dynamic_cast<BotAI const*>(tank->GetAI()); ai && ai->WaitsAtGround(getMSTime()))
+            return false;
     place = state.Place;
     return true;
 }
@@ -390,6 +394,9 @@ bool BotBossFloorOrders::OutOfFloor(Player* bot, Unit const* target)
         return false;
     BotEncounter::ArenaRule const* const arena = BotEncounter::HurtingArena(boss);
     if (!arena && !Rules::OpensRound(boss->IsInCombat(), state.BegunMs ? int(getMSTimeDiff(state.BegunMs, getMSTime())) : -1))
+        return false;
+    // One that stands and casts does not come after the party: it is struck and interrupted where it stands.
+    if (!arena && boss->IsInCombat() && !creature->isMoving() && (creature->HasUnitState(UNIT_STATE_CASTING) || !creature->CanMelee()))
         return false;
     return !Rules::StruckFromFloor(Rules::OutYd(FloorOf(boss, arena), { creature->GetPositionX(), creature->GetPositionY() }), bot->GetMeleeRange(creature));
 }

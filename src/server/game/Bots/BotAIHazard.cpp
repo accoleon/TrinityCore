@@ -140,8 +140,28 @@ bool BotAI::ResolveBossArena(Player const* bot, Unit const* victim, float& x, fl
     return false;
 }
 
+namespace
+{
+    /// Whether the channel \a spell takes its caster half its run speed or more (Eye Beam): moving does not break it, and it holds the caster all
+    /// the same.
+    bool SlowsItsCaster(SpellInfo const* spell)
+    {
+        constexpr float HELD_SLOW_PCT = -50.0f;
+        return spell->IsChanneled() && std::ranges::any_of(spell->GetEffects(), [](SpellEffectInfo const& effect)
+            { return effect.IsAura(SPELL_AURA_MOD_DECREASE_SPEED) && effect.TargetA.GetTarget() == TARGET_UNIT_CASTER && effect.CalcValue() <= HELD_SLOW_PCT; });
+    }
+
+    bool SlowedByChannel(Player const* bot)
+    {
+        Spell const* const channel = bot->GetCurrentSpell(CURRENT_CHANNELED_SPELL);
+        return channel && channel->getState() == SPELL_STATE_CHANNELING && SlowsItsCaster(channel->GetSpellInfo());
+    }
+}
+
 bool BotAI::CastHoldsInPlace(Player const* bot, SpellInfo const* spell)
 {
+    if (bot && spell && SlowsItsCaster(spell))
+        return true;
     if (!bot || !spell || bot->CanCastSpellWhileMoving(spell))
         return false;
 
@@ -2000,8 +2020,10 @@ bool BotAI::UpdateCombatHazardAvoidance()
     // generator waits INTERRUPTED and launches the tick the cast ends), otherwise interrupt only
     // that slot - move-allowed casts and auto-repeat shots are left alone.
     // A bot already standing on its spot moves nowhere, so its cast is not in the way; nor does a rooted one until its root ends.
-    if (!arrivedAtSpot && !rooted && me->IsMovementPreventedByCasting())
+    bool const slowedByChannel = SlowedByChannel(me);
+    if (!arrivedAtSpot && !rooted && (me->IsMovementPreventedByCasting() || slowedByChannel))
     {
+        float const runYdS = std::max(slowedByChannel ? BotPaceOrders::SteadySpeed(me) : me->GetSpeed(MOVE_RUN), 1.0f);
         constexpr float HAZARD_SOURCE_LOW_HP_PCT = 20.0f;
 
         // When the hazard strikes the bot next, what that takes, and how long the bot walks until it is out.
@@ -2015,7 +2037,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
         float const outYd = threat->Frontal ? straightYd : BotHazard::YardsOut(me->GetPositionX() - centreX, me->GetPositionY() - centreY,
             (x - me->GetPositionX()) / straightYd, (y - me->GetPositionY()) / straightYd,
             threat->Radius + threat->SourceReach() + me->GetCombatReach() + BotHazard::COMBAT_TRIGGER_MARGIN);
-        int32 const outMs = int32((outYd + std::max(chosenPathYd - spotYd, 0.0f)) / std::max(me->GetSpeed(MOVE_RUN), 1.0f) * 1000.0f);
+        int32 const outMs = int32((outYd + std::max(chosenPathYd - spotYd, 0.0f)) / runYdS * 1000.0f);
 
         // Every area that strikes at a known time where the bot stands, not only the one the escape was chosen for: a circle that ticks can lie over it.
         std::vector<BotHazard::DueStrike> dueStrikes;
@@ -2032,7 +2054,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
                 (y - me->GetPositionY()) / straightYd, hazard.Radius + hazard.SourceReach() + me->GetCombatReach() + BotHazard::COMBAT_TRIGGER_MARGIN);
             if (dueYd <= 0.0f)
                 continue;
-            dueStrikes.push_back({ int32(dueInMs), int32(dueYd / std::max(me->GetSpeed(MOVE_RUN), 1.0f) * 1000.0f) });
+            dueStrikes.push_back({ int32(dueInMs), int32(dueYd / runYdS * 1000.0f) });
             firstStrikeMs = firstStrikeMs < 0 ? int32(dueInMs) : std::min(firstStrikeMs, int32(dueInMs));
         }
 
@@ -2045,9 +2067,10 @@ bool BotAI::UpdateCombatHazardAvoidance()
             SpellInfo const* const info = spell->GetSpellInfo();
             bool const preparing = spell->getState() == SPELL_STATE_PREPARING
                 && info->InterruptFlags.HasFlag(SpellInterruptFlags::Movement);
-            bool const blocks = !me->CanCastSpellWhileMoving(info)
+            bool const slows = slowedByChannel && slot == CURRENT_CHANNELED_SPELL;
+            bool const blocks = slows || (!me->CanCastSpellWhileMoving(info)
                 && (preparing || (slot == CURRENT_CHANNELED_SPELL
-                    && spell->getState() == SPELL_STATE_CHANNELING && !info->IsMoveAllowedChannel()));
+                    && spell->getState() == SPELL_STATE_CHANNELING && !info->IsMoveAllowedChannel())));
             if (!blocks)
                 continue;
 
@@ -2064,6 +2087,9 @@ bool BotAI::UpdateCombatHazardAvoidance()
             // broken at a gather's stand is not ordered again there.
             else if (BotBoonOrders::HoldsBot(me))
                 why = "boon_use";
+            // A channel the caster walks under, however slowly, ends early for a strike it would not be out of in time.
+            else if (slows && (!_hazardStrikeMs || left + BotHazard::CAST_LEAVE_LAG_MS + outMs <= int32(_hazardStrikeMs - nowMs)))
+                why = "out_in_time";
 
             if (Unit const* const healed = why || slot != CURRENT_GENERIC_SPELL || !info->IsPositive() ? nullptr : spell->m_targets.GetUnitTarget())
             {
@@ -2220,11 +2246,11 @@ bool BotAI::UpdatePlaceOrder(BotHazard::EscapeQuery const& query)
         }
         return true;
     }
-    if (me->IsMovementPreventedByCasting())
+    if (me->IsMovementPreventedByCasting() || SlowedByChannel(me))
         for (CurrentSpellTypes const slot : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
         {
             Spell* const spell = me->GetCurrentSpell(slot);
-            if (!spell || me->CanCastSpellWhileMoving(spell->GetSpellInfo()))
+            if (!spell || (me->CanCastSpellWhileMoving(spell->GetSpellInfo()) && !SlowsItsCaster(spell->GetSpellInfo())))
                 continue;
             if (reach || spell->GetTimer() <= (place.Need == BotPlacePlan::Need::Near ? place.SpareMs : PLACE_CAST_GRACE_MS))
                 return false;

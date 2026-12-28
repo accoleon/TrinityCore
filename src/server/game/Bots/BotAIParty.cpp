@@ -555,7 +555,8 @@ void BotAI::UpdateInstanceParty()
     {
         if (BotWayOrders::InPocket(me) && ShutOffFrom(anchor, getMSTime(), "way_pocket"))
             return;
-        strikePassing();
+        if (!BotPassageOrders::HoldsBot(me))
+            strikePassing();
         return;
     }
     if (wayHeld)

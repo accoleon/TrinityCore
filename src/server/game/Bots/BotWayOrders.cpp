@@ -154,7 +154,10 @@ namespace
             return {};
         }
         Player const* const tank = ObjectAccessor::GetPlayer(*bot, entry->Tank);
-        if (!tank || !tank->IsAlive() || BotPullChainOrders::Tagging(bot) || BotPassageOrders::HoldsBot(bot))
+        if (!tank || !tank->IsAlive() || BotPullChainOrders::Tagging(bot))
+            return {};
+        // The passage lane walks its members along the passage; the way to its start is led like any other.
+        if (BotPassageOrders::HoldsBot(bot) && !BotPassageOrders::GathersAt(*entry.Controller(), *entry, bot))
             return {};
         return entry;
     }

@@ -27,6 +27,7 @@
 #include "BotPaceRules.h"
 #include "BotPassageOrders.h"
 #include "BotPassageRules.h"
+#include "BotPlaceOrders.h"
 #include "BotPullApproachOrders.h"
 #include "BotPullChainOrders.h"
 #include "BotPullChainRules.h"
@@ -486,7 +487,8 @@ void BotAI::UpdateFightWalk(uint32 now)
     {
         AbstractFollower const* const follower = dynamic_cast<AbstractFollower const*>(motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE));
         Unit* const target = follower ? follower->GetTarget() : nullptr;
-        if (!target || !target->IsInWorld() || me->IsWithinMeleeRange(target))
+        // A chase left over from before a mechanic took the bot's feet is not hurried on: the mechanic has a place for the bot.
+        if (!target || !target->IsInWorld() || me->IsWithinMeleeRange(target) || BotLeapLanding::PlaceHeld(me))
             noAsk(FightWalkNoAsk::InReach);
         else if (std::max(me->GetExactDist2d(target) - target->GetCombatReach(), SplineLeftYd(me)) < FIGHT_WALK_MIN_YD)
             noAsk(FightWalkNoAsk::GapShort);
@@ -845,6 +847,22 @@ BotLeapLanding::Carry BotLeapLanding::CarryOf(SpellInfo const* info)
     return {};
 }
 
+bool BotLeapLanding::PlaceHeld(Player const* bot)
+{
+    BotAI const* const ai = dynamic_cast<BotAI const*>(bot->GetAI());
+    switch (ai ? ai->MoveOwnerLive() : MoveOwner::None)
+    {
+        case MoveOwner::Soak:
+        case MoveOwner::Intercept:
+        case MoveOwner::Arena:
+        case MoveOwner::WalkOut:
+        case MoveOwner::Cover:
+            return true;
+        default:
+            return false;
+    }
+}
+
 char const* BotLeapLanding::Refused(Player* bot, SpellInfo const* info, Ask const& ask, float& facing)
 {
     facing = bot->GetOrientation();
@@ -876,6 +894,8 @@ char const* BotLeapLanding::Refused(Player* bot, SpellInfo const* info, Ask cons
         if (!bot->IsImmuneToEnvironmentalDamage())
             if (BotHazard::LiquidContact const liquid = BotHazard::GetLiquidContact(bot, x, y, z); liquid.Contact && liquid.Harmful)
                 return "lands_in_liquid";
+        if (!ask.Escapes && BotPlaceOrders::LandsLateForArc(bot, x, y, carry.Back ? 2.0f * carry.SpeedZ / float(Movement::gravity) : 0.0f))
+            return "late_for_arc";
         if (carry.Back && ask.Victim && !ask.Victim->IsWithinLOS(x, y, z + bot->GetCollisionHeight()))
             return "victim_unseen";
         if (bot->GetMap()->IsDungeon() && !sBotDungeonMgr->MemberMoveAllowed(bot, x, y, z, "gap_closer", 0.0f, false))

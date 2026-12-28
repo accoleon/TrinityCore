@@ -47,6 +47,9 @@ namespace BotLeapLanding
     /// Why \a bot does not press \a info, null when it does, with \a facing the facing it presses it in. A retreat whose way straight
     /// back is refused takes the nearest free side.
     TC_GAME_API char const* Refused(Player* bot, SpellInfo const* info, Ask const& ask, float& facing);
+    /// Whether a mechanic of the encounter keeps \a bot on a place of its own (a soak, a cover, a walk-out, an interception, the arena's safe
+    /// ground): no charge or leap at a target takes it off there.
+    TC_GAME_API bool PlaceHeld(Player const* bot);
     /// Stops \a bot and turns it to \a facing for the cast that follows at once.
     TC_GAME_API void Turn(Player* bot, float facing);
 }

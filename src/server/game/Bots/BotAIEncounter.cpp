@@ -1297,9 +1297,16 @@ BotGroundWalk::GroundLeg BotAI::WalkPastGround(float& x, float& y, float& z, cha
             points.emplace_back(point.x, point.y);
         return points;
     };
-    BotGroundWalk::PathMeets const meets = BotGroundWalk::FirstGround(cornersOf(path), rim, LookYd, BotHazard::CLOSE_RELEASE_MARGIN - BotHazard::COMBAT_TRIGGER_MARGIN);
+    BotGroundWalk::PathMeets meets = BotGroundWalk::FirstGround(cornersOf(path), rim, LookYd, BotHazard::CLOSE_RELEASE_MARGIN - BotHazard::COMBAT_TRIGGER_MARGIN);
     if (!meets.Meets)
         return GroundLeg::Clear;
+    // The path stops short of an end that lies off the ground: the ground is behind the member there.
+    if (!meets.HasExit && !BotGroundWalk::Covered(toX, toY, rim))
+    {
+        meets.HasExit = true;
+        meets.X = toX;
+        meets.Y = toY;
+    }
 
     bool hasRound = false;
     bool between = false;

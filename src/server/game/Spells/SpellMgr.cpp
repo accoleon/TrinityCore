@@ -4381,6 +4381,16 @@ void SpellMgr::LoadSpellInfoCorrections()
         });
     });
 
+    // Metamorphosis (the landing of a Havoc Demon Hunter's leap)
+    ApplySpellFix({ 200166 }, [](SpellInfo* spellInfo)
+    {
+        // The daze that players struck by the landing get in place of the stun names no target: it falls on the Demon Hunter.
+        ApplySpellEffectFix(spellInfo, EFFECT_2, [](SpellEffectInfo* spellEffectInfo)
+        {
+            spellEffectInfo->Effect = SPELL_EFFECT_NONE;
+        });
+    });
+
     // Annihilation (Demon Hunter, Chaos Strike under Metamorphosis)
     ApplySpellFix({ 201427 }, [](SpellInfo* spellInfo)
     {

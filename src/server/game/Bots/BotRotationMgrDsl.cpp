@@ -1232,8 +1232,8 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             continue;
         }
 
-        // A charge or leap is not started while the bot walks out of an encounter cast aimed at it, carries a carried aura's
-        // area to its drop or waits on the drop for the aura to end, escapes a hazard, or waits at the edge of harmful ground
+        // A charge or leap is not started while an encounter's mechanic keeps the bot on a place (Metamorphosis 191427 out of a cover),
+        // while it walks out of an encounter cast aimed at it, carries a carried aura's area to its drop or waits on the drop for the aura to end, escapes a hazard, or waits at the edge of harmful ground
         // for its victim to come out: a Charge back to its victim undoes the walk.
         // In the open world this includes a charge that the spell's script casts (Felblade).
         bool const carriesCaster = movesCaster || (castTarget && castTarget != bot && !bot->GetMap()->IsDungeon() && SpellLandsCaster(castInfo));
@@ -1242,7 +1242,8 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             {
                 float dropX = 0.0f;
                 float dropY = 0.0f;
-                if (walker->IsEncounterWalkingOut() || walker->IsHazardEscaping() || walker->IsChaseHeldAtGround() || walker->GetCarriedSpot(dropX, dropY))
+                if (walker->IsEncounterWalkingOut() || walker->IsHazardEscaping() || walker->IsChaseHeldAtGround() || walker->GetCarriedSpot(dropX, dropY)
+                    || (!orderedCast && BotLeapLanding::PlaceHeld(bot)))
                 {
                     noteGate("walking_out", "", 67, castId, gateSpell, rule.Line, castTarget);
                     continue;
@@ -1697,6 +1698,15 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                 noteGate("area_reach", "nobody", 94, castId, gateSpell, rule.Line, bot->GetVictim());
                 continue;
             }
+            // Nor is a strike round itself, which passes over a creature immune to area damage, spent beside the one the bot is ordered to kill first.
+            if (casterCentered && areaRadius > 0.0f && !orderedCast && !sBotLfgMgr->IsPartyTank(bot) && SelfStrikeOf(castInfo) != SelfStrike::None)
+                if (BotAI const* const striker = dynamic_cast<BotAI const*>(bot->GetAI()))
+                    if (Creature const* const first = striker->OrderedKillFirst(); first && first == bot->GetVictim() && bot->IsWithinMeleeRange(first)
+                        && !BotAI::AreaReaches(first))
+                    {
+                        noteGate("area_reach", "misses_ordered", 96, castId, gateSpell, rule.Line, bot->GetVictim());
+                        continue;
+                    }
             // A member's chain (Chain Lightning) jumps from its target to any enemy in reach, fighting or not.
             if (areaRadius <= 0.0f && castTarget != bot && !sBotLfgMgr->IsPartyTank(bot))
                 areaRadius = ChainJumpYd(castInfo);

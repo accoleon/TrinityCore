@@ -29,6 +29,7 @@
 #include "DetourCommon.h"
 #include "DetourNavMeshQuery.h"
 #include "GameObject.h"
+#include "GenericMovementGenerator.h"
 #include "GridDefines.h"
 #include "Log.h"
 #include "MMapManager.h"
@@ -1750,6 +1751,45 @@ uint32 BotSteer::LiftSnappedPathPoints(Map* map, PhaseShift const& phaseShift, M
     return lifted;
 }
 
+namespace
+{
+    /// The walk of a leg along \a way. A spline keeps the pace it was launched with: when the bot's run speed changes, what is left of the way
+    /// is launched again at the new one.
+    class LegGenerator : public GenericMovementGenerator
+    {
+        public:
+            /// \a row: the leg's door-cut row, which lives as long as the leg can still be launched.
+            LegGenerator(std::shared_ptr<Movement::PointsArray> way, std::shared_ptr<PendingDoorCut> row)
+                : GenericMovementGenerator([way, row](Movement::MoveSplineInit& init) { init.MovebyPath(*way); }, POINT_MOTION_TYPE, 0), _way(way) { }
+
+            void UnitSpeedChanged() override { AddFlag(MOVEMENTGENERATOR_FLAG_SPEED_UPDATE_PENDING); }
+
+            bool Update(Unit* owner, uint32 diff) override
+            {
+                if (!owner || HasFlag(MOVEMENTGENERATOR_FLAG_FINALIZED) || !HasFlag(MOVEMENTGENERATOR_FLAG_SPEED_UPDATE_PENDING)
+                    || owner->HasUnitState(UNIT_STATE_NOT_MOVE))
+                    return GenericMovementGenerator::Update(owner, diff);
+                RemoveFlag(MOVEMENTGENERATOR_FLAG_SPEED_UPDATE_PENDING);
+                Movement::MoveSpline const& spline = *owner->movespline;
+                constexpr float SAME_PACE_YD = 0.05f;
+                if (spline.Finalized() || std::fabs(spline.Velocity() - owner->GetSpeed(MOVE_RUN)) < SAME_PACE_YD)
+                    return GenericMovementGenerator::Update(owner, diff);
+                Movement::Location const here = spline.ComputePosition();
+                Movement::PointsArray rest = { G3D::Vector3(here.x, here.y, here.z) };
+                for (std::size_t i = std::size_t(spline._currentSplineIdx()) + 1; i < spline.GetPathPoints().size(); ++i)
+                    rest.push_back(spline.GetPathPoints()[i]);
+                DropShortSegments(rest);
+                if (rest.size() < 2 || (rest.size() == 2 && (rest[1] - rest[0]).length() < SPLINE_MIN_SEGMENT_YD))
+                    return GenericMovementGenerator::Update(owner, diff);
+                *_way = std::move(rest);
+                return GenericMovementGenerator::Initialize(owner);
+            }
+
+        private:
+            std::shared_ptr<Movement::PointsArray> _way;
+    };
+}
+
 // BotSteer::MoveTo: the strategies it runs in order. Each stage returns true to end the call (Done sets the call's result)
 // and false to continue with the next; the locals the stages share are the members of SteerRun and SteerPlan.
 namespace BotSteer
@@ -1815,9 +1855,11 @@ struct SteerRun
         // at MOTION_PRIORITY_HIGHEST) moves the bot as the client would; nothing is issued under it. A leg issued mid-air is
         // queued behind the flight and runs when it ends: the Ultrasafe Personnel Launcher's 77393 arc passed 27 yd over the
         // slope, the hover fall to (-5466, -646) was queued, and the bot fell back 360 yd to the launcher after landing.
+        // A charge or a rush (a POINT_MOTION_TYPE generator with UNIT_STATE_CHARGING) is the same: a leg planned as it sets out would lead
+        // the bot from where it lands back to the leg's first corner.
         if (MovementGenerator const* const top = bot->GetMotionMaster()->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE);
-            top && top->Priority == MOTION_PRIORITY_HIGHEST && top->GetMovementGeneratorType() == EFFECT_MOTION_TYPE
-            && !top->HasFlag(MOVEMENTGENERATOR_FLAG_FINALIZED))
+            top && top->Priority == MOTION_PRIORITY_HIGHEST && (top->GetMovementGeneratorType() == EFFECT_MOTION_TYPE
+                || (top->BaseUnitState & UNIT_STATE_CHARGING)) && !top->HasFlag(MOVEMENTGENERATOR_FLAG_FINALIZED))
             return Done(false);
         return false;
     }
@@ -3557,10 +3599,7 @@ struct SteerPlan : SteerRun
                         // the leg's door-cut row travels with the launch (MoveSplineInit::Launch writes it `launched` 1 through
                         // PendingDoorCut::NoteLaunch); a generator dropped before its launch writes it as a probe.
                         std::shared_ptr<PendingDoorCut> const launchRow = std::make_shared<PendingDoorCut>(std::move(legRow));
-                        motion->LaunchMoveSpline([surface, launchRow](Movement::MoveSplineInit& init)
-                        {
-                            init.MovebyPath(surface);
-                        }, 0, MOTION_PRIORITY_NORMAL, POINT_MOTION_TYPE);
+                        motion->Add(new LegGenerator(std::make_shared<Movement::PointsArray>(surface), launchRow));
                         st.LegWatch = true;
                     }
                     surfaceLeg = surfaceAdded ? "surface" : "path";

@@ -121,7 +121,8 @@ namespace
         Candidate of;
         of.RealPlayer = BotIds::IsRealPlayer(member) || !BotRunRef::OfBot(member->GetGUID()).Member();
         of.Alive = member->IsAlive();
-        of.Controlled = Lost(member) || BotCrossOrders::IsCrossing(member) || member->GetVehicle();
+        // A flight by an ability of its own ends within a moment, long before the hold is cast.
+        of.Controlled = member->HasUnitState(UNIT_STATE_CONTROLLED | UNIT_STATE_POSSESSED) || BotCrossOrders::IsCrossing(member) || member->GetVehicle();
         of.Puller = member->GetGUID() == tank;
         of.Healer = sBotRotationMgr->IsPartyHealer(member);
         of.MemberFights = member->IsInCombat();

@@ -291,6 +291,19 @@ namespace
     }
 }
 
+bool BotPlaceOrders::LandsLateForArc(Player const* bot, float x, float y, float flightSec)
+{
+    BotPlacePlan::Arc arc = ArcOf(bot);
+    if (arc.BeginSec < 0.0f)
+        return false;
+    // What the flight takes of the cast is lost for the way out.
+    float const leadSec = arc.BeginSec - flightSec;
+    arc.CastSec += std::min(leadSec, 0.0f);
+    float const speed = std::max(bot->GetSpeed(MOVE_RUN), 1.0f);
+    float const missingYd = std::hypot(x - arc.X, y - arc.Y) - BotPlacePlan::ArcNearYd(arc, speed, BotPlacePlan::Config());
+    return missingYd > std::max(leadSec, 0.0f) * speed;
+}
+
 void BotPlaceOrders::PlanParty(BotInstanceController& controller, ObjectGuid groupGuid, Party& party, Player* asker, Need need, uint32 now)
 {
     BotPerf::Scope const perfScope(BotPerf::Id::PlacePlan);

@@ -95,6 +95,8 @@ public:
     static void Arrived(Player* bot, uint64 order);
     /// \a bot is out of the danger its order leads out of: the rest of the walk is not needed.
     static void Left(Player* bot);
+    /// Whether \a bot, thrown to (\a x, \a y) by its own leap of \a flightSec, lands too far from the caster of a wide arc that comes to leave it in time.
+    static bool LandsLateForArc(Player const* bot, float x, float y, float flightSec);
     /// The steering found no walk to the place of \a bot's order.
     static void Refuse(Player* bot, float x, float y);
 
