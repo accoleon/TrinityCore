@@ -74,6 +74,18 @@
 
 using namespace BotQuestDetail;
 
+GameObject* BotQuestDetail::NearestSpellFocusObject(Player* bot, uint32 focus, float range)
+{
+    std::list<GameObject*> objects;
+    bot->GetGameObjectListWithEntryInGrid(objects, 0, range);
+    GameObject* nearest = nullptr;
+    for (GameObject* go : objects)
+        if (go->isSpawned() && go->GetGOInfo()->GetSpellFocusType() == focus
+            && (!nearest || bot->GetExactDist(go) < bot->GetExactDist(nearest)))
+            nearest = go;
+    return nearest;
+}
+
 namespace
 {
     /// A fishing cast: a spell that summons a fishing bobber (a FISHINGNODE gameobject), or an active ability of the
@@ -668,14 +680,7 @@ bool BotQuestMgr::CastStepSpell(Player* bot, State& state, BotGuideStep const& s
     {
         // The nearest spawned focus of that type: walk into its radius.
         constexpr float FOCUS_SEARCH_RANGE = 60.0f;
-        std::list<GameObject*> objects;
-        bot->GetGameObjectListWithEntryInGrid(objects, 0, FOCUS_SEARCH_RANGE);
-        GameObject* nearest = nullptr;
-        for (GameObject* go : objects)
-            if (go->isSpawned() && go->GetGOInfo()->GetSpellFocusType() == focus
-                && (!nearest || bot->GetExactDist(go) < bot->GetExactDist(nearest)))
-                nearest = go;
-        if (nearest)
+        if (GameObject* const nearest = NearestSpellFocusObject(bot, focus, FOCUS_SEARCH_RANGE))
         {
             float const radius = std::max(1.0f, float(nearest->GetGOInfo()->GetSpellFocusRadius()) - 1.0f);
             if (!nearest->IsWithinDist(bot, radius))

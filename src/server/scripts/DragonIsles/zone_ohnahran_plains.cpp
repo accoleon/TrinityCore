@@ -18,6 +18,7 @@
 #include "Player.h"
 #include "QuestDef.h"
 #include "ScriptMgr.h"
+#include <array>
 
 enum CompetingCompany
 {
@@ -79,8 +80,92 @@ public:
     }
 };
 
+enum HonoringOurAncestors
+{
+    OBJECTIVE_JAR_PICKED_UP        = 423831,
+    OBJECTIVE_JAR_APPLIED          = 428403,
+    OBJECTIVE_BASKET_PICKED_UP     = 423832,
+    OBJECTIVE_BASKET_APPLIED       = 428404,
+    OBJECTIVE_POT_PICKED_UP        = 423833,
+    OBJECTIVE_POT_APPLIED          = 428405,
+    OBJECTIVE_SPICED_MEAT          = 430432,
+    OBJECTIVE_MEAT_COOKED          = 423834,
+
+    SPELL_BUTTON_JAR_OF_SPICES     = 375681,
+    SPELL_BUTTON_BASKET_OF_SPICES  = 375766,
+    SPELL_BUTTON_CAULDRON          = 375774,
+    SPELL_BUTTON_ROASTING          = 375933
+};
+
+// 66019 - Honoring Our Ancestors
+// Each spice and the spiced meat give the extra action button that uses them; the button goes with the credit it brings.
+class quest_honoring_our_ancestors : public QuestScript
+{
+    struct Button
+    {
+        uint32 PickedUp;
+        uint32 Used;
+        uint32 Aura;
+    };
+
+    static constexpr std::array<Button, 4> Buttons =
+    { {
+        { OBJECTIVE_JAR_PICKED_UP, OBJECTIVE_JAR_APPLIED, SPELL_BUTTON_JAR_OF_SPICES },
+        { OBJECTIVE_BASKET_PICKED_UP, OBJECTIVE_BASKET_APPLIED, SPELL_BUTTON_BASKET_OF_SPICES },
+        { OBJECTIVE_POT_PICKED_UP, OBJECTIVE_POT_APPLIED, SPELL_BUTTON_CAULDRON },
+        { OBJECTIVE_SPICED_MEAT, OBJECTIVE_MEAT_COOKED, SPELL_BUTTON_ROASTING }
+    } };
+
+public:
+    quest_honoring_our_ancestors() : QuestScript("quest_honoring_our_ancestors") { }
+
+    void OnQuestObjectiveChange(Player* player, Quest const* /*quest*/, QuestObjective const& objective, int32 oldAmount, int32 newAmount) override
+    {
+        if (newAmount <= oldAmount)
+            return;
+
+        for (Button const& button : Buttons)
+        {
+            if (objective.ID == button.PickedUp)
+                player->CastSpell(player, button.Aura, true);
+            else if (objective.ID == button.Used)
+                player->RemoveAurasDueToSpell(button.Aura);
+        }
+    }
+
+    void OnQuestStatusChange(Player* player, Quest const* /*quest*/, QuestStatus /*oldStatus*/, QuestStatus newStatus) override
+    {
+        if (newStatus == QUEST_STATUS_INCOMPLETE)
+            return;
+
+        for (Button const& button : Buttons)
+            player->RemoveAurasDueToSpell(button.Aura);
+    }
+};
+
+enum ShikaarGiver
+{
+    ITEM_YAK_MILK_PUDDING          = 199919,
+    SPELL_PUDDING_PURCHASED_CREDIT = 389383
+};
+
+// 70730 - Shikaar Giver
+class quest_shikaar_giver : public QuestScript
+{
+public:
+    quest_shikaar_giver() : QuestScript("quest_shikaar_giver") { }
+
+    void OnQuestObjectiveChange(Player* player, Quest const* /*quest*/, QuestObjective const& objective, int32 oldAmount, int32 newAmount) override
+    {
+        if (objective.Type == QUEST_OBJECTIVE_ITEM && objective.ObjectID == ITEM_YAK_MILK_PUDDING && oldAmount <= 0 && newAmount > 0)
+            player->CastSpell(player, SPELL_PUDDING_PURCHASED_CREDIT, true);
+    }
+};
+
 void AddSC_zone_ohnahran_plains()
 {
+    new quest_honoring_our_ancestors();
+    new quest_shikaar_giver();
     new quest_competing_company();
     new quest_oh_no_ohnahra();
 }

@@ -65,6 +65,7 @@
 #include "SpellMgr.h"
 #include "StringFormat.h"
 #include "TemporarySummon.h"
+#include "Trainer.h"
 #include "Util.h"
 #include "Timer.h"
 #include "WorldPacket.h"
@@ -564,6 +565,7 @@ namespace
                 case SPELL_EFFECT_FORCE_CAST_WITH_VALUE:
                 case SPELL_EFFECT_TRIGGER_SPELL:
                 case SPELL_EFFECT_TRIGGER_SPELL_WITH_VALUE:
+                case SPELL_EFFECT_TRIGGER_MISSILE:
                     if (effect.TriggerSpell && effect.TriggerSpell != spellInfo->Id
                         && SpellChainCreditsCreature(sSpellMgr->GetSpellInfo(effect.TriggerSpell, difficulty), creditEntry, difficulty, depth + 1))
                         return true;
@@ -863,6 +865,33 @@ bool BotQuestMgr::CastOverrideSpellForObjective(Player* bot, State& state, BotGu
     return CastOverrideSpellAtQuestCreature(bot, state, quest);
 }
 
+bool BotQuestMgr::PressRowObjectiveButton(Player* bot, State& state, BotGuideStep const& step)
+{
+    if (step.ObjectiveIndex < 1 || bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_INCOMPLETE)
+        return false;
+    QuestObjective const* const own = GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(step.QuestId), step.ObjectiveIndex);
+    if (!own || own->Type != QUEST_OBJECTIVE_MONSTER || own->ObjectID <= 0 || IsGuideQuestObjectiveDone(bot, step.QuestId, *own))
+        return false;
+    Difficulty const difficulty = bot->GetMap()->GetDifficultyID();
+    bool const held = std::ranges::any_of(bot->GetAuraEffectsByType(SPELL_AURA_OVERRIDE_SPELLS), [&](AuraEffect const* aurEff)
+    {
+        OverrideSpellDataEntry const* const data = sOverrideSpellDataStore.LookupEntry(uint32(aurEff->GetMiscValue()));
+        return data && std::ranges::any_of(data->Spells, [&](uint32 spellId)
+            { return spellId && SpellChainCreditsCreature(sSpellMgr->GetSpellInfo(spellId, difficulty), uint32(own->ObjectID), difficulty); });
+    });
+    if (!held)
+        return false;
+
+    float x = 0.0f, y = 0.0f, z = 0.0f;
+    if (step.HasCoordinate() && sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z) && !WithinStepArriveRadius(bot, step, x, y, z)
+        && bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
+    {
+        WalkToTarget(bot, state, x, y, z);
+        return true;
+    }
+    return CastOverrideSpellForObjective(bot, state, step);
+}
+
 bool BotQuestMgr::CastOverrideSpellForAura(Player* bot, State& state, BotGuideStep const& step)
 {
     if (!bot || !step.QuestId || bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_INCOMPLETE)
@@ -971,6 +1000,27 @@ namespace
         for (CriteriaTree const* child : tree->Children)
             CollectLearnSpellCriteria(child, spells, depth + 1);
     }
+
+    /// Learning \a taught at a trainer gives \a wanted: it is that spell, teaches it, or gives the skill that brings it.
+    bool TrainerSpellGives(uint32 taught, uint32 wanted)
+    {
+        if (taught == wanted)
+            return true;
+        SpellInfo const* const info = sSpellMgr->GetSpellInfo(taught, DIFFICULTY_NONE);
+        if (!info)
+            return false;
+        SkillLineAbilityMapBounds const abilities = sSpellMgr->GetSkillLineAbilityMapBounds(wanted);
+        return std::ranges::any_of(info->GetEffects(), [&](SpellEffectInfo const& effect)
+        {
+            if (effect.IsEffect(SPELL_EFFECT_LEARN_SPELL))
+                return effect.TriggerSpell == wanted;
+            return effect.IsEffect(SPELL_EFFECT_SKILL) && std::any_of(abilities.first, abilities.second, [&effect](auto const& ability)
+            {
+                return int32(ability.second->SkillLine) == effect.MiscValue
+                    && ability.second->GetAcquireMethod() == SkillLineAbilityAcquireMethod::AutomaticSkillRank;
+            });
+        });
+    }
 }
 
 bool BotQuestMgr::CreditTrainerObjective(Player* bot, State& state, BotGuideStep const& step)
@@ -1005,8 +1055,8 @@ bool BotQuestMgr::CreditTrainerObjective(Player* bot, State& state, BotGuideStep
     state.LastPaidGossipMs = now;
     ++state.PaidGossipAttempts;
 
-    // The client's path: the gossip hello, the menu's trainer option (which opens the trainer list), then one
-    // CMSG_TRAINER_BUY_SPELL per wanted spell the trainer teaches.
+    // The client's path: the gossip hello, the menu's trainer option (which opens the trainer list), then a
+    // CMSG_TRAINER_BUY_SPELL for each entry of the list that gives a wanted spell.
     WorldPackets::NPC::Hello hello((WorldPacket(CMSG_TALK_TO_GOSSIP)));
     hello.Unit = npc->GetGUID();
     bot->GetSession()->HandleGossipHelloOpcode(hello);
@@ -1033,16 +1083,20 @@ bool BotQuestMgr::CreditTrainerObjective(Player* bot, State& state, BotGuideStep
     bot->GetSession()->HandleGossipSelectOptionOpcode(select);
 
     int32 const before = bot->GetQuestObjectiveData(*own);
-    for (uint32 spellId : wanted)
-    {
-        if (bot->HasSpell(spellId))
-            continue;
-        WorldPackets::NPC::TrainerBuySpell buy((WorldPacket(CMSG_TRAINER_BUY_SPELL)));
-        buy.TrainerGUID = npc->GetGUID();
-        buy.TrainerID = int32(trainerId);
-        buy.SpellID = int32(spellId);
-        bot->GetSession()->HandleTrainerBuySpellOpcode(buy);
-    }
+    if (Trainer::Trainer const* const trainer = sObjectMgr->GetTrainer(trainerId))
+        for (uint32 spellId : wanted)
+            for (Trainer::Spell const& taught : trainer->GetSpells())
+            {
+                if (bot->HasSpell(spellId))
+                    break;
+                if (!TrainerSpellGives(taught.SpellId, spellId))
+                    continue;
+                WorldPackets::NPC::TrainerBuySpell buy((WorldPacket(CMSG_TRAINER_BUY_SPELL)));
+                buy.TrainerGUID = npc->GetGUID();
+                buy.TrainerID = int32(trainerId);
+                buy.SpellID = int32(taught.SpellId);
+                bot->GetSession()->HandleTrainerBuySpellOpcode(buy);
+            }
     state.LastInteractNpcId = npc->GetEntry();
     int32 const after = bot->GetQuestObjectiveData(*own);
     InteractEv("gossip", bot, state, npc->GetEntry(), npc->GetGUID(), step.QuestId, after != before ? "credited" : "credits_nothing")

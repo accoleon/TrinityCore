@@ -2725,8 +2725,8 @@ private:
     /// on a gossip option, its gossip and that option. True while it walks/retries or once the objective moved
     /// (the step then advances when \a advance).
     bool CreditNpcGossipObjective(Player* bot, State& state, BotGuideStep const& step, bool advance = true);
-    /// The row's own open objective is a creature that a talk of the same quest summons (SummoningTalkNpc): the bot goes to
-    /// the NPC, waits there for its group's members on the same objective, and picks the options its gossip offers until the
+    /// The row's own open objective is a creature that a talk of the same quest, or the gossip option the row names, summons
+    /// (SummoningTalkNpc): the bot goes to the NPC, waits there for its group's members on the same objective, and picks the options its gossip offers until the
     /// creature stands. True while it does; false with the creature in sight, which the row then fights.
     bool SummonByTalk(Player* bot, State& state, BotGuideStep const& step);
     /// The summoning talk at \a npcEntry offers the bot no option because its bags lack the items the options ask for: the
@@ -2786,6 +2786,9 @@ private:
     /// - directly or through FORCE_CAST/TRIGGER_SPELL - credit an open objective of the step's quest is cast through the
     /// normal Spell path, once per credit; then the step waits while what the cast started (a channel, a scene) runs.
     bool CastOverrideSpellForObjective(Player* bot, State& state, BotGuideStep const& step);
+    /// The bot holds an extra action button whose spell credits the row's own open MONSTER objective: it walks to the row's
+    /// point and presses the button there (CastOverrideSpellForObjective). False without such a button.
+    bool PressRowObjectiveButton(Player* bot, State& state, BotGuideStep const& step);
     /// The aura a non-negated `aura` leaf of the step's `|complete` (or of an earlier row of its quest) waits for, and the
     /// bot lacks, is the spell (or a spell's TRIGGER_SPELL/FORCE_CAST) of an OVERRIDE_SPELLS aura it holds (the extra action
     /// button): cast it out of combat. True while it casts or the aura is landing.

@@ -528,7 +528,7 @@ void BotQuestMgr::BuildTargetHints(Player* bot, State& state, BotGuideStep const
     if (step && hints.Entries.empty() && step->QuestId && step->ObjectiveIndex >= 1 && bot->GetQuestStatus(step->QuestId) == QUEST_STATUS_INCOMPLETE)
         if (Quest const* const quest = sObjectMgr->GetQuestTemplate(step->QuestId))
             if (QuestObjective const* const own = GetGuideQuestObjective(quest, step->ObjectiveIndex);
-                own && !bot->IsQuestObjectiveComplete(step->QuestId, own->ID) && SummoningTalkNpc(*own))
+                own && !bot->IsQuestObjectiveComplete(step->QuestId, own->ID) && SummoningTalkNpc(*own, step->GossipOptionId))
             {
                 hints.Entries = { uint32(own->ObjectID) };
                 hints.QuestId = step->QuestId;

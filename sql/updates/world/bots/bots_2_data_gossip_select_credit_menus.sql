@@ -81,7 +81,7 @@ INSERT INTO `gossip_menu_option` (`MenuID`, `GossipOptionID`, `OptionID`, `Optio
 (28437, 55036, 6, 0, 'Profession Trainers', 205567, 0, NULL, 49474),
 (28437, 56334, 8, 0, '|cFF0000FF(Quest)|r Give me directions to a trainer.', 0, 0, NULL, 49474),
 (29169, 0, 1, 0, 'I understand.', 53318, 0, NULL, 46924),
-(29169, 0, 2, 0, 'The Primalists have captured Ohn\'ahra and have allied with Clan Nokhud.', 0, 0, NULL, 46924),
+(29169, 56420, 2, 0, 'The Primalists have captured Ohn\'ahra and have allied with Clan Nokhud.', 0, 0, NULL, 46924),
 (29169, 108751, 3, 0, '|cFF0000FF(Quest)|r <Ask about Bovan Windtotem and his tribe.>', 0, 0, NULL, 50791),
 (29274, 0, 0, 0, 'What is the charge of the green dragonflight?', 0, 0, NULL, 46924),
 (29274, 0, 1, 0, 'What is going on in the Emerald Gardens?', 0, 0, NULL, 46924),

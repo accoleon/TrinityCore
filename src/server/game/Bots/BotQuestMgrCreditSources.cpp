@@ -2072,7 +2072,31 @@ namespace BotQuestDetail
         return itr->second;
     }
 
-    uint32 SummoningTalkNpc(QuestObjective const& objective)
+    /// The spawned SmartAI creature one of whose gossip menus holds the option \a gossipOptionId and whose SmartAI, in any
+    /// of its rows, summons \a summoned. 0 without one.
+    uint32 GossipOptionSummoner(int32 gossipOptionId, uint32 summoned)
+    {
+        static std::unordered_multimap<int32, uint32> const offeredBy = []
+        {
+            std::unordered_multimap<int32, uint32> result;
+            for (auto const& [entry, info] : sObjectMgr->GetCreatureTemplates())
+                if (info.AIName == "SmartAI" && !info.GossipMenuIds.empty() && CreatureEntryIsSpawned(entry))
+                    for (uint32 const menuId : info.GossipMenuIds)
+                        for (auto const& [_, option] : sObjectMgr->GetGossipMenuItemsMapBounds(menuId))
+                            if (option.GossipOptionID)
+                                result.emplace(option.GossipOptionID, entry);
+            return result;
+        }();
+        auto const [first, last] = offeredBy.equal_range(gossipOptionId);
+        for (auto itr = first; itr != last; ++itr)
+            if (std::ranges::any_of(sSmartScriptMgr->GetScript(int32(itr->second), SMART_SCRIPT_TYPE_CREATURE),
+                [summoned](SmartScriptHolder const& row)
+                { return row.action.type == SMART_ACTION_SUMMON_CREATURE && row.action.summonCreature.creature == summoned; }))
+                return itr->second;
+        return 0;
+    }
+
+    uint32 SummoningTalkNpc(QuestObjective const& objective, int32 gossipOptionId /*= 0*/)
     {
         if (objective.Type != QUEST_OBJECTIVE_MONSTER || objective.ObjectID <= 0 || CreatureEntryIsSpawned(uint32(objective.ObjectID)))
             return 0;
@@ -2099,7 +2123,7 @@ namespace BotQuestDetail
             if (npc && npc->ScriptID && (npc->npcflag & UNIT_NPC_FLAG_GOSSIP))
                 return npc->Entry;
         }
-        return 0;
+        return gossipOptionId ? GossipOptionSummoner(gossipOptionId, uint32(objective.ObjectID)) : 0;
     }
 
     bool ObjectsOutyieldCreatures(uint32 itemId)

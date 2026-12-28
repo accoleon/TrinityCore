@@ -1,0 +1,320 @@
+# Wave A: three bots per quest and guide source, each at the quest's accept step (or its first objective row).
+
+defaults
+  gear provision dps normal
+  chromietime df
+  goal questing
+
+bot Ahimza human male warrior arms
+  level 37
+  quests rewarded 66688
+  at quest 70374
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 176
+
+bot Ahimzb human female mage frost
+  level 37
+  quests rewarded 66688
+  at quest 70374
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 176
+
+bot Ahimzc human female hunter marksmanship
+  level 37
+  quests rewarded 66688
+  at quest 70374
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 176
+
+bot Ahimra human male warrior arms
+  level 37
+  quests rewarded 66688
+  at quest 70374
+  route "RestedXP Speed Leveling\bs) Ohn'ahran Plains Midnight (A)" step 163
+
+bot Ahimrb human female mage frost
+  level 37
+  quests rewarded 66688
+  at quest 70374
+  route "RestedXP Speed Leveling\bs) Ohn'ahran Plains Midnight (A)" step 163
+
+bot Ahimrc human female hunter marksmanship
+  level 37
+  quests rewarded 66688
+  at quest 70374
+  route "RestedXP Speed Leveling\bs) Ohn'ahran Plains Midnight (A)" step 163
+
+bot Atopza human male warrior arms
+  level 35
+  quests rewarded 65702 65709
+  at quest 65852
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 90
+
+bot Atopzb human female mage frost
+  level 35
+  quests rewarded 65702 65709
+  at quest 65852
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 90
+
+bot Atopzc human female hunter marksmanship
+  level 35
+  quests rewarded 65702 65709
+  at quest 65852
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 90
+
+bot Atopra human male warrior arms
+  level 35
+  quests rewarded 65702 65709
+  at quest 65852
+  route "RestedXP Speed Leveling\bt) The Azure Span Midnight (A)" step 54
+
+bot Atoprb human female mage frost
+  level 35
+  quests rewarded 65702 65709
+  at quest 65852
+  route "RestedXP Speed Leveling\bt) The Azure Span Midnight (A)" step 54
+
+bot Atoprc human female hunter marksmanship
+  level 35
+  quests rewarded 65702 65709
+  at quest 65852
+  route "RestedXP Speed Leveling\bt) The Azure Span Midnight (A)" step 54
+
+bot Acalmza human male warrior arms
+  level 32
+  quests rewarded 66201
+  quest 66222 held
+  at quest 66222
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 169
+
+bot Acalmzb human female mage frost
+  level 32
+  quests rewarded 66201
+  quest 66222 held
+  at quest 66222
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 169
+
+bot Acalmzc human female hunter marksmanship
+  level 32
+  quests rewarded 66201
+  quest 66222 held
+  at quest 66222
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 169
+
+bot Acalmra human male warrior arms
+  level 32
+  quests rewarded 66201
+  quest 66222 held
+  at quest 66222
+  route "RestedXP Speed Leveling\bs) Ohn'ahran Plains Midnight (A)" step 132
+
+bot Acalmrb human female mage frost
+  level 32
+  quests rewarded 66201
+  quest 66222 held
+  at quest 66222
+  route "RestedXP Speed Leveling\bs) Ohn'ahran Plains Midnight (A)" step 132
+
+bot Acalmrc human female hunter marksmanship
+  level 32
+  quests rewarded 66201
+  quest 66222 held
+  at quest 66222
+  route "RestedXP Speed Leveling\bs) Ohn'ahran Plains Midnight (A)" step 132
+
+bot Awindza human male warrior arms
+  level 32
+  at quest 66688
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 173
+
+bot Awindzb human female mage frost
+  level 32
+  at quest 66688
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 173
+
+bot Awindzc human female hunter marksmanship
+  level 32
+  at quest 66688
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 173
+
+bot Awindra human male warrior arms
+  level 32
+  quest 66688 held
+  at quest 66688
+  route "RestedXP Speed Leveling\bs) Ohn'ahran Plains Midnight (A)" step 154
+
+bot Awindrb human female mage frost
+  level 32
+  quest 66688 held
+  at quest 66688
+  route "RestedXP Speed Leveling\bs) Ohn'ahran Plains Midnight (A)" step 154
+
+bot Awindrc human female hunter marksmanship
+  level 32
+  quest 66688 held
+  at quest 66688
+  route "RestedXP Speed Leveling\bs) Ohn'ahran Plains Midnight (A)" step 154
+
+bot Ahonza human male warrior arms
+  level 30
+  quests rewarded 66016
+  at quest 66019
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 74
+
+bot Ahonzb human female mage frost
+  level 30
+  quests rewarded 66016
+  at quest 66019
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 74
+
+bot Ahonzc human female hunter marksmanship
+  level 30
+  quests rewarded 66016
+  at quest 66019
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 74
+
+bot Ahonra human male warrior arms
+  level 30
+  quests rewarded 66016
+  at quest 66019
+  route "RestedXP Speed Leveling\bs) Ohn'ahran Plains Midnight (A)" step 95
+
+bot Ahonrb human female mage frost
+  level 30
+  quests rewarded 66016
+  at quest 66019
+  route "RestedXP Speed Leveling\bs) Ohn'ahran Plains Midnight (A)" step 95
+
+bot Ahonrc human female hunter marksmanship
+  level 30
+  quests rewarded 66016
+  at quest 66019
+  route "RestedXP Speed Leveling\bs) Ohn'ahran Plains Midnight (A)" step 95
+
+bot Agivza human male warrior arms
+  level 30
+  quests rewarded 66016
+  at quest 70730
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 93
+
+bot Agivzb human female mage frost
+  level 30
+  quests rewarded 66016
+  at quest 70730
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 93
+
+bot Agivzc human female hunter marksmanship
+  level 30
+  quests rewarded 66016
+  at quest 70730
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 93
+
+bot Aillza human male warrior arms
+  level 37
+  quests rewarded 66258
+  quest 66259 held
+  at quest 66259
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 245
+
+bot Aillzb human female mage frost
+  level 37
+  quests rewarded 66258
+  quest 66259 held
+  at quest 66259
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 245
+
+bot Aillzc human female hunter marksmanship
+  level 37
+  quests rewarded 66258
+  quest 66259 held
+  at quest 66259
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 245
+
+bot Aillra human male warrior arms
+  level 37
+  quests rewarded 66258
+  at quest 66259
+  route "RestedXP Speed Leveling\bs) Ohn'ahran Plains Midnight (A)" step 243
+
+bot Aillrb human female mage frost
+  level 37
+  quests rewarded 66258
+  at quest 66259
+  route "RestedXP Speed Leveling\bs) Ohn'ahran Plains Midnight (A)" step 243
+
+bot Aillrc human female hunter marksmanship
+  level 37
+  quests rewarded 66258
+  at quest 66259
+  route "RestedXP Speed Leveling\bs) Ohn'ahran Plains Midnight (A)" step 243
+
+bot Aseaza human male warrior arms
+  level 38
+  quests rewarded 66210
+  at quest 65850
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 248
+
+bot Aseazb human female mage frost
+  level 38
+  quests rewarded 66210
+  at quest 65850
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 248
+
+bot Aseazc human female hunter marksmanship
+  level 38
+  quests rewarded 66210
+  at quest 65850
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 248
+
+bot Aseara human male warrior arms
+  level 38
+  quests rewarded 66210
+  at quest 65850
+  route "RestedXP Speed Leveling\bt) The Azure Span Midnight (A)" step 252
+
+bot Asearb human female mage frost
+  level 38
+  quests rewarded 66210
+  at quest 65850
+  route "RestedXP Speed Leveling\bt) The Azure Span Midnight (A)" step 252
+
+bot Asearc human female hunter marksmanship
+  level 38
+  quests rewarded 66210
+  at quest 65850
+  route "RestedXP Speed Leveling\bt) The Azure Span Midnight (A)" step 252
+
+bot Afisza human male warrior arms
+  level 32
+  quests rewarded 65686
+  at quest 66227
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 3
+
+bot Afiszb human female mage frost
+  level 32
+  quests rewarded 65686
+  at quest 66227
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 3
+
+bot Afiszc human female hunter marksmanship
+  level 32
+  quests rewarded 65686
+  at quest 66227
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 3
+
+# 70374 in the equipment the live rogue Phillip wore at level 23 (item level 13), as this slice's database copy holds it
+template Poor
+  level 37
+  gear
+    chest=,id=58913,bonus_id=13617
+    waist=,id=57405,bonus_id=13617
+    legs=,id=2237,bonus_id=13617
+    feet=,id=57526,bonus_id=13617
+    wrist=,id=58922,bonus_id=13617
+    hands=,id=2988,bonus_id=6654
+    trinket1=,id=199030,bonus_id=13642/6652
+    back=,id=58906,bonus_id=13617
+    main_hand=,id=3490
+    off_hand=,id=4840,bonus_id=13617
+  quests rewarded 66688
+  at quest 70374
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 176
+
+bot Apoora,Apoorb,Apoorc human male rogue assassination from Poor

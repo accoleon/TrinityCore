@@ -69,6 +69,7 @@ namespace Trainer
 
         void SendSpells(Creature const* npc, Player* player, LocaleConstant locale) const;
         void TeachSpell(Creature const* npc, Player* player, uint32 spellId) const;
+        std::vector<Spell> const& GetSpells() const { return _spells; }
 
     private:
         Spell const* GetSpell(uint32 spellId) const;

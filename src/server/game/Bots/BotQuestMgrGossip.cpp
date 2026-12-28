@@ -2276,7 +2276,7 @@ bool BotQuestMgr::SummonByTalk(Player* bot, State& state, BotGuideStep const& st
     QuestObjective const* const own = quest ? GetGuideQuestObjective(quest, step.ObjectiveIndex) : nullptr;
     if (!own || bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_INCOMPLETE || bot->IsQuestObjectiveComplete(step.QuestId, own->ID))
         return false;
-    uint32 const npcEntry = SummoningTalkNpc(*own);
+    uint32 const npcEntry = SummoningTalkNpc(*own, step.GossipOptionId);
     if (!npcEntry || bot->IsInCombat())
         return false;
     if (bot->FindNearestCreature(uint32(own->ObjectID), BOT_CREATURE_SEARCH_RANGE, true))
@@ -2321,9 +2321,10 @@ bool BotQuestMgr::SummonByTalk(Player* bot, State& state, BotGuideStep const& st
         CollectSummonCostAgain(bot, state, step, npcEntry, uint32(own->ObjectID));
         return true;
     }
-    // The first option first, the smallest part a player can take in it, for as long as the group's last member needs to
-    // take his; any of them after that.
-    GossipMenuItem const& pick = state.PaidGossipAttempts >= SMALL_PARTS ? Trinity::Containers::SelectRandomContainerElement(items) : items.front();
+    // The option the row names. Without one, the first option first, the smallest part a player can take in it, for as
+    // long as the group's last member needs to take his; any of them after that.
+    GossipMenuItem const* const named = FindStepGossipOption(bot, step);
+    GossipMenuItem const pick = named ? *named : state.PaidGossipAttempts >= SMALL_PARTS ? Trinity::Containers::SelectRandomContainerElement(items) : items.front();
     ++state.PaidGossipAttempts;
     state.LastInteractNpcId = npc->GetEntry();
     InteractEv("gossip", bot, state, npc->GetEntry(), npc->GetGUID(), step.QuestId, "picked").Str("kind", "summon_talk")

@@ -54,6 +54,8 @@ namespace BotQuestDetail
     /// Bot.Questing.Debug: the step diagnostics (DiagStep, DiagEnterStep) write their lines.
     inline bool QuestDebugOn() { return sBotConfig->Questing.Debug; }
     bool WithinStepArriveRadius(Player const* bot, BotGuideStep const& step, float x, float y, float z);
+    /// The nearest spawned gameobject within \a range of the bot that is the spell focus \a focus; nullptr without one.
+    GameObject* NearestSpellFocusObject(Player* bot, uint32 focus, float range);
     /// A click step's point moved onto the step's gameobject spawn that stands at it (within 10 yd in 2D), whatever
     /// floor the guide point resolved to. False (the point unchanged) when no spawn stands there.
     bool SnapClickPointToSpawn(Player const* bot, BotGuideStep const& step, float& x, float& y, float& z);
@@ -366,8 +368,9 @@ namespace BotQuestDetail
     bool MonsterObjectiveIsUndeliverable(Player* bot, QuestObjective const& objective);
     /// The spawned NPC whose gossip brings \a objective's creature: the creature has a script and stands nowhere in the
     /// world, and the same quest has a talk objective at a spawned NPC with a scripted gossip; or the quest has a kill
-    /// objective at a spawned NPC whose SmartAI summons the creature from a gossip option. 0 when there is none.
-    uint32 SummoningTalkNpc(QuestObjective const& objective);
+    /// objective at a spawned NPC whose SmartAI summons the creature from a gossip option; or a spawned NPC offers the
+    /// guide row's gossip option \a gossipOptionId and its SmartAI summons the creature. 0 when there is none.
+    uint32 SummoningTalkNpc(QuestObjective const& objective, int32 gossipOptionId = 0);
     /// What the gossip options of \a npcEntry ask for: item id -> the fewest any option takes (its CONDITION_ITEM). Empty for
     /// a talk that costs nothing.
     std::map<uint32, uint32> GossipItemCosts(uint32 npcEntry);

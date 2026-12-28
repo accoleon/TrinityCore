@@ -812,8 +812,20 @@ bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 q
     if (!item || !spellId || !IsQuestItemForQuest(item, spellId, quest, guideItemId))
         return false;
     if (SpellInfo const* useInfo = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE))
+    {
         if (SpellReagentsMissing(bot, item, useInfo))
             return false;       // the spell's reagents (7 x 48106) are still being collected
+        // A spell that needs a spell focus is refused outside its radius: a guide point is a few yards off the object.
+        constexpr float ITEM_FOCUS_SEARCH_RANGE = 60.0f;
+        constexpr float ITEM_FOCUS_MARGIN = 3.0f;
+        if (GameObject* const focus = useInfo->RequiresSpellFocus
+                ? NearestSpellFocusObject(bot, useInfo->RequiresSpellFocus, ITEM_FOCUS_SEARCH_RANGE) : nullptr)
+            if (!focus->IsWithinDist(bot, std::max(1.0f, float(focus->GetGOInfo()->GetSpellFocusRadius()) - ITEM_FOCUS_MARGIN)))
+            {
+                WalkToTarget(bot, state, focus->GetPositionX(), focus->GetPositionY(), focus->GetPositionZ());
+                return true;
+            }
+    }
 
     // The item is aimed only at an objective it serves. A spell that credits an objective
     // through its own effect serves that objective alone - and once it is full the item is not used

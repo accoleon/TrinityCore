@@ -853,7 +853,7 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
                 AddProgressBarKillTargets(bot, step.QuestId, own, creditors);
             else
                 creditors = GetKillCreditCreatures(uint32(own->ObjectID));
-            if (!bar && creditors.empty() && SummoningTalkNpc(*own)
+            if (!bar && creditors.empty() && SummoningTalkNpc(*own, step.GossipOptionId)
                 && bot->FindNearestCreature(uint32(own->ObjectID), BOT_CREATURE_SEARCH_RANGE, true))
                 creditors.push_back(uint32(own->ObjectID));
             std::vector<uint32> prey;

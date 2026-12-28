@@ -2986,6 +2986,10 @@ void BotQuestMgr::DoBoundTalk(Player* bot, State& state, BotGuideStep const& ste
     }
     state.BoundTalkWaitStep = UINT32_MAX;
 
+    // The row stands for an extra action button the bot holds: the press is the interaction, not the talk.
+    if (PressRowObjectiveButton(bot, state, step))
+        return;
+
     // The row's own objective nothing in the world data credits (a client-side mechanic: a skill track window, a dragon
     // glyph, a trait learned in the client's UI) is credited at the row's point.
     // An objective the row's NPC spell click or gossip option credits is left to that interaction until
