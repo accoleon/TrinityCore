@@ -1,0 +1,86 @@
+log 27700909: second 0 is the start of the key's timer, fight second 8.1 (the fight's 1565.0 s less the clear time's 1586.8 s without 30 s for deaths)
+== The single heals that are not critical and the shields by application, reference against ours
+source: keys counted (3), those of log 27700909: ag, ak, ac; left out: ai, am, aa, ae (log 24504698); ad, ah, al (log 27915621); af, aj, ab, an (log 26218741)
+source: each side of a key ends with the last gather or boss fight the key killed before its window's end, the log's at its phases of the names the key killed: ag ours 1766 s, log 0-1557 s (Nalorakk); ak ours 1766 s, log 0-1557 s (Nalorakk); ac ours 1802 s, log 0-1557 s (Nalorakk)
+source: reference KdxzMVGT7PgJZ4LW#4 Healing/Friendlies, seconds 0-1556.85
+source: ours zba: heal_done, damage_taken.absorbs, 3 parties
+source: a heal = restored + overheal + absorbed by a heal absorb; a minute = of the window; % of health = the median heal of the target's maximum health
+
+-- heals followed by Nature's Guardian 227034: the log
+spell    ability                                heals  all overheal  followed  followed %  part overheal  of them followed  single pairs  % middle  % 10  % 90
+73921    Healing Rain                             668           334       321        48.1             11                 1           159      31.4  25.8  54.1
+382024   Earthliving Weapon (periodic)            614           324       285        46.4              8                 0           174      30.4  25.6  55.5
+143924   Leech                                    587             0        95        16.2             14                 0             0         -     -     -
+52042    [pet] Healing Stream Totem (periodic)    548           136       397        72.4             13                 0           247      27.9  25.6  51.9
+204069   Lunar Beam                               341           206       124        36.4             15                 0             6      56.6  49.9  63.7
+379      Earth Shield                             311           107       205        65.9              6                 3           111      31.3  25.6  52.9
+425206   Boundless Moonlight (periodic)           295           161       116        39.3              8                 0             1      25.8  25.8  25.8
+1267745  [pet] Stormstream Totem (periodic)       267            79       174        65.2             16                 2            99      31.4  25.6  54.1
+22842    Frenzied Regeneration (periodic)         260            91        18        6.92             42                 3             0         -     -     -
+61295    Riptide (periodic)                       224           129        96        42.9              0                 0            53      32.3  25.6  55.6
+1064     Chain Heal                               179            76        87        48.6             20                 3            17      30.4  22.1  57.6
+458357   [pet] Chain Heal                         105            53        50        47.6              2                 0            28      31.3  24.7  56.6
+371982   After the Wildfire                        77            34        30        39.0             13                 0            19      32.4  25.6  57.6
+114942   [pet] Healing Tide                        64            25        39        60.9              1                 0            16      32.3  24.7  59.7
+462425   Tidewaters                                38            19        15        39.5              5                 2             1      25.8  25.8  25.8
+1325540  Rune of Critical Mass                     37            25         8        21.6              4                 0             6      38.5  25.8  57.6
+61295    Riptide                                   30             5        24        80.0              2                 0            16      26.7  25.6  51.0
+474683   Aessina's Renewal                         29             6        19        65.5              4                 0             4      26.7  25.6  57.5
+1287908  Rune of Self-Mending                      28             0        28       100.0              0                 0            18      31.4  24.7  51.0
+382311   Ancestral Awakening                       25             1        22        88.0              4                 1             8      25.8  21.2  37.7
+8936     Regrowth (periodic)                       18            11         6        33.3              1                 0             4      25.6  25.6  57.6
+1268684  [pet] Stormswell (periodic)               14             1         9        64.3              3                 0             0         -     -     -
+1287665  Rune of Lingering (periodic)               8             0         8       100.0              0                 0             4      25.8  25.7  25.8
+294020   Restorative Mists                          7             5         2        28.6              1                 1             1      26.7  26.7  26.7
+77472    Healing Wave                               5             1         2        40.0              2                 0             1      32.4  32.4  32.4
+73685    Unleash Life                               5             1         4        80.0              0                 0             2      33.2  25.6  33.2
+8936     Regrowth                                   4             0         4       100.0              0                 0             1      25.6  25.6  25.6
+98021    [pet] Spirit Link                          4             0         4       100.0              0                 0             3      51.0  25.8  51.0
+462384   Spouting Spirits                           2             1         2       100.0              0                 0             1      24.7  24.7  24.7
+1295247  Concentrated Silvermoon Health Potion      2             0         1        50.0              1                 0             1      25.8  25.8  25.8
+1263002  Rune of Unleashed Fire                     1             0         1       100.0              0                 0             0         -     -     -
+
+-- heals followed by Nature's Guardian 227034: ours
+spell    ability                                heals  all overheal  followed  followed %  part overheal  of them followed  single pairs  % middle  % 10  % 90
+1287665  Rune of Lingering (periodic)            2906          2068      2906       100.0             48                48          1874      30.3  25.6  54.8
+73921    Healing Rain                            2848          2065      2841        99.8             95                95          1471      30.3  25.6  54.8
+382024   Earthliving Weapon (periodic)           2523          1762      2519        99.8             58                57          1545      28.8  24.7  51.2
+52042    [pet] Healing Stream Totem              1606           776      1606       100.0            115               115           925      30.3  25.6  51.2
+61295    Riptide (periodic)                      1457           997      1455        99.9             52                51           880      27.9  24.7  51.2
+143924   Leech                                   1233             0       249        20.2            104                19             0         -     -     -
+204069   Lunar Beam                              1100           774      1100       100.0             61                61           670      51.2  49.2  56.9
+22842    Frenzied Regeneration (periodic)        1016           647       196        19.3            180                46             0         -     -     -
+425206   Boundless Moonlight                     1001           732      1001       100.0             46                46           644      51.2  49.2  56.9
+1267745  [pet] Stormstream Totem                  967           603       965        99.8             63                63           553      27.9  25.6  54.8
+379      Earth Shield                             599             0       519        86.6             41                40           248      30.3  25.6  51.2
+1064     Chain Heal                               568           349       568       100.0             69                69           120      31.3  25.6  55.8
+1263002  Rune of Unleashed Fire                   462           309       462       100.0             21                21           137      31.3  25.6  51.2
+462425   Tidewaters                               304           199       304       100.0             30                30            21      28.8  25.6  55.9
+371982   After the Wildfire                       257           175       257       100.0             30                30           152      31.3  25.6  54.8
+1325540  Rune of Critical Mass                    222           156       222       100.0             41                41            30      26.7  25.6  50.3
+61295    Riptide                                  196            97       196       100.0             27                27           106      28.9  24.7  50.3
+114942   [pet] Healing Tide                       178           122       178       100.0             32                32            87      31.4  25.6  56.9
+73921    [pet] Healing Rain                       161           127       161       100.0              2                 2            27      31.4  24.7  55.9
+458357   [pet] Chain Heal                         151            80       151       100.0              6                 6             1      25.6  25.6  25.6
+382311   Ancestral Awakening                      119             0       119       100.0             30                30            68      28.8  24.7  50.1
+474683   Aessina's Renewal                         76             0        64        84.2              0                 0             8      30.3  22.3  34.2
+77472    Healing Wave                              61             2        61       100.0             22                22            15      31.3  24.7  56.9
+1268684  Stormswell                                58            43        58       100.0              6                 6             3      32.4  24.7  34.2
+8936     Regrowth (periodic)                       52             8        52       100.0              2                 2            35      25.8  24.7  31.3
+294020   Restorative Mists                         38            26        38       100.0              2                 2            16      32.3  25.6  56.9
+1287908  Rune of Self-Mending                      28             0        28       100.0              0                 0            18      26.7  24.7  51.2
+73685    Unleash Life                              18             0        18       100.0              0                 0             8      28.9  25.6  53.3
+98021    [pet] Spirit Link (periodic)              15             0         5        33.3              0                 0             0         -     -     -
+8936     Regrowth                                  15             0        15       100.0              0                 0             6      27.8  22.3  28.8
+462384   Spouting Spirits                          13             3        13       100.0              4                 4             5      32.4  26.7  55.8
+1295247  Concentrated Silvermoon Health Potion      3             0         3       100.0              1                 1             2      32.4  25.6  32.4
+
+-- Druid-Guardian: heals
+spell   ability            log /min  ours /min  log plain  ours plain  ratio  log % of health  ours % of health  log crit %  ours crit %  log over %  ours over %
+227034  Nature's Guardian      78.6      200.7       6291        4389   0.70             0.30              0.20        0.00         0.00        3.74         72.2
+
+-- Druid-Guardian: spread of the plain heals
+spell   ability            side  heals  5% below  25% below  50% below  75% below  95% below
+227034  Nature's Guardian  log    6117      1410       3381       6291      13799      42708
+227034  Nature's Guardian  ours  17847       680       1775       4389      11921      40287
+

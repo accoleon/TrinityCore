@@ -8062,7 +8062,7 @@ int32 Unit::SpellHealingBonusTaken(Unit* caster, SpellInfo const* spellProto, in
 {
     bool allowPositive = !spellProto->HasAttribute(SPELL_ATTR6_IGNORE_HEALING_MODIFIERS);
     bool allowNegative = !spellProto->HasAttribute(SPELL_ATTR6_IGNORE_HEALING_MODIFIERS) || spellProto->HasAttribute(SPELL_ATTR13_ALWAYS_ALLOW_NEGATIVE_HEALING_PERCENT_MODIFIERS);
-    if (!allowPositive && !allowNegative)
+    if (!allowPositive && !allowNegative && !caster)
         return healamount;
 
     float TakenTotalMod = 1.0f;
@@ -8124,20 +8124,14 @@ int32 Unit::SpellHealingBonusTaken(Unit* caster, SpellInfo const* spellProto, in
 
     if (caster)
     {
-        TakenTotalMod *= GetTotalAuraMultiplier(SPELL_AURA_MOD_HEALING_RECEIVED, [caster, spellProto, allowPositive, allowNegative](AuraEffect const* aurEff) -> bool
+        // This aura names the spells it raises: a heal that ignores the healing modifiers takes it too (Field Dressing 1271926 raises
+        // Impending Victory 202166, which takes nothing from the aura's general healing percent).
+        TakenTotalMod *= GetTotalAuraMultiplier(SPELL_AURA_MOD_HEALING_RECEIVED, [caster, spellProto, allowNegative](AuraEffect const* aurEff) -> bool
         {
             if (caster->GetGUID() != aurEff->GetCasterGUID() || !aurEff->IsAffectingSpell(spellProto))
                 return false;
 
-            if (aurEff->GetAmount() > 0)
-            {
-                if (!allowPositive)
-                    return false;
-            }
-            else if (!allowNegative)
-                return false;
-
-            return true;
+            return aurEff->GetAmount() > 0 || allowNegative;
         });
 
         // more healing from the caster is a modifier of the caster's: a copy of a finished heal (a beacon's transfer) takes none

@@ -1,0 +1,752 @@
+=== 7gZwzt2h9YMVcFTQ#4
+mplus-compare: the Warcraft Logs cache does not cover Buffs/Friendlies of 7gZwzt2h9YMVcFTQ#4 from 0.0-1823.3 s (cached unfiltered pages, s: none)
+=== 87RHznXKB94bpfDg#57
+log 87RHznXKB94bpfDg#57: second 0 is the start of the key's timer, fight second 8.3 (the fight's 1638.0 s less the clear time's 1644.7 s without 15 s for deaths)
+== The single heals that are not critical and the shields by application, reference against ours
+
+-- Druid-Guardian: heals
+spell  ability  log /min  ours /min  log plain  ours plain  ratio  log % of health  ours % of health  log crit %  ours crit %  log over %  ours over %
+
+-- Druid-Guardian: spread of the plain heals
+spell  ability  side  heals  5% below  25% below  50% below  75% below  95% below
+
+-- Druid-Guardian: shields on it, absorbed by one application
+spell  shield  log /min  ours /min  log middle  ours middle  log 95 % below  ours 95 % below  ratio
+
+-- Shaman-Restoration: heals
+spell   ability                       log /min  ours /min  log plain  ours plain  ratio  log % of health  ours % of health  log crit %  ours crit %  log over %  ours over %
+1064    Chain Heal, 5 healed              50.9       0.00      40556           -      -             3.15                 -        37.0            -        27.8            -
+73921   Healing Rain, 5 healed           109.1       0.00       9194           -      -             0.79                 -        40.4            -        48.4            -
+114942  [pet] Healing Tide, 5 healed      12.1       0.00      45423           -      -             3.91                 -        41.5            -        40.5            -
+77472   Healing Wave, 2 healed            3.20       0.00     113141           -      -             8.33                 -        51.7            -        35.3            -
+73921   Healing Rain, 4 healed            29.6       0.00       8905           -      -             0.75                 -        40.7            -        42.5            -
+77472   Healing Wave, 1 healed            1.40       0.00     167029           -      -             11.5                 -        31.6            -        43.5            -
+73921   Healing Rain, 3 healed            12.6       0.00       8918           -      -             0.78                 -        42.4            -        50.7            -
+1064    Chain Heal, 4 healed              1.62       0.00      40277           -      -             3.44                 -        40.9            -        32.4            -
+73921   Healing Rain, 2 healed            5.74       0.00       9236           -      -             0.80                 -        38.5            -        41.0            -
+73921   Healing Rain, 1 healed            4.20       0.00       8895           -      -             0.76                 -        31.6            -        54.7            -
+1064    Chain Heal, 3 healed              0.22       0.00      53510           -      -             5.34                 -        16.7            -        9.37            -
+
+-- Shaman-Restoration: spread of the plain heals
+spell   ability                 side  heals  5% below  25% below  50% below  75% below  95% below
+1064    Chain Heal, 1 healed    log       1     86875      86875      86875      86875      86875
+1064    Chain Heal, 1 healed    ours      0         -          -          -          -          -
+1064    Chain Heal, 2 healed    log       1     67738      67738      67738      67738      67738
+1064    Chain Heal, 2 healed    ours      0         -          -          -          -          -
+1064    Chain Heal, 3 healed    log       5     30610      39540      53510      67758      91997
+1064    Chain Heal, 3 healed    ours      0         -          -          -          -          -
+1064    Chain Heal, 4 healed    log      26     21287      28101      40277      72273      88075
+1064    Chain Heal, 4 healed    ours      0         -          -          -          -          -
+1064    Chain Heal, 5 healed    log     871     15961      24100      40556      65592     105345
+1064    Chain Heal, 5 healed    ours      0         -          -          -          -          -
+114942  Healing Tide, 5 healed  log     193     32737      40582      45423      51123      64364
+114942  Healing Tide, 5 healed  ours      0         -          -          -          -          -
+73921   Healing Rain, 1 healed  log      78      2616       7946       8895       9948      13668
+73921   Healing Rain, 1 healed  ours      0         -          -          -          -          -
+73921   Healing Rain, 2 healed  log      96      6417       8004       9236      10173      13465
+73921   Healing Rain, 2 healed  ours      0         -          -          -          -          -
+73921   Healing Rain, 3 healed  log     197      4429       7773       8918       9739      12453
+73921   Healing Rain, 3 healed  ours      0         -          -          -          -          -
+73921   Healing Rain, 4 healed  log     476      5566       7697       8905      10293      13396
+73921   Healing Rain, 4 healed  ours      0         -          -          -          -          -
+73921   Healing Rain, 5 healed  log    1768      6693       8041       9194      10414      13565
+73921   Healing Rain, 5 healed  ours      0         -          -          -          -          -
+77472   Healing Wave, 1 healed  log      26     95069     135191     167029     182822     230472
+77472   Healing Wave, 1 healed  ours      0         -          -          -          -          -
+77472   Healing Wave, 2 healed  log      42     51544      72281     113141     170259     249683
+77472   Healing Wave, 2 healed  ours      0         -          -          -          -          -
+
+-- Shaman-Restoration: shields on it, absorbed by one application
+spell  shield  log /min  ours /min  log middle  ours middle  log 95 % below  ours 95 % below  ratio
+
+-- DeathKnight-Frost: heals
+spell  ability  log /min  ours /min  log plain  ours plain  ratio  log % of health  ours % of health  log crit %  ours crit %  log over %  ours over %
+
+-- DeathKnight-Frost: spread of the plain heals
+spell  ability  side  heals  5% below  25% below  50% below  75% below  95% below
+
+-- DeathKnight-Frost: shields on it, absorbed by one application
+spell  shield  log /min  ours /min  log middle  ours middle  log 95 % below  ours 95 % below  ratio
+
+-- Rogue-Subtlety: heals
+spell  ability  log /min  ours /min  log plain  ours plain  ratio  log % of health  ours % of health  log crit %  ours crit %  log over %  ours over %
+
+-- Rogue-Subtlety: spread of the plain heals
+spell  ability  side  heals  5% below  25% below  50% below  75% below  95% below
+
+-- Rogue-Subtlety: shields on it, absorbed by one application
+spell  shield  log /min  ours /min  log middle  ours middle  log 95 % below  ours 95 % below  ratio
+
+-- Warrior-Arms: heals
+spell  ability  log /min  ours /min  log plain  ours plain  ratio  log % of health  ours % of health  log crit %  ours crit %  log over %  ours over %
+
+-- Warrior-Arms: spread of the plain heals
+spell  ability  side  heals  5% below  25% below  50% below  75% below  95% below
+
+-- Warrior-Arms: shields on it, absorbed by one application
+spell  shield  log /min  ours /min  log middle  ours middle  log 95 % below  ours 95 % below  ratio
+
+=== frFVTCZatq3hLGQP#188
+log frFVTCZatq3hLGQP#188: second 0 is the start of the key's timer, fight second 8.8 (the fight's 1531.3 s less the clear time's 1522.5 s)
+== The single heals that are not critical and the shields by application, reference against ours
+
+-- Druid-Guardian: heals
+spell  ability  log /min  ours /min  log plain  ours plain  ratio  log % of health  ours % of health  log crit %  ours crit %  log over %  ours over %
+
+-- Druid-Guardian: spread of the plain heals
+spell  ability  side  heals  5% below  25% below  50% below  75% below  95% below
+
+-- Druid-Guardian: shields on it, absorbed by one application
+spell  shield  log /min  ours /min  log middle  ours middle  log 95 % below  ours 95 % below  ratio
+
+-- Shaman-Restoration: heals
+spell   ability                       log /min  ours /min  log plain  ours plain  ratio  log % of health  ours % of health  log crit %  ours crit %  log over %  ours over %
+1064    Chain Heal, 5 healed              31.7       0.00      44109           -      -             3.73                 -        38.6            -        33.4            -
+73921   Healing Rain, 5 healed            78.2       0.00       8505           -      -             0.82                 -        40.2            -        57.9            -
+77472   Healing Wave, 2 healed            3.07       0.00      99948           -      -             8.55                 -        48.7            -        37.1            -
+73921   Healing Rain, 4 healed            34.6       0.00       8850           -      -             0.81                 -        40.0            -        58.1            -
+114942  [pet] Healing Tide, 5 healed      7.49       0.00      43675           -      -             3.76                 -        34.7            -        37.6            -
+77472   Healing Wave, 1 healed            2.01       0.00     138209           -      -             14.0                 -        37.3            -        29.2            -
+73921   Healing Rain, 3 healed            19.5       0.00       8578           -      -             0.81                 -        40.9            -        56.1            -
+1064    Chain Heal, 4 healed              2.36       0.00      45879           -      -             4.54                 -        43.3            -        22.4            -
+73921   Healing Rain, 2 healed            7.33       0.00       8282           -      -             0.82                 -        42.5            -        43.0            -
+1064    Chain Heal, 1 healed              0.43       0.00      74393           -      -             7.08                 -        54.5            -        25.7            -
+73921   Healing Rain, 1 healed            4.33       0.00       9226           -      -             0.83                 -        39.1            -        53.5            -
+1064    Chain Heal, 3 healed              0.59       0.00      49682           -      -             4.93                 -        33.3            -        43.5            -
+
+-- Shaman-Restoration: spread of the plain heals
+spell   ability                 side  heals  5% below  25% below  50% below  75% below  95% below
+1064    Chain Heal, 1 healed    log       5     56088      73641      74393      77904      91947
+1064    Chain Heal, 1 healed    ours      0         -          -          -          -          -
+1064    Chain Heal, 2 healed    log       3     37367      37367      71440      86586      86586
+1064    Chain Heal, 2 healed    ours      0         -          -          -          -          -
+1064    Chain Heal, 3 healed    log      10     32885      37690      49682      66378      75198
+1064    Chain Heal, 3 healed    ours      0         -          -          -          -          -
+1064    Chain Heal, 4 healed    log      34     22132      29036      45879      66004      84499
+1064    Chain Heal, 4 healed    ours      0         -          -          -          -          -
+1064    Chain Heal, 5 healed    log     494     16301      24856      44109      64824      94064
+1064    Chain Heal, 5 healed    ours      0         -          -          -          -          -
+114942  Healing Tide, 5 healed  log     124     33146      38091      43675      48471      60109
+114942  Healing Tide, 5 healed  ours      0         -          -          -          -          -
+73921   Healing Rain, 1 healed  log      67      5410       7828       9226       9810      11506
+73921   Healing Rain, 1 healed  ours      0         -          -          -          -          -
+73921   Healing Rain, 2 healed  log     107      3356       7754       8282       9372      10343
+73921   Healing Rain, 2 healed  ours      0         -          -          -          -          -
+73921   Healing Rain, 3 healed  log     292      6589       7883       8578       9874      12162
+73921   Healing Rain, 3 healed  ours      0         -          -          -          -          -
+73921   Healing Rain, 4 healed  log     526      5232       7922       8850      10243      12354
+73921   Healing Rain, 4 healed  ours      0         -          -          -          -          -
+73921   Healing Rain, 5 healed  log    1187      6112       7821       8505       9735      12034
+73921   Healing Rain, 5 healed  ours      0         -          -          -          -          -
+77472   Healing Wave, 1 healed  log      32    102759     124626     138209     161652     200953
+77472   Healing Wave, 1 healed  ours      0         -          -          -          -          -
+77472   Healing Wave, 2 healed  log      40     55142      65985      99948     138818     213272
+77472   Healing Wave, 2 healed  ours      0         -          -          -          -          -
+
+-- Shaman-Restoration: shields on it, absorbed by one application
+spell  shield  log /min  ours /min  log middle  ours middle  log 95 % below  ours 95 % below  ratio
+
+-- Mage-Arcane: heals
+spell  ability  log /min  ours /min  log plain  ours plain  ratio  log % of health  ours % of health  log crit %  ours crit %  log over %  ours over %
+
+-- Mage-Arcane: spread of the plain heals
+spell  ability  side  heals  5% below  25% below  50% below  75% below  95% below
+
+-- Mage-Arcane: shields on it, absorbed by one application
+spell  shield  log /min  ours /min  log middle  ours middle  log 95 % below  ours 95 % below  ratio
+
+-- Rogue-Subtlety: heals
+spell  ability  log /min  ours /min  log plain  ours plain  ratio  log % of health  ours % of health  log crit %  ours crit %  log over %  ours over %
+
+-- Rogue-Subtlety: spread of the plain heals
+spell  ability  side  heals  5% below  25% below  50% below  75% below  95% below
+
+-- Rogue-Subtlety: shields on it, absorbed by one application
+spell  shield  log /min  ours /min  log middle  ours middle  log 95 % below  ours 95 % below  ratio
+
+-- Warrior-Arms: heals
+spell  ability  log /min  ours /min  log plain  ours plain  ratio  log % of health  ours % of health  log crit %  ours crit %  log over %  ours over %
+
+-- Warrior-Arms: spread of the plain heals
+spell  ability  side  heals  5% below  25% below  50% below  75% below  95% below
+
+-- Warrior-Arms: shields on it, absorbed by one application
+spell  shield  log /min  ours /min  log middle  ours middle  log 95 % below  ours 95 % below  ratio
+
+=== g1yVTahJpmx7ndZk#33
+mplus-compare: the Warcraft Logs cache does not cover Healing/Friendlies of g1yVTahJpmx7ndZk#33 from 0.0-1856.7 s (cached unfiltered pages, s: -28.2-36.8, 1025.6-1280.4, 1436.7-1856.7, 1602.
+=== GLnc8tjfHygRvNd4#13
+log GLnc8tjfHygRvNd4#13: second 0 is the start of the key's timer, fight second 8.7 (the fight's 1719.0 s less the clear time's 1725.3 s without 15 s for deaths)
+== The single heals that are not critical and the shields by application, reference against ours
+
+-- Druid-Guardian: heals
+spell  ability  log /min  ours /min  log plain  ours plain  ratio  log % of health  ours % of health  log crit %  ours crit %  log over %  ours over %
+
+-- Druid-Guardian: spread of the plain heals
+spell  ability  side  heals  5% below  25% below  50% below  75% below  95% below
+
+-- Druid-Guardian: shields on it, absorbed by one application
+spell  shield  log /min  ours /min  log middle  ours middle  log 95 % below  ours 95 % below  ratio
+
+-- Shaman-Restoration: heals
+spell   ability                       log /min  ours /min  log plain  ours plain  ratio  log % of health  ours % of health  log crit %  ours crit %  log over %  ours over %
+1064    Chain Heal, 5 healed              35.1       0.00      40238           -      -             3.22                 -        40.2            -        37.8            -
+73921   Healing Rain, 5 healed           106.9       0.00       8712           -      -             0.78                 -        43.0            -        54.8            -
+77472   Healing Wave, 2 healed            3.89       0.00     106182           -      -             8.68                 -        61.3            -        38.9            -
+77472   Healing Wave, 1 healed            3.33       0.00     130035           -      -             11.3                 -        42.1            -        45.6            -
+114942  [pet] Healing Tide, 5 healed      10.2       0.00      42336           -      -             3.74                 -        45.5            -        47.1            -
+73921   Healing Rain, 4 healed            31.8       0.00       8568           -      -             0.78                 -        42.1            -        59.0            -
+73921   Healing Rain, 3 healed            12.5       0.00       8512           -      -             0.77                 -        44.5            -        56.6            -
+1064    Chain Heal, 4 healed              1.96       0.00      46446           -      -             3.55                 -        39.3            -        57.2            -
+73921   Healing Rain, 2 healed            6.95       0.00       8640           -      -             0.79                 -        43.9            -        63.3            -
+73921   Healing Rain, 1 healed            4.39       0.00       9082           -      -             0.83                 -        34.4            -        56.2            -
+77472   Healing Wave, 3 healed            0.21       0.00          -           -      -                -                 -       100.0            -        43.5            -
+1064    Chain Heal, 1 healed              0.25       0.00      86310           -      -             7.82                 -        28.6            -        31.3            -
+
+-- Shaman-Restoration: spread of the plain heals
+spell   ability                 side  heals  5% below  25% below  50% below  75% below  95% below
+1064    Chain Heal, 1 healed    log       5     67900      69557      86310      96288     104990
+1064    Chain Heal, 1 healed    ours      0         -          -          -          -          -
+1064    Chain Heal, 2 healed    log       1     51677      51677      51677      51677      51677
+1064    Chain Heal, 2 healed    ours      0         -          -          -          -          -
+1064    Chain Heal, 3 healed    log       2     56708      56708     122785     122785     122785
+1064    Chain Heal, 3 healed    ours      0         -          -          -          -          -
+1064    Chain Heal, 4 healed    log      34     18630      27886      46446      70043      98613
+1064    Chain Heal, 4 healed    ours      0         -          -          -          -          -
+1064    Chain Heal, 5 healed    log     598     15591      23852      40238      62649      96152
+1064    Chain Heal, 5 healed    ours      0         -          -          -          -          -
+114942  Healing Tide, 5 healed  log     158     27082      37891      42336      47560      55028
+114942  Healing Tide, 5 healed  ours      0         -          -          -          -          -
+73921   Healing Rain, 1 healed  log      82      3315       7958       9082      10205      11858
+73921   Healing Rain, 1 healed  ours      0         -          -          -          -          -
+73921   Healing Rain, 2 healed  log     111      4191       7849       8640       9734      11102
+73921   Healing Rain, 2 healed  ours      0         -          -          -          -          -
+73921   Healing Rain, 3 healed  log     197      5390       7766       8512       9616      12137
+73921   Healing Rain, 3 healed  ours      0         -          -          -          -          -
+73921   Healing Rain, 4 healed  log     525      5320       7861       8568       9668      11617
+73921   Healing Rain, 4 healed  ours      0         -          -          -          -          -
+73921   Healing Rain, 5 healed  log    1735      6548       7963       8712       9901      12100
+73921   Healing Rain, 5 healed  ours      0         -          -          -          -          -
+77472   Healing Wave, 1 healed  log      55     99169     119173     130035     154813     229121
+77472   Healing Wave, 1 healed  ours      0         -          -          -          -          -
+77472   Healing Wave, 2 healed  log      43     57839      65702     106182     133559     197392
+77472   Healing Wave, 2 healed  ours      0         -          -          -          -          -
+77472   Healing Wave, 3 healed  log       0         -          -          -          -          -
+77472   Healing Wave, 3 healed  ours      0         -          -          -          -          -
+
+-- Shaman-Restoration: shields on it, absorbed by one application
+spell  shield  log /min  ours /min  log middle  ours middle  log 95 % below  ours 95 % below  ratio
+
+-- Paladin-Retribution: heals
+spell  ability  log /min  ours /min  log plain  ours plain  ratio  log % of health  ours % of health  log crit %  ours crit %  log over %  ours over %
+
+-- Paladin-Retribution: spread of the plain heals
+spell  ability  side  heals  5% below  25% below  50% below  75% below  95% below
+
+-- Paladin-Retribution: shields on it, absorbed by one application
+spell  shield  log /min  ours /min  log middle  ours middle  log 95 % below  ours 95 % below  ratio
+
+-- Rogue-Subtlety: heals
+spell  ability  log /min  ours /min  log plain  ours plain  ratio  log % of health  ours % of health  log crit %  ours crit %  log over %  ours over %
+
+-- Rogue-Subtlety: spread of the plain heals
+spell  ability  side  heals  5% below  25% below  50% below  75% below  95% below
+
+-- Rogue-Subtlety: shields on it, absorbed by one application
+spell  shield  log /min  ours /min  log middle  ours middle  log 95 % below  ours 95 % below  ratio
+
+-- Warrior-Arms: heals
+spell  ability  log /min  ours /min  log plain  ours plain  ratio  log % of health  ours % of health  log crit %  ours crit %  log over %  ours over %
+
+-- Warrior-Arms: spread of the plain heals
+spell  ability  side  heals  5% below  25% below  50% below  75% below  95% below
+
+-- Warrior-Arms: shields on it, absorbed by one application
+spell  shield  log /min  ours /min  log middle  ours middle  log 95 % below  ours 95 % below  ratio
+
+=== Rq8vjW6TXLaMwYPA#1
+log Rq8vjW6TXLaMwYPA#1: second 0 is the start of the key's timer, fight second 8.4 (the fight's 1646.5 s less the clear time's 1638.1 s)
+== The single heals that are not critical and the shields by application, reference against ours
+
+-- Monk-Brewmaster: heals
+spell  ability  log /min  ours /min  log plain  ours plain  ratio  log % of health  ours % of health  log crit %  ours crit %  log over %  ours over %
+
+-- Monk-Brewmaster: spread of the plain heals
+spell  ability  side  heals  5% below  25% below  50% below  75% below  95% below
+
+-- Monk-Brewmaster: shields on it, absorbed by one application
+spell  shield  log /min  ours /min  log middle  ours middle  log 95 % below  ours 95 % below  ratio
+
+-- Shaman-Restoration: heals
+spell   ability                       log /min  ours /min  log plain  ours plain  ratio  log % of health  ours % of health  log crit %  ours crit %  log over %  ours over %
+1064    Chain Heal, 5 healed              29.3       0.00      41507           -      -             3.68                 -        44.4            -        23.4            -
+73921   Healing Rain, 5 healed           105.4       0.00       8951           -      -             0.78                 -        43.3            -        44.1            -
+77472   Healing Wave, 1 healed            3.66       0.00     177884           -      -             14.0                 -        43.0            -        16.9            -
+114942  [pet] Healing Tide, 5 healed      11.0       0.00      48488           -      -             3.89                 -        40.3            -        34.7            -
+77472   Healing Wave, 2 healed            2.97       0.00     137800           -      -             10.3                 -        66.7            -        28.5            -
+1064    Chain Heal, 4 healed              7.62       0.00      39503           -      -             3.69                 -        46.6            -        28.3            -
+73921   Healing Rain, 4 healed            36.8       0.00       8942           -      -             0.78                 -        42.5            -        44.9            -
+73921   Healing Rain, 3 healed            9.23       0.00       8493           -      -             0.76                 -        41.3            -        53.3            -
+73921   Healing Rain, 2 healed            5.27       0.00       8849           -      -             0.78                 -        43.1            -        43.2            -
+77472   Healing Wave, 3 healed            0.22       0.00          -           -      -                -                 -       100.0            -        21.7            -
+73921   Healing Rain, 1 healed            3.26       0.00      10080           -      -             0.88                 -        44.9            -        33.5            -
+
+-- Shaman-Restoration: spread of the plain heals
+spell   ability                 side  heals  5% below  25% below  50% below  75% below  95% below
+1064    Chain Heal, 1 healed    log       2     74902      74902      79880      79880      79880
+1064    Chain Heal, 1 healed    ours      0         -          -          -          -          -
+1064    Chain Heal, 3 healed    log       2     30171      30171      61928      61928      61928
+1064    Chain Heal, 3 healed    ours      0         -          -          -          -          -
+1064    Chain Heal, 4 healed    log     111     14309      25310      39503      70387     101251
+1064    Chain Heal, 4 healed    ours      0         -          -          -          -          -
+1064    Chain Heal, 5 healed    log     445     15100      23621      41507      69236     103211
+1064    Chain Heal, 5 healed    ours      0         -          -          -          -          -
+114942  Healing Tide, 5 healed  log     179     30772      39183      48488      58152      69332
+114942  Healing Tide, 5 healed  ours      0         -          -          -          -          -
+73921   Healing Rain, 1 healed  log      49      5793       8928      10080      11280      13953
+73921   Healing Rain, 1 healed  ours      0         -          -          -          -          -
+73921   Healing Rain, 2 healed  log      82      6702       7629       8849       9958      13388
+73921   Healing Rain, 2 healed  ours      0         -          -          -          -          -
+73921   Healing Rain, 3 healed  log     148      4939       7619       8493      10111      13683
+73921   Healing Rain, 3 healed  ours      0         -          -          -          -          -
+73921   Healing Rain, 4 healed  log     578      6206       7744       8942      10256      13301
+73921   Healing Rain, 4 healed  ours      0         -          -          -          -          -
+73921   Healing Rain, 5 healed  log    1631      6213       7792       8951      10505      13332
+73921   Healing Rain, 5 healed  ours      0         -          -          -          -          -
+77472   Healing Wave, 1 healed  log      57    129686     155066     177884     220396     273650
+77472   Healing Wave, 1 healed  ours      0         -          -          -          -          -
+77472   Healing Wave, 2 healed  log      27     53181      68687     137800     165656     216410
+77472   Healing Wave, 2 healed  ours      0         -          -          -          -          -
+77472   Healing Wave, 3 healed  log       0         -          -          -          -          -
+77472   Healing Wave, 3 healed  ours      0         -          -          -          -          -
+
+-- Shaman-Restoration: shields on it, absorbed by one application
+spell  shield  log /min  ours /min  log middle  ours middle  log 95 % below  ours 95 % below  ratio
+
+-- Druid-Feral: heals
+spell  ability  log /min  ours /min  log plain  ours plain  ratio  log % of health  ours % of health  log crit %  ours crit %  log over %  ours over %
+
+-- Druid-Feral: spread of the plain heals
+spell  ability  side  heals  5% below  25% below  50% below  75% below  95% below
+
+-- Druid-Feral: shields on it, absorbed by one application
+spell  shield  log /min  ours /min  log middle  ours middle  log 95 % below  ours 95 % below  ratio
+
+-- Rogue-Outlaw: heals
+spell  ability  log /min  ours /min  log plain  ours plain  ratio  log % of health  ours % of health  log crit %  ours crit %  log over %  ours over %
+
+-- Rogue-Outlaw: spread of the plain heals
+spell  ability  side  heals  5% below  25% below  50% below  75% below  95% below
+
+-- Rogue-Outlaw: shields on it, absorbed by one application
+spell  shield  log /min  ours /min  log middle  ours middle  log 95 % below  ours 95 % below  ratio
+
+-- Warrior-Arms: heals
+spell  ability  log /min  ours /min  log plain  ours plain  ratio  log % of health  ours % of health  log crit %  ours crit %  log over %  ours over %
+
+-- Warrior-Arms: spread of the plain heals
+spell  ability  side  heals  5% below  25% below  50% below  75% below  95% below
+
+-- Warrior-Arms: shields on it, absorbed by one application
+spell  shield  log /min  ours /min  log middle  ours middle  log 95 % below  ours 95 % below  ratio
+
+=== yj92WmhGHC438Ytp#11
+log yj92WmhGHC438Ytp#11: second 0 is the start of the key's timer, fight second 8.7 (the fight's 1621.3 s less the clear time's 1642.6 s without 30 s for deaths)
+== The single heals that are not critical and the shields by application, reference against ours
+
+-- Paladin-Protection: heals
+spell  ability  log /min  ours /min  log plain  ours plain  ratio  log % of health  ours % of health  log crit %  ours crit %  log over %  ours over %
+
+-- Paladin-Protection: spread of the plain heals
+spell  ability  side  heals  5% below  25% below  50% below  75% below  95% below
+
+-- Paladin-Protection: shields on it, absorbed by one application
+spell  shield  log /min  ours /min  log middle  ours middle  log 95 % below  ours 95 % below  ratio
+
+-- Shaman-Restoration: heals
+spell   ability                       log /min  ours /min  log plain  ours plain  ratio  log % of health  ours % of health  log crit %  ours crit %  log over %  ours over %
+1064    Chain Heal, 5 healed              16.9       0.00      38531           -      -             3.00                 -        47.3            -        18.9            -
+1064    Chain Heal, 4 healed              15.2       0.00      41821           -      -             3.36                 -        50.0            -        26.3            -
+77472   Healing Wave, 1 healed            3.46       0.00     113705           -      -             8.87                 -        54.8            -        28.1            -
+73921   Healing Rain, 5 healed            54.7       0.00       7490           -      -             0.61                 -        44.2            -        46.2            -
+114942  [pet] Healing Tide, 5 healed      11.3       0.00      36671           -      -             2.84                 -        45.6            -        48.7            -
+77472   Healing Wave, 2 healed            3.61       0.00      95085           -      -             8.57                 -        56.7            -        32.0            -
+73921   Healing Rain, 4 healed            41.0       0.00       7346           -      -             0.60                 -        45.4            -        47.0            -
+1064    Chain Heal, 3 healed              4.24       0.00      42748           -      -             2.93                 -        40.4            -        21.8            -
+73921   Healing Rain, 3 healed            20.6       0.00       7585           -      -             0.61                 -        48.2            -        43.0            -
+73921   Healing Rain, 2 healed            13.2       0.00       7568           -      -             0.60                 -        46.8            -        52.3            -
+114942  [pet] Healing Tide, 4 healed      1.49       0.00      39597           -      -             3.06                 -        65.0            -        59.4            -
+73921   Healing Rain, 1 healed            4.24       0.00       7469           -      -             0.57                 -        42.1            -        55.2            -
+77472   Healing Wave, 3 healed            0.22       0.00          -           -      -                -                 -       100.0            -        39.9            -
+1064    Chain Heal, 2 healed              0.30       0.00      65102           -      -             5.38                 -        50.0            -        44.0            -
+
+-- Shaman-Restoration: spread of the plain heals
+spell   ability                 side  heals  5% below  25% below  50% below  75% below  95% below
+1064    Chain Heal, 1 healed    log       1     30707      30707      30707      30707      30707
+1064    Chain Heal, 1 healed    ours      0         -          -          -          -          -
+1064    Chain Heal, 2 healed    log       4     18240      43342      65102      70222      70222
+1064    Chain Heal, 2 healed    ours      0         -          -          -          -          -
+1064    Chain Heal, 3 healed    log      68     12062      24013      42748      59665      79309
+1064    Chain Heal, 3 healed    ours      0         -          -          -          -          -
+1064    Chain Heal, 4 healed    log     204     13116      25562      41821      56005      80851
+1064    Chain Heal, 4 healed    ours      0         -          -          -          -          -
+1064    Chain Heal, 5 healed    log     240     13990      23313      38531      56339      77426
+1064    Chain Heal, 5 healed    ours      0         -          -          -          -          -
+114942  Healing Tide, 4 healed  log      14     33307      34746      39597      43064      47780
+114942  Healing Tide, 4 healed  ours      0         -          -          -          -          -
+114942  Healing Tide, 5 healed  log     166      2367      31663      36671      40658      47726
+114942  Healing Tide, 5 healed  ours      0         -          -          -          -          -
+73921   Healing Rain, 1 healed  log      66      1590       6722       7469       8490       9701
+73921   Healing Rain, 1 healed  ours      0         -          -          -          -          -
+73921   Healing Rain, 2 healed  log     189      5442       6882       7568       8700      10335
+73921   Healing Rain, 2 healed  ours      0         -          -          -          -          -
+73921   Healing Rain, 3 healed  log     287      5876       6779       7585       8519       9881
+73921   Healing Rain, 3 healed  ours      0         -          -          -          -          -
+73921   Healing Rain, 4 healed  log     602      5654       6645       7346       8451      10360
+73921   Healing Rain, 4 healed  ours      0         -          -          -          -          -
+73921   Healing Rain, 5 healed  log     820      5860       6763       7490       8499      10229
+73921   Healing Rain, 5 healed  ours      0         -          -          -          -          -
+77472   Healing Wave, 1 healed  log      42     79179      97636     113705     155266     173253
+77472   Healing Wave, 1 healed  ours      0         -          -          -          -          -
+77472   Healing Wave, 2 healed  log      42     48380      58752      95085     113795     144094
+77472   Healing Wave, 2 healed  ours      0         -          -          -          -          -
+77472   Healing Wave, 3 healed  log       0         -          -          -          -          -
+77472   Healing Wave, 3 healed  ours      0         -          -          -          -          -
+
+-- Shaman-Restoration: shields on it, absorbed by one application
+spell  shield  log /min  ours /min  log middle  ours middle  log 95 % below  ours 95 % below  ratio
+
+-- Hunter-Survival: heals
+spell  ability  log /min  ours /min  log plain  ours plain  ratio  log % of health  ours % of health  log crit %  ours crit %  log over %  ours over %
+
+-- Hunter-Survival: spread of the plain heals
+spell  ability  side  heals  5% below  25% below  50% below  75% below  95% below
+
+-- Hunter-Survival: shields on it, absorbed by one application
+spell  shield  log /min  ours /min  log middle  ours middle  log 95 % below  ours 95 % below  ratio
+
+-- Priest-Shadow: heals
+spell  ability  log /min  ours /min  log plain  ours plain  ratio  log % of health  ours % of health  log crit %  ours crit %  log over %  ours over %
+
+-- Priest-Shadow: spread of the plain heals
+spell  ability  side  heals  5% below  25% below  50% below  75% below  95% below
+
+-- Priest-Shadow: shields on it, absorbed by one application
+spell  shield  log /min  ours /min  log middle  ours middle  log 95 % below  ours 95 % below  ratio
+
+-- Warlock-Demonology: heals
+spell  ability  log /min  ours /min  log plain  ours plain  ratio  log % of health  ours % of health  log crit %  ours crit %  log over %  ours over %
+
+-- Warlock-Demonology: spread of the plain heals
+spell  ability  side  heals  5% below  25% below  50% below  75% below  95% below
+
+-- Warlock-Demonology: shields on it, absorbed by one application
+=== HW8tLY3q6NQhj9z2#10
+log HW8tLY3q6NQhj9z2#10: second 0 is the start of the key's timer, fight second 8.4 (the fight's 1617.9 s less the clear time's 1624.5 s without 15 s for deaths)
+== The single heals that are not critical and the shields by application, reference against ours
+
+-- Druid-Guardian: heals
+spell  ability  log /min  ours /min  log plain  ours plain  ratio  log % of health  ours % of health  log crit %  ours crit %  log over %  ours over %
+
+-- Druid-Guardian: spread of the plain heals
+spell  ability  side  heals  5% below  25% below  50% below  75% below  95% below
+
+-- Druid-Guardian: shields on it, absorbed by one application
+spell  shield  log /min  ours /min  log middle  ours middle  log 95 % below  ours 95 % below  ratio
+
+-- Priest-Holy: heals
+spell  ability                log /min  ours /min  log plain  ours plain  ratio  log % of health  ours % of health  log crit %  ours crit %  log over %  ours over %
+64844  Divine Hymn, 5 healed      3.17       0.00      53681           -      -             5.32                 -        38.8            -        31.7            -
+
+-- Priest-Holy: spread of the plain heals
+spell  ability                side  heals  5% below  25% below  50% below  75% below  95% below
+64844  Divine Hymn, 5 healed  log      52     40532      49321      53681      66569     101743
+64844  Divine Hymn, 5 healed  ours      0         -          -          -          -          -
+
+-- Priest-Holy: shields on it, absorbed by one application
+spell  shield  log /min  ours /min  log middle  ours middle  log 95 % below  ours 95 % below  ratio
+
+-- Mage-Arcane: heals
+spell  ability  log /min  ours /min  log plain  ours plain  ratio  log % of health  ours % of health  log crit %  ours crit %  log over %  ours over %
+
+-- Mage-Arcane: spread of the plain heals
+spell  ability  side  heals  5% below  25% below  50% below  75% below  95% below
+
+-- Mage-Arcane: shields on it, absorbed by one application
+spell  shield  log /min  ours /min  log middle  ours middle  log 95 % below  ours 95 % below  ratio
+
+-- Rogue-Subtlety: heals
+spell  ability  log /min  ours /min  log plain  ours plain  ratio  log % of health  ours % of health  log crit %  ours crit %  log over %  ours over %
+
+-- Rogue-Subtlety: spread of the plain heals
+spell  ability  side  heals  5% below  25% below  50% below  75% below  95% below
+
+-- Rogue-Subtlety: shields on it, absorbed by one application
+spell  shield  log /min  ours /min  log middle  ours middle  log 95 % below  ours 95 % below  ratio
+
+-- Warrior-Arms: heals
+spell  ability  log /min  ours /min  log plain  ours plain  ratio  log % of health  ours % of health  log crit %  ours crit %  log over %  ours over %
+
+-- Warrior-Arms: spread of the plain heals
+spell  ability  side  heals  5% below  25% below  50% below  75% below  95% below
+
+-- Warrior-Arms: shields on it, absorbed by one application
+spell  shield  log /min  ours /min  log middle  ours middle  log 95 % below  ours 95 % below  ratio
+
+=== 36Q9x2WAbDnG4rBv#28
+log 36Q9x2WAbDnG4rBv#28: second 0 is the start of the key's timer, fight second 8.7 (the fight's 1738.2 s less the clear time's 1729.6 s)
+== The single heals that are not critical and the shields by application, reference against ours
+
+-- Shaman-Restoration: heals
+spell   ability                       log /min  ours /min  log plain  ours plain  ratio  log % of health  ours % of health  log crit %  ours crit %  l
+1064    Chain Heal, 5 healed              31.3       0.00      40620           -      -             3.57                 -        45.7            -
+73921   Healing Rain, 5 healed           108.3       0.00       8949           -      -             0.78                 -        44.3            -
+77472   Healing Wave, 1 healed            2.50       0.00     170910           -      -             12.0                 -        43.1            -
+77472   Healing Wave, 2 healed            3.19       0.00      94270           -      -             8.12                 -        53.3            -
+114942  [pet] Healing Tide, 5 healed      9.02       0.00      46658           -      -             3.63                 -        47.3            -
+1064    Chain Heal, 4 healed              8.33       0.00      40528           -      -             3.60                 -        41.2            -
+73921   Healing Rain, 4 healed            39.8       0.00       8334           -      -             0.73                 -        43.6            -
+73921   Healing Rain, 3 healed            13.4       0.00       8018           -      -             0.73                 -        43.6            -
+73921   Healing Rain, 2 healed            5.27       0.00       8132           -      -             0.75                 -        43.4            -
+73921   Healing Rain, 1 healed            3.05       0.00       9620           -      -             0.76                 -        53.4            -
+1064    Chain Heal, 1 healed              0.14       0.00      85948           -      -             7.50                 -        75.0            -
+
+-- Shaman-Restoration: spread of the plain heals
+spell   ability                 side  heals  5% below  25% below  50% below  75% below  95% below
+1064    Chain Heal, 1 healed    log       1     85948      85948      85948      85948      85948
+1064    Chain Heal, 1 healed    ours      0         -          -          -          -          -
+1064    Chain Heal, 4 healed    log     141     13791      22112      40528      68290      95903
+1064    Chain Heal, 4 healed    ours      0         -          -          -          -          -
+1064    Chain Heal, 5 healed    log     489     15115      22402      40620      67718      93177
+1064    Chain Heal, 5 healed    ours      0         -          -          -          -          -
+114942  Healing Tide, 5 healed  log     137     25730      38156      46658      54591      70409
+114942  Healing Tide, 5 healed  ours      0         -          -          -          -          -
+73921   Healing Rain, 1 healed  log      41      4568       7252       9620      10948      13784
+73921   Healing Rain, 1 healed  ours      0         -          -          -          -          -
+73921   Healing Rain, 2 healed  log      86      3537       6963       8132       9661      12164
+73921   Healing Rain, 2 healed  ours      0         -          -          -          -          -
+73921   Healing Rain, 3 healed  log     217      3954       7431       8018       9741      12970
+73921   Healing Rain, 3 healed  ours      0         -          -          -          -          -
+73921   Healing Rain, 4 healed  log     647      4652       7505       8334       9919      12653
+73921   Healing Rain, 4 healed  ours      0         -          -          -          -          -
+73921   Healing Rain, 5 healed  log    1738      6348       7851       8949      10288      13218
+73921   Healing Rain, 5 healed  ours      0         -          -          -          -          -
+77472   Healing Wave, 1 healed  log      41    116937     141528     170910     187278     209738
+77472   Healing Wave, 1 healed  ours      0         -          -          -          -          -
+77472   Healing Wave, 2 healed  log      43     56142      70397      94270     161441     225224
+77472   Healing Wave, 2 healed  ours      0         -          -          -          -          -
+
+=== 2hWPTdbq1fjvVR6H#24
+log 2hWPTdbq1fjvVR6H#24: second 0 is the start of the key's timer, fight second 8.3 (the fight's 1859.4 s less the clear time's 1896.1 s without 45 s
+== The single heals that are not critical and the shields by application, reference against ours
+
+-- Shaman-Restoration: heals
+spell   ability                       log /min  ours /min  log plain  ours plain  ratio  log % of health  ours % of health  log crit %  ours crit %  l
+1064    Chain Heal, 5 healed              41.0       0.00      43851           -      -             3.49                 -        40.7            -
+73921   Healing Rain, 5 healed           115.0       0.00       8536           -      -             0.74                 -        43.3            -
+114942  [pet] Healing Tide, 5 healed      13.5       0.00      43224           -      -             3.62                 -        44.1            -
+77472   Healing Wave, 2 healed            2.50       0.00     124703           -      -             11.3                 -        48.1            -
+73921   Healing Rain, 4 healed            32.7       0.00       8236           -      -             0.72                 -        43.8            -
+77472   Healing Wave, 1 healed            0.97       0.00     152819           -      -             13.6                 -        36.7            -
+73921   Healing Rain, 3 healed            11.9       0.00       8577           -      -             0.76                 -        39.4            -
+77472   Healing Wave, 3 healed            0.58       0.00          -           -      -                -                 -       100.0            -
+1064    Chain Heal, 4 healed              1.04       0.00      47634           -      -             4.32                 -        50.0            -
+73921   Healing Rain, 2 healed            4.73       0.00       8868           -      -             0.77                 -        38.4            -
+73921   Healing Rain, 1 healed            3.37       0.00       8928           -      -             0.77                 -        47.1            -
+1064    Chain Heal, 3 healed              0.39       0.00      63081           -      -             6.20                 -        16.7            -
+1064    Chain Heal, 1 healed              0.16       0.00      80087           -      -             6.98                 -        40.0            -
+
+-- Shaman-Restoration: spread of the plain heals
+spell   ability                 side  heals  5% below  25% below  50% below  75% below  95% below
+1064    Chain Heal, 1 healed    log       3     76484      76484      80087      92609      92609
+1064    Chain Heal, 1 healed    ours      0         -          -          -          -          -
+1064    Chain Heal, 3 healed    log      10     31235      38013      63081      77948     154742
+1064    Chain Heal, 3 healed    ours      0         -          -          -          -          -
+1064    Chain Heal, 4 healed    log      16     19528      33154      47634      74891      98563
+1064    Chain Heal, 4 healed    ours      0         -          -          -          -          -
+1064    Chain Heal, 5 healed    log     750     15094      26007      43851      68952     100615
+1064    Chain Heal, 5 healed    ours      0         -          -          -          -          -
+114942  Healing Tide, 5 healed  log     232     27322      36253      43224      51677      65354
+114942  Healing Tide, 5 healed  ours      0         -          -          -          -          -
+73921   Healing Rain, 1 healed  log      55      5132       8025       8928       9945      12193
+73921   Healing Rain, 1 healed  ours      0         -          -          -          -          -
+73921   Healing Rain, 2 healed  log      90      6223       7680       8868      10198      12352
+73921   Healing Rain, 2 healed  ours      0         -          -          -          -          -
+73921   Healing Rain, 3 healed  log     223      5395       7473       8577       9983      12118
+73921   Healing Rain, 3 healed  ours      0         -          -          -          -          -
+73921   Healing Rain, 4 healed  log     567      4423       7415       8236       9594      12238
+73921   Healing Rain, 4 healed  ours      0         -          -          -          -          -
+73921   Healing Rain, 5 healed  log    2011      6196       7449       8536       9873      13076
+73921   Healing Rain, 5 healed  ours      0         -          -          -          -          -
+77472   Healing Wave, 1 healed  log      19    103437     127391     152819     173201     319558
+77472   Healing Wave, 1 healed  ours      0         -          -          -          -          -
+77472   Healing Wave, 2 healed  log      40     54843      74231     124703     182047     243234
+77472   Healing Wave, 2 healed  ours      0         -          -          -          -          -
+77472   Healing Wave, 3 healed  log       0         -          -          -          -          -
+77472   Healing Wave, 3 healed  ours      0         -          -          -          -          -
+note: no shields of the log: the Warcraft Logs cache does not cover Buffs/Friendlies of 2hWPTdbq1fjvVR6H#24 from 0.0-1851.1 s (cached unfiltered pages
+
+=== CX2H3BzaRfc6gykG#6
+log CX2H3BzaRfc6gykG#6: second 0 is the start of the key's timer, fight second 8.2 (the fight's 1685.4 s less the clear time's 1707.2 s without 30 s f
+== The single heals that are not critical and the shields by application, reference against ours
+
+-- Shaman-Restoration: heals
+spell   ability                       log /min  ours /min  log plain  ours plain  ratio  log % of health  ours % of health  log crit %  ours crit %  l
+1064    Chain Heal, 5 healed              29.5       0.00      37742           -      -             3.21                 -        40.1            -
+73921   Healing Rain, 5 healed            88.7       0.00       8332           -      -             0.74                 -        41.8            -
+77472   Healing Wave, 2 healed            3.11       0.00      92435           -      -             7.96                 -        60.9            -
+73921   Healing Rain, 4 healed            28.3       0.00       7980           -      -             0.72                 -        43.2            -
+114942  [pet] Healing Tide, 5 healed      5.01       0.00      44754           -      -             3.81                 -        37.9            -
+77472   Healing Wave, 1 healed            1.32       0.00     148900           -      -             14.1                 -        45.9            -
+73921   Healing Rain, 3 healed            11.5       0.00       8312           -      -             0.75                 -        40.7            -
+73921   Healing Rain, 2 healed            6.65       0.00       7731           -      -             0.72                 -        35.5            -
+1064    Chain Heal, 4 healed              0.86       0.00      38057           -      -             2.97                 -        33.3            -
+73921   Healing Rain, 1 healed            3.90       0.00       8814           -      -             0.79                 -        40.4            -
+1064    Chain Heal, 3 healed              0.21       0.00      54648           -      -             6.01                 -        50.0            -
+77472   Healing Wave, 3 healed            0.11       0.00          -           -      -                -                 -       100.0            -
+1064    Chain Heal, 1 healed              0.04       0.00      65434           -      -             6.50                 -        0.00            -
+
+-- Shaman-Restoration: spread of the plain heals
+spell   ability                 side  heals  5% below  25% below  50% below  75% below  95% below
+1064    Chain Heal, 1 healed    log       1     65434      65434      65434      65434      65434
+1064    Chain Heal, 1 healed    ours      0         -          -          -          -          -
+1064    Chain Heal, 3 healed    log       3     44136      44136      54648      82609      82609
+1064    Chain Heal, 3 healed    ours      0         -          -          -          -          -
+1064    Chain Heal, 4 healed    log      16     14828      23159      38057      65444      84925
+1064    Chain Heal, 4 healed    ours      0         -          -          -          -          -
+1064    Chain Heal, 5 healed    log     494     14084      21676      37742      63996      99379
+1064    Chain Heal, 5 healed    ours      0         -          -          -          -          -
+114942  Healing Tide, 5 healed  log      87     25638      37232      44754      52384      64542
+114942  Healing Tide, 5 healed  ours      0         -          -          -          -          -
+73921   Healing Rain, 1 healed  log      65      5116       7744       8814       9567      12016
+73921   Healing Rain, 1 healed  ours      0         -          -          -          -          -
+73921   Healing Rain, 2 healed  log     120      3556       6776       7731       8945      11877
+73921   Healing Rain, 2 healed  ours      0         -          -          -          -          -
+73921   Healing Rain, 3 healed  log     191      6213       7403       8312       9592      11659
+73921   Healing Rain, 3 healed  ours      0         -          -          -          -          -
+73921   Healing Rain, 4 healed  log     450      6255       7339       7980       9532      11941
+73921   Healing Rain, 4 healed  ours      0         -          -          -          -          -
+73921   Healing Rain, 5 healed  log    1442      6288       7516       8332       9710      12414
+73921   Healing Rain, 5 healed  ours      0         -          -          -          -          -
+77472   Healing Wave, 1 healed  log      20    111293     123402     148900     182181     242713
+77472   Healing Wave, 1 healed  ours      0         -          -          -          -          -
+77472   Healing Wave, 2 healed  log      34     48109      62710      92435     160732     243277
+77472   Healing Wave, 2 healed  ours      0         -          -          -          -          -
+77472   Healing Wave, 3 healed  log       0         -          -          -          -          -
+77472   Healing Wave, 3 healed  ours      0         -          -          -          -          -
+
+=== Vj76rPMLhJBAZ8y1#19
+log Vj76rPMLhJBAZ8y1#19: second 0 is the start of the key's timer, fight second 8.0 (the fight's 1611.7 s less the clear time's 1633.7 s without 30 s
+== The single heals that are not critical and the shields by application, reference against ours
+
+-- Shaman-Restoration: heals
+spell   ability                       log /min  ours /min  log plain  ours plain  ratio  log % of health  ours % of health  log crit %  ours crit %  l
+1064    Chain Heal, 5 healed              33.0       0.00      38127           -      -             3.38                 -        48.1            -
+73921   Healing Rain, 5 healed            91.7       0.00       8233           -      -             0.75                 -        47.2            -
+114942  [pet] Healing Tide, 5 healed      8.61       0.00      40396           -      -             3.66                 -        45.2            -
+77472   Healing Wave, 2 healed            2.36       0.00      90701           -      -             7.99                 -        61.9            -
+73921   Healing Rain, 4 healed            30.8       0.00       8261           -      -             0.76                 -        48.7            -
+77472   Healing Wave, 1 healed            0.82       0.00     150181           -      -             12.6                 -        50.0            -
+73921   Healing Rain, 3 healed            10.4       0.00       8326           -      -             0.76                 -        46.9            -
+1064    Chain Heal, 4 healed              1.50       0.00      43622           -      -             3.52                 -        37.5            -
+73921   Healing Rain, 2 healed            4.94       0.00       8201           -      -             0.75                 -        50.8            -
+77472   Healing Wave, 3 healed            0.22       0.00          -           -      -                -                 -       100.0            -
+73921   Healing Rain, 1 healed            3.03       0.00       8322           -      -             0.77                 -        30.9            -
+1064    Chain Heal, 1 healed              0.22       0.00      62792           -      -             4.52                 -        33.3            -
+1064    Chain Heal, 3 healed              0.22       0.00      63020           -      -             5.93                 -        33.3            -
+1064    Chain Heal, 2 healed              0.15       0.00      61417           -      -             6.42                 -        25.0            -
+
+-- Shaman-Restoration: spread of the plain heals
+spell   ability                 side  heals  5% below  25% below  50% below  75% below  95% below
+1064    Chain Heal, 1 healed    log       4     47005      61891      62792      65538      65538
+1064    Chain Heal, 1 healed    ours      0         -          -          -          -          -
+1064    Chain Heal, 2 healed    log       3     47489      47489      61417      86259      86259
+1064    Chain Heal, 2 healed    ours      0         -          -          -          -          -
+1064    Chain Heal, 3 healed    log       4     48960      62810      63020      90467      90467
+1064    Chain Heal, 3 healed    ours      0         -          -          -          -          -
+1064    Chain Heal, 4 healed    log      25     21466      27663      43622      51235      87572
+1064    Chain Heal, 4 healed    ours      0         -          -          -          -          -
+1064    Chain Heal, 5 healed    log     457     14843      22269      38127      61767      89422
+1064    Chain Heal, 5 healed    ours      0         -          -          -          -          -
+114942  Healing Tide, 5 healed  log     126     28510      36527      40396      45166      51112
+114942  Healing Tide, 5 healed  ours      0         -          -          -          -          -
+73921   Healing Rain, 1 healed  log      56      6074       7537       8322       9102      10404
+73921   Healing Rain, 1 healed  ours      0         -          -          -          -          -
+73921   Healing Rain, 2 healed  log      65      6156       7620       8201       9262      10887
+73921   Healing Rain, 2 healed  ours      0         -          -          -          -          -
+73921   Healing Rain, 3 healed  log     147      5916       7559       8326       9126      10501
+73921   Healing Rain, 3 healed  ours      0         -          -          -          -          -
+73921   Healing Rain, 4 healed  log     423      6408       7526       8261       9174      10935
+73921   Healing Rain, 4 healed  ours      0         -          -          -          -          -
+73921   Healing Rain, 5 healed  log    1295      6279       7480       8233       9246      10737
+73921   Healing Rain, 5 healed  ours      0         -          -          -          -          -
+77472   Healing Wave, 1 healed  log      11     95658     106556     150181     185940     235298
+77472   Healing Wave, 1 healed  ours      0         -          -          -          -          -
+77472   Healing Wave, 2 healed  log      24     57193      63198      90701     140715     174386
+77472   Healing Wave, 2 healed  ours      0         -          -          -          -          -
+77472   Healing Wave, 3 healed  log       0         -          -          -          -          -
+77472   Healing Wave, 3 healed  ours      0         -          -          -          -          -
+
+=== WQF7rcwfZVyp1YnP#17
+mplus-compare: the Warcraft Logs cache does not cover Healing/Friendlies of WQF7rcwfZVyp1YnP#17 from 0.0-1670.1 s (cached unfiltered pages, s: -28.9-3
+=== 7gZwzt2h9YMVcFTQ#4
+log 7gZwzt2h9YMVcFTQ#4: second 0 is the start of the key's timer, fight second 8.1 (the fight's 1831.3 s less the clear time's 1823.3 s)
+== The single heals that are not critical and the shields by application, reference against ours
+
+-- Shaman-Restoration: heals
+spell   ability                       log /min  ours /min  log plain  ours plain  ratio  log % of health  ours % of health  log crit %  ours crit %  l
+1064    Chain Heal, 5 healed              41.0       0.00      41928           -      -             3.38                 -        39.6            -
+73921   Healing Rain, 5 healed           115.3       0.00       8546           -      -             0.74                 -        42.7            -
+114942  [pet] Healing Tide, 5 healed      9.21       0.00      45377           -      -             3.65                 -        41.1            -
+77472   Healing Wave, 2 healed            2.14       0.00      72311           -      -             6.53                 -        70.8            -
+73921   Healing Rain, 4 healed            31.7       0.00       8378           -      -             0.74                 -        40.7            -
+73921   Healing Rain, 3 healed            10.8       0.00       8819           -      -             0.75                 -        43.2            -
+1064    Chain Heal, 4 healed              1.71       0.00      39354           -      -             3.36                 -        36.5            -
+73921   Healing Rain, 2 healed            7.73       0.00       9299           -      -             0.73                 -        41.7            -
+77472   Healing Wave, 1 healed            0.39       0.00     160823           -      -             14.6                 -        33.3            -
+77472   Healing Wave, 3 healed            0.39       0.00          -           -      -                -                 -       100.0            -
+73921   Healing Rain, 1 healed            2.86       0.00       9357           -      -             0.79                 -        40.2            -
+1064    Chain Heal, 1 healed              0.10       0.00      95562           -      -             8.67                 -        33.3            -
+1064    Chain Heal, 3 healed              0.10       0.00      91104           -      -             8.27                 -        66.7            -
+1064    Chain Heal, 2 healed              0.07       0.00      71776           -      -             6.51                 -        0.00            -
+
+-- Shaman-Restoration: spread of the plain heals
+spell   ability                 side  heals  5% below  25% below  50% below  75% below  95% below
+1064    Chain Heal, 1 healed    log       2     68565      68565      95562      95562      95562
+1064    Chain Heal, 1 healed    ours      0         -          -          -          -          -
+1064    Chain Heal, 2 healed    log       2     44081      44081      71776      71776      71776
+1064    Chain Heal, 2 healed    ours      0         -          -          -          -          -
+1064    Chain Heal, 3 healed    log       1     91104      91104      91104      91104      91104
+1064    Chain Heal, 3 healed    ours      0         -          -          -          -          -
+1064    Chain Heal, 4 healed    log      33     18620      28166      39354      68307     103157
+1064    Chain Heal, 4 healed    ours      0         -          -          -          -          -
+1064    Chain Heal, 5 healed    log     752     14749      24659      41928      67340      99047
+1064    Chain Heal, 5 healed    ours      0         -          -          -          -          -
+114942  Healing Tide, 5 healed  log     165     32911      40274      45377      52769      64204
+114942  Healing Tide, 5 healed  ours      0         -          -          -          -          -
+73921   Healing Rain, 1 healed  log      52      4572       7428       9357      10733      12260
+73921   Healing Rain, 1 healed  ours      0         -          -          -          -          -
+73921   Healing Rain, 2 healed  log     137      5662       7686       9299      10636      14270
+73921   Healing Rain, 2 healed  ours      0         -          -          -          -          -
+73921   Healing Rain, 3 healed  log     187      6163       7585       8819       9823      13581
+73921   Healing Rain, 3 healed  ours      0         -          -          -          -          -
+73921   Healing Rain, 4 healed  log     570      6096       7479       8378       9764      13162
+73921   Healing Rain, 4 healed  ours      0         -          -          -          -          -
+73921   Healing Rain, 5 healed  log    2010      6156       7604       8546       9778      13254
+73921   Healing Rain, 5 healed  ours      0         -          -          -          -          -
+77472   Healing Wave, 1 healed  log       8    134837     152905     160823     205846     281853
+77472   Healing Wave, 1 healed  ours      0         -          -          -          -          -
+77472   Healing Wave, 2 healed  log      19     53417      59715      72311     188124     231209
+77472   Healing Wave, 2 healed  ours      0         -          -          -          -          -
+77472   Healing Wave, 3 healed  log       0         -          -          -          -          -
+77472   Healing Wave, 3 healed  ours      0         -          -          -          -          -
+note: no shields of the log: the Warcraft Logs cache does not cover Buffs/Friendlies of 7gZwzt2h9YMVcFTQ#4 from 0.0-1823.3 s (cached unfiltered pages,
+
+=== F9KGH1hPvJgz4TDq#2
+mplus-compare: the Warcraft Logs cache does not cover Healing/Friendlies of F9KGH1hPvJgz4TDq#2 from 0.0-1345.1 s (cached unfiltered pages, s: -28.9-36
+=== PfMdhJbxkW6TZc79#3
+mplus-compare: the Warcraft Logs cache does not cover Healing/Friendlies of PfMdhJbxkW6TZc79#3 from 0.0-1252.6 s (cached unfiltered pages, s: -28.1-36
+=== cnCZBPXW96R3bQ4z#7
+mplus-compare: the Warcraft Logs cache does not cover Healing/Friendlies of cnCZBPXW96R3bQ4z#7 from 0.0-1022.7 s (cached unfiltered pages, s: -29.0-36
+=== fRVKzw7nvLXkt6rj#9
+mplus-compare: no fight start for fRVKzw7nvLXkt6rj#9: neither a stored mplus-ref run nor a cached fights page

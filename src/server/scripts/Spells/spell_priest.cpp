@@ -4277,6 +4277,18 @@ class spell_pri_power_word_shield : public AuraScript
 // 19236 - Desperate Prayer
 // The heal is $s1% of the maximum health before the raise. The logs show current health move by the heal alone: neither the raise nor
 // its end scales it.
+// Light's Inspiration 373450 adds its effect 0 to the raise and the heal, though the spell takes no modifier of its caster.
+namespace DesperatePrayer
+{
+    static constexpr uint32 LightsInspiration = 373450;
+
+    SpellEffectValue LightsInspirationPct(Unit const* priest)
+    {
+        AuraEffect const* talent = priest->GetAuraEffect(LightsInspiration, EFFECT_0);
+        return talent ? talent->GetAmount() : 0;
+    }
+}
+
 class spell_pri_desperate_prayer : public SpellScript
 {
     bool Validate(SpellInfo const* spellInfo) override
@@ -4292,7 +4304,7 @@ class spell_pri_desperate_prayer : public SpellScript
     void HandleHeal(SpellEffIndex effIndex)
     {
         PreventHitDefaultEffect(effIndex);
-        int32 const heal = int32(CalculatePct(SpellEffectValue(_maxHealth), GetEffectValue()));
+        int32 const heal = int32(CalculatePct(SpellEffectValue(_maxHealth), GetEffectValue() + DesperatePrayer::LightsInspirationPct(GetCaster())));
         SetHitHeal(GetHitUnit()->SpellHealingBonusTaken(GetCaster(), GetSpellInfo(), heal, HEAL));
     }
 
@@ -4309,7 +4321,12 @@ class spell_pri_desperate_prayer_aura : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellEffect({ { SPELL_PRIEST_DESPERATE_MEASURES, EFFECT_0 } });
+        return ValidateSpellEffect({ { SPELL_PRIEST_DESPERATE_MEASURES, EFFECT_0 }, { DesperatePrayer::LightsInspiration, EFFECT_0 } });
+    }
+
+    void CalcAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/) const
+    {
+        amount += DesperatePrayer::LightsInspirationPct(GetUnitOwner());
     }
 
     void SaveHealth(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
@@ -4335,6 +4352,7 @@ class spell_pri_desperate_prayer_aura : public AuraScript
 
     void Register() override
     {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_pri_desperate_prayer_aura::CalcAmount, EFFECT_0, SPELL_AURA_MOD_INCREASE_HEALTH_PERCENT);
         OnEffectApply += AuraEffectApplyFn(spell_pri_desperate_prayer_aura::SaveHealth, EFFECT_0, SPELL_AURA_MOD_INCREASE_HEALTH_PERCENT, AURA_EFFECT_HANDLE_REAL);
         AfterEffectApply += AuraEffectApplyFn(spell_pri_desperate_prayer_aura::KeepHealth, EFFECT_0, SPELL_AURA_MOD_INCREASE_HEALTH_PERCENT, AURA_EFFECT_HANDLE_REAL);
         AfterEffectApply += AuraEffectApplyFn(spell_pri_desperate_prayer_aura::HandleDuration, EFFECT_0, SPELL_AURA_MOD_INCREASE_HEALTH_PERCENT, AURA_EFFECT_HANDLE_REAL);

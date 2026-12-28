@@ -3717,12 +3717,13 @@ namespace GuardianDreamGuide
 }
 
 // 1292031 - Dream Guide: cast by the member that fell below the health percent; a charge of the druid's Dream Guide 1278914 becomes a
-// Regrowth on that member at the aura's effect 1 percent more healing
+// Regrowth on that member. It heals for what the druid's own Regrowth does: the aura's effect 1 names 100 percent more, but the game's
+// heals hold only the specialization's Regrowth bonus.
 class spell_dru_dream_guide : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ GuardianDreamGuide::Regrowth }) && ValidateSpellEffect({ { GuardianDreamGuide::Charges, EFFECT_1 } });
+        return ValidateSpellInfo({ GuardianDreamGuide::Charges, GuardianDreamGuide::Regrowth });
     }
 
     void HandleDummy(SpellEffIndex /*effIndex*/) const
@@ -3733,59 +3734,13 @@ class spell_dru_dream_guide : public SpellScript
         if (!druid || !member->IsAlive())
             return;
 
-        AuraEffect const* bonus = charges->GetEffect(EFFECT_1);
-        druid->CastSpell(member, GuardianDreamGuide::Regrowth, CastSpellExtraArgsInit{
-            .TriggerFlags = TRIGGERED_FULL_MASK,
-            .CustomArg = 1.0f + float(bonus ? bonus->GetBaseAmount() : 0) / 100.0f
-        });
+        druid->CastSpell(member, GuardianDreamGuide::Regrowth, TRIGGERED_FULL_MASK);
         charges->ModStackAmount(-1);
     }
 
     void Register() override
     {
         OnEffectHitTarget += SpellEffectFn(spell_dru_dream_guide::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
-    }
-};
-
-class spell_dru_dream_guide_regrowth_aura : public AuraScript
-{
-    void CalculateHealing(AuraEffect const* /*aurEff*/, Unit const* /*victim*/, int32& /*healing*/, int32& /*flatMod*/, float& pctMod) const
-    {
-        pctMod *= _multiplier;
-    }
-
-    void Register() override
-    {
-        DoEffectCalcDamageAndHealing += AuraEffectCalcHealingFn(spell_dru_dream_guide_regrowth_aura::CalculateHealing, EFFECT_1, SPELL_AURA_PERIODIC_HEAL);
-    }
-
-    float _multiplier = 1.0f;
-
-public:
-    void SetMultiplier(float multiplier) { _multiplier = multiplier; }
-};
-
-// 8936 - Regrowth: the multiplier Dream Guide names in the cast's argument
-class spell_dru_dream_guide_regrowth : public SpellScript
-{
-    void CalculateHealing(SpellEffectInfo const& /*effectInfo*/, Unit* /*victim*/, int32& /*healing*/, int32& /*flatMod*/, float& pctMod) const
-    {
-        if (float const* multiplier = std::any_cast<float>(&GetSpell()->m_customArg))
-            pctMod *= *multiplier;
-    }
-
-    void HandleAfterHit() const
-    {
-        float const* multiplier = std::any_cast<float>(&GetSpell()->m_customArg);
-        Aura* aura = GetHitAura();
-        if (spell_dru_dream_guide_regrowth_aura* script = aura ? aura->GetScript<spell_dru_dream_guide_regrowth_aura>() : nullptr)
-            script->SetMultiplier(multiplier ? *multiplier : 1.0f);
-    }
-
-    void Register() override
-    {
-        CalcHealing += SpellCalcHealingFn(spell_dru_dream_guide_regrowth::CalculateHealing);
-        AfterHit += SpellHitFn(spell_dru_dream_guide_regrowth::HandleAfterHit);
     }
 };
 
@@ -4109,7 +4064,8 @@ namespace GuardianNaturesGuardian
     static constexpr uint32 Heal = 227034;
 }
 
-// 155783 - Mastery: Nature's Guardian: healing the druid receives is raised by the mastery percent, as a separate heal
+// 155783 - Mastery: Nature's Guardian: healing the druid receives is raised by the mastery percent, as a separate heal. A heal that leaves
+// the druid at full health has none.
 class spell_dru_natures_guardian : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -4129,10 +4085,10 @@ class spell_dru_natures_guardian : public AuraScript
     void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
     {
         PreventDefaultAction();
-        int32 const amount = int32(CalculatePct(float(eventInfo.GetHealInfo()->GetHeal()), aurEff->GetAmount()));
-        if (amount <= 0)
-            return;
         Unit* target = GetTarget();
+        int32 const amount = int32(CalculatePct(float(eventInfo.GetHealInfo()->GetHeal()), aurEff->GetAmount()));
+        if (amount <= 0 || target->IsFullHealth())
+            return;
         CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
         args.SetTriggeringAura(aurEff);
         args.AddSpellMod(SPELLVALUE_BASE_POINT0, amount);
@@ -5578,7 +5534,7 @@ class spell_dru_matted_fur_absorb : public AuraScript
     static void CalculateAmount(AuraScript const&, AuraEffect const* /*aurEff*/, Unit const* victim, int32& baseAbsorb, int32& /*flatMod*/, float& /*pctMod*/)
     {
         if (AuraEffect const* passiveEffect = victim->GetAuraEffect(SPELL_DRUID_MATTED_FUR, EFFECT_0))
-            baseAbsorb = static_cast<int32>(victim->GetTotalAttackPowerValue(BASE_ATTACK) * 0.0125 * passiveEffect->GetAmount());
+            baseAbsorb = static_cast<int32>(CalculatePct(double(victim->GetTotalAttackPowerValue(BASE_ATTACK)), passiveEffect->GetAmount()));
     }
 
     void Register() override
@@ -8704,7 +8660,6 @@ void AddSC_druid_spell_scripts()
     RegisterSpellScript(spell_dru_ironfur_gift);
     RegisterSpellScript(spell_dru_guardian_running_shield);
     RegisterSpellScript(spell_dru_frenzied_regeneration_guardian);
-    RegisterSpellAndAuraScriptPair(spell_dru_dream_guide_regrowth, spell_dru_dream_guide_regrowth_aura);
     RegisterSpellScript(spell_dru_wild_guardian_spirit_attack);
     RegisterSpellScript(spell_dru_after_the_wildfire);
     RegisterSpellScript(spell_dru_after_the_wildfire_heal);

@@ -1,0 +1,113 @@
+log 24504698: second 0 is the start of the key's timer, fight second 8.6 (the fight's 1707.2 s less the clear time's 1698.6 s)
+== The single heals that are not critical and the shields by application, reference against ours
+source: keys counted (4), those of log 24504698: ai, am, aa, ae; left out: ad, ah, al (log 27915621); ag, ak, ac (log 27700909); af, aj, ab, an (log 26218741)
+source: each side of a key ends with the last gather or boss fight the key killed before its window's end, the log's at its phases of the names the key killed: ai ours 1781 s, log 0-1698 s (Nalorakk); am ours 1757 s, log 0-1698 s (Nalorakk); aa ours 1864 s, log 0-1698 s (Nalorakk); ae ours 1970 s, log 0-1698 s (Nalorakk)
+source: reference H1ZwqghDQFAaJWmN#12 Healing/Friendlies, seconds 0-1698.63
+source: ours zba: heal_done, damage_taken.absorbs, 4 parties
+source: a heal = restored + overheal + absorbed by a heal absorb; a minute = of the window; % of health = the median heal of the target's maximum health
+
+-- heals followed by Beacon of Light 53652: the log
+spell    ability                                heals  all overheal  followed  followed %  part overheal  of them followed  single pairs  % middle  % 10   % 90
+143924   Leech                                   2563             0       119        4.64            124                 5             0         -      -     -
+433722   Hammer and Anvil                        1468           937        84        5.72             26                 1             0         -      -     -
+1287665  Rune of Lingering (periodic)            1202           608        37        3.08              0                 0             0         -      -     -
+55078    Blood Plague                            1172             0        42        3.58             29                 0             0         -      -     -
+1265595  Brought to Light                         701           354        14        2.00             17                 0             0         -      -     -
+426605   Slice and Dice (periodic)                565           384        18        3.19              6                 0             0         -      -     -
+383104   Fueled by Violence                       555             0        34        6.13             56                 4             0         -      -     -
+85222    Light of Dawn                            492           278       492       100.0             17                17             0         -      -     -
+45470    Death Strike                             436           193        14        3.21            135                 3             0         -      -     -
+441590   Sacred Weapon                            413           203       129        31.2             10                 4             0         -      -     -
+1310389  Divine Guidance                          372             4        14        3.76             58                 4             0         -      -     -
+445630   Death Drive                              324           196        17        5.25              9                 0             0         -      -     -
+403460   Lightforged Blessing                     298           193         0        0.00              3                 0             0         -      -     -
+428487   Exhilarating Execution                   275             0        10        3.64              0                 0             0         -      -     -
+85673    Word of Glory                            252            16       252       100.0             99                99            83      10.5   10.2  11.5
+434422   Vampiric Strike                          223           142         6        2.69             11                 0             0         -      -     -
+469435   Selfless Healer                          189            44       162        85.7              8                 6             0         -      -     -
+1263002  Rune of Unleashed Fire                   158            52        75        47.5              2                 0             0         -      -     -
+19750    Flash of Light                           155             4       155       100.0             78                78             5      9.13   9.13  10.5
+407467   Lightforged Blessing                     152           115         0        0.00              2                 0             0         -      -     -
+379      Earth Shield                             124            10        12        9.68              5                 1             0         -      -     -
+1287908  Rune of Self-Mending                     105             0        26        24.8              0                 0             0         -      -     -
+382551   Pain and Gain                             84             0         6        7.14              3                 0             0         -      -     -
+1310258  Luminescent Phoenixblade                  71            51         1        1.41              3                 0             0         -      -     -
+447250   Radiant Aura                              64            36        64       100.0              2                 2            20      10.5   10.0  10.5
+374606   Blood Draw                                61             0         0        0.00              0                 0             0         -      -     -
+82326    Holy Light                                55             1        55       100.0             33                33             1      10.5   10.5  10.5
+326808   Rune of Sanguination (periodic)           40             6         4        10.0              5                 0             0         -      -     -
+447246   Sacred Word                               38            21        37        97.4              4                 4            13      10.2  10.00  12.1
+25914    Holy Shock                                29             5        29       100.0              4                 4             5      10.5   7.14  10.5
+469413   A Just Reward                             22             2         0        0.00              7                 0             0         -      -     -
+434273   The Blood is Life                         16            11         1        6.25              3                 0             0         -      -     -
+31616    Nature's Guardian                         11             0         3        27.3              0                 0             0         -      -     -
+1295247  Concentrated Silvermoon Health Potion      5             0         1        20.0              0                 0             0         -      -     -
+1239276  Lesser Weapon                              4             2         3        75.0              2                 1             0         -      -     -
+185311   Crimson Vial (periodic)                    4             2         0        0.00              0                 0             0         -      -     -
+199423   Holy Ritual                                2             1         0        0.00              0                 0             0         -      -     -
+202166   Impending Victory                          1             0         0        0.00              0                 0             0         -      -     -
+1234768  Silvermoon Health Potion                   1             0         0        0.00              0                 0             0         -      -     -
+
+-- heals followed by Beacon of Light 53652: ours
+spell    ability                                heals  all overheal  followed  followed %  part overheal  of them followed  single pairs  % middle  % 10  % 90
+55078    Blood Plague (periodic)                11068          6784       839        7.58            364                32             1      10.3  10.3  10.3
+143924   Leech                                   9162             0       881        9.62           1129                69             0         -     -     -
+433722   Hammer and Anvil                        8377          5849      1387        16.6            265                51             0         -     -     -
+383104   Fueled by Violence                      5669          3955       430        7.59            252                21             2      14.9  5.44  14.9
+403460   Lightforged Blessing                    3317          2401       212        6.39            210                14             0         -     -     -
+1265595  Brought to Light                        3155          1877       262        8.30            110                 8             0         -     -     -
+45470    Death Strike                            1770           996       143        8.08            474                45             1      1.12  1.12  1.12
+441590   Sacred Weapon                           1536           837       877        57.1             76                40             0         -     -     -
+444770   Death Drive                             1326           977        85        6.41             42                 5             1      16.2  16.2  16.2
+407467   Lightforged Blessing                    1117           935        71        6.36             24                 1             0         -     -     -
+434422   Vampiric Strike                          969           587        66        6.81            161                14             0         -     -     -
+428486   Exhilarating Execution                   959             0        91        9.49            145                12             0         -     -     -
+85673    Word of Glory                            943            38       903        95.8            462               449            45      10.8  10.5  10.8
+1310389  Divine Guidance                          925             0        70        7.57            297                16             0         -     -     -
+469435   Selfless Healer                          778           397       752        96.7             60                59             0         -     -     -
+85222    Light of Dawn                            638             0       550        86.2             59                51             0         -     -     -
+19750    Flash of Light                           631            57       627        99.4            398               396            18      10.8  10.8  10.8
+426605   Slice and Dice (periodic)                613             0        50        8.16             63                 4             0         -     -     -
+1310258  Luminescent Phoenixblade                 562           403        40        7.12             33                 1             0         -     -     -
+379      Earth Shield                             467             0        57        12.2             16                 0             0         -     -     -
+82326    Holy Light                               364            43       362        99.5            237               235             9      10.8  10.8  10.8
+382551   Pain and Gain                            303             0        29        9.57             28                 2             0         -     -     -
+447250   Radiant Aura                             244           141       244       100.0             20                20            20      10.8  10.5  10.8
+185311   Crimson Vial (periodic)                  244            65        19        7.79             17                 0             0         -     -     -
+25914    Holy Shock                               227            75       222        97.8             47                46            41      10.8  10.5  10.8
+447246   Sacred Word                              159            94       157        98.7             17                17             8      10.8  10.5  10.8
+469413   A Just Reward                            121            18       121       100.0             15                15            14      10.8  10.5  10.8
+1287908  Rune of Self-Mending                      98             0        10        10.2              0                 0             0         -     -     -
+374606   Blood Draw                                91             0         0        0.00              0                 0             0         -     -     -
+326808   Rune of Sanguination (periodic)           80            34         5        6.25             18                 0             0         -     -     -
+434273   The Blood is Life                         77            67         8        10.4              4                 0             0         -     -     -
+199423   Holy Ritual                               67            21        11        16.4             19                 3             0         -     -     -
+1239276  Lesser Weapon                             60            35         3        5.00             10                 0             0         -     -     -
+1287665  Rune of Lingering (periodic)              40            31         2        5.00              1                 0             0         -     -     -
+202166   Impending Victory                         31             0         5        16.1              1                 0             0         -     -     -
+633      Lay on Hands                              30             0        29        96.7             19                18             5      10.8  10.8  10.8
+31616    Nature's Guardian                         29             0         8        27.6              0                 0             0         -     -     -
+8004     Healing Surge                             22             4        21        95.5              2                 2             1      10.8  10.8  10.8
+1295247  Concentrated Silvermoon Health Potion     20             0        12        60.0             13                 9             0         -     -     -
+1231418  Recuperate (periodic)                     11             0         1        9.09              1                 0             0         -     -     -
+1263002  Rune of Unleashed Fire                     5             3         3        60.0              0                 0             0         -     -     -
+1234768  Silvermoon Health Potion                   4             0         2        50.0              3                 2             0         -     -     -
+
+-- Paladin-Holy: heals
+spell  ability          log /min  ours /min  log plain  ours plain  ratio  log % of health  ours % of health  log crit %  ours crit %  log over %  ours over %
+53652  Beacon of Light      78.2       47.4       5513       32743   5.94             0.55              3.19        0.00         0.00        34.0         50.9
+
+-- Paladin-Holy: spread of the plain heals
+spell  ability          side  heals  5% below  25% below  50% below  75% below  95% below
+53652  Beacon of Light  log    8852       634       1325       5513      37411      92266
+53652  Beacon of Light  ours   5829      2398      11689      32743      57972     127411
+
+-- Shaman-Elemental: heals
+spell  ability          log /min  ours /min  log plain  ours plain  ratio  log % of health  ours % of health  log crit %  ours crit %  log over %  ours over %
+53652  Beacon of Light      0.00       0.25          -       22469      -                -              2.26           -         0.00           -         37.5
+
+-- Shaman-Elemental: spread of the plain heals
+spell  ability          side  heals  5% below  25% below  50% below  75% below  95% below
+53652  Beacon of Light  log       0         -          -          -          -          -
+53652  Beacon of Light  ours     31     10611      11212      22469      49196      54679
+

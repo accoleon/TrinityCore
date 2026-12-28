@@ -7240,7 +7240,7 @@ class spell_sha_totemic_rebound : public AuraScript
 
 // 453407 - Whirling Water (Whirling Elements, Restoration)
 // "Your next Healing Wave also heals an ally inside of your Healing Rain at $s1% effectiveness." The Healing Wave the shaman casts
-// spends the mote: the most injured other ally within the Healing Rain heal's radius of the Surging Totem (or the Healing Rain
+// spends the mote: the most injured other ally, one at full health too, within the Healing Rain heal's radius of the Surging Totem (or the Healing Rain
 // area) gets a triggered Healing Wave at effect 0's percent effectiveness (spell_sha_healing_wave applies it).
 class spell_sha_whirling_water : public AuraScript
 {
@@ -7274,7 +7274,7 @@ class spell_sha_whirling_water : public AuraScript
         Unit* healed = procInfo.GetActionTarget();
         Unit* target = nullptr;
         for (Unit* ally : allies)
-            if (ally != healed && ally->IsAlive() && !ally->IsFullHealth() && shaman->IsInRaidWith(ally)
+            if (ally != healed && ally->IsAlive() && shaman->IsInRaidWith(ally)
                 && (!target || ally->GetHealthPct() < target->GetHealthPct()))
                 target = ally;
         if (!target)

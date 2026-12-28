@@ -4396,14 +4396,15 @@ class spell_rog_stealth_talents : public AuraScript
 };
 
 // 428486 - Exhilarating Execution: what the rogue's finishing moves deal is gathered and each second effect 0 percent of it heals the
-// rogue; at full health it adds to a shield 428488 of up to effect 1 percent of the rogue's maximum health.
+// rogue through 428487; what is over the rogue's missing health adds to a shield 428488 of up to effect 1 percent of its maximum health.
 class spell_rog_exhilarating_execution : public AuraScript
 {
+    static constexpr uint32 Heal   = 428487;
     static constexpr uint32 Shield = 428488;
 
     bool Validate(SpellInfo const* spellInfo) override
     {
-        return ValidateSpellInfo({ Shield }) && ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
+        return ValidateSpellInfo({ Heal, Shield }) && ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
     }
 
     static bool CheckProc(AuraScript const&, ProcEventInfo& eventInfo)
@@ -4432,16 +4433,16 @@ class spell_rog_exhilarating_execution : public AuraScript
         if (!amount || !rogue->IsAlive())
             return;
 
-        if (!rogue->IsFullHealth())
-        {
-            HealInfo heal(rogue, rogue, amount, GetSpellInfo(), GetSpellInfo()->GetSchoolMask());
-            rogue->HealBySpell(heal);
+        uint32 const heal = uint32(std::min<uint64>(amount, rogue->GetMaxHealth() - rogue->GetHealth()));
+        if (heal)
+            rogue->CastSpell(rogue, Heal, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellBP0(int32(heal)));
+        uint32 const over = amount - heal;
+        if (!over)
             return;
-        }
         AuraEffect const* shield = rogue->GetAuraEffect(Shield, EFFECT_0);
         double const most = CalculatePct(double(rogue->GetMaxHealth()), GetEffectInfo(EFFECT_1).CalcValue(rogue));
         rogue->CastSpell(rogue, Shield, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
-            .AddSpellBP0(int32(std::min(most, double(amount) + (shield ? shield->GetAmount() : 0)))));
+            .AddSpellBP0(int32(std::min(most, double(over) + (shield ? shield->GetAmount() : 0)))));
     }
 
     void Register() override

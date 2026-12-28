@@ -431,7 +431,7 @@ class spell_pal_a_just_reward : public AuraScript
     static void HandleEffectProc(AuraScript const&, AuraEffect const* aurEff, ProcEventInfo const& eventInfo)
     {
         eventInfo.GetActor()->CastSpell(eventInfo.GetActionTarget(), SPELL_PALADIN_A_JUST_REWARD_HEAL, CastSpellExtraArgsInit{
-            .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
+            .TriggerFlags = TRIGGERED_FULL_MASK,
             .TriggeringAura = aurEff
         });
     }
@@ -439,6 +439,28 @@ class spell_pal_a_just_reward : public AuraScript
     void Register() override
     {
         OnEffectProc += AuraEffectProcFn(spell_pal_a_just_reward::HandleEffectProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// 469413 - A Just Reward: its healing times the talent's effect 0, one a rank. A triggered heal, no beacon copies it.
+class spell_pal_a_just_reward_heal : public SpellScript
+{
+    static constexpr uint32 Talent = 469411;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { Talent, EFFECT_0 } });
+    }
+
+    void CalculateHealing(SpellEffectInfo const& /*effectInfo*/, Unit const* /*victim*/, int32& /*healing*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        if (AuraEffect const* talent = GetCaster()->GetAuraEffect(Talent, EFFECT_0))
+            pctMod *= talent->GetAmount();
+    }
+
+    void Register() override
+    {
+        CalcHealing += SpellCalcHealingFn(spell_pal_a_just_reward_heal::CalculateHealing);
     }
 };
 
@@ -8138,6 +8160,7 @@ void AddSC_paladin_spell_scripts()
     RegisterSpellScript(spell_pal_walk_into_light_wings);
     RegisterSpellScript(spell_pal_blessing_of_anshe);
     RegisterSpellScript(spell_pal_a_just_reward);
+    RegisterSpellScript(spell_pal_a_just_reward_heal);
     RegisterSpellScript(spell_pal_tirions_devotion);
     RegisterSpellScript(spell_pal_faiths_armor);
     RegisterSpellScript(spell_pal_divine_toll);

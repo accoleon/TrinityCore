@@ -917,7 +917,6 @@ SpellEffectValue AuraEffect::CalculateAmount(Unit* caster)
         case SPELL_AURA_PERIODIC_WEAPON_PERCENT_DAMAGE:
         case SPELL_AURA_DAMAGE_SHIELD:
         case SPELL_AURA_PROC_TRIGGER_DAMAGE:
-        case SPELL_AURA_OBS_MOD_HEALTH:
         case SPELL_AURA_OBS_MOD_POWER:
         case SPELL_AURA_PERIODIC_ENERGIZE:
         case SPELL_AURA_PERIODIC_MANA_LEECH:

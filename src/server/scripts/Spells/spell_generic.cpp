@@ -5420,10 +5420,6 @@ class spell_gen_waiting_to_resurrect : public AuraScript
 
 enum MajorHealingCooldownSpell
 {
-    SPELL_PRIEST_DIVINE_HYMN             = 64843,
-    SPELL_PRIEST_DIVINE_HYMN_HEAL        = 64844,
-    SPELL_SHAMAN_HEALING_TIDE_TOTEM      = 108280,
-    SPELL_SHAMAN_HEALING_TIDE_TOTEM_HEAL = 114942,
     SPELL_EVOKER_REWIND                  = 363534
 };
 
@@ -5438,14 +5434,6 @@ SpellEffectValue GetBonusMultiplier(Unit const* unit, uint32 spellId)
         SpellEffIndex effIndex = EFFECT_0;
         switch (spellId)
         {
-            case SPELL_PRIEST_DIVINE_HYMN_HEAL:
-                bonusSpellId = SPELL_PRIEST_DIVINE_HYMN;
-                effIndex = EFFECT_1;
-                break;
-            case SPELL_SHAMAN_HEALING_TIDE_TOTEM_HEAL:
-                bonusSpellId = SPELL_SHAMAN_HEALING_TIDE_TOTEM;
-                effIndex = EFFECT_2;
-                break;
             case SPELL_EVOKER_REWIND:
                 bonusSpellId = spellId;
                 effIndex = EFFECT_3;
@@ -5463,30 +5451,6 @@ SpellEffectValue GetBonusMultiplier(Unit const* unit, uint32 spellId)
     return 0.0;
 }
 }
-
-// 64844 - Divine Hymn (Heal)
-// 114942 - Healing Tide (Heal)
-class spell_gen_major_healing_cooldown_modifier : public SpellScript
-{
-    bool Validate(SpellInfo const* /*spellInfo*/) override
-    {
-        return ValidateSpellEffect
-        ({
-            { SPELL_PRIEST_DIVINE_HYMN,        EFFECT_1 },
-            { SPELL_SHAMAN_HEALING_TIDE_TOTEM, EFFECT_2 }
-        });
-    }
-
-    void CalculateHealingBonus(SpellEffectInfo const& /*spellEffectInfo*/, Unit* /*victim*/, int32& /*healing*/, int32& /*flatMod*/, float& pctMod) const
-    {
-        AddPct(pctMod, MajorPlayerHealingCooldownHelpers::GetBonusMultiplier(GetCaster(), GetSpellInfo()->Id));
-    }
-
-    void Register() override
-    {
-        CalcHealing += SpellCalcHealingFn(spell_gen_major_healing_cooldown_modifier::CalculateHealingBonus);
-    }
-};
 
 // 363534 - Rewind (Heal)
 class spell_gen_major_healing_cooldown_modifier_aura : public AuraScript
@@ -6216,7 +6180,6 @@ void AddSC_generic_spell_scripts()
     RegisterSpellScript(spell_gen_spirit_heal_personal);
     RegisterSpellScript(spell_gen_spirit_heal_channel);
     RegisterSpellScript(spell_gen_waiting_to_resurrect);
-    RegisterSpellScript(spell_gen_major_healing_cooldown_modifier);
     RegisterSpellScript(spell_gen_major_healing_cooldown_modifier_aura);
     RegisterSpellScript(spell_gen_random_aggro_taunt);
     RegisterSpellScriptWithArgs(spell_gen_set_health, "spell_gen_set_health_1", 1);

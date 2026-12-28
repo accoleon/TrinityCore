@@ -23,7 +23,6 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (1178, 'spell_dru_bear_form_melee_rage'),
 (5487, 'spell_dru_persistence'),
 (5487, 'spell_dru_talent_effects'),
-(8936, 'spell_dru_dream_guide_regrowth'),
 (22842, 'spell_dru_frenzied_regeneration_guardian'),
 (50334, 'spell_dru_berserk_extension'),
 (50334, 'spell_dru_talent_effects'),

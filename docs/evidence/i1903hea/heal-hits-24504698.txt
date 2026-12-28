@@ -1,0 +1,130 @@
+log 24504698: second 0 is the start of the key's timer, fight second 8.6 (the fight's 1707.2 s less the clear time's 1698.6 s)
+== The single heals that are not critical and the shields by application, reference against ours
+source: keys counted (4), those of log 24504698: ai, am, aa, ae; left out: ad, ah, al (log 27915621); ag, ak, ac (log 27700909); af, aj, ab, an (log 26218741)
+source: each side of a key ends with the last gather or boss fight the key killed before its window's end, the log's at its phases of the names the key killed: ai ours 1781 s, log 0-1698 s (Nalorakk); am ours 1757 s, log 0-1698 s (Nalorakk); aa ours 1864 s, log 0-1698 s (Nalorakk); ae ours 1970 s, log 0-1698 s (Nalorakk)
+source: reference H1ZwqghDQFAaJWmN#12 Healing/Friendlies, seconds 0-1698.63
+source: ours zba: heal_done, damage_taken.absorbs, 4 parties
+source: a heal = restored + overheal + absorbed by a heal absorb; a minute = of the window; % of health = the median heal of the target's maximum health
+
+-- DeathKnight-Blood: heals
+spell    ability                          log /min  ours /min  log plain  ours plain  ratio  log % of health  ours % of health  log crit %  ours crit %  log over %  ours over %
+45470    Death Strike                         15.4       14.4     321578      310208   0.96             16.7              14.7        0.00         0.00        47.9         61.0
+55078    Blood Plague (periodic)              0.00       90.1          -       17910      -                -              0.89           -         0.00           -         64.7
+143924   Leech                                20.8       16.3      24978       25715   1.03             1.36              1.30        0.00         0.00        13.4         26.8
+55078    Blood Plague                         41.4       0.00      16656           -      -             0.85                 -        0.00            -        1.41            -
+434422   Vampiric Strike                      7.88       7.89      20303       21694   1.07             1.21              1.24        44.4         45.8        65.9         73.5
+326808   Rune of Sanguination (periodic)      1.41       0.65     128503      173855   1.35             7.50              8.00        0.00         0.00        21.5         54.5
+434273   The Blood is Life                    0.57       0.63     223437       86203   0.39             12.1              5.13        25.0         0.00        74.6         94.2
+374606   Blood Draw                           2.16       0.74      14056       21920   1.56             0.67              1.01        0.00         0.00        0.00         0.00
+1287908  Rune of Self-Mending                 1.10       0.28       6051       18990   3.14             0.36              1.15        38.7         62.9        0.00         0.00
+1231418  Recuperate (periodic)                0.00       0.08          -       84880      -                -              5.00           -         0.00           -         3.60
+1287665  Rune of Lingering (periodic)         0.00       0.07          -        3311      -                -              0.15           -         0.00           -         62.3
+
+-- DeathKnight-Blood: shields on it, absorbed by one application
+spell    shield                log /min  ours /min  log middle  ours middle  log 95 % below  ours 95 % below  ratio
+391527   Umbilicus Eternus         1.13       1.37     1205528       822698         2489423          3015648   1.21
+48707    Anti-Magic Shell          0.39       0.23      627162       358623         1294665           795838   0.61
+77535    Blood Shield              10.3       7.65      234588       256405          682643           974266   1.43
+1307578  Soulcoil Barrier          0.35       0.36      525417       519758          734579           764378   1.04
+432607   Holy Bulwark              3.85       8.22       91535        94243          728792           744386   1.02
+1241866  Glistening Radiance       1.59       2.60       41763        39995          102190            87507   0.86
+207203   Frost Shield              19.4       17.2       16709        19198           68895            80533   1.17
+1239002  Lesser Bulwark            1.70       0.72       33794        40997           46954            47194   1.01
+1245369  Beacon of the Savior      2.90       3.24       25175        34926           35199            39547   1.12
+157128   Saved by the Light        3.67       4.53        2555         2400            4458             4453   1.00
+
+-- Paladin-Holy: heals
+spell    ability                       log /min  ours /min  log plain  ours plain  ratio  log % of health  ours % of health  log crit %  ours crit %  log over %  ours over %
+85673    Word of Glory                     8.90       7.68     209772      222093   1.06             20.1              20.9        47.2         43.5        21.5         25.8
+19750    Flash of Light                    5.48       5.14     301067      337844   1.12             29.7              27.5        32.9         32.8        31.4         47.3
+53652    Beacon of Light                   78.2       47.4       5513       32743   5.94             0.55              3.19        0.00         0.00        34.0         50.9
+82326    Holy Light                        1.94       2.96     326789      338499   1.04             32.8              32.5        38.2         36.8        33.4         50.7
+433722   Hammer and Anvil                  51.9       68.2       9457       10560   1.12             0.96              1.06        36.1         36.9        62.9         71.5
+1310389  Divine Guidance                   13.1       7.53      22863       25936   1.13             1.92              2.47        36.8         39.1        14.3         22.3
+403460   Lightforged Blessing              10.5       27.0      10929       12041   1.10             1.08              1.25        31.5         38.0        63.4         75.4
+1265595  Brought to Light                  24.8       25.7       8989        8161   0.91             0.93              0.79        38.2         35.5        49.9         61.4
+469435   Selfless Healer                   6.68       6.33      36199       39735   1.10             3.94              4.35        0.00         0.00        26.1         54.8
+441590   Sacred Weapon                     14.6       12.5      13266       13860   1.04             1.37              1.38        39.5         35.7        50.6         57.9
+25914    Holy Shock                        1.02       1.85     100121      110746   1.11             9.29              6.60        34.5         32.6        31.7         44.8
+85222    Light of Dawn                     17.4       5.19      12869       14193   1.10             1.31              1.41        38.8         40.9        55.9         5.97
+407467   Lightforged Blessing              5.37       9.09      10628       11751   1.11             1.17              1.29        33.6         38.6        74.0         83.4
+1310258  Luminescent Phoenixblade          2.51       4.57      17940       24373   1.36             1.74              2.40        45.1         36.7        75.1         75.9
+633      Lay on Hands                      0.00       0.24          -      908160      -                -              90.1           -         0.00           -         15.5
+143924   Leech                             18.8       14.7       4762        4713   0.99             0.52              0.51        0.00         0.00        0.72         6.89
+469413   A Just Reward                     0.78       0.98      89204       49894   0.56             9.36              5.11        50.0         38.8        19.5         20.0
+199423   Holy Ritual                       0.07       0.55     136696      186027   1.36             13.6              18.1        50.0         38.8        66.7         51.5
+447246   Sacred Word                       1.34       1.29      28965       43879   1.51             3.20              4.35        44.7         53.5        64.8         67.6
+447250   Radiant Aura                      2.26       1.99      11937       17448   1.46             1.27              1.69        56.2         50.0        55.8         63.0
+1263002  Rune of Unleashed Fire            3.36       0.00      12019           -      -             1.39                 -        0.00            -        29.3            -
+1287665  Rune of Lingering (periodic)      25.2       0.00        751           -      -             0.09                 -        0.00            -        45.9            -
+1239276  Lesser Weapon                     0.14       0.49      16931       22317   1.32             1.69              2.24        50.0         38.3        58.9         75.4
+1287908  Rune of Self-Mending              1.24       0.01       6916       23333   3.37             0.76              2.20        31.4         0.00        0.00         0.00
+
+-- Paladin-Holy: shields on it, absorbed by one application
+spell    shield                log /min  ours /min  log middle  ours middle  log 95 % below  ours 95 % below  ratio
+1307578  Soulcoil Barrier          0.35       0.34      399384       384790          433539           419988   0.97
+432607   Holy Bulwark              6.08       5.63       22880        24595          271902           296591   1.09
+1241866  Glistening Radiance       3.28       0.55       36253        18177           54380            36354   0.67
+1245369  Beacon of the Savior      3.11       1.89       18651        20380           21146            23593   1.12
+157128   Saved by the Light        8.55       1.60        1899         1877            3152             3062   0.97
+
+-- Rogue-Subtlety: heals
+spell    ability                       log /min  ours /min  log plain  ours plain  ratio  log % of health  ours % of health  log crit %  ours crit %  log over %  ours over %
+143924   Leech                             15.7       12.8      10324        7305   0.71             1.20              0.84        0.00         0.00        10.6         27.2
+426605   Slice and Dice (periodic)         20.0       4.99       8628        8650   1.00             1.00              1.00        0.00         0.00        68.4         6.52
+428487   Exhilarating Execution            9.72       0.00      12037           -      -             1.40                 -        0.00            -        0.00            -
+428486   Exhilarating Execution            0.00       7.81          -        8409      -                -              0.97           -         0.00           -         26.1
+185311   Crimson Vial (periodic)           0.14       1.99      43141       43252   1.00             5.00              5.00        0.00         0.00        50.0         30.4
+1263002  Rune of Unleashed Fire            2.19       0.00      12024           -      -             1.34                 -        0.00            -        39.1            -
+1287908  Rune of Self-Mending              1.38       0.50       5764       17290   3.00             0.67              2.00        35.9         32.3        0.00         0.00
+1287665  Rune of Lingering (periodic)      17.0       0.00        751           -      -             0.08                 -        0.00            -        56.0            -
+
+-- Rogue-Subtlety: shields on it, absorbed by one application
+spell    shield                  log /min  ours /min  log middle  ours middle  log 95 % below  ours 95 % below  ratio
+1307578  Soulcoil Barrier            0.35       0.35      398832       321462          433539           405578   0.94
+432607   Holy Bulwark                0.11       0.87       89196        38489          149627           273260   1.83
+428488   Exhilarating Execution      4.34       3.83       54027        42387           93564           101209   1.08
+1241866  Glistening Radiance         0.92       0.76       17256        17314           51769            51741   1.00
+1239002  Lesser Bulwark              0.49       0.50       24694        24375           27900            29690   1.06
+1245369  Beacon of the Savior        2.51       1.82       18495        20421           21424            24108   1.13
+157128   Saved by the Light          1.66       1.46        1867         1542            2767             2739   0.99
+
+-- Shaman-Elemental: heals
+spell    ability                                log /min  ours /min  log plain  ours plain  ratio  log % of health  ours % of health  log crit %  ours crit %  log over %  ours over %
+31616    Nature's Guardian                          0.39       0.24     501450      502440   1.00             50.0              50.0        0.00         0.00        0.00         0.00
+379      Earth Shield                               4.38       3.80      16253       16189   1.00             1.62              1.59        46.8         46.3        10.5         2.09
+143924   Leech                                      19.0       18.1       2431        2036   0.84             0.24              0.20        0.00         0.00        3.12         6.54
+1295247  Concentrated Silvermoon Health Potion      0.07       0.07     400375      482274   1.20             39.9              48.0        0.00         0.00        0.00         33.4
+8004     Healing Surge                              0.00       0.18          -      103676      -                -              10.3           -         36.4           -         23.9
+53652    Beacon of Light                            0.00       0.25          -       22469      -                -              2.26           -         0.00           -         37.5
+1287665  Rune of Lingering (periodic)               0.28       0.26        752        2269   3.02             0.09              0.22        0.00         0.00        25.0         84.2
+
+-- Shaman-Elemental: shields on it, absorbed by one application
+spell    shield                log /min  ours /min  log middle  ours middle  log 95 % below  ours 95 % below  ratio
+1307578  Soulcoil Barrier          0.32       0.35      396624       389021          428756           414224   0.97
+432607   Holy Bulwark              3.14       1.00       26629        26339          300870           301692   1.00
+1241866  Glistening Radiance       3.21       3.48       40116        40209           69654            70732   1.02
+1239002  Lesser Bulwark            0.11       0.59       22781        24375           24658            27390   1.11
+1245369  Beacon of the Savior      2.05       2.62       18716        20086           21813            23110   1.06
+157128   Saved by the Light        6.43       9.04        1963         1627            3239             2818   0.87
+
+-- Warrior-Arms: heals
+spell    ability                                log /min  ours /min  log plain  ours plain  ratio  log % of health  ours % of health  log crit %  ours crit %  log over %  ours over %
+383104   Fueled by Violence                         19.6       46.1      25878       17767   0.69             2.60              1.77        0.00         0.00        11.5         74.7
+143924   Leech                                      16.2       12.6      11320        9356   0.83             1.14              0.94        0.00         0.00        6.57         12.2
+445630   Death Drive                                11.4       0.00      24102           -      -             2.43                 -        0.00            -        64.8            -
+444770   Death Drive                                0.00       10.8          -       21064      -                -              2.10           -         0.00           -         74.9
+382551   Pain and Gain                              2.97       2.47      23087       22528   0.98             2.33              2.27        0.00         0.00        3.41         4.86
+202166   Impending Victory                          0.04       0.25     336220      298272   0.89             33.9              30.0        0.00         0.00        0.00         0.03
+1295247  Concentrated Silvermoon Health Potion      0.07       0.07     463963      458179   0.99             46.8              46.1        0.00         0.00        0.00         31.1
+
+-- Warrior-Arms: shields on it, absorbed by one application
+spell    shield                      log /min  ours /min  log middle  ours middle  log 95 % below  ours 95 % below  ratio
+1307578  Soulcoil Barrier                0.32       0.34      403615       384790          428756           414224   0.97
+432607   Holy Bulwark                    0.18       0.98       44300        24719          298201           290166   0.97
+1241866  Glistening Radiance             0.88       3.74       19836        39709           23208            69838   3.01
+1287955  Rune of Void-Tainted Shell      0.78       1.16       19374        56652           19448            61437   3.16
+1239002  Lesser Bulwark                  0.42       0.61       24694        24104           29064            29161   1.00
+1245369  Beacon of the Savior            2.76       1.28       18717        20126           22201            24766   1.12
+157128   Saved by the Light              2.68       6.39        2105         1660            3086             2924   0.95
+

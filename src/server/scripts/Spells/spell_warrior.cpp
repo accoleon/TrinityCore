@@ -135,6 +135,7 @@ enum WarriorSpells
     SPELL_WARRIOR_SWEEPING_STRIKES_ARMS             = 260708,
     SPELL_WARRIOR_BROAD_STROKES                     = 1261049,
     SPELL_WARRIOR_DEATH_DRIVE                       = 444770,
+    SPELL_WARRIOR_DEATH_DRIVE_HEAL                  = 445630,
     SPELL_WARRIOR_COLLATERAL_DAMAGE                 = 334779,
     SPELL_WARRIOR_COLLATERAL_DAMAGE_BUFF            = 334783,
     SPELL_WARRIOR_RELENTLESS_PURSUIT                = 444776,
@@ -990,6 +991,11 @@ public:
 // 317483 - Condemn (Venthyr) (Arms, Protection)
 class spell_warr_execute_damage : public SpellScript
 {
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_WARRIOR_DEATH_DRIVE_HEAL });
+    }
+
     void CalculateExecuteDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit const* /*victim*/, int32 const& /*damageOrHealing*/, int32 const& /*flatMod*/, float& pctMod) const
     {
         spell_warr_execute::TriggerArgs const* triggerArgs = std::any_cast<spell_warr_execute::TriggerArgs>(&GetSpell()->m_customArg);
@@ -1012,9 +1018,8 @@ class spell_warr_execute_damage : public SpellScript
         AuraEffect const* deathDrive = warrior->GetAuraEffect(SPELL_WARRIOR_DEATH_DRIVE, EFFECT_0);
         if (!deathDrive)
             return;
-        HealInfo healInfo(warrior, warrior, CalculatePct(uint32(GetHitDamage()), deathDrive->GetAmount()), deathDrive->GetSpellInfo(),
-            deathDrive->GetSpellInfo()->GetSchoolMask());
-        warrior->HealBySpell(healInfo);
+        warrior->CastSpell(warrior, SPELL_WARRIOR_DEATH_DRIVE_HEAL, CastSpellExtraArgs(TRIGGERED_FULL_MASK)
+            .AddSpellBP0(CalculatePct(GetHitDamage(), deathDrive->GetAmount())));
     }
 
     void Register() override
@@ -1278,6 +1283,26 @@ class spell_warr_spite : public AuraScript
     }
 };
 
+// 1271926 - Field Dressing: healing received is raised by effect 0's percent and self-healing by effect 1's additional percent. The
+// warrior's own heals ignore the general aura of effect 0, so effect 1 holds both percents for them.
+class spell_warr_field_dressing : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
+    }
+
+    void CalcAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/) const
+    {
+        amount += GetEffectInfo(EFFECT_0).CalcValue(GetCaster());
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_warr_field_dressing::CalcAmount, EFFECT_1, SPELL_AURA_MOD_HEALING_RECEIVED);
+    }
+};
+
 // 383103  - Fueled by Violence
 class spell_warr_fueled_by_violence : public AuraScript
 {
@@ -1298,7 +1323,14 @@ class spell_warr_fueled_by_violence : public AuraScript
         if (_nextHealAmount == 0)
             return;
 
+        // the damage of a second that ends at full health heals nothing and is not kept
         Unit* target = GetTarget();
+        if (target->IsFullHealth())
+        {
+            _nextHealAmount = 0;
+            return;
+        }
+
         CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
         args.AddSpellBP0(_nextHealAmount);
 
@@ -4776,6 +4808,7 @@ void AddSC_warrior_spell_scripts()
     RegisterSpellScript(spell_warr_execute_refund_rage);
     RegisterSpellScript(spell_warr_frenzied_enrage);
     RegisterSpellScript(spell_warr_frothing_berserker);
+    RegisterSpellScript(spell_warr_field_dressing);
     RegisterSpellScript(spell_warr_fueled_by_violence);
     RegisterSpellScript(spell_warr_heroic_leap);
     RegisterSpellScript(spell_warr_heroic_leap_damage);
