@@ -1697,6 +1697,15 @@ BotGuideRoute const* BotGuideMgr::LoadRoute(std::string const& source, std::stri
     return &_routes[index];
 }
 
+uint32 BotGuideMgr::StartMapFor(Player* bot, BotGuideRoute const& route)
+{
+    for (BotGuideStep const& step : route.Steps)
+        if (step.HasCoordinate() && step.HasMapId
+            && (!step.HasOnly || EvaluateBotGuideRole(bot, step, BotGuideStepCondition::Role::Only, true, false, nullptr, nullptr)))
+            return step.MapId;
+    return route.StartMapId;
+}
+
 std::string BotGuideMgr::HousingSkipSuccessor(Player const* bot) const
 {
     if (BotGuideSource(bot) != "rxp")
@@ -1838,25 +1847,26 @@ BotGuideRoute const* BotGuideMgr::GetNextRoute(Player* bot, std::string const& c
 
     // Zygor's `next` may point at a guide that starts on another continent (a
     // starter zone chains into the expansion it belongs to). The successor is
-    // judged by the map of its first located step (`StartMapId`, the map a bot
-    // entering it walks first), not by the map most of its steps are on: a guide
+    // judged by the map of its first located step open to the bot (`StartMapFor`, the map it
+    // walks first), not by the map most of its steps are on: a guide
     // that opens with a capital-city lead-in on the bot's own map is walked as is.
     // One that starts elsewhere is left here for a route on the bot's own map;
     // the caller (BotQuestMgr's route-end transition) takes it anyway when the
     // travel router reaches its map. Only when the bot's map has no other matching
     // guide is nullptr returned.
-    if (next->StartMapId != BotGuideRoute::MAP_UNKNOWN && next->StartMapId != bot->GetMapId())
+    uint32 const nextStartMap = StartMapFor(bot, *next);
+    if (nextStartMap != BotGuideRoute::MAP_UNKNOWN && nextStartMap != bot->GetMapId())
     {
         if (BotGuideRoute const* onMap = SelectRoute(bot, exclude))
         {
-            if (onMap->StartMapId == bot->GetMapId() && onMap->Key != currentKey)
+            if (StartMapFor(bot, *onMap) == bot->GetMapId() && onMap->Key != currentKey)
             {
-                BotEvent("Guide", "selection", "refused").Bot(bot).Str("guide", next->Key).Str("reason", "chain_successor_on_other_map").UInt("guide_map", next->StartMapId).UInt("map", bot->GetMapId()).Str("followed", onMap->Key).Emit();
+                BotEvent("Guide", "selection", "refused").Bot(bot).Str("guide", next->Key).Str("reason", "chain_successor_on_other_map").UInt("guide_map", nextStartMap).UInt("map", bot->GetMapId()).Str("followed", onMap->Key).Emit();
                 return onMap;
             }
         }
 
-        BotEvent("Guide", "selection", "refused").Bot(bot).Str("guide", next->Key).Str("reason", "chain_successor_on_other_map_no_route").UInt("guide_map", next->StartMapId).UInt("map", bot->GetMapId()).Emit();
+        BotEvent("Guide", "selection", "refused").Bot(bot).Str("guide", next->Key).Str("reason", "chain_successor_on_other_map_no_route").UInt("guide_map", nextStartMap).UInt("map", bot->GetMapId()).Emit();
         return nullptr;
     }
 

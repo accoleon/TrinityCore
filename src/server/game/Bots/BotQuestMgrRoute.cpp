@@ -1524,8 +1524,11 @@ void BotQuestMgr::EnterRoute(Player* bot, State& state, BotGuideRoute const* rou
     state.PrereqRewound.clear();
     ClearTravelPlan(state);
     {
+        // A first step whose `|only if` excludes this bot arms no trip: SkipOffMapOnlyFalse passes it.
         uint32 const firstMap = StepTargetMap(route, state.Step);
-        state.RouteTravelActive = firstMap != BotGuideRoute::MAP_UNKNOWN && !OnStepMap(bot, firstMap);
+        bool const onlyExcludes = state.Step < route->Steps.size() && route->Steps[state.Step].HasOnly
+            && !EvaluateBotGuideRole(bot, route->Steps[state.Step], BotGuideStepCondition::Role::Only, true, false, nullptr, nullptr);
+        state.RouteTravelActive = firstMap != BotGuideRoute::MAP_UNKNOWN && !OnStepMap(bot, firstMap) && !onlyExcludes;
     }
     state.RouteTravelLogMs = 0;
     state.Finished = false;

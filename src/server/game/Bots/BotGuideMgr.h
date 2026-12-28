@@ -846,6 +846,9 @@ public:
     BotGuideRoute const* GetNextRouteRaw(std::string const& currentKey, uint8 faction = 0);
     /// The raw route a jump names (\a key), without GetNextRoute's checks; nullptr when not imported.
     BotGuideRoute const* GetJumpRouteRaw(std::string const& key, uint8 faction) { return LoadRouteByKey(key, faction); }
+    /// The map \a bot starts \a route on: its first located step whose `|only if` does not exclude the bot (a guide of
+    /// both factions opens with one faction's capital rows); the route's own StartMapId when every one excludes it.
+    static uint32 StartMapFor(Player* bot, BotGuideRoute const& route);
     /// The Dragonflight intro a bot of the RestedXP source takes after Exile's Reach's housing skip (its Exile's Reach
     /// guides are one text for both factions and carry no per-faction successor); empty for a Zygor bot, whose guide's
     /// own successor is that intro.

@@ -1283,10 +1283,11 @@ bool BotQuestMgr::TickRouteEnd(QuestTick& tick)
                     ? sBotGuideMgr->GetNextRouteRaw(state.Route->Key, sBotGuideMgr->FactionOf(bot))
                     : sBotGuideMgr->GetJumpRouteRaw(jumpGuide, sBotGuideMgr->FactionOf(bot)))
             {
+                uint32 const offMapStart = BotGuideMgr::StartMapFor(bot, *offMap);
                 if (!refusedKey(offMap) && !(offMap->Key == BotGuideMgr::CHROMIE_TIME_GUIDE_KEY && !sBotMgr->GetChromieTimePolicyExpansion())
                     && offMap->Source == sBotGuideMgr->BotGuideSource(bot)
-                    && offMap->StartMapId != BotGuideRoute::MAP_UNKNOWN && offMap->StartMapId != bot->GetMapId()
-                    && RouterReachesRouteMap(bot, offMap, 0, offMap->StartMapId)
+                    && offMapStart != BotGuideRoute::MAP_UNKNOWN && offMapStart != bot->GetMapId()
+                    && RouterReachesRouteMap(bot, offMap, 0, offMapStart)
                     && std::find(deadly.begin(), deadly.end(), offMap->Key) == deadly.end()
                     && !BotGuideMgr::OpeningPrerequisiteBlock(bot, *offMap)
                     && sBotGuideMgr->GuideValidOrLog(bot, offMap->Key)
@@ -1300,7 +1301,7 @@ bool BotQuestMgr::TickRouteEnd(QuestTick& tick)
                 ++state.RouteTransitions;
                 std::string const nextKey = next->Key;
                 uint32 const nextSteps = uint32(next->Steps.size());
-                uint32 const nextMap = next->StartMapId;
+                uint32 const nextMap = BotGuideMgr::StartMapFor(bot, *next);
                 TouchRouteHist(bot, state, now);
                 WriteRouteExit(bot->GetGUID(), state, "next_chain", nextKey);
                 EnterRoute(bot, state, next);
