@@ -303,7 +303,7 @@ namespace BotRotationDetail
     float MostHealed(Player* healer, SpellInfo const* info, Player* target);
     /// Whether \a member dies within seconds of hits certain to strike it, the healing under way counted, or falls (`FallsNow`).
     bool DiesSoon(Player* member);
-    /// Whether a member of  party falls by the damage known to come to it, whatever its healer casts until then: all that runs on the members together,
+    /// Whether a member of \a party falls by the damage known to come to it, whatever its healer casts until then: all that runs on the members together,
     /// against one heal after the other (`BotBlowHeal::OutlivesAll`).
     bool FallsPastHealing(ObjectGuid party, Map* map);
     /// The ms until the first heal of \a member's healer can land on it; the largest value without a healer in reach.

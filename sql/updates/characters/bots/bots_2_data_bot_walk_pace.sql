@@ -6,7 +6,7 @@ DELETE FROM `bot_walk_pace` WHERE (`spec_id`, `ordinal`) IN ((0, 1), (0, 2), (0,
 INSERT INTO `bot_walk_pace` (`spec_id`, `ordinal`, `spell`, `min_yd`, `kept_for`, `need_s`, `charges_kept`, `comment`) VALUES
 (0, 1, 2645, 25, 'none', 0, 0, 'Ghost Wolf'),
 (0, 2, 58875, 40, 'boss', 30, 0, 'Spirit Walk'),
-(0, 3, 106898, 60, 'boss', 60, 0, 'Stampeding Roar: the tank and half of the party beside the Druid'),
+(0, 3, 106898, 60, 'fight', 8, 0, 'Stampeding Roar: a gather uses it 8 s after its first tag; the tank and half of the party beside the Druid'),
 (0, 4, 252216, 40, 'none', 0, 0, 'Tiger Dash'),
 (0, 5, 1850, 60, 'boss', 60, 0, 'Dash'),
 (0, 6, 2983, 50, 'boss', 60, 0, 'Sprint'),
