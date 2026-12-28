@@ -1177,7 +1177,8 @@ bool BotAI::TankPackFacing(WorldObject const* target, float& orientation) const
         return false;
     float const frontWeight = tank ? FrontWeight : 0.0f;
     float const targetBearing = me->GetAbsoluteAngle(target);
-    float const window = (me->IsWithinMeleeRange(victim) ? SwingHalfArcRad : SpellHalfArcRad) - SwingMarginRad;
+    // What the bot stands in, as the prison that holds it, is struck whatever way it faces (`Unit::GetAttackSwingError`, `Spell::CheckRange`).
+    float const window = me->IsWithinBoundaryRadius(victim) ? float(M_PI) : (me->IsWithinMeleeRange(victim) ? SwingHalfArcRad : SpellHalfArcRad) - SwingMarginRad;
     float const current = me->GetOrientation();
     float const currentScore = BotPackFacing::Score(current, enemies, shapes, frontWeight);
     bool const allowed = std::fabs(BotTankFacing::AngleDiff(current, targetBearing)) <= window;

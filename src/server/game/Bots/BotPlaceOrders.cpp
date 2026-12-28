@@ -26,6 +26,7 @@
 #include "BotLfgMgr.h"
 #include "BotMgr.h"
 #include "BotOrderEmit.h"
+#include "BotPaceOrders.h"
 #include "BotPerf.h"
 #include "BotPullApproachOrders.h"
 #include "BotPullChainOrders.h"
@@ -70,6 +71,7 @@ namespace
     constexpr uint32 PLACE_UNASKED_MS = 1500;       // an order its member does not take up within this is dropped
     constexpr uint32 PLACE_OUT_MS = 1500;           // out of the healer's reach for this long: a place within it
     constexpr uint32 PLACE_DYING_OUT_MS = 500;      // the same for one that dies without a heal
+    constexpr uint32 PLACE_SPEED_AHEAD_MS = 3000;   // the walk a member's speed is read for: a sprint may end within it
     constexpr uint32 PLACE_REACH_BOUND_MS = 6000;   // the longest a walk back into the healer's reach is held
     constexpr uint32 PLACE_SLACK_MS = 1500;         // past the walk's time and the deadline: missed
     constexpr uint32 PLACE_HELD_MS = 6000;          // what a prison holds a member until it is broken
@@ -353,7 +355,7 @@ void BotPlaceOrders::PlanParty(BotInstanceController& controller, ObjectGuid gro
             tank = player;
         member.X = player->GetPositionX();
         member.Y = player->GetPositionY();
-        member.Speed = player->GetSpeed(MOVE_RUN);
+        member.Speed = BotPaceOrders::SpeedOver(player, PLACE_SPEED_AHEAD_MS);
         member.CombatReach = player->GetCombatReach();
         member.CanMove = !player->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_ROOT | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING);
         member.Asks = player == asker && need == Need::Hazard;

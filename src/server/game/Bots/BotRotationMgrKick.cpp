@@ -1947,7 +1947,8 @@ void BotRotationMgr::ExecuteKickOrders(Player* bot, uint32 nowMs)
         // out of its pack does not turn round for a cast: another member kicks it.
         if (BotPullApproachOrders::OnReliefRun(bot))
             blocked = "relief_run";
-        else if (BotFloor::DoorBetween(bot, caster))
+        // The pull of a boss may have begun since the order: its door shuts the member out.
+        else if (BotFloor::DoorBetween(bot, caster) || BotBossFloorOrders::LeavesPull(bot, x, y, bot->GetPositionZ()))
             blocked = OWN_DOOR;
         else if (BotHazard::StepMeetsStrike(bot, x, y))
             blocked = "strike_on_the_way";

@@ -1386,14 +1386,14 @@ bool BotAI::UpdateCombatHazardAvoidance()
                     if (Spell const* const castSpell = caster->GetCurrentSpell(CURRENT_GENERIC_SPELL))
                     {
                         castLeftMs = castSpell->GetTimer();
-                        budgetYd = BotHazard::EscapeBudgetYd(me->GetSpeed(MOVE_RUN), castLeftMs, int32(BotTurn::LengthMs()));
+                        budgetYd = BotHazard::EscapeBudgetYd(BotPaceOrders::SpeedOver(me, uint32(std::max(castLeftMs, 0))), castLeftMs, int32(BotTurn::LengthMs()));
                     }
         // An announced impact lands at its time: a spot past it, on the victim's far side, is no escape when the bot would still
         // be running through the impact then.
         if (candidate->LandsAtMs && !candidate->HasToward)
         {
             castLeftMs = int32(std::max<int64>(candidate->LandsAtMs - int64(GameTime::GetGameTimeMS()), 0));
-            budgetYd = BotHazard::EscapeBudgetYd(me->GetSpeed(MOVE_RUN), castLeftMs, int32(BotTurn::LengthMs()));
+            budgetYd = BotHazard::EscapeBudgetYd(BotPaceOrders::SpeedOver(me, uint32(std::max(castLeftMs, 0))), castLeftMs, int32(BotTurn::LengthMs()));
         }
 
         // The area of a creature's cast lands when the cast ends. The spot lies the query's clearance past the edge, so the bot is out
@@ -1403,7 +1403,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
         if (castArea && !rooted)
         {
             castLeftMs = int32(std::max<int64>((BotHazard::StrikesSpot(*candidate) ? candidate->StrikesAtMs : candidate->CastEndsAtMs) - int64(GameTime::GetGameTimeMS()), 0));
-            budgetYd = BotHazard::EscapeBudgetYd(me->GetSpeed(MOVE_RUN), castLeftMs, int32(BotTurn::LengthMs())) + query.Clearance;
+            budgetYd = BotHazard::EscapeBudgetYd(BotPaceOrders::SpeedOver(me, uint32(std::max(castLeftMs, 0))), castLeftMs, int32(BotTurn::LengthMs())) + query.Clearance;
         }
 
         // The controller places the members together; the search below is for a member that has no order in time.
@@ -1914,7 +1914,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
             float const walkYd = std::max(me->GetExactDist2d(x, y), 0.1f);
             float const outYd = BotHazard::YardsOut(me->GetPositionX() - threat->PointX, me->GetPositionY() - threat->PointY,
                 (x - me->GetPositionX()) / walkYd, (y - me->GetPositionY()) / walkYd, threat->Radius + me->GetCombatReach());
-            if (BotHazard::EscapeBudgetYd(me->GetSpeed(MOVE_RUN), leftMs, int32(BotTurn::LengthMs())) < outYd)
+            if (BotHazard::EscapeBudgetYd(BotPaceOrders::SpeedOver(me, uint32(leftMs)), leftMs, int32(BotTurn::LengthMs())) < outYd)
                 _stuckStrike = { threat->Source->GetGUID(), threat->SpellId, threat->StrikesAtMs, int64(GameTime::GetGameTimeMS()) };
         }
     }
@@ -2023,7 +2023,8 @@ bool BotAI::UpdateCombatHazardAvoidance()
     bool const slowedByChannel = SlowedByChannel(me);
     if (!arrivedAtSpot && !rooted && (me->IsMovementPreventedByCasting() || slowedByChannel))
     {
-        float const runYdS = std::max(slowedByChannel ? BotPaceOrders::SteadySpeed(me) : me->GetSpeed(MOVE_RUN), 1.0f);
+        constexpr uint32 RUN_OUT_AHEAD_MS = 3000;       // about as long as a run out of an area takes
+        float const runYdS = std::max(slowedByChannel ? BotPaceOrders::SteadySpeed(me) : BotPaceOrders::SpeedOver(me, RUN_OUT_AHEAD_MS), 1.0f);
         constexpr float HAZARD_SOURCE_LOW_HP_PCT = 20.0f;
 
         // When the hazard strikes the bot next, what that takes, and how long the bot walks until it is out.

@@ -49,6 +49,7 @@
 #include "ObjectAccessor.h"
 #include "Player.h"
 #include "SpellAuraDefines.h"
+#include "SpellAuraEffects.h"
 #include "SpellHistory.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
@@ -787,6 +788,27 @@ float BotPaceOrders::EffectRate(Player const* bot)
 float BotPaceOrders::SteadySpeed(Player const* bot)
 {
     return playerBaseMoveSpeed[MOVE_RUN] * (1.0f + bot->GetRatingBonusValue(CR_SPEED) / 100.0f);
+}
+
+float BotPaceOrders::SpeedOver(Player const* member, uint32 ms)
+{
+    float const now = member->GetSpeed(MOVE_RUN);
+    // Of the auras of this type only the strongest counts.
+    int32 strongest = 0, lasting = 0;
+    uint32 endsMs = 0;
+    for (AuraEffect const* const effect : member->GetAuraEffectsByType(SPELL_AURA_MOD_INCREASE_SPEED))
+    {
+        int32 const leftMs = effect->GetBase()->GetDuration();
+        if (leftMs < 0 || uint32(leftMs) >= ms)
+            lasting = std::max(lasting, effect->GetAmount());
+        else
+            endsMs = std::max(endsMs, uint32(leftMs));
+        strongest = std::max(strongest, effect->GetAmount());
+    }
+    if (!ms || strongest <= lasting)
+        return now;
+    float const after = now * float(100 + lasting) / float(100 + strongest);
+    return (now * float(endsMs) + after * float(ms - endsMs)) / float(ms);
 }
 
 float BotPaceOrders::FootYd(Player* member, float yards)

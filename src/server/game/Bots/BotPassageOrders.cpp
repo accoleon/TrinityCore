@@ -93,6 +93,7 @@ namespace
     /// A member walks nearer to its place by at least this.
     constexpr float NEARER_YD = 0.25f;
     constexpr uint32 CLAIM_MS = 1000;
+    constexpr float GUARD_REACHES_YD = 10.0f;       // a creature drawn aside this near is about to strike the member that draws it
     constexpr uint32 TRY_MS = 200;
     constexpr uint32 KEEP_MS = 20000;
     /// The control on a held creature outlasts the walk by this.
@@ -113,6 +114,12 @@ namespace
             std::copy_if(it->second.begin(), it->second.end(), std::back_inserter(of), [&run](Passage const& passage)
                 { return passage.Difficulty == run.PullRoute.Difficulty && passage.Route == run.PullRoute.RouteId; });
         return of;
+    }
+
+    /// Whether \a bot sees the ground at \a at as `Spell::CheckCast` asks it of a leap's landing.
+    bool SeesLanding(Player* bot, Point const& at)
+    {
+        return bot->IsWithinLOS(at.X, at.Y, EncounterSpotFloor(bot, at.X, at.Y), LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::M2);
     }
 
     /// The living creatures the party passes there.
@@ -1402,12 +1409,18 @@ bool BotPassageOrders::Lure(Player* bot, Run const& run, Active& active, uint32 
             .UInt("ms", getMSTimeDiff(active.StepMs, now)).Emit();
         return true;
     }
-    if (guardsLater && !active.Cast && !active.DroppedMs && bot->GetSpellHistory()->IsReady(guard) && !bot->GetSpellHistory()->HasGlobalCooldown(guard))
+    // The guard stands over the way out: it is cast as the creature reaches the member, at the latest as the member leaves.
+    auto const guardNow = [&]
     {
+        if (!guardsLater || active.Cast || active.DroppedMs || !bot->GetSpellHistory()->IsReady(guard) || bot->GetSpellHistory()->HasGlobalCooldown(guard))
+            return;
         SpellCastResult const result = bot->CastSpell(bot, guard->Id);
         active.Cast = result == SPELL_CAST_OK;
         Row("cast", bot, run, active.Of).UInt("spell", guard->Id).UInt("result", uint32(result)).UInt("ms", getMSTimeDiff(active.NoticedMs, now)).Emit();
-    }
+    };
+    if (std::ranges::any_of(PassedOf(bot->GetMap(), active.Of), [&](Creature const* creature)
+        { return creature->GetSpawnId() == means.HoldSpawn && bot->IsWithinDist(creature, GUARD_REACHES_YD); }))
+        guardNow();
     if (active.DropDue && !active.DroppedMs)
     {
         // Shadowmeld takes a standing caster only, and ends with its next step.
@@ -1440,8 +1453,9 @@ bool BotPassageOrders::Lure(Player* bot, Run const& run, Active& active, uint32 
         return true;
     }
     active.LureLeft = true;
+    guardNow();
     BotLureRules::Landing const to = BotLureRules::LandingOf(way, bot->GetPositionX(), bot->GetPositionY(), leapYd,
-        [bot](Point const& at) { return bot->IsWithinLOS(at.X, at.Y, EncounterSpotFloor(bot, at.X, at.Y) + 2.0f); });
+        [bot](Point const& at) { return SeesLanding(bot, at); });
     bool const leaps = to.Yd > 0.0f && BotAI::UsePassageAbility(bot, true, 0.0f, to.To.X, to.To.Y, to.To.Z);
     Row("leave", bot, run, active.Of).Bool("leaps", leaps).Real("leap_yd", to.Yd).Real("others_left_yd", othersLeftYd)
         .Real("health_pct", bot->GetHealthPct()).UInt("ms", getMSTimeDiff(active.NoticedMs, now)).Emit();
@@ -1581,7 +1595,7 @@ bool BotPassageOrders::Execute(BotInstanceController& controller, Player* bot, R
             BotAI::UsePassageAbility(bot, false, 0.0f, way.back().X, way.back().Y, way.back().Z);
         // A landing out of its sight is refused: a member that has yards to spare to the next reach walks on until it sees it, one that has none
         // leaps as far as it sees.
-        auto const seen = [bot](Point const& at) { return bot->IsWithinLOS(at.X, at.Y, EncounterSpotFloor(bot, at.X, at.Y) + 2.0f); };
+        auto const seen = [bot](Point const& at) { return SeesLanding(bot, at); };
         if (leapYd > 0.0f && clear.Yd < leapYd - 2.0f)
             for (float yd = clear.Yd; !seen(clear.To) && yd >= BotPassageRules::LEAP_LEAST_YD; yd -= 2.0f)
                 clear = BotPassageRules::ClearAhead(way, walk.Next, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), reaches, yd);

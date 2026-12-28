@@ -30,6 +30,7 @@ namespace
 {
     // How far from a rooted party member its prison (a hostile summon of the member) is looked for.
     constexpr float BOT_MEMBER_PRISON_SEARCH_YARDS = 8.0f;
+    constexpr std::ptrdiff_t SWARMED_BY = 3;        // creatures striking the tank from which on it does not turn to a member's prison
 
     // ... and how often a *held* swing says so again. The hold is deliberate - a
     // dps rides the tank's threat line and stops swinging - but the rotation has
@@ -785,12 +786,21 @@ BotAI::AssistPick BotAI::ResolveTankThreatPick(Player* anchor, Unit* current)
         // A kill-first creature is the tank's until it is dead: the pack
         // loses only its single-target strikes. The threat view leaves such creatures out.
         // The one it strikes, else the nearest: the damage dealers are shared out round it (`BotTargetPlan::Plan`).
+        // The prison of another member is the damage dealers': turned to it the tank has its pack at its back, where it avoids nothing.
         if (!best || rank(*best) < 2)
         {
+            auto const holdsAnother = [this](Creature const* creature)
+            {
+                TempSummon const* const summon = creature->ToTempSummon();
+                Player const* const held = summon ? ObjectAccessor::GetPlayer(*me, summon->GetSummonerGUID()) : nullptr;
+                return held && held != me && me->IsInSameGroupWith(held);
+            };
+            bool const swarmed = std::ranges::count_if(view, [this](TankThreatEntry const& entry)
+                { return entry.Hold != TankHold::Loose && me->IsWithinMeleeRange(entry.Mob); }) >= SWARMED_BY;
             Unit* first = nullptr;
             for (Unit* mob : PartyFightEnemies(me))
                 if (mob->GetTypeId() == TYPEID_UNIT && me->IsWithinMeleeRange(mob) && BotInstanceController::IsKillFirst(me->GetMapId(), mob->GetEntry())
-                    && IsAssistTargetInReach(mob) && !CarriesNoDamageMark(mob)
+                    && IsAssistTargetInReach(mob) && !CarriesNoDamageMark(mob) && (!swarmed || !holdsAnother(mob->ToCreature()))
                     && (!first || mob == me->GetVictim() || (first != me->GetVictim() && me->GetExactDist(mob) < me->GetExactDist(first))))
                     first = mob;
             if (first)

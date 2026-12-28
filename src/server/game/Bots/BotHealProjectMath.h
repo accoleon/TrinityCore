@@ -179,6 +179,13 @@ namespace BotHealProjectMath
         return gapMs > HITS_TOGETHER_MS ? 0.0f : std::max(0.0f, maxHealth * HURT_HEAL_SHARE / 1000.0f - measuredPerMs) * float(gapMs);
     }
 
+    /// The healing a member receives while a window of \a damage lands its hits over \a hitsMs: that between two hits of one cast, and past those what a hurt
+    /// member gets, at most half of the window's damage, for its first strike comes ahead of every heal.
+    inline float HealOverWindow(float maxHealth, uint32 hitsMs, float damage)
+    {
+        return hitsMs > HITS_TOGETHER_MS ? std::min(damage * 0.5f, maxHealth * HURT_HEAL_SHARE * float(hitsMs) / 1000.0f) : HealBetweenHits(maxHealth, hitsMs, 0.0f);
+    }
+
     /// The health a member at \a health of \a maxHealth keeps after a window of \a damage that begins in \a inMs and lands its hits over \a hitsMs:
     /// healed \a healPerSec until then, its \a absorb taken off the damage, and healed between the hits.
     inline float AfterWindow(float health, float maxHealth, float healPerSec, uint32 inMs, float absorb, float damage, uint32 hitsMs)

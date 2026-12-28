@@ -828,14 +828,20 @@ void BotRotationMgr::PlanDefensiveOrders(BotInstanceController& controller, Map*
                     }
                     // The party's raid damage windows: one whose whole damage (its hit and what follows it) takes the member below
                     // the floor, at its first hit.
+                    bool const party = group->GetMembersCount() <= BOT_WORTH_PARTY_MEMBERS;
+                    BotRotationMgr::AuraLoss const auras = party && !spans.empty() ? sBotRotationMgr->AuraLossOf(player) : BotRotationMgr::AuraLoss();
                     for (BotCooldownBoard::UpcomingSpan const& span : spans)
                     {
                         int64 const inMs = BotOrder::Diff(span.LandMs, now);
                         if (inMs <= 0 || inMs > int64(sBotTimeline->HorizonMs()))
                             continue;
                         SpellInfo const* const hit = sSpellMgr->GetSpellInfo(span.HitSpell, map->GetDifficultyID());
-                        float const after = BotHealProjectMath::AfterWindow(float(player->GetHealth()), maxHealth, healPerSec, uint32(inMs),
-                            StandingAbsorb(player, hit ? hit->GetSchoolMask() : uint32(SPELL_SCHOOL_MASK_ALL)), SpanDamageOn(player, span, now), span.HitsMs);
+                        float const damage = SpanDamageOn(player, span, now);
+                        float after = BotHealProjectMath::AfterWindow(float(player->GetHealth()), maxHealth, healPerSec, uint32(inMs),
+                            StandingAbsorb(player, hit ? hit->GetSchoolMask() : uint32(SPELL_SCHOOL_MASK_ALL)), damage, span.HitsMs);
+                        // The healer of a party heals through the ticks that follow a strike, and what already ticks on the member goes on beside them.
+                        if (party && span.HitsMs > BotHealProjectMath::HITS_TOGETHER_MS)
+                            after += BotHealProjectMath::HealOverWindow(maxHealth, span.HitsMs, damage) - std::max(0.0f, player->GetHealthPct() - auras.LowestPct) * maxHealth / 100.0f;
                         if (after >= floor)
                             continue;
                         auto const use = std::find_if(member.Fight.begin(), member.Fight.end(), [&](BotDefensivePlan::FightUse const& use) { return use.StartMs == span.LandMs; });

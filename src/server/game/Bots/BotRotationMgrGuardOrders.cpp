@@ -1628,6 +1628,13 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
     uint32 const gcdMs = uint32(std::max(LEAST_GCD_MS, WHOLE_GCD_MS * float(bot->m_unitData->ModSpellHaste)));
     BotBlowHeal::KeepUrgent(firstShorts, lands, heals, std::max(BLOW.NearMs, gcdMs + fastestMs + BLOW.LandSlackMs), BLOW);
     BotBlowHeal::KeepFalling(firstShorts, falls, lands, heals, BLOW);
+    // A healer that would not live to give the heal after this one heals itself with it: dead it heals nobody.
+    if (self < members.size() && shorts[self] > 0.0f && lands[self] <= gcdMs + fastestMs + BLOW.LandSlackMs
+        && std::ranges::any_of(heals, [&](BotBlowHeal::Heal const& heal) { return heal.Amounts[self] > 0.0f && heal.CastMs < lands[self]; }))
+    {
+        std::ranges::fill(firstShorts, 0.0f);
+        firstShorts[self] = shorts[self];
+    }
     // One that stands full now and falls by the blow after the next tick on it: the heal between the two needs this global cooldown.
     for (std::size_t i = 0; i < members.size(); ++i)
         if (shorts[i] > 0.0f && falls[i] && loses[i] && instant[i] && BotBlowHeal::KeepsHandFree(lands[i], gcdMs, BLOW)
