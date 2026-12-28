@@ -4030,10 +4030,11 @@ class spell_monk_mastery_elusive_brawler : public AuraScript
 {
     bool CheckProc(AuraEffect const* /*aurEff*/, ProcEventInfo& eventInfo)
     {
-        // stacks come from melee hits taken and from Blackout Kick, not from other melee abilities dealt
+        // stacks come from auto attacks taken and from Blackout Kick: an enemy's melee ability gives none, nor does an effect
+        // of the monk's own ability on itself (Tiger Palm, Keg Smash, the brews), which arrives as a melee ability taken
         if (eventInfo.GetTypeMask() & PROC_FLAG_DEAL_MELEE_ABILITY)
             return eventInfo.GetSpellInfo() && eventInfo.GetSpellInfo()->Id == SPELL_MONK_BREWMASTER_BLACKOUT_KICK;
-        return true;
+        return (eventInfo.GetTypeMask() & PROC_FLAG_TAKE_MELEE_SWING) && eventInfo.GetActor() != GetTarget();
     }
 
     void Register() override

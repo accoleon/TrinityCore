@@ -1,4 +1,4 @@
--- Brewmaster Mastery: Elusive Brawler: 195630 is removed on a dodge (script); 117906 grants stacks from melee taken and Blackout Kick only (script)
+-- Brewmaster Mastery: Elusive Brawler: 195630 is removed on a dodge (script); 117906 grants stacks from auto attacks taken and Blackout Kick only (script)
 
 DELETE FROM `spell_proc` WHERE `SpellId`=195630;
 INSERT INTO `spell_proc` (`SpellId`, `ProcFlags`, `HitMask`) VALUES
