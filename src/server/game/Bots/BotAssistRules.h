@@ -176,6 +176,7 @@ namespace BotAssistRules
         uint32 Before = 0;              // the larger, the sooner its strike order (`BotStrikeOrder`) has it; an enemy the deaths of others enrage first
         bool Frees = false;             // its own prison, which holds it where a strike is about to land; no other prison is ordered
         uint64 Health = 0;
+        uint32 Marks = 0;               // what the member's own marks on it count (`BotTargetMarks`); an enemy the deaths of others enrage counts more
     };
 
     /// Whether a member whose feet the hazard escape leads (\a escaping) passes over an enemy it is not on (\a held): the one that carries
@@ -195,12 +196,12 @@ namespace BotAssistRules
     }
 
     /// The enemy a member strikes that may not walk: of those in its reach the prison that keeps it in a strike, the ordered one, a
-    /// `Focus` one, the one it strikes, the first of its strike order, the one with the most health; with none in reach the ordered one, then the one it strikes. The index
+    /// `Focus` one, the one it strikes, the one with the most of its own marks, the first of its strike order, the one with the most health; with none in reach the ordered one, then the one it strikes. The index
     /// in \a enemies, -1 for none.
     inline int32 HeldSpotPick(std::vector<HeldSpotView> const& enemies)
     {
         int32 best = -1;
-        auto const rank = [](HeldSpotView const& view) { return std::make_tuple(view.InReach, view.InReach && view.Frees, view.Ordered, view.InReach && view.Focus, view.Held, view.Before, view.Health); };
+        auto const rank = [](HeldSpotView const& view) { return std::make_tuple(view.InReach, view.InReach && view.Frees, view.Ordered, view.InReach && view.Focus, view.Held, view.Marks, view.Before, view.Health); };
         for (std::size_t i = 0; i < enemies.size(); ++i)
         {
             HeldSpotView const& view = enemies[i];

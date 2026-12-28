@@ -65,6 +65,8 @@
 /// on it keeps it; a guard with a `Handler` goes only to that member), before the walking adds and the focus. One that stands off
 /// from the tank (`Enemy::Escorts`) is given that many kickers, melee or ranged, before the other guards and out of their count: those whose way
 /// costs the stack the least area damage, and none when the fight left is shorter than the caster's place in the stack is worth.
+/// A dealer with marks of its own on a creature (`BotTargetMarks`) stays on it instead of the stand's priority enemy while that one is no more urgent and stands in the
+/// same cleave, and is the last of alike dealers to be sent to a caster or to end a creature.
 /// A dealer holds at most one open order. It acknowledges on its next tick (`Accepted`, or `Refused` with the reason the
 /// executor found: dead, stunned, out of range, the target dead); a dealer that refused a target is not ordered to it again
 /// for `RetryHoldMs`, and its slot on an add goes to the next candidate as a reassignment. On trash a dealer whose place is taken
@@ -242,6 +244,7 @@ namespace BotTargetPlan
         bool PackBarred = false;        // Held: it reaches nothing of the pack from its place
         float FocusEnemies = 0.0f;      // what its target takes of that, in enemies' worth (0: `Config::FocusEnemies`)
         ObjectGuid Strikes;             // Trash: the enemy its strike order has it on (`BotStrikeOrder`), before the stand's priority enemy; empty: none
+        ObjectGuid Marked;              // Trash: the creature that carries its marks (`BotTargetMarks`), which it leaves only at a cost; empty: none
         std::vector<Reach> Reaches;     // every enemy of the encounter, with its distance
     };
 
@@ -299,6 +302,7 @@ namespace BotTargetPlan
                                         // struck before the boss
         float CarriedWatchSec = 4.0f;   // its loss of health is measured this long before that is judged
         float MaxGuardShare = 0.5f;     // of the living dealers, guards beside a priority enemy (one at least)
+        float GuardMarkedYd = 8.0f;     // a dealer whose marks are on another creature than the caster counts as this much farther from it as its guard
         float GuardOffPackShare = 0.25f;    // a guard whose area damage would miss this share of the enemies fought stays with them while the
                                         // caster comes by itself or a ranged dealer's interrupt reaches it
     };
@@ -484,6 +488,7 @@ namespace BotTargetPlan
         std::map<ObjectGuid, std::vector<ObjectGuid>> Raging;       // bot-state: owner State - party -> the enemies the deaths of others enrage
         std::map<ObjectGuid, BotStrikeOrder::Progress> Strikes;     // bot-state: owner State - member -> where it is in its strike order
         std::map<ObjectGuid, ObjectGuid> Finishers;     // bot-state: owner State - member -> the creature of the last fight it ends (`BotFinish`)
+        std::map<ObjectGuid, ObjectGuid> Marked;        // bot-state: owner State - member -> the creature it stays on for its marks, not the priority enemy
         std::map<ObjectGuid, std::string> KeptOff;      // bot-state: owner State - a dealer not on the living creature that `Weakens` -> why, as last written
         std::map<ObjectGuid, std::string> NoEscort;     // bot-state: owner State - a caster off the stack no member can go to -> why, as last written
     };
@@ -528,6 +533,8 @@ namespace BotTargetPlan
         std::map<ObjectGuid, BotStrikeOrder::Progress>& Strikes();
         /// The creature of the last fight each member ends now (`BotFinish::Plan`).
         std::map<ObjectGuid, ObjectGuid>& Finishers();
+        /// The creature each member stays on for its own marks while the others strike the priority enemy (`BotTargetMarks::Keeps`).
+        std::map<ObjectGuid, ObjectGuid>& Marked();
         std::vector<uint32> StrikesAhead(ObjectGuid member) const;
         /// Whether the last plan had \a member on a creature by its strike order.
         bool StrikesByOrder(ObjectGuid member) const;

@@ -50,11 +50,12 @@ namespace BotFinish
         double PerSec = 0.0;            // the damage a second of its strikes on one creature
         std::vector<bool> Reaches;      // of each creature left, whether it can strike it
         int On = -1;                    // the one it ends now
+        std::vector<bool> Bound = {};   // of each creature left, whether the member's marks are on another one (`BotTargetMarks`); empty: on none
     };
 
     /// Which of \a left each of \a hands ends, -1 for none: first the one that hits hardest for the health it has left, so that one nearly dead does not
     /// live on beside a hard hitter that takes long; of two alike the one with less health. A member that ends one
-    /// already is asked first, so nobody changes over while it lives.
+    /// already is asked first, so nobody changes over while it lives, and one whose marks are on another creature last.
     inline std::vector<int> Plan(std::vector<Left> const& left, std::vector<Hand> const& hands)
     {
         std::vector<int> ends(hands.size(), -1);
@@ -85,7 +86,8 @@ namespace BotFinish
             std::stable_sort(free.begin(), free.end(), [&](std::size_t a, std::size_t b)
             {
                 bool const onA = hands[a].On == int(at), onB = hands[b].On == int(at);
-                return onA != onB ? onA : hands[a].PerSec > hands[b].PerSec;
+                bool const boundA = at < hands[a].Bound.size() && hands[a].Bound[at], boundB = at < hands[b].Bound.size() && hands[b].Bound[at];
+                return onA != onB ? onA : boundA != boundB ? boundB : hands[a].PerSec > hands[b].PerSec;
             });
             perSec = creature.AreaPerSec;
             for (std::size_t const i : free)

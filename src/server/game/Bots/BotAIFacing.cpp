@@ -36,6 +36,7 @@
 #include "BotTankTools.h"
 #include "BotThreatPictures.h"
 #include "BotReachTarget.h"
+#include "BotTargetMarks.h"
 #include "GameTime.h"
 
 namespace
@@ -1579,7 +1580,7 @@ Unit* BotAI::ReachTarget(Unit* attacker)
         enemies.push_back({ unit->GetHealth(),
             holder && (holder == bot || sBotLfgMgr->IsPartyTank(holder)) && BotDungeonMgr::FightsParty(unit, group)
                 && !unit->HasBreakableByDamageCrowdControlAura(),
-            bot->IsWithinBoundaryRadius(unit) || bot->HasInArc(2 * float(M_PI) / 3, unit), unit->GetGUID() == last });
+            bot->IsWithinBoundaryRadius(unit) || bot->HasInArc(2 * float(M_PI) / 3, unit), unit->GetGUID() == last, BotTargetMarks::On(bot, unit) });
     }
     int const pick = BotReachTarget::Pick(enemies);
     Unit* const target = pick >= 0 ? units[pick] : nullptr;

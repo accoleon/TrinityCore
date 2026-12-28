@@ -28,6 +28,7 @@
 #include "BotQuestMgr.h"
 #include "BotRotationMgr.h"
 #include "BotTankOrders.h"
+#include "BotTargetMarks.h"
 #include "BotTargetPlanner.h"
 #include "BotThreatPictures.h"
 #include "BotTurnMemo.h"
@@ -317,12 +318,17 @@ BotAI::AssistPick BotAI::ResolvePartyAssistTarget(Player* anchor, Unit* current)
         if (BotControllerRef const controller = BotControllerRef::OfObject(me); controller && controller->TargetLane().StrikesByOrder(me->GetGUID()))
             for (uint32 const kind : controller->TargetLane().StrikesAhead(me->GetGUID()))
             {
+                uint32 pickMarks = 0;
                 for (GroupReference const& reference : group->GetMembers())
                     if (Player* const member = reference.GetSource(); member && member->GetMap() == me->GetMap())
                         for (Unit* const attacker : member->getAttackers())
-                            if (attacker->GetEntry() == kind && (!pick.Target || attacker->GetHealth() > pick.Target->GetHealth()) && IsAssistTargetInReach(attacker)
-                                && !CarriesNoDamageMark(attacker))
-                                pick.Target = attacker;
+                            if (attacker->GetEntry() == kind && IsAssistTargetInReach(attacker) && !CarriesNoDamageMark(attacker))
+                                if (uint32 const marks = BotTargetMarks::On(me, attacker); !pick.Target || marks > pickMarks
+                                    || (marks == pickMarks && attacker->GetHealth() > pick.Target->GetHealth()))
+                                {
+                                    pick.Target = attacker;
+                                    pickMarks = marks;
+                                }
                 if (pick.Target)
                 {
                     pick.Aided = anchor ? anchor : me;
@@ -1800,9 +1806,18 @@ Unit* BotAI::ChainFocusPick(std::function<bool(Unit*)> const& usable) const
     {
         return stacked && unit->GetExactDist2d(stack) - unit->GetCombatReach() > ChainStackYards;
     };
+    // A member without a target takes the creature its own marks are on before one of the same rank, and one whose damage is round its target the one
+    // with the most others near it. For one that has a target `ChainHealthSwitch` weighs its marks.
+    bool const fresh = _assistTarget.IsEmpty();
+    std::vector<Unit const*> pack;
+    if (fresh && BotTargetMarks::StrikesArea(uint32(me->GetPrimarySpecialization())))
+        for (GroupReference const& reference : group->GetMembers())
+            if (Player* const member = reference.GetSource(); member && member->GetMap() == me->GetMap())
+                pack.insert(pack.end(), member->getAttackers().begin(), member->getAttackers().end());
     Unit* best = nullptr;
     bool bestOutside = false;
     uint32 bestRank = 0;
+    std::pair<uint32, uint32> bestOwn;
     for (GroupReference const& reference : group->GetMembers())
     {
         Player* const member = reference.GetSource();
@@ -1814,13 +1829,17 @@ Unit* BotAI::ChainFocusPick(std::function<bool(Unit*)> const& usable) const
                 continue;
             bool const out = outside(attacker);
             uint32 const rank = StrikeRank(attacker, group);
-            if (best && (out > bestOutside || (out == bestOutside && (rank < bestRank || (rank == bestRank && !GoesBefore(rank, attacker, best))))))
+            if (best && (out > bestOutside || (out == bestOutside && rank < bestRank)))
+                continue;
+            std::pair<uint32, uint32> const own = fresh ? std::pair(BotTargetMarks::On(me, attacker), BotTargetMarks::CleaveOf(attacker, pack)) : std::pair(0u, 0u);
+            if (best && out == bestOutside && rank == bestRank && (own != bestOwn ? own < bestOwn : !GoesBefore(rank, attacker, best)))
                 continue;
             if (!usable(attacker))
                 continue;
             best = attacker;
             bestOutside = out;
             bestRank = rank;
+            bestOwn = own;
         }
     }
     return best;
@@ -1833,7 +1852,9 @@ bool BotAI::ChainHealthSwitch(Unit const* target, Unit const* pick) const
     uint32 const targetRank = StrikeRank(target, me->GetGroup());
     if (uint32 const pickRank = StrikeRank(pick, me->GetGroup()); pickRank != targetRank)
         return pickRank > targetRank;
-    return !StruckToDeath(targetRank) && double(pick->GetHealth()) > double(target->GetHealth()) * ChainFocusHealthRatio;
+    // Its own marks on the target are worth more than the health the other one leads by.
+    return !StruckToDeath(targetRank) && double(pick->GetHealth()) > double(target->GetHealth()) * ChainFocusHealthRatio
+        && BotTargetMarks::On(me, target) <= BotTargetMarks::On(me, pick);
 }
 
 Player* BotAI::PackFocusTank() const
@@ -1862,6 +1883,8 @@ Unit* BotAI::PackFocusPick(Player const* tank, std::function<bool(Unit*)> const&
 {
     Unit* best = nullptr;
     uint32 bestRank = 0;
+    uint32 bestMarks = 0;
+    bool const fresh = _assistTarget.IsEmpty();
     for (GroupReference const& reference : me->GetGroup()->GetMembers())
     {
         Player* const member = reference.GetSource();
@@ -1872,12 +1895,16 @@ Unit* BotAI::PackFocusPick(Player const* tank, std::function<bool(Unit*)> const&
             if (!attacker || attacker->GetExactDist2d(tank) - attacker->GetCombatReach() > ChainStackYards)
                 continue;
             uint32 const rank = StrikeRank(attacker, me->GetGroup());
-            if (best && (rank < bestRank || (rank == bestRank && !GoesBefore(rank, attacker, best))))
+            if (best && rank < bestRank)
+                continue;
+            uint32 const marks = fresh ? BotTargetMarks::On(me, attacker) : 0;
+            if (best && rank == bestRank && (marks != bestMarks ? marks < bestMarks : !GoesBefore(rank, attacker, best)))
                 continue;
             if (!usable(attacker))
                 continue;
             best = attacker;
             bestRank = rank;
+            bestMarks = marks;
         }
     }
     return best;
@@ -2092,7 +2119,8 @@ bool BotAI::StrikeFromHeldSpot(Player* anchor, bool reachOnly, Unit const* passO
         views.push_back({ (posture == CombatPosture::Melee ? me->IsWithinMeleeRange(unit) : me->GetDistance(unit) <= reach) && me->IsWithinLOSInMap(unit),
             _targetOrder.Accepted && _targetOrder.Target == unit->GetGUID(),
             unit == priority || IsEarlySummoner(unit) || BotInstanceController::FocusRank(unit->GetMapId(), unit->GetEntry()) >= 0,
-            _assistTarget == unit->GetGUID(), strikesBefore(unit), breaksOwn && unit == prison, unit->GetHealth() });
+            _assistTarget == unit->GetGUID(), strikesBefore(unit), breaksOwn && unit == prison, unit->GetHealth(),
+            IsRaging(unit) ? BotTargetMarks::BEFORE_ALL : BotTargetMarks::On(me, unit) });
     };
     consider(prison);
     if (_targetOrder.Accepted)
@@ -2141,7 +2169,7 @@ bool BotAI::StrikeFromHeldSpot(Player* anchor, bool reachOnly, Unit const* passO
         _assistTargetSinceMs = getMSTime();
         BotEvent("Combat", "target", "assist").Bot(me).Str("what", "attack").Str("aided", "held_spot")
             .Str("target", target->GetName()).UInt("entry", target->GetEntry()).Str("reason", "held_spot")
-            .Bool("in_reach", views[index].InReach).Bool("ordered", views[index].Ordered).Emit();
+            .Bool("in_reach", views[index].InReach).Bool("ordered", views[index].Ordered).UInt("marks", views[index].Marks).Emit();
     }
     if (me->GetVictim() != target)
     {

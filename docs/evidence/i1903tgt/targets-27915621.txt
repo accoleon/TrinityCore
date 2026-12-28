@@ -1,0 +1,146 @@
+log 27915621: second 0 is the start of the key's timer, fight second 8.2 (the fight's 1637.1 s less the clear time's 1673.9 s without 45 s for deaths)
+== What each spec casts by the number of creatures in the fight, and what a cast deals there
+source: reference t41RFVfwqBxCT8Pr#4: Casts and DamageDone/Friendlies, seconds 0-1628.89
+source: ours zbj: every cast and Combat.damage.done; 14 parties, run
+source: creatures = those the other four strike within 2 s of the cast; share = of the spec's listed casts at that number; listed = damages, and cast 0.5 times a minute or more by either side
+
+-- Druid-Guardian: share of the casts by creatures in the fight, reference / ours
+ability     1            2            3-4          5-6          7-9          10+
+Thrash      0.35 / 0.25  0.30 / 0.25  0.30 / 0.27  0.40 / 0.32  0.36 / 0.38  0.45 / 0.39
+Mangle      0.30 / 0.23  0.29 / 0.23  0.28 / 0.25  0.33 / 0.24  0.32 / 0.27  0.33 / 0.30
+Moonfire    0.29 / 0.49  0.38 / 0.50  0.35 / 0.47  0.22 / 0.40  0.25 / 0.31  0.14 / 0.27
+Lunar Beam  0.06 / 0.03  0.03 / 0.03  0.06 / 0.01  0.05 / 0.03  0.07 / 0.03  0.08 / 0.03
+
+-- Druid-Guardian: damage a cast by creatures in the fight, reference / ours
+ability     1            2            3-4          5-6          7-9          10+
+Thrash      89k / 94k    109k / 137k  196k / 196k  430k / 410k  535k / 632k  1317k / 1266k
+Mangle      43k / 42k    56k / 44k    51k / 47k    93k / 81k    67k / 112k   122k / 117k
+Moonfire    50k / 39k    74k / 65k    117k / 93k   282k / 172k  360k / 263k  412k / 500k
+Lunar Beam  165k / 320k  - / 395k     229k / 477k  395k / 717k  465k / 892k  502k / 1019k
+
+-- Shaman-Restoration: share of the casts by creatures in the fight, reference / ours
+ability          1            2            3-4          5-6          7-9          10+
+Flame Shock      0.44 / 0.26  0.52 / 0.25  0.36 / 0.25  0.36 / 0.19  0.00 / 0.19  0.07 / 0.21
+Chain Lightning  0.00 / 0.00  0.15 / 0.12  0.18 / 0.53  0.47 / 0.75  1.00 / 0.76  0.93 / 0.75
+Lava Burst       0.43 / 0.53  0.26 / 0.54  0.36 / 0.17  0.18 / 0.06  0.00 / 0.05  0.00 / 0.04
+Lightning Bolt   0.13 / 0.22  0.07 / 0.09  0.09 / 0.05  0.00 / 0.01  0.00 / 0.00  0.00 / 0.00
+
+-- Shaman-Restoration: damage a cast by creatures in the fight, reference / ours
+ability          1            2            3-4          5-6          7-9          10+
+Flame Shock      27k / 59k    28k / 56k    18k / 56k    24k / 65k    - / 61k      - / 69k
+Chain Lightning  - / -        - / 136k     162k / 198k  208k / 221k  214k / 202k  219k / 223k
+Lava Burst       160k / 152k  153k / 146k  158k / 148k  155k / 153k  - / 158k     - / 160k
+Lightning Bolt   114k / 104k  - / 88k      - / 101k     - / -        - / -        - / -
+
+-- Priest-Shadow: share of the casts by creatures in the fight, reference / ours
+ability               1            2            3-4          5-6          7-9          10+
+Shadowy Apparition    0.39 / 0.00  0.43 / 0.00  0.44 / 0.00  0.44 / 0.00  0.41 / 0.00  0.43 / 0.00
+Mind Flay             0.16 / 0.14  0.12 / 0.13  0.14 / 0.13  0.10 / 0.08  0.13 / 0.05  0.14 / 0.03
+Shadow Word: Madness  0.11 / 0.22  0.10 / 0.23  0.11 / 0.26  0.11 / 0.33  0.11 / 0.35  0.12 / 0.41
+Void Volley           0.09 / 0.15  0.08 / 0.18  0.06 / 0.15  0.09 / 0.20  0.12 / 0.20  0.10 / 0.14
+Tentacle Slam         0.06 / 0.13  0.06 / 0.14  0.07 / 0.14  0.06 / 0.15  0.08 / 0.12  0.07 / 0.09
+Mind Blast            0.07 / 0.14  0.06 / 0.11  0.04 / 0.13  0.05 / 0.10  0.06 / 0.10  0.04 / 0.07
+Mind Flay: Insanity   0.04 / 0.10  0.08 / 0.08  0.07 / 0.03  0.07 / 0.06  0.04 / 0.04  0.05 / 0.01
+Shadow Word: Death    0.04 / 0.06  0.02 / 0.05  0.03 / 0.06  0.03 / 0.03  0.02 / 0.04  0.02 / 0.03
+Vampiric Touch        0.00 / 0.00  0.03 / 0.04  0.02 / 0.06  0.03 / 0.02  0.03 / 0.04  0.02 / 0.15
+Halo                  0.02 / 0.03  0.02 / 0.02  0.01 / 0.02  0.01 / 0.01  0.02 / 0.02  0.01 / 0.00
+Shadow Word: Pain     0.01 / 0.03  0.01 / 0.02  0.02 / 0.03  0.00 / 0.01  0.00 / 0.05  0.00 / 0.06
+
+-- Priest-Shadow: damage a cast by creatures in the fight, reference / ours
+ability               1            2            3-4          5-6          7-9          10+
+Shadowy Apparition    12k / -      22k / -      27k / -      58k / -      95k / -      178k / -
+Mind Flay             82k / 107k   76k / 103k   62k / 91k    86k / 114k   65k / 112k   75k / 87k
+Shadow Word: Madness  215k / 250k  246k / 204k  223k / 204k  207k / 209k  232k / 225k  235k / 209k
+Void Volley           196k / 178k  211k / 145k  204k / 160k  272k / 247k  347k / 324k  463k / 526k
+Tentacle Slam         80k / 89k    145k / 118k  211k / 165k  365k / 278k  632k / 537k  1060k / 1034k
+Mind Blast            183k / 209k  200k / 200k  180k / 209k  216k / 229k  199k / 235k  235k / 234k
+Mind Flay: Insanity   281k / 225k  250k / 215k  185k / 194k  201k / 225k  296k / 273k  261k / 253k
+Shadow Word: Death    92k / 94k    - / 74k      - / 96k      72k / 50k    88k / 58k    87k / 54k
+Vampiric Touch        - / -        - / 132k     - / 137k     129k / 263k  772k / 607k  1292k / 560k
+Halo                  163k / 244k  - / -        - / 435k     - / -        - / 1158k    - / -
+Shadow Word: Pain     61k / 50k    - / -        - / 108k     - / -        - / 138k     - / 239k
+
+-- Rogue-Assassination: share of the casts by creatures in the fight, reference / ours
+ability          1            2            3-4          5-6          7-9          10+
+Mutilate         0.68 / 0.51  0.20 / 0.17  0.24 / 0.04  0.01 / 0.03  0.03 / 0.01  0.00 / 0.00
+Envenom          0.17 / 0.23  0.20 / 0.20  0.22 / 0.21  0.28 / 0.25  0.28 / 0.30  0.39 / 0.34
+Fan of Knives    0.00 / 0.02  0.47 / 0.34  0.36 / 0.42  0.42 / 0.31  0.30 / 0.30  0.14 / 0.13
+Crimson Tempest  0.00 / 0.00  0.07 / 0.05  0.07 / 0.10  0.12 / 0.16  0.24 / 0.20  0.31 / 0.33
+Garrote          0.05 / 0.06  0.03 / 0.07  0.05 / 0.09  0.08 / 0.11  0.06 / 0.09  0.07 / 0.09
+Rupture          0.04 / 0.05  0.02 / 0.04  0.03 / 0.06  0.06 / 0.05  0.07 / 0.05  0.04 / 0.06
+Shiv             0.04 / 0.08  0.02 / 0.08  0.01 / 0.05  0.01 / 0.03  0.01 / 0.02  0.02 / 0.03
+Kingsbane        0.02 / 0.02  0.00 / 0.03  0.02 / 0.01  0.03 / 0.02  0.01 / 0.02  0.02 / 0.01
+Poisoned Knife   0.00 / 0.02  0.00 / 0.03  0.00 / 0.02  0.00 / 0.04  0.00 / 0.01  0.01 / 0.00
+
+-- Rogue-Assassination: damage a cast by creatures in the fight, reference / ours
+ability          1            2            3-4          5-6            7-9            10+
+Mutilate         10k / 17k    11k / 22k    12k / 15k    - / 22k        - / 23k        - / -
+Envenom          245k / 258k  248k / 222k  276k / 220k  290k / 290k    260k / 286k    289k / 279k
+Fan of Knives    - / 17k      38k / 33k    69k / 54k    107k / 100k    126k / 118k    170k / 138k
+Crimson Tempest  - / -        - / 44k      73k / 61k    114k / 124k    141k / 157k    216k / 205k
+Garrote          290k / 275k  - / 273k     451k / 459k  944k / 1083k   1858k / 1388k  2399k / 2579k
+Rupture          381k / 317k  - / 342k     - / 480k     1383k / 1510k  2171k / 1908k  4392k / 3021k
+Shiv             6k / 6k      - / 6k       - / 6k       - / 7k         - / 7k         - / 8k
+Kingsbane        800k / 729k  - / 332k     - / -        753k / 949k    - / 678k       914k / 863k
+Poisoned Knife   - / 2k       - / 2k       - / 2k       - / 2k         - / 2k         - / -
+
+-- Warrior-Arms: share of the casts by creatures in the fight, reference / ours
+ability           1            2            3-4          5-6          7-9          10+
+Mortal Strike     0.29 / 0.18  0.28 / 0.17  0.24 / 0.11  0.22 / 0.05  0.20 / 0.04  0.25 / 0.04
+Execute           0.27 / 0.31  0.21 / 0.30  0.23 / 0.23  0.21 / 0.24  0.16 / 0.26  0.20 / 0.26
+Cleave            0.04 / 0.05  0.10 / 0.11  0.19 / 0.23  0.25 / 0.29  0.28 / 0.29  0.25 / 0.30
+Overpower         0.14 / 0.13  0.13 / 0.10  0.16 / 0.18  0.19 / 0.21  0.20 / 0.22  0.16 / 0.21
+Heroic Strike     0.09 / 0.15  0.11 / 0.14  0.05 / 0.06  0.01 / 0.01  0.01 / 0.01  0.00 / 0.01
+Charge            0.06 / 0.02  0.03 / 0.04  0.03 / 0.06  0.06 / 0.04  0.04 / 0.03  0.02 / 0.03
+Bladestorm        0.03 / 0.04  0.03 / 0.04  0.03 / 0.04  0.02 / 0.05  0.04 / 0.05  0.04 / 0.05
+Colossus Smash    0.03 / 0.05  0.03 / 0.04  0.04 / 0.03  0.03 / 0.04  0.03 / 0.04  0.03 / 0.04
+Spell Reflection  0.02 / 0.02  0.03 / 0.01  0.02 / 0.01  0.01 / 0.02  0.03 / 0.02  0.02 / 0.04
+Slam              0.02 / 0.03  0.06 / 0.02  0.00 / 0.02  0.01 / 0.02  0.01 / 0.01  0.01 / 0.02
+Heroic Leap       0.01 / 0.02  0.00 / 0.03  0.00 / 0.03  0.00 / 0.03  0.01 / 0.02  0.01 / 0.01
+
+-- Warrior-Arms: damage a cast by creatures in the fight, reference / ours
+ability           1            2            3-4          5-6          7-9            10+
+Mortal Strike     115k / 241k  140k / 274k  133k / 298k  119k / 431k  136k / 346k    137k / 483k
+Execute           113k / 133k  160k / 192k  209k / 214k  213k / 248k  224k / 250k    263k / 269k
+Cleave            40k / 42k    77k / 90k    208k / 151k  193k / 232k  303k / 324k    508k / 473k
+Overpower         105k / 125k  131k / 162k  192k / 200k  196k / 202k  223k / 212k    227k / 229k
+Heroic Strike     141k / 154k  225k / 240k  191k / 212k  - / 323k     - / 344k       - / 576k
+Charge            1k / 3k      - / 2k       - / 2k       1k / 2k      1k / 2k        1k / 2k
+Bladestorm        510k / 532k  - / 744k     - / 1010k    - / 1766k    2598k / 2749k  4224k / 4359k
+Colossus Smash    28k / 33k    - / 55k      114k / 86k   166k / 151k  187k / 225k    324k / 343k
+Spell Reflection  134k / 536k  - / 271k     - / 350k     - / 171k     51k / 224k     150k / 180k
+Slam              64k / 61k    - / 84k      - / 195k     - / 312k     - / 270k       - / 314k
+Heroic Leap       0k / 2k      - / 2k       - / 2k       - / 3k       - / 5k         - / 11k
+
+-- the dealers' targeted casts on a creature's entry while it lives beside another, % per log and ours  [an even split: its share of the living creatures]
+creature                        27915621  even split  ours  even split, ours
+Nalorakk 246404                       97          28    96                30
+The Hoardmonger 241812                95          22    95                24
+Volatile Totem 272074                 92          63    78                60
+Grizzled Warbringer 245146            88          35    78                30
+The Winter Squall 250478              72          11    72                15
+Sentinel of Winter 244100             71          26    44                27
+Avatar of Determination 241869        66          10    51                14
+Spirit of Hunger 245855               66           9    66                12
+Fractured Shivercore 244759           48          41    97                51
+Earthwhisper Tender 241814            36          12    22                18
+Starvation Effigy 245567              31           8    72                13
+Stormbound Mystic 245139              22          18    22                21
+Terra Rumbler 241911                  16          13    28                16
+Territorial Matriarch 241808          14          16    13                15
+Keen-Eyed Striker 241816              13          25    10                21
+Frigid Mauler 241872                  12          27    15                28
+Magma Totem 248666                    12          17    45                13
+Loa Speaker Nanea 244889               8          37    19                37
+Thornclaw Gatherer 241813              7          40    16                43
+Ruthless Totemcaller 245143            5          30     5                31
+Frostfang 241874                       3          37    12                45
+Glacial Tomb 246591                    3          25    31                27
+Bonded Beasttamer 245145               1          35     6                32
+Glacial Revenant 241876                0           9     5                14
+Curious Yearling 241809                0          24     7                28
+Loyal Saberfang 245190                 0          24     5                24
+
+-- pairs the logs agree on: of the casts on either while both live, % on the first (casts); 3 logs or more, each 10 points off an even split
+aimed at  beside  27915621  ours
+

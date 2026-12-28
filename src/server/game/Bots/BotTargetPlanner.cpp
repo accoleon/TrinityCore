@@ -459,6 +459,11 @@ namespace BotTargetPlan
         return _state.Finishers;
     }
 
+    std::map<ObjectGuid, ObjectGuid>& Lane::Marked()
+    {
+        return _state.Marked;
+    }
+
     std::vector<uint32> Lane::StrikesAhead(ObjectGuid member) const
     {
         auto const itr = _state.Strikes.find(member);
@@ -807,12 +812,12 @@ namespace BotTargetPlan
                         continue;
                     Order const* const open = lane.OpenOrderOf(dealer->Bot);
                     int const tier = open && open->Target == caster->Guid && open->Pick.Role == TargetRole::Guard ? 0 : 1;
-                    if (!best || tier < bestTier || (tier == bestTier && (reach->DistanceYd < bestYd
-                        || (reach->DistanceYd == bestYd && dealer->Bot < best->Bot))))
+                    float const yd = reach->DistanceYd + (dealer->Marked.IsEmpty() || dealer->Marked == caster->Guid ? 0.0f : config.GuardMarkedYd);
+                    if (!best || tier < bestTier || (tier == bestTier && (yd < bestYd || (yd == bestYd && dealer->Bot < best->Bot))))
                     {
                         best = dealer;
                         bestTier = tier;
-                        bestYd = reach->DistanceYd;
+                        bestYd = yd;
                     }
                 }
                 if (!best)

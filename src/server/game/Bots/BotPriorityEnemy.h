@@ -24,6 +24,7 @@
 #include <cmath>
 #include <cstddef>
 #include <iterator>
+#include <tuple>
 #include <vector>
 
 /// The one enemy of a stand that all damage dealers of a party strike with their single-target abilities, while their cleave and
@@ -321,6 +322,32 @@ namespace BotPriorityEnemy
         int const best = int(std::max_element(worth.begin(), worth.end()) - worth.begin());
         int const pick = held >= 0 && held < int(enemies.size()) && worth[best] <= worth[held] * (ends ? FIRST_HOLD_RATIO : HOLD_RATIO) ? held : best;
         return ends ? pick : Level(enemies, pick);
+    }
+
+    /// The enemies of a stand and the damage a second `Pick` weighed them at.
+    struct Stand
+    {
+        std::vector<Enemy> Enemies;
+        double PartyPerSec = 0.0;
+    };
+
+    /// A dealer whose marks are on another enemy of the cleave leaves that one when the pick is worth this many times as much.
+    constexpr double MARKED_HOLD_RATIO = 1.5;
+
+    /// Whether \a pick comes before \a other in the kill order for a dealer that loses something by leaving \a other (`BotTargetMarks`): by what puts an enemy
+    /// first whatever it is worth, else by a worth of `MARKED_HOLD_RATIO` times the other's.
+    inline bool Presses(Stand const& stand, std::size_t pick, std::size_t other)
+    {
+        std::vector<bool> const summons = Summoners(stand.Enemies, stand.PartyPerSec);
+        auto const first = [&](std::size_t i)
+        {
+            Enemy const& enemy = stand.Enemies[i];
+            return std::make_tuple(enemy.Ends, bool(summons[i]), enemy.Focus >= 0, -enemy.Focus, enemy.Ward > 0.0, enemy.Rage >= RAGE_FIRST);
+        };
+        if (first(pick) != first(other))
+            return first(pick) > first(other);
+        std::vector<double> const worth = Worth(stand.Enemies, stand.PartyPerSec);
+        return worth[pick] > worth[other] * MARKED_HOLD_RATIO;
     }
 
     /// A caster this close to the priority enemy (yards beyond its body) is in interrupt reach of the dealers striking that one and needs no
