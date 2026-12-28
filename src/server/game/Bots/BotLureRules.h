@@ -30,12 +30,17 @@ namespace BotLureRules
 {
     using BotPassageRules::Point;
 
+    /// How far behind the last of the others a member that runs keeps: an area heal of theirs that reaches it makes the creature hostile to
+    /// its caster, and the member's own drop no longer sends the creature back.
+    constexpr float TRAIL_YD = 20.0f;
+
     /// Whether the member leaves its place now: the last of the others has no more of the way left (\a othersLeftYd) than the member needs to
-    /// its end (\a ownYd), a leap of \a leapYd yards counted as the second it takes. All of them run \a speed yards a second.
+    /// its end (\a ownYd), a leap of \a leapYd yards counted as the second it takes; without one it comes `TRAIL_YD` behind them. All of them
+    /// run \a speed yards a second.
     constexpr bool Leaves(float othersLeftYd, float ownYd, float leapYd, float speed)
     {
         float const leaps = std::min(leapYd, ownYd);
-        return othersLeftYd <= ownYd - leaps + (leaps > 0.0f ? BotPassageRules::LEAP_SEC * speed : 0.0f);
+        return othersLeftYd <= ownYd - leaps + (leaps > 0.0f ? BotPassageRules::LEAP_SEC * speed : -TRAIL_YD);
     }
 
     struct Landing

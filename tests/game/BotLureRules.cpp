@@ -25,8 +25,9 @@ TEST_CASE("BotLureRules: a member that drew a creature aside leaves as the other
     // With a leap of 36 yards 24 of the 60 are left to run, and the leap takes a second.
     REQUIRE_FALSE(Leaves(50.0f, 60.0f, 36.0f, 7.0f));
     REQUIRE(Leaves(30.0f, 60.0f, 36.0f, 7.0f));
-    // Without one it runs beside them.
-    REQUIRE(Leaves(55.0f, 60.0f, 0.0f, 7.0f));
+    // Without one it runs behind them, out of the reach of their area heals.
+    REQUIRE_FALSE(Leaves(55.0f, 60.0f, 0.0f, 7.0f));
+    REQUIRE(Leaves(40.0f, 60.0f, 0.0f, 7.0f));
     // A leap to the end of the way waits until they are a second from it.
     REQUIRE_FALSE(Leaves(10.0f, 30.0f, 36.0f, 7.0f));
     REQUIRE(Leaves(7.0f, 30.0f, 36.0f, 7.0f));
