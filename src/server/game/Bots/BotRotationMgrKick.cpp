@@ -3573,7 +3573,8 @@ bool BotRotationMgr::PressPurge(Player* bot, uint32 /*nowMs*/)
             continue;
         SpellInfo const* const info = sSpellMgr->GetSpellInfo(spellId, bot->GetMap()->GetDifficultyID());
         if (!info || info->IsPassive() || info->CalcCastTime() > 0 || !DispelsEnemyMagic(info) || !bot->GetSpellHistory()->IsReady(info)
-            || BotAI::GlobalCooldownBars(bot, info))
+            || BotAI::GlobalCooldownBars(bot, info)
+            || ((info->PreventionType & SPELL_PREVENTION_TYPE_SILENCE) && bot->IsSilenced(info->GetSchoolMask())))
             continue;
         for (Bearer const& bearer : bearers)
         {
