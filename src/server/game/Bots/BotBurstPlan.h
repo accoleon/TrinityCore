@@ -343,6 +343,8 @@ namespace BotBurstPlan
         {
             case 65:    // Holy: Avenging Wrath, and Holy Armaments, whose button keeps Holy Bulwark for a boss's throws itself
                 return what == Action::Spell && (spell == 31884 || spell == 432459);
+            case 259:   // Assassination: Deathmark, Kingsbane with it, and the trinket and the potion that go with Deathmark
+                return what == Action::Trinket || what == Action::DamagePotion || (what == Action::Spell && (spell == 360194 || spell == 385627));
             case 262:   // Elemental: Stormkeeper, Ancestral Swiftness, Ascendance, and the trinket and the potion that go with Ascendance
                 return what == Action::Trinket || what == Action::DamagePotion || (what == Action::Spell && (spell == 191634 || spell == 443454 || spell == 114050));
             case 71:    // Arms: Colossus Smash, Avatar, Bladestorm

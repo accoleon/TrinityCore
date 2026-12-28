@@ -171,7 +171,7 @@ namespace BotAssistRules
     {
         bool InReach = false;           // its strikes reach it from where it stands
         bool Ordered = false;           // its accepted target order names it
-        bool Focus = false;             // the guide's `focus` names it
+        bool Focus = false;             // the guide's `focus` names it, or it is the party's priority enemy or a summoner of kill-first creatures
         bool Held = false;              // it strikes it now
         uint32 Before = 0;              // the larger, the sooner its strike order (`BotStrikeOrder`) has it; an enemy the deaths of others enrage first
         bool Frees = false;             // its own prison, which holds it where a strike is about to land; no other prison is ordered
@@ -194,8 +194,8 @@ namespace BotAssistRules
         return ordered && held && !inReach && !freesOther && outMs < ORDER_KEEP_MS;
     }
 
-    /// The enemy a member strikes that may not walk: of those in its reach the prison that keeps it in a strike, the ordered one, one the
-    /// guide names, the one it strikes, the first of its strike order, the one with the most health; with none in reach the ordered one, then the one it strikes. The index
+    /// The enemy a member strikes that may not walk: of those in its reach the prison that keeps it in a strike, the ordered one, a
+    /// `Focus` one, the one it strikes, the first of its strike order, the one with the most health; with none in reach the ordered one, then the one it strikes. The index
     /// in \a enemies, -1 for none.
     inline int32 HeldSpotPick(std::vector<HeldSpotView> const& enemies)
     {

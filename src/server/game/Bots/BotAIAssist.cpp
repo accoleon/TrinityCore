@@ -2022,6 +2022,7 @@ bool BotAI::StrikeFromHeldSpot(Player* anchor, bool reachOnly, Unit const* passO
     std::vector<uint32> ahead;
     if (BotControllerRef const controller = BotControllerRef::OfObject(me))
         ahead = controller->TargetLane().StrikesAhead(me->GetGUID());
+    Creature const* const priority = PartyPriorityEnemy();
     auto const strikesBefore = [&](Unit const* unit) -> uint32
     {
         return IsRaging(unit) ? uint32(ahead.size()) + 1 : uint32(ahead.end() - std::find(ahead.begin(), ahead.end(), unit->GetEntry()));
@@ -2043,7 +2044,8 @@ bool BotAI::StrikeFromHeldSpot(Player* anchor, bool reachOnly, Unit const* passO
         }
         enemies.push_back(unit);
         views.push_back({ (posture == CombatPosture::Melee ? me->IsWithinMeleeRange(unit) : me->GetDistance(unit) <= reach) && me->IsWithinLOSInMap(unit),
-            _targetOrder.Accepted && _targetOrder.Target == unit->GetGUID(), BotInstanceController::FocusRank(unit->GetMapId(), unit->GetEntry()) >= 0,
+            _targetOrder.Accepted && _targetOrder.Target == unit->GetGUID(),
+            unit == priority || IsEarlySummoner(unit) || BotInstanceController::FocusRank(unit->GetMapId(), unit->GetEntry()) >= 0,
             _assistTarget == unit->GetGUID(), strikesBefore(unit), breaksOwn && unit == prison, unit->GetHealth() });
     };
     consider(prison);

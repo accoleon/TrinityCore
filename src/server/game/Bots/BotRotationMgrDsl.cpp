@@ -1479,6 +1479,18 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                 continue;
             }
 
+        // A major damage cooldown aimed at the victim waits for it to come back into reach: the enemy struck in passing gets the other strikes.
+        if (action.Kind == BotRotationDsl::ActionKind::Cast && !orderedCast && reachTarget && castTarget == reachTarget
+            && IsDamageCooldown(bot, rule.Guard, castInfo, castTarget, castTarget))
+        {
+            if (StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 83u))
+                FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "victim_out_of_reach")
+                    .Str("strategy", strategyName).Str("spell", gateSpell).Str("target", castTarget->GetName()).UInt("target_entry", castTarget->GetEntry())
+                    .Str("site", BOT_ROTATION_SITE).UInt("line", rule.Line).Emit();
+            noteBlocked("victim_out_of_reach", castId, rule.Line);
+            continue;
+        }
+
         // A dispel cure removes every aura of its type, so a target (or the bot itself)
         // carrying a listed do-not-dispel aura of a type this spell covers is not cast on; the rule
         // falls through like any other gate-false. Only an effect that removes something counts: its

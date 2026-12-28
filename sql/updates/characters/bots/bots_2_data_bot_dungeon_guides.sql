@@ -82,7 +82,7 @@ SET @s := IF(@c = 0, 'ALTER TABLE `bot_dungeon_pull_chain` ADD COLUMN `route` IN
 PREPARE stmt FROM @s;
 EXECUTE stmt;
 DEALLOCATE PREPARE stmt;
--- Den of Nalorakk (instance map 2825): dungeon_guides/den-of-nalorakk.guide sha256 a7f20c90894179d141e6d20cdd70ffe298a09157186fff9cdc21110ca8a1981f
+-- Den of Nalorakk (instance map 2825): dungeon_guides/den-of-nalorakk.guide sha256 00e3ca25932b99e94adbc0d6b459cb03a76b289a340f2ae3ca7a6bde0ef3326c
 DELETE FROM bot_guide_step_path WHERE step_id >= 1002825000 AND step_id < 1002826000;
 DELETE FROM bot_guide_step WHERE id >= 1002825000 AND id < 1002826000;
 DELETE FROM bot_dungeon_guide WHERE instance_map = 2825;
@@ -212,7 +212,7 @@ INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUE
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,18100,2,4131,-5123.8,100.3,'','the log''s tank stands at (4131, -5124) from 121 to 198 s; first hit 104 s');
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,19010,2,4306.5,-5100.9,99.8,'','the log''s tank stands at (4307, -5101) from 43 to 96 s; first hit 15 s');
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,19090,2,4135.5,-5115.1,98.6,'','the log''s tank stands at (4136, -5115) from 119 to 178 s; first hit 114 s');
-INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,20010,2,4308.1,-5076.8,100,'','the log''s tank stands at (4307, -5077) from 30 to 43 s; first hit 16 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,20010,1,4308.1,-5076.8,100,'11000510,11000513,11000508,11000528,11000522,11000527,11000506','the log''s tank stands at (4307, -5077) from 30 to 43 s; the Outlaw draws the western packs with Pistol Shot (16-23 s) while the tank walks the eastern side; first hit 16 s');
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,20090,2,4134.3,-5122.5,100.6,'','the log''s tank stands at (4133, -5122) from 139 to 204 s; first hit 89 s');
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,1100,2,4249,-5451.8,75,'','the tank stands at (4246, -5452) from 534 to 631 s');
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,1160,2,4500,-5540,100,'','the snow field as one gather: five of six logged tanks fight it near (4500, -5540) from 54 s after the first hit; the party stands where the tank ends its draw, clear of the patrols');

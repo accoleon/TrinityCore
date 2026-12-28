@@ -118,6 +118,10 @@ namespace
                 case SPELL_AURA_MECHANIC_IMMUNITY:
                     effect.StopsStun = effect.StopsStun || part.MiscValue == MECHANIC_STUN;
                     break;
+                case SPELL_AURA_MOD_PACIFY:
+                case SPELL_AURA_MOD_PACIFY_SILENCE:
+                    effect.StopsStrikes = true;
+                    break;
                 case SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN:
                     if (-amount / 100.0f > effect.Share)
                     {

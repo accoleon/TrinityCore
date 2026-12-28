@@ -66,6 +66,7 @@ namespace BotDefensiveValue
         uint32 AbsorbSchools = ALL_SCHOOLS;
         float HealthShare = 0.0f;       // more maximum health: every hit is this much smaller a share of it
         bool StopsStun = false;         // no stun lands under it: its bearer avoids swings all the while
+        bool StopsStrikes = false;      // its bearer strikes and casts nothing under it
         uint32 DurationMs = 0;
         uint32 RecoveryMs = 0;
 

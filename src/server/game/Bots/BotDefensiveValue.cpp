@@ -433,6 +433,9 @@ namespace BotDefensiveValue
         bool kept = false;
         for (std::size_t i = 0; i < options.size(); ++i)
         {
+            // One that takes its bearer's own strikes away answers the danger of the next seconds, not a loss the healing has time for.
+            if (options[i].StopsStrikes && !facts.Gathers && !facts.Endangered)
+                continue;
             if (slow && options[i].RecoveryMs >= LONG_RECOVERY_MS)
             {
                 kept = true;
