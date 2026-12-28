@@ -227,9 +227,10 @@ bool BotHazard::GetCreatureHazardRadius(Creature* creature, float& radius, uint3
 
         // An aura an enemy of the creature put on it (a player's damage-over-time on a boss) fires at the creature's
         // own side, never at the players: only the creature's own auras and those of its allies are its ground effect.
+        // A player and its summons are no allies of a creature, a neutral one included.
         if (Unit* const caster = aura->GetCaster())
         {
-            if (caster != creature && caster->IsHostileTo(creature))
+            if (caster != creature && (caster->IsHostileTo(creature) || caster->IsControlledByPlayer()))
                 continue;
         }
         // A caster that is gone is known by its spell: one of a player class is a player's or its summon's.

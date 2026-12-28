@@ -92,6 +92,19 @@ namespace BotGatherSpare
         return at;
     }
 
+    /// The log's draw of one gather: the second of its first blow, and whether this key has begun that gather.
+    struct Draw { double Sec = 0.0; bool Begun = false; };
+
+    /// The second of the log a key is at, by its forces and bosses at \a atSec: no later than the log's first blow at the next gather the key has not
+    /// begun (\a draws, in the order of their seconds). The log fights a gather for many seconds before its forces count, and those are still ahead.
+    inline double BeforeNextDraw(double atSec, std::vector<Draw> const& draws)
+    {
+        std::size_t next = draws.size();
+        while (next && !draws[next - 1].Begun)
+            --next;
+        return next < draws.size() ? std::min(atSec, draws[next].Sec) : atSec;
+    }
+
     /// \a pace, read at PACE_KEY_LEVEL, for a key of \a keyLevel: the fights last as much longer as the creatures have more health.
     inline double PaceAt(double pace, uint32 keyLevel)
     {

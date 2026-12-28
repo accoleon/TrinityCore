@@ -2328,6 +2328,8 @@ namespace
         view.Waiting = jail.Wait == BotPullJail::Wait::Party;
         view.Beside = run.Pull.OverlapBoss.IsEmpty();
         view.UnderWay = jail.UnderWay == leg.Target;
+        view.AtStand = run.Pull.WalkGather && target->GetExactDist2d(run.Chain.StandKind == BotDungeonMgr::ChainStandKind::Party
+            ? run.Chain.StandPos : GatherWait(run)) <= BotPullJail::DRAW_YD;
         BotPullJail::Wait const before = jail.Wait;
         if (jail.Leg != leg.Target)
         {
@@ -2373,7 +2375,7 @@ namespace
                 .UInt("entry", target->GetEntry()).Str("name", target->GetName()).UInt("spawn_id", uint32(target->GetSpawnId()))
                 .UInt("leg", run.Pull.WalkLegIdx).Bool("leg_jails", view.LegJails).Bool("jailer_fights", view.JailerFights).Real("leg_yd", view.LegYd)
                 .UInt("dealers", view.Dealers).UInt("near", view.Near).UInt("close", view.Close).UInt("party_ms", view.PartyMs).UInt("held_ms", view.HeldMs)
-                .UInt("fought_held_ms", view.FoughtHeldMs).Bool("hazard_meets", view.HazardMeets)
+                .UInt("fought_held_ms", view.FoughtHeldMs).Bool("hazard_meets", view.HazardMeets).Bool("at_stand", view.AtStand)
                 .Bool("under_way", view.UnderWay).Int("prison_ms", view.PrisonMs).Bool("prisoned", view.Prisoned)
                 .Real("tank_hp_pct", tank->GetHealthPct()).Real("seconds", getMSTimeDiff(run.Chain.ChainStartMs, now) / 1000.0).Emit();
         jail.Wait = wait == BotPullJail::Wait::Leave ? BotPullJail::Wait::None : wait;

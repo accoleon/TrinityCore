@@ -1240,6 +1240,24 @@ namespace
     /// `bot_dungeon_pace` by map and route.
     std::mutex paceLock;
     std::map<std::pair<uint32, uint32>, BotGatherSpare::Way> paceWays;
+    /// `bot_dungeon_draw` by map and route: the pull a gather begins with and the second of the log's first blow, in the order of the seconds.
+    std::map<std::pair<uint32, uint32>, std::vector<std::pair<uint32, double>>> paceDraws;
+
+    /// Whether a creature of the route's pull \a number is dead or fights. One whose place no player has come near yet does neither.
+    bool PullBegun(Map* map, BotDungeonRoute::Route const& route, uint32 number)
+    {
+        auto const pull = std::ranges::find_if(route.Pulls, [number](BotDungeonRoute::Pull const& of) { return !of.Added && of.Number == number; });
+        return pull != route.Pulls.end() && std::ranges::any_of(pull->Spawns, [map](uint64 spawn)
+        {
+            auto const range = map->GetCreatureBySpawnIdStore().equal_range(spawn);
+            if (range.first == range.second)
+            {
+                CreatureData const* const data = sObjectMgr->GetCreatureData(spawn);
+                return !data || map->IsGridLoaded(data->spawnPoint) || map->GetCreatureRespawnTime(spawn);
+            }
+            return std::none_of(range.first, range.second, [](auto const& of) { return of.second->IsAlive() && !of.second->IsInCombat(); });
+        });
+    }
 }
 
 BotGatherCapacity::Spare BotGatherCapacity::SpareOf(Player const* tank, BotDungeonMgr::Run const& run)
@@ -1252,13 +1270,20 @@ BotGatherCapacity::Spare BotGatherCapacity::SpareOf(Player const* tank, BotDunge
     if (!run.PullRoute.KeyLevel || !challenge || !scenario || !script)
         return out;
     BotGatherSpare::Way way;
+    std::vector<std::pair<uint32, double>> pulls;
     {
         std::lock_guard<std::mutex> lock(paceLock);
         auto const it = paceWays.find({ run.MapId, run.PullRoute.RouteId });
         if (it == paceWays.end() || it->second.Places.empty())
             return out;
         way = it->second;
+        if (auto const of = paceDraws.find(it->first); of != paceDraws.end())
+            pulls = of->second;
     }
+    std::vector<BotGatherSpare::Draw> draws;
+    if (BotDungeonRoute::Route const* const route = run.PullRoute.Route.get())
+        for (auto const& [number, sec] : pulls)
+            draws.push_back({ sec, PullBegun(instance, *route, number) });
     way.Pace = BotGatherSpare::PaceAt(way.Pace, run.PullRoute.KeyLevel);
     uint64 forces = 0, needed = 0;
     if (!scenario->GetProgressBar(forces, needed) || !needed)
@@ -1267,7 +1292,7 @@ BotGatherCapacity::Spare BotGatherCapacity::SpareOf(Player const* tank, BotDunge
     for (uint32 id = 0; id < script->GetEncounterCount(); ++id)
         bosses += script->GetBossState(id) == DONE ? 1 : 0;
     uint32 const enough = uint32(std::min(forces, needed));
-    double const elapsedSec = challenge->GetElapsedMs() / 1000.0, logSec = BotGatherSpare::AtSec(way, enough, bosses);
+    double const elapsedSec = challenge->GetElapsedMs() / 1000.0, logSec = BotGatherSpare::BeforeNextDraw(BotGatherSpare::AtSec(way, enough, bosses), draws);
     double const playedSec = elapsedSec - challenge->GetPenaltyMs() / 1000.0;
     out.Known = true;
     out.LeftSec = way.Places.back().Sec - logSec;
@@ -1678,6 +1703,13 @@ void BotGatherCapacity::LoadIncoming()
                 way.Pace = f[5].GetFloat();
             } while (result->NextRow());
         ways = paceWays.size();
+        paceDraws.clear();
+        if (QueryResult result = CharacterDatabase.Query("SELECT map_id, route, pull, log_sec FROM bot_dungeon_draw ORDER BY map_id, route, log_sec"))
+            do
+            {
+                Field* const f = result->Fetch();
+                paceDraws[{ f[0].GetUInt32(), f[1].GetUInt32() }].emplace_back(f[2].GetUInt32(), f[3].GetFloat());
+            } while (result->NextRow());
     }
     std::size_t tanks = 0, healers = 0, shields = 0;
     {

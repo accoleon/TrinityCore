@@ -904,12 +904,15 @@ void BotPrepOrders::UpdateLeftover(BotInstanceController& controller, InstanceMa
             creature->GetVictim() && BotCarryOrders::IntoOf(run, creature) && !creature->IsWithinMeleeRange(creature->GetVictim())) ? 1 : 0;
         left.Boss = left.Boss || IsEncounterBoss(creature);
         Party::LeftoverSample sample;
-        sample.Health = creature->GetHealth();
+        // A shield is part of what the party still has to strike down: without it a shielded creature seems to lose nothing.
+        sample.Health = uint64(BotGatherCapacity::HealthLeft(creature));
         healthSum += double(sample.Health);
         if (auto const it = party.Fighting.find(creature->GetGUID()); it != party.Fighting.end())
         {
             double const lost = it->second.Health > sample.Health ? double(it->second.Health - sample.Health) : 0.0;
-            sample.Rate = BotDungeonPrepRules::SmoothedRate(it->second.Rate, it->second.Samples == 0, lost, sinceMs);
+            // A shield cast since the last sample hides what was lost in it.
+            sample.Rate = sample.Health > it->second.Health && it->second.Samples ? it->second.Rate
+                : BotDungeonPrepRules::SmoothedRate(it->second.Rate, it->second.Samples == 0, lost, sinceMs);
             sample.Samples = it->second.Samples + 1;
         }
         if (sample.Samples < LEFTOVER_SAMPLES || sample.Rate <= 0.0)

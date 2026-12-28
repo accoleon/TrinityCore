@@ -99,6 +99,7 @@ namespace BotPullJail
         bool JailerFights = false;  // a jailer fights the party already
         float LegYd = 0.0f;         // the puller's distance to the nearest creature of the leg
         bool HazardMeets = false;   // an instance hazard would meet the puller on the way
+        bool AtStand = false;       // the leg's creature stands where the gather is brought to: the puller walks there with or without it
         bool Beside = false;        // the leg's creatures are brought to the jailer's fight: a further leg of its gather or the next pull, no boss
         bool UnderWay = false;      // the puller is on a leg beyond WALK_ON_YD it has gone on to
         int32 PrisonMs = -1;        // to the landing of the next prison (below 0: not known)
@@ -126,6 +127,18 @@ namespace BotPullJail
         return view.PrisonMs >= 0 && float(view.PrisonMs) >= view.LegYd / WALK_YD_S * 1000.0f ? 0 : PRISON_PAUSE_MS;
     }
 
+    /// The puller's milliseconds to where it draws the leg from.
+    constexpr uint32 DrawWalkMs(View const& view) { return uint32(std::max(0.0f, view.LegYd - DRAW_YD) / WALK_YD_S * 1000.0f); }
+
+    /// Whether the leg is drawn before the next prison lands: nobody is held, and the walk to the draw ends first.
+    constexpr bool DrawnBeforePrison(View const& view, uint32 followMs)
+    {
+        return !view.Prisoned && view.PrisonMs >= 0 && uint32(view.PrisonMs) >= DrawWalkMs(view) + followMs;
+    }
+
+    /// What members within NEAR_YD of the puller need to close up on it once it stands.
+    constexpr uint32 CLOSE_UP_MS = uint32((NEAR_YD - CLOSE_YD) / WALK_YD_S * 1000.0f);
+
     constexpr Wait Decide(View const& view)
     {
         uint32 const need = std::min(view.Dealers, DEALERS);
@@ -133,17 +146,24 @@ namespace BotPullJail
         {
             if (view.LegYd <= DRAW_YD)
                 return Wait::None;
-            bool const prison = view.StoodMs < PRISON_PAUSE_MS && (view.Prisoned || (view.PrisonMs >= 0 && uint32(view.PrisonMs) <= PRISON_STAND_MS));
+            // The party beside the puller comes along to a leg it draws before the prison lands: they stand together there as well.
+            bool const drawn = view.Close >= need && DrawnBeforePrison(view, 0);
+            bool const prison = view.StoodMs < PRISON_PAUSE_MS && !drawn
+                && (view.Prisoned || (view.PrisonMs >= 0 && uint32(view.PrisonMs) <= PRISON_STAND_MS));
             if (view.UnderWay)
                 return prison && view.FoughtHeldMs < HELD_MAX_MS ? Wait::Prison : Wait::None;
             if (view.LegYd > WALK_ON_YD)
             {
-                if (!view.Beside || (view.PrisonMs < 0 && !view.Prisoned) || view.HazardMeets || view.FoughtHeldMs >= HELD_MAX_MS)
+                if (!view.Beside || (!view.AtStand && ((view.PrisonMs < 0 && !view.Prisoned) || view.HazardMeets || view.FoughtHeldMs >= HELD_MAX_MS)))
                     return Wait::Leave;
                 if (prison)
                     return Wait::Prison;
             }
-            if (view.Close >= need)
+            // Members near behind it have closed up at the leg before the prison lands.
+            if (view.Close >= need || (view.Near >= need && DrawnBeforePrison(view, CLOSE_UP_MS)))
+                return Wait::None;
+            // No wait in the open for a hazard to come: the party and the shelter are at the stand.
+            if (view.AtStand && (view.HazardMeets || view.PartyMs >= FOLLOW_MS))
                 return Wait::None;
             return view.PartyMs < FOLLOW_MS ? Wait::Party : Wait::Leave;
         }
