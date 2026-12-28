@@ -954,6 +954,7 @@ private:
             /// The fetcher passes the spawn while the puller gathers (`BotDungeonPrepRules::BoonOnTheWay`).
             bool BoonPassing = false;
             uint64 BoonPassMissed = 0;      // the spawn a member's use on the way came to nothing at
+            uint32 BoonPassMs = 0;          // when the members' ways by a spawn were last looked at (`WalkGuard`)
             /// The members away from the party for a boon or a gate's spawn, with the last tick their order was open: they stay
             /// out of the party's gather until they are back (`BotPrepOrders::TrackAway`).
             std::map<ObjectGuid, uint32> Away;   // bot-state: owner Run

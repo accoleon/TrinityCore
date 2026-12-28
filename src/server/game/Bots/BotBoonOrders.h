@@ -20,6 +20,8 @@
 
 #include "BotDungeonMgr.h"
 #include "Define.h"
+#include "Position.h"
+#include <optional>
 
 class BotInstanceController;
 class InstanceMap;
@@ -30,10 +32,11 @@ class Player;
 /// of its current guide step before its next pull (a living member lacks the aura, or holds it under the refresh time; a
 /// usable spawn and a member able to use it are left) and which spawn: the decision is the run's `Gates.Boon*` state, which
 /// the puller reads (`BotDungeonMgr::BoonOf`) to walk the party to the spawn before the route's next pull. A run on a route
-/// is not walked to a spawn away from the puller: one member fetches the boon alone (`Gates.BoonFetch`) while the puller goes
-/// on, through its pulls, and follows after; neither the walk nor a pull waits for it (`BotDungeonPrepRules::FetchGoesOn`). A member that passes a
-/// spawn (`PASS_WAY_YARDS`) that nothing attacks while the puller draws a gather to its stand uses it then (`Gates.BoonPassing`); no member sets out
-/// for one while the puller draws or fights (`BotDungeonPrepRules::BoonWayOpen`). Otherwise, once the
+/// is not walked to a spawn: one member fetches the boon alone (`Gates.BoonFetch`) while the puller goes
+/// on, through its pulls, and follows after; neither the walk nor a pull waits for it (`BotDungeonPrepRules::FetchGoesOn`). While the puller draws a
+/// gather, a member that nothing attacks uses a spawn it passes (`PASS_WAY_YARDS`), or one a short way off its walk to the gather's stand
+/// (`BotDungeonPrepRules::BoonDetourPays`), once no creature that waits is on the way there (`Gates.BoonPassing`); no other member sets out
+/// for one while the puller draws or fights (`BotDungeonPrepRules::BoonWayOpen`). Off a route, once the
 /// puller is as near as its user's walk, form and cast take, the controller picks the user (a member that meets the use now, else one that knows the
 /// boon's form spell; the nearer among equals) and gives it a boon order (`BotOrder::BoonFields`): walk to the spawn,
 /// take the form, use it. The order lands when every living member carries the aura; a use that gives nothing is tried
@@ -51,6 +54,10 @@ public:
     static bool KeepsSpeed(Player* bot, uint32 cooldownMs);
     /// Whether \a member used a boon it passed during \a run's gather and is still on its way from there to the gather's stand or its puller.
     static bool UsedPassing(BotInstanceController& controller, BotDungeonMgr::Run const& run, Player const* member);
+    /// Whether \a member is out alone for a boon of \a run: its order is open, or it has used it and is on its way back.
+    static bool OnErrand(BotInstanceController& controller, BotDungeonMgr::Run const& run, Player const* member);
+    /// Where \a member walks to use a boon, for the lane that lets it ride there: nothing once the use is cast.
+    static std::optional<Position> WalksTo(BotInstanceController& controller, BotDungeonMgr::Run const& run, Player const* member);
     /// \a bot's tick (`BotDungeonMgr::UpdateBot`, the controller held): carries out its open boon order. Returns true
     /// while the order owns the bot's movement.
     static bool Execute(BotInstanceController& controller, Player* bot, BotDungeonMgr::Run& run, uint32 now, bool movementOverridden);

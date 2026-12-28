@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "BotBoonOrders.h"
 #include "BotCarryOrders.h"
 #include "BotCrossOrders.h"
 #include "BotPerf.h"
@@ -103,7 +104,7 @@ void BotPrepOrders::TrackAway(BotInstanceController& controller, Map* map, Run& 
     std::set<ObjectGuid> out;
     BotOrder::Board const& board = std::as_const(controller.OrderBoard());
     for (BotOrder::Order const& order : board.Of(BotOrder::OrderKind::Boon))
-        if (order.Party == run.Group && order.Boon.Fetch && !order.Boon.Passing && BotOrder::IsOpen(order.State))
+        if (order.Party == run.Group && order.Boon.Fetch && (!order.Boon.Passing || order.Boon.Detour) && BotOrder::IsOpen(order.State))
             out.insert(order.Bot);
     for (BotOrder::Order const& order : board.Of(BotOrder::OrderKind::Gate))
         if (order.Party == run.Group && order.Gate.Errand && BotOrder::IsOpen(order.State))
@@ -193,7 +194,8 @@ bool BotPrepOrders::PartyGathered(BotInstanceController& controller, Player* bot
                 pull && (BotDungeonPrepRules::AheadToPull(!sBotRotationMgr->IsPartyHealer(member), member->IsInCombat(), member->GetExactDist2d(pull),
                     bot->GetExactDist2d(pull), GatherRadiusFor(bot))
                     || BotDungeonPrepRules::DrawnWithoutFetcher(!sBotRotationMgr->IsPartyHealer(member), member->IsInCombat(),
-                        run.Carry.Opening.count(BotCarryOrders::IntoOf(run, pull)) != 0))))
+                        run.Carry.Opening.count(BotCarryOrders::IntoOf(run, pull)) != 0,
+                        !pull->IsDungeonBoss() && BotBoonOrders::OnErrand(controller, run, member)))))
             continue;
 
         // The walk's question - a living bot member that stands somewhere. A member on the floor, a real

@@ -82,7 +82,7 @@ SET @s := IF(@c = 0, 'ALTER TABLE `bot_dungeon_pull_chain` ADD COLUMN `route` IN
 PREPARE stmt FROM @s;
 EXECUTE stmt;
 DEALLOCATE PREPARE stmt;
--- Den of Nalorakk (instance map 2825): dungeon_guides/den-of-nalorakk.guide sha256 bb0bf91b11072a3d79e4393e0fc0e12afd512c0d2cb11a8f3a0aed7003e0bf87
+-- Den of Nalorakk (instance map 2825): dungeon_guides/den-of-nalorakk.guide sha256 28d5e894594caf5cd116026921342e89e553f984d586d6cda49cf2576b93cf19
 DELETE FROM bot_guide_step_path WHERE step_id >= 1002825000 AND step_id < 1002826000;
 DELETE FROM bot_guide_step WHERE id >= 1002825000 AND id < 1002826000;
 DELETE FROM bot_dungeon_guide WHERE instance_map = 2825;
@@ -149,8 +149,8 @@ INSERT INTO bot_dungeon_gate (map_id,boss_entry,use_type,use_entry,gossip_menu_i
 INSERT INTO bot_dungeon_gate (map_id,boss_entry,use_type,use_entry,gossip_menu_id,gossip_option_id,ws_id,ws_value,comment) VALUES (2825,241812,'creature',245698,NULL,NULL,921911,1,'Salmon Pool');
 INSERT INTO bot_dungeon_gate (map_id,boss_entry,use_type,use_entry,gossip_menu_id,gossip_option_id,ws_id,ws_value,comment) VALUES (2825,241812,'creature',245716,NULL,NULL,921911,1,'Barrel of Apples (4 spawns inside the Barrel of Apples gameobjects)');
 INSERT INTO bot_dungeon_gate (map_id,boss_entry,use_type,use_entry,gossip_menu_id,gossip_option_id,ws_id,ws_value,comment) VALUES (2825,241812,'creature',245821,NULL,NULL,921911,1,'Food Offering urns (6 spawns, spawned at Offerings Acquired 6/6)');
-INSERT INTO bot_dungeon_boon (map_id,boss_entry,use_type,use_entry,aura,refresh_s,form_spell,comment) VALUES (2825,241812,'creature',257419,1271545,0,5487,'Warding Incense: the first, on arrival in the dream');
-INSERT INTO bot_dungeon_boon (map_id,boss_entry,use_type,use_entry,aura,refresh_s,form_spell,comment) VALUES (2825,244100,'creature',257419,1271545,600,5487,'Warding Incense: the second, after The Hoardmonger');
+INSERT INTO bot_dungeon_boon (map_id,boss_entry,use_type,use_entry,aura,refresh_s,form_spell,comment) VALUES (2825,241812,'creature',257419,1271545,0,5487,'Warding Incense: the first, while the tank draws the first gather');
+INSERT INTO bot_dungeon_boon (map_id,boss_entry,use_type,use_entry,aura,refresh_s,form_spell,comment) VALUES (2825,244100,'creature',257419,1271545,600,5487,'Warding Incense: the second, after The Hoardmonger, on the way to the snow valley');
 INSERT INTO bot_dungeon_kill_first (map_id,idx,entry,comment) VALUES (2825,0,245567,'Starvation Effigy (Spirit of Hunger 1238760): casts Insatiable Hunger 1238801 every 6 s; retail parties kill it 9.4 s after its summon (median of 20, four logged runs +2..+24), 0-1 casts completed');
 INSERT INTO bot_dungeon_kill_first (map_id,idx,entry,comment) VALUES (2825,1,272074,'Volatile Totem (Loa Speaker Nanea 1309925): Volatile Flames on the party until destroyed; retail 0-3 s');
 INSERT INTO bot_dungeon_kill_first (map_id,idx,entry,comment) VALUES (2825,2,248666,'Magma Totem (Ruthless Totemcaller 1246820, Bonded Beasttamer 1246847): retail 1.4-3.7 s');

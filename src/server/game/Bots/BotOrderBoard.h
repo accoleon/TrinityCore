@@ -402,6 +402,7 @@ namespace BotOrder
         bool Fetch = false;             // the member goes alone while the puller goes on with the route
         uint32 WalkMs = 0;              // the user's walk to the spawn when the order was issued
         bool Passing = false;           // the fetcher passes the spawn while the puller gathers: it uses it in the fight too
+        bool Detour = false;            // and the spawn lies off its way (`BotDungeonPrepRules::BoonDetourPays`): the party goes on without it
     };
 
     /// What a dungeon gate order asks of its member (`BotGateOrders`): the puller marches the party to the gate's chosen spawn

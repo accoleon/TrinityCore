@@ -17,6 +17,7 @@
 
 #include "tc_catch2.h"
 #include "BotDungeonPrepRules.h"
+#include <cmath>
 
 using namespace BotDungeonPrepRules;
 
@@ -105,4 +106,24 @@ TEST_CASE("Prep rules: the mana a boss costs a second covers the measured fights
         { 10.1, 0.26 }, { 7.8, 0.16 }, { 7.1, 0.09 }, { 5.5, 0.04 } };
     for (auto const& fight : fights)
         CHECK(BossManaPctS(fight.Load) >= fight.ManaPctS);
+}
+
+TEST_CASE("Prep rules: a member goes by a boon on its way to a gather's stand as the logged parties do", "[botprep]")
+{
+    using namespace BotDungeonPrepRules;
+    struct Point { float X, Y; };
+    auto const yd = [](Point a, Point b) { return std::hypot(a.X - b.X, a.Y - b.Y); };
+    auto const pays = [&](Point member, Point boon, Point stand) { return BoonDetourPays(yd(member, boon), yd(boon, stand), yd(member, stand), 7.0f, 5.5f); };
+    // Den of Nalorakk's two Warding Incenses and the stands of the first gather and of the ones in the snow valley.
+    Point const dream{ 4330.2f, -5025.9f }, ramp{ 4188.2f, -5175.6f };
+    for (Point const stand : { Point{ 4306.6f, -5086.8f }, Point{ 4304.1f, -5084.9f }, Point{ 4306.5f, -5100.9f }, Point{ 4308.1f, -5076.8f } })
+        CHECK(pays({ 4303.0f, -4998.0f }, dream, stand));
+    for (Point const stand : { Point{ 4253.2f, -5472.2f }, Point{ 4240.9f, -5454.7f }, Point{ 4258.9f, -5481.7f }, Point{ 4241.6f, -5438.6f } })
+    {
+        // from where The Hoardmonger dies
+        CHECK(pays({ 4250.0f, -5240.0f }, ramp, stand));
+        CHECK(pays({ 4265.0f, -5252.0f }, ramp, stand));
+        // but not back through the dream
+        CHECK_FALSE(pays({ 4250.0f, -5240.0f }, dream, stand));
+    }
 }

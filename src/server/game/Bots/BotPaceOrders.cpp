@@ -316,6 +316,14 @@ namespace
             AddSpline(tank, way);
             return way;
         }
+        // The user of a boon rides to its spawn and is on foot there: neither the form nor the use is cast from a mount.
+        if (std::optional<Position> const boon = BotBoonOrders::WalksTo(controller, run, member))
+        {
+            way.Case = "boon";
+            way.LeftYd = member->GetExactDist2d(*boon) - BotPaceRules::FOOT_PARTY_YD;
+            way.Points.emplace_back(boon->GetPositionX(), boon->GetPositionY(), boon->GetPositionZ());
+            return way;
+        }
         if (!BotPaceRules::CatchUpRides(BotGateOrders::OnErrand(controller, run, member), Gathers(run), rides,
             run.Gates.Away.count(member->GetGUID()) || BotBoonOrders::UsedPassing(controller, run, member)))
             return std::nullopt;
@@ -482,7 +490,7 @@ namespace
             {
                 way.PartyRides = true;
                 for (Player* const other : members)
-                    if (other != tank && !BotGateOrders::OnErrand(controller, run, other))
+                    if (other != tank && !BotGateOrders::OnErrand(controller, run, other) && !BotBoonOrders::OnErrand(controller, run, other))
                     {
                         way.FarthestYd = std::max(way.FarthestYd, other->GetExactDist2d(tank));
                         way.PartyRides = way.PartyRides && (Mounted(other) || (CanMount(other) && asked(other)));
@@ -516,7 +524,7 @@ namespace
             StartRide(run, member, left->Case, way.LeftYd, now);
             if (way.Together && BotPaceOrders::Rides(tank))
                 for (Player* const other : members)
-                    if (other != tank && !Mounted(other) && !BotGateOrders::OnErrand(controller, run, other))
+                    if (other != tank && !Mounted(other) && !BotGateOrders::OnErrand(controller, run, other) && !BotBoonOrders::OnErrand(controller, run, other))
                         StartRide(run, other, "party", way.LeftYd, now);
         }
     }
@@ -581,7 +589,7 @@ void BotPaceOrders::Plan(BotInstanceController& controller, InstanceMap* map)
             {
                 members.push_back(member);
                 // A member away to use an object comes back by itself: the walk does not wait for it.
-                if (!BotGateOrders::OnErrand(controller, run, member))
+                if (!BotGateOrders::OnErrand(controller, run, member) && !BotBoonOrders::OnErrand(controller, run, member))
                     farthest = std::max(farthest, member->GetExactDist2d(tank));
                 fights = fights || member->IsInCombat();
             }

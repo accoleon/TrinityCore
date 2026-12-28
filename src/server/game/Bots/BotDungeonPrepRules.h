@@ -691,13 +691,9 @@ namespace BotDungeonPrepRules
         return !casting && sinceMs + SlackMs < castMs;
     }
 
-    /// Whether one member fetches a guide boon alone while the puller goes on with the run's route: the run follows a route,
-    /// a member other than the puller and the healer can use the boon (\a haveFetcher), and the spawn is more than \a nearYd
-    /// from the puller (\a yd). Nearer, the party walks by it.
-    constexpr bool BoonFetchedAlone(bool onRoute, bool haveFetcher, float yd, float nearYd)
-    {
-        return onRoute && haveFetcher && yd > nearYd;
-    }
+    /// Whether one member fetches a guide boon alone while the puller goes on with the run's route: the run follows a route and
+    /// a member other than the puller can use the boon (\a haveFetcher). The puller of a route walks to no boon, however near.
+    constexpr bool BoonFetchedAlone(bool onRoute, bool haveFetcher) { return onRoute && haveFetcher; }
 
     /// Whether a run on a route (\a onRoute) leaves a boon \a yd from its puller: no other member can fetch it (\a haveFetcher) and it is more than
     /// \a nearYd off. The whole party would walk there and back for it; it is used where the route passes it.
@@ -736,6 +732,15 @@ namespace BotDungeonPrepRules
         return onRoute && draws && !attacked && yd <= (missed ? PASS_YARDS : PASS_WAY_YARDS);
     }
 
+    /// Whether a member goes by a boon on its way to where the gather that the puller draws stands: it walks \a yd to the spawn, uses it in
+    /// \a useSec and walks \a onYd on, where \a directYd lead straight there. The party misses it for the difference at most. A party aura of
+    /// several minutes gives more than one member's strikes for `BOON_DETOUR_SEC`; a longer way costs it a good part of the gather.
+    inline constexpr float BOON_DETOUR_SEC = 35.0f;
+    constexpr bool BoonDetourPays(float yd, float onYd, float directYd, float runYdS, float useSec)
+    {
+        return runYdS > 0.0f && (yd + onYd - directYd) / runYdS + useSec <= BOON_DETOUR_SEC;
+    }
+
     /// Whether a use on the way is given up, \a sinceMs after its order: the cast has not begun and the member is attacked or the party's stand has formed (\a called), or
     /// the walk (\a walkMs) and `PASS_MS` for the ground or a hit waited for have passed.
     inline constexpr uint32 PASS_MS = 6000;
@@ -769,9 +774,10 @@ namespace BotDungeonPrepRules
         return dealer && !fights && yd <= pullerYd && yd >= clearYd;
     }
 
-    /// Whether the pack carried into a boss is drawn without a member away for that boss's gate: a damage dealer (\a dealer) out of combat. The
-    /// pack is projected without it (`BotGatherCapacity`), and it is brought to where the gathered is spent, the member's own way.
-    constexpr bool DrawnWithoutFetcher(bool dealer, bool fights, bool intoGate) { return dealer && !fights && intoGate; }
+    /// Whether a pack is drawn without a member away: a damage dealer (\a dealer) out of combat, away for the gate of the boss the pack is
+    /// carried into (\a intoGate: it is brought to where the gathered is spent, the member's own way) or for the party's boon (\a forBoon: it is
+    /// there about as the gather stands). The pack is projected without it (`BotGatherCapacity`).
+    constexpr bool DrawnWithoutFetcher(bool dealer, bool fights, bool intoGate, bool forBoon) { return dealer && !fights && (intoGate || forBoon); }
 
     /// Whether a puller has walked past the waypoint before the next one: it stands no farther from the next waypoint, as
     /// the crow flies (\a yd) and by its walked path (\a pathYd), than the leg between the two is long (\a legYd; the path
