@@ -311,6 +311,7 @@ INSERT INTO `bot_dungeon_phase` (`map_id`, `route`, `ordinal`, `kind`, `name`, `
 (2825, 20, 10, 2, 'walk to the stairs', 0, '', 0, 0, 0, 0, 0, 0),
 (2825, 20, 11, 0, 'stairs and causeway 2', 20350, '', 0, 4882.8, -4868.9, -54.7, 0, 0),
 (2825, 20, 12, 0, 'Loa Speaker Nanea', 0, '37', 0, 4973.9, -4835.5, -23.4, 0, 0),
-(2825, 20, 13, 1, 'Nalorakk', 0, '', 246404, 0, 0, 0, 0, 0);
+(2825, 20, 13, 0, 'Nalorakk''s pack', 20380, '', 0, 4999.5, -4826, -23.3, 0, 0),
+(2825, 20, 14, 1, 'Nalorakk', 0, '', 246404, 0, 0, 0, 0, 0);
 -- Scarlet Halls (map 1001): dungeon_guides/scarlet-halls.guide
 DELETE FROM `bot_dungeon_phase` WHERE `map_id` = 1001;

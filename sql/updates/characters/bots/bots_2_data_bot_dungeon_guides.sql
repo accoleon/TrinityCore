@@ -82,7 +82,7 @@ SET @s := IF(@c = 0, 'ALTER TABLE `bot_dungeon_pull_chain` ADD COLUMN `route` IN
 PREPARE stmt FROM @s;
 EXECUTE stmt;
 DEALLOCATE PREPARE stmt;
--- Den of Nalorakk (instance map 2825): dungeon_guides/den-of-nalorakk.guide sha256 9a0021222529fda3d1a1d7d46939f1304b8646f1daab4d0ff445d263097cddb9
+-- Den of Nalorakk (instance map 2825): dungeon_guides/den-of-nalorakk.guide sha256 caf562232a05ebeaaac22b740afcf63e2fa8716cf4420adaac29470ec14787a2
 DELETE FROM bot_guide_step_path WHERE step_id >= 1002825000 AND step_id < 1002826000;
 DELETE FROM bot_guide_step WHERE id >= 1002825000 AND id < 1002826000;
 DELETE FROM bot_dungeon_guide WHERE instance_map = 2825;
@@ -322,6 +322,7 @@ INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUE
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,19350,2,4870.7,-4867.6,-54.1,'','the log''s tank stands at (4864, -4868) from 1239 to 1304 s; first hit 1227 s');
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,19380,1,4999.5,-4826,-23.3,'','52 yd inside the Vine Door, which shuts as Nalorakk is pulled: a Bonded Beasttamer shoots from 40 yd and stays in the doorway while the tank stands nearer');
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,20350,2,4882.8,-4868.9,-54.7,'','the log''s tank stands at (4885, -4867) from 1137 to 1212 s; first hit 1129 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,20380,1,4999.5,-4826,-23.3,'','52 yd inside the Vine Door, which shuts as Nalorakk is pulled: a Bonded Beasttamer shoots from 40 yd and stays in the doorway while the tank stands nearer');
 INSERT INTO bot_dungeon_lust (map_id,difficulty_id,route,pull,comment) VALUES (2825,8,0,7,'Spirit of Hunger: the reference Bloodlust at 34.3 s');
 INSERT INTO bot_dungeon_lust (map_id,difficulty_id,route,pull,comment) VALUES (2825,8,1,4,'first gather, at its stand: the reference Heroism at 45 s');
 INSERT INTO bot_dungeon_lust (map_id,difficulty_id,route,pull,comment) VALUES (2825,8,2,6,'first gather, at its stand');
@@ -2298,7 +2299,12 @@ INSERT INTO `bot_dungeon_pull_chain` (`map_id`, `route`, `chain`, `ordinal`, `sp
 (2825, 20, 20350, 4, 12197006, 245143),
 (2825, 20, 20350, 5, 11000481, 245139),
 (2825, 20, 20350, 6, 11000482, 245146),
-(2825, 20, 20350, 7, 11000486, 245146);
+(2825, 20, 20350, 7, 11000486, 245146),
+(2825, 20, 20380, 0, 11000460, 245139),
+(2825, 20, 20380, 1, 12197001, 245190),
+(2825, 20, 20380, 2, 12197003, 245190),
+(2825, 20, 20380, 3, 12197000, 245145),
+(2825, 20, 20380, 4, 12197002, 245145);
 -- Scarlet Halls (instance map 1001): dungeon_guides/scarlet-halls.guide sha256 21c040db6e95a68d2a1afff8ffcfde77f9ffe2f70b4800a2cc9b9b3b717b0487
 DELETE FROM bot_guide_step_path WHERE step_id >= 1001001000 AND step_id < 1001002000;
 DELETE FROM bot_guide_step WHERE id >= 1001001000 AND id < 1001002000;
