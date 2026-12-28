@@ -3486,7 +3486,7 @@ void BotGuideMgr::BuildSpawnIndexes()
     EnterAreaTriggerCanAppear(0);
 }
 
-/// A step naming creatures (talk, accept, turnin, kill) stands on the floor its creature stands on. Of the spawns in the
+/// A step naming creatures (talk, buy, accept, turnin, kill) stands on the floor its creature stands on. Of the spawns in the
 /// bot's map and phase, the step's creature (its named NPC, the quest's starter or ender) nearest the point within
 /// STEP_CREATURE_YD, else any creature within POINT_CREATURE_YD of the point, names the floor: of the floors at the
 /// stand point, the one nearest the spawn's height, when within SPAWN_FLOOR_YD of it. The stand point is the step's
@@ -3507,6 +3507,7 @@ bool BotGuideMgr::PreferStepCreatureFloor(Player* bot, BotGuideStep const& step,
     switch (step.Action)
     {
         case BotGuideAction::Talk:
+        case BotGuideAction::Buy:
             break;
         case BotGuideAction::Kill:
             if (std::ranges::any_of(named, [](uint32 entry) { return BotQuestDetail::CreatureEntryIsSpawned(entry); }))
