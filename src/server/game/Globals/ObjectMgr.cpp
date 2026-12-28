@@ -2201,7 +2201,9 @@ std::vector<Difficulty> ObjectMgr::ParseSpawnDifficulties(std::string_view diffi
             continue;
         }
 
-        if (!isTransportMap && mapDifficulties.find(difficultyId) == mapDifficulties.end())
+        // A map without any MapDifficulty row (the housing neighborhoods) runs in DIFFICULTY_NONE.
+        bool const isDefaultDifficulty = mapDifficulties.empty() && difficultyId == DIFFICULTY_NONE;
+        if (!isTransportMap && !isDefaultDifficulty && mapDifficulties.find(difficultyId) == mapDifficulties.end())
         {
             TC_LOG_ERROR("sql.sql", "Table `{}` has {} (GUID: {}) has unsupported difficulty {} for map (Id: {}).",
                 table, table, spawnId, uint32(difficultyId), mapId);

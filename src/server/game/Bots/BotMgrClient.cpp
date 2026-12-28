@@ -563,7 +563,7 @@ void BotMgr::AnswerPlayerChoice(Player* bot, WorldSession* session)
     session->HandlePlayerChoiceResponse(packet);
 
     if (leavesGuide)
-        sBotQuestMgr->LeaveGuide(bot, "housing_skip");
+        sBotQuestMgr->LeaveGuide(bot, "housing_skip", sBotGuideMgr->HousingSkipSuccessor(bot));
 
     // The client closes the choice frame once it answered.
     if (bot->PlayerTalkClass->GetInteractionData().Type == PlayerInteractionType::PlayerChoice)

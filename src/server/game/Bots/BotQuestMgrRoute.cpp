@@ -1181,7 +1181,7 @@ void BotQuestMgr::OnGoalChange(ObjectGuid guid)
         ++_pendingGoalChangeCount;
 }
 
-void BotQuestMgr::LeaveGuide(Player* bot, char const* why)
+void BotQuestMgr::LeaveGuide(Player* bot, char const* why, std::string const& nextGuide)
 {
     State* state = nullptr;
     {
@@ -1194,10 +1194,11 @@ void BotQuestMgr::LeaveGuide(Player* bot, char const* why)
         return;
 
     GuideEv("cursor", "guide_left", bot, *state).Str("guide", state->Route->Key).Str("why", why).UInt("step", state->Step)
-        .UInt("level", bot->GetLevel()).Emit();
+        .UInt("level", bot->GetLevel()).Str("next_guide", nextGuide).Emit();
     ClearTravelPlan(*state);
     state->HasMoveTarget = false;
     state->Step = uint32(state->Route->Steps.size());
+    state->JumpGuide = nextGuide;
     state->StepAttempts = 0;
     state->FailStepIndex = UINT32_MAX;
     state->CursorDirty = true;

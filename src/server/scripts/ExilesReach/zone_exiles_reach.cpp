@@ -337,6 +337,7 @@ struct npc_sparring_partner_exiles_reach : public ScriptedAI
             _actorIndex = 1;
         }
         me->SetImmuneToPC(true);
+        me->SetUninteractible(true);
         _events.ScheduleEvent(EVENT_MOVE_TO_A_POSITION, 1s);
     }
 

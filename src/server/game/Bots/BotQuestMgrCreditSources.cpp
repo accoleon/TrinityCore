@@ -1515,8 +1515,8 @@ namespace BotQuestDetail
     }
 
     /// KillCredit entry -> the creature template entries that name it in
-    /// `KillCredit[0..MAX_KILL_CREDIT)`, or whose SmartAI death event casts a spell with a KILL_CREDIT/KILL_CREDIT2
-    /// effect naming it, ascending. Built once.
+    /// `KillCredit[0..MAX_KILL_CREDIT)`, or whose SmartAI death event, or an event linked to it, casts a spell with a
+    /// KILL_CREDIT/KILL_CREDIT2 effect naming it, ascending. Built once.
     std::unordered_map<uint32, std::vector<uint32>> const& GetKillCreditIndex()
     {
         static std::unordered_map<uint32, std::vector<uint32>> const index = []
@@ -1527,9 +1527,12 @@ namespace BotQuestDetail
                 for (uint32 credit : tmpl.KillCredit)
                     if (credit)
                         built[credit].push_back(entry);
-            std::string const deathCasts = Trinity::StringFormat("SELECT entryorguid, action_param1 FROM smart_scripts"
-                " WHERE source_type = 0 AND event_type = {} AND action_type IN ({}, {}, {})", uint32(SMART_EVENT_DEATH),
-                uint32(SMART_ACTION_CAST), uint32(SMART_ACTION_SELF_CAST), uint32(SMART_ACTION_INVOKER_CAST));
+            std::string const deathCasts = Trinity::StringFormat("WITH RECURSIVE death AS ("
+                "SELECT entryorguid, id, link, action_type, action_param1 FROM smart_scripts WHERE source_type = 0 AND event_type = {}"
+                " UNION SELECT s.entryorguid, s.id, s.link, s.action_type, s.action_param1 FROM smart_scripts s JOIN death d"
+                " ON s.entryorguid = d.entryorguid AND s.id = d.link AND d.link <> 0 WHERE s.source_type = 0 AND s.event_type = {})"
+                " SELECT entryorguid, action_param1 FROM death WHERE action_type IN ({}, {}, {})", uint32(SMART_EVENT_DEATH),
+                uint32(SMART_EVENT_LINK), uint32(SMART_ACTION_CAST), uint32(SMART_ACTION_SELF_CAST), uint32(SMART_ACTION_INVOKER_CAST));
             if (QueryResult result = BotPerf::Timed(BotPerf::Id::SyncSaiKillCredit, [&] { return WorldDatabase.Query(deathCasts.c_str()); }))
                 do
                 {
@@ -1554,6 +1557,14 @@ namespace BotQuestDetail
         }();
         return index;
     }
+
+    /// Credit entry -> a creature without a spawn whose C++ script gives the credit in its fight. A quest's script
+    /// summons it for the player: the sparring partners of the Exile's Reach ships (npc_sparring_partner_exiles_reach).
+    constexpr std::array<std::pair<uint32, uint32>, 2> SCRIPT_SUMMON_CREDITS =
+    { {
+        { 155607, 157051 },
+        { 155607, 166814 },
+    } };
 
     /// The creatures whose death credits \a creditEntry: the entry itself when the
     /// world spawns it, plus every creature of GetKillCreditIndex, most-spawned first.
@@ -1605,6 +1616,9 @@ namespace BotQuestDetail
         };
 
         addSpawnedCreditors(creditEntry);
+        for (auto const& [credit, creature] : SCRIPT_SUMMON_CREDITS)
+            if (credit == creditEntry && std::ranges::find(entries, creature) == entries.end())
+                entries.push_back(creature);
         if (entries.empty() && !saiCredits.contains(creditEntry) && !clickCredits.contains(creditEntry))
             if (auto const counters = counterIndex.find(creditEntry); counters != counterIndex.end())
                 for (uint32 counter : counters->second)

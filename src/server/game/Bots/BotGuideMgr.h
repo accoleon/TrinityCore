@@ -846,6 +846,10 @@ public:
     BotGuideRoute const* GetNextRouteRaw(std::string const& currentKey, uint8 faction = 0);
     /// The raw route a jump names (\a key), without GetNextRoute's checks; nullptr when not imported.
     BotGuideRoute const* GetJumpRouteRaw(std::string const& key, uint8 faction) { return LoadRouteByKey(key, faction); }
+    /// The Dragonflight intro a bot of the RestedXP source takes after Exile's Reach's housing skip (its Exile's Reach
+    /// guides are one text for both factions and carry no per-faction successor); empty for a Zygor bot, whose guide's
+    /// own successor is that intro.
+    std::string HousingSkipSuccessor(Player const* bot) const;
 
     /// The guide source (`bot_guide_step.source`) of \a key: guide keys are disjoint across sources, so the key
     /// alone names it. "zygor" for a key no imported step carries.

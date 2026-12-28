@@ -1697,6 +1697,14 @@ BotGuideRoute const* BotGuideMgr::LoadRoute(std::string const& source, std::stri
     return &_routes[index];
 }
 
+std::string BotGuideMgr::HousingSkipSuccessor(Player const* bot) const
+{
+    if (BotGuideSource(bot) != "rxp")
+        return {};
+    return bot->GetTeam() == ALLIANCE ? "RestedXP Speed Leveling\\ba) DF Alliance Intro Midnight (A)"
+        : "RestedXP Speed Leveling\\bq) DF Horde Intro Midnight (H)";
+}
+
 BotGuideRoute const* BotGuideMgr::GetNextRouteRaw(std::string const& currentKey, uint8 faction)
 {
     auto itr = _nextGuide.find(currentKey);
