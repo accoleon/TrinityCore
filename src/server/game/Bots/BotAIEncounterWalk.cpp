@@ -174,8 +174,10 @@ namespace
     bool RushStrikeAllowed(Player* bot, float x, float y, float z)
     {
         SpellInfo const* const strike = sSpellMgr->GetSpellInfo(SPELL_FEL_RUSH_STRIKE, bot->GetMap()->GetDifficultyID());
-        float const longYd = strike ? strike->GetEffect(EFFECT_0).CalcRadius(bot, SpellTargetIndex::TargetB).Max : 0.0f;
-        float const wideYd = strike ? strike->Width / 2.0f : 0.0f;
+        if (!strike)
+            return true;
+        float const longYd = strike->GetEffect(EFFECT_0).CalcRadius(bot, SpellTargetIndex::TargetB).Max;
+        float const wideYd = strike->Width / 2.0f;
         float const angle = bot->GetAbsoluteAngle(x, y);
         for (float yd = BotAreaReach::NextOrbYd(0.0f, wideYd, longYd); yd > 0.0f; yd = BotAreaReach::NextOrbYd(yd, wideYd, longYd))
             if (!sBotDungeonMgr->AreaOpenAllowed(bot, bot->GetPositionX() + std::cos(angle) * yd, bot->GetPositionY() + std::sin(angle) * yd, z, wideYd,
