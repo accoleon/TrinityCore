@@ -109,8 +109,8 @@ INSERT INTO `gameobject` (`guid`, `id`, `map`, `position_x`, `position_y`, `posi
 (99475561, 539207, 0, 5323.37, -6111.98, 255.8, 1, 10, 255, 1),
 (99475562, 547694, 0, 4283.24, -7835.64, 166.3, 1, 10, 255, 1),
 (99475563, 539214, 0, 3385.26, -8331.47, 799.09, 1, 10, 255, 1),
-(99475564, 539214, 0, 3462.23, -8402.17, 799.78, 1, 10, 255, 1),
-(99475565, 539214, 0, 3487.29, -8407.54, 800.44, 1, 10, 255, 1),
+(99475564, 544089, 0, 3462.23, -8402.17, 799.78, 1, 10, 255, 1),
+(99475565, 546885, 0, 3487.29, -8407.54, 800.44, 1, 10, 255, 1),
 (99475567, 506504, 0, 5334.6, -6122.6, 255.8, 1, 10, 255, 1);
 -- This one lies on the floor of the cave under its map point, beside the quest creature.
 INSERT INTO `gameobject` (`guid`, `id`, `map`, `position_x`, `position_y`, `position_z`, `orientation`, `rotation2`, `rotation3`, `spawntimesecs`, `animprogress`, `state`) VALUES

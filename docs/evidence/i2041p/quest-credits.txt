@@ -1,0 +1,60 @@
+Per quest: bots 96-119 that turned it in with none of mechanic_skip / controller-credit rows for it in any run, and the bots that have such a row.
+spawnless_objective: a `use` or credit event with that kind on the quest.
+
+86655 clean=[96, 97] mechanic_skip=[] no_credit=[] spawnless=[] interacting_credits=0
+86656 clean=[] mechanic_skip=[96, 97] no_credit=[] spawnless=[110, 111, 116, 117] interacting_credits=0
+86809 clean=[96, 97] mechanic_skip=[] no_credit=[] spawnless=[] interacting_credits=0
+86657 clean=[96, 97] mechanic_skip=[] no_credit=[] spawnless=[] interacting_credits=0
+86659 clean=[98, 99] mechanic_skip=[] no_credit=[] spawnless=[] interacting_credits=0
+86808 clean=[100, 101] mechanic_skip=[] no_credit=[] spawnless=[] interacting_credits=0
+86663 clean=[] mechanic_skip=[100, 101] no_credit=[] spawnless=[] interacting_credits=0
+86664 clean=[104, 105, 118] mechanic_skip=[100, 101] no_credit=[] spawnless=[] interacting_credits=0
+86665 clean=[104, 105, 112, 113, 118] mechanic_skip=[100, 101] no_credit=[] spawnless=[] interacting_credits=0
+86686 clean=[106, 107] mechanic_skip=[102, 103] no_credit=[] spawnless=[] interacting_credits=0
+86687 clean=[102, 103, 106, 107] mechanic_skip=[] no_credit=[] spawnless=[] interacting_credits=0
+91001 clean=[102, 103, 106, 107] mechanic_skip=[] no_credit=[] spawnless=[] interacting_credits=0
+86692 clean=[103, 108, 109, 114] mechanic_skip=[] no_credit=[] spawnless=[] interacting_credits=0
+
+turned_in rows (run, bot guid, payload):
+2 96 {"step":236,"quest":86655,"quest_level":86,"to":"npc","entry":236147,"xp":12600,"reward_item":0}
+2 97 {"step":236,"quest":86655,"quest_level":86,"to":"npc","entry":236147,"xp":12600,"reward_item":0}
+3 96 {"step":241,"quest":86656,"quest_level":86,"to":"npc","entry":244422,"xp":6300,"reward_item":0}
+3 97 {"step":241,"quest":86656,"quest_level":86,"to":"npc","entry":244422,"xp":6300,"reward_item":0}
+3 96 {"step":247,"quest":86809,"quest_level":86,"to":"npc","entry":236141,"xp":6300,"reward_item":0}
+3 97 {"step":247,"quest":86809,"quest_level":86,"to":"npc","entry":236141,"xp":6300,"reward_item":0}
+3 96 {"step":252,"quest":86657,"quest_level":86,"to":"npc","entry":244438,"xp":1550,"reward_item":0}
+3 97 {"step":252,"quest":86657,"quest_level":86,"to":"npc","entry":244438,"xp":1550,"reward_item":0}
+2 98 {"step":302,"quest":86659,"quest_level":87,"to":"npc","entry":236155,"xp":12700,"reward_item":0}
+2 99 {"step":302,"quest":86659,"quest_level":87,"to":"npc","entry":236155,"xp":12700,"reward_item":0}
+1 100 {"step":334,"quest":86808,"quest_level":87,"to":"npc","entry":236162,"xp":1600,"reward_item":0}
+1 101 {"step":334,"quest":86808,"quest_level":87,"to":"npc","entry":236162,"xp":1600,"reward_item":0}
+1 100 {"step":340,"quest":86663,"quest_level":87,"to":"npc","entry":236162,"xp":12700,"reward_item":0}
+1 101 {"step":340,"quest":86663,"quest_level":87,"to":"npc","entry":236162,"xp":12700,"reward_item":0}
+2 100 {"step":349,"quest":86664,"quest_level":87,"to":"npc","entry":236162,"xp":15900,"reward_item":0}
+2 101 {"step":349,"quest":86664,"quest_level":87,"to":"npc","entry":236162,"xp":15900,"reward_item":0}
+5 104 {"step":349,"quest":86664,"quest_level":87,"to":"npc","entry":236162,"xp":15900,"reward_item":0}
+5 105 {"step":349,"quest":86664,"quest_level":87,"to":"npc","entry":236162,"xp":15900,"reward_item":0}
+5 118 {"step":349,"quest":86664,"quest_level":87,"to":"npc","entry":236162,"xp":15900,"reward_item":0}
+2 100 {"step":353,"quest":86665,"quest_level":87,"to":"npc","entry":236162,"xp":15900,"reward_item":0}
+2 101 {"step":353,"quest":86665,"quest_level":87,"to":"npc","entry":236162,"xp":15900,"reward_item":0}
+4 112 {"step":353,"quest":86665,"quest_level":87,"to":"npc","entry":236162,"xp":15900,"reward_item":0}
+4 113 {"step":353,"quest":86665,"quest_level":87,"to":"npc","entry":236162,"xp":15900,"reward_item":0}
+5 104 {"step":353,"quest":86665,"quest_level":87,"to":"npc","entry":236162,"xp":15900,"reward_item":0}
+5 105 {"step":353,"quest":86665,"quest_level":87,"to":"npc","entry":236162,"xp":15900,"reward_item":0}
+5 118 {"step":353,"quest":86665,"quest_level":87,"to":"npc","entry":236162,"xp":15900,"reward_item":0}
+3 102 {"step":421,"quest":86686,"quest_level":87,"to":"npc","entry":245271,"xp":12700,"reward_item":0}
+3 103 {"step":421,"quest":86686,"quest_level":87,"to":"npc","entry":245271,"xp":12700,"reward_item":0}
+4 107 {"step":421,"quest":86686,"quest_level":87,"to":"npc","entry":245271,"xp":12700,"reward_item":0}
+5 106 {"step":421,"quest":86686,"quest_level":87,"to":"npc","entry":245271,"xp":12700,"reward_item":0}
+3 102 {"step":423,"quest":86687,"quest_level":87,"to":"npc","entry":245270,"xp":12700,"reward_item":0}
+3 103 {"step":423,"quest":86687,"quest_level":87,"to":"npc","entry":245270,"xp":12700,"reward_item":0}
+4 107 {"step":423,"quest":86687,"quest_level":87,"to":"npc","entry":245270,"xp":12700,"reward_item":0}
+5 106 {"step":423,"quest":86687,"quest_level":87,"to":"npc","entry":245270,"xp":12700,"reward_item":0}
+3 102 {"step":426,"quest":91001,"quest_level":87,"to":"npc","entry":240034,"xp":1600,"reward_item":0}
+3 103 {"step":426,"quest":91001,"quest_level":87,"to":"npc","entry":240034,"xp":1600,"reward_item":0}
+4 107 {"step":426,"quest":91001,"quest_level":87,"to":"npc","entry":240034,"xp":1600,"reward_item":0}
+5 106 {"step":426,"quest":91001,"quest_level":87,"to":"npc","entry":240034,"xp":1600,"reward_item":0}
+4 103 {"step":430,"quest":86692,"quest_level":87,"to":"npc","entry":240034,"xp":19050,"reward_item":0}
+5 108 {"step":430,"quest":86692,"quest_level":87,"to":"npc","entry":240034,"xp":19050,"reward_item":0}
+5 109 {"step":430,"quest":86692,"quest_level":87,"to":"npc","entry":240034,"xp":19050,"reward_item":0}
+5 114 {"step":430,"quest":86692,"quest_level":87,"to":"npc","entry":240034,"xp":19050,"reward_item":0}

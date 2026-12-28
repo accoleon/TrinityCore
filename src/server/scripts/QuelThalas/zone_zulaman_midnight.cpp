@@ -40,6 +40,7 @@ namespace Scripts::QuelThalas::ZulAman
 {
 enum Quests
 {
+    QUEST_BRUTAL_FEAST          = 86656,
     QUEST_SHOW_US_YOUR_WORTH    = 86717,
     QUEST_GROWING_UP_IS_HARD    = 92450,
     QUEST_I_THINK_I_CAN         = 92451,
@@ -49,6 +50,10 @@ enum Quests
 
 enum QuestObjectives
 {
+    OBJECTIVE_HEAD_1           = 461839,
+    OBJECTIVE_HEAD_2           = 461840,
+    OBJECTIVE_HEADS_RETRIEVED  = 465822,
+    OBJECTIVE_HEAD_3           = 461926,
     OBJECTIVE_BOAST_HEARD      = 467171,
     OBJECTIVE_CHEERED_ON       = 467173,
     OBJECTIVE_CHEERED_ON_AGAIN = 466005,
@@ -65,7 +70,9 @@ enum Creatures
 
 enum GameObjects
 {
-    GO_HUGE_LIGHTWOOD_PILE = 536910
+    GO_HUGE_LIGHTWOOD_PILE = 536910,
+    GO_GNARLDIN_HEAD_1     = 539214,
+    GO_GNARLDIN_HEAD_2     = 544089
 };
 
 enum Spells
@@ -137,6 +144,34 @@ struct go_atalaman_lightwood_pile : public GameObjectAI
             player->KilledMonsterCredit(me->GetEntry() == GO_HUGE_LIGHTWOOD_PILE ? NPC_CREDIT_HUGE_LIGHTWOOD_FIRE : NPC_CREDIT_LIGHTWOOD_FIRE, me->GetGUID());
 
         return true;
+    }
+};
+
+// 539214, 544089, 546885 - Gnarldin Head
+// A head is placed once by each player, after the heads were taken from the sack.
+struct go_zulaman_gnarldin_head : public GameObjectAI
+{
+    using GameObjectAI::GameObjectAI;
+
+    bool OnGossipHello(Player* player) override
+    {
+        return player->GetQuestStatus(QUEST_BRUTAL_FEAST) != QUEST_STATUS_INCOMPLETE
+            || !player->IsQuestObjectiveComplete(QUEST_BRUTAL_FEAST, OBJECTIVE_HEADS_RETRIEVED)
+            || player->IsQuestObjectiveComplete(QUEST_BRUTAL_FEAST, GetPlaceObjective());
+    }
+
+private:
+    uint32 GetPlaceObjective() const
+    {
+        switch (me->GetEntry())
+        {
+            case GO_GNARLDIN_HEAD_1:
+                return OBJECTIVE_HEAD_1;
+            case GO_GNARLDIN_HEAD_2:
+                return OBJECTIVE_HEAD_2;
+            default:
+                return OBJECTIVE_HEAD_3;
+        }
     }
 };
 
@@ -518,6 +553,7 @@ void AddSC_zone_zulaman_midnight()
 
     RegisterGameObjectAI(go_atalaman_lightwood_pile);
     RegisterGameObjectAI(go_atalaman_twilight_breakable);
+    RegisterGameObjectAI(go_zulaman_gnarldin_head);
     RegisterConversationAI(conversation_atalaman_council);
 
     RegisterCreatureAI(npc_zulaman_ani);

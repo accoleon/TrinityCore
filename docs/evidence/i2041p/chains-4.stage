@@ -1,0 +1,24 @@
+# Fourth wave: Brutal Feast (86656) and Seer or Sear (86664), two fresh bots each.
+defaults
+  goal questing
+  level 87
+  gear provision dps
+
+bot Zpkhum human male paladin retribution
+  at 0 3763.5 -8293 466.6 0
+  quests rewarded 86708 86710 90749 86868 86711 86717 86719 86715 86716 86718 86712 86720 86721 86722 86723 86652 86653 86655
+  route "RestedXP Midnight\cd) Zul'Aman Route (A)" step 140
+bot Zpknel night_elf female hunter beastmastery
+  at 0 3763.5 -8293 466.6 0
+  quests rewarded 86708 86710 90749 86868 86711 86717 86719 86715 86716 86718 86712 86720 86721 86722 86723 86652 86653 86655
+  route "RestedXP Midnight\cd) Zul'Aman Route (A)" step 140
+
+bot Zplhum human male paladin retribution
+  at 0 7206.3 -8564.2 144.6 0
+  quests rewarded 86708 86710 90749 86868 86711 86717 86719 86715 86716 86718 86712 86720 86721 86722 86723 86652 86653 86655 86656 86809 86657 86658 86660 86659 92084 86661 86808 86663
+  route "RestedXP Midnight\cd) Zul'Aman Route (A)" step 199
+bot Zplnel night_elf female hunter beastmastery
+  at 0 7206.3 -8564.2 144.6 0
+  quests rewarded 86708 86710 90749 86868 86711 86717 86719 86715 86716 86718 86712 86720 86721 86722 86723 86652 86653 86655 86656 86809 86657 86658 86660 86659 92084 86661 86808 86663
+  route "RestedXP Midnight\cd) Zul'Aman Route (A)" step 199
+

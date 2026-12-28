@@ -1,0 +1,53 @@
+# Chain starts of the Zul'Aman campaign, two bots each: the shrines and the temple of Akil'zon (86655), the shrines of Halazzi (86659),
+# the way to Jan'alai (86808) and the conduits (86687). The quests before the start are rewarded; the start quest is not taken yet.
+defaults
+  goal questing
+  gear provision dps
+
+bot Zpahum human male paladin retribution
+  level 86
+  at 0 4075.6 -8262.5 227 0
+  quests rewarded 86708 86710 90749 86868 86711 86717 86719 86715 86716 86718 86712 86720 86721 86722 86723 86652 86653
+  route "RestedXP Midnight\cd) Zul'Aman Route (A)" step 124
+
+bot Zpanel night_elf female hunter beastmastery
+  level 86
+  at 0 4075.6 -8262.5 227 0
+  quests rewarded 86708 86710 90749 86868 86711 86717 86719 86715 86716 86718 86712 86720 86721 86722 86723 86652 86653
+  route "RestedXP Midnight\cd) Zul'Aman Route (A)" step 124
+
+bot Zpbhum human male paladin retribution
+  level 87
+  at 0 6213.5 -6931.7 222.5 0
+  quests rewarded 86708 86710 90749 86868 86711 86717 86719 86715 86716 86718 86712 86720 86721 86722 86723 86652 86653 86655 86656 86809 86657 86658 86660
+  route "RestedXP Midnight\cd) Zul'Aman Route (A)" step 165
+
+bot Zpbnel night_elf female hunter beastmastery
+  level 87
+  at 0 6213.5 -6931.7 222.5 0
+  quests rewarded 86708 86710 90749 86868 86711 86717 86719 86715 86716 86718 86712 86720 86721 86722 86723 86652 86653 86655 86656 86809 86657 86658 86660
+  route "RestedXP Midnight\cd) Zul'Aman Route (A)" step 165
+
+bot Zpchum human male paladin retribution
+  level 87
+  at 0 6959.3 -7086 223 0
+  quests rewarded 86708 86710 90749 86868 86711 86717 86719 86715 86716 86718 86712 86720 86721 86722 86723 86652 86653 86655 86656 86809 86657 86658 86660 86659 92084 86661
+  route "RestedXP Midnight\cd) Zul'Aman Route (A)" step 193
+
+bot Zpcnel night_elf female hunter beastmastery
+  level 87
+  at 0 6959.3 -7086 223 0
+  quests rewarded 86708 86710 90749 86868 86711 86717 86719 86715 86716 86718 86712 86720 86721 86722 86723 86652 86653 86655 86656 86809 86657 86658 86660 86659 92084 86661
+  route "RestedXP Midnight\cd) Zul'Aman Route (A)" step 193
+
+bot Zpdhum human male paladin retribution
+  level 87
+  at 0 3683 -6179 409.5 0
+  quests rewarded 86708 86710 90749 86868 86711 86717 86719 86715 86716 86718 86712 86720 86721 86722 86723 86652 86653 86655 86656 86809 86657 86658 86660 86659 92084 86661 86808 86663 86664 86665 90772 86666 86681 86682 86683 86684
+  route "RestedXP Midnight\cd) Zul'Aman Route (A)" step 246
+
+bot Zpdnel night_elf female hunter beastmastery
+  level 87
+  at 0 3683 -6179 409.5 0
+  quests rewarded 86708 86710 90749 86868 86711 86717 86719 86715 86716 86718 86712 86720 86721 86722 86723 86652 86653 86655 86656 86809 86657 86658 86660 86659 92084 86661 86808 86663 86664 86665 90772 86666 86681 86682 86683 86684
+  route "RestedXP Midnight\cd) Zul'Aman Route (A)" step 246
