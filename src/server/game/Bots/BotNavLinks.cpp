@@ -17,15 +17,13 @@
 
 #include "BotNavLinks.h"
 #include "BotEventLog.h"
+#include "BotLoadedTable.h"
 #include "DatabaseEnv.h"
 #include <map>
-#include <mutex>
-#include <shared_mutex>
 
 namespace
 {
-    std::shared_mutex LinksLock;
-    std::map<uint32, std::shared_ptr<BotNavLinks::Links const>> LinksByMap;   // guarded by LinksLock
+    using LinksByMap = BotLoadedTable<std::map<uint32, std::shared_ptr<BotNavLinks::Links const>>, struct LinksByMapTag>;
 }
 
 void BotNavLinks::Load(bool reload)
@@ -81,10 +79,7 @@ void BotNavLinks::Load(bool reload)
     for (auto& [mapId, links] : fresh)
         table.emplace(mapId, std::make_shared<Links const>(std::move(links)));
     std::size_t const maps = table.size();
-    {
-        std::unique_lock<std::shared_mutex> guard(LinksLock);
-        LinksByMap.swap(table);
-    }
+    LinksByMap::Load(std::move(table));
 
     {
         BotEvent ev("Debug", "startup", "navlinks");
@@ -97,9 +92,9 @@ void BotNavLinks::Load(bool reload)
 std::shared_ptr<BotNavLinks::Links const> BotNavLinks::Of(uint32 mapId)
 {
     static std::shared_ptr<Links const> const none = std::make_shared<Links const>();
-    std::shared_lock<std::shared_mutex> guard(LinksLock);
-    auto const it = LinksByMap.find(mapId);
-    return it == LinksByMap.end() ? none : it->second;
+    std::map<uint32, std::shared_ptr<Links const>> const& byMap = LinksByMap::Get();
+    auto const it = byMap.find(mapId);
+    return it == byMap.end() ? none : it->second;
 }
 
 BotNavLinks::Links BotNavLinks::Copy(uint32 mapId)
@@ -109,10 +104,10 @@ BotNavLinks::Links BotNavLinks::Copy(uint32 mapId)
 
 std::vector<uint32> BotNavLinks::Maps()
 {
-    std::shared_lock<std::shared_mutex> guard(LinksLock);
+    std::map<uint32, std::shared_ptr<Links const>> const& byMap = LinksByMap::Get();
     std::vector<uint32> maps;
-    maps.reserve(LinksByMap.size());
-    for (auto const& [mapId, links] : LinksByMap)
+    maps.reserve(byMap.size());
+    for (auto const& [mapId, links] : byMap)
         maps.push_back(mapId);
     return maps;
 }

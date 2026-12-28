@@ -179,11 +179,15 @@ namespace BotPackFacing
             : _enemies(enemies), _shapes(shapes), _frontWeight(frontWeight), _off(enemies.size())
         {
             _within.reserve(enemies.size() * shapes.size());
+            // How wide an enemy lies is the same for every shape.
+            for (std::size_t i = 0; i < enemies.size(); ++i)
+                _off[i] = std::any_of(shapes.begin(), shapes.end(), [&](Shape const& shape) { return shape.LineWidth <= 0.0f && enemies[i].Dist <= shape.Radius + enemies[i].Reach; })
+                    ? ConeReach::HalfAngle(enemies[i].Dist, enemies[i].Reach) : 0.0f;
             for (Shape const& shape : shapes)
-                for (Enemy const& enemy : enemies)
-                    _within.push_back(enemy.Dist > shape.Radius + enemy.Reach ? Never
-                        : shape.LineWidth <= 0.0f && enemy.Dist <= enemy.Reach ? Always
-                        : shape.HalfCone + ConeReach::HalfAngle(enemy.Dist, enemy.Reach));
+                for (std::size_t i = 0; i < enemies.size(); ++i)
+                    _within.push_back(enemies[i].Dist > shape.Radius + enemies[i].Reach ? Never
+                        : shape.LineWidth <= 0.0f && enemies[i].Dist <= enemies[i].Reach ? Always
+                        : shape.HalfCone + _off[i]);
         }
 
         float At(float facing)
@@ -244,15 +248,13 @@ namespace BotPackFacing
 
     /// The best-scoring facing within \a maxOffset of \a centre, in steps of \a step; among equal scores the one nearest
     /// \a current, so a held facing does not wander. \a best receives its score.
-    inline float Best(float centre, float maxOffset, float current, std::vector<Enemy> const& enemies,
-        std::vector<Shape> const& shapes, float frontWeight, float& best, float step = 0.0436f)
+    /// \a scorer: the pack's own, \a highest: `Highest` of the same pack.
+    inline float Best(float centre, float maxOffset, float current, Scorer& scorer, float highest, float& best, float step = 0.0436f)
     {
         float bestFacing = centre;
         best = -1.0f;
         float bestOff = 0.0f;
         int const steps = step > 0.0f ? int(maxOffset / step + 1e-4f) : 0;
-        float const highest = Highest(enemies, shapes, frontWeight);
-        Scorer scorer(enemies, shapes, frontWeight);
         for (int i = -steps; i <= steps; ++i)
         {
             float const facing = centre + float(i) * step;
@@ -269,6 +271,13 @@ namespace BotPackFacing
             }
         }
         return bestFacing;
+    }
+
+    inline float Best(float centre, float maxOffset, float current, std::vector<Enemy> const& enemies,
+        std::vector<Shape> const& shapes, float frontWeight, float& best, float step = 0.0436f)
+    {
+        Scorer scorer(enemies, shapes, frontWeight);
+        return Best(centre, maxOffset, current, scorer, Highest(enemies, shapes, frontWeight), best, step);
     }
 }
 

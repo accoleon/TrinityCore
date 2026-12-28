@@ -312,6 +312,42 @@ void EmitWindow(char const* name, uint32_t online, uint32_t windowSeconds, doubl
         .UInt("p99_us", PercentileUpperUs(s, 0.99)).UInt("max_us", s.MaxNs / 1000).Real("core_pct", corePct).Emit();
 }
 
+void TallySpan(Timer& timer, uint64_t now, uint64_t ns, uint64_t cpuNs)
+{
+    struct Sums
+    {
+        uint64_t GivenAt = 0;       // `ScopeClock` when they last went into the timer
+        uint64_t Calls = 0;
+        uint64_t TotalNs = 0;
+        uint64_t MaxNs = 0;
+        uint64_t CpuNs = 0;
+        std::array<uint32_t, NBUCKETS> Hist{};
+    };
+    constinit thread_local std::array<Sums, TIMER_COUNT> sums{};
+    Sums& own = sums[static_cast<std::size_t>(&timer - g_timers.data())];
+    ++own.Calls;
+    own.TotalNs += ns;
+    own.MaxNs = std::max(own.MaxNs, ns);
+    own.CpuNs += cpuNs;
+    ++own.Hist[Timer::BucketOf(ns)];
+    if (static_cast<double>(now - own.GivenAt) * g_nsPerTick.load(std::memory_order_relaxed) < static_cast<double>(TALLY_NS))
+        return;
+
+    timer.Calls.fetch_add(own.Calls, std::memory_order_relaxed);
+    timer.TotalNs.fetch_add(own.TotalNs, std::memory_order_relaxed);
+    if (own.CpuNs)
+        timer.CpuNs.fetch_add(own.CpuNs, std::memory_order_relaxed);
+    uint64_t longest = timer.MaxNs.load(std::memory_order_relaxed);
+    while (own.MaxNs > longest && !timer.MaxNs.compare_exchange_weak(longest, own.MaxNs, std::memory_order_relaxed))
+    {
+    }
+    for (std::size_t i = 0; i < own.Hist.size(); ++i)
+        if (own.Hist[i])
+            timer.Hist[i].fetch_add(own.Hist[i], std::memory_order_relaxed);
+    own = Sums();
+    own.GivenAt = now;
+}
+
 void SetScopeClock()
 {
     if (g_nsPerTick.load(std::memory_order_relaxed) > 0.0)

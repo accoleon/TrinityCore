@@ -17,18 +17,16 @@
 
 #include "BotStrikeOrder.h"
 #include "BotEventLog.h"
+#include "BotLoadedTable.h"
 #include "DatabaseEnv.h"
 #include <map>
-#include <mutex>
-#include <shared_mutex>
 #include <tuple>
 
 namespace
 {
     using Orders = std::map<std::tuple<uint32, uint32, uint32>, std::vector<std::shared_ptr<BotStrikeOrder::Order const>>>;
 
-    std::shared_mutex OrdersLock;
-    Orders OrdersBySpec;            // (map, route, specialization); guarded by OrdersLock
+    using OrdersBySpec = BotLoadedTable<Orders, struct OrdersBySpecTag>;      // by map, route and specialization
 }
 
 void BotStrikeOrder::Load(bool reload)
@@ -53,10 +51,7 @@ void BotStrikeOrder::Load(bool reload)
         for (Order& order : orders)
             fresh[key].push_back(std::make_shared<Order const>(std::move(order)));
     std::size_t const specs = fresh.size();
-    {
-        std::unique_lock<std::shared_mutex> const guard(OrdersLock);
-        OrdersBySpec.swap(fresh);
-    }
+    OrdersBySpec::Load(std::move(fresh));
     BotEvent ev("Debug", "startup", "strike_plan");
     ev.Str("phase", reload ? "reload" : "startup").UInt("rows", rows).UInt("specs", specs);
     ev.By(reload ? "gm" : "framework");
@@ -65,9 +60,9 @@ void BotStrikeOrder::Load(bool reload)
 
 std::shared_ptr<BotStrikeOrder::Order const> BotStrikeOrder::Find(uint32 mapId, uint32 route, uint32 spec, uint32 pull)
 {
-    std::shared_lock<std::shared_mutex> const guard(OrdersLock);
-    auto const it = OrdersBySpec.find({ mapId, route, spec });
-    if (it != OrdersBySpec.end())
+    Orders const& orders = OrdersBySpec::Get();
+    auto const it = orders.find({ mapId, route, spec });
+    if (it != orders.end())
         for (std::shared_ptr<Order const> const& order : it->second)
             if (order->First <= pull && pull <= order->Last)
                 return order;

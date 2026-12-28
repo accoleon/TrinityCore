@@ -28,6 +28,7 @@
 #include "BotPassageOrders.h"
 #include "BotPaceRules.h"
 #include "BotPerf.h"
+#include "BotPerfCount.h"
 #include "BotPrepOrders.h"
 #include "BotPullerOrders.h"
 #include "BotQuestMgr.h"
@@ -106,7 +107,7 @@ namespace
                 || bot->GetExactDist2d(creature) >= yd)
                 continue;
             bool const reached = reaches(BotDungeonRoute::Threat{ creature->GetPositionX(), creature->GetPositionY(), AggroRadius(creature, bot) + marginYd, 1 });
-            BotPerf::CountCall(BotPerf::Id::HostileAsked, reached);
+            BotPerf::CountShort<BotPerf::Id::HostileAsked>(reached);
             if (reached && IsFightableHostile(bot, creature))
                 return true;
         }

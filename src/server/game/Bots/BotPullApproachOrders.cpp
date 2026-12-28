@@ -98,6 +98,7 @@
 #include "World.h"
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <cmath>
 #include <limits>
 #include <mutex>
@@ -1253,7 +1254,7 @@ namespace
         BotTankRules::LooseCreature loose;
         loose.Yd = tank->GetDistance(creature);
         loose.ReachYd = info ? info->GetMaxRange(false, tank) : 0.0f;
-        loose.InSight = tank->IsWithinLOSInMap(creature);
+        loose.InSight = loose.Yd <= loose.ReachYd && tank->IsWithinLOSInMap(creature);     // out of the taunt's reach the sight decides nothing
         loose.Ready = (info && tank->GetSpellHistory()->IsReady(info)) || BotTankTools::ReadyPull(tank, creature, false);
         loose.LooseMs = looseMs;
         // The members of a carry gather stand at the boss's gate; any other gather's go with the puller.
@@ -7553,6 +7554,7 @@ namespace
 {
     std::mutex JailersLock;
     std::set<uint64> Jailers;           // map << 32 | entry, guarded by JailersLock
+    std::atomic<uint32> JailersSeen{ 1 };   // raised when `Jailers` gains one
 
     uint64 JailerKey(Creature const* creature) { return (uint64(creature->GetMapId()) << 32) | creature->GetEntry(); }
 
@@ -7580,18 +7582,28 @@ uint32 BotPullApproachOrders::PrisonEntry(SpellInfo const* cast)
 
 bool BotPullApproachOrders::Jails(Creature const* creature)
 {
-    static std::unordered_map<uint64, bool> byEntry;    // guarded by JailersLock
+    // The answer for an entry changes only when a jailer is seen at work (`NoteJailer`): until then a thread answers from what it asked last.
+    struct Asked { uint64 Key = 0; uint32 Seen = 0; bool Jails = false; };
+    constinit thread_local std::array<Asked, 128> asked{};
     uint64 const key = JailerKey(creature);
+    uint32 const seen = JailersSeen.load(std::memory_order_acquire);
+    Asked& last = asked[creature->GetEntry() % asked.size()];
+    if (last.Seen == seen && last.Key == key)
+        return last.Jails;
+
+    static std::unordered_map<uint64, bool> byEntry;    // guarded by JailersLock
     std::lock_guard<std::mutex> guard(JailersLock);
-    if (Jailers.count(key))
-        return true;
-    if (auto const found = byEntry.find(key); found != byEntry.end())
-        return found->second;
-    bool jails = false;
-    for (uint32 const spell : CastsOf(creature))
-        if (SpellInfo const* const cast = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE))
-            jails |= JailSpellOf(cast) != nullptr;
-    byEntry[key] = jails;
+    bool jails = Jailers.count(key) != 0;
+    if (!jails)
+    {
+        auto const [known, isNew] = byEntry.try_emplace(key, false);
+        if (isNew)
+            for (uint32 const spell : CastsOf(creature))
+                if (SpellInfo const* const cast = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE))
+                    known->second |= JailSpellOf(cast) != nullptr;
+        jails = known->second;
+    }
+    last = { key, seen, jails };
     return jails;
 }
 
@@ -7618,7 +7630,8 @@ void BotPullApproachOrders::NoteJailer(Player const* prisoner, Creature const* p
     if (!jailer || jailer == prison)
         return;
     std::lock_guard<std::mutex> guard(JailersLock);
-    Jailers.insert(JailerKey(jailer));
+    if (Jailers.insert(JailerKey(jailer)).second)
+        JailersSeen.fetch_add(1, std::memory_order_release);
 }
 
 namespace

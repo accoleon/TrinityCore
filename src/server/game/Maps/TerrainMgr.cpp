@@ -17,6 +17,7 @@
 
 #include "TerrainMgr.h"
 #include "BotPerf.h"
+#include "BotPerfCount.h"
 #include "DB2Stores.h"
 #include "DetourNavMesh.h"
 #include "DisableMgr.h"
@@ -1042,7 +1043,7 @@ float TerrainInfo::GetStaticHeight(PhaseShift const& phaseShift, uint32 mapId, f
             thread_local TerrainQueryMemo::Memo<float, 4> heights;
             bool kept = false;
             vmapHeight = heights.Get(terrainMapId, 0, { x, y, z, maxSearchDist }, kept, [&] { return vmgr->getHeight(terrainMapId, x, y, z, maxSearchDist); });
-            BotPerf::CountCall(BotPerf::Id::StaticHeight, kept);
+            BotPerf::CountShort<BotPerf::Id::StaticHeight>(kept);
         }
     }
 

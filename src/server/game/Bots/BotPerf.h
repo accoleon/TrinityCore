@@ -297,6 +297,59 @@ namespace BotPerf
         }
     }
 
+    /// The timers of the steps every bot goes through in every turn. A thread adds up their spans (`TallySpan`): the shared counters of one
+    /// timer are one cache line that all map threads write.
+    constexpr bool TalliedPerThread(Id id)
+    {
+        switch (id)
+        {
+            case Id::AICombatFacing:
+            case Id::AICorpse:
+            case Id::AIGoal:
+            case Id::AIHazardSpacing:
+            case Id::AIInstanceParty:
+            case Id::AIPet:
+            case Id::AIPrelude:
+            case Id::AIQuestingAssist:
+            case Id::AIUpdate:
+            case Id::AIUpkeep:
+            case Id::BotActivity:
+            case Id::DungeonCohesion:
+            case Id::DungeonConjure:
+            case Id::DungeonCross:
+            case Id::DungeonDrivingCheck:
+            case Id::DungeonEnsureRun:
+            case Id::DungeonGuide:
+            case Id::DungeonPack:
+            case Id::DungeonStallProbe:
+            case Id::DungeonTail:
+            case Id::DungeonUpdateBot:
+            case Id::DungeonWipe:
+            case Id::EncounterArena:
+            case Id::EncounterIntercept:
+            case Id::EncounterMarks:
+            case Id::EncounterSoakStack:
+            case Id::EncounterStand:
+            case Id::EncounterTankSwap:
+            case Id::EncounterWalkOut:
+            case Id::QuestPreThrottle:
+            case Id::QuestTrackProgress:
+            case Id::QuestUpdateBot:
+            case Id::RotationHealSwap:
+            case Id::RotationInterruptRanks:
+            case Id::RotationOutOfMelee:
+            case Id::RotationResolve:
+            case Id::RotationResurrect:
+            case Id::RotationSpellLookup:
+            case Id::RotationTargetResolve:
+            case Id::RotationUpdateBot:
+            case Id::RotationVerifyCasts:
+                return true;
+            default:
+                return false;
+        }
+    }
+
     /// Processor time of the calling thread in ns; 0 where the platform has no such clock.
     uint64_t ThreadCpuNs();
 
@@ -432,6 +485,11 @@ namespace BotPerf
     /// Chooses the counter `ScopeClock` reads and measures its tick, once, before the first scope is armed.
     void SetScopeClock();
 
+    /// Adds a span of \a ns that ended at \a now (`ScopeClock`) to this thread's sums of \a timer, one of `g_timers`; they go into the timer with
+    /// the first span that ends TALLY_NS or more after they last did, so what a window lacks shows in the next one.
+    void TallySpan(Timer& timer, uint64_t now, uint64_t ns, uint64_t cpuNs);
+    constexpr uint64_t TALLY_NS = 100'000'000;
+
     /// RAII span. Disabled: one relaxed load, nothing else. A scope opened while disabled stays inert
     /// even if the facility is enabled before it ends.
     class Scope
@@ -442,6 +500,7 @@ namespace BotPerf
             if (IsEnabled())
             {
                 _timer = &g_timers[static_cast<std::size_t>(id)];
+                _tallied = TalliedPerThread(id);
                 if (TimesCpu(id))
                     _cpuStart = ThreadCpuNs();
                 _start = ScopeClock();
@@ -472,9 +531,15 @@ namespace BotPerf
             {
                 uint64_t const now = ScopeClock();
                 uint64_t const ns = now > _start ? static_cast<uint64_t>(static_cast<double>(now - _start) * g_nsPerTick.load(std::memory_order_relaxed)) : 0;
-                _timer->Record(ns);
-                if (_cpuStart)
-                    _timer->CpuNs.fetch_add(ThreadCpuNs() - _cpuStart, std::memory_order_relaxed);
+                uint64_t const cpuNs = _cpuStart ? ThreadCpuNs() - _cpuStart : 0;
+                if (_tallied)
+                    TallySpan(*_timer, now, ns, cpuNs);
+                else
+                {
+                    _timer->Record(ns);
+                    if (cpuNs)
+                        _timer->CpuNs.fetch_add(cpuNs, std::memory_order_relaxed);
+                }
                 if (ns >= STALL_PART_NS)
                     NoteLongScope(_timer, std::chrono::steady_clock::now() - std::chrono::nanoseconds(ns), ns);
                 _timer = nullptr;
@@ -488,6 +553,7 @@ namespace BotPerf
         Timer* _timer = nullptr;
         uint64_t _cpuStart = 0;         // 0 = this timer does not read the processor time
         uint64_t _start = 0;
+        bool _tallied = false;
     };
 
     /// CPU use of the calling thread since it started: its processor time and its context switches.

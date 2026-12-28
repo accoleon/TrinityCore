@@ -1,0 +1,62 @@
+samples 22638
+after-lock total 1467 6.48%
+0.73%  166 BotControllerRef::OfInstance(unsigned int) | lock incl 0x8(%rbx)
+0.45%  103 BotRunRef::OfBot(ObjectGuid) | lock incq 0x17892bb(%rip)        # 3643040 <BotPerf::g_timers+0x4e00>
+0.38%   86 BotEncounter::(anonymous namespace)::NearestBoss(Player const*, BotEncounter::(anonymous namespace): | lock incq 0x18fda6d(%rip)        # 3640bb0 <BotPerf::g_timers+0x2970>
+0.27%   62 BotRotationDsl::(anonymous namespace)::Evaluate(BotRotationDsl::Expr const&, BotRotationDsl::Context | lock incq 0x1360e0c(%rip)        # 3646ac0 <BotPerf::g_timers+0x8880>
+0.24%   54 BotRotationDsl::(anonymous namespace)::Evaluate(BotRotationDsl::Expr const&, BotRotationDsl::Context | lock incq 0x1360e25(%rip)        # 3646ae8 <BotPerf::g_timers+0x88a8>
+0.23%   52 BotPerf::Scope::Stop() | lock incq (%rcx)
+0.19%   44 BotEncounter::ActivePolicy(Player const*, Creature**) | lock incq 0x18fd7a3(%rip)        # 3640ae0 <BotPerf::g_timers+0x28a0>
+0.14%   31 TerrainInfo::GetStaticHeight(PhaseShift const&, unsigned int, float, float, float, bool, float) | lock incq 0xb22bf6(%rip)        # 36469f0 <BotPerf::g_timers+0x87b0>
+0.13%   30 BotEncounter::ActivePolicy(Player const*, Creature**) | lock incq 0x18fd7bc(%rip)        # 3640b08 <BotPerf::g_timers+0x28c8>
+0.12%   28 BotControllerRef::OfInstance(unsigned int) | lock incl 0xc(%rdi)
+0.12%   27 BotEncounter::(anonymous namespace)::NearestBoss(Player const*, BotEncounter::(anonymous namespace): | lock incq 0x18fda86(%rip)        # 3640bd8 <BotPerf::g_timers+0x2998>
+0.09%   21 Map::isInLineOfSight(PhaseShift const&, float, float, float, float, float, float, LineOfSightChecks, | lock incq 0xb47eb3(%rip)        # 3646920 <BotPerf::g_timers+0x86e0>
+0.09%   20 Map::isInLineOfSight(PhaseShift const&, float, float, float, float, float, float, LineOfSightChecks, | lock incq 0xb47e82(%rip)        # 3646920 <BotPerf::g_timers+0x86e0>
+0.08%   19 BotTimeline::Fresh(ObjectGuid, unsigned long, unsigned int) const | lock incl 0x8(%rax)
+0.08%   17 BotRunRef::OfBot(ObjectGuid) | lock incq 0x17892d4(%rip)        # 3643068 <BotPerf::g_timers+0x4e28>
+0.08%   17 void TriangleTree::IntersectNodes<VMAP::GModelRayCallback>(G3D::Ray const&, VMAP::GModelRayCallback& | xchg   %ax,%ax
+0.07%   16 BotRotationMgr::TimelineViewOf(Unit*, BotTimeline::ExternalClaim const*, std::shared_ptr<BotTimeline | lock xadd %eax,0x8(%r14)
+0.07%   15 BotPerf::Scope::Stop() | lock add %r14,0x10(%rcx)
+0.06%   13 BotControllerRef::OfInstance(unsigned int) | lock cmpxchg %edx,0x8(%rdi)
+0.05%   11 BotRunRef::OfBot(ObjectGuid) | lock incq 0x178973f(%rip)        # 3643138 <BotPerf::g_timers+0x4ef8>
+0.05%   11 BotTimeline::Fresh(ObjectGuid, unsigned long, unsigned int) const | lock xadd %eax,0x8(%r14)
+0.04%   10 BotAI::UpdateAI(unsigned int) | lock incq (%r14)
+0.04%   10 BotAI::UpdateAI(unsigned int) | lock incq (%rbx)
+0.04%   10 BotHoldOrders::HoldsBot(Player const*) | lock xadd %eax,0x8(%r14)
+0.04%   10 BotRotationMgr::UpdateBot(Player*, unsigned int) | lock incq (%r15)
+0.04%    9 BotDungeonMgr::UpdateBot(Player*, unsigned int, bool, bool&) | lock incq (%r12)
+0.04%    9 BotPassageOrders::HoldsBot(Player const*) | lock xadd %eax,0x8(%r14)
+0.04%    8 BotAI::UpdateAI(unsigned int)::CombatFacingTail::~CombatFacingTail() | lock incq (%rbx)
+0.04%    8 BotHazard::CollectShared(Player*, float) | lock incq 0x17cdb69(%rip)        # 364f6d8 <(anonymous namespace)::g_s
+0.04%    8 BotInstanceRegistry::FindForBot(ObjectGuid) const | lock incl 0x8(%rax)
+0.04%    8 BotRotationMgr::RunExternalOrders(Player*) | lock xadd %eax,0x8(%rbx)
+0.04%    8 BotRotationMgr::TimelineViewOf(Unit*, BotTimeline::ExternalClaim const*, std::shared_ptr<BotTimeline | lock incq 0x123f5ae(%rip)        # 36466b0 <BotPerf::g_timers+0x8470>
+0.04%    8 Map::isInLineOfSight(PhaseShift const&, float, float, float, float, float, float, LineOfSightChecks, | lock incq 0xb47ecc(%rip)        # 3646948 <BotPerf::g_timers+0x8708>
+0.04%    8 TerrainInfo::GetStaticHeight(PhaseShift const&, unsigned int, float, float, float, bool, float) | lock incq (%rax)
+0.04%    8 TerrainInfo::GetStaticHeight(PhaseShift const&, unsigned int, float, float, float, bool, float) | lock incq 0xb22b6c(%rip)        # 36469f0 <BotPerf::g_timers+0x87b0>
+0.03%    7 BotBoonOrders::HoldsBot(Player const*) | lock xadd %eax,0x8(%r14)
+0.03%    7 BotRunRef::OfBot(ObjectGuid) | lock incq 0x178961a(%rip)        # 3643040 <BotPerf::g_timers+0x4e00>
+0.03%    7 BotInstanceRegistry::FindForGroup(ObjectGuid) const | lock incl 0x8(%rax)
+0.03%    7 BotPrepOrders::Execute(BotInstanceController&, Player*, BotDungeonMgr::Run&, unsigned int, bool) | lock incq (%rbx)
+0.03%    7 BotRotationMgr::RefreshInterruptRanks(Player*) | lock xadd %eax,0x8(%rbx)
+0.03%    7 BotRotationMgr::UpdateBot(Player*, unsigned int) | lock incq (%r12)
+0.03%    7 std::_Function_handler<bool (unsigned int), BotRotationMgr::TimelineViewOf(Unit*, BotTimeline::Exter | lock xadd %eax,0x8(%r13)
+0.03%    7 World::Update(unsigned int) | lock incq (%rbx)
+0.03%    6 BotAI::UpdateCombatHazardAvoidance() | lock incq (%rbx)
+0.03%    6 BotDungeonMgr::UpdateBot(Player*, unsigned int, bool, bool&) | lock incq (%r15)
+0.03%    6 BotDungeonMgr::UpdateBot(Player*, unsigned int, bool, bool&) | lock incq 0x194f90b(%rip)        # 3643208 <BotPerf::g_timers+0x4fc8>
+0.03%    6 decltype(auto) BotPerf::Timed<BotDungeonMgr::UpdateBot(Player*, unsigned int, bool, bool&)::$_3>(Bot | lock incq (%rbx)
+0.03%    6 BotPerf::StallTrace::~StallTrace() | xchg   %rdx,0x8(%rcx,%rax,8)
+0.03%    6 BotPullerOrders::UpdateCommitted(BotInstanceController&, Player*, BotDungeonMgr::Run&, unsigned int) | lock incq 0x155213c(%rip)        # 3643380 <BotPerf::g_timers+0x5140>
+0.02%    5 BotAI::UpdateAI(unsigned int) | lock incq (%r15)
+0.02%    5 BotAI::UpdateEncounterTankSwap() | lock incq (%r14)
+0.02%    5 BotAI::AckTankOrders() | lock xadd %eax,0x8(%rbx)
+0.02%    5 BotAI::TankSoakHeld() const | lock xadd %eax,0x8(%r14)
+0.02%    5 BotAI::IsRaging(Unit const*) const | lock xadd %eax,0x8(%r14)
+0.02%    5 BotAI::UpdateEncounterWalkOut() | lock incq (%rbx)
+0.02%    5 BotDungeonMgr::UpdateBot(Player*, unsigned int, bool, bool&) | lock incq 0x194f8f2(%rip)        # 36431e0 <BotPerf::g_timers+0x4fa0>
+0.02%    5 decltype(auto) BotPerf::Timed<BotDungeonMgr::UpdateBot(Player*, unsigned int, bool, bool&)::$_2>(Bot | lock incq (%rbx)
+0.02%    5 BotGateOrders::HoldsBot(Player const*) | lock xadd %eax,0x8(%r14)
+0.02%    5 BotRunRef::OfBot(ObjectGuid) | lock incq 0x1789633(%rip)        # 3643068 <BotPerf::g_timers+0x4e28>
+0.02%    5 BotLfgMgr::WorldTick(std::vector<Player*, std::allocator<Player*> > const&) | lock incq (%r14)

@@ -53,6 +53,7 @@
 #include "BotRouteView.h"
 #include "BotCombatMetrics.h"
 #include "BotLfgMgr.h"
+#include "BotLoadedTable.h"
 #include "BotMgr.h"
 #include "BotPerf.h"
 #include "BotPerfCount.h"
@@ -185,6 +186,13 @@ namespace
     };
     thread_local RunTickView tView;
 
+    /// The open view's controller for a reference taken inside its scope: the view keeps the controller alive until the scope ends, after
+    /// every such reference, so the reference counts no owner of its own (the count is one all threads that share the controller write).
+    std::shared_ptr<BotInstanceController> OfView()
+    {
+        return std::shared_ptr<BotInstanceController>(std::shared_ptr<void>(), tView.Controller.get());
+    }
+
     bool HeldByThisThread(BotInstanceController const* controller)
     {
         return std::ranges::find(tHeld, controller, &HeldController::Controller) != tHeld.end();
@@ -260,7 +268,7 @@ BotRunRef BotRunRef::OfBot(ObjectGuid bot)
             ref._borrowed = controller;
         else
         {
-            ref._controller = tView.Controller;
+            ref._controller = OfView();
             ref._lock = BotInstanceController::Lock(*controller);
             if (!ref._lock.Owns())
                 return ref;
@@ -337,7 +345,7 @@ BotControllerRef BotControllerRef::OfInstance(uint32 instanceId)
     // The bot's own per-tick view holds the registry's answer while its index has not changed (`BotRunRef::OfBot`).
     if (tView.Controller && tView.Controller->GetInstanceId() == instanceId && tView.Key.Generation == Registry().Generation())
     {
-        ref._controller = tView.Controller;
+        ref._controller = OfView();
         ref._lock = BotInstanceController::Lock(*ref._controller);
         return ref;
     }
@@ -910,24 +918,13 @@ void BotInstanceController::Update(InstanceMap* map, uint32 /*diff*/)
 
 namespace
 {
-    std::shared_mutex KillFirstLock;
-    std::map<uint32, std::vector<uint32>> KillFirstByMap;   // guarded by KillFirstLock
-    std::atomic<uint32> KillFirstLoads{ 1 };                 // raised after every load
+    using KillFirst = BotLoadedTable<std::map<uint32, std::vector<uint32>>, struct KillFirstTag>;       // map -> entries
 
-    /// The entries of \a mapId as this thread last copied them; copied again after a load. Every map thread asks for each creature it
-    /// weighs, and a shared lock is one cache line they all write.
     std::vector<uint32> const* KillFirstOf(uint32 mapId)
     {
-        thread_local uint32 loads = 0;
-        thread_local std::map<uint32, std::vector<uint32>> own;
-        if (uint32 const now = KillFirstLoads.load(std::memory_order_acquire); now != loads)
-        {
-            std::shared_lock<std::shared_mutex> guard(KillFirstLock);
-            own = KillFirstByMap;
-            loads = now;
-        }
-        auto const itr = own.find(mapId);
-        return itr == own.end() ? nullptr : &itr->second;
+        std::map<uint32, std::vector<uint32>> const& byMap = KillFirst::Get();
+        auto const itr = byMap.find(mapId);
+        return itr == byMap.end() ? nullptr : &itr->second;
     }
 }
 
@@ -945,11 +942,7 @@ void BotInstanceController::LoadKillFirst(bool reload)
         } while (result->NextRow());
     }
     std::size_t const maps = fresh.size();
-    {
-        std::unique_lock<std::shared_mutex> guard(KillFirstLock);
-        KillFirstByMap.swap(fresh);
-        KillFirstLoads.fetch_add(1, std::memory_order_release);
-    }
+    KillFirst::Load(std::move(fresh));
     BotEvent ev("Debug", "startup", "kill_first");
     ev.Str("phase", reload ? "reload" : "startup").UInt("rows", rows).UInt("maps", maps);
     ev.By(reload ? "gm" : "framework");
@@ -958,8 +951,7 @@ void BotInstanceController::LoadKillFirst(bool reload)
 
 namespace
 {
-    std::shared_mutex FocusLock;
-    std::map<uint32, std::vector<uint32>> FocusByMap;   // guarded by FocusLock
+    using Focus = BotLoadedTable<std::map<uint32, std::vector<uint32>>, struct FocusTag>;       // map -> entries
 }
 
 void BotInstanceController::LoadFocus(bool reload)
@@ -976,10 +968,7 @@ void BotInstanceController::LoadFocus(bool reload)
         } while (result->NextRow());
     }
     std::size_t const maps = fresh.size();
-    {
-        std::unique_lock<std::shared_mutex> guard(FocusLock);
-        FocusByMap.swap(fresh);
-    }
+    Focus::Load(std::move(fresh));
     BotEvent ev("Debug", "startup", "focus");
     ev.Str("phase", reload ? "reload" : "startup").UInt("rows", rows).UInt("maps", maps);
     ev.By(reload ? "gm" : "framework");
@@ -988,9 +977,9 @@ void BotInstanceController::LoadFocus(bool reload)
 
 int32 BotInstanceController::FocusRank(uint32 mapId, uint32 entry)
 {
-    std::shared_lock<std::shared_mutex> guard(FocusLock);
-    auto const itr = FocusByMap.find(mapId);
-    if (itr == FocusByMap.end())
+    std::map<uint32, std::vector<uint32>> const& byMap = Focus::Get();
+    auto const itr = byMap.find(mapId);
+    if (itr == byMap.end())
         return -1;
     auto const at = std::find(itr->second.begin(), itr->second.end(), entry);
     return at == itr->second.end() ? -1 : int32(at - itr->second.begin());
@@ -1041,8 +1030,7 @@ std::vector<uint32> BotInstanceController::KillFirstEntries() const
 
 namespace
 {
-    std::shared_mutex KeystoneLustLock;
-    std::map<std::pair<uint32, uint32>, std::map<uint64, uint32>> KeystoneLustByMap;   // (map, route id) -> spawn -> route pull; guarded by KeystoneLustLock
+    using KeystoneLust = BotLoadedTable<std::map<std::pair<uint32, uint32>, std::map<uint64, uint32>>, struct KeystoneLustTag>;     // (map, route id) -> spawn -> route pull
 }
 
 void BotInstanceController::LoadKeystoneLust(bool reload)
@@ -1064,10 +1052,7 @@ void BotInstanceController::LoadKeystoneLust(bool reload)
         } while (result->NextRow());
     }
     std::size_t const routes = fresh.size();
-    {
-        std::unique_lock<std::shared_mutex> guard(KeystoneLustLock);
-        KeystoneLustByMap.swap(fresh);
-    }
+    KeystoneLust::Load(std::move(fresh));
     BotEvent ev("Debug", "startup", "keystone_lust");
     ev.Str("phase", reload ? "reload" : "startup").UInt("spawns", rows).UInt("pulls", pulls.size()).UInt("routes", routes);
     ev.By(reload ? "gm" : "framework");
@@ -1076,9 +1061,9 @@ void BotInstanceController::LoadKeystoneLust(bool reload)
 
 uint32 BotInstanceController::KeystoneLustPull(uint32 mapId, uint32 route, uint64 spawnId)
 {
-    std::shared_lock<std::shared_mutex> guard(KeystoneLustLock);
-    auto const map = KeystoneLustByMap.find({ mapId, route });
-    if (map == KeystoneLustByMap.end())
+    auto const& byRoute = KeystoneLust::Get();
+    auto const map = byRoute.find({ mapId, route });
+    if (map == byRoute.end())
         return 0;
     auto const spawn = map->second.find(spawnId);
     return spawn == map->second.end() ? 0 : spawn->second;
@@ -1222,8 +1207,7 @@ bool BotInstanceController::GiveRoute(ObjectGuid group, std::string_view name)
 
 namespace
 {
-    std::shared_mutex ReflectLock;
-    std::map<uint32, std::map<uint32, bool>> ReflectByMap;  // guarded by ReflectLock: spell -> the party still interrupts it
+    using Reflects = BotLoadedTable<std::map<uint32, std::map<uint32, bool>>, struct ReflectsTag>;      // map -> spell -> the party still interrupts it
 }
 
 void BotInstanceController::LoadReflect(bool reload)
@@ -1240,10 +1224,7 @@ void BotInstanceController::LoadReflect(bool reload)
         } while (result->NextRow());
     }
     std::size_t const maps = fresh.size();
-    {
-        std::unique_lock<std::shared_mutex> guard(ReflectLock);
-        ReflectByMap.swap(fresh);
-    }
+    Reflects::Load(std::move(fresh));
     BotEvent ev("Debug", "startup", "reflect");
     ev.Str("phase", reload ? "reload" : "startup").UInt("rows", rows).UInt("maps", maps);
     ev.By(reload ? "gm" : "framework");
@@ -1252,9 +1233,9 @@ void BotInstanceController::LoadReflect(bool reload)
 
 BotInstanceController::Reflect BotInstanceController::ReflectOf(uint32 mapId, uint32 spell)
 {
-    std::shared_lock<std::shared_mutex> guard(ReflectLock);
-    auto const map = ReflectByMap.find(mapId);
-    if (map == ReflectByMap.end())
+    std::map<uint32, std::map<uint32, bool>> const& byMap = Reflects::Get();
+    auto const map = byMap.find(mapId);
+    if (map == byMap.end())
         return Reflect::Unlisted;
     auto const listed = map->second.find(spell);
     return listed == map->second.end() ? Reflect::No : listed->second ? Reflect::Kicked : Reflect::Yes;

@@ -28,6 +28,8 @@ target_compile_definitions(sqlite
     SQLITE_THREADSAFE=2
     SQLITE_DQS=0
     SQLITE_DEFAULT_WAL_SYNCHRONOUS=1
+    # No count of the memory in use: each allocation would take one mutex for it, and nothing reads it.
+    SQLITE_DEFAULT_MEMSTATUS=0
     SQLITE_OMIT_LOAD_EXTENSION
     SQLITE_OMIT_DEPRECATED)
 

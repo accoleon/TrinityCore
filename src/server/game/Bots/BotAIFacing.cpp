@@ -1188,15 +1188,17 @@ bool BotAI::TankPackFacing(WorldObject const* target, float& orientation) const
     // What the bot stands in, as the prison that holds it, is struck whatever way it faces (`Unit::GetAttackSwingError`, `Spell::CheckRange`).
     float const window = me->IsWithinBoundaryRadius(victim) ? float(M_PI) : (me->IsWithinMeleeRange(victim) ? SwingHalfArcRad : SpellHalfArcRad) - SwingMarginRad;
     float const current = me->GetOrientation();
-    float const currentScore = BotPackFacing::Score(current, enemies, shapes, frontWeight);
+    BotPackFacing::Scorer scorer(enemies, shapes, frontWeight);
+    float const currentScore = scorer.At(current);
     bool const allowed = std::fabs(BotTankFacing::AngleDiff(current, targetBearing)) <= window;
-    float best = BotPackFacing::Highest(enemies, shapes, frontWeight);
+    float const highest = BotPackFacing::Highest(enemies, shapes, frontWeight);
+    float best = highest;
     float facing = current;
     // The search over every facing is left out while none can beat the one the bot has.
     bool held = allowed && currentScore >= best - PACK_HOLD_SLACK;
     if (!held)
     {
-        float const found = BotPackFacing::Best(targetBearing, window, current, enemies, shapes, frontWeight, best);
+        float const found = BotPackFacing::Best(targetBearing, window, current, scorer, highest, best);
         held = allowed && currentScore >= best - PACK_HOLD_SLACK;
         if (!held)
             facing = found;
@@ -1414,9 +1416,10 @@ bool BotAI::FaceConePack(Spell const* spell)
     std::vector<BotPackFacing::Shape> const shapes{ { lineWidth > 0.0f ? 0.0f : halfCone, lineWidth, radius, 1.0f } };
     float const frontWeight = sBotLfgMgr->IsPartyTank(bot) ? ConeTankFrontWeight : 0.0f;
     unsigned const before = BotPackFacing::Struck(facingBefore, enemies, shapes.front());
-    float const scoreBefore = BotPackFacing::Score(facingBefore, enemies, shapes, frontWeight);
+    BotPackFacing::Scorer scorer(enemies, shapes, frontWeight);
+    float const scoreBefore = scorer.At(facingBefore);
     float scoreAfter = 0.0f;
-    float const facing = Position::NormalizeOrientation(BotPackFacing::Best(centre, maxOffset, facingBefore, enemies, shapes, frontWeight, scoreAfter));
+    float const facing = Position::NormalizeOrientation(BotPackFacing::Best(centre, maxOffset, facingBefore, scorer, BotPackFacing::Highest(enemies, shapes, frontWeight), scoreAfter));
     unsigned const after = BotPackFacing::Struck(facing, enemies, shapes.front());
     bool const turned = after > before && scoreAfter >= scoreBefore + ConeTurnGain;
     if (turned)

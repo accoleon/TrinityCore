@@ -674,7 +674,11 @@ bool BotAI::StandsToHeal(Unit* target, bool inReach)
     std::vector<BotHealerReach::Member> members;
     for (GroupReference const& reference : group->GetMembers())
         if (Player const* const member = reference.GetSource(); member && member->IsInWorld() && member->IsAlive() && member->GetMap() == me->GetMap())
-            members.push_back({ .Yd = me->GetExactDist(member), .Sees = member == me || me->IsWithinLOSInMap(member), .HealthPct = member->GetHealthPct() });
+        {
+            // Beyond the heals' reach the rules read the distance alone.
+            float const yd = me->GetExactDist(member);
+            members.push_back({ .Yd = yd, .Sees = member == me || (yd <= healRange && me->IsWithinLOSInMap(member)), .HealthPct = member->GetHealthPct() });
+        }
     _standsToHeal = BotHealerReach::StandsToHeal(members, healRange, standing);
     if (_standsToHeal != standing)
         BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", _standsToHeal ? "heal_stand" : "heal_stand_end").Str("target", target->GetName())
@@ -690,11 +694,14 @@ bool BotAI::StandsToHealOnTheWay(Player* puller, Player** goesTo)
     Group const* const group = me->GetGroup();
     if (!group || !puller || !me->IsInCombat() || !sBotRotationMgr->IsPartyHealer(me))
         return false;
-    auto const read = [this, puller](Player* member)
+    float const healRange = sBotRotationMgr->HealRange(me);
+    auto const read = [this, puller, healRange](Player* member)
     {
-        BotHealerReach::Member entry{ .Yd = me->GetExactDist(member), .Sees = member == me || me->IsWithinLOSInMap(member), .HealthPct = member->GetHealthPct() };
+        // Beyond the heals' reach the rules read the distance alone.
+        float const yd = me->GetExactDist(member);
+        BotHealerReach::Member entry{ .Yd = yd, .Sees = member == me || (yd <= healRange && me->IsWithinLOSInMap(member)), .HealthPct = member->GetHealthPct() };
         entry.Dying = BotHealerReach::Dies(sBotRotationMgr->AuraLossOf(member).LowestPct, entry.HealthPct, member != puller && member->IsInCombat(),
-            entry.Sees && entry.Yd <= sBotRotationMgr->HealRange(me));
+            entry.Sees && entry.Yd <= healRange);
         return entry;
     };
     std::vector<BotHealerReach::Member> members;
@@ -705,7 +712,8 @@ bool BotAI::StandsToHealOnTheWay(Player* puller, Player** goesTo)
             members.push_back(read(member));
             who.push_back(member);
         }
-    if (int32 const index = BotHealerReach::GoesOnTheWay(members, read(puller), sBotRotationMgr->HealRange(me)); index >= 0)
+    BotHealerReach::Member const goesFirst = read(puller);
+    if (int32 const index = BotHealerReach::GoesOnTheWay(members, goesFirst, healRange); index >= 0)
     {
         *goesTo = who[index];
         _goesOnTheWay = who[index]->GetGUID();
@@ -714,7 +722,7 @@ bool BotAI::StandsToHealOnTheWay(Player* puller, Player** goesTo)
                 .Real("distance", members[index].Yd).Emit();
         return true;
     }
-    _standsOnTheWay = BotHealerReach::StandsOnTheWay(members, read(puller), sBotRotationMgr->HealRange(me), standing,
+    _standsOnTheWay = BotHealerReach::StandsOnTheWay(members, goesFirst, healRange, standing,
         BotPullApproachOrders::StandsForHealer(puller));
     if (_standsOnTheWay != standing)
         BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", _standsOnTheWay ? "way_heal_stand" : "way_heal_stand_end")

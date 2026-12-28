@@ -1894,8 +1894,9 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                 dealer.PackBarred = dealer.Held && std::none_of(fought.begin(), fought.end(), [&](Creature const* creature)
                 {
                     BotTargetPlan::Enemy const* const enemy = party.FindEnemy(creature->GetGUID());
-                    return !(enemy && enemy->Prison) && member->IsWithinLOSInMap(creature)
-                        && (dealer.Ranged ? member->GetExactDist(creature) - creature->GetCombatReach() <= packYd : member->IsWithinMeleeRange(creature));
+                    return !(enemy && enemy->Prison)
+                        && (dealer.Ranged ? member->GetExactDist(creature) - creature->GetCombatReach() <= packYd : member->IsWithinMeleeRange(creature))
+                        && member->IsWithinLOSInMap(creature);
                 });
             }
             dealer.FightDamage = ai->FightDamage();

@@ -29,6 +29,7 @@
 #include "BotPoolMgr.h"
 #include "BotRotationMgr.h"
 #include "BotTalentMgr.h"
+#include "BotTurnMemo.h"
 #include "BotGroupStuckMgr.h"
 #include "CharacterCache.h"
 #include "ConditionMgr.h"
@@ -5591,13 +5592,35 @@ uint8 BotLfgMgr::GetRole(Player const* member) const
     if (!member)
         return 0;
 
-    // The finder's group holds the role each member was seated in when it made the group (`LFGMgr::MakeNewGroup`);
-    // it is the run's own record and is read first.
-    if (Group const* group = member->GetGroup(); group && group->isLFGGroup())
-        if (uint8 const seated = uint8(group->GetLfgRoles(member->GetGUID()) & uint8(~lfg::PLAYER_ROLE_LEADER)))
-            return seated;
+    Group const* const group = member->GetGroup();
+    auto const ask = [&]() -> uint8
+    {
+        // The finder's group holds the role each member was seated in when it made the group (`LFGMgr::MakeNewGroup`);
+        // it is the run's own record and is read first.
+        if (group && group->isLFGGroup())
+            if (uint8 const seated = uint8(group->GetLfgRoles(member->GetGUID()) & uint8(~lfg::PLAYER_ROLE_LEADER)))
+                return seated;
 
-    return uint8(GetRole(member->GetGUID()) & uint8(~lfg::PLAYER_ROLE_LEADER));
+        return uint8(GetRole(member->GetGUID()) & uint8(~lfg::PLAYER_ROLE_LEADER));
+    };
+    if (!BotTurnMemo::t_turn)
+        return ask();
+
+    // The world thread alone writes the group's roles, the finder's and the seats, and it runs between the map updates: a role that changes
+    // there is seen in the next turn, and none does within one. The specialization is no part of what is kept.
+    struct Slot
+    {
+        uint64 Turn = 0;
+        Player const* Who = nullptr;
+        Group const* In = nullptr;
+        uint8 Role = 0;
+    };
+    constinit thread_local std::array<Slot, 64> slots{};
+    std::uintptr_t const place = reinterpret_cast<std::uintptr_t>(member) >> 6;
+    Slot& slot = slots[(place ^ (place >> 8)) % slots.size()];
+    if (slot.Turn != BotTurnMemo::t_turn || slot.Who != member || slot.In != group)
+        slot = { BotTurnMemo::t_turn, member, group, ask() };
+    return slot.Role;
 }
 
 uint8 BotLfgMgr::GetStagedFinderRole(ObjectGuid guid) const

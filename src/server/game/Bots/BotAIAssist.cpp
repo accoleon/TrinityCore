@@ -1669,9 +1669,10 @@ void BotAI::UpdateChainGatherAssist()
     // The controller's order on a kill-first creature takes the member to it: such a creature neither walks nor strikes, so none of the
     // picks below, which are made among the creatures that attack a member, finds it.
     Creature* ordered = _targetOrder.Accepted ? ObjectAccessor::GetCreature(*me, _targetOrder.Target) : nullptr;
-    if (ordered && (!ordered->IsAlive() || IsSetAside(ordered->GetGUID()) || CarriesNoDamageMark(ordered) || !BotTurnMemo::MayAttack(me, ordered) || !me->IsWithinLOSInMap(ordered)
+    if (ordered && (!ordered->IsAlive() || IsSetAside(ordered->GetGUID()) || CarriesNoDamageMark(ordered) || !BotTurnMemo::MayAttack(me, ordered)
         || (posture == CombatPosture::Melee ? !me->IsWithinMeleeRange(ordered) && !frees(ordered) && !BotPullChainOrders::FightReach(me, ordered)
                                             : me->GetDistance(ordered) > reach)
+        || !me->IsWithinLOSInMap(ordered)
         || !BotStandOpener::TakesOrder(sBotDungeonMgr->PullGatherPhase(me) == 2,
             BotOrder::TargetRole(_targetOrder.Role) == BotOrder::TargetRole::Focus, BotInstanceController::IsKillFirst(me->GetMapId(), ordered->GetEntry()),
             HoldsWard(ordered), IsEarlySummoner(ordered))))

@@ -22,6 +22,7 @@
 #include "Map.h"
 #include "Battleground.h"
 #include "BotPerf.h"
+#include "BotPerfCount.h"
 #include "BattlegroundMgr.h"
 #include "BattlegroundScript.h"
 #include "CellImpl.h"
@@ -1926,7 +1927,7 @@ bool Map::isInLineOfSight(PhaseShift const& phaseShift, float x1, float y1, floa
         {
             return VMAP::VMapFactory::createOrGetVMapManager()->isInLineOfSight(terrainMapId, x1, y1, z1, x2, y2, z2, ignoreFlags);
         });
-        BotPerf::CountCall(BotPerf::Id::StaticSight, kept);
+        BotPerf::CountShort<BotPerf::Id::StaticSight>(kept);
         if (!sees)
             return false;
     }
