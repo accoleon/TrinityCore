@@ -593,9 +593,32 @@ namespace BotTargetPlan
             // Who strikes which kill-first creature: every dealer that reaches one, the first of the guide's list, of alike ones the nearest. It strikes that
             // one until it is dead.
             std::map<ObjectGuid, ObjectGuid> shared;
+            // What the dealers other than \a dealer add to \a prison's loss: those ordered on it by now, and those whose open order on it is not decided yet.
+            auto const aimedPerSec = [&](Dealer const& dealer, Enemy const& prison)
+            {
+                float rate = 0.0f;
+                for (Dealer const* other : free)
+                {
+                    if (other == &dealer)
+                        continue;
+                    auto const share = shared.find(other->Bot);
+                    Order const* const open = share == shared.end() ? lane.OpenOrderOf(other->Bot) : nullptr;
+                    if (share != shared.end() ? share->second == prison.Guid : open && open->Target == prison.Guid)
+                        rate += other->AimPerSec;
+                }
+                return rate;
+            };
+            // A dealer on a prison stays on it, and one that reaches nothing of the pack from its own loses nothing by it.
+            auto const leftToArea = [&](Dealer const& dealer, Enemy const& enemy)
+            {
+                if (!enemy.Prison || dealer.PackBarred)
+                    return false;
+                Order const* const open = lane.OpenOrderOf(dealer.Bot);
+                return !(open && open->Target == enemy.Guid) && LeftToArea(enemy, aimedPerSec(dealer, enemy));
+            };
             auto const strikable = [&](Dealer const& dealer, Enemy const& enemy)
             {
-                return enemy.KillFirst && !enemy.NoDamage && enemy.Health && ReachOf(dealer, enemy.Guid) && !Refused(lane, dealer.Bot, enemy.Guid, now);
+                return !leftToArea(dealer, enemy) && enemy.KillFirst && !enemy.NoDamage && enemy.Health && ReachOf(dealer, enemy.Guid) && !Refused(lane, dealer.Bot, enemy.Guid, now);
             };
             auto const keyOf = [&](Dealer const& dealer, Enemy const& enemy) { return std::make_tuple(enemy.Rank, enemy.Among, ReachOf(dealer, enemy.Guid)->WalkToStrikeYd(), enemy.SpawnOrder); };
             auto const firstOf = [&](Dealer const& dealer)
@@ -985,7 +1008,7 @@ namespace BotTargetPlan
                 Enemy const* first = nullptr;
                 for (Enemy const* enemy : ranked)
                     // The tank strikes a kill-first creature from its place alone.
-                    if (open(*enemy) && (dealer.Role != MemberRole::Tank || !enemy->KillFirst || ReachOf(dealer, enemy->Guid)->FromSpot))
+                    if (open(*enemy) && !leftToArea(dealer, *enemy) && (dealer.Role != MemberRole::Tank || !enemy->KillFirst || ReachOf(dealer, enemy->Guid)->FromSpot))
                     {
                         first = enemy;
                         break;

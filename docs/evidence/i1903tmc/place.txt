@@ -1,0 +1,33 @@
+== zbf.sqlite
+  healer: n 124 | to the tank median 4.4 p75 5.1 p90 6.6, beyond 9.5 yd 8 % | to the Avatar median 5.6 p75 7.8 p90 15.1, beyond 13.5 13 %
+  healer none: n 77 | to the tank median 4.4 p75 5.0 p90 6.0, beyond 9.5 yd 5 % | to the Avatar median 5.8 p75 7.7 p90 16.3, beyond 13.5 14 %
+  healer strike: n 47 | to the tank median 4.4 p75 5.8 p90 15.0, beyond 9.5 yd 13 % | to the Avatar median 5.2 p75 8.9 p90 13.2, beyond 13.5 11 %
+  melee: n 312 | to the tank median 4.2 p75 4.9 p90 7.1, beyond 9.5 yd 6 % | to the Avatar median 4.9 p75 6.9 p90 14.9, beyond 13.5 11 %
+  melee none: n 194 | to the tank median 4.2 p75 4.6 p90 7.1, beyond 9.5 yd 6 % | to the Avatar median 4.8 p75 6.4 p90 16.5, beyond 13.5 12 %
+  melee strike: n 118 | to the tank median 4.2 p75 4.9 p90 6.9, beyond 9.5 yd 8 % | to the Avatar median 5.3 p75 7.3 p90 12.7, beyond 13.5 10 %
+  ranged: n 60 | to the tank median 4.5 p75 5.5 p90 7.1, beyond 9.5 yd 5 % | to the Avatar median 6.5 p75 10.5 p90 15.0, beyond 13.5 12 %
+  ranged none: n 37 | to the tank median 4.4 p75 5.4 p90 5.9, beyond 9.5 yd 5 % | to the Avatar median 6.3 p75 10.8 p90 15.0, beyond 13.5 14 %
+  ranged strike: n 23 | to the tank median 4.9 p75 6.0 p90 6.8, beyond 9.5 yd 4 % | to the Avatar median 7.1 p75 10.1 p90 12.1, beyond 13.5 9 %
+  beyond 9.5 yd of the tank by spec: {(71, 'none'): 5, (71, 'strike'): 4, (577, 'strike'): 2, (264, 'strike'): 6, (103, 'none'): 2, (260, 'none'): 1, (264, 'none'): 3, (577, 'none'): 2, (65, 'none'): 1, (262, 'none'): 2, (261, 'strike'): 1, (261, 'none'): 1, (258, 'strike'): 1, (103, 'strike'): 1, (260, 'strike'): 1}
+== zbg.sqlite
+  healer: n 127 | to the tank median 4.3 p75 4.8 p90 7.7, beyond 9.5 yd 6 % | to the Avatar median 5.5 p75 7.7 p90 11.6, beyond 13.5 7 %
+  healer none: n 80 | to the tank median 4.3 p75 4.6 p90 6.3, beyond 9.5 yd 5 % | to the Avatar median 5.6 p75 7.7 p90 11.6, beyond 13.5 5 %
+  healer strike: n 47 | to the tank median 4.3 p75 5.0 p90 8.3, beyond 9.5 yd 9 % | to the Avatar median 4.4 p75 7.5 p90 10.7, beyond 13.5 11 %
+  melee: n 315 | to the tank median 4.2 p75 4.8 p90 7.0, beyond 9.5 yd 5 % | to the Avatar median 4.7 p75 6.3 p90 10.3, beyond 13.5 7 %
+  melee none: n 198 | to the tank median 4.1 p75 4.5 p90 6.3, beyond 9.5 yd 5 % | to the Avatar median 4.3 p75 6.0 p90 9.6, beyond 13.5 7 %
+  melee strike: n 117 | to the tank median 4.2 p75 5.2 p90 7.8, beyond 9.5 yd 5 % | to the Avatar median 5.2 p75 6.9 p90 12.4, beyond 13.5 8 %
+  ranged: n 66 | to the tank median 4.4 p75 5.7 p90 8.2, beyond 9.5 yd 8 % | to the Avatar median 6.3 p75 8.2 p90 11.9, beyond 13.5 8 %
+  ranged none: n 42 | to the tank median 4.4 p75 5.1 p90 6.9, beyond 9.5 yd 10 % | to the Avatar median 6.2 p75 8.1 p90 10.4, beyond 13.5 5 %
+  ranged strike: n 24 | to the tank median 4.2 p75 5.8 p90 6.3, beyond 9.5 yd 4 % | to the Avatar median 6.4 p75 9.2 p90 9.8, beyond 13.5 12 %
+  beyond 9.5 yd of the tank by spec: {(71, 'none'): 4, (264, 'strike'): 3, (71, 'strike'): 3, (577, 'strike'): 1, (577, 'none'): 3, (261, 'none'): 3, (264, 'none'): 4, (258, 'none'): 1, (262, 'none'): 3, (261, 'strike'): 1, (258, 'strike'): 1, (259, 'strike'): 1, (65, 'strike'): 1}
+== zbh.sqlite
+  healer: n 132 | to the tank median 4.3 p75 4.8 p90 6.5, beyond 9.5 yd 5 % | to the Avatar median 5.8 p75 7.9 p90 13.7, beyond 13.5 11 %
+  healer none: n 80 | to the tank median 4.3 p75 4.8 p90 6.7, beyond 9.5 yd 5 % | to the Avatar median 5.8 p75 6.8 p90 14.0, beyond 13.5 12 %
+  healer strike: n 52 | to the tank median 4.3 p75 4.6 p90 6.0, beyond 9.5 yd 4 % | to the Avatar median 5.3 p75 9.1 p90 12.7, beyond 13.5 10 %
+  melee: n 328 | to the tank median 4.3 p75 4.9 p90 7.7, beyond 9.5 yd 8 % | to the Avatar median 5.1 p75 7.8 p90 15.1, beyond 13.5 12 %
+  melee none: n 198 | to the tank median 4.3 p75 4.5 p90 6.9, beyond 9.5 yd 6 % | to the Avatar median 4.4 p75 6.5 p90 12.8, beyond 13.5 10 %
+  melee strike: n 130 | to the tank median 4.3 p75 5.6 p90 10.1, beyond 9.5 yd 11 % | to the Avatar median 5.8 p75 10.5 p90 17.2, beyond 13.5 15 %
+  ranged: n 68 | to the tank median 4.4 p75 5.2 p90 9.4, beyond 9.5 yd 10 % | to the Avatar median 6.5 p75 9.6 p90 12.3, beyond 13.5 4 %
+  ranged none: n 42 | to the tank median 4.4 p75 5.2 p90 8.2, beyond 9.5 yd 10 % | to the Avatar median 6.8 p75 9.6 p90 12.1, beyond 13.5 5 %
+  ranged strike: n 26 | to the tank median 4.4 p75 5.2 p90 7.0, beyond 9.5 yd 12 % | to the Avatar median 6.0 p75 8.3 p90 11.6, beyond 13.5 4 %
+  beyond 9.5 yd of the tank by spec: {(264, 'none'): 3, (259, 'none'): 6, (261, 'strike'): 4, (71, 'strike'): 4, (65, 'none'): 1, (261, 'none'): 3, (71, 'none'): 3, (262, 'none'): 2, (262, 'strike'): 2, (260, 'strike'): 2, (264, 'strike'): 2, (103, 'strike'): 1, (259, 'strike'): 3, (258, 'none'): 2, (258, 'strike'): 1}

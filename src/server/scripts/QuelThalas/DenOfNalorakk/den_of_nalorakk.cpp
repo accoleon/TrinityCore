@@ -1088,6 +1088,9 @@ class spell_den_of_nalorakk_glacial_tomb_aura : public AuraScript
     {
         PreventDefaultAction();
         Unit* target = GetTarget();
+        // The application comes back after an immunity (Anti-Magic Shell) that took it off the player: the tomb still stands.
+        if (FindTomb(target))
+            return;
         SpellCastResult const result = target->CastSpell(target, SPELL_GLACIAL_TOMB_SUMMON,
             CastSpellExtraArgs(aurEff).SetTriggerFlags(TriggerCastFlags(TRIGGERED_FULL_MASK | TRIGGERED_IGNORE_CASTER_AURASTATE))
                 .SetCastDifficulty(GetAura()->GetCastDifficulty()));

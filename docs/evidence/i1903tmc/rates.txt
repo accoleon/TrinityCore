@@ -1,0 +1,14 @@
+== zbf.sqlite dealer on this one tomb 23 % of its samples
+  others struck in 0.5 s 0-3: n 687 a tomb loses to members not aiming, k/s: mean 152 quartiles [28, 106, 224] | model mean 262
+  others struck in 0.5 s 4-7: n 713 a tomb loses to members not aiming, k/s: mean 170 quartiles [26, 103, 246] | model mean 224
+  others struck in 0.5 s 8-11: n 681 a tomb loses to members not aiming, k/s: mean 207 quartiles [44, 142, 291] | model mean 199
+  others struck in 0.5 s 12-15: n 341 a tomb loses to members not aiming, k/s: mean 153 quartiles [31, 103, 213] | model mean 177
+  others struck in 0.5 s 16-19: n 500 a tomb loses to members not aiming, k/s: mean 156 quartiles [38, 107, 208] | model mean 165
+  a member aiming at it, k/s mean by spec: {71: (645, 161), 103: (165, 118), 104: (246, 71), 250: (162, 97), 258: (123, 69), 259: (133, 116), 260: (172, 188), 261: (368, 107), 262: (250, 108), 268: (111, 92), 577: (129, 134)}
+== zbg.sqlite dealer on this one tomb 23 % of its samples
+  others struck in 0.5 s 0-3: n 597 a tomb loses to members not aiming, k/s: mean 176 quartiles [56, 127, 253] | model mean 262
+  others struck in 0.5 s 4-7: n 819 a tomb loses to members not aiming, k/s: mean 194 quartiles [51, 136, 258] | model mean 225
+  others struck in 0.5 s 8-11: n 887 a tomb loses to members not aiming, k/s: mean 172 quartiles [26, 115, 234] | model mean 201
+  others struck in 0.5 s 12-15: n 194 a tomb loses to members not aiming, k/s: mean 156 quartiles [43, 101, 203] | model mean 187
+  others struck in 0.5 s 16-19: n 466 a tomb loses to members not aiming, k/s: mean 162 quartiles [41, 114, 215] | model mean 170
+  a member aiming at it, k/s mean by spec: {71: (626, 165), 103: (119, 86), 104: (273, 66), 250: (182, 100), 258: (164, 60), 259: (163, 164), 260: (129, 207), 261: (390, 102), 262: (274, 104), 264: (27, 2), 268: (81, 97), 577: (146, 114)}

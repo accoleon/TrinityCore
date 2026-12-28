@@ -1,0 +1,63 @@
+######## zbh alone, --reserve 1 --need --wave
+model gain k/s of a dealer aimed, quartiles [62, 65, 67]
+zbh a 674 aimed s 7.8 -> 8.2: 250 due 7.9 old 0.0 new 0.2 cast; 71 due 7.5 old 0.9 new 1.0 cast; 65 due 7.3 old 2.2 new 2.2; 262 due 7.5 old 3.6 new 3.0; 261 due 7.8 old 4.0 new 5.5
+zbh a 736 aimed s 8.5 -> 8.5: 71 due 6.2 old 3.0 new 3.8; 250 due 6.6 old 3.3 new 2.7; 262 due 6.9 old 4.9 new 4.7; 65 due 6.8 old 4.6 new 4.2 cast; 261 due 6.1 old 4.5 new 3.5
+zbh a 896 aimed s 6.0 -> 4.5: 71 due 6.8 old 0.0 new 0.2 cast; 262 due 7.2 old 3.7 new 3.5
+zbh a 957 aimed s 11.5 -> 13.0: 262 due 6.8 old 3.9 new 5.2; 71 due 6.1 old 2.9 new 4.5; 250 due 6.7 old 4.2 new 4.5; 65 due 6.0 old 0.3 new 0.5 cast; 261 due 6.0 old 4.9 new 3.2
+zbh b 765 aimed s 5.2 -> 5.5: 264 due 5.7 old 2.1 new 2.8; 71 due 5.7 old 0.0 new 0.2 cast; 103 due 5.7 old 0.3 new 0.5 cast
+zbh b 922 aimed s 0.0 -> 0.2: 103 due 8.0 old 0.5 new 0.8 cast
+zbh b 957 aimed s 10.8 -> 10.8: 264 due 7.0 old 4.0 new 4.2; 260 due 6.6 old 4.0 new 3.5; 103 due 6.6 old 0.8 new 1.0 cast
+zbh c 819 aimed s 12.0 -> 11.5: 264 due 5.8 old 2.4 new 2.5; 577 due 5.8 old 4.8 new 4.2; 71 due 5.8 old 0.7 new 0.7 cast; 104 due 6.4 old 5.0 new 4.5
+zbh c 940 aimed s 1.5 -> 0.0: 264 due 8.2 old 0.8 new 3.5; 577 due 7.6 old 1.1 new 2.0; 104 due 7.9 old 0.8 new 2.7
+zbh c 975 aimed s 5.0 -> 10.0: 261 due 6.1 old 2.5 new 3.5; 577 due 6.0 old 1.8 new 3.0; 104 due 6.3 old 2.3 new 2.0; 264 due 6.7 old 3.1 new 4.0
+zbh d 715 aimed s 9.0 -> 10.5: 258 due 6.8 old 3.0 new 5.0; 104 due 7.3 old 4.6 new 3.5; 71 due 6.9 old 0.3 new 0.5 cast; 264 due 6.7 old 0.9 new 1.0 cast
+zbh d 750 aimed s 5.2 -> 6.5: 264 due 6.5 old 2.2 new 2.2; 104 due 6.5 old 3.1 new 3.2; 259 due 6.6 old 3.1 new 3.5; 71 due 6.8 old 0.4 new 0.5 cast; 258 due 6.5 old 2.4 new 2.0
+zbh d 908 aimed s 4.5 -> 5.8: 104 due 6.7 old 3.0 new 3.8; 258 due 6.1 old 2.0 new 3.0
+zbh d 970 aimed s 14.2 -> 14.2: 259 due 6.1 old 5.1 new 4.5; 71 due 6.4 old 1.0 new 1.0 cast; 104 due 6.7 old 5.8 new 5.5; 264 due 6.4 old 0.2 new 0.2 cast; 258 due 6.5 old 5.1 new 5.2
+zbh e 685 aimed s 13.5 -> 7.0: 250 due 6.8 old 0.0 new 0.2 cast; 71 due 7.2 old 0.2 new 0.2 cast; 65 due 7.3 old 3.5 new 3.6 cast; 262 due 6.1 old 5.8 new 3.6
+zbh e 746 aimed s 11.2 -> 20.5: 261 due 6.3 old 3.9 new 3.0; 71 due 6.5 old 3.2 new 4.5; 65 due 5.6 old 3.9 new 3.6; 250 due 6.8 old 5.8 new 4.7; 262 due 7.1 old 5.9 new 6.7
+zbh e 989 aimed s 8.8 -> 6.5: 250 due 6.2 old 2.7 new 2.2; 71 due 6.0 old 0.1 new 0.2 cast; 65 due 5.9 old 2.1 new 3.8; 261 due 6.0 old 4.3 new 4.0; 262 due 6.8 old 3.7 new 4.2
+zbh f 770 aimed s 2.2 -> 2.2: 71 due 6.7 old 0.5 new 0.8 cast; 260 due 6.9 old 0.0 new 0.2 cast; 264 due 7.4 old 1.9 new 4.2
+zbh f 898 aimed s 4.5 -> 5.2: 71 due 9.3 old 3.9 new 1.8
+zbh f 960 aimed s 11.2 -> 11.5: 71 due 6.6 old 3.5 new 3.5; 260 due 6.6 old 4.5 new 4.7; 268 due 6.5 old 0.0 new 0.4 cast; 103 due 6.1 old 0.3 new 0.4 cast
+zbh g 878 aimed s 11.8 -> 12.2: 264 due 6.5 old 4.9 new 4.8; 104 due 6.4 old 5.4 new 5.0; 577 due 5.8 old 4.9 new 3.0; 71 due 5.8 old 4.1 new 3.8
+zbh g 1010 aimed s 6.8 -> 10.2: 264 due 6.3 old 2.2 new 2.2; 577 due 6.6 old 1.5 new 3.8; 104 due 6.6 old 3.1 new 4.2
+zbh g 1072 aimed s 3.0 -> 0.0: 71 due 6.5 old 1.3 new 1.5; 577 due 6.6 old 3.0 new 3.5; 104 due 6.8 old 3.6 new 3.8; 264 due 6.6 old 1.2 new 5.0; 261 due 6.7 old 2.6 new 3.5
+zbh h 806 aimed s 12.8 -> 8.5: 258 due 7.9 old 3.5 new 5.0; 71 due 7.7 old 0.5 new 0.8 cast; 104 due 7.7 old 5.4 new 4.2
+zbh h 1003 aimed s 7.8 -> 12.2: 71 due 6.2 old 2.7 new 3.0; 104 due 5.7 old 4.4 new 4.0; 259 due 6.0 old 0.0 new 0.2 cast; 264 due 6.4 old 3.2 new 4.8; 258 due 6.3 old 3.9 new 3.8
+zbh i 674 aimed s 2.2 -> 5.5: 261 due 6.0 old 2.2 new 2.5; 65 due 5.9 old 0.4 new 0.5 cast; 262 due 6.0 old 1.0 new 2.5
+zbh i 735 aimed s 10.5 -> 10.8: 65 due 6.8 old 2.1 new 3.2; 250 due 7.0 old 3.3 new 3.0; 261 due 6.7 old 2.6 new 2.2; 71 due 6.7 old 0.0 new 0.2 cast; 262 due 7.2 old 4.5 new 4.5
+zbh i 895 aimed s 3.5 -> 6.5: 262 due 6.5 old 3.7 new 3.0; 65 due 5.9 old 0.5 new 0.7 cast
+zbh i 958 aimed s 9.0 -> 13.0: 71 due 6.3 old 3.3 new 4.8; 65 due 5.9 old 5.5 new 4.5; 261 due 6.0 old 4.8 new 5.0; 250 due 6.1 old 4.0 new 4.0 cast; 262 due 6.3 old 4.4 new 4.0
+zbh j 819 aimed s 0.0 -> 3.0: 268 due 7.6 old 0.9 new 1.0 cast; 260 due 7.7 old 0.0 new 0.2 cast; 71 due 7.9 old 0.5 new 0.5 cast; 264 due 8.1 old 0.0 new 0.2 cast
+zbh j 884 aimed s 8.2 -> 1.5: 71 due 7.6 old 2.3 new 2.5
+zbh j 1046 aimed s 7.0 -> 9.2: 268 due 6.6 old 0.5 new 0.8 cast; 260 due 6.6 old 3.5 new 3.5; 264 due 6.2 old 0.0 new 0.2 cast; 103 due 6.0 old 0.8 new 1.0 cast; 71 due 6.9 old 2.5 new 2.8 cast
+zbh k 783 aimed s 18.0 -> 19.5: 264 due 6.3 old 3.9 new 4.0; 104 due 6.6 old 5.3 new 5.0; 577 due 7.0 old 4.8 new 7.0; 261 due 6.8 old 8.0 new 6.5 (was late)
+zbh k 843 aimed s 4.5 -> 8.5: 71 due 7.2 old 1.3 new 1.5 cast; 577 due 7.1 old 3.2 new 3.8; 261 due 6.2 old 0.1 new 0.2 cast; 264 due 6.2 old 1.7 new 3.6; 104 due 6.1 old 1.8 new 2.5
+zbh k 925 aimed s 14.8 -> 8.0: 577 due 8.9 old 7.4 new 5.5; 261 due 8.9 old 5.1 new 6.0
+zbh k 961 aimed s 12.2 -> 15.8: 71 due 6.2 old 4.2 new 3.2; 104 due 6.7 old 5.6 new 4.2; 264 due 6.9 old 5.3 new 5.8; 261 due 6.4 old 2.2 new 2.2 cast; 577 due 6.4 old 2.6 new 3.8
+zbh l 766 aimed s 11.2 -> 3.8: 258 due 8.9 old 3.0 new 6.2; 104 due 9.3 old 4.6 new 3.9; 71 due 8.6 old 0.5 new 0.7 cast
+zbh l 1017 aimed s 22.8 -> 18.5: 258 due 7.1 old 7.8 new 7.0 cast (was late)
+zbh l 1078 aimed s 5.2 -> 15.5: 71 due 6.5 old 5.8 new 6.0; 104 due 5.3 old 9.4 new 3.5 (was late)
+zbh l 1140 aimed s 7.0 -> 7.5: 104 due 6.7 old 4.7 new 5.5; 258 due 6.9 old 3.1 new 3.2; 264 due 7.1 old 0.1 new 0.2 cast
+zbh m 735 aimed s 12.0 -> 15.0: 262 due 7.8 old 3.8 new 3.5; 65 due 8.6 old 0.7 new 0.8 cast
+zbh m 959 aimed s 10.2 -> 9.8: 250 due 6.8 old 3.5 new 3.5; 65 due 6.5 old 0.5 new 0.8 cast; 262 due 7.4 old 4.6 new 3.5; 261 due 6.6 old 2.9 new 3.5
+zbh m 1022 aimed s 5.2 -> 0.0: 250 due 6.0 old 1.6 new 1.8 cast; 65 due 5.8 old 2.3 new 3.0; 71 due 6.0 old 3.8 new 4.0; 262 due 6.0 old 3.2 new 3.2
+zbh n 806 aimed s 0.0 -> 1.5: 103 due 8.0 old 0.5 new 0.8 cast; 71 due 7.9 old 0.7 new 0.8 cast
+zbh n 869 aimed s 6.0 -> 8.0: 71 due 6.8 old 3.0 new 5.5; 264 due 7.3 old 0.5 new 0.7 cast; 260 due 6.7 old 3.7 new 3.2; 103 due 6.7 old 0.3 new 0.5 cast; 268 due 7.7 old 1.0 new 1.2 cast
+zbh n 974 aimed s 2.2 -> 4.2: 103 due 6.6 old 0.8 new 1.0 cast; 268 due 6.5 old 1.7 new 3.0; 260 due 6.4 old 0.6 new 0.6 cast; 264 due 6.0 old 0.4 new 0.6 cast
+zbh n 1009 aimed s 6.8 -> 9.2: 260 due 7.3 old 3.1 new 3.8; 103 due 7.3 old 0.3 new 0.5 cast; 264 due 7.3 old 2.0 new 2.8
+pooled k/s aimed / not aimed by spec: {71: (176, 71), 103: (107, 32), 104: (59, 37), 250: (100, 35), 258: (69, 32), 259: (160, 33), 260: (175, 76), 261: (117, 76), 262: (102, 58), 264: (22, 10), 268: (134, 30), 577: (122, 40)}
+== waves with a strike 52: dealer seconds aimed 415 -> 422
+   life: struck open after s, old n 127 median 3.6 p90 5.5 | new n 127 median 3.8 p90 5.5
+   dps: struck open after s, old n 70 median 3.7 p90 5.1 | new n 70 median 3.8 p90 6.0
+   healer: struck open after s, old n 24 median 2.4 p90 4.9 | new n 24 median 3.7 p90 5.0
+   tank: struck open after s, old n 33 median 4.2 p90 5.8 | new n 33 median 4.2 p90 5.2
+   why aimed: {'health': 17, 'strike': 118, 'left': 47, 'far': 12}
+   off the tank, free too late to walk out: old 2 new 0 of 134; margin p10 old 1.6 new 1.6
+== waves without a strike 81: dealer seconds aimed 687 -> 310
+   life: struck open after s, old n 272 median 3.7 p90 5.4 | new n 272 median 4.5 p90 6.0
+   dps: struck open after s, old n 143 median 4.1 p90 5.4 | new n 143 median 4.5 p90 6.0
+   healer: struck open after s, old n 59 median 4.0 p90 5.6 | new n 59 median 4.8 p90 6.1
+   tank: struck open after s, old n 70 median 2.3 p90 3.7 | new n 70 median 4.1 p90 6.0
+   why aimed: {'left': 253, 'health': 78, 'far': 6}

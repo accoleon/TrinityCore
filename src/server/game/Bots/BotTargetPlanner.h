@@ -115,6 +115,8 @@ namespace BotTargetPlan
         bool Prison = false;            // it holds a member until it is dead
         MemberRole Holds = MemberRole::Dealer;  // Prison: the role of that member
         float DueSec = 0.0f;            // Prison: broken within this time its member still leaves its jailer's next strike (0: none comes, or not known)
+        float AreaPerSec = 0.0f;        // Prison: the health it loses a second with no strike aimed at it (0: the area damage of the party does not reach it, or its member cannot wait)
+        float FreeInSec = 0.0f;         // Prison: the party's area damage may take this long
         float OwnPerSec = -1.0f;        // the health this one loses a second, the dealers on it included (Carried; negative: not measured yet)
         float WatchedSec = 0.0f;        // how long that has been measured
         bool HurtsParty = false;        // Carried: a cast it repeats damages the whole party
@@ -155,6 +157,32 @@ namespace BotTargetPlan
 
     /// Whether \a among (`PrisonRank`) is the place of a prison whose member a strike reaches and does not leave alive.
     constexpr bool StruckPrison(int32 among) { return among < EXPOSED_PRISON_RANK * 2; }
+
+    /// A dealer ordered on a prison lands its first strike this long after: the area damage has to break it this much before its member is late.
+    constexpr float PRISON_SPARE_SEC = 1.0f;
+    /// Without a strike or low health ahead of its member a prison may stand for as long as the area damage takes.
+    constexpr float PRISON_WAITS_SEC = 3600.0f;
+
+    /// The health a prison loses a second without the strikes aimed at it: \a areaPerSec, what the party's area damage is expected to do, weighs one second against
+    /// the \a lost health of the \a stoodSec it has stood, of which the dealers ordered on it dealt \a aimed.
+    constexpr float AreaRate(float areaPerSec, float lost, float aimed, float stoodSec)
+    {
+        return (areaPerSec + std::max(0.0f, lost - aimed)) / (1.0f + stoodSec);
+    }
+
+    /// The seconds until a member of \a healthPct that has \a aheadPct left after \a aheadSec is down to \a lowPct.
+    constexpr float LowInSec(float healthPct, float aheadPct, float aheadSec, float lowPct)
+    {
+        if (healthPct <= lowPct)
+            return 0.0f;
+        return aheadPct >= healthPct ? PRISON_WAITS_SEC : (healthPct - lowPct) * aheadSec / (healthPct - aheadPct);
+    }
+
+    /// Whether the damage that hits the pack breaks \a prison in time, with dealers on it that add \a aimedPerSec: no other dealer turns from the pack to it.
+    constexpr bool LeftToArea(Enemy const& prison, float aimedPerSec)
+    {
+        return prison.Prison && prison.AreaPerSec > 0.0f && float(prison.Health) <= (prison.AreaPerSec + aimedPerSec) * prison.FreeInSec;
+    }
 
     /// The seconds a member \a atYd from the centre of a strike \a strikeYd wide needs from the moment it is free until it stands outside: 0 for one
     /// outside, or a strike with no area.
@@ -210,6 +238,8 @@ namespace BotTargetPlan
         bool Kicks = false;             // it has an interrupt
         uint32 KickLeftMs = 0;          // its cooldown left
         float RatePerSec = 0.0f;        // its measured damage a second in this fight (0: not measured yet)
+        float AimPerSec = 0.0f;         // what a prison loses a second more while it strikes that one than while it strikes the pack
+        bool PackBarred = false;        // Held: it reaches nothing of the pack from its place
         float FocusEnemies = 0.0f;      // what its target takes of that, in enemies' worth (0: `Config::FocusEnemies`)
         ObjectGuid Strikes;             // Trash: the enemy its strike order has it on (`BotStrikeOrder`), before the stand's priority enemy; empty: none
         std::vector<Reach> Reaches;     // every enemy of the encounter, with its distance

@@ -76,7 +76,7 @@ namespace BotRootBreak
     {
         Free,       // it has no better use
         Damage,     // a damage cooldown that also ends the root: it is worth as much here as anywhere
-        Immunity,   // an immunity with other uses: at once before a strike this wave does not outlast, otherwise only for a prison that lasts
+        Immunity,   // an immunity with other uses: at once, unless it is kept for the prison the strike follows (`KeptForStrike`)
         Life,       // what saves its caster from the worst hit: only as the strike comes and nothing else ends the prison
         Moves,      // it also throws its caster across the ground: only out of a strike
         Form        // a change of form: not for a tank, whose form is its armor
@@ -168,8 +168,6 @@ namespace BotRootBreak
     constexpr uint32 EXPOSED_WALK_MS = 3000;
     /// A strike this near finds the prison still standing when nobody ends it.
     constexpr int32 CLEAR_MS = 10000;
-    /// A prison that stands this long is one the party does not get to: its member ends it itself.
-    constexpr uint32 LASTING_MS = 4000;
     /// Whether the jailer's strike catches \a member where it is held unless its prison ends within \a leadMs. A tank it stuns
     /// avoids no swing of its pack and presses nothing.
     constexpr bool Caught(Prisoner const& member, int32 strikeMs, int32 leadMs)
@@ -179,15 +177,6 @@ namespace BotRootBreak
 
     /// Below this health a member ends its prison itself.
     constexpr float LOW_HEALTH_PCT = 50.0f;
-    /// Whether a member's own cast that costs nothing ends its prison now. One with a long recovery waits for a prison the jailer's strike follows (`CLEAR_MS`): the party
-    /// breaks most of the others, and a prison without a strike costs its member little. It does not wait outside the member's shelter, at low health, or away from the party: there nobody
-    /// breaks the prison or heals the member, and its damage alone kills. Nor for a prison the party has not broken by `LASTING_MS`.
-    constexpr bool SpendsOwn(uint32 recoveryMs, Prisoner const& member, int32 strikeMs)
-    {
-        return recoveryMs < LONG_RECOVERY_MS || !member.Held || member.Exposed || member.Alone || member.HealthPct <= LOW_HEALTH_PCT
-            || member.HeldMs >= LASTING_MS || Caught(member, strikeMs, CLEAR_MS);
-    }
-
     /// Whether \a release may be kept for the prison the strike follows: a cast for others, an immunity, or a caster's own with a long recovery. A damage
     /// cooldown is worth as much in any wave.
     inline bool MayAwaitStrike(Release const& release)
@@ -299,8 +288,7 @@ namespace BotRootBreak
                     answer(release, target);
         own(Cost::Damage, [](Prisoner const&) { return true; });
         for (Release const& release : releases)
-            if (release.Price == Cost::Free && !release.ForAlly && !release.Kept && !spent[release.Caster] && waits(release.Caster, release)
-                && SpendsOwn(release.RecoveryMs, members[release.Caster], strikeMs))
+            if (release.Price == Cost::Free && !release.ForAlly && !release.Kept && !spent[release.Caster] && waits(release.Caster, release))
                 answer(release, release.Caster);
         own(Cost::Form, changesForm);
         for (Release const& release : releases)
@@ -321,11 +309,14 @@ namespace BotRootBreak
             // A tank strikes nothing meanwhile: only when nobody else frees it in time.
             return member.Tank ? Caught(member, strikeMs, TankMovesMs(member)) : member.Held ? member.InStrike : member.Walks;
         });
-        own(Cost::Immunity, [&](Prisoner const& member) { return member.Held && (member.HeldMs >= LASTING_MS || Caught(member, strikeMs, CLEAR_MS)); });
+        own(Cost::Immunity, [&](Prisoner const& member) { return member.Held; });
         // A tank under an immunity loses its pack to the others.
         own(Cost::Life, [&](Prisoner const& member) { return !member.Tank && Caught(member, strikeMs, LIFE_MS); });
         return out;
     }
+
+    /// A spell that keeps a prison off its caster goes out this long before one lands: its caster acts once more before that, and every such spell stands longer.
+    inline bool Prevents(bool imprisoned, int32 prisonMs) { return !imprisoned && prisonMs >= 0 && prisonMs <= int32(LastStepMs()); }
 
     /// A damage cooldown that ends a root is kept for a prison that lands this soon.
     constexpr int32 KEEP_MS = 8000;

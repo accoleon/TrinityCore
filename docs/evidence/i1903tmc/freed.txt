@@ -1,0 +1,145 @@
+== zbf.sqlite waves 125 with a strike 47
+  103: ability 27, no tomb 13, aimed 1
+  104: aimed 32, area 12
+  250: aimed 23, area 8, no tomb 6, neither/other 2, ability 1
+  258: area 12, aimed 5, no tomb 3, ability 1
+  259: area 11, no tomb 4, aimed 3, ability 3
+  260: area 16, aimed 11, ability 6, no tomb 6, neither/other 2
+  261: area 40, aimed 8, no tomb 8, ability 7
+  262: area 22, aimed 11, ability 3, no tomb 3, neither/other 1
+  264: area 30, aimed 25, ability 14, no tomb 14, held at strike 2
+  268: aimed 22, ability 12, no tomb 5, area 2
+  577: area 16, aimed 6, no tomb 1
+  65: ability 14, no tomb 9, area 9, aimed 7, neither/other 1
+  71: no tomb 49, area 39, ability 25, aimed 11, neither/other 1
+  all: area 217, aimed 165, no tomb 121, ability 113, neither/other 7, held at strike 2
+  strike waves: ability 65, aimed 50, area 49, neither/other 3, held at strike 2
+  waves without: area 168, aimed 115, ability 48, neither/other 4
+  seconds held, median: {'ability': 0.5, 'aimed': 3.2, 'area': 3.9, 'neither/other': 2.0, 'held at strike': 18.3}
+  spec, ability, wave: ready / kept for the strike / pressed
+    103 Bear Form none 1 0 0
+    103 Cat Form none 23 0 21
+    103 Cat Form strike 16 0 15
+    104 Bear Form none 26 0 0
+    104 Bear Form strike 17 0 0
+    258 Dispersion none 3 0 0
+    258 Dispersion strike 4 0 3
+    259 Cloak of Shadows none 2 0 1
+    259 Cloak of Shadows strike 6 0 2
+    259 Vanish none 1 0 0
+    259 Vanish strike 3 0 2
+    260 Cloak of Shadows none 6 0 1
+    260 Cloak of Shadows strike 6 0 0
+    260 Vanish none 1 0 0
+    260 Vanish strike 9 0 8
+    261 Cloak of Shadows none 3 0 2
+    261 Cloak of Shadows strike 10 0 10
+    261 Vanish none 1 0 0
+    264 Spirit Walk none 1 0 1
+    264 Spirit Walk strike 23 0 21
+    268 Tiger's Lust none 10 9 4
+    268 Tiger's Lust strike 15 0 14
+    65 Blessing of Freedom none 11 0 11
+    65 Blessing of Freedom strike 10 0 10
+    65 Divine Shield none 7 0 0
+    65 Divine Shield strike 4 0 0
+    71 Bladestorm none 6 0 6
+    71 Bladestorm strike 21 0 21
+    71 Charge none 2 0 1
+    71 Charge strike 3 0 0
+== zbg.sqlite waves 128 with a strike 47
+  103: ability 23, no tomb 12, area 1, neither/other 1
+  104: aimed 34, area 14, held at strike 1
+  250: aimed 24, no tomb 6, area 6, ability 4, neither/other 2
+  258: area 17, aimed 4, ability 4
+  259: area 14, ability 4, no tomb 4, aimed 3
+  260: area 15, no tomb 11, ability 8, aimed 2, neither/other 1
+  261: area 40, no tomb 8, aimed 8, ability 8, neither/other 2
+  262: area 24, aimed 13, ability 2, no tomb 2, neither/other 1
+  264: area 38, aimed 20, ability 14, no tomb 14
+  268: aimed 23, ability 10, no tomb 3, area 1
+  577: area 14, aimed 9, no tomb 1
+  65: ability 18, aimed 11, area 9, no tomb 4
+  71: no tomb 41, ability 38, area 36, aimed 12, neither/other 1
+  all: area 229, aimed 163, ability 133, no tomb 106, neither/other 8, held at strike 1
+  strike waves: ability 65, aimed 56, area 51, neither/other 4, held at strike 1
+  waves without: area 178, aimed 107, ability 68, neither/other 4
+  seconds held, median: {'aimed': 2.9, 'ability': 0.5, 'area': 3.9, 'neither/other': 1.0, 'held at strike': 7.4}
+  spec, ability, wave: ready / kept for the strike / pressed
+    103 Cat Form none 21 0 19
+    103 Cat Form strike 15 0 11
+    104 Bear Form none 31 0 0
+    104 Bear Form strike 17 0 0
+    258 Dispersion none 6 0 0
+    258 Dispersion strike 6 0 4
+    259 Cloak of Shadows none 3 0 1
+    259 Cloak of Shadows strike 5 0 3
+    259 Vanish none 1 0 1
+    259 Vanish strike 2 0 2
+    260 Cloak of Shadows none 10 0 6
+    260 Cloak of Shadows strike 7 0 0
+    260 Vanish none 3 0 0
+    260 Vanish strike 10 0 5
+    261 Cloak of Shadows none 3 0 1
+    261 Cloak of Shadows strike 11 0 9
+    261 Vanish none 2 0 1
+    261 Vanish strike 1 0 0
+    264 Spirit Walk none 4 0 3
+    264 Spirit Walk strike 19 0 18
+    268 Tiger's Lust none 10 8 2
+    268 Tiger's Lust strike 15 0 15
+    65 Blessing of Freedom none 13 0 13
+    65 Blessing of Freedom strike 8 0 8
+    65 Divine Shield none 6 0 0
+    65 Divine Shield strike 8 0 1
+    71 Bladestorm none 14 0 14
+    71 Bladestorm strike 20 0 20
+    71 Charge none 3 0 0
+    71 Charge strike 5 0 1
+== zbh.sqlite waves 133 with a strike 52
+  103: ability 27, no tomb 12
+  104: aimed 30, area 19, held at strike 2
+  250: aimed 21, neither/other 7, no tomb 6, area 5, ability 4
+  258: area 12, aimed 7, no tomb 5, ability 1, held at strike 1
+  259: no tomb 11, area 9, ability 3, aimed 2, held at strike 1
+  260: area 15, ability 9, aimed 9, no tomb 5, neither/other 1
+  261: area 38, no tomb 17, aimed 7, ability 5, held at strike 1
+  262: area 24, aimed 10, no tomb 8, ability 1
+  264: area 37, aimed 28, ability 13, no tomb 12
+  268: aimed 21, ability 7, no tomb 6, area 4, neither/other 1
+  577: area 20, aimed 5
+  65: ability 15, area 10, no tomb 10, aimed 8
+  71: no tomb 42, ability 37, area 36, aimed 18
+  all: area 229, aimed 166, no tomb 134, ability 122, neither/other 9, held at strike 5
+  strike waves: ability 64, area 63, aimed 60, held at strike 5, neither/other 2
+  waves without: area 166, aimed 106, ability 58, neither/other 7
+  seconds held, median: {'ability': 0.5, 'aimed': 2.9, 'area': 4.0, 'neither/other': 1.6, 'held at strike': 8.0}
+  spec, ability, wave: ready / kept for the strike / pressed
+    103 Bear Form none 1 0 1
+    103 Cat Form none 23 0 22
+    103 Cat Form strike 15 0 14
+    104 Bear Form none 29 0 0
+    104 Bear Form strike 22 0 0
+    258 Dispersion none 7 0 0
+    258 Dispersion strike 7 0 1
+    259 Cloak of Shadows none 4 0 1
+    259 Cloak of Shadows strike 5 0 2
+    259 Vanish strike 4 0 4
+    260 Cloak of Shadows none 7 0 1
+    260 Cloak of Shadows strike 5 0 0
+    260 Vanish none 4 0 3
+    260 Vanish strike 8 0 5
+    261 Cloak of Shadows none 5 0 3
+    261 Cloak of Shadows strike 10 0 10
+    261 Vanish none 1 0 0
+    264 Spirit Walk none 5 0 3
+    264 Spirit Walk strike 20 0 20
+    268 Tiger's Lust none 9 8 3
+    268 Tiger's Lust strike 15 0 15
+    65 Blessing of Freedom none 11 0 11
+    65 Blessing of Freedom strike 9 0 9
+    65 Divine Shield none 5 0 0
+    65 Divine Shield strike 7 0 2
+    71 Bladestorm none 13 0 12
+    71 Bladestorm strike 26 0 26
+    71 Charge strike 3 0 1

@@ -52,6 +52,7 @@
 #include "BotDungeonPrepRules.h"
 #include "BotOutputModel.h"
 #include "BotPriorityEnemy.h"
+#include "BotRootBreak.h"
 #include "BotRotationMgr.h"
 #include "BotShelterOrders.h"
 #include "BotStandOpener.h"
@@ -1559,6 +1560,7 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
             // summoner, then the kill-first creatures away from the stack.
             Player* standTank = nullptr;
             uint32 killFirstNear = 0, killFirstAway = 0;
+            float prisonAreaPerSec = -1.0f;     // what the party's area damage does to each creature of the pack a second; negative: not asked yet
             if (!summoners.empty() || priorityEnemy)
                 for (Player* const member : members)
                     if (member->IsAlive() && sBotLfgMgr->IsPartyTank(member))
@@ -1612,6 +1614,26 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                             if (held && !inStrike && (strikesMs < 0 || strikesMs > 2 * BreakMs) && BotShelterOrders::Exposed(held)
                                 && HazardMeetsFreed(controller, held, uint32(BreakMs)))
                                 enemy.Among += HazardFirstRank;
+                        }
+                        // The damage on the pack breaks a prison beside it: nobody turns to one it brings its member out of in time.
+                        if (BotTargetPlan::Enemy& enemy = party.Enemies.back(); held && enemy.Guid == creature->GetGUID() && !inStrike && !exposed && packTank
+                            && packTank->GetExactDist2d(creature) - creature->GetCombatReach() <= StandCleaveYards && AreaReaches(creature))
+                        {
+                            if (prisonAreaPerSec < 0.0f)
+                                prisonAreaPerSec = float(BotGatherCapacity::DamagePerCreature(*tankOf, members, std::max<uint32>(party.Fighting, 1))
+                                    * (1.0 - BotGatherProjection::FOCUS_SHARE));
+                            float aimed = 0.0f;
+                            for (BotOrder::Order const& order : standLane.Orders())
+                                if (order.Target == enemy.Guid)
+                                    aimed += float(order.Pick.Damage);
+                            float const stoodSec = float(getMSTimeDiff(standLane.Watch(enemy.Guid, enemy.Health, snapshot.NowMs).SinceMs, snapshot.NowMs)) / 1000.0f;
+                            enemy.AreaPerSec = BotTargetPlan::AreaRate(prisonAreaPerSec, float(enemy.MaxHealth - std::min(enemy.MaxHealth, enemy.Health)), aimed, stoodSec);
+                            float const breaksSec = float(enemy.Health) / std::max(enemy.AreaPerSec, 1.0f);
+                            enemy.FreeInSec = BotTargetPlan::LowInSec(held->GetHealthPct(),
+                                sBotRotationMgr->ProjectedHealthPct(reader, held, nullptr, uint32(std::clamp(breaksSec, 0.5f, 10.0f) * 1000.0f), false),
+                                std::clamp(breaksSec, 0.5f, 10.0f), BotRootBreak::LOW_HEALTH_PCT);
+                            if (coming && !outlives)
+                                enemy.FreeInSec = std::min(enemy.FreeInSec, std::max(0.0f, enemy.DueSec - BotTargetPlan::PRISON_SPARE_SEC));
                         }
                         (away ? killFirstAway : killFirstNear) += 1;
                     }
@@ -1836,6 +1858,17 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
             if (auto const at = strikes.find(member->GetGUID()); at != strikes.end())
                 dealer.Strikes = at->second->GetGUID();
             dealer.RatePerSec = ai->FightDamageRate();
+            if (party.Trash && packTank && std::any_of(party.Enemies.begin(), party.Enemies.end(), [](BotTargetPlan::Enemy const& enemy) { return enemy.Prison; }))
+            {
+                dealer.AimPerSec = float(BotGatherCapacity::StrikeDamage(*tankOf, member) * BotGatherProjection::FOCUS_SHARE);
+                float const packYd = dealer.Ranged ? PostureReach(member, CombatPosture::Ranged) : 0.0f;
+                dealer.PackBarred = dealer.Held && std::none_of(fought.begin(), fought.end(), [&](Creature const* creature)
+                {
+                    BotTargetPlan::Enemy const* const enemy = party.FindEnemy(creature->GetGUID());
+                    return !(enemy && enemy->Prison) && member->IsWithinLOSInMap(creature)
+                        && (dealer.Ranged ? member->GetExactDist(creature) - creature->GetCombatReach() <= packYd : member->IsWithinMeleeRange(creature));
+                });
+            }
             dealer.FightDamage = ai->FightDamage();
             dealer.FocusEnemies = BotPriorityEnemy::FocusEnemies(uint32(member->GetPrimarySpecialization()));
             float const reachYd = dealer.Ranged ? PostureReach(member, CombatPosture::Ranged) - 1.0f : 5.0f;
@@ -1965,11 +1998,13 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                 continue;
             BotTargetPlan::Enemy const* standing = nullptr;
             bool on = false;
+            bool area = true;           // the damage on the pack breaks every one of them in time
             BotOrder::Order const* const open = lane.OpenOrderOf(dealer.Bot);
             for (BotTargetPlan::Enemy const& enemy : party.Enemies)
                 if (enemy.KillFirst && enemy.Health && !enemy.NoDamage)
                 {
                     standing = &enemy;
+                    area = area && BotTargetPlan::LeftToArea(enemy, 0.0f);
                     on = on || (open && open->Target == enemy.Guid);
                 }
             if (!standing)
@@ -1979,7 +2014,7 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
             }
             std::string why;
             if (auto const known = offKillFirst.find(dealer.Bot); !on)
-                why = !dealer.Alive ? "dead" : known != offKillFirst.end() ? known->second : !dealer.CanAct ? "stunned"
+                why = !dealer.Alive ? "dead" : known != offKillFirst.end() ? known->second : !dealer.CanAct ? "stunned" : area ? "area"
                     : dealer.Held ? dealer.Rooted ? "rooted" : "shelter" : open && open->Pick.Role != BotOrder::TargetRole::Focus ? "other_order" : "refused";
             auto const [written, fresh] = lane.KeptOff().try_emplace(dealer.Bot);
             if (written->second == why && (!fresh || why.empty()))

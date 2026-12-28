@@ -102,6 +102,9 @@ namespace
         { 198793, Rules::Cost::Moves,    Aim::Self,  0,      0, 0, 0, Ends::Slow } // Vengeful Retreat
     } };
 
+    /// The spells under which no harmful magic effect is applied to their caster: a prison that lands does not hold it. One that already does comes back as the spell ends.
+    constexpr std::array<uint32, 1> PREVENTING = { 48707 }; // Anti-Magic Shell
+
     constexpr float PRISON_SEARCH_YD = 10.0f;
     /// A cast ordered this long ago and not begun is given to somebody else.
     constexpr uint32 ORDER_MS = 3000;
@@ -202,6 +205,13 @@ namespace
             if (price.Amount > 0 && price.Power != POWER_HEALTH && member->GetPower(price.Power) < price.Amount)
                 return nullptr;
         return info;
+    }
+
+    /// A druid that enters the form it is in again ends its root and keeps the form: that costs nothing, for a tank neither.
+    Rules::Cost PriceOf(Player const* member, Row const& row)
+    {
+        ShapeshiftForm const own = row.Spell == CAT_FORM ? FORM_CAT_FORM : FORM_BEAR_FORM;
+        return row.Price == Rules::Cost::Form && member->GetShapeshiftForm() == own ? Rules::Cost::Free : row.Price;
     }
 
     /// An enemy of the party's fight \a member can cast \a info at from where it is held.
@@ -351,7 +361,7 @@ void BotRootOrders::Plan(BotInstanceController& controller, Map* map)
                 Rules::Release release;
                 release.Caster = i;
                 release.Spell = row.Spell;
-                release.Price = row.Price;
+                release.Price = PriceOf(member, row);
                 release.ForAlly = row.At == Aim::Ally;
                 release.EndsRoot = row.What != Ends::Slow;
                 release.EndsSlow = row.What != Ends::Root;
@@ -450,6 +460,19 @@ void BotRootOrders::Act(Player* bot)
     Group const* const group = bot->GetGroup();
     if (!group || !bot->IsAlive() || !CanAct(bot))
         return;
+    for (uint32 const spell : PREVENTING)
+    {
+        SpellInfo const* const info = bot->HasSpell(spell) ? ReadySpell(bot, { spell, Rules::Cost::Immunity }) : nullptr;
+        if (!info || BotAI::GlobalCooldownBars(bot, info) || BotBurstOrders::KeptForSoak(bot, spell))
+            continue;
+        int32 const prisonMs = BotPullApproachOrders::NextPrisonMs(bot);
+        if (!Rules::Prevents(BotPullApproachOrders::Imprisoned(bot), prisonMs))
+            continue;
+        BotCastSiteScope const castSite(BotCastSite::Rotation);
+        SpellCastResult const result = bot->CastSpell(bot, info->Id);
+        BotEvent("Combat", "rotation", "root_prevent").Bot(bot).UInt("spell", info->Id).Str("name", NameOf(info->Id)).Int("prison_ms", prisonMs)
+            .Int("cast_result", int32(result)).Emit();
+    }
     Order order;
     uint32 sinceMs = 0;
     {
