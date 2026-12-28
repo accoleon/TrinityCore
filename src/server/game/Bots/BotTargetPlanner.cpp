@@ -336,6 +336,8 @@ namespace BotTargetPlan
                     alike.push_back(&enemy);
             if (alike.size() < 2 || alike.size() > BotStrikeShare::MOST_MARKS)
                 return shares;
+            // Of two equally good ones the one summoned first.
+            std::ranges::sort(alike, std::less<>(), &Enemy::SpawnOrder);
             std::vector<BotStrikeShare::Mark> marks;
             for (Enemy const* enemy : alike)
                 marks.push_back({ float(enemy->Health), enemy->X, enemy->Y });
