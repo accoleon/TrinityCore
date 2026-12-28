@@ -28,6 +28,7 @@
 #include "GameTime.h"
 #include "Log.h"
 #include "Map.h"
+#include "MotionMaster.h"
 #include "ObjectAccessor.h"
 #include "PathGenerator.h"
 #include "Group.h"
@@ -40,6 +41,7 @@
 #include "SpellMgr.h"
 #include "SpellScript.h"
 #include "TaskScheduler.h"
+#include "WorldSession.h"
 #include <deque>
 #include <map>
 #include <mutex>
@@ -326,22 +328,40 @@ struct spell_dh_shattered_souls_base_lesser
 
     static void CreateFragments(Unit* source, Unit* dh, int32 count, std::string_view origin = "other")
     {
+        if (count <= 0)
+            return;
+
+        Player const* player = dh->ToPlayer();
+        if (player && player->GetPrimarySpecialization() == ChrSpecialization::DemonHunterDevourer)
+            TC_LOG_INFO("spells.cast", "Devourer: {} soul fragments +{} from {}{}", dh->GetName(), count, origin,
+                dh->HasAura(SPELL_DH_VOID_METAMORPHOSIS_BUFF) ? " in the form" : "");
+
+        for (int32 i = 0; i < count; ++i)
+            CreateFragment(source, dh);
+        SplitSoul(source, dh);
+    }
+
+    // Soul Splitter 1266330: generating one or more fragments has effect 0 percent chance to generate one more. The proc of
+    // the spell data does not see Havoc's fragments: their spell 228537 suppresses the procs of its caster.
+    static void SplitSoul(Unit* source, Unit* dh)
+    {
+        static constexpr uint32 SoulSplitter = 1266330;
+        if (AuraEffect const* splitter = dh->GetAuraEffect(SoulSplitter, EFFECT_0); splitter && roll_chance(float(splitter->GetAmount())))
+            CreateFragment(source, dh);
+    }
+
+private:
+    static void CreateFragment(Unit* source, Unit* dh)
+    {
         std::span<DemonHunterSpells const> spells = HavocSpells;
-        if (Player* player = dh->ToPlayer())
+        if (Player const* player = dh->ToPlayer())
         {
             if (player->GetPrimarySpecialization() == ChrSpecialization::DemonHunterDevourer)
-            {
                 spells = DevourerSpells;
-                if (count > 0)
-                    TC_LOG_INFO("spells.cast", "Devourer: {} soul fragments +{} from {}{}", dh->GetName(), count, origin,
-                        dh->HasAura(SPELL_DH_VOID_METAMORPHOSIS_BUFF) ? " in the form" : "");
-            }
             else if (player->GetPrimarySpecialization() == ChrSpecialization::DemonHunterVengeance)
                 spells = VengeanceSpells;
         }
-
-        for (int32 i = 0; i < count; ++i)
-            source->CastSpell(dh, Trinity::Containers::SelectRandomContainerElement(spells), TRIGGERED_DONT_REPORT_CAST_ERROR);
+        source->CastSpell(dh, Trinity::Containers::SelectRandomContainerElement(spells), TRIGGERED_DONT_REPORT_CAST_ERROR);
     }
 };
 
@@ -428,6 +448,8 @@ namespace HavocDemonHunter
     constexpr uint32 ChaoticDisposition     = 428492;
     constexpr uint32 DeathSweepFirstBlood   = 393055;
     constexpr uint32 DeathSweepFirstBlood2  = 393054;
+    constexpr uint32 DeflectingDance        = 427776;
+    constexpr uint32 DeflectingDanceShield  = 427901;
     constexpr uint32 EmpoweredEyeBeam       = 1271144;
     constexpr uint32 EmpoweredEyeBeamDamage = 1287949;
     constexpr uint32 EssenceBreakStrike     = 1245759;
@@ -606,13 +628,13 @@ class spell_dh_havoc_chaos_strike : public SpellScript
 
 // 188499 - Blade Dance
 // 210152 - Death Sweep
-// Spends Glaive Flurry (Fury of the Aldrachi, Art of the Glaive's bonus) and Eternal Hunt, throws Screaming Brutality's
-// glaives and rolls Broken Spirit.
+// Raises Deflecting Dance's shield, spends Glaive Flurry (Fury of the Aldrachi, Art of the Glaive's bonus) and Eternal
+// Hunt, throws Screaming Brutality's glaives and rolls Broken Spirit.
 class spell_dh_havoc_blade_dance : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ HavocDemonHunter::ArtOfTheGlaiveSlashes, HavocDemonHunter::ThrowGlaiveDamage, SPELL_DH_THROW_GLAIVE });
+        return ValidateSpellInfo({ HavocDemonHunter::ArtOfTheGlaiveSlashes, HavocDemonHunter::ThrowGlaiveDamage, HavocDemonHunter::DeflectingDanceShield, SPELL_DH_THROW_GLAIVE });
     }
 
     bool Load() override
@@ -626,6 +648,13 @@ class spell_dh_havoc_blade_dance : public SpellScript
         Unit* target = ObjectAccessor::GetUnit(*caster, caster->GetTarget());
         if (!target || !caster->IsValidAttackTarget(target))
             target = caster->GetVictim();
+
+        // Deflecting Dance absorbs damage up to a percent of maximum health while the dance lasts
+        if (AuraEffect const* deflecting = caster->GetAuraEffect(HavocDemonHunter::DeflectingDance, EFFECT_0))
+        {
+            SpellEffectValue const shield = CalculatePct(SpellEffectValue(caster->GetMaxHealth()), deflecting->GetAmount());
+            caster->CastSpell(caster, HavocDemonHunter::DeflectingDanceShield, HavocDemonHunter::Triggered(&shield));
+        }
 
         SpendGlaiveFlurry(caster, target);
 
@@ -2643,6 +2672,50 @@ class spell_dh_fel_flame_fortification : public AuraScript
     }
 };
 
+// 195072 - Fel Rush
+// The strike 192611 hits along its line in front of the caster; the run 197922 (197923 in the air or in water) carries a player
+// through its client, at the set speed of its effect 6 for its duration.
+class spell_dh_fel_rush : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_DH_FEL_RUSH_WATER_AIR })
+            && ValidateSpellEffect({ { SPELL_DH_FEL_RUSH_DMG, EFFECT_0 }, { SPELL_DH_FEL_RUSH_GROUND, EFFECT_6 } });
+    }
+
+    SpellCastResult CheckRoot() const
+    {
+        return GetCaster()->HasUnitState(UNIT_STATE_ROOT) ? SPELL_FAILED_ROOTED : SPELL_CAST_OK;
+    }
+
+    void HandleRush(SpellEffIndex /*effIndex*/) const
+    {
+        Unit* caster = GetCaster();
+        CastSpellExtraArgs args(TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR);
+        args.SetTriggeringSpell(GetSpell());
+
+        SpellInfo const* strike = sSpellMgr->AssertSpellInfo(SPELL_DH_FEL_RUSH_DMG, GetCastDifficulty());
+        float const strikeLength = strike->GetEffect(EFFECT_0).CalcRadius(caster, SpellTargetIndex::TargetB).Max;
+        // before the run, whose aura allows no cast; a wall ends the line, as a destination out of sight fails the cast
+        caster->CastSpell(caster->GetFirstCollisionPosition(strikeLength, 0.0f), SPELL_DH_FEL_RUSH_DMG, args);
+        caster->CastSpell(caster, caster->IsFalling() || caster->IsInWater() ? SPELL_DH_FEL_RUSH_WATER_AIR : SPELL_DH_FEL_RUSH_GROUND, args);
+
+        // no client runs a bot or a creature
+        if (Player const* player = caster->ToPlayer(); player && !player->GetSession()->IsBotSession())
+            return;
+        SpellInfo const* run = sSpellMgr->AssertSpellInfo(SPELL_DH_FEL_RUSH_GROUND, GetCastDifficulty());
+        float const speed = float(run->GetEffect(EFFECT_6).CalcValue(caster));
+        float const distance = speed * float(run->GetDuration()) / float(IN_MILLISECONDS);
+        caster->GetMotionMaster()->MoveCharge(EVENT_CHARGE, caster->GetFirstCollisionPosition(distance, 0.0f), speed, {}, true);
+    }
+
+    void Register() override
+    {
+        OnCheckCast += SpellCheckCastFn(spell_dh_fel_rush::CheckRoot);
+        OnEffectHitTarget += SpellEffectFn(spell_dh_fel_rush::HandleRush, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
 // 232893 - Felblade
 class spell_dh_felblade : public SpellScript
 {
@@ -3633,6 +3706,7 @@ public:
             return;
 
         target->CastSpell(caster, _triggeredSpellId, TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR);
+        spell_dh_shattered_souls_base_lesser::SplitSoul(target, caster);
     }
 
     void Register() override
@@ -4564,6 +4638,110 @@ class spell_dh_wave_of_debilitation : public AuraScript
     }
 };
 
+// 179057 - Chaos Nova
+// 1234195 - Void Nova
+// Focused Ire 1266296: the primary target is stunned effect 0 milliseconds longer.
+class spell_dh_focused_ire : public SpellScript
+{
+    static constexpr uint32 FocusedIre = 1266296;
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(FocusedIre);
+    }
+
+    void HandleHit() const
+    {
+        Unit* caster = GetCaster();
+        Unit const* primary = GetExplTargetUnit();
+        if (!primary || primary == caster)
+            primary = ObjectAccessor::GetUnit(*caster, caster->GetTarget());
+        if (!primary || !caster->IsValidAttackTarget(primary))
+            primary = caster->GetVictim();
+        if (!primary || GetHitUnit() != primary)
+            return;
+
+        Aura* stun = GetHitAura();
+        AuraEffect const* longer = caster->GetAuraEffect(FocusedIre, EFFECT_0);
+        if (!stun || !longer)
+            return;
+        stun->SetMaxDuration(stun->GetMaxDuration() + longer->GetAmountAsInt());
+        stun->SetDuration(stun->GetMaxDuration());
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_dh_focused_ire::HandleHit);
+    }
+};
+
+// 1266619 - First In, Last Out
+// Absorbs effect 0 percent of the talent of maximum health; each tick of effect 1 takes a part of what is left. The spell
+// data does not name that part.
+class spell_dh_first_in_last_out_shield : public AuraScript
+{
+    static constexpr uint32 FirstInLastOut = 1266497;
+    static constexpr float DecayPctPerTick = 2.0f;
+
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellInfo({ FirstInLastOut }) && ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } });
+    }
+
+    void CalculateAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& canBeRecalculated)
+    {
+        canBeRecalculated = false;
+        amount = 0;
+        if (AuraEffect const* talent = GetUnitOwner()->GetAuraEffect(FirstInLastOut, EFFECT_0))
+            amount = CalculatePct(SpellEffectValue(GetUnitOwner()->GetMaxHealth()), talent->GetAmount());
+    }
+
+    void HandleDecay(AuraEffect const* /*aurEff*/)
+    {
+        if (AuraEffect* shield = GetEffect(EFFECT_0))
+            shield->ChangeAmount(shield->GetAmount() - CalculatePct(shield->GetAmount(), DecayPctPerTick));
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_dh_first_in_last_out_shield::CalculateAmount, EFFECT_0, SPELL_AURA_SCHOOL_ABSORB);
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_dh_first_in_last_out_shield::HandleDecay, EFFECT_1, SPELL_AURA_PERIODIC_DUMMY);
+    }
+};
+
+// 442736 - Incorruptible Spirit
+// Each consumed Soul Fragment shields for effect 0 percent of its heal, the part above full health included; the shield
+// adds to what is left of the one before it.
+class spell_dh_incorruptible_spirit : public AuraScript
+{
+    static constexpr uint32 Shield = 442788;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ Shield });
+    }
+
+    static bool CheckProc(AuraScript const&, ProcEventInfo const& eventInfo)
+    {
+        return eventInfo.GetHealInfo() && eventInfo.GetHealInfo()->GetHeal();
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo const& eventInfo) const
+    {
+        Unit* target = GetTarget();
+        SpellEffectValue amount = CalculatePct(SpellEffectValue(eventInfo.GetHealInfo()->GetHeal()), aurEff->GetAmount());
+        if (AuraEffect const* shield = target->GetAuraEffect(Shield, EFFECT_0, target->GetGUID()))
+            amount += shield->GetAmount();
+        target->CastSpell(target, Shield, HavocDemonHunter::Triggered(&amount));
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_dh_incorruptible_spirit::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_dh_incorruptible_spirit::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
 namespace VengeanceTierSet
 {
     static constexpr uint32 TwoPiece = 1296613;
@@ -5432,6 +5610,7 @@ void AddSC_demon_hunter_spell_scripts()
     RegisterSpellScript(spell_dh_feast_of_souls_devourer);
     RegisterSpellScript(spell_dh_fel_devastation);
     RegisterSpellScript(spell_dh_fel_flame_fortification);
+    RegisterSpellScript(spell_dh_fel_rush);
     RegisterSpellScript(spell_dh_felblade);
     RegisterSpellScript(spell_dh_felblade_charge);
     RegisterSpellScript(spell_dh_felblade_cooldown_reset_proc);
@@ -5523,6 +5702,9 @@ void AddSC_demon_hunter_spell_scripts()
     RegisterSpellScript(spell_dh_void_ray);
     RegisterSpellScript(spell_dh_void_ray_final_breath);
     RegisterSpellScript(spell_dh_wave_of_debilitation);
+    RegisterSpellScript(spell_dh_focused_ire);
+    RegisterSpellScript(spell_dh_first_in_last_out_shield);
+    RegisterSpellScript(spell_dh_incorruptible_spirit);
 
     RegisterAreaTriggerAI(areatrigger_dh_darkness);
     RegisterAreaTriggerAI(areatrigger_dh_sigil_of_chains);

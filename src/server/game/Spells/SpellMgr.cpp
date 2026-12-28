@@ -5949,6 +5949,12 @@ void SpellMgr::LoadSpellInfoTargetCaps()
         spellInfo->_LoadSqrtTargetLimit(8, 0, {}, EFFECT_1, {}, {});
     });
 
+    // Fel Rush
+    ApplySpellFix({ 192611 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->_LoadSqrtTargetLimit(5, 0, {}, EFFECT_1, {}, {});
+    });
+
     // Fel Barrage
     ApplySpellFix({ 258926 }, [](SpellInfo* spellInfo)
     {

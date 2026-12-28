@@ -1,20 +1,24 @@
 -- Havoc Demon Hunter: First Blood, Essence Break, Eye Beam, Throw Glaive and Aldrachi Reaver spell scripts.
--- Art of the Glaive and Warblade's Hunger proc from Consume Soul (class mask 0x100000); every listed talent procs from the
+-- Art of the Glaive, Warblade's Hunger and Incorruptible Spirit proc from Consume Soul (class mask 0x100000); every listed talent procs from the
 -- triggered spells that carry its damage or heal (AttributesMask 0x2).
 
-DELETE FROM `spell_proc` WHERE `SpellId` IN (388108, 442290, 442502, 442806);
+DELETE FROM `spell_proc` WHERE `SpellId` IN (388108, 442290, 442502, 442736, 442806);
 INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMask`, `AttributesMask`) VALUES
 (388108, 0, 0, 0, 0, 1, 2, 2),
 (442290, 0, 107, 1048576, 17408, 7, 2, 2),
 (442502, 0, 107, 1048576, 0, 7, 0, 2),
+(442736, 0, 107, 1048576, 17408, 2, 2, 2),
 (442806, 1, 0, 0, 0, 1, 2, 2);
 UPDATE `spell_proc` SET `ProcFlags`=69904, `AttributesMask`=2 WHERE `SpellId`=388106;
 
-DELETE FROM `spell_script_names` WHERE `spell_id` IN (162794, 198030, 199547, 201427, 201428, 222031, 227518, 255260, 320338, 337819, 370965, 388106, 388108, 391374, 391378, 393035, 393054, 393055, 442290, 442294, 442806, 1245759, 1287949);
-DELETE FROM `spell_script_names` WHERE (`spell_id`, `ScriptName`) IN ((188499, 'spell_dh_havoc_blade_dance'), (198793, 'spell_dh_exergy'), (198793, 'spell_dh_initiative_vengeful_retreat'), (199552, 'spell_dh_havoc_strike'), (200685, 'spell_dh_havoc_strike'), (210152, 'spell_dh_havoc_blade_dance'), (210153, 'spell_dh_havoc_strike'), (210155, 'spell_dh_havoc_strike'), (232893, 'spell_dh_warblades_hunger_felblade'), (258860, 'spell_dh_chaotic_disposition'));
+DELETE FROM `spell_script_names` WHERE `spell_id` IN (162794, 198030, 199547, 201427, 201428, 222031, 227518, 255260, 320338, 337819, 370965, 388106, 388108, 391374, 391378, 393035, 393054, 393055, 442290, 442294, 442736, 442806, 1245759, 1266619, 1287949);
+DELETE FROM `spell_script_names` WHERE (`spell_id`, `ScriptName`) IN ((192611, 'spell_dh_chaotic_disposition'), (195072, 'spell_dh_fel_rush'), (179057, 'spell_dh_focused_ire'), (1234195, 'spell_dh_focused_ire'), (188499, 'spell_dh_havoc_blade_dance'), (198793, 'spell_dh_exergy'), (198793, 'spell_dh_initiative_vengeful_retreat'), (199552, 'spell_dh_havoc_strike'), (200685, 'spell_dh_havoc_strike'), (210152, 'spell_dh_havoc_blade_dance'), (210153, 'spell_dh_havoc_strike'), (210155, 'spell_dh_havoc_strike'), (232893, 'spell_dh_warblades_hunger_felblade'), (258860, 'spell_dh_chaotic_disposition'));
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (162794, 'spell_dh_havoc_chaos_strike'),
+(179057, 'spell_dh_focused_ire'),
 (188499, 'spell_dh_havoc_blade_dance'),
+(192611, 'spell_dh_chaotic_disposition'),
+(195072, 'spell_dh_fel_rush'),
 (198030, 'spell_dh_chaotic_disposition'),
 (198030, 'spell_dh_eye_beam_final_breath'),
 (198793, 'spell_dh_exergy'),
@@ -53,7 +57,10 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (393055, 'spell_dh_havoc_strike'),
 (442290, 'spell_dh_art_of_the_glaive'),
 (442294, 'spell_dh_reavers_glaive'),
+(442736, 'spell_dh_incorruptible_spirit'),
 (442806, 'spell_dh_wounded_quarry'),
+(1234195, 'spell_dh_focused_ire'),
 (1245759, 'spell_dh_chaotic_disposition'),
+(1266619, 'spell_dh_first_in_last_out_shield'),
 (1287949, 'spell_dh_chaotic_disposition'),
 (1287949, 'spell_dh_eye_beam_final_breath');

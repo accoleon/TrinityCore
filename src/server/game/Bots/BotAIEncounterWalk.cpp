@@ -22,6 +22,7 @@
 #include "BotGatherKit.h"
 #include "BotGroundWalk.h"
 #include "BotHealerReach.h"
+#include "BotLeapLanding.h"
 #include "BotPaceRules.h"
 #include "BotPassageOrders.h"
 #include "BotPassageRules.h"
@@ -30,6 +31,7 @@
 #include "BotPullChainRules.h"
 #include "BotPullLead.h"
 #include "BotPaceOrders.h"
+#include "BotShelterOrders.h"
 #include "BotTankRules.h"
 #include "BotTankTools.h"
 #include "BotWayOrders.h"
@@ -83,7 +85,9 @@ namespace
     };
     constexpr float URGENT_WALK_MIN_YD = 4.0f;
     constexpr uint32 SPELL_FEL_RUSH = 195072;
-    constexpr float FEL_RUSH_YD_PER_SEC = 66.0f;
+    constexpr uint32 SPELL_FEL_RUSH_MOVE = 197922;     // the run at a set speed 195072's script casts
+    constexpr uint32 SPELL_FEL_RUSH_STRIKE = 192611;
+    constexpr uint32 SPELL_FELBLADE = 232893;
     /// A tank's gather walk before it draws anything (out of combat) spends a charged row only while it banks more than this
     /// many charges: the rest are for the walk with the drawn creatures at its heels, as logged tanks spend theirs.
     constexpr int32 GATHER_KEEP_CHARGES = 2;
@@ -129,7 +133,7 @@ namespace
         { 1850,   WalkAbilityKind::SelfSpeed,       10.0f, 0.0f,  1850,   0,     true,  "Dash",            WalkUse::Melee, false, FORMS_CAT },
         { 48265,  WalkAbilityKind::SelfSpeed,       10.0f, 0.0f,  48265,  0,     false, "Death's Advance", WalkUse::Melee },
         { 116841, WalkAbilityKind::SelfSpeed,       10.0f, 0.0f,  116841, 0,     false, "Tiger's Lust",    WalkUse::Melee, false, 0, true },
-        { 195072, WalkAbilityKind::ForwardTeleport, 10.0f, 15.0f, 0,      0,     false, "Fel Rush",        WalkUse::Melee },
+        { 195072, WalkAbilityKind::ForwardTeleport, 10.0f, 16.5f, 0,      0,     false, "Fel Rush",        WalkUse::Melee },
         // Off the global cooldown, which holds Fel Rush. 17.5 yd/s for the 1.04 s its 10 yd/s upward speed keeps the bot in the air.
         { 198793, WalkAbilityKind::BackLeap,        10.0f, 18.0f, 0,      0,     false, "Vengeful Retreat", WalkUse::Melee },
         { 115008, WalkAbilityKind::ForwardTeleport, 10.0f, 15.0f, 0,      0,     false, "Chi Torpedo",     WalkUse::Melee },
@@ -165,9 +169,25 @@ namespace
         }
     }
 
+    /// Whether Fel Rush toward (x, y, z) strikes nothing nobody has pulled: it hits all along a line from the bot, past where it stops.
+    bool RushStrikeAllowed(Player* bot, float x, float y, float z)
+    {
+        SpellInfo const* const strike = sSpellMgr->GetSpellInfo(SPELL_FEL_RUSH_STRIKE, bot->GetMap()->GetDifficultyID());
+        float const longYd = strike ? strike->GetEffect(EFFECT_0).CalcRadius(bot, SpellTargetIndex::TargetB).Max : 0.0f;
+        float const wideYd = strike ? strike->Width / 2.0f : 0.0f;
+        float const angle = bot->GetAbsoluteAngle(x, y);
+        for (float yd = BotAreaReach::NextOrbYd(0.0f, wideYd, longYd); yd > 0.0f; yd = BotAreaReach::NextOrbYd(yd, wideYd, longYd))
+            if (!sBotDungeonMgr->AreaOpenAllowed(bot, bot->GetPositionX() + std::cos(angle) * yd, bot->GetPositionY() + std::sin(angle) * yd, z, wideYd,
+                "leap_area", strike->Id, true, nullptr, nullptr, BotAreaReach::INSTANT_MARGIN_YD))
+                return false;
+        return true;
+    }
+
     /// Whether a member's leap \a spell may strike what stands round (x, y, z): its landing is an area spell like any other of its rotation.
     bool LeapStrikeAllowed(Player* bot, uint32 spell, float x, float y, float z)
     {
+        if (spell == SPELL_FEL_RUSH)
+            return RushStrikeAllowed(bot, x, y, z);
         SpellInfo const* const strike = sSpellMgr->GetSpellInfo(LeapStrikeSpell(spell), bot->GetMap()->GetDifficultyID());
         if (!strike)
             return true;
@@ -176,6 +196,52 @@ namespace
             if (effect.IsEffect(SPELL_EFFECT_SCHOOL_DAMAGE))
                 radius = std::max(radius, effect.CalcRadius(bot).Max);
         return sBotDungeonMgr->AreaOpenAllowed(bot, x, y, z, radius, "leap_area", strike->Id, true, nullptr, nullptr, BotAreaReach::INSTANT_MARGIN_YD);
+    }
+
+    /// A dash or leap about to be pressed and the point it ends at.
+    struct Leap
+    {
+        uint32 Spell = 0;
+        float X = 0.0f, Y = 0.0f, Z = 0.0f;
+        float Yd = 0.0f;                    // its length
+        Unit const* Chased = nullptr;       // the creature it goes for
+        bool Tank = false;
+        bool Escapes = false;               // it leaves an area or runs to cover
+        bool Passage = false;               // it is a passage's own
+        bool Touches = false;               // it runs through the reach of a creature that strikes at a touch
+    };
+
+    /// Why \a leap is not pressed, null when it is. The landing lies on the floor, in sight, outside the fight's no-go disk and its ground
+    /// hazards, wakes and strikes nothing nobody has pulled, and is reached by a walk about as long as the leap (not a ledge or a wall's far side).
+    char const* LeapRefused(Player* bot, BotAI const& ai, Leap const& leap)
+    {
+        BotEncounter::NoGo noGo;
+        bool const noGoOn = BotEncounter::ActiveNoGo(bot, noGo);
+        if (!bot->IsWithinLOS(leap.X, leap.Y, leap.Z + 2.0f))
+            return "landing_los";
+        if (noGoOn && BotEncounter::InsideNoGo(noGo, leap.X, leap.Y, bot->GetCombatReach() + 1.0f))
+            return "landing_no_go";
+        if (EncounterSpotHazardAhead(bot, BotHazard::CollectShared(bot, BotHazard::SEARCH_RANGE), noGoOn ? noGo.Rule : nullptr, leap.X, leap.Y, 3000))
+            return "landing_hazard";
+        if (ai.WayEntersGround(leap.X, leap.Y))
+            return "through_ground";
+        if (BotHazard::ChargeMeetsWanderer(bot, leap.X, leap.Y))
+            return "wanderer";
+        if (BotHazard::ChargeMeetsStrike(bot, leap.X, leap.Y))
+            return "strike";
+        if (leap.Touches && BotHazard::ChargeMeetsTouch(bot, leap.X, leap.Y))
+            return "touch";
+        if (!leap.Passage && BotWayOrders::Wakes(bot, leap.X, leap.Y, leap.Z))   // a passage leaps outside every reach of its creatures
+            return "wakes_unpulled";
+        if (!leap.Tank && !LeapStrikeAllowed(bot, leap.Spell, leap.X, leap.Y, leap.Z))
+            return "strikes_unheld";
+        if (char const* const off = ai.RefusedLanding(leap.X, leap.Y, leap.Z, leap.Chased, leap.Escapes))
+            return off;
+        PathGenerator path(bot);
+        path.CalculatePath(leap.X, leap.Y, leap.Z, false);
+        if ((path.GetPathType() & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE)) || path.GetPathLength() > leap.Yd * 1.3f + 2.0f)
+            return "landing_path";
+        return BotFloor::StepRefused(bot, leap.X, leap.Y, leap.Z) ? "landing_floor" : nullptr;
     }
 
     /// The row whose spell (or form variant) \a spellId is; WALK_ABILITY_COUNT when none.
@@ -708,6 +774,97 @@ char const* BotAI::RefusedLanding(float landX, float landY, float landZ, Unit co
     return BotGapCloser::Refuses(landing);
 }
 
+BotLeapLanding::Carry BotLeapLanding::CarryOf(SpellInfo const* info)
+{
+    if (info->Id == SPELL_FEL_RUSH)
+    {
+        SpellInfo const* const run = sSpellMgr->GetSpellInfo(SPELL_FEL_RUSH_MOVE, DIFFICULTY_NONE);
+        if (run)
+            for (SpellEffectInfo const& effect : run->GetEffects())
+                if (effect.IsAura(SPELL_AURA_SET_SPEED))
+                    return { float(effect.CalcValue()) * float(run->GetDuration()) / float(IN_MILLISECONDS), false };
+        return {};
+    }
+    // A knockback of the caster from the point in front of it.
+    for (SpellEffectInfo const& effect : info->GetEffects())
+        if (effect.IsEffect(SPELL_EFFECT_KNOCK_BACK_DEST) && effect.TargetA.GetTarget() == TARGET_UNIT_CASTER
+            && effect.TargetB.GetTarget() == TARGET_DEST_CASTER_FRONT)
+            return { RadialKnock{ std::fabs(float(effect.MiscValue) * 0.1f), std::max(0.0f, float(effect.CalcValue()) * 0.1f) }.LevelYd(), true };
+    return {};
+}
+
+char const* BotLeapLanding::Refused(Player* bot, SpellInfo const* info, Ask const& ask, float& facing)
+{
+    facing = bot->GetOrientation();
+    Carry const carry = CarryOf(info);
+    BotAI const* const ai = dynamic_cast<BotAI const*>(bot->GetAI());
+    if (carry.Yd <= 0.0f || !ai)
+        return nullptr;
+    if (bot->HasUnitState(UNIT_STATE_ROOT) || bot->HasUnitMovementFlag(MOVEMENTFLAG_ROOT))
+        return "rooted";
+    if (bot->HasUnitState(UNIT_STATE_JUMPING | UNIT_STATE_CHARGING) || (carry.Back && BotAI::IsThrown(bot)))
+        return "in_flight";
+    // A mechanic, an order or a shelter that holds the bot's feet has a place for it. The assist gives way to the claims of a stand,
+    // the stand to the mechanics an assist's chase would replace.
+    float dropX = 0.0f;
+    float dropY = 0.0f;
+    if (!ask.Escapes && (!BotAI::WouldMoveBot(bot, MoveOwner::Assist) || !BotAI::WouldMoveBot(bot, MoveOwner::Stand) || BotShelterOrders::HoldsMember(bot)
+        || BotPassageOrders::HoldsBot(bot) || ai->IsEncounterWalkingOut() || ai->IsHazardEscaping() || ai->IsChaseHeldAtGround()
+        || ai->GetCarriedSpot(dropX, dropY)))
+        return "ordered_place";
+
+    auto const refusedAt = [&](float x, float y, float z) -> char const*
+    {
+        if (ask.Goal && ask.Goal->GetExactDist2d(x, y) > ask.Goal->GetExactDist2d(bot))
+            return "off_way";
+        if (BotEncounter::WalkEntersFrontShape(bot, x, y))
+            return "through_front_shape";
+        if (BotHazard::LandsInCastArea(bot, x, y))
+            return "lands_in_cast_area";
+        if (!bot->IsImmuneToEnvironmentalDamage())
+            if (BotHazard::LiquidContact const liquid = BotHazard::GetLiquidContact(bot, x, y, z); liquid.Contact && liquid.Harmful)
+                return "lands_in_liquid";
+        if (carry.Back && ask.Victim && !ask.Victim->IsWithinLOS(x, y, z + bot->GetCollisionHeight()))
+            return "victim_unseen";
+        if (bot->GetMap()->IsDungeon() && !sBotDungeonMgr->MemberMoveAllowed(bot, x, y, z, "gap_closer", 0.0f, false))
+            return "near_unpulled";
+        return LeapRefused(bot, *ai, { .Spell = info->Id, .X = x, .Y = y, .Z = z, .Yd = carry.Yd, .Chased = carry.Back ? nullptr : ask.Victim,
+            .Tank = sBotLfgMgr->IsPartyTank(bot), .Escapes = ask.Escapes, .Touches = true });
+    };
+
+    // The way the bot goes: at the goal, else a rush at the victim and a retreat straight back.
+    float const wanted = ask.Goal ? bot->GetAbsoluteAngle(*ask.Goal) : !carry.Back ? (ask.Victim ? bot->GetAbsoluteAngle(ask.Victim) : facing)
+        : facing + float(M_PI);
+    constexpr float SIDES[] = { 0.0f, float(M_PI) / 4.0f, -float(M_PI) / 4.0f, float(M_PI) / 2.0f, -float(M_PI) / 2.0f };
+    char const* first = nullptr;
+    for (float const side : SIDES)
+    {
+        float const way = wanted + side;
+        float const x = bot->GetPositionX() + std::cos(way) * carry.Yd;
+        float const y = bot->GetPositionY() + std::sin(way) * carry.Yd;
+        char const* const refused = refusedAt(x, y, EncounterSpotFloor(bot, x, y));
+        if (!refused)
+        {
+            facing = Position::NormalizeOrientation(carry.Back ? way + float(M_PI) : way);
+            return nullptr;
+        }
+        if (!first)
+            first = refused;
+        // A rush goes where it is aimed or not at all.
+        if (!carry.Back)
+            break;
+    }
+    return first;
+}
+
+void BotLeapLanding::Turn(Player* bot, float facing)
+{
+    if (bot->isMoving())
+        bot->StopMoving();
+    bot->SetOrientation(facing);
+    bot->SetFacingTo(facing);
+}
+
 uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urgent, Unit* target, uint32 only)
 {
     BotPerf::Scope const perf(BotPerf::Id::WalkAbility);
@@ -937,6 +1094,14 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
             NoteWalkSkip(i, "sped_up", yd);
             continue;
         }
+        // Felblade closes the gap with its strike: Fel Rush is kept while the victim is in its range.
+        if (row.Spell == SPELL_FEL_RUSH && chase && me->HasSpell(SPELL_FELBLADE))
+            if (SpellInfo const* const felblade = sSpellMgr->GetSpellInfo(SPELL_FELBLADE, me->GetMap()->GetDifficultyID());
+                felblade && me->GetSpellHistory()->IsReady(felblade) && yd <= felblade->GetMaxRange(false, me))
+            {
+                NoteWalkSkip(i, "felblade_first", yd);
+                continue;
+            }
         // The global cooldown needs only the cast spell: read before the off-floor read and the path.
         uint32 const castId = WalkAbilityCastSpell(me, row);
         SpellInfo const* const info = sSpellMgr->GetSpellInfo(castId, me->GetMap()->GetDifficultyID());
@@ -1025,8 +1190,7 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
         float aim = angle;
         if (jump)
         {
-            // The landing: on the floor, in sight, outside the fight's no-go disk and its ground hazards, and reached by a
-            // walk about as long as the jump (not a ledge or a wall's far side). A teleport lands RangeYd along the
+            // The landing (`LeapRefused`). A teleport lands RangeYd along the
             // direction to the path's point RangeYd on; a leap lands on the path at the walk's end (the victim's near
             // side on a walk to it), or RangeYd along it.
             float reach = row.RangeYd;
@@ -1052,37 +1216,8 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
                 ly = me->GetPositionY() + std::sin(aim) * reach;
             }
             lz = EncounterSpotFloor(me, lx, ly);
-            BotEncounter::NoGo noGo;
-            bool const noGoOn = BotEncounter::ActiveNoGo(me, noGo);
-            if (!me->IsWithinLOS(lx, ly, lz + 2.0f))
-                refused = "landing_los";
-            else if (noGoOn && BotEncounter::InsideNoGo(noGo, lx, ly, me->GetCombatReach() + 1.0f))
-                refused = "landing_no_go";
-            else if (EncounterSpotHazardAhead(me, BotHazard::CollectShared(me, BotHazard::SEARCH_RANGE), noGoOn ? noGo.Rule : nullptr, lx, ly, 3000))
-                refused = "landing_hazard";
-            else if (WayEntersGround(lx, ly))
-                refused = "through_ground";
-            else if (BotHazard::ChargeMeetsWanderer(me, lx, ly))
-                refused = "wanderer";
-            else if (BotHazard::ChargeMeetsStrike(me, lx, ly))
-                refused = "strike";
-            else if (row.Kind == WalkAbilityKind::PointLeap && BotHazard::ChargeMeetsTouch(me, lx, ly))
-                refused = "touch";
-            else if (!passage && BotWayOrders::Wakes(me, lx, ly, lz))   // a passage leaps outside every reach of its creatures
-                refused = "wakes_unpulled";
-            else if (!tank && !LeapStrikeAllowed(me, row.Spell, lx, ly, lz))
-                refused = "strikes_unheld";
-            else if (char const* const off = refusedLanding(lx, ly, lz))
-                refused = off;
-            else
-            {
-                PathGenerator path(me);
-                path.CalculatePath(lx, ly, lz, false);
-                if ((path.GetPathType() & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE)) || path.GetPathLength() > reach * 1.3f + 2.0f)
-                    refused = "landing_path";
-                else if (BotFloor::StepRefused(me, lx, ly, lz))
-                    refused = "landing_floor";
-            }
+            refused = LeapRefused(me, *this, { .Spell = row.Spell, .X = lx, .Y = ly, .Z = lz, .Yd = reach, .Chased = chase ? target : nullptr, .Tank = tank,
+                .Escapes = escapes, .Passage = passage, .Touches = row.Kind == WalkAbilityKind::PointLeap });
         }
         if (refused)
         {
@@ -1095,20 +1230,9 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
         }
         _walkAbilityMs = now ? now : 1;
         if (row.Kind == WalkAbilityKind::ForwardTeleport)
-        {
-            if (me->isMoving())
-                me->StopMoving();
-            me->SetOrientation(aim);
-            me->SetFacingTo(aim);
-        }
+            BotLeapLanding::Turn(me, aim);
         else if (row.Kind == WalkAbilityKind::BackLeap)
-        {
-            if (me->isMoving())
-                me->StopMoving();
-            float const back = Position::NormalizeOrientation(aim + float(M_PI));
-            me->SetOrientation(back);
-            me->SetFacingTo(back);
-        }
+            BotLeapLanding::Turn(me, Position::NormalizeOrientation(aim + float(M_PI)));
         SpellCastResult result;
         switch (row.Kind)
         {
@@ -1128,9 +1252,6 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
         }
         if (row.Kind != WalkAbilityKind::SelfSpeed && row.Kind != WalkAbilityKind::GroupSpeed && row.Kind != WalkAbilityKind::GroundSpeed)
             NoteMover("walk_ability", castId);
-        // Fel Rush moves a player through its client (197922's forced run at 66 yd/s for 250 ms); the open-world bot is carried here.
-        if (castId == SPELL_FEL_RUSH && !me->GetMap()->IsDungeon())
-            me->GetMotionMaster()->MoveCharge(EVENT_CHARGE, Position(lx, ly, lz), FEL_RUSH_YD_PER_SEC, {}, true);
         if (gatherDrawn && dash)
             _gatherDashMs = now ? now : 1;
         TC_LOG_INFO("bots", "Bot '{}' walk_ability {} ({}) kind {} why {} walk_yd {:.1f} tank {} pace {} heels {} pack {} regroup {}", me->GetName(),

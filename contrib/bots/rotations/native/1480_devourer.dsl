@@ -31,7 +31,8 @@ include _kits/defend_hp.dsl 198589 18 35
 # Void Metamorphosis entry (Void-Scarred): once the counter unlocks the form (Can Metamorphosis 1213809), Voidblade, then
 # Vengeful Retreat and The Hunt while The Hunt is ready, then the form - the form resets Voidblade's cooldown, and The
 # Hunt's strike lands as the form begins (SimulationCraft's voidscarred_hunt_entry; the reference Devourer opens each
-# window this way).
+# window this way). Vengeful Retreat is pressed only where the engine finds its landing free (`BotLeapLanding`), here and in the
+# form; the entry goes on without it.
 # Hungering Slash 1239525 takes the Voidblade button; at the entry it is not pressed, since the form turns the held
 # Hungering Slash into Reaper's Toll (the reference never casts Hungering Slash between the entry Voidblade and the form).
 # Inside an instance the entry is held for the next boss while its pull comes within the cooldown (`boss_reserve`): the form's Predator's Wake shares The Hunt's

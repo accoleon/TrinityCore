@@ -20,6 +20,7 @@
 #include "BotBurstOrders.h"
 #include "BotEventLog.h"
 #include "BotInstanceController.h"
+#include "BotLeapLanding.h"
 #include "BotLfgMgr.h"
 #include "BotMgr.h"
 #include "BotPullApproachOrders.h"
@@ -45,6 +46,7 @@
 #include "Timer.h"
 #include <algorithm>
 #include <array>
+#include <optional>
 
 namespace Rules = BotRootBreak;
 
@@ -150,6 +152,16 @@ namespace
     {
         BotOrder::Order const* const order = controller.SoakLane().OpenOrderOf(member->GetGUID());
         return order && order->State != BotOrder::OrderState::Fired;
+    }
+
+    /// The centre of the circle \a bot is ordered to stand in; its own place when the circle forms on it.
+    std::optional<Position> CircleOf(Player const* bot)
+    {
+        BotControllerRef const controller = BotControllerRef::OfObject(bot);
+        BotOrder::Order const* const order = controller ? controller->SoakLane().OpenOrderOf(bot->GetGUID()) : nullptr;
+        if (!order)
+            return std::nullopt;
+        return order->Soak.Marked ? bot->GetPosition() : Position(order->Soak.X, order->Soak.Y, bot->GetPositionZ());
     }
 
     /// A row as slows take a member below `HELD_SPEED_RATE`, with every slow on it, and one as it is over it again.
@@ -470,7 +482,19 @@ void BotRootOrders::Act(Player* bot)
         }
     Unit* const aim = row->At == Aim::Enemy ? EnemyFor(bot, info) : row->At == Aim::Ally ? static_cast<Unit*>(target) : bot;
     SpellCastResult result = SPELL_FAILED_BAD_TARGETS;
-    if (aim)
+    // One that throws its caster along its facing goes toward the circle the bot is on its way to, where its landing is free.
+    char const* landing = nullptr;
+    if (aim == bot && BotLeapLanding::CarryOf(info).Yd > 0.0f)
+    {
+        std::optional<Position> const circle = CircleOf(bot);
+        float facing = 0.0f;
+        landing = BotLeapLanding::Refused(bot, info, { .Goal = circle ? &*circle : nullptr, .Escapes = true }, facing);
+        if (!landing)
+            BotLeapLanding::Turn(bot, facing);
+    }
+    if (landing)
+        result = SPELL_FAILED_NOPATH;
+    else if (aim)
     {
         BotCastSiteScope const castSite(BotCastSite::Rotation);
         if (row->At == Aim::Enemy)
@@ -492,6 +516,7 @@ void BotRootOrders::Act(Player* bot)
         }
     BotEvent("Combat", "rotation", "root_free").Bot(bot).UInt("spell", info->Id).Str("name", NameOf(info->Id)).Str("target", target->GetName())
         .UInt("target_guid", target->GetGUID().GetCounter()).Bool("both", order.Both).UInt("after_ms", getMSTimeDiff(sinceMs, now)).Int("cast_result", int32(result))
+        .Str("landing", landing ? landing : "")
         .Bool("still_held", Kept(target)).Bool("self_held", Kept(bot)).Emit();
 }
 

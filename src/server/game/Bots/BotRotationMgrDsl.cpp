@@ -26,6 +26,7 @@
 #include "BotDungeonMgr.h"
 #include "BotGateOrders.h"
 #include "BotHealerReach.h"
+#include "BotLeapLanding.h"
 #include "BotEncounter.h"
 #include "BotPullApproachOrders.h"
 #include "BotPullChainOrders.h"
@@ -1711,6 +1712,19 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                 }
             }
         }
+        // A spell that throws the bot along its facing (Vengeful Retreat, Fel Rush) is pressed where its landing is free; a retreat
+        // turns the bot to a free side.
+        std::optional<float> leapFacing;
+        if (BotLeapLanding::CarryOf(castInfo).Yd > 0.0f)
+        {
+            float facing = 0.0f;
+            if (char const* const refused = BotLeapLanding::Refused(bot, castInfo, { .Victim = bot->GetVictim() }, facing))
+            {
+                noteGate("leap_landing", refused, 93, castId, gateSpell, rule.Line, bot->GetVictim());
+                continue;
+            }
+            leapFacing = facing;
+        }
         if (castTarget != bot)
         {
             BotAI::FaceForAction(bot, castTarget);
@@ -1943,6 +1957,8 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         else if (rule.Guard && ExprReferencesGate(*rule.Guard, BotRotationDsl::G_GroupCooldownClaimed))
             linkSpot = PartyZoneSpot(bot, castInfo);
         BotThreatPictures::NoteCast(bot, castTarget, castInfo, false);
+        if (leapFacing)
+            BotLeapLanding::Turn(bot, *leapFacing);
         SpellCastResult const result = linkSpot ? bot->CastSpell(*linkSpot, castId, CastSpellExtraArgs(castFlags)) : castId == spellId
             ? bot->CastSpell(static_cast<WorldObject*>(castTarget), spellId)
             : bot->CastSpell(static_cast<WorldObject*>(castTarget), castId, CastSpellExtraArgs(castFlags));
