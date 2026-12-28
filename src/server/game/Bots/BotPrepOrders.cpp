@@ -1010,7 +1010,8 @@ void BotPrepOrders::UpdateLeftover(BotInstanceController& controller, InstanceMa
                 return;
             }
         }
-        else if (answer.Boss.IsEmpty() && !leavesSummoner(answer.Yd))
+        // The puller draws the pull from where its taunt reaches it, not beside it.
+        else if (answer.Boss.IsEmpty() && !leavesSummoner(BotCarryRules::DrawnFromYd(answer.Yd, BotPullApproachOrders::TauntReach(tank))))
         {
             refused("summoner");
             return;

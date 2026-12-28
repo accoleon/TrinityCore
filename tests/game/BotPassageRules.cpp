@@ -49,3 +49,15 @@ TEST_CASE("BotPassageRules: a short calm holds the way to the ridge with the par
     // Vampiric Speed gives too little to be spent on it.
     REQUIRE(needs(0.2f, 5.0f) == needs(0.0f, 0.0f));
 }
+
+TEST_CASE("BotPassageRules: the party's speed is cast before a concealment laid at the start", "[bots][passage]")
+{
+    REQUIRE(HurriesConcealed(Means::Conceal, 0, false));
+    REQUIRE_FALSE(HurriesConcealed(Means::Conceal, 0, true));
+    REQUIRE_FALSE(HurriesConcealed(Means::Conceal, 3, false));
+    REQUIRE_FALSE(HurriesConcealed(Means::Walk, 0, false));
+    REQUIRE(WaitsForHurry(0));
+    REQUIRE_FALSE(WaitsForHurry(HURRY_WAIT_MS));
+    // Stampeding Roar on a way of 90 yd at a run.
+    REQUIRE(HurrySavesMs(0.6f, 8.0f, 12889, TAKE_NEEDS_MS) == 3600);
+}

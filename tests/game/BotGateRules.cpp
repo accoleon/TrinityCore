@@ -148,3 +148,13 @@ TEST_CASE("Gate rules: an opened pack is not struck while the gate lacks what on
     CHECK_FALSE(WantsPeace(1, 0, 0));   // no pool is left to wait for
     CHECK_FALSE(WantsPeace(0, 2, 0));   // every use wanted is given
 }
+
+TEST_CASE("Gate rules: a member gathers by the way the floor leads while the gate leads", "[botgate]")
+{
+    CHECK(GathersOverFloor(true, false, Part::Gathers, true));
+    CHECK(GathersOverFloor(true, false, Part::Gathers, false));
+    CHECK(GathersOverFloor(true, true, Part::Gathers, true));
+    CHECK_FALSE(GathersOverFloor(true, true, Part::Gathers, false));
+    CHECK_FALSE(GathersOverFloor(false, false, Part::Gathers, true));
+    CHECK_FALSE(GathersOverFloor(true, false, Part::Spends, false));
+}

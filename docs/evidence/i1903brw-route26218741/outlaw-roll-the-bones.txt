@@ -1,0 +1,28 @@
+# mplus-compare buffs --ref 26218741 --ours zbl.sqlite --party aj,ab (Outlaw rows)
+315496   Slice and Dice                           0.43        0.10    0.96     0.97   1.01
+1214909  Roll the Bones                           1.32        1.02    0.92     0.70   0.76
+13877    Blade Flurry                             0.58        0.60    0.61     0.59   0.97
+1214935  Triple Threat                            0.47        0.36    0.45     0.25   0.56
+256171   Loaded Dice                              1.21        1.23    0.44     0.21   0.49
+13750    Adrenaline Rush                          1.60        1.36    0.40     0.34   0.84
+1214934  Double Trouble                           0.51        0.71    0.18     0.34   1.88
+1214937  Jackpot                                  0.27        0.28    0.27     0.19   0.71
+1214933  One of a Kind                            0.08        0.44    0.02     0.11   5.46
+
+# key aj, set auras of Roll the Bones and Keep It Rolling 381989 (telemetry timeline, key seconds 60-340)
+10:30:59.868  470723  Combat.metrics.aura   bot             {"what":"remove","spell":1214935,"tracked":true,"self":true,"stacks":1,"max_duration_ms":70048,"remaining_ms":0,"remove_mode":5}
+10:31:00.400  471599  Combat.metrics.aura   bot             {"what":"apply","spell":1214934,"tracked":true,"self":true,"stacks":1,"max_duration_ms":30000,"remaining_ms":30000}
+10:31:14.252  500297  Combat.metrics.aura   bot             {"what":"remove","spell":1214934,"tracked":true,"self":true,"stacks":1,"max_duration_ms":30000,"remaining_ms":16148,"remove_mode":1}
+10:31:14.252  500300  Combat.metrics.aura   bot             {"what":"apply","spell":1214935,"tracked":true,"self":true,"stacks":1,"max_duration_ms":46148,"remaining_ms":46148}
+10:31:14.454  500901  Combat.cooldown.cast  bot   47    29  {"spell":381989,"line":218,"haste":false,"opener":false,"cooldown_ms":360000,"encounter":false,"in_combat":true,"target_entry":0,"victim_ent
+10:32:00.400  644626  Combat.metrics.aura   bot             {"what":"remove","spell":1214935,"tracked":true,"self":true,"stacks":1,"max_duration_ms":46148,"remaining_ms":0,"remove_mode":5}
+10:32:02.141  649434  Combat.metrics.aura   bot             {"what":"apply","spell":1214934,"tracked":true,"self":true,"stacks":1,"max_duration_ms":30000,"remaining_ms":30000}
+10:32:20.446  692517  Combat.metrics.aura   bot             {"what":"remove","spell":1214934,"tracked":true,"self":true,"stacks":1,"max_duration_ms":30000,"remaining_ms":11694,"remove_mode":1}
+10:32:20.446  692523  Combat.metrics.aura   bot             {"what":"apply","spell":1214937,"tracked":true,"self":true,"stacks":1,"max_duration_ms":41694,"remaining_ms":41694}
+10:32:20.656  693053  Combat.cooldown.cast  bot   47    29  {"spell":381989,"line":218,"haste":false,"opener":false,"cooldown_ms":360000,"encounter":false,"in_combat":true,"target_entry":0,"victim_ent
+10:33:02.142  773425  Combat.metrics.aura   bot             {"what":"remove","spell":1214937,"tracked":true,"self":true,"stacks":1,"max_duration_ms":41694,"remaining_ms":0,"remove_mode":5}
+10:33:02.362  773934  Combat.metrics.aura   bot             {"what":"apply","spell":1214937,"tracked":true,"self":true,"stacks":1,"max_duration_ms":30000,"remaining_ms":30000}
+10:33:32.371  831079  Combat.metrics.aura   bot             {"what":"remove","spell":1214937,"tracked":true,"self":true,"stacks":1,"max_duration_ms":30000,"remaining_ms":0,"remove_mode":5}
+10:34:09.115  904460  Combat.metrics.aura   bot             {"what":"apply","spell":1214933,"tracked":true,"self":true,"stacks":1,"max_duration_ms":30000,"remaining_ms":30000}
+10:34:37.183  969934  Combat.metrics.aura   bot             {"what":"remove","spell":1214933,"tracked":true,"self":true,"stacks":1,"max_duration_ms":30000,"remaining_ms":1936,"remove_mode":1}
+10:34:37.184  969937  Combat.metrics.aura   bot             {"what":"apply","spell":1214933,"tracked":true,"self":true,"stacks":1,"max_duration_ms":31936,"remaining_ms":31936}

@@ -2335,6 +2335,41 @@ class spell_rog_roll_the_bones_sets : public SpellScript
     }
 };
 
+// 381989 - Keep It Rolling
+// "Increase the remaining duration of your active Roll the Bones combat enhancement by ${$s1/1000} sec": the set aura and the aura of the
+// roll itself.
+class spell_rog_keep_it_rolling : public SpellScript
+{
+    static constexpr uint32 RollTheBones = 1214909;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ RollTheBones, RollTheBonesSets::Sets[0], RollTheBonesSets::Sets[1], RollTheBonesSets::Sets[2], RollTheBonesSets::Sets[3] });
+    }
+
+    void HandleDummy(SpellEffIndex /*effIndex*/) const
+    {
+        Unit* caster = GetCaster();
+        auto const extend = [&](uint32 spellId)
+        {
+            Aura* const aura = caster->GetAura(spellId, caster->GetGUID());
+            if (!aura || aura->IsPermanent())
+                return;
+            int32 const duration = aura->GetDuration() + GetEffectValueAsInt();
+            aura->SetMaxDuration(std::max(duration, aura->GetMaxDuration()));
+            aura->SetDuration(duration);
+        };
+        extend(RollTheBones);
+        for (uint32 setId : RollTheBonesSets::Sets)
+            extend(setId);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_rog_keep_it_rolling::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
 namespace OutlawOpportunity
 {
     static constexpr uint32 OpportunityTalent = 279876;
@@ -5318,6 +5353,7 @@ void AddSC_rogue_spell_scripts()
     RegisterSpellScript(spell_rog_finisher_combo_point_damage);
     RegisterSpellScript(spell_rog_outlaw_tier_set_4pc);
     RegisterSpellScript(spell_rog_roll_the_bones_sets);
+    RegisterSpellScript(spell_rog_keep_it_rolling);
     RegisterSpellScript(spell_rog_sinister_strike_opportunity);
     RegisterSpellScript(spell_rog_opportunity_buff);
     RegisterSpellScript(spell_rog_pistol_shot_opportunity);

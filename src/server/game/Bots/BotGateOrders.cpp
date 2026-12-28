@@ -1616,8 +1616,9 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
                 && ((BotGateRules::ClearWay(helper.X, helper.Y, site.X, site.Y, met, roundYd)
                     && (BotGateRules::ClearWay(site.X, site.Y, rallyX, rallyY, met, roundYd)
                         || BotGateRules::ClearWay(site.X, site.Y, puller->GetPositionX(), puller->GetPositionY(), met, roundYd)))
-                    // The pack waits for the last spawns that need peace: a member goes the way the floor leads, and back the same.
-                    || (carries && use.Part == Part::Gathers && NeedsPeace(use) && !guard && !leaves
+                    // The pack waits for the last spawns that need peace, and a party the gate leads for every one it gathers: a member goes
+                    // the way the floor leads, and back the same. A patrol on that way it lets pass (`BotWayOrders`).
+                    || (BotGateRules::GathersOverFloor(leads, carries, use.Part, NeedsPeace(use)) && !guard && !leaves
                         && walksClear(members[std::size_t(&helper - helpers.data())], site.X, site.Y, apart ? apart->GetPositionZ() : sp.Z,
                             BotGateRules::Without(standing(), apart ? BotWayRules::MARGIN_YD - GATE_APART_CLEAR_YARDS : 0.0f)))));
         for (std::size_t h = 0; h < members.size(); ++h)

@@ -1,0 +1,24 @@
+### Druid-Feral: damage a second by the number of creatures struck, all and the 10 largest abilities
+
+Source: creatures = those the whole party of the side strikes in a 1-s bin; s = the player's in-combat seconds of the class (mean a player), a second with no creature struck is in none; short = reference - ours /s, fewer hits = the missing hits/s at the reference's damage a hit, smaller hits = the rest
+
+| ability | creatures | ref s | ref /s | ref hits/s | ref per hit | ours s | ours /s | ours hits/s | ours per hit | short /s | fewer hits | smaller hits |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| all damage | 1 | 395.0 | 172.8k | 5.84 | 29.6k | 474.0 | 153.4k | 5.58 | 27.5k | 19.5k | 7704.6 | 11.8k |
+| all damage | 2-4 | 277.0 | 247.3k | 9.54 | 25.9k | 339.0 | 258.4k | 10.1 | 25.6k | -11.1k | -14.5k | 3379.7 |
+| all damage | 5-8 | 263.0 | 733.3k | 22.9 | 32.0k | 390.0 | 679.7k | 21.0 | 32.4k | 53.6k | 61.7k | -8057.9 |
+| all damage | 9+ | 377.0 | 1.28M | 41.5 | 30.8k | 272.5 | 1.39M | 43.6 | 31.9k | -114.8k | -64.5k | -50.3k |
+| Rip | 1 | 395.0 | 26.0k | 0.79 | 33.0k | 474.0 | 26.4k | 0.78 | 33.7k | -404.4 | 187.9 | -592.3 |
+| Rip | 2-4 | 277.0 | 52.5k | 1.79 | 29.3k | 339.0 | 51.0k | 1.78 | 28.6k | 1469.3 | 174.4 | 1294.9 |
+### Rogue-Outlaw: damage a second by the number of creatures struck, all and the 10 largest abilities
+
+Source: creatures = those the whole party of the side strikes in a 1-s bin; s = the player's in-combat seconds of the class (mean a player), a second with no creature struck is in none; short = reference - ours /s, fewer hits = the missing hits/s at the reference's damage a hit, smaller hits = the rest
+
+| ability | creatures | ref s | ref /s | ref hits/s | ref per hit | ours s | ours /s | ours hits/s | ours per hit | short /s | fewer hits | smaller hits |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| all damage | 1 | 396.0 | 210.1k | 8.67 | 24.2k | 471.0 | 195.7k | 8.47 | 23.1k | 14.4k | 4743.8 | 9649.6 |
+| all damage | 2-4 | 282.0 | 316.8k | 16.7 | 18.9k | 357.5 | 287.1k | 15.1 | 19.0k | 29.7k | 30.9k | -1218.4 |
+| all damage | 5-8 | 270.0 | 611.1k | 41.4 | 14.8k | 403.5 | 534.4k | 31.4 | 17.0k | 76.7k | 147.5k | -70.8k |
+| all damage | 9+ | 381.0 | 978.6k | 62.0 | 15.8k | 279.5 | 1.07M | 56.9 | 18.9k | -95.3k | 80.4k | -175.7k |
+| Blade Flurry | 1 | 396.0 | 325.0 | 0.01 | 42.9k | 471.0 | 63.4 | 0.00 | 29.9k | 261.6 | 233.9 | 27.7 |
+| Blade Flurry | 2-4 | 282.0 | 106.9k | 6.06 | 17.6k | 357.5 | 93.5k | 4.87 | 19.2k | 13.4k | 20.9k | -7528.9 |

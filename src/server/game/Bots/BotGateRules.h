@@ -359,6 +359,13 @@ namespace BotGateRules
         return BotHypot(site.X - x, site.Y - y) + BotHypot(rallyX - site.X, rallyY - site.Y) - BotHypot(rallyX - x, rallyY - y);
     }
 
+    /// Whether a member may go to a spawn of \a part over the floor where the straight line wakes something: one gathered while the gate leads
+    /// (\a leads), of a carried pack's (\a carries) those that need peace.
+    constexpr bool GathersOverFloor(bool leads, bool carries, Part part, bool peace)
+    {
+        return part == Part::Gathers && (carries ? peace : leads);
+    }
+
     /// Whether the gate leads the party's walk: the puller walks for the gate's spawns (\a walked) and none of the route's pulls
     /// is \a left before its boss. With pulls left the walk goes to the next of them, and the uses are errands beside it.
     constexpr bool GateLeads(bool walked, std::size_t left)

@@ -974,7 +974,9 @@ void BotPassageOrders::Advance(BotInstanceController& controller, Player* tank, 
             reading.Hazard = !BotShelterOrders::CalmHolds(tank, way, reading.WalkMs + takeMs, active.Of.CalmMs);
             active.Hurries = ObjectGuid::Empty;
             // A calm too short for the party's own pace may hold the walk with a member's speed for the party, cast before a concealment is laid.
-            if (reading.Hazard && (means.Kind == Means::Walk || (means.Kind == Means::Conceal && active.From)))
+            // A walk concealed from its start is hurried in any case: the concealment does not last long.
+            bool const hurried = BotPassageRules::HurriesConcealed(means.Kind, active.From, active.Leaps);
+            if (hurried || (reading.Hazard && (means.Kind == Means::Walk || (means.Kind == Means::Conceal && active.From))))
             {
                 uint32 savesMs = 0;
                 ObjectGuid hurries;
@@ -987,7 +989,7 @@ void BotPassageOrders::Advance(BotInstanceController& controller, Player* tank, 
                         hurries = member->GetGUID();
                     }
                 }
-                if (savesMs && BotShelterOrders::CalmHolds(tank, way, reading.WalkMs + takeMs - savesMs, active.Of.CalmMs))
+                if (savesMs && (!reading.Hazard || BotShelterOrders::CalmHolds(tank, way, reading.WalkMs + takeMs - savesMs, active.Of.CalmMs)))
                 {
                     reading.Hazard = false;
                     active.Hurries = hurries;
@@ -1603,7 +1605,8 @@ bool BotPassageOrders::Execute(BotInstanceController& controller, Player* bot, R
     if (active.At == Step::Take && conceals && active.Leaps && active.Sped && bot->GetGUID() != active.Caster)
         BotAI::UsePassageAbility(bot, false, BotPassageRules::LONG_SPEED_SEC, way.back().X, way.back().Y, way.back().Z);
     // The party's speed against the hazard: once, as the party sets out and before anything conceals it.
-    if (active.Hurries == bot->GetGUID() && (active.At == Step::Gather ? active.Nears : active.At == Step::Walk && !conceals)
+    if (active.Hurries == bot->GetGUID() && (active.At == Step::Gather ? active.Nears : active.At == Step::Walk ? !conceals
+            : BotPassageRules::HurriesConcealed(active.Of.Means[active.Means].Kind, active.From, active.Leaps) && !active.Cast)
         && BotAI::PassageAllySpeed(bot, 0).first > 0.0f
         && BotAI::UsePassageAbility(bot, false, BotPassageRules::LONG_SPEED_SEC, way.back().X, way.back().Y, way.back().Z))
         active.Hurries = ObjectGuid::Empty;
@@ -1625,6 +1628,7 @@ bool BotPassageOrders::Execute(BotInstanceController& controller, Player* bot, R
         stand();
         MeansRow const& means = active.Of.Means[active.Means];
         if (active.At != Step::Take || means.Kind != Means::Conceal || bot->GetGUID() != active.Caster || active.Cast || (active.Leaps && !active.Sped)
+            || (!active.Hurries.IsEmpty() && BotPassageRules::WaitsForHurry(getMSTimeDiff(active.StepMs, now)))
             || (active.TryMs && getMSTimeDiff(active.TryMs, now) < TRY_MS))
             return true;
         active.TryMs = std::max<uint32>(1, now);

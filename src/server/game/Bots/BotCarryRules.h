@@ -132,6 +132,9 @@ namespace BotCarryRules
             || (!summoned && nextMs >= 0 && awaySec >= 0.0 && awaySec * 1000.0 <= double(nextMs));
     }
 
+    /// The yards the puller goes towards a pull \a yd away (below 0: not known) that it draws from \a reachYd.
+    constexpr float DrawnFromYd(float yd, float reachYd) { return yd < 0.0f ? yd : yd > reachYd ? yd - reachYd : 0.0f; }
+
     /// A member that strikes a creature the puller leaves: its damage a second, and the seconds it reaches it while it follows the puller.
     struct Striker
     {

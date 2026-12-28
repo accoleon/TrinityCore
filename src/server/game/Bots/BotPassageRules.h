@@ -284,6 +284,14 @@ namespace BotPassageRules
         return savesMs >= float(HURRY_LEAST_MS) ? uint32(savesMs) : 0;
     }
 
+    /// Whether a member's speed for the party is cast before the concealment of a walk by \a means that is laid at the start (\a from 0): the members
+    /// do not leap (\a leaps), each with a speed of its own.
+    constexpr bool HurriesConcealed(Means means, std::size_t from, bool leaps) { return means == Means::Conceal && !from && !leaps; }
+
+    /// Whether the concealing member waits for that speed, \a ms after the party stood at the start: a member that cannot cast holds nobody up.
+    constexpr uint32 HURRY_WAIT_MS = 1500;
+    constexpr bool WaitsForHurry(uint32 ms) { return ms < HURRY_WAIT_MS; }
+
     /// Whether the member that lured a creature drops out of its sight now: the others are out of the reach of the creature's place and the
     /// creature would not see the member (\a hidden), or its cast on more than its victim is about to end (\a castLeftMs, below 0: none runs).
     constexpr bool DropsLure(bool othersPast, bool hidden, int32 castLeftMs)

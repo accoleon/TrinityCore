@@ -91,3 +91,15 @@ TEST_CASE("Carry rules: a member goes on along the way it found", "[botcarry]")
     CHECK(left.front().X == 4198.0f);
     CHECK(WayLeft({ 4198.0f, -5102.0f, 98.0f }, way, 3.0f).empty());
 }
+
+TEST_CASE("Carry rules: a puller draws a pack beside a summoner from its taunt's reach", "[botcarry]")
+{
+    using namespace BotCarryRules;
+    CHECK(DrawnFromYd(-1.0f, 28.0f) == -1.0f);
+    CHECK(DrawnFromYd(20.0f, 28.0f) == 0.0f);
+    CHECK(DrawnFromYd(49.0f, 28.0f) == 21.0f);
+    // A summon due in 8 s leaves the time for the way to where the taunt reaches, not for the way to the creature.
+    CHECK(LeavesSummoner(true, false, 8000, 60.0, 2.0 * DrawnFromYd(49.0f, 28.0f) / 7.0));
+    CHECK_FALSE(LeavesSummoner(true, false, 8000, 60.0, 2.0 * 49.0 / 7.0));
+    CHECK_FALSE(LeavesSummoner(true, true, 8000, 60.0, 0.0));
+}
