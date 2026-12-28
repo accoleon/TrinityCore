@@ -230,7 +230,8 @@ namespace BotRootBreak
         {
             return !spent[i] && std::any_of(releases.begin(), releases.end(), [&](Release const& release)
             {
-                return release.Caster == i && !release.ForAlly && !release.ShedsArmor && (release.Price == Cost::Free || release.Price == Cost::Damage || (release.Price == Cost::Form && changesForm(members[i])))
+                return release.Caster == i && !release.ForAlly && !release.ShedsArmor && (release.Price == Cost::Free || release.Price == Cost::Damage
+                        || (release.Price == Cost::Immunity && !release.Kept && !release.AwaitsStrike) || (release.Price == Cost::Form && changesForm(members[i])))
                     && (members[i].Held ? release.EndsRoot : release.EndsSlow);
             });
         };

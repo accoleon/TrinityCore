@@ -139,7 +139,8 @@ namespace BotTargetPlan
     /// before every member that does not, then one in the area of its jailer's next strike (\a coming). The tank in either is before them all: it
     /// avoids nothing in its prison, and the party does not outlive it. A member whose armor, defensives and health take the strike (\a outlives) is ranked
     /// as if none came: the strike kills the others, and what breaks its prison first is missing at theirs. Of the members in a strike the one whose prison has the least
-    /// health left (\a leftPct) goes first: as many as possible are out before it lands. After them comes a member the instance's hazard finds outside a shelter
+    /// health left (\a leftPct) goes first: as many as possible are out before it lands. The healer's counts as `HEALER_STEPS` tenths nearer to broken: few
+    /// healers have a cast of their own that ends it, and the others live on its heals. After them comes a member the instance's hazard finds outside a shelter
     /// (\a exposed), which has the walk there still before it.
     constexpr int32 STRIKE_PRISON_RANK = -3000;
     constexpr int32 COMING_PRISON_RANK = -1500;
@@ -147,13 +148,14 @@ namespace BotTargetPlan
     constexpr int32 TANK_PRISON_RANK = -4000;
     /// Prisons whose health left lies within the same tenth are alike.
     constexpr float PRISON_LEFT_STEP_PCT = 10.0f;
+    constexpr int32 HEALER_STEPS = 3;
     constexpr int32 PrisonRank(bool tank, bool healer, int32 shared, bool inStrike, bool exposed, bool coming, bool outlives, float leftPct)
     {
         bool const struck = (inStrike || coming) && !outlives;
         if (tank && struck)
             return TANK_PRISON_RANK;
         // Two places a step: the healer goes before a dealer whose prison is as far gone.
-        return (tank ? -2 : healer ? -1 : shared) + (struck ? (inStrike ? STRIKE_PRISON_RANK : COMING_PRISON_RANK) + 2 * int32(leftPct / PRISON_LEFT_STEP_PCT) : 0)
+        return (tank ? -2 : healer ? -1 : shared) + (struck ? (inStrike ? STRIKE_PRISON_RANK : COMING_PRISON_RANK) + 2 * (int32(leftPct / PRISON_LEFT_STEP_PCT) - (healer ? HEALER_STEPS : 0)) : 0)
             + (exposed ? EXPOSED_PRISON_RANK : 0);
     }
 
