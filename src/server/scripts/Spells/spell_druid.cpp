@@ -5307,29 +5307,21 @@ private:
     TaskScheduler _scheduler;
 };
 
-// 414613 - Lunar Beam (damage to the other enemies)
-// The beam's own target takes 1270292 (Lunar Beam effect 4); the area damage skips every enemy carrying the caster's
-// 1270292 and hits up to Lunar Beam effect 2's count of the others.
+// 414613 - Lunar Beam (area damage)
+// Each strike hits up to Lunar Beam effect 2's count of the enemies in the beam, chosen at random; the beam's own target is one of them and takes it
+// beside its periodic damage 1270292.
 class spell_dru_lunar_beam_damage : public SpellScript
 {
-    static constexpr uint32 LunarBeam             = 204066;
-    static constexpr uint32 LunarBeamTargetDamage = 1270292;
+    static constexpr uint32 LunarBeam = 204066;
 
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellEffect({ { LunarBeam, EFFECT_2 } }) && ValidateSpellInfo({ LunarBeamTargetDamage });
+        return ValidateSpellEffect({ { LunarBeam, EFFECT_2 } });
     }
 
     void FilterTargets(std::list<WorldObject*>& targets) const
     {
-        Unit* caster = GetCaster();
-        targets.remove_if([caster](WorldObject const* target)
-        {
-            Unit const* unit = target->ToUnit();
-            return !unit || unit->HasAura(LunarBeamTargetDamage, caster->GetGUID());
-        });
-
-        int32 const maxTargets = sSpellMgr->AssertSpellInfo(LunarBeam, GetCastDifficulty())->GetEffect(EFFECT_2).CalcValue(caster);
+        int32 const maxTargets = sSpellMgr->AssertSpellInfo(LunarBeam, GetCastDifficulty())->GetEffect(EFFECT_2).CalcValue(GetCaster());
         if (maxTargets > 0)
             Trinity::Containers::RandomResize(targets, maxTargets);
     }

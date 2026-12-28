@@ -1,0 +1,23 @@
+log 24504698: second 0 is the start of the key's timer, fight second 8.6 (the fight's 1707.2 s less the clear time's 1698.6 s)
+== The spread of the hits that are not critical, reference against ours
+source: keys counted (4), those of log 24504698: am, aa, ai, ae; left out: ab, af, an, aj (log 26218741); ac, ag, ak (log 27700909); ah, ad, al (log 27915621)
+source: reference H1ZwqghDQFAaJWmN#12 DamageDone/Friendlies, boss 244100: first blow 900.1 s, end 1116.0 s (215.8 s)
+source: ours zaz: damage_done without the critical flag, 4 parties, boss:244100; pets apart
+source: up / down: Shadow Dance 185422 stands on the player at the hit
+source: after mitigation: the median share of a plain hit's unmitigated amount that lands (armor, the creature's own reductions), the log alone
+
+-- Rogue-Subtlety
+spell   ability                 side       hits  5% below  10% below  25% below  50% below  75% below  90% below  95% below  after mitigation
+196819  Eviscerate, down        reference     8     32294      32294      35866      37873      68253      69197      69197              0.89
+196819  Eviscerate, down        ours         59     27142      28158      32080      35344      37816      50549      53786                 -
+196819  Eviscerate, up          reference    15     46298      49355      53968      76606      86180     122441     133586              0.89
+196819  Eviscerate, up          ours         74     44350      46833      48526      58883      79743     100136     112993                 -
+280720  Secret Technique, down  reference     6     13983      13983      14135      14226      14363      38516      38516              0.82
+280720  Secret Technique, down  ours         11     12470      12968      13517      20224      21111      30826      48028                 -
+280720  Secret Technique, up    reference    13     25531      30329      31699      32491      61046      83198     114009              0.82
+280720  Secret Technique, up    ours         46     18581      19897      22824      36027      60512      89293      93562                 -
+319175  Black Powder, down      reference    36     19116      19269      19773      20683      21330      22255      22483              0.89
+319175  Black Powder, down      ours        199     17929      18715      19861      21787      23551      26121      30193                 -
+319175  Black Powder, up        reference    43     27369      29456      30438      43249      45265      56457      59790              1.02
+319175  Black Powder, up        ours        166     27388      27664      29284      32159      40804      53336      59672                 -
+

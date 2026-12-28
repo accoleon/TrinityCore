@@ -502,8 +502,28 @@ namespace
 
     Cover CoverOf(BotBurstPlan::Step const& step, Player* member);
 
+    /// The creatures a boss \a window ahead opens on: the boss and the pack the lust lane's reading of the fights has carried into him. A later window of
+    /// the fight counts the boss alone.
+    uint32 OpensOn(BotInstanceController& controller, ObjectGuid group, BotBurstPlan::Window const& window)
+    {
+        auto const it = controller.ResourceBoard().Lust.Schedules.find(group);
+        if (!window.OpensBoss() || it == controller.ResourceBoard().Lust.Schedules.end())
+            return 1;
+        for (BotLustSchedule::Fight const& fight : it->second.Ahead)
+            if (fight.Boss && fight.Pull == window.AnchorId)
+                return std::max(1u, fight.Creatures);
+        return 1;
+    }
+
+    /// Whether a use on the creatures fought now is worth the later press at the boss \a window that starts in \a inSec: the seconds a wait would idle
+    /// the cooldown, over the creatures it strikes now, against the seconds the use delays that press, over the creatures that window opens on.
+    bool OutweighsWindow(uint32 now, uint32 then, double inSec, BotBurstPlan::Cooldown const& cooldown)
+    {
+        return inSec * std::max(1u, now) > (cooldown.Sec - inSec) * then;
+    }
+
     /// The ms until the next window's step that names the press for \a bot, when a use now would leave it without it there; nothing when it is free.
-    std::optional<uint32> KeptForWindow(BotBurstOrders::PartyState const& party, BotBurstOrders::Track const& track, Player const* bot, Action what,
+    std::optional<uint32> KeptForWindow(BotInstanceController& controller, BotBurstOrders::PartyState const& party, BotBurstOrders::Track const& track, Player const* bot, Action what,
         uint32 spell, uint32 now, BotBurstPlan::Config const& config = CONFIG, bool used = false)
     {
         uint32 const spec = SpecOf(bot);
@@ -530,9 +550,10 @@ namespace
                         && progress.At == BotBurstPlan::Phase::Ahead && !progress.Again && CoverOf(step, const_cast<Player*>(bot)) == Cover::Party;
                     if (!BotBurstPlan::Keeps(step, startsInSec, cooldown, forParty ? PARTY_CONFIG : sooner ? SOONER_CONFIG : config, whole))
                         break;      // back in time for this window: a later one may still need it
-                    if (track.Plan == party.Of(Kind::Burst).Plan && what == Action::Spell && progress.At == BotBurstPlan::Phase::Ahead && Deals(bot)
-                        && BotBurstPlan::GoesBeforeBoss(window, startsInSec + double(step.OffsetMs) / 1000.0, cooldown))
-                        return std::nullopt;
+                    if (track.Plan == party.Of(Kind::Burst).Plan && what == Action::Spell && Deals(bot))
+                        if (double const inSec = startsInSec + double(step.OffsetMs) / 1000.0; BotBurstPlan::GoesBeforeBoss(window, inSec, cooldown)
+                            && OutweighsWindow(party.Pack.Fighting, OpensOn(controller, bot->GetGroup()->GetGUID(), window), inSec, cooldown))
+                            return std::nullopt;
                     return uint32(startsInSec * 1000.0) + step.OffsetMs;
                 }
         }
@@ -735,7 +756,7 @@ namespace
     }
 
     /// Gives each guard step whose member is dead, or without its spell for a while, to another member with one of the same kind.
-    void HandOver(BotOrder::Board& board, BotBurstOrders::PartyState const& party, Map* map, std::vector<Player*> const& members, ObjectGuid group, uint32 now)
+    void HandOver(BotInstanceController& controller, BotOrder::Board& board, BotBurstOrders::PartyState const& party, Map* map, std::vector<Player*> const& members, ObjectGuid group, uint32 now)
     {
         BotBurstOrders::Track const& track = party.Of(Kind::Guard);
         std::vector<Order> given;
@@ -776,7 +797,7 @@ namespace
                             other.Able = false;
                     other.ReadyInMs = readyInMs;
                     other.RecoveryMs = recoveryMs;
-                    other.Kept = KeptForWindow(party, track, one, Action::Spell, spell, now).has_value();
+                    other.Kept = KeptForWindow(controller, party, track, one, Action::Spell, spell, now).has_value();
                     others.push_back(other);
                     spells.push_back(spell);
                     owners.push_back(one);
@@ -891,7 +912,7 @@ namespace
             BotBurstPlan::Window const& window = track.Plan->Windows[index];
             auto const step = std::find_if(window.Steps.begin(), window.Steps.end(), [&](auto const& one) { return one.Spec == SpecOf(member) && one.Number == place.second; });
             if (step != window.Steps.end() && member->IsAlive()
-                && !KeptForWindow(party, track, member, step->What, step->Spell, now, away ? LATE_CONFIG : CONFIG))
+                && !KeptForWindow(controller, party, track, member, step->What, step->Spell, now, away ? LATE_CONFIG : CONFIG))
                 IssueStep(board, Kind::Burst, window, *step, member, members, group, now - step->OffsetMs, true, now);
             return true;
         });
@@ -1042,7 +1063,7 @@ namespace
                 }
         }
         if (kind == Kind::Guard)
-            HandOver(board, party, map, members, guid, now);
+            HandOver(controller, board, party, map, members, guid, now);
         else
         {
             bool stand = false;
@@ -1283,7 +1304,7 @@ namespace
                 return std::nullopt;
             }
         named = PlansPress(*track.Plan, SpecOf(bot), what, spell);
-        return named ? KeptForWindow(*party, track, bot, what, spell, now, CONFIG, used) : std::nullopt;
+        return named ? KeptForWindow(controller, *party, track, bot, what, spell, now, CONFIG, used) : std::nullopt;
     }
 }
 

@@ -1,4 +1,4 @@
--- 414613 Lunar Beam: the area damage skips the beam's own target (it takes 1270292) and hits up to 5 other enemies
+-- 414613 Lunar Beam: the area damage hits up to 5 enemies in the beam, its own target among them
 
 DELETE FROM `spell_script_names` WHERE `spell_id`=414613;
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES

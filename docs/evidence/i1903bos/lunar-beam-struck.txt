@@ -1,0 +1,19 @@
+log 27915621: second 0 is the start of the key's timer, fight second 8.2 (the fight's 1637.1 s less the clear time's 1673.9 s without 45 s for deaths)
+== The spread of the hits that are not critical, reference against ours
+source: keys counted (3), those of log 27915621: ah, ad, al; left out: am, aa, ai, ae (log 24504698); ab, af, an, aj (log 26218741); ac, ag, ak (log 27700909)
+source: reference t41RFVfwqBxCT8Pr#4 DamageDone/Friendlies, boss 241812: first blow 274.4 s, end 499.5 s (225.1 s)
+source: ours zaz: damage_done without the critical flag, 3 parties, boss:241812; pets apart
+source: N struck: the creatures the strike hits, critical hits among them; a strike = the hits of one ability of one player at most 50 ms after its first
+source: after mitigation: the median share of a plain hit's unmitigated amount that lands (armor, the creature's own reductions), the log alone
+
+-- Druid-Guardian
+spell    ability                 side       hits  5% below  10% below  25% below  50% below  75% below  90% below  95% below  after mitigation
+414613   Lunar Beam, 1 struck    reference    30     10180      10284      10415      11147      11451      14271      15676              1.17
+414613   Lunar Beam, 1 struck    ours          2     10596      10596      10596      10822      10822      10822      10822                 -
+414613   Lunar Beam, 2 struck    reference     1     10108      10108      10108      10108      10108      10108      10108              1.17
+414613   Lunar Beam, 2 struck    ours          4     10281      10281      10304      10384      10456      10456      10456                 -
+414613   Lunar Beam, 3-4 struck  reference    13      9131       9253       9541       9827      10660      10777      11142              1.17
+414613   Lunar Beam, 3-4 struck  ours         37      9847       9913      10368      11081      12342      12603      12689                 -
+1270292  Lunar Beam, 1 struck    reference    64     13087      13286      13598      14347      15503      17926      18475              1.17
+1270292  Lunar Beam, 1 struck    ours        201     12844      13129      13397      13905      15659      17457      18328                 -
+
