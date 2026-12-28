@@ -782,6 +782,17 @@ float BotAI::FightDamageRate() const
     return float(double(_fightDamage) * 1000.0 / double(elapsed));
 }
 
+/// The yards of a way that may lie within an area's margin: a walker that starts at the edge of one has not entered it.
+static constexpr float DRY_WAY_INSIDE_YD = 1.0f;
+
+/// The whole way of \a player over dry ground between the areas of \a ground to (\a x, \a y), off their edges as far as the gaps between them leave;
+/// `InsideYd` over `DRY_WAY_INSIDE_YD`: there is none.
+static BotGroundWalk::Step DryWayTo(BotAI const& ai, Player const* player, std::vector<BotGroundWalk::Disk> const& ground, float x, float y)
+{
+    return BotGroundWalk::WalkRound(player->GetPositionX(), player->GetPositionY(), x, y, ground, { BotHazard::CLOSE_RELEASE_MARGIN, BotHazard::EDGE_MARGIN },
+        ai.FloorWay());
+}
+
 namespace
 {
     /// The walking-add strategy of one party on \a rite's encounter: the projection of the kill against the boss's full
@@ -1784,6 +1795,20 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                 itr->second = !ai->DryStrikePlace(unit, x, y, z);
             return itr->second;
         };
+        // The yards a melee dealer walks until it strikes a creature, `straightYd` without the lasting ground between them: its way round what it has not the
+        // health to cross; none where no way leads round. Ground no data tells the damage of counts as crossed, as the walk itself takes it.
+        auto const strikeWayYd = [](Player* member, BotAI const* ai, Unit const* unit, float straightYd) -> std::optional<float>
+        {
+            float x = 0.0f, y = 0.0f, z = 0.0f;
+            if (EndsInGround(member, member->GetPositionX(), member->GetPositionY()) || !WalkMeetsGround(member, unit->GetPositionX(), unit->GetPositionY()))
+                return straightYd;
+            if (!ai->DryStrikePlace(unit, x, y, z))
+                return std::nullopt;
+            if (float const lossPct = BotGroundCross::LossPct(member, x, y, nullptr); lossPct >= BotGroundCross::DEADLY_PCT || BotGroundCross::Survives(lossPct, member->GetHealthPct()))
+                return straightYd;
+            BotGroundWalk::Step const way = DryWayTo(*ai, member, ai->LastingGround(nullptr, true), x, y);
+            return way.InsideYd > DRY_WAY_INSIDE_YD ? std::nullopt : std::optional<float>(std::max(straightYd, way.WayYd));
+        };
         auto const prison = [&](Unit const* unit)
         {
             BotTargetPlan::Enemy const* const enemy = party.FindEnemy(unit->GetGUID());
@@ -1952,6 +1977,16 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                         && walkedTo.count(unit->GetGUID()))
                         strikeWalkYd = barred ? std::max(0.0f, yd - unit->GetCombatReach()) : dealer.Ranged ? BotStrikeWalk::WalkYd(yd - unit->GetCombatReach(), reachYd, [&](float walkedYd) { return SeesAfter(member, unit, walkedYd); })
                             : std::max(0.0f, yd - unit->GetCombatReach() - reachYd);
+                    if (!dealer.Ranged && !barred && strikeWalkYd > 0.0f && !prison(unit))
+                    {
+                        std::optional<float> const wayYd = strikeWayYd(member, ai, unit, strikeWalkYd);
+                        if (!wayYd)
+                        {
+                            keptOff(unit, "ground_way");
+                            continue;
+                        }
+                        strikeWalkYd = *wayYd;
+                    }
                     bool const frees = dealer.Held && !dealer.Rooted && !fromSpot && dealer.Role == BotTargetPlan::MemberRole::Dealer && prison(unit)
                         && BotShelterOrders::TimeToFree(member, unit, dealer.RatePerSec);
                     float const placeYd = std::min(yd, dealer.Ranged ? kickWalkYd : std::max(0.0f, yd - unit->GetCombatReach() - reachYd));
@@ -2257,6 +2292,24 @@ uint32 BotAI::BurnerDiesInMs(Creature const* creature, std::vector<Player*> cons
         uint32 const walkMs = uint32(walkYd / std::max(1.0f, member->GetSpeed(MOVE_RUN)) * 1000.0f);
         startMs = std::min(startMs, member->GetVictim() == creature && !walkMs ? 0 : walkMs + ORDERED_STRIKE_MS);
     }
+    // Before the first order names one of them the damage dealers count as shared evenly over the creatures that burn the party.
+    if (perSec <= 0.0f && std::ranges::none_of(members, [](Player const* member)
+        { BotAI const* const ai = dynamic_cast<BotAI const*>(member->GetAI()); return ai && ai->OrderedKillFirst(); }))
+    {
+        std::size_t burners = 1;
+        for (Player* const member : members)
+        {
+            BotAI const* const ai = dynamic_cast<BotAI const*>(member->GetAI());
+            burners = std::max(burners, BurnersOf(member, SIZE_OF_GRIDS).size());
+            if (!ai || !member->IsAlive() || sBotLfgMgr->IsPartyTank(member) || sBotRotationMgr->IsPartyHealer(member))
+                continue;
+            CombatPosture const posture = ResolveCombatPosture(member);
+            float const walkYd = std::max(0.0f, member->GetDistance(creature) - (posture == CombatPosture::Melee ? 0.0f : ai->PostureReach(member, posture)));
+            perSec += ai->FightDamageRate();
+            startMs = std::min(startMs, uint32(walkYd / std::max(1.0f, member->GetSpeed(MOVE_RUN)) * 1000.0f) + ORDERED_STRIKE_MS);
+        }
+        perSec /= float(burners);
+    }
     return BotHealProjectMath::OrderedDeathMs(float(creature->GetHealth()), perSec, startMs);
 }
 
@@ -2359,8 +2412,10 @@ bool BotAI::WalkToStrike(float x, float y, float z, Position const& goal, bool w
     Creature const* const ordered = OrderedKillFirst();
     // A storm lasts for a few seconds: with the health for the ground it goes straight in, and it never waits at a rim.
     bool const storms = StormReach(me) > 0.0f;
-    bool const crosses = (storms || (ordered && goal.GetExactDist2d(ordered) < 1.0f && me->GetHealthPct() >= CROSS_HP_PCT))
-        && std::ranges::none_of(LastingGround(nullptr, true), [](BotGroundWalk::Disk const& disk) { return disk.Slack > 0.0f; });
+    bool const touches = std::ranges::any_of(LastingGround(nullptr, true), [](BotGroundWalk::Disk const& disk) { return disk.Slack > 0.0f; });
+    bool const strikesOrdered = ordered && goal.GetExactDist2d(ordered) < 1.0f && !touches;
+    bool const crosses = !touches && (storms || (strikesOrdered
+        && (me->GetHealthPct() >= CROSS_HP_PCT || BotGroundCross::Survives(BotGroundCross::LossPct(me, x, y, nullptr), me->GetHealthPct()))));
     uint32 const holdMs = crosses || storms ? 0 : GROUND_HOLD_FIGHT_MS;
     BotGroundWalk::GroundLeg leg = BotGroundWalk::GroundLeg::Cross;
     if (crosses && storms && BotGroundCross::Survives(BotGroundCross::LossPct(me, x, y, nullptr), me->GetHealthPct()))
@@ -2381,12 +2436,45 @@ bool BotAI::WalkToStrike(float x, float y, float z, Position const& goal, bool w
         }
     if (leg == BotGroundWalk::GroundLeg::Hold)
     {
+        // The way to what it is ordered to strike goes round the whole of the ground, through a gap narrower than the escape's margin too. With none it
+        // does not wait: the order is refused at its next read and goes to another dealer. Who stands on ground leaves it first.
+        if (strikesOrdered && !storms && !BotGroundWalk::Covered(me->GetPositionX(), me->GetPositionY(), LastingGround(nullptr, true)))
+        {
+            float legZ = me->GetPositionZ();
+            BotGroundWalk::Step const way = DryWayTo(*this, me, LastingGround(nullptr, true), x, y);
+            if (way.InsideYd <= DRY_WAY_INSIDE_YD)
+                me->UpdateAllowedPositionZ(way.X, way.Y, legZ);
+            constexpr float FloorYd = 3.0f;
+            bool const goes = way.InsideYd <= DRY_WAY_INSIDE_YD && std::fabs(legZ - me->GetPositionZ()) <= FloorYd && !BotFloor::StepRefused(me, way.X, way.Y, legZ);
+            if (!_strikeCoveredLogMs || getMSTimeDiff(_strikeCoveredLogMs, now) >= 2000)
+            {
+                _strikeCoveredLogMs = now ? now : 1;
+                BotEvent("Combat", "target", "strike_way").Bot(me).Str("target", ordered->GetName()).UInt("entry", ordered->GetEntry()).UInt("order", _targetOrder.Id)
+                    .Bool("goes", goes).Real("way_yd", way.WayYd).Real("inside_yd", way.InsideYd).Real("target_yd", me->GetExactDist2d(ordered)).Emit();
+            }
+            if (goes)
+            {
+                // The escape lets the leg go on within its margin.
+                _groundLeg.CrossMs = now ? now : 1;
+                _groundLeg.CrossX = way.X;
+                _groundLeg.CrossY = way.Y;
+                x = way.X;
+                y = way.Y;
+                z = legZ;
+                leg = BotGroundWalk::GroundLeg::Round;
+            }
+            else
+                _escortNoWay = ordered->GetGUID();
+        }
+    }
+    if (leg == BotGroundWalk::GroundLeg::Hold)
+    {
         if (walking)
         {
             motion->MoveIdle();
             me->StopMoving();
         }
-        return !BotGroundWalk::GivesUp(leg, HeldAtGroundMs(now), holdMs);
+        return !(strikesOrdered && _escortNoWay == ordered->GetGUID()) && !BotGroundWalk::GivesUp(leg, HeldAtGroundMs(now), holdMs);
     }
     // The walk under way ends there: a new one would only stop it.
     constexpr float SameEndYd = 1.0f;

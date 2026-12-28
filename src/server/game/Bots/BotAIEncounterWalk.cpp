@@ -530,6 +530,11 @@ void BotAI::UpdateFightWalk(uint32 now)
         case BotGroundWalk::FlightAsk::Walk:
             break;
     }
+    // A melee dealer on its way to the creature it is ordered to kill first charges at it as a chase does: the walk itself ends at a point beside it.
+    if (Creature* const ordered = _strikeWalking && ResolveCombatPosture(me) == CombatPosture::Melee ? OrderedKillFirst() : nullptr;
+        ordered && me->IsValidAttackTarget(ordered) && me->GetExactDist2d(ordered) - ordered->GetCombatReach() >= FIGHT_WALK_MIN_YD
+        && UseWalkAbility(ordered->GetPositionX(), ordered->GetPositionY(), ordered->GetPositionZ(), "chase", false, ordered) == 2)
+        return;
     // A walk of short legs (path corners, follow stops) toward a farther target asks toward that target.
     float tx = dest.x;
     float ty = dest.y;

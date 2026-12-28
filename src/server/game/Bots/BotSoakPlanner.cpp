@@ -1114,6 +1114,9 @@ namespace BotSoakPlan
                 if (other.Tank ? carries && CarryRisk(other, cast.PreferLowAura, config) >= 1.0f : carries || goes)
                     ++bearers;
             }
+            // A cure goes to the bearer nearest to death, not to the one it was counted for: who dies of a hit with the aura still on needs one to spare.
+            if (LowestAtHit(member, cast.PreferLowAura, touchMs) <= 0.0f)
+                ++bearers;
             return CuresBetween(cast.Cures, touchMs, hit->InMs - config.CureLeadMs) >= bearers;
         };
 
