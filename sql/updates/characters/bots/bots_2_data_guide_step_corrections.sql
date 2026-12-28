@@ -206,3 +206,12 @@ WHERE `source` = 'rxp' AND `quest_id` = 92695 AND `action` = 'kill' AND `npc_id`
 -- gets the credit and the point of the RestedXP rows at the portal beside the zeppelin on the tower.
 UPDATE `bot_guide_step` SET `action` = 'kill', `npc_id` = 184805, `x` = 55.77, `y` = 12.63, `world_x` = 1363.12, `world_y` = -4911.34
 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 65444 AND `action` IN ('kill', 'objective') AND `objective_index` = 1 AND `map_id` = 1;
+
+-- "Adventuring in the Dragon Isles" (72293) is offered only after "Moving On" (66221). The Horde introduction and the two Waking Shores
+-- editions list it and the zone choices behind it for every character; the rows apply to one that has 66221.
+DELETE FROM `bot_condition` WHERE `owner` = 'guide' AND `cond_id` = 328591930;
+INSERT INTO `bot_condition` (`owner`, `cond_id`, `alt`, `kind`, `arg1`, `arg2`, `arg3`, `op`, `negate`, `raw`)
+VALUES ('guide', 328591930, 0, 'quest_completed', 66221, NULL, NULL, NULL, 0, NULL);
+UPDATE `bot_guide_step` SET `only_cond` = 328591930
+WHERE `source` = 'rxp' AND `quest_id` IN (72266, 72267, 72268, 72269, 72293) AND (`only_cond` IS NULL OR `only_cond` = 328591930)
+  AND (`guide` LIKE '%DF Horde Intro Midnight%' OR `guide` LIKE '%A1The Waking Shores Multibox' OR `guide` LIKE '%A1The Waking Shores ToF');
