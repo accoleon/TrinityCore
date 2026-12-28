@@ -1,0 +1,72 @@
+109.575241065 110.26024257199998 400 400
++0.41  2.38 2.79 (/usr/lib/x86_64-linux-gnu/libm.so.6)
++0.32  0.00 0.32 WideBoundsTree::Build(BIH const&)
++0.21  5.51 5.72 (/usr/lib/x86_64-linux-gnu/libc.so.6)
++0.20  0.84 1.04 WorldObject::GetReactionTo(WorldObject const*) const
++0.19  0.07 0.26 BotRotationDetail::ExprReferencesGate(BotRotationDsl::Expr const&, unsigned int)
++0.15  0.00 0.15 BotCorridorRules::StepStays(std::vector<BotCorridorRules::Stretch, std::allocator<BotCorridorRules::Stretch> > const&, float, floa
++0.15  0.16 0.31 VMAP::EntersBox(G3D::Ray const&, G3D::AABox const&, float)
++0.14  0.54 0.68 BotSoakPlan::(anonymous namespace)::SearchCircleStand(float, float, float, std::vector<BotSoakPlan::GroundArea, std::allocator<Bot
++0.13  0.00 0.13 BotShelterPlan::WalkClear(std::vector<BotHazard::EscapeShape, std::allocator<BotHazard::EscapeShape> > const&, std::vector<std::pa
++0.11  0.13 0.24 BotInstanceController::Lock::Release()
++0.11  0.42 0.53 BotPackFacing::Score(float, std::vector<BotPackFacing::Enemy, std::allocator<BotPackFacing::Enemy> > const&, std::vector<BotPackFa
++0.10  0.65 0.75 operator new(unsigned long)
++0.10  0.05 0.15 BotHazard::IsEscapeSpotSafe(BotHazard::EscapeQuery const&, float, float)
++0.10  0.49 0.59 void Cell::VisitCircle<Trinity::CreatureRelocationNotifier, TypeListContainer<GridRefManagerContainer, GameObject, Creature, Dynam
++0.09  0.00 0.09 BotQuestMgr::UpdateBot(Player*, unsigned int, unsigned int*)
++0.09  0.00 0.09 BotBurstOrders::DueOf(Player const*, BotBurstPlan::Kind)
++0.09  0.05 0.14 dtNavMeshQuery::findPath(unsigned long, unsigned long, float const*, float const*, dtQueryFilter const*, unsigned long*, int*, int
++0.08  0.99 1.07 BotControllerRef::OfInstance(unsigned int)
++0.08  0.00 0.08 WorldObject::IsWithinDist(WorldObject const*, float, bool, bool, bool) const
++0.08  0.09 0.17 ObjectMgr::GetXPForLevel(unsigned char) const
++0.08  0.10 0.18 EventProcessor::Update(unsigned int)
++0.08  0.34 0.42 VMAP::ModelInstance::intersectRay(G3D::Ray const&, float&, bool, VMAP::ModelIgnoreFlags) const
++0.07  0.00 0.07 void BIH::intersectRay<BIHWrap<GameObjectModel, BoundsTrait<GameObjectModel> >::MDLCallback<DynamicTreeIntersectionCallback> >(G3D
++0.07  0.00 0.07 WorldObject::GetSpellModOwner() const
++0.07  0.23 0.30 SmartScript::UpdateTimer(SmartScriptHolder&, unsigned int)
++0.07  0.25 0.32 G3D::Ray::set(G3D::Vector3 const&, G3D::Vector3 const&)
++0.07  0.27 0.34 std::_Hashtable<ObjectGuid, std::pair<ObjectGuid const, ThreatReference*>, std::allocator<std::pair<ObjectGuid const, ThreatRefere
++0.06  0.00 0.06 void Player::ApplySpellMod<double>(SpellInfo const*, SpellModOp, double&, Spell*) const
++0.06  0.00 0.06 void Cell::VisitAllObjects<Trinity::UnitListSearcher<Trinity::AnyUnitInObjectRangeCheck> >(WorldObject const*, Trinity::UnitListSe
++0.06  0.00 0.06 void Cell::Visit<Trinity::CreatureListSearcher<Trinity::AllCreaturesOfEntryInRange>, TypeListContainer<GridRefManagerContainer, Ga
++0.06  0.00 0.06 __dynamic_cast$plt
++0.06  0.00 0.06 WorldObject::UpdateAllowedPositionZ(float, float, float&, float*) const
++0.06  0.00 0.06 WorldObject::GetCombatReach() const
++0.06  0.00 0.06 Unit::IsInWater() const
++0.06  0.00 0.06 SpellHistory::HasGlobalCooldown(SpellInfo const*) const
++0.06  0.00 0.06 Player::UpdateMirrorTimers(unsigned int)
++0.06  0.00 0.06 DB2Manager::Instance()
++0.06  0.00 0.06 DB2Manager::GetCurveValueAt(unsigned int, float) const
++0.06  0.00 0.06 CriteriaHandler::UpdateCriteria(CriteriaType, unsigned long, unsigned long, unsigned long, WorldObject const*, Player*)
++0.06  0.00 0.06 BotRotationDetail::ModifiedCooldownMs(SpellInfo const*, Player const*)
++0.06  0.11 0.17 Unit::GetTotalAuraModifier(AuraType, std::function<bool (AuraEffect const*)> const&) const
++0.06  0.15 0.21 je_arena_ptr_array_flush
++0.06  0.21 0.27 dtDistancePtSegSqr2D(float const*, float const*, float const*, float&)
++0.06  0.22 0.28 SpellMgr::GetSpellInfo(unsigned int, Difficulty) const
++0.06  0.93 0.99 Map::ProcessRelocationNotifies(unsigned int)
++0.05  0.00 0.05 void BIH::build<BoundsTrait<GameObjectModel>, std::vector<GameObjectModel const*, std::allocator<GameObjectModel const*> > >(std::
++0.05  0.00 0.05 bool __gnu_cxx::__ops::_Iter_pred<BotRotationMgr::RunFullHeal(Player*)::$_0>::operator()<__gnu_cxx::__normal_iterator<Player**, st
++0.05  0.00 0.05 VMAP::VMapFactory::createOrGetVMapManager()
++0.05  0.00 0.05 VMAP::StaticMapTree::MayHoldLiquid(G3D::Vector3 const&) const
++0.05  0.00 0.05 QuestObjectiveCriteriaMgr::GetCriteriaByType(CriteriaType, unsigned int) const
+--
+-0.22  2.17 1.95 ([vdso])
+-0.21  0.58 0.37 BotGroundWalk::InsideStretches(float, float, float, float, std::vector<BotGroundWalk::Disk, std::allocator<BotGroundWalk::Disk> >
+-0.20  2.27 2.08 (/usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33)
+-0.19  0.82 0.63 VMAP::StaticMapTree::GetLocationInfo(G3D::Vector3 const&, VMAP::StaticMapTreeLocationInfo&) const
+-0.16  1.01 0.85 WorldObject::_IsWithinDist(WorldObject const*, float, bool, bool, bool) const
+-0.16  1.99 1.83 void TriangleTree::IntersectNodes<VMAP::GModelRayCallback>(G3D::Ray const&, VMAP::GModelRayCallback&, float&, bool) const
+-0.14  0.58 0.44 Unit::GetCombatReach() const
+-0.12  0.47 0.34 Map::VisitNearbyCellsOf(WorldObject*, TypeContainerVisitor<Trinity::ObjectUpdater, TypeListContainer<GridRefManagerContainer, Game
+-0.12  1.03 0.92 lfg::LFGMgr::GetRoles(ObjectGuid)
+-0.10  0.66 0.55 WorldObject::CanDetect(WorldObject const*, bool, bool) const
+-0.10  0.10 0.00 pthread_mutex_lock$plt
+-0.09  1.90 1.80 void WideBoundsTree::IntersectRay<VMAP::MapRayCallback>(G3D::Ray const&, VMAP::MapRayCallback&, float&, bool) const
+-0.09  0.09 0.00 BotAI::UpdateCombatPosture(Unit*, Player*)
+-0.09  0.09 0.00 DynamicMapTree::getAreaAndLiquidData(float, float, float, PhaseShift const&, std::optional<unsigned char>, VMAP::AreaAndLiquidData
+-0.08  0.53 0.44 WorldObject::CanSeeOrDetect(WorldObject const*, CanSeeOrDetectExtraArgs const&) const
+-0.08  0.22 0.14 dtNavMeshQuery::getPortalPoints(unsigned long, dtPoly const*, dtMeshTile const*, unsigned long, dtPoly const*, dtMeshTile const*,
+-0.08  0.08 0.00 (anonymous namespace)::Decide(BotInstanceController&, BotDungeonMgr::Run&, Player*, Map*, BotDungeonRoute::Route const*, std::set<
+-0.08  0.08 0.00 getPageNormal
+-0.07  0.38 0.31 Player::HasSpell(unsigned int) const
+-0.07  0.30 0.23 BotTimeline::Evaluate(BotTimeline::List const&, unsigned int, unsigned int, std::function<bool (unsigned int)> const&, std::vector

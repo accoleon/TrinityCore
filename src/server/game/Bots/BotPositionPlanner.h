@@ -221,7 +221,7 @@ namespace BotPositionPlan
         std::vector<SpreadNeed> Spreads;
         std::vector<GatherNeed> Gathers;
 
-        Member const* FindMember(ObjectGuid guid) const;
+        Member const* FindMember(ObjectGuid guid) const { return BotOrder::FindIn(Members, &Member::Guid, guid); }
         SpreadNeed const* FindSpread(ObjectGuid bearer, ObjectGuid castId) const;
         WalkOutNeed const* FindWalkOut(ObjectGuid caster, ObjectGuid castId) const;
         StandNeed const* FindStand(ObjectGuid party) const;

@@ -556,7 +556,7 @@ bool BotRotationMgr::InterruptsShort(Player* bot) const
     if (!group)
         return false;
     BotBoardRef<BotKickBoard> const kickBoard = KickBoardOf(bot);
-    return kickBoard->InterruptsShort.count(group->GetGUID()) != 0;
+    return kickBoard->OfParty(group->GetGUID()).Fight.InterruptsShort;
 }
 
 bool BotRotationMgr::OverrunCaster(Player* bot, Unit const* creature) const
@@ -565,8 +565,8 @@ bool BotRotationMgr::OverrunCaster(Player* bot, Unit const* creature) const
     if (!group || !creature)
         return false;
     BotBoardRef<BotKickBoard> const kickBoard = KickBoardOf(bot);
-    auto const casters = kickBoard->Casters.find(group->GetGUID());
-    return kickBoard->Overrun.count(group->GetGUID()) && casters != kickBoard->Casters.end() && casters->second.count(creature->GetGUID());
+    BotKickBoard::FightState const& fight = kickBoard->OfParty(group->GetGUID()).Fight;
+    return fight.Overrun && fight.Casters.contains(creature->GetGUID());
 }
 
 int BotRotationMgr::KickAssignVerdict(Unit* victim, Spell* cast, Unit* asker)
@@ -654,23 +654,23 @@ void BotRotationMgr::UpdateKickAssignments(Player* bot, BotTimeline::ListPtr con
             bool move = false;
             {
                 BotBoardRef<BotKickBoard> const kickBoard = KickBoardOf(bot);
-                auto itr = kickBoard->StepIn.find(bot->GetGUID());
-                if (itr == kickBoard->StepIn.end())
+                std::optional<BotKickBoard::StepInState>& stepIn = kickBoard->Members[bot->GetGUID()].StepIn;
+                if (!stepIn)
                 {
                     Unit const* const current = bot->GetVictim();
                     BotKickBoard::StepInState fresh;
                     fresh.Caster = m.Victim;
                     fresh.Previous = current && current != caster ? current->GetGUID() : ObjectGuid::Empty;
                     fresh.StartMs = nowMs;
-                    itr = kickBoard->StepIn.emplace(bot->GetGUID(), fresh).first;
+                    stepIn = fresh;
                     begin = true;
                 }
-                if (bot->GetVictim() != caster && (begin || GetMSTimeDiffToNow(itr->second.LastMoveMs) >= 400))
+                if (bot->GetVictim() != caster && (begin || GetMSTimeDiffToNow(stepIn->LastMoveMs) >= 400))
                 {
-                    itr->second.LastMoveMs = nowMs;
+                    stepIn->LastMoveMs = nowMs;
                     move = true;
                 }
-                state = itr->second;
+                state = *stepIn;
             }
             if (move)
             {
@@ -690,7 +690,7 @@ void BotRotationMgr::UpdateKickAssignments(Player* bot, BotTimeline::ListPtr con
             bool engage = false;
             {
                 BotBoardRef<BotKickBoard> const kickBoard = KickBoardOf(bot);
-                uint32& last = kickBoard->KickEngageMs[bot->GetGUID()];
+                uint32& last = kickBoard->Members[bot->GetGUID()].KickEngageMs;
                 if (GetMSTimeDiffToNow(last) >= 600)
                 {
                     last = nowMs;
@@ -740,17 +740,16 @@ void BotRotationMgr::UpdateKickAssignments(Player* bot, BotTimeline::ListPtr con
     bool returning = false;
     {
         BotBoardRef<BotKickBoard> const kickBoard = KickBoardOf(bot);
-        auto const itr = kickBoard->StepIn.find(bot->GetGUID());
-        if (itr != kickBoard->StepIn.end())
+        if (std::optional<BotKickBoard::StepInState> const& stepIn = kickBoard->OfMember(bot->GetGUID()).StepIn; stepIn)
         {
-            auto const claim = kickBoard->InterruptClaims.find(itr->second.Caster);
+            auto const claim = kickBoard->InterruptClaims.find(stepIn->Caster);
             bool const open = claim != kickBoard->InterruptClaims.end() && claim->second.Holder == bot->GetGUID() && claim->second.KickIssuedMs == 0;
-            Unit const* const casterUnit = ObjectAccessor::GetUnit(*bot, itr->second.Caster);
-            if (!open || !casterUnit || !casterUnit->IsAlive() || GetMSTimeDiffToNow(itr->second.StartMs) > 4000)
+            Unit const* const casterUnit = ObjectAccessor::GetUnit(*bot, stepIn->Caster);
+            if (!open || !casterUnit || !casterUnit->IsAlive() || GetMSTimeDiffToNow(stepIn->StartMs) > 4000)
             {
-                back = itr->second;
+                back = *stepIn;
                 returning = true;
-                kickBoard->StepIn.erase(itr);
+                kickBoard->Members[bot->GetGUID()].StepIn.reset();
             }
         }
     }
@@ -804,8 +803,7 @@ void BotRotationMgr::PartyKickPass(Player* bot, BotTimeline::ListPtr const& list
             BotBoardRef<BotKickBoard> const kickBoard = KickBoardOf(bot);
             for (Player* kicker : kickers)
             {
-                auto const itr = kickBoard->InterruptRank.find(kicker->GetGUID());
-                ranked.push_back({ kicker, itr == kickBoard->InterruptRank.end() ? uint8(BOT_INTERRUPT_NO_RANK) : itr->second, kicker->GetGUID().GetRawValue(0) });
+                ranked.push_back({ kicker, kickBoard->OfMember(kicker->GetGUID()).InterruptRank.value_or(BOT_INTERRUPT_NO_RANK), kicker->GetGUID().GetRawValue(0) });
             }
         }
         std::sort(ranked.begin(), ranked.end(), [](Ranked const& a, Ranked const& b)
@@ -1518,8 +1516,7 @@ void BotRotationMgr::PlanKickOrders(BotInstanceController& controller, Map* map)
             kicker.Alive = member->IsAlive();
             kicker.Healer = IsPartyHealer(member);
             kicker.RangeYd = kick->GetMaxRange(false, member);
-            auto const rank = kickBoard.InterruptRank.find(member->GetGUID());
-            kicker.Rank = rank == kickBoard.InterruptRank.end() ? uint8(BOT_INTERRUPT_NO_RANK) : rank->second;
+            kicker.Rank = kickBoard.OfMember(member->GetGUID()).InterruptRank.value_or(BOT_INTERRUPT_NO_RANK);
             snapshot.Kickers.push_back(kicker);
             if (kicker.Alive && !CastsHeld(member))
                 kickers.push_back({ member, kick });
@@ -1534,9 +1531,7 @@ void BotRotationMgr::PlanKickOrders(BotInstanceController& controller, Map* map)
             }
         if (!engaged || !anchor || kickers.empty())
         {
-            kickBoard.Casters.erase(groupGuid);
-            kickBoard.InterruptsShort.erase(groupGuid);
-            kickBoard.Overrun.erase(groupGuid);
+            kickBoard.Parties[groupGuid].Fight = { };
             continue;
         }
         std::size_t const firstNeed = snapshot.Needs.size();
@@ -1667,7 +1662,8 @@ void BotRotationMgr::PlanKickOrders(BotInstanceController& controller, Map* map)
         }
         // The living casters against the interrupts of the members that are asked for every cast.
         {
-            std::map<ObjectGuid, uint32>& seen = kickBoard.Casters[groupGuid];
+            BotKickBoard::FightState& state = kickBoard.Parties[groupGuid].Fight;
+            std::map<ObjectGuid, uint32>& seen = state.Casters;
             for (std::size_t i = firstNeed; i < snapshot.Needs.size(); ++i)
                 if (!snapshot.Needs[i].CastId.IsEmpty() && !IsAffixCaster(snapshot.Needs[i].CasterEntry))
                     seen[snapshot.Needs[i].Caster] = now;
@@ -1681,22 +1677,16 @@ void BotRotationMgr::PlanKickOrders(BotInstanceController& controller, Map* map)
                 if (kicker.Group == groupGuid && kicker.Alive && !kicker.Healer)
                     cooldowns.push_back(kicker.CooldownMs);
             bool const isShort = BotKickPlan::InterruptsShort(uint32(seen.size()), cooldowns);
-            if (isShort != (kickBoard.InterruptsShort.count(groupGuid) != 0))
+            if (isShort != state.InterruptsShort)
             {
-                if (isShort)
-                    kickBoard.InterruptsShort.insert(groupGuid);
-                else
-                    kickBoard.InterruptsShort.erase(groupGuid);
+                state.InterruptsShort = isShort;
                 BotEvent("Group", "controller", "interrupts_short").By("framework").Bool("short", isShort).UInt("casters", uint32(seen.size()))
                     .UInt("interrupts", uint32(cooldowns.size())).UInt("instance_id", map->GetInstanceId()).Emit();
             }
             bool const overrun = seen.size() >= 2 && BotGatherProjection::Overruns(seen.size(), PartyCastAnswer(members, nullptr));
-            if (overrun != (kickBoard.Overrun.count(groupGuid) != 0))
+            if (overrun != state.Overrun)
             {
-                if (overrun)
-                    kickBoard.Overrun.insert(groupGuid);
-                else
-                    kickBoard.Overrun.erase(groupGuid);
+                state.Overrun = overrun;
                 BotEvent("Group", "controller", "casters_overrun").By("framework").Bool("overrun", overrun).UInt("casters", uint32(seen.size()))
                     .UInt("instance_id", map->GetInstanceId()).Emit();
             }
@@ -1931,24 +1921,24 @@ void BotRotationMgr::ExecuteKickOrders(Player* bot, uint32 nowMs)
         bool stuck = false;
         {
             BotBoardRef<BotKickBoard> const kickBoard = KickBoardOf(bot);
-            auto itr = kickBoard->StepIn.find(bot->GetGUID());
-            if (itr == kickBoard->StepIn.end() || itr->second.Caster != active->Target)
+            std::optional<BotKickBoard::StepInState>& stepIn = kickBoard->Members[bot->GetGUID()].StepIn;
+            if (!stepIn || stepIn->Caster != active->Target)
             {
                 BotKickBoard::StepInState fresh;
                 fresh.Caster = active->Target;
                 fresh.Previous = bot->GetVictim() ? bot->GetVictim()->GetGUID() : ObjectGuid::Empty;
                 fresh.StartMs = nowMs;
-                itr = kickBoard->StepIn.insert_or_assign(bot->GetGUID(), fresh).first;
+                stepIn = fresh;
                 begin = true;
             }
             // A leap to the caster carries the bot there: no walk is laid over it.
-            if (!LeapLeftMs(caster, bot, KickStandYd(bot, kick, caster)) && (begin || GetMSTimeDiffToNow(itr->second.LastMoveMs) >= 300))
+            if (!LeapLeftMs(caster, bot, KickStandYd(bot, kick, caster)) && (begin || GetMSTimeDiffToNow(stepIn->LastMoveMs) >= 300))
             {
-                itr->second.LastMoveMs = nowMs;
+                stepIn->LastMoveMs = nowMs;
                 move = true;
             }
-            stuck = itr->second.Step.Stuck(bot->GetExactDist(caster), bot->isMoving(), nowMs);
-            state = itr->second;
+            stuck = stepIn->Step.Stuck(bot->GetExactDist(caster), bot->isMoving(), nowMs);
+            state = *stepIn;
         }
         if (begin)
             BotEvent("Combat", "timeline", "kick_step_in").Bot(bot).Str("caster", caster->GetName()).UInt("caster_guid", caster->GetGUID().GetCounter())
@@ -2007,7 +1997,7 @@ void BotRotationMgr::ExecuteKickOrders(Player* bot, uint32 nowMs)
         bool engage = false;
         {
             BotBoardRef<BotKickBoard> const kickBoard = KickBoardOf(bot);
-            uint32& last = kickBoard->KickEngageMs[bot->GetGUID()];
+            uint32& last = kickBoard->Members[bot->GetGUID()].KickEngageMs;
             if (GetMSTimeDiffToNow(last) >= 600)
             {
                 last = nowMs;
@@ -2044,20 +2034,19 @@ void BotRotationMgr::ExecuteKickOrders(Player* bot, uint32 nowMs)
     bool returning = false;
     {
         BotBoardRef<BotKickBoard> const kickBoard = KickBoardOf(bot);
-        auto const itr = kickBoard->StepIn.find(bot->GetGUID());
-        if (itr != kickBoard->StepIn.end())
+        if (std::optional<BotKickBoard::StepInState> const& stepIn = kickBoard->OfMember(bot->GetGUID()).StepIn; stepIn)
         {
             bool open = false;
             if (kickBoard.Controlled())
                 for (BotKickPlan::Order const& order : kickBoard.Controller()->KickLane().Orders())
-                    if (order.Bot == bot->GetGUID() && order.Target == itr->second.Caster && order.State == BotKickPlan::OrderState::Accepted)
+                    if (order.Bot == bot->GetGUID() && order.Target == stepIn->Caster && order.State == BotKickPlan::OrderState::Accepted)
                         open = true;
-            Unit const* const casterUnit = ObjectAccessor::GetUnit(*bot, itr->second.Caster);
-            if (!open || !casterUnit || !casterUnit->IsAlive() || GetMSTimeDiffToNow(itr->second.StartMs) > STEP_IN_MAX_MS)
+            Unit const* const casterUnit = ObjectAccessor::GetUnit(*bot, stepIn->Caster);
+            if (!open || !casterUnit || !casterUnit->IsAlive() || GetMSTimeDiffToNow(stepIn->StartMs) > STEP_IN_MAX_MS)
             {
-                back = itr->second;
+                back = *stepIn;
                 returning = true;
-                kickBoard->StepIn.erase(itr);
+                kickBoard->Members[bot->GetGUID()].StepIn.reset();
             }
         }
     }
@@ -2599,22 +2588,20 @@ void BotRotationMgr::PlanStopOrders(BotInstanceController& controller, Map* map,
     kickBoard.UnheldCasts.clear();
 
     // A stop past its time is dropped (its executor drops the ones it cast or can no longer cast).
-    for (auto itr = kickBoard.Stops.begin(); itr != kickBoard.Stops.end();)
-    {
-        if (BotKickPlan::After(now, itr->second.ExpireMs))
-        {
-            BotEvent("Group", "controller", "stop_dropped").By("framework").UInt("bot_guid", itr->first.GetCounter())
-                .UInt("spell", itr->second.Spell).Str("why", "expired").UInt("casts", uint32(itr->second.Casts.size()))
-                .UInt("instance_id", map->GetInstanceId()).Emit();
-            itr = kickBoard.Stops.erase(itr);
-        }
-        else
-            ++itr;
-    }
     std::set<ObjectGuid> covered;
-    for (auto const& [bot, stop] : kickBoard.Stops)
-        covered.insert(stop.Casts.begin(), stop.Casts.end());
-    std::erase_if(kickBoard.StopsRefused, [&snapshot](auto const& refused) { return !snapshot.CastOpen(refused.first); });
+    for (auto& [bot, state] : kickBoard.Members)
+    {
+        if (state.Stop && BotKickPlan::After(now, state.Stop->ExpireMs))
+        {
+            BotEvent("Group", "controller", "stop_dropped").By("framework").UInt("bot_guid", bot.GetCounter())
+                .UInt("spell", state.Stop->Spell).Str("why", "expired").UInt("casts", uint32(state.Stop->Casts.size()))
+                .UInt("instance_id", map->GetInstanceId()).Emit();
+            state.Stop.reset();
+        }
+        if (state.Stop)
+            covered.insert(state.Stop->Casts.begin(), state.Stop->Casts.end());
+        std::erase_if(state.StopsRefused, [&snapshot](ObjectGuid cast) { return !snapshot.CastOpen(cast); });
+    }
 
     std::vector<StopAbility> const& table = StopTable();
     for (ObjectGuid const& groupGuid : controller.RunGroups())
@@ -2660,7 +2647,7 @@ void BotRotationMgr::PlanStopOrders(BotInstanceController& controller, Map* map,
         for (GroupReference const& reference : group->GetMembers())
             if (Player* const member = reference.GetSource())
                 if (member->IsInWorld() && member->GetMap() == map && sBotMgr->IsBotLoggedIn(member->GetGUID()) && member->IsAlive()
-                    && member->IsInCombat() && !member->HasUnitState(UNIT_STATE_CONTROLLED) && !kickBoard.Stops.count(member->GetGUID())
+                    && member->IsInCombat() && !member->HasUnitState(UNIT_STATE_CONTROLLED) && !kickBoard.OfMember(member->GetGUID()).Stop
                     && !BotGateOrders::UsesSpawn(member)
                     // The tank drawing a chained gather keeps ahead of its creatures: the reference Brewmaster stuns or
                     // incapacitates none of them on the walk (`PullGatherPhase` 1).
@@ -2726,7 +2713,7 @@ void BotRotationMgr::PlanStopOrders(BotInstanceController& controller, Map* map,
             {
                 return std::any_of(table.begin(), table.end(), [&](StopAbility const& quick)
                 {
-                    if (quick.DelayMs >= STOP_SLOW_MS || !readyStop(member, quick) || kickBoard.StopsRefused.count({ o.Need->CastId, member->GetGUID() }))
+                    if (quick.DelayMs >= STOP_SLOW_MS || !readyStop(member, quick) || kickBoard.OfMember(member->GetGUID()).StopsRefused.contains(o.Need->CastId))
                         return false;
                     SpellInfo const* const info = sSpellMgr->GetSpellInfo(quick.Spell, DIFFICULTY_NONE);
                     SpellInfo const* const hold = sSpellMgr->GetSpellInfo(quick.HoldSpell ? quick.HoldSpell : quick.Spell, DIFFICULTY_NONE);
@@ -2797,7 +2784,7 @@ void BotRotationMgr::PlanStopOrders(BotInstanceController& controller, Map* map,
                     uint32 const castMs = stopMsOf(member, ability, info);
                     auto const refused = [&](Open const& o)
                     {
-                        return kickBoard.StopsRefused.count({ o.Need->CastId, member->GetGUID() }) != 0
+                        return kickBoard.OfMember(member->GetGUID()).StopsRefused.contains(o.Need->CastId)
                             || (!dearer.empty() && !o.Affix && !BotKickPlan::StopSpared(o.Need->Cost, readyStops, dearer));
                     };
 
@@ -2931,7 +2918,7 @@ void BotRotationMgr::PlanStopOrders(BotInstanceController& controller, Map* map,
                 affix += o.Affix ? 1 : 0;
             }
             stop.ExpireMs = lastEnd;
-            kickBoard.Stops[best.Bot->GetGUID()] = stop;
+            kickBoard.Members[best.Bot->GetGUID()].Stop = stop;
             BotEvent("Group", "controller", "stop_order").By("framework").Str("bot", best.Bot->GetName()).UInt("spell", stop.Spell)
                 .Bool("area", stop.Area).UInt("covers", uint32(best.Covers.size())).UInt("affix_casts", affix).Real("walk_yd", best.WalkYd)
                 .Str("casts", casts).UInt("end_in_ms", uint32(std::max<int64>(0, BotKickPlan::Diff(lastEnd, now))))
@@ -2952,13 +2939,17 @@ void BotRotationMgr::PlanLooseStops(BotInstanceController& controller, Map* map)
     BotKickBoard& kickBoard = controller.KickBoard();
     uint32 const now = getMSTime();
     std::erase_if(kickBoard.LooseUntil, [now](auto const& entry) { return BotKickPlan::After(now, entry.second); });
-    std::erase_if(kickBoard.LooseRefused, [now](auto const& entry) { return BotKickPlan::After(now, entry.second); });
-    std::erase_if(kickBoard.Stops, [now](auto const& entry) { return entry.second.Loose && BotKickPlan::After(now, entry.second.ExpireMs); });
+    for (auto& [bot, state] : kickBoard.Members)
+    {
+        std::erase_if(state.LooseRefused, [now](auto const& entry) { return BotKickPlan::After(now, entry.second); });
+        if (state.Stop && state.Stop->Loose && BotKickPlan::After(now, state.Stop->ExpireMs))
+            state.Stop.reset();
+    }
 
     for (ObjectGuid const& groupGuid : controller.RunGroups())
     {
         Group* const group = sGroupMgr->GetGroupByGUID(groupGuid);
-        if (!group || std::any_of(kickBoard.Stops.begin(), kickBoard.Stops.end(), [&](auto const& entry) { return entry.second.Loose && entry.second.Party == groupGuid; }))
+        if (!group || std::ranges::any_of(kickBoard.Members, [&](auto const& entry) { return entry.second.Stop && entry.second.Stop->Loose && entry.second.Stop->Party == groupGuid; }))
             continue;
         Player* tank = nullptr;
         Player* any = nullptr;
@@ -2977,7 +2968,7 @@ void BotRotationMgr::PlanLooseStops(BotInstanceController& controller, Map* map)
             if (isTank)
                 tank = member;
             if (sBotMgr->IsBotLoggedIn(member->GetGUID()) && member->IsInCombat() && !member->HasUnitState(UNIT_STATE_CONTROLLED)
-                && !member->IsNonMeleeSpellCast(false) && !kickBoard.Stops.count(member->GetGUID()))
+                && !member->IsNonMeleeSpellCast(false) && !kickBoard.OfMember(member->GetGUID()).Stop)
                 members.push_back(member);
         }
         // On a gather's walk a member a creature goes for walks to the puller (`BotPullChainOrders::ToPuller`).
@@ -3050,7 +3041,7 @@ void BotRotationMgr::PlanLooseStops(BotInstanceController& controller, Map* map)
             float const range = std::max({ info->GetMaxRange(false, member), ability.Radius, 0.0f });
             for (Coming const* const c : needs)
             {
-                if (kickBoard.LooseRefused.count({ c->Who->GetGUID(), member->GetGUID() }) || c->Who->IsImmunedToSpell(hold, MAX_EFFECT_MASK, member)
+                if (kickBoard.OfMember(member->GetGUID()).LooseRefused.contains(c->Who->GetGUID()) || c->Who->IsImmunedToSpell(hold, MAX_EFFECT_MASK, member)
                     || !member->IsValidAttackTarget(c->Who) || !member->IsWithinLOSInMap(c->Who))
                     continue;
                 float const yd = member->GetDistance(c->Who);
@@ -3102,7 +3093,7 @@ void BotRotationMgr::PlanLooseStops(BotInstanceController& controller, Map* map)
             kickBoard.LooseUntil[creature->GetGUID()] = now + LOOSE_STOP_MS + best.Facts.DelayMs + best.HoldMs;
             entries += (entries.empty() ? "" : ",") + std::to_string(creature->GetEntry());
         }
-        kickBoard.Stops[best.Bot->GetGUID()] = stop;
+        kickBoard.Members[best.Bot->GetGUID()].Stop = stop;
         BotEvent("Group", "controller", "loose_stop").Bot(best.Bot).By("framework").UInt("spell", stop.Spell).Bool("area", stop.Area)
             .UInt("covers", best.Facts.Covers).UInt("coming", uint32(coming.size())).UInt("needs", uint32(needs.size())).Bool("tank_lives", tank != nullptr)
             .Str("entries", entries).Str("victim", needs.front()->Victim->GetName()).Real("gap_yd", needs.front()->Facts.VictimGapYd)
@@ -3115,7 +3106,9 @@ void BotRotationMgr::PlanTankRelief(BotInstanceController& controller, Map* map)
     constexpr uint32 RELIEF_STOP_MS = 2500;
     BotKickBoard& kickBoard = controller.KickBoard();
     uint32 const now = getMSTime();
-    std::erase_if(kickBoard.Stops, [now](auto const& entry) { return entry.second.Relief && BotKickPlan::After(now, entry.second.ExpireMs); });
+    for (auto& [bot, state] : kickBoard.Members)
+        if (state.Stop && state.Stop->Relief && BotKickPlan::After(now, state.Stop->ExpireMs))
+            state.Stop.reset();
 
     for (ObjectGuid const& groupGuid : controller.RunGroups())
     {
@@ -3160,8 +3153,8 @@ void BotRotationMgr::PlanTankRelief(BotInstanceController& controller, Map* map)
         if (!relief.NeedSeenMs || getMSTimeDiff(relief.NeedSeenMs, now) > BotTankRelief::NEED_HOLD_MS)
             relief.NeedMs = now ? now : 1;
         relief.NeedSeenMs = now ? now : 1;
-        bool const ordered = std::any_of(kickBoard.Stops.begin(), kickBoard.Stops.end(),
-            [&](auto const& entry) { return entry.second.Relief && entry.second.Party == groupGuid; });
+        bool const ordered = std::ranges::any_of(kickBoard.Members,
+            [&](auto const& entry) { return entry.second.Stop && entry.second.Stop->Relief && entry.second.Stop->Party == groupGuid; });
         uint32 const sinceStun = relief.StunMs ? getMSTimeDiff(relief.StunMs, now) : UINT32_MAX;
         // A run the stand lane no longer looks at (its fight ended) is over by its bound.
         if (relief.Running && getMSTimeDiff(relief.RunMs, now) > BotTankRelief::RUN_MAX_MS)
@@ -3195,7 +3188,7 @@ void BotRotationMgr::PlanTankRelief(BotInstanceController& controller, Map* map)
         {
             if (!BotTankRelief::StunDue(relief.Defers, facts.NowPct))
                 break;
-            if (!member->IsInCombat() || member->HasUnitState(UNIT_STATE_CONTROLLED) || kickBoard.Stops.count(member->GetGUID()) || BotGateOrders::UsesSpawn(member)
+            if (!member->IsInCombat() || member->HasUnitState(UNIT_STATE_CONTROLLED) || kickBoard.OfMember(member->GetGUID()).Stop || BotGateOrders::UsesSpawn(member)
                 || controller.BattleResLane().AcceptedOrderOf(member->GetGUID()))
                 continue;
             bool const healer = IsPartyHealer(member);
@@ -3257,7 +3250,7 @@ void BotRotationMgr::PlanTankRelief(BotInstanceController& controller, Map* map)
             stop.ExpireMs = now + RELIEF_STOP_MS;
             for (Creature const* const creature : best.Takes)
                 stop.Casters.push_back(creature->GetGUID());
-            kickBoard.Stops[best.Bot->GetGUID()] = std::move(stop);
+            kickBoard.Members[best.Bot->GetGUID()].Stop = std::move(stop);
             relief.StunMs = now ? now : 1;
         }
         else if (BotTankRelief::Runs(relief.Defers, answersLeft(), getMSTimeDiff(relief.NeedMs, now), false, sinceStun,
@@ -3287,17 +3280,17 @@ bool BotRotationMgr::ExecuteStopOrder(Player* bot, uint32 nowMs)
         BotBoardRef<BotKickBoard> const kickBoard = KickBoardOf(bot);
         if (!kickBoard.Controlled())
             return false;
-        auto const itr = kickBoard->Stops.find(bot->GetGUID());
-        if (itr == kickBoard->Stops.end())
+        std::optional<BotKickBoard::StopOrder> const& ordered = kickBoard->OfMember(bot->GetGUID()).Stop;
+        if (!ordered)
             return false;
-        stop = itr->second;
+        stop = *ordered;
     }
     BotAI* const ai = dynamic_cast<BotAI*>(bot->GetAI());
     auto const drop = [&](char const* why, bool cast)
     {
         {
             BotBoardRef<BotKickBoard> const kickBoard = KickBoardOf(bot);
-            kickBoard->Stops.erase(bot->GetGUID());
+            kickBoard->Members[bot->GetGUID()].Stop.reset();
         }
         if (ai && stop.Walk)
             ai->ReleaseMove(MoveOwner::Kick, why);
@@ -3313,10 +3306,11 @@ bool BotRotationMgr::ExecuteStopOrder(Player* bot, uint32 nowMs)
         if (stop.Loose && !cast)
         {
             BotBoardRef<BotKickBoard> const kickBoard = KickBoardOf(bot);
+            BotKickBoard::MemberState& own = kickBoard->Members[bot->GetGUID()];
             for (ObjectGuid const& guid : stop.Casters)
             {
                 kickBoard->LooseUntil.erase(guid);
-                kickBoard->LooseRefused[{ guid, bot->GetGUID() }] = nowMs + LOOSE_REFUSED_MS;
+                own.LooseRefused[guid] = nowMs + LOOSE_REFUSED_MS;
             }
         }
     };
@@ -3394,10 +3388,10 @@ bool BotRotationMgr::ExecuteStopOrder(Player* bot, uint32 nowMs)
         bool move = false;
         {
             BotBoardRef<BotKickBoard> const kickBoard = KickBoardOf(bot);
-            auto const itr = kickBoard->Stops.find(bot->GetGUID());
-            if (itr != kickBoard->Stops.end() && (!itr->second.LastMoveMs || getMSTimeDiff(itr->second.LastMoveMs, nowMs) >= 300))
+            std::optional<BotKickBoard::StopOrder>& ordered = kickBoard->Members[bot->GetGUID()].Stop;
+            if (ordered && (!ordered->LastMoveMs || getMSTimeDiff(ordered->LastMoveMs, nowMs) >= 300))
             {
-                itr->second.LastMoveMs = nowMs ? nowMs : 1;
+                ordered->LastMoveMs = nowMs ? nowMs : 1;
                 move = true;
             }
         }
@@ -3476,7 +3470,7 @@ bool BotRotationMgr::ExecuteStopOrder(Player* bot, uint32 nowMs)
     {
         BotBoardRef<BotKickBoard> const kickBoard = KickBoardOf(bot);
         for (ObjectGuid const& cast : stop.Casts)
-            kickBoard->StopsRefused.emplace(cast, bot->GetGUID());
+            kickBoard->Members[bot->GetGUID()].StopsRefused.insert(cast);
     }
     std::string const why = state.IdleWhy.empty() ? "no_rule" : state.IdleWhy;
     drop(why.c_str(), false);
@@ -3488,12 +3482,12 @@ bool BotRotationMgr::StopHoldsRotation(Player* bot) const
     BotBoardRef<BotKickBoard> const kickBoard = KickBoardOf(bot);
     if (!kickBoard.Controlled())
         return false;
-    auto const itr = kickBoard->Stops.find(bot->GetGUID());
-    if (itr == kickBoard->Stops.end())
+    std::optional<BotKickBoard::StopOrder> const& stop = kickBoard->OfMember(bot->GetGUID()).Stop;
+    if (!stop)
         return false;
     // A walk longer than a global cooldown leaves the time for a cast.
     constexpr float GLOBAL_COOLDOWN_S = 1.5f;
-    return !itr->second.Walk || bot->GetExactDist2d(itr->second.SpotX, itr->second.SpotY) < bot->GetSpeed(MOVE_RUN) * GLOBAL_COOLDOWN_S;
+    return !stop->Walk || bot->GetExactDist2d(stop->SpotX, stop->SpotY) < bot->GetSpeed(MOVE_RUN) * GLOBAL_COOLDOWN_S;
 }
 
 namespace

@@ -16,6 +16,7 @@
  */
 
 #include "BotBurstOrders.h"
+#include "BotGroupMembers.h"
 #include "BotCooldownBoard.h"
 #include "BotPerf.h"
 #include "BotPullPlanBoard.h"
@@ -96,12 +97,6 @@ namespace
         if (sBotRotationMgr->IsPartyHealer(player))
             return BotOrder::MemberRole::Healer;
         return BotOrder::MemberRole::Damage;
-    }
-
-    bool CanAct(Player const* player)
-    {
-        return !player->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING)
-            && !player->HasAuraType(SPELL_AURA_MOD_SILENCE) && !player->HasAuraType(SPELL_AURA_MOD_PACIFY_SILENCE);
     }
 
     /// Whether \a raiser stands in a lasting hazard: a harmful liquid, or a ground effect (an area trigger, a persistent area, a
@@ -202,16 +197,7 @@ namespace
         return false;
     }
 
-    /// The members of \a group on \a map.
-    std::vector<Player*> MembersOn(Group* group, Map* map)
-    {
-        std::vector<Player*> members;
-        for (GroupReference const& reference : group->GetMembers())
-            if (Player* const member = reference.GetSource())
-                if (member->IsInWorld() && member->GetMap() == map)
-                    members.push_back(member);
-        return members;
-    }
+    using BotGroupMembers::MembersOn;
 }
 
 void BotRotationMgr::PlanResourceOrders(BotInstanceController& controller, Map* map)
@@ -683,19 +669,12 @@ void BotRotationMgr::PlanDefensiveOrders(BotInstanceController& controller, Map*
                 continue;
             snapshot.Parties.push_back(groupGuid);
 
-            std::vector<BotCooldownBoard::UpcomingSpan> spans;
-            if (auto const found = controller.CooldownBoard().UpcomingSpans.find(groupGuid); found != controller.CooldownBoard().UpcomingSpans.end())
-                spans = found->second;
-            std::vector<BotCooldownBoard::ThrowWindow> throws;
-            if (auto const found = controller.CooldownBoard().ThrowWindows.find(groupGuid); found != controller.CooldownBoard().ThrowWindows.end())
-                throws = found->second;
-            std::vector<BotCooldownBoard::ThrowWindow> const windows = controller.CooldownBoard().FightWindows(groupGuid);
-            std::vector<BotCooldownBoard::UpcomingSpan> turns;
-            if (auto const found = controller.CooldownBoard().RaidTurns.find(groupGuid); found != controller.CooldownBoard().RaidTurns.end())
-                turns = found->second;
-            float healPerSec = 0.0f;
-            if (auto const heal = controller.CooldownBoard().HealPerMemberSec.find(groupGuid); heal != controller.CooldownBoard().HealPerMemberSec.end())
-                healPerSec = heal->second;
+            BotCooldownBoard::FightState const& fight = controller.CooldownBoard().OfParty(groupGuid).Fight;
+            std::vector<BotCooldownBoard::UpcomingSpan> const& spans = fight.UpcomingSpans;
+            std::vector<BotCooldownBoard::ThrowWindow> const& throws = fight.ThrowWindows;
+            std::vector<BotCooldownBoard::ThrowWindow> const windows = fight.FightWindows();
+            std::vector<BotCooldownBoard::UpcomingSpan> const& turns = fight.RaidTurns;
+            float const healPerSec = fight.HealPerMemberSec;
             std::vector<PlannedAreaHit> const planned = PlannedAreaHits(controller, groupGuid, map, now, sBotTimeline->HorizonMs());
             for (Player* const player : members)
             {
@@ -740,11 +719,10 @@ void BotRotationMgr::PlanDefensiveOrders(BotInstanceController& controller, Map*
                             member.Hits.push_back({ soak->Target, soak->Spell, now + uint32(inMs), 0.0f, soak->Tank.Wall });
 
                     // A declared heavy hit on the tank that its rotation's short mitigation answers asks for no wall, unless the tank is low.
-                    auto const tankHits = controller.CooldownBoard().TankHits.find(groupGuid);
                     auto const answered = [&](uint32 spell, uint32 landMs)
                     {
-                        if (tankHits == controller.CooldownBoard().TankHits.end() || member.HealthPct <= BOT_DEFENSIVE_ANSWERED_HEALTH_PCT
-                            || std::none_of(tankHits->second.begin(), tankHits->second.end(), [&](BotDefensivePlan::TankHit const& hit)
+                        if (member.HealthPct <= BOT_DEFENSIVE_ANSWERED_HEALTH_PCT
+                            || std::none_of(fight.TankHits.begin(), fight.TankHits.end(), [&](BotDefensivePlan::TankHit const& hit)
                                 { return hit.Member == member.Guid && hit.Spell == spell && hit.Damage * 100.0f >= BOT_DEFENSIVE_ANSWERED_HIT_PCT * float(player->GetMaxHealth()); }))
                             return false;
                         return BotDefensivePlan::AnsweredByShort(OwnDefensivesOf(player, TankHitSpellsOf(*program), now), landMs, now, config.LeadMs);
@@ -1089,16 +1067,6 @@ bool BotRotationMgr::HoldsResurrection(Player* dead) const
 
 namespace
 {
-    /// What is left of the cast or channel \a bot has in progress; 0 with none.
-    uint32 OwnCastLeftMs(Player const* bot)
-    {
-        uint32 leftMs = 0;
-        for (CurrentSpellTypes const slot : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
-            if (Spell const* const current = bot->GetCurrentSpell(slot))
-                leftMs = std::max(leftMs, uint32(std::max<int32>(0, current->GetTimer())));
-        return leftMs;
-    }
-
     /// Ends a defensive of \a bot that takes its strikes off it as well (Dispersion 47585) once it lives without it: a creature that burns the party lives,
     /// each second of it costs every member, and the strikes and blows of the next seconds leave the bot its spare health.
     void EndStrikelessForm(Player* bot)
@@ -1187,7 +1155,7 @@ void BotRotationMgr::RunDefensiveOrders(Player* bot)
     {
         if (StateFor(bot).RefusalLogged.Due((due->Id << 8) | 65u))
             BotEvent("Combat", "rotation", "defensive_order").Bot(bot).Str("what", "held").Str("why", why).UInt("spell", due->Spell).UInt("order_id", due->Id)
-                .UInt("result", result).Int("land_in_ms", BotOrder::Diff(due->DeadlineMs, now)).UInt("cast_left_ms", OwnCastLeftMs(bot)).Emit();
+                .UInt("result", result).Int("land_in_ms", BotOrder::Diff(due->DeadlineMs, now)).UInt("cast_left_ms", CastLeftMs(bot)).Emit();
     };
     if (!CanAct(bot))
         return held("cannot_act", 0);
@@ -1205,7 +1173,7 @@ void BotRotationMgr::RunDefensiveOrders(Player* bot)
         // A cast of its own that outlasts the wait for the hit is broken for it.
         if (result == SPELL_FAILED_SPELL_IN_PROGRESS)
         {
-            uint32 const castLeftMs = OwnCastLeftMs(bot);
+            uint32 const castLeftMs = CastLeftMs(bot);
             if (castLeftMs && BotDefensivePlan::BreaksOwnCast(castLeftMs, due->DeadlineMs, now, BotDefensivePlan::Config().MinLeadMs))
             {
                 bot->InterruptNonMeleeSpells(false);
@@ -1250,7 +1218,7 @@ void BotRotationMgr::RunHealthReturn(Player* bot)
         result = CastOrdered(bot, bot, info, "health_return");
         if (result == SPELL_FAILED_SPELL_IN_PROGRESS)
         {
-            uint32 const castLeftMs = OwnCastLeftMs(bot);
+            uint32 const castLeftMs = CastLeftMs(bot);
             if (!landMs || BotDefensivePlan::BreaksOwnCast(castLeftMs, landMs, now, BotDefensivePlan::Config().MinLeadMs))
             {
                 bot->InterruptNonMeleeSpells(false);

@@ -239,14 +239,6 @@ namespace
         return uint32(before - pts.size());
     }
 
-    float PathLength(Movement::PointsArray const& pts)
-    {
-        float len = 0.0f;
-        for (size_t i = 1; i < pts.size(); ++i)
-            len += (pts[i] - pts[i - 1]).length();
-        return len;
-    }
-
     char const* ShortcutCause(PathGenerator const& path)
     {
         return (path.GetPathType() & PATHFIND_NOT_USING_PATH) ? path.GetShortcutCause() : "none";
@@ -434,7 +426,7 @@ namespace
                 BotEvent("Travel", "steer", "walk_reject").Bot(bot).Str("caller", caller).Str("candidate", candidate)
                     .Str("reason", BotWalkValidator::ReasonName(r.Why)).Bool("enforced", enforce)
                     .UInt("segment", r.Segment).UInt("points", uint32(pts.size()))
-                    .UInt("path_type", pathType).Real("path_len", PathLength(pts))
+                    .UInt("path_type", pathType).Real("path_len", BotSteer::PathLength(pts))
                     .Real("end_x", end.x).Real("end_y", end.y).Real("end_z", end.z)
                     .Real("at_x", r.X).Real("at_y", r.Y).Real("ground_z", r.GroundZ).Real("line_z", r.LineZ).Real("detail", r.Detail)
                     .Real("hit_x", r.HitX).Real("hit_y", r.HitY).Real("hit_z", r.HitZ).Bool("hit_go", r.HitGo)
@@ -915,7 +907,7 @@ namespace
                 candidate.Y = m.Ny;
                 candidate.Z = m.Nz;
                 candidate.Points = uint32(toPad.GetPath().size());
-                candidate.PathLen = PathLength(toPad.GetPath());
+                candidate.PathLen = BotSteer::PathLength(toPad.GetPath());
             }
             else if (bot->GetExactDist(m.Nx, m.Ny, m.Nz) <= m.Link->Radius)
             {
@@ -993,7 +985,7 @@ namespace
                 }
                 candidate.Capped = capped;
                 candidate.Points = uint32(toMouth.GetPath().size());
-                candidate.PathLen = PathLength(toMouth.GetPath());
+                candidate.PathLen = BotSteer::PathLength(toMouth.GetPath());
             }
             if (tie && (candidate.Capped != plan.Capped ? candidate.Capped : candidate.PathLen >= plan.PathLen))
                 continue;
@@ -2354,7 +2346,7 @@ struct SteerRun
             G3D::Vector3 const end = path.back();
             bool const land = AirOnSurface(map, ps, end.x, end.y, end.z);
             float const flySpeed = std::max(sBotConfig->Travel.Flight.Speed, 0.5f);
-            float const pathLen = PathLength(path);
+            float const pathLen = BotSteer::PathLength(path);
             uint32 const points = uint32(path.size());
             // The air leg ends before a closed door it would cross.
             Movement::PointsArray airPath = path;
@@ -2790,7 +2782,7 @@ struct SteerPlan : SteerRun
             pathType = PATHFIND_NORMAL;
             legCause = "wide_path";
             points = prefix.size();
-            pathLen = PathLength(prefix);
+            pathLen = BotSteer::PathLength(prefix);
             endToDst = pathEndGap(prefix);
     }
 
@@ -2834,7 +2826,7 @@ struct SteerPlan : SteerRun
         pathType = PATHFIND_NORMAL;
         legCause = ShortcutCause(straight);
         points = prefix.size();
-        pathLen = PathLength(prefix);
+        pathLen = BotSteer::PathLength(prefix);
         endToDst = pathEndGap(prefix);
     }
 
@@ -2917,7 +2909,7 @@ struct SteerPlan : SteerRun
                 pathType = PATHFIND_NORMAL;
                 legCause = "avoid_path";
                 points = prefix.size();
-                pathLen = PathLength(prefix);
+                pathLen = BotSteer::PathLength(prefix);
                 endToDst = pathEndGap(prefix);
                 return;
             }
@@ -2991,7 +2983,7 @@ struct SteerPlan : SteerRun
                         pathType = straight.GetPathType();
                         legCause = ShortcutCause(straight);
                         points = pts.size();
-                        pathLen = PathLength(pts);
+                        pathLen = BotSteer::PathLength(pts);
                     }
                     else
                         tries += Trinity::StringFormat("{}straight:{}:lifted{}", tries.empty() ? "" : " ", uint32(straight.GetPathType()), lifted);
@@ -3021,7 +3013,7 @@ struct SteerPlan : SteerRun
                 pathType = path.GetPathType();
                 legCause = ShortcutCause(path);
                 points = path.GetPath().size();
-                pathLen = PathLength(path.GetPath());
+                pathLen = BotSteer::PathLength(path.GetPath());
             }
             else if (!accepted && !wideHeld)
             {
@@ -3055,7 +3047,7 @@ struct SteerPlan : SteerRun
                         pathType = ground.GetPathType();
                         legCause = ShortcutCause(ground);
                         points = ground.GetPath().size();
-                        pathLen = PathLength(ground.GetPath());
+                        pathLen = BotSteer::PathLength(ground.GetPath());
                     }
                     else
                     {
@@ -3187,7 +3179,7 @@ struct SteerPlan : SteerRun
                         pathType = directType;
                         legCause = ShortcutCause(direct);
                         points = prefix.size();
-                        pathLen = PathLength(prefix);
+                        pathLen = BotSteer::PathLength(prefix);
                         endToDst = pathEndGap(prefix);
                     }
                     else
@@ -3266,7 +3258,7 @@ struct SteerPlan : SteerRun
                 pathType = path.GetPathType();
                 legCause = ShortcutCause(path);
                 points = path.GetPath().size();
-                pathLen = PathLength(path.GetPath());
+                pathLen = BotSteer::PathLength(path.GetPath());
                 endToDst = pathEndGap(path.GetPath());
                 break;
             }
@@ -3298,11 +3290,11 @@ struct SteerPlan : SteerRun
         // A way out of a danger is a few steps: one that leads this far round goes back through it.
         constexpr float ESCAPE_ROUND_RATIO = 3.0f;
         constexpr float ESCAPE_ROUND_YD = 6.0f;
-        if (accepted && caller && std::string_view(caller) == "hazard" && PathLength(legPath) > d2 * ESCAPE_ROUND_RATIO + ESCAPE_ROUND_YD)
+        if (accepted && caller && std::string_view(caller) == "hazard" && BotSteer::PathLength(legPath) > d2 * ESCAPE_ROUND_RATIO + ESCAPE_ROUND_YD)
         {
             accepted = false;
             if (events)
-                tries += Trinity::StringFormat(" {}:round:{:.1f}", *farPlan ? farPlan : "direct", PathLength(legPath));
+                tries += Trinity::StringFormat(" {}:round:{:.1f}", *farPlan ? farPlan : "direct", BotSteer::PathLength(legPath));
         }
 
         // Whatever candidate was accepted, a leg that ends where the bot stands is never issued (hereLeg).
@@ -3432,7 +3424,7 @@ struct SteerPlan : SteerRun
                         .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z)
                         .Real("leg_x", end.x).Real("leg_y", end.y).Real("leg_z", end.z)
                         .Int("turn_deg", plan.BearingDeg).UInt("leg", st.Legs).Bool("far", false).Real("d2", d2)
-                        .UInt("path_type", st.LegPathType).UInt("points", uint32(plan.Path.size())).Real("path_len", PathLength(plan.Path))
+                        .UInt("path_type", st.LegPathType).UInt("points", uint32(plan.Path.size())).Real("path_len", BotSteer::PathLength(plan.Path))
                         .Str("leg_cause", !std::strcmp(plan.Kind, "drop") ? "floor_exit_drop" : !std::strcmp(plan.Kind, "rise") ? "floor_exit_rise" : "floor_exit_walk")
                         .Str("dst_shortcut", st.DstShortcut ? st.DstShortcut : "none").Str("tries", tries + walkTries).Emit();
                 if (issue)
@@ -4604,6 +4596,14 @@ void BotSteer::KeepOnSurface(Player* bot)
         w.Casting = bot->HasUnitState(UNIT_STATE_CASTING);
     }
     OpenSurfaceWindows.store(SurfaceWindows.size(), std::memory_order_relaxed);
+}
+
+float BotSteer::PathLength(Movement::PointsArray const& pts)
+{
+    float len = 0.0f;
+    for (size_t i = 1; i < pts.size(); ++i)
+        len += (pts[i] - pts[i - 1]).length();
+    return len;
 }
 
 float BotSteer::CompleteWalkYards(PathGenerator const& path, G3D::Vector3 const& to)

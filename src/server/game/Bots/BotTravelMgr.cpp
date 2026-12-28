@@ -3715,14 +3715,6 @@ namespace
         return floors;
     }
 
-    float PathLength(Movement::PointsArray const& pts)
-    {
-        float len = 0.0f;
-        for (size_t i = 1; i < pts.size(); ++i)
-            len += (pts[i] - pts[i - 1]).length();
-        return len;
-    }
-
     bool RouteFloor(Player* bot, float x, float y, std::vector<float> const& floors, BotRouterHop const* next, float& floorZ);
 
     /// The floor at (x, y) a z-less walk hop targets. \a how says which rule chose it.
@@ -3749,7 +3741,7 @@ namespace
                 offMesh = true;
             if (path.GetPathType() != PATHFIND_NORMAL || pts.empty() || (pts.back() - G3D::Vector3(x, y, h)).length() > 3.0f)
                 continue;
-            float const len = PathLength(pts);
+            float const len = BotSteer::PathLength(pts);
             if (len < best)
             {
                 best = len;
@@ -3777,7 +3769,7 @@ namespace
                     ROUTED_WALK_WIDE_FLOOR_NODES, ROUTED_WALK_WIDE_FLOOR_POLYS, nullptr, 0, &pts);
                 if (!r.Reached || pts.size() < 2 || (pts.back() - G3D::Vector3(x, y, h)).length() > 3.0f)
                     continue;
-                float const len = PathLength(pts);
+                float const len = BotSteer::PathLength(pts);
                 if (len < best)
                 {
                     best = len;
@@ -3820,7 +3812,7 @@ namespace
             if (pts.size() < 2 || (type & (PATHFIND_NOPATH | PATHFIND_FARFROMPOLY_START | PATHFIND_NOT_USING_PATH | PATHFIND_SHORTCUT)))
                 continue;
             float const gap = std::hypot(pts.back().x - next->Dst.X, pts.back().y - next->Dst.Y);
-            float const len = PathLength(pts);
+            float const len = BotSteer::PathLength(pts);
             // The closest end wins; within 3 yd of each other, the shorter path.
             if (gap < bestGap - 3.0f || (gap < bestGap + 3.0f && len < bestLen))
             {

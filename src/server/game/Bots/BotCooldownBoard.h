@@ -23,38 +23,16 @@
 #include "Define.h"
 #include "ObjectGuid.h"
 #include <map>
-#include <set>
+#include <optional>
 #include <utility>
 #include <vector>
 
-/// The group cooldown coordination of one instance: the lane's state (`BotCooldownPlan`) and, per party, when its
-/// group-deadly window opened and when the deadly count was last reached. Written by `BotRotationMgr`
-/// (`PlanCooldownOrders`, the executor, the cast and outcome hooks).
+/// The group cooldown coordination of one instance: the lane's state (`BotCooldownPlan`) and what each party's plan keeps between two
+/// passes. Written by `BotRotationMgr` (`PlanCooldownOrders`, the executor, the cast and outcome hooks).
 struct BotCooldownBoard
 {
-    BotCooldownPlan::State Plan;
-    /// When the controller last planned (`BotRotationMgr::PlanCooldownOrders`), getMSTime().
-    uint32 LastPlanMs = 0;
-    /// Keyed by party: GameTime ms.
-    std::map<ObjectGuid, uint32> DeadlySince;     // bot-state: owner BotCooldownBoard
-    std::map<ObjectGuid, uint32> DeadlyLastMs;    // bot-state: owner BotCooldownBoard
-    /// Keyed by party: the member the engaged encounter was last read from, and when the members are searched again
-    /// while none is within reach of an engaged boss.
-    std::map<ObjectGuid, ObjectGuid> PolicyAnchor;  // bot-state: owner BotCooldownBoard
-    std::map<ObjectGuid, uint32> PolicyScanMs;      // bot-state: owner BotCooldownBoard
-    /// Keyed by party: the pull's sequence plan of the upcoming raid damage windows (`BotCooldownPlan::PlanSequence`).
-    std::map<ObjectGuid, std::vector<BotCooldownPlan::PlanEntry>> Sequence;    // bot-state: owner BotCooldownBoard
-    uint32 NextPlanEntry = 0;
-    /// Keyed by party: the upcoming boss hits on one member (a tank hit), each kept until it lands: the external lane
-    /// answers them ahead, and a tank's rotation times its short mitigation to them (`tank_hit_ms`).
     using TankHit = BotDefensivePlan::TankHit;
-    std::map<ObjectGuid, std::vector<TankHit>> TankHits;                        // bot-state: owner BotCooldownBoard
-    std::map<ObjectGuid, std::vector<uint64>> TankHitsLogged;                   // bot-state: owner BotCooldownBoard
-    /// Keyed by party: the boss events (window key, due) the last sequence plan considered.
-    std::map<ObjectGuid, std::vector<std::pair<uint64, uint32>>> Considered;    // bot-state: owner BotCooldownBoard
-    /// Keyed by party: the windows of the pending boss events at the last plan, and the ones whose cast is in progress (`BotCooldownPlan::KeepRunning`).
-    std::map<ObjectGuid, std::vector<BotCooldownPlan::DueWindow>> LastPending;  // bot-state: owner BotCooldownBoard
-    std::map<ObjectGuid, std::vector<BotCooldownPlan::DueWindow>> Running;      // bot-state: owner BotCooldownBoard
+
     /// One upcoming raid damage window of the last plan (game time): its expected damage on one member, and whether the
     /// party meets it at full health before any raid damage window of the pull landed (`Fresh`: no raid cooldown planned
     /// into it, the raid cooldowns and personal defensives are held through it).
@@ -79,14 +57,7 @@ struct BotCooldownBoard
         bool Shielded = false;          // `RaidTurns`: a trinket that shields every member is planned for it (`PartyShields`)
         bool PastEnd = false;           // `RaidTurns`: it comes only when the fight outlasts its projected end
     };
-    /// Keyed by party: the upcoming raid damage windows of the last plan, for the personal defensives held for them
-    /// (`defensive_held`), the defensive orders for their hits and the raid cooldowns held through a fresh window.
-    std::map<ObjectGuid, std::vector<UpcomingSpan>> UpcomingSpans;                 // bot-state: owner BotCooldownBoard
-    /// Keyed by party: the raid damage windows still to land and their later turns to the bosses' projected death, for the members'
-    /// whole-fight defensive plan (`BotDefensivePlan::PlanFight`).
-    std::map<ObjectGuid, std::vector<UpcomingSpan>> RaidTurns;                     // bot-state: owner BotCooldownBoard
-    /// Keyed by party: the bursts of throws at random members the engaged bosses declare, to the bosses' projected death, for the
-    /// members' whole-fight defensive plan (`BotDefensivePlan::PlanFight`).
+    /// A burst of throws at random members, or a single drawn cast.
     struct ThrowWindow
     {
         BotDefensivePlan::BurstWindow Burst;
@@ -96,40 +67,13 @@ struct BotCooldownBoard
         uint32 HitSpell = 0;
         uint32 Targets = 0;             // the members each throw is aimed at
     };
-    /// Keyed by party: the last throw of a burst under way, no burst any more.
-    std::map<ObjectGuid, std::vector<ThrowWindow>> LastThrows;                     // bot-state: owner BotCooldownBoard
-    std::map<ObjectGuid, std::vector<ThrowWindow>> ThrowWindows;                   // bot-state: owner BotCooldownBoard
-    /// Keyed by party: the single casts still to come whose hits the script draws most of the members for (`BotDefensivePlan::DrawnChance`), and
-    /// their later turns. The members' whole-fight plan keeps a defensive for them; it is ordered once the hit is known to be the member's.
-    std::map<ObjectGuid, std::vector<ThrowWindow>> DrawnWindows;                   // bot-state: owner BotCooldownBoard
-    /// The bursts and the drawn casts of \a party: the windows of its members' whole-fight plan beside the raid damage windows.
-    std::vector<ThrowWindow> FightWindows(ObjectGuid party) const;
-    /// Keyed by party: the cooldowns against magic planned on those bursts (`BotDefensivePlan::PlanGuards`), and the ones whose order is out,
-    /// each kept until its burst is over.
+    /// A cooldown against magic whose order is out.
     struct GuardOrder
     {
         uint64 Key = 0;                 // its order's window
         BotDefensivePlan::GuardUse Guard;
         uint32 DriverSpell = 0;
     };
-    std::map<ObjectGuid, std::vector<BotDefensivePlan::GuardUse>> Guards;          // bot-state: owner BotCooldownBoard
-    std::map<ObjectGuid, std::vector<GuardOrder>> GuardOrders;                     // bot-state: owner BotCooldownBoard
-    /// Keyed by party: the raid damage windows the healers' trinkets that shield every member are planned for
-    /// (`BotConsumables::PartyShieldTrinket`), one used for a window kept until that has landed.
-    std::map<ObjectGuid, std::vector<BotDefensivePlan::GuardUse>> PartyShields;    // bot-state: owner BotCooldownBoard
-    /// Keyed by party, then by member: the first hit of the next raid damage window of the party that kills the member and that no
-    /// defensive, shield or external is planned for (game time).
-    std::map<ObjectGuid, std::map<ObjectGuid, uint32>> OpenHits;                   // bot-state: owner BotCooldownBoard
-    /// Keyed by party: when the last throw of the burst under way has landed (game time; 0: none under way).
-    std::map<ObjectGuid, uint32> BurstUntilMs;                                     // bot-state: owner BotCooldownBoard
-    /// Keyed by party: the healing one living member receives a second, its own included (the party's learned healing, `BotGatherCapacity`).
-    std::map<ObjectGuid, float> HealPerMemberSec;                                  // bot-state: owner BotCooldownBoard
-    /// Keyed by party: the windows met at full health (start, end; game time), kept to their end after their boss event ran.
-    std::map<ObjectGuid, std::vector<std::pair<uint32, uint32>>> FreshSpans;      // bot-state: owner BotCooldownBoard
-    /// Keyed by party: the first hit of the pull's first raid damage window (game time; 0: none seen yet).
-    std::map<ObjectGuid, uint32> FirstWindowMs;                                    // bot-state: owner BotCooldownBoard
-    /// Keyed by party: the living members' mean health percent when the sequence was last planned.
-    std::map<ObjectGuid, float> PlanHealthPct;                                     // bot-state: owner BotCooldownBoard
     /// One boss event that leads to a raid damage window: when it was due and how often it comes back, its last window, and
     /// its boss's health when it was first seen (game time).
     struct WindowEvent
@@ -143,17 +87,100 @@ struct BotCooldownBoard
         uint32 DeclaredEveryMs = 0;     // how often its script says each of the pending windows comes back (0: it does not)
         std::vector<std::pair<BotCooldownPlan::UpcomingWindow, UpcomingSpan>> Pending; // the windows its script declares, when it does
     };
-    /// Keyed by party, then by the event (`UpcomingWindow::Key`).
-    std::map<ObjectGuid, std::map<uint64, WindowEvent>> WindowEvents;              // bot-state: owner BotCooldownBoard
-    /// Keyed by party: the plan's rows of the windows the boss has not scheduled yet (`UpcomingWindow::Expected`). They hold
-    /// their cooldowns; a window gets its order from the plan made once the boss schedules it.
-    std::map<ObjectGuid, std::vector<BotCooldownPlan::PlanEntry>> Later;           // bot-state: owner BotCooldownBoard
-    /// Keyed by party: the hits on the whole party its gather's living creatures dealt or cast (`BotCooldownPlan::PartyStrike`).
-    std::map<ObjectGuid, std::vector<BotCooldownPlan::PartyStrike>> Strikes;       // bot-state: owner BotCooldownBoard
-    /// Keyed by party: the boss's hits on one marked member (`Caster`) that kill it with what it has (`BotCooldownPlan::Window::Marked`).
-    std::map<ObjectGuid, std::vector<BotCooldownPlan::PartyStrike>> MarkedHits;    // bot-state: owner BotCooldownBoard
-    /// The parties whose group cooldowns wait for such a hit: its cast runs, or the last ready one is kept for the next (`BotCooldownPlan::KeepsLast`).
-    std::set<ObjectGuid> LastKept;                                                 // bot-state: owner BotCooldownBoard
+
+    /// The plan of one boss fight; all of it ends with the fight. Times are game time.
+    struct FightState
+    {
+        /// The sequence plan of the upcoming raid damage windows (`BotCooldownPlan::PlanSequence`).
+        std::vector<BotCooldownPlan::PlanEntry> Sequence;
+        /// The plan's rows of the windows the boss has not scheduled yet (`UpcomingWindow::Expected`). They hold their cooldowns; a window
+        /// gets its order from the plan made once the boss schedules it.
+        std::vector<BotCooldownPlan::PlanEntry> Later;
+        /// The boss events (window key, due) the last sequence plan considered.
+        std::vector<std::pair<uint64, uint32>> Considered;
+        /// The living members' mean health percent when the sequence was last planned; none before the first plan.
+        std::optional<float> PlanHealthPct;
+        /// The windows of the pending boss events at the last plan, and the ones whose cast is in progress (`BotCooldownPlan::KeepRunning`).
+        std::vector<BotCooldownPlan::DueWindow> LastPending;
+        std::vector<BotCooldownPlan::DueWindow> Running;
+        /// By the event (`UpcomingWindow::Key`).
+        std::map<uint64, WindowEvent> WindowEvents;
+        /// The upcoming boss hits on one member (a tank hit), each kept until it lands: the external lane answers them ahead, and a tank's
+        /// rotation times its short mitigation to them (`tank_hit_ms`).
+        std::vector<TankHit> TankHits;
+        std::vector<uint64> TankHitsLogged;
+        /// The upcoming raid damage windows of the last plan, for the personal defensives held for them (`defensive_held`), the defensive
+        /// orders for their hits and the raid cooldowns held through a fresh window.
+        std::vector<UpcomingSpan> UpcomingSpans;
+        /// The raid damage windows still to land and their later turns to the bosses' projected death, for the members' whole-fight
+        /// defensive plan (`BotDefensivePlan::PlanFight`).
+        std::vector<UpcomingSpan> RaidTurns;
+        /// The windows met at full health (start, end), kept to their end after their boss event ran.
+        std::vector<std::pair<uint32, uint32>> FreshSpans;
+        /// The first hit of the pull's first raid damage window (0: none seen yet).
+        uint32 FirstWindowMs = 0;
+        /// The bursts of throws at random members the engaged bosses declare, to the bosses' projected death, for the members' whole-fight
+        /// defensive plan (`BotDefensivePlan::PlanFight`).
+        std::vector<ThrowWindow> ThrowWindows;
+        /// The last throw of a burst under way, no burst any more.
+        std::vector<ThrowWindow> LastThrows;
+        /// When the last throw of the burst under way has landed (0: none under way).
+        uint32 BurstUntilMs = 0;
+        /// The single casts still to come whose hits the script draws most of the members for (`BotDefensivePlan::DrawnChance`), and their
+        /// later turns. The members' whole-fight plan keeps a defensive for them; it is ordered once the hit is known to be the member's.
+        std::vector<ThrowWindow> DrawnWindows;
+        /// The cooldowns against magic planned on the bursts (`BotDefensivePlan::PlanGuards`), and the ones whose order is out, each kept
+        /// until its burst is over.
+        std::vector<BotDefensivePlan::GuardUse> Guards;
+        std::vector<GuardOrder> GuardOrders;
+        /// The raid damage windows the healers' trinkets that shield every member are planned for (`BotConsumables::PartyShieldTrinket`),
+        /// one used for a window kept until that has landed.
+        std::vector<BotDefensivePlan::GuardUse> PartyShields;
+        /// By member: the first hit of the next raid damage window of the party that kills the member and that no defensive, shield or
+        /// external is planned for.
+        std::map<ObjectGuid, uint32> OpenHits;      // bot-state: owner FightState
+        /// The healing one living member receives a second, its own included (the party's learned healing, `BotGatherCapacity`).
+        float HealPerMemberSec = 0.0f;
+
+        /// The bursts and the drawn casts: the windows of the members' whole-fight plan beside the raid damage windows.
+        std::vector<ThrowWindow> FightWindows() const;
+    };
+
+    /// When a party's group-deadly window opened and when the deadly count was last reached (game time).
+    struct DeadlySpan
+    {
+        uint32 SinceMs = 0;
+        uint32 LastMs = 0;
+    };
+    struct PartyState
+    {
+        FightState Fight;
+        std::optional<DeadlySpan> Deadly;
+        /// The member the engaged encounter was last read from, and when the members are searched again while none is within reach of an
+        /// engaged boss.
+        ObjectGuid PolicyAnchor;
+        std::optional<uint32> PolicyScanMs;
+        /// The hits on the whole party its gather's living creatures dealt or cast (`BotCooldownPlan::PartyStrike`).
+        std::vector<BotCooldownPlan::PartyStrike> Strikes;
+        /// The boss's hits on one marked member (`Caster`) that kill it with what it has (`BotCooldownPlan::Window::Marked`).
+        std::vector<BotCooldownPlan::PartyStrike> MarkedHits;
+        /// The group cooldowns wait for such a hit: its cast runs, or the last ready one is kept for the next (`BotCooldownPlan::KeepsLast`).
+        bool LastKept = false;
+    };
+
+    BotCooldownPlan::State Plan;
+    /// When the controller last planned (`BotRotationMgr::PlanCooldownOrders`), getMSTime().
+    uint32 LastPlanMs = 0;
+    uint32 NextPlanEntry = 0;
+    std::map<ObjectGuid, PartyState> Parties;       // bot-state: owner BotCooldownBoard
+
+    /// What the plan keeps of \a party; an empty state for a party it has not looked at.
+    PartyState const& OfParty(ObjectGuid party) const
+    {
+        static PartyState const none;
+        auto const itr = Parties.find(party);
+        return itr == Parties.end() ? none : itr->second;
+    }
 };
 
 #endif

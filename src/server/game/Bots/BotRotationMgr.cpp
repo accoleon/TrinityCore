@@ -5000,21 +5000,12 @@ bool InterferenceRefuses(Player* bot, Unit const* target)
 // `interruptible_caster` are pointer gates carried on the action's `TargetExpr`.
 bool ExprReferencesGate(BotRotationDsl::Expr const& expr, uint32 gate)
 {
-    if (!expr.MayReferenceGate(gate))
-        return false;
-    if (expr.Type == BotRotationDsl::Expr::Kind::Gate && expr.Gate == gate)
-        return true;
-
-    for (BotRotationDsl::Expr const* const arg : expr.Args)
-        if (arg && ExprReferencesGate(*arg, gate))
-            return true;
-
-    return false;
+    return expr.ReferencesGate(gate);
 }
 
 bool ExprAsksGate(BotRotationDsl::Expr const& expr, uint32 gate, bool negated)
 {
-    if (!expr.MayReferenceGate(gate))
+    if (!expr.ReferencesGate(gate))
         return false;
     if (expr.Type == BotRotationDsl::Expr::Kind::Gate && expr.Gate == gate)
         return !negated;
@@ -5370,8 +5361,7 @@ void BotRotationMgr::ReleaseStaleInterruptClaims(Player* bot)
 uint8 BotRotationMgr::GetInterruptRank(Player const* bot) const
 {
     BotBoardRef<BotKickBoard> const board = KickBoardOf(bot);
-    auto const itr = board->InterruptRank.find(bot->GetGUID());
-    return itr == board->InterruptRank.end() ? BOT_INTERRUPT_NO_RANK : itr->second;
+    return board->OfMember(bot->GetGUID()).InterruptRank.value_or(BOT_INTERRUPT_NO_RANK);
 }
 
 void BotRotationMgr::RefreshInterruptRanks(Player* bot)
@@ -5384,11 +5374,11 @@ void BotRotationMgr::RefreshInterruptRanks(Player* bot)
         if (state.InterruptRankMayHold)
         {
             BotBoardRef<BotKickBoard> const board = KickBoardOf(bot);
-            board->InterruptRank.erase(bot->GetGUID());
+            board->EraseRank(bot->GetGUID());
             if (board.Controlled())
             {
                 std::lock_guard<std::mutex> interruptLock(_interruptMutex);
-                _kickBoard->InterruptRank.erase(bot->GetGUID());
+                _kickBoard->EraseRank(bot->GetGUID());
             }
             state.InterruptRankMayHold = false;
         }
@@ -5406,11 +5396,11 @@ void BotRotationMgr::RefreshInterruptRanks(Player* bot)
     uint32 const tickMs = GameTime::GetGameTimeMS();
     {
         BotBoardRef<BotKickBoard> const board = KickBoardOf(bot);
-        std::pair<uint32, bool>& stamp = board->RankRefreshed[group->GetGUID()];
+        std::pair<uint32, bool>& stamp = board->Parties[group->GetGUID()].RankRefreshed;
         if (stamp.first == tickMs && stamp.second == inRun)
             return;
-        if (board->RankRefreshed.size() > 4096)
-            board->RankRefreshed.clear();
+        if (board->Parties.size() > 4096)
+            board->Parties.clear();
         else
             stamp = { tickMs, inRun };
     }
@@ -5431,12 +5421,11 @@ void BotRotationMgr::RefreshInterruptRanks(Player* bot)
     // The ranks are cross-bot (this bot's tick writes its party members' entries), so
     // the writes below hold the kick board's lock - only after the rotation lookups above, which do not.
     BotBoardRef<BotKickBoard> const board = KickBoardOf(bot);
-    std::map<ObjectGuid, uint8>& interruptRank = board->InterruptRank;
     if (!inRun)
     {
         for (Player* const member : members)
-            interruptRank.erase(member->GetGUID());
-        interruptRank.erase(bot->GetGUID());
+            board->EraseRank(member->GetGUID());
+        board->EraseRank(bot->GetGUID());
         return;
     }
 
@@ -5449,13 +5438,13 @@ void BotRotationMgr::RefreshInterruptRanks(Player* bot)
     std::set<ObjectGuid> ranked;
     for (size_t i = 0; i < capable.size(); ++i)
     {
-        interruptRank[capable[i]] = uint8(i);
+        board->Members[capable[i]].InterruptRank = uint8(i);
         ranked.insert(capable[i]);
     }
 
     for (Player* const member : members)
         if (!ranked.count(member->GetGUID()))
-            interruptRank[member->GetGUID()] = BOT_INTERRUPT_NO_RANK;
+            board->Members[member->GetGUID()].InterruptRank = BOT_INTERRUPT_NO_RANK;
 }
 
 void BotRotationMgr::ClearBotRotation(ObjectGuid guid)

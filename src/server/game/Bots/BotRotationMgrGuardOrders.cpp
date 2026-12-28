@@ -109,21 +109,6 @@ namespace
     constexpr uint32 SPELL_LIGHT_OF_DAWN = 85222;
     constexpr uint32 SPELL_HOLY_BULWARK = 432459;
 
-    bool CanAct(Player const* player)
-    {
-        return !player->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING)
-            && !player->HasAuraType(SPELL_AURA_MOD_SILENCE) && !player->HasAuraType(SPELL_AURA_MOD_PACIFY_SILENCE);
-    }
-
-    uint32 CastLeftMs(Player const* bot)
-    {
-        uint32 leftMs = 0;
-        for (CurrentSpellTypes const slot : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
-            if (Spell const* const current = bot->GetCurrentSpell(slot))
-                leftMs = std::max(leftMs, uint32(std::max<int32>(0, current->GetTimer())));
-        return leftMs;
-    }
-
     /// Whether a damage event strikes its member for sure: no pick of one of several, no cast that may not come, and no melee swing, which the healing of the fight answers.
     bool Certain(BotTimeline::List const& list, BotTimeline::PathEvent const& event)
     {
@@ -748,6 +733,21 @@ uint32 BotRotationDetail::NextHealMs(Player* member)
 bool BotRotationDetail::DiesSoon(Player* member)
 {
     return Dies(member);
+}
+
+bool BotRotationDetail::CanAct(Player const* player)
+{
+    return !player->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING)
+        && !player->HasAuraType(SPELL_AURA_MOD_SILENCE) && !player->HasAuraType(SPELL_AURA_MOD_PACIFY_SILENCE);
+}
+
+uint32 BotRotationDetail::CastLeftMs(Player const* bot)
+{
+    uint32 leftMs = 0;
+    for (CurrentSpellTypes const slot : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
+        if (Spell const* const current = bot->GetCurrentSpell(slot))
+            leftMs = std::max(leftMs, uint32(std::max<int32>(0, current->GetTimer())));
+    return leftMs;
 }
 
 bool BotRotationDetail::DiesWithout(Player* member)
@@ -1397,8 +1397,7 @@ void BotRotationMgr::PlanBlowOrders(BotInstanceController& controller, Map* map)
             continue;
         uint32 const ageMs = now - list->BuiltMs;
         bool const healing = healer->GetCurrentSpell(CURRENT_GENERIC_SPELL) != nullptr;
-        auto const measured = controller.CooldownBoard().HealPerMemberSec.find(groupGuid);
-        float const measuredPerSec = measured != controller.CooldownBoard().HealPerMemberSec.end() ? measured->second : 0.0f;
+        float const measuredPerSec = controller.CooldownBoard().OfParty(groupGuid).Fight.HealPerMemberSec;
         for (BotTimeline::Member const& member : list->Members)
         {
             // The list may be older than the last heal or hit: the member's health is read now.

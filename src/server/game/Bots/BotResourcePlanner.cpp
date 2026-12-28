@@ -57,14 +57,6 @@ namespace BotBattleResPlan
         }
     }
 
-    Agent const* Snapshot::FindAgent(ObjectGuid bot) const
-    {
-        for (Agent const& agent : Agents)
-            if (agent.Bot == bot)
-                return &agent;
-        return nullptr;
-    }
-
     BotBattleResPlan::Dead const* Snapshot::FindDead(ObjectGuid guid) const
     {
         for (BotBattleResPlan::Dead const& dead : Dead)
@@ -194,14 +186,6 @@ namespace BotBattleResPlan
             if (dead.Requested && !OpenOrderOn(dead.Guid))
                 ++held;
         return held;
-    }
-
-    Order const* Lane::AcceptedOrderOf(ObjectGuid bot) const
-    {
-        for (Order const& order : Orders())
-            if (order.Bot == bot && order.Why != Reason::Own && order.State == OrderState::Accepted)
-                return &order;
-        return nullptr;
     }
 
     Order const* Lane::OpenOrderOn(ObjectGuid target) const
@@ -350,14 +334,6 @@ namespace BotDefensivePlan
             return need.Member == member && need.Caster == hit.Caster && need.Spell == hit.Spell
                 && std::abs(Diff(need.LandMs, hit.LandMs)) <= int64(sameHitMs);
         }
-    }
-
-    Member const* Snapshot::FindMember(ObjectGuid guid) const
-    {
-        for (Member const& member : Members)
-            if (member.Guid == guid)
-                return &member;
-        return nullptr;
     }
 
     Order* Lane::Find(uint64 id)
@@ -530,14 +506,6 @@ namespace BotDefensivePlan
                 }
         }
         _state.Parties = snapshot.Parties;
-    }
-
-    Order const* Lane::AcceptedOrderOf(ObjectGuid bot) const
-    {
-        for (Order const& order : Orders())
-            if (order.Bot == bot && order.Why != Reason::Own && order.State == OrderState::Accepted)
-                return &order;
-        return nullptr;
     }
 
     bool Lane::Holds(ObjectGuid bot, uint32 nowMs) const

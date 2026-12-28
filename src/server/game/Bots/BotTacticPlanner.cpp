@@ -30,14 +30,6 @@ namespace BotTacticPlan
 
     // ---- Snapshot ---------------------------------------------------------------------------------------------------
 
-    Agent const* Snapshot::FindAgent(ObjectGuid bot) const
-    {
-        for (Agent const& agent : Agents)
-            if (agent.Bot == bot)
-                return &agent;
-        return nullptr;
-    }
-
     Add const* Snapshot::FindAdd(ObjectGuid guid) const
     {
         for (Add const& add : Adds)

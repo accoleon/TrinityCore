@@ -147,8 +147,8 @@ namespace BotExternalPlan
         std::vector<Member> Members;
         std::vector<ObjectGuid> GroupOrdered;   // the parties with a group cooldown ordered and still to be cast
 
-        Agent const* FindAgent(ObjectGuid bot) const;
-        Member const* FindMember(ObjectGuid guid) const;
+        Agent const* FindAgent(ObjectGuid bot) const { return BotOrder::FindIn(Agents, &Agent::Bot, bot); }
+        Member const* FindMember(ObjectGuid guid) const { return BotOrder::FindIn(Members, &Member::Guid, guid); }
     };
 
     struct Config
@@ -231,7 +231,7 @@ namespace BotExternalPlan
         void Commit(Snapshot const& snapshot, std::vector<Order> orders, std::vector<Need> needs);
 
         /// The unfired order \a bot holds and has accepted (null: none).
-        Order const* AcceptedOrderOf(ObjectGuid bot) const;
+        Order const* AcceptedOrderOf(ObjectGuid bot) const { return BotOrder::AcceptedOf(Orders(), bot); }
         /// Whether the last plan covered \a party.
         bool Planned(ObjectGuid party) const;
         /// The open order on \a target (unfired, or fired and in flight; an own cast is in flight \a inFlightMs after it

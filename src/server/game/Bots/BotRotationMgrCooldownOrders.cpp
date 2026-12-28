@@ -107,8 +107,7 @@ namespace
     /// Whether \a order answers a hit that kills one marked member (`BotCooldownBoard::MarkedHits`).
     bool AnswersMarked(BotCooldownBoard const& board, BotCooldownPlan::Order const& order)
     {
-        auto const marked = board.MarkedHits.find(order.Party);
-        return marked != board.MarkedHits.end() && std::any_of(marked->second.begin(), marked->second.end(),
+        return std::ranges::any_of(board.OfParty(order.Party).MarkedHits,
             [&](BotCooldownPlan::PartyStrike const& hit) { return hit.Key() == order.Cooldown.WindowKey; });
     }
 
@@ -409,15 +408,11 @@ namespace
         return false;
     }
 
-    /// Whether the plan of \a party keeps \a bot's \a spell for a coming window or a later turn of a boss event.
-    bool HeldByPlan(BotCooldownBoard const& board, ObjectGuid party, ObjectGuid bot, uint32 spell, uint32 now)
+    /// Whether the plan of \a fight keeps \a bot's \a spell for a coming window or a later turn of a boss event.
+    bool HeldByPlan(BotCooldownBoard::FightState const& fight, ObjectGuid bot, uint32 spell, uint32 now)
     {
-        auto const holds = [&](std::map<ObjectGuid, std::vector<BotCooldownPlan::PlanEntry>> const& rows)
-        {
-            auto const found = rows.find(party);
-            return found != rows.end() && BotCooldownPlan::HoldsOwnCooldowns(found->second, bot, spell, now, BOT_COOLDOWN_PLAN_LEAD_MS);
-        };
-        return holds(board.Sequence) || holds(board.Later);
+        return BotCooldownPlan::HoldsOwnCooldowns(fight.Sequence, bot, spell, now, BOT_COOLDOWN_PLAN_LEAD_MS)
+            || BotCooldownPlan::HoldsOwnCooldowns(fight.Later, bot, spell, now, BOT_COOLDOWN_PLAN_LEAD_MS);
     }
 
     /// What \a group's living members on \a map lose now, where its group cooldowns wait for it (`BotCooldownPlan::DamageLanded`,
@@ -553,13 +548,12 @@ namespace
 
     /// The share of a raid damage window's damage that is not physical: the school of its hits as the plan read them, else of the cast
     /// \a driverSpell that opens it. A spell that deals no damage itself says nothing of its hits' school: 1, not known.
-    float WindowMagicShare(BotCooldownBoard const& board, ObjectGuid party, ObjectGuid boss, uint32 driverSpell, Difficulty difficulty)
+    float WindowMagicShare(BotCooldownBoard::FightState const& fight, ObjectGuid boss, uint32 driverSpell, Difficulty difficulty)
     {
         uint32 hitSpell = driverSpell;
-        if (auto const events = board.WindowEvents.find(party); events != board.WindowEvents.end())
-            for (auto const& [key, event] : events->second)
-                if (event.Boss == boss && event.Last.DriverSpell == driverSpell && event.LastSpan.HitSpell)
-                    hitSpell = event.LastSpan.HitSpell;
+        for (auto const& [key, event] : fight.WindowEvents)
+            if (event.Boss == boss && event.Last.DriverSpell == driverSpell && event.LastSpan.HitSpell)
+                hitSpell = event.LastSpan.HitSpell;
         SpellInfo const* const hit = sSpellMgr->GetSpellInfo(hitSpell, difficulty);
         bool const deals = hit && (hit->HasEffect(SPELL_EFFECT_SCHOOL_DAMAGE) || hit->HasEffect(SPELL_EFFECT_WEAPON_PERCENT_DAMAGE)
             || hit->HasAura(SPELL_AURA_PERIODIC_DAMAGE));
@@ -882,12 +876,10 @@ namespace
     }
 }
 
-std::vector<BotCooldownBoard::ThrowWindow> BotCooldownBoard::FightWindows(ObjectGuid party) const
+std::vector<BotCooldownBoard::ThrowWindow> BotCooldownBoard::FightState::FightWindows() const
 {
-    std::vector<ThrowWindow> out;
-    for (auto const* const windows : { &ThrowWindows, &DrawnWindows })
-        if (auto const found = windows->find(party); found != windows->end())
-            out.insert(out.end(), found->second.begin(), found->second.end());
+    std::vector<ThrowWindow> out = ThrowWindows;
+    out.insert(out.end(), DrawnWindows.begin(), DrawnWindows.end());
     return out;
 }
 
@@ -1092,7 +1084,7 @@ namespace
     /// The trinkets of \a party's healers that shield every member, planned over the raid damage windows \a turns and the casts that
     /// draw most of the members (`BotCooldownBoard::DrawnWindows`): each on the windows where the most members are expected to be hit with no
     /// defensive of their own, as often as it is back, the first of the raid damage windows that are alike.
-    void PlanPartyShields(BotCooldownBoard& cooldowns, Map* map, ObjectGuid party, std::vector<BotCooldownPlan::Agent> const& agents,
+    void PlanPartyShields(BotCooldownBoard::FightState& state, Map* map, ObjectGuid party, std::vector<BotCooldownPlan::Agent> const& agents,
         std::vector<BotCooldownBoard::UpcomingSpan> const& turns, uint32 now)
     {
         std::vector<BotDefensivePlan::GuardHolder> holders;
@@ -1109,7 +1101,7 @@ namespace
                     holders.push_back({ agent.Bot, { .Spell = shield->Spell, .ReadyInMs = shield->ReadyInMs,
                         .RecoveryMs = shield->RecoveryMs - std::min(shield->RecoveryMs, BOT_PARTY_SHIELD_FIRST_MS - BOT_PARTY_SHIELD_LAST_MS) } });
         }
-        std::vector<BotDefensivePlan::GuardUse>& shields = cooldowns.PartyShields[party];
+        std::vector<BotDefensivePlan::GuardUse>& shields = state.PartyShields;
         // One that cools down past the window it was planned for was used for it.
         std::erase_if(shields, [&](BotDefensivePlan::GuardUse const& shield)
         {
@@ -1117,7 +1109,7 @@ namespace
             return inMs <= 0 || inMs > int64(BOT_PARTY_SHIELD_FIRST_MS) || std::none_of(holders.begin(), holders.end(), [&](BotDefensivePlan::GuardHolder const& holder)
                 { return holder.Bot == shield.Bot && int64(holder.Guard.ReadyInMs) > inMs; });
         });
-        std::vector<BotCooldownBoard::ThrowWindow> const& drawn = cooldowns.DrawnWindows[party];
+        std::vector<BotCooldownBoard::ThrowWindow> const& drawn = state.DrawnWindows;
         if (holders.empty() || (turns.empty() && drawn.empty()) || members.empty())
             return;
 
@@ -1128,7 +1120,7 @@ namespace
             BotRotationDsl::Program const* const program = RotationProgramOf(member);
             std::vector<BotDefensivePlan::Defensive> const defensives = program
                 ? OwnDefensivesOf(member, SelfDeadlySpellsOf(*program), now) : std::vector<BotDefensivePlan::Defensive>();
-            std::vector<BotDefensivePlan::FightUse> const fight = FightPlanOf(member, cooldowns.FightWindows(party), turns, defensives, now, false);
+            std::vector<BotDefensivePlan::FightUse> const fight = FightPlanOf(member, state.FightWindows(), turns, defensives, now, false);
             for (std::size_t i = 0; i < turns.size(); ++i)
                 if (SpanDamageOn(member, turns[i], now) >= float(member->GetMaxHealth())
                     && std::none_of(defensives.begin(), defensives.end(), [&](BotDefensivePlan::Defensive const& defensive)
@@ -1162,9 +1154,10 @@ namespace
     void PlanPartyGuards(BotCooldownBoard& cooldowns, BotCooldownPlan::Lane const& lane, Map* map, ObjectGuid party, float leastMax, uint32 now,
         BotCooldownPlan::Snapshot& snapshot, std::vector<BotCooldownPlan::Order>& planned)
     {
+        BotCooldownBoard::FightState& state = cooldowns.Parties[party].Fight;
         std::vector<BotDefensivePlan::BurstWindow> bursts;
         std::map<uint32, uint32> drivers;       // a burst's start -> its cast
-        for (BotCooldownBoard::ThrowWindow const& window : cooldowns.ThrowWindows[party])
+        for (BotCooldownBoard::ThrowWindow const& window : state.ThrowWindows)
             if (SpellInfo const* const hit = sSpellMgr->GetSpellInfo(window.HitSpell, map->GetDifficultyID());
                 hit && hit->GetSchoolMask() != SPELL_SCHOOL_MASK_NORMAL && BotDefensivePlan::BurstNeedsGuard(window.Unreduced, leastMax))
             {
@@ -1172,7 +1165,7 @@ namespace
                 drivers[window.Burst.StartMs] = window.Spell;
             }
 
-        std::vector<BotCooldownBoard::GuardOrder>& orders = cooldowns.GuardOrders[party];
+        std::vector<BotCooldownBoard::GuardOrder>& orders = state.GuardOrders;
         std::erase_if(orders, [&](BotCooldownBoard::GuardOrder const& guard)
         {
             return !BotCooldownPlan::After(guard.Guard.EndMs, now);
@@ -1190,7 +1183,7 @@ namespace
                 for (BotCooldownPlan::Cooldown const& cooldown : agent.Cooldowns)
                     if (cooldown.MagicOnly)
                         holders.push_back({ agent.Bot, { .Spell = cooldown.Spell, .ReadyInMs = cooldown.ReadyInMs, .DurationMs = cooldown.EffectMs, .RecoveryMs = cooldown.RecoveryMs } });
-        std::vector<BotDefensivePlan::GuardUse>& guards = cooldowns.Guards[party];
+        std::vector<BotDefensivePlan::GuardUse>& guards = state.Guards;
         guards = BotDefensivePlan::PlanGuards(std::move(bursts), holders, now, BOT_COOLDOWN_GUARD_LEAD_MS);
 
         for (BotCooldownPlan::Agent& agent : snapshot.Agents)
@@ -1290,19 +1283,18 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
             if (members.empty())
                 continue;
             snapshot.Parties.push_back(groupGuid);
+            BotCooldownBoard::PartyState& state = cooldowns.Parties[groupGuid];
 
             // The party's windows open now: the engaged encounter's raid damage events (read from a member within reach of
             // the engaged boss: the last one that was, else the first found) and the group-deadly window.
             Player* policyAnchor = nullptr;
             if (anchor)
             {
-                auto const cached = cooldowns.PolicyAnchor.find(groupGuid);
                 for (Player* const member : members)
-                    if (cached != cooldowns.PolicyAnchor.end() && member->GetGUID() == cached->second && member->IsAlive()
+                    if (member->GetGUID() == state.PolicyAnchor && member->IsAlive()
                         && member->IsInCombat() && BotEncounter::ActivePolicy(member))
                         policyAnchor = member;
-                auto const nextScan = cooldowns.PolicyScanMs.find(groupGuid);
-                if (!policyAnchor && (nextScan == cooldowns.PolicyScanMs.end() || !BotCooldownPlan::After(nextScan->second, now)))
+                if (!policyAnchor && (!state.PolicyScanMs || !BotCooldownPlan::After(*state.PolicyScanMs, now)))
                 {
                     for (Player* const member : members)
                         if (member->IsAlive() && member->IsInCombat() && BotEncounter::ActivePolicy(member))
@@ -1310,10 +1302,10 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
                             policyAnchor = member;
                             break;
                         }
-                    cooldowns.PolicyScanMs[groupGuid] = now + BOT_COOLDOWN_POLICY_SCAN_MS;
+                    state.PolicyScanMs = now + BOT_COOLDOWN_POLICY_SCAN_MS;
                 }
                 if (policyAnchor)
-                    cooldowns.PolicyAnchor[groupGuid] = policyAnchor->GetGUID();
+                    state.PolicyAnchor = policyAnchor->GetGUID();
             }
             if (policyAnchor)
             {
@@ -1322,19 +1314,16 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
                 for (BotEncounter::OpenRaidCooldown const& open : BotEncounter::RaidCooldownWindows(policyAnchor))
                 {
                     // A window the sequence plan holds is answered by its planned order.
-                    auto const& sequence = cooldowns.Sequence[groupGuid];
-                    if (BotCooldownPlan::AnsweredByPlan(sequence, open.Boss, open.StartMs, BOT_COOLDOWN_PLAN_SAME_EVENT_MS))
+                    if (BotCooldownPlan::AnsweredByPlan(state.Fight.Sequence, open.Boss, open.StartMs, BOT_COOLDOWN_PLAN_SAME_EVENT_MS))
                         continue;
                     // A window met at full health takes no raid cooldown.
-                    if (auto const spans = cooldowns.FreshSpans.find(groupGuid); spans != cooldowns.FreshSpans.end()
-                        && std::any_of(spans->second.begin(), spans->second.end(), [&](std::pair<uint32, uint32> const& span)
+                    if (std::ranges::any_of(state.Fight.FreshSpans, [&](std::pair<uint32, uint32> const& span)
                         {
                             return std::abs(BotCooldownPlan::Diff(span.first, open.StartMs)) <= int64(BOT_COOLDOWN_PLAN_SAME_EVENT_MS);
                         }))
                         continue;
                     // A cast at some members only is answered before it lands, by a planned order: open, its hit has fallen.
-                    if (auto const events = cooldowns.WindowEvents.find(groupGuid); events != cooldowns.WindowEvents.end()
-                        && std::any_of(events->second.begin(), events->second.end(), [&](std::pair<uint64 const, BotCooldownBoard::WindowEvent> const& event)
+                    if (std::ranges::any_of(state.Fight.WindowEvents, [&](std::pair<uint64 const, BotCooldownBoard::WindowEvent> const& event)
                         {
                             return event.second.Boss == open.Boss && event.second.Last.DriverSpell == open.CastSpell && event.second.Last.Struck < 1.0f;
                         }))
@@ -1346,13 +1335,13 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
                     window.DriverSpell = open.CastSpell;
                     window.StartMs = open.StartMs;
                     window.EndMs = open.EndMs;
-                    window.MagicShare = WindowMagicShare(cooldowns, groupGuid, open.Boss, open.CastSpell, map->GetDifficultyID());
+                    window.MagicShare = WindowMagicShare(state.Fight, open.Boss, open.CastSpell, map->GetDifficultyID());
                     snapshot.Windows.push_back(window);
                 }
             }
             // A boss's hit on one marked member that kills it with everything it has standing takes a group cooldown it outlives the hit under,
             // one held for a later window too.
-            std::vector<BotCooldownPlan::PartyStrike>& marked = cooldowns.MarkedHits[groupGuid];
+            std::vector<BotCooldownPlan::PartyStrike>& marked = state.MarkedHits;
             std::erase_if(marked, [&](BotCooldownPlan::PartyStrike const& hit) { return !BotCooldownPlan::After(hit.EndMs, now); });
             if (policyAnchor)
                 for (Player* const member : members)
@@ -1398,7 +1387,7 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
             // their healing gets none, the cooldown is there for the next.
             bool struck = false;
             bool strikeAhead = false;
-            std::vector<BotCooldownPlan::PartyStrike>& strikes = cooldowns.Strikes[groupGuid];
+            std::vector<BotCooldownPlan::PartyStrike>& strikes = state.Strikes;
             std::erase_if(strikes, [&](BotCooldownPlan::PartyStrike const& strike)
             {
                 Creature const* const caster = map->GetCreature(strike.Caster);
@@ -1435,15 +1424,12 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
                 && (!pressure || BotCooldownPlan::DamageLanded(*pressure)));
             if (reached)
             {
-                cooldowns.DeadlyLastMs[groupGuid] = now;
-                cooldowns.DeadlySince.try_emplace(groupGuid, now);
+                if (!state.Deadly)
+                    state.Deadly = { now, now };
+                state.Deadly->LastMs = now;
             }
-            else if (auto const last = cooldowns.DeadlyLastMs.find(groupGuid);
-                last != cooldowns.DeadlyLastMs.end() && BotCooldownPlan::Diff(now, last->second) >= int64(BOT_COOLDOWN_DEADLY_HOLD_MS))
-            {
-                cooldowns.DeadlyLastMs.erase(last);
-                cooldowns.DeadlySince.erase(groupGuid);
-            }
+            else if (state.Deadly && BotCooldownPlan::Diff(now, state.Deadly->LastMs) >= int64(BOT_COOLDOWN_DEADLY_HOLD_MS))
+                state.Deadly.reset();
             {
                 PartyHealth health;
                 uint32 alive = 0;
@@ -1472,23 +1458,22 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
                 health.OwnHealing = BotGatherCapacity::OthersOwnHealing(controller, groupGuid, members);
                 healthByParty[groupGuid] = health;
             }
-            auto const& guardSequence = cooldowns.Sequence[groupGuid];
+            auto const& guardSequence = state.Fight.Sequence;
             bool const plannedSoon = std::any_of(guardSequence.begin(), guardSequence.end(), [&](BotCooldownPlan::PlanEntry const& entry)
             {
                 return LiveEntry(entry) && !BotCooldownPlan::After(entry.Row.StartMs, now + BOT_COOLDOWN_PLAN_LEAD_MS)
                     && BotCooldownPlan::After(entry.Row.EndMs, now);
             });
-            auto const freshSpans = cooldowns.FreshSpans.find(groupGuid);
-            bool const freshHeld = !killed && freshSpans != cooldowns.FreshSpans.end()
-                && BotCooldownPlan::ReactiveHeld(freshSpans->second, healthByParty[groupGuid].LowPct, BOT_COOLDOWN_DIE_NOW_PCT, now);
-            if (auto const since = cooldowns.DeadlySince.find(groupGuid); !plannedSoon && !freshHeld && since != cooldowns.DeadlySince.end())
+            bool const freshHeld = !killed
+                && BotCooldownPlan::ReactiveHeld(state.Fight.FreshSpans, healthByParty[groupGuid].LowPct, BOT_COOLDOWN_DIE_NOW_PCT, now);
+            if (state.Deadly && !plannedSoon && !freshHeld)
             {
                 BotCooldownPlan::Window window;
-                window.Key = uint64(since->second) << 24;
+                window.Key = uint64(state.Deadly->SinceMs) << 24;
                 window.Party = groupGuid;
                 window.Kind = BotCooldownPlan::WindowKind::GroupDeadly;
-                window.StartMs = since->second;
-                window.EndMs = cooldowns.DeadlyLastMs[groupGuid] + BOT_COOLDOWN_DEADLY_HOLD_MS;
+                window.StartMs = state.Deadly->SinceMs;
+                window.EndMs = state.Deadly->LastMs + BOT_COOLDOWN_DEADLY_HOLD_MS;
                 window.Overwhelmed = pressure && BotCooldownPlan::Overwhelmed(*pressure);
                 window.MagicShare = anchor ? PartyMagicShare(anchor, sBotTimeline->HorizonMs()) : 1.0f;
                 window.Uneven = killed && LinkLiftsLowest(members);
@@ -1532,12 +1517,12 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
                     }
                 snapshot.Agents.push_back(std::move(agent));
             }
-            cooldowns.LastKept.erase(groupGuid);
+            state.LastKept = false;
             if (pressure && (BotCooldownPlan::KeepsLast(readyCooldowns, !strikes.empty(), *pressure)
                 || (strikeAhead && !BotCooldownPlan::NeedsSecond(*pressure))))
             {
                 if (!struck)
-                    cooldowns.LastKept.insert(groupGuid);
+                    state.LastKept = true;
                 std::erase_if(snapshot.Windows, [&](BotCooldownPlan::Window const& window)
                     { return window.Party == groupGuid && window.Kind == BotCooldownPlan::WindowKind::GroupDeadly && !window.Strike; });
             }
@@ -1554,7 +1539,8 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
     std::vector<BotCooldownPlan::Order> planned;
     for (ObjectGuid const& party : snapshot.Parties)
     {
-        std::vector<BotCooldownPlan::PlanEntry>& sequence = cooldowns.Sequence[party];
+        BotCooldownBoard::PartyState& state = cooldowns.Parties[party];
+        std::vector<BotCooldownPlan::PlanEntry>& sequence = state.Fight.Sequence;
         auto const engaged = upcomingByParty.find(party);
         if (engaged == upcomingByParty.end())
         {
@@ -1565,47 +1551,26 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
                     entry.Reason = "pull_end";
                     LogPlanEntry(map, party, entry, "outcome", now);
                 }
-            sequence.clear();
-            cooldowns.Considered.erase(party);
-            cooldowns.UpcomingSpans.erase(party);
-            cooldowns.ThrowWindows.erase(party);
-            cooldowns.DrawnWindows.erase(party);
-            cooldowns.Guards.erase(party);
-            cooldowns.GuardOrders.erase(party);
-            cooldowns.PartyShields.erase(party);
-            cooldowns.OpenHits.erase(party);
-            cooldowns.LastThrows.erase(party);
-            cooldowns.BurstUntilMs.erase(party);
-            cooldowns.RaidTurns.erase(party);
-            cooldowns.PlanHealthPct.erase(party);
-            cooldowns.WindowEvents.erase(party);
-            cooldowns.Later.erase(party);
-            cooldowns.HealPerMemberSec.erase(party);
-            cooldowns.FirstWindowMs.erase(party);
-            cooldowns.FreshSpans.erase(party);
-            cooldowns.TankHits.erase(party);
-            cooldowns.TankHitsLogged.erase(party);
-            cooldowns.LastPending.erase(party);
-            cooldowns.Running.erase(party);
+            state.Fight = { };
             continue;
         }
         std::vector<Upcoming> const& upcoming = engaged->second;
-        std::vector<BotCooldownPlan::DueWindow>& running = cooldowns.Running[party];
+        std::vector<BotCooldownPlan::DueWindow>& running = state.Fight.Running;
         {
             std::vector<BotCooldownPlan::DueWindow> pendingNow;
             for (Upcoming const& seen : upcoming)
                 pendingNow.push_back({ seen.Window, seen.DueMs });
-            BotCooldownPlan::KeepRunning(running, cooldowns.LastPending[party], pendingNow, now, BOT_COOLDOWN_PLAN_LEAD_MS, BOT_COOLDOWN_PLAN_SAME_EVENT_MS);
-            cooldowns.LastPending[party] = std::move(pendingNow);
+            BotCooldownPlan::KeepRunning(running, state.Fight.LastPending, pendingNow, now, BOT_COOLDOWN_PLAN_LEAD_MS, BOT_COOLDOWN_PLAN_SAME_EVENT_MS);
+            state.Fight.LastPending = std::move(pendingNow);
         }
         std::vector<BotCooldownBoard::TankHit>& tankHits = tankHitsByParty[party];
-        BotDefensivePlan::KeepLandingHits(tankHits, cooldowns.TankHits[party], now, BOT_COOLDOWN_PLAN_SAME_EVENT_MS);
-        cooldowns.TankHits[party] = tankHits;
+        BotDefensivePlan::KeepLandingHits(tankHits, state.Fight.TankHits, now, BOT_COOLDOWN_PLAN_SAME_EVENT_MS);
+        state.Fight.TankHits = tankHits;
         for (BotCooldownBoard::TankHit const& hit : tankHits)
         {
             if (!hit.AskExternal)
                 continue;
-            auto& logged = cooldowns.TankHitsLogged[party];
+            auto& logged = state.Fight.TankHitsLogged;
             uint64 const id = hit.Key ^ (uint64(hit.LandMs / 1000) << 40);
             if (std::find(logged.begin(), logged.end(), id) != logged.end())
                 continue;
@@ -1614,7 +1579,7 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
                 .UInt("party", party.GetCounter()).UInt("spell", hit.Spell).UInt("member_guid", hit.Member.GetCounter())
                 .Int("eta_ms", BotCooldownPlan::Diff(hit.LandMs, now)).Emit();
         }
-        auto& windowEvents = cooldowns.WindowEvents[party];
+        auto& windowEvents = state.Fight.WindowEvents;
         std::set<uint64> pending;
         for (Upcoming const& seen : upcoming)
         {
@@ -1637,14 +1602,14 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
             }
         }
         {
-            auto& throws = cooldowns.ThrowWindows[party];
+            auto& throws = state.Fight.ThrowWindows;
             throws.clear();
-            auto& lastThrows = cooldowns.LastThrows[party];
+            auto& lastThrows = state.Fight.LastThrows;
             lastThrows.clear();
-            auto& drawn = cooldowns.DrawnWindows[party];
+            auto& drawn = state.Fight.DrawnWindows;
             drawn.clear();
             std::set<ObjectGuid> bosses;
-            if (Player* const anchor = ObjectAccessor::GetPlayer(map, cooldowns.PolicyAnchor[party]))
+            if (Player* const anchor = ObjectAccessor::GetPlayer(map, state.PolicyAnchor))
             {
                 for (auto const& [eventKey, event] : windowEvents)
                     if (Creature* const boss = map->GetCreature(event.Boss); boss && boss->IsAlive() && bosses.insert(event.Boss).second)
@@ -1660,7 +1625,7 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
             std::vector<BotDefensivePlan::BurstWindow> bursts;
             for (BotCooldownBoard::ThrowWindow const& window : throws)
                 bursts.push_back(window.Burst);
-            uint32& until = cooldowns.BurstUntilMs[party];
+            uint32& until = state.Fight.BurstUntilMs;
             until = BotDefensivePlan::BurstUntilMs(bursts, until, now, BOT_THROW_BURST_LEAD_MS, BOT_THROW_FLIGHT_MS);
         }
         // The time a boss has left at the rate it lost health so far; while it is not known the fight lasts some turns more, so the
@@ -1675,7 +1640,7 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
                 : uint32(std::max<int64>(0, BotCooldownPlan::Diff(event.Last.EndMs, now)))
                     + BOT_COOLDOWN_PLAN_UNKNOWN_TURNS * every / uint32(std::max<std::size_t>(event.Pending.size(), 1));
         };
-        auto& turns = cooldowns.RaidTurns[party];
+        auto& turns = state.Fight.RaidTurns;
         turns.clear();
         for (auto const& [eventKey, event] : windowEvents)
         {
@@ -1697,29 +1662,29 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
         }
         // The boss schedules an event's next turn as its cast begins: the turn being cast is still to land, and the members' own
         // defensives planned for it are not free for the next one.
-        if (auto const spans = cooldowns.UpcomingSpans.find(party); spans != cooldowns.UpcomingSpans.end())
+        if (!state.Fight.UpcomingSpans.empty())
         {
             std::vector<uint32> lands;
             for (BotCooldownBoard::UpcomingSpan const& turn : turns)
                 lands.push_back(turn.LandMs);
-            for (BotCooldownBoard::UpcomingSpan const& span : spans->second)
+            for (BotCooldownBoard::UpcomingSpan const& span : state.Fight.UpcomingSpans)
                 if (BotCooldownPlan::StillLanding(span.DueMs, span.LandMs, lands, now, BOT_COOLDOWN_PLAN_SAME_EVENT_MS))
                     turns.push_back(span);
         }
-        if (uint32 const firstLand = cooldowns.FirstWindowMs[party]; !turns.empty() && (!firstLand || BotCooldownPlan::After(firstLand, now)))
+        if (uint32 const firstLand = state.Fight.FirstWindowMs; !turns.empty() && (!firstLand || BotCooldownPlan::After(firstLand, now)))
             std::min_element(turns.begin(), turns.end(), [](BotCooldownBoard::UpcomingSpan const& a, BotCooldownBoard::UpcomingSpan const& b)
             {
                 return BotCooldownPlan::After(b.LandMs, a.LandMs);
             })->First = true;
-        PlanPartyShields(cooldowns, map, party, snapshot.Agents, turns, now);
+        PlanPartyShields(state.Fight, map, party, snapshot.Agents, turns, now);
         // Every member is shielded at a drawn cast the trinket is planned for: its own defensive is worth less there.
-        for (BotCooldownBoard::ThrowWindow& window : cooldowns.DrawnWindows[party])
-            if (ShieldPlannedAt(cooldowns.PartyShields[party], window.Burst.StartMs))
+        for (BotCooldownBoard::ThrowWindow& window : state.Fight.DrawnWindows)
+            if (ShieldPlannedAt(state.Fight.PartyShields, window.Burst.StartMs))
                 window.Burst.Chance *= BOT_COOLDOWN_PLAN_ANSWERED_COVER;
         for (BotCooldownBoard::UpcomingSpan& turn : turns)
-            turn.Served = turn.Shielded = ShieldPlannedAt(cooldowns.PartyShields[party], turn.LandMs);
+            turn.Served = turn.Shielded = ShieldPlannedAt(state.Fight.PartyShields, turn.LandMs);
         for (BotCooldownBoard::UpcomingSpan& turn : turns)
-            for (std::vector<BotCooldownPlan::PlanEntry> const* const rows : { &sequence, &cooldowns.Later[party] })
+            for (std::vector<BotCooldownPlan::PlanEntry> const* const rows : { &sequence, &state.Fight.Later })
                 turn.Served |= std::any_of(rows->begin(), rows->end(), [&](BotCooldownPlan::PlanEntry const& entry)
                 {
                     return (LiveEntry(entry) || entry.Status == BotCooldownPlan::PlanStatus::Fired)
@@ -1733,7 +1698,7 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
                 int64 const after = int64(inMs) - BotCooldownPlan::Diff(turn.LandMs, now);
                 return after >= -int64(BOT_GUARD_COVER_BEFORE_MS) && after <= int64(BOT_GUARD_COVER_AFTER_MS);
             });
-        std::vector<BotCooldownPlan::PlanEntry>& later = cooldowns.Later[party];
+        std::vector<BotCooldownPlan::PlanEntry>& later = state.Fight.Later;
         std::erase_if(later, [&](BotCooldownPlan::PlanEntry const& entry)
         {
             return !BotCooldownPlan::After(entry.Row.StartMs, now + BOT_COOLDOWN_PLAN_LEAD_MS);
@@ -1818,9 +1783,9 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
         if (auto const gather = controller.GatherCapacity().Parties.find(party); gather != controller.GatherCapacity().Parties.end() && health.Alive)
             healPerSec = BotCooldownPlan::MemberHealPerSec(gather->second.Fit.PartyHeal * gather->second.Fit.Scale,
                 health.OwnHealing, health.Alive);
-        cooldowns.HealPerMemberSec[party] = healPerSec;
+        state.Fight.HealPerMemberSec = healPerSec;
         // The pull met its first raid damage window once that window hit; the ones after it are never the first.
-        uint32& firstWindow = cooldowns.FirstWindowMs[party];
+        uint32& firstWindow = state.Fight.FirstWindowMs;
         bool met = firstWindow && !BotCooldownPlan::After(firstWindow, now);
         if (!met)
             for (Upcoming const& seen : upcoming)
@@ -1832,7 +1797,7 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
             uint32 longest = 0;
             for (Upcoming const& seen : upcoming)
                 longest = std::max(longest, uint32(std::max<int64>(0, BotCooldownPlan::Diff(seen.Window.EndMs, seen.Window.StartMs))));
-            guard = OwnGuardOf(agents, map, cooldowns.FightWindows(party), turns, firstWindow, longest, now);
+            guard = OwnGuardOf(agents, map, state.Fight.FightWindows(), turns, firstWindow, longest, now);
             guard.HealPerSec = BOT_COOLDOWN_PLAN_BURST_HEAL_SHARE * health.MeanMax;
         }
         // The first window's hits have not landed: whether \a listed still holds it decides if one of them is met first.
@@ -1843,7 +1808,7 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
                 return std::abs(BotCooldownPlan::Diff(window.StartMs, firstWindow)) <= int64(BOT_COOLDOWN_PLAN_SAME_EVENT_MS);
             });
         };
-        auto& fresh = cooldowns.FreshSpans[party];
+        auto& fresh = state.Fight.FreshSpans;
         std::erase_if(fresh, [&](std::pair<uint32, uint32> const& span) { return !BotCooldownPlan::After(span.second, now); });
         auto const keepFresh = [&](BotCooldownPlan::UpcomingWindow const& window)
         {
@@ -1863,7 +1828,7 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
                     projected.push_back(seen.Window);
             BotCooldownPlan::ProjectWindows(projected, health.MeanHealth, health.MeanMax, healPerSec, now, metIn(projected),
                 BOT_COOLDOWN_PLAN_FULL_SHARE, BOT_COOLDOWN_PLAN_HEAVY_SHARE, guard);
-            auto& spans = cooldowns.UpcomingSpans[party];
+            auto& spans = state.Fight.UpcomingSpans;
             // A window whose boss event ran left the EventMap: it stays the current window to its end.
             std::erase_if(spans, [&](BotCooldownBoard::UpcomingSpan const& span)
             {
@@ -1890,12 +1855,12 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
         // The party's health fell since the plan: the windows not yet issued are weighed again against it, and one left without a
         // cooldown (the members' own defensives were to answer it) is looked at again.
         if (reason.empty())
-            if (auto const planned = cooldowns.PlanHealthPct.find(party); planned != cooldowns.PlanHealthPct.end()
-                && planned->second - health.MeanPct >= BOT_COOLDOWN_PLAN_HEALTH_DROP_PCT
+            if (state.Fight.PlanHealthPct
+                && *state.Fight.PlanHealthPct - health.MeanPct >= BOT_COOLDOWN_PLAN_HEALTH_DROP_PCT
                 && (std::find(matched.begin(), matched.end(), false) != matched.end()
                     || std::any_of(sequence.begin(), sequence.end(), [](BotCooldownPlan::PlanEntry const& entry) { return entry.Status == BotCooldownPlan::PlanStatus::Planned; })))
                 reason = "party_health";
-        auto& considered = cooldowns.Considered[party];
+        auto& considered = state.Fight.Considered;
         bool const first = considered.empty() && sequence.empty();
         for (size_t i = 0; i < upcoming.size(); ++i)
             if (!matched[i] && std::none_of(considered.begin(), considered.end(), [&](std::pair<uint64, uint32> const& seen)
@@ -1949,7 +1914,7 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
                 }
             }
             // The pending windows, and the one of a cast in progress that has no row yet.
-            std::vector<BotCooldownPlan::DueWindow> ahead = cooldowns.LastPending[party];
+            std::vector<BotCooldownPlan::DueWindow> ahead = state.Fight.LastPending;
             ahead.insert(ahead.end(), running.begin(), running.end());
             for (BotCooldownPlan::DueWindow const& seen : ahead)
             {
@@ -2005,12 +1970,12 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
                     {
                         FightCover fight;
                         fight.Defensives = OwnDefensivesOf(member, SelfDeadlySpellsOf(*program), now);
-                        fight.Uses = FightPlanOf(member, cooldowns.FightWindows(party), unserved, fight.Defensives, now, false);
+                        fight.Uses = FightPlanOf(member, state.Fight.FightWindows(), unserved, fight.Defensives, now, false);
                         fights.push_back(std::move(fight));
                     }
             for (BotCooldownPlan::UpcomingWindow& window : windows)
                 window.Cover = std::max(CoverAt(fights, window.StartMs),
-                    ShieldPlannedAt(cooldowns.PartyShields[party], window.StartMs) ? BOT_COOLDOWN_PLAN_ANSWERED_COVER : 0.0f);
+                    ShieldPlannedAt(state.Fight.PartyShields, window.StartMs) ? BOT_COOLDOWN_PLAN_ANSWERED_COVER : 0.0f);
             for (BotCooldownPlan::UpcomingWindow const& window : windows)
             {
                 if (window.Fresh)
@@ -2022,7 +1987,7 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
                         .Real("weight", window.Weight).Real("projected", window.Projected).Real("absorb", guard.Absorb)
                         .Real("cover", guard.Cover).Str("reason", reason).Emit();
             }
-            cooldowns.PlanHealthPct[party] = health.MeanPct;
+            state.Fight.PlanHealthPct = health.MeanPct;
             for (BotCooldownPlan::PlanRow& row : BotCooldownPlan::PlanSequence(windows, agents, now, BOT_COOLDOWN_PLAN_LEAD_MS, fixed))
             {
                 BotCooldownPlan::PlanEntry entry;
@@ -2138,7 +2103,7 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
                 window.DriverSpell = entry.Row.DriverSpell;
                 window.StartMs = entry.Row.StartMs - BOT_COOLDOWN_PLAN_LEAD_MS;
                 window.EndMs = entry.Row.EndMs;
-                window.MagicShare = WindowMagicShare(cooldowns, party, entry.Row.Caster, entry.Row.DriverSpell, map->GetDifficultyID());
+                window.MagicShare = WindowMagicShare(state.Fight, entry.Row.Caster, entry.Row.DriverSpell, map->GetDifficultyID());
                 snapshot.Windows.push_back(window);
             }
         }
@@ -2155,17 +2120,17 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
     // A cooldown a planned row needs is not the reactive planner's to spend, unless a member dies now: then it is spent once no
     // other one is ready.
     for (BotCooldownPlan::Agent& agent : snapshot.Agents)
-        if (auto const sequence = cooldowns.Sequence.find(agent.Party); sequence != cooldowns.Sequence.end())
-        {
-            auto const health = healthByParty.find(agent.Party);
-            bool const dies = health != healthByParty.end() && health->second.LowPct <= BOT_COOLDOWN_HELD_DIE_NOW_PCT;
-            for (BotCooldownPlan::Cooldown& cooldown : agent.Cooldowns)
-                if (!cooldown.ReadyInMs && HeldByPlan(cooldowns, agent.Party, agent.Bot, cooldown.Spell, now))
-                {
-                    cooldown.Held = true;
-                    cooldown.ReadyInMs = dies ? 0 : 1;
-                }
-        }
+    {
+        BotCooldownBoard::FightState const& fight = cooldowns.OfParty(agent.Party).Fight;
+        auto const health = healthByParty.find(agent.Party);
+        bool const dies = health != healthByParty.end() && health->second.LowPct <= BOT_COOLDOWN_HELD_DIE_NOW_PCT;
+        for (BotCooldownPlan::Cooldown& cooldown : agent.Cooldowns)
+            if (!cooldown.ReadyInMs && HeldByPlan(fight, agent.Bot, cooldown.Spell, now))
+            {
+                cooldown.Held = true;
+                cooldown.ReadyInMs = dies ? 0 : 1;
+            }
+    }
     // The guard plan's next use keeps a cooldown the same way.
     for (BotCooldownPlan::Agent& agent : snapshot.Agents)
         if (Player* const member = ObjectAccessor::GetPlayer(map, agent.Bot))
@@ -2193,9 +2158,8 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
 
 uint32 BotRotationMgr::BurstLeftMs(BotInstanceController& controller, ObjectGuid party) const
 {
-    auto const& bursts = controller.CooldownBoard().BurstUntilMs;
-    auto const found = bursts.find(party);
-    return found == bursts.end() || !found->second ? 0 : uint32(std::max<int64>(0, BotCooldownPlan::Diff(found->second, GameTime::GetGameTimeMS())));
+    uint32 const until = controller.CooldownBoard().OfParty(party).Fight.BurstUntilMs;
+    return !until ? 0 : uint32(std::max<int64>(0, BotCooldownPlan::Diff(until, GameTime::GetGameTimeMS())));
 }
 
 std::vector<BotSoakPlan::PartyHit> BotRotationMgr::ComingHits(BotInstanceController& controller, Player* member, float& healPctPerSec) const
@@ -2206,21 +2170,16 @@ std::vector<BotSoakPlan::PartyHit> BotRotationMgr::ComingHits(BotInstanceControl
         return out;
     ObjectGuid const party = group->GetGUID();
     uint32 const now = GameTime::GetGameTimeMS();
-    BotCooldownBoard const& board = controller.CooldownBoard();
+    BotCooldownBoard::FightState const& fight = controller.CooldownBoard().OfParty(party).Fight;
     float const maxHealth = float(std::max<uint64>(1, member->GetMaxHealth()));
-    auto const heal = board.HealPerMemberSec.find(party);
-    healPctPerSec = 100.0f * std::max(BOT_COOLDOWN_PLAN_BURST_HEAL_SHARE, heal != board.HealPerMemberSec.end() ? heal->second / maxHealth : 0.0f);
-    std::vector<BotCooldownBoard::UpcomingSpan> turns;
-    if (auto const found = board.RaidTurns.find(party); found != board.RaidTurns.end())
-        turns = found->second;
+    healPctPerSec = 100.0f * std::max(BOT_COOLDOWN_PLAN_BURST_HEAL_SHARE, fight.HealPerMemberSec / maxHealth);
+    std::vector<BotCooldownBoard::UpcomingSpan> const& turns = fight.RaidTurns;
     BotCooldownBoard::UpcomingSpan const* next = nullptr;
     for (BotCooldownBoard::UpcomingSpan const& span : turns)
         if (!span.PastEnd && BotCooldownPlan::After(span.LandMs, now) && (!next || BotCooldownPlan::After(next->LandMs, span.LandMs)))
             next = &span;
 
-    std::vector<BotCooldownBoard::ThrowWindow> throws;
-    if (auto const found = board.ThrowWindows.find(party); found != board.ThrowWindows.end())
-        throws = found->second;
+    std::vector<BotCooldownBoard::ThrowWindow> throws = fight.ThrowWindows;
     if (!next && throws.empty())
         return out;
     std::vector<BotDefensivePlan::Defensive> defensives;
@@ -2228,7 +2187,7 @@ std::vector<BotSoakPlan::PartyHit> BotRotationMgr::ComingHits(BotInstanceControl
     if (BotRotationDsl::Program const* const program = RotationProgramOf(member))
     {
         defensives = OwnDefensivesOf(member, SelfDeadlySpellsOf(*program), now);
-        uses = FightPlanOf(member, board.FightWindows(party), turns, defensives, now);
+        uses = FightPlanOf(member, fight.FightWindows(), turns, defensives, now);
     }
     auto const healthShares = HealthSharesOf(sBotHealPredict->Read(member->GetGUID()), maxHealth);
     float const physical = healthShares.first;
@@ -2247,8 +2206,7 @@ std::vector<BotSoakPlan::PartyHit> BotRotationMgr::ComingHits(BotInstanceControl
         return (1.0f - planned) * (hit && hit->GetSchoolMask() == SPELL_SCHOOL_MASK_NORMAL ? physical : other);
     };
 
-    if (auto const found = board.LastThrows.find(party); found != board.LastThrows.end())
-        throws.insert(throws.end(), found->second.begin(), found->second.end());
+    throws.insert(throws.end(), fight.LastThrows.begin(), fight.LastThrows.end());
     uint32 alive = 0;
     for (GroupReference const& reference : group->GetMembers())
         if (Player const* const mate = reference.GetSource(); mate && mate->IsAlive() && mate->GetMap() == member->GetMap())
@@ -2267,16 +2225,15 @@ std::vector<BotSoakPlan::PartyHit> BotRotationMgr::ComingHits(BotInstanceControl
     if (!next)
         return out;
 
-    auto const planned = [&](std::map<ObjectGuid, std::vector<BotCooldownPlan::PlanEntry>> const& rows)
+    auto const planned = [&](std::vector<BotCooldownPlan::PlanEntry> const& rows)
     {
-        auto const found = rows.find(party);
-        return found != rows.end() && std::any_of(found->second.begin(), found->second.end(), [&](BotCooldownPlan::PlanEntry const& entry)
+        return std::any_of(rows.begin(), rows.end(), [&](BotCooldownPlan::PlanEntry const& entry)
         {
             return LiveEntry(entry) && std::abs(BotCooldownPlan::Diff(entry.Row.StartMs, next->StartMs)) <= int64(BOT_COOLDOWN_PLAN_SAME_EVENT_MS);
         });
     };
     float lossPct = SpanDamageOn(member, *next, now) * lossShare(next->LandMs, next->HitSpell) * 100.0f / maxHealth;
-    if (planned(board.Sequence) || planned(board.Later))
+    if (planned(fight.Sequence) || planned(fight.Later))
         lossPct -= BOT_RAID_COOLDOWN_SAVES_PCT;
     uint32 const landInMs = uint32(BotCooldownPlan::Diff(next->LandMs, now));
     // A strike whose aura ticks on takes its part in one moment. The absorbs that swallow a share of small hits are nothing beside it.
@@ -2310,7 +2267,7 @@ void BotRotationMgr::RunCooldownOrders(Player* bot)
         for (BotCooldownPlan::Order const& order : controller->CooldownLane().Orders())
             if (order.Bot == bot->GetGUID() && order.Why != BotCooldownPlan::Reason::Own && BotCooldownPlan::IsUnfired(order.State))
                 mine.push_back({ order.Id, order.State, order.Spell, order.StateMs, order.Cooldown.Window == BotCooldownPlan::WindowKind::GroupDeadly
-                    && HeldByPlan(controller->CooldownBoard(), order.Party, order.Bot, order.Spell, now)
+                    && HeldByPlan(controller->CooldownBoard().OfParty(order.Party).Fight, order.Bot, order.Spell, now)
                     && !AnswersMarked(controller->CooldownBoard(), order) });
     }
 
@@ -2401,15 +2358,12 @@ bool BotRotationMgr::DefensiveHeldForWindow(Player* bot, uint32 spell) const
         BotControllerRef const controller = BotControllerRef::OfObject(bot);
         if (!controller)
             return false;
-        BotCooldownBoard const& board = controller->CooldownBoard();
-        if (auto const spans = board.UpcomingSpans.find(group->GetGUID()); spans != board.UpcomingSpans.end())
-            for (BotCooldownBoard::UpcomingSpan const& span : spans->second)
-                windows.push_back({ span.StartMs, span.EndMs, SpanDamageOn(bot, span, now), span.Fresh });
-        if (auto const heal = board.HealPerMemberSec.find(group->GetGUID()); heal != board.HealPerMemberSec.end())
-            in.HealPerSec = heal->second;
-        throws = board.FightWindows(group->GetGUID());
-        if (auto const found = board.RaidTurns.find(group->GetGUID()); found != board.RaidTurns.end())
-            turns = found->second;
+        BotCooldownBoard::FightState const& fight = controller->CooldownBoard().OfParty(group->GetGUID()).Fight;
+        for (BotCooldownBoard::UpcomingSpan const& span : fight.UpcomingSpans)
+            windows.push_back({ span.StartMs, span.EndMs, SpanDamageOn(bot, span, now), span.Fresh });
+        in.HealPerSec = fight.HealPerMemberSec;
+        throws = fight.FightWindows();
+        turns = fight.RaidTurns;
     }
     if (windows.empty() && throws.empty() && turns.empty())
         return false;
@@ -2477,48 +2431,43 @@ std::optional<bool> BotRotationMgr::CooldownOrderGate(Player* bot, uint32 spell)
         bool const healerFalls = IsPartyHealer(bot) && bot->GetHealthPct() <= BotCooldownPlan::ReserveLowPct && BotRotationDetail::DiesSoon(bot);
         if (spell && KeptForGuard(*controller, bot, spell, pressure, healerFalls))
             return true;
+        BotCooldownBoard::PartyState const& state = controller->CooldownBoard().OfParty(party);
         // One planned on a later burst of throws waits for it.
-        if (auto const guards = controller->CooldownBoard().Guards.find(party); spell && !healerFalls && guards != controller->CooldownBoard().Guards.end()
-            && BotDefensivePlan::GuardKept(guards->second, bot->GetGUID(), spell, now, BOT_COOLDOWN_GUARD_LEAD_MS))
+        if (spell && !healerFalls
+            && BotDefensivePlan::GuardKept(state.Fight.Guards, bot->GetGUID(), spell, now, BOT_COOLDOWN_GUARD_LEAD_MS))
             return true;
         // A gather's group cooldown answers health being lost, and the bot's next one is left for later in the fight.
         if (pressure && (!BotCooldownPlan::DamageLanded(*pressure) || (!healerFalls && BotCooldownPlan::KeptInReserve(board, bot->GetGUID(), *pressure, now))))
             return true;
         // The party's last one waits for the next hit on all of it.
-        if (pressure && !healerFalls && controller->CooldownBoard().LastKept.contains(party))
+        if (pressure && !healerFalls && state.LastKept)
             return true;
-        auto const sequence = controller->CooldownBoard().Sequence.find(party);
+        std::vector<BotCooldownPlan::PlanEntry> const& sequence = state.Fight.Sequence;
         // The bot's own planned row keeps its cooldown for its window: no own cast that would leave it recovering then.
-        if (sequence != controller->CooldownBoard().Sequence.end()
-            && BotCooldownPlan::HoldsOwnCooldowns(sequence->second, bot->GetGUID(), spell, now, BOT_COOLDOWN_PLAN_LEAD_MS))
+        if (BotCooldownPlan::HoldsOwnCooldowns(sequence, bot->GetGUID(), spell, now, BOT_COOLDOWN_PLAN_LEAD_MS))
             return true;
         // Nor one that a later turn of a boss event is planned to, while no member dies now.
-        if (auto const later = controller->CooldownBoard().Later.find(party); later != controller->CooldownBoard().Later.end()
-            && BotCooldownPlan::HoldsOwnCooldowns(later->second, bot->GetGUID(), spell, now, BOT_COOLDOWN_PLAN_LEAD_MS)
+        if (BotCooldownPlan::HoldsOwnCooldowns(state.Fight.Later, bot->GetGUID(), spell, now, BOT_COOLDOWN_PLAN_LEAD_MS)
             && !MemberDiesNow(group, BOT_COOLDOWN_HELD_DIE_NOW_PCT))
             return true;
         // A planned window is due (from its order's lead to its end): its planned order answers it, no own cast in it.
         // Damage the plan does not hold keeps the own rows and the reactive windows outside that span.
-        if (sequence != controller->CooldownBoard().Sequence.end())
-            for (BotCooldownPlan::PlanEntry const& entry : sequence->second)
-                if (LiveEntry(entry) && !BotCooldownPlan::After(entry.Row.StartMs, now + BOT_COOLDOWN_PLAN_LEAD_MS)
-                    && BotCooldownPlan::After(entry.Row.EndMs, now))
-                    return true;
+        for (BotCooldownPlan::PlanEntry const& entry : sequence)
+            if (LiveEntry(entry) && !BotCooldownPlan::After(entry.Row.StartMs, now + BOT_COOLDOWN_PLAN_LEAD_MS)
+                && BotCooldownPlan::After(entry.Row.EndMs, now))
+                return true;
         // A boss whose guide plans raid cooldowns (`raid_cooldown` rules) is engaged and the planner has not read it yet (its
         // policy anchor is found on a scan every `BOT_COOLDOWN_POLICY_SCAN_MS`): no own cast until the plan stands, so a
         // pull's own rows do not spend the cooldowns its windows are planned to.
-        if (bot->IsInCombat() && (sequence == controller->CooldownBoard().Sequence.end() || sequence->second.empty()))
+        if (bot->IsInCombat() && sequence.empty())
             if (BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(bot); policy && !policy->RaidCooldowns.empty())
             {
-                auto const anchor = controller->CooldownBoard().PolicyAnchor.find(party);
-                Player const* const anchorPlayer = anchor != controller->CooldownBoard().PolicyAnchor.end()
-                    ? ObjectAccessor::FindConnectedPlayer(anchor->second) : nullptr;
+                Player const* const anchorPlayer = ObjectAccessor::FindConnectedPlayer(state.PolicyAnchor);
                 if (!anchorPlayer || !anchorPlayer->IsInCombat() || !anchorPlayer->IsAlive())
                     return true;
             }
         // A window met at full health is ahead or running: no raid cooldown before its end unless a member would die now.
-        if (auto const spans = controller->CooldownBoard().FreshSpans.find(party); spans != controller->CooldownBoard().FreshSpans.end()
-            && std::any_of(spans->second.begin(), spans->second.end(), [&](std::pair<uint32, uint32> const& span)
+        if (std::ranges::any_of(state.Fight.FreshSpans, [&](std::pair<uint32, uint32> const& span)
             {
                 return BotCooldownPlan::After(span.second, now);
             }))
@@ -2603,10 +2552,8 @@ int32 BotRotationMgr::TankHitMs(Player* bot, float pct, bool magic) const
     BotControllerRef const controller = BotControllerRef::OfObject(bot);
     if (!controller)
         return -1;
-    auto const& hits = controller->CooldownBoard().TankHits;
-    auto const found = hits.find(group->GetGUID());
-    return found == hits.end() ? -1
-        : BotDefensivePlan::NextTankHitMs(found->second, bot->GetGUID(), pct / 100.0f * float(bot->GetMaxHealth()), GameTime::GetGameTimeMS(), magic);
+    return BotDefensivePlan::NextTankHitMs(controller->CooldownBoard().OfParty(group->GetGUID()).Fight.TankHits, bot->GetGUID(),
+        pct / 100.0f * float(bot->GetMaxHealth()), GameTime::GetGameTimeMS(), magic);
 }
 
 int32 BotRotationMgr::TouchShellMs(Player* bot, uint32 spell) const
@@ -2633,12 +2580,9 @@ float BotRotationDetail::DrawnAheadPct(Player const* member, uint32 withinMs)
     BotControllerRef const controller = group ? BotControllerRef::OfObject(member) : BotControllerRef();
     if (!controller || sBotLfgMgr->IsPartyTank(member))
         return 0.0f;
-    auto const windows = controller->CooldownBoard().DrawnWindows.find(group->GetGUID());
-    if (windows == controller->CooldownBoard().DrawnWindows.end())
-        return 0.0f;
     uint32 const now = GameTime::GetGameTimeMS();
     float heaviest = 0.0f;
-    for (BotCooldownBoard::ThrowWindow const& window : windows->second)
+    for (BotCooldownBoard::ThrowWindow const& window : controller->CooldownBoard().OfParty(group->GetGUID()).Fight.DrawnWindows)
     {
         int64 const inMs = BotCooldownPlan::Diff(window.Burst.StartMs, now);
         Unit const* const caster = ObjectAccessor::GetUnit(*member, window.Caster);
@@ -2835,9 +2779,8 @@ bool BotRotationMgr::TrinketHeld(Player* bot) const
     BotControllerRef const controller = BotControllerRef::OfObject(bot);
     if (!controller)
         return false;
-    auto const shields = controller->CooldownBoard().PartyShields.find(group->GetGUID());
-    return shields != controller->CooldownBoard().PartyShields.end()
-        && BotDefensivePlan::GuardKept(shields->second, bot->GetGUID(), shield->Spell, GameTime::GetGameTimeMS(), BOT_PARTY_SHIELD_FIRST_MS);
+    return BotDefensivePlan::GuardKept(controller->CooldownBoard().OfParty(group->GetGUID()).Fight.PartyShields, bot->GetGUID(), shield->Spell,
+        GameTime::GetGameTimeMS(), BOT_PARTY_SHIELD_FIRST_MS);
 }
 
 int32 BotRotationMgr::RaidDamageMs(Player* bot) const

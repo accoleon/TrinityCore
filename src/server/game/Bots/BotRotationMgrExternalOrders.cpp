@@ -209,13 +209,12 @@ namespace
     std::vector<BotExternalPlan::RaidTurn> RaidTurnsOf(BotInstanceController& controller, ObjectGuid party, std::vector<Player*> const& members, uint32 nowMs)
     {
         std::vector<BotExternalPlan::RaidTurn> out;
-        auto const& board = controller.CooldownBoard();
-        auto const turns = board.RaidTurns.find(party);
-        if (turns == board.RaidTurns.end() || turns->second.empty())
+        BotCooldownBoard::FightState const& state = controller.CooldownBoard().OfParty(party).Fight;
+        if (state.RaidTurns.empty())
             return out;
-        std::vector<BotCooldownBoard::ThrowWindow> const throws = board.FightWindows(party);
+        std::vector<BotCooldownBoard::ThrowWindow> const throws = state.FightWindows();
         std::vector<BotCooldownBoard::UpcomingSpan const*> spans;
-        for (BotCooldownBoard::UpcomingSpan const& span : turns->second)
+        for (BotCooldownBoard::UpcomingSpan const& span : state.RaidTurns)
         {
             SpellInfo const* const hit = sSpellMgr->GetSpellInfo(span.HitSpell ? span.HitSpell : span.Spell, DIFFICULTY_NONE);
             if (span.First || span.PastEnd || !hit || !BotExternalPlan::After(span.LandMs, nowMs))
@@ -232,7 +231,7 @@ namespace
             if (!program || !member->IsAlive() || sBotLfgMgr->IsPartyTank(member))
                 continue;
             std::vector<BotDefensivePlan::Defensive> const defensives = OwnDefensivesOf(member, WallSpellsOf(*program), nowMs);
-            std::vector<BotDefensivePlan::FightUse> const fight = FightPlanOf(member, throws, turns->second, defensives, nowMs, false);
+            std::vector<BotDefensivePlan::FightUse> const fight = FightPlanOf(member, throws, state.RaidTurns, defensives, nowMs, false);
             uint32 standsMs = ExternalAuraEndMs(member, nowMs);
             uint32 healthMs = 0;        // more health stands until then
             for (BotDefensivePlan::Defensive const& defensive : defensives)
@@ -625,7 +624,7 @@ void BotRotationMgr::PlanExternalOrders(BotInstanceController& controller, Map* 
             std::vector<BotExternalPlan::RaidTurn> const raidTurns = RaidTurnsOf(controller, groupGuid, members, now);
             if (!partyAgents.empty())
                 raidUses = BotExternalPlan::PlanRaidTurns(partyAgents, raidTurns, now, BOT_EXTERNAL_READY_LEAD_MS);
-            controller.CooldownBoard().OpenHits[groupGuid] = BotExternalPlan::OpenAtNext(raidTurns, raidUses);
+            controller.CooldownBoard().Parties[groupGuid].Fight.OpenHits = BotExternalPlan::OpenAtNext(raidTurns, raidUses);
             for (BotExternalPlan::Agent& agent : snapshot.Agents)
                 if (agent.Party == groupGuid)
                     for (BotExternalPlan::External& external : agent.Externals)
@@ -653,10 +652,9 @@ void BotRotationMgr::PlanExternalOrders(BotInstanceController& controller, Map* 
                         use.FireMs = now;
             }
             uint32 firstLandMs = 0;
-            if (auto const turns = controller.CooldownBoard().RaidTurns.find(groupGuid); turns != controller.CooldownBoard().RaidTurns.end())
-                for (BotCooldownBoard::UpcomingSpan const& span : turns->second)
-                    if (span.First)
-                        firstLandMs = span.LandMs;
+            for (BotCooldownBoard::UpcomingSpan const& span : controller.CooldownBoard().OfParty(groupGuid).Fight.RaidTurns)
+                if (span.First)
+                    firstLandMs = span.LandMs;
             for (BotOrder::Order const& order : controller.CooldownLane().Orders())
                 if (order.Party == groupGuid && order.Why != BotExternalPlan::Reason::Own && BotOrder::IsUnfired(order.State))
                 {
@@ -749,10 +747,9 @@ void BotRotationMgr::PlanExternalOrders(BotInstanceController& controller, Map* 
                     // A boss hit planned on this member (the cooldown lane's upcoming tank hits) lands soon: it is asked for
                     // ahead, so the external stands when the hit lands.
                     if (!member.AskedMs)
-                        if (auto const hits = controller.CooldownBoard().TankHits.find(groupGuid); hits != controller.CooldownBoard().TankHits.end())
-                            for (BotCooldownBoard::TankHit const& hit : hits->second)
-                                if (hit.AskExternal && hit.Member == member.Guid && !BotExternalPlan::After(hit.LandMs, now + 2000) && !BotExternalPlan::After(now, hit.LandMs + 500))
-                                    member.AskedMs = now;
+                        for (BotCooldownBoard::TankHit const& hit : controller.CooldownBoard().OfParty(groupGuid).Fight.TankHits)
+                            if (hit.AskExternal && hit.Member == member.Guid && !BotExternalPlan::After(hit.LandMs, now + 2000) && !BotExternalPlan::After(now, hit.LandMs + 500))
+                                member.AskedMs = now;
                 }
                 snapshot.Members.push_back(std::move(member));
             }

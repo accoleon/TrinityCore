@@ -115,7 +115,7 @@ namespace BotTacticPlan
         std::vector<Reach> Reaches;
         std::vector<Rule> Rules;
 
-        Agent const* FindAgent(ObjectGuid bot) const;
+        Agent const* FindAgent(ObjectGuid bot) const { return BotOrder::FindIn(Agents, &Agent::Bot, bot); }
         Add const* FindAdd(ObjectGuid guid) const;
         bool InRange(ObjectGuid bot, ObjectGuid target, uint32 spell) const;
         uint32 LeadMs(ObjectGuid bot, ObjectGuid target, uint32 spell) const;

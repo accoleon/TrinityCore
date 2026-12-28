@@ -22,14 +22,6 @@
 
 namespace BotPositionPlan
 {
-    Member const* Snapshot::FindMember(ObjectGuid guid) const
-    {
-        for (Member const& member : Members)
-            if (member.Guid == guid)
-                return &member;
-        return nullptr;
-    }
-
     WalkOutNeed const* Snapshot::FindWalkOut(ObjectGuid caster, ObjectGuid castId) const
     {
         for (WalkOutNeed const& need : WalkOuts)

@@ -68,22 +68,6 @@ namespace BotExternalPlan
 
     // ---- Snapshot ---------------------------------------------------------------------------------------------------
 
-    Agent const* Snapshot::FindAgent(ObjectGuid bot) const
-    {
-        for (Agent const& agent : Agents)
-            if (agent.Bot == bot)
-                return &agent;
-        return nullptr;
-    }
-
-    Member const* Snapshot::FindMember(ObjectGuid guid) const
-    {
-        for (Member const& member : Members)
-            if (member.Guid == guid)
-                return &member;
-        return nullptr;
-    }
-
     // ---- Lane -------------------------------------------------------------------------------------------------------
 
     Order* Lane::Find(uint64 id)
@@ -219,14 +203,6 @@ namespace BotExternalPlan
         _state.Parties = snapshot.Parties;
         for (Order& order : orders)
             _board.Issue(std::move(order), snapshot.NowMs);
-    }
-
-    Order const* Lane::AcceptedOrderOf(ObjectGuid bot) const
-    {
-        for (Order const& order : Orders())
-            if (order.Bot == bot && order.Why != Reason::Own && order.State == OrderState::Accepted)
-                return &order;
-        return nullptr;
     }
 
     bool Lane::Planned(ObjectGuid party) const

@@ -635,9 +635,7 @@ BotRotationMgr::AuraLoss BotRotationMgr::AuraLossOf(Player* bot, uint32 dispelTy
             for (BotDispelPlan::Need const& need : controller->DispelLane().Needs())
                 if (need.Bearer == bot->GetGUID() && need.RemovedMs)
                     needs.push_back(need);
-            BotCooldownBoard const& board = controller->CooldownBoard();
-            if (auto const heal = board.HealPerMemberSec.find(group->GetGUID()); heal != board.HealPerMemberSec.end())
-                healPerSec = heal->second;
+            healPerSec = controller->CooldownBoard().OfParty(group->GetGUID()).Fight.HealPerMemberSec;
         }
     std::vector<BotAuraLoss::Ticks> auras;
     for (HostilePeriodicTick const& tick : ticks)

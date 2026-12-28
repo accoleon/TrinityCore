@@ -845,6 +845,24 @@ namespace BotOrder
         uint64 _nextId = 1;
     };
 
+    /// The entry of \a list whose guid \a field is \a guid; null without one.
+    template<typename T>
+    T const* FindIn(std::vector<T> const& list, ObjectGuid T::* field, ObjectGuid guid)
+    {
+        auto const itr = std::ranges::find(list, guid, field);
+        return itr == list.end() ? nullptr : &*itr;
+    }
+
+    /// The order among a lane's \a orders that \a bot has accepted and not carried out yet, its own actions left out; null without one.
+    template<typename T>
+    Order const* AcceptedOf(KindView<T> orders, ObjectGuid bot)
+    {
+        for (Order const& order : orders)
+            if (order.Bot == bot && order.Why != Reason::Own && order.State == OrderState::Accepted)
+                return &order;
+        return nullptr;
+    }
+
     // ---- the rules between kinds -----------------------------------------------------------------------------------
 
     /// Whether \a bot holds an unfired (Issued, Accepted) tactic, group cooldown or external order of a kind other than

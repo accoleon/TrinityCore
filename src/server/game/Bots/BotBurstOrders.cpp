@@ -16,6 +16,7 @@
  */
 
 #include "BotBurstOrders.h"
+#include "BotGroupMembers.h"
 #include "BotAI.h"
 #include "BotAIInternal.h"
 #include "BotCarryOrders.h"
@@ -129,14 +130,7 @@ namespace
         return std::any_of(std::begin(auras), std::end(auras), [player](uint32 aura) { return player->HasAura(aura); });
     }
 
-    std::vector<Player*> MembersOn(Group* group, Map const* map)
-    {
-        std::vector<Player*> members;
-        for (GroupReference const& reference : group->GetMembers())
-            if (Player* const member = reference.GetSource(); member && member->IsInWorld() && member->GetMap() == map)
-                members.push_back(member);
-        return members;
-    }
+    using BotGroupMembers::MembersOn;
 
     /// The on-use trinket `BotConsumables::UseTrinket` would take: until it is ready and how long it takes to come back; nothing without one.
     std::optional<std::pair<double, double>> TrinketOf(Player const* bot)

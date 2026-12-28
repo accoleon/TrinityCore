@@ -160,7 +160,7 @@ namespace BotSoakPlan
         std::vector<Member> Members;
         std::vector<Cast> Casts;
 
-        Member const* FindMember(ObjectGuid guid) const;
+        Member const* FindMember(ObjectGuid guid) const { return BotOrder::FindIn(Members, &Member::Guid, guid); }
         Cast const* FindCast(ObjectGuid caster, ObjectGuid castId) const;
     };
 

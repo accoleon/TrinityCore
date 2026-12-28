@@ -16,6 +16,7 @@
  */
 
 #include "BotKeystoneOrders.h"
+#include "BotGroupMembers.h"
 #include "BotDungeonMgr.h"
 #include "BotDungeonRun.h"
 #include "BotStageMgr.h"
@@ -130,15 +131,7 @@ namespace
         return member && !BotIds::IsRealPlayer(member);
     }
 
-    /// The members of \a group on \a map (in the world), alive or not.
-    std::vector<Player*> MembersOn(Group* group, Map const* map)
-    {
-        std::vector<Player*> out;
-        for (GroupReference const& reference : group->GetMembers())
-            if (Player* const member = reference.GetSource(); member && member->IsInWorld() && member->GetMap() == map)
-                out.push_back(member);
-        return out;
-    }
+    using BotGroupMembers::MembersOn;
 
     /// \a member's keystone preparation stage (`BotDungeonPrepRules::KeystonePrepStage`), what it lacks in \a detail.
     KeystonePrep MemberKeystonePrep(Castable const& castable, Player* member, std::string& detail)

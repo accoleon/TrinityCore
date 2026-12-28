@@ -20,6 +20,7 @@
 
 #include "Define.h"
 #include "Position.h"
+#include <array>
 #include <memory>
 #include <optional>
 #include <string>
@@ -218,12 +219,13 @@ namespace BotRotationDsl
         uint32 Gate = 0;      // a `GateId` value
         DerivedSpell Derived = DerivedSpell::None;  // a `Derived` node's spell
         std::vector<Expr const*> Args;
-        uint64 GateBits = 0;  // `GateBit` of every gate in this tree, set by `Program::New`
+        /// A bit for each gate id.
+        static constexpr uint32 GATE_WORDS = 5;
+        std::array<uint64, GATE_WORDS> GateBits = { };  // the gates of this tree, set by `Program::New`
         uint32 Shared = 0;    // the same number for each equal tree the program's guards hold more than once, set by `Parse`; else 0
 
-        static constexpr uint64 GateBit(uint32 gate) { return uint64(1) << (gate % 64); }
-        /// False: no node of this tree is \a gate. True: one may be.
-        bool MayReferenceGate(uint32 gate) const { return (GateBits & GateBit(gate)) != 0; }
+        /// Whether a node of this tree is \a gate.
+        bool ReferencesGate(uint32 gate) const { return gate / 64 < GATE_WORDS && (GateBits[gate / 64] >> (gate % 64) & 1) != 0; }
     };
 
     /// The aggregate sets `any(<set>, <expr>)` / `count(<set>, <expr>)` iterate -
@@ -495,10 +497,13 @@ namespace BotRotationDsl
         /// The arguments of a node are made before it and never change, so its gate bits are theirs and its own.
         Expr* New(Expr expr)
         {
-            expr.GateBits = expr.Type == Expr::Kind::Gate ? Expr::GateBit(expr.Gate) : 0;
+            expr.GateBits = { };
+            if (expr.Type == Expr::Kind::Gate)
+                expr.GateBits[expr.Gate / 64] = uint64(1) << (expr.Gate % 64);
             for (Expr const* const arg : expr.Args)
                 if (arg)
-                    expr.GateBits |= arg->GateBits;
+                    for (uint32 word = 0; word < Expr::GATE_WORDS; ++word)
+                        expr.GateBits[word] |= arg->GateBits[word];
             _pool.push_back(std::make_unique<Expr>(std::move(expr)));
             return _pool.back().get();
         }

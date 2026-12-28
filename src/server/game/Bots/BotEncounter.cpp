@@ -16,6 +16,7 @@
  */
 
 #include "BotEncounter.h"
+#include "BotAngles.h"
 #include "BotEncounterBoard.h"
 #include "BotGroundWalk.h"
 #include "BotPerf.h"
@@ -1184,15 +1185,6 @@ namespace
         return hazard.Source && hazard.Frontal && hazard.TriggerSpellId != 0 && hazard.Radius > 0.0f;
     }
 
-    float WrapPi(float angle)
-    {
-        while (angle > float(M_PI))
-            angle -= float(2.0 * M_PI);
-        while (angle < -float(M_PI))
-            angle += float(2.0 * M_PI);
-        return angle;
-    }
-
     /// Whether (px, py) lies in the front shape grown by `clearance`.
     bool InsideFrontShape(BotHazard::Hazard const& hazard, float px, float py, float clearance)
     {
@@ -1209,7 +1201,7 @@ namespace
             return false;
         if (distance <= clearance)
             return true;
-        float const off = std::fabs(WrapPi(std::atan2(dy, dx) - hazard.Facing)) - hazard.HalfAngle;
+        float const off = std::fabs(BotAngles::WrapPi(std::atan2(dy, dx) - hazard.Facing)) - hazard.HalfAngle;
         if (off <= 0.0f)
             return true;
         return off < float(M_PI / 2.0) && distance * std::sin(off) <= clearance;
@@ -1380,7 +1372,7 @@ namespace
             else
             {
                 float const distance = std::max(std::hypot(x - sx, y - sy), margin * 1.5f);
-                float const botSide = WrapPi(std::atan2(fromY - sy, fromX - sx) - hazard.Facing) >= 0.0f ? 1.0f : -1.0f;
+                float const botSide = BotAngles::WrapPi(std::atan2(fromY - sy, fromX - sx) - hazard.Facing) >= 0.0f ? 1.0f : -1.0f;
                 float const angle = hazard.Facing + botSide * (hazard.HalfAngle + std::asin(std::min(1.0f, margin / distance)) + 0.05f);
                 x = sx + distance * std::cos(angle);
                 y = sy + distance * std::sin(angle);

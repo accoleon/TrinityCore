@@ -112,7 +112,7 @@ namespace BotCooldownPlan
         std::vector<Agent> Agents;
         std::vector<Window> Windows;
 
-        Agent const* FindAgent(ObjectGuid bot) const;
+        Agent const* FindAgent(ObjectGuid bot) const { return BotOrder::FindIn(Agents, &Agent::Bot, bot); }
         Window const* FindWindow(ObjectGuid party, uint64 key) const;
     };
 
@@ -158,7 +158,7 @@ namespace BotCooldownPlan
         void Commit(Snapshot const& snapshot, std::vector<Order> orders, std::vector<std::pair<ObjectGuid, uint64>> noCandidate);
 
         /// The order \a bot holds and has accepted (null: none).
-        Order const* AcceptedOrderOf(ObjectGuid bot) const;
+        Order const* AcceptedOrderOf(ObjectGuid bot) const { return BotOrder::AcceptedOf(Orders(), bot); }
         /// Whether the last plan covered \a party (the planner reads its members).
         bool Planned(ObjectGuid party) const;
         /// Whether \a party has a window open at the last plan, and whether every one of them found no candidate.

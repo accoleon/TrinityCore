@@ -16,6 +16,7 @@
  */
 
 #include "BotRecoveryOrders.h"
+#include "BotGroupMembers.h"
 #include "BotAfterTankOrders.h"
 #include "BotAI.h"
 #include "BotCarryOrders.h"
@@ -414,15 +415,7 @@ bool BotRecoveryOrders::UpdateWipeLatch(Run& run, Player* voice, uint32 now)
 
 namespace
 {
-    /// The members of \a group on \a map.
-    std::vector<Player*> MembersOn(Group* group, Map const* map)
-    {
-        std::vector<Player*> out;
-        for (GroupReference const& reference : group->GetMembers())
-            if (Player* const member = reference.GetSource(); member && member->IsInWorld() && member->GetMap() == map)
-                out.push_back(member);
-        return out;
-    }
+    using BotGroupMembers::MembersOn;
 }
 
 bool BotRecoveryOrders::PlanRun(BotInstanceController& controller, InstanceMap* map, Run& run, uint32 now)

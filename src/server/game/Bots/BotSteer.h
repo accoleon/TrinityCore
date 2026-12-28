@@ -130,6 +130,8 @@ namespace BotSteer
     /// snapped to 46.57) - takes the standable surface found from 3 yd over the polygon, else the polygon's height.
     /// Returns the number of points lifted.
     TC_GAME_API uint32 LiftSnappedPathPoints(Map* map, PhaseShift const& phaseShift, Movement::PointsArray& pts);
+    /// The length of the way over the points of \a pts.
+    TC_GAME_API float PathLength(Movement::PointsArray const& pts);
     /// A path counts as reaching a point when its last point lies this close to it (the navmesh end).
     constexpr float WALK_END_YD = 5.0f;
     /// The length of \a path when it is a complete walk to \a to, else infinite: not PATHFIND_NORMAL (INCOMPLETE, NOPATH),

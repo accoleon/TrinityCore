@@ -1982,9 +1982,11 @@ float BotRotationMgr::ProjectedHealthPct(Player const* bot, Unit* member, HealPr
         if (scoredLookAhead && nowPct < BotHealProjectMath::OPEN_HIT_HEALTH_PCT)
             if (Player const* const player = member->ToPlayer(); player && player->GetGroup())
                 if (BotControllerRef const controller = BotControllerRef::OfObject(player))
-                    if (auto const open = controller->CooldownBoard().OpenHits.find(player->GetGroup()->GetGUID()); open != controller->CooldownBoard().OpenHits.end())
-                        if (auto const hit = open->second.find(player->GetGUID()); hit != open->second.end())
-                            projected = BotHealProjectMath::RankedBeforeOpenHit(nowPct, projected, BotOrder::Diff(hit->second, GameTime::GetGameTimeMS()));
+                {
+                    auto const& open = controller->CooldownBoard().OfParty(player->GetGroup()->GetGUID()).Fight.OpenHits;
+                    if (auto const hit = open.find(player->GetGUID()); hit != open.end())
+                        projected = BotHealProjectMath::RankedBeforeOpenHit(nowPct, projected, BotOrder::Diff(hit->second, GameTime::GetGameTimeMS()));
+                }
     }
 
     if (out)

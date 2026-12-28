@@ -192,8 +192,11 @@ namespace BotRotationDsl
         // The physical part of the projected loss, and of a declared hit on the bot
         G_PhysicalLossPct, G_MagicLossPct, G_MarkedPhysicalPct,
         // An enemy's channel on the bot
-        G_HostileChannelMs
+        G_HostileChannelMs,
+        // The number of gates: every gate stands above it
+        G_End
     };
+    static_assert(G_End <= Expr::GATE_WORDS * 64);
 
     // The **derived-spell** vocabulary: a name in spell-id / expression position whose value is not
     // a constant but a fact about the bot that parses the rotation (`BotRotationMgr::
@@ -519,6 +522,10 @@ namespace BotRotationDetail
     std::optional<uint32> PeriodicDeathMs(Player* member);
     /// Whether they leave it so little (`BotAftercare::Deadly`) that its party plans its defensives and externals although no fight is on.
     bool BleedsOut(Player const* member);
+    /// Whether nothing on \a player keeps it from casting: a stun, a confusion, a fear, a silence.
+    bool CanAct(Player const* player);
+    /// What is left of the cast or channel \a bot has in progress; 0 with none.
+    uint32 CastLeftMs(Player const* bot);
 
     /// Adds the cures \a member has for others' auras of \a dispelType: one of the whole group counts once for each of its members.
     void CollectCures(Player* member, uint32 dispelType, std::vector<BotSoakPlan::Cure>& out);

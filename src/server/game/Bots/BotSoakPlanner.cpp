@@ -25,14 +25,6 @@
 
 namespace BotSoakPlan
 {
-    Member const* Snapshot::FindMember(ObjectGuid guid) const
-    {
-        for (Member const& member : Members)
-            if (member.Guid == guid)
-                return &member;
-        return nullptr;
-    }
-
     uint32 Member::StacksOf(uint32 aura) const
     {
         for (auto const& [id, stacks] : AuraStacks)

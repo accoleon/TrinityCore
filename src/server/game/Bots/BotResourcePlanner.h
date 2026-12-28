@@ -100,7 +100,7 @@ namespace BotBattleResPlan
         std::vector<Dead> Dead;
         std::vector<ObjectGuid> Living;     // the planned parties' living members
 
-        Agent const* FindAgent(ObjectGuid bot) const;
+        Agent const* FindAgent(ObjectGuid bot) const { return BotOrder::FindIn(Agents, &Agent::Bot, bot); }
         BotBattleResPlan::Dead const* FindDead(ObjectGuid guid) const;
         bool IsLiving(ObjectGuid guid) const;
     };
@@ -176,7 +176,7 @@ namespace BotBattleResPlan
         /// The charges held now: open orders (unfired, or fired with no outcome) and pending requests no order holds.
         uint32 InFlight(Snapshot const& snapshot) const;
         /// The unfired order \a bot holds and has accepted (null: none).
-        Order const* AcceptedOrderOf(ObjectGuid bot) const;
+        Order const* AcceptedOrderOf(ObjectGuid bot) const { return BotOrder::AcceptedOf(Orders(), bot); }
         /// The open order (unfired, or fired with no outcome) on \a target (null: none).
         Order const* OpenOrderOn(ObjectGuid target) const;
         bool Planned(ObjectGuid party) const;
@@ -469,7 +469,7 @@ namespace BotDefensivePlan
         std::vector<ObjectGuid> Parties;
         std::vector<Member> Members;
 
-        Member const* FindMember(ObjectGuid guid) const;
+        Member const* FindMember(ObjectGuid guid) const { return BotOrder::FindIn(Members, &Member::Guid, guid); }
     };
 
     struct Config
@@ -548,7 +548,7 @@ namespace BotDefensivePlan
         void Commit(Snapshot const& snapshot, std::vector<Order> orders);
 
         /// The unfired order \a bot holds and has accepted (null: none).
-        Order const* AcceptedOrderOf(ObjectGuid bot) const;
+        Order const* AcceptedOrderOf(ObjectGuid bot) const { return BotOrder::AcceptedOf(Orders(), bot); }
         /// Whether \a bot's own `self_deadly` rows wait for its order: it holds an unfired order, or a fired one whose hit has
         /// not landed yet.
         bool Holds(ObjectGuid bot, uint32 nowMs) const;

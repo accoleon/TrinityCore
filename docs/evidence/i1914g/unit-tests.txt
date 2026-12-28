@@ -1,0 +1,44 @@
+Randomness seeded to: 1042110522
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+tests is a Catch2 v3.15.2 host application.
+Run with -? for options
+
+-------------------------------------------------------------------------------
+Target planner: on trash the dealers kill the first kill-first creature, the
+                tank keeps the pack, the healers heal
+-------------------------------------------------------------------------------
+/src/tests/game/BotTargetOrders.cpp:165
+...............................................................................
+
+/src/tests/game/BotTargetOrders.cpp:191: FAILED:
+  REQUIRE( CountOn(plan, Effigy1, BotOrder::TargetRole::Focus) == 3 )
+with expansion:
+  0 == 3
+
+rotation files parsed: strategy rows 54, shared 20, targeting 6; empower rules needing spell data (not checked offline): 2; rows with an interrupt rule 34
+-------------------------------------------------------------------------------
+Den of Nalorakk: a spawned creature that never swings follows its victim
+-------------------------------------------------------------------------------
+/src/tests/game/CreatureNoMeleeFlags.cpp:123
+...............................................................................
+
+/src/tests/game/CreatureNoMeleeFlags.cpp:138: FAILED:
+  CHECK( (den.Of.at(summon).One & CREATURE_STATIC_FLAG_NO_MELEE_FLEE) != 0 )
+with expansion:
+  0 != 0
+
+===============================================================================
+test cases:     424 |     422 passed | 2 failed
+assertions: 1836088 | 1836086 passed | 2 failed
+
+
+== by file of the changed code
+BotRotationDslFiles [BotRotationDsl]: All tests passed (33 assertions in 4 test cases)  
+BotRotationInterruptRules [BotRotationDsl]: All tests passed (33 assertions in 4 test cases)  
+BotCooldownSequence [BotCooldownSequence],[botcooldownplan]: All tests passed (343 assertions in 10 test cases)  
+BotExternalOrders [botexternal]: All tests passed (15 assertions in 2 test cases)  
+BotResourceOrders [botdefensive]: All tests passed (11 assertions in 1 test case)  
+BotSoakOrders [botsoak]: All tests passed (13 assertions in 1 test case)  
+BotPullPlan [botpullplan]: All tests passed (5 assertions in 1 test case)  
+BotSteer [BotSteer]: All tests passed (8 assertions in 2 test cases)  

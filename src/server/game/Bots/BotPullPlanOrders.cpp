@@ -308,8 +308,7 @@ namespace
                 if (SpellInfo const* const kick = sBotRotationMgr->KickSpellOf(player, left, recovery))
                 {
                     member.Kick = { kick->Id, recovery, left };
-                    auto const rank = kicks.InterruptRank.find(player->GetGUID());
-                    member.KickRank = rank != kicks.InterruptRank.end() ? rank->second : uint8(0xFE);
+                    member.KickRank = kicks.OfMember(player->GetGUID()).InterruptRank.value_or(uint8(0xFE));
                 }
                 std::vector<std::tuple<uint32, uint32, uint32>> abilities;
                 sBotRotationMgr->RaidCooldownsOf(player, abilities);
@@ -493,8 +492,7 @@ namespace
                 candidate.Guid = player->GetGUID();
                 candidate.Name = player->GetName();
                 candidate.Spell = kick->Id;
-                auto const rank = kicks.InterruptRank.find(player->GetGUID());
-                candidate.Rank = rank != kicks.InterruptRank.end() ? rank->second : uint8(0xFE);
+                candidate.Rank = kicks.OfMember(player->GetGUID()).InterruptRank.value_or(uint8(0xFE));
                 candidate.ReadyAtMs = nowRel + left;
                 candidate.RecoveryMs = recovery;
                 candidate.InRange = player->GetDistance(caster) <= kick->GetMaxRange(false, player) && player->IsWithinLOSInMap(caster);

@@ -78,22 +78,6 @@ namespace BotDispelPlan
 
     // ---- Snapshot ---------------------------------------------------------------------------------------------------
 
-    Agent const* Snapshot::FindAgent(ObjectGuid bot) const
-    {
-        for (Agent const& agent : Agents)
-            if (agent.Bot == bot)
-                return &agent;
-        return nullptr;
-    }
-
-    Member const* Snapshot::FindMember(ObjectGuid guid) const
-    {
-        for (Member const& member : Members)
-            if (member.Guid == guid)
-                return &member;
-        return nullptr;
-    }
-
     Application const* Snapshot::FindApplication(ObjectGuid bearer, uint32 aura, ObjectGuid caster) const
     {
         for (Application const& application : Applications)
@@ -331,14 +315,6 @@ namespace BotDispelPlan
     {
         auto const found = std::find_if(_state.Crossings.begin(), _state.Crossings.end(), [bot](Crossing const& one) { return one.Walker() == bot; });
         return found != _state.Crossings.end() ? &*found : nullptr;
-    }
-
-    Order const* Lane::AcceptedOrderOf(ObjectGuid bot) const
-    {
-        for (Order const& order : Orders())
-            if (order.Bot == bot && order.Why != Reason::Own && order.State == OrderState::Accepted)
-                return &order;
-        return nullptr;
     }
 
     int64 Lane::DueMs(ObjectGuid bearer, uint32 aura, uint32 nowMs, Config const& config) const

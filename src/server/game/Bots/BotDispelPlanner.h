@@ -233,8 +233,8 @@ namespace BotDispelPlan
         std::vector<Member> Members;
         std::vector<Application> Applications;
 
-        Agent const* FindAgent(ObjectGuid bot) const;
-        Member const* FindMember(ObjectGuid guid) const;
+        Agent const* FindAgent(ObjectGuid bot) const { return BotOrder::FindIn(Agents, &Agent::Bot, bot); }
+        Member const* FindMember(ObjectGuid guid) const { return BotOrder::FindIn(Members, &Member::Guid, guid); }
         Application const* FindApplication(ObjectGuid bearer, uint32 aura, ObjectGuid caster) const;
     };
 
@@ -380,7 +380,7 @@ namespace BotDispelPlan
         Crossing const* CrossingOf(ObjectGuid bot) const;
 
         /// The unfired order \a bot holds and has accepted (null: none).
-        Order const* AcceptedOrderOf(ObjectGuid bot) const;
+        Order const* AcceptedOrderOf(ObjectGuid bot) const { return BotOrder::AcceptedOf(Orders(), bot); }
         /// What \a order's aura still takes from its bearer as of the last plan (`Need::LossPct`), 0 when no need of it is open.
         float LossOf(Order const& order) const;
         /// The milliseconds until \a aura is expected off \a bearer; 0: nobody is counted on to take it off, 1 while the plan has not looked at it yet.

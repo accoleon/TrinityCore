@@ -1050,17 +1050,15 @@ namespace
         common.BaseTakenPctPerSec = baseTaken * raidToPct;
         common.HealPctPerSec = capacity * raidToPct;
         common.ManaSec = manaSec;
-        if (BotCooldownBoard const* const cooldowns = &controller.CooldownBoard())
-            if (auto const itr = cooldowns->Sequence.find(groupGuid); itr != cooldowns->Sequence.end())
-                for (BotCooldownPlan::PlanEntry const& entry : itr->second)
-                    if (entry.Status == BotCooldownPlan::PlanStatus::Planned || entry.Status == BotCooldownPlan::PlanStatus::Issued
-                        || entry.Status == BotCooldownPlan::PlanStatus::Fired)
-                    {
-                        float const from = float(int32(entry.Row.StartMs - now)) / 1000.0f;
-                        float const to = from + float(entry.Row.EffectMs ? entry.Row.EffectMs : entry.Row.EndMs - entry.Row.StartMs) / 1000.0f;
-                        if (to > 0.0f)
-                            common.CooldownSec.emplace_back(std::max(0.0f, from), to);
-                    }
+        for (BotCooldownPlan::PlanEntry const& entry : controller.CooldownBoard().OfParty(groupGuid).Fight.Sequence)
+            if (entry.Status == BotCooldownPlan::PlanStatus::Planned || entry.Status == BotCooldownPlan::PlanStatus::Issued
+                || entry.Status == BotCooldownPlan::PlanStatus::Fired)
+            {
+                float const from = float(int32(entry.Row.StartMs - now)) / 1000.0f;
+                float const to = from + float(entry.Row.EffectMs ? entry.Row.EffectMs : entry.Row.EndMs - entry.Row.StartMs) / 1000.0f;
+                if (to > 0.0f)
+                    common.CooldownSec.emplace_back(std::max(0.0f, from), to);
+            }
         // A rite's cost: `bot_rite_model` (the raid's measured totals, per player), else the encounter's priors.
         BotOutputModel::RiteRow riteModel;
         bool const riteModelled = sBotOutputModel->Rite(rite.RiteSpell, riteModel) && riteModel.Players > 0.0;

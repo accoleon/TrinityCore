@@ -156,11 +156,10 @@ namespace BotSoakOrders
                     continue;
                 // The caster throws its circles with its burst.
                 BotSoakPlan::TouchField field{ groupGuid, rule.PreferLowAura };
-                if (auto const found = controller.CooldownBoard().ThrowWindows.find(groupGuid); found != controller.CooldownBoard().ThrowWindows.end())
-                    for (BotCooldownBoard::ThrowWindow const& window : found->second)
-                        if (window.Caster.GetEntry() == rule.CasterEntry && BotSoakPlan::After(window.Burst.StartMs, snapshot.NowMs)
-                            && (!field.NextMs || BotSoakPlan::After(field.NextMs, window.Burst.StartMs)))
-                            field.NextMs = window.Burst.StartMs;
+                for (BotCooldownBoard::ThrowWindow const& window : controller.CooldownBoard().OfParty(groupGuid).Fight.ThrowWindows)
+                    if (window.Caster.GetEntry() == rule.CasterEntry && BotSoakPlan::After(window.Burst.StartMs, snapshot.NowMs)
+                        && (!field.NextMs || BotSoakPlan::After(field.NextMs, window.Burst.StartMs)))
+                        field.NextMs = window.Burst.StartMs;
                 fields.push_back(field);
             }
 

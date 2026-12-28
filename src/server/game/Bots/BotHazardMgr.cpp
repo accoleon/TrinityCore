@@ -16,6 +16,7 @@
  */
 
 #include "BotHazardMgr.h"
+#include "BotAngles.h"
 #include "BotHazardCastAreas.h"
 #include "AreaTrigger.h"
 #include "AreaTriggerDataStore.h"
@@ -103,13 +104,7 @@ namespace
     /// The signed bearing from `source` to `object`, wrapped to [-pi, pi].
     float BearingFrom(WorldObject const* source, WorldObject const* object)
     {
-        float angle = std::atan2(object->GetPositionY() - source->GetPositionY(),
-            object->GetPositionX() - source->GetPositionX());
-        while (angle > float(M_PI))
-            angle -= float(2.0 * M_PI);
-        while (angle < -float(M_PI))
-            angle += float(2.0 * M_PI);
-        return angle;
+        return BotAngles::WrapPi(std::atan2(object->GetPositionY() - source->GetPositionY(), object->GetPositionX() - source->GetPositionX()));
     }
 
     // A target this much outside the caster's body still counts as inside it: melee members and the caster shift during the cast.
@@ -133,11 +128,7 @@ namespace
                 && std::fabs(across) <= hazard.HalfWidth + object->GetCombatReach();
         }
 
-        float delta = BearingFrom(hazard.Source, object) - hazard.Facing;
-        while (delta > float(M_PI))
-            delta -= float(2.0 * M_PI);
-        while (delta < -float(M_PI))
-            delta += float(2.0 * M_PI);
+        float const delta = BotAngles::WrapPi(BearingFrom(hazard.Source, object) - hazard.Facing);
         Unit const* const unit = object->ToUnit();
         float const bodyRadius = std::max(unit ? unit->GetBoundingRadius() : 0.0f, float(MIN_MELEE_REACH)) + ARC_BODY_MARGIN;
         return BotHazard::FrontArcHits(delta, hazard.HalfAngle, object->GetExactDist2d(hazard.Source), bodyRadius);
@@ -2412,11 +2403,7 @@ bool BotHazard::GetEscapePoint(Player* bot, Hazard const& hazard, float margin, 
             distance = 1.0f;
         }
 
-        float delta = std::atan2(dy, dx) - hazard.Facing;
-        while (delta > float(M_PI))
-            delta -= float(2.0 * M_PI);
-        while (delta < -float(M_PI))
-            delta += float(2.0 * M_PI);
+        float const delta = BotAngles::WrapPi(std::atan2(dy, dx) - hazard.Facing);
 
         float const side = delta >= 0.0f ? 1.0f : -1.0f;
         float const edge = hazard.Facing + side * hazard.HalfAngle;
@@ -2471,15 +2458,6 @@ char const* BotHazard::GetEscapeKindName(EscapeKind kind)
 
 namespace
 {
-    float WrapAngle(float angle)
-    {
-        while (angle > float(M_PI))
-            angle -= float(2.0 * M_PI);
-        while (angle < -float(M_PI))
-            angle += float(2.0 * M_PI);
-        return angle;
-    }
-
     /// Whether a point (dx, dy) from a front arc's caster, `distance` yards away, lies inside the arc grown by
     /// `clearance`: within the arc's radius plus the clearance, and inside the caster's own body, inside the arc's
     /// angle, or within `clearance` yards of the arc's straight edge measured across it. A spot on the edge itself
@@ -2496,7 +2474,7 @@ namespace
             return false;
         if (distance < BotHazard::CONE_MIN_DISTANCE)
             return true;
-        float const off = std::fabs(WrapAngle(std::atan2(dy, dx) - shape.Facing)) - shape.HalfAngle;
+        float const off = std::fabs(BotAngles::WrapPi(std::atan2(dy, dx) - shape.Facing)) - shape.HalfAngle;
         if (off <= 0.0f)
             return true;
         return off < float(M_PI / 2.0) && distance * std::sin(off) <= clearance;
@@ -2538,7 +2516,7 @@ namespace
     bool InPreferArc(BotHazard::EscapeQuery const& query, float x, float y)
     {
         return !query.HasVictim || !query.HasPreferArc
-            || std::fabs(WrapAngle(std::atan2(y - query.VictimY, x - query.VictimX) - query.PreferBearing)) <= query.PreferHalfArc;
+            || std::fabs(BotAngles::WrapPi(std::atan2(y - query.VictimY, x - query.VictimX) - query.PreferBearing)) <= query.PreferHalfArc;
     }
 
     /// Whether (x, y) lies in the area the bot's fight is held in and in its band round the victim.
@@ -3852,7 +3830,7 @@ BotHazard::SweepEscapeResult BotHazard::SweepEscape(SweepQuery const& query)
     float const halfHere = halfAt(r);
     // The bot's angle in the beam's frame: 0 at the start bearing, growing the way the beam turns; the beam's own start
     // width (just behind the start) counts as in the sweep.
-    float u = WrapAngle(query.Turn * (std::atan2(dy, dx) - query.StartBearing));
+    float u = BotAngles::WrapPi(query.Turn * (std::atan2(dy, dx) - query.StartBearing));
     if (u < -halfHere)
         u += float(2.0 * M_PI);
     float const p = query.ProgressRad;
@@ -3896,7 +3874,7 @@ BotHazard::SweepEscapeResult BotHazard::SweepEscape(SweepQuery const& query)
             if (t < startsIn)
                 continue;
             float const beam = std::min(p + rate * (t - startsIn), query.TotalRad);
-            float const qu = WrapAngle(query.Turn * (std::atan2(qy, qx) - query.StartBearing) - beam);
+            float const qu = BotAngles::WrapPi(query.Turn * (std::atan2(qy, qx) - query.StartBearing) - beam);
             if (std::fabs(qu) <= halfAt(qr))
                 return true;
         }
