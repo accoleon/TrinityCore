@@ -653,13 +653,14 @@ namespace BotHazard
         return std::ranges::all_of(strikes, [leftMs](DueStrike const& strike) { return std::max(leftMs, 0) + CAST_LEAVE_LAG_MS + strike.OutMs <= strike.InMs; });
     }
 
-    /// The time a member that stays in a cast area to break another's prison keeps over its walk out.
-    constexpr int32 PRISON_STAY_SPARE_MS = 800;
+    /// The time a member that stays in a cast area to break another's prison keeps over its walk out: the turn that sees the last moment and the one its walk
+    /// sets out in, both late on a held-up server.
+    constexpr int32 PRISON_STAY_SPARE_MS = 400;
     /// Whether a member still strikes the prison: the area lands in \a leftMs, and the walk of \a pathYd out of it at \a speed
     /// yards a second ends PRISON_STAY_SPARE_MS or more before that.
     constexpr bool StaysForPrison(int32 leftMs, float pathYd, float speed) { return EscapeBudgetYd(speed, leftMs, PRISON_STAY_SPARE_MS) > pathYd; }
-    /// A walk to a prison pays when this much time is left at it.
-    constexpr int32 PRISON_STRIKE_MS = 1000;
+    /// A walk to a prison pays when this much time is left at it: a melee strike lands within it.
+    constexpr int32 PRISON_STRIKE_MS = 500;
     /// Whether a member \a toYd short of the prison goes to it first: it strikes it for PRISON_STRIKE_MS and still leaves in time, over \a outYd.
     constexpr bool WalksToPrison(int32 leftMs, float toYd, float outYd, float speed)
     {

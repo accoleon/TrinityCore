@@ -188,7 +188,14 @@ namespace BotRootBreak
             || member.HeldMs >= LASTING_MS || Caught(member, strikeMs, CLEAR_MS);
     }
 
-    /// Whether a spell that frees another member is kept while the jailer's strike, in \a strikeMs, is further than `CLEAR_MS`: another prison lands before
+    /// Whether \a release may be kept for the prison the strike follows: a cast for others, an immunity, or a caster's own with a long recovery. A damage
+    /// cooldown is worth as much in any wave.
+    inline bool MayAwaitStrike(Release const& release)
+    {
+        return release.ForAlly || release.Price == Cost::Immunity || (release.Price == Cost::Free && release.RecoveryMs >= LONG_RECOVERY_MS);
+    }
+
+    /// Whether a spell that ends a prison is kept while the jailer's strike, in \a strikeMs, is further than `CLEAR_MS`: another prison lands before
     /// that strike, in \a nextPrisonMs, and the spell, away for \a recoveryMs, would come back too late to walk out of the strike after it.
     constexpr bool KeptForStrike(uint32 recoveryMs, int32 strikeMs, int32 nextPrisonMs)
     {
@@ -270,10 +277,19 @@ namespace BotRootBreak
                     pick = i;
             return pick;
         };
+        // A cast kept for a circle ahead goes out while another member than the tank is held in the coming strike too: the damage dealers then have one prison less to break.
+        auto const savesAnother = [&](std::size_t caster)
+        {
+            for (std::size_t i = 0; i < members.size(); ++i)
+                if (i != caster && !members[i].Tank && !members[i].Freed && Caught(members[i], strikeMs, LIFE_MS))
+                    return true;
+            return false;
+        };
         auto const own = [&](Cost price, auto const& when)
         {
             for (Release const& release : releases)
-                if (release.Price == price && !release.ForAlly && !release.Kept && !spent[release.Caster] && waits(release.Caster, release) && when(members[release.Caster]))
+                if (release.Price == price && !release.ForAlly && (!release.Kept || (price == Cost::Life && savesAnother(release.Caster))) && !spent[release.Caster]
+                    && waits(release.Caster, release) && when(members[release.Caster]))
                     answer(release, release.Caster);
         };
 

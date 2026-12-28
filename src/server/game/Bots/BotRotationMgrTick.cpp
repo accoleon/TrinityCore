@@ -585,6 +585,9 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     bool const othersHold = BotHoldOrders::HoldsBot(bot) || BotPassageOrders::HoldsBot(bot);
     if (othersHold || ((BotBoonOrders::HoldsBot(bot) || BotGateOrders::HoldsBot(bot)) && !BotRecoveryOrders::Owns(bot)))
     {
+        // Harmful effects outlast the fight: the healer's care of a member under them goes on, unless its cast would uncover the party on its passage.
+        if (!BotHoldOrders::HoldsBot(bot) && !BotPassageOrders::CastUncovers(bot) && RunAftercare(bot))
+            return;
         if (!othersHold && !BotPaceOrders::Rides(bot))
             StealthOnErrand(bot);
         diag(14, "boon_use");

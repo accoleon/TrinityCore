@@ -357,7 +357,9 @@ void BotRootOrders::Plan(BotInstanceController& controller, Map* map)
                 release.EndsSlow = row.What != Ends::Root;
                 release.AlsoCaster = row.AlsoCaster && member->HasAura(row.AlsoCaster);
                 release.Kept = BotBurstOrders::KeptForSoak(member, row.Spell) && !BotRotationDetail::DiesSoon(member);
-                release.RecoveryMs = std::max(info->RecoveryTime, info->CategoryRecoveryTime);
+                // The recovery of a spell with charges stands in its charge category.
+                release.RecoveryMs = std::max({ info->RecoveryTime, info->CategoryRecoveryTime,
+                    info->ChargeCategoryId ? uint32(std::max(0, member->GetSpellHistory()->GetChargeRecoveryTime(info->ChargeCategoryId))) : 0u });
                 BotAI const* const ai = release.ForAlly ? dynamic_cast<BotAI const*>(member->GetAI()) : nullptr;
                 if (release.ForAlly)
                     for (std::size_t other = 0; other < members.size(); ++other)
@@ -382,7 +384,7 @@ void BotRootOrders::Plan(BotInstanceController& controller, Map* map)
             if (prisoners[i].Held)
                 nextPrisonMs = BotPullApproachOrders::NextPrisonMs(members[i]);
         for (Rules::Release& release : releases)
-            release.AwaitsStrike = release.ForAlly && Rules::KeptForStrike(release.RecoveryMs, strikeMs, nextPrisonMs);
+            release.AwaitsStrike = Rules::MayAwaitStrike(release) && Rules::KeptForStrike(release.RecoveryMs, strikeMs, nextPrisonMs);
 
         if (fresh)
         {

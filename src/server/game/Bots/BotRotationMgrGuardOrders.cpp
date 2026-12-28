@@ -40,6 +40,7 @@
 #include "BotTankTools.h"
 #include "BotTimeline.h"
 #include "BotTravelMgr.h"
+#include "BotTurn.h"
 #include "GameTime.h"
 #include "Group.h"
 #include "GroupMgr.h"
@@ -1037,8 +1038,13 @@ void BotRotationMgr::RunLastAnswer(Player* bot)
         float const healthPct = bot->GetHealthPct();
         if (healthPct >= HEALED_PCT || !BotConsumables::Count(bot, category, true))
             continue;
-        if (CastLeftMs(bot))
+        if (uint32 const leftMs = CastLeftMs(bot))
+        {
+            // Its own cast that ends before it dies comes first: the item goes out in the turn after it.
+            if (std::optional<uint32> const deadMs = DeadInMs(bot, false, false, false); deadMs && leftMs + 2 * BotTurn::LengthMs() < *deadMs)
+                return;
             bot->InterruptNonMeleeSpells(false);
+        }
         uint32 item = 0, spell = 0;
         if (BotConsumables::Use(bot, category, bot->IsInCombat(), item, spell) != BotConsumables::UseResult::Used)
             continue;

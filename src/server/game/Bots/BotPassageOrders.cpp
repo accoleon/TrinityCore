@@ -37,6 +37,7 @@
 #include "BotPrepOrders.h"
 #include "BotPullApproachOrders.h"
 #include "BotRotationMgr.h"
+#include "BotRotationMgrInternal.h"
 #include "BotShelterOrders.h"
 #include "BotSteer.h"
 #include "Creature.h"
@@ -1568,6 +1569,17 @@ bool BotPassageOrders::Execute(BotInstanceController& controller, Player* bot, R
         if (bot->isMoving())
             bot->StopMoving();
     };
+
+    // A member that the effects left on it kill has the party beside it until they end: the way to the start leads it out of its healer's reach.
+    if (active.At == Step::Gather && std::ranges::any_of(active.Members, [bot](auto const& one)
+        {
+            Player const* const member = ObjectAccessor::GetPlayer(*bot, one.first);
+            return member && BotRotationDetail::BleedsOut(member);
+        }))
+    {
+        stand();
+        return true;
+    }
 
     std::vector<Point> const& way = active.Of.Way;
     if (active.At != Step::Gather && Lure(bot, run, active, now))

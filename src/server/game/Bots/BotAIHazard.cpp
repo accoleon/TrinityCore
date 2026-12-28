@@ -1908,9 +1908,15 @@ bool BotAI::UpdateCombatHazardAvoidance()
             standing.HealthPct = prison->GetHealthPct();
             if (posture == CombatPosture::Melee && !me->IsWithinMeleeRange(prison))
                 standing.ToYd = std::max(0.5f, me->GetExactDist2d(prison) - me->GetMeleeRange(prison));
-            // From the prison the edge is this far at most, unless what blocks the straight way makes it longer.
-            standing.OutYd = standing.ToYd > 0.0f
-                ? std::max(walkYd, threat->Radius + me->GetCombatReach() + BotHazard::COMBAT_TRIGGER_MARGIN - prison->GetExactDist2d(centreX, centreY)) : walkYd;
+            standing.OutYd = walkYd;
+            if (standing.ToYd > 0.0f)
+            {
+                // It strikes from where its reach begins, on this side of the prison: the straight way out from there, and what the walk from here is longer than its own.
+                float const share = std::min(1.0f, standing.ToYd / std::max(me->GetExactDist2d(prison), 0.1f));
+                float const strikesX = atX + (prison->GetPositionX() - me->GetPositionX()) * share, strikesY = atY + (prison->GetPositionY() - me->GetPositionY()) * share;
+                float const detourYd = std::max(0.0f, walkYd - std::max(0.0f, outsideYd - std::hypot(atX, atY)));
+                standing.OutYd = std::max(0.0f, outsideYd - std::hypot(strikesX, strikesY)) + detourYd;
+            }
             return standing;
         };
         Creature const* const ordered = OrderedPrison();

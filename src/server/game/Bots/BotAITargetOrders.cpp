@@ -2109,6 +2109,9 @@ Unit* BotAI::RunTargetOrder()
             lane.ReportDamage(_targetOrder.Id, dealt, now);
         if (state == BotOrder::OrderState::Issued || refusal != Reason::None)
             lane.Ack(_targetOrder.Id, refusal, now);
+        // Its target is dead or gone: the next one comes with this turn's plan, not at the end of the planning interval.
+        if (!hold && !escort && (!target || !target->IsAlive()))
+            controller->PlanTargetsNow();
         BotOrder::EmitChanges(controller->OrderBoard(), me->GetMap());
     }
     if (refusal != Reason::None)
