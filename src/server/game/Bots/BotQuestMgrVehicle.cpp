@@ -1797,14 +1797,24 @@ BotQuestMgr::VehicleEngage BotQuestMgr::EngageFromQuestVehicle(Player* bot, Stat
 
     Creature* driveTarget = nullptr;
     bool serves = false;
+    bool const labelOpen = std::ranges::any_of(quest->GetObjectives(), [&](QuestObjective const& objective)
+    {
+        return objective.Type == QUEST_OBJECTIVE_KILL_WITH_LABEL && !(objective.Flags & QUEST_OBJECTIVE_FLAG_OPTIONAL)
+            && !bot->IsQuestObjectiveComplete(questId, objective.ID) && bot->IsQuestObjectiveCompletable(questId, objective.ID);
+    });
     for (QuestObjective const& objective : quest->GetObjectives())
     {
         // An optional objective (Luminous Wings 86806's hidden per-civilian "Distressed rescued N", flags 28) never
         // holds the quest: the vehicle is not kept on it once the required ones are done.
         // An objective after an incomplete SEQUENCED one takes no credit yet (Training Wings 70061: the Pupstingers and
         // the Gust count only once the 12 Weedlings are done): its creatures are not the vehicle's targets.
-        if (objective.Type != QUEST_OBJECTIVE_MONSTER || (objective.Flags & QUEST_OBJECTIVE_FLAG_OPTIONAL)
-            || bot->IsQuestObjectiveComplete(questId, objective.ID) || !bot->IsQuestObjectiveCompletable(questId, objective.ID))
+        if (objective.Type != QUEST_OBJECTIVE_MONSTER)
+            continue;
+        // The hidden kill counter of an open label objective (As Her Voice Goes Silent 90832: 245236 counts the kills that
+        // complete the ritual's label 5102) names the label's creatures. A repeated event kills them again with the counter full.
+        bool const countsForLabel = labelOpen && (objective.Flags & QUEST_OBJECTIVE_FLAG_HIDDEN);
+        if (!countsForLabel && ((objective.Flags & QUEST_OBJECTIVE_FLAG_OPTIONAL)
+            || bot->IsQuestObjectiveComplete(questId, objective.ID) || !bot->IsQuestObjectiveCompletable(questId, objective.ID)))
             continue;
 
         for (uint32 spellId : vehicle->m_spells)
@@ -1893,6 +1903,9 @@ BotQuestMgr::VehicleEngage BotQuestMgr::EngageFromQuestVehicle(Player* bot, Stat
                     // both the Overloaded Harvest Golem the bot rides and objective 1's entry).
                     if (candidate == vehicle || !candidate->IsAlive()
                         || (drive && !launch && !nearTarget && candidate->GetAreaId() != vehicle->GetAreaId()))
+                        continue;
+                    // A creature hidden from players (a summon whose turn has not come) or private to another player is no target.
+                    if (!candidate->IsVisible() || !candidate->CheckPrivateObjectOwnerVisibility(bot))
                         continue;
                     if ((!spellInfo->IsPositive() || harmfulArea) && !nearTarget
                         && std::find(conditionEntries.begin(), conditionEntries.end(), candidate->GetEntry()) == conditionEntries.end()

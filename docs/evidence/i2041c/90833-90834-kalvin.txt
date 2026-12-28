@@ -1,0 +1,6 @@
+10:47:50 Guide.interact.gossip {'step': 660, 'entry': 244465, 'guid': 'Creature-0-1-2694-0-244465-0000000001', 'quest': 90833, 'result': 'credits_nothing', 'kind': 'bound_step', 'menu': 10244465, 'option': 0, 'gossip_option_id': 134053, 'picked_by': 'step_gossip_id', 'option_text': "I'm rea
+10:48:37 Guide.quest.objective {'step': 660, 'quest': 90833, 'objective': 462014, 'objective_type': 0, 'object': 244463, 'from': 0, 'to': 1, 'required': 1}
+10:48:37 Guide.quest.objectives_done {'step': 660, 'quest': 90833}
+10:48:43 Guide.quest.turned_in {'step': 663, 'quest': 90833, 'quest_level': 87, 'to': 'npc', 'entry': 244473, 'xp': 15900, 'reward_item': 0}
+10:48:53 Guide.quest.accepted {'step': 664, 'quest': 90834, 'quest_level': 87, 'from': 'npc', 'entry': 244473, 'giver_guid': 'Creature-0-1-2694-0-244473-0000000098'}
+10:49:05 Guide.quest.turned_in {'step': 666, 'quest': 90834, 'quest_level': 87, 'to': 'npc', 'entry': 244394, 'xp': 12700, 'reward_item': 0}

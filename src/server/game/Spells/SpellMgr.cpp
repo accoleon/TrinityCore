@@ -6379,6 +6379,13 @@ void SpellMgr::LoadSpellInfoTargetCaps()
         spellInfo->_LoadSqrtTargetLimit(5, 0, 157375, EFFECT_2, {}, {});
     });
 
+    // Shul'ka Warding
+    // Thrown from the ritual's vehicle at creatures the player who steers it has summoned
+    ApplySpellFix({ 1237583, 1237587 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->AttributesEx8 &= ~SPELL_ATTR8_ONLY_TARGET_OWN_SUMMONS;
+    });
+
     // Acidbrood Scourge (Band of the Swarmcaller), Void Eruption (Midnight armor): no text names a limit. The logged hits follow
     // sqrt(8 / targets) from the ninth target on (Warcraft Logs, eight fights, 1 to 27 targets).
     ApplySpellFix({ 1310088, 1310209 }, [](SpellInfo* spellInfo)

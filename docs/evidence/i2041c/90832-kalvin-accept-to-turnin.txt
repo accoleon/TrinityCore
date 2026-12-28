@@ -1,0 +1,52 @@
+10:22:24 Guide.quest.accepted {'step': 651, 'quest': 90832, 'quest_level': 87, 'from': 'npc', 'entry': 244455, 'giver_guid': 'Creature-0-1-2694-0-244455-0000000002'}
+10:22:26 Guide.interact.click {'step': 652, 'entry': 245168, 'guid': 'Creature-0-1-2694-0-245168-000000000F', 'quest': 90832, 'result': 'credited', 'kind': 'spell_click', 'total_from': 0, 'total_to': 1}
+10:22:26 Guide.quest.objective {'step': 652, 'quest': 90832, 'objective': 461937, 'objective_type': 0, 'object': 245168, 'from': 0, 'to': 1, 'required': 2}
+10:22:26 Guide.interact.click {'step': 653, 'entry': 245168, 'guid': 'Creature-0-1-2694-0-245168-000000000F', 'quest': 90832, 'result': 'credits_nothing', 'kind': 'spell_click', 'total_from': 1, 'total_to': 1}
+10:22:27 Guide.interact.click {'step': 653, 'entry': 245168, 'guid': 'Creature-0-1-2694-0-245168-000000000F', 'quest': 90832, 'result': 'credits_nothing', 'kind': 'spell_click', 'total_from': 1, 'total_to': 1}
+10:22:28 Guide.interact.click {'step': 653, 'entry': 245168, 'guid': 'Creature-0-1-2694-0-245168-000000000F', 'quest': 90832, 'result': 'credits_nothing', 'kind': 'spell_click', 'total_from': 1, 'total_to': 1}
+10:22:30 Guide.interact.click {'step': 653, 'entry': 245168, 'guid': 'Creature-0-1-2694-0-245168-0000000010', 'quest': 90832, 'result': 'credited', 'kind': 'spell_click', 'total_from': 1, 'total_to': 2}
+10:22:30 Guide.quest.objective {'step': 653, 'quest': 90832, 'objective': 461937, 'objective_type': 0, 'object': 245168, 'from': 1, 'to': 2, 'required': 2}
+10:22:40 Guide.interact.gossip {'step': 654, 'entry': 244456, 'guid': 'Creature-0-1-2694-0-244456-0000000006', 'quest': 90832, 'result': 'credited', 'menu': 10244456, 'option': 0, 'picked_by': 'step_gossip_id', 'option_text': "The wards are placed. Let's begin.", 'total_from': 2, 'total_to'
+10:22:41 Guide.quest.objective {'step': 654, 'quest': 90832, 'objective': 461938, 'objective_type': 0, 'object': 244456, 'from': 0, 'to': 1, 'required': 1}
+10:22:43 cast 1237583 245206 01B2 919181 919181 44
+10:22:44 Guide.quest.objective {'step': 655, 'quest': 90832, 'objective': 461959, 'objective_type': 0, 'object': 245236, 'from': 0, 'to': 1, 'required': 15}
+10:22:44 Guide.quest.objective {'step': 655, 'quest': 90832, 'objective': 462001, 'objective_type': 0, 'object': 245236, 'from': 0, 'to': 1, 'required': 8}
+10:22:46 cast 1237583 245213 01B3 114898 114898 43
+10:22:47 Guide.quest.objective {'step': 655, 'quest': 90832, 'objective': 461959, 'objective_type': 0, 'object': 245236, 'from': 1, 'to': 2, 'required': 15}
+10:22:47 Guide.quest.objective {'step': 655, 'quest': 90832, 'objective': 462001, 'objective_type': 0, 'object': 245236, 'from': 1, 'to': 2, 'required': 8}
+10:22:50 cast 1237583 245209 01B4 229796 229796 45
+10:22:50 Guide.quest.objective {'step': 655, 'quest': 90832, 'objective': 461959, 'objective_type': 0, 'object': 245236, 'from': 2, 'to': 3, 'required': 15}
+10:22:50 Guide.quest.objective {'step': 655, 'quest': 90832, 'objective': 462001, 'objective_type': 0, 'object': 245236, 'from': 2, 'to': 3, 'required': 8}
+10:22:53 cast 1237583 245212 01B5 57449 57449 43
+10:22:53 Guide.quest.objective {'step': 655, 'quest': 90832, 'objective': 461959, 'objective_type': 0, 'object': 245236, 'from': 3, 'to': 4, 'required': 15}
+10:22:53 Guide.quest.objective {'step': 655, 'quest': 90832, 'objective': 462001, 'objective_type': 0, 'object': 245236, 'from': 3, 'to': 4, 'required': 8}
+10:22:56 cast 1237583 245212 01B7 57449 57449 44
+10:22:56 Guide.quest.objective {'step': 655, 'quest': 90832, 'objective': 461959, 'objective_type': 0, 'object': 245236, 'from': 4, 'to': 5, 'required': 15}
+10:22:56 Guide.quest.objective {'step': 655, 'quest': 90832, 'objective': 462001, 'objective_type': 0, 'object': 245236, 'from': 4, 'to': 5, 'required': 8}
+10:22:59 cast 1237583 245206 01B6 919181 919181 46
+10:22:59 Guide.quest.objective {'step': 655, 'quest': 90832, 'objective': 461959, 'objective_type': 0, 'object': 245236, 'from': 5, 'to': 6, 'required': 15}
+10:22:59 Guide.quest.objective {'step': 655, 'quest': 90832, 'objective': 462001, 'objective_type': 0, 'object': 245236, 'from': 5, 'to': 6, 'required': 8}
+10:23:02 cast 1237583 245209 01B8 229796 229796 46
+10:23:02 Guide.quest.objective {'step': 655, 'quest': 90832, 'objective': 461959, 'objective_type': 0, 'object': 245236, 'from': 6, 'to': 7, 'required': 15}
+10:23:02 Guide.quest.objective {'step': 655, 'quest': 90832, 'objective': 462001, 'objective_type': 0, 'object': 245236, 'from': 6, 'to': 7, 'required': 8}
+10:23:05 cast 1237583 245212 01B9 57449 57449 45
+10:23:05 Guide.quest.objective {'step': 655, 'quest': 90832, 'objective': 461959, 'objective_type': 0, 'object': 245236, 'from': 7, 'to': 8, 'required': 15}
+10:23:05 Guide.quest.objective {'step': 655, 'quest': 90832, 'objective': 462001, 'objective_type': 0, 'object': 245236, 'from': 7, 'to': 8, 'required': 8}
+10:23:07 cast 1237583 245213 01BA 114898 114898 51
+10:23:08 Guide.quest.objective {'step': 655, 'quest': 90832, 'objective': 461959, 'objective_type': 0, 'object': 245236, 'from': 8, 'to': 9, 'required': 15}
+10:23:10 cast 1237583 245206 01BB 919181 919181 50
+10:23:11 Guide.quest.objective {'step': 655, 'quest': 90832, 'objective': 461959, 'objective_type': 0, 'object': 245236, 'from': 9, 'to': 10, 'required': 15}
+10:23:14 cast 1237583 245212 01BC 57449 57449 51
+10:23:14 Guide.quest.objective {'step': 655, 'quest': 90832, 'objective': 461959, 'objective_type': 0, 'object': 245236, 'from': 10, 'to': 11, 'required': 15}
+10:23:17 cast 1237583 245212 01BD 57449 57449 50
+10:23:17 Guide.quest.objective {'step': 655, 'quest': 90832, 'objective': 461959, 'objective_type': 0, 'object': 245236, 'from': 11, 'to': 12, 'required': 15}
+10:23:20 cast 1237583 245212 01BE 57449 57449 52
+10:23:20 Guide.quest.objective {'step': 655, 'quest': 90832, 'objective': 461959, 'objective_type': 0, 'object': 245236, 'from': 12, 'to': 13, 'required': 15}
+10:23:23 cast 1237583 245209 01BF 229796 229796 52
+10:23:23 Guide.quest.objective {'step': 655, 'quest': 90832, 'objective': 461959, 'objective_type': 0, 'object': 245236, 'from': 13, 'to': 14, 'required': 15}
+10:23:26 cast 1237583 245213 01C0 114898 114898 52
+10:23:26 Guide.quest.objective {'step': 655, 'quest': 90832, 'objective': 461939, 'objective_type': 21, 'object': 5102, 'from': 0, 'to': 1, 'required': 1}
+10:23:26 Guide.quest.objective {'step': 655, 'quest': 90832, 'objective': 461959, 'objective_type': 0, 'object': 245236, 'from': 14, 'to': 15, 'required': 15}
+10:23:26 Guide.quest.objectives_done {'step': 655, 'quest': 90832}
+10:23:26 Guide.interact.ride {'step': 656, 'entry': 245189, 'guid': 'Vehicle-0-1-2694-0-245189-00000001C1', 'quest': 0, 'result': 'left', 'why': 'spells_serve_no_open_objective'}
+10:23:27 Guide.quest.turned_in {'step': 657, 'quest': 90832, 'quest_level': 87, 'to': 'npc', 'entry': 244455, 'xp': 6350, 'reward_item': 0}

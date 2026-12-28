@@ -1,0 +1,29 @@
+10:24:23 Guide.quest.accepted {'step': 651, 'quest': 90832, 'quest_level': 87, 'from': 'npc', 'entry': 244455, 'giver_guid': 'Creature-0-1-2694-0-244455-0000000002'}
+10:24:24 Guide.interact.click {'step': 652, 'entry': 245168, 'guid': 'Creature-0-1-2694-0-245168-000000000F', 'quest': 90832, 'result': 'credited', 'kind': 'spell_click', 'total_from': 0, 'total_to': 1}
+10:24:24 Guide.quest.objective {'step': 652, 'quest': 90832, 'objective': 461937, 'objective_type': 0, 'object': 245168, 'from': 0, 'to': 1, 'required': 2}
+10:24:24 Guide.interact.click {'step': 653, 'entry': 245168, 'guid': 'Creature-0-1-2694-0-245168-000000000F', 'quest': 90832, 'result': 'credits_nothing', 'kind': 'spell_click', 'total_from': 1, 'total_to': 1}
+10:24:25 Guide.interact.click {'step': 653, 'entry': 245168, 'guid': 'Creature-0-1-2694-0-245168-000000000F', 'quest': 90832, 'result': 'credits_nothing', 'kind': 'spell_click', 'total_from': 1, 'total_to': 1}
+10:24:26 Guide.interact.click {'step': 653, 'entry': 245168, 'guid': 'Creature-0-1-2694-0-245168-000000000F', 'quest': 90832, 'result': 'credits_nothing', 'kind': 'spell_click', 'total_from': 1, 'total_to': 1}
+10:24:28 Guide.interact.click {'step': 653, 'entry': 245168, 'guid': 'Creature-0-1-2694-0-245168-0000000010', 'quest': 90832, 'result': 'credited', 'kind': 'spell_click', 'total_from': 1, 'total_to': 2}
+10:24:28 Guide.quest.objective {'step': 653, 'quest': 90832, 'objective': 461937, 'objective_type': 0, 'object': 245168, 'from': 1, 'to': 2, 'required': 2}
+10:24:38 Guide.interact.gossip {'step': 654, 'entry': 244456, 'guid': 'Creature-0-1-2694-0-244456-0000000006', 'quest': 90832, 'result': 'credited', 'menu': 10244456, 'option': 0, 'picked_by': 'step_gossip_id', 'option_text': "The wards are placed. Let's begin.", 'total_from': 2, 'total_to'
+10:24:39 Guide.quest.objective {'step': 654, 'quest': 90832, 'objective': 461938, 'objective_type': 0, 'object': 244456, 'from': 0, 'to': 1, 'required': 1}
+10:24:41 cast 1237583 245206 03CA 919181 919181 44
+10:24:42 Guide.quest.objective {'step': 655, 'quest': 90832, 'objective': 461959, 'objective_type': 0, 'object': 245236, 'from': 0, 'to': 1, 'required': 15}
+10:24:42 Guide.quest.objective {'step': 655, 'quest': 90832, 'objective': 462001, 'objective_type': 0, 'object': 245236, 'from': 0, 'to': 1, 'required': 8}
+10:24:45 cast 1237583 245213 03CB 114898 114898 43
+10:24:45 Guide.quest.objective {'step': 655, 'quest': 90832, 'objective': 461959, 'objective_type': 0, 'object': 245236, 'from': 1, 'to': 2, 'required': 15}
+10:24:45 Guide.quest.objective {'step': 655, 'quest': 90832, 'objective': 462001, 'objective_type': 0, 'object': 245236, 'from': 1, 'to': 2, 'required': 8}
+10:24:48 cast 1237583 245209 03CC 229796 229796 45
+10:24:48 Guide.quest.objective {'step': 655, 'quest': 90832, 'objective': 461959, 'objective_type': 0, 'object': 245236, 'from': 2, 'to': 3, 'required': 15}
+10:24:48 Guide.quest.objective {'step': 655, 'quest': 90832, 'objective': 462001, 'objective_type': 0, 'object': 245236, 'from': 2, 'to': 3, 'required': 8}
+10:24:51 cast 1237583 245212 03CD 57449 57449 43
+10:24:51 Guide.quest.objective {'step': 655, 'quest': 90832, 'objective': 461959, 'objective_type': 0, 'object': 245236, 'from': 3, 'to': 4, 'required': 15}
+10:24:51 Guide.quest.objective {'step': 655, 'quest': 90832, 'objective': 462001, 'objective_type': 0, 'object': 245236, 'from': 3, 'to': 4, 'required': 8}
+10:24:54 cast 1237583 245212 03CF 57449 57449 45
+10:24:54 Guide.quest.objective {'step': 655, 'quest': 90832, 'objective': 461959, 'objective_type': 0, 'object': 245236, 'from': 4, 'to': 5, 'required': 15}
+10:24:54 Guide.quest.objective {'step': 655, 'quest': 90832, 'objective': 462001, 'objective_type': 0, 'object': 245236, 'from': 4, 'to': 5, 'required': 8}
+10:24:57 cast 1237583 245206 03CE 919181 919181 46
+10:24:57 Guide.quest.objective {'step': 655, 'quest': 90832, 'objective': 461959, 'objective_type': 0, 'object': 245236, 'from': 5, 'to': 6, 'required': 15}
+10:24:57 Guide.quest.objective {'step': 655, 'quest': 90832, 'objective': 462001, 'objective_type': 0, 'object': 245236, 'from': 5, 'to': 6, 'required': 8}
+10:25:17 Guide.interact.talk {'step': 655, 'entry': 245206, 'guid': 'Creature-0-1-2694-0-245206-00000003E4', 'quest': 90832, 'result': 'credits_nothing', 'kind': 'not_an_objective', 'action': 'kill'}

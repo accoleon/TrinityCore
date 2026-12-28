@@ -40,6 +40,7 @@ void AddSC_coiled_isle_prey_tomb();
 void AddSC_harandar_chapter_1_of_caves_and_cradles();
 void AddSC_harandar_colors_born_anew();
 void AddSC_harandar_into_the_lightbloom();
+void AddSC_harandar_ritual_of_severing();
 void AddSC_harandar_skyglass_scavenging();
 void AddSC_harandar_the_foundation_of_aln();
 void AddSC_harandar_the_frenzied_march();
@@ -96,6 +97,7 @@ void AddQuelThalasScripts()
     AddSC_harandar_chapter_1_of_caves_and_cradles();
     AddSC_harandar_colors_born_anew();
     AddSC_harandar_into_the_lightbloom();
+    AddSC_harandar_ritual_of_severing();
     AddSC_harandar_skyglass_scavenging();
     AddSC_harandar_the_foundation_of_aln();
     AddSC_harandar_the_frenzied_march();
