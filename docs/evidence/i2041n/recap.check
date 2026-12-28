@@ -13,4 +13,4 @@ db "SELECT COUNT(*) FROM bot_guide_step_jump WHERE cond_id=917864752 AND target_
 db world "SELECT COUNT(*) FROM smart_scripts WHERE source_type=12 AND action_type=33 AND action_param1 IN (219859,227371)" == 2
 db world "SELECT state FROM gameobject WHERE guid=10000006" == 1
 log Server.log "duplicate|Duplicate entry" == 0
-db "SELECT COUNT(*) FROM bot_travel_edge WHERE id IN (9000201,9000212)" == 2
+db "SELECT COUNT(*) FROM bot_travel_edge WHERE id IN (9000221,9000232)" == 2
