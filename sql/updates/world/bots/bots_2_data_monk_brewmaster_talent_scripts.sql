@@ -7,6 +7,8 @@
 -- Anvil and Stave: a dodge or a miss taken
 -- Gift of the Ox: damage taken (every hit counts toward the next Healing Sphere; no chance roll)
 -- Ring of Peace: its area trigger knocks entering enemies out
+-- Pretense of Instability 393516: every Brew (class mask word 1 0x200000) at its hit on the monk. The client proc flags are the taken ones, which the
+-- cast phase of the base row never raises, and the base row's mask leaves out Fortifying Brew and Black Ox Brew.
 
 DELETE FROM `areatrigger_create_properties` WHERE `Id`=718;
 INSERT INTO `areatrigger_create_properties` (`Id`, `IsCustom`, `AreaTriggerId`, `IsAreatriggerCustom`, `TimeToTargetScale`, `ShapeData0`, `ShapeData1`, `ScriptName`, `VerifiedBuild`) VALUES
@@ -18,6 +20,10 @@ INSERT INTO `spell_proc` (`SpellId`, `ProcFlags`, `SpellTypeMask`, `SpellPhaseMa
 (386937, 8872, 7, 2, 20, 0, 100),
 (450508, 2446356, 3, 2, 0, 2, 100),
 (450889, 87056, 7, 1, 0, 0, 100);
+
+DELETE FROM `spell_proc` WHERE `SpellId`=393516;
+INSERT INTO `spell_proc` (`SpellId`, `SpellFamilyName`, `SpellFamilyMask1`, `SpellPhaseMask`) VALUES
+(393516, 53, 0x200000, 2);
 
 DELETE FROM `spell_script_names` WHERE `spell_id` IN (123986, 124502, 130654, 148135, 196730, 196734, 216519, 322101, 386937, 450508, 450569, 450711, 450889, 451253, 455179, 1262659, 1271011, 1271045);
 DELETE FROM `spell_script_names` WHERE (`spell_id`, `ScriptName`) IN ((115181, 'spell_monk_breath_of_fire_dragonfire_brew'), (116670, 'spell_monk_vivify_harmonic_surge'), (322507, 'spell_monk_celestial_brew_master_of_harmony'), (1241059, 'spell_monk_celestial_brew_master_of_harmony'), (1241059, 'spell_monk_celestial_infusion'));
