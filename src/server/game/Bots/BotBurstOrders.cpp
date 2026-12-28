@@ -38,6 +38,7 @@
 #include "DatabaseEnv.h"
 #include "Group.h"
 #include "GroupMgr.h"
+#include "InstanceBotInfo.h"
 #include "Item.h"
 #include "ItemTemplate.h"
 #include "Map.h"
@@ -68,6 +69,8 @@ namespace
     // The puller walks on while the last creatures of a fight die, so a fight ahead may begin this much sooner than its projection, which ends the
     // fight now first: a cooldown for a larger gather is kept by that.
     constexpr BotBurstPlan::Config SOONER_CONFIG{ .LateSec = -10.0 };
+    // The same for a boss ahead, whose fight before him ends with the party's cooldowns: his opening is kept by a projection this much shorter.
+    constexpr double BOSS_SOONER_SEC = 15.0;
     // The guard plan's group cooldown for a fight ahead: the projection of the fight now, which ends first, runs up to this much long, and every
     // use the plan's log makes is a step of it, so an earlier use the next step may miss is one the log does not make either.
     constexpr BotBurstPlan::Config PARTY_CONFIG{ .LateSec = -35.0 };
@@ -201,29 +204,32 @@ namespace
         for (Player const* const member : members)
         {
             uint32 const spec = SpecOf(member);
-            std::set<uint32> seen;
+            std::set<uint32> spells;
             for (BotBurstPlan::Window const& window : track.Plan->Windows)
                 for (BotBurstPlan::Step const& step : window.Steps)
+                    if (step.Spec == spec && step.What == Action::Spell)
+                        spells.insert(step.Spell);
+            for (auto const& [of, spell] : track.Plan->OnCooldown)
+                if (of == spec)
+                    spells.insert(spell);
+            for (uint32 const spell : spells)
+            {
+                SpellInfo const* const info = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE);
+                if (!info)
+                    continue;
+                BotBurstOrders::Recovery& recovery = track.Recoveries[{ member->GetGUID(), { uint8(Action::Spell), spell } }];
+                if (BotRotationDetail::ReadyInMs(member, info))
                 {
-                    if (step.Spec != spec || step.What != Action::Spell)
-                        continue;
-                    uint32 const spell = step.Spell;
-                    SpellInfo const* const info = seen.insert(spell).second ? sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE) : nullptr;
-                    if (!info)
-                        continue;
-                    BotBurstOrders::Recovery& recovery = track.Recoveries[{ member->GetGUID(), { uint8(Action::Spell), spell } }];
-                    if (BotRotationDetail::ReadyInMs(member, info))
-                    {
-                        if (!recovery.SinceMs)
-                            recovery.SinceMs = std::max(now, 1u);
-                    }
-                    else if (recovery.SinceMs)
-                    {
-                        recovery.BeforeSec = recovery.LastSec;
-                        recovery.LastSec = std::max(1.0, getMSTimeDiff(recovery.SinceMs, now) / 1000.0);
-                        recovery.SinceMs = 0;
-                    }
+                    if (!recovery.SinceMs)
+                        recovery.SinceMs = std::max(now, 1u);
                 }
+                else if (recovery.SinceMs)
+                {
+                    recovery.BeforeSec = recovery.LastSec;
+                    recovery.LastSec = std::max(1.0, getMSTimeDiff(recovery.SinceMs, now) / 1000.0);
+                    recovery.SinceMs = 0;
+                }
+            }
         }
     }
 
@@ -239,7 +245,9 @@ namespace
 
     /// The pack of the party's gather: its creatures in the fight, and those of a gather under way that are not. What a creature summoned in the fight
     /// does says nothing of the pack.
-    void ReadPack(BotBurstOrders::PartyState& party, Map* map, Group* group, BotInstanceController::Run const& run, std::set<ObjectGuid> const& fighting, bool stands, uint32 now)
+    /// \a bossHeld: the pull of a boss beside the fight waits for the healer's mana.
+    void ReadPack(BotBurstOrders::PartyState& party, Map* map, Group* group, BotInstanceController::Run const& run, std::set<ObjectGuid> const& fighting, bool stands, bool bossHeld,
+        uint32 now)
     {
         if (party.PackChainMs != run.Chain.ChainStartMs)
         {
@@ -310,12 +318,15 @@ namespace
             most = 0;
             party.PackStoodMs = std::max(now, 1u);
         }
+        Creature const* const boss = party.CarriedBoss && tank && tank->IsAlive() ? tank->FindNearestCreature(party.CarriedBoss, CARRY_WAY_YD) : nullptr;
+        double const attackableInSec = boss ? InstanceBotInfo::Of(boss->GetInstanceScript()).GetBossAttackableInMs(boss) / 1000.0 : 0.0;
+        // A boss who sleeps comes as he wakes, however long the pack has stood.
         if (party.CarriedBoss && (party.Bosses.count(party.CarriedBoss) || run.Walk.GuideKilled.count(party.CarriedBoss)
-            || (party.PackStandMs && getMSTimeDiff(party.PackStandMs, now) >= CONFIG.CarryKeepMs)))
+            || (attackableInSec <= 0.0 && !(boss && boss->IsImmuneToPC()) && party.PackStandMs && getMSTimeDiff(party.PackStandMs, now) >= CONFIG.CarryKeepMs)))
             party.CarriedBoss = 0;
-        if (party.CarriedBoss && tank && tank->IsAlive())
-            if (Creature const* const boss = tank->FindNearestCreature(party.CarriedBoss, CARRY_WAY_YD))
-                party.CarriedInSec = tank->GetExactDist2d(boss) / std::max(1.0f, tank->GetSpeed(MOVE_RUN));
+        if (party.CarriedBoss && boss)
+            party.CarriedInSec = BotBurstPlan::CarriedInSec(tank->GetExactDist2d(boss) / std::max(1.0f, tank->GetSpeed(MOVE_RUN)), attackableInSec,
+                bossHeld || boss->IsImmuneToPC());
         party.Pack.Stands = stands;
         party.Pack.StoodMs = party.PackStandMs ? getMSTimeDiff(party.PackStandMs, now) : 0;
         party.Pack.At = uint32(party.AtPack.size());
@@ -405,7 +416,9 @@ namespace
         standing.Stands = marked ? phase->Stands() : fresh && schedule->second.Stands && !(run.Chain.ChainGathering && !run.Chain.StandAtMs && !run.Pull.WalkCollapseMs);
         standing.RestMs = fresh && schedule->second.BurstRestMs ? std::max(1u, getMSTimeDiff(schedule->second.BurstRestMs, now)) : 0;
         standing.RestMaxMs = uint32(BotLustSchedule::Config().BurstRestMaxSec * 1000.0);
-        ReadPack(party, map, group, run, fresh ? schedule->second.Fighting : std::set<ObjectGuid>(), standing.Held || standing.Stands, now);
+        auto const prep = controller.PrepState().Parties.find(group->GetGUID());
+        bool const bossHeld = prep != controller.PrepState().Parties.end() && prep->second.OverlapWhy.ends_with(":boss_healer");
+        ReadPack(party, map, group, run, fresh ? schedule->second.Fighting : std::set<ObjectGuid>(), standing.Held || standing.Stands, bossHeld, now);
         std::set<uint32> gathers;
         for (BotDungeonRoute::Pull const& pull : route.Pulls)
             if (pulls.count(pull.Number))
@@ -515,13 +528,6 @@ namespace
         return 1;
     }
 
-    /// Whether a use on the creatures fought now is worth the later press at the boss \a window that starts in \a inSec: the seconds a wait would idle
-    /// the cooldown, over the creatures it strikes now, against the seconds the use delays that press, over the creatures that window opens on.
-    bool OutweighsWindow(uint32 now, uint32 then, double inSec, BotBurstPlan::Cooldown const& cooldown)
-    {
-        return inSec * std::max(1u, now) > (cooldown.Sec - inSec) * then;
-    }
-
     /// The ms until the next window's step that names the press for \a bot, when a use now would leave it without it there; nothing when it is free.
     std::optional<uint32> KeptForWindow(BotInstanceController& controller, BotBurstOrders::PartyState const& party, BotBurstOrders::Track const& track, Player const* bot, Action what,
         uint32 spell, uint32 now, BotBurstPlan::Config const& config = CONFIG, bool used = false)
@@ -541,6 +547,10 @@ namespace
                 if (step.Spec == spec && step.What == what && (what != Action::Spell || step.Spell == spell) && !(progress.Stood && !WaitsForPack(bot, what)))
                 {
                     double const startsInSec = StartsInSec(party, track, i, now);
+                    double soonestSec = startsInSec;
+                    if (&config == &CONFIG && track.Plan == party.Of(Kind::Burst).Plan && what == Action::Spell && window.OpensBoss() && window.AnchorId != party.CarriedBoss
+                        && progress.At == BotBurstPlan::Phase::Ahead && !progress.Again && Deals(bot))
+                        soonestSec = std::max(0.0, startsInSec - BOSS_SOONER_SEC);
                     BotBurstPlan::Cooldown const current = CooldownOf(track, bot, what, spell);
                     BotBurstPlan::Cooldown const cooldown = used ? BotBurstPlan::BeforeUse(current) : current;
                     bool const sooner = &config == &CONFIG && what == Action::Spell && progress.At == BotBurstPlan::Phase::Ahead && !progress.Again && track.Larger.count(uint32(i));
@@ -548,11 +558,11 @@ namespace
                     bool const whole = window.At == BotBurstPlan::Anchor::Stand && (sooner || (party.Pack.Fighting && !party.Pack.Stands && (party.Pack.Undrawn || party.Gathering.count(window.AnchorId))));
                     bool const forParty = &config == &CONFIG && what == Action::Spell && track.Plan == party.Of(Kind::Guard).Plan
                         && progress.At == BotBurstPlan::Phase::Ahead && !progress.Again && CoverOf(step, const_cast<Player*>(bot)) == Cover::Party;
-                    if (!BotBurstPlan::Keeps(step, startsInSec, cooldown, forParty ? PARTY_CONFIG : sooner ? SOONER_CONFIG : config, whole))
+                    if (!BotBurstPlan::Keeps(step, soonestSec, cooldown, forParty ? PARTY_CONFIG : sooner ? SOONER_CONFIG : config, whole))
                         break;      // back in time for this window: a later one may still need it
                     if (track.Plan == party.Of(Kind::Burst).Plan && what == Action::Spell && Deals(bot))
-                        if (double const inSec = startsInSec + double(step.OffsetMs) / 1000.0; BotBurstPlan::GoesBeforeBoss(window, inSec, cooldown)
-                            && OutweighsWindow(party.Pack.Fighting, OpensOn(controller, bot->GetGroup()->GetGUID(), window), inSec, cooldown))
+                        if (double const inSec = soonestSec + double(step.OffsetMs) / 1000.0; BotBurstPlan::GoesBeforeBoss(window, inSec, cooldown)
+                            && BotBurstPlan::Outweighs(party.Pack.Fighting, OpensOn(controller, bot->GetGroup()->GetGUID(), window), inSec, cooldown.Sec))
                             return std::nullopt;
                     return uint32(startsInSec * 1000.0) + step.OffsetMs;
                 }
@@ -1218,7 +1228,11 @@ namespace
             if (guard && step.What == Action::Spell && HealsByNeed(step.Spec, step.Spell))
                 continue;
             if (BotBurstPlan::GoesOnCooldown(step.Spec, step.What, step.Spell) || GoesWithVoidform(step))
+            {
+                if (step.What == Action::Spell)
+                    plan.OnCooldown.emplace(step.Spec, step.Spell);
                 continue;
+            }
             plan.Windows.back().Steps.push_back(step);
             ++rows;
         } while (result->NextRow());
@@ -1239,7 +1253,10 @@ void BotBurstOrders::Load(bool reload)
         {
             windows += plan.Windows.size();
             if (kind == Kind::Burst)
+            {
+                BotBurstPlan::LayOpenings(plan, StepWaitsForPack, CONFIG);
                 BotBurstPlan::SetLeads(plan, StepWaitsForPack, CONFIG);
+            }
             plans.emplace(key, std::make_shared<BotBurstPlan::Plan const>(std::move(plan)));
         }
         std::size_t const routes = plans.size();
@@ -1372,9 +1389,16 @@ bool BotBurstOrders::BossNear(Player const* bot, uint32 spell)
     double const recoverySec = CooldownOf(track, bot, Action::Spell, spell).Sec;
     for (std::size_t i = 0; i < track.Plan->Windows.size(); ++i)
     {
+        BotBurstPlan::Window const& window = track.Plan->Windows[i];
         BotBurstPlan::Progress const& progress = track.Progress[i];
-        if (track.Plan->Windows[i].At == BotBurstPlan::Anchor::Boss && progress.At == BotBurstPlan::Phase::Ahead && !progress.Again
-            && BotBurstPlan::KeptForBoss(AnchorsInSec(*party, track, i, now), recoverySec))
+        if (window.At != BotBurstPlan::Anchor::Boss || progress.At != BotBurstPlan::Phase::Ahead || progress.Again)
+            continue;
+        double const inSec = AnchorsInSec(*party, track, i, now);
+        if (BotBurstPlan::KeptForBoss(inSec, recoverySec))
+            return true;
+        // A damage dealer's cooldown waits longer while his opening is worth more than a use on what fights now.
+        if (inSec >= 0.0 && inSec < recoverySec && window.OpensBoss() && Deals(bot)
+            && !BotBurstPlan::Outweighs(party->Pack.Fighting, OpensOn(*controller, bot->GetGroup()->GetGUID(), window), inSec, recoverySec))
             return true;
     }
     return false;

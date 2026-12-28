@@ -75,6 +75,7 @@ namespace BotBurstPlan
         uint32 StepGapMs = 3000;        // a member's next cooldown follows the one before it at a gathered pack by no more than this once it is ready
         uint32 BossPackMs = 10000;      // the first window of a boss waits this long after his first blow for the creatures carried to him
         uint32 CarryKeepMs = 25000;     // a pack drawn into a boss stands this long at most before it counts as fought where it stands
+        uint32 BossOpenMs = 20000;      // what the logged members press for the first time this soon after a boss's first blow belongs to his opening
         double LateSec = 4.0;           // a cooldown that is back this long after its step is due is back in time: the step is tried longer
     };
 
@@ -109,6 +110,7 @@ namespace BotBurstPlan
     struct Plan
     {
         std::vector<Window> Windows;
+        std::set<std::pair<uint32, uint32>> OnCooldown;     // (specialization, spell): what the plan names and the rotation presses itself (`GoesOnCooldown`)
 
         /// Whether a member presses \a what in any window.
         bool HasAction(Action what) const;
@@ -118,6 +120,11 @@ namespace BotBurstPlan
     /// gathered pack, and the logged damage dealers begin with theirs gathered: their first spell or trinket at a pull is that moment. A first press
     /// more than `Config::MergeMs` after the stand waited for its cooldown, not for the pack, and gives none. \a waits: whether a step waits for the pack.
     TC_GAME_API void SetLeads(Plan& plan, std::function<bool(Step const&)> const& waits, Config const& config);
+
+    /// Lays the opening of each boss of \a plan as the logged members would have pressed it with everything ready: the first use of a press within
+    /// `Config::BossOpenMs` of his first blow waited for its cooldown, so it joins his opening window, and the steps there follow one another as at a
+    /// gathered pack (`PackMoments`). A press the opening holds already keeps its later use where it is. \a waits: the damage dealers' steps, which alone move.
+    TC_GAME_API void LayOpenings(Plan& plan, std::function<bool(Step const&)> const& waits, Config const& config);
 
     /// The moments of \a spec's steps at a pack that is gathered, by the number of the step, from the window's start: a member's first is at \a startMs
     /// (the pack), and each of its next cooldowns follows the one before by at most `Config::StepGapMs`. A longer wait of the logged member was for a
@@ -220,6 +227,15 @@ namespace BotBurstPlan
     /// The seconds until the first blow on a boss: \a projectedSec by the fights ahead, which kill the pack that fights now first, or \a carriedInSec, the
     /// tank's way to him, when that pack is carried to him and is not killed first. Negative: not known, or not carried.
     TC_GAME_API double BossInSec(double projectedSec, double carriedInSec);
+    /// The seconds until the first blow on the boss a pack is carried to: the way to him (\a walkSec), and no sooner than he can be attacked
+    /// (\a attackableInSec, 0: not known or now). While something of no known length keeps the tank from him (\a held: he sleeps, the healer
+    /// lacks the mana) the pack is fought where it stands for about CARRY_HELD_SEC.
+    constexpr double CARRY_HELD_SEC = 20.0;
+    constexpr double CarriedInSec(double walkSec, double attackableInSec, bool held)
+    {
+        double const waitSec = attackableInSec > 0.0 ? attackableInSec : held ? CARRY_HELD_SEC : 0.0;
+        return waitSec > walkSec ? waitSec : walkSec;
+    }
 
     /// `Stood`: the moment of a window that waits for its pack has come, and what does not wait is ordered; `Opened` follows with the pack gathered.
     /// `NotGathered`: the fight ended before that, and the window is ahead again. `Reached` and `Moved`: the anchor of a window opened before it has happened, or its projected time is another; the window starts by it.
@@ -303,6 +319,13 @@ namespace BotBurstPlan
     /// raid haste, in place of the end of the pack before it.
     constexpr double BOSS_WAIT_SHARE = 0.15;
     constexpr bool KeptForBoss(double bossInSec, double recoverySec) { return bossInSec >= 0.0 && bossInSec <= recoverySec * BOSS_WAIT_SHARE; }
+
+    /// Whether a use on \a now creatures is worth more than the one it delays, \a inSec from now on \a then creatures: the seconds a wait would idle
+    /// a cooldown of \a recoverySec over the ones it strikes now, against the seconds the use delays the later press over the ones of that.
+    constexpr bool Outweighs(uint32 now, uint32 then, double inSec, double recoverySec)
+    {
+        return inSec * double(now ? now : 1) > (recoverySec - inSec) * double(then);
+    }
 
     /// Whether a member that carries \a carried damage potions keeps them all for the \a ahead windows of its plan that still name one: a potion
     /// drunk between two windows would be missing at the last.

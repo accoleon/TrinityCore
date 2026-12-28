@@ -97,6 +97,28 @@ TEST_CASE("BotBurstPlan: the opening of a boss waits for the creatures carried t
     REQUIRE(Is(Advance(plan, progress, facts, CONFIG), 0, 0, Event::Opened));
 }
 
+TEST_CASE("BotBurstPlan: the opening of a boss holds what the logged members pressed late for want of its cooldown", "[BotBurstPlan]")
+{
+    constexpr uint32 TANK = 250;
+    constexpr uint32 DANCE = 185313;
+    Plan plan;
+    plan.Windows.push_back({ 1, Anchor::Boss, BOSS, 2000, { { TANK, 1, Action::Spell, 49028, 4000 }, { ROGUE, 1, Action::Spell, DANCE, 1000 } } });
+    plan.Windows.push_back({ 2, Anchor::Boss, BOSS, 12000, { { TANK, 1, Action::Spell, 46585, 1000 }, { ROGUE, 1, Action::Spell, BLADES, 5400 }, { ROGUE, 2, Action::Spell, DANCE, 6400 } } });
+    plan.Windows.push_back({ 3, Anchor::Boss, BOSS, 42000, { { ROGUE, 1, Action::Trinket, 0, 1000 } } });
+    LayOpenings(plan, [](Step const& step) { return step.Spec != TANK; }, CONFIG);
+
+    // Shadow Blades join the opening right behind its Dance; the second Dance, the tank's presses and a later trinket stay where they are.
+    REQUIRE(plan.Windows[0].Steps.size() == 3);
+    REQUIRE(plan.Windows[0].Steps[0].OffsetMs == 4000);
+    REQUIRE(plan.Windows[0].Steps[1].OffsetMs == 0);
+    REQUIRE(plan.Windows[0].Steps[2].Spell == BLADES);
+    REQUIRE(plan.Windows[0].Steps[2].Number == 2);
+    REQUIRE(plan.Windows[0].Steps[2].OffsetMs == CONFIG.StepGapMs);
+    REQUIRE(plan.Windows[1].Steps.size() == 2);
+    REQUIRE(plan.Windows[1].Steps[1].Spell == DANCE);
+    REQUIRE(plan.Windows[2].Steps.size() == 1);
+}
+
 TEST_CASE("BotBurstPlan: the steps count from the gathered pack without the time the logged one gathered", "[BotBurstPlan]")
 {
     constexpr uint32 TANK = 250;

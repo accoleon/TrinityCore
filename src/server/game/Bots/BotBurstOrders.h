@@ -124,7 +124,7 @@ public:
     /// immunity is back: neither the guard plan nor its rotation spends it, but for a death that is near.
     static bool KeptForSoak(Player const* bot, uint32 spell);
     /// Whether \a bot keeps \a spell, which its rotation presses whenever it is ready, for the encounter boss the party is about to fight
-    /// (`BotBurstPlan::KeptForBoss`).
+    /// (`BotBurstPlan::KeptForBoss`), a damage dealer's also while his opening outweighs a use on what fights now (`BotBurstPlan::Outweighs`).
     static bool BossNear(Player const* bot, uint32 spell);
     /// Whether the guard plan of \a bot's party names \a spell for the bot's specialization; nothing without a plan that names any press for it.
     static std::optional<bool> GuardNames(Player const* bot, uint32 spell);

@@ -126,6 +126,46 @@ namespace BotBurstPlan
         return moments;
     }
 
+    void LayOpenings(Plan& plan, std::function<bool(Step const&)> const& waits, Config const& config)
+    {
+        for (std::size_t i = 0; i < plan.Windows.size(); ++i)
+        {
+            Window& opening = plan.Windows[i];
+            if (!opening.OpensBoss())
+                continue;
+            for (std::size_t j = i + 1; j < plan.Windows.size(); ++j)
+            {
+                Window& later = plan.Windows[j];
+                if (later.At != Anchor::Boss || later.AnchorId != opening.AnchorId || later.AnchorMs < opening.AnchorMs)
+                    continue;
+                std::erase_if(later.Steps, [&](Step const& step)
+                {
+                    if (!waits(step) || int64(later.AnchorMs) + step.OffsetMs > int64(config.BossOpenMs)
+                        || std::any_of(opening.Steps.begin(), opening.Steps.end(), [&](Step const& has)
+                            { return has.Spec == step.Spec && has.What == step.What && has.Spell == step.Spell; }))
+                        return false;
+                    Step moved = step;
+                    moved.OffsetMs += uint32(later.AnchorMs - opening.AnchorMs);
+                    moved.Number = 1;
+                    for (Step const& has : opening.Steps)
+                        if (has.Spec == step.Spec)
+                            moved.Number = std::max(moved.Number, has.Number + 1);
+                    opening.Steps.push_back(moved);
+                    return true;
+                });
+            }
+            std::map<uint32, std::map<uint32, uint32>> moments;
+            for (Step const& step : opening.Steps)
+                if (waits(step))
+                    moments.try_emplace(step.Spec);
+            for (auto& [spec, own] : moments)
+                own = PackMoments(opening, spec, 0, config);
+            for (Step& step : opening.Steps)
+                if (waits(step))
+                    step.OffsetMs = moments[step.Spec][step.Number];
+        }
+    }
+
     std::vector<Change> Advance(Plan const& plan, std::vector<Progress>& progress, Facts const& facts, Config const& config)
     {
         std::vector<Change> changes;

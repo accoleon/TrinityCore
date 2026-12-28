@@ -3344,7 +3344,8 @@ void BotPullApproachOrders::MakePlan(BotInstanceController& controller, Player* 
         }
         // A `Party` stand's own pack is the last of the gather: the puller walks round it on the way out (a later leg is a
         // creature to walk round) and draws it as it brings the pack back to the stand, where the members fight it. The pack beside a
-        // `Tank` stand's place is drawn last too, on the walk to the place (`AwaitsPlace`). A named route's order holds that of a `Party` stand.
+        // `Tank` stand's place is drawn last too, on the walk to the place (`AwaitsPlace`). A named route's order holds that of a `Party` stand,
+        // and the one beside a place that lies on the way out (`StandPackInOrder`).
         if (stand.Place() && BotPullApproach::StandPackLast(stand.Placed(), run.PullRoute.RouteId != 0))
         {
             for (WalkLeg& leg : legs)
@@ -3357,7 +3358,24 @@ void BotPullApproachOrders::MakePlan(BotInstanceController& controller, Player* 
                 };
                 leg.StandOwn = own(leg.Target) || std::any_of(leg.Members.begin(), leg.Members.end(), own);
             }
-            std::stable_partition(legs.begin(), legs.end(), [](WalkLeg const& leg) { return !leg.StandOwn; });
+            std::vector<WalkLeg> last = legs;
+            std::stable_partition(last.begin(), last.end(), [](WalkLeg const& leg) { return !leg.StandOwn; });
+            auto const walkYd = [&](std::vector<WalkLeg> const& order)
+            {
+                float yd = 0.0f;
+                Position at = tank->GetPosition();
+                for (WalkLeg const& leg : order)
+                    if (Creature const* const creature = ObjectAccessor::GetCreature(*tank, leg.Target))
+                    {
+                        // The pack beside the place is drawn from the place (`AwaitsPlace`).
+                        Position const to = leg.StandOwn ? stand.Pos : creature->GetPosition();
+                        yd += at.GetExactDist2d(to);
+                        at = to;
+                    }
+                return yd + at.GetExactDist2d(stand.Pos);
+            };
+            if (!run.PullRoute.RouteId || !BotPullApproach::StandPackInOrder(walkYd(legs), walkYd(last)))
+                legs = std::move(last);
         }
         if (summoner)
             std::stable_partition(legs.begin(), legs.end(), [&](WalkLeg const& leg)

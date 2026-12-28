@@ -191,6 +191,11 @@ namespace BotPullApproach
     /// stand among them (\a placed: the stand is a `Tank` one with a place): the puller strikes that pack on its way out and runs on with it.
     /// Drawn last it is a pack to walk round on the way out, and nothing holds the creatures that chase the puller on that longer way.
     constexpr bool StandPackLast(bool placed, bool namedRoute) { return placed || !namedRoute; }
+    /// Whether the gather's legs keep the order the logged party struck them in although one of the packs at a `Tank` stand's place comes before
+    /// others in it: the walk in that order (\a orderYd, over the place and back to it) is no more than this longer than the one that draws those
+    /// packs last (\a lastYd). The place lies on the way out then, and the pack left there would hold the members, who follow the puller past it.
+    constexpr float IN_ORDER_MORE_YD = 25.0f;
+    constexpr bool StandPackInOrder(float orderYd, float lastYd) { return orderYd <= lastYd + IN_ORDER_MORE_YD; }
     /// Whether the leg before the packs at a `Tank` stand's place is drawn after them all the same: the logged party struck it after them (\a pull and
     /// \a ownPull, the last of theirs), and the walk over them to it (\a ownFirstYd) is shorter than the one over it to them (\a ownLastYd). It lies
     /// beyond the place then, and the puller draws it from there.
