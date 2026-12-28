@@ -18,14 +18,14 @@
 #ifndef TRINITYCORE_BOT_WAY_ORDERS_H
 #define TRINITYCORE_BOT_WAY_ORDERS_H
 
-#include "BotGroundWalk.h"
-#include "BotPlacePlan.h"
+#include "BotGroundTypes.h"
 #include "BotWayRules.h"
 #include "MoveSplineInitArgs.h"
 #include "BotDungeonMgr.h"
 #include "Define.h"
 #include <vector>
 
+namespace BotPlacePlan { struct Sleeper; }
 class Creature;
 class Player;
 class Unit;

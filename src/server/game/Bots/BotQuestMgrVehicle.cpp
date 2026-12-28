@@ -19,18 +19,10 @@
 // vehicle spells, pet actions of a possessed unit.
 
 #include "BotQuestMgr.h"
-#include "BotConfig.h"
-#include "BotPerf.h"
 #include "Loot.h"
-#include "BotAI.h"
 #include "AreaTrigger.h"
 #include "AreaTriggerDataStore.h"
 #include "SpellAuraEffects.h"
-#include "BotGuideCondition.h"
-#include "BotLootMgr.h"
-#include "BotMgr.h"
-#include "BotRotationMgr.h"
-#include "BotWalkValidator.h"
 #include "CellImpl.h"
 #include "ConditionMgr.h"
 #include "Creature.h"

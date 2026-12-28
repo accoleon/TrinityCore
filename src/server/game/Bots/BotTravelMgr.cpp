@@ -20,7 +20,6 @@
 #include "BotConfig.h"
 #include "BotConsumables.h"
 #include "BotIds.h"
-#include "BotQuestMgrInternal.h"
 #include <array>
 #include "BotTravelMgr.h"
 #include "BotAggroMap.h"
@@ -32,7 +31,6 @@
 #include "BotEventLog.h"
 #include "BotHazardMgr.h"
 #include "BotRouter.h"
-#include "BotGuideCondition.h"
 #include "CellImpl.h"
 #include "Creature.h"
 #include "GridNotifiers.h"

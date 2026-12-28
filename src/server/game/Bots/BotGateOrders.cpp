@@ -16,6 +16,9 @@
  */
 
 #include "BotGateOrders.h"
+#include "BotAI.h"
+#include "BotGuideMgr.h"
+#include "BotInstanceController.h"
 #include "BotInstanceLog.h"
 #include "BotAfterTankOrders.h"
 #include "BotAggroMap.h"
@@ -35,7 +38,9 @@
 #include "BotPrepOrders.h"
 #include "BotPullApproachOrders.h"
 #include "BotPullerOrders.h"
+#include "BotRotationMgr.h"
 #include "BotSpawnIndex.h"
+#include "BotSteer.h"
 #include "BotWayOrders.h"
 #include "BotWayRules.h"
 #include "ConditionMgr.h"

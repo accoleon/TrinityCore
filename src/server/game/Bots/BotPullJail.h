@@ -18,6 +18,7 @@
 #ifndef TRINITYCORE_BOT_PULL_JAIL_H
 #define TRINITYCORE_BOT_PULL_JAIL_H
 
+#include "BotPullWait.h"
 #include "Define.h"
 #include <algorithm>
 
@@ -59,20 +60,6 @@ namespace BotPullJail
     constexpr uint32 HELD_MAX_MS = 35000;
     /// The party is together at the stand this long after the draw; an instance hazard before that parts it.
     constexpr uint32 TOGETHER_MS = 4000;
-
-    enum class Wait : uint8
-    {
-        None,       // the leg goes on
-        Hazard,     // an instance hazard would come before the party stands together at the jailer: each member shelters where it is
-        Party,      // too few damage dealers are near
-        Prison,     // a prison is about to land or holds a member: it is broken with the party together
-        Leave,      // the further creature is left to a later pull
-        Cover,      // an instance hazard interrupts the draw: the puller waits it out with what it drew (`BotShelterPlan::PausesDraw`); no answer of `Decide`
-        Healer,     // the healer is out of reach behind: the puller stands until it closed up (`BotPullLead::Waits`); no answer of `Decide`
-        Member,     // a member is held away from the party: the puller goes no farther until it is back (`BotHeldMember::Waits`); no answer of `Decide`
-        Trail,      // a drawn creature far behind would cut past creatures nobody has pulled (`BotTrailWait::Waits`); no answer of `Decide`
-        Health      // the puller's health is low: it stands until it is back (`BotPullApproach::WaitsForHealth`); no answer of `Decide`
-    };
 
     inline char const* WaitName(Wait wait)
     {

@@ -18,13 +18,8 @@
 #ifndef TRINITYCORE_BOT_ROTATION_MGR_H
 #define TRINITYCORE_BOT_ROTATION_MGR_H
 
-#include "BotBurstPlan.h"
 #include "BotCastTiming.h"
-#include "BotEnrageRules.h"
-#include "BotGatherCasts.h"
-#include "BotInstanceController.h"
 #include "BotRaidBuffs.h"
-#include "BotPickUpRules.h"
 #include "BotRotationDsl.h"
 #include "BotTimeline.h"
 #include "Define.h"
@@ -35,6 +30,7 @@
 #include <atomic>
 #include "QueryCallback.h"
 #include <map>
+#include <memory>
 #include <deque>
 #include <set>
 #include <mutex>
@@ -46,6 +42,20 @@
 #include <tuple>
 #include <vector>
 
+namespace BotBattleResPlan { struct Held; struct Snapshot; }
+namespace BotBattleResRules { struct Death; }
+namespace BotBurstPlan { enum class Action : uint8; }
+namespace BotDefensivePlan { struct DeclaredHit; struct ThrowRisk; }
+namespace BotDispelPlan { struct Attempt; }
+namespace BotEnrageRules { struct DeathEnrage; struct Remover; }
+namespace BotExternalPlan { struct Agent; struct Member; }
+namespace BotGatherProjection { struct CastAnswer; struct EnemyCast; }
+namespace BotKickPlan { struct Keep; struct Need; struct Snapshot; }
+namespace BotPickUpRules { struct Loose; }
+namespace BotSoakPlan { struct PartyHit; }
+template <class Board> class BotBoardRef;
+class BotInstanceController;
+struct BotKickBoard;
 class Aura;
 class Creature;
 class Group;
@@ -1398,8 +1408,8 @@ private:
     /// The once-per-(bot, key) log throttle every `_skipLogged[guid].insert(key).second` was.
     static bool SkipLogOnce(Player const* bot, uint32 key) { return StateFor(bot).SkipLogged.insert(key).second; }
 
-    BotRotationMgr() = default;
-    ~BotRotationMgr() = default;
+    BotRotationMgr();
+    ~BotRotationMgr();
 
     // --- the DSL's engine facts (`BotRotationDsl::TargetSource`) -----------
     //
@@ -1804,9 +1814,7 @@ private:
     /// each party's kick assignment last ran for) is per instance: the instance controller's copy on an instance map
     /// that has one, this process-wide copy under `_interruptMutex` otherwise (`KickBoardOf`; the rule is in
     /// `BotInstanceController`). `StopBot` drops a bot's rank, step-in and engage clock from both.
-    using InterruptClaim = BotKickBoard::InterruptClaim;
-    using StepInState = BotKickBoard::StepInState;
-    mutable BotKickBoard _kickBoard;
+    std::unique_ptr<BotKickBoard> const _kickBoard;
     /// The kick board of the map \a object stands on, locked.
     BotBoardRef<BotKickBoard> KickBoardOf(WorldObject const* object) const;
 

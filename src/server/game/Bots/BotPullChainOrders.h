@@ -181,4 +181,7 @@ private:
     static void WalkToWait(Player* bot, Run const& run, Position const& wait);
 };
 
+// The state under a name a header declares without this one.
+struct BotPullChainState : BotPullChainOrders::State { };
+
 #endif // TRINITYCORE_BOT_PULL_CHAIN_ORDERS_H

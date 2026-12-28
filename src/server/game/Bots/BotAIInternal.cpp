@@ -16,6 +16,10 @@
  */
 
 #include "BotAIInternal.h"
+#include "BotAI.h"
+#include "BotGroundWalk.h"
+#include "BotHazardMgr.h"
+#include "BotLfgMgr.h"
 #include "BotTurnMemo.h"
 #include "BotDungeonMgr.h"
 #include "BotEncounter.h"

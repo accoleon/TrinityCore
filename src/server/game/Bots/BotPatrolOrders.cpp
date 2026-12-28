@@ -19,6 +19,7 @@
 #include "BotAI.h"
 #include "BotDungeonMgrInternal.h"
 #include "BotDungeonRoute.h"
+#include "BotEncounterBoss.h"
 #include "BotInstanceController.h"
 #include "BotInstanceLog.h"
 #include "BotPaceOrders.h"

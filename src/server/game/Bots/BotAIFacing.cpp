@@ -16,6 +16,13 @@
  */
 
 #include "BotConsumables.h"
+#include "BotAI.h"
+#include "BotConfig.h"
+#include "BotGroupEvent.h"
+#include "BotHazardMgr.h"
+#include "BotLfgMgr.h"
+#include "BotQuestMgr.h"
+#include "BotRotationMgr.h"
 #include "BotTurnMemo.h"
 #include "BotDefensiveAura.h"
 #include "BotEncounterBoss.h"

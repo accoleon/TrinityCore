@@ -18,7 +18,6 @@
 #ifndef TRINITYCORE_BOT_ROOT_ORDERS_H
 #define TRINITYCORE_BOT_ROOT_ORDERS_H
 
-#include "BotRootBreak.h"
 #include "ObjectGuid.h"
 #include <map>
 #include <set>
@@ -76,5 +75,8 @@ public:
     /// Whether \a bot keeps \a spell, which saves its life, for the prison a strike of a jailer in the fight follows (`Cost::Life`).
     static bool KeptForStrike(Player const* bot, uint32 spell);
 };
+
+// The state under a name a header declares without this one.
+struct BotRootState : BotRootOrders::State { };
 
 #endif // TRINITYCORE_BOT_ROOT_ORDERS_H

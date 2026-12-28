@@ -20,7 +20,7 @@
 
 #include "BotQuestMgr.h"
 #include "BotConfig.h"
-#include "BotPerf.h"
+#include "BotHazardMgr.h"
 #include "Loot.h"
 #include "BotAI.h"
 #include "AreaTrigger.h"
@@ -29,7 +29,6 @@
 #include "BotGuideCondition.h"
 #include "BotLootMgr.h"
 #include "BotMgr.h"
-#include "BotRotationMgr.h"
 #include "BotStageMgr.h"
 #include "BotWalkValidator.h"
 #include "CellImpl.h"

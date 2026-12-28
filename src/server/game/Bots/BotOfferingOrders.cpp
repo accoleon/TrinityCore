@@ -21,6 +21,7 @@
 #include "BotCarryOrders.h"
 #include "BotDungeonMgrInternal.h"
 #include "BotDungeonRoute.h"
+#include "BotGateOrders.h"
 #include "BotGateRules.h"
 #include "BotGatherCapacity.h"
 #include "BotInstanceController.h"

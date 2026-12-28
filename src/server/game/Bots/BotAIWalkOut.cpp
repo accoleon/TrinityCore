@@ -16,6 +16,17 @@
  */
 
 #include "BotAIInternal.h"
+#include "BotAI.h"
+#include "BotEncounter.h"
+#include "BotEventLog.h"
+#include "BotHazardMgr.h"
+#include "BotInstanceController.h"
+#include "BotLfgMgr.h"
+#include "BotOrderEmit.h"
+#include "BotPerf.h"
+#include "BotPositionOrders.h"
+#include "BotPositionPlanner.h"
+#include "BotRotationMgr.h"
 
 
 Optional<bool> BotAI::ExecuteWalkOutOrder(BotEncounter::WalkOutRule const& rule, Unit* caster, bool landed)

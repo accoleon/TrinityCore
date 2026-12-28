@@ -21,7 +21,6 @@
 #include "BotConsumables.h"
 #include "BotLfgMgr.h"
 #include "BotGearMgr.h"
-#include "BotRotationMgr.h"
 #include "BotEventLog.h"
 #include "Creature.h"
 #include "GameObject.h"

@@ -51,7 +51,6 @@
 #include "PathGenerator.h"
 #include "Timer.h"
 #include "BotRouter.h"
-#include "BotDungeonMgr.h"
 #include "BotTravelMgr.h"
 #include "Player.h"
 #include "SmartScriptMgr.h"

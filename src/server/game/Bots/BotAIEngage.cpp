@@ -16,8 +16,17 @@
  */
 
 #include "BotAIInternal.h"
+#include "BotAI.h"
 #include "BotCastTiming.h"
+#include "BotConfig.h"
+#include "BotDungeonMgr.h"
+#include "BotEncounter.h"
 #include "BotEncounterBoss.h"
+#include "BotGroundWalk.h"
+#include "BotHazardMgr.h"
+#include "BotLfgMgr.h"
+#include "BotQuestMgr.h"
+#include "BotRotationMgr.h"
 
 namespace
 {

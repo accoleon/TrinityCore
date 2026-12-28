@@ -90,4 +90,7 @@ public:
     static float FightLeftSec(BotInstanceController& controller, ObjectGuid group);
 };
 
+// The state under a name a header declares without this one.
+struct BotAfterTankState : BotAfterTankOrders::State { };
+
 #endif // TRINITYCORE_BOT_AFTER_TANK_ORDERS_H

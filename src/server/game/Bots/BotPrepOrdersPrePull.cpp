@@ -16,9 +16,14 @@
  */
 
 #include "BotPrepOrders.h"
+#include "BotAI.h"
+#include "BotEncounterBoss.h"
 #include "BotFinishRules.h"
 #include "BotCarryOrders.h"
 #include "BotDungeonMgrInternal.h"
+#include "BotGuideMgr.h"
+#include "BotInstanceController.h"
+#include "BotPrePull.h"
 #include "InstanceBotInfo.h"
 
 // The pre-pull phase of the preparation lane: the countdown before a boss pull and the members' spots during it.

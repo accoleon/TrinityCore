@@ -18,6 +18,7 @@
 #ifndef TRINITYCORE_BOT_TANK_FACING_H
 #define TRINITYCORE_BOT_TANK_FACING_H
 
+#include "BotPackShape.h"
 #include "ConeReach.h"
 #include <cmath>
 #include <vector>
@@ -142,14 +143,6 @@ namespace BotConeFacing
 /// it between casts, turns a bot before its cone or line cast with it, and scores the tank's step spots with it.
 namespace BotPackFacing
 {
-    struct Shape
-    {
-        float HalfCone = 0.0f;    // radians; 0 for a line
-        float LineWidth = 0.0f;   // yd; 0 for a cone
-        float Radius = 0.0f;      // yd from the caster's centre
-        float Weight = 1.0f;
-    };
-
     struct Enemy
     {
         float Bearing = 0.0f;   // absolute, radians

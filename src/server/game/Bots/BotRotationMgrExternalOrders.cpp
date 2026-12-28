@@ -16,7 +16,9 @@
  */
 
 #include "BotBurstOrders.h"
+#include "BotCooldownBoard.h"
 #include "BotPullApproachOrders.h"
+#include "BotSoakPlanner.h"
 #include "BotTankRelief.h"
 #include "BotRotationMgr.h"
 #include "BotEncounterReport.h"

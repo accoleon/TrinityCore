@@ -268,4 +268,7 @@ private:
     static std::atomic<std::size_t> ApproachesLive;
 };
 
+// The state under a name a header declares without this one.
+struct BotCrossState : BotCrossOrders::State { };
+
 #endif // TRINITYCORE_BOT_CROSS_ORDERS_H

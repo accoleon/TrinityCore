@@ -18,6 +18,7 @@
 #ifndef TRINITYCORE_BOT_GROUND_WALK_H
 #define TRINITYCORE_BOT_GROUND_WALK_H
 
+#include "BotGroundTypes.h"
 #include "Define.h"
 #include <algorithm>
 #include <cmath>
@@ -29,15 +30,6 @@
 /// next so that it crosses as little of them as a short way round allows. Plain geometry, no world reads.
 namespace BotGroundWalk
 {
-    /// One area as the walker's own position sees it: inside when its distance to the centre is at most \a Radius.
-    struct Disk
-    {
-        float X = 0.0f;
-        float Y = 0.0f;
-        float Radius = 0.0f;
-        float Slack = 0.0f;             // the outer yards of Radius that hurt nobody: a way with no other choice may lead through them
-    };
-
     struct Config
     {
         float CellYd = 1.0f;            // the grid the way is searched on
@@ -173,15 +165,6 @@ namespace BotGroundWalk
     /// Whether a waypoint a walk goes round by counts as passed from beside it: lasting ground covers it (\a covered, the walk goes to the dry
     /// place beside it instead) and the walker is within \a endedYd of that place.
     constexpr bool PassesBeside(bool covered, float dryYd, float endedYd) { return covered && dryYd <= endedYd; }
-
-    /// What a walk does about lasting ground on its way.
-    enum class GroundLeg : uint8
-    {
-        Clear,      // nothing in the way: to its end
-        Round,      // to the leg's point, round the ground
-        Hold,       // no way round: it waits at the rim
-        Cross       // it has waited long enough: straight through, once
-    };
 
     /// The choice at ground on the way: \a hasRound a leg round it, \a heldMs how long the walk has waited at a rim, \a holdMaxMs the
     /// longest wait, \a crossable whether the ground ends within reach on the way.

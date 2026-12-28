@@ -4,7 +4,6 @@
 
 #include "BotStageMgr.h"
 #include "Bag.h"
-#include "BotGuideMgr.h"
 #include "BotPoolMgr.h"
 #include "BotQuestMgr.h"
 #include "BotTalentMgr.h"

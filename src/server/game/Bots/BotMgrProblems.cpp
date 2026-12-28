@@ -16,6 +16,9 @@
  */
 
 #include "BotMgrInternal.h"
+#include "BotConfig.h"
+#include "BotEventLog.h"
+#include "BotPerf.h"
 
 
 std::string BotMgr::MakeProblemKey(uint32 questId, std::string const& reason, uint8 race, uint8 botClass)

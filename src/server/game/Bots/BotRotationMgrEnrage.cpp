@@ -20,8 +20,6 @@
 #include "BotDispelPlanner.h"
 #include "BotEnrageRules.h"
 #include "BotGatherCapacity.h"
-#include "BotInstanceController.h"
-#include "BotMgr.h"
 #include "BotRotationMgrInternal.h"
 #include "CombatManager.h"
 #include "ConditionMgr.h"

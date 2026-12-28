@@ -22,42 +22,15 @@
 #ifndef TRINITYCORE_BOT_AI_INTERNAL_H
 #define TRINITYCORE_BOT_AI_INTERNAL_H
 
-#include "BotAI.h"
-#include "BotConfig.h"
 #include "BotIds.h"
-#include "BotPerf.h"
-#include "BotOmniumFolio.h"
 #include "DB2Structure.h"
 #include "Vehicle.h"
 #include <mutex>
 #include <optional>
 #include <unordered_map>
 #include <unordered_set>
-#include "BotPerf.h"
 #include "BotSteer.h"
-#include "BotArchaeologyMgr.h"
-#include "BotPreyMgr.h"
-#include "BotEventLog.h"
-#include "BotGroupEvent.h"
-#include "BotDungeonMgr.h"
-#include "BotEncounter.h"
-#include "BotOrderBoard.h"
-#include "BotHazardMgr.h"
-#include "BotInstanceController.h"
-#include "BotPullPlanOrders.h"
-#include "BotLfgMgr.h"
-#include "BotOrderEmit.h"
-#include "BotPositionOrders.h"
-#include "BotTankOrders.h"
-#include "BotLootMgr.h"
 #include "BotMgr.h"
-#include "BotFightMgr.h"
-#include "BotGearMgr.h"
-#include "BotTravelMgr.h"
-#include "BotQuestMgr.h"
-#include "BotRotationMgr.h"
-#include "BotSpecMgr.h"
-#include "BotTalentMgr.h"
 #include "CellImpl.h"
 #include "Config.h"
 #include "DB2Stores.h"
@@ -104,6 +77,9 @@
 #include <set>
 #include <limits>
 #include <list>
+
+namespace BotHazard { struct Hazard; }
+namespace BotEncounter { struct Policy; }
 
 namespace BotAIDetail
 {

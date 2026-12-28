@@ -21,7 +21,6 @@
 #include "Define.h"
 #include "LFG.h"
 #include "ObjectGuid.h"
-#include "BotPoolMgr.h"
 #include "SharedDefines.h"
 #include <array>
 #include <map>
@@ -32,6 +31,7 @@
 #include <vector>
 #include <vector>
 
+struct BotPoolIdleMember;
 class Player;
 
 /// One bot a wait's fill is creating. Defined in

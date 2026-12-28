@@ -17,6 +17,9 @@
 
 #include "BotAftercare.h"
 #include "BotAmbientHeal.h"
+#include "BotCooldownBoard.h"
+#include "BotExternalPlanner.h"
+#include "BotPickUpRules.h"
 #include "BotRotationMgr.h"
 #include "BotPullApproachOrders.h"
 #include "BotAuraLoss.h"

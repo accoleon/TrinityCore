@@ -21,12 +21,10 @@
 #ifndef TRINITYCORE_BOT_ROTATION_MGR_INTERNAL_H
 #define TRINITYCORE_BOT_ROTATION_MGR_INTERNAL_H
 
+#include "BotCooldownBoard.h"
 #include "BotRotationMgr.h"
 #include "BotEventLog.h"
 #include "BotHealPredict.h"
-#include "BotInstanceController.h"
-#include "BotResourcePlanner.h"
-#include "BotTakenDamage.h"
 #include "BotTimeline.h"
 #include "BotTurn.h"
 #include "Creature.h"
@@ -38,6 +36,9 @@
 #include <unordered_map>
 #include <vector>
 
+namespace BotDefensivePlan { struct Defensive; struct FightUse; }
+namespace BotSoakPlan { struct Cure; }
+namespace BotTakenDamage { struct HitKind; }
 class AuraEffect;
 
 namespace BotRotationDetail

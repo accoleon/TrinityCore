@@ -21,7 +21,7 @@
 #include "BotCarryRules.h"
 #include "BotDungeonMgrInternal.h"
 #include "BotEncounter.h"
-#include "BotEventLog.h"
+#include "BotEncounterBoss.h"
 #include "BotInstanceController.h"
 #include "BotPaceOrders.h"
 #include "BotSteer.h"

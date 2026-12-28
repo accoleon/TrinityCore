@@ -16,6 +16,21 @@
  */
 
 #include "BotAIInternal.h"
+#include "BotAI.h"
+#include "BotArchaeologyMgr.h"
+#include "BotConfig.h"
+#include "BotEncounter.h"
+#include "BotGearMgr.h"
+#include "BotInstanceController.h"
+#include "BotLfgMgr.h"
+#include "BotLootMgr.h"
+#include "BotOmniumFolio.h"
+#include "BotPerf.h"
+#include "BotPreyMgr.h"
+#include "BotQuestMgr.h"
+#include "BotRotationMgr.h"
+#include "BotSpecMgr.h"
+#include "BotTalentMgr.h"
 #include "BotTurnMemo.h"
 
 namespace

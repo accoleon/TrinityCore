@@ -18,12 +18,12 @@
 
 #include "BotRotationMgr.h"
 #include "BotAfterTankOrders.h"
+#include "BotKickBoard.h"
 #include "BotPickUpRules.h"
 #include "BotTankOrders.h"
 #include "BotTankRelief.h"
 #include "BotTankTools.h"
 #include "BotFloor.h"
-#include "BotPerf.h"
 #include "BotAI.h"
 #include "BotBoonOrders.h"
 #include "BotBossFloorOrders.h"
@@ -31,7 +31,6 @@
 #include "BotCasterEscort.h"
 #include "BotGateOrders.h"
 #include "BotHoldOrders.h"
-#include "BotCombatMetrics.h"
 #include "BotDispelPlanner.h"
 #include "BotDungeonMgr.h"
 #include "BotEncounter.h"
@@ -40,16 +39,11 @@
 #include "BotPullChainOrders.h"
 #include "BotInstanceController.h"
 #include "BotOrderEmit.h"
-#include "BotTacticPlanner.h"
 #include "SpellAuras.h"
 #include "BotHazardMgr.h"
 #include "BotHealPredict.h"
-#include "BotConsumables.h"
 #include "BotLfgMgr.h"
 #include "BotMgr.h"
-#include "BotQuestMgr.h"
-#include "BotVendorMgr.h"
-#include "BotAggroMap.h"
 #include "BotPassageOrders.h"
 #include "BotShelterOrders.h"
 #include "CellImpl.h"
@@ -642,7 +636,7 @@ void BotRotationMgr::UpdateKickAssignments(Player* bot, BotTimeline::ListPtr con
     }
 
     // ---- This bot's own part: the step-in walk, the way back, the kick outcome. ----
-    struct Mine { ObjectGuid Victim; InterruptClaim Claim; };
+    struct Mine { ObjectGuid Victim; BotKickBoard::InterruptClaim Claim; };
     std::vector<Mine> mine;
     {
         BotBoardRef<BotKickBoard> const kickBoard = KickBoardOf(bot);
@@ -655,7 +649,7 @@ void BotRotationMgr::UpdateKickAssignments(Player* bot, BotTimeline::ListPtr con
         Unit* const caster = ObjectAccessor::GetUnit(*bot, m.Victim);
         if (m.Claim.Assigned && m.Claim.StepIn && m.Claim.KickIssuedMs == 0 && caster && caster->IsAlive())
         {
-            StepInState state;
+            BotKickBoard::StepInState state;
             bool begin = false;
             bool move = false;
             {
@@ -664,7 +658,7 @@ void BotRotationMgr::UpdateKickAssignments(Player* bot, BotTimeline::ListPtr con
                 if (itr == kickBoard->StepIn.end())
                 {
                     Unit const* const current = bot->GetVictim();
-                    StepInState fresh;
+                    BotKickBoard::StepInState fresh;
                     fresh.Caster = m.Victim;
                     fresh.Previous = current && current != caster ? current->GetGUID() : ObjectGuid::Empty;
                     fresh.StartMs = nowMs;
@@ -742,7 +736,7 @@ void BotRotationMgr::UpdateKickAssignments(Player* bot, BotTimeline::ListPtr con
     }
 
     // The way back: the kick is issued, its claim is gone or the caster is, or the step-in outlived its time.
-    StepInState back;
+    BotKickBoard::StepInState back;
     bool returning = false;
     {
         BotBoardRef<BotKickBoard> const kickBoard = KickBoardOf(bot);
@@ -893,7 +887,7 @@ void BotRotationMgr::PartyKickPass(Player* bot, BotTimeline::ListPtr const& list
             auto const itr = kickBoard->InterruptClaims.find(entry.Caster);
             if (itr != kickBoard->InterruptClaims.end() && itr->second.CastId == cast->m_castId)
             {
-                InterruptClaim const& claim = itr->second;
+                BotKickBoard::InterruptClaim const& claim = itr->second;
                 if (!claim.Assigned || claim.KickIssuedMs != 0)
                     keep = true;
                 else
@@ -1033,8 +1027,8 @@ void BotRotationMgr::PartyKickPass(Player* bot, BotTimeline::ListPtr const& list
         }
         {
             BotBoardRef<BotKickBoard> const kickBoard = KickBoardOf(bot);
-            InterruptClaim& claim = kickBoard->InterruptClaims[entry.Caster];
-            claim = InterruptClaim();
+            BotKickBoard::InterruptClaim& claim = kickBoard->InterruptClaims[entry.Caster];
+            claim = BotKickBoard::InterruptClaim();
             claim.CastId = cast->m_castId;
             claim.VictimEntry = caster->GetEntry();
             claim.VictimGuidCounter = caster->GetGUID().GetCounter();
@@ -1931,7 +1925,7 @@ void BotRotationMgr::ExecuteKickOrders(Player* bot, uint32 nowMs)
     // A member with no victim (it follows a gather, it runs back) walks all the same: an engage alone is undone by its next target choice.
     if (active && fit == KICK_STEP_IN && bot->IsValidAttackTarget(caster))
     {
-        StepInState state;
+        BotKickBoard::StepInState state;
         bool begin = false;
         bool move = false;
         bool stuck = false;
@@ -1940,7 +1934,7 @@ void BotRotationMgr::ExecuteKickOrders(Player* bot, uint32 nowMs)
             auto itr = kickBoard->StepIn.find(bot->GetGUID());
             if (itr == kickBoard->StepIn.end() || itr->second.Caster != active->Target)
             {
-                StepInState fresh;
+                BotKickBoard::StepInState fresh;
                 fresh.Caster = active->Target;
                 fresh.Previous = bot->GetVictim() ? bot->GetVictim()->GetGUID() : ObjectGuid::Empty;
                 fresh.StartMs = nowMs;
@@ -2046,7 +2040,7 @@ void BotRotationMgr::ExecuteKickOrders(Player* bot, uint32 nowMs)
 
     constexpr uint32 STEP_IN_MAX_MS = 8000;     // the longest walk ahead and the cast after it
     // The way back: the step-in's order is fired or closed, its caster is gone, or the walk outlived its time.
-    StepInState back;
+    BotKickBoard::StepInState back;
     bool returning = false;
     {
         BotBoardRef<BotKickBoard> const kickBoard = KickBoardOf(bot);

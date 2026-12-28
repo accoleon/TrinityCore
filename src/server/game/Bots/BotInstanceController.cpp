@@ -16,6 +16,29 @@
  */
 
 #include "BotInstanceController.h"
+#include "BotAfterTankOrders.h"
+#include "BotCooldownBoard.h"
+#include "BotCrossOrders.h"
+#include "BotDispelPlanner.h"
+#include "BotEncounterBoard.h"
+#include "BotExternalPlanner.h"
+#include "BotForcesOrders.h"
+#include "BotGateOrders.h"
+#include "BotHoldOrders.h"
+#include "BotKickBoard.h"
+#include "BotPassageOrders.h"
+#include "BotPlaceOrders.h"
+#include "BotPositionBoard.h"
+#include "BotPrepOrders.h"
+#include "BotPullChainOrders.h"
+#include "BotPullerOrders.h"
+#include "BotPullPlanBoard.h"
+#include "BotResourceBoard.h"
+#include "BotRootOrders.h"
+#include "BotShelterOrders.h"
+#include "BotSoakPlanner.h"
+#include "BotTankOrders.h"
+#include "BotTargetBoard.h"
 #include "BotTurnMemo.h"
 #include "BotThreatPictures.h"
 #include "BotConfig.h"
@@ -53,6 +76,33 @@
 #include <optional>
 #include <set>
 #include <shared_mutex>
+
+/// The external coordination of one instance: the lane's state (`BotExternalPlan`). Written by `BotRotationMgr`
+/// (`PlanExternalOrders`, the executor, the `external_claimed` gate's asks, the cast and aura hooks).
+struct BotExternalBoard
+{
+    BotExternalPlan::State Plan;
+    /// When the controller last planned (`BotRotationMgr::PlanExternalOrders`), getMSTime().
+    uint32 LastPlanMs = 0;
+};
+
+/// The dispel coordination of one instance: the lane's state (`BotDispelPlan`). Written by `BotRotationMgr`
+/// (`PlanDispelOrders`, the executor, the dispel effect and aura-end hooks).
+struct BotDispelBoard
+{
+    BotDispelPlan::State Plan;
+    /// When the controller last planned (`BotRotationMgr::PlanDispelOrders`), getMSTime().
+    uint32 LastPlanMs = 0;
+};
+
+/// The soak coordination of one instance: the lane's state (`BotSoakPlan`). Written by `BotSoakOrders` (the plan and the
+/// cast's landing) and the executor (`BotAI::UpdateEncounterSoak`).
+struct BotSoakBoard
+{
+    BotSoakPlan::State Plan;
+    /// When the controller last planned (`BotSoakOrders::Plan`), getMSTime().
+    uint32 LastPlanMs = 0;
+};
 
 namespace
 {
@@ -313,7 +363,32 @@ BotControllerRef BotControllerRef::OfObject(WorldObject const* object)
 
 // ---- BotInstanceController ------------------------------------------------------------------------------------------
 
-BotInstanceController::BotInstanceController(uint32 instanceId, uint32 mapId) : _instanceId(instanceId), _mapId(mapId)
+BotInstanceController::BotInstanceController(uint32 instanceId, uint32 mapId) : _instanceId(instanceId), _mapId(mapId),
+    _encounterBoard(std::make_unique<BotEncounterBoard>()),
+    _kickBoard(std::make_unique<BotKickBoard>()),
+    _cooldownBoard(std::make_unique<BotCooldownBoard>()),
+    _externalBoard(std::make_unique<BotExternalBoard>()),
+    _dispelBoard(std::make_unique<BotDispelBoard>()),
+    _soakBoard(std::make_unique<BotSoakBoard>()),
+    _positionBoard(std::make_unique<BotPositionBoard>()),
+    _targetBoard(std::make_unique<BotTargetBoard>()),
+    _pullPlanBoard(std::make_unique<BotPullPlanBoard>()),
+    _gateState(std::make_unique<BotGateState>()),
+    _holdState(std::make_unique<BotHoldState>()),
+    _passageState(std::make_unique<BotPassageState>()),
+    _pullerState(std::make_unique<BotPullerState>()),
+    _pullChainState(std::make_unique<BotPullChainState>()),
+    _forcesState(std::make_unique<BotForcesState>()),
+    _tankState(std::make_unique<BotTankOrders::State>()),
+    _patrolState(std::make_unique<BotPatrolState>()),
+    _afterTankState(std::make_unique<BotAfterTankState>()),
+    _rootState(std::make_unique<BotRootState>()),
+    _prepState(std::make_unique<BotPrepState>()),
+    _shelterState(std::make_unique<BotShelterState>()),
+    _placeState(std::make_unique<BotPlaceState>()),
+    _resourceBoard(std::make_unique<BotResourceBoard>()),
+    _gatherCapacity(std::make_unique<BotGatherBoard>()),
+    _crossState(std::make_unique<BotCrossState>())
 {
     // Every order the planners issue is stamped with the pull plan entry it carries out.
     _orderBoard.SetLinker([this](BotOrder::Order& order) { BotPullPlanOrders::Link(*this, order); });
@@ -344,6 +419,18 @@ BotInstanceController::BotInstanceController(uint32 instanceId, uint32 mapId) : 
     _chatConfig.RepeatMs = uint32(std::max(0, sBotConfig->Controller.Chat.RepeatMs));
     TC_LOG_DEBUG("bots", "BotInstanceController: created for instance {} (map {})", _instanceId, _mapId);
 }
+
+BotKickPlan::Lane BotInstanceController::KickLane() { return BotKickPlan::Lane(_orderBoard, _kickBoard->Plan); }
+BotTacticPlan::Lane BotInstanceController::TacticLane() { return BotTacticPlan::Lane(_orderBoard, _encounterBoard->TacticPlan); }
+BotCooldownPlan::Lane BotInstanceController::CooldownLane() { return BotCooldownPlan::Lane(_orderBoard, _cooldownBoard->Plan); }
+BotExternalPlan::Lane BotInstanceController::ExternalLane() { return BotExternalPlan::Lane(_orderBoard, _externalBoard->Plan); }
+BotDispelPlan::Lane BotInstanceController::DispelLane() { return BotDispelPlan::Lane(_orderBoard, _dispelBoard->Plan); }
+BotSoakPlan::Lane BotInstanceController::SoakLane() { return BotSoakPlan::Lane(_orderBoard, _soakBoard->Plan); }
+BotPositionPlan::Lane BotInstanceController::PositionLane() { return BotPositionPlan::Lane(_orderBoard, _positionBoard->Plan); }
+BotTargetPlan::Lane BotInstanceController::TargetLane() { return BotTargetPlan::Lane(_orderBoard, _targetBoard->Plan); }
+BotBattleResPlan::Lane BotInstanceController::BattleResLane() { return BotBattleResPlan::Lane(_orderBoard, _resourceBoard->BattleRes); }
+BotDefensivePlan::Lane BotInstanceController::DefensiveLane() { return BotDefensivePlan::Lane(_orderBoard, _resourceBoard->Defensive); }
+BotLustPlan::Lane BotInstanceController::LustLane() { return BotLustPlan::Lane(_orderBoard, _resourceBoard->Lust); }
 
 BotInstanceController::~BotInstanceController()
 {
@@ -424,13 +511,13 @@ BotInstanceController::Run* BotInstanceController::EnsureRun(Player* bot, Group*
             {
                 moved.emplace(std::move(run->second));
                 other->Runs.erase(run);
-                if (auto prep = other->_prepState.Parties.extract(groupGuid))
+                if (auto prep = other->_prepState->Parties.extract(groupGuid))
                     movedPrep.emplace(std::move(prep.mapped()));
-                if (auto gate = other->_gateState.Parties.extract(groupGuid))
+                if (auto gate = other->_gateState->Parties.extract(groupGuid))
                     movedGate.emplace(std::move(gate.mapped()));
-                if (auto puller = other->_pullerState.Parties.extract(groupGuid))
+                if (auto puller = other->_pullerState->Parties.extract(groupGuid))
                     movedPuller.emplace(std::move(puller.mapped()));
-                if (auto cross = other->_crossState.Parties.extract(groupGuid))
+                if (auto cross = other->_crossState->Parties.extract(groupGuid))
                     movedCross.emplace(std::move(cross.mapped()));
                 registry.UnindexGroup(groupGuid, other->_instanceId);
                 for (std::map<ObjectGuid, ObjectGuid>::iterator member = other->BotRun.begin(); member != other->BotRun.end();)
@@ -479,18 +566,18 @@ BotInstanceController::Run* BotInstanceController::EnsureRun(Player* bot, Group*
     {
         controller->Runs.emplace(groupGuid, std::move(*moved));
         if (movedPrep)
-            controller->_prepState.Parties.insert_or_assign(groupGuid, std::move(*movedPrep));
+            controller->_prepState->Parties.insert_or_assign(groupGuid, std::move(*movedPrep));
         if (movedGate)
-            controller->_gateState.Parties.insert_or_assign(groupGuid, std::move(*movedGate));
+            controller->_gateState->Parties.insert_or_assign(groupGuid, std::move(*movedGate));
         if (movedPuller)
-            controller->_pullerState.Parties.insert_or_assign(groupGuid, std::move(*movedPuller));
+            controller->_pullerState->Parties.insert_or_assign(groupGuid, std::move(*movedPuller));
         if (movedCross)
-            controller->_crossState.Parties.insert_or_assign(groupGuid, *movedCross);
+            controller->_crossState->Parties.insert_or_assign(groupGuid, *movedCross);
         registry.IndexGroup(groupGuid, instanceId);
         for (auto& [member, crossing] : movedMembers)
         {
             controller->AddMember(member, groupGuid);
-            controller->_crossState.Members.insert_or_assign(member, std::move(crossing));
+            controller->_crossState->Members.insert_or_assign(member, std::move(crossing));
         }
     }
 
@@ -523,7 +610,7 @@ void BotInstanceController::LeaveRun(ObjectGuid guid, Player* bot)
         return;
 
     // The bot's rank, step-in walk and kick engage clock on this instance's kick board go with its place.
-    controller->_kickBoard.EraseBot(guid);
+    controller->_kickBoard->EraseBot(guid);
 
     Run* const found = controller->FindRun(groupGuid);
     if (!found)
@@ -588,15 +675,15 @@ void BotInstanceController::EndRun(Run& run, std::string const& why, Player* by)
     }
 
     Runs.erase(groupGuid);
-    _prepState.Parties.erase(groupGuid);
-    _gateState.Parties.erase(groupGuid);
-    _passageState.Parties.erase(groupGuid);
-    _pullerState.Parties.erase(groupGuid);
-    _forcesState.Parties.erase(groupGuid);
-    _crossState.Parties.erase(groupGuid);
-    _resourceBoard.Lust.Schedules.erase(groupGuid);
-    _resourceBoard.Lust.KeystonePulls.erase(groupGuid);
-    _resourceBoard.Burst.Parties.erase(groupGuid);
+    _prepState->Parties.erase(groupGuid);
+    _gateState->Parties.erase(groupGuid);
+    _passageState->Parties.erase(groupGuid);
+    _pullerState->Parties.erase(groupGuid);
+    _forcesState->Parties.erase(groupGuid);
+    _crossState->Parties.erase(groupGuid);
+    _resourceBoard->Lust.Schedules.erase(groupGuid);
+    _resourceBoard->Lust.KeystonePulls.erase(groupGuid);
+    _resourceBoard->Burst.Parties.erase(groupGuid);
     registry.UnindexGroup(groupGuid, _instanceId);
 
     // A group a stage file formed is the stage's only until its run ends.
@@ -667,52 +754,52 @@ void BotInstanceController::Update(InstanceMap* map, uint32 /*diff*/)
     // The pull plans first: the planners' orders below are linked to them.
     if (map)
         BotPullPlanOrders::Update(*this, map);
-    if (map && getMSTimeDiff(_kickBoard.LastPlanMs, now) >= BOT_INSTANCE_KICK_PLAN_INTERVAL_MS)
+    if (map && getMSTimeDiff(_kickBoard->LastPlanMs, now) >= BOT_INSTANCE_KICK_PLAN_INTERVAL_MS)
     {
-        _kickBoard.LastPlanMs = now;
+        _kickBoard->LastPlanMs = now;
         sBotRotationMgr->PlanKickOrders(*this, map);
     }
-    if (map && getMSTimeDiff(_encounterBoard.TacticLastPlanMs, now) >= BOT_INSTANCE_TACTIC_PLAN_INTERVAL_MS)
+    if (map && getMSTimeDiff(_encounterBoard->TacticLastPlanMs, now) >= BOT_INSTANCE_TACTIC_PLAN_INTERVAL_MS)
     {
-        _encounterBoard.TacticLastPlanMs = now;
+        _encounterBoard->TacticLastPlanMs = now;
         sBotRotationMgr->PlanTacticOrders(*this, map);
     }
-    if (map && getMSTimeDiff(_cooldownBoard.LastPlanMs, now) >= BOT_INSTANCE_COOLDOWN_PLAN_INTERVAL_MS)
+    if (map && getMSTimeDiff(_cooldownBoard->LastPlanMs, now) >= BOT_INSTANCE_COOLDOWN_PLAN_INTERVAL_MS)
     {
-        _cooldownBoard.LastPlanMs = now;
+        _cooldownBoard->LastPlanMs = now;
         BotPlanMemo::Scope const planning;
         sBotRotationMgr->PlanCooldownOrders(*this, map);
     }
-    if (map && getMSTimeDiff(_externalBoard.LastPlanMs, now) >= BOT_INSTANCE_EXTERNAL_PLAN_INTERVAL_MS)
+    if (map && getMSTimeDiff(_externalBoard->LastPlanMs, now) >= BOT_INSTANCE_EXTERNAL_PLAN_INTERVAL_MS)
     {
-        _externalBoard.LastPlanMs = now;
+        _externalBoard->LastPlanMs = now;
         BotPlanMemo::Scope const planning;
         sBotRotationMgr->PlanExternalOrders(*this, map);
     }
-    if (map && getMSTimeDiff(_dispelBoard.LastPlanMs, now) >= BOT_INSTANCE_DISPEL_PLAN_INTERVAL_MS)
+    if (map && getMSTimeDiff(_dispelBoard->LastPlanMs, now) >= BOT_INSTANCE_DISPEL_PLAN_INTERVAL_MS)
     {
-        _dispelBoard.LastPlanMs = now;
+        _dispelBoard->LastPlanMs = now;
         BotPlanMemo::Scope const planning;
         sBotRotationMgr->PlanDispelOrders(*this, map);
     }
-    if (map && getMSTimeDiff(_soakBoard.LastPlanMs, now) >= BOT_INSTANCE_SOAK_PLAN_INTERVAL_MS)
+    if (map && getMSTimeDiff(_soakBoard->LastPlanMs, now) >= BOT_INSTANCE_SOAK_PLAN_INTERVAL_MS)
     {
-        _soakBoard.LastPlanMs = now;
+        _soakBoard->LastPlanMs = now;
         BotSoakOrders::Plan(*this, map);
     }
-    if (map && getMSTimeDiff(_positionBoard.LastPlanMs, now) >= BOT_INSTANCE_POSITION_PLAN_INTERVAL_MS)
+    if (map && getMSTimeDiff(_positionBoard->LastPlanMs, now) >= BOT_INSTANCE_POSITION_PLAN_INTERVAL_MS)
     {
-        _positionBoard.LastPlanMs = now;
+        _positionBoard->LastPlanMs = now;
         BotPositionOrders::Plan(*this, map);
     }
-    if (map && getMSTimeDiff(_tankState.LastPlanMs, now) >= BOT_INSTANCE_TANK_PLAN_INTERVAL_MS)
+    if (map && getMSTimeDiff(_tankState->LastPlanMs, now) >= BOT_INSTANCE_TANK_PLAN_INTERVAL_MS)
     {
-        _tankState.LastPlanMs = now;
+        _tankState->LastPlanMs = now;
         BotTankOrders::Plan(*this, map);
     }
-    if (map && getMSTimeDiff(_resourceBoard.LastPlanMs, now) >= BOT_INSTANCE_RESOURCE_PLAN_INTERVAL_MS)
+    if (map && getMSTimeDiff(_resourceBoard->LastPlanMs, now) >= BOT_INSTANCE_RESOURCE_PLAN_INTERVAL_MS)
     {
-        _resourceBoard.LastPlanMs = now;
+        _resourceBoard->LastPlanMs = now;
         BotPlanMemo::Scope const planning;
         sBotRotationMgr->PlanResourceOrders(*this, map);
     }
@@ -722,9 +809,9 @@ void BotInstanceController::Update(InstanceMap* map, uint32 /*diff*/)
         _rootLastPlanMs = now;
         BotRootOrders::Plan(*this, map);
     }
-    if (map && getMSTimeDiff(_targetBoard.LastPlanMs, now) >= BOT_INSTANCE_TARGET_PLAN_INTERVAL_MS)
+    if (map && getMSTimeDiff(_targetBoard->LastPlanMs, now) >= BOT_INSTANCE_TARGET_PLAN_INTERVAL_MS)
     {
-        _targetBoard.LastPlanMs = now;
+        _targetBoard->LastPlanMs = now;
         BotAI::PlanTargetOrders(*this, map);
     }
     if (map && getMSTimeDiff(_keystoneLastPlanMs, now) >= BOT_INSTANCE_KEYSTONE_PLAN_INTERVAL_MS)
@@ -742,25 +829,25 @@ void BotInstanceController::Update(InstanceMap* map, uint32 /*diff*/)
         _boonLastPlanMs = now;
         BotBoonOrders::Plan(*this, map);
     }
-    if (map && getMSTimeDiff(_holdState.LastPlanMs, now) >= BOT_INSTANCE_HOLD_PLAN_INTERVAL_MS)
+    if (map && getMSTimeDiff(_holdState->LastPlanMs, now) >= BOT_INSTANCE_HOLD_PLAN_INTERVAL_MS)
     {
-        _holdState.LastPlanMs = now;
+        _holdState->LastPlanMs = now;
         BotHoldOrders::Plan(*this, map);
     }
-    if (map && getMSTimeDiff(_passageState.LastPlanMs, now) >= BOT_INSTANCE_PASSAGE_PLAN_INTERVAL_MS)
+    if (map && getMSTimeDiff(_passageState->LastPlanMs, now) >= BOT_INSTANCE_PASSAGE_PLAN_INTERVAL_MS)
     {
-        _passageState.LastPlanMs = now;
+        _passageState->LastPlanMs = now;
         BotPassageOrders::Plan(*this, map);
     }
-    if (map && getMSTimeDiff(_gateState.LastPlanMs, now) >= BOT_INSTANCE_GATE_PLAN_INTERVAL_MS)
+    if (map && getMSTimeDiff(_gateState->LastPlanMs, now) >= BOT_INSTANCE_GATE_PLAN_INTERVAL_MS)
     {
-        _gateState.LastPlanMs = now;
+        _gateState->LastPlanMs = now;
         BotGateOrders::Plan(*this, map);
     }
     // The enemy forces lane settles the run's route before the pulls are planned from it.
-    if (map && getMSTimeDiff(_forcesState.LastPlanMs, now) >= BOT_INSTANCE_FORCES_PLAN_INTERVAL_MS)
+    if (map && getMSTimeDiff(_forcesState->LastPlanMs, now) >= BOT_INSTANCE_FORCES_PLAN_INTERVAL_MS)
     {
-        _forcesState.LastPlanMs = now;
+        _forcesState->LastPlanMs = now;
         BotForcesOrders::Plan(*this, map);
     }
     if (map)
@@ -776,9 +863,9 @@ void BotInstanceController::Update(InstanceMap* map, uint32 /*diff*/)
         _pullWalkLastPlanMs = now;
         BotPullApproachOrders::Plan(*this, map);
     }
-    if (map && getMSTimeDiff(_pullChainState.LastPlanMs, now) >= BOT_INSTANCE_PULL_CHAIN_PLAN_INTERVAL_MS)
+    if (map && getMSTimeDiff(_pullChainState->LastPlanMs, now) >= BOT_INSTANCE_PULL_CHAIN_PLAN_INTERVAL_MS)
     {
-        _pullChainState.LastPlanMs = now;
+        _pullChainState->LastPlanMs = now;
         BotPullChainOrders::Plan(*this, map);
     }
     if (map && getMSTimeDiff(_recoveryLastPlanMs, now) >= BOT_INSTANCE_RECOVERY_PLAN_INTERVAL_MS)
@@ -787,24 +874,24 @@ void BotInstanceController::Update(InstanceMap* map, uint32 /*diff*/)
         BotRecoveryOrders::Plan(*this, map);
         BotRouteView::Plan(*this, map);
     }
-    if (map && getMSTimeDiff(_prepState.LastPlanMs, now) >= BOT_INSTANCE_PREP_PLAN_INTERVAL_MS)
+    if (map && getMSTimeDiff(_prepState->LastPlanMs, now) >= BOT_INSTANCE_PREP_PLAN_INTERVAL_MS)
     {
-        _prepState.LastPlanMs = now;
+        _prepState->LastPlanMs = now;
         BotPrepOrders::Plan(*this, map);
     }
-    if (map && getMSTimeDiff(_shelterState.LastPlanMs, now) >= BOT_INSTANCE_SHELTER_PLAN_INTERVAL_MS)
+    if (map && getMSTimeDiff(_shelterState->LastPlanMs, now) >= BOT_INSTANCE_SHELTER_PLAN_INTERVAL_MS)
     {
-        _shelterState.LastPlanMs = now;
+        _shelterState->LastPlanMs = now;
         BotShelterOrders::Plan(*this, map);
     }
-    if (map && getMSTimeDiff(_placeState.LastPlanMs, now) >= BOT_INSTANCE_PLACE_PLAN_INTERVAL_MS)
+    if (map && getMSTimeDiff(_placeState->LastPlanMs, now) >= BOT_INSTANCE_PLACE_PLAN_INTERVAL_MS)
     {
-        _placeState.LastPlanMs = now;
+        _placeState->LastPlanMs = now;
         BotPlaceOrders::Plan(*this, map);
     }
-    if (map && getMSTimeDiff(_crossState.LastPlanMs, now) >= BOT_INSTANCE_CROSS_PLAN_INTERVAL_MS)
+    if (map && getMSTimeDiff(_crossState->LastPlanMs, now) >= BOT_INSTANCE_CROSS_PLAN_INTERVAL_MS)
     {
-        _crossState.LastPlanMs = now;
+        _crossState->LastPlanMs = now;
         BotCrossOrders::Plan(*this, map);
     }
     if (map)
@@ -1178,7 +1265,7 @@ bool BotInstanceController::IsKillFirst(uint32 mapId, uint32 entry)
 
 void BotInstanceController::PlanTargetsNow()
 {
-    _targetBoard.LastPlanMs = getMSTime() - BOT_INSTANCE_TARGET_PLAN_INTERVAL_MS;
+    _targetBoard->LastPlanMs = getMSTime() - BOT_INSTANCE_TARGET_PLAN_INTERVAL_MS;
 }
 
 void BotInstanceController::OnInstanceMapUpdate(InstanceMap* map, uint32 diff)
@@ -1348,5 +1435,5 @@ std::size_t BotInstanceController::CountBotState(ObjectGuid guid, std::size_t& k
 {
     std::lock_guard<std::recursive_mutex> lock(_mutex);
     kept = _chatParties.size();
-    return _crossState.Members.count(guid);
+    return _crossState->Members.count(guid);
 }

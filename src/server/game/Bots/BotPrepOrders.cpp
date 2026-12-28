@@ -16,7 +16,14 @@
  */
 
 #include "BotPrepOrders.h"
+#include "BotConfig.h"
+#include "BotConsumables.h"
+#include "BotEncounterBoss.h"
+#include "BotInstanceController.h"
 #include "BotInstanceLog.h"
+#include "BotPerf.h"
+#include "BotPullJail.h"
+#include "BotQuestMgr.h"
 #include "BotShelterPlan.h"
 #include "BotBoonOrders.h"
 #include "BotBossFloorOrders.h"
@@ -29,6 +36,7 @@
 #include "BotFinishRules.h"
 #include "BotGateOrders.h"
 #include "BotHeldMember.h"
+#include "BotWalkValidator.h"
 #include "InstanceBotInfo.h"
 #include "InstanceScript.h"
 #include "BotKeystoneOrders.h"

@@ -155,4 +155,7 @@ private:
     static void Leave(BotInstanceController& controller, Party& party, Survey const& survey, Run& run, Player* tank, uint32 now);
 };
 
+// The state under a name a header declares without this one.
+struct BotForcesState : BotForcesOrders::State { };
+
 #endif // TRINITYCORE_BOT_FORCES_ORDERS_H

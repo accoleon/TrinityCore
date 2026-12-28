@@ -18,6 +18,7 @@
 #ifndef TRINITYCORE_BOT_THREAT_PICTURES_H
 #define TRINITYCORE_BOT_THREAT_PICTURES_H
 
+#include "BotThreatCast.h"
 #include "BotThreatPicture.h"
 #include <vector>
 
@@ -27,32 +28,6 @@ class InstanceMap;
 class Player;
 class SpellInfo;
 class Unit;
-
-/// The hits of a member's last casts, summed until each is learned (`BotThreatPictures::NoteHit`).
-struct BotThreatCast
-{
-    uint32 Spec = 0;
-    uint32 Spell = 0;
-    ObjectGuid Target;
-    uint32 LandMs = 0;                  // when it lands
-    float Power = 1.0f;                 // the member's attack or spell power, the higher
-    float OnTarget = 0.0f;
-    float Beside = 0.0f;                // the most one other creature took
-    ObjectGuid BesideGuid;
-    float BesideNow = 0.0f;
-    float BesideYd = 0.0f;              // how far from the target the farthest other creature stood
-};
-
-/// The strikes of a member that no cast of the moment set off: ground it laid, a weapon's proc, an effect that still runs.
-struct BotThreatRunning
-{
-    float Most = 0.0f;                  // the hardest of the last ones
-    uint32 AtMs = 0;                    // the last one (0: none)
-    // The swing of the moment: both weapons, a second blow and the procs they set off strike its target at once.
-    ObjectGuid SwingAt;
-    float Swing = 0.0f;
-    uint32 SwingMs = 0;
-};
 
 /// Fills the threat picture of each run (`BotThreatPicture::Picture`, `Run::Threat`) once an update and answers from it, on the map's thread.
 class BotThreatPictures

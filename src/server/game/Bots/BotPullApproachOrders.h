@@ -22,6 +22,7 @@
 #include "BotDungeonMgr.h"
 #include "BotGatherCapacity.h"
 #include "BotOrderBoard.h"
+#include "BotPullApproach.h"
 #include "Define.h"
 #include "ObjectGuid.h"
 #include "Position.h"

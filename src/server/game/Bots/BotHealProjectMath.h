@@ -18,6 +18,7 @@
 #ifndef TRINITYCORE_BOT_HEAL_PROJECT_MATH_H
 #define TRINITYCORE_BOT_HEAL_PROJECT_MATH_H
 
+#include "BotHitShare.h"
 #include "BotTurn.h"
 #include "Define.h"
 #include <cmath>
@@ -261,28 +262,11 @@ namespace BotHealProjectMath
         return distance > radius || speed <= 0.0f ? 0 : BotTurn::LengthMs() + uint32((radius - distance + LEAVE_CLEAR_YD) / speed * 1000.0f);
     }
 
-    /// What a swing due in \a ms takes of the average one of a stream whose average counts the avoided ones (\a landedShare of them land): a
-    /// victim that cannot dodge, parry or block from \a fromMs until \a helplessMs takes every swing of that time whole.
-    inline float SwingShare(float landedShare, uint32 fromMs, uint32 helplessMs, uint32 ms)
-    {
-        return ms >= fromMs && ms < helplessMs && landedShare > 0.0f ? 1.0f / landedShare : 1.0f;
-    }
-
     /// The part of \a handed damage a redirect still hands its caster, which has taken \a taken of it: the redirect ends before it takes
     /// the caster from \a health below \a endPct percent of \a maxHealth.
     inline float HandedLeft(float health, float maxHealth, float endPct, float taken, float handed)
     {
         return health - taken - handed < maxHealth * endPct / 100.0f ? 0.0f : handed;
-    }
-
-    /// The \a k-th of a cast's \a hits, which deal \a total together: a first hit of \a strike (0: every hit is the same), then
-    /// equal shares of what is left.
-    inline float HitOfCast(float total, float strike, uint32 hits, uint32 k)
-    {
-        if (hits < 2 || strike <= 0.0f)
-            return total / float(std::max<uint32>(1, hits));
-        float const first = std::min(strike, total);
-        return k ? (total - first) / float(hits - 1) : first;
     }
 
     /// The points of missing health a tank, a real player and a healer count above a damage dealer in a healer's choice: a bot's own losses

@@ -16,12 +16,20 @@
  */
 
 #include "BotAIInternal.h"
+#include "BotAI.h"
+#include "BotConfig.h"
 #include "BotCrossOrders.h"
+#include "BotEncounter.h"
+#include "BotEventLog.h"
 #include "BotFloor.h"
 #include "BotGapCloser.h"
+#include "BotGroundWalk.h"
 #include "BotHealerReach.h"
+#include "BotLfgMgr.h"
 #include "BotPatrolOrders.h"
 #include "BotPullApproachOrders.h"
+#include "BotRotationMgr.h"
+#include "BotShelterOrders.h"
 #include "BotTankFacing.h"
 #include "BotShelterPlan.h"
 #include <utility>

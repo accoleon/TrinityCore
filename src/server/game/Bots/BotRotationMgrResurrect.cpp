@@ -17,26 +17,14 @@
 // BotRotationMgr: resurrect reach, the resurrection spells a bot knows and TryResurrectPartyMember.
 
 #include "BotRotationMgr.h"
+#include "BotBattleResRules.h"
 #include "BotConfig.h"
-#include "BotPerf.h"
 #include "BotAI.h"
-#include "BotCombatMetrics.h"
-#include "BotDungeonMgr.h"
-#include "BotEncounter.h"
-#include "BotPullPlanOrders.h"
+#include "BotEventLog.h"
 #include "BotRecoveryRules.h"
-#include "BotInstanceController.h"
-#include "BotOrderEmit.h"
-#include "BotTacticPlanner.h"
+#include "BotTravelMgr.h"
 #include "SpellAuras.h"
-#include "BotHazardMgr.h"
-#include "BotHealPredict.h"
-#include "BotConsumables.h"
 #include "BotLfgMgr.h"
-#include "BotMgr.h"
-#include "BotQuestMgr.h"
-#include "BotVendorMgr.h"
-#include "BotAggroMap.h"
 #include "CellImpl.h"
 #include "DB2Stores.h"
 #include "DisableMgr.h"
@@ -75,7 +63,6 @@
 #include <unordered_map>
 #include <set>
 
-#include "BotRotationMgrInternal.h"
 
 using namespace BotRotationDetail;
 

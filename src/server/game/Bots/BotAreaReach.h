@@ -18,15 +18,13 @@
 #ifndef TRINITYCORE_BOT_AREA_REACH_H
 #define TRINITYCORE_BOT_AREA_REACH_H
 
+#include "BotAreaHold.h"
 #include "Define.h"
 #include <cmath>
 
 /// Whether an area spell reaches a creature nobody has pulled. Plain numbers in, no world read: `BotDungeonMgr::AreaOpenAllowed` fills them.
 namespace BotAreaReach
 {
-    /// The yards an area that lands later or lasts (a cast time, a projectile, an area trigger, a periodic trigger, a script that strikes
-    /// again) is widened by: the caster, its pet or the creature moves before it strikes.
-    inline constexpr float LASTING_MARGIN_YD = 5.0f;
     /// The same for an area that strikes in the tick it is asked for: its targets stand where the test sees them.
     inline constexpr float INSTANT_MARGIN_YD = 1.0f;
     /// How far off its aim the caster may still be turned when a cone is cast, degrees.
@@ -95,13 +93,6 @@ namespace BotAreaReach
     }
     /// A strike asked about again after this long with no creature in it is a new hold.
     inline constexpr uint32 PROC_HOLD_GAP_MS = 3000;
-
-    /// The hold of one member: since when a creature nobody has pulled is in its proc's strike, and when it was last seen there.
-    struct Hold
-    {
-        uint32 SinceMs = 0;
-        uint32 LastMs = 0;
-    };
 
     /// Whether the tank's attack is held for its proc's strike as a member's is: only a damaging one (\a strikes) from beyond its melee reach on a
     /// creature that is not on a member. A draw by taunt or pull strikes nothing, and what it reaches in melee it fights where it stands.

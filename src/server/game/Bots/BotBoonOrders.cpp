@@ -22,6 +22,7 @@
 #include "BotDungeonPrepRules.h"
 #include "BotEventLog.h"
 #include "BotGateOrders.h"
+#include "BotGroundWalk.h"
 #include "BotGroupEvent.h"
 #include "BotGuideMgr.h"
 #include "BotHazardMgr.h"

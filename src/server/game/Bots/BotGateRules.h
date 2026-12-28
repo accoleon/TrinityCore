@@ -18,6 +18,7 @@
 #ifndef TRINITYCORE_BOT_GATE_RULES_H
 #define TRINITYCORE_BOT_GATE_RULES_H
 
+#include "BotGatePart.h"
 #include "BotDungeonRoute.h"
 #include "BotPatrolRules.h"
 #include "Define.h"
@@ -134,10 +135,6 @@ namespace BotGateRules
     }
 
     // ---- the uses shared out among the members ----
-
-    /// What a use does for its gate (`bot_dungeon_gate_stage`): it gathers one of what a world state counts, or spends one of
-    /// them; `Any` has no row, and only the puller's spawn is used.
-    enum class Part : uint8 { Any, Gathers, Spends };
 
     /// Whether an open use keeps the puller and the errands from its spawn: a member's errand, and a cast under way. The use the puller asked
     /// for and that has not begun is its own choice, no reason against it.

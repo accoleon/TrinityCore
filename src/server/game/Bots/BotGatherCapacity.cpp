@@ -16,6 +16,8 @@
  */
 
 #include "BotGatherCapacity.h"
+#include "BotConfig.h"
+#include "BotEncounterBoss.h"
 #include "BotFinishRules.h"
 #include "BotTankTools.h"
 #include "BotGatherProjection.h"

@@ -18,21 +18,22 @@
 #ifndef TRINITYCORE_BOT_AI_H
 #define TRINITYCORE_BOT_AI_H
 
+#include "BotWayTypes.h"
+#include "BotPackShape.h"
+#include "BotGroundTypes.h"
+#include "BotThreatCast.h"
 #include "BotTurn.h"
-#include "BotThreatPictures.h"
 #include "BotEncounterCover.h"
 #include "ObjectGuid.h"
-#include "BotAssistRules.h"
 #include "BotFightMgr.h"
-#include "BotDefensiveValue.h"
-#include "BotGroundWalk.h"
-#include "BotChargePlan.h"
-#include "BotHazardMgr.h"
-#include "BotTankFacing.h"
-#include "BotWayRules.h"
 #include <memory>
 #include "PlayerAI.h"
 
+namespace BotAssistRules { struct IdleView; }
+namespace BotChargePlan { struct Member; }
+namespace BotDefensiveValue { enum class Ground : uint8; }
+namespace BotGroundWalk { struct Config; struct Step; }
+namespace BotHazard { struct CarriedArea; struct EscapeQuery; struct EscapeSpot; struct Hazard; enum class EscapeKind : uint8; }
 namespace BotPassageRules { struct Gain; }
 class BotInstanceController;
 #include <memory>
@@ -2471,7 +2472,7 @@ private:
     } _lastGroundHazard;
     bool _hazardArrived = false;        // the bot stands on the spot of the open hazard episode (no move under way)
     ObjectGuid _hazardCastKey;          // the cast the hazard escape last decided to let finish
-    BotHazard::EscapeKind _hazardKind = BotHazard::EscapeKind::Refused;  // how the ordered spot was chosen
+    BotHazard::EscapeKind _hazardKind = { };    // `Refused`; how the ordered spot was chosen
     float _hazardMoveX = 0.0f;
     uint32 _hazardAgainMs = 0;          // the escape's walk was last issued again after another mover took its place
     float _hazardMoveY = 0.0f;

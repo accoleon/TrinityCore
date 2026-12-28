@@ -16,7 +16,12 @@
  */
 
 #include "BotMapTick.h"
+#include "BotDungeonMgr.h"
 #include "BotMgrInternal.h"
+#include "BotPerf.h"
+#include "BotQuestMgr.h"
+#include "BotRotationMgr.h"
+#include "BotSpecMgr.h"
 #include "TerrainMgr.h"
 
 namespace

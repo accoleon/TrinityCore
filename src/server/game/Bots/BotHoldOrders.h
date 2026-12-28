@@ -87,4 +87,7 @@ public:
     };
 };
 
+// The state under a name a header declares without this one.
+struct BotHoldState : BotHoldOrders::State { };
+
 #endif // TRINITYCORE_BOT_HOLD_ORDERS_H

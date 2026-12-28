@@ -19,9 +19,13 @@
 // order and every other spawn is walked past.
 
 #include "BotCarryOrders.h"
+#include "BotAI.h"
 #include "BotCrossOrders.h"
 #include "BotDungeonMgrInternal.h"
+#include "BotEncounterBoss.h"
 #include "BotForcesOrders.h"
+#include "BotGuideMgr.h"
+#include "BotInstanceController.h"
 #include "BotInstanceLog.h"
 #include "BotPassageOrders.h"
 #include "BotPullerOrders.h"

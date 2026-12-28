@@ -16,7 +16,6 @@
  */
 
 #include "BotRouteView.h"
-#include "BotDungeonMgrInternal.h"
 #include "BotEventLog.h"
 #include "BotGateOrders.h"
 #include "BotGroupEvent.h"

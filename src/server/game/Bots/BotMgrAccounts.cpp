@@ -16,6 +16,11 @@
  */
 
 #include "BotMgrInternal.h"
+#include "BotConfig.h"
+#include "BotPerf.h"
+#include "BotPoolMgr.h"
+#include "BotQuestMgr.h"
+#include "BotRotationMgr.h"
 
 namespace
 {

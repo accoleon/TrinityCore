@@ -24,9 +24,11 @@ EndScriptData */
 
 #include "GameTables.h"
 #include "BotBurstOrders.h"
+#include "BotGateOrders.h"
 #include "BotRoutePhase.h"
 #include "BotStrikeOrder.h"
 #include "BotConfig.h"
+#include "BotTargetBoard.h"
 #include "ItemBonusMgr.h"
 #include "StringConvert.h"
 #include "Util.h"

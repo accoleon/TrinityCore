@@ -16,7 +16,10 @@
  */
 
 #include "BotBurstOrders.h"
+#include "BotCooldownBoard.h"
 #include "BotPerf.h"
+#include "BotPullPlanBoard.h"
+#include "BotResourceBoard.h"
 #include "BotRotationMgr.h"
 #include "BotAfterTankOrders.h"
 #include "BotConfig.h"
@@ -36,6 +39,7 @@
 #include "BotMgr.h"
 #include "BotOrderEmit.h"
 #include "BotPullApproachOrders.h"
+#include "BotTakenDamage.h"
 #include "BotTankRelief.h"
 #include "BotPullPlan.h"
 #include "BotQuestMgr.h"

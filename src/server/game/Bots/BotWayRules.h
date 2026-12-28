@@ -18,6 +18,8 @@
 #ifndef TRINITYCORE_BOT_WAY_RULES_H
 #define TRINITYCORE_BOT_WAY_RULES_H
 
+#include "BotWayBody.h"
+#include "BotWayTypes.h"
 #include "BotPatrolRules.h"
 #include "BotPullApproach.h"
 #include "Define.h"
@@ -32,14 +34,8 @@
 /// walk to first so that it does not.
 namespace BotWayRules
 {
-    using Track = std::vector<BotPatrolRules::TrackPoint>;
-
-    /// The yards every walk of the bots keeps beyond the aggro radius of a standing creature and of a patrol (its place at a time is an
-    /// estimate): what the walk strays from its line and the creature steps.
-    constexpr float MARGIN_YD = 2.0f;
     /// So much of that berth a member on an errand gives up where no way round keeps it.
     constexpr float GRAZE_YD = 1.0f;
-    constexpr float PATROL_MARGIN_YD = 3.0f;
     /// A creature this much higher or lower than the walk does not aggro on it.
     constexpr float FLOOR_YD = 8.0f;
     constexpr float STEP_YD = 1.0f;
@@ -60,31 +56,6 @@ namespace BotWayRules
     {
         return patrol ? HOLD_PATROL_MS : pocket ? HOLD_POCKET_MS : HOLD_MAX_MS;
     }
-    /// How long a member far from its tank has had no way to it past the creatures nobody has pulled: they stand, and the party comes no nearer
-    /// before it is whole, so waiting longer changes nothing. A gap in the notes or a walk away from the place starts it again.
-    struct ShutClock
-    {
-        static constexpr uint32 GAP_MS = 5000;
-        static constexpr float MOVED_YD = 20.0f;
-        static constexpr uint32 STRANDED_MS = 30000;
-        uint32 SinceMs = 0;
-        uint32 SeenMs = 0;
-        float X = 0.0f, Y = 0.0f;
-
-        /// Noted at \a now where the member stands; true once it has been shut off for `STRANDED_MS`.
-        bool Note(uint32 now, float x, float y)
-        {
-            now = now ? now : 1;
-            if (!SinceMs || now - SeenMs > GAP_MS || std::hypot(x - X, y - Y) > MOVED_YD)
-            {
-                SinceMs = now;
-                X = x;
-                Y = y;
-            }
-            SeenMs = now;
-            return now - SinceMs >= STRANDED_MS;
-        }
-    };
 
     /// How long a member at \a healthPct lasts without its healer when it lost \a lostPct of its health in the last \a lostSec.
     constexpr float LastsSec(float healthPct, float lostPct, float lostSec)
@@ -174,25 +145,6 @@ namespace BotWayRules
 
     /// What a puller's walk with its pack strays from the line it was planned on.
     constexpr float REACH_SLACK_YD = 1.0f;
-    /// The yards past a creature's own reach that no margin taken off a radius goes below.
-    constexpr float PASSED_YD = 0.5f;
-
-    /// A creature nobody has pulled: its aggro radius with the margin and its walk from now on (one point when it stands).
-    struct Body
-    {
-        uint64 Id = 0;
-        float Radius = 0.0f;
-        Track Places;
-        float KeepYd = 0.0f;                    // the puller keeps this far from it (its radius at least)
-        bool Unplanned = false;                 // on no pull of a route with a corridor
-        bool Kept = false;                      // the corridor's table names the yards kept from it
-        float ReachYd = 0.0f;                   // its aggro radius alone: no walk is led nearer, whatever is taken off the margins
-
-        bool Walks() const { return Places.size() > 1; }
-        /// `Radius` with \a lessYd taken off, `PASSED_YD` past the creature's own reach at least.
-        float Less(float lessYd) const { return std::max(Radius - lessYd, std::min(Radius, ReachYd > 0.0f ? ReachYd + PASSED_YD : 0.0f)); }
-        float Margin() const { return Walks() ? PATROL_MARGIN_YD : MARGIN_YD; }
-    };
 
     /// The radius of a standing creature for a member that goes with the puller of a draw: where the puller walked by nearer than the margins
     /// round the creature's own reach (\a passedYd, its nearest point) and was not noticed, the member walks by too.

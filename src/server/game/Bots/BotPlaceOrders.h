@@ -19,7 +19,6 @@
 #define TRINITYCORE_BOT_PLACE_ORDERS_H
 
 #include "BotHazardMgr.h"
-#include "BotOrderBoard.h"
 #include "BotPlacePlan.h"
 #include "Define.h"
 #include "ObjectGuid.h"
@@ -103,5 +102,8 @@ public:
 private:
     static void PlanParty(BotInstanceController& controller, ObjectGuid group, Party& party, Player* asker, BotPlacePlan::Need need, uint32 now);
 };
+
+// The state under a name a header declares without this one.
+struct BotPlaceState : BotPlaceOrders::State { };
 
 #endif // TRINITYCORE_BOT_PLACE_ORDERS_H

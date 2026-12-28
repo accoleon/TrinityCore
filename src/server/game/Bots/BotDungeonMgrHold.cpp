@@ -16,6 +16,11 @@
  */
 
 #include "BotGatherCapacity.h"
+#include "BotAI.h"
+#include "BotEncounterBoss.h"
+#include "BotHazardMgr.h"
+#include "BotInstanceController.h"
+#include "BotMgr.h"
 #include "BotPaceOrders.h"
 #include "BotPatrolOrders.h"
 #include "BotPullApproach.h"

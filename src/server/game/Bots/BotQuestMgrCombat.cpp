@@ -20,6 +20,7 @@
 
 #include "BotQuestMgr.h"
 #include "BotConfig.h"
+#include "BotHazardMgr.h"
 #include "BotPerf.h"
 #include "Loot.h"
 #include "BotAI.h"
@@ -28,9 +29,6 @@
 #include "SpellAuraEffects.h"
 #include "BotGuideCondition.h"
 #include "BotLootMgr.h"
-#include "BotMgr.h"
-#include "BotRotationMgr.h"
-#include "BotWalkValidator.h"
 #include "CellImpl.h"
 #include "ConditionMgr.h"
 #include "Creature.h"

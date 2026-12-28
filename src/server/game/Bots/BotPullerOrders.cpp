@@ -16,19 +16,31 @@
  */
 
 #include "BotAssistRules.h"
+#include "BotAI.h"
 #include "BotBossFloorOrders.h"
+#include "BotChainValues.h"
+#include "BotConfig.h"
+#include "BotEncounterBoss.h"
+#include "BotForcesOrders.h"
+#include "BotGuideMgr.h"
+#include "BotInstanceController.h"
 #include "BotInstanceLog.h"
 #include "BotCrossOrders.h"
 #include "BotDungeonMgrInternal.h"
 #include "BotGateOrders.h"
+#include "BotMgr.h"
 #include "BotOrderEmit.h"
+#include "BotPerf.h"
 #include "BotPrepOrders.h"
+#include "BotPullChainOrders.h"
+#include "BotRotationMgr.h"
 #include "BotShelterOrders.h"
 #include "BotPullerOrders.h"
 #include "BotCarryOrders.h"
 #include "BotPassageOrders.h"
 #include "BotPatrolOrders.h"
 #include "BotPullApproachOrders.h"
+#include "BotSteer.h"
 
 using BotOrder::Order;
 using BotOrder::OrderKind;

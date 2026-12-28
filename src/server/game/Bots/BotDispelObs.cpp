@@ -16,6 +16,7 @@
  */
 
 #include "BotDispelObs.h"
+#include "BotDispelPlanner.h"
 #include "BotEventLog.h"
 #include "BotRotationMgr.h"
 #include "GameTime.h"

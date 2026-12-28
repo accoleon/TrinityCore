@@ -16,10 +16,17 @@
  */
 
 #include "BotCrossOrders.h"
+#include "BotAI.h"
 #include "BotCarryOrders.h"
+#include "BotConfig.h"
 #include "BotDungeonMgrInternal.h"
+#include "BotGuideMgr.h"
 #include "BotHealerReach.h"
+#include "BotInstanceController.h"
 #include "BotOrderEmit.h"
+#include "BotPrepOrders.h"
+#include "BotSteer.h"
+#include "BotWalkValidator.h"
 #include "CombatManager.h"
 
 namespace

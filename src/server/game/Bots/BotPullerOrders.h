@@ -377,4 +377,7 @@ private:
         uint32& densityRefused);
 };
 
+// The state under a name a header declares without this one.
+struct BotPullerState : BotPullerOrders::State { };
+
 #endif // TRINITYCORE_BOT_PULLER_ORDERS_H

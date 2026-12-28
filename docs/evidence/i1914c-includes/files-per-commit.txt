@@ -1,0 +1,14 @@
+Base 604ff79bc22
+last 50 all | 50 commits: mean 90.1 median 28 max 1463
+   no header of the game precompiled header | 49 commits: mean 62.1 median 16 max 154
+   of these, touching C++ | 46 commits: mean 66.2 median 116 max 154
+last 200 all | 200 commits: mean 135.5 median 119 max 1482
+   no header of the game precompiled header | 192 commits: mean 80.0 median 118 max 747
+   of these, touching C++ | 176 commits: mean 87.3 median 120 max 747
+After
+last 50 all | 50 commits: mean 53.3 median 13 max 1463
+   no header of the game precompiled header | 49 commits: mean 24.6 median 9 max 128
+   of these, touching C++ | 46 commits: mean 26.2 median 13 max 128
+last 200 all | 200 commits: mean 103.8 median 26 max 1482
+   no header of the game precompiled header | 192 commits: mean 46.9 median 22 max 720
+   of these, touching C++ | 176 commits: mean 51.2 median 31 max 720

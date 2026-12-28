@@ -15,10 +15,19 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
-#include "BotAIInternal.h"
 #include "BotAmbientHeal.h"
+#include "BotAI.h"
+#include "BotConfig.h"
 #include "BotEncounterReport.h"
+#include "BotPerf.h"
+#include "BotPreyMgr.h"
+#include "BotPullPlanOrders.h"
+#include "BotQuestMgr.h"
+#include "BotRotationMgr.h"
+#include "BotTalentMgr.h"
 #include "BotTankTools.h"
+#include "BotThreatPictures.h"
+#include "SpellAuraEffects.h"
 
 namespace
 {

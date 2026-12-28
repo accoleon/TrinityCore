@@ -22,6 +22,7 @@
 #include "BotCrossOrders.h"
 #include "BotDungeonMgrInternal.h"
 #include "BotEventLog.h"
+#include "BotGroupEvent.h"
 #include "BotInstanceController.h"
 #include "BotMgr.h"
 #include "BotPassageOrders.h"

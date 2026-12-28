@@ -16,13 +16,22 @@
  */
 
 #include "BotBoonOrders.h"
+#include "BotAI.h"
 #include "BotCarryOrders.h"
+#include "BotConfig.h"
 #include "BotCrossOrders.h"
+#include "BotEncounterBoss.h"
+#include "BotGateOrders.h"
+#include "BotGroupEvent.h"
+#include "BotInstanceController.h"
+#include "BotLfgMgr.h"
 #include "BotPerf.h"
 #include "BotPrepOrders.h"
+#include "BotRotationMgr.h"
 #include "BotShelterOrders.h"
 #include "BotDungeonMgrInternal.h"
 #include "BotDungeonPrepRules.h"
+#include "BotSteer.h"
 
 // The party holds of the preparation lane: the entry settle, the human leash and the gather holds.
 

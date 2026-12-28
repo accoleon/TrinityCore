@@ -27,7 +27,6 @@
 #include "BotQuestMgr.h"
 #include "BotMgr.h"
 #include "BotPerf.h"
-#include "BotRotationMgr.h"
 #include "Creature.h"
 #include "CellImpl.h"
 #include "CriteriaHandler.h"

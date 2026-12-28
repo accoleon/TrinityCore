@@ -25,6 +25,7 @@
 #include "BotLfgMgr.h"
 #include "BotMgr.h"
 #include "BotOrderEmit.h"
+#include "BotPositionBoard.h"
 #include "BotPositionPlanner.h"
 #include "BotRotationMgr.h"
 #include "BotTankOrders.h"

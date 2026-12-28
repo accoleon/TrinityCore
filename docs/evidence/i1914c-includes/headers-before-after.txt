@@ -1,0 +1,50 @@
+Ten largest products before
+header                          changes files before files after product before product after
+BotDefensiveValue.h                  17          130          14           2210           238
+BotAI.h                              18          113          94           2034          1692
+BotDungeonMgr.h                      14          129         100           1806          1400
+BotPullApproach.h                    11          152          49           1672           539
+BotHazardMgr.h                       10          137          54           1370           540
+BotBurstPlan.h                       11          121          21           1331           231
+BotRotationMgr.h                     11          115          87           1265           957
+BotTargetPlanner.h                    9          119           7           1071            63
+BotGateRules.h                        9          118           4           1062            36
+BotDefensiveOrders.h                  9          118          11           1062            99
+
+Ten widest before
+header                          changes files before files after product before product after
+BotEventLog.h                         1          155         154            155           154
+BotPullApproach.h                    11          152          49           1672           539
+BotTurn.h                             2          139         112            278           224
+BotWayRules.h                         4          137          23            548            92
+BotThreatPicture.h                    5          137         101            685           505
+BotPatrolRules.h                      1          137         101            137           101
+BotHazardMgr.h                       10          137          54           1370           540
+BotTravelMgr.h                        0          135         123              0             0
+BotTankAt.h                           0          132         104              0             0
+BotOrderBoard.h                       3          131         104            393           312
+
+Named in the task
+header                          changes files before files after product before product after
+BotAI.h                              18          113          94           2034          1692
+BotRotationMgr.h                     11          115          87           1265           957
+BotDungeonMgr.h                      14          129         100           1806          1400
+BotInstanceController.h               8          118          75            944           600
+BotRotationMgrInternal.h             18           33          32            594           576
+BotOrderBoard.h                       3          131         104            393           312
+
+Ten largest products after
+header                          changes files before files after product before product after
+BotAI.h                              18          113          94           2034          1692
+BotDungeonMgr.h                      14          129         100           1806          1400
+BotRotationMgr.h                     11          115          87           1265           957
+BotInstanceController.h               8          118          75            944           600
+BotRotationMgrInternal.h             18           33          32            594           576
+BotHazardMgr.h                       10          137          54           1370           540
+BotPullApproach.h                    11          152          49           1672           539
+BotThreatPicture.h                    5          137         101            685           505
+BotPullApproachOrders.h              11           40          40            440           440
+BotTimeline.h                         4          118         106            472           424
+
+New headers, files that read them: BotPullTypes.h 123, BotWayTypes.h 121, BotHitShare.h 108, BotWayBody.h 101, BotAreaHold.h 100, BotCarryShut.h 100, BotPullWait.h 100, BotGroundTypes.h 98, BotPackShape.h 94, BotThreatCast.h 94, BotCooldownBoard.h 34, BotGatePart.h 24, BotKickBoard.h 6, BotResourceBoard.h 6, BotTargetBoard.h 4, BotPullPlanBoard.h 4, BotEncounterBoard.h 3, BotPositionBoard.h 2, BotChainValues.h 2
+Sum of products over the bot headers: 42249 before, 14366 after

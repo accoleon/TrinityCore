@@ -18,9 +18,9 @@
 #ifndef TRINITYCORE_BOT_GATE_ORDERS_H
 #define TRINITYCORE_BOT_GATE_ORDERS_H
 
+#include "BotGatePart.h"
 #include "BotDungeonMgr.h"
 #include "BotDungeonRoute.h"
-#include "BotGateRules.h"
 #include "BotOrderBoard.h"
 #include "Define.h"
 #include "ObjectGuid.h"
@@ -30,6 +30,7 @@
 #include <utility>
 #include <vector>
 
+namespace BotGateRules { struct MemberState; }
 class BotInstanceController;
 class Creature;
 class Group;
@@ -291,5 +292,8 @@ private:
     /// Closes the party's open walk order.
     static void CloseWalk(BotOrder::Board& board, ObjectGuid party, BotOrder::OrderState state, BotOrder::Reason why, uint32 now);
 };
+
+// The state under a name a header declares without this one.
+struct BotGateState : BotGateOrders::State { };
 
 #endif // TRINITYCORE_BOT_GATE_ORDERS_H

@@ -17,11 +17,14 @@
 
 
 #include "BotCarryOrders.h"
+#include "BotAI.h"
 #include "BotCarryRules.h"
 #include "BotDungeonMgrInternal.h"
 #include "BotDungeonRoute.h"
+#include "BotEncounterBoss.h"
 #include "BotEventLog.h"
 #include "BotGateOrders.h"
+#include "BotGateRules.h"
 #include "BotGatherCapacity.h"
 #include "BotInstanceController.h"
 #include "BotMgr.h"

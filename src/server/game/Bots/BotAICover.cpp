@@ -16,8 +16,13 @@
  */
 
 #include "BotAIInternal.h"
+#include "BotAI.h"
+#include "BotEncounter.h"
 #include "BotEncounterCover.h"
+#include "BotEventLog.h"
 #include "BotHazardMgr.h"
+#include "BotInstanceController.h"
+#include "BotLfgMgr.h"
 #include "BotTankOrders.h"
 #include "Group.h"
 #include "ScriptedCreature.h"

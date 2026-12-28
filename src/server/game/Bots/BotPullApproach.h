@@ -18,6 +18,7 @@
 #ifndef TRINITYCORE_BOT_PULL_APPROACH_H
 #define TRINITYCORE_BOT_PULL_APPROACH_H
 
+#include "BotPullTypes.h"
 #include "Define.h"
 #include <algorithm>
 #include <cmath>
@@ -39,16 +40,6 @@ namespace BotPullApproach
         float Y = 0.0f;
         float Radius = 0.0f;
         uint64 Id = 0;
-    };
-
-    using Point = std::pair<float, float>;
-
-    /// A waypoint of a planned walk, with its floor height.
-    struct WalkPoint
-    {
-        float X = 0.0f;
-        float Y = 0.0f;
-        float Z = 0.0f;
     };
 
     /// A creature a chained pull draws: where it stands and its group (the route pull it belongs to; 0 when the run has
@@ -645,31 +636,6 @@ namespace BotPullApproach
         return ownFirst ? ClosedWay::DrawFirst : gather && joins ? ClosedWay::TakeAlong : !gather || !fights ? ClosedWay::PullFirst
             : otherLeg ? ClosedWay::Defer : roams ? ClosedWay::Hold : ClosedWay::Leave;
     }
-
-    /// For how long creatures the logs leave alone close every way of the puller. The time runs on from leg to leg and from pull to pull: each
-    /// leg is given up before the wait for them is over. A way that is open for `OPEN_MS` ends it.
-    struct ClosedFor
-    {
-        static constexpr uint32 OPEN_MS = 12000;
-        uint32 SinceMs = 0;
-        uint32 SeenMs = 0;
-
-        /// Closed at \a now, too: the time so far.
-        uint32 Seen(uint32 now)
-        {
-            if (!SinceMs || now - SeenMs > OPEN_MS)
-                SinceMs = now ? now : 1;
-            SeenMs = now;
-            return now - SinceMs;
-        }
-    };
-
-    /// A place where the way leads off an edge down to a lower floor: from the edge to the landing, never back up.
-    struct Drop
-    {
-        WalkPoint From;
-        WalkPoint To;
-    };
 
     struct RoundConfig
     {

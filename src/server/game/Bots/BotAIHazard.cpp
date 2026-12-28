@@ -16,6 +16,15 @@
  */
 
 #include "BotTurn.h"
+#include "BotAI.h"
+#include "BotConfig.h"
+#include "BotEncounter.h"
+#include "BotEventLog.h"
+#include "BotInstanceController.h"
+#include "BotLfgMgr.h"
+#include "BotRotationMgr.h"
+#include "BotShelterOrders.h"
+#include "BotTankOrders.h"
 #include "GameTime.h"
 #include "BotAIInternal.h"
 #include "BotBoonOrders.h"

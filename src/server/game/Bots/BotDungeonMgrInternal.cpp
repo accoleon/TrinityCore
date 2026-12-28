@@ -16,6 +16,12 @@
  */
 
 #include "BotDungeonMgrInternal.h"
+#include "BotAI.h"
+#include "BotEncounterBoss.h"
+#include "BotGroupEvent.h"
+#include "BotGuideMgr.h"
+#include "BotLfgMgr.h"
+#include "BotRotationMgr.h"
 #include "BotTurnMemo.h"
 #include "BotWayRules.h"
 #include "InstanceBotInfo.h"

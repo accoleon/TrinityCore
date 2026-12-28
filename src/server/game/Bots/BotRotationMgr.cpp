@@ -20,6 +20,9 @@
 // both parts use are in BotRotationMgrInternal.h.
 
 #include "BotDb.h"
+#include "BotBurstOrders.h"
+#include "BotKickBoard.h"
+#include "BotPrepOrders.h"
 #include "BotTurnMemo.h"
 #include "BotRotationMgr.h"
 #include "BotConfig.h"
@@ -4509,6 +4512,9 @@ namespace
     constexpr char const READY_DEFAULT[] = "self_hp_pct >= 80 and self_mana_pct >= 95";
 }
 
+BotRotationMgr::BotRotationMgr() : _kickBoard(std::make_unique<BotKickBoard>()) { }
+BotRotationMgr::~BotRotationMgr() = default;
+
 BotRotationMgr* BotRotationMgr::instance()
 {
     static BotRotationMgr instance;
@@ -4898,7 +4904,7 @@ void BotRotationMgr::StopBot(ObjectGuid guid)
     // every instance controller's (the bot may have left its instance already).
     {
         std::lock_guard<std::mutex> lock(_interruptMutex);
-        _kickBoard.EraseBot(guid);
+        _kickBoard->EraseBot(guid);
     }
     for (std::shared_ptr<BotInstanceController> const& controller : sBotMgr->GetInstanceRegistry().All())
     {
@@ -4921,7 +4927,7 @@ std::size_t BotRotationMgr::CountBotState(ObjectGuid guid, std::size_t& kept) co
     }
     {
         std::lock_guard<std::mutex> lock(_interruptMutex);
-        left += _kickBoard.CountBot(guid);
+        left += _kickBoard->CountBot(guid);
     }
     for (std::shared_ptr<BotInstanceController> const& controller : sBotMgr->GetInstanceRegistry().All())
     {
@@ -5157,7 +5163,7 @@ bool BotRotationMgr::InterruptKickReady(Player* bot) const
 
 BotBoardRef<BotKickBoard> BotRotationMgr::KickBoardOf(WorldObject const* object) const
 {
-    return BotBoardRef<BotKickBoard>(BotControllerRef::OfObject(object), &BotInstanceController::KickBoard, _interruptMutex, _kickBoard);
+    return BotBoardRef<BotKickBoard>(BotControllerRef::OfObject(object), &BotInstanceController::KickBoard, _interruptMutex, *_kickBoard);
 }
 
 void BotRotationMgr::ClaimInterruptCast(Player* bot, Unit* victim, Spell* cast, int64 remainingMs)
@@ -5165,15 +5171,15 @@ void BotRotationMgr::ClaimInterruptCast(Player* bot, Unit* victim, Spell* cast, 
     if (!bot || !victim || !cast || cast->m_castId.IsEmpty())
         return;
     BotBoardRef<BotKickBoard> const board = KickBoardOf(victim);
-    std::map<ObjectGuid, InterruptClaim>& claims = board->InterruptClaims;
+    std::map<ObjectGuid, BotKickBoard::InterruptClaim>& claims = board->InterruptClaims;
 
     // The assignment already holds this cast for this bot; keep its record.
     if (auto const existing = claims.find(victim->GetGUID());
         existing != claims.end() && existing->second.CastId == cast->m_castId && existing->second.Holder == bot->GetGUID())
         return;
 
-    InterruptClaim& claim = claims[victim->GetGUID()];
-    claim = InterruptClaim();
+    BotKickBoard::InterruptClaim& claim = claims[victim->GetGUID()];
+    claim = BotKickBoard::InterruptClaim();
     claim.CastId = cast->m_castId;
     claim.VictimEntry = victim->GetEntry();
     claim.VictimGuidCounter = victim->GetGUID().GetCounter();
@@ -5218,13 +5224,13 @@ bool BotRotationMgr::InterruptCastIsClaimed(Unit* victim, Spell* cast, Unit* ask
     if (!victim || !cast || !asker || !asker->ToPlayer())
         return false;
     BotBoardRef<BotKickBoard> const board = KickBoardOf(victim);
-    std::map<ObjectGuid, InterruptClaim>& claims = board->InterruptClaims;
+    std::map<ObjectGuid, BotKickBoard::InterruptClaim>& claims = board->InterruptClaims;
 
     auto itr = claims.find(victim->GetGUID());
     if (itr == claims.end())
         return false;
 
-    InterruptClaim& claim = itr->second;
+    BotKickBoard::InterruptClaim& claim = itr->second;
 
     auto release = [&](char const* reason)
     {
@@ -5341,11 +5347,11 @@ void BotRotationMgr::ReleaseStaleInterruptClaims(Player* bot)
     if (_globalClaimsSweptMs.load(std::memory_order_relaxed) == tickMs)
         return;
     std::lock_guard<std::mutex> interruptLock(_interruptMutex);
-    if (_kickBoard.ClaimsSweptMs == tickMs)
+    if (_kickBoard->ClaimsSweptMs == tickMs)
         return;
-    _kickBoard.ClaimsSweptMs = tickMs;
+    _kickBoard->ClaimsSweptMs = tickMs;
     _globalClaimsSweptMs.store(tickMs, std::memory_order_relaxed);
-    ReleaseExpiredClaims(_kickBoard.InterruptClaims);
+    ReleaseExpiredClaims(_kickBoard->InterruptClaims);
 
     // The fault injector's one-shot book is bounded the same way.
     for (auto itr = _interruptInjected.begin(); itr != _interruptInjected.end();)
@@ -5380,7 +5386,7 @@ void BotRotationMgr::RefreshInterruptRanks(Player* bot)
             if (board.Controlled())
             {
                 std::lock_guard<std::mutex> interruptLock(_interruptMutex);
-                _kickBoard.InterruptRank.erase(bot->GetGUID());
+                _kickBoard->InterruptRank.erase(bot->GetGUID());
             }
             state.InterruptRankMayHold = false;
         }

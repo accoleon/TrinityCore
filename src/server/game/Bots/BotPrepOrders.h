@@ -692,4 +692,7 @@ private:
     static void MeasureEntrySettle(Player* bot, Run const& run, GatherState& gather, EntrySettle& out);
 };
 
+// The state under a name a header declares without this one.
+struct BotPrepState : BotPrepOrders::State { };
+
 #endif // TRINITYCORE_BOT_PREP_ORDERS_H

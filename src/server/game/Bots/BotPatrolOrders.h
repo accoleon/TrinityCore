@@ -221,4 +221,7 @@ public:
     static bool FetchMeets(Player* puller, BotDungeonMgr::Run const& run, std::vector<BotPatrolRules::Point> const& way);
 };
 
+// The state under a name a header declares without this one.
+struct BotPatrolState : BotPatrolOrders::State { };
+
 #endif // TRINITYCORE_BOT_PATROL_ORDERS_H

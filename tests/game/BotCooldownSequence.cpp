@@ -19,6 +19,7 @@
 #include "BotCooldownPlanner.h"
 #include "BotResourcePlanner.h"
 #include <algorithm>
+#include <cmath>
 #include <map>
 
 namespace

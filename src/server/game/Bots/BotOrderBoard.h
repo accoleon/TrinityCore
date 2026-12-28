@@ -18,8 +18,8 @@
 #ifndef TRINITYCORE_BOT_ORDER_BOARD_H
 #define TRINITYCORE_BOT_ORDER_BOARD_H
 
+#include "BotPullTypes.h"
 #include "Define.h"
-#include "BotPullApproach.h"
 #include "ObjectGuid.h"
 #include <algorithm>
 #include <array>

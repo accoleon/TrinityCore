@@ -16,6 +16,10 @@
  */
 
 #include "BotAI.h"
+#include "BotCooldownBoard.h"
+#include "BotEncounterBoss.h"
+#include "BotRootOrders.h"
+#include "BotTargetBoard.h"
 #include "BotTurnMemo.h"
 #include "BotBurstOrders.h"
 #include "BotDefensiveOrders.h"

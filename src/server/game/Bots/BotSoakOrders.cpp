@@ -18,6 +18,7 @@
 #include "BotSoakOrders.h"
 #include "AreaTrigger.h"
 #include "BotAI.h"
+#include "BotCooldownBoard.h"
 #include "BotEncounter.h"
 #include "BotEventLog.h"
 #include "BotHazardMgr.h"

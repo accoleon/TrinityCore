@@ -16,10 +16,21 @@
  */
 
 #include "BotCrossOrders.h"
+#include "BotAI.h"
+#include "BotConfig.h"
 #include "BotDungeonMgrInternal.h"
+#include "BotEncounter.h"
+#include "BotEncounterBoss.h"
+#include "BotGuideMgr.h"
+#include "BotHazardMgr.h"
+#include "BotInstanceController.h"
+#include "BotPerf.h"
 #include "BotPullApproachOrders.h"
 #include "BotPullerOrders.h"
 #include "BotCarryOrders.h"
+#include "BotRotationMgr.h"
+#include "BotSteer.h"
+#include "BotWayRules.h"
 
 namespace
 {

@@ -17,7 +17,6 @@
 
 #include "BotTargetPlanner.h"
 #include "BotCasterEscort.h"
-#include "BotPriorityEnemy.h"
 #include "BotStrikeShare.h"
 #include <algorithm>
 #include <cmath>

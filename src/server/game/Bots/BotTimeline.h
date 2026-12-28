@@ -18,7 +18,7 @@
 #ifndef TRINITYCORE_BOT_TIMELINE_H
 #define TRINITYCORE_BOT_TIMELINE_H
 
-#include "BotHealProjectMath.h"
+#include "BotHitShare.h"
 #include "BotTakenCurve.h"
 #include "Define.h"
 #include "ObjectGuid.h"

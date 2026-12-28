@@ -15,10 +15,16 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
-#include "BotAIInternal.h"
 #include "BotRecoveryOrders.h"
+#include "BotAI.h"
+#include "BotArchaeologyMgr.h"
+#include "BotConfig.h"
+#include "BotLootMgr.h"
+#include "BotQuestMgr.h"
 #include "BotRecoveryRules.h"
+#include "BotRotationMgr.h"
 #include "BotWalkValidator.h"
+#include "PathGenerator.h"
 
 namespace
 {

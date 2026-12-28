@@ -18,13 +18,14 @@
 #ifndef TRINITYCORE_BOT_SHELTER_ORDERS_H
 #define TRINITYCORE_BOT_SHELTER_ORDERS_H
 
+#include "InstanceBotInfo.h"
 #include "BotDungeonMgr.h"
-#include "BotHazardMgr.h"
-#include "BotShelterPlan.h"
 #include "Define.h"
 #include "ObjectGuid.h"
 #include <map>
 
+namespace BotHazard { struct Hazard; }
+namespace BotShelterPlan { enum class DrawPause : uint8; }
 class BotInstanceController;
 class Creature;
 class InstanceMap;
@@ -206,5 +207,8 @@ public:
     /// whichever creature a member strikes. Null otherwise.
     static AreaTrigger const* EnderArea(Player const* bot);
 };
+
+// The state under a name a header declares without this one.
+struct BotShelterState : BotShelterOrders::State { };
 
 #endif // TRINITYCORE_BOT_SHELTER_ORDERS_H

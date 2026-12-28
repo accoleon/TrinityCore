@@ -19,7 +19,6 @@
 #define TRINITYCORE_BOT_GATHER_CAPACITY_H
 
 #include "BotDungeonMgr.h"
-#include "BotDungeonPrepRules.h"
 #include "BotGatherProjection.h"
 #include "Define.h"
 #include "ObjectGuid.h"
@@ -30,6 +29,7 @@
 #include <string>
 #include <vector>
 
+namespace BotDungeonPrepRules { struct BossDemand; }
 class BotInstanceController;
 class Creature;
 class InstanceMap;
@@ -354,5 +354,8 @@ private:
     static void Sample(Party& party, Player* tank, BotDungeonMgr::Run& run, uint32 now);
     static void Learn(Party& party, Player* tank, BotDungeonMgr::Run& run, uint32 now);
 };
+
+// The board under a name a header declares without this one.
+struct BotGatherBoard : BotGatherCapacity::Board { };
 
 #endif // TRINITYCORE_BOT_GATHER_CAPACITY_H

@@ -22,40 +22,15 @@
 #ifndef TRINITYCORE_BOT_DUNGEON_MGR_INTERNAL_H
 #define TRINITYCORE_BOT_DUNGEON_MGR_INTERNAL_H
 
-#include "BotDungeonMgr.h"
-#include "BotEncounterBoss.h"
-#include "BotPullApproach.h"
-#include "BotPullChainRules.h"
-#include "BotConfig.h"
 #include "BotIds.h"
-#include "BotPerf.h"
-#include "BotInstanceController.h"
-#include "BotPrePull.h"
 #include "BotDungeonPackMath.h"
 #include "BotPatrolRules.h"
 #include "BotEventLog.h"
-#include "BotWalkValidator.h"
-#include "BotAI.h"
 #include "Random.h"
-#include "BotSteer.h"
-#include "BotCombatMetrics.h"
-#include "BotConsumables.h"
-#include "BotEventLog.h"
-#include "BotGroupEvent.h"
 #include "AbstractFollower.h"
 #include "AreaTriggerDataStore.h"
 #include "AreaTriggerTemplate.h"
 #include "SpellHistory.h"
-#include "BotEncounter.h"
-#include "BotGuideMgr.h"
-#include "BotHazardMgr.h"
-#include "BotGuideCondition.h"
-#include "BotLfgMgr.h"
-#include "BotQuestMgr.h"
-#include "BotLootMgr.h"
-#include "BotRotationMgr.h"
-#include "BotTravelMgr.h"
-#include "BotMgr.h"
 #include "GameTime.h"
 #include "DB2Structure.h"
 #include "ObjectMgr.h"
@@ -104,6 +79,8 @@
 #include <optional>
 #include <unordered_map>
 
+struct BotGuideStep;
+
 namespace BotDungeonDetail
 {
     /// The reach of the trash list written as a guide order's encounter goes in progress (`LogBossPullTrash`): the
@@ -121,19 +98,12 @@ namespace BotDungeonDetail
     /// The party's melee spread round a target the tank fights: the yards the chase test adds to every
     /// un-engaged hostile's aggro radius around the target's point.
     constexpr float BOT_DUNGEON_PARTY_SPREAD_YD = 8.0f;
-    /// The gather's trail, by the names `BotPullApproachOrders` reads the pull chain lane's values with.
-    constexpr float BOT_DUNGEON_CHAIN_TRAIL_STEP_YD = BotPullChainRules::TRAIL_STEP_YD;
-    constexpr float BOT_DUNGEON_CHAIN_TRAIL_BACK_YD = BotPullChainRules::TRAIL_BACK_YD;
-    constexpr uint32 BOT_DUNGEON_CHAIN_WAIT_PICK_MS = BotPullChainRules::WAIT_PICK_MS;
     constexpr float BOT_DUNGEON_SIGHT_RING_STEP_YD = 3.0f;
     constexpr uint32 BOT_DUNGEON_SIGHT_BEARINGS = 16;
     constexpr uint32 BOT_DUNGEON_SIGHT_MAX_PATHS = 12;
     constexpr uint32 BOT_DUNGEON_SIGHT_MAX_STOPS = 24;
-    /// A chained pull's gather (`bot_dungeon_pull_chain`, `BotPullApproachOrders`): its bound, the bound on one creature
-    /// that does not join once the puller stands at it, and the tank's health below which it stops drawing more.
-    constexpr uint32 BOT_DUNGEON_CHAIN_GATHER_MS = BotPullChainRules::GATHER_MS;
+    /// A chained pull's gather: the bound on one creature that does not join once the puller stands at it.
     constexpr uint32 BOT_DUNGEON_CHAIN_TARGET_MS = 10000;
-    constexpr float BOT_DUNGEON_CHAIN_TANK_HP_PCT = BotPullApproach::STOP_PCT;
     /// An instance-entry questgiver farther than this from a member is out of its reach (the member skips the quest).
     constexpr float BOT_DUNGEON_ENTRY_QUEST_RADIUS = 60.0f;
     /// How often a *held* run re-states why it is held (waiting for the party,

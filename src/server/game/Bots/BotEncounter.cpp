@@ -16,6 +16,7 @@
  */
 
 #include "BotEncounter.h"
+#include "BotEncounterBoard.h"
 #include "BotGroundWalk.h"
 #include "BotPerf.h"
 #include "BotPerfCount.h"
