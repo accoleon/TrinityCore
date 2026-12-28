@@ -125,6 +125,9 @@ namespace BotGroundWalk
     /// \a marginYd. The gaps left are narrow: they are searched on a grid of SLACK_CELL_YD.
     constexpr float SLACK_CELL_YD = 0.5f;
     std::vector<Disk> WithoutSlack(std::vector<Disk> disks, float marginYd);
+    /// \a rim, the edges a walk keeps out of, for a walker at (\a x, \a y): one that already stands between the edge and its \a ground (the same
+    /// areas in the same order) starts a way round it from there, at most half a yard nearer and never in the ground.
+    std::vector<Disk> FromWithinRim(std::vector<Disk> rim, std::vector<Disk> const& ground, float x, float y);
     bool HasSlack(std::vector<Disk> const& disks);
 
     /// Whether the walked \a path (its corners, the walker first) passes beside \a touch: no nearer to its centre than the radius without

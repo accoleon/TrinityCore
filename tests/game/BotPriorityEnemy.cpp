@@ -70,3 +70,13 @@ TEST_CASE("Priority enemy: one that the deaths of others enrage is struck to its
     two.push_back(Hungry());
     CHECK(Struck(two, 0) == int(two.size()) - 1);
 }
+
+TEST_CASE("Priority enemy: one the guide names goes first for the members without a strike order and suspends nobody's own", "[botpriority]")
+{
+    std::vector<Enemy> enemies = { Matriarch(), Mystic(), Gatherer() };
+    enemies[1].Focus = 0;
+    CHECK(Pick(enemies, -1) == 1);
+    CHECK_FALSE(HasFirst(enemies));
+    enemies[2].Ends = true;
+    CHECK(HasFirst(enemies));
+}

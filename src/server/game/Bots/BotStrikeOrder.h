@@ -29,8 +29,8 @@
 /// long it stays on each, read from the log the route was read from. The members of a logged party turn seldom and not together: one strikes
 /// a Gatherer for half a minute while another is on a Tender, and both turn to the Matriarch from there.
 ///
-/// The plan orders the creatures no other rule puts first: an enemy whose death ends a hazard, one the guide names, a summoner and one the
-/// deaths of others enrage come before it (`BotPriorityEnemy::Pick`), and its time stands still meanwhile.
+/// The plan orders the creatures no other rule puts first: an enemy whose death ends a hazard, a summoner and one the deaths of others enrage
+/// come before it (`BotPriorityEnemy::HasFirst`), and its time stands still meanwhile. One the guide names (`focus`) does not.
 namespace BotStrikeOrder
 {
     struct Step

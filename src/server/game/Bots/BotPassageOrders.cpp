@@ -29,6 +29,7 @@
 #include "BotHoldOrders.h"
 #include "BotIds.h"
 #include "BotInstanceController.h"
+#include "BotLureRules.h"
 #include "BotOrderEmit.h"
 #include "BotPaceOrders.h"
 #include "BotPatrolOrders.h"
@@ -819,7 +820,7 @@ bool BotPassageOrders::Choose(BotInstanceController& controller, Player* tank, R
     active.Caster = found ? casters[pick] : ObjectGuid::Empty;
     active.Guard = found ? guards[pick] : ObjectGuid::Empty;
     active.NoticedMs = active.DroppedMs = 0;
-    active.DropDue = false;
+    active.DropDue = active.LureLeft = false;
     active.Held = ObjectGuid::Empty;
     active.Cast = active.Turned = false;
     active.Leaps = found && offers[pick].Kind == Means::Conceal && offers[pick].ReserveMs == BotPassageRules::COVERED_RESERVE_MS;
@@ -1297,6 +1298,20 @@ void BotPassageOrders::ReleaseSummons(Map* map, Active& active)
     active.Summons.clear();
 }
 
+namespace
+{
+    /// The member stands at the place it draws \a creature to and faces it: a blow from behind is not parried.
+    void LureStands(Player* bot, Creature const* creature)
+    {
+        if (bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) != IDLE_MOTION_TYPE)
+            bot->GetMotionMaster()->MoveIdle();
+        if (bot->isMoving())
+            bot->StopMoving();
+        if (!bot->HasInArc(float(M_PI) / 2.0f, creature))
+            bot->SetFacingToObject(creature);
+    }
+}
+
 bool BotPassageOrders::Lure(Player* bot, Run const& run, Active& active, uint32 now)
 {
     MeansRow const& means = active.Of.Means[active.Means];
@@ -1310,7 +1325,14 @@ bool BotPassageOrders::Lure(Player* bot, Run const& run, Active& active, uint32 
     // Nobody goes before the spell that ends it is ready, and the guard is laid on the member first.
     if (active.At == Step::Take && !active.NoticedMs && !lures->GetSpellHistory()->IsReady(drop))
         return false;
-    if (active.At == Step::Take && guard && !active.Cast)
+    // Nor, from a place beside the way, before its leap out of the creature's reach is, when that is a matter of seconds.
+    bool const aside = means.DrawsAside();
+    if (aside && active.At == Step::Take && !active.NoticedMs && BotAI::PassageGain(lures).LeapYd <= 0.0f
+        && BotAI::PassageGain(lures, BotPassageRules::COOLDOWN_WAIT_MS).LeapYd > 0.0f)
+        return false;
+    // A guard of its own lasts for seconds only: at such a place it is cast once the creature comes.
+    bool const guardsLater = aside && guard && SelfOnly(guard);
+    if (active.At == Step::Take && guard && !active.Cast && !guardsLater)
     {
         if (bot->GetGUID() == active.Guard && bot->GetSpellHistory()->IsReady(guard) && !bot->GetSpellHistory()->HasGlobalCooldown(guard))
         {
@@ -1326,10 +1348,37 @@ bool BotPassageOrders::Lure(Player* bot, Run const& run, Active& active, uint32 
     {
         // It has to be seen: it walks up to the creature.
         bot->RemoveAurasByType(SPELL_AURA_MOD_STEALTH);
-        for (Creature const* const creature : PassedOf(bot->GetMap(), active.Of))
-            if (creature->GetSpawnId() == means.HoldSpawn)
-                BotSteer::MoveTo(bot, creature->GetPositionX(), creature->GetPositionY(), creature->GetPositionZ(), "passage");
+        std::vector<Creature*> const passed = PassedOf(bot->GetMap(), active.Of);
+        auto const at = std::find_if(passed.begin(), passed.end(), [&](Creature const* creature) { return creature->GetSpawnId() == means.HoldSpawn; });
+        if (at == passed.end())
+            return true;
+        Creature* const creature = *at;
+        uint32 const tauntId = aside ? sBotRotationMgr->ResolveDerivedSpellId(bot, BotRotationDsl::DerivedSpell::Taunt) : 0;
+        SpellInfo const* const taunt = tauntId ? sSpellMgr->GetSpellInfo(tauntId, DIFFICULTY_NONE) : nullptr;
+        if (!taunt)
+        {
+            BotSteer::MoveTo(bot, creature->GetPositionX(), creature->GetPositionY(), creature->GetPositionZ(), "passage");
+            return true;
+        }
+        if (bot->GetExactDist2d(means.Turn.X, means.Turn.Y) > AT_SPOT_YD)
+        {
+            BotSteer::MoveTo(bot, means.Turn.X, means.Turn.Y, means.Turn.Z, "passage");
+            return true;
+        }
+        LureStands(bot, creature);
+        if (active.NoticedMs || !bot->GetSpellHistory()->IsReady(taunt) || (active.TryMs && getMSTimeDiff(active.TryMs, now) < TRY_MS))
+            return true;
+        active.TryMs = std::max<uint32>(1, now);
+        SpellCastResult const result = bot->CastSpell(creature, tauntId);
+        Row("cast", bot, run, active.Of).UInt("spell", tauntId).UInt("result", uint32(result)).Real("yd", bot->GetExactDist(creature))
+            .UInt("ms", getMSTimeDiff(active.StepMs, now)).Emit();
         return true;
+    }
+    if (guardsLater && !active.Cast && !active.DroppedMs && bot->GetSpellHistory()->IsReady(guard) && !bot->GetSpellHistory()->HasGlobalCooldown(guard))
+    {
+        SpellCastResult const result = bot->CastSpell(bot, guard->Id);
+        active.Cast = result == SPELL_CAST_OK;
+        Row("cast", bot, run, active.Of).UInt("spell", guard->Id).UInt("result", uint32(result)).UInt("ms", getMSTimeDiff(active.NoticedMs, now)).Emit();
     }
     if (active.DropDue && !active.DroppedMs)
     {
@@ -1346,7 +1395,34 @@ bool BotPassageOrders::Lure(Player* bot, Run const& run, Active& active, uint32 
     // It stands until the creature has turned back.
     if (active.DroppedMs && bot->IsInCombat())
         return true;
-    return false;
+    if (!aside || active.LureLeft || active.DroppedMs)
+        return false;
+    std::vector<Point> const& way = active.Of.Way;
+    float const length = BotPassageRules::LengthOf(way);
+    float othersLeftYd = 0.0f;
+    for (auto const& [guid, walk] : active.Members)
+        if (Player const* const member = ObjectAccessor::GetPlayer(bot->GetMap(), guid); member && member != bot && member->IsAlive())
+            othersLeftYd = std::max(othersLeftYd, length - BotPassageRules::ProgressOf(way, walk.Next, member->GetPositionX(), member->GetPositionY()));
+    float const leapYd = BotAI::PassageGain(bot).LeapYd;
+    if (!BotLureRules::Leaves(othersLeftYd, bot->GetExactDist2d(way.back().X, way.back().Y), leapYd, BotPaceOrders::SteadySpeed(bot)))
+    {
+        for (Creature* const creature : PassedOf(bot->GetMap(), active.Of))
+            if (creature->GetSpawnId() == means.HoldSpawn)
+                LureStands(bot, creature);
+        return true;
+    }
+    active.LureLeft = true;
+    BotLureRules::Landing const to = BotLureRules::LandingOf(way, bot->GetPositionX(), bot->GetPositionY(), leapYd,
+        [bot](Point const& at) { return bot->IsWithinLOS(at.X, at.Y, EncounterSpotFloor(bot, at.X, at.Y) + 2.0f); });
+    bool const leaps = to.Yd > 0.0f && BotAI::UsePassageAbility(bot, true, 0.0f, to.To.X, to.To.Y, to.To.Z);
+    Row("leave", bot, run, active.Of).Bool("leaps", leaps).Real("leap_yd", to.Yd).Real("others_left_yd", othersLeftYd)
+        .Real("health_pct", bot->GetHealthPct()).UInt("ms", getMSTimeDiff(active.NoticedMs, now)).Emit();
+    if (auto const own = active.Members.find(bot->GetGUID()); leaps && own != active.Members.end())
+    {
+        own->second.Next = to.Next;
+        own->second.SentTo = 0;
+    }
+    return leaps;
 }
 
 /// The concealing member turns the creatures away from the way as soon as the spell reaches the guide's point.

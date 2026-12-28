@@ -2282,8 +2282,8 @@ bool BotAI::WalkToStrike(float x, float y, float z, Position const& goal, bool w
     MotionMaster* const motion = me->GetMotionMaster();
     uint32 const now = getMSTime();
     _strikeGroundMs = now;
-    // Ground lies far longer than a walk waits at its rim, and what the member is ordered to strike goes on meanwhile: with the health for a tick
-    // of it the member crosses at once. It waits for a creature that strikes at a touch to go by.
+    // Ground lies far longer than a walk waits at its rim, and what the member is ordered to strike goes on meanwhile: with the health for what the
+    // ground takes on the way the member crosses at once. It waits for a creature that strikes at a touch to go by.
     constexpr float CROSS_HP_PCT = 75.0f;
     Creature const* const ordered = OrderedKillFirst();
     // A storm lasts for a few seconds: with the health for the ground it goes straight in, and it never waits at a rim.
@@ -2300,6 +2300,14 @@ bool BotAI::WalkToStrike(float x, float y, float z, Position const& goal, bool w
     }
     else
         leg = WalkPastGround(x, y, z, caller, holdMs);
+    // Ground known to take more than the member has to spare is not crossed, however long it has waited.
+    if (leg == BotGroundWalk::GroundLeg::Cross && !storms)
+        if (float const lossPct = BotGroundCross::LossPct(me, x, y, nullptr);
+            lossPct < BotGroundCross::DEADLY_PCT && !BotGroundCross::Survives(lossPct, me->GetHealthPct()))
+        {
+            _groundLeg.CrossMs = 0;
+            leg = BotGroundWalk::GroundLeg::Hold;
+        }
     if (leg == BotGroundWalk::GroundLeg::Hold)
     {
         if (walking)

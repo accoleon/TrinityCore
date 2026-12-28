@@ -192,6 +192,15 @@ namespace BotGroundWalk
         return disks;
     }
 
+    std::vector<Disk> FromWithinRim(std::vector<Disk> rim, std::vector<Disk> const& ground, float x, float y)
+    {
+        constexpr float NearerYd = 0.5f;
+        for (std::size_t i = 0; i < rim.size() && i < ground.size(); ++i)
+            if (float const yd = std::hypot(rim[i].X - x, rim[i].Y - y); yd < rim[i].Radius && yd >= ground[i].Radius)
+                rim[i].Radius = std::max(ground[i].Radius, yd - NearerYd);
+        return rim;
+    }
+
     bool PassesBesideTouch(std::vector<std::pair<float, float>> const& path, Disk const& touch)
     {
         if (path.size() < 2 || std::hypot(path.back().first - touch.X, path.back().second - touch.Y) <= touch.Radius)

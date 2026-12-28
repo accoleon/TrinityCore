@@ -1313,9 +1313,9 @@ BotGroundWalk::GroundLeg BotAI::WalkPastGround(float& x, float& y, float& z, cha
         BotWayOrders::AddStandingReach(me, meets.X, meets.Y, keepOut);
         leg = BotGroundWalk::WalkRound(mx, my, meets.X, meets.Y, keepOut, { BotHazard::CLOSE_RELEASE_MARGIN }, FloorWay());
         between = BotGroundWalk::HasSlack(ground) && BotGroundWalk::InsideYards(mx, my, leg.X, leg.Y, rim) > 0.0f;
-        std::vector<BotGroundWalk::Disk> const& edge = between ? touchRim : rim;
+        std::vector<BotGroundWalk::Disk> const edge = BotGroundWalk::FromWithinRim(between ? touchRim : rim, ground, mx, my);
         float const legYd = std::hypot(leg.X - mx, leg.Y - my);
-        // The start may lie within the wider margin: the leg itself keeps out of the escape's.
+        // The start may lie within the wider margin: the leg itself keeps out of the escape's, and one that starts within that comes no nearer.
         if (legYd >= 1.0f && !BotGroundWalk::LeadsBack(_groundLeg.Starts, leg.X, leg.Y)
             && BotGroundWalk::InsideYards(mx, my, leg.X, leg.Y, edge) <= 0.0f)
         {

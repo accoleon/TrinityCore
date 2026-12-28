@@ -255,11 +255,12 @@ namespace BotPriorityEnemy
         return best;
     }
 
-    /// Whether one of \a enemies comes before the others whatever each is worth, as `Pick` has it: all the dealers strike it. One that others' deaths
-    /// enrage does once it carries the enrage: until then a member with an order of its own (`BotStrikeOrder`) follows that.
+    /// Whether one of \a enemies comes before a member's own order (`BotStrikeOrder`), whatever each is worth: one that `Ends` the hazard, and one that
+    /// others' deaths enrage once it carries the enrage. One the guide names (`FocusPick`) does not: the order is of the same log, and has the
+    /// member's time on that kind; it goes first for the members without an order.
     inline bool HasFirst(std::vector<Enemy> const& enemies)
     {
-        return FocusPick(enemies, -1) >= 0 || std::any_of(enemies.begin(), enemies.end(), [](Enemy const& enemy) { return enemy.Ends; })
+        return std::any_of(enemies.begin(), enemies.end(), [](Enemy const& enemy) { return enemy.Ends; })
             || (enemies.size() >= MIN_ENEMIES && std::any_of(enemies.begin(), enemies.end(), [](Enemy const& enemy) { return enemy.Enraged >= RAGE_FIRST; }));
     }
 

@@ -54,7 +54,9 @@ public:
         uint64 HoldSpawn = 0;           // the creature a member holds or lures
         uint32 TurnSpell = 0;           // cast on the walk by the member that conceals the party: it turns the creatures to `Turn`; of a lure what
                                         // keeps the member from the creature's blows, its own spell or another member's
-        BotPassageRules::Point Turn;
+        BotPassageRules::Point Turn;    // of a lure the place the member draws the creature to (none: it walks up to the creature)
+
+        bool DrawsAside() const { return Kind == BotPassageRules::Means::Lure && (Turn.X || Turn.Y); }
     };
     struct Passage
     {
@@ -141,6 +143,7 @@ public:
         uint32 NoticedMs = 0;           // the lured creature fights since then
         bool DropDue = false;           // it is to drop out of the creature's sight
         uint32 DroppedMs = 0;           // the member dropped out of its sight then
+        bool LureLeft = false;          // the member left the place it drew the creature to
         std::set<std::size_t> Tried;
         uint32 PlacedMs = 0;            // everybody stands at the start since then
         bool Settles = false;           // the wait for a member's damage is in the log
@@ -185,7 +188,8 @@ private:
     static void QuietSummons(Player* bot, Active& active);
     static void ReleaseSummons(Map* map, Active& active);
     static void Turn(Player* bot, Run const& run, Active& active, uint32 now);
-    /// The member that lures walks to the creature until it notices it, on along the way, and drops out of its sight. True while it moves by this.
+    /// The member that lures walks to the creature until it notices it, on along the way, and drops out of its sight. With a place beside the way
+    /// (`DrawsAside`) it taunts the creature from there, faces it while the others run past, and leaps after them. True while it moves by this.
     static bool Lure(Player* bot, Run const& run, Active& active, uint32 now);
     /// Every member's place round \a point of the way: the start, or where the means takes effect.
     static void Place(Active& active, std::size_t point);

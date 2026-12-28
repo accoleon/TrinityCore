@@ -153,3 +153,20 @@ TEST_CASE("Among creatures that stand side by side the whole way is weighed, not
         CHECK(step->X == 4980.0f);
     }
 }
+
+TEST_CASE("BotGroundWalk: a walker at the rim of ground finds the way round from there", "[bots][ground]")
+{
+    using BotGroundWalk::Disk;
+    std::vector<Disk> const ground{ { 0.0f, 0.0f, 8.0f }, { 30.0f, 0.0f, 8.0f } };
+    std::vector<Disk> const rim{ { 0.0f, 0.0f, 9.0f }, { 30.0f, 0.0f, 9.0f } };
+    std::vector<Disk> const from = BotGroundWalk::FromWithinRim(rim, ground, -8.7f, 0.0f);
+    REQUIRE(from[0].Radius < 8.7f);
+    REQUIRE(from[0].Radius >= 8.0f);
+    REQUIRE(from[1].Radius == 9.0f);
+    REQUIRE(BotGroundWalk::InsideYards(-8.7f, 0.0f, -8.0f, 9.5f, rim) > 0.0f);
+    REQUIRE(BotGroundWalk::InsideYards(-8.7f, 0.0f, -8.0f, 9.5f, from) <= 0.0f);
+    REQUIRE(BotGroundWalk::InsideYards(-8.7f, 0.0f, 8.7f, 0.0f, from) > 0.0f);
+    // In the ground itself nothing changes, nor from outside the rim.
+    REQUIRE(BotGroundWalk::FromWithinRim(rim, ground, -5.0f, 0.0f)[0].Radius == 9.0f);
+    REQUIRE(BotGroundWalk::FromWithinRim(rim, ground, -12.0f, 0.0f)[0].Radius == 9.0f);
+}
