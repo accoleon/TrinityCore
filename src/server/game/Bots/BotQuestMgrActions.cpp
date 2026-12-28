@@ -145,26 +145,6 @@ namespace
     /// Uses a quest-less click on a teleporting spellcaster object gets while its cast keeps being interrupted.
     constexpr uint8 BOT_CLICK_TELEPORT_USES = 3;
 
-    // The spell a gameobject's lock names as its key (LOCK_KEY_SPELL), the one a
-    // client's click casts at the object (WorldSession::HandleCastSpellOpcode lets a
-    // player cast it unlearned: Player.cpp's GetSpellForLock check). Use() alone skips
-    // the lock and the spell, so a door that summons by its key spell does nothing.
-    SpellInfo const* GetLockKeySpell(GameObject const* go)
-    {
-        if (!go)
-            return nullptr;
-
-        LockEntry const* lock = sLockStore.LookupEntry(go->GetGOInfo()->GetLockId());
-        if (!lock)
-            return nullptr;
-
-        for (uint8 i = 0; i < MAX_LOCK_CASE; ++i)
-            if (lock->Type[i] == LOCK_KEY_SPELL)
-                return sSpellMgr->GetSpellInfo(lock->Index[i], go->GetMap()->GetDifficultyID());
-
-        return nullptr;
-    }
-
     /// How long a `|noway` arrival row waits on its walk row's point for the transport (the Heart of Acherus
     /// pad's aura teleports within its 1 s period).
     constexpr uint32 NOWAY_ARRIVAL_WAIT_MS = 15000;

@@ -3560,17 +3560,43 @@ bool BotQuestMgr::UseStepPointGameObject(Player* bot, State& state, BotGuideStep
         return false;
     }
 
-    if (!go->IsWithinDistInMap(bot, INTERACTION_DISTANCE - 1.0f))
+    // A client's click on an object behind a key spell casts that spell, which opens the object and gives its credit;
+    // its reach is that spell's range.
+    SpellInfo const* const keySpell = GetLockKeySpell(go);
+    if (keySpell ? !go->IsWithinDistInMap(bot) : !go->IsWithinDistInMap(bot, INTERACTION_DISTANCE - 1.0f))
     {
         BOT_QUEST_DIAG(bot, state, "walking to gameobject '" + go->GetName() + "' (entry " + std::to_string(go->GetEntry())
             + ") to use it for quest " + std::to_string(questId));
-        WalkToTarget(bot, state, go->GetPositionX(), go->GetPositionY(), go->GetPositionZ());
+        // Beside the object the arrival is exact: a lock's key spell can reach less far than a walk's arrival radius.
+        if (bot->GetExactDist(go) <= BOT_APPROACH_RANGE)
+            MoveToArriving(bot, state, go->GetPositionX(), go->GetPositionY(), go->GetPositionZ(), 0.5f, /*allowFly*/ false);
+        else
+            WalkToTarget(bot, state, go->GetPositionX(), go->GetPositionY(), go->GetPositionZ());
+        return true;
+    }
+
+    if (keySpell && bot->IsMounted())
+    {
+        sBotTravelMgr->Dismount(bot);
+        return true;
+    }
+    // Only a cast time needs a standstill; an instant key spell goes out on the way to the step's point.
+    if (keySpell && bot->isMoving() && keySpell->CalcCastTime() > 0)
+    {
+        bot->StopMoving();
         return true;
     }
 
     state.GoUseBefore = GetQuestObjectiveTotal(bot, questId);
     state.GoUseEntry = go->GetEntry();
     state.GoUseMs = getMSTime();
+    if (keySpell && bot->CastSpell(go, keySpell->Id, CastSpellExtraArgs()) == SPELL_CAST_OK)
+    {
+        InteractEv("use", bot, state, go->GetEntry(), go->GetGUID(), questId, "cast_started").Str("kind", "lock_key")
+            .UInt("spell", keySpell->Id).Int("total_from", state.GoUseBefore).Emit();
+        BotReportGameObjectUse(bot, go);
+        return true;
+    }
     InteractEv("use", bot, state, go->GetEntry(), go->GetGUID(), questId, "used").UInt("gameobject", go->GetEntry()).Emit();
     go->Use(bot);
     BotReportGameObjectUse(bot, go);

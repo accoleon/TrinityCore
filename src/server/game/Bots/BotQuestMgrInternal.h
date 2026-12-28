@@ -246,6 +246,8 @@ namespace BotQuestDetail
     void AppendSaiLinkCastCredits(SmartAIEventList const& events, SmartScriptHolder const& start, std::vector<uint32>& credits);
     std::vector<uint32> GetSpawnlessMonsterObjectives(Player* bot, uint32 questId);
     bool GameObjectIsScripted(GameObject* go);
+    /// The spell the lock of \a go names as its key, which a client's click casts at the object; null without one.
+    SpellInfo const* GetLockKeySpell(GameObject const* go);
     bool IsOppositeFactionPortal(Player* bot, GameObject* go);
     GameObject* FindObjectiveGameObject(Player* bot, float x, float y, float z, float range);
     std::string NormalizeGossipText(std::string_view text);

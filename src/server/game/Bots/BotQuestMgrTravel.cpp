@@ -1855,6 +1855,26 @@ namespace BotQuestDetail
         return entries;
     }
 
+    // The spell a gameobject's lock names as its key (LOCK_KEY_SPELL), the one a
+    // client's click casts at the object (WorldSession::HandleCastSpellOpcode lets a
+    // player cast it unlearned: Player.cpp's GetSpellForLock check). Use() alone skips
+    // the lock and the spell, so a door that summons by its key spell does nothing.
+    SpellInfo const* GetLockKeySpell(GameObject const* go)
+    {
+        if (!go)
+            return nullptr;
+
+        LockEntry const* lock = sLockStore.LookupEntry(go->GetGOInfo()->GetLockId());
+        if (!lock)
+            return nullptr;
+
+        for (uint8 i = 0; i < MAX_LOCK_CASE; ++i)
+            if (lock->Type[i] == LOCK_KEY_SPELL)
+                return sSpellMgr->GetSpellInfo(lock->Index[i], go->GetMap()->GetDifficultyID());
+
+        return nullptr;
+    }
+
     /// True when \a go is a gameobject whose *use* runs server-side logic: a
     /// SmartGameObjectAI script, a C++ script (`gameobject_template.ScriptId`) or a spell the use casts.
     /// A plain doodad standing at the same spot cannot be what credits a quest -
