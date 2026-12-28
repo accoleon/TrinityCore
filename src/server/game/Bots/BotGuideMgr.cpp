@@ -2205,6 +2205,27 @@ bool BotGuideMgr::SameMapStartReachable(Player* bot, std::string const& key, uin
     return found;
 }
 
+bool BotGuideMgr::OpeningGiverAboard(Player* bot, std::string const& source, std::string const& key, int32 transportMap)
+{
+    if (transportMap < 0)
+        return false;
+
+    BotGuideRoute const* route = LoadRoute(source, key, FactionOf(bot));
+    if (!route)
+        return false;
+
+    auto const first = std::ranges::find(route->Steps, BotGuideAction::Accept, &BotGuideStep::Action);
+    for (auto itr = first; itr != route->Steps.end() && itr->Order == first->Order; ++itr)
+    {
+        if (itr->Action != BotGuideAction::Accept || !itr->QuestId)
+            continue;
+        for (uint32 starter : GetQuestStarters(itr->QuestId))
+            if (std::ranges::any_of(BotSpawnIndex::Creatures().Of(starter), [transportMap](BotSpawnIndex::Spawn const& spawn) { return spawn.Map == uint32(transportMap); }))
+                return true;
+    }
+    return false;
+}
+
 BotGuideRoute const* BotGuideMgr::SelectRouteInternal(Player* bot, BotGuideKind kind, RouteRefusals& refusals, std::vector<std::string> const* exclude, bool refuseDead)
 {
     if (!bot)
@@ -2345,7 +2366,8 @@ BotGuideRoute const* BotGuideMgr::SelectRouteInternal(Player* bot, BotGuideKind 
             // the bot's transport is unchecked.
             bool const aboard = !(candidateMap == mapId) && onBotMap;
             bool sameMapOk = true;
-            if (pass == 0 && onBotMap && !aboard && !SameMapStartReachable(bot, candidate.Key, candidateMap, sameMapReach))
+            if (pass == 0 && onBotMap && !aboard && !SameMapStartReachable(bot, candidate.Key, candidateMap, sameMapReach)
+                && !OpeningGiverAboard(bot, candidate.Source, candidate.Key, transportMap))
             {
                 sameMapOk = false;
                 ++refusals.UnreachableCount;

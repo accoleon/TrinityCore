@@ -28,6 +28,7 @@
 #include "MapUtils.h"
 #include "MotionMaster.h"
 #include "ObjectAccessor.h"
+#include "ObjectMgr.h"
 #include "PassiveAI.h"
 #include "PhasingHandler.h"
 #include "Player.h"
@@ -1003,6 +1004,7 @@ enum ExilesReachShipCrashBeachData
 enum ExilesReachHousingSkipData
 {
     MAP_EXILES_REACH                            = 2175,
+    ZONE_EXILES_REACH                           = 10424,
 
     QUEST_MY_FIRST_HOME                         = 91863,
 
@@ -1046,11 +1048,32 @@ public:
         }
     }
 
+    // The character does not come back: a quest of Exile's Reach taken while the choice was open leaves its log.
+    static void DropExilesReachQuests(Player* player)
+    {
+        for (uint16 slot = 0; slot < MAX_QUEST_LOG_SIZE; ++slot)
+        {
+            uint32 const questId = player->GetQuestSlotQuestId(slot);
+            Quest const* quest = questId ? sObjectMgr->GetQuestTemplate(questId) : nullptr;
+            if (!quest || quest->GetZoneOrSort() != ZONE_EXILES_REACH)
+                continue;
+
+            QuestStatus const oldStatus = player->GetQuestStatus(questId);
+            player->TakeQuestSourceItem(questId, true);
+            player->RemoveActiveQuest(questId);
+            player->AbandonQuest(questId);
+            player->DespawnPersonalSummonsForQuest(questId);
+            sScriptMgr->OnQuestStatusChange(player, questId);
+            sScriptMgr->OnQuestStatusChange(player, quest, oldStatus, QUEST_STATUS_NONE);
+        }
+    }
+
     void OnResponse(WorldObject* /*object*/, Player* player, PlayerChoice const* /*choice*/, PlayerChoiceResponse const* response, uint16 /*clientIdentifier*/) override
     {
         if (response->ResponseId != PLAYERCHOICE_RESPONSE_GO_TO_HOUSING || !CanSkipToHousing(player))
             return;
 
+        DropExilesReachQuests(player);
         player->GiveLevel(HOUSING_SKIP_LEVEL);
         player->InitTalentForLevel();
         player->SetXP(0);
@@ -1092,14 +1115,13 @@ public:
     {
         if (triggerName == "Begin Knockdown Aura")
             player->CastSpell(player, SPELL_KNOCKED_DOWN, true);
+        else if (triggerName == "housing" && CanSkipToHousing(player))
+            player->CastSpell(player, SPELL_EXIT_EXILES_REACH, true);
     }
 
     void OnSceneComplete(Player* player, uint32 /*sceneInstanceID*/, SceneTemplate const* /*sceneTemplate*/) override
     {
         player->CastSpell(player, player->GetTeam() == ALLIANCE ? SPELL_CRASHED_LANDED_ALLIANCE : SPELL_CRASHED_LANDED_HORDE, true);
-
-        if (CanSkipToHousing(player))
-            player->CastSpell(player, SPELL_EXIT_EXILES_REACH, true);
     }
 };
 

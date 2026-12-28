@@ -566,7 +566,7 @@ void BotMgr::AnswerPlayerChoice(Player* bot, WorldSession* session)
         sBotQuestMgr->LeaveGuide(bot, "housing_skip");
 
     // The client closes the choice frame once it answered.
-    if (bot->IsInWorld() && bot->PlayerTalkClass->GetInteractionData().Type == PlayerInteractionType::PlayerChoice)
+    if (bot->PlayerTalkClass->GetInteractionData().Type == PlayerInteractionType::PlayerChoice)
         bot->PlayerTalkClass->GetInteractionData().Reset();
 }
 

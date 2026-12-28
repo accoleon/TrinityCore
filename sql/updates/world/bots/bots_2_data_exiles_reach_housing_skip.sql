@@ -1,5 +1,6 @@
 -- The housing skip of Exile's Reach: player choice 986 on the beach after the shipwreck, level 10, the neighborhood
 -- of the character's faction and its portal to the capital (scripts: zone_exiles_reach.cpp).
+-- Shown on the server event "housing" of the shipwreck's client scene (SceneScriptText 23100, package 2708).
 -- Choice id: spell 1256330 "Exit Exile's Reach (DNT)", effect 205, MiscValue 986. Response 5403: RestedXP's
 -- `.choose 5403` on the beach. The texts and response 5404 are a reconstruction from the spell's description and
 -- the guides' "Go to Housing".

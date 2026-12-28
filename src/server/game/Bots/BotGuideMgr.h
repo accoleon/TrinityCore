@@ -964,6 +964,10 @@ private:
     /// finds no route to it from \a bot; true when it does or the guide has no start point to ask about.
     /// \a memo (per selection pass) answers a repeated key without a second Reach.
     bool SameMapStartReachable(Player* bot, std::string const& key, uint32 map, std::unordered_map<std::string, bool>& memo);
+    /// Does the giver of the guide's first quest stand on the transport the bot rides (\a transportMap, the map the
+    /// transport's passengers spawn on)? The guide's start point is then another spawn of the giver (the NPE ship's
+    /// Jaina is located at her camp ashore), which no walk from the deck reaches.
+    bool OpeningGiverAboard(Player* bot, std::string const& source, std::string const& key, int32 transportMap);
 
     /// True (and counted/logged once in \a refusals) when \a route's
     /// opening is prerequisite-blocked for \a bot (`OpeningPrerequisiteBlock`).
