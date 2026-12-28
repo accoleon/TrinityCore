@@ -354,6 +354,9 @@ namespace BotRotationDetail
     void ClosePoolWait(Player* bot, BotRotationState& state, char const* outcome);
     char const* SpellCastResultName(SpellCastResult result);
     bool KickInRange(Unit* bot, SpellInfo const* kick, Unit* caster);
+    /// The caster of an aura that keeps \a bot's \a kick from \a caster because only one of the two stands in its area (`Spell::CheckCast`:
+    /// SPELL_FAILED_VISION_OBSCURED); empty: none does.
+    ObjectGuid CloudBetween(Unit const* bot, SpellInfo const* kick, Unit const* caster);
     /// The interrupt the pet of \a bot knows and can press now or once it is back (a Felhunter's Spell Lock); null without one.
     SpellInfo const* PetKickOf(Player* bot);
     /// Who casts \a kick for \a bot: the bot, or its pet when the pet alone knows it.

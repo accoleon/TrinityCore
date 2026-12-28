@@ -292,6 +292,19 @@ namespace BotRotationDetail
         return pet && pet->IsAlive() && pet->HasSpell(kick->Id) ? static_cast<Unit*>(pet) : bot;
     }
 
+    ObjectGuid CloudBetween(Unit const* bot, SpellInfo const* kick, Unit const* caster)
+    {
+        if (kick->DmgClass == SPELL_DAMAGE_CLASS_MELEE || kick->HasAttribute(SPELL_ATTR2_IGNORE_LINE_OF_SIGHT))
+            return ObjectGuid::Empty;
+        for (AuraType const type : { SPELL_AURA_INTERFERE_ENEMY_TARGETING, SPELL_AURA_INTERFERE_ALL_TARGETING })
+            for (auto const& [holder, other] : { std::pair(bot, caster), std::pair(caster, bot) })
+                for (AuraEffect const* const effect : holder->GetAuraEffectsByType(type))
+                    if (!other->HasAura(effect->GetId(), effect->GetCasterGUID())
+                        && (type == SPELL_AURA_INTERFERE_ALL_TARGETING || !effect->GetCaster() || !bot->IsFriendlyTo(effect->GetCaster())))
+                        return effect->GetCasterGUID();
+        return ObjectGuid::Empty;
+    }
+
     bool KickInRange(Unit* bot, SpellInfo const* kick, Unit* caster)
     {
         float const range = kick ? kick->GetMaxRange(false, bot) : 0.0f;
@@ -301,6 +314,8 @@ namespace BotRotationDetail
                 return false;
         }
         else if (!kick || bot->GetDistance(caster) > KickReachYd(bot, kick, caster))
+            return false;
+        if (kick && !CloudBetween(bot, kick, caster).IsEmpty())
             return false;
         // As `Spell::CheckCast` reads it: the line runs from the target to the caster, M2 models ignored.
         return caster->IsWithinLOSInMap(bot, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::M2);

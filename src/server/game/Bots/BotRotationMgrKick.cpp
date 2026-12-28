@@ -16,6 +16,7 @@
  */
 // BotRotationMgr: the party kick pass, kick assignments, kick orders and their outcomes.
 
+#include "AreaTrigger.h"
 #include "BotRotationMgr.h"
 #include "BotAfterTankOrders.h"
 #include "BotKickBoard.h"
@@ -305,6 +306,31 @@ namespace
         return ON_CASTER_YD;
     }
 
+    /// The farthest place from \a caster, \a fromYd or less from its centre on the straight way to \a bot, on the caster's side of the edge of the
+    /// cloud between them; \a fromYd when there is none.
+    float CloudStandYd(Player const* bot, SpellInfo const* kick, Unit const* caster, float fromYd)
+    {
+        constexpr float STEP_YD = 1.0f;
+        constexpr float ON_CASTER_YD = 0.5f;
+        ObjectGuid const source = CloudBetween(bot, kick, caster);
+        if (source.IsEmpty())
+            return fromYd;
+        for (Unit const* const inside : { static_cast<Unit const*>(bot), caster })
+            for (AreaTrigger const* const area : inside->GetInsideAreaTriggers())
+            {
+                if (area->GetCasterGuid() != source)
+                    continue;
+                bool const casterInside = inside == caster;
+                float const radius = area->GetMaxSearchRadius() + (casterInside ? -STEP_YD : STEP_YD);
+                float const angle = caster->GetAbsoluteAngle(bot);
+                for (float yd = fromYd; yd > ON_CASTER_YD; yd -= STEP_YD)
+                    if ((area->GetExactDist2d(caster->GetPositionX() + yd * std::cos(angle), caster->GetPositionY() + yd * std::sin(angle)) < radius) == casterInside)
+                        return yd;
+                return ON_CASTER_YD;
+            }
+        return ON_CASTER_YD;
+    }
+
     /// The distance from \a caster's centre at which a walk that ends in the reach of \a bot's \a kick ends. Within reach already, what is missing
     /// is the line of sight: a ranged kicker walks until it has it, a melee one onto the caster.
     float KickStandYd(Player* bot, SpellInfo const* kick, Unit* caster)
@@ -314,12 +340,12 @@ namespace
         float const reach = KickReachYd(bot, kick, caster);
         bool const ranged = kick->GetMaxRange(false, bot) > 8.0f;
         if (bot->GetDistance(caster) <= reach)
-            return ranged ? SightStandYd(bot, caster, bot->GetExactDist2d(caster) - SIGHT_STEP_YD) : ON_CASTER_YD;
+            return ranged ? SightStandYd(bot, caster, CloudStandYd(bot, kick, caster, bot->GetExactDist2d(caster) - SIGHT_STEP_YD)) : ON_CASTER_YD;
         float const centreYd = kick->GetMaxRange(false, bot) <= 8.0f ? bot->GetMeleeRange(caster) - 1.0f
             : bot->GetCombatReach() + caster->GetCombatReach() + reach - 1.0f;
         // The reach runs in three dimensions: to a caster on a slope or a step above it the bot walks closer.
         float const levelYd = BotCasterEscort::StandLevelYd(centreYd, bot->GetPositionZ() - caster->GetPositionZ());
-        return ranged ? SightStandYd(bot, caster, std::min(levelYd, bot->GetExactDist2d(caster))) : levelYd;
+        return ranged ? SightStandYd(bot, caster, CloudStandYd(bot, kick, caster, std::min(levelYd, bot->GetExactDist2d(caster)))) : levelYd;
     }
 
     /// How far \a bot walks before its \a kick reaches \a caster.
@@ -344,9 +370,15 @@ namespace
         float const distance = bot->GetDistance(caster);
         if (range > BOT_KICK_SHORT_KICK_RANGE)
         {
+            // Out of a cloud between them, or into it, is a short walk (`CloudStandYd`).
+            if (distance <= range && !CloudBetween(bot, kick, caster).IsEmpty())
+            {
+                if (KickStepInWalkYd(bot, kick, caster) > (cost >= BOT_KICK_DEAR_COST ? BOT_KICK_STAND_STEP_IN_YD : BOT_KICK_RANGED_STEP_YD))
+                    why = "cloud_between";
+            }
             // Within its range it has no line of sight, which a walk to the range's end does not give it: only for a grave cast it walks on
             // towards the caster.
-            if (distance <= range && cost < BOT_KICK_GRAVE_COST)
+            else if (distance <= range && cost < BOT_KICK_GRAVE_COST)
                 why = "no_los";
             else if (distance > range + BotKickPlan::StepInYd(cost, BOT_KICK_RANGED_STEP_YD, BOT_KICK_RANGED_GRAVE_STEP_YD))
                 why = "out_of_range";
@@ -1981,15 +2013,7 @@ void BotRotationMgr::ExecuteKickOrders(Player* bot, uint32 nowMs)
                 {
                     if (way == BotAI::WandererWay::Round)
                         bot->UpdateAllowedPositionZ(toX, toY, toZ);
-                    // Straight through a lasting ground area the escape turns the walk back at its edge, again and again.
-                    BotGroundWalk::GroundLeg const ground = ai && way == BotAI::WandererWay::Clear
-                        ? ai->WalkPastGround(toX, toY, toZ, "kick_step_in", 0) : BotGroundWalk::GroundLeg::Clear;
-                    if (ground == BotGroundWalk::GroundLeg::Hold)
-                    {
-                        blocked = "ground_on_the_way";
-                        bot->StopMoving();
-                    }
-                    else if (way == BotAI::WandererWay::Round || active->Kick.Cost < BOT_KICK_GRAVE_COST || !BotAI::UseKickWalkAbility(bot, caster))
+                    if (way == BotAI::WandererWay::Round || active->Kick.Cost < BOT_KICK_GRAVE_COST || !BotAI::UseKickWalkAbility(bot, caster))
                         bot->GetMotionMaster()->MovePoint(0, toX, toY, toZ);
                 }
             }
