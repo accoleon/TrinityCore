@@ -610,13 +610,16 @@ Policy const* ActivePolicy(Player const* bot, Creature** bossOut)
 
     BotPerf::Scope const perfScope(BotPerf::Id::EncounterActivePolicy);
     MapBosses const& map = BossesOf(bot->GetMap());
-    if (map.Creatures.empty())
+    // Only a boss in combat makes a policy active, so distances are measured only for the entries that have one.
+    if (std::ranges::none_of(map.Creatures, [](std::pair<uint32, Creature*> const& boss) { return boss.second->IsInCombat(); }))
         return nullptr;
     for (Policy const* const policy : map.Policies)
     {
         Creature* nearest = nullptr;
         for (uint32 entry : policy->BossEntries)
         {
+            if (std::ranges::none_of(map.Creatures, [entry](std::pair<uint32, Creature*> const& boss) { return boss.first == entry && boss.second->IsInCombat(); }))
+                continue;
             Creature* const boss = NearestBoss(bot, map, entry);
             BotPerf::CountCall(BotPerf::Id::EncounterBossFind, boss && boss->IsInCombat());
             if (boss && boss->IsInCombat() && (!nearest || bot->GetExactDistSq(boss) < bot->GetExactDistSq(nearest)))

@@ -636,6 +636,20 @@ bool TerrainInfo::CleanUpGrids(uint32 diff, bool mayUnload)
     return true;
 }
 
+/// The model floor under a point with its area and liquid. The floor of a path point, of a spot that is scored and of a unit that stands is
+/// asked for with the same point again.
+static VMAP::AreaAndLiquidData GetModelFloor(uint32 terrainMapId, float x, float y, float z, Optional<map_liquidHeaderTypeFlags> reqLiquidType)
+{
+    thread_local TerrainQueryMemo::Memo<VMAP::AreaAndLiquidData, 3> floors;
+    bool kept = false;
+    return floors.Get(terrainMapId, reqLiquidType ? uint32(AsUnderlyingType(*reqLiquidType)) + 1 : 0, { x, y, z }, kept, [&]
+    {
+        VMAP::AreaAndLiquidData data;
+        VMAP::VMapFactory::createOrGetVMapManager()->getAreaAndLiquidData(terrainMapId, x, y, z, reqLiquidType ? AsUnderlyingType(*reqLiquidType) : Optional<uint8>(), data);
+        return data;
+    });
+}
+
 static bool IsInWMOInterior(uint32 mogpFlags)
 {
     return (mogpFlags & 0x2000) != 0;
@@ -644,8 +658,6 @@ static bool IsInWMOInterior(uint32 mogpFlags)
 void TerrainInfo::GetFullTerrainStatusForPosition(PhaseShift const& phaseShift, uint32 mapId, float x, float y, float z, PositionFullTerrainStatus& data,
     Optional<map_liquidHeaderTypeFlags> reqLiquidType, float collisionHeight, DynamicMapTree const* dynamicMapTree)
 {
-    VMAP::VMapManager* vmgr = VMAP::VMapFactory::createOrGetVMapManager();
-    VMAP::AreaAndLiquidData vmapData;
     VMAP::AreaAndLiquidData dynData;
     VMAP::AreaAndLiquidData* wmoData = nullptr;
     uint32 terrainMapId = PhasingHandler::GetTerrainMapId(phaseShift, mapId, this, x, y);
@@ -655,7 +667,7 @@ void TerrainInfo::GetFullTerrainStatusForPosition(PhaseShift const& phaseShift, 
     // surface it walks on; a query at its exact z then misses that surface (the vmap ray starts 0.1 above z, the floor
     // test below allows GROUND_HEIGHT_TOLERANCE) and the position reads the grid area under the building.
     float const wmoQueryZ = z + Z_OFFSET_FIND_HEIGHT;
-    vmgr->getAreaAndLiquidData(terrainMapId, x, y, wmoQueryZ, reqLiquidType ? AsUnderlyingType(*reqLiquidType) : Optional<uint8>(), vmapData);
+    VMAP::AreaAndLiquidData vmapData = GetModelFloor(terrainMapId, x, y, wmoQueryZ, reqLiquidType);
     if (dynamicMapTree)
         dynamicMapTree->getAreaAndLiquidData(x, y, wmoQueryZ, phaseShift, reqLiquidType ? AsUnderlyingType(*reqLiquidType) : Optional<uint8>(), dynData);
 
@@ -793,11 +805,18 @@ void TerrainInfo::GetFullTerrainStatusForPosition(PhaseShift const& phaseShift, 
 ZLiquidStatus TerrainInfo::GetLiquidStatus(PhaseShift const& phaseShift, uint32 mapId, float x, float y, float z, Optional<map_liquidHeaderTypeFlags> ReqLiquidType, LiquidData* data, float collisionHeight)
 {
     ZLiquidStatus result = LIQUID_MAP_NO_WATER;
-    VMAP::VMapManager* vmgr = VMAP::VMapFactory::createOrGetVMapManager();
-    VMAP::AreaAndLiquidData vmapData;
     bool useGridLiquid = true;
     uint32 terrainMapId = PhasingHandler::GetTerrainMapId(phaseShift, mapId, this, x, y);
-    if (vmgr->getAreaAndLiquidData(terrainMapId, x, y, z, ReqLiquidType ? AsUnderlyingType(*ReqLiquidType) : Optional<uint8>(), vmapData) && vmapData.liquidInfo)
+    // Without a model's liquid the model floor only bounds the grid's liquid: it is looked up when the grid has one here.
+    if (!VMAP::VMapFactory::createOrGetVMapManager()->MayHoldLiquid(terrainMapId, x, y, z))
+    {
+        GridMap const* const gmap = GetGrid(terrainMapId, x, y);
+        LiquidData gridLiquid;
+        if (!gmap || gmap->GetLiquidStatus(x, y, z, ReqLiquidType, &gridLiquid, collisionHeight) == LIQUID_MAP_NO_WATER)
+            return LIQUID_MAP_NO_WATER;
+    }
+    VMAP::AreaAndLiquidData vmapData = GetModelFloor(terrainMapId, x, y, z, ReqLiquidType);
+    if (vmapData.liquidInfo)
     {
         useGridLiquid = !vmapData.areaInfo || !IsInWMOInterior(vmapData.areaInfo->mogpFlags);
         TC_LOG_DEBUG("maps", "GetLiquidStatus(): vmap liquid level: {} ground: {} type: {}", vmapData.liquidInfo->level, vmapData.floorZ, vmapData.liquidInfo->type);
@@ -887,11 +906,10 @@ bool TerrainInfo::GetAreaInfo(PhaseShift const& phaseShift, uint32 mapId, float 
 {
     float check_z = z;
     uint32 terrainMapId = PhasingHandler::GetTerrainMapId(phaseShift, mapId, this, x, y);
-    VMAP::VMapManager* vmgr = VMAP::VMapFactory::createOrGetVMapManager();
-    VMAP::AreaAndLiquidData vdata;
+    VMAP::AreaAndLiquidData const vdata = GetModelFloor(terrainMapId, x, y, z, {});
     VMAP::AreaAndLiquidData ddata;
 
-    bool hasVmapAreaInfo = vmgr->getAreaAndLiquidData(terrainMapId, x, y, z, {}, vdata) && vdata.areaInfo.has_value();
+    bool hasVmapAreaInfo = vdata.areaInfo.has_value();
     bool hasDynamicAreaInfo = dynamicMapTree ? dynamicMapTree->getAreaAndLiquidData(x, y, z, phaseShift, {}, ddata) && ddata.areaInfo.has_value() : false;
     auto useVmap = [&] { check_z = vdata.floorZ; groupId = vdata.areaInfo->groupId; adtId = vdata.areaInfo->adtId; rootId = vdata.areaInfo->rootId; mogpflags = vdata.areaInfo->mogpFlags; };
     auto useDyn = [&] { check_z = ddata.floorZ; groupId = ddata.areaInfo->groupId; adtId = ddata.areaInfo->adtId; rootId = ddata.areaInfo->rootId; mogpflags = ddata.areaInfo->mogpFlags; };

@@ -999,6 +999,16 @@ void AreaTrigger::SearchUnitInBoundedPlane(UF::AreaTriggerBoundedPlane const& bo
 
 void AreaTrigger::HandleUnitEnterExit(std::span<Unit*> targetList, AreaTriggerExitReason exitMode)
 {
+    // Nobody entered and nobody left: the set stands.
+    if (targetList.size() == _insideUnits.size()
+        && std::ranges::all_of(targetList, [this](Unit const* unit) { return _insideUnits.contains(unit->GetGUID()); }))
+    {
+        UpdateHasPlayersFlag();
+        if (IsStaticSpawn())
+            setActive(!_insideUnits.empty());
+        return;
+    }
+
     GuidUnorderedSet exitUnits(std::move(_insideUnits));
 
     std::vector<Unit*> enteringUnits;

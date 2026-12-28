@@ -889,9 +889,10 @@ BotHazard::SpellAreaRow const* BotHazard::CarriedAreaRowOf(uint32 auraSpellId)
 
 bool BotHazard::GetCarriedArea(Player* bot, CarriedArea& carried)
 {
+    Unit::AuraApplicationMap const& applied = bot->GetAppliedAuras();
     for (auto const& [spellId, row] : g_auraAreas)
     {
-        Aura const* const aura = bot->GetAura(spellId);
+        Aura const* const aura = applied.contains(spellId) ? bot->GetAura(spellId) : nullptr;
         if (!aura)
             continue;
         Unit const* const caster = aura->GetCaster();

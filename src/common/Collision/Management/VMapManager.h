@@ -162,6 +162,8 @@ namespace VMAP
                 Query world model area info.
             */
             bool getAreaAndLiquidData(uint32 mapId, float x, float y, float z, Optional<uint8> reqLiquidType, AreaAndLiquidData& data) const;
+            /// False: getAreaAndLiquidData gives no liquid for the point.
+            bool MayHoldLiquid(uint32 mapId, float x, float y, float z) const;
 
             std::shared_ptr<WorldModel> acquireModelInstance(std::string const& basepath, std::string const& filename);
             void releaseModelInstance(std::string const& filename);

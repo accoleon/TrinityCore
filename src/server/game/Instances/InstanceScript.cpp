@@ -16,6 +16,7 @@
  */
 
 #include "InstanceScript.h"
+#include "BotEncounterBoss.h"
 #include "BotEncounterReport.h"
 #include "SeasonCrests.h"
 #include "WeeklyRewards.h"
@@ -344,6 +345,7 @@ void InstanceScript::AddObject(GameObject* obj, bool add)
 
 void InstanceScript::AddObject(WorldObject* obj, uint32 type, bool add)
 {
+    BotDungeonDetail::NoteInstanceObjectsChanged();
     if (add)
         _objectGuids[type] = obj->GetGUID();
     else

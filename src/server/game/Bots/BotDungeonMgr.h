@@ -543,6 +543,11 @@ private:
             };
             std::map<ObjectGuid, BookEntry> Book;   // bot-state: owner Run
             std::set<ObjectGuid> BookCounted;   // bot-state: owner Run
+            /// The creatures of the book still to be counted, in its order, as found on `UncountedMap` at `UncountedChanges`
+            /// (`BotEncounter::CreatureChangesOn`): not read once a creature entered or left the map.
+            std::vector<Creature*> Uncounted;
+            Map const* UncountedMap = nullptr;
+            uint32 UncountedChanges = 0;
             std::set<ObjectGuid> Lootable;   // bot-state: owner Run
             /// When the book last observed the party's surroundings and when the loot
             /// pass last ran (`BOT_DUNGEON_BOOK_SCAN_MS` /

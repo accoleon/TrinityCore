@@ -41,6 +41,8 @@ struct AABound
 
 class TC_COMMON_API BIH
 {
+    friend class WideBoundsTree;
+
     private:
         void init_empty()
         {

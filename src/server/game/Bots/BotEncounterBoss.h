@@ -27,6 +27,8 @@ namespace BotDungeonDetail
     /// `creatureData` maps it to BOSS_BARON_SILVERLAINE). The bots' one test of a dungeon boss: `Creature::IsDungeonBoss` reads
     /// a template flag nothing sets, and `Creature::isWorldBoss` is false for a dungeon's bosses.
     bool IsEncounterBoss(Creature const* creature);
+    /// An instance script's object data changed (`InstanceScript::AddObject`).
+    void NoteInstanceObjectsChanged();
 }
 
 #endif // TRINITYCORE_BOT_ENCOUNTER_BOSS_H

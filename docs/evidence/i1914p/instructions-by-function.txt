@@ -1,0 +1,117 @@
+# the same samples in groups, G instructions of 60 s (i1914o, i1914p, change)
+   24.79   13.03  -11.77  static models (VMAP, BIH, box tests, model floor memo)
+    3.96    5.14   +1.18  BotPerf and the clocks it reads
+    3.40    0.13   -3.28  active policy, nearest boss
+    2.55    0.42   -2.13  encounter boss test, dynamic_cast
+    4.60    2.48   -2.12  carried areas and aura look up
+    0.31    0.06   -0.25  kill book
+    1.96    0.51   -1.46  sets of ObjectGuid (area triggers and others)
+    8.41   16.36   +7.95  navigation mesh (dt*)
+    5.76    5.72   -0.04  Map::GetCreature
+   10.35    9.29   -1.06  mutex and rwlock
+  137.38  134.01   -3.37  everything else
+
+# user-space instructions of 60 s, giga; perf record -e instructions:u -c 5000011; i1914o from key second about 570, i1914p about 575
+# samples 40688 37424: 203.4 and 187.1 G (-8.0 %)
+#   i1914o   i1914p   change   share p  function
+     8.46     0.00    -8.46     0.00  BIH::intersectRay<VMAP::MapRayCallback>
+     0.00     4.10    +4.10     2.19  WideBoundsTree::IntersectRay<VMAP::MapRayCallback>
+     3.47     0.00    -3.47     0.00  BIH::intersectPoint<VMAP::LocationInfoCallback>
+     0.38     3.48    +3.10     1.86  BotPerf::Scope::Stop
+     2.60     0.01    -2.59     0.01  G3D::CollisionDetection::collisionLocationForMovingPointFixedAABox
+     2.61     0.42    -2.19     0.22  Unit::GetAuraApplication
+     1.77     0.13    -1.65     0.07  BotEncounter::ActivePolicy
+     1.63     0.00    -1.63     0.00  BotEncounter::NearestBoss
+     1.86     0.46    -1.40     0.25  std::_Hashtable<ObjectGuid, ObjectGuid, std::allocator<ObjectGuid>, std::__detail::_Identity, std::equal_to<Ob
+     2.64     1.27    -1.38     0.68  __vdso_clock_gettime
+     0.98     2.32    +1.34     1.24  dtClosestHeightPointTriangle
+     1.34     0.20    -1.15     0.10  BotDungeonDetail::IsEncounterBoss
+     0.89     1.99    +1.10     1.06  TerrainInfo::GetStaticHeight
+     3.58     2.57    -1.02     1.37  pthread_rwlock_rdlock
+     0.02     1.01    +0.99     0.54  VMAP::StaticMapTree::GetLocationInfo
+     0.63     1.54    +0.92     0.82  dtDistancePtPolyEdgesSqr
+     0.73     1.58    +0.85     0.84  BotHazard::GetCarriedArea
+     0.51     1.35    +0.85     0.72  dtPointInPolygon
+     0.51     1.33    +0.82     0.71  dtDistancePtSegSqr2D
+     5.76     4.96    -0.80     2.65  BIH::intersectRay<VMAP::GModelRayCallback>
+     1.16     0.48    -0.68     0.26  std::_Function_handler<bool 
+     0.49     1.14    +0.65     0.61  dtNavMeshQuery::moveAlongSurface
+     0.74     0.10    -0.64     0.05  Creature::UpdateMovementCapabilities
+     0.81     0.19    -0.63     0.10  ApplyToBot
+     0.32     0.93    +0.61     0.49  dtNavMeshQuery::findStraightPath
+     0.63     0.04    -0.60     0.02  BotRotationMgr::RunDslRotation
+     0.71     0.15    -0.56     0.08  VMAP::ModelInstance::GetLocationInfo
+     0.67     0.13    -0.54     0.07  BotGroundWalk::InsideYards
+     1.35     1.88    +0.53     1.00  hypotf
+     0.00     0.53    +0.53     0.28  GetModelFloor
+     0.28     0.79    +0.51     0.42  PathGenerator::FindSmoothPath
+     0.69     1.16    +0.48     0.62  dtNavMesh::getPolyHeight
+     0.00     0.46    +0.46     0.24  BotShelterPlan::WalkClear
+     0.87     0.42    -0.46     0.22  Cell::Visit<Trinity::UnitListSearcher<Trinity::AnyUnitInObjectRangeCheck>, TypeListContainer<GridRefManagerCon
+     0.17     0.63    +0.46     0.33  PassedBodies
+     0.44     0.89    +0.45     0.47  GridMap::getHeightFromUint16
+     3.17     2.73    -0.44     1.46  SpellMgr::GetSpellProcEntry
+     0.43     0.00    -0.43     0.00  G3D::Ray::intersectionTime
+     0.76     0.35    -0.42     0.18  Unit::UpdateSplineMovement
+     1.00     0.59    -0.41     0.32  VMAP::ModelInstance::intersectRay
+     0.40     0.00    -0.40     0.00  InstanceScript::GetObjectGuid
+     0.54     0.15    -0.39     0.08  BotAI::UpdateCombatHazardAvoidance
+     0.39     0.77    +0.38     0.41  dtNavMeshQuery::queryPolygonsInTile
+     0.52     0.88    +0.36     0.47  BotGatherProjection::SimResult BotGatherProjection::Walk<BotGatherProjection::Simulate
+     0.59     0.26    -0.33     0.14  BIH::intersectRay<VMAP::WModelAreaCallback>
+     0.38     0.06    -0.32     0.03  AreaTrigger::UpdatePositionAndRotation
+     0.60     0.91    +0.31     0.48  BotGatherProjection::SimResult BotGatherProjection::Walk<BotGatherProjection::Step
+     0.59     0.28    -0.31     0.15  Creature::CanAlwaysSee
+     1.23     0.93    -0.30     0.49  WorldObject::_IsWithinDist
+     0.31     0.01    -0.30     0.01  BotDungeonMgr::CreditKillBook
+     4.71     5.00    +0.29     2.67  pthread_mutex_lock
+     0.34     0.06    -0.28     0.03  BotAI::UpdateAI
+     0.39     0.65    +0.26     0.35  Cell::VisitCircle<Trinity::MessageDistDeliverer<Trinity::PacketSenderRef>, TypeListContainer<GridRefManagerCon
+     0.33     0.58    +0.26     0.31  dtNavMeshQuery::getPortalPoints
+     1.69     1.44    -0.25     0.77  pthread_rwlock_unlock
+# largest of i1914p
+    10.45    10.35    -0.11     5.53  [unknown]
+     5.76     5.72    -0.04     3.06  Map::GetCreature
+     4.71     5.00    +0.29     2.67  pthread_mutex_lock
+     5.76     4.96    -0.80     2.65  BIH::intersectRay<VMAP::GModelRayCallback>
+     0.00     4.10    +4.10     2.19  WideBoundsTree::IntersectRay<VMAP::MapRayCallback>
+     0.38     3.48    +3.10     1.86  BotPerf::Scope::Stop
+     3.17     2.73    -0.44     1.46  SpellMgr::GetSpellProcEntry
+     3.58     2.57    -1.02     1.37  pthread_rwlock_rdlock
+     0.98     2.32    +1.34     1.24  dtClosestHeightPointTriangle
+     2.32     2.13    -0.19     1.14  std::_Rb_tree_increment
+     0.89     1.99    +1.10     1.06  TerrainInfo::GetStaticHeight
+     1.35     1.88    +0.53     1.00  hypotf
+     1.91     1.87    -0.04     1.00  Aura::GetProcEffectMask
+     1.83     1.80    -0.04     0.96  WorldObject::GetReactionTo
+     1.74     1.75    +0.01     0.93  std::_Hashtable<ObjectGuid, std::pair<ObjectGuid const, lfg::LfgPlayerData>, std::allocator<std::pair<ObjectGu
+     0.73     1.58    +0.85     0.84  BotHazard::GetCarriedArea
+     0.63     1.54    +0.92     0.82  dtDistancePtPolyEdgesSqr
+     1.62     1.54    -0.09     0.82  SpellInfo::IsAffectedBySpellMod
+     1.60     1.54    -0.07     0.82  Player::GetSpellModValues
+     1.29     1.48    +0.19     0.79  ByteBuffer::append
+     1.69     1.44    -0.25     0.77  pthread_rwlock_unlock
+     0.51     1.35    +0.85     0.72  dtPointInPolygon
+     1.15     1.35    +0.20     0.72  Map::isInLineOfSight
+     0.51     1.33    +0.82     0.71  dtDistancePtSegSqr2D
+     2.64     1.27    -1.38     0.68  __vdso_clock_gettime
+     1.14     1.24    +0.11     0.66  BotRunRef::OfBot
+     0.69     1.16    +0.48     0.62  dtNavMesh::getPolyHeight
+     1.06     1.14    +0.08     0.61  Map::ProcessRelocationNotifies
+     0.49     1.14    +0.65     0.61  dtNavMeshQuery::moveAlongSurface
+     1.05     1.13    +0.08     0.60  BotControllerRef::OfInstance
+     0.97     1.09    +0.12     0.58  __atan2f_finite
+     1.19     1.08    -0.11     0.57  operator new
+     0.84     1.05    +0.21     0.56  std::vector<unsigned char, std::allocator<unsigned char> >::resize
+     1.02     1.04    +0.03     0.56  lfg::LFGMgr::GetRoles
+     1.02     1.03    +0.01     0.55  WorldObject::IsValidAttackTarget
+     0.02     1.01    +0.99     0.54  VMAP::StaticMapTree::GetLocationInfo
+     1.19     0.98    -0.22     0.52  BotRotationDsl::Evaluate
+     0.80     0.96    +0.16     0.51  WorldObject::GetFactionReactionTo
+     1.01     0.95    -0.07     0.51  Unit::GetProcAurasTriggeredOnEvent
+     1.00     0.94    -0.06     0.50  WorldObject::CanDetect
+     1.23     0.93    -0.30     0.49  WorldObject::_IsWithinDist
+     0.32     0.93    +0.61     0.49  dtNavMeshQuery::findStraightPath
+     0.60     0.91    +0.31     0.48  BotGatherProjection::SimResult BotGatherProjection::Walk<BotGatherProjection::Step
+     0.67     0.91    +0.24     0.48  std::_Hashtable<ObjectGuid, std::pair<ObjectGuid const, ThreatReference*>, std::allocator<std::pair<ObjectGuid
+     0.44     0.89    +0.45     0.47  GridMap::getHeightFromUint16

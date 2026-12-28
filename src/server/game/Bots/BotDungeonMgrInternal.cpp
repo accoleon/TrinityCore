@@ -18,6 +18,10 @@
 #include "BotDungeonMgrInternal.h"
 #include "BotWayRules.h"
 #include "InstanceBotInfo.h"
+#include "ScriptedCreature.h"
+#include <array>
+#include <atomic>
+#include <typeinfo>
 
 namespace
 {
@@ -136,6 +140,53 @@ namespace BotDungeonDetail
         return std::max(0.0f, creature->GetCombatReach() + unit->GetCombatReach() - 2.0f * DEFAULT_PLAYER_COMBAT_REACH);
     }
 
+    static std::atomic<uint32> g_instanceObjectChanges = 1;
+
+    void NoteInstanceObjectsChanged()
+    {
+        g_instanceObjectChanges.fetch_add(1, std::memory_order_release);
+    }
+
+    /// The creatures the object data of \a script holds for its boss ids, as last read by this thread.
+    static std::vector<ObjectGuid> const& BossObjectsOf(InstanceScript const* script)
+    {
+        struct Kept
+        {
+            InstanceScript const* Script = nullptr;
+            uint32 InstanceId = 0;
+            uint32 Changes = 0;
+            std::vector<ObjectGuid> Guids;
+        };
+        thread_local std::array<Kept, 16> memo;
+        uint32 const instanceId = script->instance->GetInstanceId();
+        uint32 const changes = g_instanceObjectChanges.load(std::memory_order_acquire);
+        Kept& kept = memo[instanceId % memo.size()];
+        if (kept.Script != script || kept.InstanceId != instanceId || kept.Changes != changes)
+        {
+            kept.Script = script;
+            kept.InstanceId = instanceId;
+            kept.Changes = changes;
+            kept.Guids.clear();
+            for (uint32 id = 0; id < script->GetEncounterCount(); ++id)
+                if (ObjectGuid const guid = script->GetObjectGuid(id); !guid.IsEmpty())
+                    kept.Guids.push_back(guid);
+        }
+        return kept.Guids;
+    }
+
+    /// The AI is a BossAI. One cast per AI class and thread: the class alone decides it.
+    static bool IsBossAI(UnitAI const* ai)
+    {
+        if (!ai)
+            return false;
+        thread_local std::array<std::pair<std::type_info const*, bool>, 256> memo;
+        std::type_info const* const type = &typeid(*ai);
+        std::pair<std::type_info const*, bool>& kept = memo[(reinterpret_cast<std::uintptr_t>(type) >> 4) % memo.size()];
+        if (kept.first != type)
+            kept = { type, dynamic_cast<BossAI const*>(ai) != nullptr };
+        return kept.second;
+    }
+
     bool IsEncounterBoss(Creature const* creature)
     {
         if (!creature)
@@ -143,12 +194,10 @@ namespace BotDungeonDetail
         InstanceScript* const script = creature->GetInstanceScript();
         if (!script)
             return false;
-        if (script->GetBossDungeonEncounter(creature))
+        if (IsBossAI(creature->GetAI()) && script->GetBossDungeonEncounter(creature))
             return true;
-        for (uint32 id = 0; id < script->GetEncounterCount(); ++id)
-            if (script->GetObjectGuid(id) == creature->GetGUID())
-                return true;
-        return false;
+        std::vector<ObjectGuid> const& bosses = BossObjectsOf(script);
+        return std::find(bosses.begin(), bosses.end(), creature->GetGUID()) != bosses.end();
     }
 
     /// A Group row about `bot` with the run's join key (`group`, `instance_id`).

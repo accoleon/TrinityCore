@@ -19,7 +19,9 @@
 #define _MAPTREE_H
 
 #include "Define.h"
-#include "BoundingIntervalHierarchy.h"
+#include "WideBoundsTree.h"
+#include <array>
+#include <atomic>
 #include <span>
 #include <unordered_map>
 
@@ -48,7 +50,11 @@ namespace VMAP
         typedef std::unordered_map<uint32, std::vector<uint32>> loadedTileMap;
         private:
             uint32 iMapID;
-            BIH iTree;
+            WideBoundsTree iTree;       // over the entries, with the bounds of the loaded ones
+            /// The bounds of the loaded models that hold liquid, never taken back. Read while a tile loads: a bound is written before the
+            /// count that shows it. A count past the array: more models hold liquid than are listed.
+            std::array<G3D::AABox, 64> iLiquidBounds;
+            std::atomic<uint32> iLiquidBoundsCount = 0;
             std::vector<ModelInstance> iTreeValues; // the tree entries
 
             // Store all the map tile idents that are loaded for that map
@@ -74,6 +80,8 @@ namespace VMAP
             bool getObjectHitPos(G3D::Vector3 const& pos1, G3D::Vector3 const& pos2, G3D::Vector3& pResultHitPos, float pModifyDist) const;
             float getHeight(G3D::Vector3 const& pPos, float maxSearchDist) const;
             bool GetLocationInfo(G3D::Vector3 const& pos, StaticMapTreeLocationInfo& info) const;
+            /// False: no loaded model that contains the point holds liquid, so GetLocationInfo finds none.
+            bool MayHoldLiquid(G3D::Vector3 const& pos) const;
 
             LoadResult InitMap(std::string const& fname);
             void UnloadMap();

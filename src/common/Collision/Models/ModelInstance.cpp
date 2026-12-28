@@ -22,6 +22,53 @@
 using G3D::Vector3;
 using G3D::Ray;
 
+namespace
+{
+    /// How far behind the end of a ray its entry into a box still counts, for rounding.
+    constexpr float ENTRY_MARGIN_YD = 0.01f;
+
+    /// Whether \a ray starts in \a box or enters it before \a maxDist: the test of `G3D::Ray::intersectionTime` without the distance.
+    bool EntersBox(Ray const& ray, G3D::AABox const& box, float maxDist)
+    {
+        Vector3 const& origin = ray.origin();
+        Vector3 const& direction = ray.direction();
+        Vector3 const& low = box.low();
+        Vector3 const& high = box.high();
+        float reach[3] = { -1.0f, -1.0f, -1.0f };
+        bool inside = true;
+        for (int axis = 0; axis < 3; ++axis)
+        {
+            if (origin[axis] >= low[axis] && origin[axis] <= high[axis])
+                continue;
+
+            inside = false;
+            float const side = origin[axis] < low[axis] ? low[axis] : high[axis];
+            // The ray leads away from this side: it meets the box nowhere.
+            if (!((side - origin[axis]) * direction[axis] > 0.0f))
+                return false;
+            reach[axis] = (side - origin[axis]) / direction[axis];
+        }
+
+        if (inside)
+            return true;
+
+        int last = reach[1] > reach[0] ? 1 : 0;
+        if (reach[2] > reach[last])
+            last = 2;
+        if (reach[last] > maxDist + ENTRY_MARGIN_YD)
+            return false;
+        for (int axis = 0; axis < 3; ++axis)
+        {
+            if (axis == last)
+                continue;
+            float const at = origin[axis] + reach[last] * direction[axis];
+            if (at < low[axis] || at > high[axis])
+                return false;
+        }
+        return true;
+    }
+}
+
 namespace VMAP
 {
     ModelInstance::ModelInstance(ModelSpawn const& spawn, std::shared_ptr<WorldModel> model) : ModelMinimalData(spawn), iModel(std::move(model)), referencingTiles(0)
@@ -37,19 +84,9 @@ namespace VMAP
             //std::cout << "<object not loaded>\n";
             return false;
         }
-        float time = pRay.intersectionTime(iBound);
-        if (time == G3D::finf())
-        {
-//            std::cout << "Ray does not hit '" << name << "'\n";
-
+        if (!EntersBox(pRay, iBound, pMaxDist))
             return false;
-        }
-//        std::cout << "Ray crosses bound of '" << name << "'\n";
-/*        std::cout << "ray from:" << pRay.origin().x << ", " << pRay.origin().y << ", " << pRay.origin().z
-                  << " dir:" << pRay.direction().x << ", " << pRay.direction().y << ", " << pRay.direction().z
-                  << " t/tmax:" << time << '/' << pMaxDist;
-        std::cout << "\nBound lo:" << iBound.low().x << ", " << iBound.low().y << ", " << iBound.low().z << " hi: "
-                  << iBound.high().x << ", " << iBound.high().y << ", " << iBound.high().z << std::endl; */
+
         // child bounds are defined in object space:
         Vector3 p = iInvRot * (pRay.origin() - iPos) * iInvScale;
         Ray modRay(p, iInvRot * pRay.direction());

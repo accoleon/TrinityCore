@@ -273,6 +273,12 @@ namespace VMAP
         return false;
     }
 
+    bool VMapManager::MayHoldLiquid(uint32 mapId, float x, float y, float z) const
+    {
+        InstanceTreeMap::const_iterator instanceTree = GetMapTree(mapId);
+        return instanceTree != iInstanceMapTrees.end() && instanceTree->second->MayHoldLiquid(convertPositionToInternalRep(x, y, z));
+    }
+
     std::shared_ptr<WorldModel> VMapManager::acquireModelInstance(std::string const& basepath, std::string const& filename)
     {
         std::shared_ptr<ManagedModel> worldmodel; // this is intentionally declared before lock so that it is destroyed after it to prevent deadlocks in releaseModelInstance

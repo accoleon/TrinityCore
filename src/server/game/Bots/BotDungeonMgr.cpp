@@ -920,34 +920,41 @@ void BotDungeonMgr::ScanKillBook(Player* bot, Run& run, uint32 now)
         // had when the party met it, and a creature that changed entry under the
         // party (Stratholme's Dathrohan -> Balnazzar) stays one book row.
         // The book entry is on the creature's `pull.kill` row (`booked`), not a row of its own.
-        run.KillBook.Book.emplace(creature->GetGUID(), Run::KillBookState::BookEntry{ creature->GetEntry(), creature->GetName() });
+        if (run.KillBook.Book.emplace(creature->GetGUID(), Run::KillBookState::BookEntry{ creature->GetEntry(), creature->GetName() }).second)
+            run.KillBook.UncountedMap = nullptr;
     }
 }
 
 void BotDungeonMgr::CreditKillBook(Player* bot, Run& run)
 {
-    std::vector<ObjectGuid> gone;
-
-    for (std::pair<ObjectGuid const, Run::KillBookState::BookEntry> const& entry : run.KillBook.Book)
+    Map* const map = bot->GetMap();
+    if (uint32 const changes = BotEncounter::CreatureChangesOn(map); run.KillBook.UncountedMap != map || run.KillBook.UncountedChanges != changes)
     {
-        ObjectGuid const guid = entry.first;
-        if (run.KillBook.BookCounted.count(guid))
-            continue;
-
-        Creature* const creature = ObjectAccessor::GetCreature(*bot, guid);
-        if (!creature)
+        run.KillBook.UncountedMap = map;
+        run.KillBook.UncountedChanges = changes;
+        run.KillBook.Uncounted.clear();
+        std::erase_if(run.KillBook.Book, [&run, map](std::pair<ObjectGuid const, Run::KillBookState::BookEntry> const& entry)
         {
+            if (run.KillBook.BookCounted.contains(entry.first))
+                return false;
+
             // The creature left the world without the party seeing a corpse: nothing
             // to credit and nothing to loot. *Not* credited - crediting a creature
             // the party can no longer see would count a scripted despawn as a kill; a creature that is no longer there is not
             // evidence of a kill, and the book is what the completion reads.
-            gone.push_back(guid);
-            continue;
-        }
+            Creature* const creature = map->GetCreature(entry.first);
+            if (creature)
+                run.KillBook.Uncounted.push_back(creature);
+            return !creature;
+        });
+    }
 
+    std::erase_if(run.KillBook.Uncounted, [bot, &run](Creature* creature)
+    {
         if (creature->IsAlive())
-            continue;
+            return false;
 
+        ObjectGuid const guid = creature->GetGUID();
         // Once per creature for the whole run: a creature that respawns under the
         // party is reaped again but is still one kill ("831 killed" after three
         // pulls is what counting death *events* reads like).
@@ -965,13 +972,8 @@ void BotDungeonMgr::CreditKillBook(Player* bot, Run& run)
             .Str("name", creature->GetName()).Str("guid", guid.ToString()).UInt("spawn_id", creature->GetSpawnId())
             .UInt("kill_n", run.Kills).Bool("booked", true).Bool("lootable", creature->HasDynamicFlag(UNIT_DYNFLAG_LOOTABLE))
             .Bool("in_pack", std::find(run.Pack.begin(), run.Pack.end(), guid) != run.Pack.end()).Emit();
-    }
-
-    for (ObjectGuid const& guid : gone)
-    {
-        run.KillBook.Book.erase(guid);
-        run.KillBook.BookCounted.erase(guid);
-    }
+        return true;
+    });
 }
 
 void BotDungeonMgr::LootKillBook(Player* bot, Run& run, uint32 now)

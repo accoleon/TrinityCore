@@ -1,0 +1,15 @@
+# Old against new answers. Offline: positions of a stored wave in map 2825 on the real tiles. On a server: temporary builds, dropped before
+# the wave; staged like it (14 parties at +21), the first stopped at about key second 460, the second played to key second 150.
+
+offline, 5 questions (sight, sight without M2 models, height, hit position, area and liquid) x 1,942,036 each: differ 0
+offline, all 985 .vmtree files, 45,950,333 objects: placed in the new tree, unplaced 0
+
+server, first build:
+INFO cmp_static rays 18000000 differ 0 points 20472653 differ 0
+INFO cmp_floor asked 25000000 kept 4115401
+  (cmp_static: rays and points through the tree of models, the old tree beside the new one; cmp_floor: how many model floors the memo keeps)
+server, second build:
+INFO cmp_liquid asked 5500000 skipped 4128613 differ 0
+INFO cmp_boss asked 50000000 yes 339503 differ 0
+INFO cmp_book asked 150000 held 2215216 differ 0
+  (cmp_liquid: skipped = answered without the models; cmp_boss: IsEncounterBoss; cmp_book: the kill book's held creatures against a look up)

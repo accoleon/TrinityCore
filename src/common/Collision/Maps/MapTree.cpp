@@ -24,6 +24,7 @@
 #include "VMapDefinitions.h"
 #include "VMapManager.h"
 #include "WorldModel.h"
+#include <algorithm>
 #include <limits>
 #include <string>
 
@@ -71,8 +72,15 @@ namespace VMAP
     bool StaticMapTree::GetLocationInfo(Vector3 const& pos, StaticMapTreeLocationInfo& info) const
     {
         LocationInfoCallback intersectionCallBack(iTreeValues.data(), info);
-        iTree.intersectPoint(pos, intersectionCallBack);
+        iTree.IntersectPoint(pos, intersectionCallBack);
         return intersectionCallBack.locInfo.hitInstance != nullptr;
+    }
+
+    bool StaticMapTree::MayHoldLiquid(Vector3 const& pos) const
+    {
+        uint32 const count = iLiquidBoundsCount.load(std::memory_order_acquire);
+        return count > iLiquidBounds.size()
+            || std::any_of(iLiquidBounds.begin(), iLiquidBounds.begin() + count, [&pos](G3D::AABox const& bound) { return bound.contains(pos); });
     }
 
     StaticMapTree::StaticMapTree(uint32 mapID, std::string const& basePath)
@@ -96,7 +104,7 @@ namespace VMAP
     {
         float distance = pMaxDist;
         MapRayCallback intersectionCallBack(iTreeValues.data(), ignoreFlags);
-        iTree.intersectRay(pRay, intersectionCallBack, distance, pStopAtFirstHit);
+        iTree.IntersectRay(pRay, intersectionCallBack, distance, pStopAtFirstHit);
         if (intersectionCallBack.didHit())
             pMaxDist = distance;
         return intersectionCallBack.didHit();
@@ -290,11 +298,13 @@ namespace VMAP
         if (!readChunk(rf.get(), chunk, VMAP_MAGIC, 8))
             return LoadResult::VersionMismatch;
 
+        BIH tree;
         if (!readChunk(rf.get(), chunk, "NODE", 4)
-            || !iTree.readFromFile(rf.get()))
+            || !tree.readFromFile(rf.get()))
             return LoadResult::ReadFromFileFailed;
 
-        iTreeValues.resize(iTree.primCount());
+        iTreeValues.resize(tree.primCount());
+        iTree.Build(tree);
 
         return LoadResult::Success;
     }
@@ -372,7 +382,17 @@ namespace VMAP
                     }
 
                     if (!iTreeValues[referencedVal].getWorldModel())
+                    {
+                        if (std::ranges::any_of(model->getGroupModels(), [](GroupModel const& group) { return group.GetLiquid() != nullptr; }))
+                            if (uint32 const count = iLiquidBoundsCount.load(std::memory_order_relaxed); count <= iLiquidBounds.size())
+                            {
+                                if (count < iLiquidBounds.size())
+                                    iLiquidBounds[count] = spawn.iBound;
+                                iLiquidBoundsCount.store(count + 1, std::memory_order_release);
+                            }
                         iTreeValues[referencedVal] = ModelInstance(spawn, std::move(model));
+                        iTree.Place(referencedVal, spawn.iBound);
+                    }
 #ifdef VMAP_DEBUG
                     else
                     {

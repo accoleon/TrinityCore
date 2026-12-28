@@ -1,0 +1,169 @@
+# Call chains of the build of the wave, 30 s from about key second 920 (percent of 21,038 samples); recorded as callers-before.txt
+ 99.17 [unknown]
+ 93.68 __clone
+ 92.43 MapUpdateRequest::call
+ 92.43 MapUpdater::WorkerThread
+ 90.18 InstanceMap::Update
+ 82.41 Map::Update
+ 50.28 Player::Update
+ 41.18 Unit::AIUpdateTick
+ 38.48 BotAI::UpdateAI
+ 30.64 Unit::Update
+ 28.50 Map::VisitNearbyCellsOf
+ 24.75 Trinity::ObjectUpdater::VisitInReach<>
+ 24.20 Creature::Update
+ 17.68 MotionMaster::Update
+ 17.02 BotAI::UpdateInstanceParty
+ 14.40 ChaseMovementGenerator::Update
+ 14.17 PathGenerator::CalculatePath
+ 14.02 BotRotationMgr::UpdateBot
+ 13.35 PathGenerator::BuildPolyPath
+ 11.33 PathGenerator::BuildPointPath
+ 11.05 Spell::prepare
+ 10.95 Spell::_cast
+  9.89 BotInstanceController::OnInstanceMapUpdate
+  9.89 BotInstanceController::Update
+  9.39 BotRotationMgr::RunDslRotation
+  8.38 Spell::handle_immediate
+  8.05 WideBoundsTree::IntersectRay<>
+  7.90 BotAI::UpdatePartyAssist
+  7.29 Unit::TriggerAurasProcOnEvent
+  7.27 Unit::ProcSkillsAndAuras
+  7.11 PathGenerator::NormalizePath
+  6.90 WorldObject::UpdateAllowedPositionZ
+  6.70 TerrainInfo::GetWaterOrGroundLevel
+  6.53 Spell::TargetInfo::DoDamageAndTriggers
+  6.49 TerrainInfo::GetStaticHeight
+  6.08 TempSummon::Update
+  5.81 BIH::intersectRay<>
+  5.76 VMAP::VMapManager::getHeight
+  5.69 VMAP::StaticMapTree::getHeight
+  5.52 VMAP::ModelInstance::intersectRay
+  5.38 __libc_start_main
+  5.38 WorldUpdateLoop
+  5.38 main
+  5.38 _start
+  5.37 World::Update
+  5.19 WorldObject::IsValidAttackTarget
+  5.06 Spell::cast
+  4.88 Unit::_UpdateSpells
+  4.86 Cell::Visit<>, TypeListContainer<> >
+  4.72 BotAI::AssistEngageTarget
+  4.60 WorldObject::GetReactionTo
+  4.55 VMAP::WorldModel::IntersectRay
+  4.55 Unit::GetProcAurasTriggeredOnEvent
+  4.34 BotMgr::Update
+  4.17 Aura::TriggerProcOnEvent
+  4.12 Aura::UpdateOwner
+  4.08 PathGenerator::FindSmoothPath
+  4.06 Aura::UpdateTimers
+  3.96 Unit::UpdateSplineMovement
+  3.77 WorldObject::Update
+  3.65 EventProcessor::Update
+  3.55 Aura::GetProcEffectMask
+  3.49 Trinity::ObjectUpdater::Visit<>
+  3.45 BotAI::UpdateCombatPosture
+  3.38 Map::isInLineOfSight
+  3.36 BotDungeonMgr::UpdateBot
+  3.18 BotRotationDsl::EvaluateNode
+  3.14 Player::ApplySpellMod<>
+  3.06 BotRotationMgr::PlanResourceOrders
+  3.03 Player::GetSpellModValues
+  2.96 AuraEffect::HandleProc
+  2.93 BotRotationDsl::Program::EarlyMatch
+  2.75 FollowMovementGenerator::Update
+  2.57 BotRotationMgr::ProjectedHealthPct
+  2.56 Unit::UpdatePosition
+  2.55 pthread_mutex_lock
+  2.47 VMAP::VMapManager::isInLineOfSight
+  2.44 AuraEffect::Update
+  2.43 VMAP::StaticMapTree::isInLineOfSight
+  2.42 BotRotationMgr::PlanDefensiveOrders
+  2.39 AuraEffect::PeriodicTick
+  2.39 AuraEffect::Tick
+  2.38 WorldObject::UpdatePositionData
+  2.38 BotAI::ResolvePartyAssistTarget
+  2.33 BotAI::TankPackFacing
+  2.31 TerrainInfo::GetFullTerrainStatusForPosition
+  2.31 BotAI::IsAssistTargetInReach
+  2.29 BotRotationDsl::GateValue
+  2.26 Cell::VisitAllObjects<> >
+  2.23 BotAI::UpdateCombatHazardAvoidance
+
+## callers of PathGenerator::CalculatePath$
+total 14.17
+ 10.66 ChaseMovementGenerator::Update < MotionMaster::Update < Unit::Update < Creature::Update
+  1.96 FollowMovementGenerator::Update < MotionMaster::Update < Unit::Update < Creature::Update
+  0.61 ChaseMovementGenerator::Update < MotionMaster::Update < Unit::Update < Player::Update
+  0.29 BotSteer::WalkedPath < BotPullChainOrders::OwnWayYd < BotPullChainOrders::WayToStand < BotPullChainOrders::MemberWaitOf
+  0.15 BotWayOrders::LeadsSummon < FollowMovementGenerator::Update < MotionMaster::Update < Unit::Update
+  0.13 PointMovementGenerator::Initialize < MotionMaster::Update < Unit::Update < Player::Update
+  0.06 RandomMovementGenerator<>::SetRandomLocation < RandomMovementGenerator<>::DoUpdate < MotionMaster::Update < Unit::Update
+  0.03 WorldObject::MovePositionToFirstCollision < RandomMovementGenerator<>::SetRandomLocation < RandomMovementGenerator<>::DoUpdate < MotionMaster::Update
+  0.03 BotAI::EncounterUnitOffBossFloor < BotAI::IsAssistTargetInReach < BotAI::PlanTargetOrders < BotInstanceController::Update
+  0.02 BotAI::EncounterUnitOffBossFloor < BotAI::IsAssistTargetInReach < BotAI::ResolvePartyAssistTarget < BotAI::ResolvePartyAssistTarget
+  0.02 WorldObject::MovePositionToFirstCollision < FormationMovementGenerator::LaunchMovement < FormationMovementGenerator::DoUpdate < MotionMaster::Update
+  0.02 BotAI::ChaseFallsShort < BotAI::UpdateCombatPosture < BotAI::AssistEngageTarget < BotAI::UpdatePartyAssist
+
+## callers of ^Map::isInLineOfSight
+total 3.38
+  0.69 PathGenerator::ShortenPathUntilDist < ChaseMovementGenerator::Update < MotionMaster::Update < Unit::Update
+  0.47 BotSteer::GroundSnapZ < Unit::UpdateSplinePosition < Unit::UpdateSplineMovement < Unit::Update
+  0.42 BotSteer::EyesMeet < BotPrepOrders::PartyGathered < BotPrepOrders::PartyGathered < BotPrepOrders::LogCohesion
+  0.19 BotAI::StandsToHealOnTheWay < BotAI::StandsToHealOnTheWay < BotPullChainOrders::WalkToWait < BotPullChainOrders::OwnsMovement
+  0.13 PositionOkay < ChaseMovementGenerator::Update < MotionMaster::Update < Unit::Update
+  0.11 BotPrepOrders::PartyGathered < BotPrepOrders::LogCohesion < BotDungeonMgr::UpdateBot < BotAI::UpdateAI
+  0.10 BotSteer::EyeZ < BotSteer::EyesMeet < BotPrepOrders::PartyGathered < BotPrepOrders::PartyGathered
+  0.10 BotAI::DropSightBlockedVictim < BotAI::UpdateAI < Unit::AIUpdateTick < Player::Update
+  0.09 BotAI::PlanTargetOrders < BotInstanceController::Update < BotInstanceController::OnInstanceMapUpdate < InstanceMap::Update
+  0.07 WorldObject::GetNearPoint < FollowMovementGenerator::Update < MotionMaster::Update < Unit::Update
+  0.07 BotSteer::EyesMeet < BotAI::PickMeleeDpsAngle < BotAI::UpdateCombatPosture < BotAI::AssistEngageTarget
+  0.07 BotAI::PickMeleeDpsAngle < BotAI::UpdateCombatPosture < BotAI::AssistEngageTarget < BotAI::UpdatePartyAssist
+
+## callers of TerrainInfo::GetStaticHeight
+total 6.49
+  5.38 TerrainInfo::GetWaterOrGroundLevel < WorldObject::UpdateAllowedPositionZ < PathGenerator::NormalizePath < PathGenerator::BuildPointPath
+  0.39 BotSteer::GroundSnapZ < Unit::UpdateSplinePosition < Unit::UpdateSplineMovement < Unit::Update
+  0.15 TerrainInfo::GetWaterOrGroundLevel < WorldObject::UpdateAllowedPositionZ < WorldObject::GetNearPoint < ChaseMovementGenerator::Update
+  0.15 BotSteer::EyeZ < BotSteer::EyesMeet < BotPrepOrders::PartyGathered < BotPrepOrders::PartyGathered
+  0.12 TerrainInfo::GetWaterOrGroundLevel < WorldObject::UpdateAllowedPositionZ < WorldObject::GetNearPoint < FollowMovementGenerator::Update
+  0.05 BotAIDetail::BotSpotPicker::MeleeGround < BotAI::UpdateMeleeDrySpot < BotAI::UpdateMeleeDrySpot < BotAI::UpdateCombatPosture
+  0.05 BotSteer::EyeZ < BotAI::PickMeleeDpsAngle < BotAI::UpdateCombatPosture < BotAI::AssistEngageTarget
+  0.04 BotSteer::EyeZ < BotPrepOrders::PartyGathered < BotPrepOrders::LogCohesion < BotDungeonMgr::UpdateBot
+  0.02 TerrainInfo::GetWaterOrGroundLevel < WorldObject::UpdateAllowedPositionZ < PathGenerator::NormalizePath < PathGenerator::BuildPolyPath
+  0.02 BotWalkValidator::Validate < BotWalkValidator::Validate < BotSteer::SteerPlan::Launch < BotSteer::MoveTo
+  0.02 BotSteer::BuildSurfacePath < BotSteer::SteerPlan::Launch < BotSteer::MoveTo < BotSteer::SteerBeyondHorizon
+  0.02 BotWalkValidator::Validate < BotWalkValidator::Validate < WalkOk < BotSteer::SteerPlan::PlanLeg
+
+## callers of Map::GetCreature$
+total 1.86
+  0.17 WorldObject::GetReactionTo < WorldObject::IsValidAttackTarget < Creature::CanCreatureAttack < ThreatReference::ShouldBeOffline
+  0.13 WorldObject::GetReactionTo < WorldObject::IsFriendlyTo < Cell::Visit<>, TypeListContainer<> > < Cell::VisitAllObjects<> >
+  0.12 WorldObject::GetOwner < Unit::IsAlwaysVisibleFor < WorldObject::CanSeeOrDetect < WorldObject::IsValidAttackTarget
+  0.10 WorldObject::GetCharmerOrOwnerOrSelf < Unit::IsInRaidWith < WorldObject::GetReactionTo < WorldObject::IsFriendlyTo
+  0.09 WorldObject::GetReactionTo < WorldObject::IsValidAttackTarget < BotAI::TankPackFacing < BotAI::UpdateCombatFacing
+  0.08 WorldObject::CanDetect < WorldObject::IsValidAttackTarget < Creature::CanCreatureAttack < ThreatReference::ShouldBeOffline
+  0.08 WorldObject::GetReactionTo < WorldObject::IsValidAttackTarget < Creature::CanCreatureAttack < Creature::SelectVictim
+  0.07 BotAI::TrackCombat < BotAI::UpdateAI < Unit::AIUpdateTick < Player::Update
+  0.06 WorldObject::GetReactionTo < WorldObject::IsFriendlyTo < Creature::_IsTargetAcceptable < ThreatReference::ShouldBeOffline
+  0.06 WorldObject::GetCharmerOrOwnerOrSelf < Unit::IsInRaidWith < WorldObject::GetReactionTo < WorldObject::IsHostileTo
+  0.05 WorldObject::GetReactionTo < WorldObject::IsValidAttackTarget < BotAI::TankPackFacing < BotAI::FaceForAction
+  0.04 BotPullerOrders::UpdateCommitted < BotDungeonMgr::UpdateBot < BotAI::UpdateAI < Unit::AIUpdateTick
+
+## parts of BotInstanceController::Update
+total 9.89
+  3.06 BotRotationMgr::PlanResourceOrders
+  1.79 BotRotationMgr::PlanCooldownOrders
+  1.05 BotRotationMgr::PlanExternalOrders
+  0.67 BotRotationMgr::PlanDispelOrders
+  0.66 BotRotationMgr::PlanKickOrders
+  0.48 BotAI::PlanTargetOrders
+  0.44 BotPlaceOrders::Plan
+  0.32 BotGatherCapacity::Track
+  0.29 BotPullApproachOrders::Plan
+  0.22 BotCarryOrders::Plan
+  0.19 BotPrepOrders::Plan
+  0.15 BotThreatPictures::Build
+  0.15 BotSoakOrders::Plan
+  0.09 BotPositionOrders::Plan
+  0.06 BotRotationMgr::PlanTacticOrders
