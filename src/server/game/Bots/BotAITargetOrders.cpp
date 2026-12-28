@@ -1792,7 +1792,9 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                     // A caster in or out of a cloud the prison is on the other side of has no cast at it from its place.
                     ObjectGuid cloud;
                     bool const barred = dealer.Ranged && prison(unit) && ai->InterferenceBetween(unit, cloud) != 0;
-                    bool const ownSpot = seen && !barred && yd - unit->GetCombatReach() <= reachYd;
+                    // Feet that are held bring a melee member no nearer: its weapons have to reach.
+                    bool const ownSpot = seen && !barred
+                        && (dealer.Held && !dealer.Ranged ? member->IsWithinMeleeRange(unit) : yd - unit->GetCombatReach() <= reachYd);
                     bool const alone = BotTargetPlan::LeftAlone(packStands && party.Trash, unit->IsCreature() && !unit->ToCreature()->GetSpawnId(), killedFirst(unit));
                     if (dealer.Role == BotTargetPlan::MemberRole::Dealer && BotTargetPlan::LeavesPack(packFirst || alone,
                             packTank && packTank->GetExactDist2d(unit) - unit->GetCombatReach() > StandSummonerYards, dealer.Ranged, ownSpot, killedFirst(unit),

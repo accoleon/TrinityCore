@@ -44,6 +44,7 @@
 #include "ObjectAccessor.h"
 #include "Player.h"
 #include "ScriptedCreature.h"
+#include "SmartAI.h"
 #include "Spell.h"
 #include "SpellAuraEffects.h"
 #include "SpellInfo.h"
@@ -52,6 +53,7 @@
 #include <algorithm>
 #include <cmath>
 #include <deque>
+#include <tuple>
 
 namespace
 {
@@ -70,6 +72,7 @@ namespace
     constexpr uint32 PLACE_DYING_OUT_MS = 500;      // the same for one that dies without a heal
     constexpr uint32 PLACE_REACH_BOUND_MS = 6000;   // the longest a walk back into the healer's reach is held
     constexpr uint32 PLACE_SLACK_MS = 1500;         // past the walk's time and the deadline: missed
+    constexpr uint32 PLACE_HELD_MS = 6000;          // what a prison holds a member until it is broken
     constexpr float PLACE_TOLERANCE_YD = BotHazard::SPOT_ARRIVED_YD;
     constexpr float PLACE_HEAL_MARGIN_YD = 3.0f;
     constexpr float PLACE_PACK_SLACK_YD = 0.5f;
@@ -141,6 +144,41 @@ namespace
 
     /// Whether a cast the party of \a member gathers for is still to land: a prison's or a throw.
     bool GathersFor(Player const* member) { return BotPullApproachOrders::MusterMs(member) >= 0 || ThrowOf(member).InMs >= 0; }
+
+    /// The widest circle an enemy of \a member puts on one of the party within \a withinMs, by the timers of its script (0: none does).
+    float ComingCircleYd(Player const* member, uint32 withinMs)
+    {
+        float widest = 0.0f;
+        for (auto const& [guid, reference] : member->GetCombatManager().GetPvECombatRefs())
+        {
+            Unit* const enemy = reference->GetOther(member);
+            SmartAI* const ai = enemy && enemy->IsAlive() && enemy->IsCreature() ? dynamic_cast<SmartAI*>(enemy->ToCreature()->AI()) : nullptr;
+            if (!ai)
+                continue;
+            for (SmartScriptHolder const& holder : ai->GetScript()->GetEvents())
+                if (holder.GetEventType() == SMART_EVENT_UPDATE_IC && holder.GetActionType() == SMART_ACTION_CAST && holder.timer <= withinMs)
+                    if (BotHazard::SpellAreaRow const* const row = BotHazard::CarriedAreaRowOf(holder.action.cast.spell);
+                        row && row->Centre == BotHazard::SpellAreaCentre::Bearer && !row->GatherEntry && !row->DropEdge)
+                        widest = std::max(widest, row->CountedRadius(std::max(row->AreaYd, BotHazard::GetAreaSpellRadius(row->AreaSpellId, enemy))));
+        }
+        return widest;
+    }
+
+    /// Where \a player's walk has it in \a sec.
+    std::pair<float, float> WalkedTo(Player const* player, float sec)
+    {
+        std::pair<float, float> at{ player->GetPositionX(), player->GetPositionY() };
+        float leftYd = sec * player->GetSpeed(MOVE_RUN);
+        for (BotWayRules::Step const& step : BotWayOrders::WalkLeft(player))
+        {
+            float const yd = std::hypot(step.X - at.first, step.Y - at.second);
+            if (yd > leftYd)
+                return { at.first + (step.X - at.first) * leftYd / yd, at.second + (step.Y - at.second) * leftYd / yd };
+            leftYd -= yd;
+            at = { step.X, step.Y };
+        }
+        return at;
+    }
 
     /// The next cast that strikes a wide arc over the whole fight and for which a creature \a member fights goes to a place of its own.
     BotPlacePlan::Arc ArcOf(Player const* member)
@@ -267,6 +305,9 @@ void BotPlaceOrders::PlanParty(BotInstanceController& controller, ObjectGuid gro
     BotPlacePlan::Party plan;
     int32 const musterMs = BotPullApproachOrders::MusterMs(players.front());
     plan.MusterInSec = musterMs < 0 ? -1.0f : float(musterMs) / 1000.0f;
+    // The prisons hold the members for some seconds: the circles that come until they are broken count.
+    if (musterMs >= 0)
+        plan.ComingYd = ComingCircleYd(players.front(), uint32(musterMs) + PLACE_HELD_MS);
     ThrowCast const thrown = musterMs < 0 ? ThrowOf(players.front()) : ThrowCast();
     if (thrown.InMs >= 0)
         plan.Thrown = { thrown.Caster->GetPositionX(), thrown.Caster->GetPositionY(), thrown.Yd, float(thrown.InMs) / 1000.0f };
@@ -392,6 +433,12 @@ void BotPlaceOrders::PlanParty(BotInstanceController& controller, ObjectGuid gro
         plan.Members.push_back(std::move(member));
     }
 
+    if (std::size_t const anchor = BotPlacePlan::MusterAnchor(plan); plan.MusterInSec >= 0.0f && anchor < players.size() && players[anchor]->isMoving())
+    {
+        plan.HasMusterPoint = true;
+        std::tie(plan.MusterX, plan.MusterY) = WalkedTo(players[anchor], plan.MusterInSec);
+    }
+
     // Out of the healer's reach: only in a fight that stands, for a member that stood there for PLACE_OUT_MS.
     if (healer)
         plan.HealYd = std::max(10.0f, sBotRotationMgr->HealRange(healer) - PLACE_HEAL_MARGIN_YD);
@@ -438,7 +485,8 @@ void BotPlaceOrders::PlanParty(BotInstanceController& controller, ObjectGuid gro
         float z = 0.0f;
         // A place beside the anchor of a muster is not bound to the member's victim.
         std::size_t const anchor = plan.MusterInSec >= 0.0f ? BotPlacePlan::MusterAnchor(plan) : players.size();
-        bool const musters = anchor < players.size() && players[anchor]->GetExactDist2d(x, y) <= config.MusterYd;
+        bool const musters = anchor < players.size() && (plan.HasMusterPoint ? std::hypot(plan.MusterX - x, plan.MusterY - y)
+            : players[anchor]->GetExactDist2d(x, y)) <= config.MusterYd;
         // Nor is one that keeps a member alive.
         bool const free = musters || (plan.Members[index].Dying && plan.Members[index].OutOfReach);
         if (BotHazard::WalkMeetsWanderer(player, seen[index], x, y)

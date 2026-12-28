@@ -819,7 +819,10 @@ BotLeapLanding::Carry BotLeapLanding::CarryOf(SpellInfo const* info)
     for (SpellEffectInfo const& effect : info->GetEffects())
         if (effect.IsEffect(SPELL_EFFECT_KNOCK_BACK_DEST) && effect.TargetA.GetTarget() == TARGET_UNIT_CASTER
             && effect.TargetB.GetTarget() == TARGET_DEST_CASTER_FRONT)
-            return { RadialKnock{ std::fabs(float(effect.MiscValue) * 0.1f), std::max(0.0f, float(effect.CalcValue()) * 0.1f) }.LevelYd(), true };
+        {
+            RadialKnock const knock{ std::fabs(float(effect.MiscValue) * 0.1f), std::max(0.0f, float(effect.CalcValue()) * 0.1f) };
+            return { knock.LevelYd(), true, knock.SpeedXY, knock.SpeedZ };
+        }
     return {};
 }
 
@@ -865,14 +868,27 @@ char const* BotLeapLanding::Refused(Player* bot, SpellInfo const* info, Ask cons
     // The way the bot goes: at the goal, else a rush at the victim and a retreat straight back.
     float const wanted = ask.Goal ? bot->GetAbsoluteAngle(*ask.Goal) : !carry.Back ? (ask.Victim ? bot->GetAbsoluteAngle(ask.Victim) : facing)
         : facing + float(M_PI);
+    constexpr float FALL_STEP_SEC = 0.1f;
+    constexpr float FALL_MAX_SEC = 0.6f;        // 14 yd below where it began
+    constexpr float FALL_MEETS_YD = 1.0f;
     constexpr float SIDES[] = { 0.0f, float(M_PI) / 4.0f, -float(M_PI) / 4.0f, float(M_PI) / 2.0f, -float(M_PI) / 2.0f };
     char const* first = nullptr;
     for (float const side : SIDES)
     {
         float const way = wanted + side;
-        float const x = bot->GetPositionX() + std::cos(way) * carry.Yd;
-        float const y = bot->GetPositionY() + std::sin(way) * carry.Yd;
-        char const* const refused = refusedAt(x, y, EncounterSpotFloor(bot, x, y));
+        float x = bot->GetPositionX() + std::cos(way) * carry.Yd;
+        float y = bot->GetPositionY() + std::sin(way) * carry.Yd;
+        float floor = EncounterSpotFloor(bot, x, y);
+        // Over ground that falls away the flight goes on past its level length until it meets the floor: over an edge it ends far below.
+        bool meets = !carry.Back;
+        for (float sec = carry.Back ? 2.0f * carry.SpeedZ / float(Movement::gravity) : 0.0f, last = sec + FALL_MAX_SEC; !meets && sec <= last; sec += FALL_STEP_SEC)
+        {
+            x = bot->GetPositionX() + std::cos(way) * carry.SpeedXY * sec;
+            y = bot->GetPositionY() + std::sin(way) * carry.SpeedXY * sec;
+            floor = EncounterSpotFloor(bot, x, y);
+            meets = bot->GetPositionZ() + carry.SpeedZ * sec - float(Movement::gravity) / 2.0f * sec * sec <= floor + FALL_MEETS_YD;
+        }
+        char const* const refused = meets ? refusedAt(x, y, floor) : "flies_off_edge";
         if (!refused)
         {
             facing = Position::NormalizeOrientation(carry.Back ? way + float(M_PI) : way);

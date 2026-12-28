@@ -570,6 +570,14 @@ namespace BotPullApproach
         return nowClearYd < 0.0f && clearYd >= std::min(0.0f, nowClearYd + 2.0f) && clearYd > nowClearYd && wayYd <= nowWayYd + DRAWN_ROUND_YD;
     }
 
+    /// Whether a leg is left while drawn creatures fight the puller: the best way to it brings the puller this far into the reach of a patrol that is no part
+    /// of the pull (\a clearYd below 0). The patrol would join the whole fight; the leg's own pack is drawn once it has gone by, or with the next pull.
+    constexpr bool ShutByPatrol(bool drawn, float clearYd)
+    {
+        constexpr float INSIDE_YD = 1.5f;       // the margin the reach is read with
+        return drawn && clearYd <= -INSIDE_YD;
+    }
+
     /// Whether the puller leads the drawn pack round the whole walk of a patrol that is no part of the pull: its way enters the patrol's notice range
     /// somewhere on that walk (\a crosses), and the one that stays off it (\a found) is not much longer. The pack and the party trail the puller for many
     /// seconds, so a way that only misses the patrol itself still brings them, and all that strikes round them, to it.

@@ -57,6 +57,7 @@ namespace
     using BotRecoveryRules::DeathCall;
     using Run = BotInstanceController::Run;
 
+    constexpr float RAISE_HEIGHT_YD = 40.0f;        // the range of a resurrection
     // The cleared route: a point every ROUTE_STEP_YD of the leader's walk, at most ROUTE_CAP points (a whole dungeon at
     // the step).
     constexpr float ROUTE_STEP_YD = 6.0f;
@@ -672,6 +673,8 @@ bool BotRecoveryOrders::PlanRun(BotInstanceController& controller, InstanceMap* 
         Player* carrier = nullptr;
         for (Player* const member : living)
             if (sBotRotationMgr->ResurrectSpellOf(member) && member->GetExactDist2d(corpse) <= reach
+                // A corpse below a ledge is out of the cast's range from every place above it.
+                && std::fabs(member->GetPositionZ() - corpse->GetPositionZ()) <= RAISE_HEIGHT_YD
                 && (!carrier || member->GetExactDist2d(corpse) < carrier->GetExactDist2d(corpse)))
                 carrier = member;
         view.Carrier = carrier != nullptr;

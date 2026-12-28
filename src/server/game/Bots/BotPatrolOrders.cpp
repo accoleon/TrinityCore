@@ -94,9 +94,9 @@ namespace
     constexpr float PLACE_APART_YD = 15.0f;
     constexpr uint32 GATHER_WAIT_MS = 45000;
     constexpr uint32 GATHER_PART_WAIT_MS = 12000;
-    /// `DrawHolds` of a pack that is brought back: the longest wait (half a patrol's loop: a patrol that joins costs the party its whole fight), how far
+    /// `DrawHolds` of a pack that is brought back: the longest wait (a patrol's whole loop: a patrol that joins costs the party its whole fight), how far
     /// from its creature the tank draws it, how long it stands there until the pack is on it, and the slower pace the walk is tested at too.
-    constexpr uint32 FETCH_WAIT_MS = 45000;
+    constexpr uint32 FETCH_WAIT_MS = 75000;
     constexpr float FETCH_DRAW_YD = 40.0f;
     constexpr float FETCH_DRAW_SEC = 4.0f;
     /// A pack of several creatures is not drawn whole from its first one's range: the tank runs on to this far from it and turns there.
@@ -757,37 +757,60 @@ namespace
     }
 }
 
+namespace
+{
+    /// Whether the gather is brought to a place where the party waits for it.
+    template <class Run>
+    bool FetchesToParty(Run const& run)
+    {
+        return run.Pull.WalkGather && run.Chain.StandKind == BotDungeonMgr::ChainStandKind::Party;
+    }
+
+    /// Whether the walk to the pull's first creature waits for the patrols (`BotPatrolRules::DrawWaits`). \a pack receives what is still to be drawn.
+    template <class Run>
+    bool AsksDraw(Player* tank, Run const& run, std::vector<Creature*>& pack)
+    {
+        Group const* const group = tank->GetGroup();
+        if (!group || run.Pull.WalkRegroup)
+            return false;
+        bool memberFights = false;
+        for (GroupReference const& reference : group->GetMembers())
+            if (Player const* const member = reference.GetSource(); member && member->IsInWorld() && member->GetMap() == tank->GetMap() && member->IsInCombat())
+                memberFights = memberFights || BotPrepOrders::FightsBesidesLeftover(run, member);
+        bool drawn = false, boss = false;
+        for (std::size_t i = 0; i < run.Pull.WalkLegs.size(); ++i)
+        {
+            auto const& leg = run.Pull.WalkLegs[i];
+            drawn = drawn || leg.Drawn;
+            if (i < run.Pull.WalkLegIdx)
+                continue;
+            std::vector<ObjectGuid> guids{ leg.Target };
+            guids.insert(guids.end(), leg.Members.begin(), leg.Members.end());
+            for (ObjectGuid const& guid : guids)
+                if (Creature* const creature = ObjectAccessor::GetCreature(*tank, guid); creature && creature->IsAlive())
+                {
+                    drawn = drawn || creature->IsInCombat();
+                    boss = boss || IsEncounterBoss(creature);
+                    pack.push_back(creature);
+                }
+        }
+        return !pack.empty() && BotPatrolRules::DrawWaits(run.PullRoute.KeyLevel != 0, memberFights, drawn, boss);
+    }
+}
+
+bool BotPatrolOrders::TimesDraw(Player* tank, BotDungeonMgr::Run const& run)
+{
+    std::vector<Creature*> pack;
+    return FetchesToParty(run) && AsksDraw(tank, run, pack);
+}
+
 bool BotPatrolOrders::DrawHolds(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, std::vector<Position> const& ahead, uint32 now,
     std::vector<Position>& taken)
 {
-    Group const* const group = tank->GetGroup();
-    if (!group || run.Pull.WalkRegroup)
-        return false;
-    bool memberFights = false;
-    for (GroupReference const& reference : group->GetMembers())
-        if (Player const* const member = reference.GetSource(); member && member->IsInWorld() && member->GetMap() == tank->GetMap() && member->IsInCombat())
-            memberFights = memberFights || BotPrepOrders::FightsBesidesLeftover(run, member);
-    bool drawn = false, boss = false;
     std::vector<Creature*> pack;
-    for (std::size_t i = 0; i < run.Pull.WalkLegs.size(); ++i)
-    {
-        auto const& leg = run.Pull.WalkLegs[i];
-        drawn = drawn || leg.Drawn;
-        if (i < run.Pull.WalkLegIdx)
-            continue;
-        std::vector<ObjectGuid> guids{ leg.Target };
-        guids.insert(guids.end(), leg.Members.begin(), leg.Members.end());
-        for (ObjectGuid const& guid : guids)
-            if (Creature* const creature = ObjectAccessor::GetCreature(*tank, guid); creature && creature->IsAlive())
-            {
-                drawn = drawn || creature->IsInCombat();
-                boss = boss || IsEncounterBoss(creature);
-                pack.push_back(creature);
-            }
-    }
-    if (pack.empty() || !BotPatrolRules::DrawWaits(run.PullRoute.KeyLevel != 0, memberFights, drawn, boss))
+    if (!AsksDraw(tank, run, pack))
         return false;
-    if (run.Pull.WalkGather && run.Chain.StandKind == BotDungeonMgr::ChainStandKind::Party)
+    if (FetchesToParty(run))
     {
         // No patrol comes to the way up to the party's place: the puller lets one go by near that place, where it sees the opening sooner.
         if (run.Chain.PartyPlaceSet && !BotPatrolRules::HoldsOnWay(run.Chain.PartyPlaceLeftYd))
@@ -801,10 +824,11 @@ bool BotPatrolOrders::DrawHolds(BotInstanceController& controller, Player* tank,
                 BotPatrolRules::WalkUpTo(points, { creature->GetPositionX(), creature->GetPositionY(), 0.0f, creature->GetPositionZ() },
                     run.Pull.WalkLegs[i].Members.empty() ? FETCH_DRAW_YD : FETCH_TURN_YD);
         Pass& pass = controller.PatrolState().Gathers[run.Group];
+        // Another way leads to the last pack: with one before it the puller keeps the way over all of them.
         std::vector<BotPatrolRules::TrackPoint> way;
         std::vector<BotPatrolRules::TrackPoint> const asked = BotPatrolRules::WayOf(std::move(points));
         bool holds = FetchWaits(pass, tank, run, asked, run.Pull.WalkLegs.back().Members.empty() ? FETCH_DRAW_SEC : FETCH_TURN_SEC,
-            run.Chain.StandPos, "draw", now, FETCH_WAIT_MS, &way);
+            run.Chain.StandPos, "draw", now, FETCH_WAIT_MS, run.Pull.WalkLegIdx + 1 < run.Pull.WalkLegs.size() ? nullptr : &way);
         for (std::size_t i = 1; !holds && i < way.size(); ++i)
             taken.emplace_back(way[i].X, way[i].Y, way[i].Z);
         PlaceParty(tank, run, pass);

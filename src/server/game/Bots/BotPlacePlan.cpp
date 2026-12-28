@@ -60,7 +60,7 @@ namespace
 
     constexpr float EDGE_PAST_YD = 0.1f;        // a place at an area's edge lies this far past its clearance
     constexpr std::array<float, 9> OWN_RINGS = { 2.0f, 3.5f, 5.0f, 7.0f, 9.0f, 12.0f, 15.0f, 19.0f, 24.0f };
-    constexpr std::array<float, 4> MUSTER_RINGS = { 1.5f, 3.0f, 5.0f, 8.0f };       // round the anchor
+    constexpr std::array<float, 5> MUSTER_RINGS = { 1.5f, 3.0f, 3.5f, 5.0f, 8.0f }; // round the anchor; four members on the third are 5 yd apart
     constexpr std::array<float, 2> VICTIM_RINGS = { 0.55f, 0.9f };      // of the reach
 
     float Yd(float x, float y, float toX, float toY) { return std::hypot(x - toX, y - toY); }
@@ -186,6 +186,17 @@ std::size_t BotPlacePlan::MusterAnchor(Party const& party)
     return party.Members.size();
 }
 
+std::pair<float, float> BotPlacePlan::MusterPoint(Party const& party, std::size_t anchor, std::vector<std::pair<float, float>> const& places)
+{
+    return party.HasMusterPoint ? std::pair(party.MusterX, party.MusterY) : places[anchor];
+}
+
+float BotPlacePlan::MusterApartYd(Party const& party, Member const& member)
+{
+    constexpr float SPARE_YD = 0.5f;
+    return party.ComingYd > 0.0f ? party.ComingYd + member.CombatReach + SPARE_YD : 0.0f;
+}
+
 std::size_t BotPlacePlan::ThrowAnchor(Party const& party)
 {
     if (party.Thrown.InSec >= 0.0f)
@@ -232,9 +243,20 @@ BotPlacePlan::Need BotPlacePlan::NeedAt(Party const& party, std::size_t index, f
                 && (!Movable(bearer) || bearer.Part == Role::Tank) && Yd(x, y, places[other].first, places[other].second) <= CircleYd(bearer, member))
                 return Need::Apart;
     if (std::size_t const anchor = MusterAnchor(party); party.MusterInSec >= 0.0f && anchor < party.Members.size() && anchor != index)
-        if (float const yd = Yd(x, y, places[anchor].first, places[anchor].second); yd > config.MusterYd && yd <= config.MusterSpanYd
+    {
+        auto const [atX, atY] = MusterPoint(party, anchor, places);
+        // One that stands with the others, in the circle a held member is about to carry, takes a place of its own beside them.
+        auto const crowds = [&](std::size_t other)
+        {
+            return other != index && party.Members[other].Part != Role::Tank && Yd(x, y, places[other].first, places[other].second) < MusterApartYd(party, member);
+        };
+        bool crowded = false;
+        for (std::size_t other = 0; other < party.Members.size() && !member.HasGoal; ++other)
+            crowded = crowded || crowds(other);
+        if (float const yd = Yd(x, y, atX, atY); (yd > config.MusterYd || crowded) && yd <= config.MusterSpanYd
             && yd / std::max(member.Speed, 1.0f) + config.MusterSlackSec >= party.MusterInSec)
             return Need::Muster;
+    }
     if (std::size_t const anchor = ThrowAnchor(party); anchor < party.Members.size() && anchor != index && !member.Sent)
         if (Yd(x, y, places[anchor].first, places[anchor].second) <= config.MusterSpanYd
             && LandedApartYd(party.Thrown, x, y, places[anchor].first, places[anchor].second) > config.ThrowApartYd)
@@ -319,7 +341,13 @@ float BotPlacePlan::CostOf(Party const& party, std::size_t index, float x, float
     }
 
     if (std::size_t const anchor = MusterAnchor(party); party.MusterInSec >= 0.0f && anchor < party.Members.size() && anchor != index)
-        cost += Past(Yd(x, y, places[anchor].first, places[anchor].second), MUSTER_SLACK_YD) * MUSTER_YARD_COST;
+    {
+        auto const [atX, atY] = MusterPoint(party, anchor, places);
+        cost += Past(Yd(x, y, atX, atY), MUSTER_SLACK_YD) * MUSTER_YARD_COST;
+        for (std::size_t other = 0; other < party.Members.size(); ++other)
+            if (other != index && party.Members[other].Part != Role::Tank && Yd(x, y, places[other].first, places[other].second) < MusterApartYd(party, member))
+                cost += CIRCLE_COST;
+    }
     if (std::size_t const anchor = ThrowAnchor(party); anchor < party.Members.size() && anchor != index && !member.Sent)
         cost += Past(LandedApartYd(party.Thrown, x, y, places[anchor].first, places[anchor].second), config.ThrowSlackYd) * THROW_YARD_COST
             + (Yd(x, y, party.Thrown.X, party.Thrown.Y) < config.ThrowCentreYd ? THROW_CENTRE_COST : 0.0f)
@@ -396,8 +424,8 @@ std::vector<BotPlacePlan::Place> BotPlacePlan::Assign(Party const& party, Config
                 }
             };
             if (std::size_t const anchor = MusterAnchor(party); party.MusterInSec >= 0.0f && anchor < party.Members.size() && anchor != index)
-                for (float const radius : MUSTER_RINGS)
-                    ring(places[anchor].first, places[anchor].second, radius);
+                for (auto const [atX, atY] = MusterPoint(party, anchor, places); float const radius : MUSTER_RINGS)
+                    ring(atX, atY, radius);
             if (std::size_t const anchor = ThrowAnchor(party); need == Need::Muster && anchor < party.Members.size() && anchor != index)
                 for (float const radius : MUSTER_RINGS)
                     ring(places[anchor].first, places[anchor].second, radius);

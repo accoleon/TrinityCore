@@ -168,6 +168,10 @@ namespace BotPlacePlan
         std::vector<Sleeper> Sleepers;
         float HealYd = 38.0f;           // the healer's reach, with a margin
         float MusterInSec = -1.0f;      // until a cast lands that holds every member where it stands (below 0: none is near)
+        bool HasMusterPoint = false;    // the anchor walks: where it is as that cast lands
+        float MusterX = 0.0f;
+        float MusterY = 0.0f;
+        float ComingYd = 0.0f;          // the circle an enemy is about to put on a member that cast holds (0: none does)
         Throw Thrown;
         Arc Coming;
     };
@@ -236,6 +240,10 @@ namespace BotPlacePlan
 
     /// The member the others gather on for a cast that holds them: the tank, else the healer; the count of members when there is neither.
     std::size_t MusterAnchor(Party const& party);
+    /// Where the others gather: \a anchor's place, or where its walk has it as the cast lands.
+    std::pair<float, float> MusterPoint(Party const& party, std::size_t anchor, std::vector<std::pair<float, float>> const& places);
+    /// The distance from one another at which two held members miss each other's circle.
+    float MusterApartYd(Party const& party, Member const& member);
     /// The member the others are thrown beside: the healer; the count of members when there is none or no throw is cast.
     std::size_t ThrowAnchor(Party const& party);
     /// How far apart members at (\a ax, \a ay) and (\a bx, \a by) land after \a thrown over level ground.

@@ -60,6 +60,8 @@ when knows(79206) and ready(79206) and in_combat and group_members < 10 and is_m
 # Spirit Link Totem 98008 evens the health of the members within 10 yd of it: it goes where its circle holds the lowest
 # member and the most others, and is kept while that is one member alone. The rows below are the `group_cd` kits' with that spot.
 when knows(98008) and ready(98008) and deadly_count >= group_cooldown_members and not group_cooldown_claimed and ally_link_count(10, 40) >= 2 -> cast_at 98008 at ally_link(10, 40)
+# And for the tank alone when its next seconds kill it and half its health is gone: the health of the members beside it carries it over a volley of its pack.
+when knows(98008) and ready(98008) and in_combat and group_members < 10 and pull_gather != 1 and any(party_members, alive and role == tank and distance <= 40 and hp_pct <= 50 and deadly) and not group_cooldown_claimed and ally_link_count(10, 40) >= 2 -> cast_at 98008 at ally_link(10, 40)
 # Healing Tide Totem 108280 the same way, the next window's group cooldown (Rq8vjW6TXLaMwYPA#1 Restoration casts Spirit Link
 # Totem 6 and Healing Tide Totem 8 times).
 include _kits/group_cd.dsl 108280

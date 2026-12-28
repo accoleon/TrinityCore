@@ -2007,7 +2007,8 @@ bool BotAI::StrikeFromHeldSpot(Player* anchor, bool reachOnly, Unit const* passO
     // A member its prison keeps in a strike breaks it, or the other member's prison the controller sends it to: neither attacks anyone.
     Creature* const prison = _hazardAvoidActive ? OwnPrison() : nullptr;
     Creature const* const orderedUnit = prison && _targetOrder.Accepted ? ObjectAccessor::GetCreature(*me, _targetOrder.Target) : nullptr;
-    bool const breaksOwn = prison && !(orderedUnit && orderedUnit->GetEntry() == prison->GetEntry() && orderedUnit->IsAlive());
+    bool const breaksOwn = prison && !(orderedUnit && orderedUnit->GetEntry() == prison->GetEntry() && orderedUnit->IsAlive()
+        && (posture == CombatPosture::Melee ? me->IsWithinMeleeRange(orderedUnit) : me->GetDistance(orderedUnit) <= reach));
     // While the gather is drawn the same creatures are left to the puller here as from the wait point (`UpdateChainGatherAssist`).
     bool const drawing = sBotDungeonMgr->PullGatherPhase(me) == 1 && !BotPullChainOrders::IsTagger(me);
     bool const healer = drawing && sBotRotationMgr->IsPartyHealer(me);

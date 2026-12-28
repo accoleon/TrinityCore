@@ -33,6 +33,8 @@ namespace BotLeapLanding
     {
         float Yd = 0.0f;        // over level ground; 0: the spell carries its caster nowhere, or to a target
         bool Back = false;      // against the facing
+        float SpeedXY = 0.0f;   // of a throw against it: the yards a second along the ground, and up as it begins
+        float SpeedZ = 0.0f;
     };
     TC_GAME_API Carry CarryOf(SpellInfo const* info);
 

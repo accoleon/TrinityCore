@@ -3773,9 +3773,9 @@ namespace
 
     /// Finds the puller's way to the creature of \a leg round the places of the patrol its way meets first, at the seconds of the meeting. The way is
     /// \a way when that was found just now, else what is left of the walk (\a walking) with the waypoints \a ahead. True with the new one in \a way
-    /// and \a leg: \a world is what the way goes round.
+    /// and \a leg: \a world is what the way goes round. \a metYd: how far outside the patrol's reach the way walked then passes it.
     bool RoundTimed(Player* tank, Run& run, G3D::Vector3 const& from, Creature* target, WalkLeg& leg, bool walking,
-        std::vector<BotPullApproach::WalkPoint> const& ahead, WalkWorld const& world, LegWay& way)
+        std::vector<BotPullApproach::WalkPoint> const& ahead, WalkWorld const& world, LegWay& way, float& metYd)
     {
         G3D::Vector3 const at(target->GetPositionX(), target->GetPositionY(), target->GetPositionZ());
         auto const trackOf = [&](std::vector<BotPullApproach::WalkPoint> const& points, float reachYd)
@@ -3807,6 +3807,7 @@ namespace
         uint32 const path = patrol && met.Met() && met.MeetSec <= BotPullApproach::TIMED_LOOK_SEC ? PatrolPathOf(patrol) : 0;
         if (!path)
             return false;
+        metYd = met.ClearYd;
         WalkWorld there = world;
         ForecastPatrols(tank, Patrols::None, there, 0.0f, 0.0f);
         std::vector<BotPatrolRules::TrackPoint> const track = PatrolTrackOf(patrol, path, met.MeetSec + BotPullApproach::TIMED_AFTER_SEC);
@@ -3847,6 +3848,7 @@ namespace
             .Str("waypoints", WaypointText(found.Waypoints)).Emit();
         if (!takes)
             return false;
+        metYd = clearYd;
         found.Tried += Trinity::StringFormat("; round patrol {} met in {:.1f} s", patrol->GetSpawnId(), met.MeetSec);
         // What it names on the way is counted in the world the way was planned in before.
         found.OnWay = -1;
@@ -4826,6 +4828,7 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
     LegWay way;
     FloorWay round;
     WalkWorld world;
+    bool const timesDraw = route && gather && BotPatrolOrders::TimesDraw(tank, run);
     // A drawn pack does not beat on a puller that waits for a patrol.
     auto const drawYd = [&]
     {
@@ -4840,7 +4843,7 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
             return;
         float const marginYd = WALK_MARGIN_YD;
         world = WalkThreats(tank, run, from, run.Pull.WalkLegs, run.Pull.WalkLegIdx, marginYd);
-        if (order && run.Pull.WalkTimed)
+        if (timesDraw || (order && run.Pull.WalkTimed))
             ForecastPatrols(tank, Patrols::None, world, 0.0f, 0.0f);
         std::size_t const standing = world.Threats.size();
         if (gather && !leg.PastDrawn && BotPrepOrders::FightsBesidesLeftover(run, tank))
@@ -4986,12 +4989,24 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
     }
     // A patrol walks into the way by the time the puller is there: the way leads round where it is then.
     bool timed = false;
+    bool shutByPatrol = false;
     if (route && gather && (!replan || way.Found) && run.Pull.WalkCarryBoss.IsEmpty() && getMSTimeDiff(run.Pull.WalkTimedMs, now) >= TIMED_CHECK_MS
-        && !(order && !replan && run.Pull.WalkTaken))
+        && !(order && !replan && run.Pull.WalkTaken) && !timesDraw)
     {
         run.Pull.WalkTimedMs = now;
-        timed = RoundTimed(tank, run, from, target, leg, order && !replan, ahead, world, way);
+        float metYd = std::numeric_limits<float>::max();
+        timed = RoundTimed(tank, run, from, target, leg, order && !replan, ahead, world, way, metYd);
         replan = replan || timed;
+        shutByPatrol = BotPullApproach::ShutByPatrol(run.PullRoute.KeyLevel && BotPrepOrders::FightsBesidesLeftover(run, tank), metYd);
+        if (shutByPatrol)
+        {
+            way = LegWay();
+            round = FloorWay();
+            way.Roamer = true;
+            way.Tried = Trinity::StringFormat("a patrol notices the puller on the way, {:.1f} yd inside its reach", -metYd);
+            timed = false;
+            replan = true;
+        }
     }
     // Nothing is drawn yet and a patrol holds a member back: the puller stands until the party can come with it. So it does before a carried pack whose
     // blows would break a member's use beside it (`BotCarryOrders`).
@@ -5034,6 +5049,7 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
     bool anotherLeg = false;
     for (std::size_t i = run.Pull.WalkLegIdx + 1; i < run.Pull.WalkLegs.size() && !anotherLeg; ++i)
         anotherLeg = !run.Pull.WalkLegs[i].Deferred;
+    leaves = shutByPatrol && (leg.Deferred || !anotherLeg);
     if (carryBlocker && BotPullApproach::ShutByCarry(gather, BotPrepOrders::FightsBesidesLeftover(run, tank), anotherLeg, !run.Pull.WalkCarryBoss.IsEmpty()))
         BotCarryOrders::NoteShut(run, { carryBlocker }, now);
     char const* straightAs = "blocked_straight";

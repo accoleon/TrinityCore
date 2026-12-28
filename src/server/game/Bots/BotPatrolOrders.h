@@ -167,7 +167,10 @@ public:
     /// and asks again on the way (`BotPatrolRules::WaitsHere`).
     static bool GatherHolds(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run, std::vector<Creature*> const& pack, Position const* stand,
         uint32 now);
-    /// The same on the way to the first draw, from where the tank is now, until something of the pull is drawn or a member fights
+    /// Whether `DrawHolds` chooses the second at which the puller sets out: nothing is drawn yet, and the gather is brought to the waiting party. Its way
+    /// is then planned without the patrols, whose present places say nothing of the walk.
+    static bool TimesDraw(Player* tank, BotDungeonMgr::Run const& run);
+    /// The same as `GatherHolds` on the way to the first draw, from where the tank is now, until something of the pull is drawn or a member fights
     /// (`BotPatrolRules::DrawWaits`): a gather's and a single pull's. \a ahead: the waypoints left before the leg's creature. One bound for both.
     /// A pack brought back to a `Party` stand is looked at in time: the way to the draw, the draw, and the ways back (`BotPatrolRules::FetchDelay`),
     /// with a wait of at most `FETCH_WAIT_MS`. \a taken receives the way to the draw's place that is walked instead of \a ahead (empty: \a ahead is).
