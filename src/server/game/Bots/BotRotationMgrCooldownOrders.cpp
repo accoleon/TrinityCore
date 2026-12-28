@@ -168,6 +168,7 @@ namespace
     /// A window projected at this share of the members' mean maximum health or more before any raid damage window of the
     /// pull landed is met at full health: it takes no raid cooldown.
     constexpr float BOT_COOLDOWN_PLAN_FULL_SHARE = 0.95f;
+    constexpr uint32 SPELL_SPIRIT_LINK_TOTEM = 98008;
     /// A party hurt all at once is healed at least this share of its maximum health a second, its own healing included: the
     /// gather projection's model reads a party of which mostly the tank is hurt.
     constexpr float BOT_COOLDOWN_PLAN_BURST_HEAL_SHARE = 0.10f;
@@ -410,13 +411,46 @@ namespace
         return pressure;
     }
 
+    /// Whether the damage already on \a group kills in a boss's fight in progress of a dungeon: one member dies now, or `ReserveDying` at `ReserveLowPct` or
+    /// less outlive it by no heal that comes. No step kept for a later blow is worth them.
+    bool AurasKillParty(Group const* group, Map const* map)
+    {
+        if (!map->IsDungeon() || group->GetMembersCount() >= 10)
+            return false;
+        uint32 dying = 0;
+        for (GroupReference const& reference : group->GetMembers())
+            if (Player* const member = reference.GetSource(); member && member->IsInWorld() && member->IsAlive() && member->GetMap() == map
+                && member->GetHealthPct() <= BotCooldownPlan::ReserveLowPct && sBotRotationMgr->AuraLossOf(member).LowestPct <= 0.0f)
+            {
+                ++dying;
+                if (member->GetHealthPct() <= BOT_COOLDOWN_DIE_NOW_PCT)
+                    return true;
+            }
+        return dying >= BotCooldownPlan::ReserveDying;
+    }
+
+    /// Whether a circle that evens health (Spirit Link Totem) gives the lowest of \a members enough: another within reach of the same circle stands well above it.
+    bool LinkLiftsLowest(std::vector<Player*> const& members)
+    {
+        constexpr float ABOVE_PCT = 35.0f;
+        constexpr float CIRCLE_YD = 15.0f;
+        Player const* lowest = nullptr;
+        for (Player const* const member : members)
+            if (member->IsAlive() && (!lowest || member->GetHealthPct() < lowest->GetHealthPct()))
+                lowest = member;
+        return lowest && std::any_of(members.begin(), members.end(), [&](Player const* member)
+        {
+            return member->IsAlive() && member->GetHealthPct() >= lowest->GetHealthPct() + ABOVE_PCT && member->GetExactDist2d(lowest) <= CIRCLE_YD;
+        });
+    }
+
     /// Whether the guide's guard plan needs \a bot's group cooldown \a spell for a later gather, and the party does not die without it now.
     bool KeptForGuard(BotInstanceController& controller, Player const* bot, uint32 spell, std::optional<BotCooldownPlan::Pressure> const& pressure)
     {
         if (pressure && (pressure->Dying >= BotCooldownPlan::ReserveDying || BotCooldownPlan::Overwhelmed(*pressure)))
             return false;
         std::optional<uint32> const keptMs = BotBurstOrders::GuardKeptMs(controller, bot, BotBurstPlan::Action::Spell, spell);
-        return keptMs && *keptMs > BOT_COOLDOWN_GUARD_LEAD_MS;
+        return keptMs && *keptMs > BOT_COOLDOWN_GUARD_LEAD_MS && (pressure || !bot->GetGroup() || !AurasKillParty(bot->GetGroup(), bot->GetMap()));
     }
 
     /// The windows and tank hits of a boss whose script declares its casts (`ScriptedCastTimeline`) instead of running them from
@@ -1339,8 +1373,9 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
                     else if (strike.Ahead(now, BOT_COOLDOWN_STRIKE_LEAD_MS))
                         strikeAhead = true;
             }
-            bool const reached = anchor && TimelineDeadlyCount(anchor) >= sBotTimeline->GroupCooldownMembers()
-                && (!pressure || BotCooldownPlan::DamageLanded(*pressure));
+            bool const killed = anchor && !pressure && AurasKillParty(group, map);
+            bool const reached = killed || (anchor && TimelineDeadlyCount(anchor) >= sBotTimeline->GroupCooldownMembers()
+                && (!pressure || BotCooldownPlan::DamageLanded(*pressure)));
             if (reached)
             {
                 cooldowns.DeadlyLastMs[groupGuid] = now;
@@ -1387,7 +1422,7 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
                     && BotCooldownPlan::After(entry.Row.EndMs, now);
             });
             auto const freshSpans = cooldowns.FreshSpans.find(groupGuid);
-            bool const freshHeld = freshSpans != cooldowns.FreshSpans.end()
+            bool const freshHeld = !killed && freshSpans != cooldowns.FreshSpans.end()
                 && BotCooldownPlan::ReactiveHeld(freshSpans->second, healthByParty[groupGuid].LowPct, BOT_COOLDOWN_DIE_NOW_PCT, now);
             if (auto const since = cooldowns.DeadlySince.find(groupGuid); !plannedSoon && !freshHeld && since != cooldowns.DeadlySince.end())
             {
@@ -1399,6 +1434,7 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
                 window.EndMs = cooldowns.DeadlyLastMs[groupGuid] + BOT_COOLDOWN_DEADLY_HOLD_MS;
                 window.Overwhelmed = pressure && BotCooldownPlan::Overwhelmed(*pressure);
                 window.MagicShare = anchor ? PartyMagicShare(anchor, sBotTimeline->HorizonMs()) : 1.0f;
+                window.Uneven = killed && LinkLiftsLowest(members);
                 snapshot.Windows.push_back(window);
             }
             uint32 readyCooldowns = 0;
@@ -1425,6 +1461,7 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
                         cooldown.Raid = row.Raid;
                         cooldown.Deadly = row.Deadly;
                         cooldown.MagicOnly = ProtectsFromMagicOnly(row.Spell);
+                        cooldown.Evens = row.Spell == SPELL_SPIRIT_LINK_TOTEM;
                         cooldown.RecoveryMs = RecoveryMsOf(info, member);
                         cooldown.EffectMs = EffectMsOf(info);
                         cooldown.ReadyInMs = BotRotationDetail::ReadyInMs(member, info);

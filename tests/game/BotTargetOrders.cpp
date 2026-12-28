@@ -20,6 +20,8 @@
 #include "BotPriorityEnemy.h"
 #include "BotCasterEscort.h"
 #include "BotTargetPlanner.h"
+#include <algorithm>
+#include <array>
 #include "BotOutputModel.h"
 #include <string>
 
@@ -208,6 +210,44 @@ TEST_CASE("Target planner: on trash the dealers kill the first kill-first creatu
     empty.NowMs = Now + 1000;
     g.PlanAndCommit(empty);
     REQUIRE(g.OpenOf(dealers[0].Bot) == nullptr);
+}
+
+TEST_CASE("Target planner: creatures that burn the party are shared out by what their lives cost", "[bottarget]")
+{
+    // Three dealers beside the first of three alike creatures.
+    auto const strikersOf = [](float secondX, float thirdX)
+    {
+        std::vector<Enemy> enemies;
+        for (auto const& [low, x] : { std::pair{ 901, 0.0f }, std::pair{ 902, secondX }, std::pair{ 903, thirdX } })
+        {
+            enemies.push_back(MakeEnemy(Guid(low), 272074, UnitKind::Priority, 0, 450000));
+            enemies.back().X = x;
+        }
+        std::vector<Dealer> dealers;
+        for (uint64 const low : { 1, 2, 3 })
+        {
+            dealers.push_back(MakeDealer(low, false, 110000.0f, {}));
+            for (Enemy const& enemy : enemies)
+                dealers.back().Reaches.push_back({ enemy.Guid, std::abs(enemy.X), enemy.X <= 5.0f, -1.0f, std::max(0.0f, std::abs(enemy.X) - 5.0f) });
+        }
+        Fixture f;
+        Snapshot snapshot = Fight(enemies, dealers);
+        snapshot.Parties[0].Encounter = 0;
+        snapshot.Parties[0].Trash = true;
+        std::vector<Order> const orders = f.PlanAndCommit(snapshot);
+        std::array<std::size_t, 3> on{};
+        for (std::size_t i = 0; i < on.size(); ++i)
+            on[i] = CountOn(orders, enemies[i].Guid, BotOrder::TargetRole::Focus);
+        return on;
+    };
+
+    // Side by side they die one after the other to all three. A walk apart, not every dealer stays: another is under way before the first is dead.
+    std::array<std::size_t, 3> const together = strikersOf(3.0f, 5.0f);
+    CHECK(*std::max_element(together.begin(), together.end()) == 3);
+    std::array<std::size_t, 3> const apart = strikersOf(28.0f, 45.0f);
+    CHECK(apart[0] >= 1);
+    CHECK(apart[0] < 3);
+    CHECK(apart[0] + apart[1] + apart[2] == 3);
 }
 
 TEST_CASE("Target planner: the prisons a strike kills in are broken before the one of a tank that outlives it", "[bottarget]")

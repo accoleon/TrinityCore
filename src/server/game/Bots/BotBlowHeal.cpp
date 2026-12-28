@@ -120,6 +120,19 @@ namespace BotBlowHeal
             shorts = std::move(urgent);
     }
 
+    void KeepFalling(std::vector<float>& shorts, std::vector<bool> const& falls, std::vector<uint32> const& landMs, std::vector<Heal> const& heals,
+        Config const& config)
+    {
+        bool const helped = std::ranges::any_of(heals, [&](Heal const& heal)
+        {
+            return shorts[heal.Target] > 0.0f && falls[heal.Target] && heal.Amounts[heal.Target] > 0.0f && heal.CastMs + config.LandSlackMs <= landMs[heal.Target];
+        });
+        if (helped)
+            for (std::size_t i = 0; i < shorts.size(); ++i)
+                if (!falls[i])
+                    shorts[i] = 0.0f;
+    }
+
     bool KeepsForStrike(uint32 strikeInMs, uint32 chargesLeft, uint32 backInMs, uint32 recoveryMs, Config const& config)
     {
         return strikeInMs && strikeInMs <= config.KeepMs && !chargesLeft && recoveryMs > config.LongMs && backInMs > strikeInMs;

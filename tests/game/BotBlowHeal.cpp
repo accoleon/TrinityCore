@@ -67,3 +67,21 @@ TEST_CASE("BotBlowHeal: the cheaper of the heals that leave nobody short", "[Bot
     Heal const smallOnLow{ 2, 0, 1500, { 100.0f }, false, 200.0f, 1500.0f };
     REQUIRE(Pick(shorts, { smallOnLow, largeOnLow }, 4000, CONFIG) == 1u);
 }
+
+TEST_CASE("BotBlowHeal: the member the strike itself kills is healed before one short of what follows it", "[BotBlowHeal]")
+{
+    // The tank misses more than a dealer whose last health the strike takes; one heal each, two seconds before it.
+    std::vector<Heal> const heals = { { 1, 0, 1400, { 250.0f, 0.0f } }, { 1, 1, 1400, { 0.0f, 250.0f } } };
+    std::vector<uint32> const lands = { 2000, 2000 };
+    std::vector<float> shorts = { 600.0f, 150.0f };
+    KeepFalling(shorts, { false, true }, lands, heals, CONFIG);
+    std::optional<std::size_t> const next = Pick(shorts, heals, 2000, CONFIG);
+    REQUIRE(next);
+    CHECK(heals[*next].Target == 1u);
+
+    // Too late for the one that falls, the heal is the other's.
+    std::vector<uint32> const late = { 2000, 1000 };
+    shorts = { 600.0f, 150.0f };
+    KeepFalling(shorts, { false, true }, late, heals, CONFIG);
+    CHECK(shorts[0] == 600.0f);
+}

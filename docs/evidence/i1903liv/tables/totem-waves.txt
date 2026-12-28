@@ -1,0 +1,128 @@
+-- aa wave 1 at 1458
+  #911  8.0s | ord War@3.3 Rog@3.3 | Sha 0.9-8.0 20% DK 0.9-0.9 9% War 1.9-4.6 49% Rog 3.5-7.6 22%
+  #909  2.9s | ord Sha@-0.3 War@-0.3 Rog@-0.3 | Sha -0.3-2.9 51% DK 0.9-2.0 23% Rog 1.0-2.7 3% War 1.9-2.9 23%
+  #910  8.8s | ord Sha@3.2 Rog@8.3 War@8.3 War!refused:target_dead@8.8 | Sha 5.2-8.5 53% DK 5.7-8.7 5% Rog 8.5-8.8 42%
+-- aa wave 2 at 1488
+  #924  4.4s | ord War@-0.1 | DK 1.3-3.5 12% War 1.4-4.4 75% Sha 3.6-4.2 13%
+  #922  2.3s | ord Sha@-0.1 | Sha 1.7-2.3 100%
+  #923  5.2s | ord Rog@-0.1 Sha@2.4 War@4.4 | Rog 1.2-4.9 6% DK 1.8-4.7 15% Sha 3.6-5.1 32% War 4.4-5.2 46%
+-- aa wave 3 at 1520
+  #1018  1.0s | ord  | 
+  #1016  1.5s | ord Sha@-0.4 War@-0.4 | Sha -0.2-0.7 33% War -0.1-1.5 63%
+  #1017  1.3s | ord Rog@-0.4 | Rog 0.4-1.3 5% Sha 0.7-0.7 15%
+-- ac wave 1 at 1489
+  #798  5.3s | ord Rog@2.4 War@3.4 DH@3.4 War!refused:target_dead@5.3 | Rog 4.1-5.3 93% DH 5.0-5.0 7%
+  #800  3.3s | ord War@-0.1 DH@2.4 | War 2.1-3.1 68% DH 3.3-3.3 32%
+  #799  2.1s | ord DH@-0.1 Rog@-0.1 | Rog 0.6-2.1 85% DH 0.8-1.8 14% Dru 1.6-1.6 2%
+-- ac wave 2 at 1520
+  #804  3.0s | ord Rog@-0.4 | Rog 2.0-3.0 100%
+  #805  5.5s | ord DH@-0.4 Rog@3.6 War@3.6 | DH 0.1-5.4 84% Dru 2.0-4.5 12% Rog 4.6-5.3 3% War 5.5-5.5 2%
+  #806  3.3s | ord War@-0.4 Rog@3.1 Rog!refused:target_dead@3.3 | War 0.7-3.3 100%
+-- ad wave 1 at 1509
+  #840  4.5s | ord Rog@-0.3 | Dru -0.2-4.4 32% Rog 2.1-4.5 68%
+  #841  6.8s | ord War@3.7 Rog@4.7 | War 5.2-6.8 95% Rog 6.5-6.5 4% Dru 6.7-6.7 1%
+  #839  3.3s | ord War@-0.3 Pri@-0.3 | Pri 0.7-3.0 4% War 1.0-3.3 96%
+-- ad wave 2 at 1539
+  #852 10.7s | ord War@3.9 Pri@3.9 Rog@4.9 Rog!refused:target_dead@10.7 | Pri 4.7-10.0 31% War 7.9-10.7 69%
+  #851  3.5s | ord War@0.4 Pri@0.4 | Pri 1.9-3.3 54% War 3.5-3.5 46%
+  #853  4.6s | ord Rog@0.4 | Rog 1.5-4.4 93% Dru 3.8-4.6 7%
+-- ae wave 1 at 1579
+  #941  2.6s | ord Sha@-0.5 | DK 0.4-1.8 17% Pal 2.3-2.3 4% Sha 2.5-2.6 79%
+  #942  5.4s | ord Sha@3.1 War@4.1 Rog@4.1 | DK 1.8-5.4 38% Sha 4.0-4.6 39% Rog 4.3-4.3 1% War 4.4-4.4 22%
+  #943  4.0s | ord War@-0.5 Rog@-0.5 | Rog 0.5-3.6 26% War 1.7-3.9 16% DK 2.7-2.7 17% Pal 3.7-3.7 24% Sha 4.0-4.0 16%
+-- ae wave 2 at 1609
+  #955  7.0s | ord Rog@0.2 Rog!refused:range@0.5 Sha@4.8 War@4.8 Rog@4.8 | DK 0.8-7.0 40% Sha 1.8-6.8 39% Rog 5.5-5.5 1% War 6.7-6.9 21%
+  #956  6.1s | ord Rog@0.7 Rog!refused:range@1.9 | DK 2.3-6.1 56% War 2.7-2.7 12% Sha 4.3-4.9 32%
+  #954  4.3s | ord Sha@0.2 War@0.2 Rog@2.2 | Sha 0.7-4.3 41% War 2.7-4.1 41% Rog 3.3-4.0 3% DK 3.3-3.3 15%
+-- af wave 1 at 1585
+  #837  3.0s | ord Dru@-0.2 | Dru 1.3-2.1 16% Monk 1.4-3.0 84%
+  #838  4.4s | ord War@-0.2 Dru@3.3 Rog@3.8 Rog!refused:target_dead@4.4 Dru!refused:target_dead@4.4 | War 0.7-4.4 100%
+  #839  3.4s | ord Rog@-0.2 | Rog 0.4-3.4 100%
+-- af wave 2 at 1615
+  #843  5.0s | ord War@-0.0 Rog@3.0 | War 2.1-5.0 94% Rog 4.7-4.7 6%
+  #845  8.6s | ord Dru@3.0 Rog@5.1 War@5.1 War!refused:target_dead@8.6 | Dru 6.1-8.6 28% Rog 7.1-8.3 72%
+  #844  2.8s | ord Rog@-0.0 Dru@-0.0 | Dru 1.0-1.0 6% Monk 1.8-2.8 88% Rog 2.2-2.2 6%
+-- ag wave 1 at 1430
+  #706  5.4s | ord DH@0.4 Rog@0.4 | Rog 1.0-5.1 24% Dru 2.0-5.4 28% DH 5.0-5.4 48%
+  #707  7.1s | ord War@0.4 DH@5.9 | War 4.3-7.1 92% DH 7.0-7.0 8%
+  #708 13.1s | ord Rog@5.9 DH@7.4 War@7.4 Rog!refused:target_dead@13.1 | War 8.7-13.1 90% DH 13.1-13.1 10%
+-- ag wave 2 at 1461
+  #714  4.8s | ord Rog@-0.5 | Rog 1.8-4.8 100%
+  #713  6.8s | ord DH@-0.5 | Dru 1.7-6.8 29% DH 2.5-6.4 71%
+  #715 13.5s | ord War@-0.5 Rog@5.1 DH@7.1 | War 1.4-3.9 75% Rog 11.0-12.7 9% DH 12.6-13.5 16%
+-- ag wave 3 at 1492
+  #723  8.7s | ord Rog@0.3 DH@5.3 | Rog 4.2-8.7 93% DH 8.2-8.5 7%
+  #721  5.0s | ord DH@0.3 | Dru 1.4-4.3 16% DH 1.5-5.0 84%
+  #722 12.5s | ord War@2.8 DH@8.8 Rog@8.8 DH!refused:target_dead@12.5 Rog!refused:target_dead@12.5 | War 3.7-12.5 100%
+-- ah wave 1 at 1590
+  #846  3.4s | ord Pri@-0.8 Rog@-0.8 | Rog -0.1-3.4 84% Pri 0.6-3.2 9% Dru 2.4-3.3 7%
+  #847  9.7s | ord War@-0.8 Rog@3.8 | War 4.4-9.5 53% Rog 7.1-9.7 47%
+  #848 14.3s | ord Pri@7.8 Rog@9.8 | Pri 10.3-14.3 92% Rog 13.4-13.9 8%
+-- ah wave 2 at 1620
+  #854 10.5s | ord Pri@-0.1 War@8.0 War!refused:target_dead@10.5 | Pri 1.3-10.5 100%
+  #856 14.8s | ord Rog@8.0 War@11.0 | Rog 8.6-14.8 47% War 12.6-14.8 32% Dru 13.7-14.7 22%
+  #855  7.7s | ord Rog@-0.1 | Dru 1.7-7.3 31% Rog 1.7-7.7 69%
+-- ah wave 3 at 1652
+  #863 14.4s | ord Rog@7.7 War@7.7 Rog!refused:dead@9.2 | War 8.8-14.4 100%
+  #864  7.6s | ord War@-0.4 Rog@5.7 Rog!refused:target_dead@7.6 | War 2.6-7.6 97% Dru 6.4-6.4 3%
+  #865  5.4s | ord Rog@-0.4 | Dru 0.2-5.3 22% Rog 1.8-5.4 78%
+-- ai wave 1 at 1569
+  #927  4.8s | ord War@0.0 Sha@3.0 | War 3.3-4.5 66% Sha 4.6-4.8 34% Pal 4.8-4.8 4%
+  #928  4.9s | ord Rog@0.0 | Rog 1.2-4.9 79% Pal 4.9-4.9 21%
+  #926  2.6s | ord Sha@0.0 | DK 2.2-2.2 2% Sha 2.5-2.6 98%
+-- ai wave 2 at 1600
+  #940  4.6s | ord War@1.2 Rog@1.2 | War 2.2-4.6 72% Rog 2.2-3.8 3% DK 2.6-3.6 25%
+  #938  0.8s | ord Sha@-0.3 War@-0.3 Rog@-0.3 Sha!refused:target_dead@0.8 | War -0.3-0.4 46% Rog -0.3-0.8 52% DK 0.7-0.7 2%
+  #939  7.3s | ord Sha@1.2 War@4.7 Rog@4.7 War!refused:target_dead@7.3 | Sha 3.4-7.3 77% Rog 5.2-6.3 18% Pal 6.0-6.0 5%
+-- ai wave 3 at 1631
+  #949  3.4s | ord War@0.4 | Sha 0.1-0.1 4% DK 0.8-2.5 30% War 1.4-3.4 67%
+  #948  7.7s | ord Sha@0.4 War@6.5 Rog@6.5 Rog!refused:target_dead@7.7 | Sha 1.3-7.7 84% DK 6.3-7.3 5% War 7.6-7.7 11%
+  #950  6.4s | ord Rog@0.4 War@4.0 War!refused:target_dead@6.4 | Rog 3.1-6.4 100%
+-- aj wave 1 at 1576
+  #793  1.4s | ord Rog@-0.3 Dru@-0.3 War@-0.3 Dru!refused:target_dead@1.4 | Rog 0.5-1.4 22% War 0.8-1.1 78%
+  #794  5.4s | ord Rog@1.7 Dru@1.7 War@5.2 War!refused:target_dead@5.4 | Rog 2.4-5.4 76% Dru 3.5-4.8 24%
+  #795  4.7s | ord War@1.7 | Dru 0.0-3.2 12% Monk 1.9-4.1 64% War 4.6-4.7 24%
+-- aj wave 2 at 1606
+  #800  4.8s | ord War@0.4 Rog@3.4 | War 3.0-4.8 70% Rog 4.1-4.6 30%
+  #801  9.4s | ord Dru@3.4 Rog@4.9 War@4.9 | Dru 7.3-8.9 12% Rog 8.2-9.1 51% War 8.3-9.4 37%
+  #799  2.9s | ord Rog@0.4 Dru@0.4 | Dru 0.9-2.6 19% Monk 0.9-2.2 4% Rog 1.1-2.9 77%
+-- aj wave 3 at 1638
+  #851  8.7s | ord Dru@2.6 Rog@4.6 War@4.6 Rog!refused:target_dead@8.7 | Dru 5.4-8.7 33% War 7.0-8.3 67%
+  #850  4.2s | ord War@0.1 Rog@2.6 | War 2.9-4.1 66% Rog 3.4-4.2 34%
+  #849  2.2s | ord Rog@0.1 Dru@0.1 | Dru 0.3-1.1 8% Rog 0.5-2.2 43% Monk 0.5-1.5 33% War 2.2-2.2 16%
+-- ak wave 1 at 1587
+  #734  9.0s | ord DH@4.5 Rog@4.5 War@4.5 | Rog 6.8-7.8 9% DH 8.1-8.5 22% War 8.1-9.0 69%
+  #736  4.0s | ord DH@-0.6 Rog@-0.6 | Rog 0.4-4.0 53% DH 2.3-3.8 47%
+  #735  4.4s | ord War@-0.6 | Dru -0.4-4.2 28% War 0.9-4.4 72%
+-- ak wave 2 at 1618
+  #741  7.1s | ord War@0.2 DH@4.7 Rog@4.7 DH!refused:target_dead@7.1 Rog!refused:target_dead@7.1 | War 4.6-7.1 100%
+  #740  3.9s | ord DH@0.2 | Dru 1.3-3.2 18% DH 2.0-3.9 82%
+  #742  4.2s | ord Rog@0.2 DH@4.2 DH!refused:target_dead@4.2 | Rog 2.5-4.2 100%
+-- al wave 1 at 1416
+  #842  5.8s | ord War@1.7 Pri@1.7 War!refused:target_dead@5.8 | Pri 3.4-5.8 100%
+  #841  1.6s | ord Rog@-0.8 War@-0.8 Pri@-0.8 Pri!refused:target_dead@1.6 | Rog 0.2-1.6 37% Dru 0.4-1.6 8% War 0.5-1.2 55%
+  #843  8.6s | ord Rog@1.7 War@6.3 Pri@6.3 Pri!refused:target_dead@8.6 | Rog 2.9-8.3 42% Dru 5.1-8.4 35% War 7.7-8.6 23%
+-- al wave 2 at 1446
+  #854  5.2s | ord War@-0.1 Rog@4.4 Rog!refused:target_dead@5.2 | War 2.1-5.2 99% Dru 3.5-3.5 1%
+  #853  4.3s | ord Rog@-0.1 Pri@-0.1 Rog!refused:target_dead@4.3 | Pri 1.2-4.3 100%
+  #855 12.4s | ord Rog@5.4 War@5.4 Pri@9.0 Rog!refused:target_dead@12.4 | War 9.7-12.4 72% Dru 10.0-12.2 25% Pri 11.0-11.0 3%
+-- am wave 1 at 1473
+  #942  6.5s | ord Sha@3.0 | Pal 0.8-6.5 38% DK 3.0-6.0 16% Sha 3.4-6.3 47%
+  #940  2.4s | ord Sha@-0.0 | Sha 1.9-2.4 99% DK 2.2-2.4 1%
+  #941  2.8s | ord War@-0.0 Rog@-0.0 Sha@2.5 Sha!refused:target_dead@2.8 | War 0.8-2.8 74% Sha 1.9-1.9 25% Rog 2.2-2.2 1%
+-- am wave 2 at 1503
+  #952  5.6s | ord Rog@0.2 Sha@4.7 War@4.7 | Rog 1.3-5.4 10% DK 1.6-5.6 1% Sha 3.4-5.6 53% War 5.6-5.6 35%
+  #953  5.6s | ord  | Sha 3.4-5.6 59% DK 4.6-5.6 31% Pal 4.6-5.2 10%
+  #951  4.6s | ord Sha@0.2 War@0.2 | War 0.8-4.6 71% DK 0.9-4.6 16% Sha 3.4-3.8 13%
+-- an wave 1 at 1745
+  #884 11.8s | ord Rog@6.7 Dru@6.7 War@6.7 Dru!refused:range@6.7 War!refused:range@6.7 Rog!missed:no_outcome@7.2 Rog@8.2 Rog!missed:no_outcome@8.7 Rog@9.2 | Dru 6.8-11.8 98% Monk 8.0-11.0 2%
+  #885  5.8s | ord Dru@0.1 Rog@3.6 War@3.6 Rog!refused:target_dead@5.8 | Dru 2.7-5.8 93% War 5.5-5.6 7%
+  #886  3.3s | ord Rog@0.1 War@0.1 War!refused:target_dead@3.3 | Rog 0.8-3.3 100%
+-- an wave 2 at 1776
+  #892  7.9s | ord War@-0.2 Rog@3.8 | War 2.7-7.9 87% Rog 5.1-7.8 13%
+  #891  9.6s | ord Dru@3.8 Rog@8.4 War@8.4 War!refused:target_dead@9.6 Rog!refused:target_dead@9.6 | Dru 6.6-9.6 23% Monk 7.4-9.2 77%
+  #890  3.5s | ord Rog@-0.2 Dru@-0.2 | Dru 0.4-2.8 24% Rog 0.8-3.2 45% Monk 1.9-3.5 30%
+-- an wave 3 at 1807
+  #900  5.5s | ord War@0.1 Rog@4.6 | War 3.8-5.1 89% Rog 5.4-5.5 11%
+  #901  5.8s | ord Dru@0.1 Rog@5.6 War@5.6 War!refused:target_dead@5.8 Rog!refused:target_dead@5.8 | Dru 1.6-5.8 100%
+  #902  4.2s | ord Rog@0.1 | Rog 1.5-4.0 77% Monk 2.9-4.2 23%

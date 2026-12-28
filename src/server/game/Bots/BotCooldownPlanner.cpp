@@ -365,7 +365,8 @@ namespace BotCooldownPlan
                     else if (bool const fits = window->Kind == WindowKind::RaidCooldown ? cooldown.Raid : cooldown.Deadly;
                         !fits || !Protects(cooldown, *window) || cooldown.ReadyInMs || (cooldown.Reserved && !window->Strike))
                         continue;
-                    if (!best || (cooldown.Held != best->Held ? best->Held : cooldown.RecoveryMs < best->RecoveryMs))
+                    if (!best || (cooldown.Held != best->Held ? best->Held : window->Uneven && cooldown.Evens != best->Evens ? cooldown.Evens
+                        : cooldown.RecoveryMs < best->RecoveryMs))
                         best = &cooldown;
                 }
                 if (!best)

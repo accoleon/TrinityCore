@@ -666,15 +666,17 @@ namespace
 bool BotAI::UsePassageAbility(Player* bot, bool leap, float minSec, float x, float y, float z)
 {
     BotAI* const ai = bot ? dynamic_cast<BotAI*>(bot->GetAI()) : nullptr;
-    if (!ai || (!leap && BotPaceOrders::EffectRate(bot) >= BotPaceRules::SPED_UP_RATE))
+    if (!ai)
         return false;
+    // One in its own swift form gains nothing from another speed spell, but the party round it does: the plan of the walk counts on that one.
+    bool const spedUp = !leap && BotPaceOrders::EffectRate(bot) >= BotPaceRules::SPED_UP_RATE;
     auto const lasts = [&](WalkAbility const& row)
     {
         SpellInfo const* const info = PassageSpell(bot, row);
         return info && (info->CalcDuration(bot) < 0 || info->CalcDuration(bot) / 1000.0f >= minSec);
     };
     for (WalkAbility const& row : WalkAbilities)
-        if (PassageRow(bot, row, leap) && (leap || lasts(row)) && ai->UseWalkAbility(x, y, z, "passage", false, nullptr, row.Spell))
+        if (!(spedUp && row.Kind != WalkAbilityKind::GroupSpeed) && PassageRow(bot, row, leap) && (leap || lasts(row)) && ai->UseWalkAbility(x, y, z, "passage", false, nullptr, row.Spell))
             return true;
     return false;
 }
@@ -1152,7 +1154,7 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
         }
         // A speed spell on a bot already well sped up (another speed spell; not a form's own speed, Cat Form's 30%) is spent
         // for nothing.
-        if ((row.Kind == WalkAbilityKind::SelfSpeed || row.Kind == WalkAbilityKind::GroupSpeed) && BotPaceOrders::EffectRate(me) >= 1.5f)
+        if ((row.Kind == WalkAbilityKind::SelfSpeed || (row.Kind == WalkAbilityKind::GroupSpeed && strcmp(why, "passage"))) && BotPaceOrders::EffectRate(me) >= 1.5f)
         {
             NoteWalkSkip(i, "sped_up", yd);
             continue;
@@ -1558,7 +1560,17 @@ void BotAI::EncounterMoveTo(float x, float y, float z, char const* why, bool haz
         z = EncounterSpotFloor(me, tx, ty);
     // Round the no-go disk and the fight's ground hazards; a waypoint under the bot is no walk (`StandWalkDest`).
     else
+    {
         StandWalkDest(me, tx, ty, z, hazards);
+        // A walk that begins close beside a creature that strikes at a touch finds no waypoint round it there: it steps round that one first.
+        if (hazards)
+            if (std::optional<BotGroundWalk::Step> const round = EscapeBetweenTouches(tx, ty); round && me->GetExactDist2d(round->X, round->Y) >= 0.5f)
+            {
+                tx = round->X;
+                ty = round->Y;
+                z = EncounterSpotFloor(me, tx, ty);
+            }
+    }
     // An announced line or cone with no way round: the walk waits where it stands until it has landed.
     if (me->GetExactDist2d(tx, ty) < 1.0f && BotEncounter::FrontShapeHeld(me))
     {

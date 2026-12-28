@@ -66,6 +66,7 @@ namespace BotCooldownPlan
         float MagicShare = 1.0f;        // the share of its damage that is not physical (1: not known)
         bool Overwhelmed = false;       // the party dies through the group cooldown it has: a further one answers the window
         ObjectGuid Planned;             // the healer the pull plan assigned to it (`BotPullPlan`): the first choice when it can act
+        bool Uneven = false;            // members die beside others well above them: a cooldown that evens their health goes first
         bool Marked = false;            // a hit on one member that kills it (`SavesMarked`): only the cooldowns of `Savers` answer it, one held for a
                                         // later window too
         std::vector<std::pair<ObjectGuid, uint32>> Savers;  // `Marked`: the members whose cooldown the marked one outlives the hit under, and that spell
@@ -81,6 +82,7 @@ namespace BotCooldownPlan
         bool Raid = false;              // a row of the spell reads `raid_cooldown_window`
         bool Deadly = false;            // a row of the spell reads `deadly_count`
         bool MagicOnly = false;         // its protection takes nothing from physical damage (Anti-Magic Zone)
+        bool Evens = false;             // it shares the health of the members in its circle out among them (Spirit Link Totem)
         bool Reserved = false;          // left for later in the fight (`KeptInReserve`): only a `Strike` takes it
         bool Held = false;              // the sequence plan holds it for a later window: another ready one goes first
     };

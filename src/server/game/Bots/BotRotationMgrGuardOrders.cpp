@@ -1403,6 +1403,7 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
     std::vector<float> runs;            // the damage a second that runs on each
     std::vector<uint32> lands;
     std::vector<bool> falls;            // whether the blow kills it before a heal after it lands
+    std::vector<bool> loses;            // whether other damage takes health off it before the blow
     uint32 landMs = 0;
     {
         BotControllerRef const controller = BotControllerRef::OfObject(bot);
@@ -1427,6 +1428,7 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
                 inMs = std::min(inMs, std::max<uint32>(1, PeriodicDeathMs(member).value_or(inMs)));
             lands.push_back(inMs);
             falls.push_back(order.Blow.Falls);
+            loses.push_back(order.Blow.Before < order.Blow.Health);
             runs.push_back(order.Blow.Spell ? 0.0f : order.Blow.Damage);
             landMs = landMs ? std::min(landMs, inMs) : inMs;
         }
@@ -1441,6 +1443,7 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
     // On its way out of harmful ground or a strike it heals with what it casts on the move: the walk cancels the rest.
     bool const leaves = !casting && BotAI::LeavesOnFoot(bot);
     std::vector<BotBlowHeal::Heal> heals;
+    std::vector<bool> instant(members.size(), false);   // whether a heal without a cast time reaches it
     uint32 fastestMs = landMs + 1;
     for (SpellInfo const* const info : HealsOf(bot))
     {
@@ -1455,6 +1458,7 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
             if (shorts[i] <= 0.0f || (kept && !falls[i]) || (members[i] != bot && (!bot->IsWithinDistInMap(members[i], info->GetMaxRange(true, bot)) || !bot->IsWithinLOSInMap(members[i]))))
                 continue;
             std::vector<float> amounts = HealAmounts(bot, info, members[i], members, castMs, landMs);
+            instant[i] = instant[i] || (!castMs && amounts[i] > 0.0f);
             float const restores = members[i]->GetHealthPct() > BotBlowHeal::FULL_HEAL_PCT ? 0.0f
                 : BotBlowHeal::TakenIn(amounts[i], float(members[i]->GetHealth()), float(members[i]->GetMaxHealth()), runs[i], castMs);
             for (std::size_t k = 0; k < amounts.size(); ++k)
@@ -1590,6 +1594,12 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
     // The next heal goes to a member that falls before the one after it, the healer itself no sooner than the others.
     uint32 const gcdMs = uint32(std::max(LEAST_GCD_MS, WHOLE_GCD_MS * float(bot->m_unitData->ModSpellHaste)));
     BotBlowHeal::KeepUrgent(firstShorts, lands, heals, std::max(BLOW.NearMs, gcdMs + fastestMs + BLOW.LandSlackMs), BLOW);
+    BotBlowHeal::KeepFalling(firstShorts, falls, lands, heals, BLOW);
+    // One that stands full now and falls by the blow after the next tick on it: the heal between the two needs this global cooldown.
+    for (std::size_t i = 0; i < members.size(); ++i)
+        if (shorts[i] > 0.0f && falls[i] && loses[i] && instant[i] && BotBlowHeal::KeepsHandFree(lands[i], gcdMs, BLOW)
+            && std::ranges::none_of(heals, [i](BotBlowHeal::Heal const& heal) { return heal.Amounts[i] > 0.0f; }))
+            return true;
     while (!heals.empty())
     {
         std::optional<std::size_t> best = BotBlowHeal::Pick(firstShorts, heals, landMs, BLOW, self);

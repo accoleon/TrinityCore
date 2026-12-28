@@ -18,6 +18,7 @@
 #include "BotTargetPlanner.h"
 #include "BotCasterEscort.h"
 #include "BotPriorityEnemy.h"
+#include "BotStrikeShare.h"
 #include <algorithm>
 #include <cmath>
 #include <set>
@@ -315,6 +316,57 @@ namespace BotTargetPlan
                     return dealer.Held && !reach.FromSpot && !reach.Frees ? nullptr : &reach;
             return nullptr;
         }
+
+        /// The kill-first creature each dealer of \a free without one goes to, where several alike ones that hold nobody live (`BotStrikeShare`): \a firstOf the one
+        /// it would take by itself, \a orderedOn the one it is ordered on. Empty where there is nothing to share out, or more than the search takes.
+        template <typename First, typename Strikable, typename Rate, typename Ordered>
+        std::map<ObjectGuid, ObjectGuid> ShareAlike(Party const& party, std::vector<Dealer const*> const& free, First const& firstOf, Strikable const& strikable,
+            Rate const& rateOf, Ordered const& orderedOn, float runYdPerSec)
+        {
+            std::map<ObjectGuid, ObjectGuid> shares;
+            Enemy const* like = nullptr;
+            for (Dealer const* dealer : free)
+                if (Enemy const* const on = party.FindEnemy(orderedOn(*dealer)); !on || !strikable(*dealer, *on))
+                    if (Enemy const* const first = firstOf(*dealer); first && !first->Prison && (!like || first->Rank < like->Rank))
+                        like = first;
+            if (!like)
+                return shares;
+            std::vector<Enemy const*> alike;
+            for (Enemy const& enemy : party.Enemies)
+                if (enemy.KillFirst && !enemy.Prison && !enemy.NoDamage && enemy.Health && enemy.Entry == like->Entry && enemy.Rank == like->Rank)
+                    alike.push_back(&enemy);
+            if (alike.size() < 2 || alike.size() > BotStrikeShare::MOST_MARKS)
+                return shares;
+            std::vector<BotStrikeShare::Mark> marks;
+            for (Enemy const* enemy : alike)
+                marks.push_back({ float(enemy->Health), enemy->X, enemy->Y });
+            std::vector<BotStrikeShare::Hand> hands;
+            std::vector<Dealer const*> dealers;
+            for (Dealer const* dealer : free)
+            {
+                ObjectGuid const ordered = orderedOn(*dealer);
+                Enemy const* const on = party.FindEnemy(ordered);
+                bool const keeps = on && strikable(*dealer, *on);
+                if (Enemy const* const first = keeps ? on : firstOf(*dealer); !first || first->Entry != like->Entry || first->Rank != like->Rank)
+                    continue;
+                BotStrikeShare::Hand hand;
+                hand.PerSec = std::max(1.0f, rateOf(*dealer));
+                hand.Ranged = dealer->Ranged;
+                for (std::size_t m = 0; m < alike.size(); ++m)
+                {
+                    hand.WalkSec[m] = strikable(*dealer, *alike[m]) ? ReachOf(*dealer, alike[m]->Guid)->WalkToStrikeYd() / std::max(1.0f, runYdPerSec) : -1.0f;
+                    if (keeps && alike[m] == on)
+                        hand.On = int(m);
+                }
+                hands.push_back(hand);
+                dealers.push_back(dealer);
+            }
+            BotStrikeShare::Choice const choice = BotStrikeShare::Share(hands, marks, runYdPerSec);
+            for (std::size_t h = 0; h < dealers.size() && h < choice.On.size(); ++h)
+                if (choice.On[h] >= 0 && hands[h].On < 0)
+                    shares[dealers[h]->Bot] = alike[choice.On[h]]->Guid;
+            return shares;
+        }
     }
 
     Watched Lane::Watch(ObjectGuid enemy, uint64 health, uint32 nowMs)
@@ -524,6 +576,19 @@ namespace BotTargetPlan
             {
                 return enemy.KillFirst && !enemy.NoDamage && enemy.Health && ReachOf(dealer, enemy.Guid) && !Refused(lane, dealer.Bot, enemy.Guid, now);
             };
+            auto const keyOf = [&](Dealer const& dealer, Enemy const& enemy) { return std::make_tuple(enemy.Rank, enemy.Among, ReachOf(dealer, enemy.Guid)->WalkToStrikeYd(), enemy.SpawnOrder); };
+            auto const firstOf = [&](Dealer const& dealer)
+            {
+                Enemy const* first = nullptr;
+                for (Enemy const& enemy : party.Enemies)
+                    if (strikable(dealer, enemy) && (!first || keyOf(dealer, enemy) < keyOf(dealer, *first)))
+                        first = &enemy;
+                return first;
+            };
+            // Several alike ones that hold nobody are shared out together, round the dealers that strike one already.
+            std::map<ObjectGuid, ObjectGuid> const together = ShareAlike(party, free, firstOf, strikable, rateOf,
+                [&](Dealer const& dealer) { Order const* const open = lane.OpenOrderOf(dealer.Bot); return open && open->Party == party.Guid && open->Pick.Role == TargetRole::Focus ? open->Target : ObjectGuid::Empty; },
+                config.RunYdPerSec);
             for (Dealer const* dealer : free)
             {
                 // It leaves a prison no strike kills in for one within its reach where the jailer's next strike does: a member just freed was ordered while its
@@ -541,11 +606,12 @@ namespace BotTargetPlan
                         shared[dealer->Bot] = enemy->Guid;
                         continue;
                     }
-                auto const key = [&](Enemy const& enemy) { return std::make_tuple(enemy.Rank, enemy.Among, ReachOf(*dealer, enemy.Guid)->WalkToStrikeYd(), enemy.SpawnOrder); };
-                Enemy const* first = nullptr;
-                for (Enemy const& enemy : party.Enemies)
-                    if (strikable(*dealer, enemy) && (!first || key(enemy) < key(*first)))
-                        first = &enemy;
+                if (auto const share = together.find(dealer->Bot); share != together.end())
+                {
+                    shared[dealer->Bot] = share->second;
+                    continue;
+                }
+                Enemy const* first = firstOf(*dealer);
                 // One that others already strike, and kill before this dealer would have walked to an alike one nobody strikes: it goes to that one now.
                 if (first && !first->Prison)
                 {
@@ -562,7 +628,7 @@ namespace BotTargetPlan
                         Enemy const* apart = nullptr;
                         for (Enemy const& enemy : party.Enemies)
                             if (enemy.Entry == first->Entry && enemy.Rank == first->Rank && strikable(*dealer, enemy) && strikersRate(enemy) <= 0.0f
-                                && (!apart || key(enemy) < key(*apart)))
+                                && (!apart || keyOf(*dealer, enemy) < keyOf(*dealer, *apart)))
                                 apart = &enemy;
                         if (apart && LeavesToOthers(float(first->Health) / rate, ReachOf(*dealer, first->Guid)->WalkToStrikeYd(),
                                 ReachOf(*dealer, apart->Guid)->WalkToStrikeYd(), config.RunYdPerSec))

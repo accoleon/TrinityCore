@@ -53,6 +53,7 @@
 #include "Player.h"
 #include "Spell.h"
 #include "SpellAuras.h"
+#include "SpellAuraEffects.h"
 #include "SpellHistory.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
@@ -1084,11 +1085,42 @@ namespace
                 leftMs = std::max(leftMs, uint32(std::max<int32>(0, current->GetTimer())));
         return leftMs;
     }
+
+    /// Ends a defensive of \a bot that takes its strikes off it as well (Dispersion 47585) once it lives without it: a creature that burns the party lives,
+    /// each second of it costs every member, and the strikes and blows of the next seconds leave the bot its spare health.
+    void EndStrikelessForm(Player* bot)
+    {
+        constexpr float SPARE_PCT = 20.0f;
+        // The first blow it was pressed for has landed by then.
+        constexpr int32 LEAST_MS = 1500;
+        Aura* form = nullptr;
+        for (AuraEffect const* const effect : bot->GetAuraEffectsByType(SPELL_AURA_MOD_PACIFY_SILENCE))
+            if (Aura* const aura = effect->GetBase(); effect->GetCasterGUID() == bot->GetGUID() && aura->GetMaxDuration() > 0 && effect->GetSpellInfo()->RecoveryTime
+                && aura->GetMaxDuration() - aura->GetDuration() >= LEAST_MS)
+                form = aura;
+        if (!form)
+            return;
+        double burnPct = 0.0;
+        bool burns = false;
+        for (Creature const* const burner : BotAI::BurnersOf(bot, SIZE_OF_GRIDS))
+            if (std::optional<BotAI::BurnStrike> const strike = BotAI::BurnStrikeOf(burner))
+            {
+                burns = true;
+                burnPct += 100.0 * double(strike->OnOthers) / double(std::max<uint64>(bot->GetMaxHealth(), 1));
+            }
+        float const lossPct = float(burnPct) + BotDefensiveOrders::NearLossPct(bot);
+        if (!burns || bot->GetHealthPct() - lossPct < SPARE_PCT)
+            return;
+        BotEvent("Combat", "rotation", "defensive_ended").Bot(bot).UInt("spell", form->GetId()).Int("left_ms", form->GetDuration()).Real("hp_pct", bot->GetHealthPct())
+            .Real("loss_pct", lossPct).Emit();
+        bot->RemoveOwnedAura(form, AURA_REMOVE_BY_CANCEL);
+    }
 }
 
 void BotRotationMgr::RunDefensiveOrders(Player* bot)
 {
     uint32 const now = GameTime::GetGameTimeMS();
+    EndStrikelessForm(bot);
     struct Mine { uint64 Id; BotOrder::OrderState State; uint32 Spell; uint32 FireAtMs; uint32 DeadlineMs; };
     std::vector<Mine> mine;
     {

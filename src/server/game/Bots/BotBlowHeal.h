@@ -96,6 +96,14 @@ namespace BotBlowHeal
     /// none of them falls so soon, or none that does is helped by one of \a heals in time.
     TC_GAME_API void KeepUrgent(std::vector<float>& shorts, std::vector<uint32> const& landMs, std::vector<Heal> const& heals, uint32 afterNextMs, Config const& config);
 
+    /// Leaves in \a shorts the members the strike itself kills (\a falls), where one of \a heals helps one of them before it lands: whoever is short only for
+    /// what follows the strike is healed after it. Unchanged when it kills none that a heal helps.
+    TC_GAME_API void KeepFalling(std::vector<float>& shorts, std::vector<bool> const& falls, std::vector<uint32> const& landMs, std::vector<Heal> const& heals,
+        Config const& config);
+
+    /// Whether a cast now, with its global cooldown of \a gcdMs, leaves no time for an instant heal before a blow in \a landMs.
+    constexpr bool KeepsHandFree(uint32 landMs, uint32 gcdMs, Config const& config) { return landMs > config.LandSlackMs && landMs < gcdMs + config.LandSlackMs; }
+
     struct Standing
     {
         float Before = 0.0f;            // the health the blow finds, by what is under way
