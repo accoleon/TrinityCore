@@ -18,13 +18,13 @@
 #ifndef TRINITYCORE_BOT_KEYSTONE_ORDERS_H
 #define TRINITYCORE_BOT_KEYSTONE_ORDERS_H
 
-#include "BotDungeonMgr.h"
 #include "Define.h"
 
 class BotInstanceController;
 class InstanceMap;
 class Map;
 class Player;
+struct BotDungeonRun;
 
 /// The keystone lane of the instance's order board: the start of a run on Mythic difficulty with a member's Mythic
 /// Keystone for the dungeon, as a player party does it at the Font of Power. The controller decides the holder and the
@@ -48,12 +48,12 @@ public:
     /// \a bot's tick (`BotDungeonMgr::UpdateBot`, the controller held): carries out its open keystone orders. Returns true
     /// when the keystone start owns the bot's movement this tick (a walker by the Font, every member during the
     /// challenge mode's own countdown).
-    static bool Execute(BotInstanceController& controller, Player* bot, BotDungeonMgr::Run& run, uint32 now, bool movementOverridden);
+    static bool Execute(BotInstanceController& controller, Player* bot, BotDungeonRun& run, uint32 now, bool movementOverridden);
     /// Whether the keystone start holds \a run's members' own pre-pull consumables on \a map: until it is decided, and
     /// while the gathered party prepares (the controller's consume orders use them then).
-    static bool HoldsConsumables(BotDungeonMgr::Run const& run, Map const* map);
+    static bool HoldsConsumables(BotDungeonRun const& run, Map const* map);
     /// Whether \a run's keystone start is under way: from the gather to the challenge mode's own countdown.
-    static bool Starting(BotDungeonMgr::Run const& run);
+    static bool Starting(BotDungeonRun const& run);
 };
 
 #endif // TRINITYCORE_BOT_KEYSTONE_ORDERS_H

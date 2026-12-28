@@ -19,7 +19,6 @@
 #define TRINITYCORE_BOT_CROSS_ORDERS_H
 
 #include "BotCrossRules.h"
-#include "BotDungeonMgr.h"
 #include "BotNavLinks.h"
 #include "BotOrderBoard.h"
 #include "Define.h"
@@ -33,6 +32,7 @@
 class BotInstanceController;
 class InstanceMap;
 class Player;
+struct BotDungeonRun;
 
 /// The nav-link crossing lane of the instance's order board: a member whose own walk does not reach where it is sent takes an
 /// authored link (`BotNavLinks`) over the part the navmesh does not join. Its orders (`BotOrder::CrossFields`):
@@ -139,12 +139,12 @@ public:
     /// While \a bot has a hop in flight, own its tick: emit its spline again, use the link's object, and end the hop at the far
     /// mouth or on its deadline. A hazard's escape or a wipe outranks the hop: it is dropped and the tick handed back. True
     /// while a hop is (or was, this tick) in flight.
-    static bool Execute(BotInstanceController& controller, Player* bot, BotDungeonMgr::Run const& run, uint32 now, bool movementOverridden);
+    static bool Execute(BotInstanceController& controller, Player* bot, BotDungeonRun const& run, uint32 now, bool movementOverridden);
 
     /// The dead-end probe: a chase the pathfinder cannot route stops the bot where it stands before any march site is reached,
     /// so a bot that stood in place for `BotCrossRules::STALL_MS` asks for the crossing here, against the creature it cannot
     /// close on or the guide point it walks to. True when a hop was given.
-    static bool StallProbe(BotInstanceController& controller, Player* bot, BotDungeonMgr::Run& run, uint32 now, bool movementOverridden);
+    static bool StallProbe(BotInstanceController& controller, Player* bot, BotDungeonRun& run, uint32 now, bool movementOverridden);
 
     /// The crossing, for a bot in a link's mouth: gives the hop when the walk to (\a tx, \a ty, \a tz) does not reach it
     /// (`BotCrossRules::TakeOf`), or stands the tank in a use link's mouth until its party has closed up. False in every other
@@ -199,7 +199,7 @@ public:
     static Member Take(BotInstanceController& controller, ObjectGuid bot);
 
 private:
-    using Run = BotDungeonMgr::Run;
+    using Run = BotDungeonRun;
     using Link = BotNavLinks::Link;
 
     /// The use link the tank of \a run has used and is not across yet; 0: none.

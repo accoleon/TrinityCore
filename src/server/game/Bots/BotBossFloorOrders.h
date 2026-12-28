@@ -19,7 +19,6 @@
 #define TRINITYCORE_BOT_BOSS_FLOOR_ORDERS_H
 
 #include "BotBossFloorRules.h"
-#include "BotDungeonMgr.h"
 #include "Define.h"
 #include "ObjectGuid.h"
 #include "Position.h"
@@ -29,6 +28,7 @@ class Creature;
 class Player;
 class Unit;
 class WorldObject;
+struct BotDungeonRun;
 
 /// The boss floor lane of the instance controller: a boss whose fight hurts every player outside its floor
 /// (`bot_encounter_arena_harm`) is begun beside a living pack only once every living member is on that floor or reaches it before the
@@ -39,7 +39,7 @@ class WorldObject;
 class TC_GAME_API BotBossFloorOrders
 {
 public:
-    using Run = BotDungeonMgr::Run;
+    using Run = BotDungeonRun;
 
     /// The members' place for a carry gather to \a boss that fights its pack at \a stand (\a own: that pack). One `floor_place` or
     /// `floor_none` row for a boss whose floor hurts outside.

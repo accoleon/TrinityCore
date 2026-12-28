@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "BotDungeonMgr.h"
 #include "BotPullApproachOrders.h"
 #include "BotAI.h"
 #include "BotConfig.h"

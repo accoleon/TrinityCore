@@ -34,6 +34,7 @@
 #include "BotPerf.h"
 #include "BotPrepOrders.h"
 #include "BotPullChainRules.h"
+#include "BotPullDensity.h"
 #include "BotPullerOrders.h"
 #include "BotKeystoneOrders.h"
 #include "BotPassageOrders.h"
@@ -1296,7 +1297,7 @@ bool BotDungeonMgr::SetGatherMax(ObjectGuid group, uint32 maxCreatures)
             continue;
         if (auto const it = controller->Runs.find(group); it != controller->Runs.end())
         {
-            it->second.GatherMax = maxCreatures;
+            it->second->GatherMax = maxCreatures;
             return true;
         }
     }
@@ -1312,10 +1313,10 @@ bool BotDungeonMgr::SetCarry(ObjectGuid group, bool allowed)
             continue;
         if (auto const it = controller->Runs.find(group); it != controller->Runs.end())
         {
-            it->second.CarryAllowed = allowed;
-            it->second.Carry = {};
+            it->second->CarryAllowed = allowed;
+            it->second->Carry = {};
             // No difficulty read yet: the next `RunRoute` loads the route again.
-            it->second.PullRoute.Difficulty = 0;
+            it->second->PullRoute.Difficulty = 0;
             return true;
         }
     }
@@ -1332,9 +1333,9 @@ std::vector<BotDungeonMgr::RunStatus> BotDungeonMgr::GetRuns() const
         BotInstanceController::Lock const controllerLock(*controller);
         if (!controllerLock.Owns())
             continue;
-        for (std::pair<ObjectGuid const, Run> const& entry : controller->Runs)
+        for (auto const& entry : controller->Runs)
         {
-            Run const& run = entry.second;
+            Run const& run = *entry.second;
 
             RunStatus line;
             line.Group = run.Group;

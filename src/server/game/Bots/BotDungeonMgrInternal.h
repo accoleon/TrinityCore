@@ -23,6 +23,8 @@
 #define TRINITYCORE_BOT_DUNGEON_MGR_INTERNAL_H
 
 #include "BotIds.h"
+#include "BotDungeonMgr.h"
+#include "BotDungeonRun.h"
 #include "BotDungeonPackMath.h"
 #include "BotPatrolRules.h"
 #include "BotEventLog.h"

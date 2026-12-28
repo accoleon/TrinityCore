@@ -19,6 +19,7 @@
 #include "BotAI.h"
 #include "BotArchaeologyMgr.h"
 #include "BotConfig.h"
+#include "BotDungeonMgr.h"
 #include "BotEncounter.h"
 #include "BotGearMgr.h"
 #include "BotInstanceController.h"

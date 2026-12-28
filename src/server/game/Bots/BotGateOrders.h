@@ -19,7 +19,7 @@
 #define TRINITYCORE_BOT_GATE_ORDERS_H
 
 #include "BotGatePart.h"
-#include "BotDungeonMgr.h"
+#include "BotGateSpawn.h"
 #include "BotDungeonRoute.h"
 #include "BotOrderBoard.h"
 #include "Define.h"
@@ -37,6 +37,7 @@ class Group;
 class InstanceMap;
 class Map;
 class Player;
+struct BotDungeonRun;
 struct BotGuideStep;
 
 /// The dungeon gate lane of the instance's order board: a gate (`bot_dungeon_gate`) is the objects the party uses before a
@@ -91,7 +92,7 @@ public:
     static std::vector<Gate> GatesOf(uint32 mapId);
     static std::vector<uint32> GateMaps();
 
-    using GateSpawn = BotDungeonMgr::Run::GateState::GateSpawn;
+    using GateSpawn = BotGateSpawn;
 
     /// One run's gate; it moves with its run to another instance's controller and ends with it.
     struct Party
@@ -155,29 +156,29 @@ public:
     /// Whether \a step kills a gate's boss whose world state is not reached yet and whose gate is not given up. The puller
     /// asks it on a tick the run's pull route comes first: the gate's clocks and its spawn choice wait for the route, and the
     /// route's pulls keep the step's give-up clocks.
-    static bool Pending(BotInstanceController& controller, Player* puller, BotDungeonMgr::Run const& run, BotGuideStep const& step);
+    static bool Pending(BotInstanceController& controller, Player* puller, BotDungeonRun const& run, BotGuideStep const& step);
 
     /// The gate holding \a step (a kill step of a gate's boss) while its world state is short: true with \a out naming the
     /// chosen spawn. False, with the done / failed row written once, when the step may go on.
-    static bool Decide(BotInstanceController& controller, Player* puller, BotDungeonMgr::Run& run, BotGuideStep const& step, uint32 now,
+    static bool Decide(BotInstanceController& controller, Player* puller, BotDungeonRun& run, BotGuideStep const& step, uint32 now,
         Target& out);
 
     /// The puller's tick of the gate \a target: gives and carries out the walk or the use. Always true: the gate holds the walk.
-    static bool CarryOut(BotInstanceController& controller, Player* puller, BotDungeonMgr::Run& run, Target const& target, uint32 now,
+    static bool CarryOut(BotInstanceController& controller, Player* puller, BotDungeonRun& run, Target const& target, uint32 now,
         bool movementOverridden);
 
     /// Whether \a member channels a held use it started: it is rooted by it, and the party's walk does not wait for it.
-    static bool HeldAtUse(BotInstanceController& controller, BotDungeonMgr::Run const& run, Player const* member);
+    static bool HeldAtUse(BotInstanceController& controller, BotDungeonRun const& run, Player const* member);
 
     /// \a bot's tick (`BotDungeonMgr::UpdateBot`, the controller held): carries out its errand, and stands for a use's cast.
     /// True while the order owns the bot's movement.
-    static bool Execute(BotInstanceController& controller, Player* bot, BotDungeonMgr::Run& run, uint32 now, bool movementOverridden);
+    static bool Execute(BotInstanceController& controller, Player* bot, BotDungeonRun& run, uint32 now, bool movementOverridden);
     /// Whether \a bot is on an errand or casts a use: the party layer gives the order its movement and the rotation holds.
     static bool HoldsBot(Player const* bot);
     /// Whether \a bot casts or channels the use of a spawn now: a cast broken off loses its seconds.
     static bool UsesSpawn(Player const* bot);
     /// Whether \a member is on an errand: the party's walk and its next pull do not wait for it.
-    static bool OnErrand(BotInstanceController& controller, BotDungeonMgr::Run const& run, Player const* member);
+    static bool OnErrand(BotInstanceController& controller, BotDungeonRun const& run, Player const* member);
     /// Whether harmful effects take the health of \a member at a place out of its healer's reach (`BotGateRules::StaysForHeal`).
     static bool NeedsHealerAt(Player* member, float x, float y);
     /// Whether \a member is sent off for a use at the place (`BotGateRules::FitForErrand`).
@@ -185,17 +186,17 @@ public:
     /// Whether \a bot attacks \a target by itself: always but on an errand away from the puller (`BotGateRules::AttacksOnErrand`).
     static bool AttackAllowed(Player const* bot, Unit const* target);
     /// The key of the spawn \a member is on an errand to, 0 for none.
-    static uint64 ErrandOf(BotInstanceController& controller, BotDungeonMgr::Run const& run, Player const* member);
+    static uint64 ErrandOf(BotInstanceController& controller, BotDungeonRun const& run, Player const* member);
     /// The key of the spawn the puller \a puller walks to for the party, 0 for none.
-    static uint64 WalkOf(BotInstanceController& controller, BotDungeonMgr::Run const& run, Player const* puller);
+    static uint64 WalkOf(BotInstanceController& controller, BotDungeonRun const& run, Player const* puller);
     /// Whether the pack carried into the gated boss \a bossEntry is gathered while its gate is still short
     /// (`BotGateRules::GathersPack`).
-    static bool GathersPack(BotInstanceController& controller, Player* puller, BotDungeonMgr::Run const& run, uint32 bossEntry);
+    static bool GathersPack(BotInstanceController& controller, Player* puller, BotDungeonRun const& run, uint32 bossEntry);
     /// Whether the gate of the boss \a bossEntry is short of gathering uses no member is sent to and only peace gives (`BotGateRules::WantsPeace`).
-    static bool LacksPeaceful(BotInstanceController& controller, Player* puller, BotDungeonMgr::Run const& run, uint32 bossEntry);
+    static bool LacksPeaceful(BotInstanceController& controller, Player* puller, BotDungeonRun const& run, uint32 bossEntry);
     /// Whether the creatures left of the pack before stay a pack left behind: a member is on its way to a use that is refused in combat, the pack carried
     /// into the gate's boss is not struck yet, and they have lived for \a leftMs, less than such a use is waited for.
-    static bool KeepsLeftover(BotInstanceController& controller, InstanceMap* map, BotDungeonMgr::Run const& run, uint32 leftMs);
+    static bool KeepsLeftover(BotInstanceController& controller, InstanceMap* map, BotDungeonRun const& run, uint32 leftMs);
     /// What is left of the uses that need peace.
     struct Peace
     {
@@ -204,15 +205,15 @@ public:
     };
     /// How long the uses that need peace, given or under way within `BotGateRules::PEACE_REACH_YD` of the way from one of \a pack to
     /// \a stand, still last. The puller's own use does not count.
-    static Peace PeaceLeft(BotInstanceController& controller, Player* puller, BotDungeonMgr::Run const& run, std::vector<Creature*> const& pack,
+    static Peace PeaceLeft(BotInstanceController& controller, Player* puller, BotDungeonRun const& run, std::vector<Creature*> const& pack,
         Position const& stand);
     /// The places of the spending spawns of the gated boss \a bossEntry that are still to be used.
-    static std::vector<Position> SpendsOpen(BotInstanceController& controller, Player* puller, BotDungeonMgr::Run const& run, uint32 bossEntry);
+    static std::vector<Position> SpendsOpen(BotInstanceController& controller, Player* puller, BotDungeonRun const& run, uint32 bossEntry);
     /// Whether the pack carried into the gated boss \a bossEntry is drawn or fights \a puller's party.
-    static bool CarriedFights(BotDungeonMgr::Run const& run, Player const* puller, uint32 bossEntry);
+    static bool CarriedFights(BotDungeonRun const& run, Player const* puller, uint32 bossEntry);
 
 private:
-    using Run = BotDungeonMgr::Run;
+    using Run = BotDungeonRun;
 
     static Party& PartyOf(BotInstanceController& controller, Run const& run);
     /// The gate's `done` row, once.
@@ -249,14 +250,14 @@ private:
     static Wanted WantedOf(BotInstanceController& controller, Party const& party, Run const& run, Gate const& gate, Map* map, bool chosen);
     /// Where the route's pulls left before \a gate's boss stand, the next first (its creature nearest the puller); without those carried
     /// into it and those the enemy forces lane added.
-    static std::vector<Position> PullsLeft(BotInstanceController& controller, Player* puller, BotDungeonMgr::Run& run, Gate const& gate);
+    static std::vector<Position> PullsLeft(BotInstanceController& controller, Player* puller, BotDungeonRun& run, Gate const& gate);
     /// Gives the free members a spawn each. \a leads: the puller walks for the gate. With pulls of the route left before the boss an
     /// errand stays short (`BotGateRules::GateLeads`), none is given in their fight, and a member still under way turns back
     /// (`BotGateRules::TurnsBack`). In the last seconds of a fight they are given again (`BotGateRules::FightEnds`), and a spawn due where the
     /// party fought last is fetched while the next gather is drawn (`BotGateRules::DueHere`). Errands whose way is no longer clear end.
     static void ShareErrands(BotInstanceController& controller, Party& party, Player* puller, Run& run, Gate const& gate, uint32 now, bool leads);
     /// Whether a creature off the route has to be fought for the gathering uses left (`BotGateRules::FightAhead`).
-    static bool FightsAhead(BotInstanceController& controller, Party const& party, Player* puller, BotDungeonMgr::Run& run, Gate const& gate);
+    static bool FightsAhead(BotInstanceController& controller, Party const& party, Player* puller, BotDungeonRun& run, Gate const& gate);
     /// Whether \a member can use a spawn as far as its fight goes (`BotGateRules::FreeInFight`).
     static bool FreeForUse(Run const& run, Player const* member);
     static BotGateRules::MemberState StateOf(BotInstanceController& controller, Run const& run, Player* member);

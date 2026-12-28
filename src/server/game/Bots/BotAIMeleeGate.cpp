@@ -19,6 +19,7 @@
 #include "BotAI.h"
 #include "BotConfig.h"
 #include "BotCrossOrders.h"
+#include "BotDungeonMgr.h"
 #include "BotEncounter.h"
 #include "BotEventLog.h"
 #include "BotFloor.h"

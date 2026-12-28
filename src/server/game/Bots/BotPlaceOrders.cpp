@@ -19,6 +19,7 @@
 #include "AreaTrigger.h"
 #include "BotAI.h"
 #include "BotAIInternal.h"
+#include "BotDungeonRun.h"
 #include "BotEncounter.h"
 #include "BotEventLog.h"
 #include "BotGateOrders.h"

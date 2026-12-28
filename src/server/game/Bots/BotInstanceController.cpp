@@ -20,6 +20,7 @@
 #include "BotCooldownBoard.h"
 #include "BotCrossOrders.h"
 #include "BotDispelPlanner.h"
+#include "BotDungeonMgr.h"
 #include "BotEncounterBoard.h"
 #include "BotExternalPlanner.h"
 #include "BotForcesOrders.h"
@@ -446,8 +447,8 @@ BotInstanceController::~BotInstanceController()
 
 BotInstanceController::Run* BotInstanceController::FindRun(ObjectGuid group)
 {
-    std::map<ObjectGuid, Run>::iterator const run = Runs.find(group);
-    return run == Runs.end() ? nullptr : &run->second;
+    auto const run = Runs.find(group);
+    return run == Runs.end() ? nullptr : run->second.get();
 }
 
 bool BotInstanceController::HasMember(ObjectGuid bot) const
@@ -496,7 +497,7 @@ BotInstanceController::Run* BotInstanceController::EnsureRun(Player* bot, Group*
 
     // The group's run is keyed by the group, not the instance: a group whose run lives on another instance's
     // controller (the party moved) takes its run, its members' places included, with it.
-    std::optional<Run> moved;
+    std::unique_ptr<Run> moved;
     std::optional<BotPrepOrders::Party> movedPrep;
     std::optional<BotGateOrders::Party> movedGate;
     std::optional<BotPullerOrders::Party> movedPuller;
@@ -508,10 +509,10 @@ BotInstanceController::Run* BotInstanceController::EnsureRun(Player* bot, Group*
         Lock otherLock(*other);
         if (otherLock.Owns())
         {
-            std::map<ObjectGuid, Run>::iterator const run = other->Runs.find(groupGuid);
+            auto const run = other->Runs.find(groupGuid);
             if (run != other->Runs.end())
             {
-                moved.emplace(std::move(run->second));
+                moved = std::move(run->second);
                 other->Runs.erase(run);
                 if (auto prep = other->_prepState->Parties.extract(groupGuid))
                     movedPrep.emplace(std::move(prep.mapped()));
@@ -566,7 +567,7 @@ BotInstanceController::Run* BotInstanceController::EnsureRun(Player* bot, Group*
 
     if (moved)
     {
-        controller->Runs.emplace(groupGuid, std::move(*moved));
+        controller->Runs.emplace(groupGuid, std::move(moved));
         if (movedPrep)
             controller->_prepState->Parties.insert_or_assign(groupGuid, std::move(*movedPrep));
         if (movedGate)
@@ -583,18 +584,18 @@ BotInstanceController::Run* BotInstanceController::EnsureRun(Player* bot, Group*
         }
     }
 
-    std::map<ObjectGuid, Run>::iterator it = controller->Runs.find(groupGuid);
+    auto it = controller->Runs.find(groupGuid);
     if (it == controller->Runs.end())
     {
-        Run run;
-        run.Group = groupGuid;
-        run.StartedMs = getMSTime();
+        std::unique_ptr<Run> run = std::make_unique<Run>();
+        run->Group = groupGuid;
+        run->StartedMs = getMSTime();
         it = controller->Runs.emplace(groupGuid, std::move(run)).first;
         registry.IndexGroup(groupGuid, instanceId);
     }
 
     controller->AddMember(botGuid, groupGuid);
-    return &it->second;
+    return it->second.get();
 }
 
 void BotInstanceController::LeaveRun(ObjectGuid guid, Player* bot)
@@ -704,9 +705,9 @@ void BotInstanceController::CloseGoneRuns(char const* gone)
     // member is like that would otherwise sit in `.bots dungeon status` for ever and never write its summary. The
     // question asked here is the same one `LeaveRun` asks - is any member of the group still *in this run*.
     std::vector<ObjectGuid> finished;
-    for (std::pair<ObjectGuid const, Run> const& entry : Runs)
+    for (auto const& entry : Runs)
     {
-        Run const& run = entry.second;
+        Run const& run = *entry.second;
 
         Group* const group = sGroupMgr->GetGroupByGUID(run.Group);
         bool anyMember = false;
@@ -1214,7 +1215,7 @@ bool BotInstanceController::GiveRoute(ObjectGuid group, std::string_view name)
         // No difficulty read yet: the next `BotPullerOrders::RunRoute` loads the route again.
         if (lock.Owns())
             if (auto const it = controller->Runs.find(group); it != controller->Runs.end())
-                it->second.PullRoute.Difficulty = 0;
+                it->second->PullRoute.Difficulty = 0;
     }
     return true;
 }
@@ -1290,7 +1291,7 @@ void BotInstanceController::OnInstanceMapUnload(InstanceMap* map)
     if (!World::IsStopped())
     {
         std::vector<ObjectGuid> groups;
-        for (std::pair<ObjectGuid const, Run> const& entry : controller->Runs)
+        for (auto const& entry : controller->Runs)
             groups.push_back(entry.first);
         for (ObjectGuid const& groupGuid : groups)
             if (Run* const run = controller->FindRun(groupGuid))

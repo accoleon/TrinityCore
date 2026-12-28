@@ -21,9 +21,10 @@
 #include "BotGroundTypes.h"
 #include "BotWayRules.h"
 #include "MoveSplineInitArgs.h"
-#include "BotDungeonMgr.h"
 #include "Define.h"
 #include <vector>
+
+struct BotDungeonRun;
 
 namespace BotPlacePlan { struct Sleeper; }
 class Creature;
@@ -43,13 +44,13 @@ public:
     /// \a bot's tick (`BotAI::UpdateInstanceParty`, after the mechanics). True while the lane owns the bot's movement.
     static bool Owns(Player* bot);
     /// Whether a patrol holds a living member of \a run's party back, or a member steps back from one now.
-    static bool HeldByPatrol(Player* tank, BotDungeonMgr::Run const& run);
+    static bool HeldByPatrol(Player* tank, BotDungeonRun const& run);
     /// Whether the healer of \a tank's party is such a member.
-    static bool HealerHeld(Player* tank, BotDungeonMgr::Run const& run);
+    static bool HealerHeld(Player* tank, BotDungeonRun const& run);
     /// Whether the puller \a tank of \a run stands and waits for such a member (`BotCorridorRules::WaitsForMembers`).
-    static bool WaitsForMembers(Player* tank, BotDungeonMgr::Run& run);
+    static bool WaitsForMembers(Player* tank, BotDungeonRun& run);
     /// Whether the lane walks \a member of \a run now.
-    static bool Leads(BotDungeonMgr::Run const& run, ObjectGuid member);
+    static bool Leads(BotDungeonRun const& run, ObjectGuid member);
     /// Whether the lane keeps \a bot standing in a pocket between creatures that stand: the search over the floor found no way out. False for
     /// one sent to a gate's spawn by itself: its way is not to the tank.
     static bool InPocket(Player* bot);
@@ -66,7 +67,7 @@ public:
     /// As `WalkMeets`, of the creatures that stand alone, each at the nearer berth the lane allows where the wider one has no way.
     static Creature* StandingMeets(Player* bot, float x, float y, float z);
     /// Whether the lane keeps \a member of \a run standing before a creature that stands: it found no way round it.
-    static bool HeldByStanding(BotDungeonMgr::Run const& run, ObjectGuid member);
+    static bool HeldByStanding(BotDungeonRun const& run, ObjectGuid member);
     /// \a way: the walk of \a summon after its owner. One that would wake a creature nobody has pulled is replaced by a walk along the tank's own;
     /// false when that would wake one too: the summon stands. True with \a way as it is for any other creature than a bot's summon in a keystone run.
     static bool LeadsSummon(Unit* summon, Unit* owner, Movement::PointsArray& way);
@@ -87,7 +88,7 @@ public:
     /// Whether no healer of \a bot's group reaches it.
     static bool OutOfHeal(Player const* bot);
     /// The creatures nobody has pulled round the puller \a tank, none of the pull under way, with their combat reach (`BotWayRules::StruckOnWay`).
-    static std::vector<BotWayRules::Body> Unpulled(Player* tank, BotDungeonMgr::Run& run, uint32 now);
+    static std::vector<BotWayRules::Body> Unpulled(Player* tank, BotDungeonRun& run, uint32 now);
     /// What is left of \a bot's walk under way; empty: it stands.
     static std::vector<BotWayRules::Step> WalkLeft(Player const* bot);
 };

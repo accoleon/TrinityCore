@@ -969,6 +969,11 @@ void BotPullChainOrders::PartyWait(Player* bot, Run& run)
         .Real("seconds", run.Chain.ChainStartMs ? getMSTimeDiff(run.Chain.ChainStartMs, getMSTime()) / 1000.0 : 0.0).Emit();
 }
 
+bool BotPullChainOrders::MovesTank(Run const& run)
+{
+    return run.Chain.ChainGathering;
+}
+
 bool BotPullChainOrders::StepsOffGround(BotInstanceController& controller, Player* tank, Run& run)
 {
     // Within the stand lane's window the lane steps the tank out of ground itself (`BotPullApproachOrders::StandTakesGround`).

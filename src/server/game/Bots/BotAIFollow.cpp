@@ -20,6 +20,7 @@
 #include "BotCarryOrders.h"
 #include "BotConfig.h"
 #include "BotCrossOrders.h"
+#include "BotDungeonMgr.h"
 #include "BotEventLog.h"
 #include "BotGroundWalk.h"
 #include "BotGroupEvent.h"

@@ -19,7 +19,6 @@
 #define TRINITYCORE_BOT_PULL_APPROACH_ORDERS_H
 
 #include "BotPatrolOrders.h"
-#include "BotDungeonMgr.h"
 #include "BotGatherCapacity.h"
 #include "BotOrderBoard.h"
 #include "BotPullApproach.h"
@@ -29,7 +28,10 @@
 #include <initializer_list>
 
 class BotInstanceController;
+struct BotDungeonRun;
+namespace BotDungeonRoute { struct Route; }
 namespace BotHazard { struct Hazard; }
+namespace BotPullChain { struct Stand; }
 namespace BotTankOrders { struct StandStepState; }
 class Creature;
 class InstanceMap;
@@ -52,29 +54,29 @@ class TC_GAME_API BotPullApproachOrders
 public:
     /// The puller's commit of a pull opening on \a head (not an engaged pick, not a ranged pull): asks the controller for
     /// the walk plan. \a chainAllowed: no member is fighting, so a chained pull may be gathered.
-    static void Ask(BotDungeonMgr::Run& run, Creature* head, bool chainAllowed, uint32 now);
+    static void Ask(BotDungeonRun& run, Creature* head, bool chainAllowed, uint32 now);
     /// The controller's tick: every run of the instance.
     static void Plan(BotInstanceController& controller, InstanceMap* map);
     /// The puller's tick while the run has a walk plan: holds while the plan is asked, then carries out its open
     /// pull-walk order. True while the plan owns the puller's movement.
-    static bool Execute(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, uint32 now, bool movementOverridden);
+    static bool Execute(BotInstanceController& controller, Player* tank, BotDungeonRun& run, uint32 now, bool movementOverridden);
     /// The route creature not fighting the party that stands, within its aggro radius plus margin (at least the walk
     /// clear's range), by the point (\a x, \a y, \a z) or on the straight walk of \a puller to it; null when none.
-    static Creature* RouteGuard(Player* puller, BotDungeonMgr::Run& run, float x, float y, float z);
+    static Creature* RouteGuard(Player* puller, BotDungeonRun& run, float x, float y, float z);
     /// The living hostile creature, of the route or not, whose aggro radius plus margin holds the point (\a x, \a y, \a z) or
     /// the walked path of \a walker to it; \a walker itself when no path leads there, null when none.
     static Unit* WalkGuard(Player* walker, float x, float y, float z, bool idleOnly = false);
     /// Whether \a pet of \a owner stays with it: the owner is the run's puller and has not brought its gather to the stand yet.
-    static bool PetStays(BotDungeonMgr::Run const& run, Player const* owner);
+    static bool PetStays(BotDungeonRun const& run, Player const* owner);
     /// Whether the pull opening on \a head is fought where its pack stands: the guide's stand of its gather is the tank's
     /// (`stand chain N tank`: the party walks on with the tank) and the pack is far from \a tank. A pull of such a gather that
     /// is taken alone has no gather stand, and its pack is not brought back to where the party came from.
-    static bool StandsAtPack(Player* tank, BotDungeonMgr::Run& run, Creature const* head);
+    static bool StandsAtPack(Player* tank, BotDungeonRun& run, Creature const* head);
     /// Whether \a tank has a walk to \a target that keeps out of the aggro radius of every creature not in \a pack (the planner's
     /// ways: straight, round a side, over the floor). The answer is kept a second per target.
-    static bool WayRound(Player* tank, BotDungeonMgr::Run& run, Creature* target, std::vector<ObjectGuid> const& pack);
+    static bool WayRound(Player* tank, BotDungeonRun& run, Creature* target, std::vector<ObjectGuid> const& pack);
     /// That walk, from \a tank to \a target; empty when there is none.
-    static std::vector<BotPatrolRules::Point> const& WayTo(Player* tank, BotDungeonMgr::Run& run, Creature* target, std::vector<ObjectGuid> const& pack);
+    static std::vector<BotPatrolRules::Point> const& WayTo(Player* tank, BotDungeonRun& run, Creature* target, std::vector<ObjectGuid> const& pack);
 
     /// The rotation gate `pack_stacked(yd, pct)`: the pack of \a bot's run's chained gather stands stacked. False while the
     /// puller draws the gather or brings it back (`PullGatherPhase` 1); at the stand (phase 2), and for `CARRY_CLOSE_MS` after a
@@ -95,7 +97,7 @@ public:
     static int32 StandInMs(Player* bot);
     /// The seconds until the pack \a tank draws stands: its walk over the creatures left to draw as such walks go (`BotPullApproach::DRAW_TAKES`), and what is
     /// left of the hazard it waits out (\a waitSec: that part of it).
-    static float PackStandSec(Player* tank, BotDungeonMgr::Run const& run, float* waitSec = nullptr);
+    static float PackStandSec(Player* tank, BotDungeonRun const& run, float* waitSec = nullptr);
     /// The rotation gate `gather_in_ms`: the same in milliseconds while the puller of \a bot's run draws, its waits on the way included; -1 once the pack
     /// closes at the stand and outside a gather.
     static int32 GatherInMs(Player* bot);
@@ -110,7 +112,7 @@ public:
     /// trash fight the lane runs while an immobile kill-first creature of it stands within the stack point's reach (`AnchorFight`):
     /// the tank brings the pack onto it. While the tank shelters from an instance hazard
     /// (`BotShelterOrders::TankSpot`) the lane leaves it to its place there. True while the lane owns the tank's movement. Called by the tank's melee posture (`StandOwns`) and the stand of `Execute`.
-    static bool Stand(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, char const* source);
+    static bool Stand(BotInstanceController& controller, Player* tank, BotDungeonRun& run, char const* source);
     /// Whether \a tank is on its way to a boss it brings to the party's fight (`Run::PullState::OverlapBoss`): its assist and its stand
     /// leave its movement and its target to that walk.
     static bool DrawsBoss(Player* tank);
@@ -209,7 +211,7 @@ public:
     static int32 NextPrisonMs(Player const* bot);
     /// The gather tagger's stop: once the puller walks its pack back (\a next is not the tag in progress) or the stand began,
     /// \a tagger takes no further pack; the creatures it did not tag are left to the puller (`tag_late` row). True when it stopped.
-    static bool TaggerStops(Player* tagger, BotDungeonMgr::Run& run, Creature const* next);
+    static bool TaggerStops(Player* tagger, BotDungeonRun& run, Creature const* next);
     /// A lasting ground area (an area trigger or dynamic object that is no line, front arc, mover, impact still to land or data
     /// row: Rotten Ground): the stand lane steps the tank out of it itself.
     static bool StandGround(BotHazard::Hazard const& hazard);
@@ -230,16 +232,16 @@ public:
     static bool SummonsKillFirst(Creature const* creature);
     /// The seconds until \a tank, the puller of \a run's gather, stands at its `Party` stand: over the creatures it has still to draw and
     /// back (`BotPullApproach::DrawSec`), on the walk back its way left.
-    static float PullerStandSec(Player* tank, BotDungeonMgr::Run const& run);
+    static float PullerStandSec(Player* tank, BotDungeonRun const& run);
     /// How the navmesh leads from one point straight to the next, for \a walker.
     static BotPullApproach::FloorStep FloorStepOf(Player* walker);
     /// The same without `StandSec`'s earliest arrival: the seconds its draws and walk take when it draws every creature left.
-    static float PullerDrawSec(Player* tank, BotDungeonMgr::Run const& run);
+    static float PullerDrawSec(Player* tank, BotDungeonRun const& run);
     /// The seconds until the puller stands with all of its planned draw, from where it is, and the \a place of that stand; negative: no draw
     /// is planned and \a place stays as it is.
-    static float DrawStandSec(Player* tank, BotDungeonMgr::Run const& run, Position& place);
+    static float DrawStandSec(Player* tank, BotDungeonRun const& run, Position& place);
     /// The way of \a walker to \a to inside the run's corridor round \a disks, up to the pull after the run's last one; not found where there is none.
-    static BotPullApproach::RoundWay CorridorRound(Player* walker, BotDungeonMgr::Run& run, BotPullApproach::WalkPoint const& to,
+    static BotPullApproach::RoundWay CorridorRound(Player* walker, BotDungeonRun& run, BotPullApproach::WalkPoint const& to,
         std::vector<BotPullApproach::Threat> const& disks);
     /// \a walker's way over the floor from where it stands to \a to round every disk (`BotPullApproach::Round`), with a member's limits
     /// (`BotWayRules::FloorSearch`).
@@ -253,18 +255,18 @@ public:
     /// refused points' nearest creature with the largest margin. With a \a watch no patrol of it comes near the point either and
     /// the tank can walk there; \a maxYd: the largest ring (0: the lane's own); \a own: creatures of a pull that is not the run's yet;
     /// \a straight: the tank steps there on a straight line, which leads past no waiting creature's aggro radius either. False when none.
-    static bool ClearStandSpot(Player* tank, BotDungeonMgr::Run const& run, std::initializer_list<Position> centres, Position& spot,
+    static bool ClearStandSpot(Player* tank, BotDungeonRun const& run, std::initializer_list<Position> centres, Position& spot,
         uint32& tested, Creature*& blocker, float& blockerMargin, float minYd = 0.0f, BotPatrolOrders::StandWatch const* watch = nullptr, float maxYd = 0.0f,
         std::vector<ObjectGuid> const* own = nullptr, bool straight = false);
     /// The ways on which the puller may bring a pack from \a from to \a to, the shortest first: round what stands beside them, and also clear of
     /// every place the waypoint patrols walk over. Empty when none is found.
-    static std::vector<std::vector<BotPatrolRules::TrackPoint>> BackWays(Player* tank, BotDungeonMgr::Run& run, Position const& from, Position const& to);
+    static std::vector<std::vector<BotPatrolRules::TrackPoint>> BackWays(Player* tank, BotDungeonRun& run, Position const& from, Position const& to);
     /// Whether \a place, where members of \a run are to wait, lies in reach of a standing creature that is no part of the pull (or of a boss
     /// the instance lets go soon), and the nearest clear place round it.
-    static bool WaitPlaceMoves(Player* tank, BotDungeonMgr::Run const& run, Position const& place, Position& spot);
+    static bool WaitPlaceMoves(Player* tank, BotDungeonRun const& run, Position const& place, Position& spot);
     /// The guide's `Party` stand \a stand of a trimmed gather of \a creatures: kept when one of them stands at it, else the nearest clear point
     /// (`ClearStandSpot`) round it, then round the point the puller starts from, which it is when none is clear (\a found false).
-    static Position TrimmedStand(Player* tank, BotDungeonMgr::Run const& run, Position const& stand, std::vector<Creature*> const& creatures,
+    static Position TrimmedStand(Player* tank, BotDungeonRun const& run, Position const& stand, std::vector<Creature*> const& creatures,
         std::vector<ObjectGuid> const* own, bool& found, uint32& tested, Creature*& blocker, float& blockerMargin);
     /// The largest ring on which a stand moved off a patrol's walk is looked for, and the first.
     static constexpr float STAND_PATROL_MAX_YD = 25.0f;
@@ -272,60 +274,60 @@ public:
     /// The controller's `Group.pull.stand_pack` row every 0.5 s of a chained gather's walk and the stand's first 60 s: the creatures fighting
     /// the party round the tank (the pack and the creatures holding it on their threat list), their kind (coming, standing
     /// off, immobile, held), spread, the tank's position and facing and the stand lane's step.
-    static void StandPackRow(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run);
+    static void StandPackRow(BotInstanceController& controller, Player* tank, BotDungeonRun& run);
 
     /// What the commit of a pull on \a pack would gather beside the fight in \a asked (`BotGatherCapacity::Choose`). False when it is no gather of a chain.
-    static bool AskGather(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, std::vector<Creature*> const& pack, uint32 now,
+    static bool AskGather(BotInstanceController& controller, Player* tank, BotDungeonRun& run, std::vector<Creature*> const& pack, uint32 now,
         BotGatherCapacity::Asked& asked);
 
 private:
     /// The fight leaves a place a patrol comes to before its projected end: the tank takes the pack to the nearest clear place round
     /// itself or to the one the gather was planned at; with none a member holds the patrol when it can
     /// (`BotHoldOrders`). True while the step owns the tank's feet.
-    static bool PatrolStep(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, BotTankOrders::StandStepState& state, uint32 now);
+    static bool PatrolStep(BotInstanceController& controller, Player* tank, BotDungeonRun& run, BotTankOrders::StandStepState& state, uint32 now);
     /// The tank's run out of its pack that `BotRotationMgr::PlanTankRelief` asked for: begun, or going on. True while it holds the tank's feet.
-    static bool ReliefRun(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, BotTankOrders::StandStepState& state, uint32 now);
-    static Creature* StandAtEnder(Player* tank, BotDungeonMgr::Run const& run, uint32 chain, std::vector<Creature*> const& stops, BotDungeonMgr::ChainStand& stand);
-    static void StandForSummoner(Player* tank, BotDungeonMgr::Run const& run, uint32 chain, std::vector<Creature*> const& stops, Creature& summoner,
-        BotDungeonMgr::ChainStand& stand);
-    static void PartyApproach(Player* bot, BotDungeonMgr::Run& run, uint32 now);
-    static uint32 FindChain(Player* tank, BotDungeonMgr::Run& run, std::vector<ObjectGuid> const& pack, std::vector<uint64>& spawns);
+    static bool ReliefRun(BotInstanceController& controller, Player* tank, BotDungeonRun& run, BotTankOrders::StandStepState& state, uint32 now);
+    static Creature* StandAtEnder(Player* tank, BotDungeonRun const& run, uint32 chain, std::vector<Creature*> const& stops, BotPullChain::Stand& stand);
+    static void StandForSummoner(Player* tank, BotDungeonRun const& run, uint32 chain, std::vector<Creature*> const& stops, Creature& summoner,
+        BotPullChain::Stand& stand);
+    static void PartyApproach(Player* bot, BotDungeonRun& run, uint32 now);
+    static uint32 FindChain(Player* tank, BotDungeonRun& run, std::vector<ObjectGuid> const& pack, std::vector<uint64>& spawns);
     /// The gather of the chain that holds a creature of \a pack: its \a spawns as a commit draws them (without those carried into a boss or walked
     /// past). The chain, 0 when none.
-    static uint32 GatherOf(Player* tank, BotDungeonMgr::Run& run, std::vector<ObjectGuid> const& pack, std::vector<uint64>& spawns);
-    static void MakePlan(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, uint32 now);
-    static void Advance(BotInstanceController& controller, BotOrder::Board& board, Player* tank, BotDungeonMgr::Run& run, uint32 now);
+    static uint32 GatherOf(Player* tank, BotDungeonRun& run, std::vector<ObjectGuid> const& pack, std::vector<uint64>& spawns);
+    static void MakePlan(BotInstanceController& controller, Player* tank, BotDungeonRun& run, uint32 now);
+    static void Advance(BotInstanceController& controller, BotOrder::Board& board, Player* tank, BotDungeonRun& run, uint32 now);
     /// Whether an instance hazard interrupts the draw (`BotShelterOrders::DrawPauses`): the puller waits it out with what it drew
     /// (`BotPullJail::Wait::Cover`) and goes on with the legs left.
-    static bool PausesInGather(BotOrder::Board& board, Player* tank, BotDungeonMgr::Run& run, uint32 now);
+    static bool PausesInGather(BotOrder::Board& board, Player* tank, BotDungeonRun& run, uint32 now);
     /// Whether the puller stands on its way with what it drew until the party's healer closed up (`BotPullLead`, `BotPullJail::Wait::Healer`).
-    static bool WaitsForHealer(BotOrder::Board& board, Player* tank, BotDungeonMgr::Run& run, uint32 now);
+    static bool WaitsForHealer(BotOrder::Board& board, Player* tank, BotDungeonRun& run, uint32 now);
     /// Whether \a tank, low on the way of its gather, can stand for its health: its healer reaches it, and no patrol comes by.
-    static bool HealthReached(Player* tank, BotDungeonMgr::Run const& run);
+    static bool HealthReached(Player* tank, BotDungeonRun const& run);
     /// Whether the puller stands with what it drew until its health is back (`BotPullApproach::WaitsForHealth`, `BotPullJail::Wait::Health`).
-    static bool WaitsForHealth(BotOrder::Board& board, Player* tank, BotDungeonMgr::Run& run, float summonerYd, uint32 now);
+    static bool WaitsForHealth(BotOrder::Board& board, Player* tank, BotDungeonRun& run, float summonerYd, uint32 now);
     /// Whether the puller stands on its way because a prison holds a member away from it, until that one is free and near again (`BotHeldMember`,
     /// `BotPullJail::Wait::Member`).
-    static bool WaitsForMember(BotOrder::Board& board, Player* tank, BotDungeonMgr::Run& run, uint32 now);
+    static bool WaitsForMember(BotOrder::Board& board, Player* tank, BotDungeonRun& run, uint32 now);
     /// Whether the puller stands on its way until a creature it left behind closed up, whose run to a place farther on would lead the strikes of the
     /// party's worn procs past a creature nobody has pulled (`BotTrailWait`, `BotPullJail::Wait::Trail`).
-    static bool WaitsForTrail(BotOrder::Board& board, Player* tank, BotDungeonMgr::Run& run, uint32 now);
+    static bool WaitsForTrail(BotOrder::Board& board, Player* tank, BotDungeonRun& run, uint32 now);
     /// Carries out what the party's seek for shelter changes in the gather in progress (`BotShelterPlan::SeekInGather`): true when the gather ended.
-    static bool SeeksInGather(BotOrder::Board& board, Player* tank, BotDungeonMgr::Run& run, uint32 now);
+    static bool SeeksInGather(BotOrder::Board& board, Player* tank, BotDungeonRun& run, uint32 now);
     /// The yards the nearest creature that is neither of \a run's pack nor of \a own is short of noticing a member at \a place (below 0: it does).
-    static float PlaceMarginYd(Player* tank, BotDungeonMgr::Run const& run, Position const& place, std::vector<Creature*> const& own);
+    static float PlaceMarginYd(Player* tank, BotDungeonRun const& run, Position const& place, std::vector<Creature*> const& own);
     /// Whether \a tank, its gather drawn, brings it to the place of its `Tank` stand.
-    static bool GoesToPlace(Player* tank, BotDungeonMgr::Run const& run);
+    static bool GoesToPlace(Player* tank, BotDungeonRun const& run);
     /// Whether \a tank, the gather of its `Tank` stand drawn, turns back to a pack that trails it (`BotPullApproach::MeetSpots`): the stand is a `Party`
     /// one then, where they meet. The spot and the way to it lie out of lasting ground and wake nothing.
-    static bool MeetsPack(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, uint32 now);
+    static bool MeetsPack(BotInstanceController& controller, Player* tank, BotDungeonRun& run, uint32 now);
     /// Whether the puller of a `Tank` stand, its last pack drawn, brings the gather away from where it stands: a creature that is no part of
     /// it waits within its aggro radius, the members' spread and the clear margin of that place, and a clear place is near. The stand
     /// is a `Party` one there then.
-    static bool LeaveDrawPlace(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, uint32 now);
-    static void Collapse(BotOrder::Board& board, Player* tank, BotDungeonMgr::Run& run, uint32 now);
-    static void GoOn(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run, BotDungeonRoute::Route const& route, uint32 chain, std::vector<uint64>& spawns, bool logged = true);
-    static void EndPlan(BotOrder::Board& board, Player* tank, BotDungeonMgr::Run& run, uint32 now, char const* why,
+    static bool LeaveDrawPlace(BotInstanceController& controller, Player* tank, BotDungeonRun& run, uint32 now);
+    static void Collapse(BotOrder::Board& board, Player* tank, BotDungeonRun& run, uint32 now);
+    static void GoOn(BotInstanceController& controller, Player* tank, BotDungeonRun const& run, BotDungeonRoute::Route const& route, uint32 chain, std::vector<uint64>& spawns, bool logged = true);
+    static void EndPlan(BotOrder::Board& board, Player* tank, BotDungeonRun& run, uint32 now, char const* why,
         BotOrder::OrderState state, BotOrder::Reason reason, char const* chainReason);
 };
 

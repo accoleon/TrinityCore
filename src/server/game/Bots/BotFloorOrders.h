@@ -18,10 +18,10 @@
 #ifndef TRINITYCORE_BOT_FLOOR_ORDERS_H
 #define TRINITYCORE_BOT_FLOOR_ORDERS_H
 
-#include "BotDungeonMgr.h"
 #include "Define.h"
 
 class Player;
+struct BotDungeonRun;
 
 /// The floor lane of the instance controller: every living member of a run, the tank too, that stands on ground with no way
 /// off - a closed part of the navmesh (a ledge, a rock) or off it - goes back to the last point of the open floor it stood on
@@ -32,7 +32,7 @@ class TC_GAME_API BotFloorOrders
 public:
     /// \a bot's tick (`BotDungeonMgr::UpdateBot`, the controller held, \a bot alive and not crossing a nav link). True while the
     /// lane owns the bot's movement (its jump).
-    static bool Execute(Player* bot, BotDungeonMgr::Run& run, uint32 now);
+    static bool Execute(Player* bot, BotDungeonRun& run, uint32 now);
 };
 
 #endif // TRINITYCORE_BOT_FLOOR_ORDERS_H

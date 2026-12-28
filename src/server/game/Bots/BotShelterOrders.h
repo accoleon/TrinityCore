@@ -19,11 +19,12 @@
 #define TRINITYCORE_BOT_SHELTER_ORDERS_H
 
 #include "InstanceBotInfo.h"
-#include "BotDungeonMgr.h"
 #include "Define.h"
 #include "ObjectGuid.h"
 #include <map>
 #include <optional>
+
+struct BotDungeonRun;
 
 namespace BotHazard { struct Hazard; }
 namespace BotShelterPlan { enum class DrawPause : uint8; }
@@ -116,7 +117,7 @@ public:
     static void Plan(BotInstanceController& controller, InstanceMap* map);
     /// \a bot's tick (`BotDungeonMgr::UpdateBot`, the controller held, \a bot alive): carries out its open shelter order.
     /// True when the order owns the member's movement for the tick (a member fighting a target is left to its posture).
-    static bool Execute(BotInstanceController& controller, Player* bot, BotDungeonMgr::Run& run, uint32 now, bool movementOverridden);
+    static bool Execute(BotInstanceController& controller, Player* bot, BotDungeonRun& run, uint32 now, bool movementOverridden);
 
     /// Whether the hazard's cycle runs for \a bot's run.
     static bool Active(Player* bot);

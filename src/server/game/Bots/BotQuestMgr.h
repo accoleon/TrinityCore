@@ -604,7 +604,7 @@ private:
     };
 
     /// The routed trip, the route-map travel, transport boarding and the teleport-object exit. Owned by
-    /// BotQuestMgrTravel.cpp.
+    /// BotQuestMgrTravel.cpp and BotQuestMgrTransport.cpp.
     struct TripTravel
     {
         // The step the router was last asked about and when: a step is checked at most
@@ -696,7 +696,7 @@ private:
     };
 
     /// The step's own walks: the quest walk watchdog, the walk-in and walk-out rows, the walk chain and the move
-    /// target. Owned by BotQuestMgrTravel.cpp.
+    /// target. Owned by BotQuestMgrWalk.cpp.
     struct WalkState
     {
         // WalkInFirst - the step it was judged for, the preceding `force_walk` row (-1 none), whether the
@@ -914,7 +914,8 @@ private:
     };
 
     /// The step actions' interaction state: gossip, clicks, gameobject sources, the item hunt, turn-in and taxi rows,
-    /// the mechanic skip's glide. Owned by BotQuestMgrActions.cpp.
+    /// the mechanic skip's glide. Owned by the action files (BotQuestMgrAccept.cpp, BotQuestMgrTurnIn.cpp, BotQuestMgrClick.cpp,
+    /// BotQuestMgrGossip.cpp, BotQuestMgrSpellCredit.cpp, BotQuestMgrMechanicSkip.cpp, BotQuestMgrActions.cpp).
     struct InteractionState
     {
         uint32 CurrentQuest = 0;        // set by complete/objective/collect hints
@@ -1212,7 +1213,7 @@ private:
     };
 
     /// Item and spell use rows: quest items, corpses, scene items, self-buffs, gameobject uses, step casts and fishing.
-    /// Owned by BotQuestMgrUse.cpp.
+    /// Owned by BotQuestMgrUse.cpp, BotQuestMgrUseObjective.cpp and BotQuestMgrStepSpell.cpp.
     struct ItemUseState
     {
         // The scene item's use on this step (UseSceneItem): when it was used and how often.
@@ -1340,7 +1341,7 @@ private:
         uint32 ItemUseSelfStep = UINT32_MAX;
     };
 
-    /// The scripted event of the current step (DoScriptedEvent). Owned by BotQuestMgrUse.cpp.
+    /// The scripted event of the current step (DoScriptedEvent). Owned by BotQuestMgrScriptedEvent.cpp.
     struct ScriptedEventState
     {
         // The scripted event of the current step (DoScriptedEvent): which step/quest it is for,

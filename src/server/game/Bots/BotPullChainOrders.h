@@ -18,7 +18,6 @@
 #ifndef TRINITYCORE_BOT_PULL_CHAIN_ORDERS_H
 #define TRINITYCORE_BOT_PULL_CHAIN_ORDERS_H
 
-#include "BotDungeonMgr.h"
 #include "BotOrderBoard.h"
 #include "BotPullChainRules.h"
 #include "Define.h"
@@ -31,6 +30,7 @@ class InstanceMap;
 class Player;
 class SpellInfo;
 class Unit;
+struct BotDungeonRun;
 
 /// The pull chain lane of the instance's order board: what the members do while the puller draws a chained pull
 /// (`bot_dungeon_pull_chain`) and once its pack is at the stand. The puller's own walk is `BotPullApproachOrders`'.
@@ -42,7 +42,7 @@ class Unit;
 class TC_GAME_API BotPullChainOrders
 {
 public:
-    using Run = BotDungeonMgr::Run;
+    using Run = BotDungeonRun;
 
     struct State
     {
@@ -114,7 +114,7 @@ public:
     /// Casts \a bot's threat redirect at \a run's tank, once a chain.
     static void RedirectToTank(Player* bot, Run& run);
     /// Whether the gather moves \a run's tank (the pull-walk orders): it holds no spot meanwhile.
-    static bool MovesTank(Run const& run) { return run.Chain.ChainGathering; }
+    static bool MovesTank(Run const& run);
     /// The tank of a gathered pack steps it out of a pile of ground areas, unless the stand lane does; true while it steps.
     static bool StepsOffGround(BotInstanceController& controller, Player* tank, Run& run);
 

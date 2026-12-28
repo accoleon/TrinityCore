@@ -18,7 +18,6 @@
 #ifndef TRINITYCORE_BOT_FORCES_ORDERS_H
 #define TRINITYCORE_BOT_FORCES_ORDERS_H
 
-#include "BotDungeonMgr.h"
 #include "BotForcesRules.h"
 #include "Define.h"
 #include "ObjectGuid.h"
@@ -33,6 +32,7 @@ class BotInstanceController;
 class Creature;
 class InstanceMap;
 class Player;
+struct BotDungeonRun;
 
 /// The enemy forces lane of the instance's order board: a keystone run ends only with its enemy forces at 100 percent, so the
 /// lane keeps what the run has and what its planned pulls still give at the need.
@@ -59,7 +59,7 @@ class Player;
 class TC_GAME_API BotForcesOrders
 {
 public:
-    using Run = BotDungeonMgr::Run;
+    using Run = BotDungeonRun;
 
     /// The longest walk to a pack the lane adds; the route pick looks this far for one.
     static constexpr float ADDED_RANGE_YD = 350.0f;
@@ -125,7 +125,7 @@ public:
     static BotForcesRules::Reading const* ReadingOf(BotInstanceController& controller, ObjectGuid group);
     /// The packs of a way pull nobody has touched leave it once another of its packs fights or is dead (`BotForcesRules::WayRest`):
     /// the run's route, its pack and the gather's legs not walked yet lose them.
-    static void DropWayRest(BotInstanceController& controller, BotDungeonMgr::Run& run, Player* tank);
+    static void DropWayRest(BotInstanceController& controller, BotDungeonRun& run, Player* tank);
     /// \a blockers and the creatures each calls when it is pulled (those within the assistance radius, its formation) in \a pack, without
     /// \a target. False when one of them cannot be pulled (\a why).
     static bool PackOfWay(BotInstanceController& controller, Run& run, Player* tank, std::vector<Creature*> const& blockers, Creature const* target,

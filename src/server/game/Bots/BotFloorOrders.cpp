@@ -17,6 +17,7 @@
 
 #include "BotFloorOrders.h"
 #include "BotAI.h"
+#include "BotDungeonRun.h"
 #include "BotFloor.h"
 #include "BotFloorRules.h"
 #include "BotDungeonMgr.h"

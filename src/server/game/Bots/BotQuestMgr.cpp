@@ -17,8 +17,12 @@
 
 // BotQuestMgr: state and the step ledger - the state table, stop/resume, FailStep, step satisfaction, give-ups,
 // instance content, Advance, bound rows, hunt points. The other parts: BotQuestMgrTick.cpp (UpdateBot's stages),
-// BotQuestMgrRoute.cpp, BotQuestMgrTravel.cpp, BotQuestMgrActions.cpp, BotQuestMgrUse.cpp, BotQuestMgrVehicle.cpp,
-// BotQuestMgrCombat.cpp, BotQuestMgrRest.cpp, BotQuestMgrActivity.cpp; their shared helpers: BotQuestMgrInternal.h.
+// BotQuestMgrRoute.cpp, BotQuestMgrVehicle.cpp, BotQuestMgrCombat.cpp, BotQuestMgrRest.cpp, BotQuestMgrActivity.cpp; the
+// trip: BotQuestMgrTravel.cpp, BotQuestMgrWalk.cpp, BotQuestMgrTransport.cpp, BotQuestMgrLog.cpp (the quest log); the step
+// actions: BotQuestMgrActions.cpp, BotQuestMgrAccept.cpp, BotQuestMgrTurnIn.cpp, BotQuestMgrKill.cpp, BotQuestMgrClick.cpp,
+// BotQuestMgrGossip.cpp, BotQuestMgrSpellCredit.cpp, BotQuestMgrMechanicSkip.cpp; item use: BotQuestMgrUse.cpp,
+// BotQuestMgrUseObjective.cpp, BotQuestMgrStepSpell.cpp, BotQuestMgrScriptedEvent.cpp, BotQuestMgrRewind.cpp; what the world
+// data credits: BotQuestMgrCreditSources.cpp. Their shared helpers: BotQuestMgrInternal.h.
 
 #include "GitRevision.h"
 #include "BotDb.h"

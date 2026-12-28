@@ -18,6 +18,7 @@
 #include "BotLustOrders.h"
 #include "BotBurstOrders.h"
 #include "BotDungeonMgr.h"
+#include "BotDungeonRun.h"
 #include "BotEncounter.h"
 #include "BotEncounterBoss.h"
 #include "BotEventLog.h"

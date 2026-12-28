@@ -23,6 +23,7 @@
 #include "BotDungeonRoute.h"
 #include "BotGateOrders.h"
 #include "BotGateRules.h"
+#include "BotGateSpawn.h"
 #include "BotGatherCapacity.h"
 #include "BotInstanceController.h"
 #include "BotWayRules.h"
@@ -133,7 +134,7 @@ std::vector<BotDungeonRoute::Threat> BotOfferingOrders::Threats(Player* puller, 
 }
 
 std::vector<BotGateRules::Wakes> BotOfferingOrders::WakesOf(Player* puller, BotDungeonMgr::Run const& run, BotDungeonRoute::Route const* route,
-    std::vector<BotDungeonMgr::Run::GateState::GateSpawn const*> const& spawns)
+    std::vector<BotGateSpawn const*> const& spawns)
 {
     std::vector<BotGateRules::Wakes> wakes(spawns.size(), BotGateRules::Wakes::Nothing);
     if (!route)
@@ -154,7 +155,7 @@ std::vector<BotGateRules::Wakes> BotOfferingOrders::WakesOf(Player* puller, BotD
 }
 
 BotOfferingOrders::Choice BotOfferingOrders::Pick(Player* puller, BotDungeonMgr::Run const& run, BotDungeonRoute::Route const* route,
-    std::vector<BotDungeonMgr::Run::GateState::GateSpawn const*> const& open, std::vector<BotGateRules::Part> const& parts,
+    std::vector<BotGateSpawn const*> const& open, std::vector<BotGateRules::Part> const& parts,
     std::optional<Position> const& spendsAt)
 {
     std::vector<Creature*> creatures;

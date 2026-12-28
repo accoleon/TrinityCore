@@ -22,6 +22,7 @@
 #define TRINITYCORE_BOT_ROTATION_MGR_INTERNAL_H
 
 #include "BotCooldownBoard.h"
+#include "BotDungeonRun.h"
 #include "BotRotationMgr.h"
 #include "BotEventLog.h"
 #include "BotHealPredict.h"

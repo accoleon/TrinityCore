@@ -18,7 +18,6 @@
 #ifndef TRINITYCORE_BOT_TANK_ORDERS_H
 #define TRINITYCORE_BOT_TANK_ORDERS_H
 
-#include "BotDungeonMgr.h"
 #include "BotOrderBoard.h"
 #include "BotPatrolOrders.h"
 #include "BotTankAt.h"
@@ -29,6 +28,8 @@
 #include <optional>
 #include <set>
 #include <vector>
+
+struct BotDungeonRun;
 
 namespace BotEncounter { struct Policy; }
 
@@ -150,7 +151,7 @@ namespace BotTankOrders
     /// pack: `Step` is true while the step runs. Called by `BotDungeonMgr::TankHoldsSpotLocked`.
     struct TC_GAME_API GroundStepper
     {
-        static bool Step(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run);
+        static bool Step(BotInstanceController& controller, Player* tank, BotDungeonRun& run);
     };
 
     /// The controller's tick.

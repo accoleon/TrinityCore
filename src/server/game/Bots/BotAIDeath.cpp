@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "BotDungeonMgr.h"
 #include "BotRecoveryOrders.h"
 #include "BotAI.h"
 #include "BotArchaeologyMgr.h"

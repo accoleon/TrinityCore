@@ -1,0 +1,48 @@
+Files a change of the header recompiles (bot_includes.py <tree> who)
+
+header                       before  after
+BotDungeonMgr.h                 100     72
+BotDungeonRun.h                   -     68
+BotGateSpawn.h                    -     70
+BotInstanceController.h          75     80
+BotTravelMgr.h                  123    122
+BotThreatPicture.h              101     72
+BotPatrolRules.h                101     82
+BotRecoveryRules.h              101     69
+BotDungeonRoute.h               101     94
+BotQuestMgr.h                    41     62
+BotLfgMgr.h                      66     71
+BotRotationMgr.h                 87     92
+BotAI.h                          94    106
+BotHazardMgr.h                   54     57
+
+before = 47846853a33 (slice/i1903zbj), after = the split; the split quest and command files add 20 smaller sources,
+so a header all of them read counts more files than before.
+
+Lines of the split files
+   1842 BotQuestMgrActions.cpp
+   2052 BotQuestMgrAccept.cpp
+    838 BotQuestMgrTurnIn.cpp
+   1612 BotQuestMgrKill.cpp
+   2231 BotQuestMgrClick.cpp
+   2557 BotQuestMgrGossip.cpp
+   1408 BotQuestMgrSpellCredit.cpp
+    475 BotQuestMgrMechanicSkip.cpp
+   2434 BotQuestMgrTravel.cpp
+   2341 BotQuestMgrCreditSources.cpp
+    891 BotQuestMgrWalk.cpp
+    968 BotQuestMgrTransport.cpp
+    460 BotQuestMgrLog.cpp
+   2799 BotQuestMgrUse.cpp
+   1234 BotQuestMgrUseObjective.cpp
+    714 BotQuestMgrStepSpell.cpp
+    745 BotQuestMgrScriptedEvent.cpp
+    570 BotQuestMgrRewind.cpp
+    160 BotWorldIndex.cpp
+    470 BotCommands.cpp
+   1460 BotCommandsCharacter.cpp
+   1249 BotCommandsCombat.cpp
+    800 BotCommandsQuest.cpp
+   1385 BotCommandsNav.cpp
+   1194 BotCommandsGroup.cpp
+  32889 total

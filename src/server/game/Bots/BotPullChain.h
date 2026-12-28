@@ -48,7 +48,7 @@ namespace BotPullChain
         Position const* Place() const { return Kind == StandKind::Party || Placed() ? &Pos : nullptr; }
     };
 
-    /// The chained pull of one run; the instance controller holds it with the run (`BotDungeonMgr::Run::Chain`).
+    /// The chained pull of one run; the instance controller holds it with the run (`BotDungeonRun::Chain`).
     struct State
     {
         /// The chained pull being gathered (`bot_dungeon_pull_chain`): the tank walks to each of its spawns that is not

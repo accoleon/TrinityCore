@@ -19,7 +19,6 @@
 #ifndef TRINITYCORE_BOT_PASSAGE_ORDERS_H
 #define TRINITYCORE_BOT_PASSAGE_ORDERS_H
 
-#include "BotDungeonMgr.h"
 #include "BotDungeonRoute.h"
 #include "BotPassageRules.h"
 #include "Define.h"
@@ -35,6 +34,7 @@ class BotInstanceController;
 class Creature;
 class Map;
 class Player;
+struct BotDungeonRun;
 
 /// The passage lane of the instance's order board: the party walks past creatures its route leaves standing, or fights later, where
 /// no way leads round them. The dungeon guide's tables name each passage (`bot_dungeon_passage`: the route pull it comes before, the points
@@ -45,7 +45,7 @@ class Player;
 class TC_GAME_API BotPassageOrders
 {
 public:
-    using Run = BotDungeonMgr::Run;
+    using Run = BotDungeonRun;
 
     struct MeansRow
     {

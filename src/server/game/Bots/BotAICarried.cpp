@@ -31,6 +31,7 @@
 #include "BotPositionOrders.h"
 #include "BotPositionPlanner.h"
 #include "BotRotationMgr.h"
+#include "BotTravelMgr.h"
 #include "BotTurn.h"
 
 namespace

@@ -18,7 +18,6 @@
 #ifndef TRINITYCORE_BOT_HOLD_ORDERS_H
 #define TRINITYCORE_BOT_HOLD_ORDERS_H
 
-#include "BotDungeonMgr.h"
 #include "BotHoldRules.h"
 #include "BotOrderBoard.h"
 #include "Define.h"
@@ -32,6 +31,7 @@ class Creature;
 class Map;
 class Player;
 class Unit;
+struct BotDungeonRun;
 
 /// The hold lane of the instance's order board: a creature is put under a long crowd control (Sap, Imprison, Paralysis,
 /// Hibernate, Polymorph, Hex, ...) while the party does something beside it. Another lane asks for it (`Choose`, `Issue`) for
@@ -41,7 +41,7 @@ class Unit;
 class TC_GAME_API BotHoldOrders
 {
 public:
-    using Run = BotDungeonMgr::Run;
+    using Run = BotDungeonRun;
 
     struct Choice
     {

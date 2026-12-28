@@ -18,7 +18,6 @@
 #ifndef TRINITYCORE_BOT_GATHER_CAPACITY_H
 #define TRINITYCORE_BOT_GATHER_CAPACITY_H
 
-#include "BotDungeonMgr.h"
 #include "BotGatherProjection.h"
 #include "Define.h"
 #include "ObjectGuid.h"
@@ -29,7 +28,10 @@
 #include <string>
 #include <vector>
 
+struct BotDungeonRun;
+
 namespace BotDungeonPrepRules { struct BossDemand; }
+namespace BotDungeonRoute { struct Route; }
 class BotInstanceController;
 class Creature;
 class InstanceMap;
@@ -236,7 +238,7 @@ public:
     /// Beside a fight a pack is taken only when the creatures fought are nearly dead as the tank reaches the gather
     /// (`BotDungeonPrepRules::FoughtHolds`) and the chance of a death holds the limit; past the limit only beside nearly dead ones (`NearlyDead`),
     /// where the gather is the fight it would be on its own. \a asked: nothing is committed.
-    static bool Choose(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, uint32 chain, std::vector<uint64>& spawns,
+    static bool Choose(BotInstanceController& controller, Player* tank, BotDungeonRun& run, uint32 chain, std::vector<uint64>& spawns,
         BotDungeonRoute::Route const* route, uint32 now, Asked* asked = nullptr);
     /// The controller's tick: once a second, every run's fight sample, the open decision's outcome and the model's update.
     static void Track(BotInstanceController& controller, InstanceMap* map);
@@ -253,7 +255,7 @@ public:
     static bool TakesWholePool(Unit const* creature, Group const* group);
     /// What killing \a creature alone costs the party: the health it takes from the members (its entry's rates over the time the
     /// party's single-target damage needs for its health), over the members' maximum health.
-    static double PullCost(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run, Creature const* creature);
+    static double PullCost(BotInstanceController& controller, Player* tank, BotDungeonRun const& run, Creature const* creature);
     /// Whether \a tank's party lives through the \a next pack brought to the creatures it is \a fighting: the fighting ones at the
     /// health they have, the next ones after the tank's walk to them and the draw, the members' pools as they are now.
     /// \a killSec: the projected kill; \a survSec: the second the chance of a death passes what the party lives with (-1: it does not);
@@ -273,10 +275,10 @@ public:
         double FoughtSec = 0.0;     // the second by which the creatures fought now are dead in the one fight (`BotDungeonPrepRules::FoughtSec`),
         double ArriveSec = 0.0;     // and the one the tank is at the next pack
     };
-    static bool FitsBeside(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run, std::vector<Creature*> const& fighting,
+    static bool FitsBeside(BotInstanceController& controller, Player* tank, BotDungeonRun const& run, std::vector<Creature*> const& fighting,
         std::vector<Creature*> const& next, double& killSec, Position const* place = nullptr, double* survSec = nullptr, bool* partySpikes = nullptr, EitherWay* either = nullptr);
     /// How many of the creatures \a tank's party is \a fighting are still alive when it has walked to \a next.
-    static std::size_t LivingAtArrival(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run, std::vector<Creature*> const& fighting,
+    static std::size_t LivingAtArrival(BotInstanceController& controller, Player* tank, BotDungeonRun const& run, std::vector<Creature*> const& fighting,
         Creature const* next);
     /// What the keystone of \a run can spare now and how much of its route is ahead (`BotGatherSpare`, `bot_dungeon_pace`). Without a keystone, or
     /// a row for the route, nothing is known and nothing is spent.
@@ -288,7 +290,7 @@ public:
         double LeftSec = 0.0;       // the log's seconds for the rest
         double RouteLeft = 1.0;     // the share of the enemy forces and bosses still ahead
     };
-    static Spare SpareOf(Player const* tank, BotDungeonMgr::Run const& run);
+    static Spare SpareOf(Player const* tank, BotDungeonRun const& run);
     /// The projection of a \a pack fought on beside \a boss, which comes to it in \a arriveSec, until the pack is dead
     /// (`BotGatherProjection::BossTakesPack`, `WorthBesideBoss`). A boss without a row never fits. The chances are -1 where nothing was projected.
     struct BossFit
@@ -303,22 +305,22 @@ public:
         double SpareSec = 0.0;      // what the key can spare
     };
     /// \a ahead: the pack is not fought yet, and the members are projected at their full health.
-    static BossFit FitsBoss(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run, std::vector<Creature*> const& pack,
+    static BossFit FitsBoss(BotInstanceController& controller, Player* tank, BotDungeonRun const& run, std::vector<Creature*> const& pack,
         Creature const* boss, double arriveSec, bool ahead);
     /// What \a boss asks of the healers of \a tank's party at the run's key: its row's damage against the members' health, its health and that of
     /// the living \a pack against the party's damage. Without a row, or before the party's damage is known, all 0.
-    static BotDungeonPrepRules::BossDemand DemandOf(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run,
+    static BotDungeonPrepRules::BossDemand DemandOf(BotInstanceController& controller, Player* tank, BotDungeonRun const& run,
         Creature const* boss, std::vector<Creature*> const& pack);
     /// Whether \a tank's party lives through the fight it is in or draws now (the open decision's living creatures and what fights
     /// the party) with a creature of \a entry, not on the map yet, that joins it in \a arriveSec, at the
     /// stand while a gather is drawn, from the health the members have.
     /// \a killSec: the projected kill; \a survSec: the second the chance of a death passes what the party lives with (-1: it does not).
-    static bool FitsCalled(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run, uint32 entry, double arriveSec, uint32 now,
+    static bool FitsCalled(BotInstanceController& controller, Player* tank, BotDungeonRun const& run, uint32 entry, double arriveSec, uint32 now,
         double& killSec, double& survSec);
     /// The gather \a tank draws or stands in, second by second from \a now to its projected kill: what is left of it at the health it has, the enrages it
     /// carries and those its deaths give, less what the party takes off. \a joins: the second each creature it has yet to draw joins at; \a standSec: until
     /// the stand (0: it stands). \a bodies: whose `TankSecond::Members` are. Empty without an open decision.
-    static std::vector<BotGatherProjection::TankSecond> TankAhead(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run,
+    static std::vector<BotGatherProjection::TankSecond> TankAhead(BotInstanceController& controller, Player* tank, BotDungeonRun const& run,
         std::map<ObjectGuid, float> const& joins, double standSec, uint32 now, std::vector<ObjectGuid>* bodies = nullptr);
     /// The damage a second \a entry lands on the tank at \a key (its row, scaled from the nearest level), and on the \a others
     /// together; false without a row.
@@ -350,9 +352,9 @@ public:
     static double OthersOwnHealing(BotInstanceController& controller, ObjectGuid group, std::vector<Player*> const& members);
 
 private:
-    static void Forecast(Party& party, Player* tank, BotDungeonMgr::Run& run, uint32 now);
-    static void Sample(Party& party, Player* tank, BotDungeonMgr::Run& run, uint32 now);
-    static void Learn(Party& party, Player* tank, BotDungeonMgr::Run& run, uint32 now);
+    static void Forecast(Party& party, Player* tank, BotDungeonRun& run, uint32 now);
+    static void Sample(Party& party, Player* tank, BotDungeonRun& run, uint32 now);
+    static void Learn(Party& party, Player* tank, BotDungeonRun& run, uint32 now);
 };
 
 // The board under a name a header declares without this one.

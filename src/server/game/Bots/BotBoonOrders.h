@@ -18,7 +18,6 @@
 #ifndef TRINITYCORE_BOT_BOON_ORDERS_H
 #define TRINITYCORE_BOT_BOON_ORDERS_H
 
-#include "BotDungeonMgr.h"
 #include "Define.h"
 #include "Position.h"
 #include <optional>
@@ -26,6 +25,7 @@
 class BotInstanceController;
 class InstanceMap;
 class Player;
+struct BotDungeonRun;
 
 /// The boon lane of the instance's order board: a guide boon (`bot_dungeon_boon`, the guide's `boon` line) is an object a
 /// member uses for a party aura before the step's boss. The controller decides, per tick, whether the party needs the boon
@@ -53,16 +53,16 @@ public:
     /// its puller (`BotDungeonPrepRules::SpeedKeptForWayOn`).
     static bool KeepsSpeed(Player* bot, uint32 cooldownMs);
     /// Whether \a member used a boon it passed during \a run's gather and is still on its way from there to the gather's stand or its puller.
-    static bool UsedPassing(BotInstanceController& controller, BotDungeonMgr::Run const& run, Player const* member);
+    static bool UsedPassing(BotInstanceController& controller, BotDungeonRun const& run, Player const* member);
     /// Whether \a member is out alone for a boon of \a run: its order is open, or it has used it and is on its way back.
-    static bool OnErrand(BotInstanceController& controller, BotDungeonMgr::Run const& run, Player const* member);
+    static bool OnErrand(BotInstanceController& controller, BotDungeonRun const& run, Player const* member);
     /// Where \a member walks to use a boon, for the lane that lets it ride there: nothing once the use is cast.
-    static std::optional<Position> WalksTo(BotInstanceController& controller, BotDungeonMgr::Run const& run, Player const* member);
+    static std::optional<Position> WalksTo(BotInstanceController& controller, BotDungeonRun const& run, Player const* member);
     /// \a bot's tick (`BotDungeonMgr::UpdateBot`, the controller held): carries out its open boon order. Returns true
     /// while the order owns the bot's movement.
-    static bool Execute(BotInstanceController& controller, Player* bot, BotDungeonMgr::Run& run, uint32 now, bool movementOverridden);
+    static bool Execute(BotInstanceController& controller, Player* bot, BotDungeonRun& run, uint32 now, bool movementOverridden);
     /// Whether \a run follows a keystone route (`BotDungeonMgr::RunRoute`), read from its puller.
-    static bool OnRoute(Player* puller, BotDungeonMgr::Run& run);
+    static bool OnRoute(Player* puller, BotDungeonRun& run);
 };
 
 #endif // TRINITYCORE_BOT_BOON_ORDERS_H

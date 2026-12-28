@@ -16,7 +16,7 @@
  */
 
 // The helpers more than one BotQuestMgr*.cpp part uses: the types, templates and constants are defined here, the
-// functions are declared here and defined in BotQuestMgrTravel.cpp (or the part named beside them). Only
+// functions are declared here and defined in BotQuestMgrCreditSources.cpp or BotQuestMgrTravel.cpp (or the part named beside them). Only
 // BotQuestMgr*.cpp include this header.
 
 #ifndef TRINITYCORE_BOT_QUEST_MGR_INTERNAL_H

@@ -58,7 +58,6 @@
 #include "BotMgr.h"
 #include "ObjectMgr.h"
 #include "PathGenerator.h"
-#include "BotDungeonMgr.h"
 #include "Player.h"
 #include "SpellHistory.h"
 #include "SpellInfo.h"

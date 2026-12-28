@@ -1159,7 +1159,7 @@ bool BotDungeonMgr::BoonWalk(Player* bot, Run& run, BoonTarget const& boon, uint
     run.Gates.BoonActMs = now ? now : 1;
     if (BotCrossOrders::IsCrossing(bot))
         return true;
-    Run::GateState::GateSpawn const& sp = boon.Spawn;
+    BotGateSpawn const& sp = boon.Spawn;
     if (boon.Arrived)
     {
         HoldAnchor(bot, movementOverridden);

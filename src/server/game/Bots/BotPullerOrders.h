@@ -18,7 +18,6 @@
 #ifndef TRINITYCORE_BOT_PULLER_ORDERS_H
 #define TRINITYCORE_BOT_PULLER_ORDERS_H
 
-#include "BotDungeonMgr.h"
 #include "BotDungeonRoute.h"
 #include "BotOrderBoard.h"
 #include "BotPullDensity.h"
@@ -38,6 +37,7 @@ class InstanceMap;
 class Player;
 class Unit;
 struct BotGuideStep;
+struct BotDungeonRun;
 
 /// The puller lane of the instance's order board: which pack the party pulls next, and when. It decides on the puller's own
 /// tick, with the controller held, for every dungeon and raid run, with or without a pull route.
@@ -53,7 +53,7 @@ struct BotGuideStep;
 class TC_GAME_API BotPullerOrders
 {
 public:
-    using Run = BotDungeonMgr::Run;
+    using Run = BotDungeonRun;
     using PullDensity = BotPullDensity;
 
     /// One run's pick; it moves with its run to another instance's controller and ends with it.
@@ -234,7 +234,7 @@ private:
     struct PullPick;
     /// The boss the party's fight waits for (`Run::PullState::OverlapBoss`): picked where it stands, however far the guide's walk to it is.
     /// False, with what holds it in `OverlapHeld`, when the puller cannot open on it now.
-    static bool PickOverlapBoss(BotInstanceController& controller, Player* bot, BotDungeonMgr::Run& run, PullPick& pick);
+    static bool PickOverlapBoss(BotInstanceController& controller, Player* bot, BotDungeonRun& run, PullPick& pick);
     /// One pull decision of `UpdatePuller`: the density measured for it, and the target, pack and picker the pick chose.
     struct PullPick
     {

@@ -392,7 +392,7 @@ void BotInstanceController::NoteAnnouncement(ObjectGuid group, std::string label
 void BotInstanceController::RefreshLeaders(InstanceMap* map)
 {
     bool human = false;
-    for (std::pair<ObjectGuid const, Run> const& run : Runs)
+    for (auto const& run : Runs)
     {
         ObjectGuid const groupGuid = run.first;
         ChatParty& party = _chatParties[groupGuid];

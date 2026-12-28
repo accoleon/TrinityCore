@@ -18,13 +18,13 @@
 #ifndef TRINITYCORE_BOT_RECOVERY_ORDERS_H
 #define TRINITYCORE_BOT_RECOVERY_ORDERS_H
 
-#include "BotDungeonMgr.h"
 #include "Define.h"
 #include <optional>
 
 class BotInstanceController;
 class InstanceMap;
 class Player;
+struct BotDungeonRun;
 
 /// The recovery lane of the instance's order board: a party member's death and a wipe. The controller keeps the run's
 /// cleared route (the leader's walked positions, `Run::Recovery.Route`), latches a wipe (`Bot.Dungeon.WipeDeaths` inside
@@ -44,26 +44,26 @@ public:
     static void Plan(BotInstanceController& controller, InstanceMap* map);
     /// \a bot's tick (`BotDungeonMgr::UpdateBot`, the controller held, \a bot alive): carries out its open recovery order.
     /// Returns true while the order owns the bot's movement (the run-back, the regroup hold).
-    static bool Execute(BotInstanceController& controller, Player* bot, BotDungeonMgr::Run& run, uint32 now, bool movementOverridden);
+    static bool Execute(BotInstanceController& controller, Player* bot, BotDungeonRun& run, uint32 now, bool movementOverridden);
     /// The controller's call for \a bot's corpse (`BotRecoveryRules::DeathCall`), or none when no run decides it.
     static std::optional<uint8> DeathCallOf(Player* bot);
     /// Whether the recovery owns \a bot's movement and target (`BotRecoveryRules::OwnsMember`). The party layer asks it before
     /// it re-acquires a target (`BotAI::UpdatePartyAssist`) or walks a member back to the puller (`BotAI::UpdateInstanceParty`).
     static bool Owns(Player* bot);
     /// The run's roster on its map this tick, and a member's death: the wipe latch's book (`BotDungeonMgr::SyncRun`).
-    static void NoteRoster(BotDungeonMgr::Run& run, uint32 members, uint32 dead);
-    static void NoteDeath(BotDungeonMgr::Run& run, ObjectGuid const& member, uint32 now);
+    static void NoteRoster(BotDungeonRun& run, uint32 members, uint32 dead);
+    static void NoteDeath(BotDungeonRun& run, ObjectGuid const& member, uint32 now);
     /// \a member lives again: its deaths leave the wipe window.
-    static void NoteRaised(BotDungeonMgr::Run& run, ObjectGuid const& member);
+    static void NoteRaised(BotDungeonRun& run, ObjectGuid const& member);
     /// Ends the run's wipe and recovery without a resume (a staged start moved the party); the cleared route stays.
-    static void Reset(BotDungeonMgr::Run& run);
+    static void Reset(BotDungeonRun& run);
 
 private:
     /// One run's recovery tick. Returns false when the run was handed to the finder's leave (\a run is gone).
-    static bool PlanRun(BotInstanceController& controller, InstanceMap* map, BotDungeonMgr::Run& run, uint32 now);
+    static bool PlanRun(BotInstanceController& controller, InstanceMap* map, BotDungeonRun& run, uint32 now);
     /// The wipe latch and the run's recovery bound (`Bot.Dungeon.WipeRecoverySeconds`, `Bot.Dungeon.WipeMaxRecoveries`).
     /// Returns true when the run was handed to the finder's leave.
-    static bool UpdateWipeLatch(BotDungeonMgr::Run& run, Player* voice, uint32 now);
+    static bool UpdateWipeLatch(BotDungeonRun& run, Player* voice, uint32 now);
 };
 
 #endif // TRINITYCORE_BOT_RECOVERY_ORDERS_H

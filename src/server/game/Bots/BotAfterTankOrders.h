@@ -19,7 +19,6 @@
 #define TRINITYCORE_BOT_AFTER_TANK_ORDERS_H
 
 #include "BotAfterTankRules.h"
-#include "BotDungeonMgr.h"
 #include "ObjectGuid.h"
 #include <map>
 #include <set>
@@ -27,6 +26,7 @@
 class BotInstanceController;
 class Map;
 class Player;
+struct BotDungeonRun;
 
 /// What a run's members do while its tank is dead and the creatures still fight (`BotAfterTankRules`): one member holds them with its
 /// defensives, the raiser raises the tank, a member a creature attacks gives its threat to the holder or walks away, the others go on. The area
@@ -37,7 +37,7 @@ class Player;
 class TC_GAME_API BotAfterTankOrders
 {
 public:
-    using Run = BotDungeonMgr::Run;
+    using Run = BotDungeonRun;
 
     struct Order
     {

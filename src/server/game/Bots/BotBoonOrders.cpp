@@ -19,7 +19,9 @@
 #include "BotCarryOrders.h"
 #include "BotAI.h"
 #include "BotCrossOrders.h"
+#include "BotDungeonMgr.h"
 #include "BotDungeonPrepRules.h"
+#include "BotDungeonRun.h"
 #include "BotEventLog.h"
 #include "BotGateOrders.h"
 #include "BotGroundWalk.h"
@@ -69,7 +71,7 @@ namespace
     using BotOrder::Reason;
     using Run = BotInstanceController::Run;
     using DungeonBoon = BotDungeonMgr::DungeonBoon;
-    using GateSpawn = Run::GateState::GateSpawn;
+    using GateSpawn = BotGateSpawn;
 
     // How close the puller stands to the spawn when it has arrived; how close the user stands before it casts the
     // form spell; the settle of the user's click cast (Den of Nalorakk's Burn Incense, 4 s); the tries and the stall after

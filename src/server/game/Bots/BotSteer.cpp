@@ -20,7 +20,6 @@
 #include "BotSteer.h"
 #include "BotConfig.h"
 #include "BotEncounter.h"
-#include "BotDungeonMgr.h"
 #include "BotEventLog.h"
 #include "BotMgr.h"
 #include "BotPerf.h"

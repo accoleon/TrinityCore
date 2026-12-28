@@ -26,6 +26,7 @@
 #include "BotPullApproach.h"
 #include "BotPullApproachOrders.h"
 #include "BotDungeonMgrInternal.h"
+#include "BotPullDensity.h"
 #include "BotWayRules.h"
 #include "TemporarySummon.h"
 

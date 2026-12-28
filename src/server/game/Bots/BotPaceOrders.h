@@ -18,11 +18,11 @@
 #ifndef TRINITYCORE_BOT_PACE_ORDERS_H
 #define TRINITYCORE_BOT_PACE_ORDERS_H
 
-#include "BotDungeonMgr.h"
 #include "Define.h"
 
 class BotInstanceController;
 class InstanceMap;
+struct BotDungeonRun;
 
 /// The pace lane of the instance controller: a keystone run's walks between pulls. While nobody fights and the tank walks, each
 /// member spends the movement abilities its spec's rows of `characters.bot_walk_pace` name, when `BotPaceRules::Decide` says that
@@ -54,7 +54,7 @@ public:
     /// The yards of a way of \a yards \a member goes on foot when it sets out where it is now (`BotPaceRules::FootYd`).
     static float FootYd(Player* member, float yards);
     /// The seconds \a member needs for \a yards of the cleared route from point \a from to point \a to, ridden where a mount carries it.
-    static float WayBackSec(BotDungeonMgr::Run& run, Player const* member, std::size_t from, std::size_t to, float yards);
+    static float WayBackSec(BotDungeonRun& run, Player const* member, std::size_t from, std::size_t to, float yards);
 };
 
 #endif // TRINITYCORE_BOT_PACE_ORDERS_H

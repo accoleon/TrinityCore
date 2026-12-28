@@ -18,7 +18,6 @@
 #ifndef TRINITYCORE_BOT_PREP_ORDERS_H
 #define TRINITYCORE_BOT_PREP_ORDERS_H
 
-#include "BotDungeonMgr.h"
 #include "BotOrderBoard.h"
 #include "Define.h"
 #include "ObjectGuid.h"
@@ -35,6 +34,7 @@ class Creature;
 class Group;
 class InstanceMap;
 class Player;
+struct BotDungeonRun;
 
 namespace BotDungeonPrepRules
 {
@@ -306,11 +306,11 @@ public:
 
     /// \a bot's tick before the first pull (`BotDungeonMgr::UpdateBot`, the controller held): its entry quests, its drinks and
     /// carried consumables, then the party's objects. Returns true while an order owns the bot's movement.
-    static bool Execute(BotInstanceController& controller, Player* bot, BotDungeonMgr::Run& run, uint32 now, bool movementOverridden);
+    static bool Execute(BotInstanceController& controller, Player* bot, BotDungeonRun& run, uint32 now, bool movementOverridden);
 
     /// The puller's bounded holds before the first pull: a placer that has not placed or a gathered member that has not
     /// taken, then a member that still owes an entry quest. True while \a tank holds.
-    static bool FirstGatherHolds(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, uint32 now, bool movementOverridden);
+    static bool FirstGatherHolds(BotInstanceController& controller, Player* tank, BotDungeonRun& run, uint32 now, bool movementOverridden);
 
     /// The rotation gate `first_gather`: \a bot is a member of a run on the run's map, the run has opened no pull yet, and no
     /// party object (Refreshment Table / Soulwell) placed by \a bot is recorded. False everywhere else (questing, no group,
@@ -324,17 +324,17 @@ public:
     static bool OwnsMovement(Player* bot);
 
     /// The puller's stand after a pack's last kill (`BotDungeonPrepRules::LootStandMs`).
-    static uint32 LootStandMs(BotDungeonMgr::Run const& run, Player* bot);
+    static uint32 LootStandMs(BotDungeonRun const& run, Player* bot);
     /// Whether \a member fights a living creature that is not what is left of the pack before (`Run::PullState::Leftover`).
-    static bool FightsBesidesLeftover(BotDungeonMgr::Run const& run, Player const* member);
+    static bool FightsBesidesLeftover(BotDungeonRun const& run, Player const* member);
     /// The same for a member that would leave the puller (a boon, a gate's spawn): the creatures the next pull is brought to
     /// (`Run::PullState::OverlapPull`) are a fight for it, what only dies out is not.
-    static bool FightsForErrand(BotDungeonMgr::Run const& run, Player const* member);
+    static bool FightsForErrand(BotDungeonRun const& run, Player const* member);
     /// Whether \a tank's party takes \a boss beside the creatures it is \a fighting: the projection of both says so (`BotGatherCapacity::FitsBoss`,
     /// \a killSec: until those creatures are dead) and none of them goes on to summon creatures that are killed first
     /// (`BotCarryRules::BeginsBeside`).
     /// One `Group.pull.leftover` `too_heavy` row for each boss it does not take.
-    static bool BossHolds(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, Creature const* boss, std::vector<Creature*> const& fighting,
+    static bool BossHolds(BotInstanceController& controller, Player* tank, BotDungeonRun& run, Creature const* boss, std::vector<Creature*> const& fighting,
         double& killSec, double* chance = nullptr);
     /// Whether the party of \a tank is in no state to have a boss brought to its fight (`BotPullApproach::BossLimit`).
     static bool BossLimit(Player const* tank);
@@ -381,7 +381,7 @@ public:
     /// It is also where the run's **entry settle** sits: before
     /// either of the two rules above, a run that has just landed holds everything
     /// until its whole party is on the map and awake. See that block's own comment.
-    static Decision PartyHolds(BotInstanceController& controller, Player* bot, BotDungeonMgr::Run& run, uint32 now, bool beforeWalk,
+    static Decision PartyHolds(BotInstanceController& controller, Player* bot, BotDungeonRun& run, uint32 now, bool beforeWalk,
         bool movementOverridden, bool engaged = false, Creature const* pull = nullptr);
     /// Which advance a gather hold is asked for; each keeps its own clock (`WalkGather` / `PullGather` / `LinkGather`).
     enum class Gather : uint8 { Walk, Pull, UseLink };
@@ -389,30 +389,30 @@ public:
     /// `Group.lead.regroup` holding / gave_up rows (`hold` = walk / pull / use_link). All but the pull ask the walk's
     /// question (`PartyGathered` \a walk) and stand the anchor while they hold. `PartyHolds` asks it for the walk and the
     /// pull; it is also asked before the anchor starts a `use` link's hop (`BotCrossOrders::TryCross`). \a pull: the head of the pull that waits.
-    static Decision GatherHolds(BotInstanceController& controller, Player* bot, BotDungeonMgr::Run& run, Gather question, uint32 now,
+    static Decision GatherHolds(BotInstanceController& controller, Player* bot, BotDungeonRun& run, Gather question, uint32 now,
         bool movementOverridden, Creature const* pull = nullptr);
     /// The party waits this tick, \a hold naming for what: the members far behind (`BotDungeonPrepRules::FAR_BEHIND_YD`) are waited for within one
     /// bound over all holds. True once the bound of a member still far behind is spent, or the next pull goes
     /// without it (`BotDungeonPrepRules::PullsWithout`): the party goes on and it catches up on foot.
-    static bool FarBehindSpent(BotInstanceController& controller, Player* anchor, BotDungeonMgr::Run const& run, uint32 now, char const* hold);
+    static bool FarBehindSpent(BotInstanceController& controller, Player* anchor, BotDungeonRun const& run, uint32 now, char const* hold);
     /// Whether the last pull hold's bound was spent (the pull row's `gather_timed_out`).
-    static bool PullGatherTimedOut(BotInstanceController& controller, BotDungeonMgr::Run const& run);
+    static bool PullGatherTimedOut(BotInstanceController& controller, BotDungeonRun const& run);
     /// A pull goes ahead: the next hold writes its row at once.
-    static void EndWaitRow(BotInstanceController& controller, BotDungeonMgr::Run const& run);
+    static void EndWaitRow(BotInstanceController& controller, BotDungeonRun const& run);
     /// The run has just landed: the entry settle opens.
-    static void OpenEntrySettle(BotInstanceController& controller, BotDungeonMgr::Run& run, uint32 now);
+    static void OpenEntrySettle(BotInstanceController& controller, BotDungeonRun& run, uint32 now);
     /// The sync book saw \a member die or come back: the next pull waits its recovery out.
-    static void NoteMemberAlive(BotInstanceController& controller, BotDungeonMgr::Run const& run, ObjectGuid member, bool alive, uint32 now);
+    static void NoteMemberAlive(BotInstanceController& controller, BotDungeonRun const& run, ObjectGuid member, bool alive, uint32 now);
     /// The run's recovery is cut short (a staged guide start): the next pull waits for no member's.
-    static void ForgetRecoveries(BotInstanceController& controller, BotDungeonMgr::Run const& run);
+    static void ForgetRecoveries(BotInstanceController& controller, BotDungeonRun const& run);
 
     /// One line per cohesion transition - "gathered" / "strung out" - with the
     /// distances, so "the party stays together" is readable from the log.
-    static void LogCohesion(BotInstanceController& controller, Player* bot, BotDungeonMgr::Run const& run, uint32 now);
+    static void LogCohesion(BotInstanceController& controller, Player* bot, BotDungeonRun const& run, uint32 now);
 
     /// The gather state the pull row carries - the furthest living member from \a bot (any
     /// distance) and whether every living member has line of sight to it.
-    static void MeasureGather(Player* bot, BotDungeonMgr::Run const& run, float& outWorstYd, std::string& outWorstName, bool& outAllSight,
+    static void MeasureGather(Player* bot, BotDungeonRun const& run, float& outWorstYd, std::string& outWorstName, bool& outAllSight,
         uint32& outLiving);
 
     /// The leash's *suspension* of the follow layer: whether the
@@ -442,46 +442,46 @@ public:
     /// healer on the run's map is not at its rotation row's `ready` condition (drinking back to its mana
     /// line); one hold per pull, bounded by BOT_DUNGEON_HEALER_HOLD_MS.
     /// \a goesOn: the puller may walk on. A keystone party then leaves its healer to drink and holds at the draw (`RestHolds`).
-    static bool HealersHold(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, uint32 now, bool movementOverridden, bool goesOn);
+    static bool HealersHold(BotInstanceController& controller, Player* tank, BotDungeonRun& run, uint32 now, bool movementOverridden, bool goesOn);
     /// The party waits for its healer at the first draw's place, before a pull that comes to where the party stands, or before a boss.
     enum class RestAt : uint8 { Draw, Place, Boss };
     /// In a keystone party the healer that is short of mana drinks where it is while the others go on. True while the puller waits here
     /// for it, bounded by BOT_DUNGEON_HEALER_HOLD_MS a pull: until it has the mana and is in reach by the time the pack stands.
-    static bool RestHolds(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, RestAt at, uint32 now);
-    static bool RestHolding(BotInstanceController& controller, BotDungeonMgr::Run const& run, uint32 now);
+    static bool RestHolds(BotInstanceController& controller, Player* tank, BotDungeonRun& run, RestAt at, uint32 now);
+    static bool RestHolding(BotInstanceController& controller, BotDungeonRun const& run, uint32 now);
     /// Whether \a member is that healer, drinking or on its way after the party.
-    static bool RestsBehind(BotInstanceController& controller, BotDungeonMgr::Run const& run, Player const* member);
+    static bool RestsBehind(BotInstanceController& controller, BotDungeonRun const& run, Player const* member);
     /// Whether \a healer sits with its drink and may be left with it by a puller that rides to its next draw.
-    static bool MayStayToDrink(BotDungeonMgr::Run const& run, Player const* healer);
+    static bool MayStayToDrink(BotDungeonRun const& run, Player const* healer);
     /// It stays behind for that drink (`BeginRest`): it comes in time for the stand, and the draw waits for it. False: it does not stay.
-    static bool StayToDrink(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, Player* healer, uint32 now);
+    static bool StayToDrink(BotInstanceController& controller, Player* tank, BotDungeonRun& run, Player* healer, uint32 now);
     /// Whether \a healer is, and is in reach of the stand by the time \a tank brings the pack there.
-    static bool ResterComes(Player* tank, BotDungeonMgr::Run const& run, Player* healer);
+    static bool ResterComes(Player* tank, BotDungeonRun const& run, Player* healer);
     /// A healer below its mana line that carries no drink and is not drinking: no hold gives it its mana back.
     static bool HealerRegainsNoMana(Player const* healer);
     /// The mana \a healer has at the stand of the next pull: more than now while it stays behind to drink.
     static uint32 StandMana(Player* healer);
     /// The healers' hold before the puller re-opens on a pack a wipe left committed, once per wipe.
-    static bool ReopenHolds(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, uint32 now, bool movementOverridden);
+    static bool ReopenHolds(BotInstanceController& controller, Player* tank, BotDungeonRun& run, uint32 now, bool movementOverridden);
     /// The party resumed after a death or a wipe: a new between-fights moment, so the healers' hold runs again.
-    static void NoteResume(BotInstanceController& controller, Player const* voice, BotDungeonMgr::Run& run);
+    static void NoteResume(BotInstanceController& controller, Player const* voice, BotDungeonRun& run);
     /// Whether the healers' hold runs now, and whether it ran out for the pull that has just opened.
-    static bool HealersHolding(BotInstanceController& controller, BotDungeonMgr::Run const& run);
-    static bool HealersGaveUp(BotInstanceController& controller, BotDungeonMgr::Run const& run);
+    static bool HealersHolding(BotInstanceController& controller, BotDungeonRun const& run);
+    static bool HealersGaveUp(BotInstanceController& controller, BotDungeonRun const& run);
     /// The lowest mana percentage among the run's living healers on its map (100 with none), and its name.
-    static float HealerManaFloor(Player* bot, BotDungeonMgr::Run const& run, std::string& outName);
+    static float HealerManaFloor(Player* bot, BotDungeonRun const& run, std::string& outName);
 
     /// A boss the guide's current kill step walks into (its encounter starts on its aggro radius) gets its pre-pull phase
     /// before the walk reaches it: true while the puller holds the countdown just outside the radius; it opens on the boss
     /// when the countdown is over.
-    static bool WalkInHolds(BotInstanceController& controller, Player* bot, BotDungeonMgr::Run& run, uint32 now, bool movementOverridden);
+    static bool WalkInHolds(BotInstanceController& controller, Player* bot, BotDungeonRun& run, uint32 now, bool movementOverridden);
     /// The pre-pull phase of the boss pull the puller is about to open: true while it holds.
-    static bool CommitHolds(BotInstanceController& controller, Player* bot, BotDungeonMgr::Run& run, Creature* boss, uint32 now,
+    static bool CommitHolds(BotInstanceController& controller, Player* bot, BotDungeonRun& run, Creature* boss, uint32 now,
         bool movementOverridden);
     /// Whether the countdown of \a target has run (its pull was announced when the countdown began).
-    static bool PrePullDone(BotInstanceController& controller, BotDungeonMgr::Run const& run, ObjectGuid target);
+    static bool PrePullDone(BotInstanceController& controller, BotDungeonRun const& run, ObjectGuid target);
     /// Whether \a creature is the boss of \a run's pre-pull phase while its openers are being cast (`BotPrePull::OpenerWindow`).
-    static bool OpenerWindow(BotInstanceController& controller, BotDungeonMgr::Run const& run, ObjectGuid creature, uint32 now);
+    static bool OpenerWindow(BotInstanceController& controller, BotDungeonRun const& run, ObjectGuid creature, uint32 now);
     /// During the countdown of a boss the guide walks into, a member walks to its pre-pull spot at the edge of the boss's
     /// aggro radius and stands there: true while the countdown owns its movement (it moves it).
     static bool PrePullOwnsMovement(Player* bot);
@@ -490,17 +490,17 @@ public:
     static bool PrePullOf(Player* bot, ObjectGuid& boss, uint32& landMs);
 
     /// Whether \a target is the boss a countdown of \a run is for, running or run.
-    static bool PrePullNames(BotInstanceController& controller, BotDungeonMgr::Run const& run, ObjectGuid target);
+    static bool PrePullNames(BotInstanceController& controller, BotDungeonRun const& run, ObjectGuid target);
 
     /// Keeps the members with an open boon fetch or gate errand out of \a run's gather (`Gates.Away`) from their order until
     /// they are back by the \a puller.
-    static void TrackAway(BotInstanceController& controller, Map* map, BotDungeonMgr::Run& run, Player* puller, uint32 now);
+    static void TrackAway(BotInstanceController& controller, Map* map, BotDungeonRun& run, Player* puller, uint32 now);
 
     /// Whether the pull \a run brings to its fight is fought where the party stands (`Party::OverlapFetched`).
-    static bool FetchesToFight(BotInstanceController& controller, BotDungeonMgr::Run const& run);
+    static bool FetchesToFight(BotInstanceController& controller, BotDungeonRun const& run);
 
 private:
-    using Run = BotDungeonMgr::Run;
+    using Run = BotDungeonRun;
 
     static Party& PartyOf(BotInstanceController& controller, Run const& run);
 
@@ -592,8 +592,8 @@ private:
 
     /// \a tank's hold order named \a hold: issued when the hold begins, kept while it is asked.
     /// The healer left behind: begun where it stands, watched each tick of the controller, and over once it is back.
-    static bool BeginRest(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, Player* healer, uint32 now);
-    static void UpdateRest(BotInstanceController& controller, Map* map, BotDungeonMgr::Run& run, uint32 now);
+    static bool BeginRest(BotInstanceController& controller, Player* tank, BotDungeonRun& run, Player* healer, uint32 now);
+    static void UpdateRest(BotInstanceController& controller, Map* map, BotDungeonRun& run, uint32 now);
     static void GiveHold(BotInstanceController& controller, Player* tank, Run const& run, char const* hold, uint32 now);
     /// The hold \a hold is over: landed, or expired when its bound ran out (\a spent).
     static void EndHold(BotInstanceController& controller, Player* tank, char const* hold, bool spent, uint32 now);

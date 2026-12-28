@@ -18,7 +18,6 @@
 #ifndef TRINITYCORE_BOT_INSTANCE_CONTROLLER_H
 #define TRINITYCORE_BOT_INSTANCE_CONTROLLER_H
 
-#include "BotDungeonMgr.h"
 #include "BotOrderChat.h"
 #include "BotOrderBoard.h"
 #include "BotTimeline.h"
@@ -36,6 +35,8 @@
 #include <utility>
 #include <vector>
 
+struct BotDungeonRun;
+
 namespace BotBattleResPlan { class Lane; }
 namespace BotCooldownPlan { class Lane; }
 namespace BotDefensivePlan { class Lane; }
@@ -48,6 +49,7 @@ namespace BotSoakPlan { class Lane; }
 namespace BotTacticPlan { class Lane; }
 namespace BotTargetPlan { class Lane; }
 namespace BotTankOrders { struct State; }
+class BotDungeonMgr;
 class Group;
 class InstanceMap;
 class Player;
@@ -77,7 +79,7 @@ struct BotShelterOrdersState;
 struct BotSoakBoard;
 struct BotTargetBoard;
 
-/// The per-instance owner of the bot dungeon runs on one `InstanceMap`: one `BotDungeonMgr::Run` per group that
+/// The per-instance owner of the bot dungeon runs on one `InstanceMap`: one `BotDungeonRun` per group that
 /// runs the instance (a raid normally has one), and each member's place in its run.
 ///
 /// Created on the first tick of a driven run's member on the instance (`EnsureRun`), found by instance id through
@@ -113,7 +115,7 @@ public:
     bool IsRegistered() const { return _registered.load(std::memory_order_acquire); }
     void SetRegistered(bool registered) { _registered.store(registered, std::memory_order_release); }
 
-    using Run = BotDungeonMgr::Run;
+    using Run = BotDungeonRun;
 
     BotInstanceController(uint32 instanceId, uint32 mapId);
     /// The bot's record in the crossing lane; \a kept: the chat view's party entries, which outlive a bot's logout until their
@@ -217,7 +219,7 @@ public:
     std::vector<ObjectGuid> RunGroups() const
     {
         std::vector<ObjectGuid> groups;
-        for (std::pair<ObjectGuid const, Run> const& run : Runs)
+        for (auto const& run : Runs)
             groups.push_back(run.first);
         return groups;
     }
@@ -349,7 +351,7 @@ private:
     uint32 _nextCloseMs = 0;
 
     // A bot's place is dropped by `LeaveRun` (`BotDungeonMgr::StopBot` at logout) and `EndRun`.
-    std::map<ObjectGuid, Run> Runs;           // bot-state: lock _mutex
+    std::map<ObjectGuid, std::unique_ptr<Run>> Runs;   // bot-state: lock _mutex
     std::map<ObjectGuid, ObjectGuid> BotRun;  // bot-state: lock _mutex
 
     // The boards, under _mutex. The planners' are held by pointer: this header names their types without the planners' headers.

@@ -16,6 +16,8 @@
  */
 
 #include "BotKeystoneOrders.h"
+#include "BotDungeonMgr.h"
+#include "BotDungeonRun.h"
 #include "BotStageMgr.h"
 #include "BotAI.h"
 #include "BotConsumables.h"

@@ -20,6 +20,7 @@
 #include "BotBurstOrders.h"
 #include "BotBurstPlan.h"
 #include "BotDefensiveAura.h"
+#include "BotDungeonMgr.h"
 #include "BotDungeonRoute.h"
 #include "BotEventLog.h"
 #include "BotHealPredict.h"

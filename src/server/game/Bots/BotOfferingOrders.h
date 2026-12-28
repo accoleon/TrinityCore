@@ -19,7 +19,6 @@
 #ifndef TRINITYCORE_BOT_OFFERING_ORDERS_H
 #define TRINITYCORE_BOT_OFFERING_ORDERS_H
 
-#include "BotDungeonMgr.h"
 #include "BotGateRules.h"
 #include "Define.h"
 #include "ObjectGuid.h"
@@ -34,6 +33,8 @@
 class BotInstanceController;
 class Creature;
 class Player;
+struct BotDungeonRun;
+struct BotGateSpawn;
 
 /// The offering lane of the instance controller: which spawn of a dungeon gate (`bot_dungeon_gate`: the uses that raise the
 /// gate's world state) the party walks to next. What a spawn does for the gate, and whether a carried pack stands at it, comes
@@ -59,21 +60,21 @@ public:
     };
     /// The creatures an approach can wake, each with its aggro reach, without those of \a without (judged apart by the caller).
     /// \a costs: its weight is what it costs to kill, else 1. \a creatures: the creature of each threat.
-    static std::vector<BotDungeonRoute::Threat> Threats(Player* puller, BotDungeonMgr::Run const& run, BotDungeonRoute::Route const* route,
+    static std::vector<BotDungeonRoute::Threat> Threats(Player* puller, BotDungeonRun const& run, BotDungeonRoute::Route const* route,
         bool costs, std::set<ObjectGuid> const& without = {}, std::vector<Creature*>* creatures = nullptr);
     /// The spawn of \a open (never empty; \a parts: what each does for the gate) the party of \a puller uses next. \a spendsAt: where
     /// the gathered is spent, none when the gate has no such uses.
-    static Choice Pick(Player* puller, BotDungeonMgr::Run const& run, BotDungeonRoute::Route const* route,
-        std::vector<BotDungeonMgr::Run::GateState::GateSpawn const*> const& open, std::vector<BotGateRules::Part> const& parts,
+    static Choice Pick(Player* puller, BotDungeonRun const& run, BotDungeonRoute::Route const* route,
+        std::vector<BotGateSpawn const*> const& open, std::vector<BotGateRules::Part> const& parts,
         std::optional<Position> const& spendsAt);
     /// What the use of each of \a spawns wakes: the living creatures, out of combat, whose aggro reach covers the spawn.
-    static std::vector<BotGateRules::Wakes> WakesOf(Player* puller, BotDungeonMgr::Run const& run, BotDungeonRoute::Route const* route,
-        std::vector<BotDungeonMgr::Run::GateState::GateSpawn const*> const& spawns);
+    static std::vector<BotGateRules::Wakes> WakesOf(Player* puller, BotDungeonRun const& run, BotDungeonRoute::Route const* route,
+        std::vector<BotGateSpawn const*> const& spawns);
 
 private:
     /// The seconds the party fights the creatures of \a threats that \a on names, one fight after another. \a known: the fights
     /// projected so far, by their creatures.
-    static double FightSec(BotInstanceController& controller, Player* puller, BotDungeonMgr::Run const& run,
+    static double FightSec(BotInstanceController& controller, Player* puller, BotDungeonRun const& run,
         std::vector<BotDungeonRoute::Threat> const& threats, std::vector<Creature*> const& creatures, std::vector<std::size_t> const& on,
         std::map<std::vector<std::size_t>, double>& known);
 };
