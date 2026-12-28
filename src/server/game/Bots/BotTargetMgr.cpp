@@ -311,7 +311,20 @@ namespace
             BuildPartyFights();
             // A held bot (a scripted event's point, an escort) answers attackers and nothing else; a
             // grind fights the grind area, never the step's own (too high) objectives.
-            if (!hints.HoldPosition)
+            if (!hints.HoldPosition && hints.Hunt)
+            {
+                // The hunt chose one creature of the whole area: it is the only pull besides what blocks the lane to it.
+                Creature* const prey = hints.HuntTarget.IsEmpty() ? nullptr : ObjectAccessor::GetCreature(*bot, hints.HuntTarget);
+                if (Fightable(bot, prey, &hints.EventActors, &hints.Entries) && !_excluded.count(prey->GetGUID()))
+                {
+                    _objectives.push_back(prey);
+                    if (InRangeOfSpot(prey))
+                        _inRange.push_back(prey);
+                }
+                if (hints.Approach && state.Situation == BotSituation::Approach)
+                    BuildInTheWay();
+            }
+            else if (!hints.HoldPosition)
             {
                 if (!hints.Grinding)
                     BuildObjectives();
@@ -1512,6 +1525,12 @@ void BotTargetMgr::UpdateSituation(Player* bot, BotTargetState& state, BotTarget
         && ((state.Situation == BotSituation::Approach && state.SituationStep == hints.Step)
             || (state.LaneEntryYd >= 0.0f && state.LaneEntryYd <= sBotConfig->Approach.EntryLeadYd)))
         wanted = BotSituation::Approach;
+    // A hunting bot answers what attacks it and pulls what it chose wherever that is, not only near the step's point.
+    else if (hints.Hunt)
+    {
+        score = 1.0f;
+        wanted = BotSituation::ObjectiveArea;
+    }
     else if (hints.ObjectiveLeg)
     {
         // The objective-area score: the hunt point's proximity weighs most, an objective in view less.

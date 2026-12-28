@@ -22,6 +22,7 @@
 #include "BotGuideMgr.h"
 #include "BotRouter.h"
 #include "BotSteer.h"
+#include "BotHuntDanger.h"
 #include "BotTargetMgr.h"
 #include "Define.h"
 #include "ObjectGuid.h"
@@ -1520,6 +1521,7 @@ private:
         // kills left to loot (with the time each died).
         BotTargetState Layer;
         BotTargetHints LayerHints;
+        BotHunt::State Hunt;            // the open-world hunt (BotQuestMgrHunt.cpp)
         std::vector<std::pair<ObjectGuid, uint32>> PendingLoot;
         uint32 LootScanMs = 0;           // the last time the queue looked for corpses nobody queued
         std::vector<ObjectGuid> LootScanQueued;   // corpses that scan queued once (a dropped one is not queued again)
@@ -3256,6 +3258,27 @@ private:
     /// the sticky kills and the grind area); the objective entries are the step's own to set.
     void BuildTargetHints(Player* bot, State& state, BotGuideStep const* step);
     void BuildGoalHints(State& state) const;
+
+    /// The open-world hunt of a solo bot's kill row (BotQuestMgrHunt.cpp): it ranks the row's creatures of the whole area by
+    /// danger (BotHuntDanger), flies or walks to the chosen one, and names it to the target layer once the bot stands ready.
+    /// Whether the hunt owns the row now; drops a hunt that no longer does.
+    bool HuntOwns(Player* bot, State& state, BotGuideStep const* step, uint32 now);
+    void DropHunt(Player* bot, State& state, char const* why);
+    /// The hunt's flight, ahead of the target layer's own tests (it decides nothing in the air). True when it took the tick.
+    bool HuntInAir(Player* bot, State& state, uint32 now);
+    /// The hints of the hunt's phase, before the target layer decides.
+    void HuntHints(Player* bot, State& state, uint32 now);
+    /// What the hunt does on a tick the target layer yielded: choose, travel, wait. True when it took the tick.
+    bool AdvanceHunt(Player* bot, State& state, BotGuideStep const& step, uint32 now);
+    bool ChooseHunt(Player* bot, State& state, uint32 now);
+    /// The chosen creature is gone, moved off, or its spot became worse: the hunt chooses again.
+    bool HuntSpotRose(Player* bot, State& state, uint32 now);
+    void HuntAgain(State& state, char const* why, uint32 skipMs = 0) const;
+    void HuntLanded(Player* bot, State& state, uint32 now);
+    /// Walks (or flies) to a place outside every creature's reach; false when the bot stands at one, or none is known.
+    bool HuntToSafety(Player* bot, State& state, uint32 now, char const* why);
+    /// A corpse inside another creature's reach is left alone unless it holds an item a quest needs.
+    bool HuntLeavesCorpse(Player* bot, State& state, Creature* corpse);
     /// A cast under way holds the tick, and keeps the rest window that it belongs to open.
     bool HoldForCast(Player* bot, State& state, uint32 now);
     /// The step takes one thing and leaves (the target layer's grab_and_go situation).

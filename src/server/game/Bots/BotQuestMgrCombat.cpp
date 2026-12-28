@@ -1009,7 +1009,7 @@ bool BotQuestMgr::ServeLootQueue(Player* bot, State& state)
     {
         Creature* const corpse = ObjectAccessor::GetCreature(*bot, itr->first);
         float const distance = corpse ? bot->GetDistance(corpse) : 0.0f;
-        if (!corpse || corpse->IsAlive() || !bot->isAllowedToLoot(corpse)
+        if (!corpse || corpse->IsAlive() || !bot->isAllowedToLoot(corpse) || HuntLeavesCorpse(bot, state, corpse)
             || getMSTimeDiff(itr->second, now) > LOOT_QUEUE_MAX_MS || distance > LOOT_QUEUE_RANGE)
         {
             itr = state.PendingLoot.erase(itr);
@@ -1201,11 +1201,28 @@ uint32 BotQuestMgr::RunLootPass(Player* bot, State& state, uint32 legs, float ya
     return uint32(opened.size());
 }
 
+namespace
+{
+    constexpr float HUNT_REST_HEALTH_PCT = 80.0f;   // from here on a hunting bot goes for its next creature
+}
+
 bool BotQuestMgr::RunTargetLayer(Player* bot, State& state, BotGuideStep const* step)
 {
     BotPerf::Scope const perfScope(BotPerf::Id::QuestTargetLayer);
     // The yards a fighting stint walks (a vehicle or a flight path is not walking).
     sBotTargetMgr->Odometer(bot, state.Layer, !bot->GetVehicle() && !bot->IsInFlight() && !bot->IsFlying());
+
+    // The hunt's flight to its next creature runs to its landing, bothered or not.
+    if (bot->IsFlying() && state.Hunt.Active && !bot->GetVehicle() && !bot->IsInFlight() && HuntInAir(bot, state, getMSTime()))
+        return true;
+    // A trip flight over the hunt's area ends where the hunt lands, not at the row's point.
+    if (step && bot->IsFlying() && !state.Hunt.Active && bot->getAttackers().empty() && !bot->GetVehicle() && !bot->IsInFlight()
+        && !bot->HasUnitState(UNIT_STATE_CASTING))
+    {
+        BuildTargetHints(bot, state, step);
+        if (HuntOwns(bot, state, step, getMSTime()) && HuntInAir(bot, state, getMSTime()))
+            return true;
+    }
 
     // Riding a vehicle, on a flight path, airborne and unbothered, or mid-cast: nothing to decide.
     if (bot->GetVehicle() || bot->IsInFlight() || (bot->IsFlying() && bot->getAttackers().empty())
@@ -1215,6 +1232,7 @@ bool BotQuestMgr::RunTargetLayer(Player* bot, State& state, BotGuideStep const* 
     uint32 const now = getMSTime();
     state.LayerFightOrRest = false;
     BuildTargetHints(bot, state, step);
+    bool const hunting = HuntOwns(bot, state, step, now);
 
     // Feign Death (the leaving kit's escape) holds the bot down (`UNIT_STATE_DIED`) until it is cancelled -
     // a player cancels it by moving. Once its threat drop has emptied the attacker list, the bot stands and walks on.
@@ -1246,7 +1264,7 @@ bool BotQuestMgr::RunTargetLayer(Player* bot, State& state, BotGuideStep const* 
                     RunLootPass(bot, state, 0, 0.0f, "quest_item");
                 // An objective's death is the step's progress; clearing the way to it is not, so
                 // trash that keeps respawning cannot hold the step's watchdog off forever.
-                if (state.Layer.TargetIsObjective)
+                if (state.Layer.TargetIsObjective && !(hunting && state.Hunt.Clearing))
                     RefreshStepBudget(state, now);
                 if (state.GrindStep == state.Step)
                 {
@@ -1270,6 +1288,8 @@ bool BotQuestMgr::RunTargetLayer(Player* bot, State& state, BotGuideStep const* 
         return true;
     }
 
+    if (hunting)
+        HuntHints(bot, state, now);
     state.LayerHints.EvAttemptId = state.EvAttemptId;
     state.LayerHints.EvTripId = state.Trip.EvTripId;
     BotTargetDecision const decision = sBotTargetMgr->Decide(bot, state.Layer, state.LayerHints);
@@ -1351,6 +1371,18 @@ bool BotQuestMgr::RunTargetLayer(Player* bot, State& state, BotGuideStep const* 
             return true;
         }
         case BotTargetDecision::Kind::Rest:
+            // The rest line's last stretch is for a pull that has nobody chosen: the hunt weighs each pull, and the bot
+            // recovers on its way to the next creature.
+            if (hunting && !decision.RestReady && !state.RestActive && bot->GetHealthPct() >= HUNT_REST_HEALTH_PCT)
+                break;
+            // The hunt rests outside every reach: it goes there first.
+            if (hunting && state.Hunt.Now != BotHunt::State::Phase::Wait)
+                state.Hunt.PhaseMs = state.Hunt.HasSafe ? state.Hunt.PhaseMs : now;     // a rest is not travel time
+            if (hunting && !state.RestActive && HuntToSafety(bot, state, now, "rest"))
+            {
+                state.LayerFightOrRest = true;
+                return true;
+            }
             // A refused rest (a harmful spot, no safe point) falls through as a Yield.
             if (RestInPlace(bot, state, decision.RestPct, decision.RestMana, decision.RestReady))
             {
@@ -1431,6 +1463,16 @@ bool BotQuestMgr::RunTargetLayer(Player* bot, State& state, BotGuideStep const* 
             MoveTo(bot, state, x, y, z);
         }
         return true;
+    }
+    if (hunting && step && !state.Layer.Leaving)
+    {
+        // In a fight whose attackers just died or turned back the bot stands: the row's own action would walk it into the area.
+        if (bot->IsInCombat())
+        {
+            state.LayerFightOrRest = true;
+            return true;
+        }
+        return AdvanceHunt(bot, state, *step, now);
     }
     return false;
 }

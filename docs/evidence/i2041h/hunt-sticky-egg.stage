@@ -1,0 +1,15 @@
+# Two solo bots on a sticky kill row whose kill objective has one creature (Ravager Egg 85422, respawn 300 s)
+# and ten to kill: quest 36425, map 1116.
+defaults
+  goal questing
+
+template Egg
+  level 40
+  gear provision dps
+  quest 36425 held
+  quest 34828 held
+  route "RestedXP Speed Leveling\a) Horde Spires of Arak" step 69
+  at creature 85422
+
+bot Huntegga Orc Male Warrior from Egg
+bot Hunteggb Troll Male Hunter from Egg

@@ -1,0 +1,14 @@
+# Two solo bots on a sticky kill row with a later non-sticky row for the same objective: quest 39133, seven
+# creatures (respawn 300 s) and eight to kill, map 1220.
+defaults
+  goal questing
+
+template Amber
+  level 42
+  gear provision dps
+  quest 39133 held
+  route "RestedXP Midnight\bd) Highmountain Speedrun Midnight 1 (A) 2" step 180
+  at 1220 4417.36 4205.83 749.02
+
+bot Huntambra Human Male Warrior from Amber
+bot Huntambrb Dwarf Male Hunter from Amber

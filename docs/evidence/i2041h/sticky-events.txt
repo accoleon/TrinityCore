@@ -1,0 +1,91 @@
+Huntsicka 0.0 quest staged {"quest":65872,"verb":"add","status":3}
+Huntsicka 0.0 cursor staged {"guide":"RestedXP Speed Leveling\\a) The Azure Span Midnight","step":154,"step_order":104,"cleared_stop":false,"restage":false}
+Huntsicka 9.7 quest objective {"step":154,"quest":65872,"objective":423643,"objective_type":0,"object":186772,"from":0,"to":1,"required":16}
+Huntsicka 10.9 quest objective {"step":154,"quest":65872,"objective":423643,"objective_type":0,"object":186772,"from":1,"to":3,"required":16}
+Huntsicka 12.5 quest objective {"step":154,"quest":65872,"objective":423643,"objective_type":0,"object":186772,"from":3,"to":4,"required":16}
+Huntsicka 32.1 hunt wait {"step":154,"why":"respawn","after":"start","candidates":0,"known":7,"least_danger":-1,"refused":"","threats":69,"us":130,"x":-3116.28125,"y":1815.197
+Huntsicka 62.2 hunt wait {"step":154,"why":"respawn","after":"start","candidates":0,"known":7,"least_danger":-1,"refused":"","threats":72,"us":133,"x":-3011.3408203125,"y":178
+Huntsicka 92.3 hunt wait {"step":154,"why":"respawn","after":"start","candidates":0,"known":7,"least_danger":-1,"refused":"","threats":69,"us":114,"x":-3070.969970703125,"y":1
+Huntsicka 122.4 hunt wait {"step":154,"why":"respawn","after":"start","candidates":0,"known":7,"least_danger":-1,"refused":"","threats":69,"us":111,"x":-3070.969970703125,"y":1
+Huntsicka 135.8 quest objective {"step":154,"quest":65872,"objective":423643,"objective_type":0,"object":186772,"from":4,"to":5,"required":16}
+Huntsicka 137.8 quest objective {"step":154,"quest":65872,"objective":423643,"objective_type":0,"object":186772,"from":5,"to":6,"required":16}
+Huntsicka 152.5 hunt wait {"step":154,"why":"respawn","after":"start","candidates":0,"known":7,"least_danger":-1,"refused":"","threats":69,"us":103,"x":-3070.969970703125,"y":1
+Huntsicka 182.5 hunt wait {"step":154,"why":"respawn","after":"start","candidates":0,"known":7,"least_danger":-1,"refused":"","threats":69,"us":108,"x":-3070.969970703125,"y":1
+Huntsicka 212.6 hunt wait {"step":154,"why":"respawn","after":"start","candidates":0,"known":7,"least_danger":-1,"refused":"","threats":69,"us":136,"x":-3070.969970703125,"y":1
+Huntsicka 242.7 hunt wait {"step":154,"why":"respawn","after":"start","candidates":0,"known":7,"least_danger":-1,"refused":"","threats":69,"us":108,"x":-3070.969970703125,"y":1
+Huntsicka 261.2 quest objective {"step":154,"quest":65872,"objective":423643,"objective_type":0,"object":186772,"from":6,"to":7,"required":16}
+Huntsicka 263.4 quest objective {"step":154,"quest":65872,"objective":423643,"objective_type":0,"object":186772,"from":7,"to":8,"required":16}
+Huntsicka 272.8 hunt wait {"step":154,"why":"respawn","after":"start","candidates":0,"known":7,"least_danger":-1,"refused":"","threats":69,"us":102,"x":-3070.969970703125,"y":1
+Huntsicka 302.9 hunt wait {"step":154,"why":"respawn","after":"start","candidates":0,"known":7,"least_danger":-1,"refused":"","threats":66,"us":176,"x":-3070.969970703125,"y":1
+Huntsicka 315.3 quest objective {"step":154,"quest":65872,"objective":423643,"objective_type":0,"object":186772,"from":8,"to":9,"required":16}
+Huntsicka 316.8 quest objective {"step":154,"quest":65872,"objective":423643,"objective_type":0,"object":186772,"from":9,"to":10,"required":16}
+Huntsicka 320.6 quest objective {"step":154,"quest":65872,"objective":423643,"objective_type":0,"object":186772,"from":10,"to":11,"required":16}
+Huntsicka 323.1 quest objective {"step":154,"quest":65872,"objective":423643,"objective_type":0,"object":186772,"from":11,"to":12,"required":16}
+Huntsicka 333.0 hunt wait {"step":154,"why":"respawn","after":"start","candidates":0,"known":7,"least_danger":-1,"refused":"","threats":69,"us":202,"x":-3070.969970703125,"y":1
+Huntsickb 0.0 quest staged {"quest":65872,"verb":"add","status":3}
+Huntsickb 0.0 cursor staged {"guide":"RestedXP Speed Leveling\\a) The Azure Span Midnight","step":154,"step_order":104,"cleared_stop":false,"restage":false}
+Huntsickb 0.1 quest given_up {"step":154,"quest":9454,"reason":"no step of the current route names it, so the slot is dead weight (the log held 2 of 35 slots); swept on the bot's 
+Huntsickb 0.1 hunt wait {"step":154,"why":"danger","after":"start","candidates":7,"known":7,"least_danger":0.1055976077914238,"refused":"186668@49: walk crosses 4 (0 to avoid
+Huntsickb 0.1 hunt safe {"step":154,"why":"wait","covered_by":186660,"air":false,"yards":28.483257293701172,"x":-3083.2900390625,"y":1805.8900146484375,"z":599.5145263671875}
+Huntsickb 12.4 quest objective {"step":154,"quest":65872,"objective":423643,"objective_type":0,"object":186772,"from":0,"to":1,"required":16}
+Huntsickb 14.2 quest objective {"step":154,"quest":65872,"objective":423643,"objective_type":0,"object":186772,"from":1,"to":2,"required":16}
+Huntsickb 14.4 quest objective {"step":154,"quest":65872,"objective":423643,"objective_type":0,"object":186772,"from":2,"to":3,"required":16}
+Huntsickb 14.7 hunt wait {"step":154,"why":"respawn","after":"target_gone","candidates":0,"known":7,"least_danger":-1,"refused":"","threats":70,"us":134,"x":-3084.616943359375
+Huntsickb 44.7 hunt wait {"step":154,"why":"respawn","after":"start","candidates":0,"known":7,"least_danger":-1,"refused":"","threats":55,"us":116,"x":-3020.050537109375,"y":1
+Huntsickb 74.8 hunt wait {"step":154,"why":"respawn","after":"start","candidates":0,"known":7,"least_danger":-1,"refused":"","threats":69,"us":169,"x":-3070.969970703125,"y":1
+Huntsickb 104.9 hunt wait {"step":154,"why":"respawn","after":"start","candidates":0,"known":7,"least_danger":-1,"refused":"","threats":69,"us":119,"x":-3069.7265625,"y":1831.3
+Huntsickb 135.7 quest objective {"step":154,"quest":65872,"objective":423643,"objective_type":0,"object":186772,"from":3,"to":4,"required":16}
+Huntsickb 136.0 hunt wait {"step":154,"why":"respawn","after":"start","candidates":0,"known":7,"least_danger":-1,"refused":"","threats":70,"us":275,"x":-3078.11279296875,"y":18
+Huntsickb 136.0 hunt safe {"step":154,"why":"wait","covered_by":186768,"air":false,"yards":10.000967979431152,"x":-3068.11279296875,"y":1831.5675048828125,"z":601.5680541992188
+Huntsickb 167.4 hunt wait {"step":154,"why":"respawn","after":"start","candidates":0,"known":7,"least_danger":-1,"refused":"","threats":69,"us":100,"x":-3069.7265625,"y":1831.3
+Huntsickb 197.4 hunt wait {"step":154,"why":"respawn","after":"start","candidates":0,"known":7,"least_danger":-1,"refused":"","threats":69,"us":143,"x":-3069.7265625,"y":1831.3
+Huntsickb 227.5 hunt wait {"step":154,"why":"respawn","after":"start","candidates":0,"known":7,"least_danger":-1,"refused":"","threats":69,"us":106,"x":-3069.7265625,"y":1831.3
+Huntsickb 257.6 hunt wait {"step":154,"why":"respawn","after":"start","candidates":0,"known":7,"least_danger":-1,"refused":"","threats":69,"us":161,"x":-3069.7265625,"y":1831.3
+Huntsickb 261.1 quest objective {"step":154,"quest":65872,"objective":423643,"objective_type":0,"object":186772,"from":4,"to":5,"required":16}
+Huntsickb 287.7 hunt wait {"step":154,"why":"respawn","after":"start","candidates":0,"known":7,"least_danger":-1,"refused":"","threats":69,"us":124,"x":-3069.7265625,"y":1831.3
+Huntsickb 315.2 quest objective {"step":154,"quest":65872,"objective":423643,"objective_type":0,"object":186772,"from":5,"to":6,"required":16}
+Huntsickb 316.8 quest objective {"step":154,"quest":65872,"objective":423643,"objective_type":0,"object":186772,"from":6,"to":7,"required":16}
+Huntsickb 320.3 hunt fight {"step":154,"entry":186668,"spawn":99030392,"attackers":1,"danger":0.1055976077914238,"ms":2540}
+Huntsickb 324.8 quest objective {"step":154,"quest":65872,"objective":423643,"objective_type":0,"object":186772,"from":7,"to":8,"required":16}
+Huntsickb 325.1 hunt wait {"step":154,"why":"respawn","after":"killed","candidates":0,"known":7,"least_danger":-1,"refused":"","threats":69,"us":157,"x":-3086.645263671875,"y":
+Huntsickc 0.0 quest staged {"quest":65872,"verb":"add","status":3}
+Huntsickc 0.0 quest staged {"quest":65870,"verb":"add","status":3}
+Huntsickc 0.0 quest staged {"quest":65871,"verb":"add","status":3}
+Huntsickc 0.1 cursor staged {"guide":"RestedXP Speed Leveling\\a) The Azure Span Midnight","step":154,"step_order":104,"cleared_stop":false,"restage":false}
+Huntsickc 10.2 hunt wait {"step":154,"why":"respawn","after":"start","candidates":0,"known":7,"least_danger":-1,"refused":"","threats":70,"us":108,"x":-3111.2900390625,"y":180
+Huntsickc 10.2 hunt safe {"step":154,"why":"wait","covered_by":186660,"air":false,"yards":10.272674560546875,"x":-3101.2900390625,"y":1805.8900146484375,"z":596.64111328125}
+Huntsickc 43.0 hunt wait {"step":154,"why":"respawn","after":"start","candidates":0,"known":7,"least_danger":-1,"refused":"","threats":72,"us":209,"x":-3011.952392578125,"y":1
+Huntsickc 73.0 hunt wait {"step":154,"why":"respawn","after":"start","candidates":0,"known":7,"least_danger":-1,"refused":"","threats":69,"us":116,"x":-3070.969970703125,"y":1
+Huntsickc 103.1 hunt wait {"step":154,"why":"respawn","after":"start","candidates":0,"known":7,"least_danger":-1,"refused":"","threats":69,"us":102,"x":-3070.969970703125,"y":1
+Huntsickc 133.2 hunt wait {"step":154,"why":"respawn","after":"start","candidates":0,"known":7,"least_danger":-1,"refused":"","threats":69,"us":123,"x":-3070.969970703125,"y":1
+Huntsickc 163.3 hunt wait {"step":154,"why":"respawn","after":"start","candidates":0,"known":7,"least_danger":-1,"refused":"","threats":69,"us":124,"x":-3070.969970703125,"y":1
+Huntsickd 0.0 quest staged {"quest":65872,"verb":"add","status":3}
+Huntsickd 0.0 quest staged {"quest":65870,"verb":"add","status":3}
+Huntsickd 0.0 quest staged {"quest":65871,"verb":"add","status":3}
+Huntsickd 0.0 cursor staged {"guide":"RestedXP Speed Leveling\\a) The Azure Span Midnight","step":154,"step_order":104,"cleared_stop":false,"restage":false}
+Huntsickd 0.0 quest given_up {"step":154,"quest":24691,"reason":"no step of the current route names it, so the slot is dead weight (the log held 4 of 35 slots); swept on the bot's
+Huntsickd 0.0 hunt wait {"step":154,"why":"respawn","after":"start","candidates":0,"known":7,"least_danger":-1,"refused":"","threats":70,"us":168,"x":-3111.2900390625,"y":180
+Huntsickd 0.0 hunt safe {"step":154,"why":"wait","covered_by":186660,"air":false,"yards":10.272674560546875,"x":-3101.2900390625,"y":1805.8900146484375,"z":596.64111328125}
+Huntsickd 32.8 hunt wait {"step":154,"why":"respawn","after":"start","candidates":0,"known":7,"least_danger":-1,"refused":"","threats":72,"us":196,"x":-3002.098388671875,"y":1
+Huntsickd 47.2 quest objective {"step":154,"quest":65872,"objective":423643,"objective_type":0,"object":186772,"from":0,"to":1,"required":16}
+Huntsickd 49.2 quest objective {"step":154,"quest":65872,"objective":423643,"objective_type":0,"object":186772,"from":1,"to":2,"required":16}
+Huntsickd 62.9 hunt wait {"step":154,"why":"respawn","after":"start","candidates":0,"known":7,"least_danger":-1,"refused":"","threats":69,"us":121,"x":-3071.864501953125,"y":1
+Huntsickd 93.0 hunt wait {"step":154,"why":"respawn","after":"start","candidates":0,"known":7,"least_danger":-1,"refused":"","threats":69,"us":179,"x":-3071.864501953125,"y":1
+Huntsickd 123.1 hunt wait {"step":154,"why":"respawn","after":"start","candidates":0,"known":7,"least_danger":-1,"refused":"","threats":69,"us":127,"x":-3071.864501953125,"y":1
+Huntsickd 153.2 hunt wait {"step":154,"why":"respawn","after":"start","candidates":0,"known":7,"least_danger":-1,"refused":"","threats":69,"us":119,"x":-3071.864501953125,"y":1
+Huntambra 0.0 quest staged {"quest":39133,"verb":"add","status":3}
+Huntambra 0.1 cursor staged {"guide":"RestedXP Midnight\\bd) Highmountain Speedrun Midnight 1 (A) 2","step":292,"step_order":180,"cleared_stop":false,"restage":false}
+Huntambra 0.7 hunt fight {"step":292,"entry":94507,"spawn":99120682,"attackers":1,"danger":0.06478925049304962,"ms":512}
+Huntambra 23.3 quest objective {"step":292,"quest":39133,"objective":278976,"objective_type":0,"object":94507,"from":0,"to":1,"required":8}
+Huntambra 70.3 hunt fight {"step":292,"entry":94507,"spawn":99123579,"attackers":1,"danger":0.12368807941675186,"ms":22952}
+Huntambra 91.6 quest objective {"step":292,"quest":39133,"objective":278976,"objective_type":0,"object":94507,"from":1,"to":2,"required":8}
+Huntambra 91.9 hunt wait {"step":292,"why":"danger","after":"killed","candidates":2,"known":7,"least_danger":0.1207769587635994,"refused":"94507@128: no walk ; 94507@158: no w
+Huntambrb 0.0 quest staged {"quest":39133,"verb":"add","status":3}
+Huntambrb 0.1 cursor staged {"guide":"RestedXP Midnight\\bd) Highmountain Speedrun Midnight 1 (A) 2","step":292,"step_order":180,"cleared_stop":false,"restage":false}
+Huntambrb 14.7 hunt fight {"step":292,"entry":94507,"spawn":99123014,"attackers":0,"danger":0.12708799540996552,"ms":14151}
+Huntambrb 18.3 quest objective {"step":292,"quest":39133,"objective":278976,"objective_type":0,"object":94507,"from":0,"to":1,"required":8}
+Huntambrb 43.0 hunt fight {"step":292,"entry":94507,"spawn":99121170,"attackers":0,"danger":0.04001154005527496,"ms":24446}
+Huntambrb 43.2 quest objective {"step":292,"quest":39133,"objective":278976,"objective_type":0,"object":94507,"from":1,"to":2,"required":8}
+Huntambrb 46.7 hunt fight {"step":292,"entry":94507,"spawn":99121171,"attackers":0,"danger":0.018952034413814545,"ms":3267}
+Huntambrb 51.5 quest objective {"step":292,"quest":39133,"objective":278976,"objective_type":0,"object":94507,"from":2,"to":3,"required":8}
+Huntambrb 70.7 hunt wait {"step":292,"why":"danger","after":"target_gone","candidates":2,"known":7,"least_danger":0.025533225387334824,"refused":"94507@99: no walk ; 94507@127

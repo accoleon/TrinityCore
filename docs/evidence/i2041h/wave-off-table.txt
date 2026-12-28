@@ -1,0 +1,24 @@
+bot | quest | credits | done | seconds | kills/min between credits | kills/min from start | deaths | deaths 3+ | most attackers | lowest health share
+Huntfarea | 25840 | 41258:5/5 41284:1/1 | yes | 278 | 1.1 | 1.29 | 0 | 0 | 2 | 0.61
+Huntfareb | 25840 | 41258:5/5 41284:1/1 | yes | 149 | 2.09 | 2.42 | 0 | 0 | 0 | 1.0
+Huntfarec | 25840 | 41258:5/5 41284:1/1 | yes | 74 | 4.3 | 4.84 | 0 | 0 | 2 | 0.71
+Huntfared | 25840 | 41258:5/5 41284:1/1 | yes | 163 | 1.9 | 2.21 | 0 | 0 | 1 | 0.84
+Huntfdjaa | 65994 | 191138:11/13 195852:3/17 | yes | 674 | 1.41 | 1.25 | 0 | 0 | 2 | 0.31
+Huntfdjab | 65994 | 191138:13/13 | yes | 296 | 2.71 | 2.64 | 0 | 0 | 2 | 0.35
+Huntfdjac | 65994 | 191138:13/13 | yes | 574 | 1.6 | 1.36 | 0 | 0 | 3 | 0.31
+Huntfdjad | 65994 | 191138:13/13 | yes | 262 | 3.1 | 2.98 | 0 | 0 | 1 | 0.46
+Huntfdroa | 39026 | 102274:8/8 | yes | 130 | 3.87 | 3.68 | 0 | 0 | 1 | 0.83
+Huntfdrob | 39026 | 102274:8/8 | yes | 411 | 1.58 | 1.17 | 0 | 0 | 1 | 0.92
+Huntfdroc | 39026 | 102274:8/8 | yes | 338 | 1.38 | 1.42 | 0 | 0 | 1 | 0.83
+Huntfdrod | 39026 | 102274:8/8 | yes | 410 | 1.44 | 1.17 | 0 | 0 | 0 | 1.0
+Huntfhara | 86877 | 237582:4/4 | yes | 214 | 1.0 | 1.12 | 0 | 0 | 4 | 0.58
+Huntfharb | 86877 | 237582:4/4 | yes | 615 | 0.45 | 0.39 | 1 | 0 | 2 | 0.0
+Huntfharc | 86877 | 237582:4/4 | yes | 563 | 0.33 | 0.43 | 1 | 0 | 5 | 0.0
+Huntfhard | 86877 | 237582:4/4 | yes | 476 | 0.58 | 0.5 | 0 | 0 | 1 | 0.33
+
+quest | bots | done | mean kills/min between credits | mean kills/min from start | deaths | most attackers | lowest health share | median lowest health share | median seconds to complete (done bots)
+25840 | 4 | 4 | 2.35 | 2.69 | 0 | 2 | 0.61 | 0.77 | 156
+39026 | 4 | 4 | 2.07 | 1.86 | 0 | 1 | 0.83 | 0.87 | 374
+65994 | 4 | 4 | 2.21 | 2.06 | 0 | 3 | 0.31 | 0.33 | 435
+86877 | 4 | 4 | 0.59 | 0.61 | 2 | 5 | 0.0 | 0.16 | 520
+sum over quests: kills/min between credits 7.21, from start 7.22; deaths 2

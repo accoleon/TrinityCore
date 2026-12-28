@@ -92,6 +92,8 @@ struct BotTargetHints
     float ExitY = 0.0f;
     bool GrabAndGo = false;                 // the step takes one thing (a click, a single drop or kill, a one-use)
     bool GrabChecked = false;               // ... worked out (once per step)
+    bool Hunt = false;                      // the open-world hunt owns the pulls (BotQuestMgr::AdvanceHunt)
+    ObjectGuid HuntTarget;                  // ... and the creature it stands ready to pull (empty: pull nothing yet)
     bool Grinding = false;                  // a level grind owns the step
     float GrindX = 0.0f;
     float GrindY = 0.0f;

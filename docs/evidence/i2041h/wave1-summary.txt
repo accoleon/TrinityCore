@@ -1,0 +1,18 @@
+window 293s
+Huntaresa choices 5 air 0 foot 5 land 0 covered 0 huntkills 2 gap 10 maxatt 1 wait 1 clear 0 desp 0 {} us mean/max (348, 450)
+Huntaresb choices 4 air 0 foot 4 land 0 covered 0 huntkills 2 gap 5 maxatt 0 wait 0 clear 0 desp 0 {} us mean/max (402, 464)
+Huntdjara choices 6 air 3 foot 3 land 3 covered 0 huntkills 5 gap 41 maxatt 1 wait 0 clear 0 desp 0 {} us mean/max (596, 1009)
+Huntdjarb choices 22 air 16 foot 6 land 5 covered 1 huntkills 9 gap 19 maxatt 1 wait 0 clear 0 desp 0 {'walk_too_long': 1, 'landing_covered': 10} us mean/max (985, 2405)
+Huntdroga choices 8 air 0 foot 8 land 0 covered 0 huntkills 7 gap 19 maxatt 1 wait 0 clear 0 desp 0 {} us mean/max (443, 758)
+Huntdrogb choices 9 air 3 foot 6 land 3 covered 0 huntkills 7 gap 17 maxatt 1 wait 0 clear 0 desp 0 {} us mean/max (706, 2358)
+Hunthara choices 7 air 4 foot 3 land 2 covered 0 huntkills 3 gap 119 maxatt 4 wait 0 clear 0 desp 0 {'danger_rose': 1} us mean/max (975, 1839)
+Huntharb choices 6 air 4 foot 2 land 2 covered 0 huntkills 1 gap - maxatt 2 wait 0 clear 0 desp 0 {'walk_too_long': 1} us mean/max (1390, 3997)
+--objective progress / deaths
+Huntaresa 25:25840/41258 1/5 | 177:25840/41258 2/5 | 200:25840/41284 1/1 | 209:25840/41258 3/5 | 228:25840/41258 4/5 | 242:25840/41258 5/5
+Huntaresb 23:25840/41258 1/5 | 32:25840/41258 2/5 | 44:25840/41284 1/1 | 51:25840/41258 3/5 | 60:25840/41258 4/5 | 66:25840/41258 5/5 | 95:25841/41372 1/1 | 118:25841/41373 1/1 | 134:28868/50606 1/5 | 137:28868/50606 2/5 | 143:28868/50606 3/5 | 155:28868/50606 4/5 | 159:28868/50606 5/5
+Huntdjara 121:65994/191138 1/13 | 162:65994/191138 2/13 | 197:65994/191138 3/13 | 239:65994/191138 4/13 | 278:65994/191138 5/13
+Huntdjarb 118:65994/191138 1/13 | 155:65994/191138 2/13 | 172:65994/191138 3/13 | 192:65994/191138 4/13 | 210:65994/191138 5/13 | 224:65994/191138 6/13 | 256:65994/191138 7/13 | 273:65994/191138 8/13 | 292:65994/191138 9/13
+Huntdroga 36:39026/102274 1/8 | 64:39026/102274 2/8 | 93:39026/102274 3/8 | 111:39026/102274 4/8 | 126:39026/102274 5/8 | 153:39026/102274 6/8 | 166:39026/102274 7/8 | 179:39026/102274 8/8 | 224:39043/94261 1/3 | 232:39043/98653 1/3 | 244:39043/98653 2/3 | 272:39043/94261 2/3
+Huntdrogb 136:39026/102274 1/8 | 154:39026/102274 2/8 | 172:39026/102274 3/8 | 194:39026/102274 4/8 | 210:39026/102274 5/8 | 221:39026/102274 6/8 | 236:39026/102274 7/8 | 251:39026/102274 8/8
+Hunthara 41:86877/237582 1/4 | 123:86877/237582 2/4 | 233:86877/237582 3/4 | 276:86877/237582 4/4
+Huntharb 154:86877/237582 1/4 | 223:86877/237582 2/4

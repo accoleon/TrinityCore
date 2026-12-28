@@ -1389,6 +1389,12 @@ void BotQuestMgr::OnBotResurrected(Player* bot)
     // budget however many times it dies.
     ++state.DeathCount;
     ++state.Hist.Deaths;
+    // The creature the bot died hunting is not hunted again.
+    if (state.Hunt.Active && state.Hunt.Key)
+    {
+        state.Hunt.Killers.push_back(state.Hunt.Key);
+        HuntAgain(state, "died");
+    }
 
     if (state.DeathCount <= DEATH_WATCHDOG_REFRESH_MAX)
         RefreshStepBudget(state, getMSTime());     // fresh watchdog budget

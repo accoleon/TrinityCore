@@ -2119,6 +2119,10 @@ void BotQuestMgr::StartStepTravel(Player* bot, State& state, BotGuideStep const&
     if (HuntsAwayFromPoint(bot, state) || BoundOtherObjectiveOpen(bot, step) || HuntsUnusedGooberSpawns(bot, state, step))
         return;
 
+    // The hunt goes to its creatures itself, from anywhere in the area.
+    if (state.Hunt.Active && state.Hunt.Row == state.Step)
+        return;
+
     // An objective row whose own objective nothing in the world data credits plans no trip: its action credits it at
     // the point, walking there itself, or sets the bot down there when no walk path reaches it (MechanicSkipGlideToRow).
     if (step.Action == BotGuideAction::Objective && step.QuestId && step.ObjectiveIndex >= 1)

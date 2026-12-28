@@ -91,6 +91,8 @@ namespace BotPerf
         PathDoorOutOfNodes,     // count only (0 us): a door-cost findPath that ran out of search nodes; acted = the plain re-search reached the end polygon and replaced its corridor
         ApproachPlan,           // BotTargetMgr PlanLanes, one call (map threads); acted = a full plan (past the Bot.Approach.LaneRefreshMs early return)
         ApproachPlanFull,       // the full plans of ApproachPlan alone: their own mean / p95 / max
+        HuntChoose,             // BotQuestMgr::ChooseHunt, one choice of the open-world hunt (map threads); acted = a creature was chosen
+        HuntCheck,              // BotQuestMgr::HuntSpotRose, one look at the chosen creature's spot; acted = its danger rose
         WalkAbility,            // BotAI::UseWalkAbility, one call (map threads); acted = it read the walk's navmesh path
         ThreatPicture,          // BotThreatPictures::Build, one party's picture
         AIUpdate,               // BotAI::UpdateAI, whole body incl. the combat facing tail (map threads): one bot tick

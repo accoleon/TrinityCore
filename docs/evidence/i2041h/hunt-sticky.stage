@@ -1,0 +1,15 @@
+# Two solo bots on a sticky kill row with four creatures (Craggy Stag 191541 x3, Insatiable Vulture 191551 x1,
+# respawn 120 s) and eight to kill: quest 66681, map 2444.
+defaults
+  goal questing
+
+template Stag
+  level 65
+  gear provision dps
+  quest 66680 held
+  quest 66681 held
+  route "RestedXP Speed Leveling\a) Ohn'ahran Plains Midnight" step 272
+  at 2444 -1794.41 544.00 616.00
+
+bot Huntstaga Human Male Warrior from Stag
+bot Huntstagb Dwarf Male Hunter from Stag

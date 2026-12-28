@@ -715,6 +715,23 @@ public:
         int32 UnreachableMs = 0; // Bot.Target.UnreachableMs
         struct
         {
+            float AreaYd = 0.0f; // Bot.Target.Hunt.AreaYd
+            float DangerLimit = 0.0f; // Bot.Target.Hunt.DangerLimit
+            float DangerStep = 0.0f; // Bot.Target.Hunt.DangerStep
+            float DefaultKillSec = 0.0f; // Bot.Target.Hunt.DefaultKillSec
+            float DefaultLoss = 0.0f; // Bot.Target.Hunt.DefaultLoss
+            bool Enabled = false; // Bot.Target.Hunt.Enabled
+            int32 HoldMs = 0; // Bot.Target.Hunt.HoldMs
+            float MarginYd = 0.0f; // Bot.Target.Hunt.MarginYd
+            int32 RankMs = 0; // Bot.Target.Hunt.RankMs
+            float RangeYd = 0.0f; // Bot.Target.Hunt.RangeYd
+            int32 RecheckMs = 0; // Bot.Target.Hunt.RecheckMs
+            int32 SkipMs = 0; // Bot.Target.Hunt.SkipMs
+            int32 WaitMs = 0; // Bot.Target.Hunt.WaitMs
+            float WalkYd = 0.0f; // Bot.Target.Hunt.WalkYd
+        } Hunt;
+        struct
+        {
             int32 DwellMs = 0; // Bot.Target.Area.DwellMs
             float Enter = 0.0f; // Bot.Target.Area.Enter
             float Exit = 0.0f; // Bot.Target.Area.Exit

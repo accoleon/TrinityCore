@@ -1,0 +1,15 @@
+runs [2, 3, 4, 5, 6]
+run 2 choices+waits 2 us mean 1051 p95 1612 max 1612 landings 0 in reach 0
+run 3 choices+waits 80 us mean 762 p95 2358 max 3997 landings 20 in reach 1
+  death Lumenhald 302 killer Wandering Stalker attackers 2 quest 91875 step 340 | last hunt (31, 'fight', {'step': 340, 'entry': 248890, 'danger': 0.4982551336288452})
+run 4 choices+waits 65 us mean 494 p95 1582 max 1825 landings 18 in reach 0
+  death Huntdjarbd 103 killer Qalashi Ragetamer attackers 1 quest 65994 step 80 | last hunt (46, 'fight', {'step': 80, 'entry': 191446, 'danger': 0.12643678486347198})
+  death Kaisa 120 killer Goldsnuffle Lookout attackers 7 quest 40219 step 263 | last hunt None
+  death Kaisa 179 killer Goldsnuffle Scavenger attackers 10 quest 40219 step 263 | last hunt None
+  death Kaisa 206 killer Goldsnuffle Scavenger attackers 9 quest 40219 step 263 | last hunt None
+  death Kaisa 246 killer Goldsnuffle Lookout attackers 7 quest 40219 step 263 | last hunt None
+  death Kaisa 264 killer Goldsnuffle Taskmaster attackers 11 quest 40219 step 263 | last hunt None
+  death Huntdjarbd 305 killer Dragonhunter Igordan attackers 1 quest 66956 step 99 | last hunt (128, 'fight', {'step': 80, 'entry': 191446, 'danger': 0.17140601575374603})
+  death Kaisa 354 killer Goldsnuffle Taskmaster attackers 13 quest 40219 step 263 | last hunt None
+run 5 choices+waits 74 us mean 875 p95 2430 max 3711 landings 20 in reach 0
+run 6 choices+waits 76 us mean 983 p95 3028 max 5693 landings 20 in reach 0

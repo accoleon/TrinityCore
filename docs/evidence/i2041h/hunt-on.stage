@@ -1,0 +1,48 @@
+# Sixteen solo questing bots, four per kill quest, each beside the quest's giver with the quest just accepted.
+defaults
+  goal questing
+
+template Resistance
+  level 9
+  gear provision dps
+  quest 25840 held
+  route "Leveling Guides\Classic (1-70)\Eastern Kingdoms\Dun Morogh (1-70)" step 34
+  at 0 -5695.07 -923.91 398.33
+
+template Djaradin
+  level 22
+  gear provision dps
+  quest 65994 held
+  route "RestedXP Midnight\bb) The Waking Shores Midnight (A) 2" step 58
+  at 2444 3493.20 -626.11 79.24
+
+template Drogbar
+  level 30
+  gear provision dps
+  quest 39026 held
+  route "Leveling Guides\Legion (10-70)\Highmountain" step 47
+  at 1220 3708.77 4962.49 671.36
+
+template Pruning
+  level 86
+  gear provision dps
+  quest 86877 held
+  route "RestedXP Midnight\a) Harandar Route 2" step 146
+  at 2694 -1308.72 1063.99 1153.01
+
+bot Huntnarea Dwarf Female Warrior from Resistance
+bot Huntnareb Dwarf Male Hunter from Resistance
+bot Huntnarec Dwarf Female Warrior from Resistance
+bot Huntnared Dwarf Male Hunter from Resistance
+bot Huntndjaa Human Male Paladin Retribution from Djaradin
+bot Huntndjab Human Female Mage Frost from Djaradin
+bot Huntndjac Human Male Paladin Retribution from Djaradin
+bot Huntndjad Human Female Mage Frost from Djaradin
+bot Huntndroa NightElf Female Rogue Outlaw from Drogbar
+bot Huntndrob Draenei Male Shaman Elemental from Drogbar
+bot Huntndroc NightElf Female Rogue Outlaw from Drogbar
+bot Huntndrod Draenei Male Shaman Elemental from Drogbar
+bot Huntnhara Human Male Warrior Fury from Pruning
+bot Huntnharb Gnome Female Warlock Destruction from Pruning
+bot Huntnharc Human Male Warrior Fury from Pruning
+bot Huntnhard Gnome Female Warlock Destruction from Pruning

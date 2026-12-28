@@ -1,0 +1,16 @@
+# Two solo bots on the sticky kill row of quest 65872 (seven creatures, sixteen to kill, respawn 300 s) that
+# also hold the quests of the rows after it (65870, 65871), map 2444.
+defaults
+  goal questing
+
+template Sickly
+  level 68
+  gear provision dps
+  quest 65872 held
+  quest 65870 held
+  quest 65871 held
+  route "RestedXP Speed Leveling\a) The Azure Span Midnight" step 104
+  at 2444 -3111.29 1805.89 594.29
+
+bot Huntsickc Human Male Warrior from Sickly
+bot Huntsickd Dwarf Male Hunter from Sickly

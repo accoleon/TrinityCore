@@ -1,0 +1,14 @@
+# Two solo bots on a sticky kill row with seven creatures (Sickly Shaman, Brute and Grunt, respawn 300 s) and
+# sixteen to kill: quest 65872, map 2444.
+defaults
+  goal questing
+
+template Sickly
+  level 68
+  gear provision dps
+  quest 65872 held
+  route "RestedXP Speed Leveling\a) The Azure Span Midnight" step 104
+  at 2444 -3111.29 1805.89 594.29
+
+bot Huntsicka Human Male Warrior from Sickly
+bot Huntsickb Dwarf Male Hunter from Sickly

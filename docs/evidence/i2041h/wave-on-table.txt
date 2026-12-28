@@ -1,0 +1,24 @@
+bot | quest | credits | done | seconds | kills/min between credits | kills/min from start | deaths | deaths 3+ | most attackers | lowest health share
+Huntnarea | 25840 | 41258:5/5 41284:1/1 | yes | 491 | 0.67 | 0.73 | 0 | 0 | 2 | 0.61
+Huntnareb | 25840 | 41258:5/5 41284:1/1 | yes | 327 | 1.06 | 1.1 | 0 | 0 | 3 | 0.75
+Huntnarec | 25840 | 41284:1/1 41258:5/5 | yes | 125 | 4.15 | 2.87 | 0 | 0 | 2 | 0.72
+Huntnared | 25840 | 41258:5/5 41284:1/1 | yes | 191 | 1.99 | 1.88 | 0 | 0 | 1 | 0.84
+Huntndjaa | 65994 | 191138:13/13 | yes | 545 | 1.68 | 1.43 | 0 | 0 | 2 | 0.36
+Huntndjab | 65994 | 191138:13/13 | yes | 301 | 2.68 | 2.59 | 0 | 0 | 1 | 0.64
+Huntndjac | 65994 | 191138:13/13 | yes | 593 | 1.51 | 1.32 | 0 | 0 | 2 | 0.42
+Huntndjad | 65994 | 191138:13/13 | yes | 284 | 2.91 | 2.75 | 0 | 0 | 1 | 0.61
+Huntndroa | 39026 | 102274:8/8 | yes | 334 | 1.36 | 1.44 | 0 | 0 | 1 | 0.82
+Huntndrob | 39026 | 102274:8/8 | yes | 414 | 1.46 | 1.16 | 0 | 0 | 1 | 0.84
+Huntndroc | 39026 | 102274:8/8 | yes | 136 | 3.52 | 3.52 | 0 | 0 | 1 | 0.82
+Huntndrod | 39026 | 102274:8/8 | yes | 438 | 1.35 | 1.1 | 0 | 0 | 0 | 1.0
+Huntnhara | 86877 | 237582:4/4 | yes | 267 | 0.74 | 0.9 | 0 | 0 | 2 | 0.54
+Huntnharb | 86877 | 237582:4/4 | yes | 413 | 0.76 | 0.58 | 0 | 0 | 1 | 0.43
+Huntnharc | 86877 | 237582:4/4 | yes | 194 | 1.24 | 1.24 | 0 | 0 | 2 | 0.46
+Huntnhard | 86877 | 237582:4/4 | yes | 413 | 0.76 | 0.58 | 0 | 0 | 2 | 0.29
+
+quest | bots | done | mean kills/min between credits | mean kills/min from start | deaths | most attackers | lowest health share | median lowest health share | median seconds to complete (done bots)
+25840 | 4 | 4 | 1.97 | 1.65 | 0 | 3 | 0.61 | 0.74 | 259
+39026 | 4 | 4 | 1.92 | 1.8 | 0 | 1 | 0.82 | 0.83 | 374
+65994 | 4 | 4 | 2.19 | 2.02 | 0 | 2 | 0.36 | 0.51 | 423
+86877 | 4 | 4 | 0.88 | 0.82 | 0 | 2 | 0.29 | 0.44 | 340
+sum over quests: kills/min between credits 6.95, from start 6.30; deaths 0
