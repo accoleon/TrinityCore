@@ -4731,6 +4731,13 @@ namespace
     {
         return info && info->type == GAMEOBJECT_TYPE_GOOBER && info->goober.AllowMultiInteract;
     }
+
+    /// Whether \a at is the place of a spawn of \a entry among \a spots.
+    bool IsUsedGooberSpot(std::vector<std::pair<uint32, Position>> const& spots, uint32 entry, Position const& at)
+    {
+        return std::ranges::any_of(spots, [&](std::pair<uint32, Position> const& spot)
+            { return spot.first == entry && at.GetExactDist(spot.second) <= GOOBER_SPOT_MATCH_YD; });
+    }
 }
 
 bool BotQuestMgr::IsSpentGoober(Player const* bot, State const& state, GameObject const* go)
@@ -4738,8 +4745,7 @@ bool BotQuestMgr::IsSpentGoober(Player const* bot, State const& state, GameObjec
     return IsMultiInteractGoober(go->GetGOInfo())
         && (go->GetGoStateFor(bot->GetGUID()) != GO_STATE_READY
             || std::ranges::find(state.UsedGoobers, go->GetGUID()) != state.UsedGoobers.end()
-            || std::ranges::any_of(state.UsedGooberSpots, [go](Position const& spot)
-                { return go->GetExactDist(spot) <= GOOBER_SPOT_MATCH_YD; }));
+            || IsUsedGooberSpot(state.UsedGooberSpots, go->GetEntry(), go->GetPosition()));
 }
 
 void BotQuestMgr::MarkGooberUsed(State& state, GameObject const* go)
@@ -4747,7 +4753,7 @@ void BotQuestMgr::MarkGooberUsed(State& state, GameObject const* go)
     if (!IsMultiInteractGoober(go->GetGOInfo()))
         return;
     state.UsedGoobers.push_back(go->GetGUID());
-    state.UsedGooberSpots.push_back(go->GetPosition());
+    state.UsedGooberSpots.emplace_back(go->GetEntry(), go->GetPosition());
 }
 
 bool BotQuestMgr::FindUnusedGooberSpawn(Player const* bot, State const& state, uint32 entry, Position& spawn)
@@ -4761,8 +4767,7 @@ bool BotQuestMgr::FindUnusedGooberSpawn(Player const* bot, State const& state, u
             continue;
         Position const at(each.X, each.Y, each.Z);
         float const dist = bot->GetExactDist(at);
-        if (dist > best || std::ranges::any_of(state.UsedGooberSpots, [&at](Position const& spot)
-            { return at.GetExactDist(spot) <= GOOBER_SPOT_MATCH_YD; }))
+        if (dist > best || IsUsedGooberSpot(state.UsedGooberSpots, entry, at))
             continue;
         best = dist;
         spawn = at;
@@ -4800,16 +4805,12 @@ bool BotQuestMgr::WalkToUnusedGooberSpawn(Player* bot, State& state, uint32 ques
     if (state.UsedGooberSpots.empty())
         return false;
 
-    auto const visited = [&state](Position const& at)
-    {
-        return std::ranges::any_of(state.UsedGooberSpots, [&at](Position const& spot)
-            { return at.GetExactDist(spot) <= GOOBER_SPOT_MATCH_YD; });
-    };
-    bool walking = state.NextGooberSpawnStep == state.Step && !visited(state.NextGooberSpawn);
+    bool walking = state.NextGooberSpawnStep == state.Step
+        && !IsUsedGooberSpot(state.UsedGooberSpots, entry, state.NextGooberSpawn);
     if (walking && bot->GetExactDist(state.NextGooberSpawn) <= GOOBER_SPAWN_VISIT_YD
         && !HasUnspentGooberAt(bot, state, entry, state.NextGooberSpawn))
     {
-        state.UsedGooberSpots.push_back(state.NextGooberSpawn);
+        state.UsedGooberSpots.emplace_back(entry, state.NextGooberSpawn);
         walking = false;
     }
     if (!walking)

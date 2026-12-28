@@ -35,6 +35,7 @@
 #include <shared_mutex>
 #include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace BotConsumables { enum class Category : uint8; }
@@ -1057,9 +1058,9 @@ private:
         // uses once: the core's per-player state of a spawn that never despawns lapses at the next update).
         std::vector<ObjectGuid> UsedGoobers;
         uint32 UsedGooberQuest = 0;
-        // The places of those uses, and of spawns walked up to that offer nothing usable: a spawn keeps its place when
-        // its grid loads again under a new guid.
-        std::vector<Position> UsedGooberSpots;
+        // The places of those uses, and of spawns walked up to that offer nothing usable, with the object's entry: a spawn
+        // keeps its place when its grid loads again under a new guid, and another entry's spawn can stand beside it.
+        std::vector<std::pair<uint32, Position>> UsedGooberSpots;
         // The unused spawn a `click` row walks to, and the step that chose it.
         Position NextGooberSpawn;
         uint32 NextGooberSpawnStep = UINT32_MAX;
