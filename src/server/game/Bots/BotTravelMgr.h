@@ -454,8 +454,8 @@ public:
     bool LaunchWalk(Player const* bot, float x, float y, float& lx, float& ly, float& lz) const;
     /// Makes that walk pending for an unmounted bot that is refused a mount because it stands indoors: the launch place is one
     /// the bot can mount at. The search runs once per target for a while. False when there is no launch place, or the bot
-    /// takes no flight here.
-    bool StartLaunchWalk(Player* bot, float x, float y, float z, char const* walkBlocked);
+    /// takes no flight here. \a maxYd (0 = no limit): a launch place farther from the bot is refused.
+    bool StartLaunchWalk(Player* bot, float x, float y, float z, char const* walkBlocked, float maxYd = 0.0f);
     /// Where the bot is on that walk for its leg to (x, y): no walk, on its way, at the launch place, or out of time.
     enum class LaunchState : uint8 { None, Walking, There, Expired };
     LaunchState GetLaunchState(Player const* bot, float x, float y) const;

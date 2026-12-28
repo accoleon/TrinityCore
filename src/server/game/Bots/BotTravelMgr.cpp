@@ -1543,7 +1543,7 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
     // above, while the floor leads out to open sky past them. A flood that ends below its caps without one has walked the
     // whole piece of navmesh the target stands on: the target is cut off and no landing walks to it.
     // A flood that stops at its caps without one (a cavern under a mountain, whose mouth lies farther than FLOOD_YD of walk
-    // from the target) is run again over WIDE_FLOOD_YD and WIDE_FLOOD_POLYS on a query of its own, whose node pool holds
+    // from the target), or at the circle's edge with the navmesh going on past it, is run again over WIDE_FLOOD_YD and WIDE_FLOOD_POLYS on a query of its own, whose node pool holds
     // that many polygons (the map's shared query holds 1024).
     // A piece with no open sky and no link onto it is flooded once more for a mouth under a high overhang (a cave's ledge
     // behind a waterfall, a rock arch far over it): there a model more than OPEN_SKY_YD over the floor is no roof, and the
@@ -1592,6 +1592,29 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
             closed.insert(reached.begin(), reached.begin() + count);
             return false;
         };
+        // Whether a polygon of the flood is linked to one the flood did not take: the circle ended it, not the piece's edge.
+        auto const leavesCircle = [&](dtNavMeshQuery const* q, std::vector<dtPolyRef> const& polys, int count) -> bool
+        {
+            dtNavMesh const* const mesh = q->getAttachedNavMesh();
+            std::unordered_set<dtPolyRef> const taken(polys.begin(), polys.begin() + count);
+            for (int i = 0; i < count; ++i)
+            {
+                dtMeshTile const* tile = nullptr;
+                dtPoly const* poly = nullptr;
+                if (dtStatusFailed(mesh->getTileAndPolyByRef(polys[i], &tile, &poly)))
+                    continue;
+                for (unsigned int link = poly->firstLink; link != DT_NULL_LINK; link = tile->links[link].next)
+                {
+                    dtPolyRef const next = tile->links[link].ref;
+                    dtMeshTile const* nextTile = nullptr;
+                    dtPoly const* nextPoly = nullptr;
+                    if (next && !taken.contains(next) && dtStatusSucceed(mesh->getTileAndPolyByRef(next, &nextTile, &nextPoly))
+                        && filter.passFilter(next, nextTile, nextPoly))
+                        return true;
+                }
+            }
+            return false;
+        };
         // One flood over \a radius and \a maxPolys on \a q: true with the landing in ex/ey/ez and \a why; \a capped tells
         // whether it stopped at its caps; its tally goes to floodTally. \a overhang: the landings under a high overhang.
         auto flood = [&](dtNavMeshQuery const* q, float radius, int maxPolys, bool& capped, bool overhang) -> bool
@@ -1602,7 +1625,8 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
             int count = 0;
             dtStatus const status = q->findPolysAroundCircle(startRef, startAt, radius, &filter, polys.data(), nullptr, cost.data(),
                 &count, maxPolys);
-            capped = count >= maxPolys || dtStatusDetail(status, DT_BUFFER_TOO_SMALL) || dtStatusDetail(status, DT_OUT_OF_NODES);
+            capped = count >= maxPolys || dtStatusDetail(status, DT_BUFFER_TOO_SMALL) || dtStatusDetail(status, DT_OUT_OF_NODES)
+                || leavesCircle(q, polys, count);
             std::vector<int> byCost(count);
             std::iota(byCost.begin(), byCost.end(), 0);
             std::sort(byCost.begin(), byCost.end(), [&](int a, int b) { return cost[a] < cost[b]; });
@@ -2134,7 +2158,7 @@ void BotTravelMgr::EndLaunchWalk(Player* bot)
     flight->GateNoneMs = std::max<uint32>(getMSTime(), 1);
 }
 
-bool BotTravelMgr::StartLaunchWalk(Player* bot, float x, float y, float z, char const* walkBlocked)
+bool BotTravelMgr::StartLaunchWalk(Player* bot, float x, float y, float z, char const* walkBlocked, float maxYd)
 {
     if (!CanFlyByTravel(bot) || bot->GetLevel() < MOUNT_MIN_LEVEL || bot->IsInCombat() || bot->IsInFlight() || bot->GetTransport()
         || bot->GetVehicle() || bot->GetMap()->IsDungeon())
@@ -2155,6 +2179,13 @@ bool BotTravelMgr::StartLaunchWalk(Player* bot, float x, float y, float z, char 
     {
         leg.GateNoneMs = std::max<uint32>(getMSTime(), 1);
         FlyLegEvent(bot, x, y, z, "refused", walkBlocked).Str("why", fmt::format("{}; no launch point: {}", why, launchWhy)).Emit();
+        return false;
+    }
+    if (maxYd > 0.0f && (launch - here).length() > maxYd)
+    {
+        leg.GateNoneMs = std::max<uint32>(getMSTime(), 1);
+        FlyLegEvent(bot, x, y, z, "refused", walkBlocked).Str("why", fmt::format("{}; the launch point is {:.0f} yd away, over {:.0f}: {}", why,
+            (launch - here).length(), maxYd, launchWhy)).Emit();
         return false;
     }
     SetLaunch(leg, launch);
@@ -4780,6 +4811,21 @@ struct BotTravelMgr::RoutedTripRun
         }
     }
 
+    // A bot under a roof whose hop is long enough to fly, and whose point no plain navmesh path reaches from here, walks out to
+    // the nearest open launch place at once: the walk toward the point ends at a wall or a drop inside. A launch place farther
+    // than the point is not taken. The hop has no blocked walk (that one asks walksToLaunch).
+    void walksOutToFly()
+    {
+        BotRouterHop const& h = *hp;
+        if ((h.Kind != "walk" && h.Kind != "fly") || trip.FlyBlocked > 1 || trip.NoTravel || host.WalksOnly() || !CanFlyByTravel(bot)
+            || d2 < sBotConfig->Travel.Flight.MinDistance || mgr.GetLaunchState(bot, x, y) != BotTravelMgr::LaunchState::None)
+            return;
+        PathGenerator path(bot);
+        path.CalculatePath(x, y, z, false);
+        if (path.GetPathType() != PATHFIND_NORMAL)
+            mgr.StartLaunchWalk(bot, x, y, z, nullptr, d2);
+    }
+
     bool TryMount()
     {
         BotRouterHop const& h = *hp;
@@ -4798,6 +4844,8 @@ struct BotTravelMgr::RoutedTripRun
                     .Str("retry", flyPending ? "walk_blocked" : (outdoorsNow ? "outdoors" : "timer")).Bool("indoors", indoors).Emit();
             if (flyPending && !mounted && !walksToLaunch(indoors))
                 flyBlockedGiveUp("no_mount", summary.empty() ? std::string("no mount applies here (level, area or indoors)") : summary);
+            else if (!flyPending && !mounted && indoors)
+                walksOutToFly();
         }
         return false;
     }
