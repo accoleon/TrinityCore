@@ -2,7 +2,7 @@
 -- Rock Troll in a Hard Place (39381): Navarrogg (96286) holds menu 18673, whose option is the quest's credit (his script
 -- rows are in bots_2_data_six_maps_smart_scripts.sql).
 -- That Guy in the Costume (40244): Tamara Sigmund (94973), the flight master at Nesingwary's camp, holds menu 18943, whose
--- option is the quest's credit and starts the flight to Shipwreck Cove (TaxiPath 5598).
+-- option gives the quest's optional objective and starts the flight to Shipwreck Cove (TaxiPath 5598).
 
 UPDATE `creature_template` SET `npcflag`=`npcflag`|1 WHERE `entry`=96286;
 UPDATE `creature_template` SET `AIName`='SmartAI' WHERE `entry`=94973;
@@ -18,7 +18,7 @@ UPDATE `gossip_menu_option` SET `GossipOptionID`=44837 WHERE `MenuID`=18943 AND 
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=15 AND `SourceEntry`=0 AND `SourceGroup` IN (18673, 18943);
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `Comment`) VALUES
 (15, 18673, 0, 0, 0, 47, 0, 39381, 8, 0, 'Navarrogg shows option 0 while quest 39381 is incomplete'),
-(15, 18943, 0, 0, 0, 47, 0, 40244, 8, 0, 'Tamara Sigmund shows option 0 while quest 40244 is incomplete');
+(15, 18943, 0, 0, 0, 47, 0, 40244, 10, 0, 'Tamara Sigmund shows option 0 while quest 40244 is in the log');
 
 DELETE FROM `smart_scripts` WHERE `source_type`=0 AND `entryorguid`=94973;
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_param1`, `action_type`, `action_param1`, `action_param2`, `target_type`, `comment`) VALUES
