@@ -617,9 +617,20 @@ Position BotPullChainOrders::PlaceOf(Player* bot, Run& run)
     bool const fetches = !floor && !jail && run.Chain.PartyPlaceSet && !run.Pull.WalkCollapseMs && !run.Chain.StandAtMs;
     bool const escorts = fetches && run.Chain.Escort == bot->GetGUID() && run.Chain.FollowSet;
     bool const apart = fetches && !escorts;
-    if (atStand && !goesWith && !fetches)
-        return wait;
     BotPullChain::State::MemberWay& own = run.Chain.MemberWait[bot->GetGUID()];
+    if (atStand && !goesWith && !fetches)
+    {
+        // The puller stands: a member still on its way behind it goes to the stand. The short way to its place behind the puller is not looked
+        // for any more, and it would stop at that way's last step.
+        if (own.At != BotPullChain::State::MemberAt::Stand)
+        {
+            own.At = BotPullChain::State::MemberAt::Stand;
+            RunRow("pull", "chain", bot, run.Group, run.InstanceId).Str("result", "member_wait").UInt("chain", run.Chain.ChainId).Str("at", "stand")
+                .Str("why", "stands").Real("stand_yd", bot->GetExactDist2d(stand)).Real("walk_yd", own.OwnYd >= 0.0f ? own.OwnYd : trailYd)
+                .Bool("own_way", own.OwnYd >= 0.0f).Emit();
+        }
+        return wait;
+    }
     float const walkYd = own.OwnYd >= 0.0f ? own.OwnYd : trailYd;
     float const pullerSec = BotPullApproachOrders::PullerStandSec(tank, run);
     using enum BotPullChain::State::MemberAt;
@@ -1443,7 +1454,9 @@ void BotPullChainOrders::WalkToWait(Player* bot, Run const& run, Position const&
             auto const way = run.Chain.MemberWait.find(bot->GetGUID());
             bool const ahead = !follows && way != run.Chain.MemberWait.end() && way->second.Ahead && way->second.At == BotPullChain::State::MemberAt::Stand;
             BotPullChain::State::MemberWay const* const aheadWay = ahead && run.Chain.StandKind == BotPullChain::StandKind::Tank ? &way->second : nullptr;
-            if ((follows || aheadWay) && bot->GetExactDist2d(wait) >= Rules::FollowSpeedYd(sBotRotationMgr->IsPartyHealer(bot)) && BotAI::MayMoveBot(bot, MoveOwner::Run, "chain_wait"))
+            // One that is late at the stand of a puller that already stands spends its speed as one behind the puller does.
+            bool const late = !follows && !aheadWay && run.Chain.StandAtMs && way != run.Chain.MemberWait.end() && way->second.At == BotPullChain::State::MemberAt::Stand;
+            if ((follows || aheadWay || late) && bot->GetExactDist2d(wait) >= Rules::FollowSpeedYd(sBotRotationMgr->IsPartyHealer(bot)) && BotAI::MayMoveBot(bot, MoveOwner::Run, "chain_wait"))
             {
                 Position const& to = aheadWay ? aheadWay->AheadStep : wait;
                 BotAI::UseFollowWalkAbility(bot, to.GetPositionX(), to.GetPositionY(), to.GetPositionZ(), aheadWay != nullptr);
