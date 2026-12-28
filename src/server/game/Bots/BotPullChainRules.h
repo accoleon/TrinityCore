@@ -136,6 +136,12 @@ namespace BotPullChainRules
     /// The gathered pack is the party's fight once the gather ends.
     constexpr bool FightsAfter(Phase const& phase, bool tankAlive) { return !phase.Wipe && !phase.Ending && tankAlive; }
 
+    /// The puller stands at the wait point for the pack to close on it no longer than this.
+    constexpr uint32 COLLAPSE_MS = 8000;
+    /// Whether the stand has the pack's time to close on it behind it (\a collapseMs since it began, 0: not begun): the members fight from then on, even
+    /// while the gather goes on because the puller has stepped off the point. A pack carried to a boss (\a carry) is still walked there.
+    constexpr bool CollapseSpent(uint32 collapseMs, bool carry) { return !carry && collapseMs >= COLLAPSE_MS; }
+
     /// The gather moves the member: not the tank, a pack is committed, and the gather is within its bound and the grace after it
     /// (\a back: the puller brings the pack to the stand).
     constexpr bool OwnsMember(Phase const& phase, bool tank, bool packEmpty, GatherClock const& clock, bool back)

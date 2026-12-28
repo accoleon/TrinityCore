@@ -1398,7 +1398,7 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
                 for (BotTimeline::PartyHit const& hit : PartyHits(anchor, BOT_COOLDOWN_STRIKE_PCT))
                     if (hit.Casting && hit.Caster.IsCreature())
                         BotCooldownPlan::NoteStrike(strikes, hit.Caster, hit.SpellId, now + hit.InMs, now + hit.EndInMs);
-                bool const falls = !strikes.empty() && (BotCooldownPlan::NeedsSecond(*pressure) || FallsPastHealing(controller, groupGuid, map));
+                bool const falls = !strikes.empty() && (BotCooldownPlan::NeedsSecond(*pressure) || FallsPastHealing(groupGuid, map));
                 for (BotCooldownPlan::PartyStrike& strike : strikes)
                     if (bool const due = strike.Due(now, BOT_COOLDOWN_STRIKE_LEAD_MS); due && (strike.Fells || falls))
                     {

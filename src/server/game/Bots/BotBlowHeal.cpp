@@ -319,6 +319,53 @@ namespace BotBlowHeal
         return true;
     }
 
+    bool OutlivesAll(uint32 startMs, std::vector<Patient> members, std::vector<Cure> cures, Config const& config)
+    {
+        for (uint32 atMs = startMs;;)
+        {
+            constexpr uint32 LIVES = std::numeric_limits<uint32>::max();
+            std::vector<uint32> deadMs(members.size(), LIVES);
+            for (std::size_t i = 0; i < members.size(); ++i)
+                if (std::optional<std::size_t> const last = DrainedBy(members[i].Health, members[i].Max, members[i].Absorb, members[i].Beats, config))
+                    deadMs[i] = members[i].Beats[*last].Ms;
+            auto const first = std::ranges::min_element(deadMs);
+            if (first == deadMs.end() || *first == LIVES)
+                return true;
+            std::size_t const target = std::size_t(first - deadMs.begin());
+            Cure* best = nullptr;
+            float most = 0.0f;
+            for (Cure& cure : cures)
+            {
+                if (cure.Target != target || !cure.Uses || cure.Amounts[target] <= 0.0f || atMs + cure.HealMs + config.LandSlackMs > *first)
+                    continue;
+                float gives = 0.0f;
+                for (std::size_t i = 0; i < members.size(); ++i)
+                    if (deadMs[i] != LIVES)
+                        gives += cure.Amounts[i];
+                if (float const perMs = gives / float(std::max(cure.HealMs, config.GcdMs)); perMs > most)
+                {
+                    most = perMs;
+                    best = &cure;
+                }
+            }
+            if (!best)
+                return false;
+            Beat landed{ atMs + best->HealMs, 0.0f };
+            for (std::size_t i = 0; i < members.size(); ++i)
+                if (best->Amounts[i] > 0.0f)
+                {
+                    landed.Amount = -best->Amounts[i];
+                    std::vector<Beat>& beats = members[i].Beats;
+                    beats.insert(std::ranges::upper_bound(beats, landed.Ms, {}, &Beat::Ms), landed);
+                }
+            atMs += std::max(best->HealMs, config.GcdMs);
+            uint32 const spell = best->Spell;
+            for (Cure& cure : cures)
+                if (cure.Spell == spell)
+                    --cure.Uses;
+        }
+    }
+
     bool LinkSaves(std::vector<float> const& heldPct, uint32 firstMs, Config const& config)
     {
         if (heldPct.size() < 2 || firstMs < LINK_BEAT_MS + config.LandSlackMs)

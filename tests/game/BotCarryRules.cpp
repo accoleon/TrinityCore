@@ -29,6 +29,9 @@ TEST_CASE("Carry rules: a door the boss shuts parts who stands before it", "[bot
     // On the sill, on either side.
     CHECK(DoorShutsBetween({ 4954.0f, -4853.0f, -23.0f }, Boss, Door));
     CHECK(DoorShutsBetween({ 4957.0f, -4853.0f, -23.0f }, Boss, Door));
+    // At the door's edge, a step off its middle.
+    CHECK(DoorShutsBetween({ 4954.7f, -4848.0f, -23.0f }, Boss, Door));
+    CHECK(DoorShutsBetween({ 4957.0f, -4847.0f, -23.0f }, Boss, Door));
     // The pack's stand, inside.
     CHECK_FALSE(DoorShutsBetween({ 4971.0f, -4851.0f, -23.0f }, Boss, Door));
     // A door off the way, and one behind the boss.

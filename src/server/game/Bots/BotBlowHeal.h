@@ -303,6 +303,27 @@ namespace BotBlowHeal
     /// Whether the healer, busy for \a startMs, gives each of \a members what it is short of before its blow, one after the other, the first blow first.
     TC_GAME_API bool FillsAll(uint32 startMs, std::vector<Missing> members, Config const& config);
 
+    /// A member under the damage known to come to it and the healing it gets without a new cast (\a Beats, in time order).
+    struct Patient
+    {
+        float Health = 0.0f;
+        float Max = 1.0f;
+        float Absorb = 0.0f;
+        std::vector<Beat> Beats;
+    };
+    /// A heal of the healer aimed at \a Target, with what it gives each member. \a Uses: how often it is cast within `DrainMs`.
+    struct Cure
+    {
+        uint32 Spell = 0;
+        std::size_t Target = 0;
+        uint32 HealMs = 0;
+        uint32 Uses = 0;
+        std::vector<float> Amounts;
+    };
+    /// Whether the healer, busy for \a startMs, brings all \a members through the whole of their beats within `DrainMs`: one heal after the other, each on the
+    /// member that dies first, the one that gives those that die the most for its time.
+    TC_GAME_API bool OutlivesAll(uint32 startMs, std::vector<Patient> members, std::vector<Cure> cures, Config const& config);
+
     /// Whether a link that evens the health of those in its circle (\a heldPct, percent of each one's maximum) saves the lowest, the first of whom dies in
     /// \a firstMs: its first beat comes in time, and evened the lowest stands `LINK_GAIN_PCT` higher.
     constexpr float LINK_BELOW_PCT = 50.0f;     // one above this is not linked for

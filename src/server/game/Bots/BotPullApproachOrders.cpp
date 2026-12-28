@@ -1373,7 +1373,7 @@ namespace
     constexpr float MEET_STRETCH = 1.25f;
 
     constexpr float COLLAPSE_SHARE = BotPullApproach::MEET_SHARE;
-    constexpr uint32 COLLAPSE_MS = 8000;
+    constexpr uint32 COLLAPSE_MS = BotPullChainRules::COLLAPSE_MS;
     /// Where the gather in progress is brought to: the members' wait point, on the walk back to a `Party` stand the stand itself
     /// (the members take it later than the puller turns back, `MembersClose`).
     Position GatherWait(Run const& run)

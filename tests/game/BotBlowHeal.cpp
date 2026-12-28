@@ -97,6 +97,30 @@ TEST_CASE("BotBlowHeal: whether the healer gives the members what they miss in t
     CHECK_FALSE(FillsAll(0, { { 9000, 100.0f, 0, 0.0f } }, CONFIG));
 }
 
+TEST_CASE("BotBlowHeal: whether the healer brings all members through what runs on them together", "[BotBlowHeal]")
+{
+    auto const ticks = [](uint32 count, float amount)
+    {
+        std::vector<Beat> beats;
+        for (uint32 k = 1; k <= count; ++k)
+            beats.push_back({ k * 1000, amount });
+        return beats;
+    };
+    std::vector<Cure> const single = { { 1, 0, 1000, 12, { 25.0f, 0.0f } }, { 1, 1, 1000, 12, { 0.0f, 25.0f } } };
+    // One effect alone is outhealed; two at once on the same member are not, long before its next tick kills it.
+    CHECK(OutlivesAll(0, { { 100.0f, 100.0f, 0.0f, ticks(6, 20.0f) } }, { { 1, 0, 1000, 12, { 25.0f } } }, CONFIG));
+    CHECK_FALSE(OutlivesAll(0, { { 100.0f, 100.0f, 0.0f, ticks(6, 45.0f) } }, { { 1, 0, 1000, 12, { 25.0f } } }, CONFIG));
+    // The time given to one member is lost to the other, unless one heal gives both.
+    std::vector<Patient> const both = { { 100.0f, 100.0f, 0.0f, ticks(7, 28.0f) }, { 100.0f, 100.0f, 0.0f, ticks(7, 28.0f) } };
+    CHECK_FALSE(OutlivesAll(0, both, single, CONFIG));
+    CHECK(OutlivesAll(0, both, { { 2, 0, 1000, 12, { 25.0f, 25.0f } }, { 2, 1, 1000, 12, { 25.0f, 25.0f } } }, CONFIG));
+    // A heal is cast no more often than it is ready.
+    CHECK_FALSE(OutlivesAll(0, both, { { 2, 0, 1000, 1, { 25.0f, 25.0f } }, { 2, 1, 1000, 1, { 25.0f, 25.0f } } }, CONFIG));
+    // Without a healer a member lives by what it has.
+    CHECK(OutlivesAll(0, { { 100.0f, 100.0f, 0.0f, ticks(4, 20.0f) } }, {}, CONFIG));
+    CHECK_FALSE(OutlivesAll(0, { { 100.0f, 100.0f, 0.0f, ticks(5, 20.0f) } }, {}, CONFIG));
+}
+
 TEST_CASE("BotBlowHeal: the healer's global cooldown is free as a strike lands", "[BotBlowHeal]")
 {
     // No strike: every cast goes.

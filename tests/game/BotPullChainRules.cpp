@@ -36,3 +36,12 @@ TEST_CASE("BotPullChainRules: the tags of a moved stand and the tag begun after 
     REQUIRE(TagLands(10.0f, 7.0f));
     REQUIRE_FALSE(TagLands(25.0f, 7.0f));
 }
+
+TEST_CASE("BotPullChainRules: the members fight once the pack has had its time to close on the stand", "[BotPullChainRules]")
+{
+    CHECK_FALSE(CollapseSpent(0, false));
+    CHECK_FALSE(CollapseSpent(COLLAPSE_MS - 1, false));
+    CHECK(CollapseSpent(COLLAPSE_MS, false));
+    // A pack on its way to a boss is not fought at the stand.
+    CHECK_FALSE(CollapseSpent(COLLAPSE_MS * 3, true));
+}

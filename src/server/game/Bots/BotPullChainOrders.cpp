@@ -1330,7 +1330,8 @@ bool BotPullChainOrders::OwnsMovement(Player* bot)
     if (BotAfterTankOrders::StepToCorpse(*entry.Controller(), bot, run) || BotAfterTankOrders::Step(*entry.Controller(), bot, run))
         return true;
     uint32 const now = getMSTime();
-    if (!Rules::OwnsMember(PhaseOf(run), run.Tank == bot->GetGUID(), run.Pack.empty(), ClockOf(run, now),
+    bool const spent = Rules::CollapseSpent(run.Pull.WalkCollapseMs ? getMSTimeDiff(run.Pull.WalkCollapseMs, now) : 0, !run.Pull.WalkCarryBoss.IsEmpty());
+    if (spent || !Rules::OwnsMember(PhaseOf(run), run.Tank == bot->GetGUID(), run.Pack.empty(), ClockOf(run, now),
         run.Pull.WalkRegroup || run.Pull.WalkCollapseMs))
     {
         if (Position place; !ImprisonedPuller(bot, run) && BotBossFloorOrders::Holds(bot, run, place))

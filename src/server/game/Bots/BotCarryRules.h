@@ -182,8 +182,9 @@ namespace BotCarryRules
     {
         float const x = boss.X - from.X, y = boss.Y - from.Y, length = x * x + y * y;
         float const along = length > 0.0f ? ((door.X - from.X) * x + (door.Y - from.Y) * y) / length : 0.0f;
+        // The door is as wide as DOOR_YD to either side: one that stands at its edge is in it too.
         if (along <= 0.0f)
-            return std::hypot(door.X - from.X, door.Y - from.Y) <= DOOR_SILL_YD;
+            return -along * std::sqrt(length) <= DOOR_SILL_YD && std::hypot(door.X - from.X, door.Y - from.Y) <= DOOR_YD;
         return along < 1.0f && std::hypot(from.X + along * x - door.X, from.Y + along * y - door.Y) <= DOOR_YD;
     }
 
