@@ -1,0 +1,71 @@
+== quest-audit check --target i2041e --tc-src stacks/active/i2041e/tree/src --player --certain --quest 92865
+2699 guides, 6 with findings
+  no_guide_row                   3 certain     0 possible
+  not checked, by objective type: 11 x578, 12 x59, 13 x1, 14 x2534, 16 x27, 17 x3, 21 x399, 22 x20
+stops certain possible quests  guide
+    0       0        3     36  rxp RestedXP Midnight\a) CEversong & Harandar Part 1 (A)
+    step 68    quest 92865 Feeding the Buds, objective 2 (466455, credit 253313): certain no_guide_row
+      no guide row works on objective 2 "Grumpy fed"
+    step 68    quest 92865 Feeding the Buds, objective 3 (466456, credit 254620): certain no_guide_row
+      no guide row works on objective 3 "F'liks fed"
+    step 68    quest 92865 Feeding the Buds, objective 4 (466457, credit 254621): certain no_guide_row
+      no guide row works on objective 4 "T'omm fed"
+    0       0        3     36  rxp RestedXP Midnight\a) CEversong & Harandar Part 1 (H)
+    step 68    quest 92865 Feeding the Buds, objective 2 (466455, credit 253313): certain no_guide_row
+      no guide row works on objective 2 "Grumpy fed"
+    step 68    quest 92865 Feeding the Buds, objective 3 (466456, credit 254620): certain no_guide_row
+      no guide row works on objective 3 "F'liks fed"
+    step 68    quest 92865 Feeding the Buds, objective 4 (466457, credit 254621): certain no_guide_row
+      no guide row works on objective 4 "T'omm fed"
+    0       0        3     36  rxp RestedXP Midnight\a) Eversong & Harandar Part 1
+    step 68    quest 92865 Feeding the Buds, objective 2 (466455, credit 253313): certain no_guide_row
+      no guide row works on objective 2 "Grumpy fed"
+    step 68    quest 92865 Feeding the Buds, objective 3 (466456, credit 254620): certain no_guide_row
+      no guide row works on objective 3 "F'liks fed"
+    step 68    quest 92865 Feeding the Buds, objective 4 (466457, credit 254621): certain no_guide_row
+      no guide row works on objective 4 "T'omm fed"
+    0       0        3      3  rxp RestedXP Midnight\a) Predator Reintroduction
+    step 0     quest 92865 Feeding the Buds, objective 2 (466455, credit 253313): certain no_guide_row
+      no guide row works on objective 2 "Grumpy fed"
+    step 0     quest 92865 Feeding the Buds, objective 3 (466456, credit 254620): certain no_guide_row
+      no guide row works on objective 3 "F'liks fed"
+    step 0     quest 92865 Feeding the Buds, objective 4 (466457, credit 254621): certain no_guide_row
+      no guide row works on objective 4 "T'omm fed"
+    0       0        3      3  rxp RestedXP Midnight\a) Predator Reintroduction (A)
+    step 0     quest 92865 Feeding the Buds, objective 2 (466455, credit 253313): certain no_guide_row
+      no guide row works on objective 2 "Grumpy fed"
+    step 0     quest 92865 Feeding the Buds, objective 3 (466456, credit 254620): certain no_guide_row
+      no guide row works on objective 3 "F'liks fed"
+    step 0     quest 92865 Feeding the Buds, objective 4 (466457, credit 254621): certain no_guide_row
+      no guide row works on objective 4 "T'omm fed"
+    0       0        3      3  rxp RestedXP Midnight\a) Predator Reintroduction (H)
+    step 0     quest 92865 Feeding the Buds, objective 2 (466455, credit 253313): certain no_guide_row
+      no guide row works on objective 2 "Grumpy fed"
+    step 0     quest 92865 Feeding the Buds, objective 3 (466456, credit 254620): certain no_guide_row
+      no guide row works on objective 3 "F'liks fed"
+    step 0     quest 92865 Feeding the Buds, objective 4 (466457, credit 254621): certain no_guide_row
+      no guide row works on objective 4 "T'omm fed"
+== quest-audit check --target i2041e --tc-src stacks/active/i2041e/tree/src --player --certain --quest 90533
+2699 guides, 0 with findings
+  not checked, by objective type: 11 x578, 12 x59, 13 x1, 14 x2534, 16 x27, 17 x3, 21 x399, 22 x20
+stops certain possible quests  guide
+== quest-audit check --target i2041e --tc-src stacks/active/i2041e/tree/src --player --certain --quest 92883
+2699 guides, 0 with findings
+  not checked, by objective type: 11 x578, 12 x59, 13 x1, 14 x2534, 16 x27, 17 x3, 21 x399, 22 x20
+stops certain possible quests  guide
+== quest-audit check --target i2041e --tc-src stacks/active/i2041e/tree/src --player --certain --quest 92884
+2699 guides, 0 with findings
+  not checked, by objective type: 11 x578, 12 x59, 13 x1, 14 x2534, 16 x27, 17 x3, 21 x399, 22 x20
+stops certain possible quests  guide
+== quest-audit check --target i2041e --tc-src stacks/active/i2041e/tree/src --player --certain --quest 92696
+2699 guides, 0 with findings
+  not checked, by objective type: 11 x578, 12 x59, 13 x1, 14 x2534, 16 x27, 17 x3, 21 x399, 22 x20
+stops certain possible quests  guide
+== quest-audit check --target i2041e --tc-src stacks/active/i2041e/tree/src --player --certain --quest 92736
+2699 guides, 0 with findings
+  not checked, by objective type: 11 x578, 12 x59, 13 x1, 14 x2534, 16 x27, 17 x3, 21 x399, 22 x20
+stops certain possible quests  guide
+== quest-audit check --target i2041e --tc-src stacks/active/i2041e/tree/src --player --certain --quest 92738
+2699 guides, 0 with findings
+  not checked, by objective type: 11 x578, 12 x59, 13 x1, 14 x2534, 16 x27, 17 x3, 21 x399, 22 x20
+stops certain possible quests  guide
