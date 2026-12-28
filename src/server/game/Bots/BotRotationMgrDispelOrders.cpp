@@ -84,9 +84,10 @@ namespace
     /// What the tank loses to its enemies' strikes beside a hit on the whole party, % of its maximum health.
     constexpr float BOT_DISPEL_TANK_STRUCK_PCT = 15.0f;
 
-    /// What \a application's ticks cost \a player at \a hits, its stacks counted as one aura. \a leftPct: the health the strikes among them leave it.
+    /// What \a application's ticks cost \a player at \a hits, its stacks counted as one aura. \a leftPct: the health the strikes among them leave it, \a cleanPct: with
+    /// the aura off.
     float RiskAtHits(Player const* player, BotDispelPlan::Application const& application, std::vector<BotSoakPlan::PartyHit> const& hits, float healPctPerSec,
-        float& leftPct)
+        float& leftPct, float& cleanPct)
     {
         constexpr uint32 PeriodMs = 1000;
         BotSoakPlan::Member member;
@@ -96,9 +97,15 @@ namespace
         uint32 const leftMs = uint32(std::max(application.RemainingMs, 1));
         member.Touches = { { application.Aura, 1, leftMs, application.LossPct * float(PeriodMs) / float(leftMs), PeriodMs, 0 } };
         std::vector<float> const lowest = BotSoakPlan::LowestAtHits(member, application.Aura, std::nullopt);
+        BotSoakPlan::Member clean = member;
+        clean.Touches.clear();
+        std::vector<float> const without = BotSoakPlan::LowestAtHits(clean, application.Aura, std::nullopt);
         for (std::size_t i = 0; i < hits.size(); ++i)
             if (!hits[i].SpanMs)
+            {
                 leftPct = std::min(leftPct, lowest[i]);
+                cleanPct = std::min(cleanPct, without[i]);
+            }
         return BotSoakPlan::CarryRisk(member, application.Aura, BotSoakPlan::Config());
     }
 
@@ -433,6 +440,7 @@ void BotRotationMgr::PlanDispelOrders(BotInstanceController& controller, Map* ma
                 application.StruckMs = BotDispelPlan::StruckLeftMs(struck, application.Bearer);
                 application.Fronts = std::ranges::count_if(player->getAttackers(), [](Unit const* unit) { return unit->IsAlive() && unit->IsCreature(); })
                     >= int64(BotDispelPlan::FRONT_CREATURES);
+                application.Healer = IsPartyHealer(player);
                 application.Exposed = BotAI::ResolveCombatPosture(player) == BotAI::CombatPosture::Healer
                     || std::any_of(struck.begin(), struck.end(), [&](BotDispelPlan::Struck const& member)
                 {
@@ -450,7 +458,7 @@ void BotRotationMgr::PlanDispelOrders(BotInstanceController& controller, Map* ma
                         hits = ComingHits(controller, player, healPctPerSec);
                     if (!hits->empty())
                     {
-                        application.HitRisk = RiskAtHits(player, application, *hits, healPctPerSec, application.HitLeftPct);
+                        application.HitRisk = RiskAtHits(player, application, *hits, healPctPerSec, application.HitLeftPct, application.HitCleanPct);
                         if (sBotLfgMgr->IsPartyTank(player))
                             application.HitLeftPct -= BOT_DISPEL_TANK_STRUCK_PCT;
                         if (player->GetHealthPct() >= BOT_DISPEL_GATHER_FLOOR_PCT && hits->back().InMs > BOT_DISPEL_GATHER_HIT_MS)

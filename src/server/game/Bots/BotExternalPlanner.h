@@ -291,6 +291,7 @@ namespace BotExternalPlan
         uint32 LandMs = 0;
         uint32 RecoveryMs = 0;
         uint32 FireMs = 0;              // when it is cast
+        bool Redirects = false;         // `External::Redirects`
     };
 
     /// The healers' externals over the raid damage windows still to come (\a turns): each external, the shortest cooldown first (it has the most uses to place), on the windows
@@ -301,7 +302,8 @@ namespace BotExternalPlan
     std::vector<RaidUse> PlanRaidTurns(std::vector<Agent> const& agents, std::vector<RaidTurn> turns, uint32 nowMs, uint32 leadMs);
 
     /// Whether \a use of an external that stands \a durationMs goes out now for the touch circles waiting for its member, ahead of its window,
-    /// which it still stands through.
+    /// which it still stands through. One that hands the damage to its caster never does: the window strikes the caster as well, whose health by then
+    /// is not known yet; at its usual lead the caster's own hit is projected and weighed with it.
     bool GoesForTouches(RaidUse const& use, uint32 durationMs, uint32 nowMs);
 
     /// The members nothing is planned for in the first of \a turns, neither a defensive or a shield nor one of \a uses, and when it lands.

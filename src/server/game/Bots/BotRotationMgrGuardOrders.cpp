@@ -231,6 +231,37 @@ namespace
                                 beats.push_back({ atMs - ageMs, target.HitAt(k) });
     }
 
+    /// The pulses left within `DrainMs` of the healing cooldowns that run on the party's healers and reach \a player, as beats from now. Such a cooldown
+    /// ticks on its caster and heals the party from a script, so no aura on the healed member shows it.
+    void AddGroupPulses(Player* player, std::vector<BotBlowHeal::Beat>& beats)
+    {
+        struct Pulse { uint32 Aura; SpellEffIndex Effect; uint32 Heal; };
+        constexpr Pulse PULSES[] = { { 108280, EFFECT_1, 114942 } };    // Healing Tide Totem
+        Group* const group = player->GetGroup();
+        if (!group || group->GetMembersCount() > PARTY_MEMBERS)
+            return;
+        for (GroupReference const& reference : group->GetMembers())
+        {
+            Player* const healer = reference.GetSource();
+            if (!healer || !healer->IsAlive() || healer->GetMap() != player->GetMap())
+                continue;
+            for (Pulse const& pulse : PULSES)
+            {
+                AuraEffect const* const effect = healer->GetAuraEffect(pulse.Aura, pulse.Effect);
+                SpellInfo const* const info = effect && effect->GetPeriod() > 0 ? sSpellMgr->GetSpellInfo(pulse.Heal, DIFFICULTY_NONE) : nullptr;
+                if (!info)
+                    continue;
+                float const amount = HealAmounts(healer, info, healer, { player }, 0, 1).front();
+                if (amount <= 0.0f)
+                    continue;
+                int32 const period = effect->GetPeriod();
+                int32 const duration = effect->GetBase()->GetDuration();
+                for (int32 at = std::max(1, period - effect->GetPeriodicTimer()); at <= int32(BLOW.DrainMs) && (duration < 0 || at <= duration); at += period)
+                    beats.push_back({ uint32(at), -amount });
+            }
+        }
+    }
+
     /// The healing of the timeline's \a member that is under way: the heals being cast and the ticks of those that run, as beats from now.
     void AddHealsUnderWay(BotTimeline::List const& list, BotTimeline::Member const& member, uint32 ageMs, bool casting, std::vector<BotBlowHeal::Beat>& beats)
     {
@@ -244,6 +275,8 @@ namespace
                 if (uint32 const atMs = part.AtMs + k * everyMs; atMs > ageMs)
                     beats.push_back({ atMs - ageMs, -part.Amount / float(part.Ticks) });
         }
+        if (Player* const player = ObjectAccessor::FindPlayer(member.Guid))
+            AddGroupPulses(player, beats);
     }
 
     /// The healing of \a member past what the timeline looks ahead, or not on it: the ticks left of the heals over time that run, and
@@ -1546,10 +1579,17 @@ void BotRotationMgr::PlanBlowOrders(BotInstanceController& controller, Map* map)
                 BotBlowHeal::CountBefore(before, beats, *last);
             }
             if (blow)
+            {
+                std::vector<BotBlowHeal::Beat> pulses;
+                AddGroupPulses(player, pulses);
+                for (BotBlowHeal::Beat const& pulse : pulses)
+                    if (pulse.Ms + ageMs < blowMs)
+                        before.Heals -= pulse.Amount;
                 for (BotTimeline::HealPart const& part : member.Parts)
                     if (std::string_view const kind = part.Kind; ((kind == "cast" && healing) || kind == "hot") && part.AtMs > ageMs && part.AtMs < blowMs)
                         before.Heals += part.Ticks > 1 && list->HorizonMs > part.AtMs
                             ? part.Amount * std::min(1.0f, float(blowMs - part.AtMs) / float(list->HorizonMs - part.AtMs)) : part.Amount;
+            }
             BotBlowHeal::Standing const standing = BotBlowHeal::StandingOf(before, BLOW);
             uint32 const landMs = list->BuiltMs + blowMs;
 
@@ -1821,6 +1861,7 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
     std::vector<bool> falls;            // whether the blow kills it before a heal after it lands
     std::vector<bool> loses;            // whether other damage takes health off it before the blow
     uint32 landMs = 0;
+    BotTimeline::ListPtr const list = bot->IsInCombat() ? AcquireTimeline(bot) : nullptr;
     {
         BotControllerRef const controller = BotControllerRef::OfObject(bot);
         if (!controller)
@@ -1839,9 +1880,18 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
             members.push_back(member);
             shorts.push_back(order.Blow.Short);
             uint32 inMs = uint32(BotOrder::Diff(order.Blow.LandMs, now));
-            // The effects on it may take the last of its health before the blow lands.
+            // The effects on it may take the last of its health before the blow lands, against the healing under way.
             if (order.Blow.Short > 0.0f && member->GetHealthPct() <= BotBlowHeal::FULL_HEAL_PCT)
-                inMs = std::min(inMs, std::max<uint32>(1, PeriodicDeathMs(member).value_or(inMs)));
+            {
+                std::vector<BotBlowHeal::Beat> healing;
+                if (list)
+                    if (auto const listed = std::ranges::find(list->Members, member->GetGUID(), &BotTimeline::Member::Guid); listed != list->Members.end())
+                    {
+                        AddHealsUnderWay(*list, *listed, now - list->BuiltMs, casting, healing);
+                        AddHealsToCome(*list, *listed, member, now - list->BuiltMs, healing);
+                    }
+                inMs = std::min(inMs, std::max<uint32>(1, PeriodicDeathMs(member, std::move(healing)).value_or(inMs)));
+            }
             lands.push_back(inMs);
             falls.push_back(order.Blow.Falls);
             loses.push_back(order.Blow.Before < order.Blow.Health);
@@ -1990,6 +2040,19 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
             fastestMs = std::min(fastestMs, castMs);
         }
     }
+    std::size_t const self = std::size_t(std::find(members.begin(), members.end(), bot) - members.begin());
+    // Dead it heals nobody: the ms its own quickest heal in time takes, when a cast of \a nextMs before it is one too many.
+    auto const ownHealFirst = [&](uint32 nextMs) -> std::optional<uint32>
+    {
+        if (self >= members.size() || shorts[self] <= 0.0f)
+            return std::nullopt;
+        std::optional<uint32> ownMs;
+        for (BotBlowHeal::Heal const& heal : heals)
+            if (heal.Amounts[self] > 0.0f && heal.CastMs + BLOW.LandSlackMs <= lands[self])
+                ownMs = std::min(ownMs.value_or(heal.CastMs), heal.CastMs);
+        return ownMs && BotBlowHeal::SelfFirst(lands[self], *ownMs, nextMs, BLOW) ? ownMs : std::nullopt;
+    };
+    uint32 const gcdMs = HealGcdMs(bot);
     auto const [dispel, bearer] = AssignedDispel(bot);
     float const lossPoints = dispel ? float(AssignedDispelLossPct(bot)) * float(bearer->GetMaxHealth()) / 100.0f : 0.0f;
     // What each member would not miss with the aura off.
@@ -2010,10 +2073,22 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
     if (casting)
     {
         Spell const* const current = bot->GetCurrentSpell(CURRENT_GENERIC_SPELL);
-        if (!current || CastSaves(bot))
+        if (!current)
             return false;
         Unit* const target = current->m_targets.GetUnitTarget();
         uint32 const leftMs = uint32(std::max<int32>(0, current->GetTimer()));
+        // It falls before a heal cast on itself after this one, and one begun now lands: whomever this cast saves, the party needs its healer.
+        if (std::optional<uint32> const ownMs = self < members.size() && falls[self] && target != bot ? ownHealFirst(leftMs) : std::nullopt;
+            ownMs && !BotAI::GlobalCooldownBars(bot, current->GetSpellInfo()) && (!SpellHealsOrShields(current->GetSpellInfo())
+                || HealAmounts(bot, current->GetSpellInfo(), target ? target->ToPlayer() : bot, members, leftMs, landMs)[self] <= 0.0f))
+        {
+            BotEvent("Combat", "rotation", "blow_heal").Bot(bot).Str("what", "drops_cast").UInt("spell", current->GetSpellInfo()->Id).UInt("cast_left_ms", leftMs)
+                .UInt("land_in_ms", lands[self]).Bool("own", true).Emit();
+            bot->InterruptNonMeleeSpells(false);
+            return true;
+        }
+        if (CastSaves(bot))
+            return false;
         // The dispel after this cast takes the aura's part of the shortfall off its bearer in time.
         for (std::size_t i = 0; dispel && i < members.size(); ++i)
             if (members[i] == bearer && leftMs + BLOW.LandSlackMs < lands[i])
@@ -2072,7 +2147,7 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
             if (members[i] == tank && shorts[i] > 0.0f)
                 deadMs = std::min(deadMs, lands[i]);
         auto const quickest = std::min_element(forTank.begin(), forTank.end(), [](BotBlowHeal::Heal const& a, BotBlowHeal::Heal const& b) { return a.CastMs < b.CastMs; });
-        if (firstMs && quickest != forTank.end() && BotBlowHeal::TankFirst({ deadMs, quickest->CastMs }, others, BLOW))
+        if (firstMs && quickest != forTank.end() && !ownHealFirst(std::max(quickest->CastMs, gcdMs)) && BotBlowHeal::TankFirst({ deadMs, quickest->CastMs }, others, BLOW))
         {
             if (dispel && BotBlowHeal::DeadlyDispelFirst(lossPoints, float(bearer->GetHealth()), { deadMs, quickest->CastMs }, BLOW) && CastAssignedDispel(bot, dispel, bearer, "before_tank_heal"))
                 return true;
@@ -2100,23 +2175,14 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
         }
     }
 
-    std::size_t const self = std::size_t(std::find(members.begin(), members.end(), bot) - members.begin());
     std::vector<bool> const first = BotBlowHeal::FirstOf(lands, BLOW);
     std::vector<float> firstShorts = shorts;
     for (std::size_t i = 0; i < firstShorts.size(); ++i)
         if (!first[i])
             firstShorts[i] = 0.0f;
     // The next heal goes to a member that falls before the one after it, the healer itself no sooner than the others.
-    uint32 const gcdMs = HealGcdMs(bot);
     BotBlowHeal::KeepUrgent(firstShorts, lands, heals, std::max(BLOW.NearMs, gcdMs + fastestMs + BLOW.LandSlackMs), BLOW);
     BotBlowHeal::KeepFalling(firstShorts, falls, lands, heals, BLOW);
-    // A healer that would not live to give the heal after this one heals itself with it: dead it heals nobody.
-    if (self < members.size() && shorts[self] > 0.0f && lands[self] <= gcdMs + fastestMs + BLOW.LandSlackMs
-        && std::ranges::any_of(heals, [&](BotBlowHeal::Heal const& heal) { return heal.Amounts[self] > 0.0f && heal.CastMs < lands[self]; }))
-    {
-        std::ranges::fill(firstShorts, 0.0f);
-        firstShorts[self] = shorts[self];
-    }
     // One that stands full now and falls by the blow after the next tick on it: the heal between the two needs this global cooldown.
     for (std::size_t i = 0; i < members.size(); ++i)
         if (shorts[i] > 0.0f && falls[i] && loses[i] && instant[i] && BotBlowHeal::KeepsHandFree(lands[i], gcdMs, BLOW)
@@ -2135,10 +2201,23 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
             best = BotBlowHeal::Pick(shorts, heals, *std::max_element(lands.begin(), lands.end()), BLOW, weighed);
         if (!best)
             break;
+        // A healer that would not live to give itself the heal after this one takes this one, unless this one brings it over too.
+        bool own = false;
+        if (self < members.size() && heals[*best].Amounts[self] < shorts[self] && ownHealFirst(std::max(heals[*best].CastMs, gcdMs)))
+        {
+            std::vector<float> mine(shorts.size(), 0.0f);
+            mine[self] = shorts[self];
+            if (std::optional<std::size_t> const forSelf = BotBlowHeal::Pick(mine, heals, lands[self], BLOW, self))
+            {
+                best = forSelf;
+                own = true;
+            }
+        }
         BotBlowHeal::Heal const heal = heals[*best];
         // A member about to fall by whatever strikes it has the heal before a bearer that stands well has the dispel.
-        bool const healFirst = members[heal.Target]->GetHealthPct() <= BotBlowHeal::FALLS_PCT && members[heal.Target] != bearer && bearer
-            && bearer->GetHealthPct() > BotBlowHeal::FULL_HEAL_PCT;
+        // So has the healer that falls itself, whoever bears the aura.
+        bool const healFirst = (own && bearer != bot) || (members[heal.Target]->GetHealthPct() <= BotBlowHeal::FALLS_PCT && members[heal.Target] != bearer && bearer
+            && bearer->GetHealthPct() > BotBlowHeal::FULL_HEAL_PCT);
         if (lossPoints > 0.0f && !healFirst && BotBlowHeal::DispelFirst(lossPoints, heal, shorts, lands, removed, BLOW) && CastAssignedDispel(bot, dispel, bearer, "before_blow_heal"))
             return true;
         SpellInfo const* const info = sSpellMgr->GetSpellInfo(heal.Spell, DIFFICULTY_NONE);
@@ -2202,11 +2281,10 @@ namespace BotRotationDetail
         return loss * 100.0f / float(std::max<uint64>(1, member->GetMaxHealth()));
     }
 
-    std::optional<uint32> PeriodicDeathMs(Player* member)
+    std::optional<uint32> PeriodicDeathMs(Player* member, std::vector<BotBlowHeal::Beat> beats)
     {
         std::vector<HostilePeriodicTick> ticks;
         CollectHostilePeriodicTicks(member, BLOW.DrainMs, ticks);
-        std::vector<BotBlowHeal::Beat> beats;
         for (HostilePeriodicTick const& tick : ticks)
         {
             for (uint32 k = 0; k < tick.Ticks; ++k)

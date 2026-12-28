@@ -716,6 +716,9 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     uint32& nextAction = state.NextActionMs;
     if (now < nextAction)
         return;
+    // The barriers on every member need seconds to go up: their trinket comes before the heals ahead of the same blow.
+    if (RunPartyShield(bot))
+        return;
     // A member short of a timed blow comes before every other cast of the healer.
     if (RunBlowOrders(bot, false))
     {

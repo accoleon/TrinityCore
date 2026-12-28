@@ -51,7 +51,8 @@
 /// bearers that cannot help themselves, and a light aura never takes the own cure. A bleed on one member alone is healed until its bearer has
 /// `HealersBleedPct` of its health left: the own cure is kept for one that comes with other damage.
 ///
-/// The needs are served by the auras whose own ticks kill the bearer unless it is healed, then by stacks that lower maximum health (`EXPOSED_STACKS` more on an exposed bearer, which also goes first of the single ones; of two alike the one that carries the pack), then the bearers whose auras' own damage takes `HeavyLossPct` or more
+/// The needs are served by the auras whose own ticks kill the bearer unless it is healed, the healer's own first where its life hangs on the cure
+/// (`LifeAtStake`: the party dies with it), then by stacks that lower maximum health (`EXPOSED_STACKS` more on an exposed bearer, which also goes first of the single ones; of two alike the one that carries the pack), then the bearers whose auras' own damage takes `HeavyLossPct` or more
 /// until they end, the one with the least health left once a cure spent on another is back (`Need::UnservedPct`) first, then by age. An order
 /// not yet cast gives way to a much graver need that came up after it (`Lane::Yield`). A bearer whose own cure is ready (`Application::SelfCure`)
 /// is left to it for `SelfCureMs`. `ProjectRemovals` gives each need the time the plan expects it gone; a need with none runs
@@ -215,6 +216,8 @@ namespace BotDispelPlan
         std::optional<float> UnservedLossPct;   // what its ticks take while a cure spent on another bearer recovers (`Config::RecoveryMs`); unset: `LossPct`
         float HitRisk = 0.0f;           // what the aura costs the bearer at the hits known to come (`BotSoakPlan::CarryRisk`)
         float HitLeftPct = 100.0f;      // ... and the health a strike among them leaves it with the aura on
+        float HitCleanPct = 100.0f;     // ... and with the aura off
+        bool Healer = false;            // the bearer is the party's healer
         bool Gathers = false;           // the bearer still collects more of it (`BotSoakPlan::Lane::Gathers`), healthy enough to bear them
         uint32 OpenMs = 0;              // circles that leave more of it on the party stand or fall untouched this long, and the bearer is healthy enough to wait
         uint32 BurstMs = 0;             // a burst of throws at the party is under way: until its last one has landed
@@ -284,6 +287,8 @@ namespace BotDispelPlan
         float UnservedPct = 100.0f;     // the bearer's health once a cure spent on another bearer is back (`Application::UnservedLossPct`)
         float HitRisk = 0.0f;
         float HitLeftPct = 100.0f;      // `Application::HitLeftPct`
+        float HitCleanPct = 100.0f;     // `Application::HitCleanPct`
+        bool Healer = false;            // `Application::Healer`
         bool SelfCure = false;          // the bearer's own cure is ready and the loss is worth it
         bool Exposed = false;           // `Application::Exposed`
         bool Fronts = false;            // `Application::Fronts`
@@ -316,8 +321,12 @@ namespace BotDispelPlan
 
     /// How long a healer's cure of \a application waits because its global cooldown gives more as a heal: a burst of throws lands and the aura takes
     /// less than a heal gives until it is over, or other members die unless healed and the bearer comes out of the aura healthy. An aura that
-    /// lowers maximum health does not wait.
+    /// lowers maximum health does not wait, nor one that leaves its bearer close to death at a coming strike: for the burst, on the healer for neither.
     uint32 HealsFirstMs(Application const& application, Config const& config);
+
+    /// Whether the cure of \a need now is its bearer's life: a coming strike leaves it close to death with the aura on and alive with it off, or the ticks
+    /// kill it before a cure spent on another bearer is back.
+    bool LifeAtStake(Need const& need, Config const& config);
 
     /// Whether \a need's ticks kill its bearer unless it is healed: alone before the aura ends, or at the hits to come.
     bool Deadly(Need const& need, Config const& config);
@@ -368,7 +377,8 @@ namespace BotDispelPlan
         /// The controller's sweep: ack timeouts, bots gone or dead, needs gone, fired orders with no outcome.
         void Sweep(Snapshot const& snapshot, Config const& config);
         /// An order the healer has not cast yet ends when a graver need came up after it: one that goes before it, that kills its bearer and leaves
-        /// it `HeavyLossPct` less health than the order's bearer has while the cure recovers, and that no other healer can answer now.
+        /// it `HeavyLossPct` less health than the order's bearer has while the cure recovers, or that is the healer's own life (`LifeAtStake`), and that no
+        /// other healer can answer now.
         void Yield(Snapshot const& snapshot, std::vector<Need> const& needs, Config const& config);
         /// Adds the planner's new orders (ids and the issue time are given here) and keeps the needs it planned.
         void Commit(Snapshot const& snapshot, std::vector<Order> orders, std::vector<Need> needs);

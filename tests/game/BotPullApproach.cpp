@@ -114,7 +114,7 @@ TEST_CASE("BotPullApproach::FirstOnWalk checks every leg of a walk", "[BotPullAp
     REQUIRE(FirstOnWalk({ 0.0f, 0.0f }, {}, threats) == -1);
 }
 
-TEST_CASE("Pull approach: a way back from an errand goes round a pack beside it", "[botpullapproach]")
+TEST_CASE("Pull approach: a way back from an errand goes round a pack beside it", "[BotPullApproach]")
 {
     // Den of Nalorakk: from the Food Offering to the tank past the Keen-Eyed Strikers at (4215, -5150).
     BotPullApproach::Point const from{ 4248.0f, -5210.0f }, to{ 4207.0f, -5020.0f };
@@ -127,7 +127,7 @@ TEST_CASE("Pull approach: a way back from an errand goes round a pack beside it"
     CHECK(plans.front().Length < 230.0f);
 }
 
-TEST_CASE("Pull approach: the walk back to the stand ends at a ground area on it", "[botpullapproach]")
+TEST_CASE("Pull approach: the walk back to the stand ends at a ground area on it", "[BotPullApproach]")
 {
     // Den of Nalorakk's first stand, a Rotten Ground pool on its spot: the puller 6 yd short of it.
     BotPullApproach::Point const stand{ 4303.0f, -5033.0f }, tank{ 4297.0f, -5036.0f };
@@ -141,7 +141,7 @@ TEST_CASE("Pull approach: the walk back to the stand ends at a ground area on it
     CHECK_FALSE(BotPullApproach::EndsAtGround(tank, stand, { { 4290.0f, -5020.0f, 4.0f, 0 } }));
 }
 
-TEST_CASE("Pull approach: the packs of a gather go in the order of the shortest walk to the stand", "[botpullapproach]")
+TEST_CASE("Pull approach: the packs of a gather go in the order of the shortest walk to the stand", "[BotPullApproach]")
 {
     // Den of Nalorakk's first gather at +20: the +20 to +25 reference Guardians draw the north-west and west packs before the
     // corridor's, then walk south to the stand.
@@ -335,4 +335,16 @@ TEST_CASE("BotPullApproach::WalksToDraw keeps the dash off the last yards to the
     REQUIRE(WalksToDraw(DRAW_NEAR_YD));
     REQUIRE_FALSE(WalksToDraw(0.0f));       // in range: a draw that is not cast from here does not hold the dash
     REQUIRE_FALSE(WalksToDraw(DRAW_NEAR_YD + 5.0f));
+}
+
+TEST_CASE("The walk to a boss brought to a fight ends once a summoner of that fight has summoned again", "[BotPullApproach]")
+{
+    using BotPullApproach::BossWalk;
+    using BotPullApproach::BossWalkOf;
+    CHECK(BossWalkOf(false, false, false, false) == BossWalk::Goes);
+    CHECK(BossWalkOf(false, false, false, true) == BossWalk::Summoned);
+    CHECK(BossWalkOf(false, false, true, true) == BossWalk::Limit);
+    CHECK(BossWalkOf(false, true, false, true) == BossWalk::Met);
+    // A boss that fights the party is fought.
+    CHECK(BossWalkOf(true, false, false, true) == BossWalk::Opened);
 }

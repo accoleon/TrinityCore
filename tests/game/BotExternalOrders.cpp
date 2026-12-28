@@ -130,6 +130,37 @@ TEST_CASE("Blessing of Sacrifice ends where a redirected hit would take the pala
     CHECK_FALSE(CasterFalls(100.0f, -17.0f, 0.0f, 20.0f, FloorPct));    // one that hands it nothing costs it nothing
 }
 
+TEST_CASE("A redirect planned for a raid damage window does not go early for touch circles", "[botexternal]")
+{
+    constexpr uint32 SchoolMask = 127;
+    constexpr uint32 DurationMs = 12000;
+    auto const usesOf = [&](uint32 spell, bool redirects)
+    {
+        External external = ReadyExternal(spell, 60000, {});
+        external.SchoolMask = SchoolMask;
+        external.Redirects = redirects;
+        Snapshot const snapshot = With({ Falling(Hurt, 0, 0.0f) }, { external });
+        RaidTurn turn;
+        turn.LandMs = Now + 10000;
+        turn.SchoolMask = SchoolMask;
+        turn.Members.push_back({ Hurt });
+        return PlanRaidTurns(snapshot.Agents, { turn }, Now, 1500);
+    };
+
+    // The caster's health when the window strikes both of them is not known this far ahead: the blessing waits for its usual lead.
+    std::vector<RaidUse> const blessing = usesOf(Sacrifice, true);
+    REQUIRE(blessing.size() == 1);
+    CHECK(blessing[0].Redirects);
+    CHECK(blessing[0].FireMs == Now + 10000 - RaidUseLeadMs);
+    CHECK_FALSE(GoesForTouches(blessing[0], DurationMs, Now));
+
+    // One that costs its caster nothing goes as soon as it stands through the window.
+    std::vector<RaidUse> const protection = usesOf(Protection, false);
+    REQUIRE(protection.size() == 1);
+    CHECK(GoesForTouches(protection[0], DurationMs, Now));
+    CHECK_FALSE(GoesForTouches(protection[0], 10500, Now));
+}
+
 // Plays the projections stored by our runs through the planner: the file BOT_EXTERNAL_REPLAY names (docs/evidence readers write it).
 TEST_CASE("External orders: replay of stored projections", "[.][externalreplay]")
 {

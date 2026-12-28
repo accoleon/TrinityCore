@@ -353,6 +353,16 @@ namespace
     }
 }
 
+bool BotPrepOrders::SummonedBeside(Player* tank)
+{
+    std::vector<Creature const*> fighting;
+    for (auto const& [guid, reference] : tank->GetCombatManager().GetPvECombatRefs())
+        if (Creature const* const creature = reference->GetOther(tank)->ToCreature())
+            fighting.push_back(creature);
+    Summons const summons = SummonsOf(fighting);
+    return summons.Summoner && summons.Summoned;
+}
+
 bool BotPrepOrders::BossHolds(BotInstanceController& controller, Player* tank, Run& run, Creature const* boss, std::vector<Creature*> const& fighting,
     double& killSec, double* chance)
 {

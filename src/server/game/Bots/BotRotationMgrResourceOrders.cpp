@@ -1798,6 +1798,44 @@ bool BotRotationMgr::RunBurstOrders(Player* bot)
     return false;
 }
 
+bool BotRotationMgr::RunPartyShield(Player* bot)
+{
+    Group const* const group = bot->GetGroup();
+    if (!group || !bot->IsAlive() || !bot->IsInCombat() || !IsPartyHealer(bot) || !CanAct(bot) || bot->HasAuraType(SPELL_AURA_SPIRIT_OF_REDEMPTION))
+        return false;
+    // The windows are predicted again on every plan: one that moves by less than this is the same.
+    constexpr int64 SAME_WINDOW_MS = 1000;
+    std::optional<BotConsumables::PartyShield> const shield = BotConsumables::PartyShieldTrinket(bot);
+    if (!shield || shield->ReadyInMs)
+        return false;
+    uint32 const now = GameTime::GetGameTimeMS();
+    std::optional<uint32> landMs;
+    bool planned = false;
+    {
+        BotControllerRef const controller = BotControllerRef::OfObject(bot);
+        if (!controller)
+            return false;
+        BotCooldownBoard::FightState const& fight = controller->CooldownBoard().OfParty(group->GetGUID()).Fight;
+        for (BotCooldownBoard::UpcomingSpan const& turn : fight.RaidTurns)
+            if (BotDefensivePlan::PartyShieldGoesFirst(BotCooldownPlan::Diff(turn.LandMs, now)) && (!landMs || BotCooldownPlan::After(*landMs, turn.LandMs)))
+                landMs = turn.LandMs;
+        if (landMs)
+            planned = std::any_of(fight.PartyShields.begin(), fight.PartyShields.end(), [&](BotDefensivePlan::GuardUse const& use)
+                { return use.Bot == bot->GetGUID() && use.Use.Spell == shield->Spell && std::abs(BotCooldownPlan::Diff(use.Use.StartMs, *landMs)) <= SAME_WINDOW_MS; });
+    }
+    if (!landMs || (!planned && !BotBurstOrders::OrderedBy(bot, BotBurstPlan::Action::Trinket, *landMs))
+        || BotBurstOrders::Holds(bot, BotBurstPlan::Action::Trinket, shield->Spell).value_or(false))
+        return false;
+    BotRotationDsl::Program const* const program = BurstProgram(BotBurstPlan::Action::Trinket, 0);
+    if (!program)
+        return false;
+    BotRotationState& state = StateFor(bot);
+    state.BurstStep = true;
+    bool const used = RunDslRotation(bot, *program, false);
+    state.BurstStep = false;
+    return used;
+}
+
 bool BotRotationMgr::LustOrderHolds(Player* bot) const
 {
     Group const* const group = bot->GetGroup();

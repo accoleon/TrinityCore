@@ -1267,6 +1267,10 @@ public:
     void RunLustOrders(Player* bot);
     /// The executor of \a bot's burst orders, before its rotation's rows: the due step of its party's burst plan. True when it pressed one.
     bool RunBurstOrders(Player* bot);
+    /// The healer \a bot uses its trinket that shields every member ahead of any other cast, near an enemy or not, once a raid damage window is so close
+    /// that all the barriers just stand in time (`BotDefensivePlan::PartyShieldGoesFirst`): the window the trinket is planned for, or one its
+    /// burst step comes before. True when it used it.
+    bool RunPartyShield(Player* bot);
     /// The executor of \a bot's guard orders (`bot_dungeon_guard`), every engaged tick, casting or not: each due defensive, external, healing
     /// cooldown, health potion or healthstone, over the rotation. It breaks a cast of its own as `BotBurstPlan::BreaksCast` allows.
     void RunGuardOrders(Player* bot);

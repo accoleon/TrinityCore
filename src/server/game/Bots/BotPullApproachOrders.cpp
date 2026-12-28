@@ -4770,10 +4770,11 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
         // The leg lasts until the boss fights the party: the puller is in the fight it left all the way.
         using BotPullApproach::BossWalk;
         Creature* const boss = ObjectAccessor::GetCreature(*tank, run.Pull.OverlapBoss);
-        BossWalk const walk = BotPullApproach::BossWalkOf(boss && BotDungeonMgr::FightsParty(boss, group), MetOnBossWalk(tank, run), BotPrepOrders::BossLimit(tank));
+        BossWalk const walk = BotPullApproach::BossWalkOf(boss && BotDungeonMgr::FightsParty(boss, group), MetOnBossWalk(tank, run), BotPrepOrders::BossLimit(tank),
+            BotPrepOrders::SummonedBeside(tank));
         if (walk != BossWalk::Goes)
         {
-            run.Pull.OverlapHeld = walk == BossWalk::Opened ? "opened" : walk == BossWalk::Met ? "met" : "health";
+            run.Pull.OverlapHeld = walk == BossWalk::Opened ? "opened" : walk == BossWalk::Met ? "met" : walk == BossWalk::Limit ? "health" : "summoned";
             if (walk == BossWalk::Opened)
                 BotBossFloorOrders::Begin(run, run.Pull.OverlapBoss, now);
             return EndPlan(board, tank, run, now, run.Pull.OverlapHeld.c_str(), walk == BossWalk::Opened ? OrderState::Landed : OrderState::Cancelled,

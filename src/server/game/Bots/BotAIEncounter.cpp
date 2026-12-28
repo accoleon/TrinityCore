@@ -30,6 +30,7 @@
 #include "BotResourcePlanner.h"
 #include "BotSoakPlanner.h"
 #include "BotTurn.h"
+#include "BotSteer.h"
 #include "BotWayOrders.h"
 
 namespace
@@ -1334,10 +1335,15 @@ BotGroundWalk::GroundLeg BotAI::WalkPastGround(float& x, float& y, float& z, cha
         if (legYd >= 1.0f && !BotGroundWalk::LeadsBack(_groundLeg.Starts, leg.X, leg.Y)
             && BotGroundWalk::InsideYards(mx, my, leg.X, leg.Y, edge) <= 0.0f)
         {
-            float legZ = me->GetPositionZ();
+            // The floor is looked for from the navmesh's own height: from the member's, the one below a rising staircase is found first.
+            constexpr float FloorBoxYd = 3.0f;
+            float const riseYd = std::max(3.0f, legYd * 0.5f);
+            float const meshZ = BotSteer::NavFloorZ(me->GetMap(), me->GetPhaseShift(), leg.X, leg.Y, me->GetPositionZ(), FloorBoxYd, riseYd);
+            bool const onMesh = std::isfinite(meshZ);
+            float legZ = onMesh ? meshZ : me->GetPositionZ();
             me->UpdateAllowedPositionZ(leg.X, leg.Y, legZ);
             PathGenerator own(me);
-            if (std::fabs(legZ - me->GetPositionZ()) <= std::max(3.0f, legYd * 0.5f) && own.CalculatePath(leg.X, leg.Y, legZ, false)
+            if (onMesh && std::fabs(legZ - meshZ) <= BotSteer::SURFACE_LIFT_YD && std::fabs(legZ - me->GetPositionZ()) <= riseYd && own.CalculatePath(leg.X, leg.Y, legZ, false)
                 && !(own.GetPathType() & (PATHFIND_NOPATH | PATHFIND_INCOMPLETE | PATHFIND_SHORTCUT))
                 && own.GetPathLength() <= legYd * DetourShare + 1.0f && BotGroundWalk::PathClear(cornersOf(own), edge))
             {

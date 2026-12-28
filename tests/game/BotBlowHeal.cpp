@@ -144,3 +144,15 @@ TEST_CASE("BotBlowHeal: the healer's global cooldown is free as a strike lands",
     REQUIRE(PreparedFor({ { 30.0f, true }, { 90.0f, false } }) == 0u);
     REQUIRE(!PreparedFor({ { 95.0f, true }, { 90.0f, false } }));
 }
+
+TEST_CASE("BotBlowHeal: the healer's own heal comes before another member's", "[BotBlowHeal]")
+{
+    Config const config;
+    uint32 const slack = config.LandSlackMs;
+    // Its own heal lands in time now, and no longer after the next cast.
+    REQUIRE(SelfFirst(1400 + slack, 1400, 1700, config));
+    // It lands in time after the next cast too: the other member comes first.
+    REQUIRE(!SelfFirst(1700 + 1400 + slack, 1400, 1700, config));
+    // No own heal lands in time any more: the cast is another member's.
+    REQUIRE(!SelfFirst(1399 + slack, 1400, 1700, config));
+}

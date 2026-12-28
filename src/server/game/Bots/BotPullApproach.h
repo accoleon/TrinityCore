@@ -505,11 +505,12 @@ namespace BotPullApproach
     constexpr bool BossLimit(bool dead, float tankPct) { return dead || tankPct < STOP_PCT; }
 
     /// How the walk of the puller to a boss it brings to a fight goes on: \a bossFights, the boss fights the party; \a met, a creature
-    /// of the map that is no part of that fight does; \a limit, the party's health lets no boss be pulled (`BossLimit`).
-    enum class BossWalk : uint8 { Goes, Opened, Met, Limit };
-    constexpr BossWalk BossWalkOf(bool bossFights, bool met, bool limit)
+    /// of the map that is no part of that fight does; \a limit, the party's health lets no boss be pulled (`BossLimit`); \a summoned, a summoner of
+    /// that fight outlived the time it was projected to be dead by and has summoned what is killed first: the boss waits for both.
+    enum class BossWalk : uint8 { Goes, Opened, Met, Limit, Summoned };
+    constexpr BossWalk BossWalkOf(bool bossFights, bool met, bool limit, bool summoned)
     {
-        return bossFights ? BossWalk::Opened : met ? BossWalk::Met : limit ? BossWalk::Limit : BossWalk::Goes;
+        return bossFights ? BossWalk::Opened : met ? BossWalk::Met : limit ? BossWalk::Limit : summoned ? BossWalk::Summoned : BossWalk::Goes;
     }
 
     /// \a threats with those that overlap joined to the smallest disk holding both, until none overlap: a rim point of one would

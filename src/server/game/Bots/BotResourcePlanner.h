@@ -338,6 +338,17 @@ namespace BotDefensivePlan
     /// maximum health (\a leastMax) before any other. A tank's health says nothing of what the others outlive.
     inline bool BurstNeedsGuard(float unreduced, float leastMax) { return leastMax > 0.0f && unreduced >= leastMax; }
 
+    /// A trinket that shields every member hands out its barriers one after another: the first stands this long after its use, the last this long.
+    constexpr uint32 PARTY_SHIELD_FIRST_BARRIER_MS = 1600;
+    constexpr uint32 PARTY_SHIELD_LAST_BARRIER_MS = 3600;
+    /// It goes out before any other cast of its bearer from this long before the hit: one cast later the last barriers would come after it.
+    constexpr uint32 PARTY_SHIELD_CAST_MS = 2000;
+    /// Whether that trinket goes out now, before any other cast, for a hit on the whole party that lands in \a landsInMs.
+    constexpr bool PartyShieldGoesFirst(int64 landsInMs)
+    {
+        return landsInMs >= int64(PARTY_SHIELD_FIRST_BARRIER_MS) && landsInMs <= int64(PARTY_SHIELD_LAST_BARRIER_MS + PARTY_SHIELD_CAST_MS);
+    }
+
     /// Whether \a bot's \a spell waits for a burst of \a guards it would not be back for.
     bool GuardKept(std::vector<GuardUse> const& guards, ObjectGuid bot, uint32 spell, uint32 nowMs, uint32 leadMs);
 

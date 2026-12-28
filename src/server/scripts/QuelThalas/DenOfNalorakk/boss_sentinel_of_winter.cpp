@@ -19,6 +19,7 @@
 #include "AreaTriggerAI.h"
 #include "BotHazardMgr.h"
 #include "BotSoakOrders.h"
+#include "ChallengeModeRun.h"
 #include "GameTime.h"
 #include "Log.h"
 #include "InstanceScript.h"
@@ -36,6 +37,7 @@
 #include "den_of_nalorakk.h"
 #include "enemy_recast.h"
 #include <algorithm>
+#include <any>
 #include <array>
 #include <cmath>
 #include <limits>
@@ -446,6 +448,72 @@ private:
     std::unordered_map<ObjectGuid, uint32> _nextHit;
 };
 
+// areatrigger 40313 (created by 1263585): Rimeshatter. When its 6 s end it hits the players inside; with nobody inside it
+// bursts over every player instead (Rime Detonation).
+struct at_sentinel_rimeshatter : AreaTriggerAI
+{
+    using AreaTriggerAI::AreaTriggerAI;
+
+    bool HasSource() const { return !_source.IsEmpty(); }
+
+    /// \a source: the dead Fractured Shivercore whose hits the circle deals; \a damageFactor: the keystone's share of its damage while it lived.
+    void SetSource(ObjectGuid source, float damageFactor)
+    {
+        _source = source;
+        _damageFactor = damageFactor;
+    }
+
+    void OnRemove() override
+    {
+        // Removed before its time (the Frozen Tempest's end, the fight's end): it lands nothing.
+        Unit* caster = at->GetCaster();
+        if (!caster || !caster->IsAlive() || !caster->IsInCombat() || int32(at->GetTimeSinceCreated()) + 500 < at->GetTotalDuration())
+            return;
+
+        std::vector<ObjectGuid> soakers;
+        for (MapReference const& ref : at->GetMap()->GetPlayers())
+            if (Player const* player = ref.GetSource())
+                if (player->IsInWorld() && player->IsAlive() && player->GetExactDist2d(at) <= RIMESHATTER_RADIUS + player->GetCombatReach())
+                    soakers.push_back(player->GetGUID());
+
+        TC_LOG_INFO("scripts.nalorakk", "[{}] Sentinel of Winter {} instance {}: Rimeshatter at {:.1f} {:.1f} ends with {} players inside{}",
+            GameTime::GetGameTimeMS(), caster->GetGUID().ToString(), caster->GetInstanceId(), at->GetPositionX(), at->GetPositionY(), soakers.size(),
+            soakers.empty() ? ": Rime Detonation 1263597" : "");
+        BotSoakOrders::NoteCastLanded(at, at->GetGUID(), SPELL_RIMESHATTER, soakers);
+        // The boss deals them where the corpse is gone, with the keystone's share of its own aura.
+        Unit* const corpse = ObjectAccessor::GetCreature(*at, _source);
+        Unit* const source = corpse ? corpse : caster;
+        CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
+        if (corpse && !corpse->IsAlive())
+            args.SetCustomArg(_damageFactor);
+        source->CastSpell(at->GetPosition(), SPELL_RIMESHATTER_HIT, args);
+        if (soakers.empty())
+            source->CastSpell(at->GetPosition(), SPELL_RIME_DETONATION, args);
+    }
+
+private:
+    ObjectGuid _source;
+    float _damageFactor = 1.0f;
+};
+
+// 1263590 - Rimeshatter, 1263597 - Rime Detonation: dealt by the dead Fractured Shivercore, whose Challenger's Might ended with it. The cast
+// carries the factor the aura had.
+class spell_sentinel_rimeshatter_damage : public SpellScript
+{
+    PrepareSpellScript(spell_sentinel_rimeshatter_damage);
+
+    void CalculateDamage(SpellEffectInfo const& /*spellEffectInfo*/, Unit* /*victim*/, int32& /*damage*/, int32& /*flatMod*/, float& pctMod)
+    {
+        if (float const* const factor = std::any_cast<float>(&GetSpell()->m_customArg))
+            pctMod *= *factor;
+    }
+
+    void Register() override
+    {
+        CalcDamage += SpellCalcDamageFn(spell_sentinel_rimeshatter_damage::CalculateDamage);
+    }
+};
+
 // 244759 - Fractured Shivercore: casts Winter's Shroud over and over (enemy_recast.h) until killed; its death leaves a Snowdrift and a
 // Rimeshatter circle. It follows its victim while an interrupt keeps it from casting: in the Mythic+ logs both stand where they
 // landed until the first interrupt and end beside the boss
@@ -481,7 +549,7 @@ struct npc_sentinel_fractured_shivercore : public ScriptedAI, public ScriptedCas
     void JustDied(Unit* /*killer*/) override
     {
         _nextShroudMs = 0;
-        // The boss is the caster, so the Snowdrift and the circle outlive this corpse.
+        // The boss creates the Snowdrift and the circle, so both outlive this corpse; the circle's hits come from the corpse.
         Unit* summoner = ObjectAccessor::GetUnit(*me, _summonerGuid);
         if (!summoner || !summoner->IsAlive() || !summoner->IsInCombat())
             return;
@@ -498,6 +566,9 @@ struct npc_sentinel_fractured_shivercore : public ScriptedAI, public ScriptedCas
             break;
         }
         SpellCastResult const result = summoner->CastSpell(spot, SPELL_RIMESHATTER, TRIGGERED_FULL_MASK);
+        for (AreaTrigger* const circle : summoner->GetAreaTriggers(SPELL_RIMESHATTER))
+            if (at_sentinel_rimeshatter* const ai = dynamic_cast<at_sentinel_rimeshatter*>(circle->AI()); ai && !ai->HasSource())
+                ai->SetSource(me->GetGUID(), _damageFactor);
         TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Fractured Shivercore {} died: Rimeshatter {} at {:.1f} {:.1f}, {:.1f} yd from it, result {}",
             GameTime::GetGameTimeMS(), me->GetInstanceId(), me->GetGUID().ToString(), uint32(SPELL_RIMESHATTER), spot.GetPositionX(),
             spot.GetPositionY(), me->GetExactDist2d(spot), uint32(result));
@@ -505,6 +576,7 @@ struct npc_sentinel_fractured_shivercore : public ScriptedAI, public ScriptedCas
 
     void UpdateAI(uint32 /*diff*/) override
     {
+        _damageFactor = float(ChallengeModeRun::GetDamageFactor(me));
         if (!UpdateVictim() || !_nextShroudMs)
             return;
 
@@ -535,6 +607,7 @@ struct npc_sentinel_fractured_shivercore : public ScriptedAI, public ScriptedCas
 
 private:
     ObjectGuid _summonerGuid;
+    float _damageFactor = 1.0f;     // the keystone's share of its damage while it lives: its death ends the aura that gives it
     uint32 _nextShroudMs = 0;
     uint32 _lastBeginMs = 0;
 };
@@ -811,35 +884,6 @@ struct at_sentinel_snowdrift : AreaTriggerAI
     }
 };
 
-// areatrigger 40313 (created by 1263585): Rimeshatter. When its 6 s end it hits the players inside; with nobody inside it
-// bursts over every player instead (Rime Detonation).
-struct at_sentinel_rimeshatter : AreaTriggerAI
-{
-    using AreaTriggerAI::AreaTriggerAI;
-
-    void OnRemove() override
-    {
-        // Removed before its time (the Frozen Tempest's end, the fight's end): it lands nothing.
-        Unit* caster = at->GetCaster();
-        if (!caster || !caster->IsAlive() || !caster->IsInCombat() || int32(at->GetTimeSinceCreated()) + 500 < at->GetTotalDuration())
-            return;
-
-        std::vector<ObjectGuid> soakers;
-        for (MapReference const& ref : at->GetMap()->GetPlayers())
-            if (Player const* player = ref.GetSource())
-                if (player->IsInWorld() && player->IsAlive() && player->GetExactDist2d(at) <= RIMESHATTER_RADIUS + player->GetCombatReach())
-                    soakers.push_back(player->GetGUID());
-
-        TC_LOG_INFO("scripts.nalorakk", "[{}] Sentinel of Winter {} instance {}: Rimeshatter at {:.1f} {:.1f} ends with {} players inside{}",
-            GameTime::GetGameTimeMS(), caster->GetGUID().ToString(), caster->GetInstanceId(), at->GetPositionX(), at->GetPositionY(), soakers.size(),
-            soakers.empty() ? ": Rime Detonation 1263597" : "");
-        BotSoakOrders::NoteCastLanded(at, at->GetGUID(), SPELL_RIMESHATTER, soakers);
-        caster->CastSpell(at->GetPosition(), SPELL_RIMESHATTER_HIT, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
-        if (soakers.empty())
-            caster->CastSpell(at->GetPosition(), SPELL_RIME_DETONATION, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
-    }
-};
-
 void AddSC_boss_sentinel_of_winter()
 {
     RegisterDenOfNalorakkCreatureAI(boss_sentinel_of_winter);
@@ -850,6 +894,7 @@ void AddSC_boss_sentinel_of_winter()
     RegisterSpellScript(spell_sentinel_raging_squall);
     RegisterSpellScript(spell_sentinel_shattering_frostspike);
     RegisterSpellScript(spell_sentinel_frostspike_impact);
+    RegisterSpellScript(spell_sentinel_rimeshatter_damage);
 
     RegisterAreaTriggerAI(at_sentinel_tempest_eye);
     RegisterAreaTriggerAI(at_sentinel_tempest_storm);

@@ -304,7 +304,7 @@ namespace BotExternalPlan
                     if (!member)
                         continue;
                     ObjectGuid const target = member->Member;
-                    uses.push_back({ agent.Bot, external.Spell, target, landMs, external.RecoveryMs, landMs - RaidUseLeadMs });
+                    uses.push_back({ agent.Bot, external.Spell, target, landMs, external.RecoveryMs, landMs - RaidUseLeadMs, external.Redirects });
                     std::erase_if(turns[i].Members, [&](RaidTurn::Open const& other) { return other.Member == target; });
                     placed.push_back(landMs);
                 }
@@ -315,7 +315,7 @@ namespace BotExternalPlan
 
     bool GoesForTouches(RaidUse const& use, uint32 durationMs, uint32 nowMs)
     {
-        return After(use.LandMs, nowMs) && Diff(use.LandMs, nowMs) + int64(TouchUseSpareMs) <= int64(durationMs);
+        return !use.Redirects && After(use.LandMs, nowMs) && Diff(use.LandMs, nowMs) + int64(TouchUseSpareMs) <= int64(durationMs);
     }
 
     std::map<ObjectGuid, uint32> OpenAtNext(std::vector<RaidTurn> const& turns, std::vector<RaidUse> const& uses)

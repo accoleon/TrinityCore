@@ -21,6 +21,7 @@
 #ifndef TRINITYCORE_BOT_ROTATION_MGR_INTERNAL_H
 #define TRINITYCORE_BOT_ROTATION_MGR_INTERNAL_H
 
+#include "BotBlowHeal.h"
 #include "BotCooldownBoard.h"
 #include "BotDungeonRun.h"
 #include "BotRotationMgr.h"
@@ -523,8 +524,9 @@ namespace BotRotationDetail
         inline static thread_local bool _on = false;
         bool const _was;
     };
-    /// The ms until the harmful periodic effects on \a member, nothing else counted, take the last of its health; nothing when it outlives them.
-    std::optional<uint32> PeriodicDeathMs(Player* member);
+    /// The ms until the harmful periodic effects on \a member take the last of its health against \a beats (healing negative), nothing else counted; nothing when it
+    /// outlives them.
+    std::optional<uint32> PeriodicDeathMs(Player* member, std::vector<BotBlowHeal::Beat> beats = {});
     /// Whether they leave it so little (`BotAftercare::Deadly`) that its party plans its defensives and externals although no fight is on.
     bool BleedsOut(Player const* member);
     /// Whether nothing on \a player keeps it from casting: a stun, a confusion, a fear, a silence.

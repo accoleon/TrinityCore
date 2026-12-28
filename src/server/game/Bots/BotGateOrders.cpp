@@ -115,6 +115,9 @@ namespace
     // The way to a guarded spawn and back from a party that near.
     constexpr float GATE_GUARD_DETOUR_YD = 2.0f * GATE_WAKES_YD;
     constexpr uint32 GATE_ERRAND_USE_MS = 15000;
+    // An errand's member that stands this long on its way is stuck, and is sent to no spawn for a while.
+    constexpr uint32 GATE_STUCK_MS = 3000;
+    constexpr uint32 GATE_STUCK_REST_MS = 15000;
     // The seconds a use that calls a creature takes before the creature comes (the Berry Bush's cast).
     constexpr double GATE_CALL_USE_SEC = 3.0;
     // A guard stands or comes down within this of its spawn (the Berry Bush's perch is 25 yd off); its control is up this long
@@ -515,6 +518,13 @@ void BotGateOrders::Plan(BotInstanceController& controller, InstanceMap* map)
             Player* const member = ObjectAccessor::GetPlayer(map, order.Bot);
             BotGateRules::Loss const loss = member ? BotGateRules::LossOf(StateOf(controller, *controller.FindRun(order.Party), member))
                 : BotGateRules::Loss::NotOrdered;
+            if (member && (!order.Gate.StoodMs || member->HasUnitState(UNIT_STATE_CASTING)
+                || member->GetExactDist2d(order.Gate.StoodX, order.Gate.StoodY) > 1.0f))
+            {
+                order.Gate.StoodX = member->GetPositionX();
+                order.Gate.StoodY = member->GetPositionY();
+                order.Gate.StoodMs = now ? now : 1;
+            }
             if (Run const* const run = controller.FindRun(order.Party); run && run->Gates.WalkFight
                 && (loss == BotGateRules::Loss::Fighting || loss == BotGateRules::Loss::Beset))
                 PartyOf(controller, *run).BrokenOff.insert(order.Gate.SpawnKey);
@@ -1333,6 +1343,7 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
     std::vector<uint32> forms;
     if (run.Gates.BoonLacking || run.Gates.BoonActive)
         forms.push_back(run.Gates.BoonPick.FormSpell);
+    std::erase_if(party.Stuck, [now](auto const& stuck) { return getMSTimeDiff(stuck.second, now) >= GATE_STUCK_REST_MS; });
     std::vector<Player*> members;
     std::vector<BotGateRules::Helper> helpers;
     float healYd = 0.0f;
@@ -1341,7 +1352,7 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
         Player* const member = reference.GetSource();
         if (!member || member == puller || !member->IsInWorld() || member->GetMap() != map || OnErrand(controller, run, member)
             || BotGateRules::LossOf(StateOf(controller, run, member)) != BotGateRules::Loss::None
-            || HeldByOwnSpell(member))
+            || HeldByOwnSpell(member) || party.Stuck.count(member->GetGUID()))
             continue;
         bool const healer = sBotRotationMgr->IsPartyHealer(member);
         // The puller that draws a pack is the healer's to keep alive; one that holds the carried pack in good health lets it spend.
@@ -1381,6 +1392,7 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
     }
 
     // A spawn a member still walks to is a free member's that is there sooner, the nearest of them: its user takes the next one or goes to its party.
+    // One whose user gets no further is any free member's.
     // A guard's spawn stays with the member that holds the guard, and one clicked out of combat with the member that has come out of it.
     if (leads)
     {
@@ -1397,12 +1409,16 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
             if (use.Part == Part::Any || (use.Part == Part::Gathers && NeedsPeace(use)))
                 continue;
             float const userYd = user->GetExactDist2d(spawn->X, spawn->Y);
+            bool const stuck = order.Gate.StoodMs && BotGateRules::StuckOnWay(getMSTimeDiff(order.Gate.StoodMs, now), GATE_STUCK_MS,
+                user->GetExactDist2d(order.Gate.X, order.Gate.Y), GATE_ARRIVE_YARDS,
+                user->HasUnitState(UNIT_STATE_CASTING) || BotWayOrders::Leads(run, user->GetGUID()));
             std::size_t taker = helpers.size();
             float takerYd = 0.0f;
             for (std::size_t h = 0; h < helpers.size(); ++h)
             {
                 float const yd = std::hypot(spawn->X - helpers[h].X, spawn->Y - helpers[h].Y);
-                if (h == tagger || taking.count(h) || (taker < helpers.size() && yd >= takerYd) || !BotGateRules::LeavesToMember(userYd, yd, GATE_LEAVE_YD)
+                if (h == tagger || taking.count(h) || (taker < helpers.size() && yd >= takerYd)
+                    || (!stuck && !BotGateRules::LeavesToMember(userYd, yd, GATE_LEAVE_YD))
                     || (helpers[h].Rank == 2 && use.Part != Part::Spends) || !FitForErrand(members[h], spawn->X, spawn->Y)
                     || !BotGateRules::ErrandInReach(helpers[h].Rank == 2, puller->GetExactDist2d(spawn->X, spawn->Y), healYd)
                     || !BotGateRules::ClearWay(helpers[h].X, helpers[h].Y, spawn->X, spawn->Y, threats(), GATE_ROUND_YD))
@@ -1413,11 +1429,13 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
             if (taker == helpers.size())
                 continue;
             taking.insert(taker);
+            if (stuck)
+                party.Stuck[user->GetGUID()] = now;
             board.SetState(order, OrderState::Cancelled, Reason::OtherOrder, now);
             if (BotAI* const ai = dynamic_cast<BotAI*>(user->GetAI()))
                 ai->ReleaseMove(MoveOwner::Run, "dungeon_gate_errand");
             RunRow("gate", "handed_over", user, run.Group, run.InstanceId).UInt("boss", gate.BossEntry).UInt("spawn", spawn->Key & SPAWN_ID_MASK)
-                .Real("user_yd", userYd).Real("member_yd", takerYd).Str("member", members[taker]->GetName()).Emit();
+                .Real("user_yd", userYd).Real("member_yd", takerYd).Bool("stuck", stuck).Str("member", members[taker]->GetName()).Emit();
         }
     }
 

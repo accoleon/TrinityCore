@@ -1706,6 +1706,16 @@ std::vector<BotBurstOrders::Press> BotBurstOrders::DueOf(Player const* bot, Kind
     return due;
 }
 
+bool BotBurstOrders::OrderedBy(Player const* bot, Action what, uint32 byMs)
+{
+    BotControllerRef const controller = ControllerOf(bot);
+    if (!controller)
+        return false;
+    auto const& orders = controller->OrderBoard().Of(KindOf(Kind::Burst));
+    return std::any_of(orders.begin(), orders.end(), [&](Order const& order)
+        { return order.Bot == bot->GetGUID() && BotOrder::IsUnfired(order.State) && ActionOf(order) == what && !BotOrder::After(order.Burst.FireAtMs, byMs); });
+}
+
 bool BotBurstOrders::PackFirst(BotInstanceController& controller, ObjectGuid group)
 {
     PartyState const* const party = PartyOf(controller, group, Kind::Burst);

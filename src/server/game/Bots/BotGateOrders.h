@@ -117,6 +117,7 @@ public:
         uint32 Uses = 0;
         uint32 UsedMs = 0;                  // when the last use was executed
         std::map<uint64, uint32> ErrandFails;   // bot-state: owner Party - the errands to a spawn that ran out of time
+        std::map<ObjectGuid, uint32> Stuck;     // bot-state: owner Party - the members whose errand another took because they got no further, and when
         std::set<uint64> BrokenOff;         // the spawns a creature kept a member from in the fight a gate's walk woke
         std::set<uint64> NoErrand;          // the spawns no member is sent to any more: the puller's
         uint32 WaitMs = 0;                  // since when the puller waits at the spending spawns with none to use

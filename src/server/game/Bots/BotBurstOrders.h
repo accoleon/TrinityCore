@@ -165,6 +165,8 @@ public:
     static BotTankAt::Carried CarriedPack(BotInstanceController& controller, ObjectGuid group);
     /// Whether a pack stands at the tank of \a group and fights the party.
     static bool PackStands(BotInstanceController& controller, ObjectGuid group);
+    /// Whether \a bot has an open order for \a what whose moment comes no later than \a byMs.
+    static bool OrderedBy(Player const* bot, BotBurstPlan::Action what, uint32 byMs);
     /// What stopped \a bot's try of the order \a id.
     static void NoteHeld(Player const* bot, uint64 id, std::string held);
     /// \a bot has pressed \a what: its open order for it is fired. \a own: a row of its rotation, or a reactive order, did it.

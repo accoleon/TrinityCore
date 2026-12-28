@@ -447,6 +447,13 @@ namespace BotGateRules
         return memberYd + marginYd <= pullerYd;
     }
 
+    /// Whether a member on its way to a use, \a yd from it, gets no further: it stands since \a stoodMs short of the use, neither
+    /// casting nor led by a lane (\a busy). Any free member takes the spawn over.
+    constexpr bool StuckOnWay(uint32 stoodMs, uint32 boundMs, float yd, float arriveYd, bool busy)
+    {
+        return !busy && yd > arriveYd && stoodMs >= boundMs;
+    }
+
     /// Whether a member on its way to a use turns back to its party while the route's pulls lead: during a draw once the way over
     /// the spawn is more than \a routeYd longer than its way to the stand (\a detourYd), and in the fight itself unless it is
     /// within \a atYd of the spawn (\a leftYd).

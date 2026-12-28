@@ -91,6 +91,15 @@ namespace BotDispelPlan
         return need.HealthStacks && !need.Fronts && need.LoweredPct < config.DealerLoweredPct && need.LossPct < config.HeavyLossPct && need.HitRisk < 1.0f;
     }
 
+    /// A bearer a coming strike leaves less than this of its maximum health falls to anything beside it.
+    constexpr float STRUCK_DOWN_PCT = 25.0f;
+
+    bool LifeAtStake(Need const& need, Config const& config)
+    {
+        return (need.HitRisk >= 1.0f && need.HitLeftPct < STRUCK_DOWN_PCT && need.HitCleanPct > 0.0f)
+            || (need.LossPct >= config.HeavyLossPct && need.UnservedPct <= 0.0f);
+    }
+
     bool Deadly(Need const& need, Config const& config)
     {
         return need.HitRisk >= 1.0f || (need.LossPct >= config.HeavyLossPct && need.LeftPct <= 0.0f);
@@ -408,8 +417,9 @@ namespace BotDispelPlan
     {
         if (application.LowersHealth)
             return 0;
-        uint32 const burst = application.BurstLossPct < config.BurstHealPct ? application.BurstMs : 0;
-        uint32 const struck = application.LeftPct >= config.StruckSafePct ? application.StruckMs : 0;
+        bool const struckDown = application.HitRisk >= 1.0f && application.HitLeftPct < STRUCK_DOWN_PCT && application.HitCleanPct > 0.0f;
+        uint32 const burst = application.BurstLossPct < config.BurstHealPct && !struckDown ? application.BurstMs : 0;
+        uint32 const struck = application.LeftPct >= config.StruckSafePct && !(struckDown && application.Healer) ? application.StruckMs : 0;
         return std::max(burst, struck);
     }
 
@@ -437,6 +447,8 @@ namespace BotDispelPlan
             need.UnservedPct = application.LeftPct + application.LossPct - application.UnservedLossPct.value_or(application.LossPct);
             need.HitRisk = application.HitRisk;
             need.HitLeftPct = application.HitLeftPct;
+            need.HitCleanPct = application.HitCleanPct;
+            need.Healer = application.Healer;
             need.Exposed = application.Exposed || application.Fronts;
             need.Fronts = application.Fronts;
             need.Gathers = application.Gathers;
@@ -456,11 +468,8 @@ namespace BotDispelPlan
 
     namespace
     {
-        /// A bearer a coming strike leaves less than this of its maximum health falls to anything beside it.
-        constexpr float STRUCK_DOWN_PCT = 25.0f;
-
-        /// The needs in the order they are served: the deadly ones; the bearers whose maximum health two or more stacks lower, the most stacks first;
-        /// the bearer a coming strike leaves close to death;
+        /// The needs in the order they are served: the deadly ones; the healer's own, where its life hangs on the cure; the bearers whose maximum health two or more stacks lower, the most stacks first;
+        /// the bearer whose life hangs on the cure;
         /// the auras that take `HeavyLossPct` or more, the bearer with the least health left once a cure spent on
         /// another is back first; one stack on an exposed bearer; the need open longest.
         /// Of two bearers alike whose maximum health is lowered the one that carries the pack goes first.
@@ -476,13 +485,16 @@ namespace BotDispelPlan
                 bool const deadlyA = Deadly(*a, config), deadlyB = Deadly(*b, config);
                 if (deadlyA != deadlyB)
                     return deadlyA;
+                bool const stakeA = LifeAtStake(*a, config), stakeB = LifeAtStake(*b, config);
+                if (bool const healerA = a->Healer && stakeA, healerB = b->Healer && stakeB; healerA != healerB)
+                    return healerA;
                 if (stacksA != stacksB)
                     return stacksA > stacksB;
                 if (stacksA && a->Fronts != b->Fronts)
                     return a->Fronts;
-                // The bearer a coming strike leaves close to death with the aura on, before one it costs more health but not its life.
-                if (bool const fallsA = a->HitRisk >= 1.0f && a->HitLeftPct < STRUCK_DOWN_PCT, fallsB = b->HitRisk >= 1.0f && b->HitLeftPct < STRUCK_DOWN_PCT; fallsA != fallsB)
-                    return fallsA;
+                // The bearer that dies without the cure, before one the aura costs more health but not its life and one that dies with the cure too.
+                if (stakeA != stakeB)
+                    return stakeA;
                 // The bearer the aura costs most at the hits to come, by whole steps: two alike are left to the rules below.
                 if (int32 const riskA = int32(a->HitRisk), riskB = int32(b->HitRisk); riskA != riskB)
                     return riskA > riskB;
@@ -580,7 +592,7 @@ namespace BotDispelPlan
             bool const graver = std::any_of(ordered.begin(), served, [&](Need const* need)
             {
                 return !need->Gathers && !need->WaitMs && !LeftToSelf(*need, now, config) && Deadly(*need, config)
-                    && need->UnservedPct + config.HeavyLossPct <= (*served)->UnservedPct && !OpenOrderOn(need->Bearer, now, config.OutcomeMs)
+                    && (need->UnservedPct + config.HeavyLossPct <= (*served)->UnservedPct || (need->Healer && LifeAtStake(*need, config))) && !OpenOrderOn(need->Bearer, now, config.OutcomeMs)
                     && answers(*agent, *need)
                     && std::none_of(snapshot.Agents.begin(), snapshot.Agents.end(), [&](Agent const& other)
                 {

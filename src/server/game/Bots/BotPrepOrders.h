@@ -338,6 +338,9 @@ public:
         double& killSec, double* chance = nullptr);
     /// Whether the party of \a tank is in no state to have a boss brought to its fight (`BotPullApproach::BossLimit`).
     static bool BossLimit(Player const* tank);
+    /// Whether a living creature that fights \a tank summons creatures that are killed first and one of those lives: no boss is begun beside them
+    /// (`BotCarryRules::BeginsBeside`).
+    static bool SummonedBeside(Player* tank);
 
     /// What the run's party hold decided.
     enum class Decision

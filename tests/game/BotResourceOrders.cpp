@@ -50,3 +50,14 @@ TEST_CASE("Fight plan: a use goes out early for a window past the projected end,
     REQUIRE(last.size() == 1);
     CHECK_FALSE(BotDefensivePlan::KeptForFight(Wall, last, Now, 2000));
 }
+
+TEST_CASE("The trinket that shields every member goes first while all its barriers still stand in time", "[botdefensive]")
+{
+    CHECK_FALSE(BotDefensivePlan::PartyShieldGoesFirst(8000));
+    CHECK(BotDefensivePlan::PartyShieldGoesFirst(5600));
+    CHECK(BotDefensivePlan::PartyShieldGoesFirst(3600));
+    // Late, the first barriers still stand; later than that none does.
+    CHECK(BotDefensivePlan::PartyShieldGoesFirst(1600));
+    CHECK_FALSE(BotDefensivePlan::PartyShieldGoesFirst(1500));
+    CHECK_FALSE(BotDefensivePlan::PartyShieldGoesFirst(-200));
+}
