@@ -1,0 +1,15 @@
+db world "SELECT COUNT(*) FROM creature WHERE guid IN (99816670,99816671,99816672,99580014) AND PhaseId=23677" == 4
+db world "SELECT COUNT(*) FROM phase_area WHERE AreaId=15458 AND PhaseId=23677" == 1
+db world "SELECT COUNT(*) FROM conditions WHERE SourceTypeOrReferenceId=26 AND SourceGroup=23677 AND SourceEntry=15458" == 2
+db world "SELECT COUNT(*) FROM quest_objectives_completion_effect WHERE ObjectiveID IN (459120,459121) AND UpdatePhaseShift=1" == 2
+db world "SELECT Classification FROM creature_template WHERE entry=240272" == 1
+db world "SELECT KillCredit2 FROM creature_template WHERE entry=240272" == 240524
+db world "SELECT COUNT(*) FROM creature_template_difficulty WHERE Entry IN (236923,236926,240272) AND DifficultyID=0 AND ContentTuningID=3084" == 3
+db world "SELECT ContentTuningID FROM creature_template_difficulty WHERE Entry=186118 AND DifficultyID=0" == 2151
+db world "SELECT COUNT(*) FROM gameobject WHERE guid IN (99816673,99816674) AND map=2444" == 2
+db world "SELECT ROUND(position_z,1) FROM gameobject WHERE guid=99475554" == -345.9
+db world "SELECT COUNT(*) FROM smart_scripts WHERE source_type=0 AND entryorguid IN (236923,236926,256949,237635) AND action_type=11 AND action_param1=1604" == 0
+db world "SELECT COUNT(*) FROM smart_scripts WHERE source_type=0 AND entryorguid IN (184657,180393,182727,184656) AND id=10001 AND event_type=38" == 4
+db world "SELECT COUNT(*) FROM creature WHERE guid IN (99940090,99940095,99940098,99896000,99482494,99950201,99950207,99950211,99950247,99950253,99950256,99950262,99950937,99950940,99950947,99950952,99950111,99950331,99950334,99950340,99950192,99950193,99950194,99950195,99950196,99950197)" == 0
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE r.quest=86542 AND c.name IN ('Flickerone','Flickertwo','Flickerthre')" == 3
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE (r.quest=65780 AND c.name='Protohunt') OR (r.quest=86896 AND c.name='Tyranno')" == 2

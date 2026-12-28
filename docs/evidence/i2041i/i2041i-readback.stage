@@ -1,0 +1,34 @@
+# One bot beside each creature, holding still, to read the level and health the creature has for it.
+defaults
+  gear provision
+  goal none
+
+bot Shadowwing Human Male Warrior Fury 25
+  at 2444 2927 1890 109 0
+
+bot Protohunt Human Female Mage Frost 25
+  at 2444 60 875 350 0
+
+bot Readwall Human Male Warrior Fury 25
+  at 2444 2110 1890 119 0
+
+bot Readcitadel Human Male Warrior Fury 25
+  at 2444 2425 2038 244 0
+
+bot Tyranno Human Male Paladin Retribution 86
+  at 0 6704 -5530 181 0
+
+bot Readkharanos Dwarf Male Hunter BeastMastery 10
+  at 0 -5982 -556 405.5 0
+
+bot Readbattok Dwarf Male Hunter BeastMastery 10
+  at 0 -5755 -975 394 0
+
+bot Readavalon Human Male DeathKnight Blood 10
+  at 609 1393 -5833 137.5 0
+
+bot Readpetal Human Male Paladin Retribution 88
+  at 2694 20 -775 1053 0
+
+bot Flickerone Human Male Paladin Retribution 88
+  at 2771 -190 857 -346 0

@@ -1,0 +1,16 @@
+PASS  1  db  4 == 4  SELECT COUNT(*) FROM creature WHERE guid IN (99816670,998166
+PASS  2  db  1 == 1  SELECT COUNT(*) FROM phase_area WHERE AreaId=15458 AND Phase
+PASS  3  db  2 == 2  SELECT COUNT(*) FROM conditions WHERE SourceTypeOrReferenceI
+PASS  4  db  2 == 2  SELECT COUNT(*) FROM quest_objectives_completion_effect WHER
+PASS  5  db  1 == 1  SELECT Classification FROM creature_template WHERE entry=240
+PASS  6  db  240524 == 240524  SELECT KillCredit2 FROM creature_template WHERE entry=240272
+PASS  7  db  3 == 3  SELECT COUNT(*) FROM creature_template_difficulty WHERE Entr
+PASS  8  db  2151 == 2151  SELECT ContentTuningID FROM creature_template_difficulty WHE
+PASS  9  db  2 == 2  SELECT COUNT(*) FROM gameobject WHERE guid IN (99816673,9981
+PASS  10  db  -345.9 == -345.9  SELECT ROUND(position_z,1) FROM gameobject WHERE guid=994755
+PASS  11  db  0 == 0  SELECT COUNT(*) FROM smart_scripts WHERE source_type=0 AND e
+PASS  12  db  4 == 4  SELECT COUNT(*) FROM smart_scripts WHERE source_type=0 AND e
+PASS  13  db  0 == 0  SELECT COUNT(*) FROM creature WHERE guid IN (99940090,999400
+PASS  14  db  3 == 3  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  15  db  2 == 2  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+check: 15 passed, 0 failed

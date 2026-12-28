@@ -1,0 +1,26 @@
+# Item 2041: the quests whose creatures, helpers or spawns changed, one bot each beside the quest's point (second build: Voidstorm and the Smoldering Perch only), and two
+# more copies of Flicker in the Dark.
+defaults
+  gear provision
+  goal questing
+
+bot Flickerone Human Male Paladin Retribution 88
+  quest 86542 held
+  at 2771 12 941 -346 0
+  route "RestedXP Midnight\a) The Night's Veil (A)" step 38
+
+bot Flickertwo Human Female Mage Frost 88
+  quest 86542 held
+  at 2771 12 941 -346 0
+  route "RestedXP Midnight\a) The Night's Veil (A)" step 38
+
+bot Flickerthre Dwarf Male Hunter BeastMastery 88
+  quest 86542 held
+  at 2771 12 941 -346 0
+  route "RestedXP Midnight\a) The Night's Veil (A)" step 38
+
+bot Shadowwing Human Male Warrior Fury 25
+  quest 65691 held
+  at 2444 2892 1675 123 0
+  route "RestedXP Midnight\bb) The Waking Shores Midnight (A) 2" step 276
+
