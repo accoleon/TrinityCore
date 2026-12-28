@@ -1879,9 +1879,16 @@ class spell_dh_cycle_of_binding : public AuraScript
     }
 };
 
-// Called by 198013 - Eye Beam
+// Called by 198013 - Eye Beam and 258860 - Essence Break
+// The Havoc 12.1 class set 4-piece (1296612) has Essence Break apply and benefit from Cycle of Hatred; each stack one of the two adds up to the
+// fourth takes its worth off the cooldown the other already runs.
 class spell_dh_cycle_of_hatred : public SpellScript
 {
+    static constexpr uint32 EyeBeam = 198013;
+    static constexpr uint32 EssenceBreak = 258860;
+    static constexpr uint32 SetBonus4Piece = 1296612;
+    static constexpr uint32 MaxSharedStack = 4;
+
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
         return ValidateSpellInfo({ SPELL_DH_CYCLE_OF_HATRED_TALENT, SPELL_DH_CYCLE_OF_HATRED_COOLDOWN_REDUCTION, SPELL_DH_CYCLE_OF_HATRED_REMOVE_STACKS });
@@ -1889,7 +1896,8 @@ class spell_dh_cycle_of_hatred : public SpellScript
 
     bool Load() override
     {
-        return GetCaster()->HasAuraEffect(SPELL_DH_CYCLE_OF_HATRED_TALENT, EFFECT_0);
+        Unit const* caster = GetCaster();
+        return caster->HasAuraEffect(SPELL_DH_CYCLE_OF_HATRED_TALENT, EFFECT_0) && (GetSpellInfo()->Id != EssenceBreak || caster->HasAura(SetBonus4Piece));
     }
 
     void HandleCycleOfHatred() const
@@ -1900,6 +1908,8 @@ class spell_dh_cycle_of_hatred : public SpellScript
         uint32 cycleOfHatredStack = caster->GetAuraCount(SPELL_DH_CYCLE_OF_HATRED_COOLDOWN_REDUCTION);
         AuraEffect const* cycleOfHatred = caster->GetAuraEffect(SPELL_DH_CYCLE_OF_HATRED_TALENT, EFFECT_0);
         caster->GetSpellHistory()->ModifyCooldown(GetSpellInfo(), -Milliseconds(static_cast<int64>(cycleOfHatred->GetAmount() * cycleOfHatredStack)));
+        if (cycleOfHatredStack < MaxSharedStack && caster->HasAura(SetBonus4Piece))
+            caster->GetSpellHistory()->ModifyCooldown(GetSpellInfo()->Id == EssenceBreak ? EyeBeam : EssenceBreak, -Milliseconds(static_cast<int64>(cycleOfHatred->GetAmount())));
 
         CastSpellExtraArgs args;
         args.SetTriggerFlags(TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR);

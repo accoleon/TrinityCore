@@ -209,13 +209,21 @@ namespace
 
     /// What \a list expects at \a member from now on, ages of \a ageMs counted. The creatures on their way to \a player count with
     /// \a arrivals alone, a cast a kicker has the order for with \a kicked alone, a strike it still has the time to walk out of with \a walked alone.
-    /// \a behind: it walks away from what swings at it.
+    /// \a behind: it walks away from what swings at it. A member that is no tank is asked of each creature: it keeps no pack in front of it.
     Value::Outlook OutlookOf(BotInstanceController& controller, Player const* player, BotTimeline::List const& list, BotTimeline::Member const& member, uint32 ageMs,
         bool arrivals, bool kicked, bool walked = false, bool behind = false)
     {
         Value::Outlook out;
         float const pct = 100.0f / float(std::max<uint64>(1, member.MaxHealth));
         out.HorizonMs = sBotTimeline->HorizonMs() > ageMs ? sBotTimeline->HorizonMs() - ageMs : 0;
+        bool const turns = !behind && player->isMoving() && !sBotLfgMgr->IsPartyTank(player);
+        auto const strikesBack = [&](BotTimeline::Entry const& entry)
+        {
+            if (!turns)
+                return behind;
+            Unit const* const attacker = ObjectAccessor::GetUnit(*player, entry.Caster);
+            return attacker && !player->HasInArc(float(M_PI), attacker);
+        };
         for (BotTimeline::PathEvent const& event : member.Events)
         {
             if (event.Kind != 0 || event.Ms < ageMs || event.Amount <= 0.0f)
@@ -230,7 +238,7 @@ namespace
             Value::Incoming hit{ event.Ms - ageMs, event.Amount * pct, melee ? 1u : entry ? entry->SchoolMask : event.Schools ? event.Schools : Value::ALL_SCHOOLS, melee, entry && entry->AreaHit };
             hit.Burns = entry && entry->Burns();
             hit.Flies = entry && entry->Flies();
-            hit.Behind = melee && behind;
+            hit.Behind = melee && strikesBack(*entry);
             if (melee && event.TargetIndex < entry->Targets.size())
                 if (BotTimeline::Target const& target = entry->Targets[event.TargetIndex]; event.Ms >= target.HelplessFromMs && event.Ms < target.HelplessMs)
                     hit.Unavoided = target.LandedShare;
@@ -256,16 +264,17 @@ namespace
                 if (target.Member != member.Guid || target.HitUnreduced <= 0.0f)
                     continue;
                 float const swing = target.HitUnreduced * pct;
+                bool const back = turns && strikesBack(entry);
                 // A creature on its way swings from its arrival on: the pack that closes at the stand is ahead of the first blow.
                 if (!entry.InRange)
                 {
                     if (!arrivals || !entry.ArriveMs || entry.ArriveMs > ARRIVES_MS + ageMs)
                         continue;
                     for (uint32 at = std::max(entry.ArriveMs, ageMs); at < std::min(ageMs + out.HorizonMs, entry.EndMs); at += entry.IntervalMs)
-                        out.Hits.push_back({ at - ageMs, target.SwingAt(at) * pct, 1, true, false });
+                        out.Hits.push_back({ .Ms = at - ageMs, .Pct = target.SwingAt(at) * pct, .Melee = true, .Behind = back });
                 }
-                out.Streams.push_back({ 0, swing * target.Taken.At(sBotTimeline->HorizonMs()) * 1000.0f / float(entry.IntervalMs), 1, true, false,
-                    entry.EndMs == UINT32_MAX ? UINT32_MAX : entry.EndMs - std::min(entry.EndMs, ageMs) });
+                out.Streams.push_back({ .Pct = swing * target.Taken.At(sBotTimeline->HorizonMs()) * 1000.0f / float(entry.IntervalMs), .Melee = true,
+                    .EndMs = entry.EndMs == UINT32_MAX ? UINT32_MAX : entry.EndMs - std::min(entry.EndMs, ageMs), .Behind = back });
             }
         }
         return out;
@@ -702,7 +711,8 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
             justPressed = justPressed || !Value::Shows(own.StandsUntilMs - own.DurationMs, list->BuiltMs);
             if (effect.AbsorbPct <= 0.0f)
                 planned(own, effect, false);
-            facts.Covered = facts.Covered || (effect.AbsorbPct <= 0.0f && BotOrder::Diff(own.StandsUntilMs, nowMs) > int64(Value::CHAIN_MS));
+            // A dodge stands against the swings from the front alone: under a spell, or on a walk away from its attacker, the member is open.
+            facts.Covered = facts.Covered || (effect.AbsorbPct <= 0.0f && BotOrder::Diff(own.StandsUntilMs, nowMs) > int64(Value::CHAIN_MS) && Value::Carries(near, effect));
         }
         else if (!own.ReadyInMs && !BotDefensivePlan::KeptForFight(own.Spell, member.Fight, nowMs, BotDefensivePlan::Config().LeadMs, own.AgainInMs))
         {

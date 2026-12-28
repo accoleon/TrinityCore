@@ -28,7 +28,7 @@ TEST_CASE("Fight plan: a use goes out early for a window past the projected end,
 {
     // The Hoardmonger's bellows 40.1 s apart against 42 s of Divine Protection: the last one comes when the fight outlasts its projection.
     constexpr uint32 Wall = 31;
-    std::vector<BotDefensivePlan::Defensive> const wall = { { Wall, 0, 8000, 42000, 0, 0.2f } };
+    std::vector<BotDefensivePlan::Defensive> const wall = { { .Spell = Wall, .DurationMs = 8000, .RecoveryMs = 42000, .AgainInMs = 42000, .Share = 0.2f } };
     std::vector<BotDefensivePlan::BurstWindow> raid = { { .StartMs = Now + 5875 }, { .StartMs = Now + 45975 }, { .StartMs = Now + 86095, .PastEnd = true } };
     std::vector<BotDefensivePlan::FightUse> const uses = BotDefensivePlan::PlanFight({}, wall, Now, 500, raid);
     REQUIRE(uses.size() == 3);
@@ -42,7 +42,7 @@ TEST_CASE("Fight plan: a use goes out early for a window past the projected end,
     CHECK(BotDefensivePlan::PlanFight({}, wall, Now, 500, raid)[1].LeadMs == 1500);
 
     // It never takes the place of a window the fight reaches, and holds nothing back.
-    std::vector<BotDefensivePlan::FightUse> const one = BotDefensivePlan::PlanFight({}, { { Wall, 0, 8000, 60000, 0, 0.2f } }, Now, 500,
+    std::vector<BotDefensivePlan::FightUse> const one = BotDefensivePlan::PlanFight({}, { { .Spell = Wall, .DurationMs = 8000, .RecoveryMs = 60000, .AgainInMs = 60000, .Share = 0.2f } }, Now, 500,
         { { .StartMs = Now + 20000, .Shielded = true }, { .StartMs = Now + 60000, .PastEnd = true } });
     REQUIRE(one.size() == 1);
     CHECK(one[0].StartMs == Now + 20000);

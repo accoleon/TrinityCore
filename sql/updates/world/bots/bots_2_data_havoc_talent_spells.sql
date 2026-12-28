@@ -12,7 +12,7 @@ INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFami
 UPDATE `spell_proc` SET `ProcFlags`=69904, `AttributesMask`=2 WHERE `SpellId`=388106;
 
 DELETE FROM `spell_script_names` WHERE `spell_id` IN (162794, 198030, 199547, 201427, 201428, 222031, 227518, 255260, 320338, 337819, 370965, 388106, 388108, 391374, 391378, 393035, 393054, 393055, 442290, 442294, 442736, 442806, 1245759, 1266619, 1287949);
-DELETE FROM `spell_script_names` WHERE (`spell_id`, `ScriptName`) IN ((192611, 'spell_dh_chaotic_disposition'), (195072, 'spell_dh_fel_rush'), (179057, 'spell_dh_focused_ire'), (1234195, 'spell_dh_focused_ire'), (188499, 'spell_dh_havoc_blade_dance'), (198793, 'spell_dh_exergy'), (198793, 'spell_dh_initiative_vengeful_retreat'), (199552, 'spell_dh_havoc_strike'), (200685, 'spell_dh_havoc_strike'), (210152, 'spell_dh_havoc_blade_dance'), (210153, 'spell_dh_havoc_strike'), (210155, 'spell_dh_havoc_strike'), (232893, 'spell_dh_warblades_hunger_felblade'), (258860, 'spell_dh_chaotic_disposition'));
+DELETE FROM `spell_script_names` WHERE (`spell_id`, `ScriptName`) IN ((192611, 'spell_dh_chaotic_disposition'), (195072, 'spell_dh_fel_rush'), (179057, 'spell_dh_focused_ire'), (1234195, 'spell_dh_focused_ire'), (188499, 'spell_dh_havoc_blade_dance'), (198793, 'spell_dh_exergy'), (198793, 'spell_dh_initiative_vengeful_retreat'), (199552, 'spell_dh_havoc_strike'), (200685, 'spell_dh_havoc_strike'), (210152, 'spell_dh_havoc_blade_dance'), (210153, 'spell_dh_havoc_strike'), (210155, 'spell_dh_havoc_strike'), (232893, 'spell_dh_warblades_hunger_felblade'), (258860, 'spell_dh_chaotic_disposition'), (258860, 'spell_dh_cycle_of_hatred'));
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (162794, 'spell_dh_havoc_chaos_strike'),
 (179057, 'spell_dh_focused_ire'),
@@ -40,6 +40,7 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (232893, 'spell_dh_warblades_hunger_felblade'),
 (255260, 'spell_dh_chaos_brand'),
 (258860, 'spell_dh_chaotic_disposition'),
+(258860, 'spell_dh_cycle_of_hatred'),
 (320338, 'spell_dh_essence_break_debuff'),
 (337819, 'spell_dh_havoc_throw_glaive'),
 (370965, 'spell_dh_exergy'),
@@ -64,3 +65,6 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
 (1266619, 'spell_dh_first_in_last_out_shield'),
 (1287949, 'spell_dh_chaotic_disposition'),
 (1287949, 'spell_dh_eye_beam_final_breath');
+
+-- Metamorphosis 191427 and 191428 land with 200166, which strikes and stuns the enemies within 8 yd; both name row 9 for their leap.
+UPDATE `jump_charge_params` SET `triggerSpellId`=200166 WHERE `id`=9;

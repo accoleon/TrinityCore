@@ -67,11 +67,13 @@ when knows(1227280) and ready(1227280) and in_combat and pull_gather != 1 and no
 when knows(1227280) and ready(1227280) and victim and in_combat and (target_aura_remaining(34914) <= 4000 or (target_enemies_within(8) >= 2 and enemy_without_my_aura(34914, 40, 35))) -> cast 1227280 victim
 when knows(34914) and ready(34914) and victim and in_combat and target_aura_remaining(34914) <= 4000 and target_hp_pct >= 10 -> cast 34914 victim
 when knows(34914) and ready(34914) and victim and in_combat and pull_gather != 1 and target_enemies_within(10) >= 2 and enemy_without_my_aura(34914, 40, 50) -> cast 34914 enemy_without_my_aura(34914, 40, 50)
-# 2. Halo 120644 and the burst: Power Infusion, the trinket and the potion, all off the global cooldown, then Voidform, once Vampiric Touch is
-# up. All are kept while the tank still draws the pack (`pack_stacked`), for a boss whose fight is about to begin (`boss_near`), and out of a
+# 2. Halo 120644 on cooldown, whatever the party fights: each of its rings readies a Mind Flay: Insanity. Its ring starts no pack: the engine
+# holds it while a creature nobody fights stands in reach.
+# The burst: Power Infusion, the trinket and the potion, all off the global cooldown, then Voidform, once Vampiric Touch is up. All are kept while
+# the tank still draws the pack (`pack_stacked`), for a boss whose fight is about to begin (`boss_near`), and out of a
 # pack's last creatures when the next gather stands before they would be back (`burst_waits`).
 # A Power Infusion that a planned burst gave the priest brings Voidform with it.
-when knows(120644) and ready(120644) and in_combat and victim and not boss_near(120644) and pack_stacked(8, 60) -> cast 120644
+when knows(120644) and ready(120644) and in_combat and victim and target_distance <= 30 -> cast 120644
 # 3. Power Infusion 10060 on the priest itself, with Voidform.
 when knows(10060) and ready(10060) and in_combat and victim and not own_aura_up(10060) and (has_aura(194249) or (not boss_near(10060) and pack_stacked(8, 60) and (encounter_in_progress or not burst_waits(10060)) and (not knows(228260) or (ready(228260) and not has_aura(1242171) and not has_aura(1279437) and target_aura_remaining(34914) > 0)))) -> cast 10060 self
 when knows(228260) and ready(228260) and in_combat and victim and not has_aura(194249) and not has_aura(1242171) and not has_aura(1279437) and not boss_near(228260) and pack_stacked(8, 60) and (encounter_in_progress or own_aura_up(10060) or not burst_waits(228260)) and target_aura_remaining(34914) > 0 -> use_trinket

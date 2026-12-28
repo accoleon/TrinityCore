@@ -270,19 +270,11 @@ when knows(73920) and ready(73920) and not has_aura(462488) and in_combat and se
 when knows(5394) and ready(5394) and in_combat and self_mana_pct >= 15 and (pull_gather != 1 or count(party_members, hp_pct <= 50) >= 1) and (group_members < 10 or count(party_members, hp_pct <= 95) >= 2) and not (group_members < 10 and party_hit_ms(25) > 1200 and party_hit_ms(25) <= 6000) -> cast 5394 self
 when knows(444995) and ready(444995) and not has_aura(462488) and in_combat and self_mana_pct >= 15 and pull_gather == 0 and count(party_members, hp_pct <= 95) >= 2 -> cast 444995 self
 when knows(1064) and self_level >= 10 and ready(1064) and (group_members >= 10 or mana_budget_pct >= 100) and count(party_members, hp_pct <= 90) >= 3 and target_hp_pct <= 90 -> cast 1064 party_member
-# In a party (under 10 members) Chain Heal from two members at 95 percent and Healing Wave from 90 percent: the Mythic+ reference
-# Restoration (Rq8vjW6TXLaMwYPA#1, +24) casts Chain Heal 12, Healing Wave 11, Riptide 9 and one damage spell in the 62 s of its
-# first pull, where bleeds (Razor Dive) and the tank's melee keep two or more members under 90 percent; over route pulls
-# 1-10 Chain Heal 9.1 and Healing Wave 10.2 a minute (Chain Heal carries Deluge, Ancestral Reach, Totemic Rebound and the
-# 2-piece's Healing Rain). Two members at 95 percent take Chain Heal.
-# Chain Lightning 188443 into a big pack (5 or more enemies within 10 yd of the victim) in a party while no member is under
-# 80 percent, none is projected under 70 percent and no member other than the tank is projected to lose 15 percent within 4 s
-# (the damage rows below hold the same) (the heal projection: the bleeds ticking on a member count, so the
-# reference's stands under Razor Dive spend no global cooldown on damage): the reference spends a spare global cooldown there on it
-# (Rq8vjW6TXLaMwYPA#1, 9 casts in the run), not on Flame Shock or Lava Burst.
-# It comes after the Chain Heal rows: two members at 95 percent take Chain Heal first (the reference's 14.5 Chain Heals a minute
-# at its first stand, where ours spent those global cooldowns on Chain Lightning).
-when knows(188443) and ready(188443) and in_combat and victim and group_members < 10 and self_mana_pct >= 20 and target_enemies_within(10) >= 5 and count(party_members, hp_pct <= 80) == 0 and count(party_members, alive and projected_hp_pct < 70) == 0 and (group_members >= 10 or count(party_members, alive and role != tank and projected_loss_pct(4000) >= 15) == 0) and (group_members >= 10 or party_hit_ms(25) < 0) -> cast 188443 victim
+# Chain Lightning 188443 into a pack of three or more in a party, behind the Chain Heals for two hurt members: one member at three quarters of
+# its health or more is left to Riptide, the totems and Unleash Life, as the logged Restoration Shamans do; a Healing Wave there mostly overheals.
+# None while a member is lower or projected low, a member other than the tank is about to lose a quarter of its health, or a party-wide hit lands
+# within the cast after it.
+when knows(188443) and ready(188443) and in_combat and victim and group_members < 10 and self_mana_pct >= 20 and target_enemies_within(10) >= 3 and count(party_members, alive and hp_pct <= 75) == 0 and count(party_members, alive and projected_hp_pct < 60) == 0 and count(party_members, alive and role != tank and projected_loss_pct(4000) >= 25) == 0 and (party_hit_ms(25) < 0 or party_hit_ms(25) > 4000) -> cast 188443 victim
 # In a party (under 10 members) Healing Wave goes to a hurt member other than the tank, the most hurt band first: the
 # reference Restoration (Rq8vjW6TXLaMwYPA#1, +24) casts 20 of its 23 Healing Waves of route pulls 1-10 on itself and the
 # damage dealers (the Razor Dive bleeds) and 3 on the Brewmaster, whose own heals (Celestial Fortune, Gift of the Ox)
@@ -292,6 +284,13 @@ when knows(188443) and ready(188443) and in_combat and victim and group_members 
 # In a party's encounter these top-up heals go out while the mana lasts to the boss's death (`mana_budget_pct`), like every Chain Heal: the
 # rows above, for a member at 60 percent or projected under it, are paid in any case.
 when knows(8004) and self_level >= 4 and ready(8004) and in_combat and group_members < 10 and (not encounter_in_progress or mana_budget_pct >= 100) and any(party_members, role != tank and projected_hp_pct <= 75 and distance <= 40) -> cast 8004 first(party_members, role != tank and projected_hp_pct <= 75 and distance <= 40)
+# On fewer enemies Flame Shock 470411 (its periodic aura is 188389), then Lava Burst 51505, which it makes a critical strike, on the same terms:
+# ahead of the Healing Waves for a member that is not low.
+when knows(470411) and ready(470411) and in_combat and victim and group_members >= 2 and group_members < 10 and self_mana_pct >= 20 and target_aura_remaining(188389) <= 5000 and target_hp_pct >= 15 and count(party_members, alive and hp_pct <= 75) == 0 and count(party_members, alive and projected_hp_pct < 60) == 0 and count(party_members, alive and role != tank and projected_loss_pct(4000) >= 25) == 0 and (party_hit_ms(25) < 0 or party_hit_ms(25) > 4000) -> cast 470411 victim
+when knows(51505) and ready(51505) and in_combat and victim and group_members >= 2 and group_members < 10 and self_mana_pct >= 20 and target_aura_remaining(188389) > 1500 and count(party_members, alive and hp_pct <= 75) == 0 and count(party_members, alive and projected_hp_pct < 60) == 0 and count(party_members, alive and role != tank and projected_loss_pct(4000) >= 25) == 0 and (party_hit_ms(25) < 0 or party_hit_ms(25) > 4000) -> cast 51505 victim
+# Chain Heal for two members at 90 percent or less rather than Healing Wave for one of them: more members, and the class set's Healing Rain
+# under each, whose Condensation shields them.
+when knows(1064) and ready(1064) and in_combat and group_members >= 3 and group_members < 10 and mana_budget_pct >= 100 and count(party_members, alive and distance <= 40 and hp_pct <= 90) >= 2 and target_hp_pct <= 90 -> cast 1064 party_member
 when knows(8004) and self_level >= 4 and ready(8004) and in_combat and group_members < 10 and (not encounter_in_progress or mana_budget_pct >= 100) and any(party_members, role != tank and hp_pct <= 85 and projected_hp_pct <= 90 and distance <= 40) -> cast 8004 first(party_members, role != tank and hp_pct <= 85 and projected_hp_pct <= 90 and distance <= 40)
 when knows(8004) and self_level >= 4 and ready(8004) and in_combat and group_members < 10 and (not encounter_in_progress or mana_budget_pct >= 100) and count(party_members, alive and distance <= 40 and (hp_pct <= 85 or projected_loss_pct(2500) >= 15)) >= 1 and target_projected_hp_pct <= 90 -> cast 8004 party_member
 # step 3: 8004 Healing Surge (Healing Wave 77472 for Restoration) - item 1125: the tank under a pack is healed from 80

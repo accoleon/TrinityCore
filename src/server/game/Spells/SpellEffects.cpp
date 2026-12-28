@@ -550,9 +550,44 @@ void Spell::EffectEnvironmentalDMG()
     }
 }
 
+/// Takes \a damage of \a caster's \a spell off the shields of \a target that absorb its school; its health loses nothing.
+static void BurnAbsorbShields(Unit* caster, Unit* target, SpellInfo const* spell, SpellSchoolMask schoolMask, int32 damage)
+{
+    int32 left = damage;
+    for (AuraEffect* absorb : Unit::CopyAuraEffectList(target->GetAuraEffectsByType(SPELL_AURA_SCHOOL_ABSORB)))
+    {
+        if (left <= 0)
+            return;
+        // An amount below zero is no shield: its script answers a hit
+        int32 const amount = absorb->GetAmountAsInt();
+        if (amount <= 0 || !(absorb->GetMiscValue() & schoolMask) || !absorb->GetBase()->GetApplicationOfTarget(target->GetGUID()))
+            continue;
+
+        int32 const absorbed = std::min(amount, left);
+        left -= absorbed;
+
+        WorldPackets::CombatLog::SpellAbsorbLog absorbLog;
+        absorbLog.Attacker = caster->GetGUID();
+        absorbLog.Victim = target->GetGUID();
+        absorbLog.Caster = absorb->GetCasterGUID();
+        absorbLog.AbsorbedSpellID = spell->Id;
+        absorbLog.AbsorbSpellID = absorb->GetId();
+        absorbLog.Absorbed = absorbed;
+        absorbLog.OriginalDamage = damage;
+        absorbLog.LogData.Initialize(target);
+        target->SendCombatLogMessage(&absorbLog);
+
+        absorb->ChangeAmount(absorb->GetAmount() - absorbed);
+        if (AuraEffect::IsAbsorbSpent(absorb->GetAmount()))
+            absorb->GetBase()->Remove(AURA_REMOVE_BY_ENEMY_SPELL);
+    }
+}
+
 void Spell::EffectSchoolDMG()
 {
-    if (effectHandleMode != SPELL_EFFECT_HANDLE_LAUNCH_TARGET)
+    // Damage for shields alone goes ahead of the hit's own damage, which finds them that much smaller
+    bool const absorbsOnly = effectInfo->EffectAttributes.HasFlag(SpellEffectAttributes::DamageOnlyAbsorbShields);
+    if (effectHandleMode != (absorbsOnly ? SPELL_EFFECT_HANDLE_HIT_TARGET : SPELL_EFFECT_HANDLE_LAUNCH_TARGET))
         return;
 
     if (unitTarget && unitTarget->IsAlive())
@@ -574,6 +609,18 @@ void Spell::EffectSchoolDMG()
             int32 bonus = unitCaster->SpellDamageBonusDone(unitTarget, m_spellInfo, damage, SPELL_DIRECT_DAMAGE, *effectInfo, 1, this);
             damage = bonus + int32(bonus * variance);
             damage = unitTarget->SpellDamageBonusTaken(unitCaster, m_spellInfo, damage, SPELL_DIRECT_DAMAGE);
+        }
+
+        if (absorbsOnly)
+        {
+            if (!unitCaster || unitTarget->IsImmunedToDamage(unitCaster, m_spellInfo))
+                return;
+
+            if (m_hitTargetCrit)
+                damage = Unit::SpellCriticalDamageBonus(unitCaster, m_spellInfo, damage, unitTarget);
+
+            BurnAbsorbShields(unitCaster, unitTarget, m_spellInfo, m_spellSchoolMask, damage);
+            return;
         }
 
         m_damage += damage;

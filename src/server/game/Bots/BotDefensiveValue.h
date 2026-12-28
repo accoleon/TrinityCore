@@ -91,6 +91,8 @@ namespace BotDefensiveValue
     /// Whether a protection against hits of \a schools that stands on a member carries it through \a outlook: at least half of the loss is of those
     /// schools, or nothing is expected.
     bool Carries(Outlook const& outlook, uint32 schools);
+    /// ... and whether a defensive of the member's own does: at least half of the loss is of hits that \a effect bears on, or nothing is expected.
+    bool Carries(Outlook const& outlook, Effect const& effect);
     /// What \a effect takes off when it goes up at \a fromMs.
     float WorthPct(Outlook const& outlook, Effect const& effect, uint32 fromMs = 0);
 

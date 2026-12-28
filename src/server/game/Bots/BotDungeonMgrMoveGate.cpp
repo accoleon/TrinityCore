@@ -407,6 +407,17 @@ namespace
         uint32 const strike = BotStrikeAreas::StrikeOf(g_strikeAreas, spell->Id, [unit](uint32 aura) { return unit && unit->HasAura(aura); });
         return strike ? sSpellMgr->GetSpellInfo(strike, spell->Difficulty) : nullptr;
     }
+
+    /// Halo lists a ring for each combination of its two talents and creates one of them (`spell_pri_halo_effect_selector`): whether \a effect
+    /// is the ring of \a caster. True for every other spell.
+    bool HaloRingWorn(SpellInfo const* spell, SpellEffectInfo const& effect, WorldObject const* caster)
+    {
+        constexpr uint32 HALO_HOLY = 120517, HALO_SHADOW = 120644, TALENT_DIVINE_HALO = 449806, TALENT_PHANTOM_REACH = 459559;
+        Unit const* const priest = caster ? caster->ToUnit() : nullptr;
+        if ((spell->Id != HALO_HOLY && spell->Id != HALO_SHADOW) || effect.EffectIndex > EFFECT_3 || !priest)
+            return true;
+        return effect.EffectIndex == (priest->HasAura(TALENT_DIVINE_HALO) ? EFFECT_1 : EFFECT_0) + (priest->HasAura(TALENT_PHANTOM_REACH) ? 2 : 0);
+    }
 }
 
 void BotDungeonMgr::LoadStrikeAreas()
@@ -452,6 +463,8 @@ float BotDungeonMgr::EnemyAreaRadius(SpellInfo const* spell, WorldObject* caster
                     || effect.IsAura(SPELL_AURA_PERIODIC_TRIGGER_SPELL_WITH_VALUE)))
                 if (SpellInfo const* const triggered = sSpellMgr->GetSpellInfo(effect.TriggerSpell, info->Difficulty))
                     self(triggered, self, false);
+            if (!HaloRingWorn(info, effect, caster))
+                continue;
             // An areatrigger the spell puts round the caster (Halo 120644: a ring created where the priest stands, or
             // attached to the priest with Divine Halo) reaches what its shape reaches, the largest the shape grows to.
             bool const atCaster = ((effect.IsEffect(SPELL_EFFECT_CREATE_AREATRIGGER) || effect.IsEffect(SPELL_EFFECT_CREATE_AREATRIGGER_2))

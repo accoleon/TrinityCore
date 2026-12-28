@@ -17,6 +17,7 @@
 
 #include "BotAIInternal.h"
 #include "BotBoonOrders.h"
+#include "BotEncounterBoss.h"
 #include "BotFloor.h"
 #include "BotGapCloser.h"
 #include "BotGatherKit.h"
@@ -302,6 +303,20 @@ namespace
         if (BotAI::ResolveCombatPosture(bot) == BotAI::CombatPosture::Melee)
             return !bot->IsWithinMeleeRange(victim);
         return bot->GetExactDist(victim) - victim->GetCombatReach() > BotAI::PostureReach(bot, BotAI::CombatPosture::Ranged);
+    }
+
+    /// Whether \a target is a boss that the living tank of \a me's party does not stand at yet: a charge there takes its first swing.
+    bool BossAheadOfTank(Player const* me, Unit const* target)
+    {
+        Creature const* const boss = target->ToCreature();
+        Group const* const group = me->GetGroup();
+        if (!boss || !group || group->isRaidGroup() || !me->GetMap()->IsDungeon() || !BotDungeonDetail::IsEncounterBoss(boss))
+            return false;
+        for (GroupReference const& reference : group->GetMembers())
+            if (Player* const member = reference.GetSource(); member && member->IsInWorld() && member->IsAlive() && member->GetMap() == me->GetMap()
+                && sBotLfgMgr->IsPartyTank(member))
+                return !member->IsWithinMeleeRange(target);
+        return false;
     }
 
     char const* WalkAbilityKindName(WalkAbilityKind kind)
@@ -1178,6 +1193,7 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
             char const* const refusedCharge = dist > info->GetMaxRange(false, me) ? "range_far"
                 : dist < info->GetMinRange(false) ? "range_near" : !me->IsWithinLOSInMap(target) ? "los"
                 : !me->IsValidAttackTarget(target) ? "invalid_target"
+                : !tank && BossAheadOfTank(me, target) ? "ahead_of_tank"
                 : BotFloor::DoorBetween(me, target) ? "door"
                 : BotEncounter::ActiveNoGo(me, noGo) && BotEncounter::InsideNoGo(noGo, landX, landY, me->GetCombatReach()) ? "landing_no_go"
                 : BotHazard::ChargeMeetsWanderer(me, landX, landY, target) ? "wanderer"

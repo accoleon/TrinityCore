@@ -76,6 +76,11 @@ namespace BotDefensiveValue
         return answered * 2.0f >= loss;
     }
 
+    bool Carries(Outlook const& outlook, Effect const& effect)
+    {
+        return LossPct(outlook, 0, WEIGHED_MS, &effect) * 2.0f >= LossPct(outlook, 0, WEIGHED_MS);
+    }
+
     float WorthPct(Outlook const& outlook, Effect const& effect, uint32 fromMs)
     {
         float shares = 0.0f, absorbable = 0.0f;
@@ -449,7 +454,9 @@ namespace BotDefensiveValue
                     of = choice;
                 continue;
             }
-            float const least = facts.Endangered ? std::min(DANGER_LOSS_PCT, choice.BarPct) : choice.BarPct;
+            // One that is back soon is not kept for a heavier moment while what comes leaves the member at half its health or less.
+            bool const spends = !facts.Tank && options[i].RecoveryMs < LONG_RECOVERY_MS && facts.HealthPct - LossPct(outlook, 0, WEIGHED_MS) <= HALF_PCT;
+            float const least = facts.Endangered || spends ? std::min(DANGER_LOSS_PCT, choice.BarPct) : choice.BarPct;
             if (choice.WorthPct >= LEAST_WORTH_PCT && (facts.Deadly || choice.LossPct >= least) && (!best || choice.WorthPct > best->WorthPct))
                 best = choice;
         }

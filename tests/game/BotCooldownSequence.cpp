@@ -230,7 +230,7 @@ namespace
         {
             std::vector<BotDefensivePlan::Defensive> defensives;
             for (Own const& mine : own)
-                defensives.push_back({ mine.Spell, mine.ReadyMs > now ? mine.ReadyMs - now : 0, 8000, mine.RecoveryMs, 0, mine.Share });
+                defensives.push_back({ .Spell = mine.Spell, .ReadyInMs = mine.ReadyMs > now ? mine.ReadyMs - now : 0, .DurationMs = 8000, .RecoveryMs = mine.RecoveryMs, .AgainInMs = mine.RecoveryMs, .Share = mine.Share });
             std::vector<BotDefensivePlan::BurstWindow> turns;
             for (uint32 const at : land)
                 if (at - CastMs > now || (inFlight && BotCooldownPlan::StillLanding(at - CastMs, at, {}, now, SameEventMs)))
