@@ -480,14 +480,16 @@ WHERE `source` = 'rxp' AND `quest_id` = 40519 AND `action` = 'accept' AND `map_i
 DELETE FROM `bot_guide_step` WHERE `source` = 'rxp' AND `quest_id` = 48070 AND `action` = 'accept' AND `map_id` = 0;
 
 -- "Fairbreeze Favors": the three citizens are helped by a word to the Injured Pet, a word to Mr. Fluff and the five tomes, none of them a
--- creature to kill. The first two steps count one citizen each and finish with the talk; the third one collects the tomes.
-UPDATE `bot_guide_step` SET `action` = 'talk', `quest_id` = NULL, `objective_index` = NULL, `npc_id` = 243960, `npc_name` = 'Injured Pet', `sticky` = 0
+-- creature to kill. Each step keeps the addon's own count of
+-- citizens as its end.
+UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 243960, `npc_name` = 'Injured Pet', `sticky` = 0
 WHERE `source` = 'rxp' AND `quest_id` = 86739 AND `objective_index` = 4 AND `action` = 'kill' AND `world_x` BETWEEN 7282 AND 7285;
-UPDATE `bot_guide_step` SET `action` = 'talk', `quest_id` = NULL, `objective_index` = NULL, `npc_id` = 244042, `npc_name` = 'Mr. Fluff', `sticky` = 0
+UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 244042, `npc_name` = 'Mr. Fluff', `sticky` = 0
 WHERE `source` = 'rxp' AND `quest_id` = 86739 AND `objective_index` = 4 AND `action` = 'kill' AND `world_x` BETWEEN 7309 AND 7312;
 UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `npc_name` = NULL, `gameobject_id` = 536899
 WHERE `source` = 'rxp' AND `quest_id` = 86739 AND `objective_index` = 4 AND `action` = 'kill' AND `world_x` BETWEEN 7340 AND 7344;
 
--- "Unlimited": the bar's Void Power comes from the Void Tears, which the addons name in their text only.
-UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 247110, `npc_name` = 'Void Tear', `item_id` = NULL
+-- "Unlimited": the bar's Void Power comes from the Void Tears, which the addons name in their text only. The
+-- addons' point lies over a floor nothing can stand on; the rows take the lowest tear's.
+UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 247110, `npc_name` = 'Void Tear', `item_id` = NULL, `world_x` = 280, `world_y` = -20
 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 91341 AND `objective_index` = 1 AND `action` IN ('collect', 'objective');
