@@ -201,3 +201,8 @@ WHERE `source` IN ('rxp', 'zygor') AND `map_id` = 2796 AND `world_x` BETWEEN -10
 -- Ancient Visionstone.
 UPDATE `bot_guide_step` SET `action` = 'click', `gameobject_id` = 542334, `npc_id` = NULL, `npc_name` = NULL
 WHERE `source` = 'rxp' AND `quest_id` = 92695 AND `action` = 'kill' AND `npc_id` = 255172;
+
+-- "To the Dragon Isles!" (65444): two of the guides' points of the crossing lie on the zeppelin's deck in the air. Every row of it
+-- gets the credit and the point of the RestedXP rows at the portal beside the zeppelin on the tower.
+UPDATE `bot_guide_step` SET `action` = 'kill', `npc_id` = 184805, `x` = 55.77, `y` = 12.63, `world_x` = 1363.12, `world_y` = -4911.34
+WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 65444 AND `action` IN ('kill', 'objective') AND `objective_index` = 1 AND `map_id` = 1;
