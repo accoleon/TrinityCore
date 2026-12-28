@@ -24,6 +24,7 @@
 #include "InstanceScript.h"
 #include "GameTime.h"
 #include "Log.h"
+#include "MoveSplineInit.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
 #include "ScriptMgr.h"
@@ -39,6 +40,7 @@
 #include "TemporarySummon.h"
 #include "den_of_nalorakk.h"
 #include "nalorakk_mythic_cycle.h"
+#include <cmath>
 #include <limits>
 
 namespace
@@ -53,6 +55,9 @@ enum NalorakkSpells : uint32
     SPELL_FURY_CHARGE               = 1243011, // charge to Zul'jarra, triggers 1243025 on arrival
     SPELL_FURY_IMPACT               = 1243025, // dummy on Zul'jarra
     SPELL_CONCUSSIVE_SHOCK          = 1243063,
+    SPELL_CONCUSSIVE_SHOCK_STUN     = 1243018, // Zul'jarra on herself: stunned, with the shock's look, while Fury runs
+    SPELL_ECHO_SPAWN_FX             = 1242896, // the Echo's translucent green look
+    SPELL_ECHO_CHARGING_FX          = 1243664, // the Echo's translucent red look with the pool under it
     SPELL_ECHOING_FURY              = 1243408,
     SPELL_DEMORALIZING_SCREAM       = 1262253,
     SPELL_SPECTRAL_SLASH            = 1255577,
@@ -66,7 +71,8 @@ enum NalorakkSpells : uint32
     SPELL_ONSLAUGHT_STUN            = 1297796, // the final hit: Zul'jarra stunned 5 s (nearby entry)
     SPELL_DEFENSIVE_STANCE          = 1261776, // Zul'jarra's barrier while Onslaught runs (10.1 s)
     SPELL_DEFENSIVE_STANCE_BEHIND   = 1261781, // on a player behind the barrier: -80% damage taken from mechanic 33
-    SPELL_FORCEFUL_SLAM             = 1297797  // 5 s cast at Zul'jarra's position, 6 yd: with no player hit she screams
+    SPELL_FORCEFUL_SLAM             = 1297797, // 5 s cast at Zul'jarra's position, 6 yd: with no player hit she screams
+    SPELL_FORCEFUL_SLAM_RING        = 1297861  // areatrigger 43160 for the 5 s of the cast: the ring round the impact
 };
 
 enum NalorakkMisc : uint32
@@ -124,8 +130,15 @@ enum NalorakkEvents : uint32
     EVENT_FORCEFUL_ROAR,
     EVENT_END_FURY,
     EVENT_FURY_CHECK,
+    EVENT_FURY_ROUSE,
     EVENT_FURY_ACTIVATE,
     EVENT_FURY_AURA
+};
+
+enum ZuljarraBarrier : uint8
+{
+    ACTION_ZULJARRA_BARRIER = 1,    // she raises Defensive Stance where she stands
+    POINT_BARRIER           = 1     // the leap behind the tank
 };
 
 enum EchoStates : uint8
@@ -153,6 +166,7 @@ constexpr float BARRIER_MAX_TANK_RANGE = 30.0f;
 // display's 2 yd at his scale of 3 gives 6. The Echoes share the display, so the reach is his alone.
 constexpr float NALORAKK_COMBAT_REACH = 8.07f;
 constexpr float BARRIER_DAMAGE_SHARE = 0.2f;    // what 1261781 leaves of an Onslaught hit
+constexpr Milliseconds BARRIER_COVER_POLL = 250ms; // how often 1261781 follows the players in and out of the barrier
 }
 
 // 246409 - Zul'jarra
@@ -196,7 +210,76 @@ struct npc_nalorakk_zuljarra : public ScriptedAI
             damage = me->GetHealth() - 1;
     }
 
-    void UpdateAI(uint32 /*diff*/) override { }
+    void DoAction(int32 action) override
+    {
+        if (action == ACTION_ZULJARRA_BARRIER)
+            TurnToRaise();
+    }
+
+    void MovementInform(uint32 type, uint32 id) override
+    {
+        if (type == EFFECT_MOTION_TYPE && id == POINT_BARRIER)
+            TurnToRaise();
+    }
+
+    void UpdateAI(uint32 diff) override
+    {
+        InstanceScript* const instance = me->GetInstanceScript();
+        Creature* const nalorakk = instance && (_turnLeft > 0ms || me->HasAura(SPELL_DEFENSIVE_STANCE)) ? instance->GetCreature(DATA_NALORAKK) : nullptr;
+        if (!nalorakk || !nalorakk->IsInCombat())
+        {
+            if (_guarding)
+                me->SetTarget(ObjectGuid::Empty);
+            _guarding = false;
+            _turnLeft = 0ms;
+            return;
+        }
+        FaceNalorakk(nalorakk);
+        if (_turnLeft <= 0ms)
+            return;
+        _turnLeft -= Milliseconds(diff);
+        if (_turnLeft > 0ms)
+            return;
+        _turnLeft = 0ms;
+        DoCastSelf(SPELL_DEFENSIVE_STANCE, TRIGGERED_FULL_MASK);
+        // The channel's spell focus holds her target on herself.
+        me->DoNotReacquireSpellFocusTarget();
+        me->SetTarget(nalorakk->GetGUID());
+    }
+
+private:
+    // The shield's model keeps the direction she has in the client when the channel begins, and the client turns her over
+    // some tenths of a second: she faces Nalorakk first and raises Defensive Stance BarrierTurn later.
+    void TurnToRaise()
+    {
+        _guarding = false;
+        _turnLeft = BarrierTurn;
+    }
+
+    // Turning interrupts Defensive Stance (ChannelInterruptFlags 0x1018): her orientation is set before the facing spline
+    // launches, so the spline ends at the angle she already has and does not count as a turn.
+    void FaceNalorakk(Creature const* nalorakk)
+    {
+        if (!_guarding)
+            me->SetTarget(nalorakk->GetGUID());
+        me->SetInFront(nalorakk);
+        float const facing = me->GetOrientation();
+        if (_guarding && std::fabs(std::remainder(facing - _sentFacing, 2.0f * float(M_PI))) < BarrierFacingStep)
+            return;
+        _guarding = true;
+        _sentFacing = facing;
+        Movement::MoveSplineInit init(me);
+        init.MoveTo(me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(), false);
+        init.SetFacing(facing);
+        init.Launch();
+    }
+
+    static constexpr Milliseconds BarrierTurn = 700ms;
+    static constexpr float BarrierFacingStep = 0.1f; // radians Nalorakk's direction changes before the clients are told
+
+    Milliseconds _turnLeft = 0ms;   // until she raises Defensive Stance
+    bool _guarding = false;         // she has Nalorakk as her target
+    float _sentFacing = 0.0f;       // the facing the clients were last sent
 };
 
 // 247301 - Echo of Nalorakk
@@ -209,6 +292,32 @@ struct npc_nalorakk_echo : public ScriptedAI
         me->SetReactState(REACT_PASSIVE);
         // Players cannot attack an Echo: no logged run holds a hit on one.
         me->SetUnitFlag(UNIT_FLAG_NON_ATTACKABLE);
+        // Nor select one: it shows no name and no nameplate.
+        me->SetUninteractible(true);
+        SetChargingLook(false);
+    }
+
+    // Green while it stands, red from the moment Fury of the War God rouses it until it is back at its drop point.
+    void SetChargingLook(bool charging)
+    {
+        uint32 const look = charging ? SPELL_ECHO_CHARGING_FX : SPELL_ECHO_SPAWN_FX;
+        me->RemoveAurasDueToSpell(charging ? SPELL_ECHO_SPAWN_FX : SPELL_ECHO_CHARGING_FX);
+        if (!me->HasAura(look))
+            DoCastSelf(look, TRIGGERED_FULL_MASK);
+    }
+
+    // The next Echo to charge turns red before it sets off.
+    void Rouse()
+    {
+        if (_state == ECHO_STOPPED && _furies < ECHO_FURIES)
+            SetChargingLook(true);
+    }
+
+    // Fury of the War God ended before a roused Echo set off.
+    void Calm()
+    {
+        if (_state == ECHO_STOPPED && _furies < ECHO_FURIES)
+            SetChargingLook(false);
     }
 
     void StartCharge(Creature* zuljarra, float speedRate)
@@ -216,6 +325,7 @@ struct npc_nalorakk_echo : public ScriptedAI
         _zuljarra = zuljarra->GetGUID();
         _state = ECHO_CHARGING;
         ++_furies;
+        SetChargingLook(true);
         me->SetSpeedRate(MOVE_RUN, speedRate);
         me->GetMotionMaster()->MovePoint(1, zuljarra->GetPosition(), false);
     }
@@ -249,6 +359,7 @@ struct npc_nalorakk_echo : public ScriptedAI
         me->StopMoving();
         me->GetMotionMaster()->Clear();
         me->NearTeleportTo(_drop);
+        SetChargingLook(false);
         Stop();
         TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Echo of Nalorakk {} returns to its drop point ({:.1f}, {:.1f}) from ({:.1f}, {:.1f}) after {} ({:.1f} yd), furies {}", GameTime::GetGameTimeMS(), me->GetInstanceId(), me->GetGUID().ToString(), _drop.GetPositionX(), _drop.GetPositionY(), fromX, fromY, why, _drop.GetExactDist2d(fromX, fromY), _furies);
     }
@@ -554,8 +665,8 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
         // A victim out of the arena (a wiped party running back) gets no leap: she raises the barrier where she stands.
         if (me->GetExactDist2d(tank) > BARRIER_MAX_TANK_RANGE)
         {
-            SpellCastResult result = zuljarra->CastSpell(zuljarra, SPELL_DEFENSIVE_STANCE, TRIGGERED_FULL_MASK);
-            TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: {} is {:.1f} yd away: Zul'jarra stays at ({:.1f}, {:.1f}), Defensive Stance {} result {}", GameTime::GetGameTimeMS(), me->GetInstanceId(), tank->GetName(), me->GetExactDist2d(tank), zuljarra->GetPositionX(), zuljarra->GetPositionY(), uint32(SPELL_DEFENSIVE_STANCE), uint32(result));
+            zuljarra->AI()->DoAction(ACTION_ZULJARRA_BARRIER);
+            TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: {} is {:.1f} yd away: Zul'jarra stays at ({:.1f}, {:.1f}) for Defensive Stance {}", GameTime::GetGameTimeMS(), me->GetInstanceId(), tank->GetName(), me->GetExactDist2d(tank), zuljarra->GetPositionX(), zuljarra->GetPositionY(), uint32(SPELL_DEFENSIVE_STANCE));
             return;
         }
         float const angle = me->GetAbsoluteAngle(tank);
@@ -567,13 +678,10 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
         // tank who stands on it, and Nalorakk's next casts would not reach her.
         // The floor is read at Nalorakk's feet: the tank may be in the air, thrown by an Echo's touch.
         dest.m_positionZ = NalorakkMythicCycle::BarrierLandingZ(me->GetPositionZ(), z);
-        zuljarra->RemoveUnitFlag(UNIT_FLAG_STUNNED);
+        zuljarra->RemoveAurasDueToSpell(SPELL_CONCUSSIVE_SHOCK_STUN);
         zuljarra->GetMotionMaster()->Clear();
-        // Defensive Stance is a channel her movement interrupts (ChannelInterruptFlags 0x1018): she raises it as she lands.
-        JumpArrivalCastArgs arrival;
-        arrival.SpellId = SPELL_DEFENSIVE_STANCE;
-        arrival.Target = zuljarra->GetGUID();
-        zuljarra->GetMotionMaster()->MoveJump(1, dest, 20.0f, {}, {}, {}, false, false, {}, &arrival);
+        // Defensive Stance is a channel her movement interrupts (ChannelInterruptFlags 0x1018): she raises it once she has landed.
+        zuljarra->GetMotionMaster()->MoveJump(POINT_BARRIER, dest, 20.0f, {}, {}, dest.GetOrientation());
         TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: Zul'jarra leaps behind {} to ({:.1f}, {:.1f}, {:.1f}; ground {:.1f}) from ({:.1f}, {:.1f}), Defensive Stance {} on landing", GameTime::GetGameTimeMS(), me->GetInstanceId(), tank->GetName(), dest.GetPositionX(), dest.GetPositionY(), dest.GetPositionZ(), z, zuljarra->GetPositionX(), zuljarra->GetPositionY(), uint32(SPELL_DEFENSIVE_STANCE));
     }
 
@@ -594,11 +702,20 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
         bool const raised = zuljarra && _barrierRaised && !last;
         if (last)
             _barrierRaised = false;
+        std::string const behind = CoverPlayers(raised ? zuljarra : nullptr);
+        if (!last)
+            TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: Defensive Stance {}: behind the barrier: {}", GameTime::GetGameTimeMS(), me->GetInstanceId(), raised ? "up" : "down", behind.empty() ? "none" : behind);
+    }
+
+    // 1261781 to the players behind \a zuljarra's barrier, off the others; off everyone without her.
+    std::string CoverPlayers(Creature* zuljarra)
+    {
+        _covering = zuljarra != nullptr;
         std::string behind;
         for (MapReference const& ref : me->GetMap()->GetPlayers())
         {
             Player* player = ref.GetSource();
-            if (raised && player->IsAlive() && IsBehindBarrier(me, zuljarra, player))
+            if (zuljarra && player->IsAlive() && IsBehindBarrier(me, zuljarra, player))
             {
                 // The barrier covers whoever stands behind it: a cast on a player she cannot see (Prowl, Stealth) would fail.
                 if (!player->HasAura(SPELL_DEFENSIVE_STANCE_BEHIND))
@@ -608,8 +725,21 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
             else
                 player->RemoveAurasDueToSpell(SPELL_DEFENSIVE_STANCE_BEHIND);
         }
-        if (!last)
-            TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: Defensive Stance {}: behind the barrier: {}", GameTime::GetGameTimeMS(), me->GetInstanceId(), raised ? "up" : "down", behind.empty() ? "none" : behind);
+        return behind;
+    }
+
+    // Between the hits 1261781 follows the players who walk behind the raised barrier or out of it.
+    void FollowBarrier(uint32 diff)
+    {
+        _coverTimer += Milliseconds(diff);
+        if (_coverTimer < BARRIER_COVER_POLL)
+            return;
+        _coverTimer = 0ms;
+        Creature* const zuljarra = ObjectAccessor::GetCreature(*me, _barrierZuljarra);
+        if (zuljarra && zuljarra->HasAura(SPELL_DEFENSIVE_STANCE))
+            CoverPlayers(zuljarra);
+        else if (_covering && !_barrierRaised)
+            CoverPlayers(nullptr);
     }
 
     // The aura's tick: Nalorakk's hit (1297793) on every player; the final tick knocks them back and stuns Zul'jarra.
@@ -634,6 +764,8 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
             return false;
         SpellCastResult result = me->CastSpell(zuljarra->GetPosition(), SPELL_FORCEFUL_SLAM, CastSpellExtraArgs());
         TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: Forceful Slam {} at Zul'jarra ({:.1f}, {:.1f}) result {}", GameTime::GetGameTimeMS(), me->GetInstanceId(), uint32(SPELL_FORCEFUL_SLAM), zuljarra->GetPositionX(), zuljarra->GetPositionY(), uint32(result));
+        if (result == SPELL_CAST_OK)
+            me->CastSpell(zuljarra->GetPosition(), SPELL_FORCEFUL_SLAM_RING, TRIGGERED_FULL_MASK);
         // The impact is announced for the tank, who soaks it (the bots' tank soak).
         if (result == SPELL_CAST_OK)
             if (Spell const* const slam = me->GetCurrentSpell(CURRENT_GENERIC_SPELL); slam && slam->GetSpellInfo()->Id == SPELL_FORCEFUL_SLAM)
@@ -941,7 +1073,7 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
 
         TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: Concussive Shock {} on Zul'jarra {} spawn {} level {} (health {}/{})", GameTime::GetGameTimeMS(), me->GetInstanceId(), uint32(SPELL_CONCUSSIVE_SHOCK), zuljarra->GetGUID().ToString(), zuljarra->GetSpawnId(), uint32(zuljarra->GetLevel()), zuljarra->GetHealth(), zuljarra->GetMaxHealth());
         DoCast(zuljarra, SPELL_CONCUSSIVE_SHOCK, TRIGGERED_FULL_MASK);
-        zuljarra->SetUnitFlag(UNIT_FLAG_STUNNED);
+        zuljarra->CastSpell(zuljarra, SPELL_CONCUSSIVE_SHOCK_STUN, TRIGGERED_FULL_MASK);
 
         // The Echoes the marks dropped charge her, one at a time (oldest first, FuryPace); Fury
         // summons none of its own.
@@ -959,6 +1091,8 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
         Milliseconds const cap = first + FURY_CAP_PER_ECHO * std::max<uint32>(_furyCount, 1);
         TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: Fury of the War God sends {} Echoes of Nalorakk at Zul'jarra, one every {} ms, channel cap {} ms", GameTime::GetGameTimeMS(), me->GetInstanceId(), _furyCount, uint32(Pace().Gap.count()), uint32(cap.count()));
         events.RescheduleEvent(EVENT_END_FURY, cap);
+        if (first >= Pace().Gap)
+            events.ScheduleEvent(EVENT_FURY_ROUSE, first - Pace().Gap);
         events.ScheduleEvent(EVENT_FURY_ACTIVATE, first);
         events.ScheduleEvent(EVENT_FURY_CHECK, first + 500ms);
     }
@@ -981,7 +1115,19 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
             break;
         }
         if (!_furyQueue.empty())
+        {
+            RouseNextEcho();
             events.ScheduleEvent(EVENT_FURY_ACTIVATE, Pace().Gap);
+        }
+    }
+
+    void RouseNextEcho()
+    {
+        if (_furyQueue.empty())
+            return;
+        if (Creature* echo = ObjectAccessor::GetCreature(*me, _furyQueue.front()))
+            if (npc_nalorakk_echo* echoAI = CAST_AI(npc_nalorakk_echo, echo->AI()))
+                echoAI->Rouse();
     }
 
     bool AnyEchoCharging() const
@@ -999,6 +1145,7 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
     {
         events.CancelEvent(EVENT_END_FURY);
         events.CancelEvent(EVENT_FURY_CHECK);
+        events.CancelEvent(EVENT_FURY_ROUSE);
         events.CancelEvent(EVENT_FURY_ACTIVATE);
         events.CancelEvent(EVENT_FURY_AURA);
         if (_furyActive)
@@ -1009,11 +1156,15 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
                 if (Creature* echo = ObjectAccessor::GetCreature(*me, guid))
                     if (echo->GetEntry() == NPC_ECHO_OF_NALORAKK && echo->IsAlive())
                         if (npc_nalorakk_echo* echoAI = CAST_AI(npc_nalorakk_echo, echo->AI()))
+                        {
                             if (echoAI->IsCharging())
                             {
                                 ++stillCharging;
                                 echoAI->Resolve("the channel's end");
                             }
+                            else
+                                echoAI->Calm();
+                        }
             TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: Fury of the War God channel ends ({}) after {} ms: {} of {} Echoes activated, {} not activated, {} still charging",
                 GameTime::GetGameTimeMS(), me->GetInstanceId(), why, GameTime::GetGameTimeMS() - _furyStartMs, _furyActivated, _furyCount, uint32(_furyQueue.size()), stillCharging);
             _furyActive = false;
@@ -1029,7 +1180,7 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
         {
             if (zuljarra->HasUnitFlag(UNIT_FLAG_STUNNED))
                 TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Nalorakk: Fury of the War God ends, Zul'jarra recovers (health {}/{})", GameTime::GetGameTimeMS(), me->GetInstanceId(), zuljarra->GetHealth(), zuljarra->GetMaxHealth());
-            zuljarra->RemoveUnitFlag(UNIT_FLAG_STUNNED);
+            zuljarra->RemoveAurasDueToSpell(SPELL_CONCUSSIVE_SHOCK_STUN);
         }
     }
 
@@ -1132,6 +1283,7 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
             _sincePull += Milliseconds(diff);
             MythicTick();
             UpdateHold();
+            FollowBarrier(diff);
         }
 
         while (uint32 eventId = events.ExecuteEvent())
@@ -1144,6 +1296,9 @@ struct boss_nalorakk_loa_of_war : public BossAI, public ScriptedCastTimeline
                     break;
                 case EVENT_END_FURY:
                     EndFury("last Echo resolved or the cap");
+                    break;
+                case EVENT_FURY_ROUSE:
+                    RouseNextEcho();
                     break;
                 case EVENT_FURY_ACTIVATE:
                     ActivateNextEcho();
@@ -1177,6 +1332,8 @@ private:
     bool _defeated = false;
     bool _furyActive = false;
     bool _barrierRaised = false;       // Defensive Stance was up at a hit of the running Onslaught
+    bool _covering = false;            // players may carry 1261781
+    Milliseconds _coverTimer = 0ms;
     bool _mythic = false;
     bool _holding = false;             // rooted and not swinging (UpdateHold)
     Milliseconds _sincePull = 0ms;      // Mythic: the fight's time, the cycle's clock
@@ -1364,8 +1521,8 @@ class spell_nalorakk_overwhelming_onslaught : public AuraScript
 };
 
 // 1261776 - Defensive Stance
-// Effect 0 summons a Path Helper (1270826, no summon properties) and effect 1 names areatrigger 40192 (no create
-// properties): neither runs; boss_nalorakk_loa_of_war::UpdateBarrier gives 1261781 to the players behind her.
+// Effect 0 summons a Path Helper (1270826, no summon properties) and does not run. Effect 1's areatrigger 40192 is the dome
+// behind her and only shows; boss_nalorakk_loa_of_war::CoverPlayers gives 1261781 to the players behind her.
 class spell_nalorakk_defensive_stance : public SpellScript
 {
     void PreventTrigger(SpellEffIndex effIndex)
@@ -1381,17 +1538,16 @@ class spell_nalorakk_defensive_stance : public SpellScript
 
 class spell_nalorakk_defensive_stance_aura : public AuraScript
 {
-    void PreventAreaTrigger(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    void LogBarrier(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
     {
-        PreventDefaultAction();
         TC_LOG_INFO("scripts.nalorakk", "[{}] i{} Zul'jarra Defensive Stance {} {} (duration {} ms, remove mode {})", GameTime::GetGameTimeMS(), GetTarget()->GetInstanceId(), uint32(SPELL_DEFENSIVE_STANCE),
             GetTargetApplication()->GetRemoveMode() == AURA_REMOVE_NONE ? "applied" : "removed", GetDuration(), uint32(GetTargetApplication()->GetRemoveMode()));
     }
 
     void Register() override
     {
-        OnEffectApply += AuraEffectApplyFn(spell_nalorakk_defensive_stance_aura::PreventAreaTrigger, EFFECT_1, SPELL_AURA_AREA_TRIGGER, AURA_EFFECT_HANDLE_REAL);
-        OnEffectRemove += AuraEffectRemoveFn(spell_nalorakk_defensive_stance_aura::PreventAreaTrigger, EFFECT_1, SPELL_AURA_AREA_TRIGGER, AURA_EFFECT_HANDLE_REAL);
+        OnEffectApply += AuraEffectApplyFn(spell_nalorakk_defensive_stance_aura::LogBarrier, EFFECT_1, SPELL_AURA_AREA_TRIGGER, AURA_EFFECT_HANDLE_REAL);
+        OnEffectRemove += AuraEffectRemoveFn(spell_nalorakk_defensive_stance_aura::LogBarrier, EFFECT_1, SPELL_AURA_AREA_TRIGGER, AURA_EFFECT_HANDLE_REAL);
     }
 };
 
