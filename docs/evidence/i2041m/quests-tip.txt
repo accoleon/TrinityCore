@@ -1,0 +1,110 @@
+PASS 42750 Vdreamx accepted=1 turned_in=1 ender=108304 guessed_credits=[]   copies: Vdreamx:pass
+      t89875 objective 108712 1/1 <- use click_credit_wait 251271
+      t89920 objective 108684 1/1 <- use click_credit_wait 251272
+      t90048 objective 108713 1/1 <- use click_credit_wait 251273
+PASS 42884 Vgrassx accepted=1 turned_in=1 ender=109631 guessed_credits=[]   copies: Vgrassx:pass
+      t89832 objective 109182 1/5 <- use quest_item 109182
+      t89845 objective 109182 2/5 <- use quest_item 109182
+      t89850 objective 109182 3/5 <- use quest_item 109182
+      t89860 objective 109182 4/5 <- use quest_item 109182
+      t89875 objective 109182 5/5 <- use quest_item 109182
+PASS 40573 Vdenx accepted=1 turned_in=1 ender=100573 guessed_credits=[]   copies: Vdenx:pass
+      t89780 objective 245676 1/1 <- use gameobject 245676
+      t89875 objective 99082 1/1 <- kill, arrival or script
+      t89887 objective 97723 1/1 <- kill, arrival or script
+      t89917 objective 95399 1/1 <- kill, arrival or script
+PASS 38655 Vrootx accepted=1 turned_in=1 ender=92697 guessed_credits=[]   copies: Vrootx:pass
+      t89955 objective 128680 3/30 <- kill, arrival or script
+      t90026 objective 128680 8/30 <- kill, arrival or script
+      t90047 objective 128680 12/30 <- kill, arrival or script
+      t90069 objective 128680 15/30 <- kill, arrival or script
+      t90071 objective 128680 20/30 <- kill, arrival or script
+      t90073 objective 128680 24/30 <- kill, arrival or script
+      t90076 objective 128680 29/30 <- kill, arrival or script
+      t90078 objective 128680 30/30 <- kill, arrival or script
+PASS 38662 Vrootx accepted=1 turned_in=1 ender=92680 guessed_credits=[]   copies: Vrootx:pass
+      t89914 objective 93254 1/1 <- kill, arrival or script
+PASS 38644 Vhousex accepted=1 turned_in=1 ender=92619 guessed_credits=[]   copies: Vhousex:pass
+      t89795 objective 93957 1/1 <- kill, arrival or script
+      t89876 objective 93956 1/1 <- use gossip_select 92734
+      t89889 objective 93958 1/1 <- kill, arrival or script
+      t89897 objective 95906 1/1 <- kill, arrival or script
+PASS 38691 Vjarodx accepted=1 turned_in=1 ender=92842 guessed_credits=[]   copies: Vjarodx:pass
+      t89783 objective 92620 1/1 <- gossip option 92620
+PASS 38718 Vsigilx accepted=1 turned_in=1 ender=92850 guessed_credits=[]   copies: Vsigilx:pass
+      t89885 objective 94551 1/1 <- use click_credit_wait 243089
+PASS 38714 Vcagesx accepted=1 turned_in=1 ender=92842 guessed_credits=[]   copies: Vcagesx:pass
+      t89898 objective 91859 1/1 <- talk hello_credit 91859
+      t89926 objective 94910 1/1 <- use click_credit_wait 241638
+      t89937 objective 94911 1/1 <- use spawnless_objective 241639
+OPEN 38719 Vbodiesx accepted=1 turned_in=0 ender= guessed_credits=[]   copies: Vbodiesx:open
+      t89901 objective 94974 1/1 <- kill, arrival or script
+      t89930 objective 94975 1/1 <- talk hello_credit 94975
+      t89999 objective 94976 1/1 <- gossip option 94976
+PASS 38907 Hhammerx accepted=1 turned_in=1 ender=93826 guessed_credits=[]   copies: Hhammerx:pass
+      t89900 objective 106244 1/1 <- kill, arrival or script
+PASS 39614 Hcarpx accepted=1 turned_in=1 ender=95186 guessed_credits=[]   copies: Hcarpx:pass
+      t89918 objective 95148 1/8 <- talk hello_credit 95148
+      t89929 objective 95148 2/8 <- talk hello_credit 95148
+      t89935 objective 95148 3/8 <- talk hello_credit 95148
+      t89958 objective 95148 4/8 <- talk hello_credit 95148
+      t89968 objective 95148 5/8 <- talk hello_credit 95148
+      t89976 objective 95148 6/8 <- talk hello_credit 95148
+      t89981 objective 95148 7/8 <- talk hello_credit 95148
+      t89988 objective 95148 8/8 <- talk hello_credit 95148
+PASS 39277 Hcarpx accepted=1 turned_in=1 ender=95956 guessed_credits=[]   copies: Hcarpx:pass
+      t90021 objective 95017 1/6 <- use quest_item 95013
+      t90058 objective 95017 2/6 <- use quest_item 95013
+      t90099 objective 95017 3/6 <- use quest_item 95013
+      t90125 objective 95017 4/6 <- use quest_item 95013
+      t90142 objective 95017 5/6 <- use quest_item 96124
+      t90167 objective 95017 6/6 <- use quest_item 95013
+PASS 39572 Hmoozyx accepted=1 turned_in=1 ender=96084 guessed_credits=[]   copies: Hmoozyx:pass
+PASS 39773 Huriahx accepted=1 turned_in=1 ender=97846 guessed_credits=[]   copies: Huriahx:pass
+      t89919 objective 97095 1/1 <- kill, arrival or script
+PASS 39027 Hdargrulx accepted=1 turned_in=1 ender=93805 guessed_credits=[]   copies: Hdargrulx:pass
+      t89788 objective 94610 1/1 <- kill, arrival or script
+      t89972 objective 93805 1/1 <- kill, arrival or script
+PASS 38909 Hgroundx accepted=1 turned_in=1 ender=93826 guessed_credits=[]   copies: Hgroundx:pass
+      t89893 objective 94547 1/1 <- kill, arrival or script
+      t89902 objective 95078 1/1 <- kill, arrival or script
+PASS 39578 Hvisionx accepted=1 turned_in=1 ender=99190 guessed_credits=[]   copies: Hvisionx:pass
+      t89954 objective 96318 1/1 <- use spawnless_objective 250994
+      t89962 objective 97056 1/1 <- use spawnless_objective 250994
+PASS 39577 Hsecretx accepted=1 turned_in=1 ender=96270 guessed_credits=[]   copies: Hsecretx:pass
+      t89895 objective 251031 1/1 <- use gameobject 251031
+      t89924 objective 108199 1/1 <- kill, arrival or script
+      t89936 objective 96270 1/1 <- kill, arrival or script
+PASS 39318 Hfiresx accepted=1 turned_in=1 ender=93841 guessed_credits=[]   copies: Hfiresx:pass
+      t89873 objective 95403 1/1 <- gossip option 95403
+      t89874 objective 95261 1/8 <- cast override_spell_aimed 95261
+      t89876 objective 95261 2/8 <- cast override_spell_aimed 95261
+      t89878 objective 95261 3/8 <- cast override_spell_aimed 95261
+      t89908 objective 95261 4/8 <- cast override_spell_aimed 95261
+      t89914 objective 95261 5/8 <- cast override_spell_aimed 95261
+      t89924 objective 95261 6/8 <- cast override_spell_aimed 95261
+      t89958 objective 95261 7/8 <- cast override_spell_aimed 95261
+      t89973 objective 95261 8/8 <- cast override_spell_aimed 95261
+PASS 39387 Hlasanx accepted=1 turned_in=1 ender=93826 guessed_credits=[]   copies: Hlasanx:pass
+      t89819 objective 98773 1/1 <- talk talked_to 98773
+      t89946 objective 98773 1/1 <- kill, arrival or script
+PASS 39374 Htorokx accepted=1 turned_in=1 ender=95256 guessed_credits=[]   copies: Htorokx:pass
+      t89877 objective 95256 1/1 <- kill, arrival or script
+PASS 39860 Hriteby accepted=1 turned_in=1 ender=96286 guessed_credits=[]   copies: Hritex:open Hriteay:open Hriteby:pass Hritecy:pass
+      t90406 objective 95259 1/1 <- kill, arrival or script
+      t90473 objective 97418 1/1 <- kill, arrival or script
+PASS 39391 Hrescuex accepted=1 turned_in=1 ender=95421 guessed_credits=[]   copies: Hrescuex:pass
+      t89876 objective 95276 1/1 <- talk hello_credit 95276
+      t89912 objective 95273 1/1 <- talk hello_credit 95273
+      t89918 objective 95272 1/1 <- talk hello_credit 95272
+PASS 39456 Hnavarx accepted=1 turned_in=1 ender=93826 guessed_credits=[]   copies: Hnavarx:pass
+      t89914 objective 99619 1/1 <- talk talked_to 99619
+      t89967 objective 99619 1/1 <- kill, arrival or script
+PASS 39440 Hliftx accepted=1 turned_in=1 ender=95799 guessed_credits=[]   copies: Hliftx:pass
+      t89884 objective 95760 1/1 <- kill, arrival or script
+      t89893 objective 95799 1/1 <- talk hello_credit 95799
+OPEN 39776 Hnaxax accepted=1 turned_in=0 ender= guessed_credits=[]   copies: Hnaxax:open
+      t89894 objective 99217 1/1 <- kill, arrival or script
+      t89950 objective 97013 1/1 <- kill, arrival or script
+OPEN 39780 Hmaylax accepted=1 turned_in=0 ender= guessed_credits=[]   copies: Hmaylax:open
+25 of 28

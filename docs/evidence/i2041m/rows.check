@@ -1,0 +1,12 @@
+# The rows the fixed quests stand on, read after the updater ran, and the script errors that must be absent.
+db world "SELECT COUNT(*) FROM gameobject WHERE guid BETWEEN 99572001 AND 99572050" >= 20
+db world "SELECT COUNT(*) FROM creature WHERE guid IN (99572001,99572010,99572011,99572012,99572013)" == 5
+db world "SELECT COUNT(*) FROM creature WHERE guid=99572014" == 0
+db world "SELECT COUNT(*) FROM creature_queststarter WHERE quest=38907 AND id=97666" == 1
+db world "SELECT COUNT(*) FROM creature_queststarter WHERE quest=39572 AND id=95130" == 1
+db world "SELECT COUNT(*) FROM smart_scripts WHERE source_type=0 AND entryorguid=-99146594 AND action_type=97" == 1
+db world "SELECT COUNT(*) FROM creature_loot_template WHERE Entry=91318 AND Item=128340" == 1
+db world "SELECT COUNT(*) FROM spell_area WHERE spell=195150 AND quest_start=39776" == 1
+db hotfixes "SELECT StartQuestID FROM item_sparse WHERE ID=128340" == 38146
+db "SELECT COUNT(*) FROM bot_travel_edge WHERE id=9000104 AND faction=2" == 1
+log DBErrors.log "(9957200[0-9]|9957201[0-9]|9957202[0-9]|9957203[0-9]|9957204[0-9]).*(not exist|skipped|invalid|non-existing)" == 0

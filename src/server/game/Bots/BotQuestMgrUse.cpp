@@ -1858,6 +1858,21 @@ bool BotQuestMgr::UseItemAtSpellTargetCreature(Player* bot, State& state, uint32
                 }
             return named;
         });
+    // The item puts an aura on its user whose pulses reach the creatures (a sprayer's cone): the pulse's conditions
+    // name them, and its radius is the reach of a use.
+    SpellInfo const* pulse = nullptr;
+    float pulseYd = 0.0f;
+    if (entries.empty() && interactionObjective)
+        for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+            if (SpellInfo const* const triggered = effect.IsAura(SPELL_AURA_PERIODIC_TRIGGER_SPELL) && effect.TriggerSpell
+                    ? sSpellMgr->GetSpellInfo(effect.TriggerSpell, DIFFICULTY_NONE) : nullptr)
+                if (entries = SpellConditionCreatureEntries(triggered); !entries.empty())
+                {
+                    pulse = triggered;
+                    for (SpellEffectInfo const& hit : triggered->GetEffects())
+                        pulseYd = std::max(pulseYd, hit.CalcRadius(bot, SpellTargetIndex::TargetA).Max);
+                    break;
+                }
     // No condition names a creature, but the spell summons the open objective's own creature
     // and that summon's SmartAI acts on creatures in range (57991 Westfall Stew -> 79450 summons 42617,
     // whose "just summoned" rows set data on the homeless within 8 yd; each one that eats credits 42617).
@@ -1902,15 +1917,17 @@ bool BotQuestMgr::UseItemAtSpellTargetCreature(Player* bot, State& state, uint32
 
     // The spell is in flight: its cast, or the aura it put on the creature (the item is made when
     // the aura's periodic trigger fires).
-    if (bot->HasUnitState(UNIT_STATE_CASTING) || target->HasAura(spellId, bot->GetGUID()))
+    if (bot->HasUnitState(UNIT_STATE_CASTING) || target->HasAura(spellId, bot->GetGUID()) || (pulse && bot->HasAura(spellId)))
     {
+        if (pulse)
+            BotAI::FaceForAction(bot, target);
         RefreshStepBudget(state, getMSTime());
         return true;
     }
 
     bool const explicitUnit = (spellInfo->GetExplicitTargetMask() & TARGET_FLAG_UNIT_MASK) != 0;
     bool const inReach = explicitUnit ? IsInSpellReach(bot, target, spellInfo, BOT_QUEST_ITEM_RANGE)
-        : bot->GetDistance(target) <= std::max(2.0f, spellInfo->GetMaxRange(false, bot) - 3.0f);
+        : bot->GetDistance(target) <= std::max(2.0f, (pulse ? pulseYd : spellInfo->GetMaxRange(false, bot)) - 3.0f);
     // Line of sight as the spell's own target check measures it: from the creature to the caster, M2 doodads ignored.
     bool const inSight = spellInfo->HasAttribute(SPELL_ATTR2_IGNORE_LINE_OF_SIGHT)
         || target->IsWithinLOSInMap(bot, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::M2);
@@ -1943,7 +1960,7 @@ bool BotQuestMgr::UseItemAtSpellTargetCreature(Player* bot, State& state, uint32
         return true;    // no dismount in the air: wait for the landing
     if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
         BotTravelMgr::Dismount(bot);
-    if (explicitUnit)
+    if (explicitUnit || pulse)
         BotAI::FaceForAction(bot, target);
     float destYd = -1.0f;
     SpellCastTargets const targets = ItemSpellTargetsAt(bot, spellInfo, target, /*unitByDefault*/ false, destYd);

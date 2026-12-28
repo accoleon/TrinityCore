@@ -94,6 +94,7 @@ struct BotTargetHints
     bool GrabChecked = false;               // ... worked out (once per step)
     bool Hunt = false;                      // the open-world hunt owns the pulls (BotQuestMgr::AdvanceHunt)
     ObjectGuid HuntTarget;                  // ... and the creature it stands ready to pull (empty: pull nothing yet)
+    ObjectGuid HuntPrey;                    // ... and the one it walks to: the lane planner does not go around it
     bool Grinding = false;                  // a level grind owns the step
     float GrindX = 0.0f;
     float GrindY = 0.0f;

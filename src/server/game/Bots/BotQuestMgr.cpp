@@ -2392,6 +2392,19 @@ bool BotQuestMgr::HoldByUnusableTalkTarget(Player* bot, State& state, BotGuideSt
     if (!npc)
         return false;
 
+    // The row's own objective is an object (the cage the NPC sits in): the object is clicked.
+    if (QuestObjective const* const own = step.QuestId == questId && step.ObjectiveIndex >= 1
+            ? GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(questId), step.ObjectiveIndex) : nullptr;
+        own && own->Type == QUEST_OBJECTIVE_GAMEOBJECT && own->ObjectID > 0 && !IsGuideQuestObjectiveDone(bot, questId, *own)
+        && bot->FindNearestGameObject(uint32(own->ObjectID), BOT_CREATURE_SEARCH_RANGE))
+    {
+        BotGuideStep click = step;
+        click.GameObjectId = uint32(own->ObjectID);
+        click.TargetIds = { click.GameObjectId };
+        DoClick(bot, state, click);
+        return true;
+    }
+
     // A turn-in of the same Zygor step that this NPC ends grants the talk row's objective: the cursor moves to it.
     // Combat and evading pass, so the NPC is then only held by.
     if (!npc->IsInCombat() && !npc->IsInEvadeMode())

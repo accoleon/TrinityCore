@@ -843,7 +843,7 @@ namespace
         for (Unit* unit : CreaturesAround(bot, std::min(200.0f, farYd + 60.0f)))
         {
             Creature* const c = unit->ToCreature();
-            if (!BotAggroMap::IsThreat(c, bot) || protectedEntries.count(c->GetEntry()))
+            if (!BotAggroMap::IsThreat(c, bot) || protectedEntries.count(c->GetEntry()) || c->GetGUID() == hints.HuntPrey)
                 continue;
             LaneThreat t;
             t.C = c;

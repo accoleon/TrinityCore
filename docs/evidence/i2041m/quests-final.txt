@@ -1,0 +1,62 @@
+# Wave of wave.stage on 6893256b2b62, seconds from the stage (t0 1798492446000). PASS: turned_in, no mechanic_skip or direct_credit.
+PASS 38644 evhouse turned_in +111s skips=0 {}
+PASS 38655 evroot turned_in +249s skips=0 {}
+PASS 38662 evroot turned_in +249s skips=0 {}
+PASS 38691 evjarod turned_in +30s skips=0 {}
+PASS 38714 evcages turned_in +175s skips=0 {}
+PASS 38718 evsigil turned_in +144s skips=0 {}
+PASS 38719 ebodya turned_in +355s skips=0 {}
+PASS 38719 ebodyb turned_in +364s skips=0 {}
+PASS 38719 ebodyc turned_in +356s skips=0 {}
+PASS 38719 ebodyd turned_in +356s skips=0 {}
+PASS 38907 ehhammer turned_in +131s skips=0 {}
+PASS 38909 ehground turned_in +122s skips=0 {}
+PASS 39027 ehdargrul turned_in +171s skips=0 {}
+PASS 39318 ehfires turned_in +208s skips=0 {}
+PASS 39374 ehtorok turned_in +95s skips=0 {}
+PASS 39387 ehlasan turned_in +177s skips=0 {}
+PASS 39391 ehrescue turned_in +136s skips=0 {}
+PASS 39440 ehlift turned_in +112s skips=0 {}
+PASS 39456 ehnavar turned_in +198s skips=0 {}
+PASS 39572 ehmoozy turned_in +43s skips=0 {}
+PASS 39577 ehsecret turned_in +158s skips=0 {}
+PASS 39578 ehvision turned_in +464s skips=0 {}
+PASS 39614 ehcarp turned_in +382s skips=0 {}
+PASS 39277 ehcarp turned_in +382s skips=0 {}
+PASS 39773 ehuriah turned_in +148s skips=0 {}
+PASS 39774 edemona turned_in +677s skips=0 {}
+PASS 39774 edemonb turned_in +514s skips=0 {}
+PASS 39774 edemonc turned_in +762s skips=0 {}
+PASS 39774 edemond turned_in +535s skips=0 {}
+PASS 39776 ewormaa turned_in +455s skips=0 {}
+PASS 39776 ewormha turned_in +236s skips=0 {}
+PASS 39776 ewormab turned_in +455s skips=0 {}
+PASS 39776 ewormhb turned_in +237s skips=0 {}
+PASS 39776 ewormac turned_in +601s skips=0 {}
+PASS 39776 ewormhc turned_in +377s skips=0 {}
+OPEN 39780 ehmayla - skips=0 {}
+PASS 39860 eritea turned_in +504s skips=0 {}
+PASS 39860 eriteb turned_in +860s skips=0 {}
+PASS 39860 eritec turned_in +1015s skips=0 {}
+PASS 39860 erited turned_in +1215s skips=0 {}
+PASS 40573 evden turned_in +224s skips=0 {}
+PASS 42750 evdream turned_in +287s skips=0 {}
+PASS 42884 evgrass turned_in +211s skips=0 {}
+42 of 43
+
+# 39780: the two more copies of wave-39780.stage
+Ehmaylb|542|quest|objective|{"step":291,"quest":39780,"objective":280018,"objective_type":0,"object":97352,"from":0,"to":1,"required":1}
+Ehmaylb|578|quest|objective|{"step":293,"quest":39780,"objective":279965,"objective_type":0,"object":97266,"from":0,"to":1,"required":1}
+Ehmaylb|588|quest|turned_in|{"step":294,"quest":39780,"quest_level":40,"to":"npc","entry":97352,"xp":5450,"reward_item":0}
+Ehmaylc|481|quest|objective|{"step":291,"quest":39780,"objective":280018,"objective_type":0,"object":97352,"from":0,"to":1,"required":1}
+Ehmaylc|921|quest|objective|{"step":293,"quest":39780,"objective":279965,"objective_type":0,"object":97266,"from":0,"to":1,"required":1}
+Ehmaylc|932|quest|turned_in|{"step":294,"quest":39780,"quest_level":40,"to":"npc","entry":97352,"xp":5450,"reward_item":0}
+
+# relog.stage: aura 195150 is saved, the bot logs in again and casts the button spell
+456 Pool.login.entered {"us":7108,"wait_ms":8,"queued":0}
+460 Pool.logout.done {"us":786}
+469 Pool.login.entered {"us":8756,"wait_ms":9,"queued":0}
+560 Guide.interact.cast {"step":266,"entry":195149,"guid":"0000000000000000","quest":39776,"result":"cast","spell":195149,"step_spell":195149,"button":true}
+589 Guide.quest.objective {"step":267,"quest":39776,"objective":280504,"objective_type":0,"object":99217,"from":0,"to":1,"required":1}
+598 Guide.interact.cast {"step":269,"entry":195144,"guid":"0000000000000000","quest":39776,"result":"skipped","spell":195144,"reason":"cast step spell 195144 is not known"}
+647 Guide.quest.objective {"step":270,"quest":39776,"objective":279939,"objective_type":0,"object":97013,"from":0,"to":1,"required":1}

@@ -151,6 +151,7 @@ void BotQuestMgr::DropHunt(Player* bot, State& state, char const* why)
     BotTargetHints& hints = state.LayerHints;
     hints.Hunt = false;
     hints.HuntTarget.Clear();
+    hints.HuntPrey.Clear();
     hints.HasPoint = hints.PointTried = hints.SpawnTried = hints.GrabChecked = false;
     state.Layer.LaneActed = false;
 }
@@ -407,8 +408,23 @@ bool BotQuestMgr::ChooseHunt(Player* bot, State& state, uint32 now)
             risk = standOff > 0.0f ? BotHunt::Of(bot, around, c.C, stand, h.DamagePerSec, travelSec(c.At)) : c.Risk;
             break;
         }
-        uint32 const count = farWalk ? CROSS_MAX : crossed;
-        if (((walks && !avoid) || (farWalk && (!flies || desperate))) && count < crossingCount && (count <= CROSS_MAX || desperate))
+        // No short path and no landing (a cave past the polygon cap or behind a navmesh seam): the way the steering takes there.
+        if (!walks && !farWalk && !bot->IsFlying() && BotHunt::LongWalk(bot, Vec(bot), foot, path))
+        {
+            walks = true;
+            crossed = BotHunt::CoveringPath(bot, around, path, 0.0f, c.C, avoid);
+            if (!crossed)
+            {
+                pick = i;
+                stand = foot;
+                risk = c.Risk;
+                break;
+            }
+        }
+        // No way found at all (a bot on a piece of navmesh of its own): after the wait the steering tries, which can leave such a place.
+        bool const noWay = !walks && !farWalk;
+        uint32 const count = farWalk ? CROSS_MAX : noWay ? CROSS_MAX + 1 : crossed;
+        if (((walks && !avoid) || (farWalk && (!flies || desperate)) || (noWay && desperate)) && count < crossingCount && (count <= CROSS_MAX || desperate))
         {
             crossing = i;
             crossingCount = count;
@@ -618,6 +634,7 @@ void BotQuestMgr::HuntHints(Player* bot, State& state, uint32 now)
     hints.Hunt = true;
     hints.GrabAndGo = false;
     hints.HuntTarget.Clear();
+    hints.HuntPrey = h.Target;
     hints.Approach = false;
 
     if (!h.Target.IsEmpty())

@@ -388,6 +388,16 @@ namespace BotQuestDetail
     {
         return ApproachCreditRange(entry, creditEntry) > 0.0f;
     }
+
+    bool TimedActionListCredits(uint32 creditEntry)
+    {
+        auto const& index = GetSaiCreditIndex();
+        auto const sources = index.find(creditEntry);
+        return sources != index.end() && std::ranges::any_of(sources->second, [](SaiCreditSource const& source)
+        {
+            return source.first == SMART_SCRIPT_TYPE_TIMED_ACTIONLIST;
+        });
+    }
 }
 
 void BotQuestMgr::MoveCursorBack(State& state, uint32 row)

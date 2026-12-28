@@ -150,7 +150,8 @@ UPDATE `creature_template` SET `unit_flags`=64, `AIName`='SmartAI' WHERE `entry`
 UPDATE `creature_template` SET `unit_flags`=768, `unit_flags3`=0, `AIName`='SmartAI' WHERE `entry` IN (77478, 84414, 84415, 121744, 129753, 131360, 131361, 134349, 136584, 159030, 160912, 162732, 163093, 164043, 164044, 164045, 165914, 168403, 169639, 169647);
 UPDATE `creature_template` SET `unit_flags2`=67584, `AIName`='SmartAI' WHERE `entry` IN (78210, 81043, 124069, 126702, 127575, 127656, 127742);
 UPDATE `creature_template` SET `unit_flags`=33555200, `unit_flags2`=2048, `AIName`='SmartAI' WHERE `entry` IN (78453, 135432);
-UPDATE `creature_template` SET `npcflag`=0, `unit_flags`=768, `AIName`='SmartAI' WHERE `entry` IN (78870, 78894, 78907, 86647, 94976);
+UPDATE `creature_template` SET `npcflag`=0, `unit_flags`=768, `AIName`='SmartAI' WHERE `entry` IN (78870, 78894, 78907, 86647);
+UPDATE `creature_template` SET `npcflag`=1, `unit_flags`=768, `AIName`='SmartAI' WHERE `entry`=94976;
 UPDATE `creature_template` SET `npcflag`=0, `unit_flags2`=67110912, `unit_flags3`=0, `AIName`='SmartAI' WHERE `entry`=79520;
 UPDATE `creature_template` SET `unit_flags2`=0, `unit_flags3`=0, `AIName`='SmartAI' WHERE `entry` IN (80018, 129418, 137282, 139176);
 UPDATE `creature_template` SET `npcflag`=0, `unit_flags`=512, `AIName`='SmartAI' WHERE `entry`=84802;
@@ -4081,7 +4082,8 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (94864, 0, 101, 0, 64, 0, 100, 0, 0, 0, 0, 0, 33, 84474, 0, 0, 0, NULL, 7, 0, 0, NULL, 0, 0, 0, 0, 'On player opened gossip - Gossip player: Give kill credit Kill Credit - Oathstone Chat (190899)'),
 (94974, 0, 10000, 0, 0, 0, 100, 0, 10000, 20000, 20000, 30000, 11, 189747, 0, 0, 0, NULL, 2, 0, 0, NULL, 0, 0, 0, 0, '0'),
 (94975, 0, 100, 0, 64, 0, 100, 0, 0, 0, 0, 0, 33, 94975, 0, 0, 0, NULL, 7, 0, 0, NULL, 0, 0, 0, 0, 'On player opened gossip - Gossip player: Give kill credit Kill Credit - Oathstone Chat (190899)'),
-(94976, 0, 100, 0, 64, 0, 100, 0, 0, 0, 0, 0, 11, 188462, 2, 0, 0, NULL, 7, 0, 0, NULL, 0, 0, 0, 0, 'On player opened gossip - Gossip player: Give kill credit Kill Credit - Oathstone Chat (190899)'),
+(94976, 0, 100, 101, 62, 0, 100, 0, 18575, 0, 0, 0, 72, 0, 0, 0, 0, NULL, 7, 0, 0, NULL, 0, 0, 0, 0, 'Cassiel Nightthorn - On gossip option 0 selected - Close gossip'),
+(94976, 0, 101, 0, 61, 0, 100, 0, 0, 0, 0, 0, 11, 188462, 2, 0, 0, NULL, 7, 0, 0, NULL, 0, 0, 0, 0, 'Cassiel Nightthorn - Linked - Cast the quest credit on the player'),
 (94983, 0, 10000, 0, 0, 0, 100, 0, 10000, 20000, 20000, 30000, 11, 194243, 0, 0, 0, NULL, 2, 0, 0, NULL, 0, 0, 0, 0, '0'),
 (94984, 0, 10000, 0, 0, 0, 100, 0, 10000, 20000, 20000, 30000, 11, 194534, 0, 0, 0, NULL, 2, 0, 0, NULL, 0, 0, 0, 0, '0'),
 (94986, 0, 10000, 0, 0, 0, 100, 0, 10000, 20000, 20000, 30000, 11, 207581, 0, 0, 0, NULL, 2, 0, 0, NULL, 0, 0, 0, 0, '0'),
@@ -4149,7 +4151,10 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (95767, 0, 10000, 0, 0, 0, 100, 0, 10000, 20000, 20000, 30000, 11, 221332, 0, 0, 0, NULL, 2, 0, 0, NULL, 0, 0, 0, 0, '0'),
 (95780, 0, 10000, 0, 0, 0, 100, 0, 10000, 20000, 20000, 30000, 11, 215820, 0, 0, 0, NULL, 2, 0, 0, NULL, 0, 0, 0, 0, '0'),
 (95787, 0, 0, 0, 1, 0, 100, 0, 1000, 1000, 1000, 1000, 49, 0, 0, 0, 0, NULL, 25, 15, 0, NULL, 0, 0, 0, 0, 'Every 1 seconds (OOC) - Closest enemy creature in 15 yards: Start Attack'),
-(95799, 0, 100, 0, 64, 0, 100, 0, 0, 0, 0, 0, 33, 95799, 0, 0, 0, NULL, 7, 0, 0, NULL, 0, 0, 0, 0, 'On player opened gossip - Gossip player: Give kill credit Kill Credit - Oathstone Chat (190899)'),
+(95799, 0, 100, 101, 64, 0, 100, 0, 0, 0, 0, 0, 28, 189912, 0, 0, 0, NULL, 7, 0, 0, NULL, 0, 0, 0, 0, 'Damrul the Stronk - On gossip opened - Take the weights back'),
+(95799, 0, 101, 0, 61, 0, 100, 0, 0, 0, 0, 0, 33, 95799, 0, 0, 0, NULL, 7, 0, 0, NULL, 0, 0, 0, 0, 'Damrul the Stronk - Linked - Quest credit \'You Lift, Brul?\' (weights returned)'),
+(95799, 0, 102, 0, 64, 0, 100, 0, 0, 0, 0, 0, 134, 189912, 2, 0, 0, NULL, 7, 0, 0, NULL, 0, 0, 0, 0, 'Damrul the Stronk - On gossip opened, statue not reached - Hand over the weights'),
+(95799, 0, 103, 0, 19, 0, 100, 0, 39440, 0, 0, 0, 134, 189912, 2, 0, 0, NULL, 7, 0, 0, NULL, 0, 0, 0, 0, 'Damrul the Stronk - On quest \'You Lift, Brul?\' accepted - Hand over the weights'),
 (95844, 0, 10000, 0, 0, 0, 100, 0, 10000, 20000, 20000, 30000, 11, 271660, 0, 0, 0, NULL, 2, 0, 0, NULL, 0, 0, 0, 0, '0'),
 (95866, 0, 10000, 0, 0, 0, 100, 0, 10000, 20000, 20000, 30000, 11, 195344, 0, 0, 0, NULL, 2, 0, 0, NULL, 0, 0, 0, 0, '0'),
 (95869, 0, 0, 0, 1, 0, 100, 0, 1000, 1000, 1000, 1000, 49, 0, 0, 0, 0, NULL, 25, 15, 0, NULL, 0, 0, 0, 0, 'Every 1 seconds (OOC) - Closest enemy creature in 15 yards: Start Attack'),

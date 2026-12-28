@@ -3301,7 +3301,8 @@ struct SteerPlan : SteerRun
         if (accepted && hereLeg(legPath, px, py, pz))
         {
             accepted = false;
-            endsHere = directType == uint32(PATHFIND_NORMAL);
+            // PATHFIND_SHORT on a complete corridor: only the smoothed points ran out, the straight path holds the whole way.
+            endsHere = (directType & ~uint32(PATHFIND_SHORT)) == uint32(PATHFIND_NORMAL);
             if (events)
                 tries += Trinity::StringFormat(" {}:here", *farPlan ? farPlan : "direct");
         }

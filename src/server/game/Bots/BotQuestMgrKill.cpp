@@ -1614,8 +1614,18 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
                 return;
             }
         }
+        // The credit of a creature that stands for an object is given by the object's use spell: the object is used.
+        if (questId && !bot->IsInCombat() && SpawnedGameObjectSpellCredits(target->GetEntry())
+            && CreditGameObjectDeliveredObjective(bot, state, step))
+            return;
         // No player can click it (a defeated creature that yields): the row waits for its script or for the next spawn.
         if (questId && target->IsUninteractible())
+        {
+            HoldBoundRow(bot, state, step, questId, target->GetEntry(), /*walkToPoint*/ false);
+            return;
+        }
+        // The credit comes at the end of a scene a timed action list plays: the row waits for it.
+        if (questId && TimedActionListCredits(target->GetEntry()))
         {
             HoldBoundRow(bot, state, step, questId, target->GetEntry(), /*walkToPoint*/ false);
             return;

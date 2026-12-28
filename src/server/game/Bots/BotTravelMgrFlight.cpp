@@ -773,13 +773,15 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
     map->LoadGridsInRange(x, y, FLOOD_YD);
     dtNavMeshQuery const* query = BotSteer::NavQuery(map, ps, x, y);
     // The open-sky point is where the target is walked from: a navmesh walk from it reaches the target (NORMAL),
-    // or runs past PathGenerator's polygon cap toward it. A hill over a cave (the Deadmines' portal cave under the hill at
+    // or cut at PathGenerator's polygon cap and reached by the wider search. A hill over a cave (the Deadmines' portal cave under the hill at
     // trigger 78) has open sky and a polygon but no walk down: its corridor ends on the hill. At most WALK_CALLS walks on the
     // approach line and AROUND_WALK_CALLS on the other headings, at most HEADING_WALK_CALLS failed ones per heading (a
     // heading that leads onto a hill or a ledge with no walk down fails again further out).
     constexpr uint32 WALK_CALLS = 8;
     constexpr uint32 AROUND_WALK_CALLS = 16;
     constexpr uint32 HEADING_WALK_CALLS = 2;
+    constexpr uint32 CUT_WALK_NODES = 8192;     // BotSteer's CAPPED_WAY_SEARCH_* budget
+    constexpr uint32 CUT_WALK_POLYS = 2048;
     uint32 roofed = 0, indoor = 0, nopoly = 0, raised = 0, nowalk = 0, rejected = 0, walkCalls = 0, aroundWalkCalls = 0;
     std::array<uint32, HEADINGS> headingFails = {};
     auto tally = [&]()
@@ -787,9 +789,18 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
         return fmt::format("indoor {}, roofed {}, no poly {}, raised {}, rejected {}, no walk {}, walks {}", indoor, roofed, nopoly,
             raised, rejected, nowalk, walkCalls + aroundWalkCalls);
     };
+    // Whether a walk leads to its end: NORMAL, or a corridor cut at PathGenerator's polygon cap whose end the wider search the
+    // walker takes reaches too. A corridor under a roof is cut on its way up, and the roof is on no walk.
+    auto const leads = [](PathGenerator const& walk, G3D::Vector3 const& start, G3D::Vector3 const& end) -> bool
+    {
+        if (walk.GetPathType() == PATHFIND_NORMAL)
+            return true;
+        return walk.GetPathType() == PATHFIND_INCOMPLETE && walk.GetPolyLength() >= MAX_PATH_LENGTH
+            && walk.SearchLongPath(start, end, CUT_WALK_NODES, CUT_WALK_POLYS).Reached;
+    };
     // A target whose piece of navmesh has no open sky over it is entered by a verified open-world link (`bot_nav_link` kind
     // `drop`, from -> to, or `walk`, from either mouth when two-way) whose far mouth lies on that piece: the far mouth
-    // within FLOOD_YD of the target and a walk from it to the target (NORMAL, or cut at the polygon cap). The landing is
+    // within FLOOD_YD of the target and a walk from it to the target. The landing is
     // this search's own answer for the link's near mouth (an open-sky point the near mouth is walked to from, since the near
     // mouth may itself lie on top of a model), and the walk takes the link from there (BotSteer PlanNavLink). One level
     // deep; only when walkRequired.
@@ -808,9 +819,7 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
                 return;
             PathGenerator walk(bot);
             walk.CalculatePath(foot.x, foot.y, foot.z, x, y, z, false);
-            // NORMAL, or a corridor cut at PathGenerator's polygon cap.
-            bool const capped = walk.GetPathType() == PATHFIND_INCOMPLETE && walk.GetPolyLength() >= MAX_PATH_LENGTH;
-            if (walk.GetPathType() != PATHFIND_NORMAL && !capped)
+            if (!leads(walk, foot, G3D::Vector3(x, y, z)))
             {
                 tried += fmt::format("{}link{}:foot_walk:{}", tried.empty() ? "" : " ", link.Id, uint32(walk.GetPathType()));
                 return;
@@ -902,13 +911,11 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
         }
         ++calls;
         PathGenerator walk(bot);
-        if (wayOut)
-            walk.CalculatePath(x, y, z, px, py, top, false);
-        else
-            walk.CalculatePath(px, py, top, x, y, z, false);
-        uint32 const type = uint32(walk.GetPathType());
-        bool const capped = type == PATHFIND_INCOMPLETE && walk.GetPolyLength() >= MAX_PATH_LENGTH;
-        if (type != PATHFIND_NORMAL && !capped)
+        G3D::Vector3 const target(x, y, z), point(px, py, top);
+        G3D::Vector3 const& start = wayOut ? target : point;
+        G3D::Vector3 const& end = wayOut ? point : target;
+        walk.CalculatePath(start.x, start.y, start.z, end.x, end.y, end.z, false);
+        if (!leads(walk, start, end))
         {
             ++nowalk;
             ++headingFails[k];

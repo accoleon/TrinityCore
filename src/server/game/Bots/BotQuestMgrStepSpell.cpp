@@ -551,6 +551,19 @@ bool BotQuestMgr::OpenStepObject(Player* bot, State& state, BotGuideStep const& 
 /// Returns true while the step is acting. False with \a failure set is a soft failure (spell not known, no
 /// known item-enchant ability, no credit): the caller skips the step. \a castError is also set when
 /// the core rejected the cast (a SpellCastResult error): the caller fails the step.
+namespace
+{
+    /// Whether an OVERRIDE_SPELLS aura on \a bot (OverrideSpellData) puts \a spellId on its action bar.
+    bool OverrideAuraGrants(Player const* bot, uint32 spellId)
+    {
+        return std::ranges::any_of(bot->GetAuraEffectsByType(SPELL_AURA_OVERRIDE_SPELLS), [spellId](AuraEffect const* aurEff)
+        {
+            OverrideSpellDataEntry const* const data = sOverrideSpellDataStore.LookupEntry(uint32(aurEff->GetMiscValue()));
+            return data && std::ranges::find(data->Spells, int32(spellId)) != std::end(data->Spells);
+        });
+    }
+}
+
 bool BotQuestMgr::CastStepSpell(Player* bot, State& state, BotGuideStep const& step, uint32 questId, std::string& failure, bool& castError)
 {
     bool const questOpen = questId && bot->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE;
@@ -596,6 +609,19 @@ bool BotQuestMgr::CastStepSpell(Player* bot, State& state, BotGuideStep const& s
         return true;
 
     SpellInfo const* stepSpell = sSpellMgr->GetSpellInfo(step.SpellId, DIFFICULTY_NONE);
+    // The extra action button's spell (an OVERRIDE_SPELLS aura grants it) is aimed at the creatures whose hit credits the
+    // quest for as long as one is in range; a spell that needs no aim is cast below.
+    bool const buttonSpell = stepSpell && OverrideAuraGrants(bot, step.SpellId);
+    if (buttonSpell)
+    {
+        if (questOpen && CastOverrideSpellAtQuestCreature(bot, state, sObjectMgr->GetQuestTemplate(questId)))
+            return true;
+        if (stepSpell->GetExplicitTargetMask() & (TARGET_FLAG_DEST_LOCATION | TARGET_FLAG_UNIT_MASK))
+        {
+            failure = "extra action button spell " + std::to_string(step.SpellId) + " has no creature to aim at";
+            return false;
+        }
+    }
     if (!stepSpell || !bot->HasSpell(step.SpellId))
     {
         failure = "cast step spell " + std::to_string(step.SpellId) + " is not known";
@@ -705,10 +731,16 @@ bool BotQuestMgr::CastStepSpell(Player* bot, State& state, BotGuideStep const& s
         BOT_QUEST_DIAG(bot, state, failure);
         return false;
     }
+    InteractEv("cast", bot, state, castId, ObjectGuid::Empty, questId, "cast")
+        .UInt("spell", castId).UInt("step_spell", step.SpellId).Bool("button", buttonSpell).Emit();
+    // A button that sends an event starts what the next rows play; the cast itself credits nothing.
+    if (buttonSpell && stepSpell->HasEffect(SPELL_EFFECT_SEND_EVENT))
+    {
+        Advance(bot, state);
+        return true;
+    }
     state.CastBefore = before;
     state.CastSpell = castId;
     state.CastMs = getMSTime();
-    InteractEv("cast", bot, state, castId, ObjectGuid::Empty, questId, "cast")
-        .UInt("spell", castId).UInt("step_spell", step.SpellId).Emit();
     return true;
 }

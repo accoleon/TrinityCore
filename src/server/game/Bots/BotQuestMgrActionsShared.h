@@ -218,6 +218,9 @@ namespace BotQuestDetail
     /// True when the SmartAI of \a entry gives the kill credit \a creditEntry to a player who comes near it (SMART_EVENT_OOC_LOS).
     bool ApproachCreditsEntry(uint32 entry, uint32 creditEntry);
 
+    /// True when a SmartAI timed action list gives the kill credit \a creditEntry.
+    bool TimedActionListCredits(uint32 creditEntry);
+
     // The threats whose aggro reach (BotAggroMap::CoversPoint) covers a friendly creature the bot would walk up to.
     std::vector<Creature*> HelloTargetGuards(Player* bot, Creature const* target);
 

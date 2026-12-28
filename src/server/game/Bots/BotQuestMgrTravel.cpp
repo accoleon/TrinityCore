@@ -272,11 +272,15 @@ namespace BotQuestDetail
         BotCreatureSpawnPoint const* nearest = nullptr;
         uint32 nearestEntry = 0;
         float best = 0.0f;
+        bool atPoint = false;
         for (auto const& [quest, ender] : sObjectMgr->GetCreatureQuestInvolvedRelationReverseBounds(step.QuestId))
             for (BotCreatureSpawnPoint const& spawn : GetCreatureSpawnPoints(ender))
             {
                 if (IsSpawnNearStepPoint(step, spawn.Map, spawn.X, spawn.Y))
-                    return false;
+                {
+                    atPoint = true;
+                    continue;
+                }
                 if (spawn.Map != bot->GetMapId())
                     continue;
                 float const d = bot->GetExactDist2d(spawn.X, spawn.Y);
@@ -287,6 +291,12 @@ namespace BotQuestDetail
                     best = d;
                 }
             }
+        // An ender beside the bot, on its floor, takes the quest before the one at the step's point: he stands where the
+        // quest's last objective ends.
+        constexpr float ENDER_BESIDE_YD = 40.0f;
+        constexpr float ENDER_BESIDE_FLOOR_YD = 10.0f;
+        if (atPoint && (!nearest || best > ENDER_BESIDE_YD || std::fabs(nearest->Z - bot->GetPositionZ()) > ENDER_BESIDE_FLOOR_YD))
+            return false;
         BotWorldIndex::SpawnPos const* nearestObject = nullptr;
         uint32 nearestObjectEntry = 0;
         for (auto const& [quest, ender] : sObjectMgr->GetGOQuestInvolvedRelationReverseBounds(step.QuestId))

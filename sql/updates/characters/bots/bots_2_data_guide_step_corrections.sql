@@ -177,6 +177,32 @@ WHERE a.`source` = 'rxp' AND a.`action` = 'accept' AND a.`quest_id` = 39774
     AND NOT EXISTS (SELECT 1 FROM `bot_guide_step` t WHERE t.`source` = a.`source` AND t.`guide` = a.`guide`
         AND t.`action` = 'turnin' AND t.`quest_id` = a.`quest_id`);
 
+-- "Battle Worms": the RestedXP Midnight guides name Naxa and Xist, and have no row for Arxas; the copies that are part of a longer guide
+-- have no turn-in either. Each guide gets the Arxas kill row after its Xist rows and the turn-in at Mayla Highmountain. The kill
+-- row is not bound: bound rows of one step are one group, done with its first objective. The ids are the Xist kill row's and the
+-- one after it, plus 900000000.
+DELETE FROM `bot_guide_step` WHERE `source` = 'rxp' AND `quest_id` = 39776 AND `id` BETWEEN 900000000 AND 999999999;
+INSERT INTO `bot_guide_step` (`id`, `source`, `guide`, `faction`, `level_min`, `level_max`, `step_order`, `action`, `quest_id`,
+    `objective_index`, `npc_id`, `npc_name`, `coord_frame`, `coord_map`, `instance_map`, `floor`, `world_x`, `world_y`, `x`, `y`,
+    `map_id`, `area_id`, `loc_source`, `loc_uimap`)
+SELECT 900000000 + xi.`id`, xi.`source`, xi.`guide`, xi.`faction`, xi.`level_min`, xi.`level_max`, xi.`step_order`, 'kill', xi.`quest_id`,
+    2, 99216, 'Arxas', xi.`coord_frame`, xi.`coord_map`, xi.`instance_map`, xi.`floor`, 4182.12, 3826.79, 54.63, 59, xi.`map_id`, xi.`area_id`,
+    xi.`loc_source`, xi.`loc_uimap`
+FROM `bot_guide_step` xi
+WHERE xi.`source` = 'rxp' AND xi.`quest_id` = 39776 AND xi.`objective_index` = 3 AND xi.`action` = 'kill' AND xi.`npc_id` = 97013
+    AND NOT EXISTS (SELECT 1 FROM `bot_guide_step` t WHERE t.`source` = xi.`source` AND t.`guide` = xi.`guide`
+        AND t.`quest_id` = xi.`quest_id` AND t.`objective_index` = 2);
+INSERT INTO `bot_guide_step` (`id`, `source`, `guide`, `faction`, `level_min`, `level_max`, `step_order`, `action`, `quest_id`,
+    `npc_name`, `coord_frame`, `coord_map`, `instance_map`, `floor`, `world_x`, `world_y`, `x`, `y`, `map_id`, `area_id`,
+    `loc_source`, `loc_uimap`)
+SELECT 900000001 + xi.`id`, xi.`source`, xi.`guide`, xi.`faction`, xi.`level_min`, xi.`level_max`, xi.`step_order`, 'turnin', xi.`quest_id`,
+    'Battle Worms', xi.`coord_frame`, xi.`coord_map`, xi.`instance_map`, xi.`floor`, 3944.18, 3922.59, 53.28, 64.05, xi.`map_id`, xi.`area_id`,
+    xi.`loc_source`, xi.`loc_uimap`
+FROM `bot_guide_step` xi
+WHERE xi.`source` = 'rxp' AND xi.`quest_id` = 39776 AND xi.`objective_index` = 3 AND xi.`action` = 'kill' AND xi.`npc_id` = 97013
+    AND NOT EXISTS (SELECT 1 FROM `bot_guide_step` t WHERE t.`source` = xi.`source` AND t.`guide` = xi.`guide`
+        AND t.`action` = 'turnin' AND t.`quest_id` = xi.`quest_id`);
+
 -- "The Underking Comes": the cast row names the horn's extra action button spell, which a bot does not know. The objective
 -- counts gossip hellos with Rivermane Tauren, whose script gives the credit, so the row is a talk with them.
 UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 100520, `spell_id` = NULL

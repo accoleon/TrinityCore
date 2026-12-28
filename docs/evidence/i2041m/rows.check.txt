@@ -1,0 +1,12 @@
+PASS  2  db  26 >= 20  SELECT COUNT(*) FROM gameobject WHERE guid BETWEEN 99572001 
+PASS  3  db  5 == 5  SELECT COUNT(*) FROM creature WHERE guid IN (99572001,995720
+PASS  4  db  0 == 0  SELECT COUNT(*) FROM creature WHERE guid=99572014
+PASS  5  db  1 == 1  SELECT COUNT(*) FROM creature_queststarter WHERE quest=38907
+PASS  6  db  1 == 1  SELECT COUNT(*) FROM creature_queststarter WHERE quest=39572
+PASS  7  db  1 == 1  SELECT COUNT(*) FROM smart_scripts WHERE source_type=0 AND e
+PASS  8  db  1 == 1  SELECT COUNT(*) FROM creature_loot_template WHERE Entry=9131
+PASS  9  db  1 == 1  SELECT COUNT(*) FROM spell_area WHERE spell=195150 AND quest
+PASS  10  db  38146 == 38146  SELECT StartQuestID FROM item_sparse WHERE ID=128340
+PASS  11  db  1 == 1  SELECT COUNT(*) FROM bot_travel_edge WHERE id=9000104 AND fa
+PASS  12  log  0 == 0  (9957200[0-9]|9957201[0-9]|9957202[0-9]|9957203[0-9]|9957204
+check: 11 passed, 0 failed

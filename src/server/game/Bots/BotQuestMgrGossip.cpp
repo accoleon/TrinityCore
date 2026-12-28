@@ -1169,7 +1169,22 @@ bool BotQuestMgr::CreditGossipObjective(Player* bot, State& state, BotGuideStep 
     // Only for an objective the world cannot deliver by killing: a MONSTER row
     // whose creature entry has no spawn anywhere is a credit placeholder (see
     // GetSpawnlessMonsterObjectives).
-    std::vector<uint32> const spawnless = GetSpawnlessMonsterObjectives(bot, step.QuestId);
+    std::vector<uint32> spawnless = GetSpawnlessMonsterObjectives(bot, step.QuestId);
+    // The row's own objective counts an invisible trigger, and another creature's script gives its credit.
+    if (QuestObjective const* const own = step.ObjectiveIndex >= 1
+            ? GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(step.QuestId), step.ObjectiveIndex) : nullptr;
+        own && own->Type == QUEST_OBJECTIVE_MONSTER && own->ObjectID > 0 && !IsGuideQuestObjectiveDone(bot, step.QuestId, *own)
+        && std::ranges::find(spawnless, uint32(own->ObjectID)) == spawnless.end())
+    {
+        CreatureTemplate const* const info = sObjectMgr->GetCreatureTemplate(uint32(own->ObjectID));
+        auto const sources = GetSaiCreditIndex().find(uint32(own->ObjectID));
+        if (info && (info->flags_extra & CREATURE_FLAG_EXTRA_TRIGGER) && sources != GetSaiCreditIndex().end()
+            && std::ranges::any_of(sources->second, [own](SaiCreditSource const& source)
+            {
+                return source.first == SMART_SCRIPT_TYPE_CREATURE && source.second != int32(own->ObjectID);
+            }))
+            spawnless.push_back(uint32(own->ObjectID));
+    }
     if (spawnless.empty())
         return false;
 

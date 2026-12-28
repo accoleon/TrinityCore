@@ -1075,6 +1075,10 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
                     return true;
                 }
             }
+        // The guide's point is the way in (a cave's mouth) and the object lies deeper, beyond the point's own radius: it is
+        // looked for from anywhere near the point, for a fight on the way moves the bot off the point.
+        if (!go && ownSpellCreditOnly && bot->GetExactDist2d(x, y) <= BOT_GAMEOBJECT_SEARCH_RANGE)
+            go = FindSpellCreditGameObject(bot, spawnless, x, y, BOT_GAMEOBJECT_SEARCH_RANGE, state.UsedGoobers);
         spellCredit = go != nullptr;
         if (ownSpellCreditOnly && !go)
             return false;

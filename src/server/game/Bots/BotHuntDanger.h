@@ -154,6 +154,8 @@ namespace BotHunt
 
     /// The navmesh walk \a from -> \a to; false when the mesh does not reach it.
     bool Walk(Player* bot, G3D::Vector3 const& from, G3D::Vector3 const& to, std::vector<G3D::Vector3>& path);
+    /// The way the steering takes when Walk has none: the wider navmesh search's, or the one over an authored open-world link.
+    bool LongWalk(Player* bot, G3D::Vector3 const& from, G3D::Vector3 const& to, std::vector<G3D::Vector3>& path);
 }
 
 #endif

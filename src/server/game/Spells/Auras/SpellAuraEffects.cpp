@@ -5883,7 +5883,8 @@ void AuraEffect::HandleAuraOverrideSpells(AuraApplication const* aurApp, uint8 m
 
     Player* target = aurApp->GetTarget()->ToPlayer();
 
-    if (!target || !target->IsInWorld())
+    // Auras restored at login apply before the player is in the world
+    if (!target)
         return;
 
     uint32 overrideId = uint32(GetMiscValue());

@@ -18,6 +18,7 @@
 #include "BotAggroMap.h"
 #include "BotConfig.h"
 #include "BotDungeonMgrInternal.h"
+#include "BotNavLinks.h"
 #include "BotSteer.h"
 #include "CellImpl.h"
 #include "CreatureData.h"
@@ -29,7 +30,9 @@
 #include "PathGenerator.h"
 #include "Player.h"
 #include "World.h"
+#include <algorithm>
 #include <cmath>
+#include <memory>
 #include <set>
 
 namespace BotHunt
@@ -291,6 +294,46 @@ bool Walk(Player* bot, G3D::Vector3 const& from, G3D::Vector3 const& to, std::ve
         return false;
     path.assign(points.begin(), points.end());
     return (path.back() - to).length() <= 4.0f;
+}
+
+bool LongWalk(Player* bot, G3D::Vector3 const& from, G3D::Vector3 const& to, std::vector<G3D::Vector3>& path)
+{
+    constexpr uint32 SEARCH_NODES = 8192;
+    constexpr uint32 SEARCH_POLYS = 2048;
+    constexpr float MOUTH_YD = 200.0f;
+    PathGenerator const generator(bot);
+    auto const search = [&](G3D::Vector3 const& start, G3D::Vector3 const& end, Movement::PointsArray& way)
+    {
+        way.clear();
+        return generator.SearchLongPath(start, end, SEARCH_NODES, SEARCH_POLYS, nullptr, 0, &way).Reached
+            && way.size() >= 2 && (way.back() - end).length() <= 4.0f;
+    };
+    Movement::PointsArray way;
+    if (search(from, to, way))
+    {
+        path.assign(way.begin(), way.end());
+        return true;
+    }
+    if (bot->GetMap()->Instanceable())
+        return false;
+    auto const over = [&](G3D::Vector3 const& nearMouth, G3D::Vector3 const& farMouth)
+    {
+        Movement::PointsArray rest;
+        if ((nearMouth - from).length() > MOUTH_YD || (farMouth - to).length() > MOUTH_YD
+            || !search(from, nearMouth, way) || !search(farMouth, to, rest))
+            return false;
+        path.assign(way.begin(), way.end());
+        path.insert(path.end(), rest.begin(), rest.end());
+        return true;
+    };
+    std::shared_ptr<BotNavLinks::Links const> const links = BotNavLinks::Of(bot->GetMapId());
+    return std::ranges::any_of(*links, [&](BotNavLinks::Link const& link)
+    {
+        if (link.Kind != "walk" && link.Kind != "drop")
+            return false;
+        G3D::Vector3 const a(link.Ax, link.Ay, link.Az), b(link.Bx, link.By, link.Bz);
+        return over(a, b) || (link.Bidirectional && link.Kind == "walk" && over(b, a));
+    });
 }
 
 namespace
