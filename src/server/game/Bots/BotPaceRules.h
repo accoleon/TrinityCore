@@ -117,6 +117,10 @@ namespace BotPaceRules
     /// A rider goes on foot this far from the creature the tank draws first (beyond the reach of its taunt), from a fight of its party (a
     /// heal's reach), from a tank on foot that goes on, and from the place where the party waits.
     constexpr float FOOT_PULL_YD = 35.0f;
+    /// The same for a tank that rides in a form of its own: it takes its fighting form on the run, and that cast's global cooldown is over
+    /// where its first strike reaches.
+    constexpr float FOOT_PULL_FORM_YD = 50.0f;
+    constexpr float FootPullYd(bool form) { return form ? FOOT_PULL_FORM_YD : FOOT_PULL_YD; }
     constexpr float FOOT_FIGHT_YD = 40.0f;
     constexpr float FOOT_TANK_YD = 30.0f;
     constexpr float FOOT_PARTY_YD = 12.0f;

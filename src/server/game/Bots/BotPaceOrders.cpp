@@ -381,7 +381,7 @@ namespace
                 return std::nullopt;
             way.Case = picked ? "pull" : "guide";
             // A guide walk ends where the tank picks a pull or stands: between two legs it has no spline.
-            way.LeftYd = picked ? outYd - BotPaceRules::FOOT_PULL_YD : rides ? std::max(1.0f, SplineLeftYd(tank)) : SplineLeftYd(tank);
+            way.LeftYd = picked ? outYd - BotPaceRules::FootPullYd(TakesTravelForm(tank)) : rides ? std::max(1.0f, SplineLeftYd(tank)) : SplineLeftYd(tank);
             AddSpline(tank, way);
             return way;
         }

@@ -197,6 +197,9 @@ public:
     static bool StrikeAwaitsPlace(Player const* bot, Unit const* target);
     /// Whether \a bot, the puller of a gather, keeps its pull \a spell from \a target for the pack it draws next (`BotPullApproach::KeepsPull`).
     static bool KeepsPull(Player* bot, uint32 spell, Unit const* target);
+    /// Whether \a bot, the puller of a key's gather, keeps the global cooldown that \a spell at \a target would start for the strike that draws its next
+    /// pack (`BotPullApproach::KeepsDraw`). A creature on another member is struck all the same.
+    static bool KeepsDraw(Player* bot, SpellInfo const* spell, Unit const* target);
     /// Whether \a tank runs out of its pack (`BotTankRelief`).
     static bool OnReliefRun(Player const* tank);
     /// Whether the relief sees \a member, the tank of a pack, lose more than its health and healing cover, for at least \a forMs.

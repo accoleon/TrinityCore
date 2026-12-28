@@ -319,3 +319,20 @@ TEST_CASE("BotPullApproach::GatherGroup keeps a named route's pulls in their ord
     CHECK(order(false).front() == 0);
     CHECK(order(false).back() == 3);
 }
+
+TEST_CASE("BotPullApproach::KeepsDraw leaves the global cooldown to the strike at the next pack", "[BotPullApproach]")
+{
+    REQUIRE(KeepsDraw(0.0f, 0.0f, 100.0f));
+    REQUIRE(KeepsDraw(0.8f, 0.5f, 70.0f));
+    REQUIRE_FALSE(KeepsDraw(1.5f, 0.0f, 100.0f));       // another cast's cooldown is over before the pack is in range
+    REQUIRE_FALSE(KeepsDraw(0.0f, 4.0f, 100.0f));       // the strike cools down itself
+    REQUIRE_FALSE(KeepsDraw(0.0f, 0.0f, 40.0f));
+}
+
+TEST_CASE("BotPullApproach::WalksToDraw keeps the dash off the last yards to the draw", "[BotPullApproach]")
+{
+    REQUIRE(WalksToDraw(0.5f));
+    REQUIRE(WalksToDraw(DRAW_NEAR_YD));
+    REQUIRE_FALSE(WalksToDraw(0.0f));       // in range: a draw that is not cast from here does not hold the dash
+    REQUIRE_FALSE(WalksToDraw(DRAW_NEAR_YD + 5.0f));
+}

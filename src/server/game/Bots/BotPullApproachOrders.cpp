@@ -1718,6 +1718,15 @@ namespace
         });
     }
 
+    /// Whether \a tank is about to draw the creature of its gather's leg from range (`BotPullApproach::WalksToDraw`).
+    bool WalksToDraw(Player* tank, Run const& run, WalkLeg const& leg, Creature const* target)
+    {
+        if (!run.Pull.WalkGather || run.Pull.WalkRegroup || leg.Drawn || target->IsInCombat())
+            return false;
+        float const reachYd = DrawReachYd(tank, target, 0.0f);
+        return reachYd > 0.0f && BotPullApproach::WalksToDraw(tank->GetDistance(target) - reachYd);
+    }
+
     /// Whether and how a pack was drawn from the walk.
     enum class Drew : uint8 { No, Stays, RunsIn };
 
@@ -1800,6 +1809,9 @@ namespace
         }
         if (tank->IsMounted() || tank->HasAuraType(SPELL_AURA_MOUNTED))
             BotTravelMgr::Dismount(tank);
+        // Travel Form casts no strike: the client leaves it first.
+        if (tank->GetShapeshiftForm() == FORM_TRAVEL_FORM)
+            tank->RemoveAurasByType(SPELL_AURA_MOD_SHAPESHIFT);
         BotAI::FaceForAction(tank, target);
         SpellCastResult const result = with == BotTankRules::DrawWith::Area ? tank->CastSpell(target->GetPosition(), spell, CastSpellExtraArgs())
             : tank->CastSpell(target, spell, CastSpellExtraArgs());
@@ -4121,6 +4133,43 @@ bool BotPullApproachOrders::KeepsPull(Player* bot, uint32 spell, Unit const* tar
     uint32 const taunt = sBotRotationMgr->ResolveDerivedSpellId(bot, BotRotationDsl::DerivedSpell::Taunt);
     float const reachSec = std::max(0.0f, bot->GetDistance(next) - info->GetMaxRange(false, bot)) / std::max(1.0f, BotPaceOrders::FootSpeed(bot));
     return BotPullApproach::KeepsPull(EndsFar(leg, next, bot), reachSec, BotTankTools::RemainingSec(bot, taunt), member ? member->GetHealthPct() : 100.0f);
+}
+
+bool BotPullApproachOrders::KeepsDraw(Player* bot, SpellInfo const* spell, Unit const* target)
+{
+    if (!bot || !spell || !target || !spell->StartRecoveryTime || !bot->GetMap()->IsDungeon())
+        return false;
+    BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
+    if (!entry || entry->Tank != bot->GetGUID() || entry->MapId != bot->GetMapId() || !entry->PullRoute.KeyLevel || !entry->Pull.WalkGather
+        || entry->Pull.WalkRegroup || entry->Pull.WalkCollapseMs || entry->Pull.WalkSecureSinceMs || entry->Pull.Jail.Wait != BotPullJail::Wait::None
+        || entry->Pull.WalkLegIdx >= entry->Pull.WalkLegs.size())
+        return false;
+    if (Unit const* const victim = target->GetVictim(); target != bot && victim && victim != bot)
+        return false;
+    Run& run = *entry;
+    WalkLeg const& leg = run.Pull.WalkLegs[run.Pull.WalkLegIdx];
+    Creature* const next = ObjectAccessor::GetCreature(*bot, leg.Target);
+    if (!next || next == target || leg.Drawn || !next->IsAlive() || next->IsInCombat() || IsEncounterBoss(next)
+        || (leg.DrawFailedMs && GetMSTimeDiffToNow(leg.DrawFailedMs) < leg.DrawRetryMs)
+        || !BotPullApproach::DrawsFrom(Fetches(run, next, leg), bot->GetExactDist2d(next)) || AwaitsPlace(bot, run, leg))
+        return false;
+    Order const* const order = OpenOrder(entry.Controller()->OrderBoard(), run.Pull.WalkOrder);
+    if (!order || order->Walk.Hold || order->Target != leg.Target)
+        return false;
+    BotTankTools::Tag const strike = BotTankTools::GatherTag(bot);
+    SpellInfo const* const info = strike.Spell ? sSpellMgr->GetSpellInfo(strike.Spell, bot->GetMap()->GetDifficultyID()) : nullptr;
+    uint32 const taunt = sBotRotationMgr->ResolveDerivedSpellId(bot, BotRotationDsl::DerivedSpell::Taunt);
+    SpellInfo const* const tauntInfo = taunt ? sSpellMgr->GetSpellInfo(taunt, bot->GetMap()->GetDifficultyID()) : nullptr;
+    if (!info || info->StartRecoveryCategory != spell->StartRecoveryCategory
+        || !BotTankRules::ReachesLikeTaunt(strike.RangeYd, tauntInfo ? tauntInfo->GetMaxRange(false, bot) : 0.0f))
+        return false;
+    // The walk strikes only while it has the puller, and what it can pay for.
+    if (!BotAI::WouldMoveBot(bot, MoveOwner::Run)
+        || (!BotTankTools::CanCast(bot, strike.Spell) && !bot->GetSpellHistory()->HasGlobalCooldown(info)))
+        return false;
+    float const reachSec = std::max(0.0f, bot->GetDistance(next) - std::max(0.0f, strike.RangeYd - DRAW_SLACK_YD)) / std::max(1.0f, bot->GetSpeed(MOVE_RUN));
+    return BotPullApproach::KeepsDraw(reachSec, BotTankTools::RemainingSec(bot, strike.Spell), bot->GetHealthPct()) && bot->IsWithinLOSInMap(next)
+        && !StaysUnlessHit(bot, next) && sBotDungeonMgr->ProcSpares(bot, next) && !DrawnBeside(bot, run, run.Pull.WalkLegIdx, next);
 }
 
 bool BotPullApproachOrders::DrawsBoss(Player* tank)
@@ -8259,7 +8308,9 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
         // it keeps ahead of the creatures it drew. The walk back to the stand does not: the pack closes there.
         if (run.Pull.WalkGather && !run.Pull.WalkRegroup && GatherRing(tank, run, p.X, p.Y))
             return finish(true);
-        if (run.Pull.WalkGather && BotAI::MayMoveBot(tank, MoveOwner::Run, "pull_walk") && BotAI::UseGatherWalkAbility(tank, p.X, p.Y, p.Z, run.Pull.WalkRegroup, DrawLeftSec(tank, run), false))
+        bool const nearsDraw = target && !order->Walk.Open && run.Pull.WalkLegIdx < run.Pull.WalkLegs.size()
+            && WalksToDraw(tank, run, run.Pull.WalkLegs[run.Pull.WalkLegIdx], target);
+        if (run.Pull.WalkGather && !nearsDraw && BotAI::MayMoveBot(tank, MoveOwner::Run, "pull_walk") && BotAI::UseGatherWalkAbility(tank, p.X, p.Y, p.Z, run.Pull.WalkRegroup, DrawLeftSec(tank, run), false))
             return finish(true);
         bool const pointing = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE && tank->isMoving();
         if ((!pointing || order->Walk.MovedIdx != order->Walk.Next) && BotAI::MayMoveBot(tank, MoveOwner::Run, "pull_walk"))
@@ -8403,7 +8454,8 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
     }
     else if (GatherRing(tank, run, target->GetPositionX(), target->GetPositionY()))
         return finish(true);
-    else if (BotAI::MayMoveBot(tank, MoveOwner::Run, "chain_gather") && (BotAI::UseGatherWalkAbility(tank, target->GetPositionX(),
+    else if (!(run.Pull.WalkLegIdx < run.Pull.WalkLegs.size() && WalksToDraw(tank, run, run.Pull.WalkLegs[run.Pull.WalkLegIdx], target))
+        && BotAI::MayMoveBot(tank, MoveOwner::Run, "chain_gather") && (BotAI::UseGatherWalkAbility(tank, target->GetPositionX(),
         target->GetPositionY(), target->GetPositionZ(), run.Pull.WalkRegroup, DrawLeftSec(tank, run), LastLeg(tank, run)) || BotAI::UsePullWalkAbility(tank, target)))
         return finish(true);
     if (BotPullApproach::WalksToPlace(tank->GetVictim() == target))

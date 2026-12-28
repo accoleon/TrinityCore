@@ -214,6 +214,19 @@ namespace BotPullApproach
     {
         return endsFar && reachSec <= KEEP_REACH_SEC && tauntSec > reachSec && memberPct >= KEEP_MEMBER_PCT;
     }
+    /// Whether the puller's rotation leaves the global cooldown to the strike that draws the next pack: the strike is ready in \a strikeSec and the
+    /// puller in its range in \a reachSec, both before the cooldown of another cast would be over. Spent on a drawn creature, the cooldown carries the
+    /// puller past the place the strike reaches from and down into the pack. A puller below KEEP_TANK_PCT health (\a tankPct) strikes on: some strikes heal.
+    constexpr float KEEP_DRAW_SEC = 1.0f;
+    constexpr float KEEP_TANK_PCT = 60.0f;
+    constexpr bool KeepsDraw(float reachSec, float strikeSec, float tankPct)
+    {
+        return reachSec <= KEEP_DRAW_SEC && strikeSec <= KEEP_DRAW_SEC && tankPct >= KEEP_TANK_PCT;
+    }
+    /// Whether the puller walks the last \a leftYd to the place it draws the next pack from (0 or less: it is there, or has no draw) without a dash or
+    /// leap: nothing is cast during one, which ends among the creatures.
+    constexpr float DRAW_NEAR_YD = 10.0f;
+    constexpr bool WalksToDraw(float leftYd) { return leftYd > 0.0f && leftYd <= DRAW_NEAR_YD; }
     /// Whether a creature of a later leg that stands in the puller's reach is drawn ahead of its turn. One that plants a creature where it fights
     /// (\a summons, its first \a summonSec after it was drawn, 0: not known) only when the puller stands before that (\a standSec): drawn
     /// sooner it plants it on the way, out of the party's reach at the stand.
