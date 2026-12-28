@@ -5957,6 +5957,17 @@ void SpellMgr::LoadSpellInfoTargetCaps()
         spellInfo->_LoadSqrtTargetLimit(5, 0, 210153, EFFECT_0, {}, {});
     });
 
+    // Immolation Aura: the ticks and the initial strike deal reduced damage beyond 8 targets
+    ApplySpellFix({ 258921 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->_LoadSqrtTargetLimit(8, 0, {}, EFFECT_1, {}, {});
+    });
+
+    ApplySpellFix({ 258922 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->_LoadSqrtTargetLimit(8, 0, {}, EFFECT_3, {}, {});
+    });
+
     // Fury of the Aldrachi: "Deals reduced damage beyond $444806s2 targets"
     ApplySpellFix({ 444806 }, [](SpellInfo* spellInfo)
     {

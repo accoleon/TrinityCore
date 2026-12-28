@@ -453,6 +453,7 @@ namespace HavocDemonHunter
     constexpr uint32 DeathSweepFirstBlood2  = 393054;
     constexpr uint32 DeflectingDance        = 427776;
     constexpr uint32 DeflectingDanceShield  = 427901;
+    constexpr uint32 DemonHide              = 428241;
     constexpr uint32 EmpoweredEyeBeam       = 1271144;
     constexpr uint32 EmpoweredEyeBeamDamage = 1287949;
     constexpr uint32 EssenceBreakStrike     = 1245759;
@@ -818,6 +819,21 @@ class spell_dh_havoc_throw_glaive : public SpellScript
     }
 };
 
+// 444979 - Preemptive Strike
+// It strikes the enemies near the glaive's initial target, not that target.
+class spell_dh_preemptive_strike : public SpellScript
+{
+    void RemoveInitialTarget(std::list<WorldObject*>& targets) const
+    {
+        targets.remove(GetExplTargetUnit());
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_dh_preemptive_strike::RemoveInitialTarget, EFFECT_0, TARGET_UNIT_DEST_AREA_ENEMY);
+    }
+};
+
 // 442294 - Reaver's Glaive
 class spell_dh_reavers_glaive : public SpellScript
 {
@@ -1118,7 +1134,9 @@ class spell_dh_soulscar : public AuraScript
         SpellInfo const* soulscar = sSpellMgr->AssertSpellInfo(HavocDemonHunter::SoulscarDamage, DIFFICULTY_NONE);
         int32 const ticks = std::max<int32>(1, soulscar->GetMaxDuration() / soulscar->GetEffect(EFFECT_0).ApplyAuraPeriod);
         // a rolling periodic: the aura carries over what the running copy has left
-        SpellEffectValue const perTick = CalculatePct(SpellEffectValue(damageInfo->GetDamage()), aurEff->GetAmount()) / ticks;
+        SpellEffectValue perTick = CalculatePct(SpellEffectValue(damageInfo->GetDamage()), aurEff->GetAmount()) / ticks;
+        // Demon Hide raises the amount Soulscar is applied with and, as any magical damage, its ticks
+        AddPct(perTick, HavocDemonHunter::TalentAmount(GetTarget(), HavocDemonHunter::DemonHide, EFFECT_0));
         GetTarget()->CastSpell(eventInfo.GetActionTarget(), HavocDemonHunter::SoulscarDamage, HavocDemonHunter::Triggered(&perTick));
     }
 
@@ -3157,6 +3175,37 @@ class spell_dh_immolation_aura_energize : public SpellScript
     {
         OnObjectTargetSelect += SpellObjectTargetSelectFn(spell_dh_immolation_aura_energize::PreventEffect<ChrSpecialization::DemonHunterHavoc>, EFFECT_1, TARGET_UNIT_CASTER);
         OnObjectTargetSelect += SpellObjectTargetSelectFn(spell_dh_immolation_aura_energize::PreventEffect<ChrSpecialization::DemonHunterVengeance>, EFFECT_2, TARGET_UNIT_CASTER);
+    }
+};
+
+// 258920 - Immolation Aura
+// Immolation Aura 320364: the cast strikes the enemies around the caster before the first tick.
+class spell_dh_immolation_aura_initial : public SpellScript
+{
+    static constexpr uint32 InitialDamageRank = 320364;
+    static constexpr uint32 InitialDamage     = 258921;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ InitialDamageRank, InitialDamage });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->HasAura(InitialDamageRank);
+    }
+
+    void HandleAfterCast() const
+    {
+        GetCaster()->CastSpell(GetCaster(), InitialDamage, CastSpellExtraArgsInit{
+            .TriggerFlags = TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR,
+            .TriggeringSpell = GetSpell()
+        });
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_dh_immolation_aura_initial::HandleAfterCast);
     }
 };
 
@@ -5576,6 +5625,7 @@ void AddSC_demon_hunter_spell_scripts()
     RegisterSpellScript(spell_dh_havoc_throw_glaive);
     RegisterSpellScript(spell_dh_initiative);
     RegisterSpellScript(spell_dh_initiative_vengeful_retreat);
+    RegisterSpellScript(spell_dh_preemptive_strike);
     RegisterSpellScript(spell_dh_reavers_glaive);
     RegisterSpellScript(spell_dh_soulscar);
     RegisterSpellScript(spell_dh_warblades_hunger_felblade);
@@ -5640,6 +5690,7 @@ void AddSC_demon_hunter_spell_scripts()
     RegisterSpellScript(spell_dh_hungering_slash_damage);
     RegisterSpellScript(spell_dh_hungering_slash_enabler);
     RegisterSpellScript(spell_dh_immolation_aura_energize);
+    RegisterSpellScript(spell_dh_immolation_aura_initial);
     RegisterSpellScript(spell_dh_infernal_armor);
     RegisterSpellScript(spell_dh_inner_demon);
     RegisterAreaTriggerAI(at_dh_inner_demon);

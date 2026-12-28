@@ -62,15 +62,19 @@ when knows(452497) and ready(452497) and in_combat and victim and has_aura(16226
 # Reaver's Glaive (442294, the override of Throw Glaive while 444686 is up) when both of its enhancements (Rending Strike
 # 442442, Glaive Flurry 442435) are spent. It uses no Throw Glaive charge, so `ready` does not gate it.
 when knows(185123) and has_aura(444686) and in_combat and victim and target_distance <= 30 and not has_aura(442442) and not has_aura(442435) and target_aura_remaining(320338) <= 0 and pack_stacked(8, 70) -> cast 185123 victim
-# Chaos Strike with Rending Strike: on one target after Blade Dance spent Glaive Flurry (two Reaver's Marks); on two or more
-# before it, so that Blade Dance is the second enhanced ability and Fury of the Aldrachi deals its larger set of slashes.
-# It leaves Reaver's Mark, onto which Wounded Quarry 442806 carries a share of the Physical damage dealt to the whole pack for as long as
+# Chaos Strike with Rending Strike: on two targets or more before Blade Dance, so that Blade Dance is the second enhanced
+# ability and Fury of the Aldrachi deals 12 slashes instead of 3. On one target after it, which leaves two Reaver's Marks at once.
+# The second mark goes on the victim that has the first while half of its health is left.
+when knows(162794) and ready(162794) and in_combat and victim and target_distance <= 5 and affordable(162794) and has_aura(442442) and target_aura_stacks(442624) >= 1 and target_enemies_within(8) >= 2 and target_hp_pct >= 50 -> cast 162794 victim
+# Chaos Strike leaves Reaver's Mark, onto which Wounded Quarry 442806 carries a share of the Physical damage dealt to the whole pack for as long as
 # the marked enemy lives: with several enemies in reach it goes on the one with the most health left.
 when knows(162794) and ready(162794) and in_combat and victim and affordable(162794) and has_aura(442442) and (not has_aura(442435) or target_enemies_within(8) >= 2) and any(nearby_enemies, distance <= 1 and hp > victim_hp) and healthiest_enemy(8) -> cast 162794 healthiest_enemy(8)
 when knows(162794) and ready(162794) and in_combat and victim and target_distance <= 5 and affordable(162794) and has_aura(442442) and (not has_aura(442435) or target_enemies_within(8) >= 2) -> cast 162794 victim
-# Essence Break's window: Blade Dance and Chaos Strike each strike the debuffed enemies again. On two or more targets
-# Blade Dance waits for the Chaos Strike above while Rending Strike is up.
-when knows(188499) and ready(188499) and in_combat and victim and target_distance <= 8 and affordable(188499) and target_aura_remaining(320338) > 0 and (target_enemies_within(8) < 2 or not has_aura(442442) or target_distance > 5) -> cast 188499
+# The victim is out of reach and another enemy of the pack is not: Rending Strike goes on that one.
+when knows(162794) and ready(162794) and in_combat and victim and victim_distance > 5 and affordable(162794) and has_aura(442442) and (not has_aura(442435) or enemies_within(8) >= 2) and healthiest_enemy(5) -> cast 162794 healthiest_enemy(5)
+# Essence Break's window: Blade Dance and Chaos Strike each strike the debuffed enemies again. Where Chaos Strike goes first,
+# Blade Dance waits for it for the first 10 s of Rending Strike's 30 s.
+when knows(188499) and ready(188499) and in_combat and victim and target_distance <= 8 and affordable(188499) and target_aura_remaining(320338) > 0 and (not has_aura(442442) or target_enemies_within(8) < 2 or self_aura_remaining(442442) <= 20000) -> cast 188499
 when knows(162794) and ready(162794) and in_combat and victim and target_distance <= 5 and affordable(162794) and target_aura_remaining(320338) > 0 -> cast 162794 victim
 # Eye Beam (198013): a 20 yd frontal beam.
 when knows(198013) and ready(198013) and in_combat and victim and target_distance <= 15 and affordable(198013) and not boss_near(198013) and (encounter_in_progress or target_enemies_within(8) >= 3 or has_aura(162264) or not burst_waits(198013)) and pack_stacked(8, 70) and (encounter_in_progress or target_enemies_within(8) >= 3 or enemies_within(8) * 3 >= enemies_within(40)) -> cast 198013 victim
@@ -78,7 +82,7 @@ when knows(198013) and ready(198013) and in_combat and victim and target_distanc
 # channel would fall into the window.
 when knows(258860) and ready(258860) and in_combat and victim and target_distance <= 8 and affordable(162794) and (not knows(198013) or cd_remaining(198013) > 4000) and not boss_near(258860) and (encounter_in_progress or target_enemies_within(8) >= 3 or has_aura(162264) or not burst_waits(258860)) and pack_stacked(8, 70) and (encounter_in_progress or target_enemies_within(8) >= 3 or enemies_within(8) * 3 >= enemies_within(40)) -> cast 258860 victim
 # Blade Dance (188499) on cooldown from level 15, before that only when the victim has 2+ enemies within 8 yd (itself included).
-when knows(188499) and ready(188499) and in_combat and victim and target_distance <= 8 and affordable(188499) and (self_level >= 15 or target_enemies_within(8) >= 2) and (target_enemies_within(8) < 2 or not has_aura(442442) or target_distance > 5) -> cast 188499
+when knows(188499) and ready(188499) and in_combat and victim and target_distance <= 8 and affordable(188499) and (self_level >= 15 or target_enemies_within(8) >= 2) and (not has_aura(442442) or target_enemies_within(8) < 2 or self_aura_remaining(442442) <= 20000) -> cast 188499
 # Chaos Strike (162794) whenever fury allows; the base Chaos Strike (344862) is the same rule before the Havoc override is granted.
 when knows(162794) and ready(162794) and in_combat and victim and target_distance <= 5 and affordable(162794) -> cast 162794 victim
 when knows(344862) and not knows(162794) and ready(344862) and in_combat and victim and target_distance <= 5 and affordable(344862) -> cast 344862 victim
