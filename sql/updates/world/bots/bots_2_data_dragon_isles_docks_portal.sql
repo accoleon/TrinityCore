@@ -116,6 +116,10 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (198401, 0, 0, 1, 62, 30045, 33, 198373, '', 7, '', 'Dervishian - On gossip option 0 selected - Quest credit Recruit Dracthyr (72240)'),
 (198401, 0, 1, 0, 61, 0, 72, 0, '', 7, '', 'Dervishian - On gossip option 0 selected - Close gossip');
 
+-- Khadgar's second option (55626, menu row in the Horde recruits file) is the Horde's: Whispers on the Winds 65439.
+INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_param1`, `event_param2`, `action_type`, `action_param1`, `action_param_string`, `target_type`, `target_param_string`, `comment`) VALUES
+(193450, 0, 2, 1, 62, 28626, 1, 85, 381709, '', 7, '', 'Archmage Khadgar - On gossip option 1 selected - Gossip player: Cast 381709 on self (kill credit 193469, 65439)');
+
 DELETE FROM `spell_target_position` WHERE `ID`=464137;
 INSERT INTO `spell_target_position` (`ID`, `EffectIndex`, `OrderIndex`, `MapID`, `PositionX`, `PositionY`, `PositionZ`, `Orientation`) VALUES
 (464137, 0, 0, 2444, 3678.2, -1899.6, 7.65, 3.4114);

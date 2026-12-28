@@ -60,3 +60,18 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 DELETE FROM `creature_queststarter` WHERE `id`=184786 AND `quest`=72256;
 INSERT INTO `creature_queststarter` (`id`, `quest`) VALUES
 (184786, 72256);
+
+-- Whispers on the Winds 65439: Archmage Khadgar 193450 stands on the Orgrimmar zeppelin tower where both guides send a Horde
+-- player, starts the quest and offers the guides' option 55626 (credit 193469, in the file that owns his SmartAI rows).
+-- His other spawn is the Stormwind harbor's, in the Alliance's phase. The height is the floor's; the facing is chosen.
+DELETE FROM `creature` WHERE `guid`=99876004;
+INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`) VALUES
+(99876004, 193450, 1, 14, 1364.2, -4919.3, 61.8, 2.2, 120);
+
+DELETE FROM `gossip_menu_option` WHERE `MenuID`=28626 AND `OptionID`=1;
+INSERT INTO `gossip_menu_option` (`MenuID`, `GossipOptionID`, `OptionID`, `OptionText`) VALUES
+(28626, 55626, 1, '<Ask Khadgar what happened.>');
+
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=15 AND `SourceGroup`=28626 AND `SourceEntry`=1;
+INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `ConditionStringValue1`, `Comment`) VALUES
+(15, 28626, 1, 0, 0, 47, 0, 65439, 8, 0, '', 'Khadgar: option 55626 while quest 65439 is incomplete');
