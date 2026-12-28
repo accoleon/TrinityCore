@@ -773,10 +773,8 @@ bool BotQuestMgr::ChestSourcesShortItemObjective(Player* bot, uint32 questId, ui
     return false;
 }
 
-namespace
+namespace BotQuestDetail
 {
-    /// The credit entries of the quest's open optional or hidden objectives that a spawned object's use spell gives, when the
-    /// row's own open MONSTER objective is credited by the quest's own script and by no spawned object's spell.
     std::vector<uint32> ScriptCountedOptionalCredits(Player* bot, BotGuideStep const& step)
     {
         std::vector<uint32> optional;

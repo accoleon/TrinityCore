@@ -223,6 +223,10 @@ namespace BotQuestDetail
 
     /// An objective that fills a share of a progress bar by creature credit.
     bool IsBarCreaturePart(QuestObjective const& objective);
+
+    /// The credit entries of the quest's open optional or hidden objectives that a spawned object's use spell gives, when the
+    /// row's own open MONSTER objective is credited by the quest's own script and by no spawned object's spell.
+    std::vector<uint32> ScriptCountedOptionalCredits(Player* bot, BotGuideStep const& step);
 }
 
 #endif // TRINITYCORE_BOT_QUEST_MGR_ACTIONS_SHARED_H
