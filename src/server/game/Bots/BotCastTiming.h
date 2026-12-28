@@ -73,6 +73,13 @@ namespace BotCastTiming
         return lossPerSec > 0.0 && health / lossPerSec * 1000.0 < double(landsMs) * DIES_MARGIN;
     }
 
+    /// The least time a target has to live for a cooldown back after \a cooldownMs that works on it for \a worksMs: with less, the share of its work
+    /// the target's death cuts off is more than the share of the cooldown the wait for that death costs.
+    constexpr uint32 LeastLifeMs(uint32 worksMs, uint32 cooldownMs)
+    {
+        return worksMs && cooldownMs ? uint32(uint64(worksMs) * cooldownMs / (uint64(worksMs) + cooldownMs)) : 0;
+    }
+
     /// The enemy's cast is still kicked with this much of it left after the bot's own cast has ended: with less the planner gives the kick to another
     /// member (`BotKickPlan::Config::StallMs`).
     constexpr int64 KICK_SPARE_MS = 1000;

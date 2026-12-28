@@ -1161,6 +1161,8 @@ namespace BotRotationDsl
         // `boss_near(spell)`: an encounter boss's first blow comes before the spell would be back, and the use is worth keeping for it
         // (`BotBurstOrders::BossNear`).
         { "boss_near",               G_BossNear,             false, 1 },
+        // `target_lives(spell)`: the target is worth the long cooldown that works on it alone (`TakesLongCooldown`).
+        { "target_lives",            G_TargetLives,          false, 1 },
         // The bot fights a boss: its instance's encounter is in progress, or its victim is a boss creature or
         // (outside a raid) has ten times the bot's maximum health.
         { "boss_fight",              G_BossFight,            false },
@@ -3916,6 +3918,11 @@ namespace BotRotationDsl
                 }
                 case G_BossNear:
                     return Value::Num(!node.Args.empty() && BotBurstOrders::BossNear(bot, uint32(EvalNumber(*node.Args[0], ctx, element))) ? 1 : 0);
+                case G_TargetLives:
+                {
+                    Unit* const struck = ctx.StepTarget ? ctx.StepTarget : ctx.UnitFor(TargetKind::Victim);
+                    return Value::Num(struck && !node.Args.empty() && TakesLongCooldown(bot, struck, uint32(EvalNumber(*node.Args[0], ctx, element))) ? 1 : 0);
+                }
                 case G_BossFight:           return Value::Num(InBossFight(bot, ctx.UnitFor(TargetKind::Victim)) ? 1 : 0);
                 case G_EncounterInProgress:
                 {

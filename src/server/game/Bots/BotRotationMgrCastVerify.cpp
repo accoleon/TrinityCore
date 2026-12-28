@@ -24,6 +24,7 @@
 #include "BotCombatMetrics.h"
 #include "BotDungeonMgr.h"
 #include "BotEncounter.h"
+#include "BotEncounterBoss.h"
 #include "BotPullPlanOrders.h"
 #include "BotInstanceController.h"
 #include "BotOrderEmit.h"
@@ -476,6 +477,26 @@ Unit* BotRotationMgr::OutlivesCast(Player* bot, Unit* target, SpellInfo const* i
         }
     }
     return best;
+}
+
+bool BotRotationDetail::TakesLongCooldown(Player const* bot, Unit const* target, uint32 spell)
+{
+    // The creatures this near to the target are the pack it fights in.
+    constexpr float BESIDE_YD = 10.0f;
+    if (!target->IsCreature() || BotDungeonDetail::IsEncounterBoss(target->ToCreature()))
+        return true;
+    if (BotAI::PrisonerIn(target, bot->GetGroup()))
+        return false;
+    SpellInfo const* const info = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE);
+    uint32 const leastMs = info ? BotCastTiming::LeastLifeMs(uint32(std::max(0, info->GetMaxDuration())), std::max(info->RecoveryTime, info->CategoryRecoveryTime)) : 0;
+    if (!leastMs || !sBotRotationMgr->DiesBeforeCast(target, leastMs))
+        return true;
+    return std::ranges::none_of(bot->GetCombatManager().GetPvECombatRefs(), [&](auto const& entry)
+    {
+        Creature const* const other = entry.second->GetOther(bot)->ToCreature();
+        return other && other != target && other->IsAlive() && !other->IsControlledByPlayer() && other->IsWithinDistInMap(target, BESIDE_YD)
+            && bot->IsValidAttackTarget(other) && !BotAI::PrisonerIn(other, bot->GetGroup()) && !sBotRotationMgr->DiesBeforeCast(other, leastMs);
+    });
 }
 
 double BotRotationMgr::RecentDamage(ObjectGuid player) const

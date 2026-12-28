@@ -256,6 +256,7 @@ GATES.update({
     "burst_waits":                 ("bool", 1),   # arg = spell id; the same with that spell's cooldown
     "burst_in_ms":                 ("int", 1),    # arg = spell id; ms until the bot's next press of it in the party's burst plan, 0 while its window is there, -1 when none is known
     "boss_near":                   ("bool", 1),   # arg = spell id; an encounter boss's first blow comes within 15 percent of the spell's recovery: it is kept for him
+    "target_lives":                ("bool", 1),   # arg = spell id; false on a member's prison, and on a target that dies before the spell has done its work while another enemy beside it lives on
     "boss_fight":                  ("bool", 0),   # in combat with an encounter in progress, a boss victim, or (outside a raid) a victim of 10x the bot's health
     "keystone_running":            ("bool", 0),   # the bot's map runs a Mythic Keystone (its challenge mode past the countdown)
     "keystone_start_ms":           ("int", 0),    # the time left of a Mythic Keystone's countdown before the timer starts, 0 outside it

@@ -121,7 +121,7 @@ namespace BotRotationDsl
         G_CdRemaining, G_ReadyMs, G_FindPetAura, G_GroupHasMechanic, G_GroupTankGuid, G_GroupTankHp,
         G_GroupTankMaxHp, G_InterruptibleCasterGuid, G_IsInInstance,
         G_LowestHpOnMapRole, G_LowestManaCasterHp, G_MeleeAttackersWithin, G_Movement,
-        G_MovementIsMounted, G_Resting, G_ReadyForCombat, G_FirstGather, G_PullGather, G_StandMs, G_StandInMs, G_GatherInMs, G_InterruptsShort, G_PackStacked, G_OffPack, G_MovementIsFlying, G_PetCanBloodlust, G_LustCaster, G_PotionWaitsForLust, G_BurstWaitsForStand, G_BurstWaits, G_BurstInMs, G_BossNear, G_BossFight, G_KeystoneRunning, G_EncounterInProgress, G_BossReserve, G_PrePullOpener, G_PrePullTarget, G_PetGuid, G_PetHpPct,
+        G_MovementIsMounted, G_Resting, G_ReadyForCombat, G_FirstGather, G_PullGather, G_StandMs, G_StandInMs, G_GatherInMs, G_InterruptsShort, G_PackStacked, G_OffPack, G_MovementIsFlying, G_PetCanBloodlust, G_LustCaster, G_PotionWaitsForLust, G_BurstWaitsForStand, G_BurstWaits, G_BurstInMs, G_BossNear, G_TargetLives, G_BossFight, G_KeystoneRunning, G_EncounterInProgress, G_BossReserve, G_PrePullOpener, G_PrePullTarget, G_PetGuid, G_PetHpPct,
         G_PetHasSpell, G_PetIsSummonOf, G_PetAuraRemaining, G_Charges, G_InFlight, G_AreaTriggerActive,
         G_VictimInfoX, G_VictimInfoY, G_VictimInfoZ, G_KickTargetGuid, G_HamstringTargetHp,
         G_LowestManaCasterGuid, G_LowestManaCasterMana, G_LowestManaCasterMaxMana,
@@ -331,6 +331,9 @@ namespace BotRotationDetail
 {
     /// How long a stun, an incapacitate or a fear still holds \a unit: it neither swings nor dodges, parries or blocks. 0 when free.
     uint32 HelplessMs(Unit const* unit);
+    /// Whether \a target is worth \a bot's long cooldown \a spell that works on it alone: not a member's prison, nor a creature that dies before the
+    /// spell has done its work (`BotCastTiming::LeastLifeMs`) while another enemy beside it lives on. A boss always is.
+    bool TakesLongCooldown(Player const* bot, Unit const* target, uint32 spell);
     /// The health of its caster below which the redirect \a info (Blessing of Sacrifice) ends: its dummy effect.
     float RedirectEndPct(Player* caster, SpellInfo const* info);
     /// How long \a enemy cannot swing: a cast bar or a stopping channel, a stun, incapacitate or fear (its aura's time
