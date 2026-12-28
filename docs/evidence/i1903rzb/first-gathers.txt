@@ -1,0 +1,38 @@
+# Offline read of i1903zaw-set22 against the four logs, key seconds 0-260.
+
+## Razor Dive 1238439 in the logs: bearer, seconds from application to removal, its own presses (spell@seconds after the application)
+# wcl-ref events --ability 1238439 joined with mplus-ref replay; group numbers as in the set
+27915621 Shaman-Restoration 35.7-36.8, 181.7-182.9: ended by Stoneform (aura 65116 applied in the same millisecond, log ms 2934720 and 3080885)
+27915621 Priest-Shadow 52.7: 586@7.7 19236@8.0 | 79.3: 586@1.5 2061@2.2 2061@3.4 2061@10.2 | 130.7: 19236@1.1 | 152.5: 586@0.1 2061@1.0 2061@2.1 | 178.0: 586@5.2
+27915621 Warrior-Arms 39.3: 118038@3.2 | 61.2: - | 86.6: 202168@2.8 potion@9.3 | 156.2: 118038@2.7
+27915621 Rogue-Assassination 64.8: - | 174.4: 1966@1.2
+27700909 Rogue-Subtlety 30.1: 31224@5.8 | 62.1: 1966@7.4 | 83.9: 1966@1.2
+27700909 Warrior-Arms 41.4: 118038@0.8 | 66.9: potion@8.0 | 88.7: 202168@3.6
+27700909 DemonHunter-Havoc 45.0: 198589@1.1
+26218741 Rogue-Outlaw 32.5: 31224@-0.2 5277@7.2 | 53.7: 1966@3.7 | 76.7: 1966@4.1 | 146.3: - | 167.0: 1966@0.4 5277@5.5 31224@8.4
+26218741 Druid-Feral 73.5: 22812@9.9 | 97.8: 8936@1.9 | 123.3: 61336@1.1 | 158.5: - | 180.3: 8936@1.2
+26218741 Warrior-Arms 36.2: 118038@1.8 | 119.6: - | 141.4: 118038@5.7 | 163.3: -
+24504698 Rogue-Subtlety 72.0: 1966@1.6; Paladin-Holy 65.2: 642@4.6
+
+## Fueled by Violence 383104, seconds 25-160: heal cast against the bleeds' damage (thousands); 85 % of Deep Wounds 262115 alone is the heal
+key ad: Deep Wounds 2514, Rend 388539 4534, heal 2147
+key al: Deep Wounds 1780, Rend 388539 3495, heal 1513
+share of the log's healing: 27915621 0.25, 27700909 0.18, 26218741 0.36, 24504698 0.29
+
+## Healing Tide Totem 108280, key seconds
+logs: 134 (27915621), 127 (27700909), 120 (26218741); none in the first gather
+ours: ab 30 168, af 31 159, aj 30 156, an 28 150, ac 42, ag 43, ak 44, ad 39 174, ah 37, al 40
+key ag 134 s: guard order 276 for 108280 refused, reason cooldown
+
+## Starvation Effigies 245567 (begin s + life s) and Spirits of Hunger 245855 (begin-end)
+ad: 34+6 115+15 141+10 165+13 190+6 216+21 241+6 | 29-58 109-246; the Rogue dies at 114.2 s, the Priest at 152.7 s
+ah: 34+6 60+4 61+23 87+11 | 28-74 55-99
+al: 35+6 61+5 123+32 150+33 155+12 176+29 180+25 201+4 | 29-72 117-205 149-205
+
+## Group 26218741, the pack of 11000600/11000601/11000603
+log: the Brewmaster at (4139.3 -5094.8) casts Keg Smash 121253 at the Tender 241814 at (4146.7 -5072.1) at 131.6 s, 24 yd, then Provoke 115546 at a Gatherer at 134.7 s
+ours af: Provoke at 11000603 from 30.6 yd at 126.1 s; the next leg to 11000601 "past the left alone ... ends 16 yd short"; 11000600, 11000601 and 11000594 notice the tank at (4145 -5081) at 129 s
+11000553/11000558/11000566: notice the Brewmaster at (4334 -5160) at 249, 276, 283 and 468 s in all four keys; Travel.carry.round leads it to (4348.3 -5170.25), which lies in the pack
+
+## Restoration Shaman, key seconds 25-160: Chain Heals 1064 cast, those not beside a Healing Stream or Stormstream Totem
+27915621 23, 15 | 27700909 21, 12 | 26218741 19, 7

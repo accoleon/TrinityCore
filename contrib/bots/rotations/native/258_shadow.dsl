@@ -47,6 +47,9 @@ when knows(47585) and ready(47585) and in_combat and self_hp_pct <= 25 and not r
 # Power Word: Shield 17 on the hurt priest, or ahead of a hit aimed at it; on the move it costs no damage cast.
 when knows(17) and ready(17) and in_combat and group_members < 10 and not has_aura(17) and (self_deadly or self_hp_pct <= 50 or marked_hit_pct(3000) >= 40 or (is_moving and self_hp_pct <= 80)) -> cast 17 self
 # Flash Heal 2061 at low health, standing still: without a living healer in the party, or once Desperate Prayer is spent.
+# In a party also against a bleed that nobody removes and that would leave it a quarter of its health or less: the logged Shadow Priest answers a Razor
+# Dive with Desperate Prayer, and with two Flash Heals from the second tick on while that one recovers.
+when knows(2061) and ready(2061) and in_combat and group_members < 10 and not is_moving and self_hp_pct <= 75 and aura_loss_pct(0) >= 20 and aura_lowest_pct <= 25 and not has_aura(47585) and not burner_first(12) -> cast 2061 self
 when knows(2061) and ready(2061) and in_combat and not is_moving and ((self_hp_pct <= 50 and count(party_members, alive and role == healer) == 0) or (self_hp_pct <= 35 and not ready(19236))) and not burner_first(12) -> cast 2061 self
 # Vampiric Embrace 15286 (off the global cooldown) goes with Voidform, whose damage it heals the party by, or answers a party that loses health.
 when knows(15286) and ready(15286) and in_combat and victim and (has_aura(194249) or not knows(228260) or (party_lost_pct >= 120 and cd_remaining(228260) > 30000)) -> cast 15286 self
@@ -76,8 +79,9 @@ when knows(228260) and ready(228260) and in_combat and victim and not has_aura(1
 # Vampiric Touch on an enemy of the pack at half health or more.
 when knows(34914) and ready(34914) and victim and in_combat and pull_gather != 1 and target_enemies_within(10) >= 2 and enemy_without_my_aura(34914, 40, 50) -> cast 34914 enemy_without_my_aura(34914, 40, 50)
 # 3. Halo 120644 on cooldown, whatever the party fights: each of its rings readies a Mind Flay: Insanity. Its ring starts no pack: the engine
-# holds it while a creature nobody fights stands in reach.
-when knows(120644) and ready(120644) and in_combat and victim and target_distance <= 30 -> cast 120644
+# holds it while a creature nobody fights stands in reach. Power Surge sends two more rings, 5 and 10 s later, from wherever the priest is by then:
+# it waits while the tank draws the pack and, on a pack's last creatures, for the next gather.
+when knows(120644) and ready(120644) and in_combat and victim and target_distance <= 30 and pull_gather != 1 and (encounter_in_progress or not burst_waits(120644)) -> cast 120644
 # Voidform's button is Void Volley while a charge of it is up.
 when knows(228260) and ready(228260) and in_combat and victim and (has_aura(1242171) or has_aura(1279437)) -> cast 228260 victim
 # 4. Shadow Word: Madness when it is not on the target or about to fall off, when Insanity is about to cap, or free from Mind Devourer.

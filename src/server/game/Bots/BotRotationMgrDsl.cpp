@@ -108,6 +108,19 @@ namespace
     /// caster) still ticks: the area-open test reaches this much further for such a spell.
     constexpr float BOT_FOLLOWING_AREA_WALK_YD = 15.0f;
 
+    /// How far a caster that stands to cast still goes while a ring attached to it grows (Divine Halo), or before the ring its talent sends
+    /// after the first one (Power Surge): a step out of a strike or to its place.
+    constexpr float BOT_WORN_RING_WALK_YD = 8.0f;
+
+    /// Whether \a info puts a growing ring on its caster (Halo).
+    bool WearsRing(SpellInfo const* info)
+    {
+        return std::any_of(info->GetEffects().begin(), info->GetEffects().end(), [](SpellEffectInfo const& effect)
+        {
+            return effect.IsAura(SPELL_AURA_AREA_TRIGGER) && effect.TargetA.GetTarget() == TARGET_UNIT_CASTER;
+        });
+    }
+
     /// Guardians are called with the caster's target within this.
     constexpr float SUMMON_TARGET_YD = 40.0f;
 
@@ -1683,8 +1696,8 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             if (areaRadius <= 0.0f)
                 areaRadius = AcidRainYd(bot, castInfo);
             // An area that ticks round the caster for the aura's duration moves with it: the walk the caster may make
-            // meanwhile is part of what it reaches (`AreaOpenAllowed` says which creatures it counts for). Only a melee member walks: any other
-            // stands to cast, so its ring (Halo) reaches its radius round that place.
+            // meanwhile is part of what it reaches (`AreaOpenAllowed` says which creatures it counts for). Any member but a melee one stands
+            // to cast, and takes a ring that is attached to it (Halo) along on its next steps.
             float walkYd = 0.0f;
             if (areaRadius > 0.0f && BotAI::ResolveCombatPosture(bot) == BotAI::CombatPosture::Melee && (casterCentered || castTarget == bot) && castInfo->GetDuration() > 0
                 && std::any_of(castInfo->GetEffects().begin(), castInfo->GetEffects().end(), [](SpellEffectInfo const& effect)
@@ -1693,6 +1706,8 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                             || effect.IsAura(SPELL_AURA_AREA_TRIGGER);
                     }))
                 walkYd = BOT_FOLLOWING_AREA_WALK_YD;
+            else if (areaRadius > 0.0f && casterCentered && WearsRing(castInfo))
+                walkYd = BOT_WORN_RING_WALK_YD;
             Unit const* const centre = casterCentered || castTarget == bot ? static_cast<Unit const*>(bot) : castTarget;
             // An area cast at a spot instead of a member lands there.
             Position place = centre->GetPosition();

@@ -123,8 +123,9 @@ namespace
     }
 
     /// The aggro areas of the living creatures in no fight round \a caster, a walking escort's margin wider; a patrol's also
-    /// where it walks in the next `BotCasterEscort::PATROL_SEC`.
-    std::vector<BotCasterEscort::Disk> UnpulledRound(Player* member, Unit const* caster)
+    /// where it walks in the next `BotCasterEscort::PATROL_SEC`. Round a \a killFirst creature, which weakens the party until it is dead,
+    /// the areas are the distance they notice a member from and little more.
+    std::vector<BotCasterEscort::Disk> UnpulledRound(Player* member, Unit const* caster, bool killFirst = false)
     {
         std::vector<BotCasterEscort::Disk> disks;
         for (auto const& [spawnId, creature] : caster->GetMap()->GetCreatureBySpawnIdStore())
@@ -132,11 +133,15 @@ namespace
                 && creature->GetExactDist2d(caster) <= 2.0f * BotCasterEscort::MAX_WALK_YD && std::fabs(creature->GetPositionZ() - caster->GetPositionZ()) <= 15.0f
                 && member->IsValidAttackTarget(creature) && creature->IsHostileTo(member))
             {
-                float const radius = creature->GetAttackDistance(member) + creature->GetCombatReach() + member->GetCombatReach()
-                    + BotCasterEscort::WAY_MARGIN_YD;
+                /// What a creature may come nearer while the member passes it.
+                constexpr float PASSING_YD = 1.5f;
+                /// How long the way past a patrol takes; the place beside the creature is asked about for the time the member stays there.
+                constexpr float PASSING_SEC = 4.0f;
+                float const radius = killFirst ? BotDungeonDetail::AggroRadius(creature, member) + PASSING_YD
+                    : creature->GetAttackDistance(member) + creature->GetCombatReach() + member->GetCombatReach() + BotCasterEscort::WAY_MARGIN_YD;
                 disks.push_back({ creature->GetPositionX(), creature->GetPositionY(), radius });
                 if (uint32 const path = BotDungeonDetail::PatrolPathOf(creature))
-                    for (BotPatrolRules::TrackPoint const& at : BotDungeonDetail::PatrolTrackOf(creature, path, BotCasterEscort::PATROL_SEC))
+                    for (BotPatrolRules::TrackPoint const& at : BotDungeonDetail::PatrolTrackOf(creature, path, killFirst ? PASSING_SEC : BotCasterEscort::PATROL_SEC))
                         disks.push_back({ at.X, at.Y, radius });
             }
         return disks;
@@ -1656,7 +1661,8 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
         auto const unpulledRound = [&](Unit const* unit) -> std::vector<BotCasterEscort::Disk> const&
         {
             auto const known = unpulled.find(unit);
-            return known != unpulled.end() ? known->second : unpulled.emplace(unit, UnpulledRound(reader, unit)).first->second;
+            return known != unpulled.end() ? known->second : unpulled.emplace(unit, UnpulledRound(reader, unit,
+                unit->IsCreature() && Contains(killFirst, unit->GetEntry()))).first->second;
         };
         auto const wayClear = [&](Player const* member, Unit const* unit)
         {

@@ -169,6 +169,8 @@ namespace
     /// while the puller stands in its melee reach, is left after this: the drawn pack does not beat on a puller that
     /// stands still.
     constexpr uint32 LEG_FIGHTING_MS = 2500;
+    /// How long the puller waits at the far end of a leg for its taunt, when a nearer draw wakes a creature the route leaves alone.
+    constexpr float TAUNT_WAIT_SEC = 8.0f;
     /// The guide's walk is given again about once a second: the puller that leaves a fight is on it for this long after its last step.
     constexpr uint32 LEAVE_WALK_MS = 1500;
     /// The current leg's way is checked again this often while it is walked.
@@ -4560,9 +4562,10 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
         else if (!gather && order && order->State == OrderState::Fired && !BringsBoss(run))
             done = "opened";
         else if (order && order->Walk.ArrivedMs && getMSTimeDiff(order->Walk.ArrivedMs, now)
-            >= ((fighting && (tank->IsWithinMeleeRange(target) || EndsFar(leg, target, tank)))
-                // A taunt that is ready and not cast from a far end has no sight of the creature: waiting changes nothing.
-                || (gather && EndsFar(leg, target, tank) && TauntReachYd(tank, 0.0f) > 0.0f)
+            >= ((fighting && tank->IsWithinMeleeRange(target))
+                // A taunt that is ready and not cast from a far end has no sight or no reach of the creature: waiting changes nothing. One that
+                // comes back soon is waited for there.
+                || (gather && EndsFar(leg, target, tank) && TauntReachYd(tank, 0.0f) > 0.0f && (walkedOff || !tank->IsWithinLOSInMap(target)))
                 ? BotPullApproach::AtDrawMs(walkedOff, LEG_FIGHTING_MS) : BOT_DUNGEON_CHAIN_TARGET_MS))
             done = "no_join", state = OrderState::Missed, reason = Reason::NoOutcome;
         else if (order && !order->Walk.ArrivedMs && !order->Walk.Hold && getMSTimeDiff(order->IssuedMs, now) >= std::max(LEG_WALK_MS, order->Walk.BoundMs))
@@ -4890,8 +4893,17 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
                 run.Pull.WalkRoundMs = now ? now : 1;
                 round = RoundLeg(tank, run, from, target, world, marginYd, tauntYd);
                 // Past a creature the logs leave alone nearer than they pass it, outside the radius it notices the puller in, before it is fought.
-                if (!round.Way.Found && !round.Roams && std::ranges::any_of(round.Blockers,
-                    [&](Creature const* blocker) { return BotRouteView::LeftAlone(run, blocker->GetSpawnId()); }))
+                bool const leftAlone = !round.Way.Found && !round.Roams && std::ranges::any_of(round.Blockers,
+                    [&](Creature const* blocker) { return BotRouteView::LeftAlone(run, blocker->GetSpawnId()); });
+                // First, though, the far end of the taunt that comes back soon: the puller waits there with what it drew, and wakes nobody.
+                if (leftAlone && gather && tauntYd <= 0.0f && !AwaitsPlace(tank, run, leg) && !DrawnBeside(tank, run, run.Pull.WalkLegIdx, target))
+                    if (float const backYd = TauntReachYd(tank, TAUNT_WAIT_SEC); backYd > 0.0f)
+                        if (FloorWay far = RoundLeg(tank, run, from, target, world, marginYd, BotPullApproach::DrawEndYd(Fetches(run, target, leg), backYd)); far.Way.Found)
+                        {
+                            far.Way.Tried = Trinity::StringFormat("{}; for the taunt to come back: {}", round.Way.Tried, far.Way.Tried);
+                            round = std::move(far);
+                        }
+                if (leftAlone && !round.Way.Found)
                     if (FloorWay near = RoundLeg(tank, run, from, target, PassedNear(tank, run, world), marginYd, tauntYd); near.Way.Found)
                     {
                         near.Way.Tried = Trinity::StringFormat("{}; past the left alone: {}", round.Way.Tried, near.Way.Tried);

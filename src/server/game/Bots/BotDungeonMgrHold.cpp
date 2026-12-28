@@ -47,6 +47,8 @@ namespace
     constexpr uint32 BOT_DUNGEON_ROAM_HORIZON_PER_PACK_MS = 5000;
     constexpr uint32 BOT_DUNGEON_ROAM_HORIZON_MIN_MS = 10000;
     constexpr uint32 BOT_DUNGEON_ROAM_HORIZON_MAX_MS = 30000;
+    /// A point this near to a kill-first creature is a place to strike it from.
+    constexpr float BOT_DUNGEON_SHORT_STAY_YD = 8.0f;
 }
 
 
@@ -154,6 +156,30 @@ bool BotDungeonMgr::ClearOfUnengaged(Player* bot, Run const& run, float x, float
                     ++livingPack;
     uint32 const roamHorizonMs = std::clamp(BOT_DUNGEON_ROAM_HORIZON_PER_PACK_MS * livingPack,
         BOT_DUNGEON_ROAM_HORIZON_MIN_MS, BOT_DUNGEON_ROAM_HORIZON_MAX_MS);
+    // Beside a creature the guide has killed first the member stays only until that one is dead, however large the pack is.
+    Optional<bool> shortStay;
+    auto const staysShortly = [&]
+    {
+        if (!shortStay)
+        {
+            shortStay = false;
+            if (std::shared_ptr<BotInstanceController> const controller = sBotMgr->GetInstanceRegistry().FindForGroup(run.Group))
+                for (uint32 const entry : controller->KillFirstEntries())
+                {
+                    std::list<Creature*> standing;
+                    bot->GetCreatureListWithEntryInGrid(standing, entry, bot->GetExactDist2d(x, y) + BOT_DUNGEON_SHORT_STAY_YD);
+                    if (std::ranges::any_of(standing, [&](Creature const* creature)
+                        {
+                            return creature->IsAlive() && creature->IsInCombat() && creature->GetExactDist2d(x, y) <= BOT_DUNGEON_SHORT_STAY_YD;
+                        }))
+                    {
+                        shortStay = true;
+                        break;
+                    }
+                }
+        }
+        return *shortStay;
+    };
 
     bool clear = true;
     for (Unit* unit : found)
@@ -182,7 +208,7 @@ bool BotDungeonMgr::ClearOfUnengaged(Player* bot, Run const& run, float x, float
             std::vector<RoamSpot> const here{ RoamSpot{ x, y, z, extraYd } };
             PatrolCourse course;
             if (PatrolCourseOf(creature, roam.PathId, creature->GetAttackDistance(bot), here, course)
-                && course.ReturnMs > roamHorizonMs)
+                && (course.ReturnMs > roamHorizonMs || (course.ReturnMs > BOT_DUNGEON_ROAM_HORIZON_MIN_MS && staysShortly())))
                 roamCounts = false;
         }
         if (roamCounts)

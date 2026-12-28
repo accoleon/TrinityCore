@@ -410,6 +410,15 @@ namespace
         return pressure;
     }
 
+    /// Whether the guide's guard plan needs \a bot's group cooldown \a spell for a later gather, and the party does not die without it now.
+    bool KeptForGuard(BotInstanceController& controller, Player const* bot, uint32 spell, std::optional<BotCooldownPlan::Pressure> const& pressure)
+    {
+        if (pressure && (pressure->Dying >= BotCooldownPlan::ReserveDying || BotCooldownPlan::Overwhelmed(*pressure)))
+            return false;
+        std::optional<uint32> const keptMs = BotBurstOrders::GuardKeptMs(controller, bot, BotBurstPlan::Action::Spell, spell);
+        return keptMs && *keptMs > BOT_COOLDOWN_GUARD_LEAD_MS;
+    }
+
     /// The windows and tank hits of a boss whose script declares its casts (`ScriptedCastTimeline`) instead of running them from
     /// its EventMap: a declared cast a guide `raid_cooldown` rule names gives the rule's window, one at the boss's victim a tank
     /// hit. A cast the EventMap already gave a window for is left to it.
@@ -1419,6 +1428,9 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
                         cooldown.RecoveryMs = RecoveryMsOf(info, member);
                         cooldown.EffectMs = EffectMsOf(info);
                         cooldown.ReadyInMs = BotRotationDetail::ReadyInMs(member, info);
+                        // The guide's guard step keeps its spell for its own gather, from the hits on the whole party of an earlier one too.
+                        if (!cooldown.ReadyInMs && KeptForGuard(controller, member, row.Spell, pressure))
+                            continue;
                         cooldown.Reserved = !cooldown.ReadyInMs && pressure && BotCooldownPlan::KeptInReserve(board, agent.Bot, *pressure, now);
                         if (!cooldown.ReadyInMs && cooldown.Deadly && agent.Alive)
                             ++readyCooldowns;
@@ -2358,6 +2370,8 @@ std::optional<bool> BotRotationMgr::CooldownOrderGate(Player* bot, uint32 spell)
         if (BotCooldownPlan::Order const* const order = board.AcceptedOrderOf(bot->GetGUID()))
             return spell && order->Spell != spell;
         uint32 const now = GameTime::GetGameTimeMS();
+        if (spell && KeptForGuard(*controller, bot, spell, pressure))
+            return true;
         // One planned on a later burst of throws waits for it.
         if (auto const guards = controller->CooldownBoard().Guards.find(party); spell && guards != controller->CooldownBoard().Guards.end()
             && BotDefensivePlan::GuardKept(guards->second, bot->GetGUID(), spell, now, BOT_COOLDOWN_GUARD_LEAD_MS))
