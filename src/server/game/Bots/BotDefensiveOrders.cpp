@@ -587,6 +587,11 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
         PlanKept(player, Value::Outlook(), state, nowMs);
         // Nothing comes: nothing goes out by a clock.
         state.Open = healthPct <= Value::HALF_PCT || DiesWithout(player);
+        if (DiesSoon(player))
+        {
+            state.GuardKept.clear();
+            state.PlanKept.clear();
+        }
         state.Spell = 0;
         return;
     }
@@ -667,11 +672,15 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
     std::vector<Value::Planned> longs;
     std::vector<int32> longOf;      // by option: its place in `longs` (negative: an absorb)
     // A defensive that takes this long to come back is kept for the guard plan's moment of it. Its place in `longs`, and the ms until that moment.
-    constexpr uint32 GUARD_KEPT_RECOVERY_MS = 120000;
+    uint32 const guardKeptRecoveryMs = tank ? 120000 : BotTankRelief::SHORT_DEFENSIVE_MS;
     std::map<std::size_t, uint32> guardMs;
     state.GuardKept.clear();
+    state.PlanKept.clear();
     // A member without a gather's plan gives it up when the next blows leave it next to nothing.
     bool const lasts = healthPct - std::max(Value::LossPct(near, 0, Value::BLOW_MS), facts.LostPct) > Value::DIES_PCT;
+    // One other than the tank gives up what the guard plan needs later only when it dies before a heal can turn it: a boss's blow on the whole party leaves
+    // everyone next to nothing each time, and the plan has the members answer it in turn.
+    bool const outlives = tank ? lasts : !(dies && DiesSoon(player));
     auto const planned = [&](BotDefensivePlan::Defensive const& own, Value::Effect const& effect, bool free)
     {
         MemberState::Recovery& recovery = state.Recoveries[own.Spell];
@@ -707,11 +716,13 @@ void BotDefensiveOrders::PlanMember(BotInstanceController& controller, Player* p
         Value::Effect effect = EffectOf(player, own.Spell);
         effect.DurationMs = own.DurationMs;
         effect.RecoveryMs = own.RecoveryMs;
-        std::optional<uint32> const guardInMs = own.RecoveryMs >= GUARD_KEPT_RECOVERY_MS && !own.StandsUntilMs && !own.ReadyInMs
+        std::optional<uint32> const guardInMs = own.RecoveryMs >= guardKeptRecoveryMs && !own.StandsUntilMs && !own.ReadyInMs
             ? BotBurstOrders::GuardKeptMs(controller, player, BotBurstPlan::Action::Spell, own.Spell) : std::nullopt;
-        if (guardInMs && *guardInMs && !facts.Gathers && lasts)
+        if (guardInMs && *guardInMs && !facts.Gathers && outlives)
         {
             state.GuardKept.push_back(own.Spell);
+            if (!tank)
+                state.PlanKept.push_back(own.Spell);
             continue;
         }
         if (strikesFirst && !own.StandsUntilMs && !own.ReadyInMs && barsStrikes(own.Spell))
@@ -966,6 +977,13 @@ bool BotDefensiveOrders::Holds(Player const* bot, uint32 spell)
     if (plan && spell && (plan->KeptButton == spell || std::find(plan->GuardKept.begin(), plan->GuardKept.end(), spell) != plan->GuardKept.end()))
         return true;
     return plan && !plan->Open && plan->Spell != spell && std::find(plan->Decides.begin(), plan->Decides.end(), spell) != plan->Decides.end();
+}
+
+bool BotDefensiveOrders::KeptForPlan(Player const* bot, uint32 spell)
+{
+    BotControllerRef const controller = BotControllerRef::OfObject(bot);
+    MemberState const* const plan = controller ? PlanOf(*controller, bot) : nullptr;
+    return plan && std::find(plan->PlanKept.begin(), plan->PlanKept.end(), spell) != plan->PlanKept.end();
 }
 
 float BotDefensiveOrders::WorthOf(Player* bot, uint32 spell)

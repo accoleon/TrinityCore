@@ -1,0 +1,99 @@
+log 26218741: second 0 is the start of the key's timer, fight second 6.7 (the fight's 1548.9 s less the clear time's 1557.2 s without 15 s for deaths)
+== The uses of each cooldown on the clock of the window
+source: reference nMHxvArXQThRCywN#8: Casts/Friendlies, boss 241812: first blow 255.7 s, end 461.9 s (206.2 s); ours i1903zax-set22: every cast that landed, 4 parties
+source: cooldown = cast at most 1.25 times a minute by the reference over its fight; negative = seconds before the window, from 120 s on; ours: the median second of the first, second, … use and the uses a party in the window
+
+-- Monk-Brewmaster
+cooldown                     ref uses, key  ref uses at        ref last before  ours uses a party  ours uses at                       ours last before  parties
+Black Ox Brew                            9  50 112                        -110               2.50  22 67                                           -24        4
+Chi Burst                               28  32 74 108 142 174              -10               6.75  13 46 89 127 167 206 241                        -22        4
+Detox                                    2  84 123                           -               9.25  41 81 105 124 144 180 203 211 243                 -        0
+Expel Harm                              15  40 179                         -13               2.75  64 100 210                                       -5        1
+Fortifying Brew                          9  4 136                            -               2.00  4 128                                             -        0
+Invoke Niuzao, the Black Ox             10                 45             -110               1.50  52 206                                          -62        3
+Leg Sweep                                4                                   -               0.50                                 55                -6        1
+Light's Potential                        5                 93                -               1.00                                 93                 -        0
+Paralysis                                7                 12                -               1.50  26 78                                           -25        4
+Provoke                                 23  25 68                           -1               0.00                                                    0        4
+Spear Hand Strike                       29                 22              -17               4.00  17 40 56 97                                     -24        4
+Tiger's Lust                             9  36 76 116 155                    -               0.00                                                  -42        4
+Touch of Death                          11                206              -82               1.00                                214               -71        1
+Transcendence                            6  19 64 169                        -               0.00                                                    -        0
+Transcendence: Transfer                  5  90 170                           -               0.00                                                    -        0
+Voracious Heart of Ula'tek              13  5 96                             -               2.25  51 96 186                                       -52        2
+
+-- Shaman-Restoration
+cooldown                   ref uses, key  ref uses at    ref last before  ours uses a party  ours uses at               ours last before  parties
+Astral Shift                           6             89                -               2.75  7 97 208                                -23        1
+Chain Lightning                       22                               -               3.00  3 46 33                                  -6        4
+Ghost Wolf                            21  161 203                    -17               1.75                        123               -17        4
+Healing Tide Totem                     7             50                -               2.25  50 171                                 -101        1
+Nature's Swiftness                    17  21 91 153                 -104               3.75  23 98 162 218                           -44        4
+Poison Cleansing Totem                 2  38 158                       -               2.25  39 159                                    -        0
+Rocket Jump                            5            171                -               0.00                                            -        0
+Skyfury                                1                             -97               0.50                         65               -92        1
+Soulcoiler Ritual Vessel               8  1 124                        -               1.25  125 262                                 -35        4
+Spirit Link Totem                      4            169             -105               1.00                        169                 -        0
+Spirit Walk                            7             39                -               4.00  17 88 150 211                           -46        4
+Spiritwalker's Grace                   0                               -               2.00  62 209                                  -32        3
+Stormstream Totem                     26  10 35 101 160             -102               6.25  15 77 103 132 140 198 220               -38        4
+Unstable Felheart Crystal              4                            -115               1.75  104 206                                 -26        4
+Water Shield                           0                               -               0.25                                            -        0
+Wind Shear                            10              3              -83               2.75  11 41 73                                -23        4
+
+-- Druid-Feral
+cooldown                         ref uses, key  ref uses at                   ref last before  ours uses a party  ours uses at                               ours last before  parties
+Barkskin                                    14  8 88 169                                 -104               4.25  18 80 150 211                                           -40        2
+Bear Form                                    8                            49                -               8.75  24 50 101 125 164 173 212 221 239 242 250               -96        1
+Cat Form                                     5                                              -               3.75  10 31 130 199 187                                       -45        3
+Dash                                         6                           154              -29               1.75  91 237                                                  -40        4
+Frantic Frenzy                              25  2 54 103 161                             -106               5.75  7 59 106 153 200 245                                    -46        4
+Frenzied Regeneration                        4                            50                -               6.25  12 51 113 151 170 202 231                               -41        1
+Heart of the Wild                            0                                              -               2.50  9 131 250                                               -90        1
+Incapacitating Roar                          1                                              -               1.25                                         22               -49        3
+Incarnation: Avatar of Ashamane             13  2 95                                     -118               2.50  3 96 187                                                  -        0
+Liquid Luster                                2                                              -               1.00                                         96                 -        0
+Mark of the Wild                             3                                            -48               0.50                                         65               -92        1
+Potion of Recklessness                       3                            95                -               0.00                                                            -        0
+Prowl                                       23  4 107                                     -30               2.50  4 96 188                                                  -        0
+Remove Corruption                            7  42 83 122 157                             -78               9.00  42 80 89 122 146 180 205 224 246                          -        0
+Rip                                         30  56 71 89 108 125 144 162 181                -               9.50  13 63 117 137 159 178 201 224 232 253                   -61        2
+Shadowmeld                                   5                            72                -               1.00                                        100               -34        4
+Soothe                                       3                                              -               0.75                                         13                -6        1
+Stampeding Roar                              7                            75                -               2.00  58 161                                                  -52        3
+Survival Instincts                           3                           130                -               1.50  28 195                                                  -42        1
+Voracious Heart of Ula'tek                  13  2 95                                     -118               2.50  3 96 187                                                  -        0
+Wild Charge                                 12  22 43 64 132 170                            -               5.00  11 31 83 136 161 203                                    -18        4
+spell 1261872                                0                                              -               0.25                                                            -        0
+
+-- Rogue-Outlaw
+cooldown             ref uses, key  ref uses at              ref last before  ours uses a party  ours uses at                  ours last before  parties
+Blind                            1                                         -               0.75                            66               -53        3
+Cloak of Shadows                 5                                       -80               2.25  30 152                                     -52        1
+Crimson Vial                     3                       78                -               3.75  57 105 184 213                             -32        1
+Evasion                          3                                       -83               1.50  66 231                                       -        0
+Keep It Rolling                 19  9 64 126 193                         -94               3.00  92 175 227                                -112        3
+Kidney Shot                      0                                         -               1.00                            86               -95        1
+Light's Potential                5                       73                -               1.00                             9                 -        0
+Preparation                      6                       41                -               1.50  33 273                                       -        0
+Shiv                             0                                         -               0.25                                              -1        1
+Sprint                          30  22 38 63 90 119 159 201              -51               3.50  44 106 178 240                             -24        4
+Stoneform                        0                                         -               1.75  79 200                                       -        0
+Tricks of the Trade              6                                       -11               6.25  16 46 76 110 140 171 201 238               -15        3
+
+-- Warrior-Arms
+cooldown                ref uses, key  ref uses at        ref last before  ours uses a party  ours uses at             ours last before  parties
+Avatar                             18  1 70 134 188                     -               3.25  6 74 137 192                          -89        3
+Battle Shout                        4                                   -               0.50                       65               -93        1
+Battle Stance                      17  93 133                         -78               0.00                                          -        0
+Defensive Stance                   23  89 130                         -83               0.00                                          -        0
+Die by the Sword                    9  48 169                        -109               1.75  7 127                                 -14        1
+Heroic Leap                         9                                 -23               3.75  12 52 100 190                         -27        4
+Impending Victory                   4                                 -82               4.50  23 71 94 135 197                        -        0
+Potion of Recklessness              4                 99                -               1.00                       99                 -        0
+Rallying Cry                        1                                   -               1.00                       50                 -        0
+Shockwave                           0                                   -               0.50                       76               -22        2
+Spell Reflection                   21  32 72 112 152 192             -105               6.00  2 30 58 101 115 153 193               -27        4
+Storm Bolt                          3                                   -               2.00  32 61                                 -26        4
+Wrecking Throw                      0                                   -               3.00  54 86 132 187                         -38        4
+

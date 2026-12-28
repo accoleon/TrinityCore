@@ -49,6 +49,7 @@ namespace BotDefensiveOrders
         std::vector<std::pair<uint32, float>> Losses;   // bot-state: owner MemberState - when and how much health it lost, percent, over `LOST_MS`
         float HealthPct = -1.0f;        // at the last plan (negative: none)
         std::vector<uint32> GuardKept;  // bot-state: owner MemberState - kept back while the member lives without them: the long ones the guard plan needs later, those that bar its strikes on a creature killed first
+        std::vector<uint32> PlanKept;   // bot-state: owner MemberState - of `GuardKept` those of a member other than the tank that the guard plan needs later: they answer no projected hit either
         std::vector<uint32> Held;       // bot-state: owner MemberState - the ready ones kept back, as last reported
         uint32 HeldMs = 0;
         uint8 Verdict = 0;
@@ -99,6 +100,8 @@ namespace BotDefensiveOrders
     /// held or not.
     bool Decides(Player const* bot, uint32 spell);
     bool Holds(Player const* bot, uint32 spell);
+    /// Whether \a bot's own \a spell is kept for a later step of the guard plan, from the hits projected to kill it too.
+    bool KeptForPlan(Player const* bot, uint32 spell);
 
     /// What \a bot's own \a spell takes off all that the last plan expects at it while it stands, % of its maximum health (0: not known).
     float WorthOf(Player* bot, uint32 spell);

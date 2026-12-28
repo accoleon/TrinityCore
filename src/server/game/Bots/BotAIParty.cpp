@@ -124,6 +124,11 @@ void BotAI::UpdateSpacing(uint32 now)
     if (ErrandHolds(me))
         return;
 
+    // A member on its way to the recovery's point, or holding there, keeps it: the chained pull below would send it back to
+    // its wait point, and the party would never stand together.
+    if (BotRecoveryOrders::Owns(me))
+        return;
+
     // A member waiting at a chained pull's stop point is not stepped aside from it.
     if (BotPullChainOrders::OwnsMovement(me))
         return;

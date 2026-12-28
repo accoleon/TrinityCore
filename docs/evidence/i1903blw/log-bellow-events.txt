@@ -1,0 +1,342 @@
+points used: 2 (3 live requests, 3 cached; 53.13 of 1000 spent this hour, resets in 2860 s)
+
+== nMHxvArXQThRCywN#8: Den of Nalorakk, dungeon-mythic-plus, 1548.9 s, 335 events  (the stored reference kill)
+      t  type         source                     target                        amount       x       y  ability
+  268.7  begincast    The Hoardmonger            Environment                                           1234681 Ravenous Bellow
+  271.7  cast         The Hoardmonger            Environment                                           1234681 Ravenous Bellow
+  271.7  damage       The Hoardmonger            Monk-Brewmaster#4          324294 +262843abs                  1234681 Ravenous Bellow
+  271.7  damage       The Hoardmonger            Warrior-Arms#2             394335 +422862abs                  1234681 Ravenous Bellow
+  271.7  damage       The Hoardmonger            Rogue-Outlaw#5             221860 +235129abs                  1234681 Ravenous Bellow
+  271.7  damage       The Hoardmonger            Druid-Feral#3              223502 +421338abs                  1234681 Ravenous Bellow
+  271.7  damage       The Hoardmonger            Shaman-Restoration#1       527583 +323323abs                  1234681 Ravenous Bellow
+  271.7  applydebuff  The Hoardmonger            Shaman-Restoration#1                                  1234681 Ravenous Bellow
+  271.7  applydebuff  The Hoardmonger            Druid-Feral#3                                         1234681 Ravenous Bellow
+  271.7  applydebuff  The Hoardmonger            Rogue-Outlaw#5                                        1234681 Ravenous Bellow
+  271.7  applydebuff  The Hoardmonger            Warrior-Arms#2                                        1234681 Ravenous Bellow
+  271.7  applydebuff  The Hoardmonger            Monk-Brewmaster#4                                     1234681 Ravenous Bellow
+  272.7  damage       The Hoardmonger            Warrior-Arms#2             133821 +8238abs                  1234681 Ravenous Bellow
+  272.7  damage       The Hoardmonger            Druid-Feral#3              55495 +55494abs                  1234681 Ravenous Bellow
+  272.7  damage       The Hoardmonger            Shaman-Restoration#1          149582                  1234681 Ravenous Bellow
+  272.7  damage       The Hoardmonger            Rogue-Outlaw#5             28598 +48865abs                  1234681 Ravenous Bellow
+  272.7  damage       The Hoardmonger            Monk-Brewmaster#4          56736 +45809abs                  1234681 Ravenous Bellow
+  273.7  damage       The Hoardmonger            Druid-Feral#3              55163 +55163abs                  1234681 Ravenous Bellow
+  273.7  damage       The Hoardmonger            Shaman-Restoration#1          151203                  1234681 Ravenous Bellow
+  273.7  damage       The Hoardmonger            Rogue-Outlaw#5             40099 +40098abs                  1234681 Ravenous Bellow
+  273.7  damage       The Hoardmonger            Warrior-Arms#2             129072 +13412abs                  1234681 Ravenous Bellow
+  273.7  damage       The Hoardmonger            Monk-Brewmaster#4          54788 +46321abs                  1234681 Ravenous Bellow
+  274.7  damage       The Hoardmonger            Monk-Brewmaster#4          54582 +47408abs                  1234681 Ravenous Bellow
+  274.7  damage       The Hoardmonger            Rogue-Outlaw#5             38899 +38899abs                  1234681 Ravenous Bellow
+  274.7  damage       The Hoardmonger            Warrior-Arms#2                139393                  1234681 Ravenous Bellow
+  274.7  damage       The Hoardmonger            Shaman-Restoration#1          152555                  1234681 Ravenous Bellow
+  274.7  damage       The Hoardmonger            Druid-Feral#3              55053 +55053abs                  1234681 Ravenous Bellow
+  275.7  damage       The Hoardmonger            Rogue-Outlaw#5             54250 +24980abs                  1234681 Ravenous Bellow
+  275.7  damage       The Hoardmonger            Monk-Brewmaster#4          54557 +47163abs                  1234681 Ravenous Bellow
+  275.7  damage       The Hoardmonger            Warrior-Arms#2             114991 +28837abs                  1234681 Ravenous Bellow
+  275.7  damage       The Hoardmonger            Druid-Feral#3              97049 +13361abs                  1234681 Ravenous Bellow
+  275.7  damage       The Hoardmonger            Shaman-Restoration#1          147972                  1234681 Ravenous Bellow
+  276.7  damage       The Hoardmonger            Druid-Feral#3                 111914                  1234681 Ravenous Bellow
+  276.7  damage       The Hoardmonger            Shaman-Restoration#1          150680                  1234681 Ravenous Bellow
+  276.7  damage       The Hoardmonger            Rogue-Outlaw#5                135593                  1234681 Ravenous Bellow
+  276.7  damage       The Hoardmonger            Monk-Brewmaster#4          53523 +46948abs                  1234681 Ravenous Bellow
+  276.7  damage       The Hoardmonger            Warrior-Arms#2                142478                  1234681 Ravenous Bellow
+  277.7  damage       The Hoardmonger            Druid-Feral#3                 111350                  1234681 Ravenous Bellow
+  277.7  damage       The Hoardmonger            Shaman-Restoration#1          152271                  1234681 Ravenous Bellow
+  277.7  damage       The Hoardmonger            Rogue-Outlaw#5             110609 +27652abs                  1234681 Ravenous Bellow
+  277.7  damage       The Hoardmonger            Monk-Brewmaster#4          58396 +46801abs                  1234681 Ravenous Bellow
+  277.7  damage       The Hoardmonger            Warrior-Arms#2                144023                  1234681 Ravenous Bellow
+  278.7  damage       The Hoardmonger            Druid-Feral#3                 112757                  1234681 Ravenous Bellow
+  278.7  damage       The Hoardmonger            Rogue-Outlaw#5                136152                  1234681 Ravenous Bellow
+  278.7  damage       The Hoardmonger            Warrior-Arms#2                144455                  1234681 Ravenous Bellow
+  278.7  damage       The Hoardmonger            Monk-Brewmaster#4          54885 +44530abs                  1234681 Ravenous Bellow
+  278.7  damage       The Hoardmonger            Shaman-Restoration#1          154188                  1234681 Ravenous Bellow
+  279.7  damage       The Hoardmonger            Warrior-Arms#2             116770 +27764abs                  1234681 Ravenous Bellow
+  279.7  damage       The Hoardmonger            Druid-Feral#3                 112887                  1234681 Ravenous Bellow
+  279.7  damage       The Hoardmonger            Shaman-Restoration#1          148982                  1234681 Ravenous Bellow
+  279.7  damage       The Hoardmonger            Monk-Brewmaster#4          53754 +45454abs                  1234681 Ravenous Bellow
+  279.7  damage       The Hoardmonger            Rogue-Outlaw#5                138771                  1234681 Ravenous Bellow
+  280.7  damage       The Hoardmonger            Shaman-Restoration#1          146966                  1234681 Ravenous Bellow
+  280.7  damage       The Hoardmonger            Druid-Feral#3                 111250                  1234681 Ravenous Bellow
+  280.7  damage       The Hoardmonger            Rogue-Outlaw#5                141252                  1234681 Ravenous Bellow
+  280.7  damage       The Hoardmonger            Monk-Brewmaster#4          53325 +46001abs                  1234681 Ravenous Bellow
+  280.7  damage       The Hoardmonger            Warrior-Arms#2             117009 +28837abs                  1234681 Ravenous Bellow
+  281.7  damage       The Hoardmonger            Rogue-Outlaw#5             118038 +29509abs                  1234681 Ravenous Bellow
+  281.7  removedebuff The Hoardmonger            Rogue-Outlaw#5                                        1234681 Ravenous Bellow
+  281.7  damage       The Hoardmonger            Monk-Brewmaster#4          74261 +60412abs                  1234681 Ravenous Bellow
+  281.7  removedebuff The Hoardmonger            Monk-Brewmaster#4                                     1234681 Ravenous Bellow
+  281.7  damage       The Hoardmonger            Warrior-Arms#2                148794                  1234681 Ravenous Bellow
+  281.7  removedebuff The Hoardmonger            Warrior-Arms#2                                        1234681 Ravenous Bellow
+  281.7  damage       The Hoardmonger            Shaman-Restoration#1       84398 +66615abs                  1234681 Ravenous Bellow
+  281.7  removedebuff The Hoardmonger            Shaman-Restoration#1                                  1234681 Ravenous Bellow
+  281.7  damage       The Hoardmonger            Druid-Feral#3                 108582                  1234681 Ravenous Bellow
+  281.7  removedebuff The Hoardmonger            Druid-Feral#3                                         1234681 Ravenous Bellow
+  308.8  begincast    The Hoardmonger            Environment                                           1234681 Ravenous Bellow
+  311.8  cast         The Hoardmonger            Environment                                           1234681 Ravenous Bellow
+  311.8  damage       The Hoardmonger            Shaman-Restoration#1       755678 +94887abs                  1234681 Ravenous Bellow
+  311.8  damage       The Hoardmonger            Druid-Feral#3                 874572                  1234681 Ravenous Bellow
+  311.8  damage       The Hoardmonger            Rogue-Outlaw#5                481461                  1234681 Ravenous Bellow
+  311.8  damage       The Hoardmonger            Monk-Brewmaster#4          438739 +323813abs                  1234681 Ravenous Bellow
+  311.8  damage       The Hoardmonger            Warrior-Arms#2             608456 +13391abs                  1234681 Ravenous Bellow
+  311.8  applydebuff  The Hoardmonger            Warrior-Arms#2                                        1234681 Ravenous Bellow
+  311.8  applydebuff  The Hoardmonger            Monk-Brewmaster#4                                     1234681 Ravenous Bellow
+  311.8  applydebuff  The Hoardmonger            Rogue-Outlaw#5                                        1234681 Ravenous Bellow
+  311.8  applydebuff  The Hoardmonger            Druid-Feral#3                                         1234681 Ravenous Bellow
+  311.8  applydebuff  The Hoardmonger            Shaman-Restoration#1                                  1234681 Ravenous Bellow
+  312.8  damage       The Hoardmonger            Druid-Feral#3                 157693                  1234681 Ravenous Bellow
+  312.8  damage       The Hoardmonger            Shaman-Restoration#1          150119                  1234681 Ravenous Bellow
+  312.8  damage       The Hoardmonger            Monk-Brewmaster#4          76286 +54254abs                  1234681 Ravenous Bellow
+  312.8  damage       The Hoardmonger            Rogue-Outlaw#5             61259 +20437abs                  1234681 Ravenous Bellow
+  312.8  damage       The Hoardmonger            Warrior-Arms#2             83031 +28791abs                  1234681 Ravenous Bellow
+  313.8  damage       The Hoardmonger            Shaman-Restoration#1       125947 +28791abs                  1234681 Ravenous Bellow
+  313.8  damage       The Hoardmonger            Druid-Feral#3                 165185                  1234681 Ravenous Bellow
+  313.8  damage       The Hoardmonger            Monk-Brewmaster#4          54525 +79250abs                  1234681 Ravenous Bellow
+  313.8  damage       The Hoardmonger            Warrior-Arms#2             82515 +28791abs                  1234681 Ravenous Bellow
+  313.8  damage       The Hoardmonger            Rogue-Outlaw#5             65119 +16279abs                  1234681 Ravenous Bellow
+  314.8  damage       The Hoardmonger            Monk-Brewmaster#4          50906 +75647abs                  1234681 Ravenous Bellow
+  314.8  damage       The Hoardmonger            Rogue-Outlaw#5                 84236                  1234681 Ravenous Bellow
+  314.8  damage       The Hoardmonger            Warrior-Arms#2                109742                  1234681 Ravenous Bellow
+  314.8  damage       The Hoardmonger            Druid-Feral#3                 160318                  1234681 Ravenous Bellow
+  314.8  damage       The Hoardmonger            Shaman-Restoration#1          153266                  1234681 Ravenous Bellow
+  315.8  damage       The Hoardmonger            Warrior-Arms#2             98749 +13391abs                  1234681 Ravenous Bellow
+  315.8  damage       The Hoardmonger            Shaman-Restoration#1       124788 +28791abs                  1234681 Ravenous Bellow
+  315.8  damage       The Hoardmonger            Druid-Feral#3                 163503                  1234681 Ravenous Bellow
+  315.8  damage       The Hoardmonger            Monk-Brewmaster#4          55100 +78629abs                  1234681 Ravenous Bellow
+  315.8  damage       The Hoardmonger            Rogue-Outlaw#5                 85441                  1234681 Ravenous Bellow
+  316.8  damage       The Hoardmonger            Rogue-Outlaw#5                148874                  1234681 Ravenous Bellow
+  316.8  damage       The Hoardmonger            Monk-Brewmaster#4          53081 +75082abs                  1234681 Ravenous Bellow
+  316.8  damage       The Hoardmonger            Warrior-Arms#2             83130 +28791abs                  1234681 Ravenous Bellow
+  316.8  damage       The Hoardmonger            Shaman-Restoration#1          149075                  1234681 Ravenous Bellow
+  316.8  damage       The Hoardmonger            Druid-Feral#3                 167799                  1234681 Ravenous Bellow
+  317.8  damage       The Hoardmonger            Monk-Brewmaster#4          56010 +79125abs                  1234681 Ravenous Bellow
+  317.8  damage       The Hoardmonger            Rogue-Outlaw#5                147566                  1234681 Ravenous Bellow
+  317.8  damage       The Hoardmonger            Warrior-Arms#2             80094 +28791abs                  1234681 Ravenous Bellow
+  317.8  damage       The Hoardmonger            Shaman-Restoration#1       120837 +28791abs                  1234681 Ravenous Bellow
+  317.8  damage       The Hoardmonger            Druid-Feral#3              146916 +13391abs                  1234681 Ravenous Bellow
+  318.8  damage       The Hoardmonger            Shaman-Restoration#1       123566 +29103abs                  1234681 Ravenous Bellow
+  318.8  damage       The Hoardmonger            Druid-Feral#3                 158112                  1234681 Ravenous Bellow
+  318.8  damage       The Hoardmonger            Rogue-Outlaw#5                146309                  1234681 Ravenous Bellow
+  318.8  damage       The Hoardmonger            Monk-Brewmaster#4          53420 +76669abs                  1234681 Ravenous Bellow
+  318.8  damage       The Hoardmonger            Warrior-Arms#2             142035 +13391abs                  1234681 Ravenous Bellow
+  319.8  damage       The Hoardmonger            Shaman-Restoration#1       138222 +13536abs                  1234681 Ravenous Bellow
+  319.8  damage       The Hoardmonger            Druid-Feral#3              127074 +29103abs                  1234681 Ravenous Bellow
+  319.8  damage       The Hoardmonger            Monk-Brewmaster#4          77000 +53511abs                  1234681 Ravenous Bellow
+  319.8  damage       The Hoardmonger            Rogue-Outlaw#5             118118 +29529abs                  1234681 Ravenous Bellow
+  319.8  damage       The Hoardmonger            Warrior-Arms#2             140164 +13536abs                  1234681 Ravenous Bellow
+  320.8  damage       The Hoardmonger            Shaman-Restoration#1          149588                  1234681 Ravenous Bellow
+  320.8  damage       The Hoardmonger            Druid-Feral#3                 155537                  1234681 Ravenous Bellow
+  320.8  damage       The Hoardmonger            Monk-Brewmaster#4          76284 +52667abs                  1234681 Ravenous Bellow
+  320.8  damage       The Hoardmonger            Warrior-Arms#2             146080 +13660abs                  1234681 Ravenous Bellow
+  320.8  damage       The Hoardmonger            Rogue-Outlaw#5                147452                  1234681 Ravenous Bellow
+  321.8  damage       The Hoardmonger            Shaman-Restoration#1       122544 +29369abs                  1234681 Ravenous Bellow
+  321.8  removedebuff The Hoardmonger            Shaman-Restoration#1                                  1234681 Ravenous Bellow
+  321.8  damage       The Hoardmonger            Druid-Feral#3                 156979                  1234681 Ravenous Bellow
+  321.8  removedebuff The Hoardmonger            Druid-Feral#3                                         1234681 Ravenous Bellow
+  321.8  damage       The Hoardmonger            Monk-Brewmaster#4          76948 +53010abs                  1234681 Ravenous Bellow
+  321.8  removedebuff The Hoardmonger            Monk-Brewmaster#4                                     1234681 Ravenous Bellow
+  321.8  damage       The Hoardmonger            Rogue-Outlaw#5                144797                  1234681 Ravenous Bellow
+  321.8  removedebuff The Hoardmonger            Rogue-Outlaw#5                                        1234681 Ravenous Bellow
+  321.8  damage       The Hoardmonger            Warrior-Arms#2             124948 +29369abs                  1234681 Ravenous Bellow
+  321.8  removedebuff The Hoardmonger            Warrior-Arms#2                                        1234681 Ravenous Bellow
+  348.8  begincast    The Hoardmonger            Environment                                           1235125 Hearty Bellow
+  351.8  cast         The Hoardmonger            Environment                                           1235125 Hearty Bellow
+  351.8  damage       The Hoardmonger            Rogue-Outlaw#5             454064 +27505abs                  1235125 Hearty Bellow
+  351.8  damage       The Hoardmonger            Warrior-Arms#2             609840 +107618abs                  1235125 Hearty Bellow
+  351.8  damage       The Hoardmonger            Druid-Feral#3              478625 +172418abs                  1235125 Hearty Bellow
+  351.8  damage       The Hoardmonger            Monk-Brewmaster#4          320516 +452805abs                  1235125 Hearty Bellow
+  351.8  damage       The Hoardmonger            Shaman-Restoration#1       450076 +66615abs                  1235125 Hearty Bellow
+  351.8  applydebuff  The Hoardmonger            Shaman-Restoration#1                                  1235125 Hearty Bellow
+  351.8  applydebuff  The Hoardmonger            Monk-Brewmaster#4                                     1235125 Hearty Bellow
+  351.8  applydebuff  The Hoardmonger            Druid-Feral#3                                         1235125 Hearty Bellow
+  351.8  applydebuff  The Hoardmonger            Warrior-Arms#2                                        1235125 Hearty Bellow
+  351.8  applydebuff  The Hoardmonger            Rogue-Outlaw#5                                        1235125 Hearty Bellow
+  352.8  damage       The Hoardmonger            Monk-Brewmaster#4          54702 +79145abs                  1235125 Hearty Bellow
+  352.8  damage       The Hoardmonger            Rogue-Outlaw#5             62578 +20394abs                  1235125 Hearty Bellow
+  352.8  damage       The Hoardmonger            Warrior-Arms#2                133678                  1235125 Hearty Bellow
+  352.8  damage       The Hoardmonger            Shaman-Restoration#1           90427                  1235125 Hearty Bellow
+  352.8  damage       The Hoardmonger            Druid-Feral#3              102871 +12793abs                  1235125 Hearty Bellow
+  353.8  damage       The Hoardmonger            Rogue-Outlaw#5                 82972                  1235125 Hearty Bellow
+  353.8  damage       The Hoardmonger            Shaman-Restoration#1           90427                  1235125 Hearty Bellow
+  353.8  damage       The Hoardmonger            Warrior-Arms#2                133678                  1235125 Hearty Bellow
+  353.8  damage       The Hoardmonger            Druid-Feral#3                 115664                  1235125 Hearty Bellow
+  353.8  damage       The Hoardmonger            Monk-Brewmaster#4          76992 +56855abs                  1235125 Hearty Bellow
+  354.8  damage       The Hoardmonger            Druid-Feral#3                 115664                  1235125 Hearty Bellow
+  354.8  damage       The Hoardmonger            Shaman-Restoration#1           90427                  1235125 Hearty Bellow
+  354.8  damage       The Hoardmonger            Rogue-Outlaw#5             59834 +27505abs                  1235125 Hearty Bellow
+  354.8  damage       The Hoardmonger            Monk-Brewmaster#4          78432 +55415abs                  1235125 Hearty Bellow
+  354.8  damage       The Hoardmonger            Warrior-Arms#2                134287                  1235125 Hearty Bellow
+  355.8  damage       The Hoardmonger            Rogue-Outlaw#5             69872 +17467abs                  1235125 Hearty Bellow
+  355.8  damage       The Hoardmonger            Monk-Brewmaster#4          69772 +56394abs                  1235125 Hearty Bellow
+  355.8  damage       The Hoardmonger            Warrior-Arms#2                157985                  1235125 Hearty Bellow
+  355.8  damage       The Hoardmonger            Druid-Feral#3                 115664                  1235125 Hearty Bellow
+  355.8  damage       The Hoardmonger            Shaman-Restoration#1           91099                  1235125 Hearty Bellow
+  356.8  damage       The Hoardmonger            Shaman-Restoration#1       63887 +27211abs                  1235125 Hearty Bellow
+  356.8  damage       The Hoardmonger            Druid-Feral#3                 115664                  1235125 Hearty Bellow
+  356.8  damage       The Hoardmonger            Rogue-Outlaw#5             69872 +17467abs                  1235125 Hearty Bellow
+  356.8  damage       The Hoardmonger            Monk-Brewmaster#4          73888 +58918abs                  1235125 Hearty Bellow
+  356.8  damage       The Hoardmonger            Warrior-Arms#2                157985                  1235125 Hearty Bellow
+  357.8  damage       The Hoardmonger            Warrior-Arms#2                157985                  1235125 Hearty Bellow
+  357.8  damage       The Hoardmonger            Druid-Feral#3                 116716                  1235125 Hearty Bellow
+  357.8  damage       The Hoardmonger            Shaman-Restoration#1           91099                  1235125 Hearty Bellow
+  357.8  damage       The Hoardmonger            Monk-Brewmaster#4          74919 +57886abs                  1235125 Hearty Bellow
+  357.8  damage       The Hoardmonger            Rogue-Outlaw#5                152844                  1235125 Hearty Bellow
+  358.8  damage       The Hoardmonger            Druid-Feral#3                 116716                  1235125 Hearty Bellow
+  358.8  damage       The Hoardmonger            Rogue-Outlaw#5                152843                  1235125 Hearty Bellow
+  358.8  damage       The Hoardmonger            Monk-Brewmaster#4          67403 +58763abs                  1235125 Hearty Bellow
+  358.8  damage       The Hoardmonger            Warrior-Arms#2                157985                  1235125 Hearty Bellow
+  358.8  damage       The Hoardmonger            Shaman-Restoration#1           91098                  1235125 Hearty Bellow
+  359.8  damage       The Hoardmonger            Shaman-Restoration#1           91098                  1235125 Hearty Bellow
+  359.8  damage       The Hoardmonger            Druid-Feral#3                 112047                  1235125 Hearty Bellow
+  359.8  damage       The Hoardmonger            Rogue-Outlaw#5                145201                  1235125 Hearty Bellow
+  359.8  damage       The Hoardmonger            Warrior-Arms#2                157985                  1235125 Hearty Bellow
+  359.8  damage       The Hoardmonger            Monk-Brewmaster#4          66939 +59226abs                  1235125 Hearty Bellow
+  360.8  damage       The Hoardmonger            Shaman-Restoration#1           91099                  1235125 Hearty Bellow
+  360.8  damage       The Hoardmonger            Druid-Feral#3                 112047                  1235125 Hearty Bellow
+  360.8  damage       The Hoardmonger            Monk-Brewmaster#4          65455 +60711abs                  1235125 Hearty Bellow
+  360.8  damage       The Hoardmonger            Rogue-Outlaw#5                145202                  1235125 Hearty Bellow
+  360.8  damage       The Hoardmonger            Warrior-Arms#2                157984                  1235125 Hearty Bellow
+  361.8  damage       The Hoardmonger            Druid-Feral#3                 112048                  1235125 Hearty Bellow
+  361.8  removedebuff The Hoardmonger            Druid-Feral#3                                         1235125 Hearty Bellow
+  361.8  damage       The Hoardmonger            Shaman-Restoration#1           91099                  1235125 Hearty Bellow
+  361.8  removedebuff The Hoardmonger            Shaman-Restoration#1                                  1235125 Hearty Bellow
+  361.8  damage       The Hoardmonger            Monk-Brewmaster#4          64709 +61457abs                  1235125 Hearty Bellow
+  361.8  removedebuff The Hoardmonger            Monk-Brewmaster#4                                     1235125 Hearty Bellow
+  361.8  damage       The Hoardmonger            Rogue-Outlaw#5                145201                  1235125 Hearty Bellow
+  361.8  removedebuff The Hoardmonger            Rogue-Outlaw#5                                        1235125 Hearty Bellow
+  361.8  damage       The Hoardmonger            Warrior-Arms#2                157984                  1235125 Hearty Bellow
+  361.8  removedebuff The Hoardmonger            Warrior-Arms#2                                        1235125 Hearty Bellow
+  390.1  begincast    The Hoardmonger            Environment                                           1235125 Hearty Bellow
+  393.1  cast         The Hoardmonger            Environment                                           1235125 Hearty Bellow
+  393.1  damage       The Hoardmonger            Warrior-Arms#2             318338 +430692abs                  1235125 Hearty Bellow
+  393.1  damage       The Hoardmonger            Monk-Brewmaster#4          212293 +534112abs                  1235125 Hearty Bellow
+  393.1  damage       The Hoardmonger            Druid-Feral#3              86756 +262942abs                  1235125 Hearty Bellow
+  393.1  damage       The Hoardmonger            Rogue-Outlaw#5             236319 +236318abs                  1235125 Hearty Bellow
+  393.1  damage       The Hoardmonger            Shaman-Restoration#1       390677 +457292abs                  1235125 Hearty Bellow
+  393.1  applydebuff  The Hoardmonger            Shaman-Restoration#1                                  1235125 Hearty Bellow
+  393.1  applydebuff  The Hoardmonger            Rogue-Outlaw#5                                        1235125 Hearty Bellow
+  393.1  applydebuff  The Hoardmonger            Druid-Feral#3                                         1235125 Hearty Bellow
+  393.1  applydebuff  The Hoardmonger            Monk-Brewmaster#4                                     1235125 Hearty Bellow
+  393.1  applydebuff  The Hoardmonger            Warrior-Arms#2                                        1235125 Hearty Bellow
+  394.1  damage       The Hoardmonger            Shaman-Restoration#1       138817 +11895abs                  1235125 Hearty Bellow
+  394.1  damage       The Hoardmonger            Druid-Feral#3              31509 +31508abs                  1235125 Hearty Bellow
+  394.1  damage       The Hoardmonger            Monk-Brewmaster#4          36642 +89523abs                  1235125 Hearty Bellow
+  394.1  damage       The Hoardmonger            Warrior-Arms#2             66840 +66839abs                  1235125 Hearty Bellow
+  394.1  damage       The Hoardmonger            Rogue-Outlaw#5             31826 +52263abs                  1235125 Hearty Bellow
+  395.1  damage       The Hoardmonger            Druid-Feral#3              31509 +31508abs                  1235125 Hearty Bellow
+  395.1  damage       The Hoardmonger            Warrior-Arms#2             111930 +21749abs                  1235125 Hearty Bellow
+  395.1  damage       The Hoardmonger            Rogue-Outlaw#5             42045 +42045abs                  1235125 Hearty Bellow
+  395.1  damage       The Hoardmonger            Monk-Brewmaster#4          36459 +89707abs                  1235125 Hearty Bellow
+  395.1  damage       The Hoardmonger            Shaman-Restoration#1          150712                  1235125 Hearty Bellow
+  396.1  damage       The Hoardmonger            Shaman-Restoration#1          150712                  1235125 Hearty Bellow
+  396.1  damage       The Hoardmonger            Druid-Feral#3              31509 +31508abs                  1235125 Hearty Bellow
+  396.1  damage       The Hoardmonger            Monk-Brewmaster#4          35983 +89329abs                  1235125 Hearty Bellow
+  396.1  damage       The Hoardmonger            Warrior-Arms#2                157269                  1235125 Hearty Bellow
+  396.1  damage       The Hoardmonger            Rogue-Outlaw#5             32913 +49369abs                  1235125 Hearty Bellow
+  397.1  damage       The Hoardmonger            Shaman-Restoration#1          150712                  1235125 Hearty Bellow
+  397.1  damage       The Hoardmonger            Monk-Brewmaster#4          77174 +54733abs                  1235125 Hearty Bellow
+  397.1  damage       The Hoardmonger            Druid-Feral#3              31509 +31508abs                  1235125 Hearty Bellow
+  397.1  damage       The Hoardmonger            Warrior-Arms#2                149405                  1235125 Hearty Bellow
+  397.1  damage       The Hoardmonger            Rogue-Outlaw#5             26329 +55952abs                  1235125 Hearty Bellow
+  398.1  damage       The Hoardmonger            Druid-Feral#3              31509 +31508abs                  1235125 Hearty Bellow
+  398.1  damage       The Hoardmonger            Shaman-Restoration#1          150712                  1235125 Hearty Bellow
+  398.1  damage       The Hoardmonger            Rogue-Outlaw#5             112325 +31668abs                  1235125 Hearty Bellow
+  398.1  damage       The Hoardmonger            Monk-Brewmaster#4          72683 +52628abs                  1235125 Hearty Bellow
+  398.1  damage       The Hoardmonger            Warrior-Arms#2                149405                  1235125 Hearty Bellow
+  399.1  damage       The Hoardmonger            Shaman-Restoration#1          150712                  1235125 Hearty Bellow
+  399.1  damage       The Hoardmonger            Rogue-Outlaw#5                143992                  1235125 Hearty Bellow
+  399.1  damage       The Hoardmonger            Monk-Brewmaster#4          57373 +42876abs                  1235125 Hearty Bellow
+  399.1  damage       The Hoardmonger            Druid-Feral#3              78771 +78771abs                  1235125 Hearty Bellow
+  399.1  damage       The Hoardmonger            Warrior-Arms#2                149405                  1235125 Hearty Bellow
+  400.1  damage       The Hoardmonger            Shaman-Restoration#1          150711                  1235125 Hearty Bellow
+  400.1  damage       The Hoardmonger            Druid-Feral#3              78772 +78771abs                  1235125 Hearty Bellow
+  400.1  damage       The Hoardmonger            Rogue-Outlaw#5                143992                  1235125 Hearty Bellow
+  400.1  damage       The Hoardmonger            Monk-Brewmaster#4          19114 +81136abs                  1235125 Hearty Bellow
+  400.1  damage       The Hoardmonger            Warrior-Arms#2                149405                  1235125 Hearty Bellow
+  401.1  damage       The Hoardmonger            Monk-Brewmaster#4          57536 +42714abs                  1235125 Hearty Bellow
+  401.1  damage       The Hoardmonger            Druid-Feral#3              156809 +734abs                  1235125 Hearty Bellow
+  401.1  damage       The Hoardmonger            Shaman-Restoration#1       84097 +66615abs                  1235125 Hearty Bellow
+  401.1  damage       The Hoardmonger            Rogue-Outlaw#5                145052                  1235125 Hearty Bellow
+  401.1  damage       The Hoardmonger            Warrior-Arms#2                149405                  1235125 Hearty Bellow
+  402.1  damage       The Hoardmonger            Monk-Brewmaster#4          48329 +51921abs                  1235125 Hearty Bellow
+  402.1  damage       The Hoardmonger            Druid-Feral#3                 157542                  1235125 Hearty Bellow
+  402.1  damage       The Hoardmonger            Shaman-Restoration#1       122401 +28311abs                  1235125 Hearty Bellow
+  402.1  damage       The Hoardmonger            Rogue-Outlaw#5                145052                  1235125 Hearty Bellow
+  402.1  damage       The Hoardmonger            Warrior-Arms#2                149405                  1235125 Hearty Bellow
+  403.1  damage       The Hoardmonger            Shaman-Restoration#1          150712                  1235125 Hearty Bellow
+  403.1  removedebuff The Hoardmonger            Shaman-Restoration#1                                  1235125 Hearty Bellow
+  403.1  damage       The Hoardmonger            Rogue-Outlaw#5             116042 +29010abs                  1235125 Hearty Bellow
+  403.1  removedebuff The Hoardmonger            Rogue-Outlaw#5                                        1235125 Hearty Bellow
+  403.1  damage       The Hoardmonger            Druid-Feral#3                 157543                  1235125 Hearty Bellow
+  403.1  removedebuff The Hoardmonger            Druid-Feral#3                                         1235125 Hearty Bellow
+  403.1  damage       The Hoardmonger            Monk-Brewmaster#4          40253 +59997abs                  1235125 Hearty Bellow
+  403.1  removedebuff The Hoardmonger            Monk-Brewmaster#4                                     1235125 Hearty Bellow
+  403.1  damage       The Hoardmonger            Warrior-Arms#2                148537                  1235125 Hearty Bellow
+  403.1  removedebuff The Hoardmonger            Warrior-Arms#2                                        1235125 Hearty Bellow
+  428.9  begincast    The Hoardmonger            Environment                                           1235125 Hearty Bellow
+  431.9  cast         The Hoardmonger            Environment                                           1235125 Hearty Bellow
+  431.9  damage       The Hoardmonger            Rogue-Outlaw#5             303841 +91951abs                  1235125 Hearty Bellow
+  431.9  damage       The Hoardmonger            Monk-Brewmaster#4          338027 +304233abs                  1235125 Hearty Bellow
+  431.9  damage       The Hoardmonger            Shaman-Restoration#1       617095 +94120abs                  1235125 Hearty Bellow
+  431.9  damage       The Hoardmonger            Warrior-Arms#2             529288 +12793abs                  1235125 Hearty Bellow
+  431.9  damage       The Hoardmonger            Druid-Feral#3              339010 +194689abs                  1235125 Hearty Bellow
+  431.9  applydebuff  The Hoardmonger            Druid-Feral#3                                         1235125 Hearty Bellow
+  431.9  applydebuff  The Hoardmonger            Warrior-Arms#2                                        1235125 Hearty Bellow
+  431.9  applydebuff  The Hoardmonger            Shaman-Restoration#1                                  1235125 Hearty Bellow
+  431.9  applydebuff  The Hoardmonger            Monk-Brewmaster#4                                     1235125 Hearty Bellow
+  431.9  applydebuff  The Hoardmonger            Rogue-Outlaw#5                                        1235125 Hearty Bellow
+  432.9  damage       The Hoardmonger            Druid-Feral#3                  93821                  1235125 Hearty Bellow
+  432.9  damage       The Hoardmonger            Warrior-Arms#2                 93693                  1235125 Hearty Bellow
+  432.9  damage       The Hoardmonger            Rogue-Outlaw#5             51039 +20437abs                  1235125 Hearty Bellow
+  432.9  damage       The Hoardmonger            Monk-Brewmaster#4          61280 +45235abs                  1235125 Hearty Bellow
+  432.9  damage       The Hoardmonger            Shaman-Restoration#1          150711                  1235125 Hearty Bellow
+  433.9  damage       The Hoardmonger            Druid-Feral#3              80909 +12913abs                  1235125 Hearty Bellow
+  433.9  damage       The Hoardmonger            Warrior-Arms#2                 93693                  1235125 Hearty Bellow
+  433.9  damage       The Hoardmonger            Monk-Brewmaster#4          60952 +45563abs                  1235125 Hearty Bellow
+  433.9  damage       The Hoardmonger            Rogue-Outlaw#5                 71476                  1235125 Hearty Bellow
+  433.9  damage       The Hoardmonger            Shaman-Restoration#1          128105                  1235125 Hearty Bellow
+  434.9  damage       The Hoardmonger            Shaman-Restoration#1          129056                  1235125 Hearty Bellow
+  434.9  damage       The Hoardmonger            Druid-Feral#3              80909 +12913abs                  1235125 Hearty Bellow
+  434.9  damage       The Hoardmonger            Warrior-Arms#2                 93693                  1235125 Hearty Bellow
+  434.9  damage       The Hoardmonger            Monk-Brewmaster#4          60855 +45660abs                  1235125 Hearty Bellow
+  434.9  damage       The Hoardmonger            Rogue-Outlaw#5                 71476                  1235125 Hearty Bellow
+  435.9  damage       The Hoardmonger            Druid-Feral#3              66355 +27467abs                  1235125 Hearty Bellow
+  435.9  damage       The Hoardmonger            Warrior-Arms#2                 93693                  1235125 Hearty Bellow
+  435.9  damage       The Hoardmonger            Monk-Brewmaster#4          60601 +45915abs                  1235125 Hearty Bellow
+  435.9  damage       The Hoardmonger            Shaman-Restoration#1          129056                  1235125 Hearty Bellow
+  435.9  damage       The Hoardmonger            Rogue-Outlaw#5                 70962                  1235125 Hearty Bellow
+  436.9  damage       The Hoardmonger            Druid-Feral#3              66355 +27467abs                  1235125 Hearty Bellow
+  436.9  damage       The Hoardmonger            Warrior-Arms#2                 93693                  1235125 Hearty Bellow
+  436.9  damage       The Hoardmonger            Monk-Brewmaster#4          61066 +45449abs                  1235125 Hearty Bellow
+  436.9  damage       The Hoardmonger            Rogue-Outlaw#5                124182                  1235125 Hearty Bellow
+  436.9  damage       The Hoardmonger            Shaman-Restoration#1       116281 +12775abs                  1235125 Hearty Bellow
+  437.9  damage       The Hoardmonger            Warrior-Arms#2                110226                  1235125 Hearty Bellow
+  437.9  damage       The Hoardmonger            Druid-Feral#3                 110378                  1235125 Hearty Bellow
+  437.9  damage       The Hoardmonger            Rogue-Outlaw#5                146096                  1235125 Hearty Bellow
+  437.9  damage       The Hoardmonger            Shaman-Restoration#1          151830                  1235125 Hearty Bellow
+  437.9  damage       The Hoardmonger            Monk-Brewmaster#4          71869 +53443abs                  1235125 Hearty Bellow
+  438.9  damage       The Hoardmonger            Warrior-Arms#2                157467                  1235125 Hearty Bellow
+  438.9  damage       The Hoardmonger            Druid-Feral#3              97604 +12775abs                  1235125 Hearty Bellow
+  438.9  damage       The Hoardmonger            Monk-Brewmaster#4          69377 +55935abs                  1235125 Hearty Bellow
+  438.9  damage       The Hoardmonger            Rogue-Outlaw#5                146097                  1235125 Hearty Bellow
+  438.9  damage       The Hoardmonger            Shaman-Restoration#1       124364 +27467abs                  1235125 Hearty Bellow
+  439.9  damage       The Hoardmonger            Druid-Feral#3              97603 +12775abs                  1235125 Hearty Bellow
+  439.9  damage       The Hoardmonger            Monk-Brewmaster#4          70077 +55235abs                  1235125 Hearty Bellow
+  439.9  damage       The Hoardmonger            Warrior-Arms#2                156354                  1235125 Hearty Bellow
+  439.9  damage       The Hoardmonger            Shaman-Restoration#1          151831                  1235125 Hearty Bellow
+  439.9  damage       The Hoardmonger            Rogue-Outlaw#5                146096                  1235125 Hearty Bellow
+  440.9  damage       The Hoardmonger            Druid-Feral#3                 110379                  1235125 Hearty Bellow
+  440.9  damage       The Hoardmonger            Warrior-Arms#2                156354                  1235125 Hearty Bellow
+  440.9  damage       The Hoardmonger            Shaman-Restoration#1          151831                  1235125 Hearty Bellow
+  440.9  damage       The Hoardmonger            Monk-Brewmaster#4          69007 +56305abs                  1235125 Hearty Bellow
+  440.9  damage       The Hoardmonger            Rogue-Outlaw#5                146097                  1235125 Hearty Bellow
+  441.9  damage       The Hoardmonger            Druid-Feral#3                 110379                  1235125 Hearty Bellow
+  441.9  removedebuff The Hoardmonger            Druid-Feral#3                                         1235125 Hearty Bellow
+  441.9  damage       The Hoardmonger            Warrior-Arms#2                156355                  1235125 Hearty Bellow
+  441.9  removedebuff The Hoardmonger            Warrior-Arms#2                                        1235125 Hearty Bellow
+  441.9  damage       The Hoardmonger            Shaman-Restoration#1          151830                  1235125 Hearty Bellow
+  441.9  removedebuff The Hoardmonger            Shaman-Restoration#1                                  1235125 Hearty Bellow
+  441.9  damage       The Hoardmonger            Monk-Brewmaster#4          71777 +53535abs                  1235125 Hearty Bellow
+  441.9  removedebuff The Hoardmonger            Monk-Brewmaster#4                                     1235125 Hearty Bellow
+  442.0  damage       The Hoardmonger            Rogue-Outlaw#5                145202                  1235125 Hearty Bellow
+  442.0  removedebuff The Hoardmonger            Rogue-Outlaw#5                                        1235125 Hearty Bellow
+summary per ability:
+  1234681 Ravenous Bellow: first 268.7 s; begincast 2 cast 2 damage 110 applydebuff 10 removedebuff 10; casts 2; volleys 10; interval 40.1 (40.1-40.1) s; targets per volley 5.0 (5-5); amount per target 296310 (81696-1602898) (n 50)
+  1235125 Hearty Bellow: first 348.8 s; begincast 3 cast 3 damage 165 applydebuff 15 removedebuff 15; casts 3; volleys 16; interval 40.1 (38.8-41.3) s; targets per volley 5.0 (5-5); amount per target 298376 (63017-861926) (n 80)

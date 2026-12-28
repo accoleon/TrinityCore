@@ -2861,6 +2861,29 @@ bool BotPullApproachOrders::MeetsPack(BotInstanceController& controller, Player*
     return false;
 }
 
+namespace
+{
+    /// How long the walk of a gather's puller to its \a stand takes, when the puller stands in the hazard's reach out of combat and the hazard
+    /// comes first: the gather waits for the next calm. Nothing when it begins now. The walk is counted straight on without the drawn packs:
+    /// their detours are ridden out faster than a plain run. The wait lasts one hazard at most, however long another wait holds the pull after
+    /// it (\a sincePullMs: since the pull was chosen).
+    std::optional<uint32> CalmEndsDraw(Player* tank, Position const* stand, uint32 sincePullMs)
+    {
+        constexpr uint32 ONE_HAZARD_MS = 50000;
+        if (!stand || tank->IsInCombat() || sincePullMs >= ONE_HAZARD_MS)
+            return std::nullopt;
+        Movement::PointsArray way;
+        if (!BotSteer::WalkedPath(tank, stand->GetPositionX(), stand->GetPositionY(), stand->GetPositionZ(), way))
+            return std::nullopt;
+        float yd = 0.0f;
+        for (std::size_t i = 1; i < way.size(); ++i)
+            yd += (way[i] - way[i - 1]).length();
+        uint32 const drawMs = uint32(yd / std::max(baseMoveSpeed[MOVE_RUN], tank->GetSpeed(MOVE_RUN)) * float(IN_MILLISECONDS));
+        // Nothing is left of the calm at the stand: the gather is fought there or at the shelter next to it.
+        return BotShelterOrders::CalmHolds(tank, { tank->GetPosition() }, drawMs, 1) ? std::nullopt : std::optional<uint32>(drawMs);
+    }
+}
+
 void BotPullApproachOrders::MakePlan(BotInstanceController& controller, Player* tank, Run& run, uint32 now)
 {
     Creature* const head = ObjectAccessor::GetCreature(*tank, run.Pull.WalkHead);
@@ -2908,6 +2931,14 @@ void BotPullApproachOrders::MakePlan(BotInstanceController& controller, Player* 
                         pack.push_back(it->second);
             }
             BotDungeonMgr::ChainStand const fixed = sBotDungeonMgr->ChainStandOf(run.MapId, chain);
+            uint32 const sincePullMs = run.Pull.PackStartedMs ? getMSTimeDiff(run.Pull.PackStartedMs, now) : 0;
+            if (std::optional<uint32> const drawMs = CalmEndsDraw(tank, fixed.Place(), sincePullMs))
+            {
+                RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", "calm_wait").UInt("chain", chain).UInt("draw_ms", *drawMs)
+                    .UInt("since_pull_ms", sincePullMs).Emit();
+                run.Pull.WalkAskedMs = now ? now : 1;
+                return;
+            }
             if (BotPatrolOrders::GatherHolds(controller, tank, run, pack, fixed.Place(), now))
             {
                 run.Pull.WalkAskedMs = now ? now : 1;

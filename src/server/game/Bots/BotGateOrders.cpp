@@ -1026,8 +1026,10 @@ BotGateRules::MemberState BotGateOrders::StateOf(BotInstanceController& controll
     // Its own leap or charge is no loss of control.
     state.Controlled = member->HasUnitState(UNIT_STATE_CONTROLLED | UNIT_STATE_POSSESSED);
     state.Beset = BotWayOrders::Beset(member) && BotWayOrders::OutOfHeal(member);
+    // A gather's tagger that has drawn nothing yet may first use the spawn whose guard it holds.
+    bool const drawsLater = !member->IsInCombat() && !run.Chain.Tags.empty();
     state.Busy = BotCrossOrders::IsCrossing(member) || member->GetVehicle()
-        || (run.Chain.ChainGathering && run.Chain.Tagger == member->GetGUID());
+        || (run.Chain.ChainGathering && run.Chain.Tagger == member->GetGUID() && !drawsLater);
     for (Order const& order : std::as_const(controller.OrderBoard()).Of(OrderKind::Boon))
         if (order.Bot == member->GetGUID() && BotOrder::IsOpen(order.State))
             state.Busy = true;
@@ -1333,6 +1335,9 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
     }
     if (helpers.empty())
         return;
+    // The gather's tagger goes to the spawn whose guard it holds, and to no other.
+    std::size_t const tagger = std::size_t(std::find_if(members.begin(), members.end(), [&](Player const* member)
+        { return run.Chain.ChainGathering && run.Chain.Tagger == member->GetGUID(); }) - members.begin());
 
     // The spawn the puller walks to is a free member's that is there sooner: the puller takes the next, or waits where they are spent.
     if (auto const mine = std::find_if(party.Spawns.begin(), party.Spawns.end(), [&](GateSpawn const& sp) { return sp.Key == party.Chosen; });
@@ -1342,7 +1347,7 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
         float const pullerYd = puller->GetExactDist2d(mine->X, mine->Y);
         auto const taker = std::find_if(helpers.begin(), helpers.end(), [&](BotGateRules::Helper const& helper)
         {
-            return (helper.Rank != 2 || gate.Uses[mine->UseIdx].Part == Part::Spends)
+            return std::size_t(&helper - helpers.data()) != tagger && (helper.Rank != 2 || gate.Uses[mine->UseIdx].Part == Part::Spends)
                 && BotGateRules::LeavesToMember(pullerYd, std::hypot(mine->X - helper.X, mine->Y - helper.Y), GATE_LEAVE_YD)
                 && !BotDungeonRoute::ApproachCost(helper.X, helper.Y, mine->X, mine->Y, threats());
         });
@@ -1371,7 +1376,7 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
             for (std::size_t h = 0; h < helpers.size(); ++h)
             {
                 float const yd = std::hypot(spawn->X - helpers[h].X, spawn->Y - helpers[h].Y);
-                if (taking.count(h) || !BotGateRules::LeavesToMember(userYd, yd, GATE_LEAVE_YD)
+                if (h == tagger || taking.count(h) || !BotGateRules::LeavesToMember(userYd, yd, GATE_LEAVE_YD)
                     || !BotGateRules::ErrandInReach(helpers[h].Rank == 2, puller->GetExactDist2d(spawn->X, spawn->Y), healYd)
                     || !BotGateRules::ClearWay(helpers[h].X, helpers[h].Y, spawn->X, spawn->Y, threats(), GATE_ROUND_YD))
                     continue;
@@ -1586,6 +1591,8 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
             for (std::size_t h = 0; h < members.size(); ++h)
                 if (members[h]->GetGUID() != hold.Who.Member)
                     site.Clear[h] = false;
+        if (!hold.Guard && tagger < site.Clear.size())
+            site.Clear[tagger] = false;
         spawns.push_back(&sp);
         stands.push_back(apart);
         sites.push_back(std::move(site));
@@ -1739,7 +1746,8 @@ uint32 BotGateOrders::ClearForMembers(BotInstanceController& controller, Party c
             Player* const member = reference.GetSource();
             // A healer gathers only near the puller, so it is not counted on.
             if (reached || !member || member == puller || !member->IsInWorld() || member->GetMap() != puller->GetMap()
-                || sBotRotationMgr->IsPartyHealer(member) || BotGateRules::LossOf(StateOf(controller, run, member)) != BotGateRules::Loss::None
+                || sBotRotationMgr->IsPartyHealer(member) || (run.Chain.ChainGathering && run.Chain.Tagger == member->GetGUID())
+                || BotGateRules::LossOf(StateOf(controller, run, member)) != BotGateRules::Loss::None
                 || !BotGateRules::PeaceFor(NeedsPeace(use), member->IsInCombat(), true))
                 continue;
             reached = BotGateRules::ClearWay(member->GetPositionX(), member->GetPositionY(), x, y, apart ? nearThreats : threats, GATE_ROUND_YD);

@@ -16,9 +16,11 @@
  */
 
 #include "BotConsumables.h"
+#include "BotBurstOrders.h"
 #include "BotIds.h"
 #include "BotEventLog.h"
 #include "BotDungeonPrepRules.h"
+#include "InstanceScript.h"
 #include "Item.h"
 #include "ItemTemplate.h"
 #include "CreatureData.h"
@@ -36,6 +38,7 @@
 #include "SpellMgr.h"
 #include "Spell.h"
 #include "SpellDefines.h"
+#include <array>
 #include <cstring>
 #include <map>
 #include <mutex>
@@ -407,7 +410,14 @@ UseResult UseTrinket(Player* bot, Unit* victim, Unit* ally, uint32& itemEntry, u
         return UseResult::Cooldown;
 
     bool anyCooldown = false;
-    for (uint8 slot : { uint8(EQUIPMENT_SLOT_TRINKET1), uint8(EQUIPMENT_SLOT_TRINKET2) })
+    // In an encounter boss's fight the trinket that shields every member goes first: its moment is the boss's blow on the whole party.
+    std::optional<PartyShield> const shield = PartyShieldTrinket(bot);
+    InstanceScript const* const instance = shield ? bot->GetInstanceScript() : nullptr;
+    std::array<uint8, 2> slots = { uint8(EQUIPMENT_SLOT_TRINKET1), uint8(EQUIPMENT_SLOT_TRINKET2) };
+    if (instance && instance->IsEncounterInProgress())
+        if (Item const* const second = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slots[1]); second && UseSpell(second->GetTemplate()) == shield->Spell)
+            std::swap(slots[0], slots[1]);
+    for (uint8 const slot : slots)
     {
         Item* const item = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
         if (!item || item->IsBroken())
@@ -422,6 +432,12 @@ UseResult UseTrinket(Player* bot, Unit* victim, Unit* ally, uint32& itemEntry, u
         if (info->CalcCastTime() > 0 || info->HasAura(SPELL_AURA_MECHANIC_IMMUNITY))
             continue;
         if (!bot->GetSpellHistory()->IsReady(info, proto->GetId()))
+        {
+            anyCooldown = true;
+            continue;
+        }
+        // It is kept for the boss ahead; the other one goes meanwhile.
+        if (shield && spell == shield->Spell && BotBurstOrders::Holds(bot, BotBurstPlan::Action::Trinket, spell).value_or(false))
         {
             anyCooldown = true;
             continue;

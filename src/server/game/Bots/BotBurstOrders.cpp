@@ -68,6 +68,9 @@ namespace
     // The puller walks on while the last creatures of a fight die, so a fight ahead may begin this much sooner than its projection, which ends the
     // fight now first: a cooldown for a larger gather is kept by that.
     constexpr BotBurstPlan::Config SOONER_CONFIG{ .LateSec = -10.0 };
+    // The guard plan's group cooldown for a fight ahead: the projection of the fight now, which ends first, runs up to this much long, and every
+    // use the plan's log makes is a step of it, so an earlier use the next step may miss is one the log does not make either.
+    constexpr BotBurstPlan::Config PARTY_CONFIG{ .LateSec = -35.0 };
     // A closed record stays this long.
     constexpr uint32 KEEP_MS = 120000;
     constexpr double POTION_SEC = 300.0;
@@ -497,6 +500,8 @@ namespace
     /// tank and the healer carry the party while the pack closes on the tank.
     bool WaitsForPack(Player const* member, Action what) { return what != Action::RaidHaste && Deals(member); }
 
+    Cover CoverOf(BotBurstPlan::Step const& step, Player* member);
+
     /// The ms until the next window's step that names the press for \a bot, when a use now would leave it without it there; nothing when it is free.
     std::optional<uint32> KeptForWindow(BotBurstOrders::PartyState const& party, BotBurstOrders::Track const& track, Player const* bot, Action what,
         uint32 spell, uint32 now, BotBurstPlan::Config const& config = CONFIG, bool used = false)
@@ -521,7 +526,9 @@ namespace
                     bool const sooner = &config == &CONFIG && what == Action::Spell && progress.At == BotBurstPlan::Phase::Ahead && !progress.Again && track.Larger.count(uint32(i));
                     // The stand of a larger gather, or of the one being drawn, takes every charge.
                     bool const whole = window.At == BotBurstPlan::Anchor::Stand && (sooner || (party.Pack.Fighting && !party.Pack.Stands && (party.Pack.Undrawn || party.Gathering.count(window.AnchorId))));
-                    if (!BotBurstPlan::Keeps(step, startsInSec, cooldown, sooner ? SOONER_CONFIG : config, whole))
+                    bool const forParty = &config == &CONFIG && what == Action::Spell && track.Plan == party.Of(Kind::Guard).Plan
+                        && progress.At == BotBurstPlan::Phase::Ahead && !progress.Again && CoverOf(step, const_cast<Player*>(bot)) == Cover::Party;
+                    if (!BotBurstPlan::Keeps(step, startsInSec, cooldown, forParty ? PARTY_CONFIG : sooner ? SOONER_CONFIG : config, whole))
                         break;      // back in time for this window: a later one may still need it
                     if (track.Plan == party.Of(Kind::Burst).Plan && what == Action::Spell && progress.At == BotBurstPlan::Phase::Ahead && Deals(bot)
                         && BotBurstPlan::GoesBeforeBoss(window, startsInSec + double(step.OffsetMs) / 1000.0, cooldown))
@@ -1432,11 +1439,53 @@ namespace
     }
 }
 
+namespace
+{
+    /// Whether the trinket of \a bot that shields every member (`BotConsumables::PartyShieldTrinket`) is kept for a boss's window that names a trinket for
+    /// its specialization: used now it is not back by then. The fight now may end sooner than projected.
+    bool ShieldKeptForBoss(BotInstanceController& controller, Player const* bot, uint32 spell)
+    {
+        BotBurstOrders::PartyState const* const party = PartyOf(controller, bot->GetGroup()->GetGUID(), Kind::Burst);
+        std::optional<BotConsumables::PartyShield> const shield = party ? BotConsumables::PartyShieldTrinket(bot) : std::nullopt;
+        if (!shield || shield->Spell != spell)
+            return false;
+        BotBurstOrders::Track const& track = party->Of(Kind::Burst);
+        BotBurstPlan::Cooldown cooldown;
+        cooldown.Ready = shield->ReadyInMs ? 0 : 1;
+        cooldown.NextSec = shield->ReadyInMs / 1000.0;
+        cooldown.Sec = shield->RecoveryMs / 1000.0;
+        uint32 const now = getMSTime(), spec = SpecOf(bot);
+        for (std::size_t i = 0; i < track.Plan->Windows.size(); ++i)
+        {
+            BotBurstPlan::Window const& window = track.Plan->Windows[i];
+            BotBurstPlan::Progress const& progress = track.Progress[i];
+            bool const ahead = progress.At == BotBurstPlan::Phase::Ahead;
+            if (window.At != BotBurstPlan::Anchor::Boss || (!ahead && progress.At != BotBurstPlan::Phase::Anchored)
+                || (ahead && !progress.Again && !track.AnchorInSec.count(uint32(i))))
+                continue;
+            for (BotBurstPlan::Step const& step : window.Steps)
+            {
+                if (step.Spec != spec || step.What != Action::Trinket)
+                    continue;
+                double const startsInSec = StartsInSec(*party, track, i, now);
+                // This close before its moment the use is the step's own.
+                if (startsInSec * 1000.0 + step.OffsetMs <= CONFIG.EarlyMs)
+                    return false;
+                if (BotBurstPlan::Keeps(step, startsInSec, cooldown, ahead ? PARTY_CONFIG : CONFIG, false))
+                    return true;
+            }
+        }
+        return false;
+    }
+}
+
 std::optional<bool> BotBurstOrders::Holds(Player const* bot, Action what, uint32 spell)
 {
     BotControllerRef const controller = ControllerOf(bot);
     if (!controller)
         return std::nullopt;
+    if (what == Action::Trinket && spell)
+        return sBotRotationMgr->IsPartyHealer(bot) && ShieldKeptForBoss(*controller, bot, spell);
     bool named = false;
     std::optional<uint32> const keptMs = KeptMs(*controller, bot, Kind::Burst, what, spell, named);
     bool const kept = keptMs.has_value();

@@ -710,10 +710,10 @@ void BotRotationMgr::PlanDefensiveOrders(BotInstanceController& controller, Map*
                 {
                     member.Defensives = OwnDefensivesOf(player, spells, now);
                     // One kept for the guard plan's next use answers no other hit, unless the member dies without it.
-                    // What the value rule keeps for a better stretch still answers a hit that is projected to kill.
+                    // What the value rule keeps for a better stretch still answers a hit that is projected to kill, what it keeps for the plan does not.
                     std::erase_if(member.Defensives, [&](BotDefensivePlan::Defensive const& own)
                     {
-                        return !own.StandsUntilMs && !BotDefensiveOrders::Decides(player, own.Spell) && GuardSpellHeld(player, own.Spell, player);
+                        return !own.StandsUntilMs && (BotDefensiveOrders::Decides(player, own.Spell) ? BotDefensiveOrders::KeptForPlan(player, own.Spell) : GuardSpellHeld(player, own.Spell, player));
                     });
                     uint32 coverSpell = 0;
                     member.CoveredUntilMs = ExternalAuraEndMs(player, now, &coverSpell);

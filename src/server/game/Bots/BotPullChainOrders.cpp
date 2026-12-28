@@ -1008,6 +1008,13 @@ bool BotPullChainOrders::TagStep(BotInstanceController& controller, Player* bot,
 {
     Group* const group = bot->GetGroup();
     uint32 const now = getMSTime();
+    // It uses the gate's spawn whose guard it holds first: the time to draw its tag creature runs from then on.
+    if (BotGateOrders::HoldsBot(bot))
+    {
+        if (run.Chain.TagSinceMs)
+            run.Chain.TagSinceMs = now ? now : 1;
+        return true;
+    }
     auto const toDraw = [&](ObjectGuid guid) -> Creature*
     {
         Creature* const creature = ObjectAccessor::GetCreature(*bot, guid);

@@ -1,0 +1,17 @@
+log 26218741: second 0 is the start of the key's timer, fight second 6.7 (the fight's 1548.9 s less the clear time's 1557.2 s without 15 s for deaths)
+== Enemy casts begun, interrupted, stopped and completed per caster
+source: reference nMHxvArXQThRCywN#8: Casts/Enemies (begincast, cast) and Interrupts/Friendlies, gather 2 at second gather (14 creatures: 4x Curious Yearling, 3x Keen-Eyed Striker, 3x Thornclaw Gatherer, 2x Earthwhisper Tender, 1x Territorial Matriarch, 1x Spirit of Hunger): begin 89.1 s, stand 111.193 s (at the marked point); window 106.193-171.193 s
+source: ours i1903zax-set22: Combat.timeline.enemy_cast_begin / enemy_cast of the party's instance, the members' Combat.rotation.interrupt_outcome; 4 parties, gather:2: stand -5 s to +60 s
+source: completed = a cast with a begincast of the same unit within 15 s before; stopped = begun - interrupted - completed
+source: log nMHxvArXQThRCywN#8 gather 2 at second gather (14 creatures: 4x Curious Yearling, 3x Keen-Eyed Striker, 3x Thornclaw Gatherer, 2x Earthwhisper Tender, 1x Territorial Matriarch, 1x Spirit of Hunger): at the marked stand
+source: ours at second gather: 14 marked creatures struck
+source: ours at second gather: 4 of 4 parties: at the marked stand
+source: phases: the route's `phase` lines in the dungeon guide. A phase begins at the first blow on a creature it marks and ends at the last death of one; a gather's stand begins at the first second from its begin at which the tank is within 10 yd of the marked stand point; a way runs from the end before it to the next begin
+headline: interrupted share ref 0.44; interrupted share ours 0.32
+
+-- Per caster: reference counts, ours per party
+caster (entry)                ref begun  ref interrupted  ref completed  ref stopped  ref int share  ours begun  ours interrupted  ours completed  ours stopped  ours int share  ours kicks on no cast
+Earthwhisper Tender (241814)         17               12              2            3           0.71        25.8              11.5            9.75          4.50            0.45                   0.00
+Starvation Effigy (245567)            5                0              2            3           0.00        5.25              0.00            2.50          2.75            0.00                   0.00
+Spirit of Hunger (245855)             5                0              5            0           0.00        5.00              0.00            5.00          0.00            0.00                   0.00
+

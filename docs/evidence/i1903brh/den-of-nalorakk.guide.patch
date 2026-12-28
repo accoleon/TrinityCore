@@ -1,0 +1,11 @@
+--- a/dungeon_guides/den-of-nalorakk.guide
++++ b/dungeon_guides/den-of-nalorakk.guide
+@@ -560,7 +560,7 @@
+ named_route 20 log-26218741 given | raider.io run 26218741, Warcraft Logs nMHxvArXQThRCywN#8
+ pull 20010 of log-26218741 spawn 11000510,11000513,11000473,11000485,11000508,11000528,11000500,11000520,11000522,11000527,11000506,11000514,11000533,11000542,11000543,12197020,11000504 | route log-26218741 pulls 1-8: 17 creatures, 99 forces
+ stand chain 20010 party 4308.1 -5076.8 100 tag 11000510,11000513,11000508,11000528,11000522,11000527,11000506 | the log's tank stands at (4307, -5077) from 30 to 43 s; the Outlaw draws the western packs with Pistol Shot (16-23 s) while the tank walks the eastern side; first hit 16 s
+-pull 20090 of log-26218741 spawn 11000579,11000580,11000585,11000608,11000611,11000613,11000618,11000619,11000620,11000622,11000625,11000594,11000601,11000603 | route log-26218741 pulls 9-12: 14 creatures, 83 forces
++pull 20090 of log-26218741 spawn 11000579,11000580,11000585,11000608,11000611,11000613,11000618,11000619,11000620,11000622,11000625 | route log-26218741 pulls 9-11: 11 creatures, 66 forces; the log's tank fights at the stand from 111 s and first strikes pull 12 (11000594, 11000601, 11000603) at 132 s
+ stand chain 20090 tank 4134.3 -5122.5 100.6 | the log's tank stands at (4133, -5122) from 139 to 204 s; first hit 89 s
+ # route log-26218741 before kill 241812 (The Hoardmonger): 207 forces, 207 of 729 so far; the log's boss fight 256-462 s
+ route keystone/log-26218741 1 spawn 11000510,11000513 | reference first hit 16-17 s, 10 forces: Thornclaw Gatherer x2

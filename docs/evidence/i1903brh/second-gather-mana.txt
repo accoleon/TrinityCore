@@ -1,0 +1,53 @@
+log 26218741: second 0 is the start of the key's timer, fight second 6.7 (the fight's 1548.9 s less the clear time's 1557.2 s without 15 s for deaths)
+== Healer's mana: the reading every 10 s, the casts it went to and the gains
+source: reference nMHxvArXQThRCywN#8: the mana (classResources) of Casts/Friendlies, 106.193-171.193 s; a cast costs what its event says
+source: ours i1903zax-set22: `power_before` of the healer's verified casts, its Combat.heal.done; 4 parties
+source: ours spends the reference's median paid cost a cast, less the share of casts seen to spend under half of it: the next cast's `power_before` within 4 s, the member's regeneration taken off. A cost that is lowered but not below half is priced as paid
+source: log nMHxvArXQThRCywN#8 gather 2 at second gather (14 creatures: 4x Curious Yearling, 3x Keen-Eyed Striker, 3x Thornclaw Gatherer, 2x Earthwhisper Tender, 1x Territorial Matriarch, 1x Spirit of Hunger): at the marked stand
+source: ours at second gather: 14 marked creatures struck
+source: ours at second gather: 4 of 4 parties: at the marked stand
+source: phases: the route's `phase` lines in the dungeon guide. A phase begins at the first blow on a creature it marks and ends at the last death of one; a gather's stand begins at the first second from its begin at which the tank is within 10 yd of the marked stand point; a way runs from the end before it to the next begin
+headline: mana spent % a minute ref 75.7; mana spent % a minute ours 64.2
+
+-- Mana, % of the most held, at the end of each 10 s (a party's column ends with its healer's death)
+s    reference  af  aj   ab   an
+-5          90  98   96  100  99
++5          86  97   99   87  96
++15         89  92  100   85  98
++25         86  92   91   75  90
++35         87  84   81   75  83
++45         86  81   78    -  75
++55         80  80   78    -  74
+
+-- Casts and mana a minute (cost: % of the full mana; no cost: free, or no cast of it in the reference)
+spell                                  id       ref casts  our casts  cost %  ref free %  our casts read  our free %  ref mana %  our mana %  ref healing /s  our healing /s
+Healing Wave                             77472       12.0       11.9    2.10        0.00               2        50.0        25.1        12.4           57.9k           38.6k
+Surging Totem                           444995       2.77       1.98    5.72        0.00               6        0.00        15.8        11.3            0.00            0.00
+Riptide                                  61295       8.31       9.40    1.34        0.00              10        0.00        11.1        12.6           22.8k           23.6k
+Chain Heal                                1064       11.1       3.22    3.77        83.3               6        0.00        6.96        12.1           46.5k           34.3k
+Healing Stream Totem                      5394       4.62       3.71    1.58        0.00              11        0.00        7.32        5.88            0.00            0.00
+Purify Spirit                            77130       0.92       2.97    1.14        0.00               7        0.00        1.06        3.40            0.00            0.00
+Stormstream Totem                      1267068       1.85       1.73    1.58        0.00               6        0.00        2.93        2.74            0.00            0.00
+Unleash Life                             73685       1.85       2.97    0.70        0.00               -           -        1.30        2.09          3792.9          8547.9
+Spirit Link Totem                        98008       0.92       0.74    1.94        0.00               2        0.00        1.79        1.44            0.00            0.00
+Healing Tide Totem                      108280       0.92       0.49    0.99        0.00               1       100.0        0.91        0.00            0.00            0.00
+Skyfury                                 462854       0.92       0.25    0.88        0.00               -           -        0.81        0.22            0.00            0.00
+Flame Shock                             470411       0.92       0.00    0.26        0.00               -           -        0.24        0.00            0.00            0.00
+Flame Shock                             188389       0.92       0.00    0.26        0.00               -           -        0.24        0.00            0.00            0.00
+Totemic Projection                      108287       3.69       0.74       -           -               -           -           -           -            0.00            0.00
+Wind Shear                               57994       0.92       1.48       -           -               -           -           -           -            0.00            0.00
+Healing Surge                             8004       0.00       2.23       -           -               -           -           -           -            0.00            0.00
+Nature's Swiftness                      378081       0.92       0.99       -           -               -           -           -           -            0.00            0.00
+Unstable Felheart Crystal              1254339       0.92       0.00       -           -               -           -           -           -            0.00            0.00
+Concentrated Silvermoon Health Potion  1295247       0.92       0.00       -           -               -           -           -           -          7878.0          4893.4
+Chain Lightning                         188443       0.00       0.74       -           -               -           -           -           -            0.00            0.00
+Astral Shift                            108271       0.00       0.74       -           -               -           -           -           -            0.00            0.00
+Spiritwalker's Grace                     79206       0.00       0.25       -           -               -           -           -           -            0.00            0.00
+Capacitor Totem                         192058       0.00       0.25       -           -               -           -           -           -            0.00            0.00
+
+-- Mana gained by source, % of the full mana a minute (regeneration is in neither)
+spell         id      reference  ours
+Resurgence    101033       14.8     -
+Water Shield   52128       2.12     -
+note: no gains of ours: the archive holds no `Combat.metrics.energize` row, written only under `Bot.Debug.SpellHits`
+

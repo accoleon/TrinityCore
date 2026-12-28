@@ -22,6 +22,7 @@
  */
 
 #include "ScriptMgr.h"
+#include "BotAI.h"
 #include "BotDungeonMgr.h"
 #include "AreaTriggerAI.h"
 #include "BotCombatMetrics.h"
@@ -395,6 +396,7 @@ enum ShamanRestorationTalentSpells
     SPELL_SHAMAN_DOWNPOUR_HEAL                  = 207778,
     SPELL_SHAMAN_AMPLIFICATION_CORE_AURA        = 456369,
     SPELL_SHAMAN_SPIRIT_LINK_TOTEM_AURA         = 98007,
+    SPELL_SHAMAN_SPIRIT_LINK                    = 98021,
 };
 
 // One `Combat proc talent` event for a bot shaman's Restoration talent effect while `Bot.Debug.SpellHits` is on.
@@ -8602,8 +8604,22 @@ class spell_sha_spirit_link : public AuraScript
         if (linked.size() < 2 || !maxHealth)
             return;
         double const pct = double(health) / double(maxHealth);
+        SpellInfo const* const link = sSpellMgr->GetSpellInfo(SPELL_SHAMAN_SPIRIT_LINK, GetCastDifficulty());
         for (Unit* member : linked)
-            member->SetHealth(std::max<uint64>(1, uint64(double(member->GetMaxHealth()) * pct)));
+        {
+            uint64 const shared = std::max<uint64>(1, uint64(double(member->GetMaxHealth()) * pct));
+            uint64 const before = member->GetHealth();
+            if (!link || shared <= before)
+            {
+                member->SetHealth(shared);
+                continue;
+            }
+            // What a member is given is a heal of the totem, in the combat log and the healing done.
+            HealInfo given(totem, member, uint32(shared - before), link, link->GetSchoolMask());
+            Unit::DealHeal(given);
+            BotAI::NoteHealDone(given, false, true);
+            totem->SendHealSpellLog(given);
+        }
     }
 
     void Register() override
