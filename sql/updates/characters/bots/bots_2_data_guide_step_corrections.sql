@@ -196,3 +196,8 @@ UPDATE `bot_guide_step` SET `action` = 'kill', `item_id` = NULL, `npc_id` = 2480
 WHERE `source` = 'rxp' AND `action` = 'use' AND `quest_id` = 86845 AND `objective_index` = 2 AND `item_id` = 257240;
 UPDATE `bot_guide_step` SET `map_id` = 0, `loc_uimap` = 14
 WHERE `source` IN ('rxp', 'zygor') AND `map_id` = 2796 AND `world_x` BETWEEN -1015.5 AND -1015.2 AND `world_y` BETWEEN -3524 AND -3523.2;
+
+-- "The Stroke of Storms": the RestedXP rows of the way into and out of the painting name the credit; the guide clicks the
+-- Ancient Visionstone.
+UPDATE `bot_guide_step` SET `action` = 'click', `gameobject_id` = 542334, `npc_id` = NULL, `npc_name` = NULL
+WHERE `source` = 'rxp' AND `quest_id` = 92695 AND `action` = 'kill' AND `npc_id` = 255172;
