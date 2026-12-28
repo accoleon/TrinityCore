@@ -214,6 +214,7 @@ namespace BotDispelPlan
         float LeftPct = 100.0f;         // the bearer's health now less that loss
         std::optional<float> UnservedLossPct;   // what its ticks take while a cure spent on another bearer recovers (`Config::RecoveryMs`); unset: `LossPct`
         float HitRisk = 0.0f;           // what the aura costs the bearer at the hits known to come (`BotSoakPlan::CarryRisk`)
+        float HitLeftPct = 100.0f;      // ... and the health a strike among them leaves it with the aura on
         bool Gathers = false;           // the bearer still collects more of it (`BotSoakPlan::Lane::Gathers`), healthy enough to bear them
         uint32 OpenMs = 0;              // circles that leave more of it on the party stand or fall untouched this long, and the bearer is healthy enough to wait
         uint32 BurstMs = 0;             // a burst of throws at the party is under way: until its last one has landed
@@ -282,6 +283,7 @@ namespace BotDispelPlan
         float LeftPct = 100.0f;
         float UnservedPct = 100.0f;     // the bearer's health once a cure spent on another bearer is back (`Application::UnservedLossPct`)
         float HitRisk = 0.0f;
+        float HitLeftPct = 100.0f;      // `Application::HitLeftPct`
         bool SelfCure = false;          // the bearer's own cure is ready and the loss is worth it
         bool Exposed = false;           // `Application::Exposed`
         bool Fronts = false;            // `Application::Fronts`

@@ -69,6 +69,9 @@ namespace
     constexpr uint32 BOT_COOLDOWN_STRIKE_LEAD_MS = 1000;
     /// A cooldown against magic is ordered this long before a burst's first throw: its few seconds then reach the last one.
     constexpr uint32 BOT_COOLDOWN_GUARD_LEAD_MS = 1000;
+    /// A raid damage window whose strike leaves a member this share of its maximum health needs no defensive of the member's own (`SparedBy`): the
+    /// healer raises it through the ticks that follow.
+    constexpr float BOT_DEFENSIVE_SPARED_PCT = 25.0f;
     /// With no member within reach of an engaged boss, the party's members are searched again this often.
     constexpr uint32 BOT_COOLDOWN_POLICY_SCAN_MS = 500;
     /// The recovery a cooldown with none in its spell data is ranked by.
@@ -896,8 +899,31 @@ float BotRotationDetail::SpanDamageOn(Unit* member, BotCooldownBoard::UpcomingSp
     return caster ? span.Unreduced * WindowTakenShare(member, caster, span.HitSpell, span.LandMs, span.HitsMs, nowMs) : span.Unreduced;
 }
 
+bool BotRotationDetail::SparedBy(Player* member, BotCooldownBoard::UpcomingSpan const& span, uint32 nowMs)
+{
+    Group const* const group = member->GetGroup();
+    int64 const inMs = BotCooldownPlan::Diff(span.LandMs, nowMs);
+    if (!group || group->GetMembersCount() > MAX_GROUP_SIZE || sBotLfgMgr->IsPartyTank(member) || inMs <= 0)
+        return false;
+    float const maxHealth = float(std::max<uint64>(1, member->GetMaxHealth()));
+    SpellInfo const* const hit = sSpellMgr->GetSpellInfo(span.HitSpell, member->GetMap()->GetDifficultyID());
+    if (!hit)
+        return false;
+    float const damage = SpanDamageOn(member, span, nowMs);
+    float const healed = damage - BotHealProjectMath::HealOverWindow(maxHealth, span.HitsMs, damage);
+    float const strikeShare = StrikeShareOf(hit, span.HitsMs);
+    // Hits spread over the window have no strike ahead of the heals.
+    float const strike = strikeShare < 1.0f ? damage * strikeShare : healed;
+    // One further off is met at full health; a strike's member may be hurt by then.
+    if (inMs > int64(sBotTimeline->HorizonMs()))
+        return strikeShare >= 1.0f && maxHealth - strike >= maxHealth * BOT_DEFENSIVE_SPARED_PCT / 100.0f;
+    float const ticking = std::max(0.0f, member->GetHealthPct() - sBotRotationMgr->AuraLossOf(member).LowestPct) * maxHealth / 100.0f;
+    float const health = float(member->GetHealth()) + StandingAbsorb(member, hit->GetSchoolMask()) - ticking;
+    return health - strike >= maxHealth * BOT_DEFENSIVE_SPARED_PCT / 100.0f && health >= healed;
+}
+
 std::vector<BotDefensivePlan::FightUse> BotRotationDetail::FightPlanOf(Player* member, std::vector<BotCooldownBoard::ThrowWindow> const& windows,
-    std::vector<BotCooldownBoard::UpcomingSpan> const& raid, std::vector<BotDefensivePlan::Defensive> const& defensives, uint32 nowMs)
+    std::vector<BotCooldownBoard::UpcomingSpan> const& raid, std::vector<BotDefensivePlan::Defensive> const& defensives, uint32 nowMs, bool weighed)
 {
     float const maxHealth = float(member->GetMaxHealth());
     std::vector<BotDefensivePlan::BurstWindow> bursts, raidWindows;
@@ -910,7 +936,12 @@ std::vector<BotDefensivePlan::FightUse> BotRotationDetail::FightPlanOf(Player* m
     for (BotCooldownBoard::UpcomingSpan const& span : raid)
         if (SpanDamageOn(member, span, nowMs) - (healer ? BotHealProjectMath::HealBetweenHits(maxHealth, span.HitsMs, 0.0f) : 0.0f) >= maxHealth)
         {
-            raidWindows.push_back({ .StartMs = span.LandMs, .EndMs = span.LandMs + span.HitsMs, .Served = span.Served, .First = span.First, .Shielded = span.Shielded, .PastEnd = span.PastEnd });
+            bool const spared = weighed && SparedBy(member, span, nowMs);
+            // Hits spread over a window that the heals between them make up for kill nobody: no defensive is kept for it.
+            if (spared && StrikeShareOf(sSpellMgr->GetSpellInfo(span.HitSpell, member->GetMap()->GetDifficultyID()), span.HitsMs) >= 1.0f)
+                continue;
+            raidWindows.push_back({ .StartMs = span.LandMs, .EndMs = span.LandMs + span.HitsMs, .Served = span.Served, .First = span.First, .Shielded = span.Shielded, .PastEnd = span.PastEnd,
+                .Spared = spared });
             if (span.First)
                 firstMs = span.LandMs;
         }
@@ -999,7 +1030,7 @@ namespace
             if (!program)
                 continue;
             std::vector<BotDefensivePlan::Defensive> const defensives = OwnDefensivesOf(member, SelfDeadlySpellsOf(*program), now);
-            std::vector<BotDefensivePlan::FightUse> const fight = FightPlanOf(member, throws, turns, defensives, now);
+            std::vector<BotDefensivePlan::FightUse> const fight = FightPlanOf(member, throws, turns, defensives, now, false);
             float best = 0.0f;
             for (BotDefensivePlan::Defensive const& defensive : defensives)
                 if (!BotCooldownPlan::After(now + defensive.ReadyInMs, startMs)
@@ -1090,7 +1121,7 @@ namespace
             BotRotationDsl::Program const* const program = RotationProgramOf(member);
             std::vector<BotDefensivePlan::Defensive> const defensives = program
                 ? OwnDefensivesOf(member, SelfDeadlySpellsOf(*program), now) : std::vector<BotDefensivePlan::Defensive>();
-            std::vector<BotDefensivePlan::FightUse> const fight = FightPlanOf(member, cooldowns.FightWindows(party), turns, defensives, now);
+            std::vector<BotDefensivePlan::FightUse> const fight = FightPlanOf(member, cooldowns.FightWindows(party), turns, defensives, now, false);
             for (std::size_t i = 0; i < turns.size(); ++i)
                 if (SpanDamageOn(member, turns[i], now) >= float(member->GetMaxHealth())
                     && std::none_of(defensives.begin(), defensives.end(), [&](BotDefensivePlan::Defensive const& defensive)
@@ -1964,7 +1995,7 @@ void BotRotationMgr::PlanCooldownOrders(BotInstanceController& controller, Map* 
                     {
                         FightCover fight;
                         fight.Defensives = OwnDefensivesOf(member, SelfDeadlySpellsOf(*program), now);
-                        fight.Uses = FightPlanOf(member, cooldowns.FightWindows(party), unserved, fight.Defensives, now);
+                        fight.Uses = FightPlanOf(member, cooldowns.FightWindows(party), unserved, fight.Defensives, now, false);
                         fights.push_back(std::move(fight));
                     }
             for (BotCooldownPlan::UpcomingWindow& window : windows)

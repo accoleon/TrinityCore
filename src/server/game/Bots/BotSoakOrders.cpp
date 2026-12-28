@@ -319,6 +319,9 @@ namespace BotSoakOrders
                 [&cast](BotSoakPlan::Member const& member) { return member.Party == cast.Party; }) > config.TankSoakMembers)
                 continue;
             cast.BurstMs = sBotRotationMgr->BurstLeftMs(controller, cast.Party);
+            for (BotSoakPlan::Member const& member : snapshot.Members)
+                if (Player* const player = member.Party == cast.Party && member.Alive && member.Bot ? ObjectAccessor::GetPlayer(map, member.Guid) : nullptr)
+                    BotRotationDetail::CollectCures(player, touch->Dispel, cast.Cures);
             for (BotSoakPlan::Member& member : snapshot.Members)
             {
                 if (member.Party != cast.Party || !member.Alive || member.TouchOf(cast.PreferLowAura))

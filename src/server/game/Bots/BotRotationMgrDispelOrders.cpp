@@ -80,8 +80,12 @@ namespace
     constexpr float BOT_DISPEL_GATHER_FLOOR_PCT = 45.0f;
     constexpr uint32 BOT_DISPEL_GATHER_HIT_MS = 2500;
 
-    /// What \a application's ticks cost \a player at \a hits, its stacks counted as one aura.
-    float RiskAtHits(Player const* player, BotDispelPlan::Application const& application, std::vector<BotSoakPlan::PartyHit> const& hits, float healPctPerSec)
+    /// What the tank loses to its enemies' strikes beside a hit on the whole party, % of its maximum health.
+    constexpr float BOT_DISPEL_TANK_STRUCK_PCT = 15.0f;
+
+    /// What \a application's ticks cost \a player at \a hits, its stacks counted as one aura. \a leftPct: the health the strikes among them leave it.
+    float RiskAtHits(Player const* player, BotDispelPlan::Application const& application, std::vector<BotSoakPlan::PartyHit> const& hits, float healPctPerSec,
+        float& leftPct)
     {
         constexpr uint32 PeriodMs = 1000;
         BotSoakPlan::Member member;
@@ -90,6 +94,10 @@ namespace
         member.Hits = hits;
         uint32 const leftMs = uint32(std::max(application.RemainingMs, 1));
         member.Touches = { { application.Aura, 1, leftMs, application.LossPct * float(PeriodMs) / float(leftMs), PeriodMs, 0 } };
+        std::vector<float> const lowest = BotSoakPlan::LowestAtHits(member, application.Aura, std::nullopt);
+        for (std::size_t i = 0; i < hits.size(); ++i)
+            if (!hits[i].SpanMs)
+                leftPct = std::min(leftPct, lowest[i]);
         return BotSoakPlan::CarryRisk(member, application.Aura, BotSoakPlan::Config());
     }
 
@@ -441,7 +449,9 @@ void BotRotationMgr::PlanDispelOrders(BotInstanceController& controller, Map* ma
                         hits = ComingHits(controller, player, healPctPerSec);
                     if (!hits->empty())
                     {
-                        application.HitRisk = RiskAtHits(player, application, *hits, healPctPerSec);
+                        application.HitRisk = RiskAtHits(player, application, *hits, healPctPerSec, application.HitLeftPct);
+                        if (sBotLfgMgr->IsPartyTank(player))
+                            application.HitLeftPct -= BOT_DISPEL_TANK_STRUCK_PCT;
                         if (player->GetHealthPct() >= BOT_DISPEL_GATHER_FLOOR_PCT && hits->back().InMs > BOT_DISPEL_GATHER_HIT_MS)
                         {
                             BotSoakPlan::Lane const soaks = controller.SoakLane();
@@ -583,6 +593,21 @@ int64 BotRotationMgr::DispelDueMs(Player* bearer, uint32 aura) const
     if (!controller)
         return 0;
     return controller->DispelLane().DueMs(bearer->GetGUID(), aura, GameTime::GetGameTimeMS(), BotDispelPlan::Config());
+}
+
+void BotRotationDetail::CollectCures(Player* member, uint32 dispelType, std::vector<BotSoakPlan::Cure>& out)
+{
+    BotRotationDsl::Program const* const program = ProgramOf(member);
+    if (!program || !dispelType)
+        return;
+    for (uint32 const spell : DispelRowsOf(*program))
+    {
+        SpellInfo const* const info = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE);
+        if (!info || !member->HasSpell(spell) || OwnOnly(info) || !(TypeMaskOf(info, member) & (1u << dispelType)))
+            continue;
+        BotSoakPlan::Cure const cure{ BotRotationDetail::ReadyInMs(member, info), SpellRecoveryMs(info, member) };
+        out.insert(out.end(), BotDispelPlan::FindGroupCure(spell) ? MAX_GROUP_SIZE : 1, cure);
+    }
 }
 
 BotRotationMgr::AuraLoss BotRotationMgr::AuraLossOf(Player* bot, uint32 dispelType, uint32 schoolMask) const

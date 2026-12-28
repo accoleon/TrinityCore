@@ -258,6 +258,7 @@ namespace BotDefensivePlan
         bool First = false;             // the pull's first raid window, met at full health
         bool Shielded = false;          // a raid window that a shield on every member is planned for: a defensive of its own is worth less there
         bool PastEnd = false;           // a raid window past the fight's projected end: it costs no other window a defensive and holds none back
+        bool Spared = false;            // a raid window about to land that leaves the member well above death without a defensive
     };
 
     /// A cast drawn at random members is planned for by each of them from this chance on that it is one of them: under it the defensive kept for
@@ -293,6 +294,8 @@ namespace BotDefensivePlan
     /// several charges is placed on every burst it has a charge for beside its other uses, the likeliest first.
     /// Windows a little closer together than a cooldown share it too: a use on a raid window may be fired earlier, up to 5 s and as long as its
     /// aura stands 3 s past the hit, so that it is back for the next one, one past the fight's projected end (`BurstWindow::PastEnd`) too.
+    /// A raid window that spares the member (`BurstWindow::Spared`) takes none that would still recover at the next one before the fight's projected end:
+    /// it stays for the window that comes on a hurt member.
     /// \a form: the member takes a form for a hit on the whole party that no defensive answers (a Feral's Bear Form). Its shortest cooldown
     /// then answers the pull's first raid window (\a firstMs; 0: it has landed), its longest the ones after it each time it is back, and
     /// the others are free for the bursts.

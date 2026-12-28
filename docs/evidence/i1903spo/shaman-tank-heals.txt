@@ -1,0 +1,10 @@
+Restoration Shaman on the Brewmaster, log 26218741 against our keys ab af aj an (four sets, 16 keys)
+casts a minute (log | ours by set)       Healing Wave on the tank 1.5 | 1.0 1.2 0.9 0.9; on the others 3.7 | 4.5 5.3 4.6 4.9
+                                          Chain Heal, first target the tank 1.5 | 2.1 1.9 2.1 2.1; others 4.9 | 5.2 5.5 5.3 5.3
+Healing Wave, one heal (heal-hits)        plain 143118 | 133218; over 20.0 % | 31.7 %; casts a minute of fight 8.19 | 7.50
+mean of six gathers, on the tank, 1000/s  Healing Wave 11.1 | 4.0; Chain Heal 17.6 | 8.0; Riptide 9.6 | 5.8
+the tank's effective loss, ours / log     first gather 2.11, second 0.24, valley 0.50, snow field 0.18, ridge 0.22, stairs 0.98
+our tank's health samples                 90 % or more 82 %, 70 to 90 13.7 %, 50 to 70 3.1 %, under half 1.1 %
+our tank's falls under half               219; a heal of the Shaman on it within 4 s 171 (median 1.0 s; Chain Heal 75, Healing Wave 58, Riptide 32, Unleash Life 6),
+                                          none within 4 s 48; dead within 8 s 9
+first gather, stand 0 to 30 s             the logged party takes 1.2 to 3.1 million a second, ours 0.4 to 0.9; the tank's share of the healer's healing 0.25 | 0.22

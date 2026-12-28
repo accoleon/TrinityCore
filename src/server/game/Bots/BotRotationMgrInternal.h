@@ -391,10 +391,14 @@ namespace BotRotationDetail
     float StandingAbsorb(Unit const* member, uint32 schoolMask);
 
     /// \a member's whole-fight plan of \a defensives over its party's raid damage windows (\a raid) and throw windows whose whole
-    /// damage would take \a member's whole health (`BotDefensivePlan::PlanFight`).
+    /// damage would take \a member's whole health (`BotDefensivePlan::PlanFight`). \a weighed: a window that spares the member as it stands now
+    /// (`SparedBy`) leaves its defensive to a later one; a plan for the party asks for the members' plan at full health.
     std::vector<BotDefensivePlan::FightUse> FightPlanOf(Player* member, std::vector<BotCooldownBoard::ThrowWindow> const& windows,
         std::vector<BotCooldownBoard::UpcomingSpan> const& raid,
-        std::vector<BotDefensivePlan::Defensive> const& defensives, uint32 nowMs);
+        std::vector<BotDefensivePlan::Defensive> const& defensives, uint32 nowMs, bool weighed = true);
+    /// Whether \a span leaves \a member of a party of five well above death without a defensive: at its health now, less what ticks on it, after the
+    /// strike and, healed, after the window's last hit. One past the timeline's horizon only when its hits are spread and full health bears them.
+    bool SparedBy(Player* member, BotCooldownBoard::UpcomingSpan const& span, uint32 nowMs);
     /// The share of the damage the aura of the defensive \a spell takes away.
     float DefensiveShare(uint32 spell);
     /// Whether a defensive or group cooldown protects from magic alone: every damage aura of its protection leaves physical damage as it is.
@@ -480,6 +484,9 @@ namespace BotRotationDetail
     std::optional<uint32> PeriodicDeathMs(Player* member);
     /// Whether they leave it so little (`BotAftercare::Deadly`) that its party plans its defensives and externals although no fight is on.
     bool BleedsOut(Player const* member);
+
+    /// Adds the cures \a member has for others' auras of \a dispelType: one of the whole group counts once for each of its members.
+    void CollectCures(Player* member, uint32 dispelType, std::vector<BotSoakPlan::Cure>& out);
 
     struct HostilePeriodicTick
     {

@@ -229,7 +229,7 @@ namespace
             if (!program || !member->IsAlive() || sBotLfgMgr->IsPartyTank(member))
                 continue;
             std::vector<BotDefensivePlan::Defensive> const defensives = OwnDefensivesOf(member, WallSpellsOf(*program), nowMs);
-            std::vector<BotDefensivePlan::FightUse> const fight = FightPlanOf(member, throws, turns->second, defensives, nowMs);
+            std::vector<BotDefensivePlan::FightUse> const fight = FightPlanOf(member, throws, turns->second, defensives, nowMs, false);
             uint32 standsMs = ExternalAuraEndMs(member, nowMs);
             uint32 healthMs = 0;        // more health stands until then
             for (BotDefensivePlan::Defensive const& defensive : defensives)

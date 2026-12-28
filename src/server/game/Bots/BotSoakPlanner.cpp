@@ -787,6 +787,15 @@ namespace BotSoakPlan
         return best;
     }
 
+    uint32 CuresBetween(std::vector<Cure> const& cures, uint32 fromMs, uint32 untilMs)
+    {
+        uint32 uses = 0;
+        for (Cure const& cure : cures)
+            if (uint32 const first = std::max(cure.ReadyInMs, fromMs); first <= untilMs)
+                uses += 1 + (cure.RecoveryMs ? (untilMs - first) / cure.RecoveryMs : 0);
+        return uses;
+    }
+
     float WayYd(Member const& member, Cast const& cast)
     {
         float const straightYd = BotHypot(member.X - cast.X, member.Y - cast.Y);
@@ -1069,6 +1078,33 @@ namespace BotSoakPlan
                     if (Cast const* const cast = snapshot.FindCast(held->Soak.Caster, held->Soak.CastId); cast && smallTouch(*cast))
                         gathering->push_back({ member.Guid, cast->PreferLowAura, now + WalkMs(member, *cast), now + WalkMs(member, *cast) });
 
+        // Whether the party has a cure left for \a member, touching \a cast at \a touchMs, before the hit that follows: one for it beside each other
+        // member that carries the aura or is on its way to a circle, the tank only while the aura costs it much there.
+        auto const cured = [&](Member const& member, Cast const& cast, uint32 touchMs)
+        {
+            auto const hit = std::find_if(member.Hits.begin(), member.Hits.end(), [&](PartyHit const& coming) { return coming.InMs > touchMs + config.CureLeadMs; });
+            if (member.Tank || cast.Cures.empty() || hit == member.Hits.end())
+                return false;
+            uint32 bearers = 1;
+            for (Member const& other : snapshot.Members)
+            {
+                if (other.Guid == member.Guid || other.Party != cast.Party || !other.Alive)
+                    continue;
+                TouchAura const* const touch = other.TouchOf(cast.PreferLowAura);
+                bool const carries = touch && touch->Stacks && touch->LeftMs > hit->InMs;
+                Order const* const held = lane.OpenOrderOf(other.Guid);
+                Cast const* const first = held ? snapshot.FindCast(held->Soak.Caster, held->Soak.CastId) : nullptr;
+                bool const goes = (first && smallTouch(*first)) || std::any_of(out.begin(), out.end(), [&](Order const& order)
+                {
+                    Cast const* const next = order.Bot == other.Guid ? snapshot.FindCast(order.Soak.Caster, order.Soak.CastId) : nullptr;
+                    return next && smallTouch(*next);
+                });
+                if (other.Tank ? carries && CarryRisk(other, cast.PreferLowAura, config) >= 1.0f : carries || goes)
+                    ++bearers;
+            }
+            return CuresBetween(cast.Cures, touchMs, hit->InMs - config.CureLeadMs) >= bearers;
+        };
+
         for (Cast const* const castPtr : casts)
         {
             Cast const& cast = *castPtr;
@@ -1266,6 +1302,13 @@ namespace BotSoakPlan
                     touchMs = cast.BurstMs + WalkMs(member, cast);
                     risk = TouchRisk(member, cast.PreferLowAura, touchMs, config);
                 }
+                // One cure takes every stack: the circles go to as many members as there are cures for before the next hit.
+                if (uint32 const soonestMs = std::max(touch ? WalkMs(member, cast) : 0, touch && burstHolds(cast) ? cast.BurstMs + WalkMs(member, cast) : 0);
+                    touch && risk > 0.0f && cured(member, cast, soonestMs))
+                {
+                    touchMs = soonestMs;
+                    risk = 0.0f;
+                }
                 // The tank leaves its place for one no further than what it goes beside the whole party's.
                 int const turn = fromDealers && (tier < 2 || (member.Tank && distance - cast.Radius > config.SideOutsideTankYd)) ? 4 : turnOf(member);
                 candidates.push_back({ member.Tank && (!fromDealers || turn == 4) ? 0 : tier, distance, &member,
@@ -1333,7 +1376,8 @@ namespace BotSoakPlan
                     for (auto& [aura, stacks] : then.AuraStacks)
                         if (aura == cast.PreferLowAura)
                             ++stacks;
-                    if (TouchCost(then, cast, config) + TouchRisk(then, cast.PreferLowAura, step.ArriveMs, config) >= candidates.front().Cost)
+                    float const risk = cured(member, cast, step.ArriveMs) ? 0.0f : TouchRisk(then, cast.PreferLowAura, step.ArriveMs, config);
+                    if (TouchCost(then, cast, config) + risk >= candidates.front().Cost)
                         return false;
                     // Its cure waits for this one too.
                     if (gathering)

@@ -117,6 +117,16 @@ namespace BotSoakPlan
         uint32 StacksOf(uint32 aura) const;
     };
 
+    /// A cure the party has for the aura of a touch: it takes every stack off one member.
+    struct Cure
+    {
+        uint32 ReadyInMs = 0;
+        uint32 RecoveryMs = 0;
+    };
+
+    /// How many of \a cures' uses fall between \a fromMs and \a untilMs (from now).
+    uint32 CuresBetween(std::vector<Cure> const& cures, uint32 fromMs, uint32 untilMs);
+
     /// One soak cast in progress.
     struct Cast
     {
@@ -140,6 +150,7 @@ namespace BotSoakPlan
         uint32 AgeMs = 0;               // since an areatrigger circle appeared
         std::vector<std::pair<ObjectGuid, float>> Ways;     // the way of a member to the centre round what hurts between, where it is known
         std::vector<ObjectGuid> Planned;    // the members the pull plan assigned to it ahead (`BotPullPlan`): soakers taken first
+        std::vector<Cure> Cures;        // the party's cures for `PreferLowAura`
     };
 
     struct Snapshot
@@ -195,6 +206,7 @@ namespace BotSoakPlan
         /// as much. The next member is asked too as its own last moment to set out comes (`SecondGoes`).
         uint32 SecondSpareMs = 2000;
         uint32 SecondLastCallMs = 750;
+        uint32 CureLeadMs = 500;        // a cure lands this long before the hit its bearer is to meet clean
         uint32 LateMs = 1000;           // no new soaker is ordered once the cast lands within this
         /// A circle for the whole party (`WholeParty`) takes each member off its work only for the walk it needs: its order is
         /// given once the cast's end is no further away than that walk (`WalkInMs`) and this.
@@ -525,7 +537,8 @@ namespace BotSoakPlan
     uint32 WalkMs(Member const& member, Cast const& cast);
 
     /// When \a member best steps on \a cast's circle: as soon as it is there, or once a hit is over that the touch would tick into,
-    /// when that costs it less and the circle still stands long enough. \a risk: the `TouchRisk` of it.
+    /// when that costs it less and the circle still stands long enough. \a risk: the `TouchRisk` of it, which a member the party still has
+    /// a cure for before the next hit does not run (`PlanSoaks`).
     uint32 BestTouchMs(Member const& member, Cast const& cast, Config const& config, float& risk);
 
     /// One circle on a tank's way.

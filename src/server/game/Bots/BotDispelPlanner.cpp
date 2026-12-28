@@ -460,6 +460,7 @@ namespace BotDispelPlan
             need.LeftPct = application.LeftPct;
             need.UnservedPct = application.LeftPct + application.LossPct - application.UnservedLossPct.value_or(application.LossPct);
             need.HitRisk = application.HitRisk;
+            need.HitLeftPct = application.HitLeftPct;
             need.Exposed = application.Exposed || application.Fronts;
             need.Fronts = application.Fronts;
             need.Gathers = application.Gathers;
@@ -479,7 +480,11 @@ namespace BotDispelPlan
 
     namespace
     {
+        /// A bearer a coming strike leaves less than this of its maximum health falls to anything beside it.
+        constexpr float STRUCK_DOWN_PCT = 25.0f;
+
         /// The needs in the order they are served: the deadly ones; the bearers whose maximum health two or more stacks lower, the most stacks first;
+        /// the bearer a coming strike leaves close to death;
         /// the auras that take `HeavyLossPct` or more, the bearer with the least health left once a cure spent on
         /// another is back first; one stack on an exposed bearer; the need open longest.
         /// Of two bearers alike whose maximum health is lowered the one that carries the pack goes first.
@@ -499,6 +504,9 @@ namespace BotDispelPlan
                     return stacksA > stacksB;
                 if (stacksA && a->Fronts != b->Fronts)
                     return a->Fronts;
+                // The bearer a coming strike leaves close to death with the aura on, before one it costs more health but not its life.
+                if (bool const fallsA = a->HitRisk >= 1.0f && a->HitLeftPct < STRUCK_DOWN_PCT, fallsB = b->HitRisk >= 1.0f && b->HitLeftPct < STRUCK_DOWN_PCT; fallsA != fallsB)
+                    return fallsA;
                 // The bearer the aura costs most at the hits to come, by whole steps: two alike are left to the rules below.
                 if (int32 const riskA = int32(a->HitRisk), riskB = int32(b->HitRisk); riskA != riskB)
                     return riskA > riskB;

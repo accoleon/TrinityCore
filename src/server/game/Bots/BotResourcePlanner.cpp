@@ -682,6 +682,12 @@ namespace BotDefensivePlan
         {
             std::erase_if(open, [&](BurstWindow const& window)
                 { return std::any_of(uses.begin(), uses.end(), [&](FightUse const& use) { return use.StartMs == window.StartMs; }); });
+            // A use fired up to the longest lead early is back for a window a little closer than its cooldown.
+            std::erase_if(open, [&](BurstWindow const& window)
+            {
+                return window.Spared && std::any_of(raid.begin(), raid.end(), [&](BurstWindow const& later)
+                    { return !later.PastEnd && After(later.StartMs, window.StartMs) && Diff(later.StartMs, window.StartMs) + MostLeadMs < int64(defensive.RecoveryMs); });
+            });
             Defensive next = defensive;
             for (FightUse const& use : uses)
                 if (use.Spell == defensive.Spell)

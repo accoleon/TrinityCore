@@ -845,6 +845,9 @@ void BotRotationMgr::PlanDefensiveOrders(BotInstanceController& controller, Map*
                         if (after >= floor)
                             continue;
                         auto const use = std::find_if(member.Fight.begin(), member.Fight.end(), [&](BotDefensivePlan::FightUse const& use) { return use.StartMs == span.LandMs; });
+                        // The plan keeps the defensives for a window that comes on a hurt member.
+                        if (use == member.Fight.end() && SparedBy(player, span, now))
+                            continue;
                         member.Hits.push_back({ span.Caster, span.Spell, span.LandMs, after * 100.0f / maxHealth, use != member.Fight.end() ? use->Spell : 0, false,
                             use != member.Fight.end() ? use->LeadMs : 0 });
                     }
