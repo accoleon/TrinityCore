@@ -1434,8 +1434,8 @@ bool BotLfgMgr::AdvanceGeneration(BotLfgGeneration& request)
                 return true;
             }
 
-            request.Creation = sBotMgr->BeginBotCreation(name, request.Race, request.Class, gender,
-                sBotConfig->Test.UseNPE);
+            // A bot made for a group is raised to the group's level at once: it has no use for Exile's Reach.
+            request.Creation = sBotMgr->BeginBotCreation(name, request.Race, request.Class, gender, /*useNPE*/ false);
             if (!request.Creation.Error.empty())
             {
                 FillRow(request, "error").Str("error", request.Creation.Error).Emit();
