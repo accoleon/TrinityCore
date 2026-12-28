@@ -1,0 +1,12 @@
+# The citizens and crusaders of New Avalon and the Qalashi Stonemender, read beside a still bot.
+defaults
+  gear provision
+  goal none
+
+bot Readavalon Human Male DeathKnight Blood 10
+  quests rewarded 12593 12706 12715
+  quest 12719 held
+  at 609 1393 -5833 137.5 0
+
+bot Readcitadel Human Male Warrior Fury 25
+  at 2444 2262 2705 124 0
