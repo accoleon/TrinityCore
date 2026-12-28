@@ -1,0 +1,47 @@
+304 | 96 | failed | 223 |  | 40047 | objective_no_credit | objective total 4 after 240000 ms in place
+329 | 97 | failed | 223 |  | 40047 | objective_no_credit | objective total 0 after 240000 ms in place
+49 | 98 | turned_in | 225 | 40047 |  |  | 
+62 | 99 | accepted | 1 | 48070 |  |  | 
+385 | 99 | failed | 10 |  | 49452 | no_drop_source | nothing in this world loots item 158063: item 158063 is only listed in gameobject_questitem (its gameobject ha
+89 | 100 | accepted | 1 | 48070 |  |  | 
+348 | 100 | failed | 10 |  | 49452 | no_drop_source | nothing in this world loots item 158063: item 158063 is only listed in gameobject_questitem (its gameobject ha
+91 | 101 | accepted | 1 | 48070 |  |  | 
+170 | 101 | failed | 10 |  | 49452 | no_drop_source | nothing in this world loots item 158063: item 158063 is only listed in gameobject_questitem (its gameobject ha
+9 | 102 | accepted | 319 | 65998 |  |  | 
+636 | 102 | turned_in | 331 | 65998 |  |  | 
+9 | 103 | accepted | 319 | 65998 |  |  | 
+9 | 104 | accepted | 126 | 65998 |  |  | 
+9 | 105 | accepted | 126 | 65998 |  |  | 
+9 | 106 | accepted | 793 | 65939 |  |  | 
+782 | 106 | given_up | 813 | 65939 |  | step_break_offs | the solo bot is outclassed by [187599 (Qalashi Bonebreaker L70 elite), 187949 (Ancient Dreadsquall L70 elite)]
+782 | 106 | given_up | 816 | 65939 |  | the solo bot is outclassed by  | 
+806 | 106 | mechanic_skip | 818 | 66049 |  | credit | 
+823 | 106 | mechanic_skip | 825 | 66055 |  | glide_to_point | 
+824 | 106 | mechanic_skip | 825 | 66055 |  | credit | 
+9 | 107 | accepted | 793 | 65939 |  |  | 
+9 | 108 | accepted | 446 | 65939 |  |  | 
+708 | 108 | failed | 455 |  | 65939 | step_kills_bot | died 3 time(s) at this step (kill), no progress
+9 | 109 | accepted | 446 | 65939 |  |  | 
+57 | 110 | accepted | 219 | 40519 |  |  | 
+311 | 110 | failed | 228 |  | 65436 | step_timeout | interaction budget of 240000 ms spent at step 228 (kill); guide point (-8308, 336) is 0 yd away
+554 | 110 | failed | 228 |  | 65436 | step_timeout | interaction budget of 240000 ms spent at step 228 (kill); guide point (-8308, 336) is 0 yd away
+35 | 111 | accepted | 219 | 40519 |  |  | 
+342 | 111 | failed | 228 |  | 65436 | step_timeout | interaction budget of 240000 ms spent at step 228 (kill); guide point (-8308, 336) is 0 yd away
+46 | 112 | accepted | 219 | 40519 |  |  | 
+299 | 112 | failed | 228 |  | 65436 | step_timeout | interaction budget of 240000 ms spent at step 228 (kill); guide point (-8308, 336) is 0 yd away
+57 | 113 | given_up | 18 | 0 |  | bound_talk_credits_nothing | talk row's NPC 'Injured Pet' (entry 243960, spawn 99870066) in reach for 30196 ms but the row cannot talk to i
+57 | 113 | failed | 18 |  | 86739 | bound_talk_credits_nothing | talk row's NPC 'Injured Pet' (entry 243960, spawn 99870066) in reach for 30196 ms but the row cannot talk to i
+244 | 114 | failed | 18 |  | 86739 | step_timeout | interaction budget of 30000 ms spent at step 18 (talk); guide point (7283, -4235) is 0 yd away
+133 | 115 | failed | 18 |  | 86739 | step_timeout | interaction budget of 30000 ms spent at step 18 (talk); guide point (7283, -4235) is 0 yd away
+10 | 116 | accepted | 312 | 91341 |  |  | 
+206 | 116 | failed | 313 |  | 91341 | hop_failed | from map 2771 (318, -79, -540) to map 2771 (318, -79): walk hop 3/3 'walk' to (318, -79, -555) made no progres
+10 | 117 | accepted | 312 | 91341 |  |  | 
+145 | 117 | failed | 313 |  | 91341 | hop_failed | from map 2771 (318, -78, -541) to map 2771 (318, -79): walk hop 3/3 'walk' to (318, -79, -555) made no progres
+10 | 118 | accepted | 312 | 91341 |  |  | 
+181 | 118 | failed | 313 |  | 91341 | hop_failed | from map 2771 (318, -79, -540) to map 2771 (318, -79): walk hop 3/3 'walk' to (318, -79, -555) made no progres
+deaths of guid 99: 1
+deaths of guid 100: 2
+deaths of guid 102: 1
+deaths of guid 104: 1
+deaths of guid 106: 6
+deaths of guid 108: 6
