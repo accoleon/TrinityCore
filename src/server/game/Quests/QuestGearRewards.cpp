@@ -29,7 +29,9 @@
 
 namespace
 {
-// One quest in this many gives a piece
+// A picker named by at most this many quests holds their own reward
+constexpr uint32 MAX_QUESTS_OF_OWN_PICKER = 3;
+// Of the quests with a shared picker, one in this many gives a piece
 constexpr uint32 QUESTS_PER_PIECE = 5;
 // Specializations, and with them the item lists of a class, start here
 constexpr uint8 MIN_LEVEL = 10;
@@ -86,6 +88,11 @@ void QuestGearRewardMgr::Load()
     for (std::vector<Piece>& pieces : _pieces)
         pieces.clear();
 
+    _questsByPicker.clear();
+    for (auto const& [questId, quest] : sObjectMgr->GetQuestTemplates())
+        for (int32 treasurePickerId : quest->GetTreasurePickerId())
+            ++_questsByPicker[treasurePickerId];
+
     for (auto const& [itemId, itemTemplate] : sObjectMgr->GetItemTemplateStore())
     {
         ItemTemplate const* proto = &itemTemplate;
@@ -112,13 +119,17 @@ void QuestGearRewardMgr::Load()
     TC_LOG_INFO("server.loading", ">> Loaded {} pieces of leveling equipment for quest rewards in {} ms", count, GetMSTimeDiffToNow(oldMSTime));
 }
 
-bool QuestGearRewardMgr::GivesGear(Quest const* quest)
+bool QuestGearRewardMgr::GivesGear(Quest const* quest) const
 {
     return !quest->GetTreasurePickerId().empty()
         && !quest->GetRewItemsCount() && !quest->GetRewChoiceItemsCount() && !quest->GetQuestPackageID()
         && !quest->IsRepeatable() && !quest->IsDaily() && !quest->IsWeekly() && !quest->IsMonthly() && !quest->IsSeasonal()
         && !quest->IsWorldQuest() && !quest->IsDFQuest() && !sPreyRewardMgr->GetHuntDifficulty(quest->GetQuestId())
-        && quest->GetQuestId() % QUESTS_PER_PIECE == 0;
+        && (quest->GetQuestId() % QUESTS_PER_PIECE == 0 || std::ranges::any_of(quest->GetTreasurePickerId(), [this](int32 treasurePickerId)
+        {
+            auto itr = _questsByPicker.find(treasurePickerId);
+            return itr != _questsByPicker.end() && itr->second <= MAX_QUESTS_OF_OWN_PICKER;
+        }));
 }
 
 QuestGearRewardMgr::Piece const* QuestGearRewardMgr::PickForSlot(Player const* player, Quest const* quest, uint8 slot, uint32 wornItemLevel, bool sameExpansion) const

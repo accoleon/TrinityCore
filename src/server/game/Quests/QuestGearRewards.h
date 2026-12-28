@@ -21,6 +21,7 @@
 #include "Define.h"
 #include "ItemTemplate.h"
 #include <array>
+#include <unordered_map>
 #include <vector>
 
 class Player;
@@ -32,8 +33,9 @@ struct TreasurePickerPick;
 }
 
 // The equipment of quests whose reward is a treasure picker. The client data names the picker of a quest but not what it
-// holds, so the piece is an estimate: some of these quests give an uncommon item that scales with the character's level,
-// for its loot specialization and the slot with the lowest item level.
+// holds, so the piece is an estimate: an uncommon item that scales with the character's level, for its loot specialization
+// and the slot with the lowest item level. A picker that only a few quests name holds their own item: each of them gives a
+// piece. Of the quests that share a picker with many others, some do.
 class TC_GAME_API QuestGearRewardMgr
 {
 public:
@@ -54,11 +56,12 @@ private:
         std::vector<int32> BonusListIDs;
     };
 
-    static bool GivesGear(Quest const* quest);
+    bool GivesGear(Quest const* quest) const;
     Piece const* PickFor(Player const* player, Quest const* quest) const;
     Piece const* PickForSlot(Player const* player, Quest const* quest, uint8 slot, uint32 wornItemLevel, bool sameExpansion) const;
 
     std::array<std::vector<Piece>, MAX_INVTYPE> _pieces;    // by inventory type
+    std::unordered_map<int32, uint32> _questsByPicker;      // treasure picker, number of quests that name it
 };
 
 #define sQuestGearRewardMgr QuestGearRewardMgr::instance()
