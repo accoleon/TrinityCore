@@ -12,6 +12,11 @@ INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry
 (13, 2, 1246860, 0, 0, 31, 0, 3, 245190, 0, '', 'Bestial Wrath effect 1 - implicit target - Loyal Saberfang'),
 (13, 7, 1238053, 0, 0, 31, 0, 3, 241808, 0, '', 'Mother\'s Wrath - implicit target - Territorial Matriarch');
 
+-- Matriarch's Vigil 1241219, the buff that tells of Mother's Wrath: she carries it from her spawn to her death. It has no effect of its own.
+DELETE FROM `creature_template_addon` WHERE `entry`=241808;
+INSERT INTO `creature_template_addon` (`entry`, `auras`) VALUES
+(241808, '1241219');
+
 UPDATE `creature_template` SET `AIName`='SmartAI' WHERE `entry` IN (241809, 241814, 241816, 245139, 245145);
 UPDATE `creature_template` SET `AIName`='SmartAI', `CreatureImmunitiesId`=-172 WHERE `entry`=245146;
 UPDATE `creature_template` SET `faction`=16, `AIName`='SmartAI', `CreatureImmunitiesId`=-172 WHERE `entry`=245567;

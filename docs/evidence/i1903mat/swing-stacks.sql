@@ -1,0 +1,11 @@
+create temp table k as select run_id r,instance_id i,party from keystone_run where level=22;
+create temp table y as select c.id,c.instance_id i,c.run_id r,c.end_ms e,c.end_x x,c.end_y y,c.unit from creature_combat c join unit u on u.id=c.unit join k on k.r=c.run_id and k.i=c.instance_id where u.entry=241809 and c.end_by='killed';
+create temp table m as select c.id,c.instance_id i,c.run_id r,c.begin_ms b,c.end_ms e,c.unit from creature_combat c join unit u on u.id=c.unit join k on k.r=c.run_id and k.i=c.instance_id where u.entry=241808 and c.end_by='killed';
+create temp table p as select y.id yid,y.e t,m.unit mu,m.i,m.r,m.e me from y join m on m.i=y.i and m.r=y.r and m.b<=y.e and m.e>y.e;
+create temp table sw as select d.t,d.run_id r,d.instance_id i,d.guid g,d.source,(coalesce(d.original,0)+d.clean)/(1-d.vers_dr/100000.0)/1000 raw,d.taken_auras a from damage_taken d join unit u on u.id=d.source where u.entry=241808 and d.spell=0 and d.outcome<>'crit' and d.clean>0;
+create temp table f as select sw.*,(select count(*) from p where p.mu=sw.source and p.i=sw.i and p.r=sw.r and p.t<sw.t and p.t>sw.t-60000) k,(select max(t) from p where p.mu=sw.source and p.i=sw.i and p.r=sw.r and p.t<sw.t) lt from sw;
+create temp table c as select distinct t,instance_id i,run_id r,guid g,json_extract(payload,'$.spell') sp,json_extract(payload,'$.target_entry') te,type from event where feature='rotation' and type in ('cast_verified','cast_unverified') and json_extract(payload,'$.spell') in (2908,5938,115078);
+create temp table w as select f.*, (select min(c.t) from c where c.i=f.i and c.r=f.r and c.t>=lt-300 and c.t-700<f.t) rem from f where k>0;
+create temp table v as select f.*, raw/(select exp(sum(ln(max(0.01,1+value/100.0)))) from json_each('{"'||replace(replace(f.a,',',',"'),':','":')||'}')) u,(select m.spec from keystone_member m join keystone_run kr on kr.id=m.keystone_run where kr.run_id=f.r and kr.instance_id=f.i and m.guid=f.g) spec,(select max(c.t) from c where c.i=f.i and c.r=f.r and c.t<=f.t) lr from f;
+create temp table z as select v.*,(select count(*) from p where p.mu=v.source and p.i=v.i and p.r=v.r and p.t<v.t and p.t>v.t-60000 and p.t>coalesce(v.lr,0)+300) ex from v where a<>'';
+select spec,ex stacks_expected,count(*) n,round(avg(u)) mean_k,round(min(u)) lo,round(max(u)) hi from z where spec in (104,268,250) group by 1,2;
