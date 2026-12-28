@@ -313,11 +313,12 @@ namespace BotTargetPlan
     /// Whether a member that strikes a creature which burns the party goes on striking it instead of healing itself for \a healPct of its
     /// health: every second that creature lives costs each member. It heals only when that alone has it outlive what is about to land on it: the
     /// next strike (\a strikePct in \a strikeSec) where the creature lives to make it (\a killSec), and \a otherPct of anything else, which
-    /// its death does not stop.
+    /// its death does not stop, with `STRIKES_ON_SPARE_PCT` left for what follows.
+    constexpr float STRIKES_ON_SPARE_PCT = 20.0f;
     constexpr bool StrikesOn(float healthPct, float healPct, float strikePct, float strikeSec, float killSec, float otherPct)
     {
         float const landsPct = otherPct + (killSec <= strikeSec ? 0.0f : strikePct);
-        return healthPct > landsPct || healthPct + healPct <= landsPct;
+        return healthPct > landsPct + STRIKES_ON_SPARE_PCT || healthPct + healPct <= landsPct;
     }
     /// What the strategy choice reads (see `ChooseStrategy`). Percentages are of a member's maximum health.
     /// The raid's health over a projected fight, every quantity a share of a member's maximum health (the raid's mean

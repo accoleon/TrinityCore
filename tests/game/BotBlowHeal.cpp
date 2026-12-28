@@ -96,3 +96,27 @@ TEST_CASE("BotBlowHeal: whether the healer gives the members what they miss in t
     // Without a healer everything missing is.
     CHECK_FALSE(FillsAll(0, { { 9000, 100.0f, 0, 0.0f } }, CONFIG));
 }
+
+TEST_CASE("BotBlowHeal: the healer's global cooldown is free as a strike lands", "[BotBlowHeal]")
+{
+    // No strike: every cast goes.
+    REQUIRE(!BusyAtStrike(0, 1700, 1400));
+    // A strike in 2 s leaves time for an instant heal, one in 1 s does not.
+    REQUIRE(!BusyAtStrike(2000, 0, 1400));
+    REQUIRE(BusyAtStrike(1000, 0, 1400));
+    // A heal that ends just after the strike is the prepared one, one that ends later is not.
+    REQUIRE(LandsAfterStrike(1000, 1300));
+    REQUIRE(!BusyAtStrike(1000, 1300, 1400));
+    REQUIRE(BusyAtStrike(1000, 1700, 1400));
+    REQUIRE(!LandsAfterStrike(1000, 900));
+
+    // The last charge of an instant heal waits for a strike it is not back for.
+    REQUIRE(KeepsInstant(2500, 0, 5000, 5000));
+    REQUIRE(!KeepsInstant(2500, 1, 5000, 5000));
+    REQUIRE(!KeepsInstant(2500, 0, 2000, 5000));
+    REQUIRE(!KeepsInstant(6000, 0, 8000, 8000));
+
+    REQUIRE(PreparedFor({ { 30.0f, true }, { 45.0f, false }, { 40.0f, false } }) == 2u);
+    REQUIRE(PreparedFor({ { 30.0f, true }, { 90.0f, false } }) == 0u);
+    REQUIRE(!PreparedFor({ { 95.0f, true }, { 90.0f, false } }));
+}

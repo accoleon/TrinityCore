@@ -161,6 +161,15 @@ namespace BotBlowHeal
         return strikeInMs && strikeInMs <= config.KeepMs && !chargesLeft && recoveryMs > config.LongMs && backInMs > strikeInMs;
     }
 
+    std::optional<std::size_t> PreparedFor(std::vector<Struck> const& members)
+    {
+        std::optional<std::size_t> best;
+        for (std::size_t i = 0; i < members.size(); ++i)
+            if (members[i].AfterPct < PREPARED_BELOW_PCT && (!best || (members[i].Tank != members[*best].Tank ? members[*best].Tank : members[i].AfterPct < members[*best].AfterPct)))
+                best = i;
+        return best;
+    }
+
     bool FallsTo(Member const& member, float strike)
     {
         float const absorbLeft = std::max(0.0f, member.Absorb - member.Loss);

@@ -122,6 +122,32 @@ namespace BotBlowHeal
     /// by then. \a chargesLeft are those it has after this cast, \a backInMs the time until the next one, \a recoveryMs its whole recovery.
     TC_GAME_API bool KeepsForStrike(uint32 strikeInMs, uint32 chargesLeft, uint32 backInMs, uint32 recoveryMs, Config const& config);
 
+    /// The healer's hand at a strike on the party \a strikeInMs from now (0: none is being cast). A cast time heal that ends within `AFTER_STRIKE_MS` of it
+    /// is in as the members stand lowest.
+    constexpr uint32 AFTER_STRIKE_MS = 400;
+    constexpr bool LandsAfterStrike(uint32 strikeInMs, uint32 castMs) { return strikeInMs && castMs > strikeInMs && castMs <= strikeInMs + AFTER_STRIKE_MS; }
+    /// Whether a cast of \a castMs with its global cooldown of \a gcdMs still keeps the healer busy when the strike lands, and heals nobody of it.
+    constexpr bool BusyAtStrike(uint32 strikeInMs, uint32 castMs, uint32 gcdMs)
+    {
+        return strikeInMs && (castMs > gcdMs ? castMs : gcdMs) > strikeInMs && !LandsAfterStrike(strikeInMs, castMs);
+    }
+    /// Whether an instant heal with a short recovery of \a recoveryMs is kept for the moment after that strike: it is the last charge, near enough to the
+    /// strike, and spent now it is not back by then.
+    constexpr uint32 KEEP_INSTANT_MS = 4000;
+    constexpr bool KeepsInstant(uint32 strikeInMs, uint32 chargesLeft, uint32 backInMs, uint32 recoveryMs)
+    {
+        return strikeInMs && strikeInMs <= KEEP_INSTANT_MS && !chargesLeft && recoveryMs >= KEEP_INSTANT_MS && backInMs > strikeInMs;
+    }
+    /// A member the strike leaves at \a AfterPct of its health.
+    struct Struck
+    {
+        float AfterPct = 100.0f;
+        bool Tank = false;
+    };
+    /// The member the healer's prepared heal goes to: the lowest after the strike, one other than the tank before it, none that keeps `PREPARED_BELOW_PCT`.
+    constexpr float PREPARED_BELOW_PCT = 85.0f;
+    TC_GAME_API std::optional<std::size_t> PreparedFor(std::vector<Struck> const& members);
+
     /// Whether a member walks out of a strike while it is cast: it needs \a leaveMs for that (0: no way out), and the cast takes \a castMs. A circle
     /// too wide for that strikes for sure.
     constexpr bool WalksOut(uint32 leaveMs, uint32 castMs) { return leaveMs && leaveMs <= castMs; }

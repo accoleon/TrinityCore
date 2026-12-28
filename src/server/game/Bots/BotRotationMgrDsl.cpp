@@ -845,6 +845,15 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         return *thrownAsked;
     };
 
+    // The strike a healer keeps its global cooldown for, asked at most once a walk.
+    std::optional<uint32> strikeAsked;
+    auto const strikeInMs = [&]()
+    {
+        if (!strikeAsked)
+            strikeAsked = BotRotationDetail::CastStrikeInMs(bot);
+        return *strikeAsked;
+    };
+
     for (BotRotationDsl::Rule const& rule : program.Rules())
     {
         // The early match reads the target-side gates on the victim, whatever target the previous rule
@@ -1610,6 +1619,12 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                 FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "strike_ahead")
                     .Str("strategy", strategyName).Str("spell", gateSpell).Str("site", BOT_ROTATION_SITE).UInt("line", rule.Line).Emit();
             noteBlocked("strike_ahead", castId, rule.Line);
+            continue;
+        }
+        // Its global cooldown is free as a strike on the party that is being cast lands.
+        if (planned && !orderedCast && !idleState.BurstStep && BotRotationDetail::WaitsForStrike(bot, castInfo, castTarget ? castTarget->ToPlayer() : nullptr, strikeInMs()))
+        {
+            noteBlocked("hand_free", castId, rule.Line);
             continue;
         }
         if (!bot->GetSpellHistory()->IsReady(castInfo))

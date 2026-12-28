@@ -50,8 +50,9 @@ include _kits/defend_hp.dsl 184364 10 35
 # The Arms Warrior stands in Battle Stance 386164 always; Defensive Stance is not used. Spell Reflection 23920 belongs to the spells it turns
 # back (`_kits/reflect_cast.dsl`). With none of them due before it is back it lowers magic damage by a fifth ahead of heavy magic hits.
 when in_combat and knows(23920) and ready(23920) and not has_aura(23920) and magic_loss_pct(800) >= 10 and magic_loss_pct(5000) >= 25 and not reflectable(24000) -> cast 23920 self
-# Impending Victory 202168 at half health, in a party sooner against a bleed that would leave a quarter of its health or less.
-when in_combat and victim and knows(202168) and ready(202168) and (self_hp_pct <= 50 or (group_members < 10 and self_hp_pct <= 70 and aura_lowest_pct <= 25)) and affordable(202168) and not burner_first(30) -> cast 202168 victim
+# Impending Victory 202168 at half health, in a party sooner against a bleed that would leave a quarter of its health or less, or with
+# more damage on its way: it gives a third of the health for one global cooldown.
+when in_combat and victim and knows(202168) and ready(202168) and (self_hp_pct <= 50 or (group_members < 10 and self_hp_pct <= 70 and aura_lowest_pct <= 25) or (group_members < 10 and self_hp_pct <= 75 and projected_loss_pct(4000) >= 20)) and affordable(202168) and not burner_first(30) -> cast 202168 victim
 # step 2: 6673 Battle Shout
 when knows(6673) and self_level >= 10 and ready(6673) and any(party_members, hp_pct > 0 and distance <= 40 and not has_aura(6673)) and not weapon_imbued(6673) and not poison_class_up(6673) and not heal_not_needed(6673) and not dot_still_running(6673) -> cast 6673
 # Battle Stance 386164 (lasts until cancelled): +3% critical strike chance and +3% critical damage of the Arms strikes.

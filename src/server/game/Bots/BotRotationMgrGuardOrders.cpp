@@ -650,6 +650,36 @@ uint32 BotRotationDetail::ThrownInMs(Player* member)
     return thrownMs;
 }
 
+uint32 BotRotationDetail::CastStrikeInMs(Player* healer)
+{
+    Group const* const group = healer->GetGroup();
+    if (!group || group->GetMembersCount() > PARTY_MEMBERS || !healer->IsInCombat() || !sBotRotationMgr->IsPartyHealer(healer))
+        return 0;
+    uint32 nextMs = 0;
+    for (BotTimeline::PartyHit const& hit : sBotRotationMgr->PartyHits(healer, BLOW.MinPct))
+        if (hit.Casting && hit.InMs && (!nextMs || hit.InMs < nextMs))
+            nextMs = hit.InMs;
+    return nextMs;
+}
+
+uint32 BotRotationDetail::HealGcdMs(Player const* healer)
+{
+    return uint32(std::max(LEAST_GCD_MS, WHOLE_GCD_MS * float(healer->m_unitData->ModSpellHaste)));
+}
+
+bool BotRotationDetail::WaitsForStrike(Player* healer, SpellInfo const* info, Player const* on, uint32 strikeInMs)
+{
+    // A stop, a dispel and a long cooldown answer something else or the strike itself; a spell without a global cooldown keeps no hand busy.
+    if (!strikeInMs || !info->StartRecoveryTime || info->HasEffect(SPELL_EFFECT_INTERRUPT_CAST) || info->HasEffect(SPELL_EFFECT_DISPEL)
+        || info->HasAura(SPELL_AURA_MOD_STUN) || std::max(info->RecoveryTime, info->CategoryRecoveryTime) > LONGEST_HEAL_RECOVERY_MS)
+        return false;
+    if (on && FallsNow(on))
+        return false;
+    uint32 const castMs = HealCastMs(healer, info);
+    // Only a heal answers the strike it ends after: another cast is counted as if it did not end there.
+    return BotBlowHeal::BusyAtStrike(strikeInMs, SpellHealsOrShields(info) ? castMs : 0, std::max(castMs, HealGcdMs(healer)));
+}
+
 bool BotRotationDetail::HurtUnderDamage(Player* healer)
 {
     /// The damage counted is what comes within this long: a heal cast after one more damage cast still lands before the end of it.
@@ -1611,6 +1641,62 @@ namespace
     }
 }
 
+namespace
+{
+    /// Begins the heal of \a healer that is in just after the strike \a strikeInMs from now, on the member the strike leaves lowest.
+    bool PreparesHeal(Player* healer, uint32 strikeInMs)
+    {
+        if (!strikeInMs || healer->isMoving() || BotAI::LeavesOnFoot(healer))
+            return false;
+        std::vector<std::pair<SpellInfo const*, uint32>> timed;
+        uint32 const thrownMs = BotRotationDetail::ThrownInMs(healer);
+        for (SpellInfo const* const info : HealsOf(healer))
+            if (uint32 const castMs = HealCastMs(healer, info); BotBlowHeal::LandsAfterStrike(strikeInMs, castMs) && castMs < thrownMs
+                && !BotAI::GlobalCooldownBars(healer, info))
+                timed.emplace_back(info, castMs);
+        if (timed.empty())
+            return false;
+        std::vector<Player*> members;
+        std::vector<BotBlowHeal::Struck> struck;
+        for (GroupReference const& reference : healer->GetGroup()->GetMembers())
+            if (Player* const member = reference.GetSource(); member && member->IsAlive() && member->IsInMap(healer)
+                && (member == healer || healer->IsWithinLOSInMap(member)) && !InterferenceRefuses(healer, member))
+            {
+                BotRotationMgr::HealProjection projection;
+                sBotRotationMgr->ProjectedHealthPct(healer, member, &projection, strikeInMs + BotBlowHeal::AFTER_STRIKE_MS, false);
+                members.push_back(member);
+                struck.push_back({ projection.NowPct - projection.LossPct, sBotLfgMgr->IsPartyTank(member) });
+            }
+        std::optional<std::size_t> const lowest = BotBlowHeal::PreparedFor(struck);
+        if (!lowest)
+            return false;
+        Player* const member = members[*lowest];
+        std::vector<Player*> const on = { member };
+        SpellInfo const* best = nullptr;
+        float most = 0.0f;
+        for (auto const& [info, castMs] : timed)
+            if ((member == healer || healer->IsWithinDistInMap(member, info->GetMaxRange(true, healer))) && !sBotDungeonMgr->HealWaitsForTank(healer, member, info))
+                if (float const amount = HealAmounts(healer, info, member, on, castMs, castMs + 1).front(); amount > most)
+                {
+                    best = info;
+                    most = amount;
+                }
+        if (!best)
+            return false;
+        SpellCastResult result;
+        {
+            BotCastSiteScope const castSite(BotCastSite::Rotation);
+            result = healer->CastSpell(member, best->Id);
+        }
+        if (result != SPELL_CAST_OK)
+            return false;
+        BotEvent("Combat", "rotation", "blow_heal").Bot(healer).Str("what", "prepared").UInt("spell", best->Id).Str("target", member->GetName())
+            .UInt("cast_ms", HealCastMs(healer, best)).UInt("land_in_ms", strikeInMs).Real("after_pct", struck[*lowest].AfterPct).Real("heals", most)
+            .Real("hp_pct", member->GetHealthPct()).Emit();
+        return true;
+    }
+}
+
 bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
 {
     if (!bot->IsAlive())
@@ -1667,8 +1753,10 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
         if (!issued.empty())
             BotOrder::EmitChanges(board, bot->GetMap());
     }
+    // A strike on the party that is being cast: the healer's global cooldown is free as it lands, and a heal with a cast time is in just after it.
+    uint32 const strikeMs = casting ? 0 : BotRotationDetail::CastStrikeInMs(bot);
     if (std::none_of(shorts.begin(), shorts.end(), [](float missing) { return missing > 0.0f; }))
-        return false;
+        return PreparesHeal(bot, strikeMs);
 
     // On its way out of harmful ground or a strike it heals with what it casts on the move: the walk cancels the rest.
     bool leaves = !casting && BotAI::LeavesOnFoot(bot);
@@ -1772,6 +1860,9 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
                         amounts[k] = 0.0f;
                 }
             }
+            // Only a member the strike itself kills, or one that falls before it, has a heal that costs the hand at the strike.
+            if (!falls[i] && BotRotationDetail::WaitsForStrike(bot, info, members[i], strikeMs))
+                continue;
             heals.push_back({ info->Id, i, castMs, std::move(amounts), kept, restores, mana, filled });
             fastestMs = std::min(fastestMs, castMs);
         }
@@ -1893,7 +1984,7 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
         if (!first[i])
             firstShorts[i] = 0.0f;
     // The next heal goes to a member that falls before the one after it, the healer itself no sooner than the others.
-    uint32 const gcdMs = uint32(std::max(LEAST_GCD_MS, WHOLE_GCD_MS * float(bot->m_unitData->ModSpellHaste)));
+    uint32 const gcdMs = HealGcdMs(bot);
     BotBlowHeal::KeepUrgent(firstShorts, lands, heals, std::max(BLOW.NearMs, gcdMs + fastestMs + BLOW.LandSlackMs), BLOW);
     BotBlowHeal::KeepFalling(firstShorts, falls, lands, heals, BLOW);
     // A healer that would not live to give the heal after this one heals itself with it: dead it heals nobody.
@@ -1947,7 +2038,7 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
         }
         std::erase_if(heals, [&](BotBlowHeal::Heal const& one) { return one.Spell == heal.Spell && one.Target == heal.Target; });
     }
-    return false;
+    return PreparesHeal(bot, strikeMs);
 }
 
 bool BotRotationMgr::HealsForLife(Player const* bot) const
@@ -2198,6 +2289,9 @@ bool BotRotationMgr::HealKept(Player* bot, SpellInfo const* info, Player* on)
     if (!group || group->GetMembersCount() > PARTY_MEMBERS || !IsPartyHealer(bot) || (!IsDirectHealingSpell(info) && !ScriptHealOf(bot, info)))
         return false;
     HealRecovery const recovery = HealRecoveryOf(bot, info);
+    if (!recovery.Keepable() && !info->CalcCastTime() && !info->IsChanneled()
+        && BotBlowHeal::KeepsInstant(BotRotationDetail::CastStrikeInMs(bot), recovery.Charges ? recovery.Charges - 1 : 0, recovery.BackInMs, recovery.WholeMs))
+        return !Dies(on);
     return recovery.Keepable() && BotBlowHeal::KeepsForStrike(PartyStrikeInMs(bot, BLOW.KeepMs), recovery.Charges ? recovery.Charges - 1 : 0, recovery.BackInMs,
         recovery.WholeMs, BLOW) && !Dies(on);
 }

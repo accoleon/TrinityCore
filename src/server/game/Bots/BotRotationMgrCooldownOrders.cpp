@@ -470,9 +470,10 @@ namespace
     }
 
     /// Whether the guide's guard plan needs \a bot's group cooldown \a spell for a later gather, and the party does not die without it now.
-    bool KeptForGuard(BotInstanceController& controller, Player const* bot, uint32 spell, std::optional<BotCooldownPlan::Pressure> const& pressure)
+    /// The party's healer that dies (\a healerFalls) keeps none for later: dead it casts neither.
+    bool KeptForGuard(BotInstanceController& controller, Player const* bot, uint32 spell, std::optional<BotCooldownPlan::Pressure> const& pressure, bool healerFalls = false)
     {
-        if (pressure && (pressure->Dying >= BotCooldownPlan::ReserveDying || BotCooldownPlan::Overwhelmed(*pressure)))
+        if (healerFalls || (pressure && (pressure->Dying >= BotCooldownPlan::ReserveDying || BotCooldownPlan::Overwhelmed(*pressure))))
             return false;
         std::optional<uint32> const keptMs = BotBurstOrders::GuardKeptMs(controller, bot, BotBurstPlan::Action::Spell, spell);
         return keptMs && *keptMs > BOT_COOLDOWN_GUARD_LEAD_MS && (pressure || !bot->GetGroup() || !AurasKillParty(bot->GetGroup(), bot->GetMap()));
@@ -2473,17 +2474,18 @@ std::optional<bool> BotRotationMgr::CooldownOrderGate(Player* bot, uint32 spell)
         if (BotCooldownPlan::Order const* const order = board.AcceptedOrderOf(bot->GetGUID()))
             return spell && order->Spell != spell;
         uint32 const now = GameTime::GetGameTimeMS();
-        if (spell && KeptForGuard(*controller, bot, spell, pressure))
+        bool const healerFalls = IsPartyHealer(bot) && bot->GetHealthPct() <= BotCooldownPlan::ReserveLowPct && BotRotationDetail::DiesSoon(bot);
+        if (spell && KeptForGuard(*controller, bot, spell, pressure, healerFalls))
             return true;
         // One planned on a later burst of throws waits for it.
-        if (auto const guards = controller->CooldownBoard().Guards.find(party); spell && guards != controller->CooldownBoard().Guards.end()
+        if (auto const guards = controller->CooldownBoard().Guards.find(party); spell && !healerFalls && guards != controller->CooldownBoard().Guards.end()
             && BotDefensivePlan::GuardKept(guards->second, bot->GetGUID(), spell, now, BOT_COOLDOWN_GUARD_LEAD_MS))
             return true;
         // A gather's group cooldown answers health being lost, and the bot's next one is left for later in the fight.
-        if (pressure && (!BotCooldownPlan::DamageLanded(*pressure) || BotCooldownPlan::KeptInReserve(board, bot->GetGUID(), *pressure, now)))
+        if (pressure && (!BotCooldownPlan::DamageLanded(*pressure) || (!healerFalls && BotCooldownPlan::KeptInReserve(board, bot->GetGUID(), *pressure, now))))
             return true;
         // The party's last one waits for the next hit on all of it.
-        if (pressure && controller->CooldownBoard().LastKept.contains(party))
+        if (pressure && !healerFalls && controller->CooldownBoard().LastKept.contains(party))
             return true;
         auto const sequence = controller->CooldownBoard().Sequence.find(party);
         // The bot's own planned row keeps its cooldown for its window: no own cast that would leave it recovering then.
@@ -2522,8 +2524,9 @@ std::optional<bool> BotRotationMgr::CooldownOrderGate(Player* bot, uint32 spell)
             }))
             if (!MemberDiesNow(group))
                 return true;
-        // A group cooldown's effect still runs on the party: one raid cooldown at a time, as the reactive planner keeps.
-        if (board.EffectRunning(party, now, pressure && BotCooldownPlan::Overwhelmed(*pressure)))
+        // A group cooldown's effect still runs on the party: one raid cooldown at a time, as the reactive planner keeps. A healer that dies through it
+        // waits for its own alone.
+        if (healerFalls ? board.FiredWithin(bot->GetGUID(), BotCooldownPlan::OverwhelmedMs, now) : board.EffectRunning(party, now, pressure && BotCooldownPlan::Overwhelmed(*pressure)))
             return true;
         bool noCandidate = false;
         if (board.OpenWindow(party, noCandidate))

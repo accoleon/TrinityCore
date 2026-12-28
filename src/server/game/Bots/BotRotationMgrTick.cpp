@@ -742,6 +742,9 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         if (uint32 const gcdLeftMs = uint32(bot->GetSpellHistory()->GetRemainingGlobalCooldown(gcdProbe).count());
             gcdLeftMs > 0 && gcdLeftMs < ROTATION_INTERVAL_MS)
             nextAction = now + gcdLeftMs;
+    // So does the strike a healer has its global cooldown free for.
+    if (uint32 const strikeMs = BotRotationDetail::CastStrikeInMs(bot); strikeMs && now + strikeMs < nextAction)
+        nextAction = now + strikeMs + 1;
 
     bool const inCombat = bot->IsInCombat();
 

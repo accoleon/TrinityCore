@@ -494,6 +494,13 @@ namespace BotRotationDetail
     bool HurtUnderDamage(Player* healer);
     /// The ms until an enemy ability whose hit is sure throws \a member back, which breaks a cast that runs then; the largest value: none is on its way.
     uint32 ThrownInMs(Player* member);
+    /// The ms until a cast in progress of an enemy strikes two or more members of \a healer's party for a large part of their health; 0 with none.
+    /// Zero for anyone but the healer of a party.
+    uint32 CastStrikeInMs(Player* healer);
+    /// The global cooldown of \a healer's next heal, haste counted.
+    uint32 HealGcdMs(Player const* healer);
+    /// Whether a cast of \a info by \a healer waits so that its global cooldown is free as such a strike, \a strikeInMs from now, lands.
+    bool WaitsForStrike(Player* healer, SpellInfo const* info, Player const* on, uint32 strikeInMs);
     /// While one that is \a on lives, the rotation walks of this thread pass over the spells aimed at an enemy, stops and dispels apart.
     class HealsFirstScope
     {
