@@ -82,7 +82,7 @@ SET @s := IF(@c = 0, 'ALTER TABLE `bot_dungeon_pull_chain` ADD COLUMN `route` IN
 PREPARE stmt FROM @s;
 EXECUTE stmt;
 DEALLOCATE PREPARE stmt;
--- Den of Nalorakk (instance map 2825): dungeon_guides/den-of-nalorakk.guide sha256 f717639007ce68bde5c747f11c5aa6127c98dcf7ae9d83d77031b67e85dc2f02
+-- Den of Nalorakk (instance map 2825): dungeon_guides/den-of-nalorakk.guide sha256 9a0021222529fda3d1a1d7d46939f1304b8646f1daab4d0ff445d263097cddb9
 DELETE FROM bot_guide_step_path WHERE step_id >= 1002825000 AND step_id < 1002826000;
 DELETE FROM bot_guide_step WHERE id >= 1002825000 AND id < 1002826000;
 DELETE FROM bot_dungeon_guide WHERE instance_map = 2825;
@@ -315,9 +315,12 @@ INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUE
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,16380,2,4872,-4857.5,-54.2,'','the log''s tank stands at (4872, -4857) from 1100 to 1155 s; first hit 1097 s');
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,16410,1,4999.5,-4826,-23.3,'','the logs'' tanks run the carried pack round by the north edge, 52 yd inside the Vine Door');
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,17360,2,4882.8,-4868.9,-54.7,'','the log''s tank stands at (4883, -4869) from 1160 to 1247 s; first hit 1154 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,17390,1,4999.5,-4826,-23.3,'','52 yd inside the Vine Door, which shuts as Nalorakk is pulled: a Bonded Beasttamer shoots from 40 yd and stays in the doorway while the tank stands nearer');
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,18360,2,4882.8,-4868.9,-54.7,'','the log''s tank stands at (4880, -4861) from 1205 to 1268 s; first hit 1176 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,18390,1,4999.5,-4826,-23.3,'','52 yd inside the Vine Door, which shuts as Nalorakk is pulled: a Bonded Beasttamer shoots from 40 yd and stays in the doorway while the tank stands nearer');
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,19330,2,4739.3,-4880.3,-27.4,'','the log''s tank stands at (4739, -4880) from 1159 to 1216 s; first hit 1152 s');
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,19350,2,4870.7,-4867.6,-54.1,'','the log''s tank stands at (4864, -4868) from 1239 to 1304 s; first hit 1227 s');
+INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,19380,1,4999.5,-4826,-23.3,'','52 yd inside the Vine Door, which shuts as Nalorakk is pulled: a Bonded Beasttamer shoots from 40 yd and stays in the doorway while the tank stands nearer');
 INSERT INTO bot_dungeon_chain_stand (map_id,chain,kind,x,y,z,tags,comment) VALUES (2825,20350,2,4882.8,-4868.9,-54.7,'','the log''s tank stands at (4885, -4867) from 1137 to 1212 s; first hit 1129 s');
 INSERT INTO bot_dungeon_lust (map_id,difficulty_id,route,pull,comment) VALUES (2825,8,0,7,'Spirit of Hunger: the reference Bloodlust at 34.3 s');
 INSERT INTO bot_dungeon_lust (map_id,difficulty_id,route,pull,comment) VALUES (2825,8,1,4,'first gather, at its stand: the reference Heroism at 45 s');
@@ -978,9 +981,6 @@ INSERT INTO `bot_dungeon_pull_chain` (`map_id`, `route`, `chain`, `ordinal`, `sp
 (2825, 20, 20090, 8, 11000620, 241814),
 (2825, 20, 20090, 9, 11000622, 241813),
 (2825, 20, 20090, 10, 11000625, 245855),
-(2825, 20, 20090, 11, 11000594, 241813),
-(2825, 20, 20090, 12, 11000601, 241814),
-(2825, 20, 20090, 13, 11000603, 241813),
 (2825, 0, 51, 0, 12195021, 241813),
 (2825, 0, 51, 1, 12195003, 241808),
 (2825, 0, 51, 2, 12195005, 241809),
@@ -2255,6 +2255,11 @@ INSERT INTO `bot_dungeon_pull_chain` (`map_id`, `route`, `chain`, `ordinal`, `sp
 (2825, 17, 17360, 5, 11000482, 245146),
 (2825, 17, 17360, 6, 11000481, 245139),
 (2825, 17, 17360, 7, 11000486, 245146),
+(2825, 17, 17390, 0, 11000460, 245139),
+(2825, 17, 17390, 1, 12197001, 245190),
+(2825, 17, 17390, 2, 12197003, 245190),
+(2825, 17, 17390, 3, 12197000, 245145),
+(2825, 17, 17390, 4, 12197002, 245145),
 (2825, 18, 18360, 0, 11000470, 245139),
 (2825, 18, 18360, 1, 12197004, 245145),
 (2825, 18, 18360, 2, 12197005, 245190),
@@ -2263,6 +2268,11 @@ INSERT INTO `bot_dungeon_pull_chain` (`map_id`, `route`, `chain`, `ordinal`, `sp
 (2825, 18, 18360, 5, 11000481, 245139),
 (2825, 18, 18360, 6, 11000486, 245146),
 (2825, 18, 18360, 7, 11000482, 245146),
+(2825, 18, 18390, 0, 11000460, 245139),
+(2825, 18, 18390, 1, 12197001, 245190),
+(2825, 18, 18390, 2, 12197003, 245190),
+(2825, 18, 18390, 3, 12197000, 245145),
+(2825, 18, 18390, 4, 12197002, 245145),
 (2825, 19, 19330, 0, 11000483, 245146),
 (2825, 19, 19330, 1, 11000642, 245143),
 (2825, 19, 19330, 2, 11000643, 245190),
@@ -2276,6 +2286,11 @@ INSERT INTO `bot_dungeon_pull_chain` (`map_id`, `route`, `chain`, `ordinal`, `sp
 (2825, 19, 19350, 5, 11000481, 245139),
 (2825, 19, 19350, 6, 11000486, 245146),
 (2825, 19, 19350, 7, 11000482, 245146),
+(2825, 19, 19380, 0, 11000460, 245139),
+(2825, 19, 19380, 1, 12197001, 245190),
+(2825, 19, 19380, 2, 12197003, 245190),
+(2825, 19, 19380, 3, 12197000, 245145),
+(2825, 19, 19380, 4, 12197002, 245145),
 (2825, 20, 20350, 0, 11000470, 245139),
 (2825, 20, 20350, 1, 12197005, 245190),
 (2825, 20, 20350, 2, 12197007, 245143),

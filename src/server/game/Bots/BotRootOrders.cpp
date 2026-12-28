@@ -69,10 +69,10 @@ namespace
         Ends What = Ends::Root;
     };
 
-    /// The spells of the classes and races that end a root, by the client data and the logged casts that ended one, and those that end a slow. Not listed, since they end
-    /// neither or belong to another plan: Wind Rush Totem 192077 (Jet Stream: it frees who passes it), Demonic Circle: Teleport 48020 without Soulburn, Shimmer 212653, Ice Cold 414658, Avatar 107574, Stampeding Roar 77764, Shadowmeld 58984, Aspect of the Turtle 186265.
     constexpr uint32 CAT_FORM = 768, BEAR_FORM = 5487;
 
+    /// The spells of the classes and races that end a root, by the client data and the logged casts that ended one, and those that end a slow. Not listed, since they end
+    /// neither or belong to another plan: Wind Rush Totem 192077 (Jet Stream: it frees who passes it), Demonic Circle: Teleport 48020 without Soulburn, Shimmer 212653, Ice Cold 414658, Avatar 107574, Stampeding Roar 77764, Shadowmeld 58984, Aspect of the Turtle 186265.
     constexpr std::array<Row, 25> CATALOGUE =
     { {
         { 1044,   Rules::Cost::Free,     Aim::Ally,  0,      305394, 0, 0, Ends::Both }, // Blessing of Freedom; Unbound Freedom
