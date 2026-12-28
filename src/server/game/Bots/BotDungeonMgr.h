@@ -1083,6 +1083,8 @@ private:
                 float SavesSec = 0.0f;
                 float X = 0.0f, Y = 0.0f;       // where it was seen last
                 float RodeYd = 0.0f;
+                float CutYd = 0.0f;             // it goes on foot after these yards, before its way comes near a waiting creature (0: no such place)
+                char const* Refused = "";       // why the member walks a way worth a ride, as last logged
             };
             std::map<ObjectGuid, Rider> Riders;         // bot-state: owner Run
             std::vector<bool> Route;                    // bot-state: owner Run - one for each point of `Recovery.Route`

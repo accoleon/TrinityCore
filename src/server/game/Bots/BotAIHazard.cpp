@@ -26,6 +26,8 @@
 #include "BotHealerReach.h"
 #include "BotPerf.h"
 #include "BotPlaceOrders.h"
+#include "BotPaceOrders.h"
+#include "BotPullApproach.h"
 #include "BotPullApproachOrders.h"
 #include "BotSoakOrders.h"
 
@@ -669,6 +671,19 @@ bool BotAI::JumpOutOfStrike(BotHazard::Hazard const& strike, std::vector<BotHaza
     return false;
 }
 
+/// Whether \a bot, out of combat, walks out of the small lasting ground area it stands in: an escape would turn it back to the near edge, from
+/// where its walk leads into the area again.
+static bool WalkLeavesArea(Player const* bot, BotHazard::Hazard const& hazard)
+{
+    if (bot->IsInCombat() || !bot->GetMap()->IsDungeon() || !bot->isMoving() || !bot->movespline->Initialized() || bot->movespline->Finalized()
+        || !BotPullApproachOrders::StandGround(hazard) || !BotPullApproach::WalksThrough(hazard.Radius, BotPaceOrders::FootSpeed(bot)))
+        return false;
+    G3D::Vector3 const legEnd = bot->movespline->FinalDestination();
+    float x = 0.0f, y = 0.0f;
+    BotHazard::GetCentre(hazard, x, y);
+    return std::hypot(legEnd.x - x, legEnd.y - y) > hazard.Radius + bot->GetCombatReach() + BotHazard::COMBAT_TRIGGER_MARGIN;
+}
+
 bool BotAI::UpdateCombatHazardAvoidance()
 {
     BotPerf::Scope const perfScope(BotPerf::Id::HazardAvoid);
@@ -810,6 +825,10 @@ bool BotAI::UpdateCombatHazardAvoidance()
         // A member already leaving the area moves by its escape, not by its walk: the escape goes on to its end.
         if (BotPullApproach::WalkLeavesGround(_hazardAvoidActive && hazard.SameAs(_hazardSource, _hazardSpot), sBotLfgMgr->IsPartyTank(me))
             && BotPullApproachOrders::GatherWalksThrough(me, hazard))
+            continue;
+
+        // Out of combat a walk that leads out of a small ground area goes on through it.
+        if (!_hazardAvoidActive && WalkLeavesArea(me, hazard))
             continue;
 
         candidates.push_back(hazard);

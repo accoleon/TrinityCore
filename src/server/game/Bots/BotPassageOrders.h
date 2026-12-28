@@ -24,8 +24,10 @@
 #include "BotPassageRules.h"
 #include "Define.h"
 #include "ObjectGuid.h"
+#include "Position.h"
 #include "UnitDefines.h"
 #include <map>
+#include <optional>
 #include <set>
 #include <vector>
 
@@ -97,6 +99,8 @@ public:
     static bool Execute(BotInstanceController& controller, Player* bot, Run const& run, uint32 now, bool movementOverridden);
     /// Whether \a bot is on a passage: it does not attack, cast or follow.
     static bool HoldsBot(Player const* bot);
+    /// \a bot's place at the start of the passage its party gathers for, while it is not there yet.
+    static std::optional<Position> GathersAt(BotInstanceController& controller, Run const& run, Player const* bot);
     /// Whether the party of \a run is on its way: past the start, where it waited for the calm that holds the walk.
     static bool Underway(BotInstanceController& controller, Run const& run);
     /// Whether (\a x, \a y) lies behind creatures of \a run's route that \a bot has passed and that still stand there without a fight.

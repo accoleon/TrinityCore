@@ -1198,6 +1198,18 @@ void BotPassageOrders::Uncover(Player* tank, Run const& run, Party& party)
     party.ConcealSpell = 0;
 }
 
+std::optional<Position> BotPassageOrders::GathersAt(BotInstanceController& controller, Run const& run, Player const* bot)
+{
+    auto const& parties = controller.PassageState().Parties;
+    auto const party = parties.find(run.Group);
+    if (party == parties.end() || !party->second.Walks || party->second.Now.Nears || party->second.Now.At != Step::Gather)
+        return std::nullopt;
+    auto const walk = party->second.Now.Members.find(bot->GetGUID());
+    if (walk == party->second.Now.Members.end() || walk->second.Stands)
+        return std::nullopt;
+    return Position(walk->second.SpotX, walk->second.SpotY, party->second.Now.Of.Way.front().Z);
+}
+
 bool BotPassageOrders::Underway(BotInstanceController& controller, Run const& run)
 {
     auto const& parties = controller.PassageState().Parties;
@@ -1368,10 +1380,14 @@ bool BotPassageOrders::Execute(BotInstanceController& controller, Player* bot, R
         return false;
     if (movementOverridden || bot->HasUnitState(UNIT_STATE_LOST_CONTROL | UNIT_STATE_JUMPING))
         return true;
+    // The way to the start is ridden where the pace lane has the member mount (`BotPaceOrders`): it stands for the summon.
+    bool const rides = active.At == Step::Gather && !active.Nears && BotPaceOrders::Rides(bot);
+    if (rides && bot->HasUnitState(UNIT_STATE_CASTING))
+        return true;
     if (BotAI* const ai = dynamic_cast<BotAI*>(bot->GetAI()))
         ai->ClaimMove(MoveOwner::Run, "passage", getMSTime() + CLAIM_MS);
-    if (bot->IsMounted())
-        bot->Dismount();
+    if (!rides && (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED)))
+        BotTravelMgr::Dismount(bot);
     if (bot->GetVictim())
         bot->AttackStop();
     QuietSummons(bot, active);

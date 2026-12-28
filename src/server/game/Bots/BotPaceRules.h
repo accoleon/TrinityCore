@@ -104,9 +104,16 @@ namespace BotPaceRules
     /// A mount's summon, for which its rider stands still, and the least seconds a ride saves over the walk.
     constexpr float MOUNT_CAST_SEC = 1.5f;
     constexpr float RIDE_MIN_SAVE_SEC = 2.0f;
-    /// What a ready speed ability, the tank's own or one for the party, saves on a long walk: the tank's ride leaves it unspent and has to
-    /// beat the walk with it.
+    /// What a ready speed ability, the tank's own or one for the party, saves on the yards it carries the walker: the tank's ride leaves it
+    /// unspent and has to beat the walk with it.
     constexpr float SPEED_ABILITY_SEC = 3.0f;
+    constexpr float SPEED_ABILITY_YD = 90.0f;
+    /// What \a ready of them save on a walk of \a yd: two do not run at once, the second begins where the first ends.
+    constexpr float AbilitiesSaveSec(uint32 ready, float yd)
+    {
+        float const covered = yd <= 0.0f ? 0.0f : yd / SPEED_ABILITY_YD;
+        return SPEED_ABILITY_SEC * (covered < float(ready) ? covered : float(ready));
+    }
     /// A rider goes on foot this far from the creature the tank draws first (beyond the reach of its taunt), from a fight of its party (a
     /// heal's reach), from a tank on foot that goes on, and from the place where the party waits.
     constexpr float FOOT_PULL_YD = 35.0f;
@@ -118,6 +125,8 @@ namespace BotPaceRules
     /// The same for a rider that has not ridden yet: the walk it mounted for goes on once a hazard or a member's summon is over.
     constexpr uint32 FOOT_STAND_FIRST_MS = 5000;
     constexpr float RIDE_BEGUN_YD = 3.0f;
+    /// The tank rides off with a member this far behind it: that member rides the gap while the tank walks its last FOOT_PULL_YD.
+    constexpr float RIDE_LAG_YD = 60.0f;
 
     /// The seconds a ride saves over a walk of \a yd: the summon, then the way at the mount's speed.
     constexpr float RideSavesSec(float yd, float runYdS, float rideYdS)
@@ -131,7 +140,7 @@ namespace BotPaceRules
         bool Fights = false;       // the member is in combat: no mount can be summoned
         bool Mountable = false;    // outdoors, in an area with ground mounts, with a mount
         bool Together = false;     // the tank's ride: it takes its whole party along
-        bool PartyRides = false;   // every member beside the tank can ride too
+        bool PartyRides = false;   // every member that goes with the tank can ride too, now or once its cast has ended
         float FarthestYd = 0.0f;   // from the tank to its farthest member
         bool Wakes = false;        // the way comes within a waiting creature's reach: a struck rider is dazed
         float LeftYd = 0.0f;
@@ -141,6 +150,19 @@ namespace BotPaceRules
     };
 
     enum class Ride : uint8 { Yes, Fights, Short, NoMount, PartyLags, Wakes };
+    inline char const* RideName(Ride ride)
+    {
+        switch (ride)
+        {
+            case Ride::Yes:       return "yes";
+            case Ride::Fights:    return "fights";
+            case Ride::Short:     return "short";
+            case Ride::NoMount:   return "no_mount";
+            case Ride::PartyLags: return "party_lags";
+            case Ride::Wakes:     return "wakes";
+        }
+        return "?";
+    }
 
     constexpr Ride DecideRide(RideWay const& way)
     {
@@ -150,7 +172,7 @@ namespace BotPaceRules
             return Ride::Short;
         if (!way.Mountable)
             return Ride::NoMount;
-        if (way.Together && (!way.PartyRides || way.FarthestYd > PARTY_LAG_YD))
+        if (way.Together && (!way.PartyRides || way.FarthestYd > RIDE_LAG_YD))
             return Ride::PartyLags;
         return way.Wakes ? Ride::Wakes : Ride::Yes;
     }
@@ -204,10 +226,11 @@ namespace BotPaceRules
     constexpr bool RidesToPoint(bool rides, bool attacks) { return rides && !attacks; }
 
     /// Whether a member beside the tank may ride after it: not on an errand of its own (\a errand), and during a gather (\a gathers), when
-    /// the members keep behind the tank on purpose, only one that rides already or comes back from an errand (\a cameBack).
-    constexpr bool CatchUpRides(bool errand, bool gathers, bool rides, bool cameBack)
+    /// the members keep behind the tank on purpose, only one that rides already, comes back from an errand (\a cameBack), or was left behind:
+    /// the tank rides (\a tankRides) or is farther than RIDE_LAG_YD from it (\a behindYd).
+    constexpr bool CatchUpRides(bool errand, bool gathers, bool rides, bool cameBack, bool tankRides, float behindYd)
     {
-        return !errand && (!gathers || rides || cameBack);
+        return !errand && (!gathers || rides || cameBack || tankRides || behindYd > RIDE_LAG_YD);
     }
 
     /// The yards of a way of \a yd a member goes on foot: the last ones to the fight when a ride of the others pays (\a mayRide: it can
