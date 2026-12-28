@@ -1439,6 +1439,12 @@ bool ConditionMgr::IsObjectMeetingVisibilityByObjectIdConditions(WorldObject con
     return true;
 }
 
+bool ConditionMgr::IsObjectMeetingVisibilityByObjectIdConditions(uint32 objectType, uint32 entry, WorldObject const* seer) const
+{
+    auto itr = ConditionStore[CONDITION_SOURCE_TYPE_OBJECT_ID_VISIBILITY].find({ objectType, int32(entry), 0 });
+    return itr == ConditionStore[CONDITION_SOURCE_TYPE_OBJECT_ID_VISIBILITY].end() || IsObjectMeetToConditions(seer, *itr->second);
+}
+
 ConditionMgr* ConditionMgr::instance()
 {
     static ConditionMgr instance;

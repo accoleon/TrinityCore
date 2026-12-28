@@ -92,8 +92,12 @@ namespace
 
     bool Huntable(Player* bot, Creature* c)
     {
-        if (!c || !c->IsAlive() || c->IsInEvadeMode() || !bot->IsValidAttackTarget(c) || !bot->CanSeeOrDetect(c)
-            || (c->hasLootRecipient() && !c->isTappedBy(bot)))
+        if (!c || !c->IsAlive() || c->IsInEvadeMode() || !bot->IsValidAttackTarget(c) || !bot->CanSeeOrDetect(c))
+            return false;
+        // An elite others fight is joined: every player on its tap list gets the credit, and the list takes five.
+        if (c->IsElite() && c->GetTapList().size() < CREATURE_TAPPERS_SOFT_CAP)
+            return true;
+        if (c->hasLootRecipient() && !c->isTappedBy(bot))
             return false;
         Unit const* const victim = c->GetVictim();
         return !victim || victim == bot || !victim->GetCharmerOrOwnerPlayerOrPlayerItself();

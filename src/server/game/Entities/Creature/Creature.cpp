@@ -24,6 +24,7 @@
 #include "ChallengeModeRun.h"
 #include "CellImpl.h"
 #include "CharmInfo.h"
+#include "ConditionMgr.h"
 #include "CombatPackets.h"
 #include "Containers.h"
 #include "CreatureAI.h"
@@ -2191,6 +2192,11 @@ bool Creature::CanStartAttack(Unit const* who, bool force) const
             return false;
 
         if (IsNeutralToAll() || !IsWithinDistInMap(who, GetAttackDistance(who) + m_CombatDistance))
+            return false;
+
+        // A creature a player does not see by its visibility conditions attacks neither the player nor their pet on sight.
+        if (Player const* player = who->GetCharmerOrOwnerPlayerOrPlayerItself(); player && !IsPrivateObject()
+            && !sConditionMgr->IsObjectMeetingVisibilityByObjectIdConditions(this, player))
             return false;
     }
 

@@ -1,0 +1,4 @@
+PASS  1  db  2 == 2  SELECT COUNT(*) FROM conditions WHERE SourceTypeOrReferenceI
+PASS  2  db  2 == 2  SELECT COUNT(*) FROM gameobject WHERE guid IN (99816673,9981
+FAIL  3  db  2 == 8  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+check: 2 passed, 1 failed

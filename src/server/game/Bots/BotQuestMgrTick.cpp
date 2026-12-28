@@ -1821,6 +1821,7 @@ bool BotQuestMgr::TickSelfBuffKeepUp(QuestTick& tick)
 // The retreat and the target layer.
 bool BotQuestMgr::TickFightLayer(QuestTick& tick)
 {
+    constexpr float BOON_ELITE_SEARCH_YD = 100.0f;
     Player* const bot = tick.Bot;
     State& state = tick.BotState;
     uint32 const now = tick.Now;
@@ -1847,6 +1848,13 @@ bool BotQuestMgr::TickFightLayer(QuestTick& tick)
     // A fight, rest or approach hold it holds the tick for is not charged to the step's interaction clock.
     // The loot a lock key cast opened is taken before the layer starts the next fight, as a client autoloots it.
     TakeClickCastLoot(bot, state, step);
+    // The object that strengthens the bot is taken before the walk to an elite objective brings its fight.
+    if ((step.Action == BotGuideAction::Kill || step.Action == BotGuideAction::Mob) && step.NpcId && !bot->IsInCombat() && bot->IsAlive())
+        if (uint32 const questId = ResolveStepQuest(state, step); questId && bot->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE)
+            if (Creature* const elite = bot->FindNearestCreature(step.NpcId, BOON_ELITE_SEARCH_YD, true))
+                if (TakeBoonBeforeElite(bot, state, elite, questId))
+                    return true;
+
     bool const layerHeld = RunTargetLayer(bot, state, &step);
     NoteLayerHold(bot, state, now, layerHeld && state.LayerFightOrRest);
     if (layerHeld)

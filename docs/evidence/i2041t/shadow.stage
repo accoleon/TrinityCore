@@ -1,0 +1,28 @@
+# The Shadow of His Wings 65691: eight solo bots at the accept step, four on Zygor and four on RestedXP.
+defaults
+  level 24
+  gear provision dps
+  goal questing
+
+template Zyg
+  quests rewarded 65687 65690 65782
+  at creature 185628
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 439
+
+template Rxp
+  quests rewarded 65687 65690 65782
+  at creature 185628
+  route "RestedXP Speed Leveling\a) The Waking Shores Midnight" step 272
+
+bot Shztank human male warrior protection from Zyg
+  gear provision tank
+
+bot Shzheal human female priest shadow from Zyg
+bot Shzmelee nightelf male demonhunter havoc from Zyg
+bot Shzrange human male mage frost from Zyg
+bot Shrtank human male deathknight blood from Rxp
+  gear provision tank
+
+bot Shrheal draenei female shaman elemental from Rxp
+bot Shrmelee human female paladin retribution from Rxp
+bot Shrrange nightelf male hunter beastmastery from Rxp

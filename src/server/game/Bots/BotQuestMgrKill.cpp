@@ -395,7 +395,8 @@ bool BotQuestMgr::AvoidOutmatchedCreature(Player* bot, State& state, uint32 ques
     {
         std::erase_if(others, [&](uint32 other)
         {
-            return other == entry || (sameQuest && state.OutmatchedAvoid.contains(other)) || !CreatureEntryIsSpawned(other);
+            return other == entry || (sameQuest && state.OutmatchedAvoid.contains(other)) || !CreatureEntryIsSpawned(other)
+                || !sConditionMgr->IsObjectMeetingVisibilityByObjectIdConditions(TYPEID_UNIT, other, bot);
         });
     };
     dropLost();
@@ -570,9 +571,96 @@ bool BotQuestMgr::EndDistantFight(Player* bot, State& state, uint32 questId)
     return true;
 }
 
+bool BotQuestMgr::TakeBoonBeforeElite(Player* bot, State& state, Creature* target, uint32 questId)
+{
+    constexpr float BOON_RANGE_YD = 80.0f;
+    constexpr float BOON_Z_YD = 20.0f;
+    constexpr uint32 BOON_WALK_MS = 40 * IN_MILLISECONDS;
+    constexpr uint32 BOON_RETRY_MS = 5 * MINUTE * IN_MILLISECONDS;
+
+    if (!questId || !target->IsElite() || !target->IsAlive() || bot->IsInCombat())
+    {
+        state.BoonWalk.Clear();
+        return false;
+    }
+
+    uint32 const now = getMSTime();
+    std::erase_if(state.BoonsTried, [now](std::pair<ObjectGuid, uint32> const& tried) { return getMSTimeDiff(tried.second, now) >= BOON_RETRY_MS; });
+
+    // The spell is cast by the user on itself, has no harmful effect and outlasts the walk back.
+    auto boonSpell = [bot](GameObject const* go) -> uint32
+    {
+        GameObjectTemplate const* info = go->GetGOInfo();
+        if (!info || info->type != GAMEOBJECT_TYPE_GOOBER || !info->goober.playerCast || !info->goober.spell || info->goober.questID > 0)
+            return 0;
+        SpellInfo const* spell = sSpellMgr->GetSpellInfo(info->goober.spell, bot->GetMap()->GetDifficultyID());
+        if (!spell || spell->GetMaxDuration() < int32(MINUTE * IN_MILLISECONDS) || bot->HasAura(spell->Id))
+            return 0;
+        for (SpellEffectInfo const& effect : spell->GetEffects())
+            if (effect.IsEffect() && (!effect.IsAura() || effect.TargetA.GetTarget() != TARGET_UNIT_CASTER || !spell->IsPositiveEffect(effect.EffectIndex)))
+                return 0;
+        return spell->Id;
+    };
+
+    std::vector<GameObject*> objects;
+    target->GetGameObjectListWithEntryInGrid(objects, 0, BOON_RANGE_YD);
+    GameObject* best = nullptr;
+    for (GameObject* go : objects)
+    {
+        if (!go->isSpawned() || std::fabs(go->GetPositionZ() - target->GetPositionZ()) > BOON_Z_YD || !boonSpell(go)
+            || std::ranges::any_of(state.BoonsTried, [go](std::pair<ObjectGuid, uint32> const& tried) { return tried.first == go->GetGUID(); })
+            || !bot->CanSeeOrDetect(go) || !go->CanActivateForPlayer(bot)
+            || !sConditionMgr->IsObjectMeetingVisibilityByObjectIdConditions(go, bot))
+            continue;
+        if (!best || bot->GetExactDistSq(go) < bot->GetExactDistSq(best))
+            best = go;
+    }
+    if (!best)
+    {
+        state.BoonWalk.Clear();
+        return false;
+    }
+
+    if (state.BoonWalk != best->GetGUID())
+    {
+        state.BoonWalk = best->GetGUID();
+        state.BoonWalkSinceMs = now;
+    }
+
+    if (best->IsWithinDistInMap(bot, best->GetInteractionDistance()))
+    {
+        uint32 const spellId = boonSpell(best);
+        BotTravelMgr::Dismount(bot);
+        bot->StopMoving();
+        best->Use(bot);
+        BotReportGameObjectUse(bot, best);
+        state.BoonsTried.emplace_back(best->GetGUID(), now);
+        state.BoonWalk.Clear();
+        InteractEv("click", bot, state, best->GetEntry(), best->GetGUID(), questId, bot->HasAura(spellId) ? "boon_taken" : "boon_no_aura")
+            .Str("kind", "boon").UInt("spell", spellId).UInt("before", target->GetEntry()).Emit();
+        return true;
+    }
+
+    if (getMSTimeDiff(state.BoonWalkSinceMs, now) >= BOON_WALK_MS)
+    {
+        state.BoonsTried.emplace_back(best->GetGUID(), now);
+        state.BoonWalk.Clear();
+        InteractEv("click", bot, state, best->GetEntry(), best->GetGUID(), questId, "boon_unreached").Str("kind", "boon")
+            .UInt("before", target->GetEntry()).Emit();
+        return false;
+    }
+
+    state.RestExit = "approach";
+    MoveTo(bot, state, best->GetPositionX(), best->GetPositionY(), best->GetPositionZ());
+    return true;
+}
+
 void BotQuestMgr::EngageObjectiveCreature(Player* bot, State& state, Creature* target, uint32 questId,
     uint32 itemId, bool isKillObjective)
 {
+    if (isKillObjective && TakeBoonBeforeElite(bot, state, target, questId))
+        return;
+
     float const distance = bot->GetDistance(target);
 
     // Long approach: walk it as a point move, the way every guide step travels.

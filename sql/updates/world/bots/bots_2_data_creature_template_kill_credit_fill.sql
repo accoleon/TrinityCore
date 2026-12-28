@@ -420,7 +420,7 @@ UPDATE `creature_template` SET `KillCredit1`=182376, `faction`=35 WHERE `entry`=
 UPDATE `creature_template` SET `KillCredit1`=185152, `faction`=190 WHERE `entry`=185148;
 UPDATE `creature_template` SET `KillCredit1`=185614, `faction`=14, `AIName`='SmartAI' WHERE `entry`=185591;
 UPDATE `creature_template` SET `KillCredit1`=186614, `faction`=3295, `AIName`='SmartAI' WHERE `entry` IN (186109, 186638, 191524);
-UPDATE `creature_template` SET `KillCredit1`=185629, `faction`=14 WHERE `entry`=186118;
+UPDATE `creature_template` SET `KillCredit1`=185629, `faction`=14, `AIName`='SmartAI' WHERE `entry`=186118;
 UPDATE `creature_template` SET `KillCredit1`=186396, `faction`=14, `AIName`='SmartAI' WHERE `entry`=186401;
 UPDATE `creature_template` SET `KillCredit1`=186614, `faction`=3295 WHERE `entry` IN (186509, 186511);
 UPDATE `creature_template` SET `KillCredit1`=186614, `faction`=14 WHERE `entry`=186512;

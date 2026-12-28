@@ -1616,6 +1616,10 @@ private:
         ObjectGuid ApproachTarget;
         float ApproachDistance = 0.0f;
         uint32 ApproachRetryMs = 0;
+        // The strengthening objects used, or given up on, before an elite objective is opened, with the time of each.
+        std::vector<std::pair<ObjectGuid, uint32>> BoonsTried;
+        ObjectGuid BoonWalk;
+        uint32 BoonWalkSinceMs = 0;
         // The victim a ranged posture stands in its stand-off of with no fight started, since when, and whether it
         // has walked in to melee for it (`EngageObjectiveCreature`).
         ObjectGuid EngageStallTarget;
@@ -2470,6 +2474,8 @@ private:
     /// looted on a later tick. Shared by the `kill` action and by a `collect`
     /// step that resolved the drop source of one of its item objectives.
     /// \a isKillObjective picks the diagnostic wording only.
+    // Walks to and uses an object beside an elite objective whose spell strengthens its user; true while it does.
+    bool TakeBoonBeforeElite(Player* bot, State& state, Creature* target, uint32 questId);
     void EngageObjectiveCreature(Player* bot, State& state, Creature* target, uint32 questId,
         uint32 itemId, bool isKillObjective);
 
