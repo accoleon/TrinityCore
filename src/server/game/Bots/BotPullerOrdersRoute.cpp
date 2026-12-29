@@ -124,7 +124,7 @@ void BotPullerOrders::LoadCorridors(bool reload)
         std::lock_guard<std::shared_mutex> tablesLock(g_routeTablesLock);
         g_corridors.swap(fresh);
     }
-    BotEvent("Debug", "startup", "routeg_corridors").By(reload ? "gm" : "framework").Str("phase", reload ? "reload" : "startup")
+    BotEvent("Debug", "startup", "route_corridors").By(reload ? "gm" : "framework").Str("phase", reload ? "reload" : "startup")
         .UInt("rows", read).UInt("dropped", dropped).UInt("avoid", avoids).UInt("corridors", corridors).Emit();
 }
 
