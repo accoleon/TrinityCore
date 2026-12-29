@@ -106,7 +106,7 @@ namespace
     /// guides walk to these NPCs on a `talk` step (`talk with Wrathion |q
     /// 66577/1`), which is where the credit belongs; false when the quest has no
     /// such objective left.
-    bool FindIncompleteTalkToObjective(Player* bot, uint32 questId, uint32& npcEntry, uint32 stepNpc = 0)
+    bool FindIncompleteTalkToObjective(Player* bot, uint32 questId, uint32& npcEntry, BotGuideStep const* row = nullptr)
     {
         if (!bot || !questId || bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE)
             return false;
@@ -115,11 +115,18 @@ namespace
         if (!quest)
             return false;
 
+        uint32 const stepNpc = row ? row->NpcId : 0;
         // A step that names a creature one of the quest's TALKTO objectives names talks to that creature only.
         bool const stepNpcNamed = stepNpc && std::ranges::any_of(quest->GetObjectives(), [&](QuestObjective const& objective)
         {
             return objective.Type == QUEST_OBJECTIVE_TALKTO && objective.ObjectID == int32(stepNpc);
         });
+        // The row's NPC gives the row's own open objective another way (a gossip option's kill credit): the quest's TALKTO
+        // creature belongs to another row and may stand far off.
+        if (stepNpc && !stepNpcNamed && row->QuestId == questId && row->ObjectiveIndex >= 1)
+            if (QuestObjective const* const own = GetGuideQuestObjective(quest, row->ObjectiveIndex);
+                own && own->Type != QUEST_OBJECTIVE_TALKTO && !IsGuideQuestObjectiveDone(bot, questId, *own))
+                return false;
 
         for (QuestObjective const& objective : quest->GetObjectives())
         {
@@ -539,13 +546,13 @@ bool BotQuestMgr::TalkByGossip(Player* bot, State& state, uint32 questId, Creatu
     return scripted || after != before;
 }
 
-bool BotQuestMgr::CreditTalkToObjective(Player* bot, State& state, uint32 questId, uint32 stepNpc)
+bool BotQuestMgr::CreditTalkToObjective(Player* bot, State& state, uint32 questId, BotGuideStep const* row)
 {
     if (!bot || !questId)
         return false;
 
     uint32 npcEntry = 0;
-    if (!FindIncompleteTalkToObjective(bot, questId, npcEntry, stepNpc))
+    if (!FindIncompleteTalkToObjective(bot, questId, npcEntry, row))
         return false;
 
     // Already tried and refused for this step (see State::ObjectiveCreditStalled).

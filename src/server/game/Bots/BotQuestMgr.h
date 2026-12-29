@@ -2565,9 +2565,10 @@ private:
     ///
     /// @return true while the bot is handling it (walking or crediting); false
     /// when \a questId has no incomplete TALKTO objective or the NPC is not in
-    /// range, so the caller carries on with the step. A \a stepNpc that one of the
-    /// quest's TALKTO objectives names limits the talk to that creature.
-    bool CreditTalkToObjective(Player* bot, State& state, uint32 questId, uint32 stepNpc = 0);
+    /// range, so the caller carries on with the step. A \a row whose NPC one of the
+    /// quest's TALKTO objectives names limits the talk to that creature; a row whose own open objective is
+    /// credited another way talks to no other NPC of the quest.
+    bool CreditTalkToObjective(Player* bot, State& state, uint32 questId, BotGuideStep const* row = nullptr);
     /// Opens the gossip of \a npc as a client's click does and picks the option the row names or the script answers with
     /// a talk credit. True while that credited \a questId or its script may still; false when it gave nothing.
     bool TalkByGossip(Player* bot, State& state, uint32 questId, Creature* npc);

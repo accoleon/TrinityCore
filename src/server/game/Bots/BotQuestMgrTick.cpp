@@ -2470,7 +2470,7 @@ bool BotQuestMgr::TickStepAction(QuestTick& tick)
             {
                 state.LastInteractNpcId = step.NpcId;
 
-                if (step.QuestId && CreditTalkToObjective(bot, state, step.QuestId, step.NpcId))
+                if (step.QuestId && CreditTalkToObjective(bot, state, step.QuestId, &step))
                     break;      // walking to the NPC, or credited it
 
                 if (CreditNpcGossipObjective(bot, state, step))

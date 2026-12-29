@@ -3060,7 +3060,7 @@ void BotQuestMgr::DoBoundTalk(Player* bot, State& state, BotGuideStep const& ste
         state.LastInteractNpcId = step.NpcId;
 
         // A TALKTO objective of the quest: the core's own talk credit.
-        if (questId && CreditTalkToObjective(bot, state, questId, step.NpcId))
+        if (questId && CreditTalkToObjective(bot, state, questId, &step))
             return;
 
         // The row's own objective counts a spell learned from the NPC's trainer option.
