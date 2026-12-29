@@ -1651,10 +1651,11 @@ void BotAI::ReleaseCombatFacing(char const* why)
 
 bool BotAI::PackWalkFacing(float& facing) const
 {
-    // A step more than a quarter turn off the path would be a backpedal, which is slower than the run.
-    constexpr float MOST_OFF = 88.0f * float(M_PI) / 180.0f, STEP = 8.0f * float(M_PI) / 180.0f;
+    // A run goes at most a quarter turn off its path: further round it would be a backpedal, which is slower. A walk no faster than a backpedal is free to be one.
+    constexpr float QUARTER = 88.0f * float(M_PI) / 180.0f, STEP = 8.0f * float(M_PI) / 180.0f;
     if (!sBotLfgMgr->IsPartyTank(me))
         return false;
+    float const mostOff = me->movespline->Velocity() <= me->GetSpeed(MOVE_RUN_BACK) + 0.1f ? float(M_PI) : QUARTER;
     std::vector<BotPackFacing::Enemy> enemies;
     for (Unit const* const attacker : me->getAttackers())
         if (attacker->IsAlive() && attacker->GetVictim() == me && attacker->IsWithinMeleeRange(me))
@@ -1663,9 +1664,9 @@ bool BotAI::PackWalkFacing(float& facing) const
         return false;
     float const move = me->movespline->ComputePosition().orientation, current = me->GetOrientation();
     float best = 0.0f;
-    facing = Position::NormalizeOrientation(BotPackFacing::Best(move, MOST_OFF, current, enemies, {}, 1.0f, best, STEP));
+    facing = Position::NormalizeOrientation(BotPackFacing::Best(move, mostOff, current, enemies, {}, 1.0f, best, STEP));
     // One attacker more is no reason to turn round.
-    if (std::fabs(BotTankFacing::AngleDiff(current, move)) <= MOST_OFF && float(BotPackFacing::MeleeInFront(current, enemies)) + 1.0f >= best)
+    if (std::fabs(BotTankFacing::AngleDiff(current, move)) <= mostOff && float(BotPackFacing::MeleeInFront(current, enemies)) + 1.0f >= best)
         facing = current;
     return true;
 }

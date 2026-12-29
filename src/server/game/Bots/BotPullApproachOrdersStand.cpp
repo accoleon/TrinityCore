@@ -162,7 +162,7 @@ namespace
     /// Two immobile creatures at most twice this apart are held between them, both in the cleave.
     constexpr float STAND_BETWEEN_YD = 7.0f;
     constexpr float STAND_STACK_STEP_YD = 4.0f;
-    constexpr float STAND_STACK_SPEED = 5.0f;
+    constexpr float STAND_STACK_SPEED = 4.5f;
     constexpr uint32 STAND_ANCHOR_MAX_MS = 12000;
     constexpr uint32 STAND_ANCHOR_RETRY_MS = 1000;
     constexpr float STAND_STACK_REACHES_YD[] = { STAND_ANCHOR_REACH_YD, 4.0f, 5.5f, 7.0f, 8.5f };
@@ -884,7 +884,7 @@ bool BotPullApproachOrders::PrisonStep(Player* tank, Run& run, BotTankOrders::St
         state.OriginSet = true;
     }
     Group const* const group = tank->GetGroup();
-    if (!group || group->isRaidGroup() || !tank->IsInCombat() || tank->IsMovementPreventedByCasting()
+    if (!group || group->isRaidGroup() || !tank->IsInCombat() || tank->HasUnitState(UNIT_STATE_ROOT) || tank->IsMovementPreventedByCasting()
         || (state.PrisonMs && getMSTimeDiff(state.PrisonMs, now) < PRISON_READ_MS))
         return false;
     state.PrisonMs = now ? now : 1;
