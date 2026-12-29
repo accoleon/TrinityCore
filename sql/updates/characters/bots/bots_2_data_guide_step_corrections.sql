@@ -881,3 +881,11 @@ SELECT 900000000 + a.`id`, a.`source`, a.`guide`, a.`faction`, a.`level_min`, a.
 FROM `bot_guide_step` a
 JOIN `bot_guide_step` z ON z.`id` = (SELECT MIN(m.`id`) FROM `bot_guide_step` m WHERE m.`source` = 'zygor' AND m.`npc_id` = 127718 AND m.`quest_id` = a.`quest_id` AND m.`action` = 'talk')
 WHERE a.`source` = 'rxp' AND a.`quest_id` IN (48004, 48939, 49036) AND a.`action` = 'accept';
+
+-- A Foe Unseen (86642): the rows count the traces found so far, so a trace found out of turn hides the row of another. Each row gets the trace that
+-- stands at its point and that trace's own hidden objective, by its id.
+UPDATE `bot_guide_step` SET `action` = 'objective', `npc_id` = NULL, `gameobject_id` = NULL, `objective_index` = 465045, `complete_cond` = NULL WHERE `quest_id` = 86642 AND `action` NOT IN ('accept', 'turnin') AND `world_y` BETWEEN -5579 AND -5576;
+UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `gameobject_id` = 525307, `objective_index` = 461953, `complete_cond` = NULL WHERE `quest_id` = 86642 AND `action` NOT IN ('accept', 'turnin') AND `world_y` BETWEEN -5565 AND -5562;
+UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 245219, `gameobject_id` = NULL, `objective_index` = 461955, `complete_cond` = NULL WHERE `quest_id` = 86642 AND `action` NOT IN ('accept', 'turnin') AND `world_y` BETWEEN -5790 AND -5787;
+UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `gameobject_id` = 525293, `objective_index` = 461954, `complete_cond` = NULL WHERE `quest_id` = 86642 AND `action` NOT IN ('accept', 'turnin') AND `world_y` BETWEEN -5705 AND -5702;
+UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `gameobject_id` = 526968, `objective_index` = 461942, `complete_cond` = NULL WHERE `quest_id` = 86642 AND `action` NOT IN ('accept', 'turnin') AND `world_y` BETWEEN -5822 AND -5818;

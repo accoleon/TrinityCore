@@ -565,6 +565,11 @@ uint32 BotQuestMgr::OpenLegBefore(Player* bot, State const& state, uint32 questI
         --first;
     if (!first)
         return UINT32_MAX;
+    // A guide lists the rows of one step in any order: the quest's rows ahead of the accept in the accept's own step are its too.
+    uint32 const acceptOrder = steps[first - 1].Order;
+    for (uint32 i = first - 1; i > 0 && steps[i - 1].Order == acceptOrder; --i)
+        if (objectiveOf(steps[i - 1]))
+            first = i - 1;
 
     for (uint32 i = first; i < index; ++i)
     {

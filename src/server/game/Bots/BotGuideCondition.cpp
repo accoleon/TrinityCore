@@ -36,6 +36,7 @@
 #include "SpellAuras.h"
 #include "StringFormat.h"
 #include "Timer.h"
+#include <algorithm>
 #include <array>
 #include <atomic>
 #include <cstring>
@@ -456,6 +457,11 @@ QuestObjective const* GetGuideQuestObjective(Quest const* quest, int32 index)
 {
     if (!quest || index < 1)
         return nullptr;
+    if (index >= FIRST_GUIDE_OBJECTIVE_ID)
+    {
+        auto const itr = std::ranges::find(quest->GetObjectives(), uint32(index), &QuestObjective::ID);
+        return itr != quest->GetObjectives().end() ? &*itr : nullptr;
+    }
     for (QuestObjective const& objective : quest->GetObjectives())
     {
         if (objective.Flags & QUEST_OBJECTIVE_FLAG_HIDDEN)

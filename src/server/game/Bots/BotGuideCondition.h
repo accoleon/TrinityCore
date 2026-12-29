@@ -35,8 +35,10 @@ TC_GAME_API BotGuideCondKind ParseBotGuideCondKind(std::string const& kind);
 TC_GAME_API char const* BotGuideCondKindName(BotGuideCondKind kind);
 
 /// The objective a guide's `|q <quest>/<n>` names: Zygor's 1-based index counts the objectives the client's quest log
-/// shows, in `Order` - a HIDDEN objective (a scene's or a script's hidden credit) is not one of them. nullptr when
-/// \a index is out of range.
+/// shows, in `Order` - a HIDDEN objective (a scene's or a script's hidden credit) is not one of them. From
+/// FIRST_GUIDE_OBJECTIVE_ID on, the number is the objective's own id: a corrected row names a hidden objective that way.
+/// nullptr when \a index is out of range.
+inline constexpr int32 FIRST_GUIDE_OBJECTIVE_ID = 1000;
 TC_GAME_API QuestObjective const* GetGuideQuestObjective(Quest const* quest, int32 index);
 
 /// True when \a objective of the bot's quest \a questId counts as done for a guide row: the core's

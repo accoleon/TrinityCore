@@ -1,0 +1,25 @@
+defaults
+  gear provision dps
+  level 83
+  goal questing
+
+bot Foedran human male mage frost
+  quest 86642 held
+  at quest 86642
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 419
+bot Foedric human female warrior fury
+  quest 86642 held
+  at quest 86642
+  route "RestedXP Midnight\cac) Eversong Woods Route 4 (A) 2" step 216
+bot Foelan human male paladin retribution
+  quest 86642 held
+  at quest 86642
+  route "RestedXP Midnight\cac) Eversong Woods Route 4 (A) 2" step 216
+bot Foemira human female warrior fury
+  quest 86642 held
+  at quest 86642
+  route "RestedXP Midnight\cac) Eversong Woods Route 4 (A) 2" step 216
+bot Foeselda human female warrior fury
+  quest 86642 held
+  at quest 86642
+  route "RestedXP Midnight\cac) Eversong Woods Route 4 (A) 2" step 216

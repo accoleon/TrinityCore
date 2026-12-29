@@ -1,0 +1,29 @@
+defaults
+  gear provision dps
+  goal questing
+
+template tiragarde
+  level 78
+  quest 48087 held
+  at 1643 902 1088 61
+  route "RestedXP Speed Leveling\bf) Tiragarde Sound Midnight (A)" step 170
+
+bot Rosedra human male mage frost from tiragarde
+bot Rosedric human female warrior fury from tiragarde
+
+# Rose already counted: what the live bots have.
+bot Rosulan human male paladin retribution from tiragarde
+  quest 48087 held 1/1 0/1
+  route "RestedXP Midnight\bf) Tiragarde Sound Midnight (A) 2" step 171
+
+# The first talk was passed before the quest was taken.
+bot Kylodra human male mage frost
+  level 83
+  quest 91301 held
+  at quest 91301
+  route "RestedXP Midnight\cac) Eversong Woods Route 4 (A) 2" step 170
+bot Kylodric human female warrior fury
+  level 83
+  quest 91301 held
+  at quest 91301
+  route "RestedXP Midnight\cac) Eversong Woods Route 4 (A) 2" step 170
