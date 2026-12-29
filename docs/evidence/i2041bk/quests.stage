@@ -1,0 +1,222 @@
+# Each quest held at the guide row of its first objective: one mage and one warrior; 70550 is taken from its starter.
+
+defaults
+  level 30
+  gear provision dps
+  chromietime df
+  goal questing
+
+bot Akiunbma human female mage frost
+  quest 65869 held
+  at 2444 -3454 2370 384.6
+  route "RestedXP Midnight\bt) The Azure Span Midnight (A) 2" step 121
+
+bot Akiunbwa human male warrior fury
+  quest 65869 held
+  at 2444 -3454 2370 384.6
+  route "RestedXP Midnight\bt) The Azure Span Midnight (A) 2" step 121
+
+bot Flufobma human female mage frost
+  quest 65902 held
+  at 2444 -1762 4970 65.5
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 311
+
+bot Flufobwa human male warrior fury
+  quest 65902 held
+  at 2444 -1762 4970 65.5
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 311
+
+bot Oathsbma human female mage frost
+  quest 66049 held
+  at 2444 2041 2475 174.5
+  route "RestedXP Midnight\br) The Waking Shores Midnight (A) 2" step 292
+
+bot Oathsbwa human male warrior fury
+  quest 66049 held
+  at 2444 2041 2475 174.5
+  route "RestedXP Midnight\br) The Waking Shores Midnight (A) 2" step 292
+
+bot Eaglebma human female mage frost
+  quest 66256 held
+  at 2444 -2062 2420 599
+  route "RestedXP Midnight\bs) Ohn'ahran Plains Midnight (A) 2" step 228
+
+bot Eaglebwa human male warrior fury
+  quest 66256 held
+  at 2444 -2062 2420 599
+  route "RestedXP Midnight\bs) Ohn'ahran Plains Midnight (A) 2" step 228
+
+bot Eagzybma human female mage frost
+  quest 66256 held
+  at 2444 -2062 2420 599
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 208
+
+bot Eagzybwa human male warrior fury
+  quest 66256 held
+  at 2444 -2062 2420 599
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 208
+
+bot Frontbma human female mage frost
+  quest 66331 held
+  at 2444 -1488 4684 159.4
+  route "RestedXP Midnight\bs) Ohn'ahran Plains Midnight (A) 2" step 301
+
+bot Frontbwa human male warrior fury
+  quest 66331 held
+  at 2444 -1488 4684 159.4
+  route "RestedXP Midnight\bs) Ohn'ahran Plains Midnight (A) 2" step 301
+
+bot Windsbma human female mage frost
+  quest 66344 held
+  at 2444 -1138 1340 394.7
+  route "RestedXP Midnight\bs) Ohn'ahran Plains Midnight (A) 2" step 292
+
+bot Windsbwa human male warrior fury
+  quest 66344 held
+  at 2444 -1138 1340 394.7
+  route "RestedXP Midnight\bs) Ohn'ahran Plains Midnight (A) 2" step 292
+
+bot Centabma human female mage frost
+  quest 69094 held
+  at 2444 -85 2820 427.4
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 387
+
+bot Centabwa human male warrior fury
+  quest 69094 held
+  at 2444 -85 2820 427.4
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 387
+
+bot Homewbma human female mage frost
+  quest 69095 held
+  at 2444 -90 2825 427.4
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 394
+
+bot Homewbwa human male warrior fury
+  quest 69095 held
+  at 2444 -90 2825 427.4
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 394
+
+bot Tocitbma human female mage frost
+  quest 65803 held
+  at 2444 228 528 341.5
+  route "RestedXP Midnight\bs) Ohn'ahran Plains Midnight (A) 2" step 47
+
+bot Tocitbwa human male warrior fury
+  quest 65803 held
+  at 2444 228 528 341.5
+  route "RestedXP Midnight\bs) Ohn'ahran Plains Midnight (A) 2" step 47
+
+bot Marunbma human female mage frost
+  quest 65806 held
+  at 2444 -494 1522 340.8
+  route "RestedXP Midnight\bs) Ohn'ahran Plains Midnight (A) 2" step 81
+
+bot Marunbwa human male warrior fury
+  quest 65806 held
+  at 2444 -494 1522 340.8
+  route "RestedXP Midnight\bs) Ohn'ahran Plains Midnight (A) 2" step 81
+
+bot Houndbma human female mage frost
+  quest 65954 held
+  at 2444 -130 717 367
+  route "RestedXP Midnight\bs) Ohn'ahran Plains Midnight (A) 2" step 21
+
+bot Houndbwa human male warrior fury
+  quest 65954 held
+  at 2444 -130 717 367
+  route "RestedXP Midnight\bs) Ohn'ahran Plains Midnight (A) 2" step 21
+
+bot Blodabma human female mage frost
+  money 1000000
+  quest 70739 held
+  at 2444 -468 2270 481.7
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 87
+
+bot Blodabwa human male warrior fury
+  money 1000000
+  quest 70739 held
+  at 2444 -468 2270 481.7
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 87
+
+bot Kitsabma human female mage frost
+  quest 70338 held
+  at 2444 -3164 -1662 873.4
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 399
+
+bot Kitsabwa human male warrior fury
+  quest 70338 held
+  at 2444 -3164 -1662 873.4
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 399
+
+bot Gathebma human female mage frost
+  quest 66210 held
+  at 2444 -4524 4052 10
+  route "RestedXP Midnight\bt) The Azure Span Midnight (A) 2" step 232
+
+bot Gathebwa human male warrior fury
+  quest 66210 held
+  at 2444 -4524 4052 10
+  route "RestedXP Midnight\bt) The Azure Span Midnight (A) 2" step 232
+
+bot Realibma human female mage frost
+  quest 65847 held
+  at 2444 -3789 3828 127
+  route "RestedXP Midnight\bt) The Azure Span Midnight (A) 2" step 213
+
+bot Realibwa human male warrior fury
+  quest 65847 held
+  at 2444 -3789 3828 127
+  route "RestedXP Midnight\bt) The Azure Span Midnight (A) 2" step 213
+
+bot Realzbma human female mage frost
+  quest 65847 held
+  at 2444 -3789 3828 127
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 214
+
+bot Realzbwa human male warrior fury
+  quest 65847 held
+  at 2444 -3789 3828 127
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 214
+
+bot Badapbma human female mage frost
+  quests rewarded 65594
+  quest 65595 held
+  at 2444 -2525 4092 523.5
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 305
+
+bot Badapbwa human male warrior fury
+  quests rewarded 65594
+  quest 65595 held
+  at 2444 -2525 4092 523.5
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 305
+
+bot Whackbma human female mage frost
+  quest 66270 held
+  at 2444 -3952 3019 171.9
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 184
+
+bot Whackbwa human male warrior fury
+  quest 66270 held
+  at 2444 -3952 3019 171.9
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 184
+
+bot Cobalbma human female mage frost
+  at 2444 -2607 155 859.5
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 355
+
+bot Cobalbwa human male warrior fury
+  at 2444 -2607 155 859.5
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 355
+
+bot Hillsbma human female mage frost
+  quests rewarded 65302
+  quest 65594 held
+  at 2444 -2320 3778 465.5
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 299
+
+bot Hillsbwa human male warrior fury
+  quests rewarded 65302
+  quest 65594 held
+  at 2444 -2320 3778 465.5
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 299
+
