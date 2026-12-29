@@ -11,7 +11,7 @@
 UPDATE `creature_template` SET `AIName`='SmartAI', `unit_flags`=`unit_flags`|33554432 WHERE `entry` IN (216643, 219753, 219868, 219941, 222003, 222335);
 UPDATE `creature_template` SET `npcflag`=1, `AIName`='SmartAI' WHERE `entry` IN (214459, 214460, 214461, 214462, 214463, 219395);
 UPDATE `creature_template` SET `AIName`='SmartAI' WHERE `entry`=216094;
-UPDATE `creature_template` SET `ScriptName`='npc_dornogal_talk_credit' WHERE `entry`=219399;
+UPDATE `creature_template` SET `faction`=35, `npcflag`=3, `ScriptName`='npc_dornogal_talk_credit' WHERE `entry`=219399;
 UPDATE `creature_template` SET `KillCredit1`=219573, `faction`=16, `AIName`='SmartAI', `ScriptName`='' WHERE `entry`=211858;
 UPDATE `creature_template` SET `KillCredit1`=216604, `faction`=16, `AIName`='SmartAI' WHERE `entry`=212935;
 UPDATE `creature_template` SET `KillCredit1`=216603, `faction`=16, `AIName`='SmartAI' WHERE `entry`=214933;
@@ -20,7 +20,9 @@ UPDATE `creature_template_difficulty` SET `ContentTuningID`=2677, `HealthModifie
 UPDATE `creature_template_difficulty` SET `ContentTuningID`=2677, `HealthModifier`=1, `DamageModifier`=0.1 WHERE `Entry`=212935;
 UPDATE `creature_template_difficulty` SET `ContentTuningID`=2677, `HealthModifier`=0.5, `DamageModifier`=0.1 WHERE `Entry`=214933;
 UPDATE `creature_template_difficulty` SET `ContentTuningID`=2677, `HealthModifier`=0.3, `DamageModifier`=0.1 WHERE `Entry`=214934;
-UPDATE `gameobject_template` SET `AIName`='SmartGameObjectAI' WHERE `entry` IN (433090, 433101, 433102, 433109, 433929);
+UPDATE `gameobject_template` SET `AIName`='SmartGameObjectAI' WHERE `entry`=433929;
+-- 79523: the first opening of a piece of evidence casts the quest's credit spell on the player (Data26, the chest's spell).
+UPDATE `gameobject_template` SET `Data26`=440455 WHERE `entry` IN (433090, 433101, 433102, 433109);
 
 DELETE FROM `creature` WHERE `guid` BETWEEN 99990300 AND 99990339;
 INSERT INTO `creature` (`guid`, `id`, `map`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `MovementType`, `PhaseId`) VALUES
@@ -92,12 +94,12 @@ INSERT INTO `gossip_menu_option` (`MenuID`, `GossipOptionID`, `OptionID`, `Optio
 (10214463, 120277, 0, '<Explain the farmers'' situation and their offer of pearls as a reward.>', 1, 0);
 
 DELETE FROM `smart_scripts` WHERE `source_type`=0 AND `entryorguid` IN (211858, 212696, 212935, 214459, 214460, 214461, 214462, 214463, 214933, 214934, 216094, 216643, 219395, 219753, 219868, 219941, 222003, 222335);
-DELETE FROM `smart_scripts` WHERE `source_type`=1 AND `entryorguid` IN (433090, 433101, 433102, 433109, -99530606, -99530607, -99530608);
+DELETE FROM `smart_scripts` WHERE `source_type`=1 AND `entryorguid` IN (-99530606, -99530607, -99530608);
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `target_type`, `target_param1`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
 (216643, 0, 0, 0, 10, 0, 2, 15, 0, 0, 1, 33, 216643, 0, 0, 7, 0, 0, 0, 0, 0, 'Regroup with Magni - OOC LOS player 15 yd - Quest Credit'),
 (222003, 0, 0, 0, 10, 0, 2, 20, 0, 0, 1, 33, 222003, 0, 0, 7, 0, 0, 0, 0, 0, 'Dornogal reached - OOC LOS player 20 yd - Quest Credit'),
 (219753, 0, 0, 0, 10, 0, 2, 20, 0, 0, 1, 33, 219753, 0, 0, 7, 0, 0, 0, 0, 0, 'Regroup with Baelgrim - OOC LOS player 20 yd - Quest Credit'),
-(222335, 0, 0, 0, 10, 0, 2, 5, 0, 0, 1, 33, 222335, 0, 0, 7, 0, 0, 0, 0, 0, 'Prismatic Codex - OOC LOS player 5 yd - Quest Credit'),
+(222335, 0, 0, 0, 60, 0, 2000, 2000, 2000, 2000, 0, 33, 222335, 0, 0, 18, 8, 0, 0, 0, 0, 'Prismatic Codex - Every 2 s, players within 8 yd - Quest Credit'),
 (219868, 0, 0, 0, 10, 0, 2, 20, 0, 0, 1, 33, 219868, 0, 0, 7, 0, 0, 0, 0, 0, 'Scene investigated - OOC LOS player 20 yd - Quest Credit'),
 (219941, 0, 0, 0, 10, 0, 2, 12, 0, 0, 1, 33, 219941, 0, 0, 7, 0, 0, 0, 0, 0, 'Entered office - OOC LOS player 12 yd - Quest Credit'),
 (211858, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 33, 222098, 0, 0, 18, 50, 0, 0, 0, 0, 'Queensguard Zirix - On aggro - Quest Credit'),
@@ -138,10 +140,6 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (214463, 0, 2, 0, 61, 0, 0, 0, 0, 0, 0, 33, 215287, 0, 0, 7, 0, 0, 0, 0, 0, 'Merrimack - On option selected - Hidden Quest Credit'),
 (216094, 0, 0, 1, 62, 0, 34008, 0, 0, 0, 0, 72, 0, 0, 0, 7, 0, 0, 0, 0, 0, 'Kodun - On option selected - Close Gossip'),
 (216094, 0, 1, 0, 61, 0, 0, 0, 0, 0, 0, 33, 219018, 0, 0, 7, 0, 0, 0, 0, 0, 'Kodun - On option selected - Quest Credit'),
-(433090, 1, 0, 0, 70, 0, 2, 0, 0, 0, 0, 33, 219895, 0, 0, 7, 0, 0, 0, 0, 0, 'Infused Underclay - On opened - Quest Credit'),
-(433101, 1, 0, 0, 70, 0, 2, 0, 0, 0, 0, 33, 219895, 0, 0, 7, 0, 0, 0, 0, 0, 'Bag of Glowing Shards - On opened - Quest Credit'),
-(433102, 1, 0, 0, 70, 0, 2, 0, 0, 0, 0, 33, 219895, 0, 0, 7, 0, 0, 0, 0, 0, 'Bundle of Receipts - On opened - Quest Credit'),
-(433109, 1, 0, 0, 70, 0, 2, 0, 0, 0, 0, 33, 219895, 0, 0, 7, 0, 0, 0, 0, 0, 'Nerubian Silk Ropes - On opened - Quest Credit'),
 (-99530606, 1, 0, 1, 62, 0, 34393, 0, 0, 0, 0, 72, 0, 0, 0, 7, 0, 0, 0, 0, 0, 'Pottery Jar 1 - On option selected - Close Gossip'),
 (-99530606, 1, 1, 2, 61, 0, 0, 0, 0, 0, 0, 33, 220303, 0, 0, 7, 0, 0, 0, 0, 0, 'Pottery Jar 1 - On option selected - Quest Credit'),
 (-99530606, 1, 2, 3, 61, 0, 0, 0, 0, 0, 0, 33, 220386, 0, 0, 7, 0, 0, 0, 0, 0, 'Pottery Jar 1 - On option selected - Hidden Quest Credit'),
@@ -156,7 +154,7 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (-99530608, 1, 3, 0, 61, 0, 0, 0, 0, 0, 0, 41, 0, 15, 0, 1, 0, 0, 0, 0, 0, 'Pottery Jar 3 - On option selected - Despawn');
 
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=15 AND `SourceGroup` IN (34008, 34393, 10214459, 10214460, 10214461, 10214462, 10214463) AND `SourceId`=0;
-DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=22 AND `SourceGroup`=1 AND `SourceId`=0 AND `SourceEntry` IN (212696, 216643, 219395, 219753, 219868, 219941, 222003, 222335);
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=22 AND `SourceGroup`=1 AND `SourceId`=0 AND `SourceEntry` IN (212696, 216643, 219395, 219753, 219868, 219941, 222003);
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=22 AND `SourceGroup`=1 AND `SourceId`=1 AND `SourceEntry` IN (-99530606, -99530607, -99530608);
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=32 AND `SourceGroup`=5 AND `SourceEntry` IN (212935, 214933, 214934);
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=32 AND `SourceGroup`=8 AND `SourceEntry` IN (414869, 416400, 416411);
@@ -165,7 +163,6 @@ INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry
 (22, 1, 222003, 0, 0, 9, 0, 78534, 0, 0, '', 0, 'Dornogal reached - only while To Dornogal is taken'),
 (22, 1, 219753, 0, 0, 9, 0, 78535, 0, 0, '', 0, 'Regroup with Baelgrim - only while They Come from Below is taken'),
 (22, 1, 212696, 0, 0, 9, 0, 78535, 0, 0, '', 0, 'Lokren - only while They Come from Below is taken'),
-(22, 1, 222335, 0, 0, 9, 0, 78468, 0, 0, '', 0, 'Prismatic Codex - only while The Archive is taken'),
 (22, 1, 219868, 0, 0, 9, 0, 80207, 0, 0, '', 0, 'Scene investigated - only while How Scandalous! is taken'),
 (22, 1, 219941, 0, 0, 9, 0, 79525, 0, 0, '', 0, 'Entered office - only while Report to the Councilward is taken'),
 (22, 1, 219395, 0, 0, 9, 0, 79522, 0, 0, '', 0, 'Line Worker - only while Withheld Information is taken'),
