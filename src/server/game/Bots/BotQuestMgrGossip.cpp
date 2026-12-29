@@ -914,12 +914,18 @@ namespace BotQuestDetail
             return now;
         std::vector<uint32> const& creditors = GetKillCreditCreatures(uint32(own->ObjectID));
         std::vector<uint32> const& named = step.NpcEntries();
-        if (named.empty() || std::ranges::any_of(named, [&creditors](uint32 entry) { return std::ranges::find(creditors, entry) != creditors.end(); }))
+        // A named creature no player can target (an invisible credit marker) gives the row nothing to act on.
+        auto const actsFor = [&creditors](uint32 entry)
+        {
+            CreatureTemplate const* const info = sObjectMgr->GetCreatureTemplate(entry);
+            return std::ranges::find(creditors, entry) != creditors.end() && info && !(info->unit_flags & UNIT_FLAG_UNINTERACTIBLE);
+        };
+        if (named.empty() || std::ranges::any_of(named, actsFor))
             return now;
         std::vector<uint32> friendly;
-        for (uint32 entry : creditors)
-            if (GossipHelloCreditsEntry(entry, uint32(own->ObjectID)))
-                friendly.push_back(entry);
+        for (SaiCreditSource const& source : GetSaiCreditIndex().at(uint32(own->ObjectID)))
+            if (source.first == SMART_SCRIPT_TYPE_CREATURE && source.second > 0 && GossipHelloCreditsEntry(uint32(source.second), uint32(own->ObjectID)))
+                friendly.push_back(uint32(source.second));
         if (friendly.empty())
             return now;
         for (Creature* const creature : NearestOfEachEntry(bot, friendly, BOT_CREATURE_SEARCH_RANGE, true))

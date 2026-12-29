@@ -446,7 +446,7 @@ namespace
                 out.push_back(unit);
         }
 
-        // The live enemies on the bot and on its pet - the fight it is already in.
+        // The live enemies on the bot, its pet and its other summons - the fight it is already in.
         void BuildAttackers()
         {
             auto const take = [this](Unit* owner)
@@ -459,8 +459,9 @@ namespace
                 }
             };
             take(_bot);
-            if (Pet* const pet = _bot->GetPet())
-                take(pet);
+            for (Unit* const summon : _bot->m_Controlled)
+                if (summon && summon->IsInMap(_bot))
+                    take(summon);
 
             if (Creature* const pulled = ItemFightOf(_bot, _hints))
                 AddUnique(_attackers, pulled);

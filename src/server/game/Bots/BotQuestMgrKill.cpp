@@ -1399,15 +1399,33 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
         {
             return creature->GetDemonCreatorGUID().IsPlayer() && creature->GetDemonCreatorGUID() != bot->GetGUID();
         };
+        // The one the bot already walks to stays its target unless another is beside the bot: on a way with turns the
+        // nearest in a straight line changes with every step, and the bot would walk to and fro between two.
+        constexpr float BESIDE_YD = 10.0f;
+        bool const walking = state.FriendlyTargetStep == state.Step;
+        Creature* kept = nullptr;
         float best = 0.0f;
         for (Creature* creature : CreaturesOfEntries(bot, candidates, BOT_CREATURE_SEARCH_RANGE))
-            if (creature->IsAlive() && creature->IsInWorld() && !summonedForOther(creature) && (!target || bot->GetDistance(creature) < best)
+        {
+            bool const isKept = walking && creature->GetGUID() == state.FriendlyTarget;
+            if (creature->IsAlive() && creature->IsInWorld() && !summonedForOther(creature)
+                && (isKept || !target || bot->GetDistance(creature) < best)
                 && (guardGuids.empty() || std::ranges::find(guardGuids, creature->GetGUID()) != guardGuids.end())
                 && WalkableObjective(bot, state, creature))
             {
-                target = creature;
-                best = bot->GetDistance(creature);
+                if (isKept)
+                    kept = creature;
+                if (!target || bot->GetDistance(creature) < best)
+                {
+                    target = creature;
+                    best = bot->GetDistance(creature);
+                }
             }
+        }
+        if (kept && best > BESIDE_YD)
+            target = kept;
+        state.FriendlyTarget = target ? target->GetGUID() : ObjectGuid::Empty;
+        state.FriendlyTargetStep = state.Step;
     }
     // Every objective creature within the search is one the step passed over (held unreachable, or hovering out of
     // reach) and the guide point is inside the same search: its spawns and the guide point are where those same

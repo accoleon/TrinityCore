@@ -1,0 +1,13 @@
+# Two bots that awaken the Druids of the Claw (38145) from the barrow's upper ring, where two of them are equally far.
+bot Drclawa human female mage frost
+  level 30
+  gear provision dps
+  quest 38145 held
+  at 1220 1822.7 6902.5 23.9
+  route "RestedXP Speed Leveling\bc) Val'sharah Speedrun Midnight (A)" step 41
+bot Drclawb human male warrior arms
+  level 30
+  gear provision dps
+  quest 38145 held
+  at 1220 1821 6867 20.6
+  route "RestedXP Speed Leveling\bc) Val'sharah Speedrun Midnight (A)" step 41

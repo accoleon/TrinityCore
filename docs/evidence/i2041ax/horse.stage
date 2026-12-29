@@ -1,0 +1,13 @@
+# Two bots that play The Perfect Horse, of Course (48903) from its start.
+bot Hrsa human male warrior arms
+  level 51
+  gear provision dps
+  quest 48903 held
+  at 1643 1031 1180 39.9
+  route "RestedXP Midnight\bf) Tiragarde Sound Midnight (A) 2" step 145
+bot Hrsb human female mage frost
+  level 51
+  gear provision dps
+  quest 48903 held
+  at 1643 1031 1180 39.9
+  route "RestedXP Midnight\bf) Tiragarde Sound Midnight (A) 2" step 145

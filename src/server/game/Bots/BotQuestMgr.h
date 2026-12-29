@@ -1480,6 +1480,9 @@ private:
         BotGuideRoute const* GuardedHelloRoute = nullptr;
         uint32 GuardedHelloStep = UINT32_MAX;
         ObjectGuid GuardedHello;
+        /// The friendly or busy objective creature a kill row walks to, kept while the row finds it.
+        ObjectGuid FriendlyTarget;
+        uint32 FriendlyTargetStep = UINT32_MAX;
         // The `use` row's vehicle that a hostile passenger rides (an Acherus Deathcharger 28782 and its Dark Rider
         // of Acherus 28768 accessory, whose script clears the spellclick until it dies): the passenger is the step's kill
         // target, handed to the target layer, until it dies and the freed vehicle is boarded.

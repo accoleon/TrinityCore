@@ -1,0 +1,13 @@
+# Two bots that hand out the Work Orders of Group Effort (78538), one on each guide.
+bot Wrka human male warrior arms
+  level 78
+  gear provision dps
+  quest 78538 held
+  at 2552 2564 -2290 163.3
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 323
+bot Wrkb human female mage frost
+  level 78
+  gear provision dps
+  quest 78538 held
+  at 2552 2564 -2290 163.3
+  route "RestedXP Speed Leveling\a) Isle of Dorn Campaign Midnight" step 134
