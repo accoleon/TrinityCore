@@ -1,0 +1,8 @@
+PASS  2  db  44 == 44  SELECT COUNT(*) FROM creature WHERE guid BETWEEN 99866000 AN
+PASS  3  db  21 == 21  SELECT COUNT(*) FROM creature WHERE guid BETWEEN 99866100 AN
+PASS  4  db  15 == 15  SELECT COUNT(*) FROM gameobject WHERE guid BETWEEN 99866100 
+PASS  5  db  17 == 17  SELECT COUNT(*) FROM smart_scripts WHERE source_type=0 AND e
+PASS  6  db  1 == 1  SELECT COUNT(*) FROM smart_scripts WHERE source_type=0 AND e
+PASS  7  db  2 == 2  SELECT COUNT(*) FROM creature_template_addon WHERE entry IN 
+PASS  8  log  0 == 0  247384|247389|247391|248102|248307|247569|247966|557945|9986
+check: 7 passed, 0 failed
