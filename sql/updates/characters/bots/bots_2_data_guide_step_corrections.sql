@@ -507,7 +507,7 @@ WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 65939 AND `objective_index` 
 -- The row's point is on the way from Sinewshredder, 7 yd before the vortex.
 UPDATE `bot_guide_step` SET `world_x` = 2182, `world_y` = 2115.4
 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 86565 AND `objective_index` = 3 AND `action` IN ('objective', 'kill') AND `map_id` = 2771
-  AND `world_x` BETWEEN 2186 AND 2188 AND `world_y` BETWEEN 2117 AND 2120;
+  AND `world_x` BETWEEN 2186 AND 2189 AND `world_y` BETWEEN 2117 AND 2120;
 
 -- "No Prayer for the Wicked": the addons' point for the first objective is at the edge of a roof, from under which a bot cannot take
 -- off for Sinewshredder, who stands 30 yd above. The row's point is 4 yd nearer to Lothraxion, under open sky.
