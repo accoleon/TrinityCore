@@ -841,6 +841,13 @@ UPDATE `bot_guide_step` SET `world_x` = 6213.46, `world_y` = -6931.69 WHERE `sou
 UPDATE `bot_guide_step` SET `action` = 'click', `gameobject_id` = 9121601, `npc_id` = NULL WHERE `source` = 'zygor' AND `quest_id` = 94530 AND `objective_index` = 3 AND `action` IN ('kill', 'use');
 UPDATE `bot_guide_step` SET `action` = 'click', `gameobject_id` = 9121601, `npc_id` = NULL WHERE `source` = 'rxp' AND `quest_id` = 94530 AND `objective_index` = 3 AND `action` IN ('kill', 'use');
 
+-- What's Left (86639): a survivor's gossip hello gives the credit; the Zygor row is worked as a hunt for them, as the RestedXP rows are.
+UPDATE `bot_guide_step` SET `action` = 'kill' WHERE `source` = 'zygor' AND `quest_id` = 86639 AND `objective_index` = 1 AND `action` = 'talk' AND `npc_id` = 240067;
+
+-- Techno-Magnetic Pulse (90852): the captives take the click; the Zygor rows name the vessel, whose throw is a button of the client.
+UPDATE `bot_guide_step` SET `action` = 'kill', `npc_id` = 246096, `gameobject_id` = NULL WHERE `source` = 'zygor' AND `quest_id` = 90852 AND `objective_index` = 1 AND `gameobject_id` = 542832;
+UPDATE `bot_guide_step` SET `action` = 'kill', `npc_id` = 245813, `gameobject_id` = NULL WHERE `source` = 'zygor' AND `quest_id` = 90852 AND `objective_index` = 2 AND `gameobject_id` = 542832;
+
 -- The Mark of Sacrifice (92508): the RestedXP rows name the credit creature for each beast that carries the ink, at the giver's point.
 -- Each row gets its beast's entry and the point of the Zygor row, which stands among them.
 UPDATE `bot_guide_step` SET `npc_id` = 235560, `world_x` = 2134.07, `world_y` = 1827.57 WHERE `source` = 'rxp' AND `quest_id` = 92508 AND `objective_index` = 2 AND `npc_id` = 256954 AND `npc_name` = 'Duskcry Voidwalker';

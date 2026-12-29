@@ -1,10 +1,11 @@
--- Eversong Woods campaign: what credits the objectives of Following the Root (86643), Gods Before Us (86644), An Impasse (86646) and Light Guide
--- Us (86648). The Embossed Tablet is in bots_2_data_midnight_campaign_givers.sql, the two beasts of the riddle in
+-- Eversong Woods campaign: what credits the objectives of Following the Root (86643), Gods Before Us (86644), An Impasse (86646), Light Guide Us
+-- (86648) and What's Left (86639). The Embossed Tablet is in bots_2_data_midnight_campaign_givers.sql, the two beasts of the riddle in
 -- bots_2_data_woods_eversong_creatures.sql, the talk of Fractured (86650) in bots_2_data_silvermoon_hub_spawns.sql.
 -- Places: the guides' points; heights from the navmesh and the floors. Gossip options: the guides' ids and texts.
 -- 86644: matching the tiles in pairs is a puzzle of the client's scene; touching a tile is enough.
 -- 86648: each officer is talked down once by a player, through the quest's own hidden objective of that officer; the eighth resolves the battle.
--- Estimates: Vanatha's health and damage, the reach of the come-near credits and every respawn time.
+-- 86639: a survivor who is spoken to leaves for the runestone and another needs help there after 20 s; a slain Bloom Propagator counts as well.
+-- Estimates: the number and places of the survivors, Vanatha's health and damage, the reach of the come-near credits and every respawn time.
 
 UPDATE `creature_template` SET `unit_flags`=33554944, `flags_extra`=128 WHERE `entry`=240659;
 UPDATE `creature_template` SET `npcflag`=1 WHERE `entry`=251863;
@@ -27,9 +28,10 @@ UPDATE `creature_template` SET `npcflag`=1 WHERE `entry`=258563;
 UPDATE `creature_template` SET `npcflag`=1 WHERE `entry`=258564;
 UPDATE `creature_template` SET `npcflag`=1 WHERE `entry`=258565;
 UPDATE `creature_template` SET `npcflag`=1 WHERE `entry`=258566;
+UPDATE `creature_template` SET `npcflag`=1 WHERE `entry`=240067;
 UPDATE `creature_template` SET `unit_flags`=33554944, `flags_extra`=128 WHERE `entry`=245599;
 UPDATE `creature_template` SET `unit_flags`=33554944, `flags_extra`=128 WHERE `entry`=240896;
-UPDATE `creature_template` SET `AIName`='SmartAI' WHERE `entry` IN (236650, 240659, 240666, 240685, 240697, 240707, 240708, 240709, 240710, 240711, 240896, 245599, 251863, 251866, 258559, 258560, 258561, 258562, 258563, 258564, 258565, 258566);
+UPDATE `creature_template` SET `AIName`='SmartAI' WHERE `entry` IN (236650, 240067, 240659, 240666, 240685, 240697, 240707, 240708, 240709, 240710, 240711, 240896, 245599, 251863, 251866, 258559, 258560, 258561, 258562, 258563, 258564, 258565, 258566);
 
 DELETE FROM `creature` WHERE `guid` BETWEEN 99997200 AND 99997399;
 INSERT INTO `creature` (`guid`, `id`, `map`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `MovementType`) VALUES
@@ -55,8 +57,23 @@ INSERT INTO `creature` (`guid`, `id`, `map`, `equipment_id`, `position_x`, `posi
 (99997219, 258564, 0, 0, 5051.3, -5278.1, 124.48, 1.57, 60, 0, 0),
 (99997220, 258565, 0, 0, 5056.3, -5329.9, 124.6, 1.57, 60, 0, 0),
 (99997221, 258566, 0, 0, 5056.9, -5410.9, 122.76, 1.57, 60, 0, 0),
-(99997222, 245599, 0, 0, 5055, -5459.4, 138.85, 0, 60, 0, 0),
-(99997223, 240896, 0, 0, 5051.9, -5528.5, 166.79, 0, 60, 0, 0);
+(99997222, 240067, 0, 0, 6395, -5012, 175.75, 0.0, 20, 0, 0),
+(99997223, 240067, 0, 0, 6388, -5003, 175.05, 1.1, 20, 0, 0),
+(99997224, 240067, 0, 0, 6380, -5025, 174.95, 2.2, 20, 0, 0),
+(99997225, 240067, 0, 0, 6392, -5020, 175.6, 3.3, 20, 0, 0),
+(99997226, 240067, 0, 0, 6385, -5013, 174.3, 4.4, 20, 0, 0),
+(99997227, 240067, 0, 0, 6372, -5030, 173.65, 5.5, 20, 0, 0),
+(99997228, 240067, 0, 0, 6439, -4954, 172.95, 0.32, 20, 0, 0),
+(99997229, 240067, 0, 0, 6445, -4950, 172.8, 1.42, 20, 0, 0),
+(99997230, 240067, 0, 0, 6434, -4948, 172.85, 2.52, 20, 0, 0),
+(99997231, 240067, 0, 0, 6442, -4940, 172.8, 3.62, 20, 0, 0),
+(99997232, 240067, 0, 0, 6505, -5098, 178.35, 4.72, 20, 0, 0),
+(99997233, 240067, 0, 0, 6510, -5094, 178.25, 5.82, 20, 0, 0),
+(99997234, 240067, 0, 0, 6512, -5104, 178.25, 0.64, 20, 0, 0),
+(99997235, 240067, 0, 0, 6490, -5060, 177.2, 1.74, 20, 0, 0),
+(99997236, 240067, 0, 0, 6500, -4990, 173.75, 2.84, 20, 0, 0),
+(99997237, 245599, 0, 0, 5055, -5459.4, 138.85, 0, 60, 0, 0),
+(99997238, 240896, 0, 0, 5051.9, -5528.5, 166.79, 0, 60, 0, 0);
 
 DELETE FROM `creature_template_gossip` WHERE `CreatureID` IN (258559, 258560, 258561, 258562, 258563, 258564, 258565, 258566);
 INSERT INTO `creature_template_gossip` (`CreatureID`, `MenuID`, `VerifiedBuild`) VALUES
@@ -91,7 +108,7 @@ INSERT INTO `gossip_menu_option` (`MenuID`, `GossipOptionID`, `OptionID`, `Optio
 (10258565, 137991, 0, 'Stop! The Amani are not the real threat here.', 1, 0),
 (10258566, 137992, 0, 'Stop! The Amani are not the real threat here.', 1, 0);
 
-DELETE FROM `smart_scripts` WHERE `source_type`=0 AND `entryorguid` IN (240659, 251863, 251866, 240666, 240710, 240711, 240709, 240708, 240707, 240697, 236650, 240685, 258559, 258560, 258561, 258562, 258563, 258564, 258565, 258566, 245599, 240896);
+DELETE FROM `smart_scripts` WHERE `source_type`=0 AND `entryorguid` IN (240659, 251863, 251866, 240666, 240710, 240711, 240709, 240708, 240707, 240697, 236650, 240685, 258559, 258560, 258561, 258562, 258563, 258564, 258565, 258566, 240067, 245599, 240896);
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `target_type`, `target_param1`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
 (240659, 0, 0, 0, 60, 0, 0, 1000, 1000, 1000, 1000, 33, 240659, 0, 0, 0, 0, 0, 18, 12, 0, 0, 0, 0, 'Watha''nan Crypts - Every 1 s, players within 12 yd - Quest Credit'),
 (251863, 0, 0, 1, 64, 0, 0, 0, 0, 0, 0, 72, 0, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 'Grimfire Totem - Clicked - Close Gossip'),
@@ -149,10 +166,13 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (258566, 0, 1, 2, 61, 0, 0, 0, 0, 0, 0, 33, 258300, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 'Veteran Blood Knight - Option selected - Quest Credit'),
 (258566, 0, 2, 0, 61, 0, 0, 0, 0, 0, 0, 33, 258534, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 'Veteran Blood Knight - Option selected - This officer is dissuaded'),
 (258566, 0, 3, 0, 62, 0, 10258566, 0, 0, 0, 0, 33, 258301, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 'Veteran Blood Knight - Option selected - The battle is resolved'),
+(240067, 0, 0, 1, 64, 0, 0, 0, 0, 0, 0, 72, 0, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 'Suncrown Survivor - Clicked - Close Gossip'),
+(240067, 0, 1, 2, 61, 0, 0, 0, 0, 0, 0, 33, 239918, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 'Suncrown Survivor - Clicked - Quest Credit'),
+(240067, 0, 2, 0, 61, 0, 0, 0, 0, 0, 0, 41, 500, 20, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 'Suncrown Survivor - Clicked - Despawn'),
 (245599, 0, 0, 0, 60, 0, 0, 1000, 1000, 1000, 1000, 33, 245599, 0, 0, 0, 0, 0, 18, 12, 0, 0, 0, 0, 'Amani Pass - Every 1 s, players within 12 yd - Quest Credit'),
 (240896, 0, 0, 0, 60, 0, 0, 1000, 1000, 1000, 1000, 33, 240896, 0, 0, 0, 0, 0, 18, 12, 0, 0, 0, 0, 'The top of Amani Pass - Every 1 s, players within 12 yd - Quest Credit');
 
-DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=22 AND `SourceGroup`=1 AND `SourceId`=0 AND `SourceEntry` IN (251863, 251866, 240710, 240711, 240709, 240708, 240707, 240697, 236650, 240685);
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=22 AND `SourceGroup`=1 AND `SourceId`=0 AND `SourceEntry` IN (251863, 251866, 240710, 240711, 240709, 240708, 240707, 240697, 236650, 240685, 240067);
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=15 AND `SourceGroup`=10258559 AND `SourceId`=0 AND `SourceEntry` IN (0);
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=22 AND `SourceGroup`=4 AND `SourceId`=0 AND `SourceEntry` IN (258559, 258560, 258561, 258562, 258563, 258564, 258565, 258566);
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=15 AND `SourceGroup`=10258560 AND `SourceId`=0 AND `SourceEntry` IN (0);
@@ -196,4 +216,5 @@ INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry
 (22, 4, 258565, 0, 0, 48, 0, 468986, 0, 8, 0, 'Eversong Magister - when all eight are dissuaded'),
 (15, 10258566, 0, 0, 0, 47, 0, 86648, 8, 0, 0, 'Veteran Blood Knight - option 0 while the quest needs it'),
 (15, 10258566, 0, 0, 0, 48, 0, 469067, 0, 0, 0, 'Veteran Blood Knight - option 0 while the quest needs it'),
-(22, 4, 258566, 0, 0, 48, 0, 468986, 0, 8, 0, 'Veteran Blood Knight - when all eight are dissuaded');
+(22, 4, 258566, 0, 0, 48, 0, 468986, 0, 8, 0, 'Veteran Blood Knight - when all eight are dissuaded'),
+(22, 1, 240067, 0, 0, 47, 0, 86639, 8, 0, 0, 'Suncrown Survivor - while the quest needs it');

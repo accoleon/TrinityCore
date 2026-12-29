@@ -15,6 +15,8 @@ UPDATE `creature_template` SET `npcflag`=3 WHERE `entry`=246537;
 UPDATE `creature_template` SET `npcflag`=1 WHERE `entry`=237952;
 UPDATE `creature_template` SET `npcflag`=1 WHERE `entry`=244565;
 UPDATE `creature_template` SET `npcflag`=1 WHERE `entry`=236186;
+DELETE FROM `smart_scripts` WHERE `source_type`=1 AND `entryorguid`=616277;
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=22 AND `SourceId`=1 AND `SourceEntry`=616277;
 UPDATE `gameobject_template` SET `AIName`='SmartGameObjectAI' WHERE `entry` IN (555775, 555776, 555777);
 UPDATE `creature_template` SET `AIName`='SmartAI' WHERE `entry` IN (236186, 237952, 238063, 240215, 244565, 245149, 246532, 246537, 256101);
 
