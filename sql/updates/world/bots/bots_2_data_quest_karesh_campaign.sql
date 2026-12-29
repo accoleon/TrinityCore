@@ -1,6 +1,7 @@
 -- K'aresh campaign: The Shadowguard Shattered (84967), The Reshii Ribbon (86495), Where the Void Gathers (84856), Void Alliance
 -- (84862), Counter Measures (84863), the Ethereal Siphon (84864), To Purchase Safety (84866), Ve'nari's Reshii Ribbon (90517)
 -- and That's a Wrap (85037).
+-- 84862: a placed matrix is gone for 15 s, so that the four are placed one by one.
 -- 84864: the server has no action button for the barrier; coming to the siphon opens it.
 -- Kill targets take the scaling of their quests (ContentTuning 3008, level 80).
 -- Estimates: number and places of the Shadowguard on the quest's map ring, their damage, the health of Al'zar and Lakheesh, and the
@@ -8,7 +9,6 @@
 
 UPDATE `creature_template` SET `AIName`='SmartAI' WHERE `entry` IN (230474, 230776, 230777, 230781, 230809, 230966, 231523, 232862, 233946, 235739, 235740);
 UPDATE `creature_template` SET `npcflag`=`npcflag`|1 WHERE `entry` IN (230809, 231523);
-UPDATE `creature_template` SET `unit_flags`=`unit_flags`|33554432 WHERE `entry` IN (235739, 235740);
 UPDATE `creature_template` SET `faction`=35, `npcflag`=3 WHERE `entry`=233946;
 UPDATE `creature_template` SET `faction`=14 WHERE `entry`=230966;
 UPDATE `creature_template_difficulty` SET `ContentTuningID`=3008, `HealthModifier`=3, `DamageModifier`=0.5 WHERE `Entry`=230966;
@@ -58,14 +58,14 @@ INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnDifficult
 (99640541, 230781, 2738, 0, 0, '0', 0, 644, 732, 185.5, 0.3, 90, 0, 0),
 (99640543, 231523, 2738, 0, 0, '0', 0, 2025.6, 1693.4, -277.0, 4.7, 30, 0, 0);
 
-UPDATE `gameobject_template` SET `AIName`='SmartGameObjectAI' WHERE `entry` IN (529049);
+UPDATE `gameobject_template` SET `AIName`='SmartGameObjectAI' WHERE `entry` IN (495513, 529049);
 DELETE FROM `gameobject` WHERE `guid` IN (99640502, 99640505, 99640506, 99640507, 99640508, 99640540, 99640542, 99640544);
 INSERT INTO `gameobject` (`guid`, `id`, `map`, `position_x`, `position_y`, `position_z`, `orientation`, `rotation2`, `rotation3`, `spawntimesecs`, `animprogress`, `state`) VALUES
 (99640502, 529049, 2738, 1197.3, 1248.9, -94.5, 0, 0.0, 1.0, 10, 255, 1),
-(99640505, 495513, 2738, 227.9, 1062.8, 263.1, 0, 0.0, 1.0, 10, 255, 1),
-(99640506, 495513, 2738, 107.1, 1018.2, 272.2, 0, 0.0, 1.0, 10, 255, 1),
-(99640507, 495513, 2738, -29.6, 1076.1, 263.1, 0, 0.0, 1.0, 10, 255, 1),
-(99640508, 495513, 2738, -123.9, 1158.8, 266.1, 0, 0.0, 1.0, 10, 255, 1),
+(99640505, 495513, 2738, 227.9, 1062.8, 263.1, 0, 0.0, 1.0, 15, 255, 1),
+(99640506, 495513, 2738, 107.1, 1018.2, 272.2, 0, 0.0, 1.0, 15, 255, 1),
+(99640507, 495513, 2738, -29.6, 1076.1, 263.1, 0, 0.0, 1.0, 15, 255, 1),
+(99640508, 495513, 2738, -123.9, 1158.8, 266.1, 0, 0.0, 1.0, 15, 255, 1),
 (99640540, 476972, 2738, 559, 766, 183.9, 0, 0.0, 1.0, 10, 255, 1),
 (99640542, 529644, 2738, 208, 1339, 257.1, 0, 0.0, 1.0, 10, 255, 1),
 (99640544, 502991, 2738, 2029, 1692, -277.0, 0, 0.0, 1.0, 10, 255, 1);
@@ -91,7 +91,7 @@ INSERT INTO `gossip_menu_option` (`MenuID`, `GossipOptionID`, `OptionID`, `Optio
 DELETE FROM `smart_scripts` WHERE `source_type`=0 AND `entryorguid` IN (230474, 230776, 230777, 230781, 230966, 235739) AND `id` BETWEEN 0 AND 0;
 DELETE FROM `smart_scripts` WHERE `source_type`=0 AND `entryorguid` IN (230809, 231523, 232862, 233946, 235740) AND `id` BETWEEN 0 AND 1;
 
-DELETE FROM `smart_scripts` WHERE `source_type`=1 AND `entryorguid` IN (529049) AND `id` BETWEEN 0 AND 0;
+DELETE FROM `smart_scripts` WHERE `source_type`=1 AND `entryorguid` IN (495513, 529049) AND `id` BETWEEN 0 AND 0;
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `action_type`, `action_param1`, `action_param2`, `target_type`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
 (230966, 0, 0, 0, 37, 0, 0, 0, 0, 0, 116, 5, 0, 1, 0, 0, 0, 0, 'On AI init - Corpse Lasts 5 s'),
 (230809, 0, 0, 1, 62, 10230810, 0, 0, 0, 0, 72, 0, 0, 7, 0, 0, 0, 0, 'Alleria Windrunner - On option selected - Close Gossip'),
@@ -102,6 +102,7 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (235740, 0, 0, 1, 10, 2, 20, 0, 0, 1, 33, 235740, 0, 7, 0, 0, 0, 0, 'Shadowguard Receiver - OOC LOS player 20 yd - Quest Credit'),
 (235740, 0, 1, 0, 61, 0, 0, 0, 0, 0, 33, 235736, 0, 7, 0, 0, 0, 0, 'Shadowguard Receiver - OOC LOS player 20 yd - Quest Credit'),
 (235739, 0, 0, 0, 10, 2, 20, 0, 0, 1, 33, 235739, 0, 7, 0, 0, 0, 0, 'Manaforge entrance - OOC LOS player 20 yd - Quest Credit'),
+(495513, 1, 0, 0, 64, 0, 0, 0, 0, 0, 41, 1000, 15, 1, 0, 0, 0, 0, 'Defense Matrix - On use - Despawn'),
 (230777, 0, 0, 0, 37, 0, 0, 0, 0, 0, 116, 5, 0, 1, 0, 0, 0, 0, 'On AI init - Corpse Lasts 5 s'),
 (230776, 0, 0, 0, 37, 0, 0, 0, 0, 0, 116, 5, 0, 1, 0, 0, 0, 0, 'On AI init - Corpse Lasts 5 s'),
 (230474, 0, 0, 0, 37, 0, 0, 0, 0, 0, 116, 5, 0, 1, 0, 0, 0, 0, 'On AI init - Corpse Lasts 5 s'),

@@ -2592,6 +2592,8 @@ private:
     /// Opens the gossip of \a npc as a client's click does and picks the option the row names or the script answers with
     /// a talk credit. True while that credited \a questId or its script may still; false when it gave nothing.
     bool TalkByGossip(Player* bot, State& state, uint32 questId, Creature* npc);
+    /// A `cast` row that names a gossip option: talks to the nearest creature whose script gives the row's credit.
+    bool CreditCastRowGossip(Player* bot, State& state, BotGuideStep const& step);
     /// Creatures whose own script credits a player who comes near (ApproachCreditRange), on several spawns: the bot goes
     /// from spawn to spawn and waits for the script. Only after several stayed silent does it credit one directly. False
     /// when \a candidates holds no such creature.

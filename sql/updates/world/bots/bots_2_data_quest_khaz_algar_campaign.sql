@@ -8,7 +8,6 @@
 
 UPDATE `creature_template` SET `AIName`='SmartAI' WHERE `entry` IN (212756, 212759, 212761, 217168, 217340, 217873, 217880, 217883, 222644);
 UPDATE `creature_template` SET `npcflag`=`npcflag`|1 WHERE `entry` IN (217340, 217883);
-UPDATE `creature_template` SET `unit_flags`=`unit_flags`|33554432 WHERE `entry` IN (217168, 217873);
 UPDATE `creature_template` SET `faction`=35, `npcflag`=3 WHERE `entry`=212756;
 UPDATE `creature_template` SET `faction`=35, `npcflag`=3 WHERE `entry`=217880;
 UPDATE `creature_template_difficulty` SET `ContentTuningID`=2677, `HealthModifier`=1, `DamageModifier`=0.1 WHERE `Entry`=212759;

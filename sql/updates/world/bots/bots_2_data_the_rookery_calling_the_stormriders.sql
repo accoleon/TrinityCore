@@ -2,8 +2,10 @@
 -- quest into The Rookery (map 2648). Inside, no walk joins the Stormperch, the platform of Kyrioss and Stormguard Gorren and
 -- the floor below: a Stormrook (209538) flies up, the Stormrook Feather (217339) leads down to the Voidstone Monstrosity
 -- (207207), whose death is the credit "Corruption purged from the Stormperch", and the Stormrook (222818) below flies back out.
+-- A player without a group enters the follower difficulty (205; npc_baelgrim_calling_the_stormriders sets it). The server has no
+-- followers, so only the rides and the Monstrosity stand there, its health and damage lowered for one player.
 -- The rides are instant. Estimates: the landing points and the Feather's place on the platform (floor heights are the
--- navmesh's); the Monstrosity stands on the ring around the quest's map point. Its scaling is that of Kyrioss (209230).
+-- navmesh's), and the Monstrosity's follower health and damage; it stands on the ring around the quest's map point. Its scaling is that of Kyrioss (209230).
 
 UPDATE `creature_template` SET `AIName`='SmartAI' WHERE `entry` IN (209538, 217339, 222177, 222818);
 UPDATE `creature_template` SET `npcflag`=`npcflag`|1 WHERE `entry` IN (222177);
@@ -14,12 +16,13 @@ INSERT INTO `npc_spellclick_spells` (`npc_entry`, `spell_id`, `cast_flags`) VALU
 (217339, 434625, 1),
 (222818, 434625, 1);
 
-DELETE FROM `creature` WHERE `guid` BETWEEN 99640000 AND 99640003;
+DELETE FROM `creature` WHERE `guid` BETWEEN 99640000 AND 99640004;
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnDifficulties`, `modelid`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `MovementType`) VALUES
 (99640000, 222177, 2552, 0, 0, '0', 0, 2800, -2209, 266.9, 4.7, 30, 0, 0),
-(99640001, 217339, 2648, 14938, 15328, '1,2,8,23', 0, 2806, -1668, 331.8, 1.57, 5, 0, 0),
-(99640002, 222818, 2648, 14938, 15328, '1,2,8,23', 0, 2847.73, -1601.84, 9.1, 3.1, 5, 0, 0),
-(99640003, 207207, 2648, 14938, 15328, '1,2,8,23', 0, 2775, -1613, 9.5, 5.5, 604800, 0, 0);
+(99640001, 217339, 2648, 14938, 15328, '1,2,8,23,205', 0, 2806, -1668, 331.8, 1.57, 5, 0, 0),
+(99640002, 222818, 2648, 14938, 15328, '1,2,8,23,205', 0, 2847.73, -1601.84, 9.1, 3.1, 5, 0, 0),
+(99640003, 207207, 2648, 14938, 15328, '1,2,8,23,205', 0, 2775, -1613, 9.5, 5.5, 604800, 0, 0),
+(99640004, 209538, 2648, 14938, 15328, '205', 0, 2799.48, -2066.84, 249.741, 4.7, 5, 0, 0);
 
 DELETE FROM `creature_template_gossip` WHERE `CreatureID` IN (222177);
 INSERT INTO `creature_template_gossip` (`CreatureID`, `MenuID`) VALUES
@@ -48,4 +51,14 @@ INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry
 (22, 1, 222177, 0, 0, 9, 0, 80022, 0, 0, '', 0, 'Baelgrim - only while the quest is taken'),
 (15, 10222177, 0, 0, 0, 9, 0, 80022, 0, 0, '', 0, 'Baelgrim - only while Calling the Stormriders is taken');
 
-UPDATE `creature_template_difficulty` SET `LevelScalingDeltaMin`=2, `LevelScalingDeltaMax`=2, `ContentTuningID`=2973 WHERE `Entry`=207207;
+UPDATE `creature_template` SET `ScriptName`='npc_baelgrim_calling_the_stormriders' WHERE `entry`=222177;
+
+DELETE FROM `creature_template_difficulty` WHERE `Entry`=207207 AND `DifficultyID`=205;
+UPDATE `creature_template_difficulty` SET `LevelScalingDeltaMin`=2, `LevelScalingDeltaMax`=2, `ContentTuningID`=2973 WHERE `Entry`=207207 AND `DifficultyID` IN (0, 2);
+INSERT INTO `creature_template_difficulty` (`Entry`, `DifficultyID`, `ContentTuningID`, `HealthScalingExpansion`, `HealthModifier`, `ManaModifier`, `ArmorModifier`, `DamageModifier`, `CreatureDifficultyID`, `TypeFlags`, `TypeFlags2`)
+SELECT `Entry`, 205, 2973, `HealthScalingExpansion`, 6, `ManaModifier`, `ArmorModifier`, 0.5, `CreatureDifficultyID`, `TypeFlags`, `TypeFlags2` FROM `creature_template_difficulty` WHERE `Entry`=207207 AND `DifficultyID`=0;
+
+-- A player who dies inside is sent to the entrance on the Isle of Dorn.
+DELETE FROM `graveyard_zone` WHERE `ID`=100066 AND `GhostZone`=14938;
+INSERT INTO `graveyard_zone` (`ID`, `GhostZone`, `Comment`) VALUES
+(100066, 14938, 'The Rookery - Exit');

@@ -7,7 +7,6 @@
 
 UPDATE `creature_template` SET `AIName`='SmartAI' WHERE `entry` IN (215584, 215721, 215952, 216548, 219239, 220128, 221724, 252982);
 UPDATE `creature_template` SET `npcflag`=`npcflag`|1 WHERE `entry` IN (219239, 252982);
-UPDATE `creature_template` SET `unit_flags`=`unit_flags`|33554432 WHERE `entry` IN (215584, 215721, 215952, 216548, 220128, 221724);
 
 DELETE FROM `creature` WHERE `guid` BETWEEN 99640100 AND 99640107;
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnDifficulties`, `modelid`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `MovementType`) VALUES
@@ -35,7 +34,6 @@ DELETE FROM `smart_scripts` WHERE `source_type`=0 AND `entryorguid` IN (219239, 
 DELETE FROM `smart_scripts` WHERE `source_type`=0 AND `entryorguid` IN (217386) AND `id` BETWEEN 100 AND 203;
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `action_type`, `action_param1`, `action_param2`, `target_type`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
 (217386, 0, 100, 0, 64, 0, 0, 0, 0, 0, 33, 217386, 0, 7, 0, 0, 0, 0, 'Anduin Wrynn - On gossip hello - Quest Credit'),
-(217386, 0, 101, 0, 64, 0, 0, 0, 0, 0, 33, 217384, 0, 7, 0, 0, 0, 0, 'Anduin Wrynn - On gossip hello - Quest Credit'),
 (221724, 0, 0, 0, 10, 2, 8, 0, 0, 1, 33, 221724, 0, 7, 0, 0, 0, 0, 'Pheromone Dispenser - OOC LOS player 8 yd - Quest Credit'),
 (252982, 0, 0, 1, 64, 0, 0, 0, 0, 0, 72, 0, 0, 7, 0, 0, 0, 0, 'Tome of History - On gossip hello - Close Gossip'),
 (252982, 0, 1, 2, 61, 0, 0, 0, 0, 0, 33, 220086, 0, 7, 0, 0, 0, 0, 'Tome of History - On gossip hello - Quest Credit'),

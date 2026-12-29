@@ -3,20 +3,25 @@
 -- 20 s later. The Ethereal Heartseekers (228221) stand on the quest's map points.
 -- Estimates: number, places and damage of the Heartseekers and the hostages' floor.
 
-DELETE FROM `creature_template` WHERE `entry` IN (228205, 228219, 233375);
+DELETE FROM `creature_template` WHERE `entry` IN (228205, 228219, 229479, 229502, 229503, 233375);
 INSERT INTO `creature_template` (`entry`, `name`, `faction`, `unit_class`, `type`) VALUES
 (228205, 'Quest talk credit', 35, 1, 10),
 (228219, 'Quest talk credit', 35, 1, 10),
+(229479, 'Quest talk credit', 35, 1, 10),
+(229502, 'Quest talk credit', 35, 1, 10),
+(229503, 'Quest talk credit', 35, 1, 10),
 (233375, 'Quest talk credit', 35, 1, 10);
-DELETE FROM `creature_template_model` WHERE `CreatureID` IN (228205, 228219, 233375);
+DELETE FROM `creature_template_model` WHERE `CreatureID` IN (228205, 228219, 229479, 229502, 229503, 233375);
 INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`, `DisplayScale`, `Probability`) VALUES
 (228205, 0, 52318, 1, 1),
 (228219, 0, 52318, 1, 1),
+(229479, 0, 52318, 1, 1),
+(229502, 0, 52318, 1, 1),
+(229503, 0, 52318, 1, 1),
 (233375, 0, 52318, 1, 1);
 
 UPDATE `creature_template` SET `AIName`='SmartAI' WHERE `entry` IN (225958, 225959, 225960, 228219, 228221, 229261);
 UPDATE `creature_template` SET `npcflag`=`npcflag`|1 WHERE `entry` IN (225958, 225959, 225960);
-UPDATE `creature_template` SET `unit_flags`=`unit_flags`|33554432 WHERE `entry` IN (228219);
 UPDATE `creature_template` SET `faction`=35, `npcflag`=3 WHERE `entry`=229261;
 UPDATE `creature_template` SET `faction`=14 WHERE `entry`=228221;
 UPDATE `creature_template_difficulty` SET `ContentTuningID`=2888, `HealthModifier`=1, `DamageModifier`=0.25 WHERE `Entry`=228221;

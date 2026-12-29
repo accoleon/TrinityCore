@@ -873,6 +873,9 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
     if (questId && !guideItemId && step.Action == BotGuideAction::Use && RewindToVehicleLeg(bot, state, step, questId))
         return;
 
+    if (CreditCastRowGossip(bot, state, step))
+        return;
+
     // A `cast` step carrying its spell casts it (a trade-skill opener: one of its recipes). A spell the
     // bot cannot cast for want of the ability (not known, no credit, no recipe) is skipped: the step
     // advances with a `cast` `skipped` event. A cast the core rejects (a SpellCastResult error) fails the

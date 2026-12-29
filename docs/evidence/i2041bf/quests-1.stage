@@ -1,0 +1,351 @@
+# Every quest of the change, held at the guide row of its first repaired objective: one mage and one warrior each.
+bot Rookuma human female mage frost
+  level 75
+  gear provision dps
+  quest 80022 held
+  at 2552 2801 -2222 266.9
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 76
+
+bot Rookuwa human male warrior fury
+  level 75
+  gear provision dps
+  quest 80022 held
+  at 2552 2801 -2222 266.9
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 76
+
+bot Azkauma human female mage frost
+  level 75
+  gear provision dps
+  quest 78226 held
+  at 2601 -463 -1364 -1083.9
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 192
+
+bot Azkauwa human male warrior fury
+  level 75
+  gear provision dps
+  quest 78226 held
+  at 2601 -463 -1364 -1083.9
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 192
+
+bot Andauma human female mage frost
+  level 75
+  gear provision dps
+  quest 78244 held
+  at 2601 -2170 -1010.5 -1183.5
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 202
+
+bot Andauwa human male warrior fury
+  level 75
+  gear provision dps
+  quest 78244 held
+  at 2601 -2170 -1010.5 -1183.5
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 202
+
+bot Defeuma human female mage frost
+  level 80
+  gear provision dps
+  quest 84862 held
+  at 2738 203.6 1340.7 257.4
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 286
+
+bot Defeuwa human male warrior fury
+  level 80
+  gear provision dps
+  quest 84862 held
+  at 2738 203.6 1340.7 257.4
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 286
+
+bot Siphuma human female mage frost
+  level 80
+  gear provision dps
+  quest 84864 held
+  at 2738 540 750 184
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 289
+
+bot Siphuwa human male warrior fury
+  level 80
+  gear provision dps
+  quest 84864 held
+  at 2738 540 750 184
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 289
+
+bot Venauma human female mage frost
+  level 80
+  gear provision dps
+  quest 90517 held
+  at 2738 204 1335 257.4
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 300
+
+bot Venauwa human male warrior fury
+  level 80
+  gear provision dps
+  quest 90517 held
+  at 2738 204 1335 257.4
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 300
+
+bot Wrapuma human female mage frost
+  level 80
+  gear provision dps
+  quest 85037 held
+  at 2738 2180 1590 -299.7
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 304
+
+bot Wrapuwa human male warrior fury
+  level 80
+  gear provision dps
+  quest 85037 held
+  at 2738 2180 1590 -299.7
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 304
+
+bot Thunuma human female mage frost
+  level 75
+  gear provision dps
+  quest 78544 held
+  at 2552 2729 -4727 69.4
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 88
+
+bot Thunuwa human male warrior fury
+  level 75
+  gear provision dps
+  quest 78544 held
+  at 2552 2729 -4727 69.4
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 88
+
+bot Retuuma human female mage frost
+  level 75
+  gear provision dps
+  quest 78545 held
+  at 2552 2650.5 -4755.4 87.6
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 93
+
+bot Retuuwa human male warrior fury
+  level 75
+  gear provision dps
+  quest 78545 held
+  at 2552 2650.5 -4755.4 87.6
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 93
+
+bot Recouma human female mage frost
+  level 75
+  gear provision dps
+  quest 78546 held
+  at 2552 2464.3 -2206.6 182.5
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 95
+
+bot Recouwa human male warrior fury
+  level 75
+  gear provision dps
+  quest 78546 held
+  at 2552 2464.3 -2206.6 182.5
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 95
+
+bot Halluma human female mage frost
+  level 75
+  gear provision dps
+  quest 78658 held
+  at 2601 2690 -2310 353.1
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 144
+
+bot Halluwa human male warrior fury
+  level 75
+  gear provision dps
+  quest 78658 held
+  at 2601 2690 -2310 353.1
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 144
+
+bot Wheruma human female mage frost
+  level 75
+  gear provision dps
+  quest 78659 held
+  at 2601 1765 -1580 -151
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 149
+
+bot Wheruwa human male warrior fury
+  level 75
+  gear provision dps
+  quest 78659 held
+  at 2601 1765 -1580 -151
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 149
+
+bot Frieuma human female mage frost
+  level 75
+  gear provision dps
+  quest 78348 held
+  at 2601 -612.5 237.2 -1040
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 176
+
+bot Frieuwa human male warrior fury
+  level 75
+  gear provision dps
+  quest 78348 held
+  at 2601 -612.5 237.2 -1040
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 176
+
+bot Lighuma human female mage frost
+  level 75
+  gear provision dps
+  quest 78948 held
+  at 2601 1520.5 -958.1 -129.6
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 220
+
+bot Lighuwa human male warrior fury
+  level 75
+  gear provision dps
+  quest 78948 held
+  at 2601 1520.5 -958.1 -129.6
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 220
+
+bot Evacuma human female mage frost
+  level 80
+  gear provision dps
+  quest 85450 held
+  at 2706 -248.2 811.3 -27
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 244
+
+bot Evacuwa human male warrior fury
+  level 80
+  gear provision dps
+  quest 85450 held
+  at 2706 -248.2 811.3 -27
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 244
+
+bot Hostuma human female mage frost
+  level 80
+  gear provision dps
+  quest 83128 held
+  at 2706 -171.8 274.3 0.4
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 249
+
+bot Hostuwa human male warrior fury
+  level 80
+  gear provision dps
+  quest 83128 held
+  at 2706 -171.8 274.3 0.4
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 249
+
+bot Shatuma human female mage frost
+  level 80
+  gear provision dps
+  quest 84967 held
+  at 2738 -1334.3 -99.9 514.8
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 266
+
+bot Shatuwa human male warrior fury
+  level 80
+  gear provision dps
+  quest 84967 held
+  at 2738 -1334.3 -99.9 514.8
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 266
+
+bot Ribbuma human female mage frost
+  level 80
+  gear provision dps
+  quest 86495 held
+  at 2738 1185 1235 -94
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 275
+
+bot Ribbuwa human male warrior fury
+  level 80
+  gear provision dps
+  quest 86495 held
+  at 2738 1185 1235 -94
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 275
+
+bot Vogauma human female mage frost
+  level 80
+  gear provision dps
+  quest 84856 held
+  at 2738 1185 1240 -94
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 278
+
+bot Vogauwa human male warrior fury
+  level 80
+  gear provision dps
+  quest 84856 held
+  at 2738 1185 1240 -94
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 278
+
+bot Counuma human female mage frost
+  level 80
+  gear provision dps
+  quest 84863 held
+  at 2738 560 790 176
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 292
+
+bot Counuwa human male warrior fury
+  level 80
+  gear provision dps
+  quest 84863 held
+  at 2738 560 790 176
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 292
+
+bot Safeuma human female mage frost
+  level 80
+  gear provision dps
+  quest 84866 held
+  at 2738 620 760 180
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 296
+
+bot Safeuwa human male warrior fury
+  level 80
+  gear provision dps
+  quest 84866 held
+  at 2738 620 760 180
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 296
+
+bot Tomeaua human female mage frost
+  level 75
+  gear provision dps
+  quest 91868 held 0/1 1/1 0/1 1/1 0/1 1/1 0/1 1/1 1/1 0/1 1/1 0/1 1/1 0/1 0/1 1/1 0/1 0/1 0/1 1/1 0/1
+  at 2601 2190 -2745 426.2
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 142
+
+bot Tomebua human female mage frost
+  level 75
+  gear provision dps
+  quest 91868 held 0/1 1/1 0/1 1/1 0/1 1/1 0/1 1/1 1/1 0/1 1/1 0/1 1/1 1/1 0/1 1/1 0/1 0/1 0/1 1/1 0/1
+  at 2601 1745 -1552 -151
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 151
+
+bot Tomecua human female mage frost
+  level 75
+  gear provision dps
+  quest 91868 held 0/1 1/1 0/1 1/1 0/1 1/1 1/1 1/1 1/1 1/1 1/1 0/1 1/1 1/1 0/1 1/1 1/1 0/1 0/1 1/1 0/1
+  at 2601 1905 1600 62.2
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 168
+
+bot Tomedua human female mage frost
+  level 75
+  gear provision dps
+  quest 91868 held 1/1 1/1 0/1 1/1 0/1 1/1 1/1 1/1 1/1 1/1 1/1 1/1 1/1 1/1 0/1 1/1 1/1 0/1 0/1 1/1 0/1
+  at 2601 -1115 5 -1213
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 190
+
+bot Tomeeua human female mage frost
+  level 75
+  gear provision dps
+  quest 91868 held 1/1 1/1 1/1 1/1 0/1 1/1 1/1 1/1 1/1 1/1 1/1 1/1 1/1 1/1 0/1 1/1 1/1 0/1 0/1 1/1 0/1
+  at 2601 -1945 -1295 -1274
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 200
+
+bot Tomefua human female mage frost
+  level 75
+  gear provision dps
+  quest 91868 held 1/1 1/1 1/1 1/1 1/1 1/1 1/1 1/1 1/1 1/1 1/1 1/1 1/1 1/1 0/1 1/1 1/1 0/1 0/1 1/1 0/1
+  at 2601 -1608 -1692 -1500
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 213
+
+bot Tomegua human female mage frost
+  level 75
+  gear provision dps
+  quest 91868 held 1/1 1/1 1/1 1/1 1/1 1/1 1/1 1/1 1/1 1/1 1/1 1/1 1/1 1/1 1/1 1/1 1/1 0/1 0/1 1/1 0/1
+  at 2552 2255 -3205 140
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 217
+
+bot Tomehua human female mage frost
+  level 75
+  gear provision dps
+  quest 91868 held 1/1 1/1 1/1 1/1 1/1 1/1 1/1 1/1 1/1 1/1 1/1 1/1 1/1 1/1 1/1 1/1 1/1 1/1 1/1 1/1 0/1
+  at 2552 2932 -2378 265.8
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 232
+

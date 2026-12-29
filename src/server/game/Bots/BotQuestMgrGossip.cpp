@@ -519,7 +519,8 @@ bool BotQuestMgr::TalkByGossip(Player* bot, State& state, uint32 questId, Creatu
         uint32 const menuId = menu.GetMenuId();
         GossipMenuItem const* pick = nullptr;
         if (state.Route && state.Step < state.Route->Steps.size())
-            if (BotGuideStep const& row = state.Route->Steps[state.Step]; row.NpcId == npc->GetEntry())
+            if (BotGuideStep const& row = state.Route->Steps[state.Step];
+                row.NpcId == npc->GetEntry() || (row.Action == BotGuideAction::Cast && !row.NpcId))
                 pick = FindStepGossipOption(bot, row);
         for (GossipMenuItem const& item : menu.GetMenuItems())
             if (!pick && !item.BoxMoney && SmartGossipSelectCredits(bot, npc, menuId, item.OrderIndex, { npc->GetEntry() }, /*talk*/ true))
@@ -544,6 +545,45 @@ bool BotQuestMgr::TalkByGossip(Player* bot, State& state, uint32 questId, Creatu
     state.TalkGossipMs = now;
     state.TalkGossipTotal = after;
     return scripted || after != before;
+}
+
+bool BotQuestMgr::CreditCastRowGossip(Player* bot, State& state, BotGuideStep const& step)
+{
+    if (step.Action != BotGuideAction::Cast || !step.GossipOptionId || !step.QuestId || step.ObjectiveIndex < 1
+        || bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_INCOMPLETE)
+        return false;
+    Quest const* const quest = sObjectMgr->GetQuestTemplate(step.QuestId);
+    QuestObjective const* const own = quest ? GetGuideQuestObjective(quest, step.ObjectiveIndex) : nullptr;
+    if (!own || own->Type != QUEST_OBJECTIVE_MONSTER || own->ObjectID <= 0 || bot->IsQuestObjectiveComplete(step.QuestId, own->ID))
+        return false;
+
+    // The spell only opens the creature's gossip on the client: the option of the creature beside the row is the credit.
+    auto const& index = GetSaiCreditIndex();
+    auto const sources = index.find(uint32(own->ObjectID));
+    if (sources == index.end())
+        return false;
+    std::vector<uint32> talkers;
+    for (SaiCreditSource const& source : sources->second)
+        if (source.first == SMART_SCRIPT_TYPE_CREATURE && source.second > 0 && std::ranges::find(talkers, uint32(source.second)) == talkers.end())
+            talkers.push_back(uint32(source.second));
+    if (talkers.empty())
+        return false;
+
+    Creature* npc = nullptr;
+    for (Creature* const creature : NearestOfEachEntry(bot, talkers, BOT_CREATURE_SEARCH_RANGE, true))
+        if (creature && creature->IsGossip() && bot->InSamePhase(creature) && (!npc || bot->GetDistance(creature) < bot->GetDistance(npc)))
+            npc = creature;
+    if (!npc)
+        return false;
+
+    if (bot->GetDistance(npc) > BOT_INTERACT_RANGE)
+    {
+        BOT_QUEST_DIAG(bot, state, "walking to '" + npc->GetName() + "' (entry " + std::to_string(npc->GetEntry())
+            + ") for the cast row's gossip option " + std::to_string(step.GossipOptionId));
+        WalkToTarget(bot, state, npc->GetPositionX(), npc->GetPositionY(), npc->GetPositionZ());
+        return true;
+    }
+    return TalkByGossip(bot, state, step.QuestId, npc);
 }
 
 bool BotQuestMgr::CreditTalkToObjective(Player* bot, State& state, uint32 questId, BotGuideStep const* row)

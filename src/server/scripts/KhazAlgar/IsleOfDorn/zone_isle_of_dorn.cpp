@@ -29,6 +29,7 @@
 #include "ScriptMgr.h"
 #include "ScriptedCreature.h"
 #include "ScriptedGossip.h"
+#include "SmartAI.h"
 #include "TemporarySummon.h"
 
 #include <unordered_set>
@@ -681,6 +682,39 @@ struct go_isle_of_dorn_forging_material : public GameObjectAI
     }
 };
 
+namespace TheRookery
+{
+    static constexpr uint32 MapId = 2648;
+    static constexpr Difficulty FollowerDifficulty = Difficulty(205);
+}
+
+// 222177 - Baelgrim, outside the Stormperch (80022 "Calling the Stormriders")
+// The SmartAI gives the credits and the teleport; a player without a group enters the follower difficulty.
+struct npc_baelgrim_calling_the_stormriders : public SmartAI
+{
+    npc_baelgrim_calling_the_stormriders(Creature* creature) : SmartAI(creature) { }
+
+    bool OnGossipSelect(Player* player, uint32 menuId, uint32 gossipListId) override
+    {
+        if (!player->GetGroup())
+            player->SetDungeonDifficultyID(TheRookery::FollowerDifficulty);
+        return SmartAI::OnGossipSelect(player, menuId, gossipListId);
+    }
+};
+
+// The follower difficulty ends with the visit: no player selects it for another dungeon.
+class player_the_rookery_follower_difficulty : public PlayerScript
+{
+public:
+    player_the_rookery_follower_difficulty() : PlayerScript("player_the_rookery_follower_difficulty") { }
+
+    void OnMapChanged(Player* player) override
+    {
+        if (player->GetMapId() != TheRookery::MapId && player->GetDungeonDifficultyID() == TheRookery::FollowerDifficulty)
+            player->SetDungeonDifficultyID(DIFFICULTY_NORMAL);
+    }
+};
+
 void AddSC_zone_isle_of_dorn()
 {
     // Conversation
@@ -706,4 +740,8 @@ void AddSC_zone_isle_of_dorn()
 
     // The lantern forging
     RegisterGameObjectAI(go_isle_of_dorn_forging_material);
+
+    // Calling the Stormriders
+    RegisterCreatureAI(npc_baelgrim_calling_the_stormriders);
+    new player_the_rookery_follower_difficulty();
 }
