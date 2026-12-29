@@ -450,6 +450,26 @@ bool BotQuestMgr::RewindToQuestObjectives(Player* bot, State& state, uint32 ques
     if (rewindIndex == state.Route->Steps.size())
         rewindIndex = fallbackIndex;    // no leg names an open objective - today's last block
 
+    // The rows of a progress bar each stand where one of its parts is: go back to the first of them that is not done.
+    if (rewindIndex != state.Route->Steps.size())
+        if (Quest const* const barQuest = sObjectMgr->GetQuestTemplate(questId))
+        {
+            int32 const barIndex = state.Route->Steps[rewindIndex].ObjectiveIndex;
+            QuestObjective const* const bar = barIndex >= 1 ? GetGuideQuestObjective(barQuest, barIndex) : nullptr;
+            if (bar && bar->Type == QUEST_OBJECTIVE_PROGRESS_BAR)
+                for (uint32 i = rewindIndex; i > 0; --i)
+                {
+                    BotGuideStep const& row = state.Route->Steps[i - 1];
+                    if (row.QuestId != questId)
+                        continue;
+                    if (row.Action == BotGuideAction::Accept)
+                        break;
+                    if (row.ObjectiveIndex == barIndex
+                        && !EvaluateBotGuideRole(bot, row, BotGuideStepCondition::Role::Complete, true, false, nullptr, nullptr))
+                        rewindIndex = i - 1;
+                }
+        }
+
     if (rewindIndex != state.Route->Steps.size() && state.Route->Steps[rewindIndex].Bound)
     {
         uint32 first = 0, end = 0;
@@ -605,6 +625,33 @@ bool BotQuestMgr::RewindUncreditedStep(Player* bot, State& state, uint32 questId
         .Str("action", ActionName(state.Route->Steps[target].Action)).Int("total", GetQuestObjectiveTotal(bot, questId))
         .UInt("attempt", attempt).Emit();
     return true;
+}
+
+bool BotQuestMgr::RewindToTrainerRow(Player* bot, State& state, uint32 questId, uint32 spellId)
+{
+    constexpr uint32 TRAINER_ROWS_BACK = 20;
+    if (!bot || state.Halted || !state.Route || state.Step >= state.Route->Steps.size())
+        return false;
+    uint32 const from = state.Step;
+    for (uint32 i = from; i > 0 && from - i < TRAINER_ROWS_BACK; --i)
+    {
+        BotGuideStep const& row = state.Route->Steps[i - 1];
+        if (row.Action != BotGuideAction::Talk || row.QuestId || !row.NpcId || (!row.GossipOptionId && row.GossipOptionText.empty()))
+            continue;
+        CreatureTemplate const* const npc = sObjectMgr->GetCreatureTemplate(row.NpcId);
+        if (!npc || !(npc->npcflag & UNIT_NPC_FLAG_TRAINER))
+            continue;
+        State::RewindBudget& budget = RewindBudgetOf(bot, state, questId);
+        if (budget.Rewinds >= REWINDS_BEFORE_GIVING_UP)
+            return false;
+        uint32 const attempt = ++budget.Rewinds;
+        MoveCursorBack(state, i - 1);
+        SaveRouteCursor(bot, state);
+        GuideEv("cursor", "rewound", bot, state).Str("result", "retry").Str("reason", "spell_not_trained").UInt("quest", questId)
+            .UInt("spell", spellId).UInt("from_step", from).UInt("to_step", i - 1).UInt("npc", row.NpcId).UInt("attempt", attempt).Emit();
+        return true;
+    }
+    return false;
 }
 
 bool BotQuestMgr::RetakeQuestForSourceItem(Player* bot, State& state, uint32 questId, uint32 itemId)

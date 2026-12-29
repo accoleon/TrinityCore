@@ -2583,6 +2583,8 @@ bool BotQuestMgr::PickTalkStepGossipOption(Player* bot, State& state, BotGuideSt
     ++state.PaidGossipAttempts;
     int32 const optionId = item->GossipOptionID;
     std::string const optionText = item->OptionText;
+    uint32 const trainerId = item->OptionNpc == GossipOptionNpc::Trainer
+        ? sObjectMgr->GetCreatureTrainerForGossipOption(npcEntry, menuId, item->OrderIndex) : 0;
     uint32 const mapBefore = bot->GetMapId();
 
     WorldPackets::NPC::GossipSelectOption select((WorldPacket(CMSG_GOSSIP_SELECT_OPTION)));
@@ -2596,6 +2598,8 @@ bool BotQuestMgr::PickTalkStepGossipOption(Player* bot, State& state, BotGuideSt
         .Str("picked_by", pickedBy).Int("gossip_option_id", optionId).UInt("menu", menuId).Str("option_text", optionText)
         .UInt("map", mapBefore).Bool("teleporting", bot->IsBeingTeleported())
         .Emit();
+    if (trainerId)
+        LearnFreeTrainerSpells(bot, npc, trainerId);
 
     Advance(bot, state);
 

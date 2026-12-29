@@ -1,0 +1,36 @@
+# "A Fish!" (91271) with no Fishing known, on both guide sources, and from the cast row after the trainer's rows;
+# "Murder Row: Traces of Fel" (90837) from its start, and at its turn-in with one of its five parts done.
+defaults
+  goal questing
+  money 1000000000
+  gear provision dps
+
+bot Fennora human male mage frost
+  level 83
+  quests rewarded 86637
+  at quest 91271
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 353
+
+bot Fennoric human female warrior fury
+  level 83
+  at quest 91271
+  route "RestedXP Midnight\a) Sunbath, Take Me Away" step 1
+
+bot Fennulan human female paladin retribution
+  level 90
+  quest 91271 held
+  at 0 5448.6 -4539.1 51.6
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 356
+
+bot Felnora human male mage frost
+  level 83
+  quests rewarded 90818
+  at 0 8571.3 -4787.1 109.8
+  route "RestedXP Midnight\cac) Eversong Woods Route 4 (A) 2" step 55
+
+bot Felnoric human female warrior fury
+  level 83
+  quests rewarded 90818
+  quest 90837 held 1/1 0/1 0/1 0/1 0/1
+  at 0 8711.9 -4910.8 18.9
+  route "RestedXP Midnight\cac) Eversong Woods Route 4 (A) 2" step 69

@@ -2820,6 +2820,8 @@ private:
     /// option does - a teleport - is the next rows' state). A quest's row is CreditNpcGossipObjective's. False - the row is
     /// then recorded and advanced like any `talk` - when the NPC is not in range or the menu does not offer the option.
     bool PickTalkStepGossipOption(Player* bot, State& state, BotGuideStep const& step);
+    /// Learn every spell of the trainer's open list that costs nothing and the bot does not know, as a client buys it.
+    void LearnFreeTrainerSpells(Player* bot, Creature* npc, uint32 trainerId);
     /// The nearest friendly gossip creature around the row's point whose menu offers the step's option; searched once the
     /// bot is at the point.
     Creature* FindPointGossipNpc(Player* bot, State& state, BotGuideStep const& step);
@@ -3264,6 +3266,9 @@ private:
     /// REWINDS_BEFORE_GIVING_UP rewinds without a rise of the quest's objective total bound it (State::RewindBudget).
     /// @return true when the cursor moved; the caller fails the step otherwise.
     bool RewindUncreditedStep(Player* bot, State& state, uint32 questId, char const* reason);
+    /// A `cast` step's spell is not known: move the cursor back to the trainer's `talk` row at most TRAINER_ROWS_BACK rows
+    /// before it, within the quest's RewindBudget. @return true when the cursor moved.
+    bool RewindToTrainerRow(Player* bot, State& state, uint32 questId, uint32 spellId);
     /// The quest hands \a itemId out at its accept only, and the bot on the quest has it no more (or never had it): the quest
     /// is dropped and the cursor goes back to its accept row. Shares the quest's rewind budget. True when it moved the cursor.
     bool RetakeQuestForSourceItem(Player* bot, State& state, uint32 questId, uint32 itemId);

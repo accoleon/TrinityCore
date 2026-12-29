@@ -635,7 +635,7 @@ bool BotQuestMgr::CastStepSpell(Player* bot, State& state, BotGuideStep const& s
     }
     if (!stepSpell || !bot->HasSpell(step.SpellId))
     {
-        if (stepSpell && ClickStepSpell(bot, state, step))
+        if (stepSpell && (ClickStepSpell(bot, state, step) || RewindToTrainerRow(bot, state, questId, step.SpellId)))
             return true;
         failure = "cast step spell " + std::to_string(step.SpellId) + " is not known";
         BOT_QUEST_DIAG(bot, state, failure);

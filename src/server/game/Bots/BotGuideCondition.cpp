@@ -107,6 +107,24 @@ namespace
         return B(in != c.Negate);
     }
 
+    /// A progress bar's progress in the unit a guide row's count \a asked is written in: percent, or the number of parts
+    /// done when every part counts once and \a asked is below any part's weight (RestedXP's `.complete 90837,1,3`).
+    int32 BarProgress(Player* bot, Quest const& quest, QuestObjective const& bar, int32 asked)
+    {
+        int32 parts = 0, done = 0;
+        bool countsParts = asked >= 1;
+        for (QuestObjective const& part : quest.GetObjectives())
+        {
+            if (!(part.Flags & QUEST_OBJECTIVE_FLAG_PART_OF_PROGRESS_BAR))
+                continue;
+            ++parts;
+            countsParts = countsParts && part.Amount == 1 && float(asked) < part.ProgressBarWeight;
+            if (bot->IsQuestObjectiveComplete(quest.GetQuestId(), part.ID))
+                ++done;
+        }
+        return countsParts && asked <= parts ? done : bot->GetQuestObjectiveData(bar);
+    }
+
     BotCondValue EvalRaw(Player* bot, uint32 ownQuest, BotGuideStepCondition const& c)
     {
         using K = BotGuideCondKind;
@@ -160,7 +178,7 @@ namespace
                 if (obj.Type == QUEST_OBJECTIVE_PROGRESS_BAR)
                 {
                     int32 const remaining = IsGuideQuestObjectiveDone(bot, a1, obj)
-                        ? 0 : std::max<int32>(1, 100 - bot->GetQuestObjectiveData(obj));
+                        ? 0 : std::max<int32>(1, 100 - BarProgress(bot, *quest, obj, 100 - c.Arg3));
                     return Compare(remaining, c.Op, true, c.Arg3);
                 }
                 // An objective that feeds a progress bar is 0 remaining once the core counts it done.

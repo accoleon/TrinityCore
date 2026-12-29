@@ -1041,6 +1041,23 @@ namespace
     }
 }
 
+void BotQuestMgr::LearnFreeTrainerSpells(Player* bot, Creature* npc, uint32 trainerId)
+{
+    Trainer::Trainer const* const trainer = sObjectMgr->GetTrainer(trainerId);
+    if (!bot || !npc || !trainer)
+        return;
+    for (Trainer::Spell const& taught : trainer->GetSpells())
+    {
+        if (taught.MoneyCost || bot->HasSpell(taught.SpellId))
+            continue;
+        WorldPackets::NPC::TrainerBuySpell buy((WorldPacket(CMSG_TRAINER_BUY_SPELL)));
+        buy.TrainerGUID = npc->GetGUID();
+        buy.TrainerID = int32(trainerId);
+        buy.SpellID = int32(taught.SpellId);
+        bot->GetSession()->HandleTrainerBuySpellOpcode(buy);
+    }
+}
+
 bool BotQuestMgr::CreditTrainerObjective(Player* bot, State& state, BotGuideStep const& step)
 {
     if (!bot || !step.NpcId || !step.QuestId || step.ObjectiveIndex < 1 || state.ObjectiveCreditStalled
