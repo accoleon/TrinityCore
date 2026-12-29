@@ -2473,6 +2473,8 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
 
         bool IsMirrorTimerActive(MirrorTimerType type) const;
         MirrorTimer const& GetMirrorTimer(MirrorTimerType type) const { return m_mirrorTimers[type]; }
+        /// Ends the timer now; the next update starts it again if its condition still holds.
+        void ResetMirrorTimer(MirrorTimerType type) { m_mirrorTimers[type].Stop(); }
 
         bool CanJoinConstantChannelInZone(ChatChannelsEntry const* channel, AreaTableEntry const* zone) const;
 

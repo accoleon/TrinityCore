@@ -719,8 +719,10 @@ bool BotLfgMgr::EnterStagedGroup(Player* leader, uint32 dungeonId, uint32 blockE
         Player* member = ref.GetSource();
         if (!member || !member->IsInWorld() || member->GetTeleportState() != TeleportState::NotTeleporting)
             return refuse(Trinity::StringFormat("member {} is not in world", member ? member->GetName() : std::string("?")));
-        // The finder refuses to teleport a dead member and rolls it out of the group.
+        // The finder refuses to teleport a dead or exhausted member and rolls it out of the group. A bot sent out
+        // of an earlier run may stand in deep water: the entry point of a character made at a start position at sea.
         RaiseForStage(member);
+        member->ResetMirrorTimer(MIRROR_TIMER_FATIGUE);
         uint8 const role = QueuedRole(member);
         roles[member->GetGUID()] = role ? role : uint8(AllowedLfgRoles(member) & ~lfg::PLAYER_ROLE_LEADER);
     }

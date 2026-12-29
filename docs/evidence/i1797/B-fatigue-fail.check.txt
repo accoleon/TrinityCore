@@ -1,0 +1,14 @@
+== B-fatigue-fail 23:10:08
+-- map, instance_id, bots, dead
+map	instance_id	COUNT(*)	SUM(health=0)
+3004	2	4	0
+2175	0	21	0
+-- group, type, members of it that are stage bots, lfg dungeon, lfg state
+guid	groupType	COUNT(*)	dungeon	state
+2	14	4	3316	5
+-- groups rows, lfg_data rows, boss locks
+all_groups	lfg_rows	locks
+2	2	25
+-- name:spec md5
+specs	COUNT(*)
+774c71b4b8642abc24ca065d113f61ef	25
