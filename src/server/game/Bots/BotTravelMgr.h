@@ -498,7 +498,7 @@ public:
         float Length = 0.0f;                // total spline length
         std::vector<G3D::Vector3> Path;     // start, climb point, descent point, target
         bool TargetIndoors = false;         // refused because the target is inside a building or on top of one
-        bool TargetCovered = false;         // refused because the target is under a roof and no covered shape reaches it
+        bool TargetCovered = false;         // refused, and the target is under a roof no covered shape reaches, or in a cave
         bool StartCovered = false;          // refused, and the start is inside a building or under a roof
         /// "open" (climb, cruise, descend), or a covered shape: "covered_entry" (the target is under a roof:
         /// a level line in from an open-sky entry point), "covered_exit" (the start is under one: a level line out to an

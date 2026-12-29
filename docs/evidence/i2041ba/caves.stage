@@ -1,0 +1,51 @@
+# Trips that ended hop_failed. A warrior and a mage each.
+#  Cave: off the navmesh beside the Path of Huln, to Spiritwalker Ebonhorn in the cave (turn-in of 40219, accept of 39578)
+#  Pool: in the pool under the cave's ledge, same row
+#  Outer: outdoors, about 400 yd from the cave, same row
+#  Totem: Thunder Totem's lower level, to the talk row of 40520 across the seam between two floor models
+#  Road: an ordinary outdoor row (turn-in of 42104), by flight and walk
+defaults
+  gear provision dps
+  goal questing
+
+template Cave
+  level 40
+  quest 40219 complete
+  at 1220 3788 4630 760
+  route "RestedXP Midnight\bd) Highmountain Speedrun Midnight 1 (A) 2" step 159
+
+template Pool
+  level 40
+  quest 40219 complete
+  at 1220 3586.7 4384.5 661.1
+  route "RestedXP Midnight\bd) Highmountain Speedrun Midnight 1 (A) 2" step 159
+
+template Outer
+  level 40
+  quest 40219 complete
+  at 1220 3640 4620 792
+  route "RestedXP Midnight\bd) Highmountain Speedrun Midnight 1 (A) 2" step 159
+
+template Totem
+  level 45
+  money 5000000
+  quest 40520 held
+  at 1220 4118 4466 662.5
+  route "RestedXP Midnight\bd) Highmountain Speedrun Midnight 1 (A) 2" step 124
+
+template Road
+  level 40
+  quest 42104 complete
+  at 1220 3640 4620 792
+  route "RestedXP Midnight\bd) Highmountain Speedrun Midnight 1 (A) 2" step 93
+
+bot Cavewaa human male warrior arms from Cave
+bot Cavemaa human male mage frost from Cave
+bot Poolwaa human male warrior arms from Pool
+bot Poolmaa human male mage frost from Pool
+bot Outerwaa human male warrior arms from Outer
+bot Outermaa human male mage frost from Outer
+bot Totemwaa human male warrior arms from Totem
+bot Totemmaa human male mage frost from Totem
+bot Roadwaa human male warrior arms from Road
+bot Roadmaa human male mage frost from Road

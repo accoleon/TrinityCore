@@ -797,6 +797,10 @@ namespace
                     NavLinkApproaches.erase(it);
             }
         }
+        // A swimmer takes a link only when no walk leaves the water (from a pool's bed, a navmesh island, onto its bank), and
+        // then keeps to it.
+        if (bot->IsInWater() && !stalled && !approaching)
+            return false;
         bool partial = false;           // the mesh's own path makes progress and does not reach the target
         if (!stalled && !approaching)
         {
@@ -2558,7 +2562,7 @@ struct SteerRun
     // (the mesh's own path makes no progress) and again when every candidate was refused.
     bool CrossNavLink(bool stalled, std::string const& triesSoFar)
     {
-            if (bot->GetTransport() || bot->GetVehicle() || bot->IsFlying() || bot->IsInWater())
+            if (bot->GetTransport() || bot->GetVehicle() || bot->IsFlying())
                 return false;
             NavLinkPlan plan;
             std::string refused;

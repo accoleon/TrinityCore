@@ -162,6 +162,20 @@ namespace
             VMAP::ModelIgnoreFlags::Nothing);
     }
 
+    // A point with the ground's own surface far over it: a cave or a cavern, whose ceiling may be terrain (no line of sight
+    // meets it) or higher than COVER_SKY_YD.
+    constexpr float GROUND_OVER_YD = 10.0f;
+    bool Underground(Map* map, PhaseShift const& ps, G3D::Vector3 const& p)
+    {
+        return BotSteer::TopSurface(map, ps, p.x, p.y, p.z) - p.z > GROUND_OVER_YD;
+    }
+
+    // The terrain itself lies over the point: no flight climbs out of there. A model over it may be a canopy to fly under.
+    bool UnderTerrain(Map* map, PhaseShift const& ps, G3D::Vector3 const& p)
+    {
+        return map->GetGridHeight(ps, p.x, p.y) - p.z > GROUND_OVER_YD;
+    }
+
     struct CoverGate
     {
         G3D::Vector3 P;           // the gate point, in the air at the covered floor + COVER_LEVEL_LIFT_YD
@@ -376,13 +390,15 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanFlightLine(Player const* bot, float x
     // same way.
     bool const startCovered = Covered(map, ps, s), targetCovered = Covered(map, ps, t);
     plan.StartCovered = startCovered;
+    // A cave is walked into from outside, as a building is: its floor has no covered shape of its own. A start that is under
+    // the terrain too walks the whole way.
+    plan.TargetCovered = targetCovered || (Underground(map, ps, t) && !UnderTerrain(map, ps, s));
     if (!startCovered && !targetCovered)
         return plan;
     FlightPlan cov = PlanCoveredFlight(map, ps, s, t, startCovered, targetCovered, std::max(bot->GetCollisionHeight(), 2.0f));
     if (cov.Ok)
         return cov;
     plan.Refusal = fmt::format("{}; {}", plan.Refusal, cov.Refusal);
-    plan.TargetCovered = targetCovered;
     return plan;
 }
 
@@ -1789,7 +1805,7 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
     // non-flying capability here was refused above, with its id.
     // A target or a start under a roof is flown in or out level between its pillars (the covered shape).
     FlightPlan plan = PlanFlightLine(bot, x, y, z, /*covered*/ true);
-    // A target inside a building (or on top of one), or under a roof no covered shape flies in under, is walked into
+    // A target inside a building (or on top of one), in a cave, or under a roof no covered shape flies in under, is walked into
     // from outside, the way a client lands at the door: the leg ends at the nearest point with open sky, a navmesh polygon
     // and a walk to the target (CutBackToOpenSky), when that is still a flight's distance away; none: refused, and the bot
     // rides.

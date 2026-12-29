@@ -25,6 +25,7 @@
 #include "GridDefines.h"
 #include "Map.h"
 #include "ModelIgnoreFlags.h"
+#include "PathSearchRules.h"
 #include "PhaseShift.h"
 #include "PhasingHandler.h"
 #include "VMapFactory.h"
@@ -471,6 +472,17 @@ BotWalkValidator::Result BotWalkValidator::Validate(Unit const* unit, Movement::
                     ++r.Probes;
                     if (up > INVALID_HEIGHT && up - walkerZ <= stepUp && (!(g > INVALID_HEIGHT) || std::fabs(up - lineZ) < std::fabs(g - lineZ)))
                         g = up;
+                }
+                // A crack between two floor models, narrower than the body, is walked across on the floors beside it.
+                if (!options.DeliberateDrop && (!(g > INVALID_HEIGHT) || walkerZ - g > dropLimit))
+                {
+                    float const across = PathSearchRules::FloorAcrossCrack(jx, jy, walkerZ, PathSearchRules::CRACK_REACH_YD, stepUp, [&](float fx, float fy)
+                    {
+                        ++r.Probes;
+                        return map->GetHeight(phase, fx, fy, walkerZ + stepUp, true, 2.0f * stepUp);
+                    });
+                    if (!std::isnan(across))
+                        g = across;
                 }
                 out.G = g;
                 if (options.Trace)

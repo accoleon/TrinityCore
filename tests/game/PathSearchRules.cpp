@@ -172,3 +172,19 @@ TEST_CASE("PathSearchRules: a body beside a floor's edge stands on it, over a li
     CHECK_FALSE(PathSearchRules::StandsOverCrack(0.0f, 0.0f, 1.0f, 0.6f, 1.5f, 0.0f, bed));
     CHECK(PathSearchRules::StandsOverCrack(0.0f, 0.0f, 1.0f, 0.6f, 1.5f, -200000.0f, bed));
 }
+
+TEST_CASE("PathSearchRules: a crack between two floors is crossed on them, a drop's edge is not", "[PathSearchRules]")
+{
+    auto const over = [](float x, float y, auto&& floorAt) { return PathSearchRules::FloorAcrossCrack(x, y, 660.22f, 0.6f, 1.0f, floorAt); };
+    // Two floor models meet along a slanted line; the slab under the joint is 4.5 yd lower.
+    auto const crack = [](float x, float y)
+    {
+        float const off = (x - 4127.73f) * 0.495f + (y - 4483.2f) * 0.869f;
+        return std::fabs(off) < 0.15f ? 655.49f : off < 0.0f ? 660.0f : 659.97f;
+    };
+    CHECK(over(4127.73f, 4483.2f, crack) == 660.0f);
+    // The edge of a drop, a gap wider than the body, and a floor beside a hole that has none.
+    CHECK(std::isnan(over(0.0f, 0.1f, [](float, float y) { return y < 0.0f ? 660.0f : 655.5f; })));
+    CHECK(std::isnan(over(0.0f, 0.0f, [](float, float y) { return std::fabs(y) > 0.9f ? 660.0f : 655.5f; })));
+    CHECK(std::isnan(over(0.0f, 0.1f, [](float, float y) { return y < 0.0f ? 660.0f : -200000.0f; })));
+}

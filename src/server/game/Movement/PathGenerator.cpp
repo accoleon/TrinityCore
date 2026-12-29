@@ -1333,6 +1333,13 @@ void PathGenerator::NormalizePath(bool navmeshPoints)
         char const* how = "kept_navmesh";
         if (RecoverGroundSurface(_source, p.x, p.y, navZ, p.z))
             how = "surface";
+        // The point lies in a crack between two floor models: the unit walks across it on the floors beside it.
+        else if (float const across = PathSearchRules::FloorAcrossCrack(p.x, p.y, navZ, PathSearchRules::CRACK_REACH_YD, SURFACE_RESEARCH_UP_YD,
+            [&](float x, float y) { return _source->GetMapHeight(x, y, navZ + SURFACE_RESEARCH_UP_YD); }); !std::isnan(across))
+        {
+            p.z = across + unit->GetHoverOffset();
+            how = "across_crack";
+        }
         else if (p.z < navZ - NAVMESH_KEEP_DROP_YD)
             p.z = navZ;
         else

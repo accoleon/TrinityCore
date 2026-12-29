@@ -21,6 +21,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <limits>
 #include <span>
 #include <unordered_set>
 #include <vector>
@@ -184,6 +185,28 @@ namespace PathSearchRules
         }
         return false;
     }
+
+    /// The floor a body carries over a crack at (\a x, \a y) narrower than itself: the higher of two floors (\a floorAt(x, y))
+    /// at opposite points \a aroundYd away, both within \a stepYd of \a z. NaN at the edge of a drop, where no floor lies opposite.
+    template <typename FloorAt>
+    float FloorAcrossCrack(float x, float y, float z, float aroundYd, float stepYd, FloorAt&& floorAt)
+    {
+        for (int i = 0; i < 4; ++i)
+        {
+            float const bearing = float(i) * 0.78539816f;
+            float const dx = std::cos(bearing) * aroundYd, dy = std::sin(bearing) * aroundYd;
+            float const one = floorAt(x + dx, y + dy);
+            if (!(std::fabs(one - z) <= stepYd))
+                continue;
+            float const other = floorAt(x - dx, y - dy);
+            if (std::fabs(other - z) <= stepYd)
+                return std::max(one, other);
+        }
+        return std::numeric_limits<float>::quiet_NaN();
+    }
+
+    /// How far from the middle of a crack the floors beside it are read.
+    inline constexpr float CRACK_REACH_YD = 0.6f;
 }
 
 #endif // TRINITYCORE_PATH_SEARCH_RULES_H
