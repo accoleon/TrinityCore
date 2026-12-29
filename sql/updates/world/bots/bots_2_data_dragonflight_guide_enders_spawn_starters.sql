@@ -31,7 +31,8 @@ INSERT INTO `creature_queststarter` (`id`, `quest`) VALUES
 (203968, 75540);
 
 UPDATE `creature_template` SET `faction`=35, `npcflag`=2, `AIName`='SmartAI' WHERE `entry`=193411;
-UPDATE `creature_template` SET `faction`=35, `npcflag`=2 WHERE `entry` IN (197100, 197201, 199135, 199141, 203968);
+UPDATE `creature_template` SET `faction`=35, `npcflag`=2 WHERE `entry` IN (197100, 199135, 199141, 203968);
+UPDATE `creature_template` SET `faction`=35, `npcflag`=3, `AIName`='SmartAI' WHERE `entry`=197201;
 
 DELETE FROM `gameobject` WHERE `guid`=99505100;
 INSERT INTO `gameobject` (`guid`, `id`, `map`, `position_x`, `position_y`, `position_z`, `rotation3`, `spawntimesecs`, `animprogress`, `state`) VALUES

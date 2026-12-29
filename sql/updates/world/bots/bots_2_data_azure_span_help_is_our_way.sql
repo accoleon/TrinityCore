@@ -7,7 +7,7 @@
 -- the objective's progress, not an item count.
 -- Heleth the Wise 197100 and Venderthvan 197201 stand on the top room's floor (z ~1262), the only navmesh layer
 -- the balcony connects to; the dome's outer roof (z ~1331) above them is a separate navmesh island.
--- A Claw in Need (71095), Is A Claw Indeed (71096) and A Helping Claw (71097) have no script for their gossip
+-- Is A Claw Indeed (71096) and A Helping Claw (71097) have no script for their gossip
 -- credits, Dusty Jar or Shake Jar / rune objectives, so they are disabled.
 
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=18 AND `SourceGroup`=197113 AND `SourceEntry`=390798;
@@ -26,7 +26,6 @@ UPDATE `creature_template` SET `faction`=35, `npcflag`=16777216 WHERE `entry`=19
 
 DELETE FROM `disables` WHERE `sourceType`=1 AND `entry` IN (71095, 71096, 71097);
 INSERT INTO `disables` (`sourceType`, `entry`, `flags`, `comment`) VALUES
-(1, 71095, 0, 'A Claw in Need - objectives unscripted'),
 (1, 71096, 0, 'Is A Claw Indeed - objectives unscripted'),
 (1, 71097, 0, 'A Helping Claw - objectives unscripted');
 

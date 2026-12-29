@@ -17,7 +17,7 @@ UPDATE `creature_template` SET `npcflag`=3, `unit_flags2`=0 WHERE `entry`=35198;
 UPDATE `creature_template` SET `npcflag`=2, `unit_flags`=768 WHERE `entry`=49340;
 UPDATE `creature_template` SET `npcflag`=3, `AIName`='SmartAI' WHERE `entry`=112555;
 UPDATE `creature_template` SET `faction`=3273, `npcflag`=130, `AIName`='SmartAI' WHERE `entry` IN (186547, 196544);
-UPDATE `creature_template` SET `faction`=35, `npcflag`=2 WHERE `entry` IN (187800, 189973, 192926, 193108, 193835, 194590, 194680, 194904, 195454, 224807);
+UPDATE `creature_template` SET `faction`=35, `npcflag`=2 WHERE `entry` IN (187800, 189973, 192926, 193835, 194590, 194680, 194904, 195454, 224807);
 UPDATE `creature_template` SET `faction`=2006, `npcflag`=2 WHERE `entry`=192335;
 UPDATE `creature_template` SET `faction`=35, `npcflag`=130 WHERE `entry`=195547;
 UPDATE `creature_template` SET `faction`=35, `npcflag`=2, `AIName`='SmartAI' WHERE `entry` IN (195935, 221890);

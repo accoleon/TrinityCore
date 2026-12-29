@@ -693,3 +693,28 @@ WHERE a.`source` = 'rxp' AND a.`quest_id` = 86636 AND a.`action` = 'objective' A
         AND t.`quest_id` = a.`quest_id` AND t.`objective_index` = 4);
 -- The rows of the tiered run (its Void Focuses, Darkcallers and Devoted) are not for the quest's visit.
 UPDATE `bot_guide_step` SET `only_cond` = 328591950 WHERE `source` = 'rxp' AND `only_cond` = 1977490247 AND `map_id` = 2952;
+
+-- Thaldraszus. If We Could Turn Back Time (66085): the talk is with the Siaszerathel who stands at the rift.
+UPDATE `bot_guide_step` SET `npc_id` = 186843 WHERE `source` = 'zygor' AND `quest_id` = 66085 AND `objective_index` = 2 AND `npc_id` = 187339;
+-- Where There's a Ward, There's a Way (70139): the north ward stone is an object of its own.
+UPDATE `bot_guide_step` SET `gameobject_id` = 380872 WHERE `source` = 'zygor' AND `quest_id` = 70139 AND `objective_index` = 2 AND `gameobject_id` = 379662;
+-- Resistance Isn't Futile (66030): the pocketwatch row heals the fighters; they have nothing to say, so the talk row beside it goes.
+DELETE FROM `bot_guide_step` WHERE `source` = 'zygor' AND `quest_id` = 66030 AND `action` = 'talk' AND `npc_id` = 187341;
+-- A Claw in Need (71095): the artifact is one of the things on the floor of the tower's top, where the guide's own point has no floor.
+UPDATE `bot_guide_step` SET `action` = 'click', `gameobject_id` = 381952, `gossip_option_id` = NULL, `world_x` = -2792, `world_y` = 502
+ WHERE `source` = 'zygor' AND `quest_id` = 71095 AND `objective_index` = 2 AND `action` = 'objective';
+-- Race Through Time! (66038): the third time's point is its portal.
+UPDATE `bot_guide_step` SET `world_x` = 960.6, `world_y` = 2096.7 WHERE `source` = 'rxp' AND `quest_id` IS NULL AND `loc_uimap` = 2088 AND `map_id` = 2512;
+-- Eyes and Ears (66166): the first credit is a click on the Consortium Ledger, whose table stands over another floor.
+UPDATE `bot_guide_step` SET `action` = 'click', `gameobject_id` = 377118, `npc_id` = NULL, `npc_name` = 'Consortium Ledger'
+ WHERE `source` = 'rxp' AND `quest_id` = 66166 AND `objective_index` = 1 AND `action` = 'kill';
+-- Eyes and Ears (66166): the guides have no row for the talk with the transmogrifier, Warpweaver Dayelis 185570. It names
+-- the talk's credit, as the RestedXP rows of the quest do, and follows the bank.
+DELETE FROM `bot_guide_step` WHERE `id` >= 910000000 AND `quest_id` = 66166 AND `objective_index` = 4;
+INSERT INTO `bot_guide_step` (`id`, `source`, `guide`, `faction`, `level_min`, `level_max`, `step_order`, `action`, `quest_id`, `objective_index`,
+    `npc_id`, `npc_name`, `coord_frame`, `coord_map`, `floor`, `world_x`, `world_y`, `x`, `y`, `map_id`, `loc_source`, `loc_uimap`, `only_cond`)
+SELECT 910000000 + a.`id`, a.`source`, a.`guide`, a.`faction`, a.`level_min`, a.`level_max`, a.`step_order`, 'kill', 66166, 4,
+    254060, 'Warpweaver Dayelis', a.`coord_frame`, a.`coord_map`, a.`floor`, 105.6, -1282.5, 74.44, 56.05, a.`map_id`, 'manual', a.`loc_uimap`, a.`only_cond`
+FROM `bot_guide_step` a
+WHERE a.`quest_id` = 66166 AND a.`objective_index` = 2
+    AND NOT EXISTS (SELECT 1 FROM `bot_guide_step` t WHERE t.`source` = a.`source` AND t.`guide` = a.`guide` AND t.`quest_id` = 66166 AND t.`objective_index` = 4);

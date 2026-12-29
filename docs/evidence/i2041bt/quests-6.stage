@@ -1,0 +1,31 @@
+defaults
+  gear provision dps
+  goal questing
+
+# 65948
+bot Thalfm human male mage frost
+  level 65
+  quest 65948 held
+  at 2444 -1311 -2916 1175
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Thaldraszus (Full Zone)" step 277
+
+# 65948
+bot Thalfw human female warrior fury
+  level 65
+  quest 65948 held
+  at 2444 -1311 -2916 1175
+  route "RestedXP Speed Leveling\a) Thaldraszus Midnight" step 108
+
+# 65938
+bot Thalgm human male mage frost
+  level 65
+  quest 65938 held
+  at 2444 -1311 -2916 1175
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Thaldraszus (Full Zone)" step 286
+
+# 65938
+bot Thalgw human female warrior fury
+  level 65
+  quest 65938 held
+  at 2444 -1311 -2916 1175
+  route "RestedXP Speed Leveling\a) Thaldraszus Midnight" step 119

@@ -1,0 +1,7 @@
+db world "SELECT COUNT(*) FROM updates WHERE name IN ('bots_2_data_quest_thaldraszus_credits.sql','bots_2_data_quest_thaldraszus_temporal_conflux.sql','bots_2_data_azure_span_a_claw_in_need.sql','bots_2_data_ohnahran_customer_satisfaction.sql')" == 4
+db world "SELECT COUNT(*) FROM creature WHERE guid BETWEEN 99994300 AND 99994999" > 100
+db world "SELECT COUNT(*) FROM gameobject WHERE guid BETWEEN 99942300 AND 99942999" > 25
+db world "SELECT COUNT(*) FROM disables WHERE sourceType=1 AND entry=71095" == 0
+db "SELECT COUNT(*) FROM bot_travel_edge WHERE id BETWEEN 9000360 AND 9000370" == 11
+db "SELECT COUNT(DISTINCT r.quest) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name REGEXP '^Thal[a-z]{2}[de]$' AND r.quest IN (66166,66080,66083,66085,65935,65948,65938,65962,66028,66030,66033,66035,66036,66704,66660,66040,70139,71095,69981)" == 19
+log DBErrors.log "guid: 999943|GUID: 999943|GUID: 999423|999944[0-9][0-9]" == 0

@@ -89,7 +89,9 @@ UPDATE `creature_template` SET `KillCredit1`=177638, `faction`=35, `npcflag`=3, 
 UPDATE `creature_template` SET `KillCredit1`=177719, `faction`=35, `npcflag`=3, `AIName`='SmartAI' WHERE `entry`=177725;
 UPDATE `creature_template` SET `KillCredit1`=178457, `faction`=35, `npcflag`=3, `AIName`='SmartAI' WHERE `entry`=178412;
 UPDATE `creature_template` SET `KillCredit1`=200602, `faction`=35, `npcflag`=3, `AIName`='SmartAI' WHERE `entry`=182888;
-UPDATE `creature_template` SET `faction`=35, `npcflag`=131, `AIName`='SmartAI' WHERE `entry` IN (184844, 185562, 186186, 186446, 186653, 187300, 189207, 191397, 193006, 195239, 195302, 195524, 196069, 208156, 209192, 213145, 214380, 221390);
+UPDATE `creature_template` SET `faction`=35, `npcflag`=131, `AIName`='SmartAI' WHERE `entry` IN (184844, 186186, 186446, 186653, 187300, 189207, 191397, 193006, 195239, 195302, 195524, 196069, 208156, 209192, 213145, 214380, 221390);
+-- Tithris is the innkeeper of The Roasted Ram: 65536 lets a player set the hearthstone there.
+UPDATE `creature_template` SET `faction`=35, `npcflag`=65667, `AIName`='SmartAI' WHERE `entry`=185562;
 UPDATE `creature_template` SET `faction`=3270, `npcflag`=3, `AIName`='SmartAI' WHERE `entry` IN (184870, 206107);
 UPDATE `creature_template` SET `faction`=35, `npcflag`=1, `AIName`='SmartAI' WHERE `entry` IN (185570, 189547);
 UPDATE `creature_template` SET `KillCredit1`=191400, `faction`=35, `npcflag`=3, `AIName`='SmartAI' WHERE `entry`=187400;

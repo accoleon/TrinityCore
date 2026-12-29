@@ -1,0 +1,30 @@
+defaults
+  gear provision dps
+  goal questing
+
+# 66166
+bot Thalam human male mage frost
+  level 65
+  quest 66166 held
+  at 2444 187 -990 871
+  route "Leveling Guides\Dragonflight (10-70)\Story Campaigns\Thaldraszus (Story Only)" step 8
+
+# 66166
+bot Thalaw human female warrior fury
+  level 65
+  quest 66166 held
+  at 2444 187 -990 871
+  route "RestedXP Speed Leveling\a) Thaldraszus Midnight" step 9
+# chain
+bot Thalym human male mage frost
+  level 65
+  quest 66028 held
+  at 2444 -1357 -2959 1175
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Thaldraszus (Full Zone)" step 302
+
+# chain
+bot Thalyw human female warrior fury
+  level 65
+  quest 66028 held
+  at 2444 -1357 -2959 1175
+  route "RestedXP Speed Leveling\a) Thaldraszus Midnight" step 129

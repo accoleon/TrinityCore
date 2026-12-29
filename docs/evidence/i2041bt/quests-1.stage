@@ -1,0 +1,282 @@
+defaults
+  gear provision dps
+  goal questing
+
+# 66166
+bot Thalam human male mage frost
+  level 65
+  quest 66166 held
+  at 2444 187 -990 871
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Thaldraszus (Full Zone)" step 21
+
+# 66166
+bot Thalaw human female warrior fury
+  level 65
+  quest 66166 held
+  at 2444 187 -990 871
+  route "RestedXP Speed Leveling\a) Thaldraszus Midnight" step 10
+
+# 66080
+bot Thalbm human male mage frost
+  level 65
+  quest 66080 held
+  at 2444 -1112 -2703 1039.5
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Thaldraszus (Full Zone)" step 239
+
+# 66080
+bot Thalbw human female warrior fury
+  level 65
+  quest 66080 held
+  at 2444 -1112 -2703 1039.5
+  route "RestedXP Speed Leveling\a) Thaldraszus Midnight" step 63
+
+# 66083
+bot Thalcm human male mage frost
+  level 65
+  quest 66083 held
+  at 2444 -1112 -2703 1039.5
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Thaldraszus (Full Zone)" step 249
+
+# 66083
+bot Thalcw human female warrior fury
+  level 65
+  quest 66083 held
+  at 2444 -1112 -2703 1039.5
+  route "RestedXP Speed Leveling\a) Thaldraszus Midnight" step 82
+
+# 66085
+bot Thaldm human male mage frost
+  level 65
+  quest 66085 held
+  at 2444 -1112 -2703 1039.5
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Thaldraszus (Full Zone)" step 258
+
+# 66085
+bot Thaldw human female warrior fury
+  level 65
+  quest 66085 held
+  at 2444 -1112 -2703 1039.5
+  route "RestedXP Speed Leveling\a) Thaldraszus Midnight" step 90
+
+# 65935
+bot Thalem human male mage frost
+  level 65
+  quest 65935 held
+  at 2444 -1112 -2703 1039.5
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Thaldraszus (Full Zone)" step 270
+
+# 65935
+bot Thalew human female warrior fury
+  level 65
+  quest 65935 held
+  at 2444 -1112 -2703 1039.5
+  route "RestedXP Speed Leveling\a) Thaldraszus Midnight" step 100
+
+# 65948
+bot Thalfm human male mage frost
+  level 65
+  quest 65948 held
+  at 2444 -1311 -2916 1175
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Thaldraszus (Full Zone)" step 277
+
+# 65948
+bot Thalfw human female warrior fury
+  level 65
+  quest 65948 held
+  at 2444 -1311 -2916 1175
+  route "RestedXP Speed Leveling\a) Thaldraszus Midnight" step 108
+
+# 65938
+bot Thalgm human male mage frost
+  level 65
+  quest 65938 held
+  at 2444 -1311 -2916 1175
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Thaldraszus (Full Zone)" step 286
+
+# 65938
+bot Thalgw human female warrior fury
+  level 65
+  quest 65938 held
+  at 2444 -1311 -2916 1175
+  route "RestedXP Speed Leveling\a) Thaldraszus Midnight" step 119
+
+# 65962
+bot Thalhm human male mage frost
+  level 65
+  quest 65962 held
+  at 2444 -1311 -2916 1175
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Thaldraszus (Full Zone)" step 289
+
+# 65962
+bot Thalhw human female warrior fury
+  level 65
+  quest 65962 held
+  at 2444 -1311 -2916 1175
+  route "RestedXP Speed Leveling\a) Thaldraszus Midnight" step 122
+
+# 66028
+bot Thalim human male mage frost
+  level 65
+  quest 66028 held
+  at 2444 -1357 -2959 1175
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Thaldraszus (Full Zone)" step 302
+
+# 66028
+bot Thaliw human female warrior fury
+  level 65
+  quest 66028 held
+  at 2444 -1357 -2959 1175
+  route "RestedXP Speed Leveling\a) Thaldraszus Midnight" step 129
+
+# 66030
+bot Thaljm human male mage frost
+  level 65
+  quest 66030 held
+  at 2512 -1339 -2939 1175
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Thaldraszus (Full Zone)" step 307
+
+# 66030
+bot Thaljw human female warrior fury
+  level 65
+  quest 66030 held
+  at 2512 -1339 -2939 1175
+  route "RestedXP Speed Leveling\a) Thaldraszus Midnight" step 134
+
+# 66033
+bot Thalkm human male mage frost
+  level 65
+  quest 66033 held
+  at 2444 -1357 -2959 1175
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Thaldraszus (Full Zone)" step 313
+
+# 66033
+bot Thalkw human female warrior fury
+  level 65
+  quest 66033 held
+  at 2444 -1357 -2959 1175
+  route "RestedXP Speed Leveling\a) Thaldraszus Midnight" step 150
+
+# 66035
+bot Thallm human male mage frost
+  level 65
+  quest 66035 held
+  quest 66036 held
+  at 2512 3103 270 85
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Thaldraszus (Full Zone)" step 318
+
+# 66035
+bot Thallw human female warrior fury
+  level 65
+  quest 66035 held
+  at 2512 3103 270 85
+  route "RestedXP Speed Leveling\a) Thaldraszus Midnight" step 154
+
+# 66036
+bot Thalmm human male mage frost
+  level 65
+  quest 66036 held
+  at 2512 3103 270 85
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Thaldraszus (Full Zone)" step 318
+
+# 66036
+bot Thalmw human female warrior fury
+  level 65
+  quest 66036 held
+  at 2512 3103 270 85
+  route "RestedXP Speed Leveling\a) Thaldraszus Midnight" step 153
+
+# 66704
+bot Thalnm orc male mage frost
+  level 65
+  quest 66704 held
+  at 2512 3103 270 85
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Thaldraszus (Full Zone)" step 329
+
+# 66704
+bot Thalnw orc female warrior fury
+  level 65
+  quest 66704 held
+  at 2512 3103 270 85
+  route "RestedXP Speed Leveling\a) Thaldraszus Midnight" step 153
+
+# 66660
+bot Thalom human male mage frost
+  level 65
+  quest 66660 held
+  at 2444 -1357 -2959 1175
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Thaldraszus (Full Zone)" step 341
+
+# 66660
+bot Thalow human female warrior fury
+  level 65
+  quest 66660 held
+  at 2444 -1357 -2959 1175
+  route "RestedXP Speed Leveling\a) Thaldraszus Midnight" step 177
+
+# 66040
+bot Thalpm human male mage frost
+  level 65
+  quest 66040 held
+  at 2512 -950 7405 711.2
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Thaldraszus (Full Zone)" step 352
+
+# 66040
+bot Thalpw human female warrior fury
+  level 65
+  quest 66040 held
+  at 2512 -950 7405 711.2
+  route "RestedXP Speed Leveling\a) Thaldraszus Midnight" step 190
+
+# 70139
+bot Thalrm human male mage frost
+  level 65
+  quest 70139 held
+  at 2444 240 -1907 670
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Thaldraszus (Full Zone)" step 140
+
+# 70139
+bot Thalrw human female warrior fury
+  level 65
+  quest 70139 held
+  at 2444 240 -1907 670
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Thaldraszus (Full Zone)" step 140
+
+# 71095
+bot Thalsm human male mage frost
+  level 65
+  quest 71095 held
+  at 2444 -2812 495 1262.5
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 344
+
+# 71095
+bot Thalsw human female warrior fury
+  level 65
+  quest 71095 held
+  at 2444 -2812 495 1262.5
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 344
+
+# 69981
+bot Thaltm human male mage frost
+  level 65
+  quest 69981 held
+  at 2444 -2676 1360 552.5
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 408
+
+# 69981
+bot Thaltw human female warrior fury
+  level 65
+  quest 69981 held
+  at 2444 -2676 1360 552.5
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 408
+
+# chain
+bot Thalzm human male mage frost
+  level 65
+  at 2444 -1112 -2703 1039.5
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Thaldraszus (Full Zone)" step 269
+
+# chain
+bot Thalzw human female warrior fury
+  level 65
+  at 2444 -1112 -2703 1039.5
+  route "RestedXP Speed Leveling\a) Thaldraszus Midnight" step 99
