@@ -1,0 +1,38 @@
+# Quests held before the credit exists: Post-Mortem with all but the hidden credit and with its last two talks open, and Researching the
+# Storm with the console already counted and the spell not learned.
+bot Posgma human female mage frost
+  level 90
+  gear provision dps
+  quest 86544 held 1/1 1/1 1/1 1/1 0/1 3/3 0/1 0/1
+  at 2771 600 570 -241.6
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 163
+bot Posgwa human male warrior fury
+  level 90
+  gear provision dps
+  quest 86544 held 1/1 1/1 1/1 1/1 0/1 3/3 0/1 0/1
+  at 2771 600 570 -241.6
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 163
+bot Poshma human female mage frost
+  level 90
+  gear provision dps
+  quest 86544 held 1/1 1/1 0/1 0/1 0/1 3/3 0/1 0/1
+  at 2771 590 558 -241.5
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 160
+bot Poshwa human male warrior fury
+  level 90
+  gear provision dps
+  quest 86544 held 1/1 1/1 0/1 0/1 0/1 3/3 0/1 0/1
+  at 2771 590 558 -241.5
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 160
+bot Resgma human female mage frost
+  level 90
+  gear provision dps
+  quest 93970 held 0/1 1/1
+  at 2771 712 -546 -168.1
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 202
+bot Resgwa human male warrior fury
+  level 90
+  gear provision dps
+  quest 93970 held 0/1 1/1
+  at 2771 712 -546 -168.1
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 202

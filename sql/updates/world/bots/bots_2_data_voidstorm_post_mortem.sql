@@ -31,6 +31,8 @@ INSERT INTO `creature` (`guid`, `id`, `map`, `position_x`, `position_y`, `positi
 
 DELETE FROM `creature_template` WHERE `entry`=255138;
 INSERT INTO `creature_template` (`entry`, `name`, `faction`, `type`, `unit_class`, `unit_flags`, `flags_extra`) VALUES (255138, 'Post-Mortem Hidden Credit', 35, 10, 1, 33554944, 128);
+DELETE FROM `creature_template_model` WHERE `CreatureID`=255138;
+INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`, `DisplayScale`, `Probability`) VALUES (255138, 0, 52318, 1, 1);
 UPDATE `creature_template` SET `unit_flags`=33554944, `flags_extra`=128 WHERE `entry`=255138;
 UPDATE `creature_template` SET `AIName`='SmartAI' WHERE `entry`=255138;
 UPDATE `creature_template` SET `npcflag`=16777216 WHERE `entry`=240546;
