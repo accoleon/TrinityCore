@@ -5,7 +5,7 @@
 -- already set are kept and the file is idempotent.
 -- Options whose broadcast text or language the core refuses are loaded without it.
 
-UPDATE `creature_template` SET `faction`=35, `npcflag`=3 WHERE `entry` IN (185915, 186843, 187504, 187730, 188337, 188344, 189063, 189593, 189594, 190226, 190229, 190585, 191325, 191343, 192403, 192404, 194899, 194902, 194903, 196310, 199358, 201544, 202599, 202601, 202602, 202603, 203111, 205739);
+UPDATE `creature_template` SET `faction`=35, `npcflag`=3 WHERE `entry` IN (185915, 186843, 187504, 188337, 188344, 189063, 189593, 189594, 190226, 190229, 190585, 192403, 192404, 194899, 194902, 194903, 196310, 199358, 201544, 202599, 202601, 202602, 202603, 203111, 205739);
 UPDATE `creature_template` SET `faction`=35, `npcflag`=8195 WHERE `entry`=186487;
 UPDATE `creature_template` SET `faction`=35, `npcflag`=2 WHERE `entry`=188848;
 UPDATE `creature_template` SET `faction`=35, `npcflag`=3, `AIName`='SmartAI' WHERE `entry` IN (190269, 190563, 190564);
@@ -114,7 +114,7 @@ INSERT INTO `gossip_menu_option` (`MenuID`, `GossipOptionID`, `OptionID`, `Optio
 (27883, 55267, 0, 0, 'I\'m ready to go.', 72984, 0, 0, NULL, 51130),
 (27883, 107935, 1, 0, '|cFF0000FF(Quest)|r <Ask Tomul about the missing tauren and relay Sansok Khan\'s request.>', 0, 0, 0, NULL, 50791),
 (27967, 0, 0, 0, 'I\'m ready.', 27602, 0, 0, NULL, 46924),
-(28049, 0, 0, 0, 'Can you tell me what happened?', 0, 0, 0, NULL, 46924),
+(28049, 55220, 0, 0, 'Can you tell me what happened?', 0, 0, 0, NULL, 46924),
 (28079, 0, 0, 0, 'I\'m ready to see you call back the blue dragonflight.', 0, 0, 0, NULL, 46924),
 (28080, 0, 0, 0, 'I\'m ready to see the oathstone be reclaimed.', 0, 0, 0, NULL, 46924),
 (28080, 108080, 1, 0, 'I\'m ready to enter the Azure Vaults to free Malygos and Sindragosa\'s essences.', 0, 1, 0, NULL, 50469),
@@ -128,9 +128,9 @@ INSERT INTO `gossip_menu_option` (`MenuID`, `GossipOptionID`, `OptionID`, `Optio
 (28199, 0, 1, 0, 'Let\'s explain ourselves.', 0, 0, 0, NULL, 46924),
 (28202, 0, 0, 0, 'Zera could lead you to them.', 0, 0, 0, NULL, 46924),
 (28219, 0, 0, 0, 'Show me what you got.', 0, 0, 0, NULL, 46924),
-(28291, 0, 0, 0, 'Merithra sent me to hear your report.', 0, 0, 0, NULL, 46924),
-(28300, 0, 0, 0, 'I\'m here to hear your report.', 0, 0, 0, NULL, 46924),
-(28301, 0, 0, 0, 'Sounds like a breeze. I\'m ready!', 0, 0, 0, NULL, 46924),
+(28291, 55238, 0, 0, 'Merithra sent me to hear your report.', 0, 0, 0, NULL, 46924),
+(28300, 55239, 0, 0, 'I\'m here to hear your report.', 0, 0, 0, NULL, 46924),
+(28301, 55240, 0, 0, 'Sounds like a breeze. I\'m ready!', 0, 0, 0, NULL, 46924),
 (28391, 0, 0, 0, 'Are you one of the Timewalkers?', 0, 0, 28202, NULL, 46924),
 (28723, 0, 0, 0, 'Nozdormu requests your presence.', 0, 0, 0, NULL, 46924),
 (28725, 0, 0, 0, 'Nozdormu requests your presence.', 0, 0, 0, NULL, 46924),

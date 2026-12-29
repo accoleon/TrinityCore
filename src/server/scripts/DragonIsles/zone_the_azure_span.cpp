@@ -1292,6 +1292,29 @@ class spell_azure_span_radderer_aura : public AuraScript
     }
 };
 
+enum WelcomeToTheAssembly
+{
+    OBJECTIVE_XAVIN_SPOKEN_TO           = 431467,
+};
+
+// 70550 - Welcome to the Assembly
+// The server has no Cobalt Assembly traits, so the criteria tree of the first trait is credited with the talk that opens them.
+class quest_azure_span_welcome_to_the_assembly : public QuestScript
+{
+public:
+    quest_azure_span_welcome_to_the_assembly() : QuestScript("quest_azure_span_welcome_to_the_assembly") { }
+
+    void OnQuestObjectiveChange(Player* player, Quest const* quest, QuestObjective const& objective, int32 /*oldAmount*/, int32 newAmount) override
+    {
+        if (objective.ID != OBJECTIVE_XAVIN_SPOKEN_TO || newAmount < objective.Amount)
+            return;
+
+        for (QuestObjective const& other : quest->GetObjectives())
+            if (other.Type == QUEST_OBJECTIVE_CRITERIA_TREE)
+                player->KillCreditCriteriaTreeObjective(other);
+    }
+};
+
 void AddSC_zone_the_azure_span()
 {
     RegisterCreatureAI(npc_azure_span_storm_eaters_fury_disc);
@@ -1312,6 +1335,7 @@ void AddSC_zone_the_azure_span()
     RegisterSpellScript(spell_azure_span_slime_lunge);
     RegisterSpellScript(spell_azure_span_pulling_root);
     new quest_azure_span_making_a_mountain();
+    new quest_azure_span_welcome_to_the_assembly();
     RegisterCreatureAI(npc_azure_span_riding_slime);
     RegisterSpellScript(spell_azure_span_absorb_elements);
     RegisterSpellScript(spell_azure_span_elemental_absorb);
