@@ -1,0 +1,33 @@
+# Two bots of different classes for each quest: the quest held at its giver, the guide at the quest's first objective row.
+# The monks' training is for monks only, so two specs of that class play it.
+defaults
+  gear provision dps
+  goal questing
+
+bot Inoselan human male mage frost
+  level 70
+  quest 90911 held
+  at quest 90911
+  route "RestedXP Midnight\bj) Arathi Highlands Returning Player (A) 2" step 38
+
+bot Inosolan human female warrior fury
+  level 70
+  quest 90911 held
+  at quest 90911
+  route "RestedXP Midnight\bj) Arathi Highlands Returning Player (A) 2" step 38
+
+# The Arathi Highlands guide from its first step, from each capital's portal room.
+bot Arnelan human male mage frost
+  level 70
+  at 0 -9017 927 67.5
+  route "RestedXP Midnight\bj) Arathi Highlands Returning Player (A) 2" step 1
+
+bot Arnolan human female warrior fury
+  level 70
+  at 0 -9017 927 67.5
+  route "RestedXP Midnight\bj) Arathi Highlands Returning Player (A) 2" step 1
+
+bot Arhelan orc male mage frost
+  level 70
+  at 1 1440 -4505 20.5
+  route "RestedXP Midnight\a) Arathi Highlands Returning Player 2" step 1

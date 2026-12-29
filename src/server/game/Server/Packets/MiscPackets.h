@@ -893,6 +893,14 @@ namespace WorldPackets
             int32 Threshold = 0;
         };
 
+        class EncounterJournalStartArathiRpe final : public ClientPacket
+        {
+        public:
+            explicit EncounterJournalStartArathiRpe(WorldPacket&& packet) : ClientPacket(CMSG_ENCOUNTER_JOURNAL_START_ARATHI_RPE, std::move(packet)) { }
+
+            void Read() override { }
+        };
+
         class SetTaxiBenchmarkMode final : public ClientPacket
         {
         public:

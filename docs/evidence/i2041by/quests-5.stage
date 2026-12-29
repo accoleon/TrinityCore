@@ -1,0 +1,182 @@
+# Two bots of different classes for each quest, the quest held at its giver, the guide at its first objective row; the two posters' quests
+# (51367, 51384) are taken from the poster.
+defaults
+  gear provision dps
+  goal questing
+
+bot Fybelan human male mage frost
+  level 65
+  quest 49417 held
+  at quest 49417
+  route "RestedXP Midnight\bf) Tiragarde Sound Midnight (A) 2" step 236
+
+bot Fybolan human female warrior fury
+  level 65
+  quest 49417 held
+  at quest 49417
+  route "RestedXP Midnight\bf) Tiragarde Sound Midnight (A) 2" step 236
+
+bot Fycelan human male mage frost
+  level 65
+  at 1643 906 1046 63
+  route "RestedXP Midnight\bf) Tiragarde Sound Midnight (A) 2" step 142
+
+bot Fycolan human female warrior fury
+  level 65
+  at 1643 906 1046 63
+  route "RestedXP Midnight\bf) Tiragarde Sound Midnight (A) 2" step 142
+
+bot Fydelan human male mage frost
+  level 65
+  at 1643 960 1846 2
+  route "RestedXP Midnight\bf) Tiragarde Sound Midnight (A) 2" step 283
+
+bot Fydolan human female warrior fury
+  level 65
+  at 1643 960 1846 2
+  route "RestedXP Midnight\bf) Tiragarde Sound Midnight (A) 2" step 283
+
+bot Fyfelan human male mage frost
+  level 65
+  quest 48087 held
+  at quest 48087
+  route "RestedXP Midnight\bf) Tiragarde Sound Midnight (A) 2" step 170
+
+bot Fyfolan human female warrior fury
+  level 65
+  quest 48087 held
+  at quest 48087
+  route "RestedXP Midnight\bf) Tiragarde Sound Midnight (A) 2" step 170
+
+bot Fygelan human male mage frost
+  level 65
+  quest 48793 held
+  at quest 48793
+  route "RestedXP Midnight\bf) Tiragarde Sound Midnight (A) 2" step 336
+
+bot Fygolan human female warrior fury
+  level 65
+  quest 48793 held
+  at quest 48793
+  route "RestedXP Midnight\bf) Tiragarde Sound Midnight (A) 2" step 336
+
+bot Fyhelan human male mage frost
+  level 65
+  quest 29587 held
+  at quest 29587
+  route "RestedXP Midnight\bg) Kun-Lai Summit 1 (A) 2" step 27
+
+bot Fyholan human female warrior fury
+  level 65
+  quest 29587 held
+  at quest 29587
+  route "RestedXP Midnight\bg) Kun-Lai Summit 1 (A) 2" step 27
+
+bot Fyjelan human male mage frost
+  level 65
+  quest 30618 held
+  at quest 30618
+  route "RestedXP Midnight\bg) Kun-Lai Summit 1 (A) 2" step 195
+
+bot Fyjolan human female warrior fury
+  level 65
+  quest 30618 held
+  at quest 30618
+  route "RestedXP Midnight\bg) Kun-Lai Summit 1 (A) 2" step 195
+
+bot Fykelan human male mage frost
+  level 65
+  quest 30487 held
+  at quest 30487
+  route "RestedXP Midnight\bh) Kun-Lai Summit 2 Midnight (A) 2" step 1
+
+bot Fykolan human female warrior fury
+  level 65
+  quest 30487 held
+  at quest 30487
+  route "RestedXP Midnight\bh) Kun-Lai Summit 2 Midnight (A) 2" step 1
+
+bot Fylelan human male mage frost
+  level 65
+  quest 30801 held
+  at quest 30801
+  route "RestedXP Midnight\bh) Kun-Lai Summit 2 Midnight (A) 2" step 41
+
+bot Fylolan human female warrior fury
+  level 65
+  quest 30801 held
+  at quest 30801
+  route "RestedXP Midnight\bh) Kun-Lai Summit 2 Midnight (A) 2" step 41
+
+bot Fymelan human male mage frost
+  level 65
+  quest 30807 held
+  at quest 30807
+  route "RestedXP Midnight\bh) Kun-Lai Summit 2 Midnight (A) 2" step 81
+
+bot Fymolan human female warrior fury
+  level 65
+  quest 30807 held
+  at quest 30807
+  route "RestedXP Midnight\bh) Kun-Lai Summit 2 Midnight (A) 2" step 81
+
+bot Fynelan human male mage frost
+  level 65
+  quest 30820 held
+  at 870 4225 640 113.3
+  route "RestedXP Midnight\bh) Kun-Lai Summit 2 Midnight (A) 2" step 110
+
+bot Fynolan human female warrior fury
+  level 65
+  quest 30820 held
+  at 870 4225 640 113.3
+  route "RestedXP Midnight\bh) Kun-Lai Summit 2 Midnight (A) 2" step 110
+
+bot Fypelan human male mage frost
+  level 65
+  quest 30600 held
+  at quest 30600
+  route "RestedXP Midnight\bh) Kun-Lai Summit 2 Midnight (A) 2" step 154
+
+bot Fypolan human female warrior fury
+  level 65
+  quest 30600 held
+  at quest 30600
+  route "RestedXP Midnight\bh) Kun-Lai Summit 2 Midnight (A) 2" step 154
+
+bot Fyrelan human male mage frost
+  level 65
+  quest 30610 held
+  at quest 30610
+  route "RestedXP Midnight\bh) Kun-Lai Summit 2 Midnight (A) 2" step 174
+
+bot Fyrolan human female warrior fury
+  level 65
+  quest 30610 held
+  at quest 30610
+  route "RestedXP Midnight\bh) Kun-Lai Summit 2 Midnight (A) 2" step 174
+
+bot Fyselan human male mage frost
+  level 65
+  quest 30743 held
+  at quest 30743
+  route "RestedXP Midnight\bh) Kun-Lai Summit 2 Midnight (A) 2" step 183
+
+bot Fysolan human female warrior fury
+  level 65
+  quest 30743 held
+  at quest 30743
+  route "RestedXP Midnight\bh) Kun-Lai Summit 2 Midnight (A) 2" step 183
+
+bot Fytelan human male mage frost
+  level 65
+  quest 30715 held
+  at quest 30715
+  route "RestedXP Midnight\bh) Kun-Lai Summit 2 Midnight (A) 2" step 193
+
+bot Fytolan human female warrior fury
+  level 65
+  quest 30715 held
+  at quest 30715
+  route "RestedXP Midnight\bh) Kun-Lai Summit 2 Midnight (A) 2" step 193
+

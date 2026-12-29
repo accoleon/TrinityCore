@@ -1,0 +1,30 @@
+# Two bots of different classes for each quest, the quest held at its giver, the guide at its first objective row; the two posters' quests
+# (51367, 51384) are taken from the poster.
+defaults
+  gear provision dps
+  goal questing
+
+bot Zobelan human male mage frost
+  level 65
+  quest 48368 held
+  at 1643 775 2731 -19.9
+  route "RestedXP Midnight\bf) Tiragarde Sound Midnight (A) 2" step 327
+
+bot Zobolan human female warrior fury
+  level 65
+  quest 48368 held
+  at 1643 775 2731 -19.9
+  route "RestedXP Midnight\bf) Tiragarde Sound Midnight (A) 2" step 327
+
+bot Zocelan human male mage frost
+  level 65
+  quest 30652 held
+  at 870 2170 1470 488
+  route "RestedXP Midnight\bg) Kun-Lai Summit 1 (A) 2" step 155
+
+bot Zocolan human female warrior fury
+  level 65
+  quest 30652 held
+  at 870 2170 1470 488
+  route "RestedXP Midnight\bg) Kun-Lai Summit 1 (A) 2" step 155
+

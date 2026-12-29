@@ -896,3 +896,68 @@ UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `gameobject_id`
 UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `gameobject_id` = 587773, `world_x` = 929.7, `world_y` = -676 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 92511 AND `objective_index` = 2 AND `action` IN ('kill', 'objective', 'click');
 UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `gameobject_id` = 587774, `world_x` = 681.5, `world_y` = -495.9 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 92511 AND `objective_index` = 3 AND `action` IN ('kill', 'objective', 'click');
 UPDATE `bot_guide_step` SET `action` = 'objective', `npc_id` = NULL, `world_x` = 935.1, `world_y` = -498 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 92511 AND `objective_index` = 5 AND `action` IN ('kill', 'objective', 'click');
+-- "Complete Your Training: The Final Test" (31944): the Master Hight beside the gong (66744) takes the challenge, not the one in the temple.
+UPDATE `bot_guide_step` SET `npc_id` = 66744 WHERE `source` = 'rxp' AND `action` = 'talk' AND `gossip_option_id` = 41235 AND `npc_id` = 66260;
+-- "Practice Makes Perfect: Master Cheng" (31844): Master Cheng at the training ground takes the challenge.
+UPDATE `bot_guide_step` SET `npc_id` = IF(`action` = 'kill', 66180, 66256) WHERE `source` = 'zygor' AND `quest_id` = 31844 AND `objective_index` = 1 AND `npc_id` = 66260;
+-- "Your Next Adventure" (90911): the giver's own option credits the choice, and nobody takes the quest in the guides, so each of these rows
+-- gets a turn-in row behind it. The ids are the row's plus 900000000.
+UPDATE `bot_guide_step` SET `action` = 'talk', `bound` = 1, `npc_name` = IF(`world_y` < -3000, 'Thrall', 'Lady Jaina Proudmoore'), `npc_id` = IF(`world_y` < -3000, 244715, 244714),
+    `gossip_option_id` = IF(`world_y` < -3000, 133894, 133893), `world_x` = IF(`world_y` < -3000, `world_x`, -1569.8), `world_y` = IF(`world_y` < -3000, `world_y`, -1806.5)
+WHERE `source` = 'rxp' AND `quest_id` = 90911 AND `objective_index` = 1 AND `npc_id` IN (244885, 244714, 244715);
+DELETE FROM `bot_guide_step` WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 90911 AND `id` BETWEEN 900000000 AND 999999999;
+INSERT INTO `bot_guide_step` (`id`, `source`, `guide`, `faction`, `level_min`, `level_max`, `step_order`, `action`, `quest_id`,
+    `coord_frame`, `coord_map`, `floor`, `world_x`, `world_y`, `x`, `y`, `map_id`, `area_id`, `loc_source`, `loc_uimap`, `only_cond`)
+SELECT 900000000 + a.`id`, a.`source`, a.`guide`, a.`faction`, a.`level_min`, a.`level_max`, a.`step_order`, 'turnin', a.`quest_id`,
+    a.`coord_frame`, a.`coord_map`, a.`floor`, a.`world_x`, a.`world_y`, a.`x`, a.`y`, a.`map_id`, a.`area_id`, a.`loc_source`, a.`loc_uimap`, a.`only_cond`
+FROM `bot_guide_step` a
+WHERE a.`source` IN ('rxp', 'zygor') AND a.`quest_id` = 90911 AND a.`objective_index` = 1 AND a.`action` = 'talk';
+-- "To Go'shek Farm" (90883): the ride is credited at the farm. "My Beautiful Pumpkins" (90885) and "Catapult Bombardment" (90895): the pumpkin
+-- and the catapult are creatures the player clicks, as in the RestedXP rows.
+UPDATE `bot_guide_step` SET `world_x` = -1522, `world_y` = -3089.2 WHERE `source` = 'zygor' AND `quest_id` = 90883 AND `objective_index` = 1 AND `action` = 'objective';
+UPDATE `bot_guide_step` SET `action` = 'kill', `npc_id` = 244956, `npc_name` = 'Prized Pumpkin' WHERE `source` = 'zygor' AND `quest_id` = 90885 AND `objective_index` = 1 AND `action` = 'objective';
+UPDATE `bot_guide_step` SET `action` = 'kill', `npc_id` = 249269, `npc_name` = 'Worn Catapult' WHERE `source` = 'zygor' AND `quest_id` = 90895 AND `objective_index` = 1 AND `action` = 'objective';
+UPDATE `bot_guide_step` SET `action` = 'kill', `npc_id` = 249351, `npc_name` = 'Fightbot Version 11.2.7', `gameobject_id` = NULL WHERE `source` = 'zygor' AND `quest_id` = 92028 AND `objective_index` = 1 AND `action` = 'click';
+
+-- Several turn-ins of one step share the step's "quest ready" condition (51368, 31835), which is false as soon as that quest is handed in, so
+-- Hold Still (49394), The Bears and the Bees (49395) and 31840 were passed over with their objectives complete: each asks for its own quest.
+DELETE FROM `bot_condition` WHERE `owner` = 'guide' AND `kind` = 'quest_ready' AND `cond_id` IN (3000049394, 3000049395, 3000031840);
+INSERT INTO `bot_condition` (`owner`, `cond_id`, `alt`, `kind`, `arg1`) VALUES
+('guide', 3000049394, 0, 'quest_ready', 49394),
+('guide', 3000049395, 0, 'quest_ready', 49395),
+('guide', 3000031840, 0, 'quest_ready', 31840);
+UPDATE `bot_guide_step` b JOIN `bot_condition` c ON c.`owner` = 'guide' AND c.`cond_id` = b.`only_cond` AND c.`kind` = 'quest_ready'
+    AND (b.`quest_id`, c.`arg1`) IN ((49394, 51368), (49395, 51368), (31840, 31835))
+SET b.`only_cond` = 3000000000 + b.`quest_id`
+WHERE b.`source` = 'rxp' AND b.`action` = 'turnin' AND b.`quest_id` IN (49394, 49395, 31840);
+
+-- "Roughneck Riders" (49417): the Tether Shot row of the guide names no quest and stands out of sight of Greatfeather; it is the quest's
+-- objective, at the northern of his places.
+UPDATE `bot_guide_step` SET `quest_id` = 49417, `objective_index` = 1, `bound` = 1, `world_x` = 1385, `world_y` = 1402 WHERE `source` = 'rxp' AND `action` = 'use' AND `item_id` = 153679 AND `step_order` = 236;
+
+-- Rows that name a credit marker nobody can meet: the object or the creature the player clicks (Kun-Lai Summit, Tiragarde Sound).
+UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 59408, `npc_name` = 'Dead Packer' WHERE `source` = 'rxp' AND `quest_id` = 30600 AND `objective_index` = 1 AND `npc_id` IS NULL;
+UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `npc_name` = NULL, `gameobject_id` = 211686 WHERE `source` = 'rxp' AND `quest_id` = 30610 AND `objective_index` = 1 AND `npc_id` = 60120;
+UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `npc_name` = NULL, `gameobject_id` = 211456 WHERE `source` = 'rxp' AND `quest_id` = 30743 AND `objective_index` = 1 AND `npc_id` = 60531;
+UPDATE `bot_guide_step` SET `action` = 'click', `item_id` = NULL, `gameobject_id` = 211454 WHERE `source` = 'rxp' AND `quest_id` = 30744 AND `objective_index` = 1 AND `item_id` = 81054;
+UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `npc_name` = NULL, `gameobject_id` = 211968 WHERE `source` = 'rxp' AND `quest_id` = 30800 AND `objective_index` = 2 AND `npc_id` = 61803;
+UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `npc_name` = NULL, `gameobject_id` = 276262 WHERE `source` = 'rxp' AND `quest_id` = 48196 AND `objective_index` = 4 AND `npc_id` = 127091;
+UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 126675, `npc_name` = 'Hera Copeland' WHERE `source` = 'rxp' AND `quest_id` = 48540 AND `objective_index` = 1 AND `npc_id` = 128842;
+-- The barrels' (80528) own rows name the rig each is for. The Image of Lorewalker Cho stands at each of its places: the Tongue of Ba-Shon that calls it is not needed to talk to it.
+DELETE p FROM `bot_guide_step_point` p JOIN `bot_guide_step` s ON s.`id` = p.`step_id`
+WHERE s.`source` = 'rxp' AND s.`action` = 'use' AND s.`quest_id` IS NULL AND s.`item_id` IN (80528, 81712);
+DELETE FROM `bot_guide_step` WHERE `source` = 'rxp' AND `action` = 'use' AND `quest_id` IS NULL AND `item_id` IN (80528, 81712);
+UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `npc_name` = NULL, `gameobject_id` = 211023 WHERE `source` = 'rxp' AND `quest_id` = 30581 AND `objective_index` = 2 AND `npc_id` = 59645;
+-- An oil rig is destroyed with a barrel set down beside it; the row at the barrels' own place waits for that.
+UPDATE `bot_guide_step` SET `action` = 'objective', `npc_id` = NULL, `npc_name` = NULL WHERE `source` = 'rxp' AND `quest_id` = 30651 AND `npc_id` IN (60096, 60098) AND `world_x` > 2305;
+UPDATE `bot_guide_step` SET `action` = 'use', `npc_id` = NULL, `npc_name` = NULL, `item_id` = 80528 WHERE `source` = 'rxp' AND `quest_id` = 30651 AND `npc_id` IN (60096, 60098, 60099);
+UPDATE `bot_guide_step` SET `action` = 'objective', `npc_id` = NULL, `npc_name` = NULL, `world_x` = 2788.3, `world_y` = 1605.9 WHERE `source` = 'rxp' AND `quest_id` = 30592 AND `npc_id` IN (59526, 59527, 59593);
+UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `npc_name` = NULL, `gameobject_id` = 211594 WHERE `source` = 'rxp' AND `quest_id` = 30801 AND `objective_index` = 1 AND `npc_id` = 61316;
+UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `npc_name` = NULL, `gameobject_id` = 211545 WHERE `source` = 'rxp' AND `quest_id` = 30820 AND `objective_index` = 1 AND `npc_id` = 60883;
+UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `npc_name` = NULL, `gameobject_id` = 282438 WHERE `source` = 'rxp' AND `quest_id` = 48793 AND `npc_id` = 128392;
+UPDATE `bot_guide_step` SET `npc_id` = 61808, `npc_name` = 'Shado-Master Zhiyao' WHERE `source` = 'rxp' AND `quest_id` = 30715 AND `objective_index` = 1 AND `npc_id` = 61871;
+UPDATE `bot_guide_step` SET `npc_id` = 61806, `npc_name` = 'Liu of the Thousand Blows' WHERE `source` = 'rxp' AND `quest_id` = 30715 AND `objective_index` = 2 AND `npc_id` = 61870;
+UPDATE `bot_guide_step` SET `npc_id` = 61810, `npc_name` = 'Shiya Boldblade' WHERE `source` = 'rxp' AND `quest_id` = 30715 AND `objective_index` = 3 AND `npc_id` = 61872;
+UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `npc_name` = NULL, `gameobject_id` = 212903 WHERE `source` = 'rxp' AND `quest_id` = 30683 AND `objective_index` = 1 AND `npc_id` = 60765;
+-- "Comin' Round the Mountain" (30487): the second objective is a place to come to.
+UPDATE `bot_guide_step` SET `action` = 'objective', `item_id` = NULL WHERE `source` = 'rxp' AND `quest_id` = 30487 AND `objective_index` = 2 AND `action` IN ('use', 'cast');

@@ -1,0 +1,17 @@
+# Two bots on the second Kun-Lai Summit guide from its first step.
+defaults
+  gear provision dps
+  goal questing
+
+bot Basmelan human male mage frost
+  level 65
+  quest 30601 held
+  at 870 3065 1259 656.1
+  route "RestedXP Midnight\bh) Kun-Lai Summit 2 Midnight (A) 2" step 0
+
+bot Basmolan human female warrior fury
+  level 65
+  quest 30601 held
+  at 870 3065 1259 656.1
+  route "RestedXP Midnight\bh) Kun-Lai Summit 2 Midnight (A) 2" step 0
+

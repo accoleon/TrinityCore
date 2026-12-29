@@ -396,6 +396,20 @@ namespace
     }
 }
 
+namespace
+{
+    /// Whether \a summoned's SmartAI gives its summoner the kill credit \a creditEntry when it is summoned.
+    bool SummonCreditsSummoner(uint32 summoned, uint32 creditEntry)
+    {
+        return std::ranges::any_of(sSmartScriptMgr->GetScript(int32(summoned), SMART_SCRIPT_TYPE_CREATURE), [&](SmartScriptHolder const& holder)
+        {
+            return holder.GetEventType() == SMART_EVENT_JUST_SUMMONED && holder.GetActionType() == SMART_ACTION_CALL_KILLEDMONSTER
+                && holder.action.killedMonster.creature == creditEntry
+                && (holder.GetTargetType() == SMART_TARGET_ACTION_INVOKER || holder.GetTargetType() == SMART_TARGET_OWNER_OR_SUMMONER);
+        });
+    }
+}
+
 namespace BotQuestDetail
 {
     void GetItemCreditedObjectives(uint32 onUseSpell, uint32 castSpell, Quest const* quest,
@@ -430,12 +444,16 @@ namespace BotQuestDetail
                 }
                 for (QuestObjective const& objective : quest->GetObjectives())
                 {
-                    if (createsItem ? (objective.Type != QUEST_OBJECTIVE_ITEM || effect.ItemType != uint32(objective.ObjectID))
-                        : uint32(effect.MiscValue) != uint32(objective.ObjectID))
+                    // A summoned creature whose own script credits its summoner serves that objective from where the caster stands.
+                    bool const summonCredits = effect.Effect == SPELL_EFFECT_SUMMON && effect.MiscValue > 0
+                        && objective.Type == QUEST_OBJECTIVE_MONSTER && objective.ObjectID > 0
+                        && SummonCreditsSummoner(uint32(effect.MiscValue), uint32(objective.ObjectID));
+                    if (!summonCredits && (createsItem ? (objective.Type != QUEST_OBJECTIVE_ITEM || effect.ItemType != uint32(objective.ObjectID))
+                        : uint32(effect.MiscValue) != uint32(objective.ObjectID)))
                         continue;
                     if (std::find(objectiveIds.begin(), objectiveIds.end(), objective.ID) == objectiveIds.end())
                         objectiveIds.push_back(objective.ID);
-                    if (effect.TargetA.GetTarget() == TARGET_UNIT_CASTER)
+                    if (summonCredits || effect.TargetA.GetTarget() == TARGET_UNIT_CASTER)
                         selfCast = true;
                 }
             }
@@ -981,8 +999,9 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
         return;
     }
 
-    // An itemless use row whose own objective is full, whatever credited it, has nothing left to use.
-    if (questId && !guideItemId && step.Action == BotGuideAction::Use && step.QuestId == questId && step.ObjectiveIndex >= 1
+    // A use row whose own objective is full, whatever credited it, has nothing left to use: a row with no item, or one whose
+    // item the use has consumed.
+    if (questId && (!guideItemId || !FindUsableQuestItem(bot, guideItemId)) && step.Action == BotGuideAction::Use && step.QuestId == questId && step.ObjectiveIndex >= 1
         && !step.Bound && StepOwnObjectiveFull(bot, step, questId))
     {
         Advance(bot, state);

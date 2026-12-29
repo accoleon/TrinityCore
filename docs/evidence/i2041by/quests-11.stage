@@ -1,0 +1,28 @@
+# Barrels of Fun and Pulse of the Wharf once more: a use row whose item is consumed ends with its own objective.
+defaults
+  gear provision dps
+  goal questing
+
+bot Larelan human male mage frost
+  level 65
+  quest 30651 held
+  at quest 30651
+  route "RestedXP Midnight\bg) Kun-Lai Summit 1 (A) 2" step 151
+
+bot Larolan human female warrior fury
+  level 65
+  quest 30651 held
+  at quest 30651
+  route "RestedXP Midnight\bg) Kun-Lai Summit 1 (A) 2" step 151
+
+bot Lirelan human male mage frost
+  level 65
+  quest 48353 held
+  at quest 48353
+  route "RestedXP Midnight\bf) Tiragarde Sound Midnight (A) 2" step 283
+
+bot Lirolan human female warrior fury
+  level 65
+  quest 48353 held
+  at quest 48353
+  route "RestedXP Midnight\bf) Tiragarde Sound Midnight (A) 2" step 283

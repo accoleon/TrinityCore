@@ -1,0 +1,16 @@
+# Unbelievable!, two bots: the sentinel at the monastery's gate answers the demand.
+defaults
+  gear provision dps
+  goal questing
+
+bot Serelan human male mage frost
+  level 65
+  quest 30752 held
+  at quest 30752
+  route "RestedXP Midnight\bh) Kun-Lai Summit 2 Midnight (A) 2" step 236
+
+bot Serolan human female warrior fury
+  level 65
+  quest 30752 held
+  at quest 30752
+  route "RestedXP Midnight\bh) Kun-Lai Summit 2 Midnight (A) 2" step 236

@@ -1096,6 +1096,20 @@ void WorldSession::HandleSetTaxiBenchmark(WorldPackets::Misc::SetTaxiBenchmarkMo
         _player->RemovePlayerFlag(PLAYER_FLAGS_TAXI_BENCHMARK);
 }
 
+/// The adventure journal's button to the Arathi Highlands of returning players: sets the player down beside the first quest's givers.
+void WorldSession::HandleEncounterJournalStartArathiRpe(WorldPackets::Misc::EncounterJournalStartArathiRpe& /*packet*/)
+{
+    constexpr uint32 GNOLL_WAY = 90882;             // its level is the least the place is for
+    WorldLocation const hammerfall(2927, -1079.0f, -3560.5f, 50.6f, 2.3f);
+
+    Quest const* const first = sObjectMgr->GetQuestTemplate(GNOLL_WAY);
+    if (!first || !_player->SatisfyQuestLevel(first, false) || !_player->IsAlive() || _player->IsInCombat() || _player->IsInFlight()
+        || _player->GetMap()->Instanceable() || _player->HasUnitState(UNIT_STATE_ROOT | UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING))
+        return;
+
+    _player->TeleportTo(hammerfall);
+}
+
 void WorldSession::HandleGuildSetFocusedAchievement(WorldPackets::Achievement::GuildSetFocusedAchievement& setFocusedAchievement)
 {
     if (Guild* guild = sGuildMgr->GetGuildById(_player->GetGuildId()))

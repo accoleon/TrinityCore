@@ -1,0 +1,52 @@
+# Quests of the first Kun-Lai Summit guide's Fire Camp Ordo and of the Burlap Trail, Pulse of the Wharf, Aiding the Wharf: two bots each.
+defaults
+  gear provision dps
+  goal questing
+
+bot Parelan human male mage frost
+  level 65
+  quest 30651 held
+  at quest 30651
+  route "RestedXP Midnight\bg) Kun-Lai Summit 1 (A) 2" step 151
+
+bot Parolan human female warrior fury
+  level 65
+  quest 30651 held
+  at quest 30651
+  route "RestedXP Midnight\bg) Kun-Lai Summit 1 (A) 2" step 151
+
+bot Perelan human male mage frost
+  level 65
+  quest 30592 held
+  at quest 30592
+  route "RestedXP Midnight\bh) Kun-Lai Summit 2 Midnight (A) 2" step 126
+
+bot Perolan human female warrior fury
+  level 65
+  quest 30592 held
+  at quest 30592
+  route "RestedXP Midnight\bh) Kun-Lai Summit 2 Midnight (A) 2" step 126
+
+bot Pirelan human male mage frost
+  level 65
+  quest 48353 held
+  at quest 48353
+  route "RestedXP Midnight\bf) Tiragarde Sound Midnight (A) 2" step 283
+
+bot Pirolan human female warrior fury
+  level 65
+  quest 48353 held
+  at quest 48353
+  route "RestedXP Midnight\bf) Tiragarde Sound Midnight (A) 2" step 283
+
+bot Porelan human male mage frost
+  level 65
+  quest 30993 held
+  at quest 30993
+  route "RestedXP Midnight\bh) Kun-Lai Summit 2 Midnight (A) 2" step 225
+
+bot Porolan human female warrior fury
+  level 65
+  quest 30993 held
+  at quest 30993
+  route "RestedXP Midnight\bh) Kun-Lai Summit 2 Midnight (A) 2" step 225

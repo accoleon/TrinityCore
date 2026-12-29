@@ -1,0 +1,20 @@
+# Two bots of different classes for each quest: the quest held at its giver, the guide at the quest's first objective row.
+# The monks' training is for monks only, so two specs of that class play it.
+defaults
+  gear provision dps
+  goal questing
+
+bot Jorbelan human male mage frost
+  level 65
+  quest 51368 held
+  quest 49395 held
+  at quest 49395
+  route "RestedXP Midnight\bf) Tiragarde Sound Midnight (A) 2" step 211
+
+bot Jorbolan human female warrior fury
+  level 65
+  quest 51368 held
+  quest 49395 held
+  at quest 49395
+  route "RestedXP Midnight\bf) Tiragarde Sound Midnight (A) 2" step 211
+

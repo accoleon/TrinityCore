@@ -1,0 +1,24 @@
+# Two bots on the Tiragarde guide from Norwington Estate's last quests to its end, two on the first Kun-Lai Summit guide from Binan Village on.
+defaults
+  gear provision dps
+  goal questing
+
+bot Vyrelan human male mage frost
+  level 65
+  at 1643 232 2210 84
+  route "RestedXP Midnight\bf) Tiragarde Sound Midnight (A) 2" step 334
+
+bot Vyrolan human female warrior fury
+  level 65
+  at 1643 232 2210 84
+  route "RestedXP Midnight\bf) Tiragarde Sound Midnight (A) 2" step 334
+
+bot Vysolan human female monk windwalker
+  level 65
+  at 870 1745 360 482
+  route "RestedXP Midnight\bg) Kun-Lai Summit 1 (A) 2" step 119
+
+bot Vyselan human male mage frost
+  level 65
+  at 870 1745 360 482
+  route "RestedXP Midnight\bg) Kun-Lai Summit 1 (A) 2" step 119

@@ -1,0 +1,35 @@
+# Two bots on each guide from its first step, from the portal room of Stormwind.
+defaults
+  gear provision dps
+  goal questing
+
+bot Timelan human male mage frost
+  level 65
+  at 0 -9077 890 68.3
+  route "RestedXP Midnight\bf) Tiragarde Sound Midnight (A) 2" step 1
+
+bot Timolan human female warrior fury
+  level 65
+  at 0 -9077 890 68.3
+  route "RestedXP Midnight\bf) Tiragarde Sound Midnight (A) 2" step 1
+
+bot Kumelan human male mage frost
+  level 65
+  at 0 -9077 890 68.3
+  route "RestedXP Midnight\bg) Kun-Lai Summit 1 (A) 2" step 0
+
+bot Kumolan human female warrior fury
+  level 65
+  at 0 -9077 890 68.3
+  route "RestedXP Midnight\bg) Kun-Lai Summit 1 (A) 2" step 0
+
+bot Armelan human male mage frost
+  level 70
+  at 0 -9077 890 68.3
+  route "RestedXP Midnight\bj) Arathi Highlands Returning Player (A) 2" step 1
+
+bot Armolan human female warrior fury
+  level 70
+  at 0 -9077 890 68.3
+  route "RestedXP Midnight\bj) Arathi Highlands Returning Player (A) 2" step 1
+

@@ -1,0 +1,90 @@
+# Two bots of different classes for each quest, the quest held at its giver, the guide at its first objective row; the two posters' quests
+# (51367, 51384) are taken from the poster.
+defaults
+  gear provision dps
+  goal questing
+
+bot Gubelan human male mage frost
+  level 65
+  quest 48087 held
+  at quest 48087
+  route "RestedXP Midnight\bf) Tiragarde Sound Midnight (A) 2" step 170
+
+bot Gubolan human female warrior fury
+  level 65
+  quest 48087 held
+  at quest 48087
+  route "RestedXP Midnight\bf) Tiragarde Sound Midnight (A) 2" step 170
+
+bot Gucelan human male mage frost
+  level 65
+  quest 48793 held
+  at quest 48793
+  route "RestedXP Midnight\bf) Tiragarde Sound Midnight (A) 2" step 336
+
+bot Gucolan human female warrior fury
+  level 65
+  quest 48793 held
+  at quest 48793
+  route "RestedXP Midnight\bf) Tiragarde Sound Midnight (A) 2" step 336
+
+bot Gudelan human male mage frost
+  level 65
+  quest 30487 held
+  at quest 30487
+  route "RestedXP Midnight\bh) Kun-Lai Summit 2 Midnight (A) 2" step 1
+
+bot Gudolan human female warrior fury
+  level 65
+  quest 30487 held
+  at quest 30487
+  route "RestedXP Midnight\bh) Kun-Lai Summit 2 Midnight (A) 2" step 1
+
+bot Gufelan human male mage frost
+  level 65
+  quest 30801 held
+  at quest 30801
+  route "RestedXP Midnight\bh) Kun-Lai Summit 2 Midnight (A) 2" step 41
+
+bot Gufolan human female warrior fury
+  level 65
+  quest 30801 held
+  at quest 30801
+  route "RestedXP Midnight\bh) Kun-Lai Summit 2 Midnight (A) 2" step 41
+
+bot Gugelan human male mage frost
+  level 65
+  quest 30600 held
+  at quest 30600
+  route "RestedXP Midnight\bh) Kun-Lai Summit 2 Midnight (A) 2" step 154
+
+bot Gugolan human female warrior fury
+  level 65
+  quest 30600 held
+  at quest 30600
+  route "RestedXP Midnight\bh) Kun-Lai Summit 2 Midnight (A) 2" step 154
+
+bot Guhelan human male mage frost
+  level 65
+  quest 30715 held
+  at quest 30715
+  route "RestedXP Midnight\bh) Kun-Lai Summit 2 Midnight (A) 2" step 193
+
+bot Guholan human female warrior fury
+  level 65
+  quest 30715 held
+  at quest 30715
+  route "RestedXP Midnight\bh) Kun-Lai Summit 2 Midnight (A) 2" step 193
+
+bot Gujelan human male mage frost
+  level 65
+  quest 29587 held
+  at quest 29587
+  route "RestedXP Midnight\bg) Kun-Lai Summit 1 (A) 2" step 27
+
+bot Gujolan human female warrior fury
+  level 65
+  quest 29587 held
+  at quest 29587
+  route "RestedXP Midnight\bg) Kun-Lai Summit 1 (A) 2" step 27
+

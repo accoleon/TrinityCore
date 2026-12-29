@@ -19,6 +19,7 @@
 #include "BotEventLog.h"
 #include "BotGuideCondition.h"
 #include "BotMgr.h"
+#include "BotRouter.h"
 #include "AchievementMgr.h"
 #include "ConditionMgr.h"
 #include "CriteriaHandler.h"
@@ -269,6 +270,9 @@ namespace
             case K::UiMap:
             {
                 if (!c.HasArg1) return BotCondValue::Unknown;
+                // The zones' boxes overlap (the Peak of Serenity lies in Townlong Steppes' box too): the area decides first.
+                if (sBotRouter->UiMapOf(bot) == a1)
+                    return BotCondValue::True;
                 uint32 ui = 0;
                 // areaId 0, like the router's ResolveUiMap: an AreaID-0 assignment outranks a matching one
                 if (!DB2Manager::GetUiMapPosition(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), int32(bot->GetMapId()),

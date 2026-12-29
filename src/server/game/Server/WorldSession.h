@@ -583,6 +583,7 @@ namespace WorldPackets
         class SetPvP;
         class SetWarMode;
         class MountSpecial;
+        class EncounterJournalStartArathiRpe;
         class SetTaxiBenchmarkMode;
         class MountSetFavorite;
         class CloseInteraction;
@@ -1867,6 +1868,7 @@ class TC_GAME_API WorldSession
         void HandleItemRefund(WorldPackets::Item::ItemPurchaseRefund& packet);
 
         void HandleSetTaxiBenchmark(WorldPackets::Misc::SetTaxiBenchmarkMode& packet);
+        void HandleEncounterJournalStartArathiRpe(WorldPackets::Misc::EncounterJournalStartArathiRpe& packet);
 
         // Guild Bank
         void HandleGuildPermissionsQuery(WorldPackets::Guild::GuildPermissionsQuery& packet);

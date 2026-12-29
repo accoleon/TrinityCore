@@ -1,0 +1,16 @@
+# Roadside Assistance, two bots at once: the incense one of them lights is back for the other.
+defaults
+  gear provision dps
+  goal questing
+
+bot Terelan human male mage frost
+  level 65
+  quest 30617 held
+  at quest 30617
+  route "RestedXP Midnight\bg) Kun-Lai Summit 1 (A) 2" step 181
+
+bot Terolan human female warrior fury
+  level 65
+  quest 30617 held
+  at quest 30617
+  route "RestedXP Midnight\bg) Kun-Lai Summit 1 (A) 2" step 181

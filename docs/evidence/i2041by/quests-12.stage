@@ -1,0 +1,28 @@
+# Round 'Em Up and Barrels of Fun, two bots each: the yaks answer a click, the barrels' rows name their rigs.
+defaults
+  gear provision dps
+  goal questing
+
+bot Merelan human male mage frost
+  level 65
+  quest 30575 held
+  at quest 30575
+  route "RestedXP Midnight\bg) Kun-Lai Summit 1 (A) 2" step 145
+
+bot Merolan human female warrior fury
+  level 65
+  quest 30575 held
+  at quest 30575
+  route "RestedXP Midnight\bg) Kun-Lai Summit 1 (A) 2" step 145
+
+bot Mirelan human male mage frost
+  level 65
+  quest 30651 held
+  at quest 30651
+  route "RestedXP Midnight\bg) Kun-Lai Summit 1 (A) 2" step 151
+
+bot Mirolan human female warrior fury
+  level 65
+  quest 30651 held
+  at quest 30651
+  route "RestedXP Midnight\bg) Kun-Lai Summit 1 (A) 2" step 151

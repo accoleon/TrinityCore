@@ -1,0 +1,155 @@
+# Two bots of different classes for each quest: the quest held at its giver, the guide at the quest's first objective row.
+# The monks' training is for monks only, so two specs of that class play it.
+defaults
+  gear provision dps
+  goal questing
+
+bot Halbelan human male mage frost
+  level 65
+  quest 51368 held
+  quest 49395 held
+  at quest 49395
+  route "RestedXP Midnight\bf) Tiragarde Sound Midnight (A) 2" step 211
+
+bot Halbolan human female warrior fury
+  level 65
+  quest 51368 held
+  quest 49395 held
+  at quest 49395
+  route "RestedXP Midnight\bf) Tiragarde Sound Midnight (A) 2" step 211
+
+bot Halcelan human male mage frost
+  level 65
+  quest 50002 held
+  at quest 50002
+  route "RestedXP Midnight\bf) Tiragarde Sound Midnight (A) 2" step 192
+
+bot Halcolan human female warrior fury
+  level 65
+  quest 50002 held
+  at quest 50002
+  route "RestedXP Midnight\bf) Tiragarde Sound Midnight (A) 2" step 192
+
+bot Haldelan human male monk windwalker
+  level 65
+  quest 31836 held
+  at quest 31836
+  route "RestedXP Midnight\bg) Kun-Lai Summit 1 (A) 2" step 55
+
+bot Haldolan human female monk brewmaster
+  level 65
+  quest 31836 held
+  gear provision tank
+  at quest 31836
+  route "RestedXP Midnight\bg) Kun-Lai Summit 1 (A) 2" step 55
+
+bot Haleelan human male monk windwalker
+  level 65
+  quest 31839 held
+  at quest 31839
+  route "RestedXP Midnight\bg) Kun-Lai Summit 1 (A) 2" step 85
+
+bot Haleolan human female monk brewmaster
+  level 65
+  quest 31839 held
+  gear provision tank
+  at quest 31839
+  route "RestedXP Midnight\bg) Kun-Lai Summit 1 (A) 2" step 85
+
+bot Halfelan human male monk windwalker
+  level 65
+  quest 31944 held
+  at quest 31944
+  route "RestedXP Midnight\bg) Kun-Lai Summit 1 (A) 2" step 95
+
+bot Halfolan human female monk brewmaster
+  level 65
+  quest 31944 held
+  gear provision tank
+  at quest 31944
+  route "RestedXP Midnight\bg) Kun-Lai Summit 1 (A) 2" step 95
+
+bot Halhelan human male mage frost
+  level 65
+  quest 30808 held
+  at quest 30808
+  route "Leveling Guides\Pandaria (10-70)\Kun-Lai Summit (20-70)" step 116
+
+bot Halholan human female warrior fury
+  level 65
+  quest 30808 held
+  at quest 30808
+  route "Leveling Guides\Pandaria (10-70)\Kun-Lai Summit (20-70)" step 116
+
+bot Halielan human male mage frost
+  level 65
+  quest 30795 held
+  at quest 30795
+  route "RestedXP Midnight\bh) Kun-Lai Summit 2 Midnight (A) 2" step 17
+
+bot Haliolan human female warrior fury
+  level 65
+  quest 30795 held
+  at quest 30795
+  route "RestedXP Midnight\bh) Kun-Lai Summit 2 Midnight (A) 2" step 17
+
+bot Hallelan human male mage frost
+  level 70
+  quest 90886 held
+  at quest 90886
+  route "RestedXP Midnight\bj) Arathi Highlands Returning Player (A) 2" step 9
+
+bot Hallolan human female warrior fury
+  level 70
+  quest 90886 held
+  at quest 90886
+  route "RestedXP Midnight\bj) Arathi Highlands Returning Player (A) 2" step 9
+
+bot Halnelan human male mage frost
+  level 70
+  quest 90885 held
+  at quest 90885
+  route "RestedXP Midnight\bj) Arathi Highlands Returning Player (A) 2" step 11
+
+bot Halnolan human female warrior fury
+  level 70
+  quest 90885 held
+  at quest 90885
+  route "RestedXP Midnight\bj) Arathi Highlands Returning Player (A) 2" step 11
+
+bot Haloelan human male mage frost
+  level 70
+  quest 92028 held
+  at quest 92028
+  route "RestedXP Midnight\bj) Arathi Highlands Returning Player (A) 2" step 18
+
+bot Haloolan human female warrior fury
+  level 70
+  quest 92028 held
+  at quest 92028
+  route "RestedXP Midnight\bj) Arathi Highlands Returning Player (A) 2" step 18
+
+bot Halpelan human male mage frost
+  level 70
+  quest 90893 held
+  at quest 90893
+  route "RestedXP Midnight\bj) Arathi Highlands Returning Player (A) 2" step 21
+
+bot Halpolan human female warrior fury
+  level 70
+  quest 90893 held
+  at quest 90893
+  route "RestedXP Midnight\bj) Arathi Highlands Returning Player (A) 2" step 21
+
+bot Halselan human male mage frost
+  level 70
+  quest 90911 held
+  at quest 90911
+  route "RestedXP Midnight\bj) Arathi Highlands Returning Player (A) 2" step 38
+
+bot Halsolan human female warrior fury
+  level 70
+  quest 90911 held
+  at quest 90911
+  route "RestedXP Midnight\bj) Arathi Highlands Returning Player (A) 2" step 38
+

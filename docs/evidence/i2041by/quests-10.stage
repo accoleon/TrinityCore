@@ -1,0 +1,28 @@
+# Barrels of Fun and Pulse of the Wharf, two bots each, after the first wave showed a wrong step row and a dead credit spell.
+defaults
+  gear provision dps
+  goal questing
+
+bot Karelan human male mage frost
+  level 65
+  quest 30651 held
+  at quest 30651
+  route "RestedXP Midnight\bg) Kun-Lai Summit 1 (A) 2" step 151
+
+bot Karolan human female warrior fury
+  level 65
+  quest 30651 held
+  at quest 30651
+  route "RestedXP Midnight\bg) Kun-Lai Summit 1 (A) 2" step 151
+
+bot Kirelan human male mage frost
+  level 65
+  quest 48353 held
+  at quest 48353
+  route "RestedXP Midnight\bf) Tiragarde Sound Midnight (A) 2" step 283
+
+bot Kirolan human female warrior fury
+  level 65
+  quest 48353 held
+  at quest 48353
+  route "RestedXP Midnight\bf) Tiragarde Sound Midnight (A) 2" step 283

@@ -655,7 +655,7 @@ UPDATE `creature_template` SET `faction`=1917 WHERE `entry` IN (179731, 179732);
 UPDATE `creature_template` SET `faction`=3261, `npcflag`=2 WHERE `entry`=179900;
 UPDATE `creature_template` SET `faction`=3215, `AIName`='SmartAI' WHERE `entry` IN (180028, 180034);
 UPDATE `creature_template` SET `faction`=2580 WHERE `entry`=181281;
-UPDATE `creature_template` SET `faction`=534, `npcflag`=2 WHERE `entry` IN (181284, 183717, 183724, 229951, 242916, 244714, 264065);
+UPDATE `creature_template` SET `faction`=534, `npcflag`=2 WHERE `entry` IN (181284, 183717, 183724, 229951, 242916, 264065);
 UPDATE `creature_template` SET `faction`=94, `npcflag`=2 WHERE `entry`=181397;
 UPDATE `creature_template` SET `faction`=2868 WHERE `entry`=184090;
 UPDATE `creature_template` SET `faction`=3193 WHERE `entry`=184368;

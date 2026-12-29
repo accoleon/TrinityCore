@@ -1,5 +1,6 @@
 -- Credits, loot, vendors and prerequisites of quests on the human guide routes.
--- Quests that ask the player to reach a place: a server areatrigger (sphere radius 10, z on the navmesh) gives the credit.
+-- Quests that ask the player to reach a place: a server areatrigger (sphere, z on the navmesh) gives the credit: radius 10, and 25 round
+-- Penny Hardwick, who is seen from the path.
 -- Client areatriggers (AreaTrigger.db2) of five exploration quests.
 -- Free Your Mind, the Rest Follows (25298): the Twilight Servitor's menu 11281 holds the draught option.
 -- Elementary! (25303): each crucible is activated by using it.
@@ -26,7 +27,7 @@ INSERT INTO `areatrigger` (`SpawnId`, `AreaTriggerCreatePropertiesId`, `IsCustom
 
 DELETE FROM `areatrigger_create_properties` WHERE `Id` IN (99463001, 99463002, 99463003, 99463004, 99463005);
 INSERT INTO `areatrigger_create_properties` (`Id`, `IsCustom`, `AreaTriggerId`, `IsAreatriggerCustom`, `ShapeData0`, `ShapeData1`) VALUES
-(99463001, 1, 99463001, 1, 10, 10),
+(99463001, 1, 99463001, 1, 25, 25),
 (99463002, 1, 99463002, 1, 10, 10),
 (99463003, 1, 99463003, 1, 10, 10),
 (99463004, 1, 99463004, 1, 10, 10),

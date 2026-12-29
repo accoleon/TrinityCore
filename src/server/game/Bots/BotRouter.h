@@ -77,6 +77,8 @@ public:
     bool EnsureLoaded();
     /// The UiMap Plan() would use for a position / the continent of a UiMap (the shadow line reports both).
     uint32 UiMapOf(BotRouterPos const& p) { return EnsureLoaded() ? ResolveUiMap(p) : p.UiMap; }
+    /// The UiMap a plan starts from: the one of the area \a bot stands in, else of its position's box.
+    uint32 UiMapOf(Player const* bot);
     uint32 ContinentOfUiMap(uint32 uiMap) const { return ContinentOf(uiMap); }
 
     /// \a reference selects the per-pair CanLink scan over _byMap with no gate memo (the parity command's reference path).

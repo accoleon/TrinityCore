@@ -1,0 +1,249 @@
+# Two bots of different classes for each quest: the quest held at its giver, the guide at the quest's first objective row.
+# The monks' training is for monks only, so two specs of that class play it.
+defaults
+  gear provision dps
+  goal questing
+
+bot Goraelan human male mage frost
+  level 65
+  quest 48196 held
+  at quest 48196
+  route "RestedXP Midnight\bf) Tiragarde Sound Midnight (A) 2" step 96
+
+bot Goraolan human female warrior fury
+  level 65
+  quest 48196 held
+  at quest 48196
+  route "RestedXP Midnight\bf) Tiragarde Sound Midnight (A) 2" step 96
+
+bot Gorbelan human male mage frost
+  level 65
+  quest 49395 held
+  at quest 49395
+  route "RestedXP Midnight\bf) Tiragarde Sound Midnight (A) 2" step 211
+
+bot Gorbolan human female warrior fury
+  level 65
+  quest 49395 held
+  at quest 49395
+  route "RestedXP Midnight\bf) Tiragarde Sound Midnight (A) 2" step 211
+
+bot Gorcelan human male mage frost
+  level 65
+  quest 50002 held
+  at quest 50002
+  route "RestedXP Midnight\bf) Tiragarde Sound Midnight (A) 2" step 192
+
+bot Gorcolan human female warrior fury
+  level 65
+  quest 50002 held
+  at quest 50002
+  route "RestedXP Midnight\bf) Tiragarde Sound Midnight (A) 2" step 192
+
+bot Gordelan human male monk windwalker
+  level 65
+  quest 31836 held
+  at quest 31836
+  route "RestedXP Midnight\bg) Kun-Lai Summit 1 (A) 2" step 55
+
+bot Gordolan human female monk brewmaster
+  level 65
+  quest 31836 held
+  gear provision tank
+  at quest 31836
+  route "RestedXP Midnight\bg) Kun-Lai Summit 1 (A) 2" step 55
+
+bot Goreelan human male monk windwalker
+  level 65
+  quest 31839 held
+  at quest 31839
+  route "RestedXP Midnight\bg) Kun-Lai Summit 1 (A) 2" step 85
+
+bot Goreolan human female monk brewmaster
+  level 65
+  quest 31839 held
+  gear provision tank
+  at quest 31839
+  route "RestedXP Midnight\bg) Kun-Lai Summit 1 (A) 2" step 85
+
+bot Gorfelan human male monk windwalker
+  level 65
+  quest 31944 held
+  at quest 31944
+  route "RestedXP Midnight\bg) Kun-Lai Summit 1 (A) 2" step 95
+
+bot Gorfolan human female monk brewmaster
+  level 65
+  quest 31944 held
+  gear provision tank
+  at quest 31944
+  route "RestedXP Midnight\bg) Kun-Lai Summit 1 (A) 2" step 95
+
+bot Gorgelan human male mage frost
+  level 65
+  quest 30469 held
+  at quest 30469
+  route "RestedXP Speed Leveling\bg) Kun-Lai Summit 1 (A)" step 124
+
+bot Gorgolan human female warrior fury
+  level 65
+  quest 30469 held
+  at quest 30469
+  route "RestedXP Speed Leveling\bg) Kun-Lai Summit 1 (A)" step 124
+
+bot Gorhelan human male mage frost
+  level 65
+  quest 30808 held
+  at quest 30808
+  route "RestedXP Speed Leveling\bg) Kun-Lai Summit 1 (A)" step 156
+
+bot Gorholan human female warrior fury
+  level 65
+  quest 30808 held
+  at quest 30808
+  route "RestedXP Speed Leveling\bg) Kun-Lai Summit 1 (A)" step 156
+
+bot Gorielan human male mage frost
+  level 65
+  quest 30795 held
+  at quest 30795
+  route "RestedXP Midnight\bh) Kun-Lai Summit 2 Midnight (A) 2" step 17
+
+bot Goriolan human female warrior fury
+  level 65
+  quest 30795 held
+  at quest 30795
+  route "RestedXP Midnight\bh) Kun-Lai Summit 2 Midnight (A) 2" step 17
+
+bot Gorjelan human male mage frost
+  level 70
+  quest 90882 held
+  at quest 90882
+  route "RestedXP Midnight\bj) Arathi Highlands Returning Player (A) 2" step 3
+
+bot Gorjolan human female warrior fury
+  level 70
+  quest 90882 held
+  at quest 90882
+  route "RestedXP Midnight\bj) Arathi Highlands Returning Player (A) 2" step 3
+
+bot Gorkelan human male mage frost
+  level 70
+  quest 90883 held
+  at quest 90883
+  route "RestedXP Midnight\bj) Arathi Highlands Returning Player (A) 2" step 6
+
+bot Gorkolan human female warrior fury
+  level 70
+  quest 90883 held
+  at quest 90883
+  route "RestedXP Midnight\bj) Arathi Highlands Returning Player (A) 2" step 6
+
+bot Gorlelan human male mage frost
+  level 70
+  quest 90886 held
+  at quest 90886
+  route "RestedXP Midnight\bj) Arathi Highlands Returning Player (A) 2" step 9
+
+bot Gorlolan human female warrior fury
+  level 70
+  quest 90886 held
+  at quest 90886
+  route "RestedXP Midnight\bj) Arathi Highlands Returning Player (A) 2" step 9
+
+bot Gormelan human male mage frost
+  level 70
+  quest 90887 held
+  at quest 90887
+  route "RestedXP Midnight\bj) Arathi Highlands Returning Player (A) 2" step 10
+
+bot Gormolan human female warrior fury
+  level 70
+  quest 90887 held
+  at quest 90887
+  route "RestedXP Midnight\bj) Arathi Highlands Returning Player (A) 2" step 10
+
+bot Gornelan human male mage frost
+  level 70
+  quest 90885 held
+  at quest 90885
+  route "RestedXP Midnight\bj) Arathi Highlands Returning Player (A) 2" step 11
+
+bot Gornolan human female warrior fury
+  level 70
+  quest 90885 held
+  at quest 90885
+  route "RestedXP Midnight\bj) Arathi Highlands Returning Player (A) 2" step 11
+
+bot Goroelan human male mage frost
+  level 70
+  quest 92028 held
+  at quest 92028
+  route "RestedXP Midnight\bj) Arathi Highlands Returning Player (A) 2" step 18
+
+bot Goroolan human female warrior fury
+  level 70
+  quest 92028 held
+  at quest 92028
+  route "RestedXP Midnight\bj) Arathi Highlands Returning Player (A) 2" step 18
+
+bot Gorpelan human male mage frost
+  level 70
+  quest 90893 held
+  at quest 90893
+  route "RestedXP Midnight\bj) Arathi Highlands Returning Player (A) 2" step 21
+
+bot Gorpolan human female warrior fury
+  level 70
+  quest 90893 held
+  at quest 90893
+  route "RestedXP Midnight\bj) Arathi Highlands Returning Player (A) 2" step 21
+
+bot Gorqelan human male mage frost
+  level 70
+  quest 90895 held
+  at quest 90895
+  route "RestedXP Midnight\bj) Arathi Highlands Returning Player (A) 2" step 22
+
+bot Gorqolan human female warrior fury
+  level 70
+  quest 90895 held
+  at quest 90895
+  route "RestedXP Midnight\bj) Arathi Highlands Returning Player (A) 2" step 22
+
+bot Gorrelan human male mage frost
+  level 70
+  quest 90896 held
+  at quest 90896
+  route "RestedXP Midnight\bj) Arathi Highlands Returning Player (A) 2" step 28
+
+bot Gorrolan human female warrior fury
+  level 70
+  quest 90896 held
+  at quest 90896
+  route "RestedXP Midnight\bj) Arathi Highlands Returning Player (A) 2" step 28
+
+bot Gorselan human male mage frost
+  level 70
+  quest 90911 held
+  at quest 90911
+  route "RestedXP Midnight\bj) Arathi Highlands Returning Player (A) 2" step 38
+
+bot Gorsolan human female warrior fury
+  level 70
+  quest 90911 held
+  at quest 90911
+  route "RestedXP Midnight\bj) Arathi Highlands Returning Player (A) 2" step 38
+
+bot Gortelan human male mage frost
+  level 73
+  quest 79213 held
+  at quest 79213
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 300
+
+bot Gortolan human female warrior fury
+  level 73
+  quest 79213 held
+  at quest 79213
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 300
+

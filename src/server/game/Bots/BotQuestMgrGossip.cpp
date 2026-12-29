@@ -884,6 +884,10 @@ namespace
                         && uint32(effect.MiscValue) == id;
                 });
             }
+            // The hello casts the quest's credit spell at the player, or has the player cast it.
+            if (holder.action.type == SMART_ACTION_INVOKER_CAST
+                || (holder.action.type == SMART_ACTION_CAST && holder.target.type == SMART_TARGET_ACTION_INVOKER))
+                return SpellCreditsEntry(holder.action.cast.spell, id);
             return holder.action.type == SMART_ACTION_CALL_KILLEDMONSTER && holder.action.killedMonster.creature == id;
         };
         for (SmartScriptHolder const& holder : events)

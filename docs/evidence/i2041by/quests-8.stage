@@ -1,0 +1,52 @@
+# The quests that were credited by the bot itself or not at all: two bots each, a mage and a warrior.
+defaults
+  gear provision dps
+  goal questing
+
+bot Nyrelan human male mage frost
+  level 65
+  quest 48196 held
+  at quest 48196
+  route "RestedXP Midnight\bf) Tiragarde Sound Midnight (A) 2" step 96
+
+bot Nyrolan human female warrior fury
+  level 65
+  quest 48196 held
+  at quest 48196
+  route "RestedXP Midnight\bf) Tiragarde Sound Midnight (A) 2" step 96
+
+bot Nurelan human male mage frost
+  level 65
+  quest 30608 held
+  at quest 30608
+  route "RestedXP Midnight\bh) Kun-Lai Summit 2 Midnight (A) 2" step 162
+
+bot Nurolan human female warrior fury
+  level 65
+  quest 30608 held
+  at quest 30608
+  route "RestedXP Midnight\bh) Kun-Lai Summit 2 Midnight (A) 2" step 162
+
+bot Narelan human male mage frost
+  level 65
+  quest 30994 held
+  at quest 30994
+  route "RestedXP Midnight\bh) Kun-Lai Summit 2 Midnight (A) 2" step 213
+
+bot Narolan human female warrior fury
+  level 65
+  quest 30994 held
+  at quest 30994
+  route "RestedXP Midnight\bh) Kun-Lai Summit 2 Midnight (A) 2" step 213
+
+bot Nerelan human male mage frost
+  level 65
+  quest 30944 held
+  at quest 30944
+  route "RestedXP Midnight\bh) Kun-Lai Summit 2 Midnight (A) 2" step 72
+
+bot Nerolan human female warrior fury
+  level 65
+  quest 30944 held
+  at quest 30944
+  route "RestedXP Midnight\bh) Kun-Lai Summit 2 Midnight (A) 2" step 72

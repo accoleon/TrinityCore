@@ -1072,6 +1072,12 @@ uint32 BotRouter::NodelessToParent(uint32 map, uint32 uiMap) const
     return uiMap;
 }
 
+uint32 BotRouter::UiMapOf(Player const* bot)
+{
+    BotRouterPos const p{ bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), 0 };
+    return EnsureLoaded() ? ResolveUiMap(p, bot) : 0;
+}
+
 uint32 BotRouter::ResolveUiMap(BotRouterPos const& p, Player const* bot) const
 {
     if (p.UiMap)
