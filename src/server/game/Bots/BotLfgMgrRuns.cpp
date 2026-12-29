@@ -1000,6 +1000,55 @@ void BotLfgMgr::QueueLeaveDungeonRun(ObjectGuid gguid, std::vector<ObjectGuid> c
     _pendingLeaves.push_back(PendingLeave{ gguid, bots, why });
 }
 
+uint32 BotLfgMgr::ReleaseStagedRun(ObjectGuid guid, std::vector<ObjectGuid> const& block)
+{
+    // An offline bot's group is the one the group loader registered with the finder.
+    Player* const own = ObjectAccessor::FindConnectedPlayer(guid);
+    Group* const group = own ? own->GetGroup() : sGroupMgr->GetGroupByGUID(sLFGMgr->GetGroup(guid));
+    if (!group || !group->isLFGGroup() || !group->IsMember(guid))
+        return 0;
+
+    for (Group::MemberSlot const& slot : group->GetMemberSlots())
+        if (Player* member = ObjectAccessor::FindConnectedPlayer(slot.guid))
+            if (!member->GetSession()->IsBotSession() || sBotMgr->IsSelfBotSession(member->GetSession()))
+                return 0;
+
+    ObjectGuid const gguid = group->GetGUID();
+    std::vector<ObjectGuid> bots;
+    for (ObjectGuid const& member : block)
+        if (group->IsMember(member))
+            bots.push_back(member);
+
+    // Raised and out of combat first: the spec restore of the way out is not parked, and the stage's gear and
+    // spec lines do not meet a dead bot.
+    for (ObjectGuid const& member : bots)
+        if (Player* bot = ObjectAccessor::FindConnectedPlayer(member); bot && bot->IsInWorld())
+        {
+            RaiseForStage(bot);
+            bot->CombatStop(true);
+        }
+
+    LeaveDungeonRun(gguid, bots, "staged again");
+
+    // `LeaveDungeonRun` rolls out only the members that are online.
+    for (ObjectGuid const& member : bots)
+        if (Group* left = sGroupMgr->GetGroupByGUID(gguid); left && left->IsMember(member))
+            left->RemoveMember(member, GROUP_REMOVEMETHOD_DEFAULT, ObjectGuid::Empty, "staged again");
+
+    TC_LOG_INFO("bots", "Staged again: {} bots left the finder run of LFG group {}", bots.size(), gguid.ToString());
+    return uint32(bots.size());
+}
+
+void BotLfgMgr::RaiseForStage(Player* bot)
+{
+    if (bot->IsAlive())
+        return;
+
+    bot->ClearResurrectRequestData();
+    bot->ResurrectPlayer(1.0f);
+    bot->SpawnCorpseBones();
+}
+
 void BotLfgMgr::LeaveDungeonRun(ObjectGuid gguid, std::vector<ObjectGuid> const& bots, std::string const& why)
 {
     bool const lfgRun = [&]

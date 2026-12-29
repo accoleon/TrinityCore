@@ -719,6 +719,8 @@ bool BotLfgMgr::EnterStagedGroup(Player* leader, uint32 dungeonId, uint32 blockE
         Player* member = ref.GetSource();
         if (!member || !member->IsInWorld() || member->GetTeleportState() != TeleportState::NotTeleporting)
             return refuse(Trinity::StringFormat("member {} is not in world", member ? member->GetName() : std::string("?")));
+        // The finder refuses to teleport a dead member and rolls it out of the group.
+        RaiseForStage(member);
         uint8 const role = QueuedRole(member);
         roles[member->GetGUID()] = role ? role : uint8(AllowedLfgRoles(member) & ~lfg::PLAYER_ROLE_LEADER);
     }
@@ -747,6 +749,9 @@ bool BotLfgMgr::EnterStagedGroup(Player* leader, uint32 dungeonId, uint32 blockE
     GroupRow("finder", "instant", leader, dungeonId).Str("result", "joined").UInt("dungeon", dungeonId).UInt("members", members)
         .UInt("ms", ms).Str("premade", premade.ToString()).Str("lfg_state", LfgStateName(uint8(sLFGMgr->GetState(made)))).Emit();
     TC_LOG_INFO("bots", "Staged group {} (leader {}): {}", premade.ToString(), leader->GetName(), reply);
+    // A way out still pending from an earlier run must not take a member out of this one.
+    for (auto const& [guid, role] : roles)
+        _botsToSendOut.erase(guid);
     RegisterStagedGroup(made, 0, Trinity::StringFormat("finder {}", dungeonId));
     return true;
 }

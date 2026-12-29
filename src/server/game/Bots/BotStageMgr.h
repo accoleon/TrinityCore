@@ -281,6 +281,8 @@ private:
         ObjectGuid CameraMoving;
         uint32 CameraFromAccount = 0;
         uint32 CameraToAccount = 0;
+        /// Appended to the create line's reply when it released the finder run of an earlier stage.
+        std::string LeftRunNote;
         /// A Group action with a camera and an instance entry waits until the camera stands on the instance map.
         bool CameraEntering = false;
     };

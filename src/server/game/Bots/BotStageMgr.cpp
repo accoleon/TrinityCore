@@ -748,8 +748,8 @@ bool BotStageMgr::RunLane(Lane& lane, uint32 nowMs)
                 sBotLfgMgr->OnBotStaged(guid);
                 HoldLaneGoal(_run->Plan, _run->HeldGoals, lane.Name);
                 Report(action, Result::Exists, getMSTimeDiff(lane.ReachedMs, nowMs), Trinity::StringFormat(
-                    "Bot '{}' already exists (guid {}), mode staged; the camera moved from game account {} to the client's game account {}.",
-                    lane.Name, guid.ToString(), lane.CameraFromAccount, lane.CameraToAccount));
+                    "Bot '{}' already exists (guid {}), mode staged; the camera moved from game account {} to the client's game account {}.{}",
+                    lane.Name, guid.ToString(), lane.CameraFromAccount, lane.CameraToAccount, lane.LeftRunNote));
             }
             lane.CameraMoving.Clear();
             lane.WaitSinceMs = 0;
@@ -2823,6 +2823,21 @@ void BotStageMgr::Execute(BotStageAction const& action, Lane& lane)
                             entry->Name, entry->Guid.ToString(), uint32(entry->Race), uint32(entry->Class), uint32(race), uint32(charClass)));
                     return;
                 }
+                // A finder group this stage forms cannot enter while the run of an earlier stage holds its members:
+                // they leave it here, before the lane's spec and gear lines.
+                for (BotStageAction const& other : _run->Plan.Actions)
+                {
+                    if (other.Type != BotStageAction::Kind::Group || !other.Finder
+                        || std::ranges::find(other.Members, action.Lane) == other.Members.end())
+                        continue;
+
+                    std::vector<ObjectGuid> block;
+                    for (std::string const& name : other.Members)
+                        if (CharacterCacheEntry const* member = sCharacterCache->GetCharacterCacheByName(name); member && sBotPoolMgr->IsInRoster(member->Guid))
+                            block.push_back(member->Guid);
+                    if (uint32 const released = sBotLfgMgr->ReleaseStagedRun(entry->Guid, block))
+                        lane.LeftRunNote = Trinity::StringFormat(" {} bots of its group left the finder run of its last stage.", released);
+                }
                 // The camera lives on the client's game account: a bot elsewhere is logged out (parked) and moved there.
                 if (action.Camera && entry->AccountId != cameraAccount.GameAccountId)
                 {
@@ -2851,8 +2866,8 @@ void BotStageMgr::Execute(BotStageAction const& action, Lane& lane)
                 sBotLfgMgr->OnBotStaged(entry->Guid);
                 HoldLaneGoal(_run->Plan, _run->HeldGoals, action.Lane);
                 Report(action, Result::Exists, getMSTimeDiff(reached, getMSTime()),
-                    Trinity::StringFormat("Bot '{}' already exists (guid {}, race {}, class {}), mode staged.", entry->Name,
-                        entry->Guid.ToString(), uint32(entry->Race), uint32(entry->Class)));
+                    Trinity::StringFormat("Bot '{}' already exists (guid {}, race {}, class {}), mode staged.{}", entry->Name,
+                        entry->Guid.ToString(), uint32(entry->Race), uint32(entry->Class), lane.LeftRunNote));
                 return;
             }
 

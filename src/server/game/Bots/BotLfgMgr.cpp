@@ -651,6 +651,8 @@ void BotLfgMgr::OnBotStaged(ObjectGuid guid)
     _stagedRunDone.erase(guid);
     // The stage's own `finder_role` line, which runs after this, sets the role again; a stage without it leaves none.
     _stagedFinderRole.erase(guid);
+    // The stage sets the spec: a restore parked by combat does not undo it later.
+    _deferredSpecRestore.erase(guid);
 
     std::map<ObjectGuid, Assignment>::const_iterator saved = _savedSeats.find(guid);
     if (saved == _savedSeats.end() && !_seatRows.count(guid))

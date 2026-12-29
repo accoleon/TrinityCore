@@ -295,6 +295,12 @@ public:
     /// (`bot_lfg_seat_restore`, not yet adopted) is dropped, so its next login takes the stage's goal and group
     /// instead of the old run's seat.
     void OnBotStaged(ObjectGuid guid);
+
+    /// A stage reuses \a guid while the finder run of an earlier stage still holds it: the members of \a block
+    /// (the stage's finder group) that are in \a guid's LFG group leave that run through `LeaveDungeonRun`,
+    /// alive and out of combat, so the stage's group enters a fresh one. A group with a real player's session in
+    /// it is left as it is. World thread. @return the number of bots released.
+    uint32 ReleaseStagedRun(ObjectGuid guid, std::vector<ObjectGuid> const& block);
     /// How many teardown-tagged members still hold \a guid; \a kept receives the kept-tagged ones
     /// (`_savedSeats`, `_seatRows`). World thread, like every table here.
     std::size_t CountBotState(ObjectGuid guid, std::size_t& kept) const;
@@ -520,6 +526,9 @@ public:
     /// *finished* its dungeon (leaving a run is one path, and a completion must not
     /// need a second one).
     void LeaveDungeonRun(ObjectGuid ggroupId, std::vector<ObjectGuid> const& bots, std::string const& why);
+
+    /// A dead bot a stage takes over stands up at full health, without resurrection sickness.
+    static void RaiseForStage(Player* bot);
 
     /// The map-thread entry point (BotDungeonMgr::UpdateEnding/LeaveOnHumanLeash, BotRecoveryOrders' wipe bound
     /// run on MapUpdate.Threads workers). `LeaveDungeonRun` writes `_assignment`, `_staleDungeonSinceMs`
