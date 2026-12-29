@@ -31,3 +31,7 @@ INSERT INTO `phase_area` (`AreaId`, `PhaseId`, `Comment`) VALUES
 DELETE FROM `smart_scripts` WHERE `entryorguid`=223932 AND `source_type`=0;
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `action_type`, `action_param1`, `action_param_string`, `target_type`, `target_param_string`, `comment`) VALUES
 (223932, 0, 0, 0, 4, 33, 224135, '', 7, '', 'Basalteous - On Aggro - Quest Credit \'Basalteous lured\'');
+
+-- The fourth core re-evaluates the player's phases, so the cave shows Basalteous at once.
+DELETE FROM `quest_objectives_completion_effect` WHERE `ObjectiveID`=450055;
+INSERT INTO `quest_objectives_completion_effect` (`ObjectiveID`, `UpdatePhaseShift`) VALUES (450055, 1);

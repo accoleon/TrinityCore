@@ -381,7 +381,7 @@ UPDATE `creature_template` SET `KillCredit1`=39739, `npcflag`=1, `unit_flags3`=0
 UPDATE `creature_template` SET `KillCredit1`=39741, `npcflag`=1, `unit_flags3`=0, `AIName`='SmartAI' WHERE `entry`=39737;
 UPDATE `creature_template` SET `KillCredit1`=39740, `npcflag`=1, `unit_flags3`=0, `AIName`='SmartAI' WHERE `entry`=39738;
 UPDATE `creature_template` SET `faction`=7, `BaseAttackTime`=2000 WHERE `entry`=125327;
-UPDATE `creature_template` SET `faction`=35, `npcflag`=130 WHERE `entry`=217072;
+UPDATE `creature_template` SET `faction`=35, `npcflag`=131 WHERE `entry`=217072;
 UPDATE `creature_template` SET `npcflag`=1, `unit_flags3`=0, `AIName`='SmartAI' WHERE `entry`=217509;
 UPDATE `creature_template` SET `faction`=35, `npcflag`=1, `AIName`='SmartAI' WHERE `entry` IN (222424, 222425, 222426, 222433, 222445, 222446, 222447, 222449, 222473, 222474, 236583);
 UPDATE `creature_template` SET `npcflag`=1, `AIName`='SmartAI' WHERE `entry` IN (222427, 222428, 222429, 222430, 222431, 222432, 222434, 222435, 222437, 222438, 222439, 222440, 222441, 222443, 222450, 222453, 222458, 222475, 222830, 223006);
