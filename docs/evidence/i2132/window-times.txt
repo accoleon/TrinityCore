@@ -1,0 +1,34 @@
+# seconds from 'Initialize Bot framework...' to 'World initialized' (docker logs --timestamps); base = fe3a980aecc, after = 49722c40397
+base-1.log 5.800
+base-2.log 4.063
+base-3.log 4.189
+base-4.log 4.249
+base-5.log 4.463
+base-6.log 4.450
+after-1.log 2.040
+after-2.log 2.039
+after-3.log 2.184
+after-4.log 2.076
+after-5.log 1.714
+after-6.log 1.725
+
+# gaps over 40 ms, base-5 and after-5
+base-5.log 4.463
+   +0.042 @0.045 >> Bot area-trigger stand-in: indexed 3663 AreaTrigger.db2 entries on 217 maps
+   +0.072 @0.117 >> Bot scene triggers: 1653 TriggerServerEvent calls in 667 scene packages (39936 package members) in 73 ms
+   +0.048 @0.165 BotWorldIndex: 64581 creature entries, 22274 gameobject entries (108233 gameobject spawns), 58 quests with are
+   +0.654 @0.819 >> Bot spawn, credit and spell indexes built in 613 ms
+   +1.832 @2.651 BotGuideMgr: loaded 11643 dead guide steps (0 rejected as stale, 783 contradicted by the loaded world data)
+   +0.094 @2.745 BotGuideMgr: 243 of 2699 guides are at or above the dead share threshold 0.85 (0 rejected rows)
+   +0.073 @2.908 Bot hazards: loaded 15 spell area rows (bot_hazard_spell_area: 2 cast_spots), largest area radius 12.0
+   +1.438 @4.348 BotRouter: 58 dungeon entrance edge(s) from server-side teleport areatrigger spawns
+   +0.059 @4.407 BotRouter: loaded 7601 node(s) from 3829 edge(s), 86 region(s), 230 green border(s), 8 wall(s), 122 zone meta,
+after-5.log 1.714
+   +0.042 @0.044 >> Bot area-trigger stand-in: indexed 3663 AreaTrigger.db2 entries on 217 maps
+   +0.069 @0.114 >> Bot scene triggers: 1653 TriggerServerEvent calls in 667 scene packages (39936 package members) in 69 ms
+   +0.042 @0.156 BotWorldIndex: 64581 creature entries, 22274 gameobject entries (108233 gameobject spawns), 58 quests with are
+   +0.574 @0.729 BotRouter: 58 dungeon entrance edge(s) from server-side teleport areatrigger spawns
+   +0.073 @0.803 BotRouter: loaded 7601 node(s) from 3829 edge(s), 86 region(s), 230 green border(s), 8 wall(s), 122 zone meta,
+   +0.375 @1.178 BotGuideMgr: loaded 11643 dead guide steps (0 rejected as stale, 783 contradicted by the loaded world data)
+   +0.069 @1.340 Bot hazards: loaded 15 spell area rows (bot_hazard_spell_area: 2 cast_spots), largest area radius 12.0
+   +0.323 @1.664 Stage: files from '/stage', startup file '', lane wait timeout 120 s, 0 gear pin(s) loaded

@@ -1,0 +1,8 @@
+tsan: stack 'tsan' on 49722c403977 (2 pool bots, 60 s after ready)
+tsan: built and booted in 324 s; running 60 s
+tsan: 15 report(s), 5 distinct: 0 in the bot framework, 0 suppressed, 5 upstream only
+tsan: upstream: data race: RealmList::GetCurrentRealmId() const  server/shared/Realm/RealmList.cpp:222 | RealmList::UpdateRealms()  server/shared/Realm/RealmList.cpp:198
+tsan: upstream: data race: Movement::counter<unsigned int, 4294967295u>::Increase()  server/game/Movement/Spline/MovementTypedefs.h:0 | Movement::counter<unsigned int, 4294967295u>::Increase()  server/game/Movement/Spline/MovementTypedefs.h:0
+tsan: upstream: data race: MovementGenerator::AddFlag(unsigned short)  server/game/Movement/MovementGenerator.h:80 | MovementGenerator::HasFlag(unsigned short) const  server/game/Movement/MovementGenerator.h:81
+tsan: upstream: data race: MovementGenerator::AddFlag(unsigned short)  server/game/Movement/MovementGenerator.h:80 | MovementGenerator::AddFlag(unsigned short)  server/game/Movement/MovementGenerator.h:80
+tsan: upstream: data race: MovementGenerator::HasFlag(unsigned short) const  server/game/Movement/MovementGenerator.h:81 | MovementGenerator::AddFlag(unsigned short)  server/game/Movement/MovementGenerator.h:80

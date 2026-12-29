@@ -1,0 +1,101 @@
+# md5 of the window's lines, sorted, without timestamps, milliseconds and the event log's run number
+1e26ec8fdc40e59b4cf85ae264886a07  after-1.norm
+1e26ec8fdc40e59b4cf85ae264886a07  after-2.norm
+1e26ec8fdc40e59b4cf85ae264886a07  after-3.norm
+1e26ec8fdc40e59b4cf85ae264886a07  after-4.norm
+1e26ec8fdc40e59b4cf85ae264886a07  after-5.norm
+1e26ec8fdc40e59b4cf85ae264886a07  after-6.norm
+1e26ec8fdc40e59b4cf85ae264886a07  base-1.norm
+1e26ec8fdc40e59b4cf85ae264886a07  base-2.norm
+1e26ec8fdc40e59b4cf85ae264886a07  base-3.norm
+1e26ec8fdc40e59b4cf85ae264886a07  base-4.norm
+1e26ec8fdc40e59b4cf85ae264886a07  base-5.norm
+1e26ec8fdc40e59b4cf85ae264886a07  base-6.norm
+
+ArenaSeason (42) must be an existing Arena Season.
+>> Bot area-trigger stand-in: indexed 3663 AreaTrigger.db2 entries on 217 maps
+BotEncounterReport: on (Bot.EncounterReport.Enabled)
+BotEventLog: writing /logs/bots-events.sqlite (schema v10, run N)
+BotGuideMgr: 243 of 2699 guides are at or above the dead share threshold 0.85 (0 rejected rows)
+BotGuideMgr: loaded 11643 dead guide steps (0 rejected as stale, 783 contradicted by the loaded world data)
+Bot hazards: loaded 15 spell area rows (bot_hazard_spell_area: 2 cast_spots), largest area radius 12.0
+Bot hazards: loaded 3 creature reach rows, 1 creature charge rows, 2 boss arena rows
+Bot heal prediction: loaded 2180 boss event cast rows (bot_boss_event_cast)
+Bot output model: loaded 134 damage rows (bot_dps_model), 29 healing rows (bot_heal_model), 1 rite rows (bot_rite_model)
+BotRouter: 58 dungeon entrance edge(s) from server-side teleport areatrigger spawns
+BotRouter: loaded 7601 node(s) from 3829 edge(s), 86 region(s), 230 green border(s), 8 wall(s), 122 zone meta, gated: 493 edge(s) 1 green border(s) 4 wall(s) over 150 bot_condition gate(s) (0 missing: closed), 1968 uimap continent(s), 8 edge(s) skipped (no executor), 2 border(s) between two maps closed (no crossing), by kind [1:122 2:9 3:4 4:4 8:31 9:26 10:160 11:3041 12:225 13:207] in N ms; implicit links: 751472 precomputed in N ms, ~11919 KiB
+>> Bot scene triggers: 1653 TriggerServerEvent calls in 667 scene packages (39936 package members) in N ms
+>> Bot spawn, credit and spell indexes built in N ms
+BotWorldIndex: 64581 creature entries, 22274 gameobject entries (108233 gameobject spawns), 58 quests with area triggers, built in N ms
+Calculate deletion of old calendar events time...
+Calculate guild limitation(s) reset time...
+Calculate next currency reset time...
+Calculate random battleground reset time...
+Deleting expired bans...
+Initialize Bot framework...
+Initializing chat channels...
+Initializing Opcodes...
+Initializing quest reset times...
+Initializing the Mythic+ season pool and affixes...
+>> Loaded 0 character template classes. DB table `character_template_class` is empty.
+>> Loaded 0 character templates. DB table `character_template` is empty.
+>> Loaded 0 custom chat channels. DB table `channels` is empty.
+>> Loaded 0 scenario POI definitions. DB table `scenario_poi` is empty.
+>> Loaded 11 bot encounter policies (86 rules, 0 dropped)
+>> Loaded 11 bot spell strike areas, 3 of worn procs
+>> Loaded 1673 treasure picker items of 681 quests in N ms
+>> Loaded 1 Mythic+ start doors in N ms
+>> Loaded 203 instance scenario entries in N ms
+>> Loaded 21 season crest rewards in N ms
+>> Loaded 22 bot_dispel_skip rows
+>> Loaded 22 bot walk abilities (0 refused)
+>> Loaded 263 world quests of 112 world states, 0 changed, 260 with a condition, in N ms
+>> Loaded 283 class expansion requirements in N ms.
+>> Loaded 2884 battle pet breeds.
+>> Loaded 28 battleground scripts in N ms
+>> Loaded 2 battlefields in N ms
+>> Loaded 31 race expansion requirements in N ms.
+>> Loaded 34 battlegrounds in N ms
+>> Loaded 4280 phase names in N ms.
+>> Loaded 4 finder dungeon scenario entries in N ms
+>> Loaded 5 bot peel spells
+>> Loaded 5 bot target block mapping(s) (0 refused)
+>> Loaded 5 outdoor PvP definitions in N ms
+>> Loaded 65 Mythic+ end chests in N ms
+>> Loaded 8661 pieces of leveling equipment for quest rewards in N ms
+>> Loaded 998 battle pet qualities.
+>> Loaded the rewards of 98 Prey hunts (3 difficulties, 7 containers, 69 pieces of equipment) in N ms
+Loading battle pets info...
+Loading character templates...
+Loading phase names...
+Loading race and class expansion requirements...
+Loading scenario poi data
+Loading scenarios
+Loading the active world quests...
+Loading the Great Vault season slots and dungeon loot...
+Loading the Prey hunt rewards...
+Loading the quest equipment rewards...
+Loading the season crest rewards...
+Loading transmog data...
+Mythic+: DisplaySeason 37 has 8 pool maps (588 399 250 249 584 585 586 587), 8 affixes (165 148 158 162 160 147 10 9); week 2973 affixes 158 10 9 147 at keystone levels 5 7 10 12
+Mythic+: Lindormi's Guidance (165) active on keystone levels 2-5
+Stage: files from '/stage', startup file '', lane wait timeout 120 s, 0 gear pin(s) loaded
+Starting Arena Season...
+Starting Battlefield System
+Starting Battleground System
+Starting Outdoor PvP System
+>> WeeklyRewards: DisplaySeason 37 slots 10 (type 1 threshold 1 slot 0), 22 (type 1 threshold 4 slot 1), 56 (type 1 threshold 8 slot 2), 62 (type 3 threshold 2 slot 0), 107 (type 3 threshold 4 slot 1), 108 (type 3 threshold 6 slot 2), 33 (type 5 threshold 0 slot 0), 137 (type 6 threshold 2 slot 0), 138 (type 6 threshold 4 slot 1), 139 (type 6 threshold 8 slot 2); difficulty 2 -> tier 254 (item level 289 at level 0, 289 at level 2, 289 at level 10), difficulty 23 -> tier 255 (item level 302 at level 0, 302 at level 2, 302 at level 10), difficulty 8 -> tier 256 (item level 305 at level 0, 305 at level 2, 318 at level 10); world source 1 -> tier 249 (item level 279 at level 1, 305 at level 8), world source 2 -> tier 250 (item level 279 at level 1, 279 at level 8), world source 3 -> tier 251 (item level 292 at level 1, 292 at level 8), world source 4 -> tier 252 (item level 305 at level 1, 305 at level 8); raids [3004]; Encounter Journal loot of 139 dungeon maps (138 with a final encounter), 1083 bosses in N ms
+World initialized
+World quest condition 129009 has parts that count as met: completed quests
+World quest condition 129247 has parts that count as met: completed quests
+World quest condition 141753 has parts that count as met: modifier 426421 (type 370)
+World quest condition 143217 has parts that count as met: completed quests world state expression 21617
+World quest condition 143219 has parts that count as met: completed quests world state expression 21633
+World quest condition 143777 has parts that count as met: completed quests world state expression 21528
+World quest condition 38948 has parts that count as met: completed quests
+World quest condition 44828 has parts that count as met: completed quests
+World quest condition 47895 has parts that count as met: completed quests world state expression 21633
+World quest condition 47899 has parts that count as met: completed quests world state expression 21617
+World quest condition 47901 has parts that count as met: completed quests world state expression 21528
+World quest condition 55564 has parts that count as met: completed quests
+World quest condition 67908 has parts that count as met: modifier 97225 (type 110)
