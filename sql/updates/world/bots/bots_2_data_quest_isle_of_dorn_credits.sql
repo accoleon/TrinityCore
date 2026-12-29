@@ -21,8 +21,8 @@ UPDATE `creature_template_difficulty` SET `ContentTuningID`=2677, `HealthModifie
 UPDATE `creature_template_difficulty` SET `ContentTuningID`=2677, `HealthModifier`=0.5, `DamageModifier`=0.1 WHERE `Entry`=214933;
 UPDATE `creature_template_difficulty` SET `ContentTuningID`=2677, `HealthModifier`=0.3, `DamageModifier`=0.1 WHERE `Entry`=214934;
 UPDATE `gameobject_template` SET `AIName`='SmartGameObjectAI' WHERE `entry`=433929;
--- 79523: the first opening of a piece of evidence casts the quest's credit spell on the player (Data26, the chest's spell).
-UPDATE `gameobject_template` SET `Data26`=440455 WHERE `entry` IN (433090, 433101, 433102, 433109);
+-- 79523: a piece of evidence is a chest with the player's own loot (Data30) that casts the quest's credit spell on the first opening (Data26).
+UPDATE `gameobject_template` SET `AIName`='' WHERE `entry` IN (433090, 433101, 433102, 433109);
 
 DELETE FROM `creature` WHERE `guid` BETWEEN 99990300 AND 99990339;
 INSERT INTO `creature` (`guid`, `id`, `map`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `MovementType`, `PhaseId`) VALUES
@@ -94,7 +94,7 @@ INSERT INTO `gossip_menu_option` (`MenuID`, `GossipOptionID`, `OptionID`, `Optio
 (10214463, 120277, 0, '<Explain the farmers'' situation and their offer of pearls as a reward.>', 1, 0);
 
 DELETE FROM `smart_scripts` WHERE `source_type`=0 AND `entryorguid` IN (211858, 212696, 212935, 214459, 214460, 214461, 214462, 214463, 214933, 214934, 216094, 216643, 219395, 219753, 219868, 219941, 222003, 222335);
-DELETE FROM `smart_scripts` WHERE `source_type`=1 AND `entryorguid` IN (-99530606, -99530607, -99530608);
+DELETE FROM `smart_scripts` WHERE `source_type`=1 AND `entryorguid` IN (433090, 433101, 433102, 433109, -99530606, -99530607, -99530608);
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `target_type`, `target_param1`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
 (216643, 0, 0, 0, 10, 0, 2, 15, 0, 0, 1, 33, 216643, 0, 0, 7, 0, 0, 0, 0, 0, 'Regroup with Magni - OOC LOS player 15 yd - Quest Credit'),
 (222003, 0, 0, 0, 10, 0, 2, 20, 0, 0, 1, 33, 222003, 0, 0, 7, 0, 0, 0, 0, 0, 'Dornogal reached - OOC LOS player 20 yd - Quest Credit'),
@@ -154,7 +154,7 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (-99530608, 1, 3, 0, 61, 0, 0, 0, 0, 0, 0, 41, 0, 15, 0, 1, 0, 0, 0, 0, 0, 'Pottery Jar 3 - On option selected - Despawn');
 
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=15 AND `SourceGroup` IN (34008, 34393, 10214459, 10214460, 10214461, 10214462, 10214463) AND `SourceId`=0;
-DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=22 AND `SourceGroup`=1 AND `SourceId`=0 AND `SourceEntry` IN (212696, 216643, 219395, 219753, 219868, 219941, 222003);
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=22 AND `SourceGroup`=1 AND `SourceId`=0 AND `SourceEntry` IN (212696, 216643, 219395, 219753, 219868, 219941, 222003, 222335);
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=22 AND `SourceGroup`=1 AND `SourceId`=1 AND `SourceEntry` IN (-99530606, -99530607, -99530608);
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=32 AND `SourceGroup`=5 AND `SourceEntry` IN (212935, 214933, 214934);
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=32 AND `SourceGroup`=8 AND `SourceEntry` IN (414869, 416400, 416411);

@@ -1,0 +1,106 @@
+# Second wave: the guide's earlier quests are rewarded where the route would go back for them.
+bot Bearimea human female mage frost
+  level 77
+  gear provision dps
+  quests rewarded 83548
+  quest 78533 held
+  at 2552 1968 -940 24.5
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 93
+
+bot Bearimor human male warrior fury
+  level 77
+  gear provision dps
+  quests rewarded 83548
+  quest 78533 held
+  at 2552 1968 -940 24.5
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 93
+
+bot Reprimea human female mage frost
+  level 77
+  gear provision dps
+  quests rewarded 78460
+  quest 78468 held
+  at 2552 2461 -2151 188.3
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 116
+
+bot Reprimor human male warrior fury
+  level 77
+  gear provision dps
+  quests rewarded 78460
+  quest 78468 held
+  at 2552 2461 -2151 188.3
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 116
+
+bot Scarimea human female mage frost
+  level 77
+  gear provision dps
+  quest 80207 held
+  at 2552 2994 -2848 262
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 141
+
+bot Scarimor human male warrior fury
+  level 77
+  gear provision dps
+  quest 80207 held
+  at 2552 2994 -2848 262
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 141
+
+bot Hidrimea human female mage frost
+  level 77
+  gear provision dps
+  quest 79523 held
+  at 2552 2607 -2583 182.7
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 151
+
+bot Hidrimor human male warrior fury
+  level 77
+  gear provision dps
+  quest 79523 held
+  at 2552 2607 -2583 182.7
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 151
+
+bot Wearimea human female mage frost
+  level 77
+  gear provision dps
+  quests rewarded 78529 78530 78531 78532 78533 78534 78535 78536 78460 78468 78457 78459 78461 78464 82747 80456 80207 79522 79523 79525 81661 82441 82792 79691 79692 78469
+  quest 78996 held
+  at 2552 980 -1848 92.6
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 177
+
+bot Wearimor human male warrior fury
+  level 77
+  gear provision dps
+  quests rewarded 78529 78530 78531 78532 78533 78534 78535 78536 78460 78468 78457 78459 78461 78464 82747 80456 80207 79522 79523 79525 81661 82441 82792 79691 79692 78469
+  quest 78996 held
+  at 2552 980 -1848 92.6
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 177
+
+bot Potrimea human female mage frost
+  level 77
+  gear provision dps
+  quests rewarded 78529 78530 78531 78532 78533 78534 78535 78536 78460 78468 78457 78459 78461 78464 82747 80456 80207 79522 79523 79525 81661 82441 82792 79691 79692 78996
+  quest 78469 held
+  at 2552 1105 -1897 92.9
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 170
+
+bot Potrimor human male warrior fury
+  level 77
+  gear provision dps
+  quests rewarded 78529 78530 78531 78532 78533 78534 78535 78536 78460 78468 78457 78459 78461 78464 82747 80456 80207 79522 79523 79525 81661 82441 82792 79691 79692 78996
+  quest 78469 held
+  at 2552 1105 -1897 92.9
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 170
+
+bot Exorimea human female mage frost
+  level 86
+  gear provision dps
+  quest 92155 held
+  at 2771 3450 -952 -165.5
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 362
+
+bot Exorimor human male warrior fury
+  level 86
+  gear provision dps
+  quest 92155 held
+  at 2771 3450 -952 -165.5
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 362
