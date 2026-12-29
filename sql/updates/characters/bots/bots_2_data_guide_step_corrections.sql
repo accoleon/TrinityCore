@@ -512,3 +512,13 @@ UPDATE `bot_guide_next` SET `next_guide` = 'RestedXP Speed Leveling\\bc) Val''sh
 WHERE `source` = 'rxp' AND `guide` = 'RestedXP Speed Leveling\\br) The Waking Shores Midnight (A) 1';
 UPDATE `bot_guide_next` SET `next_guide` = 'RestedXP Speed Leveling\\ba) Horde Val''sharah'
 WHERE `source` = 'rxp' AND `guide` = 'RestedXP Speed Leveling\\br) The Waking Shores Midnight (H) 1';
+
+-- "For the Benefit of the Queen": the addon's step for the ride has no point, and the import gives it the ride's end. A bot that loses the
+-- ride (a logout, a server restart) starts it again at Majordomo Selistra, whom the step's gossip option belongs to.
+UPDATE `bot_guide_step` SET `world_x` = 3721.86, `world_y` = 258.581
+WHERE `source` = 'rxp' AND `quest_id` = 66114 AND `objective_index` = 1 AND `gossip_option_id` = 54941 AND `map_id` = 2444;
+
+-- "Training Wings": the addon's item 202194 is a satchel some players carry, not the way to choose a whelpling. The Ruby Whelpling
+-- 193979 is clicked, as in the other addon's step.
+UPDATE `bot_guide_step` SET `action` = 'talk', `item_id` = NULL, `npc_id` = 193979, `npc_name` = 'Ruby Whelpling', `in_vehicle` = 1
+WHERE `source` = 'rxp' AND `action` = 'use' AND `quest_id` = 70061 AND `objective_index` = 1 AND `item_id` = 202194;
