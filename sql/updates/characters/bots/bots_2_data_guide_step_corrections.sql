@@ -498,8 +498,8 @@ WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 91341 AND `objective_index` 
 -- no creature to kill. The next step walks to Wrathion.
 DELETE FROM `bot_guide_step` WHERE `source` = 'rxp' AND `quest_id` = 65436 AND `action` = 'kill' AND `objective_index` = 1 AND `npc_id` = 228215;
 
--- "The Courage of One's Convictions": the citadel's Qalashi of the campaign are the ones the addons name; the import took the
--- creatures of the maximum level that share their credit, which a player on the quest does not see.
+-- "The Courage of One's Convictions": the citadel's Qalashi of the campaign are the ones the addons name; the import took other
+-- creatures with the same credit, of the maximum level, which a player on the quest does not see.
 UPDATE `bot_guide_step` SET `npc_id` = 186892, `npc_ids` = '186892,190079,189734,189768,195187,191597,190116'
 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 65939 AND `objective_index` = 3 AND `action` = 'kill' AND `npc_id` IN (187599, 196336, 187867, 199298);
 
