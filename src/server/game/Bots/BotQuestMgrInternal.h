@@ -388,6 +388,8 @@ namespace BotQuestDetail
     std::map<uint32, uint32> GossipItemCosts(uint32 npcEntry);
     std::string DescribeUndeliverableObjective(uint32 objectiveId, uint32 entry);
     std::string DescribeUndeliverableObjectives(Player* bot, uint32 questId);
+    /// A gossip option of the C++-scripted creature \a npcEntry carries the spell a gain-aura criterion of the tree counts.
+    bool ScriptedGossipCreditsCriteriaTree(uint32 npcEntry, uint32 criteriaTreeId);
     /// An objective with no credit at all that nothing in the world data can credit: a MONSTER objective
     /// (MonsterObjectiveIsUndeliverable), a TALKTO objective whose creature has no spawn and no kill-credit creature, or a
     /// CRITERIA_TREE objective whose tree needs a criterion nothing server-side delivers (an achievement with no criteria

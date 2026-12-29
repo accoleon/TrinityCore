@@ -1,0 +1,30 @@
+# Void Walk With Me (86636): two bots per guide source from the step after the accept, and one with the quest complete inside the delve.
+defaults
+  level 82
+  gear provision dps
+  quests rewarded 86621 86622 86623 86624 86626 86632 86634 86633 86635
+
+bot Voidzyma human female mage frost
+  quest 86636 held
+  at 0 4846 -4034 38.7
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 343
+
+bot Voidzywar human male warrior fury
+  quest 86636 held
+  at 0 4846 -4034 38.7
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 343
+
+bot Voidrexma human female mage frost
+  quest 86636 held
+  at 0 4846 -4034 38.7
+  route "RestedXP Midnight\cac) Eversong Woods Route 4 (A) 2" step 24
+
+bot Voidrexwar human male warrior fury
+  quest 86636 held
+  at 0 4846 -4034 38.7
+  route "RestedXP Midnight\cac) Eversong Woods Route 4 (A) 2" step 24
+
+bot Voidinma human female mage frost
+  quest 86636 complete
+  at 2952 131.9 -64 216.2
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 350

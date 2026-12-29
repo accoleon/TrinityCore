@@ -44,6 +44,9 @@ struct DelveInfo
     // Per-delve WorldState 26903 value (controls center spell display in tier selection UI)
     // Sourced from SMSG_UPDATE_WORLD_STATE in the fog wall gossip sniff for each delve.
     int32 UnknownWS26903;
+
+    // The delve is open only to players on this quest, as a solo story visit without tier selection. 0: tier selection.
+    uint32 StoryQuestId;
 };
 
 static const DelveInfo DELVE_TABLE[] =
@@ -55,7 +58,8 @@ static const DelveInfo DELVE_TABLE[] =
         5134.376f, -5861.9463f, 217.18855f, 0.017530434f,   // Entry pos
         5121.0f, -5861.4f, 217.1f, 3.22f,       // Exit pos (Map 0)
         3147, 3424,                              // Scenarios
-        1278258                                  // WS 26903 - Atal'Aman sniff
+        1278258,                                 // WS 26903 - Atal'Aman sniff
+        0                                        // Tier selection
     },
     // Shadow Enclave
     {
@@ -64,7 +68,8 @@ static const DelveInfo DELVE_TABLE[] =
         -17.399f, 233.831f, 265.446f, 3.678f,   // Entry pos
         4781.7f, -4120.3f, 31.3f, 0.0f,         // Exit pos (Map 0)
         3154, 3424,                              // Scenarios
-        1265777                                  // WS 26903 - from Shadow Enclave sniff
+        1265777,                                 // WS 26903 - from Shadow Enclave sniff
+        86636                                    // Void Walk With Me
     },
 };
 

@@ -651,3 +651,45 @@ WHERE s.`source` = 'rxp' AND s.`quest_id` = 78545 AND s.`action` = 'kill' AND s.
 
 -- Recap: Shadowy Pursuits (91868): the Tome of History offers it and takes it back, so its rows are no dead rows.
 DELETE FROM `bot_guide_step_defect` WHERE `owner` = 'guide' AND `quest_id` = 91868 AND `kind` IN ('no_starter', 'no_ender');
+
+-- Void Walk With Me (86636): the delve's rows. The entry objective is credited inside The Shadow Enclave (map 2952), so its row points
+-- there; the outdoor row at the cave's end is only for a bot that has not entered. The Delvers' Supplies' credit has no spawn: any
+-- creature whose gossip gives it at the point does. The combat role is an option of Valeera Sanguinar (248567), and the Stolen
+-- Knowledge is Lord Antenorian's (246717) loot, not a find in the Ruins of Deatholme.
+DELETE FROM `bot_condition` WHERE `owner` = 'guide' AND `cond_id` IN (328591950, 328591951);
+INSERT INTO `bot_condition` (`owner`, `cond_id`, `alt`, `kind`, `arg1`, `arg2`, `arg3`, `op`, `negate`, `raw`) VALUES
+('guide', 328591950, 0, 'in_scenario', 3154, NULL, NULL, NULL, 0, NULL),
+('guide', 328591950, 0, 'quest_active', 86636, NULL, NULL, NULL, 1, NULL),
+('guide', 328591951, 0, 'quest_active', 86636, NULL, NULL, NULL, 0, NULL),
+('guide', 328591951, 0, 'objective_remaining', 86636, 1, 0, '==', 1, NULL);
+UPDATE `bot_guide_step` SET `map_id` = 2952, `area_id` = NULL, `loc_uimap` = 2502, `loc_source` = 'manual',
+    `x` = 19.74, `y` = 66.83, `world_x` = -17.399, `world_y` = 233.831
+WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 86636 AND `action` = 'objective' AND `objective_index` = 1;
+UPDATE `bot_guide_step` SET `only_cond` = 328591951
+WHERE `source` = 'zygor' AND `quest_id` = 86636 AND `action` = 'objective' AND `objective_index` IS NULL;
+UPDATE `bot_guide_step` SET `action` = 'objective', `npc_id` = NULL, `npc_name` = NULL
+WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 86636 AND `action` IN ('kill', 'click') AND `objective_index` = 2;
+UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 248567, `npc_name` = 'Valeera Sanguinar', `gossip_option_id` = -63633152
+WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 86636 AND `action` = 'objective' AND `objective_index` = 3;
+UPDATE `bot_guide_step` SET `action` = 'collect', `item_id` = 253153, `npc_id` = 246717, `npc_name` = 'Lord Antenorian', `map_id` = 2952, `area_id` = NULL,
+    `loc_uimap` = 2502, `loc_source` = 'manual', `x` = 61.81, `y` = 35.33, `world_x` = 127.482, `world_y` = -56.489
+WHERE `source` = 'zygor' AND `quest_id` = 86636 AND `action` = 'objective' AND `objective_index` = 5;
+-- The RestedXP guides without a delve section send the player in and wait for the turn-in: they get the four rows of the visit after
+-- their entry row. The ids are the entry row's plus 900000000 and up.
+DELETE FROM `bot_guide_step` WHERE `source` = 'rxp' AND `quest_id` = 86636 AND `id` BETWEEN 900000000 AND 999999999;
+INSERT INTO `bot_guide_step` (`id`, `source`, `guide`, `faction`, `level_min`, `level_max`, `step_order`, `action`, `quest_id`,
+    `objective_index`, `item_id`, `npc_id`, `npc_name`, `gossip_option_id`, `coord_frame`, `coord_map`, `floor`, `world_x`, `world_y`, `x`, `y`,
+    `map_id`, `loc_source`, `loc_uimap`, `only_cond`)
+SELECT 900000000 + a.`id` + v.`n`, a.`source`, a.`guide`, a.`faction`, a.`level_min`, a.`level_max`, a.`step_order`, v.`action`, a.`quest_id`,
+    v.`n` + 2, v.`item_id`, v.`npc_id`, v.`npc_name`, v.`option_id`, a.`coord_frame`, '2502', a.`floor`, v.`world_x`, v.`world_y`, v.`x`, v.`y`,
+    2952, 'manual', 2502, a.`only_cond`
+FROM `bot_guide_step` a
+JOIN (SELECT 0 AS `n`, 'objective' AS `action`, NULL AS `item_id`, NULL AS `npc_id`, NULL AS `npc_name`, NULL AS `option_id`, -30.574 AS `world_x`, 134.572 AS `world_y`, 34.12 AS `x`, 69.69 AS `y`
+    UNION ALL SELECT 1, 'talk', NULL, 248567, 'Valeera Sanguinar', -63633152, -30.574, 134.572, 34.12, 69.69
+    UNION ALL SELECT 2, 'kill', NULL, 246717, 'Lord Antenorian', NULL, 127.482, -56.489, 61.81, 35.33
+    UNION ALL SELECT 3, 'collect', 253153, 246717, 'Lord Antenorian', NULL, 127.482, -56.489, 61.81, 35.33) v
+WHERE a.`source` = 'rxp' AND a.`quest_id` = 86636 AND a.`action` = 'objective' AND a.`objective_index` = 1
+    AND NOT EXISTS (SELECT 1 FROM `bot_guide_step` t WHERE t.`source` = a.`source` AND t.`guide` = a.`guide`
+        AND t.`quest_id` = a.`quest_id` AND t.`objective_index` = 4);
+-- The rows of the tiered run (its Void Focuses, Darkcallers and Devoted) are not for the quest's visit.
+UPDATE `bot_guide_step` SET `only_cond` = 328591950 WHERE `source` = 'rxp' AND `only_cond` = 1977490247 AND `map_id` = 2952;

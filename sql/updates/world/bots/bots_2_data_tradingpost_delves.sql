@@ -73,13 +73,12 @@ INSERT INTO `creature_questender` (`id`, `quest`) VALUES
 (185468, 66858);
 
 UPDATE `creature_template` SET `faction`=35, `npcflag`=16777216, `VehicleId`=8163, `ScriptName`='npc_leave_o_bot' WHERE `entry`=205496;
-UPDATE `creature_template` SET `faction`=35, `ScriptName`='npc_delvers_supplies' WHERE `entry`=207283;
 UPDATE `creature_template` SET `unit_flags3`=16777216, `ScriptName`='npc_enter_delve' WHERE `entry`=212407;
-UPDATE `creature_template` SET `faction`=35, `ScriptName`='npc_lord_antenorian' WHERE `entry`=246717;
+UPDATE `creature_template` SET `faction`=16, `ScriptName`='npc_lord_antenorian' WHERE `entry`=246717;
 UPDATE `creature_template` SET `faction`=35, `ScriptName`='npc_consumption_of_nalorakk' WHERE `entry`=247106;
 UPDATE `creature_template` SET `faction`=35, `npcflag`=1, `ScriptName`='npc_valeera_companion' WHERE `entry`=248567;
-UPDATE `creature_template` SET `faction`=35, `ScriptName`='npc_darkcaller' WHERE `entry` IN (250242, 251898, 251899);
-UPDATE `creature_template` SET `faction`=35, `ScriptName`='npc_void_focus_se' WHERE `entry`=250266;
+UPDATE `creature_template` SET `faction`=16, `ScriptName`='npc_darkcaller' WHERE `entry` IN (250242, 251898, 251899);
+UPDATE `creature_template` SET `faction`=16, `ScriptName`='npc_void_focus_se' WHERE `entry`=250266;
 UPDATE `creature_template` SET `faction`=35, `ScriptName`='npc_fleek' WHERE `entry`=252930;
 UPDATE `creature_template` SET `faction`=35, `ScriptName`='npc_hexbound_ritualist' WHERE `entry`=253321;
 UPDATE `creature_template` SET `faction`=35, `ScriptName`='npc_spiritflayer_jinma' WHERE `entry`=258372;

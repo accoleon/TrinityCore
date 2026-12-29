@@ -56,7 +56,32 @@ void TransitionDelveToRewardScenario(InstanceMap* instanceMap, uint32 tierIndex)
 enum DelveSystemConsts
 {
     SENDER_DELVE_TIER = 1,
+
+    // Void Walk With Me (86636): the story visit of The Shadow Enclave
+    QUEST_VOID_WALK_WITH_ME             = 86636,
+    OBJECTIVE_SELECT_COMBAT_ROLE        = 472362,
+    MENU_SHADOW_ENCLAVE_STORY           = 10212407,
+    NPC_TEXT_SHADOW_ENCLAVE             = 10212407,
 };
+
+// The delve a fog wall NPC leads to. All spawns share one template and its gossip menu, so the delve whose overworld exit is
+// nearest is taken first and the menu only for a spawn away from every exit.
+static DelveInfo const* FindDelveInfoFor(Creature const* fogWall)
+{
+    if (DelveInfo const* info = GetDelveInfoByMap(fogWall->GetMapId()))
+        return info;
+
+    DelveInfo const* nearest = nullptr;
+    float nearestYd = 200.0f;
+    if (fogWall->GetMapId() == 0)
+        for (DelveInfo const& info : DELVE_TABLE)
+            if (float const yd = fogWall->GetExactDist2d(info.ExitX, info.ExitY); yd < nearestYd)
+            {
+                nearest = &info;
+                nearestYd = yd;
+            }
+    return nearest ? nearest : GetDelveInfoByGossipMenu(fogWall->GetGossipMenuId());
+}
 
 class npc_enter_delve : public CreatureScript
 {
@@ -72,30 +97,8 @@ public:
             if (!player || !player->GetSession())
                 return true;
 
-            // Look up which delve this NPC spawn routes to.
-            // Primary: gossipMenuId from spawn/template data.
-            // Fallback 1: map ID (if NPC is inside the delve instance).
-            // Fallback 2: proximity to exit coordinates (if NPC is in overworld and gossipMenuId=0).
             uint32 gossipMenuId = me->GetGossipMenuId();
-            DelveInfo const* info = GetDelveInfoByGossipMenu(gossipMenuId);
-            if (!info)
-                info = GetDelveInfoByMap(me->GetMapId());
-            if (!info)
-            {
-                // Proximity fallback: fog wall NPC is always near the delve's overworld exit position
-                float bestDistSq = 200.0f * 200.0f;
-                for (uint32 i = 0; i < DELVE_TABLE_SIZE; ++i)
-                {
-                    float dx = me->GetPositionX() - DELVE_TABLE[i].ExitX;
-                    float dy = me->GetPositionY() - DELVE_TABLE[i].ExitY;
-                    float distSq = dx * dx + dy * dy;
-                    if (distSq < bestDistSq)
-                    {
-                        bestDistSq = distSq;
-                        info = &DELVE_TABLE[i];
-                    }
-                }
-            }
+            DelveInfo const* info = FindDelveInfoFor(me);
             if (!info)
             {
                 TC_LOG_ERROR("scripts.delve",
@@ -106,6 +109,9 @@ public:
 
             TC_LOG_DEBUG("scripts.delve", "npc_enter_delve: OnGossipHello - Player {} clicked NPC {} (GossipMenuID {} ? Map {})",
                 player->GetName(), me->GetEntry(), gossipMenuId, info->MapId);
+
+            if (info->StoryQuestId)
+                return ShowStoryMenu(player, info);
 
             player->PlayerTalkClass->ClearMenus();
             player->PlayerTalkClass->GetGossipMenu().SetMenuId(info->GossipMenuId);
@@ -169,8 +175,6 @@ public:
             ScriptHelpers::SendGossipMessage(player, me->GetGUID(), info->GossipMenuId, info->LfgDungeonsId, 
                                              info->BroadcastTextId, options, treasureItems);
 
-            _delveInfo = info;
-
             TC_LOG_DEBUG("scripts.delve",
                 "npc_enter_delve: Gossip tier menu sent (GossipID {}, LfgDungeonsID {}, {} tiers)",
                 info->GossipMenuId, info->LfgDungeonsId, MAX_DELVE_TIERS);
@@ -188,35 +192,52 @@ public:
             if (gossipListId >= MAX_DELVE_TIERS)
                 return true;
 
-            if (!_delveInfo)
-                _delveInfo = GetDelveInfoByGossipMenu(me->GetGossipMenuId());
-
-            if (!_delveInfo)
+            DelveInfo const* const info = FindDelveInfoFor(me);
+            if (!info)
             {
                 TC_LOG_ERROR("scripts.delve", "npc_enter_delve::OnGossipSelect: No DelveInfo for NPC {} GossipMenuID {}",
                     me->GetEntry(), me->GetGossipMenuId());
                 return true;
             }
 
+            // The story visit is the lowest tier, for a player who has its quest.
+            if (info->StoryQuestId && (gossipListId || !CanVisitStory(player, info)))
+                return true;
+
             TC_LOG_DEBUG("scripts.delve",
                 "npc_enter_delve: Player {} selected Tier {} - teleporting to Map {}",
-                player->GetName(), gossipListId + 1, _delveInfo->MapId);
+                player->GetName(), gossipListId + 1, info->MapId);
             player->SendUpdateWorldState(WS_DELVE_TIER, gossipListId + 1);
             player->SendUpdateWorldState(WS_DELVE_IN_DELVE_FLAG, 2);
-            player->SendUpdateWorldState(WS_DELVE_MAP_ID, _delveInfo->MapId);
+            player->SendUpdateWorldState(WS_DELVE_MAP_ID, info->MapId);
             player->SendUpdateWorldState(WS_DELVE_TIER_SPELL, TIER_SPELL_IDS[gossipListId]);
-            if (_delveInfo->UnknownWS26903)
-                player->SendUpdateWorldState(WS_DELVE_UNKNOWN_26903, _delveInfo->UnknownWS26903);
-            GetPendingDelveEntries()[player->GetGUID()] = { _delveInfo->MapId, gossipListId };
-            player->TeleportTo(_delveInfo->MapId,
-                _delveInfo->EntryX, _delveInfo->EntryY, _delveInfo->EntryZ, _delveInfo->EntryO,
+            if (info->UnknownWS26903)
+                player->SendUpdateWorldState(WS_DELVE_UNKNOWN_26903, info->UnknownWS26903);
+            GetPendingDelveEntries()[player->GetGUID()] = { info->MapId, gossipListId };
+            player->TeleportTo(info->MapId,
+                info->EntryX, info->EntryY, info->EntryZ, info->EntryO,
                 TELE_TO_SEAMLESS);
 
             return true;
         }
 
     private:
-        DelveInfo const* _delveInfo = nullptr;
+        // The quest taken, or complete and not turned in: a player who left goes back in.
+        static bool CanVisitStory(Player const* player, DelveInfo const* info)
+        {
+            QuestStatus const status = player->GetQuestStatus(info->StoryQuestId);
+            return status == QUEST_STATUS_INCOMPLETE || status == QUEST_STATUS_COMPLETE;
+        }
+
+        // A plain gossip option in place of the tier selection: the delve holds creatures for a solo visit only.
+        bool ShowStoryMenu(Player* player, DelveInfo const* info)
+        {
+            InitGossipMenuFor(player, MENU_SHADOW_ENCLAVE_STORY);
+            if (CanVisitStory(player, info))
+                AddGossipItemFor(player, GossipOptionNpc::None, "Enter The Shadow Enclave.", SENDER_DELVE_TIER, 0);
+            SendGossipMenuFor(player, NPC_TEXT_SHADOW_ENCLAVE, me);
+            return true;
+        }
     };
 
     CreatureAI* GetAI(Creature* creature) const override
@@ -285,42 +306,12 @@ struct go_delve_campfire : public GameObjectAI
 };
 
 
-// npc_delvers_supplies - Delvers' Supplies (NPC 207283)
-// Universal vendor/repair + companion summon NPC.
-// GossipID 31704 with 3 options:
-//   OptionID 2: <View goods and repair gear.>    (vendor)
-//   OptionID 3: <Signal your companion...>       (companion summon)
-//   OptionID 5: <View companion supplies.>       (companion vendor)
-// Standard gossip - DB-driven via gossip_menu_option SQL.
-// This AI only needs to handle the companion summon option (3).
-
-struct npc_delvers_supplies : public ScriptedAI
-{
-    npc_delvers_supplies(Creature* creature) : ScriptedAI(creature)
-    {
-        me->SetReactState(REACT_PASSIVE);
-    }
-
-    bool OnGossipSelect(Player* player, uint32 /*menuId*/, uint32 gossipListId) override
-    {
-        if (!player)
-            return true;
-
-        // gossipListId maps to the option's order index in the menu
-        // Option 3 = "Signal your companion to gather here"
-        // For now, log it - companion spawn is P3
-        TC_LOG_DEBUG("scripts.delve", "npc_delvers_supplies: Player {} selected option {} on NPC {}",
-            player->GetName(), gossipListId, me->GetEntry());
-
-        return false;
-    }
-};
-
 // npc_valeera_companion - Delve Companion (NPC 248567)
 // PlayerCompanionInfo ID 11, DelvesSeasonID 4
 // TraitTreeID 1168, TraitSystemID 43, WidgetSetID 1733
 // SubTrees: DPS 108, Heal 109, Tank 110
-// Clicking her opens SMSG_SHOW_DELVES_COMPANION_CONFIGURATION_UI
+// Clicking her opens SMSG_SHOW_DELVES_COMPANION_CONFIGURATION_UI. The server keeps no trait config for her, so the role that
+// Void Walk With Me asks for is chosen from her gossip menu: each option carries the spell of a role.
 struct npc_valeera_companion : public ScriptedAI
 {
     npc_valeera_companion(Creature* creature) : ScriptedAI(creature)
@@ -333,12 +324,29 @@ struct npc_valeera_companion : public ScriptedAI
         if (!player || !player->GetSession())
             return true;
 
+        // The quest's open role choice: the gossip menu of the world data.
+        if (player->GetQuestStatus(QUEST_VOID_WALK_WITH_ME) == QUEST_STATUS_INCOMPLETE
+            && !player->IsQuestObjectiveComplete(QUEST_VOID_WALK_WITH_ME, OBJECTIVE_SELECT_COMBAT_ROLE))
+            return false;
+
         TC_LOG_DEBUG("scripts.delve", "npc_valeera_companion: Player {} opened companion config UI",
             player->GetName());
 
         // Send companion configuration UI packet
         ScriptHelpers::SendShowDelvesCompanionConfigurationUI(player, 257755); // From sniff - companion TraitConfig ID
 
+        return true;
+    }
+
+    bool OnGossipSelect(Player* player, uint32 /*menuId*/, uint32 gossipListId) override
+    {
+        GossipMenuItem const* const option = player->PlayerTalkClass->GetGossipMenu().GetItemByIndex(gossipListId);
+        Optional<int32> const roleSpell = option ? option->SpellID : Optional<int32>();
+        CloseGossipMenuFor(player);
+
+        // The criteria tree of the quest objective counts the aura of the chosen role.
+        if (roleSpell)
+            player->UpdateCriteria(CriteriaType::GainAura, uint32(*roleSpell));
         return true;
     }
 };
@@ -348,6 +356,5 @@ void AddSC_delve_system()
     new npc_enter_delve();
     RegisterGameObjectAI(go_leave_delve);
     RegisterGameObjectAI(go_delve_campfire);
-    RegisterCreatureAI(npc_delvers_supplies);
     RegisterCreatureAI(npc_valeera_companion);
 }

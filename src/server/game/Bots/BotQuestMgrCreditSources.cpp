@@ -2371,10 +2371,28 @@ namespace
             return spells;
         }
 
+        /// The spells the gossip options of the spawned C++-scripted creatures carry (`gossip_menu_option`.`SpellID`): picking
+        /// such an option gives the player the criterion of gaining the spell's aura.
+        std::unordered_set<uint32> const& GetScriptedGossipOptionSpells()
+        {
+            static std::unordered_set<uint32> const spells = []
+            {
+                std::unordered_set<uint32> result;
+                for (auto const& [entry, info] : sObjectMgr->GetCreatureTemplates())
+                    if (info.ScriptID && !info.GossipMenuIds.empty() && CreatureEntryIsSpawned(entry))
+                        for (uint32 const menuId : info.GossipMenuIds)
+                            for (auto const& [_, option] : sObjectMgr->GetGossipMenuItemsMapBounds(menuId))
+                                if (option.SpellID && *option.SpellID > 0)
+                                    result.insert(uint32(*option.SpellID));
+                return result;
+            }();
+            return spells;
+        }
+
         /// The first criterion under \a tree that nothing server-side delivers to a bot, as "criteria 56161 (earn
         /// achievement 16668, which has no criteria tree)"; empty when the tree has a credit source. An achievement with
         /// no criteria tree is earned by nothing the server runs; an aura that only a trait node's spell gives is learned
-        /// in the client's trait UI. Every other criterion type counts as deliverable.
+        /// in the client's trait UI, unless a creature's gossip option gives it. Every other criterion type counts as deliverable.
         std::string CriteriaTreeMissingCredit(CriteriaTree const* tree, uint32 depth = 0)
         {
             if (!tree || depth > 8)
@@ -2395,7 +2413,8 @@ namespace
                             + std::to_string(entry->Asset.AchievementID) + ": " + inner + ")";
                     }
                     case CriteriaType::GainAura:
-                        if (GetTraitDefinitionSpells().contains(uint32(entry->Asset.SpellID)))
+                        if (GetTraitDefinitionSpells().contains(uint32(entry->Asset.SpellID))
+                            && !GetScriptedGossipOptionSpells().contains(uint32(entry->Asset.SpellID)))
                             return "criteria " + std::to_string(criteria->ID) + " (gain aura " + std::to_string(entry->Asset.SpellID)
                                 + ", a trait node's spell learned in the client's trait UI)";
                         return "";
@@ -2447,6 +2466,25 @@ namespace
 
 namespace BotQuestDetail
 {
+    bool ScriptedGossipCreditsCriteriaTree(uint32 npcEntry, uint32 criteriaTreeId)
+    {
+        CreatureTemplate const* const npc = sObjectMgr->GetCreatureTemplate(npcEntry);
+        CriteriaTree const* const tree = sCriteriaMgr->GetCriteriaTree(criteriaTreeId);
+        if (!npc || !npc->ScriptID || !tree)
+            return false;
+        bool credits = false;
+        CriteriaMgr::WalkCriteriaTree(tree, [&](CriteriaTree const* node)
+        {
+            if (!node->Criteria || CriteriaType(node->Criteria->Entry->Type) != CriteriaType::GainAura)
+                return;
+            for (uint32 const menuId : npc->GossipMenuIds)
+                for (auto const& [_, option] : sObjectMgr->GetGossipMenuItemsMapBounds(menuId))
+                    if (option.SpellID && *option.SpellID == node->Criteria->Entry->Asset.SpellID)
+                        credits = true;
+        });
+        return credits;
+    }
+
     bool ObjectiveIsUncreditable(Player* bot, QuestObjective const& objective)
     {
         return MonsterObjectiveIsUndeliverable(bot, objective) || TalkToObjectiveIsUndeliverable(bot, objective)

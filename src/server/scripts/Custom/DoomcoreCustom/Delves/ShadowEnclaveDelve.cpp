@@ -53,7 +53,6 @@ enum ShadowEnclaveData
     NPC_ANTENORIAN_DEVOTED          = 250275,
     NPC_LORD_ANTENORIAN             = 246717,
     NPC_LEAVE_O_BOT                 = 205496,
-    NPC_VALEERA_COMPANION           = 248567,
     NPC_BLADESWORN_CULTIST          = 246352,
     NPC_SHADOWSPAWN                 = 246348,
     NPC_SHADOWBURN_VORTEX           = 246357,
@@ -96,12 +95,6 @@ static constexpr float LEAVEBOT_Y = -65.059f;
 static constexpr float LEAVEBOT_Z = 226.183f;
 static constexpr float LEAVEBOT_O = 4.674f;
 
-// Companion spawn position (from sniff - Map 2952)
-static constexpr float VALEERA_X = -31.575f;
-static constexpr float VALEERA_Y = 222.411f;
-static constexpr float VALEERA_Z = 264.518f;
-static constexpr float VALEERA_O = 3.820f;
-
 static constexpr char const* ShadowEnclaveScriptName = "instance_shadow_enclave_delve";
 
 class instance_shadow_enclave_delve : public InstanceMapScript
@@ -119,7 +112,6 @@ class instance_shadow_enclave_delve : public InstanceMapScript
                 _selectedTier = 0;
                 _pursuitStarted = false;
                 _bossKilled = false;
-                _companionSpawned = false;
             }
 
             void OnPlayerEnter(Player* player) override
@@ -147,13 +139,6 @@ class instance_shadow_enclave_delve : public InstanceMapScript
                     TIER_SPELL_IDS[_selectedTier],
                     0, 0
                 );
-
-                if (!_companionSpawned)
-                {
-                    _companionSpawned = true;
-                    instance->SummonCreature(NPC_VALEERA_COMPANION,
-                        { VALEERA_X, VALEERA_Y, VALEERA_Z, VALEERA_O });
-                }
             }
 
             void OnCreatureCreate(Creature* creature) override
@@ -371,7 +356,6 @@ class instance_shadow_enclave_delve : public InstanceMapScript
             uint32 _selectedTier;
             bool _pursuitStarted;
             bool _bossKilled;
-            bool _companionSpawned;
         };
 
         InstanceScript* GetInstanceScript(InstanceMap* map) const override

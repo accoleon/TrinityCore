@@ -681,12 +681,6 @@ private:
     bool _yellDone;
 };
 
-static constexpr uint32 OVERWORLD_MAP    = 0;
-static constexpr float OVERWORLD_EXIT_X  = 5121.0f;
-static constexpr float OVERWORLD_EXIT_Y  = -5861.4f;
-static constexpr float OVERWORLD_EXIT_Z  = 217.1f;
-static constexpr float OVERWORLD_EXIT_O  = 3.22f;
-
 enum LeaveBotEvents
 {
     EVENT_LEAVEBOT_FLY_UP   = 1,
@@ -739,9 +733,9 @@ struct npc_leave_o_bot : public ScriptedAI
                     {
                         player->ExitVehicle();
                         player->ClearDelveData();
-                        player->TeleportTo(OVERWORLD_MAP,
-                            OVERWORLD_EXIT_X, OVERWORLD_EXIT_Y, OVERWORLD_EXIT_Z, OVERWORLD_EXIT_O,
-                            TELE_TO_SEAMLESS);
+                        // The bot serves every delve: the exit is that of the delve it flies in.
+                        if (DelveInfo const* info = GetDelveInfoByMap(me->GetMapId()))
+                            player->TeleportTo(0, info->ExitX, info->ExitY, info->ExitZ, info->ExitO, TELE_TO_SEAMLESS);
                     }
                     me->DespawnOrUnsummon(1s);
                     break;

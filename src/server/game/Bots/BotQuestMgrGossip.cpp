@@ -358,8 +358,11 @@ namespace BotQuestDetail
             return false;
         CreatureTemplate const* npc = sObjectMgr->GetCreatureTemplate(step.NpcId);
         QuestObjective const* own = GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(step.QuestId), step.ObjectiveIndex);
-        return npc && npc->ScriptID && own && own->Type == QUEST_OBJECTIVE_MONSTER && !bot->IsQuestObjectiveComplete(step.QuestId, own->ID)
-            && !CreatureEntryIsSpawned(uint32(own->ObjectID));
+        if (!npc || !npc->ScriptID || !own || bot->IsQuestObjectiveComplete(step.QuestId, own->ID))
+            return false;
+        if (own->Type == QUEST_OBJECTIVE_CRITERIA_TREE)
+            return ScriptedGossipCreditsCriteriaTree(step.NpcId, uint32(own->ObjectID));
+        return own->Type == QUEST_OBJECTIVE_MONSTER && !CreatureEntryIsSpawned(uint32(own->ObjectID));
     }
 }
 
