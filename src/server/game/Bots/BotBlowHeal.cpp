@@ -190,6 +190,7 @@ namespace BotBlowHeal
         using Worth = std::tuple<uint32, bool, bool, float, float, float>;
         std::vector<std::optional<Worth>> worths(heals.size());
         std::optional<std::size_t> best;
+        Worth top;
         for (std::size_t i = 0; i < heals.size(); ++i)
         {
             Heal const& heal = heals[i];
@@ -212,19 +213,26 @@ namespace BotBlowHeal
                 given = std::max(given, float(heal.Target == self ? 2 : 1) * heal.Restores);
             bool const low = heal.Restores > 0.0f;
             float const timeMs = float(std::max(heal.CastMs, config.GcdMs));
-            worths[i] = Worth{ saved, !heal.Kept, all && low, all ? heal.Fills * heal.Share / timeMs : 0.0f, all && !low ? -heal.Mana : 0.0f, given / timeMs };
-            if (!best || *worths[i] > *worths[*best])
+            Worth const worth{ saved, !heal.Kept, all && low, all ? heal.Fills * heal.Share / timeMs : 0.0f, all && !low ? -heal.Mana : 0.0f, given / timeMs };
+            worths[i] = worth;
+            if (!best || worth > top)
+            {
                 best = i;
+                top = worth;
+            }
         }
         if (!best)
             return best;
         // The first in the rotation's order that does about as well.
-        auto const& [saved, unkept, low, fills, mana, given] = *worths[*best];
+        auto const& [saved, unkept, low, fills, mana, given] = top;
         for (std::size_t i = 0; i < *best; ++i)
-            if (worths[i] && std::get<0>(*worths[i]) == saved && std::get<1>(*worths[i]) == unkept && std::get<2>(*worths[i]) == low
-                && (fills > 0.0f ? std::get<3>(*worths[i]) >= SAME_WORTH * fills
-                    : std::get<3>(*worths[i]) == fills && std::get<4>(*worths[i]) == mana && std::get<5>(*worths[i]) >= SAME_WORTH * given))
-                return i;
+            if (std::optional<Worth> const& worth = worths[i])
+            {
+                auto const& [ofSaved, ofUnkept, ofLow, ofFills, ofMana, ofGiven] = *worth;
+                if (ofSaved == saved && ofUnkept == unkept && ofLow == low
+                    && (fills > 0.0f ? ofFills >= SAME_WORTH * fills : ofFills == fills && ofMana == mana && ofGiven >= SAME_WORTH * given))
+                    return i;
+            }
         return best;
     }
 
