@@ -120,7 +120,10 @@ void BotCombatMetrics::OnSpellHit(Unit* caster, Unit* victim, uint32 spellId, ui
 
 void BotCombatMetrics::OnPowerChange(Unit* caster, Unit* victim, uint32 spellId, int32 powerType, int32 amount, int32 change, char const* kind)
 {
-    if (!_spellHitsDebug || !victim || !victim->IsPlayer() || !sBotMgr->IsBotLoggedIn(victim->GetGUID()))
+    if (!victim || !victim->IsPlayer() || !sBotMgr->IsBotLoggedIn(victim->GetGUID()))
+        return;
+    // What a healer's mana comes from in a dungeon is always written.
+    if (!_spellHitsDebug && (powerType != POWER_MANA || !victim->GetMap()->IsDungeon() || !sBotRotationMgr->IsPartyHealer(victim->ToPlayer())))
         return;
     BotEvent ev("Combat", "metrics", kind);
     ev.Bot(victim->ToPlayer());

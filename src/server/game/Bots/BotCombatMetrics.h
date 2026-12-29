@@ -95,7 +95,7 @@ public:
         uint32 resisted, uint32 blocked, bool crit, char const* type);
 
     /// One line per spell energize of a bot's power and per power cost a bot's cast pays (`energize` / `spend`) while
-    /// Bot.Debug.SpellHits is on: the spell, the power type, the amount asked for, the change and the power after it.
+    /// Bot.Debug.SpellHits is on, and per energize of a healer's mana in a dungeon always: the spell, the power type, the amount asked for, the change and the power after it.
     void OnPowerChange(Unit* caster, Unit* victim, uint32 spellId, int32 powerType, int32 amount, int32 change, char const* kind);
 
     /// One hit of the server's damage funnel. Called for *every* damage event,

@@ -89,8 +89,6 @@ namespace
     constexpr float HEALED_PCT = 90.0f;
     // A health potion gives half the health once in five minutes: above this most of it is lost, and the member has none at its next low health.
     constexpr float POTION_PCT = 60.0f;
-    // A healer with this much of its mana weighs what a heal fills in the whole party; under it the cheapest that is enough goes.
-    constexpr float FILL_MANA_PCT = 35.0f;
     // A health potion or healthstone of the plan is for a member at this health or less: above it one goes only before a death that is near.
     constexpr float ITEM_HEAL_PCT = 65.0f;
     // The healer stands for a death this near.
@@ -2047,7 +2045,6 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
         for (GroupReference const& reference : group->GetMembers())
             if (Player* const one = reference.GetSource(); one && one->IsAlive() && one->GetMap() == bot->GetMap() && std::find(party.begin(), party.end(), one) == party.end())
                 party.push_back(one);
-    bool const fills = bot->GetPowerPct(POWER_MANA) >= FILL_MANA_PCT;
     std::vector<BotBlowHeal::Heal> heals;
     std::vector<bool> instant(members.size(), false);   // whether a heal without a cast time reaches it
     uint32 fastestMs = landMs + 1;
@@ -2066,7 +2063,7 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
                 continue;
             std::vector<float> amounts = HealAmounts(bot, info, members[i], party, castMs, landMs);
             float filled = 0.0f, takenIn = 0.0f, whole = 0.0f;
-            for (std::size_t k = 0; fills && k < party.size(); ++k)
+            for (std::size_t k = 0; k < party.size(); ++k)
             {
                 float const health = float(party[k]->GetHealth()), max = float(party[k]->GetMaxHealth());
                 float const taken = BotBlowHeal::TakenIn(amounts[k], health, max, k < members.size() ? runs[k] : 0.0f, castMs);

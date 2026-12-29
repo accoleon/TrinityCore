@@ -7339,7 +7339,7 @@ void Unit::EnergizeBySpell(Unit* victim, SpellInfo const* spellInfo, int32 damag
                 player->InterruptPowerRegen(powerType);
 
     int32 gain = victim->ModifyPower(powerType, damage, false);
-    if (sBotCombatMetrics->IsSpellHitsEnabled())
+    if (powerType == POWER_MANA || sBotCombatMetrics->IsSpellHitsEnabled())
         sBotCombatMetrics->OnPowerChange(this, victim, spellInfo->Id, int32(powerType), damage, gain, "energize");
     int32 overEnergize = damage - gain;
     victim->GetThreatManager().ForwardThreatForAssistingMe(this, float(damage) / 2, spellInfo, true);
