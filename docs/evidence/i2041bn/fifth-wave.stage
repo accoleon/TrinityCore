@@ -1,0 +1,17 @@
+defaults
+  gear provision dps
+  goal questing
+
+# 80217
+bot Lamparma human female mage frost
+  level 75
+  quest 80217 held
+  at 2552 3840 -3800 194.5
+  route "RestedXP Speed Leveling\a) Brotherhood in the Skolzgal Wood" step 34
+
+# 80217
+bot Lamparwa human female warrior arms
+  level 75
+  quest 80217 held
+  at 2552 3840 -3800 194.5
+  route "RestedXP Speed Leveling\a) Brotherhood in the Skolzgal Wood" step 34
