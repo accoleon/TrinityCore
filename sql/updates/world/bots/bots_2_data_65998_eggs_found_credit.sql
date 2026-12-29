@@ -13,10 +13,17 @@ INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry
 (22, 1, 186822, 0, 0, 9, 0, 65998, 0, 0, '', 'Infused Ruby Whelpling - LOS credit only while quest 65998 is taken'),
 (22, 1, 191904, 0, 0, 9, 0, 65998, 0, 0, '', 'Ruby Dragon Eggs - LOS credit only while quest 65998 is taken');
 
-DELETE FROM `creature` WHERE `guid` IN (99465998, 99465999);
+-- The fourth clutch stands at RestedXP's point for the eggs (54.15, 21.99), inside the quest's own map area. Estimate: its three whelplings,
+-- the number at the other clutches.
+
+DELETE FROM `creature` WHERE `guid` IN (99465998, 99465999, 99466000, 99466001, 99466002, 99466003);
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `position_x`, `position_y`, `position_z`, `orientation`) VALUES
 (99465998, 191904, 2444, 13644, 4116.4, 108.6, 42.7, 1.94136),
-(99465999, 191904, 2444, 13644, 4164.2, 252.5, 41.2, 1.94136);
+(99465999, 191904, 2444, 13644, 4164.2, 252.5, 41.2, 1.94136),
+(99466000, 191904, 2444, 13644, 4202.87, 334.4, 39.2, 1.94136),
+(99466001, 186822, 2444, 13644, 4204.6, 335.6, 39.3, 1.94136),
+(99466002, 186822, 2444, 13644, 4201.2, 335.4, 39.3, 1.94136),
+(99466003, 186822, 2444, 13644, 4203.2, 332.4, 39.3, 1.94136);
 
 UPDATE `creature_template` SET `faction`=14, `AIName`='SmartAI' WHERE `entry`=186822;
 UPDATE `creature_template` SET `faction`=35, `AIName`='SmartAI' WHERE `entry`=191904;
