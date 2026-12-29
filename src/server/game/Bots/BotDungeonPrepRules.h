@@ -232,7 +232,8 @@ namespace BotDungeonPrepRules
         bool Drinking = false;
         bool Drinks = true;         // it drinks or carries a drink
         bool Safe = true;           // no creature comes to notice it where it sits
-        bool Wanted = false;        // a member is hurt, or the party waits for it at the place of the next step
+        bool Hurt = false;          // a member is hurt
+        bool Wanted = false;        // the party waits for it at the place of the next step
         float WaySec = 0.0f;        // its way to within a heal's reach of the stand
         float StandSec = -1.0f;     // until the puller is at the stand with what it draws; negative: no draw is planned
         float BehindYd = 0.0f;      // from the tank
@@ -254,9 +255,12 @@ namespace BotDungeonPrepRules
         return "?";
     }
 
-    /// Whether it drinks on. With the mana for the pull it stays only while it still comes in time, and with no draw planned no farther than
-    /// REST_BEHIND_YD behind the tank.
-    constexpr float REST_BEHIND_YD = 120.0f;
+    /// With this much of its mana a healer comes to the draw in time and drinks no more: a late one costs the party the calm of the dungeon's
+    /// hazard, and the pack stands without its heals.
+    constexpr float REST_LEAST_PCT = 50.0f;
+    /// Whether it drinks on. It stays only while it still comes in time, and with no draw planned no farther than REST_BEHIND_YD behind the
+    /// tank, a way it makes good while the tank draws.
+    constexpr float REST_BEHIND_YD = 70.0f;
     constexpr RestStep StepRest(Rester const& rester)
     {
         if (!rester.Safe)
@@ -265,20 +269,22 @@ namespace BotDungeonPrepRules
             return RestStep::Ready;
         if (!rester.Drinks)
             return RestStep::Dry;
-        if (rester.ManaPct < rester.NeedPct)
+        if (rester.ManaPct < std::min(rester.NeedPct, REST_LEAST_PCT))
             return RestStep::Drinks;
-        if (rester.Wanted)
+        if (rester.Hurt || (rester.Wanted && rester.ManaPct >= rester.NeedPct))
             return RestStep::Wanted;
+        if (rester.Wanted)
+            return RestStep::Drinks;
         if (rester.StandSec >= 0.0f)
             return rester.WaySec + DRINK_BEGIN_SEC >= rester.StandSec ? RestStep::InTime : RestStep::Drinks;
         return rester.BehindYd > REST_BEHIND_YD ? RestStep::Far : RestStep::Drinks;
     }
 
-    /// Whether the puller waits with its first draw for that healer: begun now, its pack would stand before the healer has the mana
+    /// Whether the puller waits with its first draw for that healer: begun now, its pack would stand before the healer has `REST_LEAST_PCT`
     /// (\a left: it is on its way, and drinks no more) and is there.
     constexpr bool DrawWaitsForRester(bool left, Rester const& rester)
     {
-        return (left ? 0.0f : DrinkSec(rester.ManaPct, rester.NeedPct, rester.Drinking)) + rester.WaySec > rester.StandSec;
+        return (left ? 0.0f : DrinkSec(rester.ManaPct, std::min(rester.NeedPct, REST_LEAST_PCT), rester.Drinking)) + rester.WaySec > rester.StandSec;
     }
 
     /// Whether the party waits where it stands for a healer below its `ready` line: not when it walks past creatures without a fight next

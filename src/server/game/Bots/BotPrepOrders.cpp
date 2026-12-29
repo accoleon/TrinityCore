@@ -1891,7 +1891,8 @@ namespace
         rester.Drinking = sBotQuestMgr->IsDrinking(healer);
         rester.Drinks = !BotPrepOrders::HealerRegainsNoMana(healer);
         rester.Safe = rest.Safe;
-        rester.Wanted = rest.AtOnce || PartyHurt(tank);
+        rester.Hurt = PartyHurt(tank);
+        rester.Wanted = rest.AtOnce;
         rester.BehindYd = healer->GetExactDist2d(tank);
         Position place = tank->GetPosition();
         if (!rest.AtOnce)
