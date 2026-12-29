@@ -1,0 +1,26 @@
+# 65998 at RestedXP's egg point (two hunters) and 91363 at the Radiant Glowcaps (warrior, hunter).
+
+defaults
+  money 500000
+  chromietime df
+  goal questing
+
+template eggs
+  level 13
+  gear provision dps normal
+  quest 65998 held
+  quest 65999 held
+  at quest 65998
+  route "RestedXP Speed Leveling\bb) The Waking Shores Midnight (A)" step 83
+
+template caps
+  level 89
+  gear provision dps normal
+  quest 91363 held
+  at quest 91363
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 232
+
+bot Zeggsa human male hunter marksmanship from eggs
+bot Zeggsb human male warrior arms from eggs
+bot Zcapsa human male hunter marksmanship from caps
+bot Zcapsb human male warrior arms from caps
