@@ -508,6 +508,23 @@ void BotQuestMgr::BuildTargetHints(Player* bot, State& state, BotGuideStep const
         && (step->Action == BotGuideAction::Kill || step->Action == BotGuideAction::Mob)
         && StepOwnObjectiveFull(bot, *step, step->QuestId))
         hints.Entries.clear();
+    // The same for each kill row of a bound group: the group's other rows are still open, and the cursor reaches them only
+    // on a tick the layer yields.
+    if (step && step->Bound && !hints.Entries.empty())
+    {
+        auto const isFullKillRow = [bot](BotGuideStep const& row)
+        {
+            return (row.Action == BotGuideAction::Kill || row.Action == BotGuideAction::Mob) && StepOwnObjectiveFull(bot, row, row.QuestId);
+        };
+        std::vector<uint32> full;
+        for (auto const& [row, rowEntries] : hints.RowEntries)
+            if (row < state.Route->Steps.size() && isFullKillRow(state.Route->Steps[row]))
+                full.push_back(row);
+        for (uint32 row : full)
+            ForgetObjectiveRow(state, row);
+        if (hints.RowEntries.empty() && isFullKillRow(*step))
+            hints.Entries.clear();
+    }
     // A kill step's named creature is the layer's objective from the step's first tick, not only once `DoKill` runs:
     // the routed trip to the guide point owns every tick until it arrives (`UpdateTravelPlan` returns first), and a
     // layer without the objective fights only what catches it on the way. 14222 Last Stand: the guide point is in
