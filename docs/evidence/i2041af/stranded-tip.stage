@@ -1,0 +1,68 @@
+# Copies of four live bots at the places they could not leave, two bots that hunt at the first one's camp from the ground
+# (a hunt that chooses again in the air), and a control bot at a camp of one spawn that it can walk to.
+
+defaults
+  money 500000
+  chromietime df
+  goal questing
+  gear provision dps normal
+
+bot Ahagdem dwarf male shaman enhancement
+  level 18
+  at 2444 973.4 159.4 165.1
+  quest 66117 held
+  route "RestedXP Midnight\bb) The Waking Shores Midnight (A) 2" step 186
+
+bot Ahlumen human male paladin retribution
+  level 89
+  at 2771 342.4 -1654.7 171.9
+  quest 86515 held
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 257
+
+bot Ahkaisa human female priest shadow
+  level 42
+  at 1643 1389.3 -132.5 0.5
+  quest 49465 held
+  route "RestedXP Midnight\bf) Tiragarde Sound Midnight (A) 2" step 7
+
+bot Ahkeel voidelf male mage frost
+  level 29
+  at 2444 489 2133.3 382.7
+  quest 65895 held 1/1 1/1
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 132
+
+bot Ahaira dwarf male shaman enhancement
+  level 20
+  at 2444 1177 -146.9 171
+  quest 66117 held
+  route "RestedXP Midnight\bb) The Waking Shores Midnight (A) 2" step 186
+
+bot Ahairb human male mage frost
+  level 24
+  at 2444 1177 -146.9 171
+  quest 66117 held
+  route "RestedXP Midnight\bb) The Waking Shores Midnight (A) 2" step 186
+
+bot Ahcontr dwarf male hunter beastmastery
+  level 12
+  at 2444 3517 -1241 113
+  quest 66112 held
+  route "RestedXP Speed Leveling\bb) The Waking Shores Midnight (A)" step 24
+
+bot Ahlumenb human male paladin retribution
+  level 89
+  at 2771 663.9 -1371.8 0
+  quest 86515 held
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 257
+
+bot Ahairc human female hunter marksmanship
+  level 22
+  at 2444 1177 -146.9 171
+  quest 66117 held
+  route "RestedXP Midnight\bb) The Waking Shores Midnight (A) 2" step 186
+
+bot Ahaird dwarf male paladin retribution
+  level 24
+  at 2444 1177 -146.9 171
+  quest 66117 held
+  route "RestedXP Midnight\bb) The Waking Shores Midnight (A) 2" step 186
