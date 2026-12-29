@@ -497,3 +497,18 @@ WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 91341 AND `objective_index` 
 -- "The Dragon Isles Await": the Lost Dragonscale is an optional way to Wrathion that only a player with the item has; its credit 228215 is
 -- no creature to kill. The next step walks to Wrathion.
 DELETE FROM `bot_guide_step` WHERE `source` = 'rxp' AND `quest_id` = 65436 AND `action` = 'kill' AND `objective_index` = 1 AND `npc_id` = 228215;
+
+-- The addon lists Ohn'ahran Plains, The Azure Span and Thaldraszus under "Level 10-80 (W/O Chromie Time)". A bot levels in Chromie Time,
+-- whose chain goes from The Waking Shores to Val'sharah and Highmountain, so these guides are never offered to it.
+DELETE FROM `bot_condition` WHERE `owner` = 'guide' AND `cond_id` = 328591941;
+INSERT INTO `bot_condition` (`owner`, `cond_id`, `alt`, `kind`, `arg1`, `arg2`, `arg3`, `op`, `negate`, `raw`)
+VALUES ('guide', 328591941, 0, 'never', NULL, NULL, NULL, NULL, 0, 'Level 10-80 (W/O Chromie Time)');
+DELETE FROM `bot_guide_valid` WHERE `source` = 'rxp' AND `cond_id` = 328591941;
+INSERT INTO `bot_guide_valid` (`source`, `guide`, `cond_id`)
+SELECT DISTINCT `source`, `guide`, 328591941 FROM `bot_guide_map`
+WHERE `source` = 'rxp' AND `guide` REGEXP '^RestedXP (Midnight|Speed Leveling).b[stu][)] (Ohn.ahran Plains|The Azure Span|Thaldraszus) Midnight'
+ON DUPLICATE KEY UPDATE `cond_id` = VALUES(`cond_id`);
+UPDATE `bot_guide_next` SET `next_guide` = 'RestedXP Speed Leveling\\bc) Val''sharah Speedrun Midnight (A)'
+WHERE `source` = 'rxp' AND `guide` = 'RestedXP Speed Leveling\\br) The Waking Shores Midnight (A) 1';
+UPDATE `bot_guide_next` SET `next_guide` = 'RestedXP Speed Leveling\\ba) Horde Val''sharah'
+WHERE `source` = 'rxp' AND `guide` = 'RestedXP Speed Leveling\\br) The Waking Shores Midnight (H) 1';

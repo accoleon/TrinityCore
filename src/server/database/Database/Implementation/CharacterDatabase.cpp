@@ -674,7 +674,7 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     PrepareStatement(CHAR_UPD_CHAR_TAXIMASK, "UPDATE characters SET taximask = ? WHERE guid = ?", CONNECTION_ASYNC);
     PrepareStatement(CHAR_SEL_WARBAND_TAXI_NODES, "SELECT nodeId FROM warband_taxi_node WHERE battlenetAccountId = ?", CONNECTION_ASYNC);
     PrepareStatement(CHAR_INS_WARBAND_TAXI_NODE, "INSERT IGNORE INTO warband_taxi_node (battlenetAccountId, nodeId) VALUES (?, ?)", CONNECTION_ASYNC);
-    PrepareStatement(CHAR_SEL_WARBAND_MAX_LEVEL_CHARS, "SELECT COUNT(*) FROM characters WHERE account = ? AND level = ? AND guid != ? AND deleteDate IS NULL", CONNECTION_ASYNC);
+    PrepareStatement(CHAR_SEL_WARBAND_MAX_LEVEL_CHARS, "SELECT account, COUNT(*) FROM characters WHERE level >= ? AND guid != ? AND deleteDate IS NULL GROUP BY account", CONNECTION_ASYNC);
 
     PrepareStatement(CHAR_SEL_PERKS_CURRENCY, "SELECT currency, total_earned, purchased_count FROM character_perks_currency WHERE guid = ?", CONNECTION_ASYNC);
     PrepareStatement(CHAR_REP_PERKS_CURRENCY, "REPLACE INTO character_perks_currency (guid, currency, total_earned, purchased_count) VALUES (?, ?, ?, ?)", CONNECTION_ASYNC);

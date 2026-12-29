@@ -37,6 +37,7 @@
 #include "BattlegroundMgr.h"
 #include "BattlegroundPackets.h"
 #include "BattlegroundScore.h"
+#include "BattlenetAccountMgr.h"
 #include "BattlePetMgr.h"
 #include "CellImpl.h"
 #include "Channel.h"
@@ -162,7 +163,9 @@
 #include <boost/dynamic_bitset.hpp>
 #include <G3D/g3dmath.h>
 #include <sstream>
+#include <mutex>
 #include <type_traits>
+#include <unordered_map>
 
 // corpse reclaim times
 #define DEATH_EXPIRE_STEP (5*MINUTE)
@@ -18814,6 +18817,25 @@ bool Player::IsLoading() const
     return GetSession()->PlayerLoading();
 }
 
+/// The characters of every game account of one Battle.net account are one warband.
+static bool IsWarbandGameAccount(WorldSession const* session, uint32 gameAccountId)
+{
+    if (gameAccountId == session->GetAccountId())
+        return true;
+
+    uint32 const battlenetAccountId = session->GetBattlenetAccountId();
+    if (!battlenetAccountId)
+        return false;
+
+    static std::mutex lock;
+    static std::unordered_map<uint32, uint32> battlenetAccountOf;   // a game account's link is set once, when it is created
+    std::lock_guard<std::mutex> guard(lock);
+    auto itr = battlenetAccountOf.find(gameAccountId);
+    if (itr == battlenetAccountOf.end())
+        itr = battlenetAccountOf.emplace(gameAccountId, Battlenet::AccountMgr::GetIdByGameAccount(gameAccountId)).first;
+    return itr->second == battlenetAccountId;
+}
+
 bool Player::LoadFromDB(ObjectGuid guid, CharacterDatabaseQueryHolder const& holder)
 {
     m_traitsLoadPending = true;
@@ -19548,7 +19570,16 @@ bool Player::LoadFromDB(ObjectGuid guid, CharacterDatabaseQueryHolder const& hol
     }
 
     if (PreparedQueryResult maxLevelResult = holder.GetPreparedResult(PLAYER_LOGIN_QUERY_LOAD_WARBAND_MAX_LEVEL_COUNT))
-        _warbandMaxLevelCharCount = uint8(std::min((*maxLevelResult)[0].GetUInt64(), uint64(5)));
+    {
+        uint64 count = 0;
+        do
+        {
+            Field const* maxLevelFields = maxLevelResult->Fetch();
+            if (IsWarbandGameAccount(GetSession(), maxLevelFields[0].GetUInt32()))
+                count += maxLevelFields[1].GetUInt64();
+        } while (maxLevelResult->NextRow());
+        _warbandMaxLevelCharCount = uint8(std::min(count, uint64(5)));
+    }
 
     uint32 extraflags = fields.extra_flags;
 
