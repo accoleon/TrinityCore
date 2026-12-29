@@ -1,0 +1,22 @@
+# The camp of Earthcaller Yevaa, where 66368 is turned in: two bots start 190 yd away, as after the last kill; one stands beside an
+# Earthen Protector 186849 and one at the totems, both without a route, to see who attacks them.
+defaults
+  money 500000
+  chromietime df
+  gear provision dps normal
+  level 20
+
+bot Aeyeva human male mage frost
+  at 2444 1363 1662 40
+  quest 66368 complete
+  goal questing
+  route "RestedXP Speed Leveling\bb) The Waking Shores Midnight (A)" step 255
+bot Aeyevb human male warrior fury
+  at 2444 1363 1662 40
+  quest 66368 complete
+  goal questing
+  route "RestedXP Speed Leveling\bb) The Waking Shores Midnight (A)" step 255
+bot Aeyevc human male warrior arms
+  at 2444 1571 1643 51
+bot Aeyevd human male mage fire
+  at 2444 1554 1664 51

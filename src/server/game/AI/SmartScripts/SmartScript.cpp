@@ -3195,7 +3195,7 @@ void SmartScript::GetTargets(ObjectVector& targets, SmartScriptHolder const& e, 
         case SMART_TARGET_CLOSEST_ENEMY:
         {
             if (me)
-                if (Unit* target = me->SelectNearestTarget(e.target.closestAttackable.maxDist, e.target.closestAttackable.playerOnly != 0))
+                if (Unit* target = DoFindClosestEnemyInRange(e.target.closestAttackable.maxDist, e.target.closestAttackable.playerOnly != 0))
                     targets.push_back(target);
             break;
         }
@@ -4377,6 +4377,32 @@ void SmartScript::DoFindFriendlyMissingBuff(std::vector<Creature*>& creatures, f
     Trinity::FriendlyMissingBuffInRange u_check(me, range, spellid);
     Trinity::CreatureListSearcher<Trinity::FriendlyMissingBuffInRange> searcher(me, creatures, u_check);
     Cell::VisitGridObjects(me, searcher, range);
+}
+
+// A neutral unit is attackable and yet no enemy, unless the creature already fights it.
+Unit* SmartScript::DoFindClosestEnemyInRange(float range, bool playerOnly) const
+{
+    if (!me)
+        return nullptr;
+
+    if (range == 0.0f)
+        range = MAX_VISIBILITY_DISTANCE;
+
+    Unit* unit = nullptr;
+    auto check = [this, nearest = range, playerOnly](Unit* candidate) mutable
+    {
+        if (!me->IsWithinDist(candidate, nearest) || (playerOnly && candidate->GetTypeId() != TYPEID_PLAYER) || !me->IsValidAttackTarget(candidate))
+            return false;
+
+        if (!me->IsHostileTo(candidate) && !candidate->IsHostileTo(me) && !me->IsEngagedBy(candidate))
+            return false;
+
+        nearest = me->GetDistance(candidate);
+        return true;
+    };
+    Trinity::UnitLastSearcher searcher(me, unit, check);
+    Cell::VisitAllObjects(me, searcher, range);
+    return unit;
 }
 
 Unit* SmartScript::DoFindClosestFriendlyInRange(float range, bool playerOnly) const

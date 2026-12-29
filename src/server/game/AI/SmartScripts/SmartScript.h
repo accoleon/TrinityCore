@@ -83,6 +83,7 @@ class TC_GAME_API SmartScript
         Unit* DoSelectLowestHpPercentFriendly(float range, uint32 minHpPct, uint32 maxHpPct) const;
         void DoFindFriendlyCC(std::vector<Creature*>& creatures, float range) const;
         void DoFindFriendlyMissingBuff(std::vector<Creature*>& creatures, float range, uint32 spellid) const;
+        Unit* DoFindClosestEnemyInRange(float range, bool playerOnly) const;
         Unit* DoFindClosestFriendlyInRange(float range, bool playerOnly) const;
 
         bool IsSmart(Creature* c, bool silent = false) const;
