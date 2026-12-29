@@ -1863,6 +1863,8 @@ private:
     /// The cursor's bound row has done its action (or has nothing to do now): the next bound
     /// row of its group that applies and is not a spent use row, wrapping to the first; a group of one repeats its row.
     void NextBoundRow(Player* bot, State& state);
+    /// Moves the cursor round the bound group to \a row; false when the group does not reach it.
+    bool HandToBoundRow(Player* bot, State& state, uint32 row);
     /// A bound use row whose item landed on a creature without crediting the objective, in a group with a talk row on
     /// that creature's entry (Zygor's "use the jar near the frogs, then click the frogs"): the cursor moves to that
     /// talk row, whose interaction is what credits. True when it moved.

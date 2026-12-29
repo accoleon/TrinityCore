@@ -877,6 +877,20 @@ bool BotQuestMgr::VehicleLegBefore(State const& state, uint32 questId)
     return false;
 }
 
+bool BotQuestMgr::HandToBoundRow(Player* bot, State& state, uint32 row)
+{
+    uint32 first = 0, end = 0;
+    BoundGroupRange(state, state.Step, first, end);
+    for (uint32 n = end - first; n > 0 && state.Step != row; --n)
+    {
+        uint32 const before = state.Step;
+        NextBoundRow(bot, state);
+        if (state.Step == before)
+            break;
+    }
+    return state.Step == row;
+}
+
 void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
 {
     uint32 const questId = ResolveStepQuest(state, step);
@@ -1020,20 +1034,26 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
             uint32 useSpell = 0;
             float useRadius = 0.0f;
             uint32 const useRow = CorpseUseRow(bot, state, state.Step, useQuest, useItem, useSpell, useRadius);
-            if (useRow != UINT32_MAX && FindUnusedCorpse(bot, state, CorpseUseKillEntries(bot, state, useRow)))
-            {
-                uint32 first = 0, end = 0;
-                BoundGroupRange(state, state.Step, first, end);
-                for (uint32 n = end - first; n > 0 && state.Step != useRow; --n)
+            if (useRow != UINT32_MAX && FindUnusedCorpse(bot, state, CorpseUseKillEntries(bot, state, useRow))
+                && HandToBoundRow(bot, state, useRow))
+                return;
+
+            // The row's own objective is an item the group's use row makes from what the kills drop: with every reagent in
+            // the bags the cursor goes to that row.
+            Quest const* const rowQuest = step.QuestId == questId ? sObjectMgr->GetQuestTemplate(questId) : nullptr;
+            QuestObjective const* const made = rowQuest && step.ObjectiveIndex >= 1 ? GetGuideQuestObjective(rowQuest, step.ObjectiveIndex) : nullptr;
+            uint32 const partId = made && made->Type == QUEST_OBJECTIVE_ITEM ? GetQuestItemMaking(rowQuest, uint32(made->ObjectID)) : 0;
+            if (Item* const part = partId ? bot->GetItemByEntry(partId) : nullptr)
+                if (SpellInfo const* const use = sSpellMgr->GetSpellInfo(GetItemOnUseSpell(part), DIFFICULTY_NONE);
+                    use && !SpellReagentsMissing(bot, part, use))
                 {
-                    uint32 const before = state.Step;
-                    NextBoundRow(bot, state);
-                    if (state.Step == before)
-                        break;
+                    uint32 first = 0, end = 0;
+                    BoundGroupRange(state, state.Step, first, end);
+                    for (uint32 row = first; row < end; ++row)
+                        if (BotGuideStep const& other = state.Route->Steps[row]; other.Action == BotGuideAction::Use
+                            && other.ItemId == partId && HandToBoundRow(bot, state, row))
+                            return;
                 }
-                if (state.Step == useRow)
-                    return;
-            }
         }
 
         if (step.QuestId == questId && SummonByTalk(bot, state, step))
@@ -1050,7 +1070,7 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
                         uint32 const itemId = uint32(own->ObjectID);
                         if (GetItemSourceCreatures(itemId).empty() && GetItemSourceGameObjects(itemId).empty()
                             && GetItemSpellClickCreatures(itemId).empty() && GetItemGoldVendors(itemId).empty()
-                            && !QuestItemUseMakesItem(quest, itemId))
+                            && !GetQuestItemMaking(quest, itemId))
                         {
                             std::string const detail = DescribeMissingDropSource(itemId);
                             RecordProblem(bot, state, questId, PROBLEM_NO_DROP_SOURCE, detail);
