@@ -1523,6 +1523,8 @@ void BotQuestMgr::StepKillObjectiveEntries(Player* bot, State& state, BotGuideSt
         && std::ranges::none_of(entries, [](uint32 entry) { return BotQuestDetail::CreatureEntryIsSpawned(entry); }))
         for (uint32 entry : BotQuestDetail::GetKillCreditCreatures(uint32(objective->ObjectID)))
             add(entry);
+    // A progress bar takes any mix of the creatures that fill it, whichever of them the row names.
+    BotQuestDetail::AddProgressBarKillTargets(bot, questId, objective, entries);
     DropOutmatchedTargets(state, questId, entries);
 }
 
