@@ -1861,6 +1861,17 @@ bool BotQuestMgr::TickFightLayer(QuestTick& tick)
     // A fight, rest or approach hold it holds the tick for is not charged to the step's interaction clock.
     // The loot a lock key cast opened is taken before the layer starts the next fight, as a client autoloots it.
     TakeClickCastLoot(bot, state, step);
+    // The quest's `|invehicle` leg just before a kill row boarded the vehicle its creatures are fought from. A bot that lost
+    // the vehicle (a logout, a server restart, a death) boards it again before the hunt picks a creature to fight on foot;
+    // one that left it itself was done with it.
+    if ((step.Action == BotGuideAction::Kill || step.Action == BotGuideAction::Mob) && !bot->GetVehicle() && bot->IsAlive()
+        && !bot->IsInCombat() && !state.SelfLeftVehicle)
+        if (uint32 const questId = ResolveStepQuest(state, step); questId && VehicleLegBefore(state, questId)
+            && !StepOwnObjectiveFull(bot, step, questId) && ReboardQuestVehicle(bot, state, step, questId))
+        {
+            DropHunt(bot, state, "reboard");
+            return true;
+        }
     // The object that strengthens the bot is taken before the walk to an elite objective brings its fight.
     if ((step.Action == BotGuideAction::Kill || step.Action == BotGuideAction::Mob) && step.NpcId && !bot->IsInCombat() && bot->IsAlive())
         if (uint32 const questId = ResolveStepQuest(state, step); questId && bot->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE)

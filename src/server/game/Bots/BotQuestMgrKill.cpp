@@ -977,12 +977,6 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
             return;
         }
 
-        // The quest's `|invehicle` leg just before the row boarded the vehicle its creatures are fought from. A bot that lost the
-        // vehicle (a logout, a server restart, a death) boards it again; one that left it itself was done with it.
-        if (!bot->GetVehicle() && !bot->IsInCombat() && !state.SelfLeftVehicle && VehicleLegBefore(state, questId)
-            && ReboardQuestVehicle(bot, state, step, questId))
-            return;
-
         // An extra action button the bot holds (an OVERRIDE_SPELLS aura's spell) whose spell chain credits an open kill
         // objective of the row's quest is pressed instead of fighting the creature, and before the row is judged to have
         // no source for its credit.
