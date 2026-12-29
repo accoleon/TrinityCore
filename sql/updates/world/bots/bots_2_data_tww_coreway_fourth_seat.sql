@@ -256,7 +256,7 @@ INSERT INTO `gameobject_template` (`entry`, `type`, `displayId`, `name`, `Script
 UPDATE `gameobject_template` SET `ScriptName`='go_coreway_rubble' WHERE `entry` IN (415587, 421552, 421554);
 UPDATE `gameobject_template` SET `ScriptName`='go_earthen_teleporter_foundation_hall' WHERE `entry`=415760;
 UPDATE `gameobject_template` SET `Data1`=416950 WHERE `entry`=416950;
-UPDATE `gameobject_template` SET `ScriptName`='go_archival_repository_deposit' WHERE `entry`=432948;
+UPDATE `gameobject_template` SET `ScriptName`='' WHERE `entry`=432948;
 UPDATE `gameobject_template` SET `Data1`=433084, `ScriptName`='go_dead_earthen_memory_gem' WHERE `entry`=433084;
 
 DELETE FROM `gossip_menu` WHERE `MenuID` IN (91320, 91321, 91322, 91323, 91324, 91325, 91326, 91328, 91329, 91330, 91331);

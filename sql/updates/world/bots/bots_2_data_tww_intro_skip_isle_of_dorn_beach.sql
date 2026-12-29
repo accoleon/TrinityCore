@@ -30,7 +30,7 @@ INSERT INTO `creature` (`guid`, `id`, `map`, `PhaseId`, `terrainSwapMap`, `posit
 (99313025, 211993, 2552, 22642, -1, 2003.8, -854.2, 7.03, 3.5, 120, 0, 0, ''),
 (99313026, 212450, 2552, 22642, -1, 2010.5, -863.5, 7.64, 3.5, 120, 0, 0, ''),
 (99313027, 223166, 2552, 22642, -1, 2001.5, -982.4, 15.4, 1.6, 120, 0, 0, ''),
-(99313028, 213624, 2552, 22642, -1, 1946.3, -927.7, 23.41, 3.1, 120, 0, 0, 'npc_magni_secure_the_beach'),
+(99313028, 213624, 2552, 22642, -1, 1946.3, -927.7, 23.41, 3.1, 120, 0, 0, ''),
 (99313029, 211858, 2552, 22642, -1, 1920.6, -917.5, 25.6, 0, 30, 0, 0, ''),
 (99313030, 211859, 2552, 22642, -1, 1966.2, -937.1, 20.84, 3.1, 120, 0, 0, ''),
 (99313031, 214543, 2552, 22642, -1, 1989.6, -994.4, 19.15, 0, 30, 3, 1, ''),
@@ -44,8 +44,8 @@ INSERT INTO `creature` (`guid`, `id`, `map`, `PhaseId`, `terrainSwapMap`, `posit
 (99313039, 212795, 2552, 22642, -1, 2064.8, -1038, 14.38, 0, 30, 0, 0, ''),
 (99313040, 212795, 2552, 22642, -1, 2019.2, -1038, 18.15, 0, 30, 0, 0, ''),
 (99313041, 212795, 2552, 22642, -1, 1928, -1038, 28.05, 0, 30, 0, 0, ''),
-(99313042, 216628, 2552, 0, -1, 2247.2, -2238.3, 192.04, 3.9, 120, 0, 0, ''),
-(99313043, 212696, 2552, 0, -1, 2240.1, -2245.4, 192.04, 3.9, 120, 0, 0, ''),
+(99313042, 216628, 2552, 0, -1, 2247.2, -2238.3, 253.2, 3.9, 120, 0, 0, ''),
+(99313043, 212696, 2552, 0, -1, 2240.1, -2245.4, 253.2, 3.9, 120, 0, 0, ''),
 (99313044, 217852, 2552, 0, -1, 2400.8, -2293.5, 162.96, 3.4, 120, 0, 0, ''),
 (99313045, 219757, 2552, 0, -1, 2384.8, -2299.6, 163.02, 0.3, 120, 0, 0, '');
 
@@ -82,12 +82,12 @@ INSERT INTO `creature_queststarter` (`id`, `quest`) VALUES
 (227038, 83552);
 
 UPDATE `creature_template` SET `faction`=35, `npcflag`=2 WHERE `entry` IN (211859, 212450, 221949, 221967, 223166);
-UPDATE `creature_template` SET `faction`=35, `npcflag`=16777216, `ScriptName`='npc_lokren_they_come_from_below' WHERE `entry`=212696;
+UPDATE `creature_template` SET `faction`=35, `npcflag`=16777216, `AIName`='SmartAI', `ScriptName`='' WHERE `entry`=212696;
 UPDATE `creature_template` SET `faction`=35, `npcflag`=16777216, `ScriptName`='npc_isle_of_dorn_damaged_arcane_relic' WHERE `entry`=212795;
 UPDATE `creature_template` SET `faction`=35, `npcflag`=3, `ScriptName`='npc_silithus_war_within_skip' WHERE `entry` IN (213620, 213625);
 UPDATE `creature_template` SET `faction`=35, `npcflag`=16777216, `ScriptName`='npc_isle_of_dorn_polymorphed_victim' WHERE `entry`=214543;
-UPDATE `creature_template` SET `faction`=35, `npcflag`=2, `ScriptName`='npc_baelgrim_dornogal_wall' WHERE `entry`=216628;
-UPDATE `creature_template` SET `faction`=35, `npcflag`=2, `ScriptName`='npc_baelgrim_dornogal_regroup' WHERE `entry`=217852;
+UPDATE `creature_template` SET `faction`=35, `npcflag`=2, `ScriptName`='' WHERE `entry`=216628;
+UPDATE `creature_template` SET `faction`=35, `npcflag`=2, `ScriptName`='' WHERE `entry`=217852;
 UPDATE `creature_template` SET `faction`=35, `npcflag`=1, `ScriptName`='npc_thrall_impossible_odds' WHERE `entry`=219757;
 UPDATE `creature_template` SET `npcflag`=2, `unit_flags3`=16777216, `ScriptName`='npc_dornogal_scouting_map' WHERE `entry`=227038;
 

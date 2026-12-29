@@ -1912,9 +1912,12 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
     // The guide names one entry for objects a player tells apart only by place: Mardum's three Legion Gateway
     // Activators are 241751 (Ashtongue), 241756 (Coilskar) and 241757 (Shivarra), and every click line names 241757.
     // A player clicks the object in front of them: when no object of the named entry is in reach but one of the
-    // same name and type is, the step clicks that one.
+    // same name and type is, the step clicks that one. An object of the named entry standing at the row's own point is
+    // the one to go to, however near another of its name is: that one can be a different quest's.
+    float ownX = 0.0f, ownY = 0.0f, ownZ = 0.0f;
+    bool const standsAtPoint = sBotGuideMgr->ResolveCoordinate(bot, step, ownX, ownY, ownZ) && SnapClickPointToSpawn(bot, step, ownX, ownY, ownZ);
     if (GameObjectTemplate const* named = sObjectMgr->GetGameObjectTemplate(step.GameObjectId);
-        named && !bot->FindNearestGameObject(step.GameObjectId, BOT_GAMEOBJECT_SEARCH_RANGE, true))
+        named && !standsAtPoint && !bot->FindNearestGameObject(step.GameObjectId, BOT_GAMEOBJECT_SEARCH_RANGE, true))
     {
         std::list<GameObject*> candidates;
         FindGameObjectOptions options;

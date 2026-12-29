@@ -116,24 +116,19 @@ public:
 };
 
 // The Isle of Dorn beach chain (Tranquil Strand) after the War Within intro skip:
-// 78531 "Urgent Recovery", 78532 "Erratic Artifacts", 78533 "Secure the Beach".
+// 78531 "Urgent Recovery", 78532 "Erratic Artifacts".
 namespace IsleOfDornBeach
 {
     namespace Quests
     {
         static constexpr uint32 UrgentRecovery      = 78531;
         static constexpr uint32 ErraticArtifacts    = 78532;
-        static constexpr uint32 SecureTheBeach      = 78533;
     }
 
     namespace Credits
     {
         static constexpr uint32 CrashSurvivorAided  = 214512;   // 78531 StorageIndex 0, 7 of them
         static constexpr uint32 RelicDestroyed      = 214605;   // 78532 StorageIndex 0, 5 of them
-        static constexpr uint32 FindMagni           = 216643;   // 78533 StorageIndex 0 "Regroup with Magni"
-        static constexpr uint32 ZirixDamaged        = 219573;   // 78533 StorageIndex 1 "Hold off Queensguard Zirix"
-        static constexpr uint32 ZirixSwarm          = 219575;   // 78533 StorageIndex 2 "Stand against Zirix's swarm"
-        static constexpr uint32 ZirixAggro          = 222098;   // 78533 StorageIndex 3 (hidden)
         static constexpr uint32 PolymorphedVictim   = 212693;   // 78531 hidden survivor credit: Brann Bronzebeard, the sheep
     }
 
@@ -218,104 +213,6 @@ struct npc_isle_of_dorn_damaged_arcane_relic : public ScriptedAI
         player->KilledMonsterCredit(Credits::RelicDestroyed, me->GetGUID());
         me->DespawnOrUnsummon(0s, 30s);
     }
-};
-
-// 213624 - Magni Bronzebeard on the beach (spawn script): "Regroup with Magni" (78533) on arrival.
-struct npc_magni_secure_the_beach : public ScriptedAI
-{
-    npc_magni_secure_the_beach(Creature* creature) : ScriptedAI(creature), _scanTimer(1000) { }
-
-    void UpdateAI(uint32 diff) override
-    {
-        using namespace IsleOfDornBeach;
-        if (_scanTimer > diff)
-        {
-            _scanTimer -= diff;
-            return;
-        }
-        _scanTimer = 1000;
-
-        std::list<Player*> players;
-        me->GetPlayerListInGrid(players, 15.0f);
-        for (Player* player : players)
-            if (player->IsAlive() && player->GetQuestStatus(Quests::SecureTheBeach) == QUEST_STATUS_INCOMPLETE
-                && !ObjectiveDone(player, Quests::SecureTheBeach, Credits::FindMagni))
-                player->KilledMonsterCredit(Credits::FindMagni, me->GetGUID());
-    }
-
-private:
-    uint32 _scanTimer;
-};
-
-// 211858 - Queensguard Zirix: held off once brought under 60% health, or once fought for HoldOffTime (her health
-// modifier 50 is the beach's whole defence's, Magni and the Earthen's, not one player's); her swarm then breaks and
-// she withdraws. Every player who fought her with 78533 is credited (aggro, held off, the swarm).
-struct npc_queensguard_zirix : public ScriptedAI
-{
-    npc_queensguard_zirix(Creature* creature) : ScriptedAI(creature), _heldOff(false) { }
-
-    static constexpr Milliseconds HoldOffTime = 30s;
-
-    void Reset() override
-    {
-        _heldOff = false;
-        _foughtFor = 0ms;
-    }
-
-    void JustEngagedWith(Unit* /*who*/) override
-    {
-        _foughtFor = 0ms;
-    }
-
-    void DamageTaken(Unit* /*attacker*/, uint32& damage, DamageEffectType /*damageType*/, SpellInfo const* /*spellInfo*/) override
-    {
-        if (_heldOff || !me->HealthBelowPctDamaged(60, damage))
-            return;
-        _heldOff = true;
-        CreditFighters();
-        me->DespawnOrUnsummon(2s, 30s);
-    }
-
-    void JustDied(Unit* /*killer*/) override
-    {
-        if (!_heldOff)
-            CreditFighters();
-    }
-
-    void UpdateAI(uint32 diff) override
-    {
-        if (!UpdateVictim())
-            return;
-        _foughtFor += Milliseconds(diff);
-        if (!_heldOff && _foughtFor >= HoldOffTime)
-        {
-            _heldOff = true;
-            CreditFighters();
-            me->CombatStop(true);
-            me->DespawnOrUnsummon(2s, 30s);
-            return;
-        }
-        DoMeleeAttackIfReady();
-    }
-
-private:
-    void CreditFighters()
-    {
-        using namespace IsleOfDornBeach;
-        std::list<Player*> players;
-        me->GetPlayerListInGrid(players, 50.0f);
-        for (Player* player : players)
-        {
-            if (player->GetQuestStatus(Quests::SecureTheBeach) != QUEST_STATUS_INCOMPLETE)
-                continue;
-            player->KilledMonsterCredit(Credits::ZirixAggro, me->GetGUID());
-            player->KilledMonsterCredit(Credits::ZirixDamaged, me->GetGUID());
-            player->KilledMonsterCredit(Credits::ZirixSwarm, me->GetGUID());
-        }
-    }
-
-    bool _heldOff;
-    Milliseconds _foughtFor = 0ms;
 };
 
 // Chapter 2 of the Isle of Dorn story, "Coreway and the Fourth Seat", the Isle of Dorn half: 78461 "The Fourth Seat"
@@ -725,8 +622,6 @@ void AddSC_zone_isle_of_dorn()
     RegisterGameObjectAI(go_isle_of_dorn_crash_survivor_aid);
     RegisterCreatureAI(npc_isle_of_dorn_polymorphed_victim);
     RegisterCreatureAI(npc_isle_of_dorn_damaged_arcane_relic);
-    RegisterCreatureAI(npc_magni_secure_the_beach);
-    RegisterCreatureAI(npc_queensguard_zirix);
 
     // Chapter 2 "Coreway and the Fourth Seat"
     RegisterCreatureAI(npc_adelgonn_find);
