@@ -4,7 +4,8 @@
 -- 147500 of the quest's points (the parts are shown with Saddled Up! 1245649, Valsarin without it until the bar is full); the
 -- spells Mount Saddled Hawkstrider 1244807 (summons 247384), Saddled Up! 1245649 and its cancel 1245650; the Zygor step
 -- ("Run over various objects and grubs", "Exit the Hawkstrider").
--- Estimates: the vehicle (349, the seat of the other hawkstriders a player rides; no source names this one's), how many spawns
+-- Estimates: the vehicle (349, the seat of the other hawkstriders a player rides; no source names this one's), its immunity (the
+-- garden's hostile hawkstriders attack the bird, not the rider, and kill it under him), how many spawns
 -- there are and where inside the outline (z from the navmesh), the 4 yards of the bird's reach, the 10 yards of Valsarin's, the
 -- respawn times.
 
@@ -56,7 +57,7 @@ INSERT INTO `creature` (`guid`, `id`, `map`, `position_x`, `position_y`, `positi
 (99866043, 248102, 0, 7050.4, -4605.8, 108.63, 2.82, 45, 0, 0);
 
 UPDATE `creature_template` SET `AIName`='SmartAI' WHERE `entry` IN (247384, 247389, 247391, 248102);
-UPDATE `creature_template` SET `VehicleId`=349 WHERE `entry`=247384;
+UPDATE `creature_template` SET `VehicleId`=349, `unit_flags`=768 WHERE `entry`=247384; -- 768 = immune to players and to creatures
 
 DELETE FROM `gossip_menu` WHERE `MenuID`=10248307;
 INSERT INTO `gossip_menu` (`MenuID`, `TextID`, `VerifiedBuild`) VALUES

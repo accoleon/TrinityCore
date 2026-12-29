@@ -4,6 +4,7 @@
 -- and Arcane Infused 1244355 from its target, the auras of the wyrm and the infuser; the cannister 557945 is opened by the lock
 -- spell Siphoning 1244330 and casts its own credit 1244342; Zygor ("clicknpc Captured Mana Wyrm, fish in pink bubbles", "click
 -- Arcane Cannister"); quest_poi_points (the landing's outline). The infuser's credit is in bots_2_data_woods_eversong_creatures.sql.
+-- Siphoning takes only a target with aura 1244987 ("Dummy - Can Siphon", SpellAuraRestrictions).
 -- Part 250067 (1 percent, "Arcane cannister vfx aura") has no source here: no data says what gives it.
 -- Estimates: how many wyrms and cannisters there are and where inside the outline (z from the navmesh), the respawn times.
 
@@ -53,8 +54,8 @@ UPDATE `creature_template` SET `AIName`='SmartAI', `npcflag`=16777216 WHERE `ent
 
 DELETE FROM `creature_template_addon` WHERE `entry` IN (247569, 247966);
 INSERT INTO `creature_template_addon` (`entry`, `auras`) VALUES
-(247569, '1244365'),
-(247966, '1244355');
+(247569, '1244365 1244987'),
+(247966, '1244355 1244987');
 
 DELETE FROM `npc_spellclick_spells` WHERE `npc_entry`=247569;
 INSERT INTO `npc_spellclick_spells` (`npc_entry`, `spell_id`, `cast_flags`) VALUES
