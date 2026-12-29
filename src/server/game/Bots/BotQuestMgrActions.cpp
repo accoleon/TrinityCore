@@ -1271,6 +1271,13 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
     if (step.QuestId && CreditTalkToObjective(bot, state, step.QuestId))
         return;
 
+    // An object at the row's own point that gives the row's credit by its spell comes before a creature farther off.
+    if (ownOtherObjectiveOpen)
+        if (QuestObjective const* own = GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(step.QuestId), step.ObjectiveIndex);
+            own->Type == QUEST_OBJECTIVE_MONSTER && own->ObjectID > 0 && SpellCreditObjectAtRowPoint(bot, step, uint32(own->ObjectID))
+            && CreditGameObjectDeliveredObjective(bot, state, step))
+            return;
+
     // A creature whose spell click credits an open MONSTER objective of the step's quest: one a script summoned for
     // the bot (no spawn row), or the objective's own spawned creature its quest-bound click credits.
     if (CreditSpellClickObjective(bot, state, step))

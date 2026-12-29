@@ -247,6 +247,8 @@ namespace BotQuestDetail
     /// gossip-hello rows and their link chains.
     std::vector<uint32> GameObjectUseSpells(GameObjectTemplate const& info);
     bool SpawnedGameObjectSpellCredits(uint32 entry);
+    /// A spawned object at the row's own point gives \a creditEntry by its use spell and is not hidden from \a bot.
+    bool SpellCreditObjectAtRowPoint(Player* bot, BotGuideStep const& step, uint32 creditEntry);
     std::vector<uint32> SpellTargetSaiCreditEntries(uint32 spellId);
     /// Appends to \a credits the SMART_ACTION_CALL_KILLEDMONSTER entries of the SmartAI row \a start and of the rows
     /// along its link chain.

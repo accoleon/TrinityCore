@@ -1,0 +1,24 @@
+# Expunging Explorers 91560 (and 93801, 91561 behind it) and Curious Cultivation 86742, each on a Zygor and a RestedXP route.
+# 91560 is offered from level 88 (content tuning 3084).
+defaults
+  level 83
+  gear provision dps normal
+  goal questing
+
+template explorers
+  level 88
+  quests rewarded 91557 91558 91559
+  at 2771 2687 1282 -246
+
+template cultivation
+  quests rewarded 86738 86739 86740 87392 86741
+  at 0 6929 -3589 69.7
+
+bot Acwexzy human male mage frost from explorers
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 79
+bot Acwexrx human male warrior fury from explorers
+  route "RestedXP Midnight\a) Pathogenic Problem" step 7
+bot Acwcuzy nightelf female hunter beastmastery from cultivation
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 209
+bot Acwcurx human male warrior arms from cultivation
+  route "RestedXP Midnight\cab) Eversong Woods Route 4 (A)" step 84

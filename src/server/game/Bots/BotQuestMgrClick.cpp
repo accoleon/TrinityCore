@@ -339,6 +339,23 @@ namespace
     }
 }
 
+namespace BotQuestDetail
+{
+    bool SpellCreditObjectAtRowPoint(Player* bot, BotGuideStep const& step, uint32 creditEntry)
+    {
+        float x = 0.0f, y = 0.0f, z = 0.0f;
+        if (!step.HasCoordinate() || !SpawnedGameObjectSpellCredits(creditEntry) || !sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z))
+            return false;
+        return std::ranges::any_of(SpellCreditObjectSpawns(creditEntry), [&](GameObjectData const* data)
+        {
+            if (data->mapId != bot->GetMapId() || data->spawnPoint.GetExactDist2d(x, y) > BOT_OBJECTIVE_OBJECT_RANGE)
+                return false;
+            GameObject const* const loaded = bot->GetMap()->GetGameObjectBySpawnId(data->spawnId);
+            return !loaded || sConditionMgr->IsObjectMeetingVisibilityByObjectIdConditions(loaded, bot);
+        });
+    }
+}
+
 bool BotQuestMgr::ItemHuntSkipsChest(Player* bot, State& state, GameObject* go, std::vector<uint32> const& allowEntries)
 {
     if (!go)
@@ -467,12 +484,14 @@ bool BotQuestMgr::LootQuestGameObject(Player* bot, State& state, GameObject* go,
     // In range: click it. The loot manager drives the core's own path
     // (GameObject::Use -> the loot view -> StoreLootItem), so the item objective
     // is credited exactly as it would be for a client that opened the chest.
-    uint32 const countBefore = bot->GetItemCount(itemId, true);
+    // A quest-bound item is never in the bags: its objective's counter is what the bot holds.
+    auto const held = [bot, itemId] { return bot->GetItemCount(itemId, true) + bot->GetQuestBoundItemCount(itemId); };
+    uint32 const countBefore = held();
     std::string why;
     bool const looted = sBotLootMgr->LootGameObject(bot, go, &why);
-    // A goober whose use spell stores the item directly opens no loot view: the
-    // bags gaining the item is its success.
-    bool const stored = !looted && bot->GetItemCount(itemId, true) > countBefore;
+    // A gameobject whose use spell or use script hands the item over opens no loot view: the
+    // bot holding more of the item is its success.
+    bool const stored = !looted && held() > countBefore;
     if (looted || stored)
     {
         BotEvent("Items", "loot", "looted").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).Str("from", "gameobject")

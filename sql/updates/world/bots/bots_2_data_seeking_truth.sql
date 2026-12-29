@@ -30,7 +30,8 @@ INSERT INTO `creature_text` (`CreatureID`, `GroupID`, `ID`, `Text`, `Type`, `Pro
 (236716, 1, 0, 'They\'re killing people! I\'ve never seen the Light act like this.', 12, 100, 285235, 'Arator - contact 2'),
 (236716, 2, 0, 'That\'s not what\'s happening here.', 12, 100, 285238, 'Arator - contact 3'),
 (236903, 0, 0, 'The rutaani... they are being driven to grow. This Light you speak of may be the cause.', 12, 100, 290329, 'Orweyna - on the way to the ritual'),
-(236903, 1, 0, 'This is wrong. All wrong.', 12, 100, 285232, 'Orweyna - ritual starts');
+(236903, 1, 0, 'This is wrong. All wrong.', 12, 100, 285232, 'Orweyna - ritual starts'),
+(236903, 2, 0, 'A rutaani. Creatures from my homeland. They should not be here.', 12, 100, 285225, 'Orweyna - met at the runestone');
 
 DELETE FROM `gossip_menu` WHERE `MenuID` IN (38595, 38606);
 INSERT INTO `gossip_menu` (`MenuID`, `TextID`) VALUES

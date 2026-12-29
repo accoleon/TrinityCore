@@ -225,6 +225,9 @@ namespace BotQuestDetail
         if (!own || own->Type != QUEST_OBJECTIVE_MONSTER || own->ObjectID <= 0 || bot->GetQuestObjectiveData(*own) >= own->Amount
             || !SpellClickIsTheCredit(uint32(own->ObjectID)))
             return false;
+        // The object at the row's point gives the same credit: it is the one the row means.
+        if (SpellCreditObjectAtRowPoint(bot, step, uint32(own->ObjectID)))
+            return false;
         BotCreatureSpawnPoint const* nearest = nullptr;
         float best = 0.0f;
         for (auto const& [clickEntry, clickSpell] : GetSpellClickCreditIndex().at(uint32(own->ObjectID)))
@@ -237,6 +240,9 @@ namespace BotQuestDetail
                     return objective.Type == QUEST_OBJECTIVE_MONSTER && objective.ObjectID == int32(clickEntry)
                         && bot->GetQuestObjectiveData(objective) >= objective.Amount;
                 }))
+                continue;
+            // Nor one whose click the bot's quest progress closes.
+            if (!sConditionMgr->IsObjectMeetingSpellClickConditions(clickEntry, clickSpell, bot, bot))
                 continue;
             for (BotCreatureSpawnPoint const& spawn : GetCreatureSpawnPoints(clickEntry))
             {

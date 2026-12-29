@@ -25,6 +25,7 @@
 #include "BotPerf.h"
 #include "Creature.h"
 #include "CellImpl.h"
+#include "ConditionMgr.h"
 #include "CriteriaHandler.h"
 #include "DatabaseEnv.h"
 #include "DB2Stores.h"
@@ -883,11 +884,58 @@ namespace
         }();
         return index;
     }
+
+    /// item id -> the gameobjects whose SmartGameObjectAI gives the item to their user: a gossip hello row a use fires
+    /// that adds it, itself or along its link chain. Such a gameobject opens no loot view. The bool: the hello is
+    /// conditioned or the goober is bound to a quest, so a player without that quest cannot be assumed to get it.
+    std::unordered_map<uint32, std::vector<std::pair<uint32, bool>>> const& GetGameObjectSaiItemIndex()
+    {
+        static std::unordered_map<uint32, std::vector<std::pair<uint32, bool>>> const index = []
+        {
+            std::unordered_map<uint32, std::vector<std::pair<uint32, bool>>> built;
+            for (auto const& [itemId, sources] : BotQuestDetail::GetSaiItemIndex())
+            {
+                for (auto const& [sourceType, entryOrGuid] : sources)
+                {
+                    if (sourceType != SMART_SCRIPT_TYPE_GAMEOBJECT || entryOrGuid <= 0)
+                        continue;
+                    GameObjectTemplate const* goTemplate = sObjectMgr->GetGameObjectTemplate(uint32(entryOrGuid));
+                    if (!goTemplate || goTemplate->AIName != "SmartGameObjectAI")
+                        continue;
+                    SmartAIEventList const events = sSmartScriptMgr->GetScript(entryOrGuid, SMART_SCRIPT_TYPE_GAMEOBJECT);
+                    for (SmartScriptHolder const& hello : events)
+                    {
+                        // Filter 2 answers a client's use report only, not the use itself.
+                        if (hello.event.type != SMART_EVENT_GOSSIP_HELLO || hello.event.gossipHello.filter == 2)
+                            continue;
+                        SmartScriptHolder const* row = &hello;
+                        for (uint32 hop = 0; row && hop < 8; ++hop)
+                        {
+                            if (row->action.type == SMART_ACTION_ADD_ITEM && row->action.item.entry == itemId)
+                                break;
+                            uint32 const link = row->link;
+                            auto const next = link ? std::ranges::find_if(events,
+                                [link](SmartScriptHolder const& h) { return h.event_id == link; }) : events.end();
+                            row = next == events.end() ? nullptr : &*next;
+                        }
+                        if (!row || row->action.type != SMART_ACTION_ADD_ITEM || row->action.item.entry != itemId)
+                            continue;
+                        bool const bound = (goTemplate->type == GAMEOBJECT_TYPE_GOOBER && goTemplate->goober.questID)
+                            || sConditionMgr->GetConditionsForSmartEvent(hello.entryOrGuid, hello.event_id, hello.source_type);
+                        built[itemId].emplace_back(goTemplate->entry, bound);
+                        break;
+                    }
+                }
+            }
+            return built;
+        }();
+        return index;
+    }
 }
 
 namespace BotQuestDetail
 {
-    /// The gameobject entries whose loot can yield \a itemId, resolved from the
+    /// The gameobject entries whose loot, use spell or use script can yield \a itemId, resolved from the
     /// world database and cached for the lifetime of the process.
     ///
     /// The item-objective hunt killed creatures only, so an item that comes out
@@ -919,6 +967,7 @@ namespace BotQuestDetail
         GetReferenceLootIndex();
         GetGameObjectLootIdIndex();
         GetGameObjectSpellLootIndex();
+        GetGameObjectSaiItemIndex();
 
         std::lock_guard<std::mutex> lock(cacheMutex);
 
@@ -944,6 +993,13 @@ namespace BotQuestDetail
         if (auto spellItr = spellLoot.find(itemId); spellItr != spellLoot.end())
             for (auto const& [entry, needsQuest] : spellItr->second)
                 if ((!withoutQuest || !needsQuest) && std::find(entries.begin(), entries.end(), entry) == entries.end())
+                    entries.push_back(entry);
+
+        // So is a gameobject whose SmartAI gives the item on use.
+        auto const& saiItem = GetGameObjectSaiItemIndex();
+        if (auto saiItr = saiItem.find(itemId); saiItr != saiItem.end())
+            for (auto const& [entry, bound] : saiItr->second)
+                if ((!withoutQuest || !bound) && std::find(entries.begin(), entries.end(), entry) == entries.end())
                     entries.push_back(entry);
 
         return entries;
@@ -1735,8 +1791,8 @@ namespace BotQuestDetail
         return index;
     }
 
-    /// Credit entry -> the (spellclick creature entry, click spell) pairs whose click gives that credit: the spell
-    /// carries a SPELL_EFFECT_KILL_CREDIT / KILL_CREDIT2 effect naming the entry, or the clicked creature's own SmartAI
+    /// Credit entry -> the (spellclick creature entry, click spell) pairs whose click gives that credit: the spell or
+    /// one it casts carries a SPELL_EFFECT_KILL_CREDIT / KILL_CREDIT2 effect naming the entry, or the clicked creature's own SmartAI
     /// credits an entry other than the creature's (or casts a spell with such an effect) on the click (SMART_EVENT_ON_SPELLCLICK) or on being hit
     /// (SMART_EVENT_SPELLHIT) by the click spell or a spell its TRIGGER_SPELL/TRIGGER_MISSILE/FORCE_CAST/FORCE_CAST_2
     /// effects cast, two levels deep, from that row or along its link chain. Built once from the creature templates with
@@ -1776,13 +1832,15 @@ namespace BotQuestDetail
                     SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(info.spellId, DIFFICULTY_NONE);
                     if (!spellInfo)
                         continue;
-                    for (SpellEffectInfo const& effect : spellInfo->GetEffects())
-                        if ((effect.Effect == SPELL_EFFECT_KILL_CREDIT || effect.Effect == SPELL_EFFECT_KILL_CREDIT2) && effect.MiscValue > 0)
-                            add(uint32(effect.MiscValue), entry, info.spellId);
-                    if (events.empty())
-                        continue;
                     std::vector<uint32> spells;
                     castSpells(castSpells, info.spellId, 0, spells);
+                    for (uint32 castId : spells)
+                        if (SpellInfo const* cast = sSpellMgr->GetSpellInfo(castId, DIFFICULTY_NONE))
+                            for (SpellEffectInfo const& effect : cast->GetEffects())
+                                if ((effect.Effect == SPELL_EFFECT_KILL_CREDIT || effect.Effect == SPELL_EFFECT_KILL_CREDIT2) && effect.MiscValue > 0)
+                                    add(uint32(effect.MiscValue), entry, info.spellId);
+                    if (events.empty())
+                        continue;
                     std::vector<uint32> credits;
                     for (SmartScriptHolder const& holder : events)
                         if (holder.event.type == SMART_EVENT_ON_SPELLCLICK || (holder.event.type == SMART_EVENT_SPELLHIT
@@ -2437,6 +2495,7 @@ void BotQuestDetail::BuildCreatureIndexes()
     GetGameObjectSpellLootIndex();
     GetSaiCreditIndex();
     GetSaiItemIndex();
+    GetGameObjectSaiItemIndex();
     BuildSpellCasterIndex();
     SaiSummonsCreatureOnApproach(0);
     GetSpellCreditIndex();

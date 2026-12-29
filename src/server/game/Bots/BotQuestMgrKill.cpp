@@ -952,6 +952,12 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
                             && SpawnedGameObjectSpellCredits(entry) && CreditGameObjectDeliveredObjective(bot, state, step))
                             return;
 
+                        // The row's creature is a friendly one that nothing else is killed for: its own quest-bound spell click
+                        // credits it.
+                        if (!bot->IsInCombat() && !IsGuideQuestObjectiveDone(bot, questId, *own) && IsFriendlyCreditStandIn(bot, entry)
+                            && CreditSpellClickObjective(bot, state, step))
+                            return;
+
                         if (!bot->IsInCombat() && !CreatureEntryIsSpawned(entry) && GetKillCreditCreatures(entry).empty()
                             && (CreditGossipObjective(bot, state, step)
                                 || (!state.ObjectiveCreditStalled
