@@ -1,0 +1,11 @@
+# Two questing bots on the bridge with quest 42425 in the log, at the route row before the rappel.
+defaults
+  quest 42425 held
+  route "RestedXP Speed Leveling\be) Highmountain Speedrun 2 Midnight (A)" step 41
+  at 1220 5110 4194 684.3
+  goal questing
+
+bot Ropetamsin Human Mage Frost 45
+  gear provision dps
+bot Ropeodrick Human Paladin Retribution 45
+  gear provision dps
