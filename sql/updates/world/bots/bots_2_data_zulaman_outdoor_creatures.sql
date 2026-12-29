@@ -1264,7 +1264,7 @@ INSERT INTO `creature` (`guid`,`id`,`map`,`spawnDifficulties`,`position_x`,`posi
 (99971239,258070,0,'0',6305.72,-8347.96,20.82,2.69,300,8,1,0),
 (99971240,258070,0,'0',6480.17,-8358.32,15.74,0.51,300,8,1,0),
 (99971241,258070,0,'0',6283.27,-8474.67,8.32,4.41,300,8,1,0),
-(99971242,258210,0,'0',3932.40,-7040.67,346.92,5.87,300,8,1,0),
+(99971242,258210,0,'0',3932.40,-7040.67,154.25,5.87,60,0,0,0),
 (99971243,258656,0,'0',6987.33,-8510.47,99.90,3.98,300,8,1,0),
 (99971244,258743,0,'0',3425.23,-6935.27,296.64,4.29,300,4,1,0),
 (99971245,258743,0,'0',3592.30,-7033.72,257.61,0.16,300,0,0,0),
@@ -3395,11 +3395,16 @@ UPDATE `creature_template_difficulty` SET `GoldMin` = 54992, `GoldMax` = 82489 W
 UPDATE `creature_template_difficulty` SET `GoldMin` = 55017, `GoldMax` = 82526 WHERE `DifficultyID` = 0 AND `Entry` = 264076;
 UPDATE `creature_template_difficulty` SET `GoldMin` = 56621, `GoldMax` = 84932 WHERE `DifficultyID` = 0 AND `Entry` = 264077;
 
--- Lord Antenorian stands on the way to Mordrag the Tainted: only a player who has "The Call of the Void" (94530) in the log meets him (an estimate).
-UPDATE `creature` SET `PhaseId` = 26270 WHERE `guid` = 99971242;
+-- Lord Antenorian stands in the Tomb of Mun'jin, below the hill, in no phase of his own.
+UPDATE `creature` SET `PhaseId` = 0 WHERE `guid` = 99971242;
 DELETE FROM `phase_area` WHERE `AreaId` = 15947 AND `PhaseId` = 26270;
-INSERT INTO `phase_area` (`AreaId`, `PhaseId`, `Comment`) VALUES
-(15947, 26270, 'Zul''Aman - See Lord Antenorian');
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 26 AND `SourceGroup` = 26270 AND `SourceEntry` = 15947;
-INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `ConditionStringValue1`, `Comment`) VALUES
-(26, 26270, 15947, 0, 0, 47, 0, 94530, 8, 0, '', 'See Lord Antenorian - The Call of the Void in progress');
+
+-- Blind the Bandits (88986): a lightwood splinter (spell 1226825) that blinds one of the Twilight's Blade counts for its user.
+UPDATE `creature_template` SET `AIName` = 'SmartAI' WHERE `entry` = 241572;
+DELETE FROM `smart_scripts` WHERE `source_type` = 0 AND `entryorguid` = 241572;
+DELETE FROM `smart_scripts` WHERE `source_type` = 0 AND `entryorguid` IN (240491, 240496) AND `id` = 10;
+INSERT INTO `smart_scripts` (`entryorguid`,`source_type`,`id`,`event_type`,`event_param1`,`action_type`,`action_param1`,`target_type`,`comment`) VALUES
+(240491,0,10,8,1226825,33,241256,7,'Twilight Scout - Hit by Snap Lightwood Splinter - Quest Credit'),
+(240496,0,10,8,1226825,33,241256,7,'Twilight Saboteur - Hit by Snap Lightwood Splinter - Quest Credit'),
+(241572,0,10,8,1226825,33,241256,7,'Twilight Shrouder - Hit by Snap Lightwood Splinter - Quest Credit');

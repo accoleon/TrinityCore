@@ -115,6 +115,7 @@ DELETE FROM `gossip_menu_option` WHERE `MenuID`=38477 AND `OptionID` IN (1, 2);
 INSERT INTO `gossip_menu_option` (`MenuID`, `GossipOptionID`, `OptionID`, `OptionNpc`, `OptionText`, `OptionBroadcastTextID`, `Flags`, `GossipNpcOptionID`, `VerifiedBuild`) VALUES
 (38452, 132633, 0, 0, '<Listen to the discussion.>', 0, 1, NULL, 66263),
 (38452, 132632, 1, 0, '|cFFFF0000<Skip conversation>|r I expect you\'ll sort things out.', 0, 1, NULL, 66263),
+(38452, 134143, 2, 0, 'What now?', 0, 1, NULL, 0),
 (38471, 132668, 0, 5, 'Bind your hearthstone to this inn.', 2822, 0, 58723, 66263),
 (38471, 132667, 1, 1, 'Let me browse your goods.', 2823, 0, NULL, 66263),
 (38471, 132666, 2, 0, 'Lor\'themar has allowed us to stay for now. We\'ll need lodging.', 0, 1, NULL, 66263),
@@ -172,3 +173,13 @@ INSERT INTO `npc_vendor` (`entry`, `slot`, `item`, `ExtendedCost`, `type`, `Veri
 (264056, 10, 272444, 0, 1, 66198),
 (264056, 11, 272445, 0, 1, 66198),
 (264056, 12, 272446, 0, 1, 66198);
+
+-- Lor'themar's talk of Fractured (86650): the option and its credit while the quest needs it.
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=15 AND `SourceGroup`=38452 AND `SourceEntry`=2;
+INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `NegativeCondition`, `Comment`) VALUES
+(15, 38452, 2, 0, 0, 47, 0, 86650, 8, 0, 0, 'Lor\'themar Theron - option 2 while Fractured is in progress');
+UPDATE `creature_template` SET `AIName`='SmartAI' WHERE `entry`=235787;
+DELETE FROM `smart_scripts` WHERE `source_type`=0 AND `entryorguid`=235787;
+INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_param1`, `event_param2`, `action_type`, `action_param1`, `target_type`, `comment`) VALUES
+(235787, 0, 0, 1, 62, 38452, 2, 72, 0, 7, 'Lor\'themar Theron - Option 2 selected - Close Gossip'),
+(235787, 0, 1, 0, 61, 0, 0, 33, 245704, 7, 'Lor\'themar Theron - Option 2 selected - Quest Credit');

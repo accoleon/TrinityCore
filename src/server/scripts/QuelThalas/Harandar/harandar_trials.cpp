@@ -31,6 +31,8 @@ struct VisionstoneTrial
 static constexpr VisionstoneTrial VisionstoneTrials[] =
 {
     { .StringId = "VisionstoneFirstTrial", .CreditCreature = 243305 },
+    { .StringId = "VisionstoneSecondTrial", .CreditCreature = 243306 },
+    { .StringId = "VisionstoneThirdTrial", .CreditCreature = 243307 },
 };
 
 // The trials share one visionstone template: the spawn's StringId tells which trial's objective a use credits.
