@@ -248,6 +248,16 @@
 7 Dalarrma 11:03:07 objective {"objective": 450594, "object": 225441, "from": 0, "to": 1, "required": 1}
 7 Dalarrma 11:03:24 turned_in {"to": "npc", "xp": 6120, "entry": 222362}
 7 Dalarrwa 11:03:42 objective {"objective": 450547, "object": 225221, "from": 0, "to": 1, "required": 2}
+8 Lamparwa 11:05:00 objective {"objective": 450546, "object": 225214, "from": 0, "to": 1, "required": 1}
+8 Lamparwa 11:05:00 objective {"objective": 450547, "object": 225221, "from": 0, "to": 1, "required": 2}
+8 Lamparwa 11:05:03 objective {"objective": 450547, "object": 225221, "from": 1, "to": 2, "required": 2}
+8 Lamparwa 11:05:04 objective {"objective": 450594, "object": 225441, "from": 0, "to": 1, "required": 1}
+8 Lamparwa 11:05:19 turned_in {"to": "npc", "xp": 6120, "entry": 222362}
+8 Lamparma 11:05:25 objective {"objective": 450546, "object": 225214, "from": 0, "to": 1, "required": 1}
+8 Lamparma 11:05:26 objective {"objective": 450547, "object": 225221, "from": 0, "to": 1, "required": 2}
+8 Lamparma 11:05:32 objective {"objective": 450547, "object": 225221, "from": 1, "to": 2, "required": 2}
+8 Lamparma 11:05:37 objective {"objective": 450594, "object": 225441, "from": 0, "to": 1, "required": 1}
+8 Lamparma 11:05:54 turned_in {"to": "npc", "xp": 6120, "entry": 222362}
 == quest 83084
 3 Dornswa 10:43:58 objective {"objective": 451404, "object": 455115, "from": 0, "to": 1, "required": 1}
 3 Dornswa 10:44:00 objective {"objective": 451406, "object": 226015, "from": 0, "to": 1, "required": 1}
@@ -458,6 +468,8 @@
 80217 Islerma 3 0 True
 80217 Dalarrwa 2 0 False
 80217 Dalarrma 3 0 True
+80217 Lamparwa 3 0 True
+80217 Lamparma 3 0 True
 83084 Dornswa 4 1 True
 83084 Dornsma 4 1 True
 83084 Khazswa 4 1 True
@@ -509,7 +521,7 @@
 79338 2
 79342 2
 82895 2
-80217 2
+80217 4
 83084 2
 78714 2
 78715 2
