@@ -1508,7 +1508,8 @@ bool BotQuestMgr::TickDeathGiveUps(QuestTick& tick)
             state.DeathCount = 0;
             return true;
         }
-        if (objectiveLeg && questId && bot->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE)
+        // The row that starts a lost event can be a talk row.
+        if ((objectiveLeg || eventLost) && questId && bot->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE)
         {
             // A lost fight stays lost on a retry: the quest is left for this route pass and the
             // bot stops fighting its target.
