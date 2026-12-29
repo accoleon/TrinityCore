@@ -212,7 +212,10 @@ bool BotQuestMgr::HuntOwns(Player* bot, State& state, BotGuideStep const* step, 
     std::vector<uint32> entries;
     StepKillObjectiveEntries(bot, state, *step, entries);
     bool const flies = BotTravelMgr::CanFlyByTravel(bot);
-    float const range = flies ? sBotConfig->Target.Hunt.RangeYd : std::min(FOOT_START_YD, sBotConfig->Target.Hunt.RangeYd);
+    float range = flies ? sBotConfig->Target.Hunt.RangeYd : std::min(FOOT_START_YD, sBotConfig->Target.Hunt.RangeYd);
+    // A running one goes on over the whole area it looks at.
+    if (h.Active)
+        range = std::max(range, sBotConfig->Target.Hunt.AreaYd);
     bool near = false, friendly = false;
     for (uint32 entry : entries)
     {
@@ -227,8 +230,11 @@ bool BotQuestMgr::HuntOwns(Player* bot, State& state, BotGuideStep const* step, 
             friendly |= SpellClickIsTheCredit(entry) || IsFriendlyCreditStandIn(bot, entry);
     }
     // A creature the bot may not attack is credited another way: the row's own action knows how.
+    if (h.Active && friendly)
+        return no("credited_another_way");
+    // Revived far away (a graveyard), it has nothing to wait for there: the row's own walk leads back.
     if (h.Active)
-        return friendly ? no("credited_another_way") : true;
+        return near ? true : no("too_far");
     if (!near || friendly)
         return false;
     h.Active = true;

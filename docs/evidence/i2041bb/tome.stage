@@ -1,0 +1,13 @@
+# Tome-ward Bound (65848) alone: the ridden tome's blast has to strike the Twisted Ancient twice before it regenerates.
+bot Toma human female hunter beastmastery
+  level 59
+  gear provision dps
+  quest 65848 held 1
+  at 2444 -3631 3673 208.5
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 207
+bot Tomb human female mage frost
+  level 59
+  gear provision dps
+  quest 65848 held 1
+  at 2444 -3631 3673 208.5
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 207

@@ -2001,6 +2001,7 @@ BotQuestMgr::VehicleEngage BotQuestMgr::EngageFromQuestVehicle(Player* bot, Stat
 
             // A trajectory spell (Forsaken Catapult 36283's Launch 68659, Burning Bark 382778: TARGET_DEST_TRAJ) is aimed at
             // a point with an arc, as the client's aim gives it: the top surface above the objective (the deck over a captain below it).
+            uint64 const healthBefore = target->GetHealth();
             SpellCastResult const result = traj
                 ? vehicle->CastSpell(AimTrajectory(vehicle, target), spellId, CastSpellExtraArgs())
                 : vehicle->CastSpell(target, spellId, CastSpellExtraArgs());
@@ -2009,8 +2010,8 @@ BotQuestMgr::VehicleEngage BotQuestMgr::EngageFromQuestVehicle(Player* bot, Stat
             // Hit by a spell whose hit is the credit, or refused (out of range, out of sight), the target is not aimed at
             // again for a while. One a damage spell hit is aimed at again after the attackers' short skip: it takes
             // several hits (Relentless Gust 194159), and a cone that missed it from the edge of its reach lets the
-            // vehicle turn to the other targets meanwhile.
-            if (result == SPELL_CAST_OK && WearsTargetDown(spellInfo, harmfulArea))
+            // vehicle turn to the other targets meanwhile. A spell whose script deals the damage shows it by the health lost.
+            if (result == SPELL_CAST_OK && (WearsTargetDown(spellInfo, harmfulArea) || (target->IsAlive() && target->GetHealth() < healthBefore)))
                 state.VehicleTargetSkip[target->GetGUID()] = nowMs - (BOT_VEHICLE_TARGET_SKIP_MS - BOT_VEHICLE_ATTACKER_SKIP_MS);
             else if (result == SPELL_CAST_OK || result == SPELL_FAILED_OUT_OF_RANGE || result == SPELL_FAILED_LINE_OF_SIGHT)
                 state.VehicleTargetSkip[target->GetGUID()] = nowMs;

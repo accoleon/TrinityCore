@@ -21,6 +21,7 @@
 #include "BotConsumables.h"
 #include "BotLfgMgr.h"
 #include "BotGearMgr.h"
+#include "BotVendorMgr.h"
 #include "BotEventLog.h"
 #include "Creature.h"
 #include "GameObject.h"
@@ -657,13 +658,14 @@ void BotLootMgr::RepairEquipment(Player* bot)
 
     // Two cases: the global simulated repair (Bot.AutoRepair.Enabled), or the
     // per-bot instance repair (Bot.AutoRepair.Instance): out of combat on a
-    // dungeon or raid map, where no vendor or mount trip is possible.
+    // dungeon or raid map, where no vendor or mount trip is possible, or on a
+    // quest's own map without a repair vendor.
     char const* how = "simulated";
     if (!sBotConfig->AutoRepair.Enabled)
     {
         Map* map = bot->GetMap();
         if (!sBotConfig->AutoRepair.Instance || !map
-            || !(map->IsNonRaidDungeon() || map->IsRaid()) || bot->IsInCombat())
+            || !(map->IsNonRaidDungeon() || map->IsRaid() || !sBotVendorMgr->HasRepairVendor(map->GetId())) || bot->IsInCombat())
             return;
         how = "instance";
     }

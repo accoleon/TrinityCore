@@ -72,6 +72,9 @@ public:
     /// Build the index from the world DB; logs `Bot vendor index: ...`.
     void Load();
 
+    /// Whether any repair vendor is spawned on the map.
+    bool HasRepairVendor(uint32 mapId) const;
+
     /// Nearest same-map spawn the bot is not hostile to (repair-capable only when
     /// `wantRepair`) and stationary, or null. `distance` receives the 2D distance. With
     /// `heading`, only a spawn whose detour (bot -> vendor -> heading, less bot ->

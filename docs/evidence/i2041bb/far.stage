@@ -1,0 +1,32 @@
+# A hunt whose bot is revived at a graveyard far from its camp (66263, one bot stays at the camp and keeps it loaded), and the Scarlet
+# Halls (86844), a map without a repair vendor, where deaths wear the gear down.
+bot Flaya nightelf female druid balance
+  level 53
+  gear provision dps
+  quest 66263 held
+  at 2444 -3822 2835 203
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 172
+bot Flayb human female mage frost
+  level 53
+  gear provision dps
+  quest 66263 held
+  at 2444 -3822 2835 203
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 172
+bot Flayc human male warrior arms
+  level 53
+  gear provision dps
+  quest 66263 held
+  at 2444 -3822 2835 203
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 172
+bot Halla human male warrior fury
+  level 87
+  gear provision dps
+  quest 86844 held
+  at 2857 1075 505 3.2
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Arator's Journey (Full Zone)" step 33
+bot Hallb human female mage frost
+  level 87
+  gear provision dps
+  quest 86844 held
+  at 2857 1075 505 3.2
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Arator's Journey (Full Zone)" step 33

@@ -64,6 +64,7 @@ constexpr float OUT_SPOT_FRESH_YD = 150.0f;
 constexpr uint32 HEARTH_LAND_TIMEOUT_MS = 25000;
 constexpr float HEARTH_VENDOR_RANGE = 250.0f;   // Sentinel Hill: the bind point is 170-210 yd from its repairers
 constexpr uint32 HEARTH_SETTLE_MS = 2000;
+constexpr float HEARTH_BIND_YD = 40.0f;
 // Below this durability the repair visit goes to the nearest repair vendor in range,
 // whatever the bot's heading: gear about to break outweighs the walk back.
 constexpr uint32 URGENT_REPAIR_PCT = 25;
@@ -161,6 +162,12 @@ void BotVendorMgr::Load()
 
     BotEvent("Debug", "startup", "vendor_index").By("framework").UInt("vendors", total).UInt("repair", repair).UInt("patrolling", moving)
         .UInt("maps", _byMap.size()).Emit();
+}
+
+bool BotVendorMgr::HasRepairVendor(uint32 mapId) const
+{
+    auto const itr = _byMap.find(mapId);
+    return itr != _byMap.end() && std::ranges::any_of(itr->second, &Spawn::Repair);
 }
 
 BotVendorMgr::Spawn const* BotVendorMgr::FindNearest(Player const* bot, bool wantRepair, float* distance,
@@ -807,7 +814,9 @@ bool BotVendorMgr::UpdateHearth(Player* bot, BotState& st, uint32 now)
 {
     if (bot->IsBeingTeleported())
         return true;
-    bool const landed = bot->GetMapId() != st.HearthMap || bot->GetExactDist2d(st.HearthX, st.HearthY) > 30.0f;
+    // At the bind point, not merely away from where the cast began: a death on the way moves the bot too.
+    bool const landed = bot->GetMapId() == bot->m_homebind.GetMapId() && bot->GetExactDist2d(bot->m_homebind) <= HEARTH_BIND_YD
+        && (bot->GetMapId() != st.HearthMap || bot->GetExactDist2d(st.HearthX, st.HearthY) > 30.0f);
     if (!landed)
     {
         if (now - st.HearthMs > HEARTH_LAND_TIMEOUT_MS || (!bot->HasUnitState(UNIT_STATE_CASTING) && now - st.HearthMs > 3000))
