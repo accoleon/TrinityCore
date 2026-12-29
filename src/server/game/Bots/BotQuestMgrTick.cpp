@@ -2349,11 +2349,19 @@ bool BotQuestMgr::TickNarrowTarget(QuestTick& tick)
     tick.ActStep = &step;
     if ((step.Action == BotGuideAction::Talk || step.Action == BotGuideAction::Target) && step.TargetIds.size() > 1)
     {
-        Creature* nearest = nullptr;
-        for (Creature* c : NearestOfEachEntry(bot, step.TargetIds, BOT_CREATURE_SEARCH_RANGE, true))
-            if (c)
-                if (!nearest || bot->GetDistance(c) < bot->GetDistance(nearest))
-                    nearest = c;
+        // The creature the bot is on its way to click keeps the row while it can be clicked: the nearest entry changes
+        // along the way to it, and each entry has a target of its own.
+        Creature* const chosen = tick.BotState.ClickChoice.IsEmpty() ? nullptr : ObjectAccessor::GetCreature(*bot, tick.BotState.ClickChoice);
+        bool const keep = chosen && chosen->IsAlive() && bot->InSamePhase(chosen) && chosen->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK)
+            && std::ranges::find(step.TargetIds, chosen->GetEntry()) != step.TargetIds.end()
+            && std::ranges::find(tick.BotState.UsedClicks, chosen->GetGUID()) == tick.BotState.UsedClicks.end()
+            && !SpellClickIsClosed(bot, chosen);
+        Creature* nearest = keep ? chosen : nullptr;
+        if (!keep)
+            for (Creature* c : NearestOfEachEntry(bot, step.TargetIds, BOT_CREATURE_SEARCH_RANGE, true))
+                if (c)
+                    if (!nearest || bot->GetDistance(c) < bot->GetDistance(nearest))
+                        nearest = c;
         BotGuideStep& narrowedStep = tick.NarrowedStep.emplace(step);
         narrowedStep.TargetIds.clear();
         if (nearest)

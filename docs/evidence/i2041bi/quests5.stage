@@ -1,0 +1,29 @@
+# The empowering quests of both sides on the build whose click rows keep their target.
+bot Alkemo human female mage frost
+  level 90
+  gear provision dps
+  quests rewarded 91565 92390 92155 92156 92157 92158 92159
+  quest 91597 held
+  quest 91583 held
+  at 2771 3111 -1375 -66.8
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 349
+bot Alkewo human male warrior fury
+  level 90
+  gear provision dps
+  quests rewarded 91565 92390 92155 92156 92157 92158 92159
+  quest 91597 held
+  quest 91583 held
+  at 2771 3111 -1375 -66.8
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 349
+bot Horsama orc female mage frost
+  level 90
+  gear provision dps
+  quest 91566 held
+  at 2771 2973 413 -109.0
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 352
+bot Horsawa orc male warrior fury
+  level 90
+  gear provision dps
+  quest 91566 held
+  at 2771 2973 413 -109.0
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 352
