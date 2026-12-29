@@ -154,7 +154,7 @@ INSERT INTO `gossip_menu_option` (`MenuID`, `GossipOptionID`, `OptionID`, `Optio
 
 DELETE FROM `npc_text` WHERE `ID` IN (10753, 28099, 28116, 186175, 191485, 202788, 234777, 1000049, 7024000, 16777299, 91204655, 999999999);
 INSERT INTO `npc_text` (`ID`, `Probability0`, `Probability1`, `BroadcastTextID0`, `VerifiedBuild`) VALUES
-(10753, 1, 0, 999999999, 0),
+(10753, 1, 0, 50429, 0),
 (28099, 1, 0, 103914, 0),
 (28116, 1, 0, 103667, 0),
 (186175, 1, 0, 216487, 51130),
@@ -165,7 +165,7 @@ INSERT INTO `npc_text` (`ID`, `Probability0`, `Probability1`, `BroadcastTextID0`
 (7024000, 1, 0, 912046658, -15595),
 (16777299, 1, 0, 218761, 48676),
 (91204655, 60, 40, 912046656, 0),
-(999999999, 1, 0, 999999999, 0);
+(999999999, 1, 0, 50429, 0);
 
 DELETE FROM `npc_vendor` WHERE `entry` IN (193637, 200562);
 INSERT INTO `npc_vendor` (`entry`, `slot`, `item`, `ExtendedCost`, `type`, `VerifiedBuild`) VALUES
