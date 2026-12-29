@@ -1702,6 +1702,7 @@ INSERT INTO `smart_scripts` (`entryorguid`,`source_type`,`id`,`link`,`Difficulti
 (244432,0,0,0,'',0,0,100,0,4000,7000,13000,18000,11,279039,4096,0,0,0,0,2,0,0,0,0,0,'Hal''nok the Trampler - In Combat - Cast ''Chop'''),
 (244432,0,1,0,'',0,0,100,0,8000,11000,16000,21000,11,1236870,4096,0,0,0,0,2,0,0,0,0,0,'Hal''nok the Trampler - In Combat - Cast ''Axe Throw'''),
 (244432,0,2,0,'',0,0,100,0,12000,15000,19000,24000,11,1236871,4096,0,0,0,0,1,0,0,0,0,0,'Hal''nok the Trampler - In Combat - Cast ''Berserk'''),
+(244434,0,10,0,'',4,0,100,0,0,0,0,0,33,244433,0,0,0,0,0,7,0,0,0,0,0,'Cultist Ambusher - On Aggro - Credit the meeting of Chance Meeting (86622): a fight from afar is one too'),
 (244434,0,0,0,'',0,0,100,0,4000,7000,13000,18000,11,1253670,4096,0,0,0,0,2,0,0,0,0,0,'Cultist Ambusher - In Combat - Cast ''Void Stab'''),
 (244434,0,1,0,'',0,0,100,0,8000,11000,16000,21000,11,1604,4096,0,0,0,0,2,0,0,0,0,0,'Cultist Ambusher - In Combat - Cast ''Dazed'''),
 (244533,0,0,0,'',0,0,100,0,4000,7000,13000,18000,11,1604,4096,0,0,0,0,2,0,0,0,0,0,'Lucent Hookbeak - In Combat - Cast ''Dazed'''),

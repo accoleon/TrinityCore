@@ -15,7 +15,7 @@ UPDATE `creature_template` SET `npcflag`=3 WHERE `entry`=246537;
 UPDATE `creature_template` SET `npcflag`=1 WHERE `entry`=237952;
 UPDATE `creature_template` SET `npcflag`=1 WHERE `entry`=244565;
 UPDATE `creature_template` SET `npcflag`=1 WHERE `entry`=236186;
-UPDATE `gameobject_template` SET `AIName`='SmartGameObjectAI' WHERE `entry` IN (555775, 555776, 555777, 616277);
+UPDATE `gameobject_template` SET `AIName`='SmartGameObjectAI' WHERE `entry` IN (555775, 555776, 555777);
 UPDATE `creature_template` SET `AIName`='SmartAI' WHERE `entry` IN (236186, 237952, 238063, 240215, 244565, 245149, 246532, 246537, 256101);
 
 DELETE FROM `creature` WHERE `guid` BETWEEN 99997400 AND 99997599;
@@ -61,6 +61,11 @@ INSERT INTO `gameobject` (`guid`, `id`, `map`, `position_x`, `position_y`, `posi
 (99944000, 9121600, 0, 3884.7, -7127.7, 335.44, 0, 0, 1, 60, 255, 1, '', NULL),
 (99944001, 9121601, 0, 3885.3, -7106.2, 168.95, 0, 0, 1, 60, 255, 1, '', NULL);
 
+DELETE FROM `creature_template` WHERE `entry` IN (259936, 259937);
+INSERT INTO `creature_template` (`entry`, `name`, `faction`, `unit_class`, `type`) VALUES
+(259936, 'Umbric''s Portal - entered', 35, 1, 10),
+(259937, 'Umbric''s Portal - left', 35, 1, 10);
+
 DELETE FROM `gameobject_template` WHERE `entry` IN (9121600, 9121601);
 INSERT INTO `gameobject_template` (`entry`, `type`, `displayId`, `name`, `size`, `Data3`, `AIName`) VALUES
 (9121600, 10, 42710, 'Umbric''s Portal', 0.5, 3000, 'SmartGameObjectAI'),
@@ -85,7 +90,7 @@ INSERT INTO `gossip_menu_option` (`MenuID`, `GossipOptionID`, `OptionID`, `Optio
 (10240215, 138171, 0, 'What is next?', 1, 0);
 
 DELETE FROM `smart_scripts` WHERE `source_type`=0 AND `entryorguid` IN (245149, 238063, 246532, 246537, 237952, 244565, 236186, 240215, 256101);
-DELETE FROM `smart_scripts` WHERE `source_type`=1 AND `entryorguid` IN (616277, 555775, 555777, 555776, 9121600, 9121601);
+DELETE FROM `smart_scripts` WHERE `source_type`=1 AND `entryorguid` IN (555775, 555777, 555776, 9121600, 9121601);
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `target_type`, `target_param1`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
 (245149, 0, 0, 0, 60, 0, 0, 1000, 1000, 1000, 1000, 33, 245149, 0, 0, 0, 0, 0, 18, 15, 0, 0, 0, 0, 'The leap off the temple - Every 1 s, players within 15 yd - Quest Credit'),
 (238063, 0, 0, 1, 62, 0, 10238063, 0, 0, 0, 0, 72, 0, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 'Warlord Akutu - Option selected - Close Gossip'),
@@ -106,7 +111,6 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (240215, 0, 0, 1, 62, 0, 10240215, 0, 0, 0, 0, 72, 0, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 'Zul''jarra - Option selected - Close Gossip'),
 (240215, 0, 1, 0, 61, 0, 0, 0, 0, 0, 0, 33, 258990, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 'Zul''jarra - Option selected - Quest Credit'),
 (256101, 0, 0, 0, 60, 0, 0, 1000, 1000, 1000, 1000, 33, 256101, 0, 0, 0, 0, 0, 18, 12, 0, 0, 0, 0, 'Furgh - Every 1 s, players within 12 yd - Quest Credit'),
-(616277, 1, 0, 0, 64, 0, 1, 0, 0, 0, 0, 33, 256018, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 'Groffa''s Treasure - Clicked - Quest Credit'),
 (555775, 1, 0, 0, 64, 0, 1, 0, 0, 0, 0, 33, 247583, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 'Wildhammer Trophy - Clicked - Quest Credit'),
 (555777, 1, 0, 0, 64, 0, 1, 0, 0, 0, 0, 33, 247583, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 'Hinterlands Spear - Clicked - Quest Credit'),
 (555776, 1, 0, 0, 64, 0, 1, 0, 0, 0, 0, 33, 247583, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 'Zun''watha Ritual Scroll - Clicked - Quest Credit'),
@@ -121,7 +125,7 @@ DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=32 AND `SourceGroup`=5 
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=22 AND `SourceGroup`=1 AND `SourceId`=0 AND `SourceEntry` IN (246532, 237952, 244565, 236186);
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=15 AND `SourceGroup`=10246537 AND `SourceId`=0 AND `SourceEntry` IN (0);
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=15 AND `SourceGroup`=10240215 AND `SourceId`=0 AND `SourceEntry` IN (0);
-DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=22 AND `SourceGroup`=1 AND `SourceId`=1 AND `SourceEntry` IN (616277, 555775, 555777, 555776, 9121600);
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=22 AND `SourceGroup`=1 AND `SourceId`=1 AND `SourceEntry` IN (555775, 555777, 555776, 9121600);
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `NegativeCondition`, `Comment`) VALUES
 (15, 10238063, 0, 0, 0, 47, 0, 87254, 8, 0, 0, 'Warlord Akutu - option 0 while the quest needs it'),
 (15, 10238063, 0, 0, 0, 48, 0, 462330, 0, 0, 0, 'Warlord Akutu - option 0 while the quest needs it'),
@@ -137,8 +141,6 @@ INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry
 (22, 1, 236186, 0, 0, 47, 0, 86660, 8, 0, 0, 'Captured Witherbark Lynx - while the quest needs it'),
 (15, 10240215, 0, 0, 0, 47, 0, 91958, 8, 0, 0, 'Zul''jarra - option 0 while the quest needs it'),
 (15, 10240215, 0, 0, 0, 48, 0, 469289, 0, 0, 0, 'Zul''jarra - option 0 while the quest needs it'),
-(22, 1, 616277, 1, 0, 47, 0, 93734, 8, 0, 0, 'Groffa''s Treasure - until it is burnt'),
-(22, 1, 616277, 1, 0, 48, 0, 467259, 0, 0, 0, 'Groffa''s Treasure - until it is burnt'),
 (22, 1, 555775, 1, 0, 47, 0, 91406, 8, 0, 0, 'Wildhammer Trophy - each find counts once'),
 (22, 1, 555775, 1, 0, 48, 0, 462825, 0, 0, 0, 'Wildhammer Trophy - each find counts once'),
 (22, 1, 555777, 1, 0, 47, 0, 91406, 8, 0, 0, 'Hinterlands Spear - each find counts once'),

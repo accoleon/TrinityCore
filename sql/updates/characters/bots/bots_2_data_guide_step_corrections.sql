@@ -829,6 +829,12 @@ UPDATE `bot_guide_step` SET `quest_id` = 86644, `objective_index` = 3, `complete
 UPDATE `bot_guide_step` SET `quest_id` = 86644, `objective_index` = 3, `complete_cond` = 2089140822 WHERE `source` = 'zygor' AND `quest_id` IS NULL AND `action` = 'collect' AND `item_id` IN (244143, 244144);
 UPDATE `bot_guide_step` SET `npc_id` = 244858, `objective_index` = 3, `complete_cond` = 2089140822 WHERE `source` = 'rxp' AND `quest_id` = 86644 AND `npc_id` = 236610 AND `npc_name` = 'Spawn of Shadra';
 UPDATE `bot_guide_step` SET `npc_id` = 244857, `objective_index` = 3, `complete_cond` = 2089140822 WHERE `source` = 'rxp' AND `quest_id` = 86644 AND `npc_id` = 236610 AND `npc_name` = 'Child of Hir''eek';
+UPDATE `bot_guide_step` SET `objective_index` = 3, `complete_cond` = 2089140822 WHERE `source` = 'rxp' AND `quest_id` = 86644 AND `action` = 'collect' AND `item_id` IN (244143, 244144);
+-- One touched tile matches them: every tile row carries the quest, its objective and that objective's condition.
+UPDATE `bot_guide_step` SET `quest_id` = 86644, `objective_index` = 5, `complete_cond` = 1538356574 WHERE `source` = 'zygor' AND `quest_id` IS NULL AND `action` = 'talk' AND `npc_id` IN (236650, 240697, 240707, 240708, 240709, 240710, 240711);
+
+-- Precious Trinkets (93734): the use of Groffa's Treasure credits 256018; the Zygor row is worked as the RestedXP row of the same objective.
+UPDATE `bot_guide_step` SET `action` = 'kill', `npc_id` = 256018, `gameobject_id` = NULL WHERE `source` = 'zygor' AND `quest_id` = 93734 AND `objective_index` = 2 AND `action` = 'click';
 
 -- Tell the People What You Have Seen (86890): Halduron Brightwing takes the talk; the RestedXP rows name the credit creature.
 UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 250363, `gossip_option_id` = 135501 WHERE `source` = 'rxp' AND `quest_id` = 86890 AND `objective_index` = 2 AND `npc_id` = 241742;

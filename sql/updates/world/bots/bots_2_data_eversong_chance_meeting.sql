@@ -32,6 +32,6 @@ INSERT INTO `creature_template_difficulty` (`Entry`, `DifficultyID`, `ContentTun
 
 DELETE FROM `smart_scripts` WHERE `entryorguid`=244433 AND `source_type`=0;
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_param1`, `event_param2`, `event_param5`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param5`, `target_type`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
-(244433, 0, 0, 1, 10, 1, 40, 1, 33, 244433, 0, 0, 0, 7, 0, 0, 0, 0, 'Scout Area Trigger - Player Within 40 Yards - Credit The Meeting'),
+(244433, 0, 0, 1, 10, 1, 12, 1, 33, 244433, 0, 0, 0, 7, 0, 0, 0, 0, 'Scout Area Trigger - Player Within 12 Yards - Credit The Meeting'),
 (244433, 0, 1, 0, 61, 0, 0, 0, 12, 244434, 4, 60000, 7, 8, 6158.05, -4256.06, 27.9548, 0.582841, 'Scout Area Trigger - Linked - Summon Cultist Ambusher'),
-(244433, 0, 2, 0, 10, 1, 40, 1, 12, 244434, 4, 60000, 7, 8, 6158.05, -4256.06, 27.9548, 0.582841, 'Scout Area Trigger - Player Within 40 Yards - Summon Cultist Ambusher Again');
+(244433, 0, 2, 0, 10, 1, 12, 1, 12, 244434, 4, 60000, 7, 8, 6158.05, -4256.06, 27.9548, 0.582841, 'Scout Area Trigger - Player Within 12 Yards - Summon Cultist Ambusher Again');
