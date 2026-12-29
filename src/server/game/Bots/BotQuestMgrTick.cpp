@@ -203,10 +203,6 @@ namespace
     /// the event again after each one, and a retreat costs it nothing that any other counter sees.
     constexpr uint32 EVENT_LOST_GIVEUP_COUNT = 5;
 
-    /// The step's objective creature out-lasts the bot: OUTMATCHED_GIVEUP_COUNT deaths to it while it kept at least
-    /// OUTMATCHED_TARGET_HP_PCT of its health. The `detail` names the creature, its health left and the death count.
-    char const* const PROBLEM_OBJECTIVE_OUTMATCHED = "objective_outmatched";
-
     /// The stop reasons of plain step skips that had no ledger reason of their own.
     char const* const STOP_NO_HANDLER = "no_handler";
 
@@ -613,13 +609,16 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
         { "ObserveObjectives", BotPerf::Id::QuestUpdateBot, &BotQuestMgr::TickObserveObjectives },
         { "InstanceHolds", BotPerf::Id::QuestUpdateBot, &BotQuestMgr::TickInstanceHolds },
         { "RouteBand", BotPerf::Id::QuestUpdateBot, &BotQuestMgr::TickRouteBand },
+        { "CatchUp", BotPerf::Id::QuestUpdateBot, &BotQuestMgr::TickCatchUp },
         { "PassDoneRows", BotPerf::Id::QuestUpdateBot, &BotQuestMgr::TickPassDoneRows },
         { "MechanicSkipReturn", BotPerf::Id::QuestUpdateBot, &BotQuestMgr::TickMechanicSkipReturn },
         { "StepJumps", BotPerf::Id::QuestUpdateBot, &BotQuestMgr::TickStepJumps },
         { "TransportTakeOff", BotPerf::Id::QuestUpdateBot, &BotQuestMgr::TickTransportTakeOff },
         { "PassOffMapRows", BotPerf::Id::QuestUpdateBot, &BotQuestMgr::TickPassOffMapRows },
+        { "CatchUp", BotPerf::Id::QuestUpdateBot, &BotQuestMgr::TickCatchUp },
         { "RouteTravel", BotPerf::Id::QuestUpdateBot, &BotQuestMgr::TickRouteTravel },
         { "SkipSatisfied", BotPerf::Id::QuestUpdateBot, &BotQuestMgr::TickSkipSatisfied },
+        { "CatchUp", BotPerf::Id::QuestUpdateBot, &BotQuestMgr::TickCatchUp },
         { "OpenStep", BotPerf::Id::QuestUpdateBot, &BotQuestMgr::TickOpenStep },
         { "RouteEnd", BotPerf::Id::QuestUpdateBot, &BotQuestMgr::TickRouteEnd },
         { "BindStep", BotPerf::Id::QuestUpdateBot, &BotQuestMgr::TickBindStep },

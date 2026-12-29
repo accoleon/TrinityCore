@@ -555,6 +555,15 @@ void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
             }
         }
 
+    // The guide is read again once a server start, before any trip to the cursor's row is armed.
+    bool const firstSight = FirstSightThisBoot(bot->GetGUID().GetCounter());
+    if (BotRouteCursor const* cursor = sBotMgr->GetBotRouteCursor(bot->GetGUID()); cursor && cursor->GuideKey == route->Key)
+        RestoreCatchUp(state, *route, cursor->CatchUp);
+    if (resumed && firstSight)
+        step = state.Step = CatchUpAtLogin(bot, state, step);
+    else if (!resumed)
+        state.CatchUpRoute = nullptr;
+
     // A *selected* route replaces whatever the row still said - including a guide
     // this bot cannot walk, which is exactly why the cursor was refused above.
     // Without this the old key survives until the bot advances
@@ -595,11 +604,8 @@ void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
         state.RouteTravelLogMs = 0;
     }
 
-    {
-        bool const firstSight = FirstSightThisBoot(bot->GetGUID().GetCounter());
-        if (resumed)
-            SetOpenHint(bot->GetGUID().GetCounter(), firstSight ? "boot_resume" : "relog_resume", false);
-    }
+    if (resumed)
+        SetOpenHint(bot->GetGUID().GetCounter(), firstSight ? "boot_resume" : "relog_resume", false);
 
     if (resumed)
     {
@@ -647,7 +653,7 @@ void BotQuestMgr::SaveRouteCursor(Player* bot, State& state)
     // relog retry's count must survive the relog it is.
     sBotMgr->SaveBotRoute(bot->GetGUID(), state.Route->Key, state.Step,
         state.StepAttempts, state.FailStepIndex, state.StepPlayedS, CursorStepOrder(*state.Route, state.Step),
-        state.RouteChained, PersistedGiveUps(state), PersistedRewinds(bot, state));
+        state.RouteChained, PersistedGiveUps(state), PersistedRewinds(bot, state), PersistedCatchUp(bot, state));
     state.CursorDirty = false;
     state.LastCursorSaveMs = getMSTime();
 }
@@ -1510,6 +1516,7 @@ uint32 BotQuestMgr::CatchUpRoute(Player* bot, State const& state, BotGuideRoute 
 
 void BotQuestMgr::EnterRoute(Player* bot, State& state, BotGuideRoute const* route, bool catchUp /*= true*/)
 {
+    EndCatchUp(bot, state);
     state.Step = catchUp ? CatchUpRoute(bot, state, route) : 0;
     state.Route = route;
     state.PendingJump = nullptr;     // jumps belong to the guide they were chosen in
@@ -1746,12 +1753,17 @@ void BotQuestMgr::TakeStepJump(Player* bot, State& state, BotGuideStepJump const
 
 bool BotQuestMgr::IsJumpHeldStep(State const& state) const
 {
-    if (!state.Route || state.Step >= state.Route->Steps.size())
+    return state.Route && JumpHeldRow(*state.Route, state.Step);
+}
+
+bool BotQuestMgr::JumpHeldRow(BotGuideRoute const& route, uint32 index)
+{
+    if (index >= route.Steps.size())
         return false;
-    BotGuideStep const& step = state.Route->Steps[state.Step];
+    BotGuideStep const& step = route.Steps[index];
     if (!step.HasComplete)
         return false;
-    std::vector<BotGuideStepJump> const* jumps = state.Route->JumpsAt(step.Order);
+    std::vector<BotGuideStepJump> const* jumps = route.JumpsAt(step.Order);
     if (!jumps || std::none_of(jumps->begin(), jumps->end(), [](BotGuideStepJump const& j) { return !j.OnComplete; }))
         return false;
     for (BotGuideStepCondition const& cond : step.Conditions)

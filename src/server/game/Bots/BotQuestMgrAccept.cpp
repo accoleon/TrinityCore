@@ -479,7 +479,6 @@ namespace
     char const* const PROBLEM_NO_STARTER = "no_starter";
     char const* const PROBLEM_PREREQ_MISSING = "prereq_missing";
     char const* const PROBLEM_NOT_TAKEABLE = "not_takeable";
-    char const* const PROBLEM_QUEST_DECLINED = "quest_declined";
     /// The accept step's giver was in range, the bot drove the core's own accept
     /// handler at it, and the core still refused - so the quest never entered the log
     /// even though there was nowhere left to walk. The handler's refusals are silent

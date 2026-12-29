@@ -118,6 +118,8 @@ struct BotRouteCursor
     std::string GiveUps;
     /// The rewinds its quests have spent (`character_bot_route.rewinds`, BotQuestMgr::PersistedRewinds).
     std::string Rewinds;
+    /// The catch-up under way and the quests that failed on this build (`character_bot_route.catch_up`, BotCatchUpRules::Kept).
+    std::string CatchUp;
     bool Valid = false;
 };
 
@@ -493,7 +495,8 @@ public:
     void SaveBotRoute(ObjectGuid guid, std::string const& guideKey, uint32 step,
         uint8 stepAttempts, uint32 failStep, uint32 stepPlayedS = 0,
         uint32 stepOrder = BOT_ROUTE_STEP_ORDER_NONE, bool chained = false,
-        std::string const& giveUps = std::string(), std::string const& rewinds = std::string());
+        std::string const& giveUps = std::string(), std::string const& rewinds = std::string(),
+        std::string const& catchUp = std::string());
 
     /// Record a structural quest defect in the triage ledger
     /// (`characters.bot_problematic_quests`), one row per distinct defect.

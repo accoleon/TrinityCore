@@ -440,6 +440,12 @@ namespace BotQuestDetail
     /// above its band, an elite it cannot out-damage, a spawn point an AoE covers),
     /// which a level/gear or spawn-side fix can address; the bot itself moves on.
     char const* const PROBLEM_STEP_KILLS_BOT = "step_kills_bot";
+    /// The step's objective creature out-lasts the bot: repeated deaths to it while it kept much
+    /// of its health. The `detail` names the creature, its health left and the death count.
+    char const* const PROBLEM_OBJECTIVE_OUTMATCHED = "objective_outmatched";
+    /// The server does not give the bot the quest and no work of the bot changes that: another branch of its exclusive
+    /// group, a cooldown, a disabled quest.
+    char const* const PROBLEM_QUEST_DECLINED = "quest_declined";
 
     /// `Bot.StartFastForward.*` - start zones bots cannot quest (the Evoker Forbidden Reach, map
     /// 2570; the Demon Hunter Mardum 1481 and Vault of the Wardens 1468). Each named start

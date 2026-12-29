@@ -316,6 +316,9 @@ public:
     void ConvertRouteCursors();
     /// Boot: the routes the enabled bots' cursors name are loaded, so their first quest update finds them in memory.
     static void LoadCursorRoutes();
+    /// Boot: the name of this build - the server's revision and the SQL its databases have applied. A quest whose try
+    /// failed is tried again once the name differs.
+    static void LoadCatchUpBuild();
     bool IsStepStopped(ObjectGuid guid) const;
     /// `.bots resume`: delete the stop row(s); the bot is auto-loginable again and retries the
     /// same step with a fresh budget. Returns how many stops were cleared.
@@ -816,6 +819,7 @@ private:
             uint32      Head = 0;    // the quest whose own step produced the ledger row
             std::string Reason;      // the ledger reason key recorded for @p Head, "" when none
             uint8       Level = 0;   // the bot's level at a give-up that is tried again higher, 0 = for good
+            bool        Restored = false;   // read from the route row: the give-up is an earlier session's
         };
 
         std::map<uint32, GiveUpNote> GivenUpQuests;
@@ -866,6 +870,14 @@ private:
             bool Relogged = false;      // the relog retry was spent too: the next failure stops the bot
         };
         std::map<uint32, RewindBudget> RewindBudgets;
+
+        /// The catch-up (BotQuestMgrCatchUp.cpp): the route it runs on (null = none), the row the bot goes on from after it,
+        /// the cursor it last judged, the quests it went back for and those that failed on this build.
+        BotGuideRoute const* CatchUpRoute = nullptr;
+        uint32 CatchUpReturn = UINT32_MAX;
+        uint32 CatchUpAt = UINT32_MAX;
+        std::set<uint32> CatchUpWorking;
+        std::set<uint32> CatchUpTried;
 
         // Objective progress tracking: the total quest-objective
         // value last seen for ProgressQuestId. An objective step that keeps
@@ -3325,6 +3337,30 @@ private:
     /// Moves the cursor back to a quest given up as deadly once the bot has gained \a levels since.
     bool RetryDeadlyQuest(Player* bot, State& state, uint8 levels);
 
+    /// The first row of [\a from, \a kept) a catch-up goes back to, Step \a kept when there is none; Rows is the rows read.
+    struct CatchUpScan
+    {
+        uint32 Step = 0;
+        uint32 Quest = 0;
+        uint32 Rows = 0;
+    };
+    /// Reads \a route as the forward pass walks it, its jumps included, and changes nothing.
+    CatchUpScan FindCatchUpStep(Player* bot, State const& state, BotGuideRoute const& route, uint32 from, uint32 kept) const;
+    /// Row \a index is work the bot has left behind and can do now: a quest the server gives it, an open objective or a
+    /// turn-in, that no row from \a kept on does again and that has not failed on this build.
+    bool CatchUpGoesBackTo(Player* bot, State const& state, BotGuideRoute const& route, uint32 index, uint32 kept) const;
+    /// The first login after a server start: the guide is read from its first row, and the cursor starts at the step
+    /// returned; \a step, the row the bot was on, is kept as the row to go on from.
+    uint32 CatchUpAtLogin(Player* bot, State& state, uint32 step);
+    /// While a catch-up runs, each move of the cursor goes on to the next row it goes back to, or to the kept row.
+    bool TickCatchUp(QuestTick& tick);
+    static void WorkOnCaughtUpQuest(State& state, uint32 questId);
+    static void EndCatchUp(Player* bot, State& state);
+    /// A step that fails during a catch-up gives its quest up on this build and the catch-up goes on; the bot is not stopped.
+    bool GiveUpCaughtUpQuest(Player* bot, State& state, uint32 questId, char const* reason, std::string const& detail);
+    static std::string PersistedCatchUp(Player const* bot, State const& state);
+    static void RestoreCatchUp(State& state, BotGuideRoute const& route, std::string const& stored);
+
     /// Zygor's `|next` jumps. Applies a pending completion jump, then the current step's entry jumps
     /// (`on_complete` 0: the first whose condition holds); repeated while a jump lands on a step with its own.
     /// Returns the number of jumps taken. A same-guide jump moves the cursor to the target step; a jump to
@@ -3335,6 +3371,7 @@ private:
     /// The current step's only completion is its entry jumps (`|complete false` + `|complete <expr>
     /// |or |next` lines): it holds until one fires.
     bool IsJumpHeldStep(State const& state) const;
+    static bool JumpHeldRow(BotGuideRoute const& route, uint32 index);
 
     /// Walk the bot out of any harmful ground effect it is standing in: a
     /// persistent area aura (dynamic object) or a creature carrying a damaging

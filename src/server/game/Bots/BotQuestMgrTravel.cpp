@@ -2050,6 +2050,9 @@ void BotQuestMgr::StopForRoute(Player* bot, State& state, char const* reason, st
     ClearTravelPlan(state);
     if (RetryFromOutside(bot, state, 0, reason, detail))
         return;
+    if (GiveUpCaughtUpQuest(bot, state, state.Route && state.Step < state.Route->Steps.size()
+            ? ResolveStepQuest(state, state.Route->Steps[state.Step]) : 0, reason, detail))
+        return;
     CloseAttemptEvent(state, "route_stop", reason);
     StopCombat(bot, state);
     state.Halted = true;

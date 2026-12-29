@@ -957,6 +957,8 @@ void BotQuestMgr::FailStep(Player* bot, State& state, uint32 questId, char const
 
     if (RetryFromOutside(bot, state, questId, reason, detail))
         return;
+    if (GiveUpCaughtUpQuest(bot, state, questId, reason, detail))
+        return;
 
     StopCombat(bot, state);
     state.Halted = true;
@@ -1577,10 +1579,10 @@ void BotQuestMgr::RestoreGiveUps(State& state, std::string const& stored)
         std::string_view const tail = item.substr(colon + 1);
         std::string const reason(tail.substr(0, tail.find(':')));
         if (questId && reason == GIVEUP_OUTCLASSED)
-            state.GivenUpQuests.emplace(questId, State::GiveUpNote{ head, reason });
+            state.GivenUpQuests.emplace(questId, State::GiveUpNote{ head, reason, 0, true });
         else if (questId && tail.size() > reason.size() + 1)
             if (uint8 const level = Trinity::StringTo<uint8>(tail.substr(reason.size() + 1)).value_or(0))
-                state.GivenUpQuests.emplace(questId, State::GiveUpNote{ head, reason, level });
+                state.GivenUpQuests.emplace(questId, State::GiveUpNote{ head, reason, level, true });
     }
 }
 

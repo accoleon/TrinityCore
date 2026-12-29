@@ -510,6 +510,8 @@ void BotMgr::Initialize()
     // disconnect); with both at 0 it stays inactive and the single-bot
     // `Bot.Test.CharacterName` path below is used instead. The roster itself is
     // loaded either way, so `.bots list` can report it.
+    // The name of this build, which the bots' route rows are read against.
+    BotQuestMgr::LoadCatchUpBuild();
     // The guide-step stops, before the pool's first reconcile reads them (a stopped
     // bot is not logged in). Rows another build wrote are deleted here.
     sBotQuestMgr->LoadStoppedBots();
@@ -1794,6 +1796,7 @@ void BotMgr::ApplyStoredRoute(ObjectGuid guid, PreparedQueryResult result)
     cursor.Chained = fields[7].GetUInt8() != 0;
     cursor.GiveUps = fields[8].IsNull() ? std::string() : fields[8].GetString();
     cursor.Rewinds = fields[9].IsNull() ? std::string() : fields[9].GetString();
+    cursor.CatchUp = fields[10].IsNull() ? std::string() : fields[10].GetString();
     cursor.Valid = true;
     // A cursor saved since the login was asked for is newer than the row.
     std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
@@ -1812,7 +1815,7 @@ BotRouteCursor const* BotMgr::GetBotRouteCursor(ObjectGuid guid) const
 
 void BotMgr::SaveBotRoute(ObjectGuid guid, std::string const& guideKey, uint32 step,
     uint8 stepAttempts, uint32 failStep, uint32 stepPlayedS, uint32 stepOrder, bool chained, std::string const& giveUps,
-    std::string const& rewinds)
+    std::string const& rewinds, std::string const& catchUp)
 {
     // Record the goal the cursor was produced under, so a later goal change
     // (which reselects the route from scratch) invalidates it.
@@ -1835,6 +1838,7 @@ void BotMgr::SaveBotRoute(ObjectGuid guid, std::string const& guideKey, uint32 s
     cursor.Chained = chained;
     cursor.GiveUps = giveUps;
     cursor.Rewinds = rewinds;
+    cursor.CatchUp = catchUp;
     cursor.Valid = !guideKey.empty();
 
     if (!cursor.Valid)
@@ -1867,6 +1871,10 @@ void BotMgr::SaveBotRoute(ObjectGuid guid, std::string const& guideKey, uint32 s
         stmt->setNull(10);
     else
         stmt->setString(10, rewinds);
+    if (catchUp.empty())
+        stmt->setNull(11);
+    else
+        stmt->setString(11, catchUp);
     BotDb::Execute(stmt);
 }
 
