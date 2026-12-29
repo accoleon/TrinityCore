@@ -37,6 +37,7 @@
 #include "BotPullChainOrders.h"
 #include "BotPullJail.h"
 #include "BotRecoveryOrders.h"
+#include "BotWakeGate.h"
 #include "SpellAuraEffects.h"
 #include "SpellAuras.h"
 #include "SpellMgr.h"
@@ -453,7 +454,7 @@ namespace
             {
                 Creature* const creature = reference->GetOther(member)->ToCreature();
                 if (!creature || !creature->IsAlive() || creature->GetMap() != tank->GetMap() || creature->IsControlledByPlayer()
-                    || !BotDungeonMgr::AnswersFight(creature))
+                    || !BotWakeGate::AnswersFight(creature))
                     continue;
                 if (BotDungeonDetail::IsEncounterBoss(creature))
                     return nullptr;
@@ -1361,7 +1362,7 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                     Creature* const caster = reference->GetOther(member)->ToCreature();
                     if (!caster || !caster->IsAlive() || caster->GetMap() != map || caster->IsControlledByPlayer() || BotDungeonDetail::IsEncounterBoss(caster)
                         || std::find(guards.begin(), guards.end(), caster) != guards.end() || !BotTurnMemo::MayAttack(reader, caster)
-                        || !nearParty(caster) || !BotDungeonMgr::AnswersFight(caster))
+                        || !nearParty(caster) || !BotWakeGate::AnswersFight(caster))
                         continue;
                     if (guardRun && guardRun->Carry.Carried.count(caster->GetGUID()))
                         continue;
@@ -1470,7 +1471,7 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                 for (auto const& [guid, reference] : member->GetCombatManager().GetPvECombatRefs())
                     if (Creature* const creature = reference->GetOther(member)->ToCreature(); creature && creature->IsAlive()
                         && creature->GetMap() == map && !creature->IsControlledByPlayer() && BotTurnMemo::MayAttack(reader, creature)
-                        && nearParty(creature) && BotDungeonMgr::AnswersFight(creature) && !Contains(killFirst, creature->GetEntry())
+                        && nearParty(creature) && BotWakeGate::AnswersFight(creature) && !Contains(killFirst, creature->GetEntry())
                         && std::find(fighters.begin(), fighters.end(), creature) == fighters.end())
                         fighters.push_back(creature);
             }
@@ -1569,7 +1570,7 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
             std::set<ObjectGuid> fighting;
             for (Player* const member : members)
                 for (auto const& [guid, reference] : member->GetCombatManager().GetPvECombatRefs())
-                    if (Creature const* const other = reference->GetOther(member)->ToCreature(); other && other->IsAlive() && BotDungeonMgr::AnswersFight(other))
+                    if (Creature const* const other = reference->GetOther(member)->ToCreature(); other && other->IsAlive() && BotWakeGate::AnswersFight(other))
                         fighting.insert(guid);
             party.Fighting = uint32(fighting.size());
             for (ObjectGuid const& guid : fighting)
@@ -1857,7 +1858,7 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                 return true;
             auto const [itr, fresh] = meleeOpen.try_emplace(unit, true);
             if (fresh)
-                itr->second = sBotDungeonMgr->MeleeSpotOpen(member, unit);
+                itr->second = BotWakeGate::MeleeSpotOpen(member, unit);
             return itr->second;
         };
         // Whether lasting harmful ground covers every place a melee member could strike the creature from.
@@ -2586,7 +2587,7 @@ bool BotAI::DryStrikePlace(Unit const* target, float& x, float& y, float& z) con
                 me->UpdateAllowedPositionZ(px, py, pz);
                 Creature* nearest = nullptr;
                 if (std::fabs(pz - target->GetPositionZ()) > 2.5f || !target->IsWithinLOS(px, py, pz + 1.0f) || BotFloor::StepRefused(me, px, py, pz)
-                    || !sBotDungeonMgr->MemberSpotClear(me, px, py, pz, nearest, margin))
+                    || !BotWakeGate::MemberSpotClear(me, px, py, pz, nearest, margin))
                     continue;
                 x = px, y = py, z = pz;
                 return true;
@@ -2766,7 +2767,7 @@ bool BotAI::UpdateCasterEscort()
     if (InGhostWolf(me))
         LeaveGhostWolf(me);
     // The caster is its victim before it strikes: the interrupt's rule reads the victim. It strikes once the tank has.
-    bool const strike = sBotDungeonMgr->OpenAllowed(me, caster, "escort")
+    bool const strike = BotWakeGate::OpenAllowed(me, caster, "escort")
         && !AssistHoldsForThreat(caster, nullptr);
     if (close && !passing)
     {

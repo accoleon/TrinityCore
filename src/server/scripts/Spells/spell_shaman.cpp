@@ -23,10 +23,10 @@
 
 #include "ScriptMgr.h"
 #include "BotAI.h"
-#include "BotDungeonMgr.h"
 #include "AreaTriggerAI.h"
 #include "BotCombatMetrics.h"
 #include "BotEventLog.h"
+#include "BotWakeGate.h"
 #include "BotWayOrders.h"
 #include "CellImpl.h"
 #include "Containers.h"
@@ -7019,7 +7019,7 @@ static void CastSearingVolleys(Unit* shaman)
     SpellInfo const* const volley = sSpellMgr->GetSpellInfo(SPELL_SHAMAN_SEARING_VOLLEY, shaman->GetMap()->GetDifficultyID());
     for (TempSummon* totem : totems)
         // A bot's totem in a dungeon run shoots no volley whose area reaches a creature the party is not fighting.
-        if (totem->IsAlive() && sBotDungeonMgr->PetAreaAllowed(totem, volley, nullptr))
+        if (totem->IsAlive() && BotWakeGate::PetAreaAllowed(totem, volley, nullptr))
             totem->CastSpell(totem, SPELL_SHAMAN_SEARING_VOLLEY, CastSpellExtraArgsInit{
                 .TriggerFlags = TRIGGERED_FULL_MASK
             });

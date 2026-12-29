@@ -20,7 +20,6 @@
 #include "BotBurstOrders.h"
 #include "BotBurstPlan.h"
 #include "BotDefensiveAura.h"
-#include "BotDungeonMgr.h"
 #include "BotDungeonRoute.h"
 #include "BotEventLog.h"
 #include "BotHealPredict.h"
@@ -39,6 +38,7 @@
 #include "BotTankRelief.h"
 #include "BotTankTools.h"
 #include "BotTimeline.h"
+#include "BotWakeGate.h"
 #include "GameTime.h"
 #include "Creature.h"
 #include "Group.h"
@@ -439,7 +439,7 @@ namespace
         {
             Creature const* const creature = ObjectAccessor::GetCreature(*tank, guid);
             double perSec = 0.0;
-            if (!creature || !creature->IsAlive() || !BotDungeonMgr::FightsParty(creature, group) || !BotGatherCapacity::TankIncoming(creature->GetEntry(), key, perSec))
+            if (!creature || !creature->IsAlive() || !BotWakeGate::FightsParty(creature, group) || !BotGatherCapacity::TankIncoming(creature->GetEntry(), key, perSec))
                 continue;
             sum += perSec;
             squares += perSec * perSec;

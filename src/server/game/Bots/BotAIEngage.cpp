@@ -20,7 +20,6 @@
 #include "BotAI.h"
 #include "BotCastTiming.h"
 #include "BotConfig.h"
-#include "BotDungeonMgr.h"
 #include "BotEncounter.h"
 #include "BotEncounterBoss.h"
 #include "BotGroundWalk.h"
@@ -28,6 +27,7 @@
 #include "BotLfgMgr.h"
 #include "BotQuestMgr.h"
 #include "BotRotationMgr.h"
+#include "BotWakeGate.h"
 
 namespace
 {
@@ -923,8 +923,8 @@ void BotAI::EngageTarget(Player* bot, Unit* target, MoveOwner asker, char const*
     if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
         BotTravelMgr::Dismount(bot);
 
-    // Only the tank opens in a dungeon run (`BotDungeonMgr::OpenAllowed`).
-    if (!sBotDungeonMgr->OpenAllowed(bot, target, "engage"))
+    // Only the tank opens in a dungeon run (`BotWakeGate::OpenAllowed`).
+    if (!BotWakeGate::OpenAllowed(bot, target, "engage"))
         return;
 
     // A shaman that commits to a fight leaves Ghost Wolf, as its player does before the first cast: the form refuses

@@ -21,13 +21,13 @@
 #include "BotHazardMgr.h"
 #include "BotLfgMgr.h"
 #include "BotTurnMemo.h"
-#include "BotDungeonMgr.h"
 #include "BotEncounter.h"
 #include "BotEncounterBoss.h"
 #include "BotFloor.h"
 #include "BotPerf.h"
 #include "BotTankOrders.h"
 #include "BotThrowLanding.h"
+#include "BotWakeGate.h"
 
 namespace
 {
@@ -368,7 +368,7 @@ namespace BotAIDetail
 
     /// The world's say on a geometry-safe spot: a walkable path of sane length, and for a
     /// bot fighting at range a line of sight to its victim from there. `z` receives the spot's floor. In a
-    /// dungeon run, a spot inside an un-engaged hostile's aggro radius is no spot (`BotDungeonMgr::MemberMoveAllowed`,
+    /// dungeon run, a spot inside an un-engaged hostile's aggro radius is no spot (`BotWakeGate::MemberMoveAllowed`,
     /// kind `hazard`): with the tank fighting the Shadowy Attendants at their spawn, its dodges out of a Haunted
     /// Servitor's ground effect and a Rain of Fire walked it 14-16 yd from Baron Silverlaine and pulled him.
     bool EscapeSpotUsable(Player* bot, VictimHold const& hold, float x, float y, float& z, SpotRejects* rejects,
@@ -393,7 +393,7 @@ namespace BotAIDetail
         {
             Creature* nearest = nullptr;
             float margin = 0.0f;
-            noWay = sBotDungeonMgr->MemberSpotClear(bot, x, y, z, nearest, margin) == sBotDungeonMgr->MemberSpotClear(bot, x, y, highZ, nearest, margin);
+            noWay = BotWakeGate::MemberSpotClear(bot, x, y, z, nearest, margin) == BotWakeGate::MemberSpotClear(bot, x, y, highZ, nearest, margin);
         }
 
         PathGenerator high(bot);
@@ -409,7 +409,7 @@ namespace BotAIDetail
             }
         }
 
-        if (!sBotDungeonMgr->MemberMoveAllowed(bot, x, y, z, "hazard"))
+        if (!BotWakeGate::MemberMoveAllowed(bot, x, y, z, "hazard"))
         {
             if (rejects)
                 ++rejects->Move;

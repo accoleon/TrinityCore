@@ -54,6 +54,7 @@
 #include "BotNavLinks.h"
 #include "BotInstanceController.h"
 #include "BotVendorMgr.h"
+#include "BotWakeGate.h"
 #include "LFGMgr.h"
 #include <future>
 
@@ -488,7 +489,7 @@ void BotMgr::Initialize()
     sBotOutputModel->Load();
     // The auras and casts that end in an area spell at a known centre (bot_hazard_spell_area).
     BotHazard::LoadSpellAreas();
-    BotDungeonMgr::LoadStrikeAreas();
+    BotWakeGate::LoadStrikeAreas();
     // The members' threat drops and push backs (bot_peel_spell).
     BotAfterTankOrders::LoadSpells();
     // The creatures kept away from and stood in the way of (bot_hazard_creature_reach / _charge).

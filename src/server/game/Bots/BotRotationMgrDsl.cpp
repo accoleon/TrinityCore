@@ -36,6 +36,7 @@
 #include "BotPullApproachOrders.h"
 #include "BotPullChainOrders.h"
 #include "BotPickUpRules.h"
+#include "BotWakeGate.h"
 #include "SpellAuras.h"
 #include "BotGroundCross.h"
 #include "BotHazardMgr.h"
@@ -587,7 +588,7 @@ namespace
     /// 444995 and the totem moved by Totemic Projection 108287.
     float AcidRainYd(Player const* bot, SpellInfo const* spell)
     {
-        return spell->Id == 73920 || spell->Id == 444995 || spell->Id == 108287 ? BotAreaReach::LyingYd(BotDungeonMgr::HealingAreaStrikeYd(bot)) : 0.0f;
+        return spell->Id == 73920 || spell->Id == 444995 || spell->Id == 108287 ? BotAreaReach::LyingYd(BotWakeGate::HealingAreaStrikeYd(bot)) : 0.0f;
     }
 
     /// Whether an area that goes with \a bot for \a runMs reaches nobody the party has not pulled from where a throw that comes meanwhile lands the bot.
@@ -596,7 +597,7 @@ namespace
         if (!bot->GetMap()->IsDungeon() || !bot->IsInCombat())
             return true;
         std::optional<Position> const land = BotThrowLanding::Ahead(bot, runMs);
-        return !land || sBotDungeonMgr->AreaOpenAllowed(bot, land->GetPositionX(), land->GetPositionY(), land->GetPositionZ(), radius, "area_thrown", spell->Id, true,
+        return !land || BotWakeGate::AreaOpenAllowed(bot, land->GetPositionX(), land->GetPositionY(), land->GetPositionZ(), radius, "area_thrown", spell->Id, true,
             bot, bot, BotAreaReach::LASTING_MARGIN_YD);
     }
 
@@ -609,12 +610,12 @@ namespace
         constexpr float JUMP_YD = 12.5f;
         if ((spell->Id != SPELL_HEALING_WAVE && spell->Id != SPELL_CHAIN_HEAL) || !bot->GetMap()->IsDungeon() || !bot->HasAura(AURA_RESTORATION_SET))
             return false;
-        float const radius = BotAreaReach::LyingYd(BotDungeonMgr::HealingAreaStrikeYd(bot));
+        float const radius = BotAreaReach::LyingYd(BotWakeGate::HealingAreaStrikeYd(bot));
         if (radius <= 0.0f || !BotAreaReach::HealWaits(target->GetHealthPct()))
             return false;
         auto const reaches = [&](Unit const* healed)
         {
-            return !sBotDungeonMgr->AreaOpenAllowed(bot, healed->GetPositionX(), healed->GetPositionY(), healed->GetPositionZ(), radius, "set_rain",
+            return !BotWakeGate::AreaOpenAllowed(bot, healed->GetPositionX(), healed->GetPositionY(), healed->GetPositionZ(), radius, "set_rain",
                 SPELL_HEALING_RAIN);
         };
         if (reaches(target))
@@ -1264,7 +1265,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         // un-engaged creature's aggro radius reaches the unit's point: a Shadowy Attendant 12 yd from Baron Silverlaine),
         // so it is not started; a `Group.pull.move_refused` row (kind gap_closer) says so, and the walk goes on.
         if (movesCaster && castTarget && castTarget != bot && bot->GetMap() && bot->GetMap()->IsDungeon()
-            && !sBotDungeonMgr->MemberMoveAllowed(bot, castTarget->GetPositionX(), castTarget->GetPositionY(),
+            && !BotWakeGate::MemberMoveAllowed(bot, castTarget->GetPositionX(), castTarget->GetPositionY(),
                 castTarget->GetPositionZ(), "gap_closer"))
         {
             noteBlocked("gap_closer", castId, rule.Line);
@@ -1606,7 +1607,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         }
         // A heal that reaches the tank waits for its first strike on the creatures that run at it.
         if (!orderedCast && castTarget && castTarget->IsPlayer() && sBotRotationMgr->IsPartyHealer(bot) && SpellHealsOrShields(castInfo)
-            && sBotDungeonMgr->HealWaitsForTank(bot, castTarget->ToPlayer(), castInfo))
+            && BotWakeGate::HealWaitsForTank(bot, castTarget->ToPlayer(), castInfo))
         {
             noteBlocked("unstruck_pack", castId, rule.Line);
             continue;
@@ -1711,11 +1712,11 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             }
         }
         // Only the tank opens - a non-tank's hostile spell does not start on a creature that is not already
-        // fighting the party while the run's tank is alive (`BotDungeonMgr::OpenAllowed`).
+        // fighting the party while the run's tank is alive (`BotWakeGate::OpenAllowed`).
         // An interrupt the controller ordered on the creature opens nothing: the creature is casting at the party.
         bool const orderedKick = castInfo->HasEffect(SPELL_EFFECT_INTERRUPT_CAST) && AssignedKickCaster(bot) == castTarget;
         if (castTarget != bot && !orderedKick && !orderedCast && (!castInfo->IsPositive() || SpellNeedsEnemyTarget(castInfo))
-            && !sBotDungeonMgr->OpenAllowed(bot, castTarget, "rotation"))
+            && !BotWakeGate::OpenAllowed(bot, castTarget, "rotation"))
         {
             noteGate("only_tank_opens", "target", 68, castId, gateSpell, rule.Line, castTarget);
             continue;
@@ -1764,7 +1765,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         // ordered interrupt too: the neighbour is on its way to the puller, and the proc's hit turns it on the member.
         bool const kickSpills = orderedKick && sBotDungeonMgr->PullGatherPhase(bot) == 1 && !BotPullChainOrders::IsTagger(bot);
         if (castTarget != bot && (kickSpills || (!orderedKick && !orderedCast)) && (!castInfo->IsPositive() || SpellNeedsEnemyTarget(castInfo))
-            && !sBotDungeonMgr->ProcOpenAllowed(bot, castTarget, !castInfo->HasAura(SPELL_AURA_MOD_TAUNT) && !castInfo->HasEffect(SPELL_EFFECT_ATTACK_ME)))
+            && !BotWakeGate::ProcOpenAllowed(bot, castTarget, !castInfo->HasAura(SPELL_AURA_MOD_TAUNT) && !castInfo->HasEffect(SPELL_EFFECT_ATTACK_ME)))
         {
             noteGate("only_tank_opens", "worn_proc", 69, castId, gateSpell, rule.Line, castTarget);
             continue;
@@ -1804,7 +1805,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         // tank's too (`AreaOpenAllowed` lets the tank's pack and whatever fights the party through).
         {
             bool casterCentered = false;
-            float areaRadius = BotDungeonMgr::EnemyAreaRadius(castInfo, bot, casterCentered);
+            float areaRadius = BotWakeGate::EnemyAreaRadius(castInfo, bot, casterCentered);
             // The tank lays its ground (Consecration) before the pack it draws arrives.
             if (casterCentered && areaRadius > 0.0f && !orderedCast && !(sBotLfgMgr->IsPartyTank(bot) && castInfo->HasEffect(SPELL_EFFECT_CREATE_AREATRIGGER))
                 && !SelfStrikeReaches(bot, ctx.Source, castInfo, SelfStrikeOf(castInfo), areaRadius))
@@ -1844,9 +1845,9 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             Position place = centre->GetPosition();
             if (areaRadius > 0.0f && action.Kind == BotRotationDsl::ActionKind::CastAt && action.TargetExpr)
                 place = BotRotationDsl::AllyLinkSpot(*action.TargetExpr, ctx).value_or(GroundSpotInRange(bot, castTarget, castInfo, areaRadius).value_or(place));
-            if (areaRadius > 0.0f && !sBotDungeonMgr->AreaOpenAllowed(bot, place.GetPositionX(), place.GetPositionY(),
+            if (areaRadius > 0.0f && !BotWakeGate::AreaOpenAllowed(bot, place.GetPositionX(), place.GetPositionY(),
                     place.GetPositionZ(), areaRadius, "rotation_area", castInfo->Id, true, bot, castTarget,
-                    BotAreaReach::MarginYd(walkYd <= 0.0f && BotDungeonMgr::AreaStrikesAtOnce(castInfo)), walkYd))
+                    BotAreaReach::MarginYd(walkYd <= 0.0f && BotWakeGate::AreaStrikesAtOnce(castInfo)), walkYd))
             {
                 noteGate("only_tank_opens", "area", 70, castId, gateSpell, rule.Line, castTarget);
                 continue;
@@ -1861,8 +1862,8 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                 noteGate("only_tank_opens", "set_rain", 80, castId, gateSpell, rule.Line, castTarget);
                 continue;
             }
-            if (areaRadius > 0.0f && !sBotDungeonMgr->AreaProcsSpare(bot, centre, areaRadius,
-                BotAreaReach::ProcLookSec(BotDungeonMgr::AreaStrikesAtOnce(castInfo), std::max(0, castInfo->CalcDuration(bot)) / 1000.0f)))
+            if (areaRadius > 0.0f && !BotWakeGate::AreaProcsSpare(bot, centre, areaRadius,
+                BotAreaReach::ProcLookSec(BotWakeGate::AreaStrikesAtOnce(castInfo), std::max(0, castInfo->CalcDuration(bot)) / 1000.0f)))
             {
                 noteGate("only_tank_opens", "worn_proc", 69, castId, gateSpell, rule.Line, castTarget);
                 continue;
@@ -1876,7 +1877,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                 {
                     bool centred = false;
                     SpellInfo const* const orb = sSpellMgr->GetSpellInfo(SPELL_ARCANE_ORB, bot->GetMap()->GetDifficultyID());
-                    orbRadius = orb ? BotDungeonMgr::EnemyAreaRadius(orb, bot, centred) : 0.0f;
+                    orbRadius = orb ? BotWakeGate::EnemyAreaRadius(orb, bot, centred) : 0.0f;
                 }
                 Position const end = bot->GetFirstCollisionPosition(ARCANE_ORB_WAY_YD, bot->GetRelativeAngle(castTarget));
                 float const longYd = bot->GetExactDist(end);
@@ -1887,9 +1888,9 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                     Position const at(bot->GetPositionX() + share * (end.GetPositionX() - bot->GetPositionX()),
                         bot->GetPositionY() + share * (end.GetPositionY() - bot->GetPositionY()), bot->GetPositionZ() + share * (end.GetPositionZ() - bot->GetPositionZ()));
                     // A patrol walks into the orb's way while it flies.
-                    flies = sBotDungeonMgr->AreaOpenAllowed(bot, at.GetPositionX(), at.GetPositionY(), at.GetPositionZ(),
+                    flies = BotWakeGate::AreaOpenAllowed(bot, at.GetPositionX(), at.GetPositionY(), at.GetPositionZ(),
                         orbRadius, "rotation_area", castInfo->Id, true, nullptr, nullptr, BotAreaReach::INSTANT_MARGIN_YD)
-                        && !sBotDungeonMgr->PatrolComesBy(bot, at.GetPositionX(), at.GetPositionY(), at.GetPositionZ(), orbRadius + BotAreaReach::INSTANT_MARGIN_YD,
+                        && !BotWakeGate::PatrolComesBy(bot, at.GetPositionX(), at.GetPositionY(), at.GetPositionZ(), orbRadius + BotAreaReach::INSTANT_MARGIN_YD,
                             BotAreaReach::ORB_LOOK_SEC);
                 }
                 if (!flies)
@@ -1908,8 +1909,8 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             {
                 bool centred = false;
                 SpellInfo const* const strike = sSpellMgr->GetSpellInfo(SPELL_CONSECRATION_DAMAGE, bot->GetMap()->GetDifficultyID());
-                float const groundRadius = strike ? BotDungeonMgr::EnemyAreaRadius(strike, bot, centred) : 0.0f;
-                if (groundRadius > 0.0f && !sBotDungeonMgr->AreaOpenAllowed(bot, castTarget->GetPositionX(), castTarget->GetPositionY(),
+                float const groundRadius = strike ? BotWakeGate::EnemyAreaRadius(strike, bot, centred) : 0.0f;
+                if (groundRadius > 0.0f && !BotWakeGate::AreaOpenAllowed(bot, castTarget->GetPositionX(), castTarget->GetPositionY(),
                         castTarget->GetPositionZ(), groundRadius, "rotation_area", SPELL_CONSECRATION, true, nullptr, nullptr, BotAreaReach::INSTANT_MARGIN_YD))
                 {
                     noteGate("only_tank_opens", "ground", 72, castId, gateSpell, rule.Line, castTarget);
@@ -1917,7 +1918,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                 }
             }
             if (scriptRadius > 0.0f && castTarget != bot
-                && !sBotDungeonMgr->AreaOpenAllowed(bot, castTarget->GetPositionX(), castTarget->GetPositionY(), castTarget->GetPositionZ(),
+                && !BotWakeGate::AreaOpenAllowed(bot, castTarget->GetPositionX(), castTarget->GetPositionY(), castTarget->GetPositionZ(),
                     scriptRadius, "rotation_area", castInfo->Id, true, nullptr, nullptr, BotAreaReach::INSTANT_MARGIN_YD))
             {
                 noteGate("only_tank_opens", "script_area", 73, castId, gateSpell, rule.Line, castTarget);
@@ -1926,11 +1927,11 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         }
         // ... nor where its area reaches the body of a creature that is not hostile and must not be fought
         // (BotAggroMap::IsStrikeHazard): the area lands on it and starts that fight. A creature the spell's own area
-        // selection drops (`BotDungeonMgr::AreaSelects`: Dark Harvest and Darkglare reach only the caster's dotted enemies)
+        // selection drops (`BotWakeGate::AreaSelects`: Dark Harvest and Darkglare reach only the caster's dotted enemies)
         // is not reached.
         {
             bool casterCentered = false;
-            float const areaRadius = BotDungeonMgr::EnemyAreaRadius(castInfo, bot, casterCentered);
+            float const areaRadius = BotWakeGate::EnemyAreaRadius(castInfo, bot, casterCentered);
             Unit* const centre = casterCentered || !castTarget || castTarget == bot ? bot : castTarget;
             if (areaRadius > 0.0f)
             {
@@ -1944,7 +1945,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                 for (Creature const* c : around)
                     if (c != castTarget && BotAggroMap::IsStrikeHazard(c, bot, above)
                         && centre->GetExactDist(c) <= areaRadius + c->GetCombatReach() + 1.0f
-                        && BotDungeonMgr::AreaSelects(bot, castInfo, castTarget, const_cast<Creature*>(c)))
+                        && BotWakeGate::AreaSelects(bot, castInfo, castTarget, const_cast<Creature*>(c)))
                     {
                         hazard = c;
                         break;
@@ -2203,7 +2204,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             linkSpot = BotRotationDsl::AllyLinkSpot(*action.TargetExpr, ctx);
             bool casterCentred = false;
             if (!linkSpot)
-                linkSpot = GroundSpotInRange(bot, castTarget, castInfo, BotDungeonMgr::EnemyAreaRadius(castInfo, bot, casterCentred));
+                linkSpot = GroundSpotInRange(bot, castTarget, castInfo, BotWakeGate::EnemyAreaRadius(castInfo, bot, casterCentred));
         }
         else if (rule.Guard && ExprReferencesGate(*rule.Guard, BotRotationDsl::G_GroupCooldownClaimed))
             linkSpot = PartyZoneSpot(bot, castInfo);

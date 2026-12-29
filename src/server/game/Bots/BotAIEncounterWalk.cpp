@@ -15,7 +15,6 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
-#include "BotDungeonMgr.h"
 #include "BotGroundCross.h"
 #include "BotAI.h"
 #include "BotAIInternal.h"
@@ -49,6 +48,7 @@
 #include "BotShelterOrders.h"
 #include "BotTankRules.h"
 #include "BotTankTools.h"
+#include "BotWakeGate.h"
 #include "BotWayOrders.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
@@ -208,7 +208,7 @@ namespace
         float const wideYd = strike->Width / 2.0f;
         float const angle = bot->GetAbsoluteAngle(x, y);
         for (float yd = BotAreaReach::NextOrbYd(0.0f, wideYd, longYd); yd > 0.0f; yd = BotAreaReach::NextOrbYd(yd, wideYd, longYd))
-            if (!sBotDungeonMgr->AreaOpenAllowed(bot, bot->GetPositionX() + std::cos(angle) * yd, bot->GetPositionY() + std::sin(angle) * yd, z, wideYd,
+            if (!BotWakeGate::AreaOpenAllowed(bot, bot->GetPositionX() + std::cos(angle) * yd, bot->GetPositionY() + std::sin(angle) * yd, z, wideYd,
                 "leap_area", strike->Id, true, nullptr, nullptr, BotAreaReach::INSTANT_MARGIN_YD))
                 return false;
         return true;
@@ -226,7 +226,7 @@ namespace
         for (SpellEffectInfo const& effect : strike->GetEffects())
             if (effect.IsEffect(SPELL_EFFECT_SCHOOL_DAMAGE))
                 radius = std::max(radius, effect.CalcRadius(bot).Max);
-        return sBotDungeonMgr->AreaOpenAllowed(bot, x, y, z, radius, "leap_area", strike->Id, true, nullptr, nullptr, BotAreaReach::INSTANT_MARGIN_YD);
+        return BotWakeGate::AreaOpenAllowed(bot, x, y, z, radius, "leap_area", strike->Id, true, nullptr, nullptr, BotAreaReach::INSTANT_MARGIN_YD);
     }
 
     /// A dash or leap about to be pressed and the point it ends at.
@@ -919,7 +919,7 @@ char const* BotLeapLanding::Refused(Player* bot, SpellInfo const* info, Ask cons
             return "late_for_arc";
         if (carry.Back && ask.Victim && !ask.Victim->IsWithinLOS(x, y, z + bot->GetCollisionHeight()))
             return "victim_unseen";
-        if (bot->GetMap()->IsDungeon() && !sBotDungeonMgr->MemberMoveAllowed(bot, x, y, z, "gap_closer", 0.0f, false))
+        if (bot->GetMap()->IsDungeon() && !BotWakeGate::MemberMoveAllowed(bot, x, y, z, "gap_closer", 0.0f, false))
             return "near_unpulled";
         return LeapRefused(bot, *ai, { .Spell = info->Id, .X = x, .Y = y, .Z = z, .Yd = carry.Yd, .Chased = carry.Back ? nullptr : ask.Victim,
             .Tank = sBotLfgMgr->IsPartyTank(bot), .Escapes = ask.Escapes, .Touches = true });

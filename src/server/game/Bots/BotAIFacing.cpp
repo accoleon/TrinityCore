@@ -18,7 +18,6 @@
 #include "BotConsumables.h"
 #include "BotAI.h"
 #include "BotConfig.h"
-#include "BotDungeonMgr.h"
 #include "BotGroupEvent.h"
 #include "BotHazardMgr.h"
 #include "BotLfgMgr.h"
@@ -37,6 +36,7 @@
 #include "BotThreatPictures.h"
 #include "BotReachTarget.h"
 #include "BotTargetMarks.h"
+#include "BotWakeGate.h"
 #include "GameTime.h"
 
 namespace
@@ -1578,7 +1578,7 @@ Unit* BotAI::ReachTarget(Unit* attacker)
     {
         Player* const holder = unit->GetVictim() ? unit->GetVictim()->ToPlayer() : nullptr;
         enemies.push_back({ unit->GetHealth(),
-            holder && (holder == bot || sBotLfgMgr->IsPartyTank(holder)) && BotDungeonMgr::FightsParty(unit, group)
+            holder && (holder == bot || sBotLfgMgr->IsPartyTank(holder)) && BotWakeGate::FightsParty(unit, group)
                 && !unit->HasBreakableByDamageCrowdControlAura(),
             bot->IsWithinBoundaryRadius(unit) || bot->HasInArc(2 * float(M_PI) / 3, unit), unit->GetGUID() == last, BotTargetMarks::On(bot, unit) });
     }

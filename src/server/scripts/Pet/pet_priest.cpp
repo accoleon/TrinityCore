@@ -21,7 +21,7 @@
  */
 
 #include "ScriptMgr.h"
-#include "BotDungeonMgr.h"
+#include "BotWakeGate.h"
 #include "Creature.h"
 #include "PassiveAI.h"
 #include "PetAI.h"
@@ -138,7 +138,7 @@ struct npc_pet_pri_idol_summon : public ScriptedAI
                 return;
             }
             // A bot's summon in a dungeon run strikes no area that reaches a creature not fighting the party.
-            if (!sBotDungeonMgr->PetAreaAllowed(me, sSpellMgr->GetSpellInfo(_spell, me->GetMap()->GetDifficultyID()), target))
+            if (!BotWakeGate::PetAreaAllowed(me, sSpellMgr->GetSpellInfo(_spell, me->GetMap()->GetDifficultyID()), target))
                 return;
             me->StopMoving();
             me->SetFacingToObject(target);

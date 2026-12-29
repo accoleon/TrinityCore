@@ -35,6 +35,7 @@
 #include "BotSteer.h"
 #include "BotTankOrders.h"
 #include "BotTravelMgr.h"
+#include "BotWakeGate.h"
 #include "BotWayRules.h"
 #include "Creature.h"
 #include "Group.h"
@@ -100,7 +101,7 @@ namespace
     /// The tag creature is drawn: it fights the party, or it is dead or gone.
     bool TagJoined(Creature const* creature, Group const* group)
     {
-        return !creature || !creature->IsAlive() || BotDungeonMgr::FightsParty(creature, group);
+        return !creature || !creature->IsAlive() || BotWakeGate::FightsParty(creature, group);
     }
 
     /// Where the members of a `Party` stand's gather go: the stand, or their place on the floor of the boss the pack is carried to.
@@ -276,7 +277,7 @@ bool BotPullChainOrders::ToCaster(Player* bot, Run& run)
     {
         int32 const ms = sBotRotationMgr->GraveCastDueMs(bot, guid);
         Creature* const creature = ms < 0 ? nullptr : ObjectAccessor::GetCreature(*bot, guid);
-        if (creature && creature->IsAlive() && BotDungeonMgr::FightsParty(creature, bot->GetGroup()) && Rules::KeptNear(ms, tank->GetExactDist2d(creature))
+        if (creature && creature->IsAlive() && BotWakeGate::FightsParty(creature, bot->GetGroup()) && Rules::KeptNear(ms, tank->GetExactDist2d(creature))
             && (!caster || ms < dueMs))
         {
             caster = creature;
@@ -462,7 +463,7 @@ bool BotPullChainOrders::AheadToStand(Player* bot, Player* tank, Run& run)
     for (std::size_t i = run.Pull.WalkLegIdx; i < run.Pull.WalkLegs.size(); ++i)
     {
         Creature const* const creature = ObjectAccessor::GetCreature(*bot, run.Pull.WalkLegs[i].Target);
-        if (!creature || !creature->IsAlive() || BotDungeonMgr::FightsParty(creature, bot->GetGroup()))
+        if (!creature || !creature->IsAlive() || BotWakeGate::FightsParty(creature, bot->GetGroup()))
             continue;
         drawYd += from.GetExactDist2d(creature);
         from = creature->GetPosition();
@@ -515,7 +516,7 @@ namespace
         if (bot->GetGroup() && run.Tank != bot->GetGUID())
             for (ObjectGuid const& guid : left)
                 if (Creature const* const creature = ObjectAccessor::GetCreature(*bot, guid); creature && creature->IsAlive()
-                    && BotDungeonMgr::FightsParty(creature, bot->GetGroup()))
+                    && BotWakeGate::FightsParty(creature, bot->GetGroup()))
                 {
                     fights = true;
                     summoner = summoner || (FightsFromHere(bot, creature) && SummonsForFight(creature));
@@ -833,7 +834,7 @@ bool BotPullChainOrders::PointClear(Player* bot, Run const& run, float x, float 
     for (ObjectGuid const& guid : run.Pack)
     {
         Creature* const creature = ObjectAccessor::GetCreature(*bot, guid);
-        if (!creature || !creature->IsAlive() || BotDungeonMgr::FightsParty(creature, group)
+        if (!creature || !creature->IsAlive() || BotWakeGate::FightsParty(creature, group)
             || (exclude && std::find(exclude->begin(), exclude->end(), guid) != exclude->end()))
             continue;
         if (creature->GetExactDist2d(x, y) <= AggroRadius(creature, bot) + BotWayRules::MARGIN_YD - lessYd)
@@ -845,7 +846,7 @@ bool BotPullChainOrders::PointClear(Player* bot, Run const& run, float x, float 
     }
     Creature* nearest = nullptr;
     float margin = 0.0f;
-    if (sBotDungeonMgr->ClearOfUnengaged(bot, run, x, y, z, nearest, margin, 0.0f, false, 0.0f, exclude)
+    if (BotWakeGate::ClearOfUnengaged(bot, run, x, y, z, nearest, margin, 0.0f, false, 0.0f, exclude)
         || (lessYd > 0.0f && nearest && margin >= -lessYd && !BotDungeonDetail::PatrolPathOf(nearest)))
         return true;
     if (by && nearest)
@@ -1014,7 +1015,7 @@ bool BotPullChainOrders::TagStep(BotInstanceController& controller, Player* bot,
     auto const toDraw = [&](ObjectGuid guid) -> Creature*
     {
         Creature* const creature = ObjectAccessor::GetCreature(*bot, guid);
-        return creature && creature->IsAlive() && !BotDungeonMgr::FightsParty(creature, group) ? creature : nullptr;
+        return creature && creature->IsAlive() && !BotWakeGate::FightsParty(creature, group) ? creature : nullptr;
     };
     auto const row = [&](char const* result)
     {
@@ -1179,7 +1180,7 @@ void BotPullChainOrders::End(Player* bot, Run& run, uint32 now, char const* reas
     for (ObjectGuid const& guid : run.Pack)
     {
         Creature* const creature = ObjectAccessor::GetCreature(*bot, guid);
-        if (creature && Rules::LeavesPack(creature->IsAlive(), BotDungeonMgr::FightsParty(creature, group)))
+        if (creature && Rules::LeavesPack(creature->IsAlive(), BotWakeGate::FightsParty(creature, group)))
         {
             run.PackAlive.erase(guid);
             run.Pull.PackHealth.erase(guid);

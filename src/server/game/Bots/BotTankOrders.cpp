@@ -33,6 +33,7 @@
 #include "BotRotationMgrInternal.h"
 #include "BotSoakStandIn.h"
 #include "BotTakenDamage.h"
+#include "BotWakeGate.h"
 #include "Creature.h"
 #include "GameTime.h"
 #include "Group.h"
@@ -934,7 +935,7 @@ bool BotTankOrders::GroundStepper::Step(BotInstanceController& controller, Playe
                 continue;
             Creature* nearest = nullptr;
             float margin = 0.0f;
-            if (!sBotDungeonMgr->ClearOfUnengaged(tank, run, x, y, z, nearest, margin, BOT_DUNGEON_PARTY_SPREAD_YD))
+            if (!BotWakeGate::ClearOfUnengaged(tank, run, x, y, z, nearest, margin, BOT_DUNGEON_PARTY_SPREAD_YD))
                 continue;
             if (BotFloor::StepRefused(tank, x, y, z))
                 continue;

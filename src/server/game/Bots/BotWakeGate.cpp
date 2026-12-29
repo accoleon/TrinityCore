@@ -15,6 +15,8 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "BotWakeGate.h"
+#include "BotMgr.h"
 #include "BotThreatPictures.h"
 #include "BotTravelMgr.h"
 #include "BotAI.h"
@@ -42,6 +44,7 @@
 #include "BotStandOpener.h"
 #include "DatabaseEnv.h"
 #include "InstanceScript.h"
+#include "TemporarySummon.h"
 #include "ThreatManager.h"
 
 namespace
@@ -51,8 +54,19 @@ namespace
     // (a 40 yd spell from a member up to 6 yd off), and for its pet to run to it.
     constexpr float BOT_DUNGEON_CHAIN_ASSIST_YD = 34.0f;
     constexpr float BOT_DUNGEON_CHAIN_PET_YD = 10.0f;
-    // How close the puller stands to a boon's spawn before a member uses it.
-    constexpr float BOT_DUNGEON_BOON_ARRIVE_YARDS = 8.0f;
+    /// The extra search radius of `ClearOfUnengaged` for an encounter boss's combat reach.
+    constexpr float BOT_DUNGEON_BOSS_REACH_SEARCH_YD = 40.0f;
+    /// A member's move counts a roamer only when it stands within its reach plus this of the point now;
+    /// the hold spot and the patrol gate count every path.
+    constexpr float BOT_DUNGEON_ROAM_NEAR_YD = 12.0f;
+    /// A member's move counts a waypoint patrol only when `PatrolCourseOf`'s walk brings it into reach of
+    /// the point within the expected rest of the fight (a patrol whose walk cannot be estimated counts as before):
+    /// `..._PER_PACK_MS` per living creature of the pulled pack, clamped to `..._MIN_MS` .. `..._MAX_MS`.
+    constexpr uint32 BOT_DUNGEON_ROAM_HORIZON_PER_PACK_MS = 5000;
+    constexpr uint32 BOT_DUNGEON_ROAM_HORIZON_MIN_MS = 10000;
+    constexpr uint32 BOT_DUNGEON_ROAM_HORIZON_MAX_MS = 30000;
+    /// A point this near to a kill-first creature is a place to strike it from.
+    constexpr float BOT_DUNGEON_SHORT_STAY_YD = 8.0f;
 
 // A spell that is never prepared: it loads the spell's scripts and runs their area target filter on a candidate list.
 class BotAreaSelectProbe : public Spell
@@ -76,22 +90,139 @@ public:
 };
 }
 
-
-bool BotDungeonMgr::TankMoveAllowed(Player* tank, float x, float y, float z, char const* what)
+bool BotWakeGate::ClearOfUnengaged(Player* bot, Run const& run, float x, float y, float z, Creature*& outNearest,
+    float& outMargin, float extraYd, bool roamFar, float roamExtraYd, std::vector<ObjectGuid> const* exclude)
 {
-    if (!tank)
-        return true;
+    outNearest = nullptr;
+    outMargin = std::numeric_limits<float>::max();
 
-    BotRunRef const entry = BotRunRef::OfBot(tank->GetGUID());
-    if (!entry.Member())
-        return true;
-    if (!entry || entry->Tank != tank->GetGUID() || entry->MapId != tank->GetMapId())
-        return true;
+    // `GetAttackDistance` is clamped by the core at 45 yd. The hold spot and the patrol gate look for a
+    // patrol or wanderer further out (its path or wander area, not where it stands now, is what reaches the point);
+    // a member's move only counts the roamers near enough to walk in while it stands there.
+    float const stillSearch = 45.0f + BOT_DUNGEON_CLEAR_SPOT_MARGIN + extraYd;
+    float const search = roamFar ? std::max(stillSearch, BOT_DUNGEON_ROAM_SEARCH_YARDS + extraYd + roamExtraYd) : stillSearch;
 
-    return MemberMoveAllowed(tank, x, y, z, what);
+    struct Check
+    {
+        Player* Bot;
+        Run const& PartyRun;
+        std::vector<ObjectGuid> const* Exclude;
+        float X, Y, SearchYd;
+        bool operator()(Unit* unit) const
+        {
+            Creature* const creature = unit ? unit->ToCreature() : nullptr;
+            // What cannot count is left out before the question whether it fights the bot.
+            if (!creature || !creature->IsAlive() || std::find(PartyRun.Pack.begin(), PartyRun.Pack.end(), creature->GetGUID()) != PartyRun.Pack.end()
+                || (Exclude && std::find(Exclude->begin(), Exclude->end(), creature->GetGUID()) != Exclude->end())
+                || (creature->GetExactDist2d(X, Y) > SearchYd && !IsEncounterBoss(creature)))
+                return false;
+            BotWayRules::Bystander near;
+            near.InCombat = creature->IsInCombat();
+            near.Aggressive = creature->HasReactState(REACT_AGGRESSIVE);
+            if (TempSummon const* const summon = creature->ToTempSummon())
+                if (Unit const* const summoner = summon->GetSummonerUnit(); summoner && summoner->IsCreature())
+                {
+                    near.SummonedByCreature = true;
+                    near.SummonerInCombat = summoner->IsInCombat();
+                    near.SummonerHostile = summoner->IsHostileTo(Bot);
+                }
+            return BotWayRules::MayBeWoken(near) && WaitsHostile(Bot, creature, BotWayRules::WAKES_SOON_MS);
+        }
+    } check{ bot, run, exclude, x, y, search };
+
+    std::vector<Unit*> found;
+    Trinity::UnitListSearcher searcher(bot->GetPhaseShift(), found, check);
+    // A boss's aggro radius adds its combat reach to the clamped attack distance (The Twin Fangs scale to 28 yd), so the
+    // search reaches that much further for it.
+    Cell::VisitAllObjects(x, y, bot->GetMap(), searcher, search + BOT_DUNGEON_BOSS_REACH_SEARCH_YD);
+
+    // The patrol horizon is the expected rest of the fight, counted once per call.
+    uint32 livingPack = 0;
+    if (!roamFar)
+        for (ObjectGuid const& guid : run.Pack)
+            if (Creature* const member = ObjectAccessor::GetCreature(*bot, guid))
+                if (member->IsAlive())
+                    ++livingPack;
+    uint32 const roamHorizonMs = std::clamp(BOT_DUNGEON_ROAM_HORIZON_PER_PACK_MS * livingPack,
+        BOT_DUNGEON_ROAM_HORIZON_MIN_MS, BOT_DUNGEON_ROAM_HORIZON_MAX_MS);
+    // Beside a creature the guide has killed first the member stays only until that one is dead, however large the pack is.
+    Optional<bool> shortStay;
+    auto const staysShortly = [&]
+    {
+        if (!shortStay)
+        {
+            shortStay = false;
+            if (std::shared_ptr<BotInstanceController> const controller = sBotMgr->GetInstanceRegistry().FindForGroup(run.Group))
+                for (uint32 const entry : controller->KillFirstEntries())
+                {
+                    std::list<Creature*> standing;
+                    bot->GetCreatureListWithEntryInGrid(standing, entry, bot->GetExactDist2d(x, y) + BOT_DUNGEON_SHORT_STAY_YD);
+                    if (std::ranges::any_of(standing, [&](Creature const* creature)
+                        {
+                            return creature->IsAlive() && creature->IsInCombat() && creature->GetExactDist2d(x, y) <= BOT_DUNGEON_SHORT_STAY_YD;
+                        }))
+                    {
+                        shortStay = true;
+                        break;
+                    }
+                }
+        }
+        return *shortStay;
+    };
+
+    bool clear = true;
+    for (Unit* unit : found)
+    {
+        Creature* const creature = unit->ToCreature();
+        float margin = std::numeric_limits<float>::max();
+        // An encounter's boss is tested in 3D against its aggro reach (the core's start-of-combat check measures the
+        // distance with the height); the 6 yd height filter would drop a boss standing far below the spot's platform.
+        bool const boss = IsEncounterBoss(creature);
+        float const distance = boss ? creature->GetExactDist(x, y, z) : creature->GetExactDist2d(x, y);
+        if ((boss || std::fabs(creature->GetPositionZ() - z) <= BOT_DUNGEON_CLEAR_SPOT_HEIGHT)
+            && distance <= stillSearch + (boss ? creature->GetCombatReach() : 0.0f))
+        {
+            float const reach = creature->GetAttackDistance(bot) + AggroReachExcess(creature, bot) + BOT_DUNGEON_CLEAR_SPOT_MARGIN + extraYd;
+            margin = distance - reach;
+            if (margin < 0.0f && !creature->IsWithinLOS(x, y, z + 2.0f))
+                margin = std::numeric_limits<float>::max();   // inside the radius but it cannot see the point: no aggro from there
+        }
+
+        RoamThreat roam;
+        bool roamCounts = RoamThreatOf(bot, creature, x, y, z, extraYd + (roamFar ? roamExtraYd : 0.0f), roam, !roamFar)
+            && (roamFar || creature->GetExactDist2d(x, y) <= roam.Reach + BOT_DUNGEON_ROAM_NEAR_YD);
+        if (roamCounts && !roamFar && roam.PathId)
+        {
+            // A member's move: a patrol counts only when its walk reaches the point soon.
+            std::vector<RoamSpot> const here{ RoamSpot{ x, y, z, extraYd } };
+            PatrolCourse course;
+            if (PatrolCourseOf(creature, roam.PathId, creature->GetAttackDistance(bot), here, course)
+                && (course.ReturnMs > roamHorizonMs || (course.ReturnMs > BOT_DUNGEON_ROAM_HORIZON_MIN_MS && staysShortly())))
+                roamCounts = false;
+        }
+        if (roamCounts)
+        {
+            float const roamMargin = roam.Distance - roam.Reach;
+            if (roamMargin >= 0.0f || roam.Reaches)
+                margin = std::min(margin, roamMargin);
+        }
+
+        if (margin == std::numeric_limits<float>::max())
+            continue;
+
+        if (margin < outMargin)
+        {
+            outMargin = margin;
+            outNearest = creature;
+        }
+        if (margin < 0.0f)
+            clear = false;
+    }
+
+    return clear;
 }
 
-bool BotDungeonMgr::InRunOnMap(Player const* bot) const
+bool BotWakeGate::InRunOnMap(Player const* bot)
 {
     if (!bot || !bot->GetMap() || !bot->GetMap()->IsDungeon())
         return false;
@@ -99,20 +230,7 @@ bool BotDungeonMgr::InRunOnMap(Player const* bot) const
     return entry && entry->MapId == bot->GetMapId();
 }
 
-Creature* BotDungeonMgr::FollowNextTarget(Player* member) const
-{
-    if (!member || !member->GetMap() || !member->GetMap()->IsDungeon())
-        return nullptr;
-    BotRunRef const entry = BotRunRef::OfBot(member->GetGUID());
-    if (!entry.Member())
-        return nullptr;
-    if (!entry || entry->MapId != member->GetMapId() || entry->Pack.empty())
-        return nullptr;
-    Creature* const head = ObjectAccessor::GetCreature(*member, entry->Pack.front());
-    return head && head->IsAlive() && !head->IsInCombat() ? head : nullptr;
-}
-
-bool BotDungeonMgr::MemberMoveAllowed(Player* bot, float x, float y, float z, char const* kind, float extraYd, bool log)
+bool BotWakeGate::MemberMoveAllowed(Player* bot, float x, float y, float z, char const* kind, float extraYd, bool log)
 {
     if (!bot || !bot->GetMap() || !bot->GetMap()->IsDungeon())
         return true;
@@ -154,7 +272,7 @@ bool BotDungeonMgr::MemberMoveAllowed(Player* bot, float x, float y, float z, ch
     return false;
 }
 
-bool BotDungeonMgr::MemberSpotClear(Player* bot, float x, float y, float z, Creature*& outNearest, float& outMargin)
+bool BotWakeGate::MemberSpotClear(Player* bot, float x, float y, float z, Creature*& outNearest, float& outMargin)
 {
     outNearest = nullptr;
     outMargin = std::numeric_limits<float>::max();
@@ -169,7 +287,7 @@ bool BotDungeonMgr::MemberSpotClear(Player* bot, float x, float y, float z, Crea
     return ClearOfUnengaged(bot, *entry, x, y, z, outNearest, outMargin);
 }
 
-bool BotDungeonMgr::MeleeSpotOpen(Player* bot, Unit const* target)
+bool BotWakeGate::MeleeSpotOpen(Player* bot, Unit const* target)
 {
     constexpr uint32 Places = 12;
     float const reach = std::max(0.5f, target->GetCombatReach() + bot->GetCombatReach() * 0.5f);
@@ -185,7 +303,7 @@ bool BotDungeonMgr::MeleeSpotOpen(Player* bot, Unit const* target)
     return false;
 }
 
-Creature* BotDungeonMgr::PathEntersUnengagedBoss(Player* bot, std::vector<G3D::Vector3> const& points, float& outX, float& outY,
+Creature* BotWakeGate::PathEntersUnengagedBoss(Player* bot, std::vector<G3D::Vector3> const& points, float& outX, float& outY,
     float& outZ, float& outMargin, Unit const* target)
 {
     if (!bot || !InRunOnMap(bot))
@@ -196,8 +314,8 @@ Creature* BotDungeonMgr::PathEntersUnengagedBoss(Player* bot, std::vector<G3D::V
     return WalkEntersUnengagedBoss(bot, points, outX, outY, outZ, outMargin, target);
 }
 
-Creature* BotDungeonMgr::WalkEntersUnengagedBoss(Unit* mover, std::vector<G3D::Vector3> const& points, float& outX, float& outY,
-    float& outZ, float& outMargin, Unit const* target) const
+Creature* BotWakeGate::WalkEntersUnengagedBoss(Unit* mover, std::vector<G3D::Vector3> const& points, float& outX, float& outY,
+    float& outZ, float& outMargin, Unit const* target)
 {
     outMargin = std::numeric_limits<float>::max();
     if (!mover || !mover->GetMap() || !mover->GetMap()->IsDungeon())
@@ -259,7 +377,7 @@ Creature* BotDungeonMgr::WalkEntersUnengagedBoss(Unit* mover, std::vector<G3D::V
     return nullptr;
 }
 
-bool BotDungeonMgr::PetMoveAllowed(Unit* pet, Unit* target)
+bool BotWakeGate::PetMoveAllowed(Unit* pet, Unit* target)
 {
     if (!pet || !target || !pet->IsInWorld() || !pet->GetMap() || !pet->GetMap()->IsDungeon())
         return true;
@@ -345,12 +463,12 @@ bool BotDungeonMgr::PetMoveAllowed(Unit* pet, Unit* target)
     return false;
 }
 
-bool BotDungeonMgr::AnswersFight(Creature const* creature)
+bool BotWakeGate::AnswersFight(Creature const* creature)
 {
     return BotAssistRules::AnswersFight(creature->CanHaveThreatList(), creature->IsEngaged());
 }
 
-bool BotDungeonMgr::FightsParty(Unit const* target, Group const* group)
+bool BotWakeGate::FightsParty(Unit const* target, Group const* group)
 {
     if (!target || !group)
         return false;
@@ -425,7 +543,7 @@ namespace
     constexpr bool SparesIdle(uint32 spell) { return spell == 120517 || spell == 120644; }
 }
 
-void BotDungeonMgr::LoadStrikeAreas()
+void BotWakeGate::LoadStrikeAreas()
 {
     g_strikeAreas.clear();
     g_procStrikes.clear();
@@ -448,7 +566,7 @@ void BotDungeonMgr::LoadStrikeAreas()
     TC_LOG_INFO("server.loading", ">> Loaded {} bot spell strike areas, {} of worn procs", g_strikeAreas.size() + g_procStrikes.size(), g_procStrikes.size());
 }
 
-float BotDungeonMgr::EnemyAreaRadius(SpellInfo const* spell, WorldObject* caster, bool& casterCentered)
+float BotWakeGate::EnemyAreaRadius(SpellInfo const* spell, WorldObject* caster, bool& casterCentered)
 {
     casterCentered = false;
     if (!spell || (SparesIdle(spell->Id) && caster && caster->IsUnit() && caster->ToUnit()->IsInCombat()))
@@ -505,7 +623,7 @@ float BotDungeonMgr::EnemyAreaRadius(SpellInfo const* spell, WorldObject* caster
     return radius;
 }
 
-bool BotDungeonMgr::AreaStrikesAtOnce(SpellInfo const* spell)
+bool BotWakeGate::AreaStrikesAtOnce(SpellInfo const* spell)
 {
     if (!spell || spell->CalcCastTime() > 0 || spell->IsChanneled() || spell->Speed > 0.0f || spell->LaunchDelay > 0.0f)
         return false;
@@ -604,7 +722,7 @@ namespace
     }
 }
 
-bool BotDungeonMgr::AreaSelects(Unit* caster, SpellInfo const* spell, Unit* explicitTarget, Unit* candidate)
+bool BotWakeGate::AreaSelects(Unit* caster, SpellInfo const* spell, Unit* explicitTarget, Unit* candidate)
 {
     if (!caster || !spell || !candidate || !caster->IsInWorld())
         return true;
@@ -644,7 +762,7 @@ bool BotDungeonMgr::AreaSelects(Unit* caster, SpellInfo const* spell, Unit* expl
     return selected || !anyArea;
 }
 
-bool BotDungeonMgr::PetAreaAllowed(Unit* pet, SpellInfo const* spell, Unit const* target)
+bool BotWakeGate::PetAreaAllowed(Unit* pet, SpellInfo const* spell, Unit const* target)
 {
     if (!pet || !spell || !pet->IsInWorld() || !pet->GetMap() || !pet->GetMap()->IsDungeon())
         return true;
@@ -660,7 +778,7 @@ bool BotDungeonMgr::PetAreaAllowed(Unit* pet, SpellInfo const* spell, Unit const
         pet, const_cast<Unit*>(target), BotAreaReach::MarginYd(AreaStrikesAtOnce(spell)));
 }
 
-void BotDungeonMgr::NoteOpenHit(WorldObject* caster, Unit* victim, SpellInfo const* spell, uint32 missCondition)
+void BotWakeGate::NoteOpenHit(WorldObject* caster, Unit* victim, SpellInfo const* spell, uint32 missCondition)
 {
     if (!caster || !victim || !spell || victim->GetTypeId() != TYPEID_UNIT || !victim->GetMap() || !victim->GetMap()->IsDungeon())
         return;
@@ -700,7 +818,7 @@ void BotDungeonMgr::NoteOpenHit(WorldObject* caster, Unit* victim, SpellInfo con
         .UInt("pull_n", run.Pulls).UInt("pack", uint32(run.Pack.size())).Emit();
 }
 
-bool BotDungeonMgr::HealWaitsForTank(Player* healer, Player* on, SpellInfo const* spell)
+bool BotWakeGate::HealWaitsForTank(Player* healer, Player* on, SpellInfo const* spell)
 {
     if (!on || !healer->GetMap()->IsDungeon())
         return false;
@@ -744,7 +862,7 @@ namespace
     }
 }
 
-bool BotDungeonMgr::AreaOpenAllowed(Player* bot, float x, float y, float z, float radius, char const* kind, uint32 spellId, bool log,
+bool BotWakeGate::AreaOpenAllowed(Player* bot, float x, float y, float z, float radius, char const* kind, uint32 spellId, bool log,
     Unit* caster, Unit* explicitTarget, float margin, float walkYd)
 {
     if (!bot || radius <= 0.0f || !bot->GetMap() || !bot->GetMap()->IsDungeon())
@@ -870,7 +988,7 @@ namespace
     }
 }
 
-float BotDungeonMgr::WornProcYd(Player const* member)
+float BotWakeGate::WornProcYd(Player const* member)
 {
     float radius = 0.0f;
     Group const* const group = member->GetGroup();
@@ -898,7 +1016,7 @@ namespace
             if (bot->HasAura(aura))
             {
                 bool casterCentered = false;
-                float const r = BotDungeonMgr::EnemyAreaRadius(sSpellMgr->GetSpellInfo(spell, bot->GetMap()->GetDifficultyID()), bot, casterCentered);
+                float const r = BotWakeGate::EnemyAreaRadius(sSpellMgr->GetSpellInfo(spell, bot->GetMap()->GetDifficultyID()), bot, casterCentered);
                 if (r > radius && !casterCentered)
                 {
                     radius = r;
@@ -917,7 +1035,7 @@ namespace
     }
 }
 
-float BotDungeonMgr::HealingAreaStrikeYd(Player const* healer)
+float BotWakeGate::HealingAreaStrikeYd(Player const* healer)
 {
     constexpr uint32 TALENT_ACID_RAIN = 378443, SPELL_ACID_RAIN = 378597;
     SpellInfo const* const strike = healer->HasAura(TALENT_ACID_RAIN) ? sSpellMgr->GetSpellInfo(SPELL_ACID_RAIN, healer->GetMap()->GetDifficultyID()) : nullptr;
@@ -925,7 +1043,7 @@ float BotDungeonMgr::HealingAreaStrikeYd(Player const* healer)
     return strike ? EnemyAreaRadius(strike, const_cast<Player*>(healer), casterCentered) : 0.0f;
 }
 
-bool BotDungeonMgr::ProcSpares(Player* bot, Unit const* target)
+bool BotWakeGate::ProcSpares(Player* bot, Unit const* target)
 {
     float radius = 0.0f;
     uint32 const strike = WornStrike(bot, radius);
@@ -933,7 +1051,7 @@ bool BotDungeonMgr::ProcSpares(Player* bot, Unit const* target)
         nullptr, nullptr, BotAreaReach::INSTANT_MARGIN_YD);
 }
 
-bool BotDungeonMgr::ProcOpenAllowed(Player* bot, Unit* target, bool strikes)
+bool BotWakeGate::ProcOpenAllowed(Player* bot, Unit* target, bool strikes)
 {
     /// The rotation asks for every rule of an update, and a patrol walks less than a yard meanwhile.
     constexpr uint32 PROC_TEST_MS = 250;
@@ -963,13 +1081,13 @@ bool BotDungeonMgr::ProcOpenAllowed(Player* bot, Unit* target, bool strikes)
     return hold.Allowed;
 }
 
-bool BotDungeonMgr::PatrolComesBy(Player* bot, float x, float y, float z, float radius, float sec)
+bool BotWakeGate::PatrolComesBy(Player* bot, float x, float y, float z, float radius, float sec)
 {
     BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
     return entry.Member() && entry && entry->MapId == bot->GetMapId() && BotPatrolOrders::ComesBy(bot, *entry, x, y, z, radius, sec);
 }
 
-bool BotDungeonMgr::AreaProcsSpare(Player* bot, Unit const* centre, float radius, float lookSec)
+bool BotWakeGate::AreaProcsSpare(Player* bot, Unit const* centre, float radius, float lookSec)
 {
     if (!bot->GetMap()->IsDungeon() || sBotLfgMgr->IsPartyTank(bot))
         return true;
@@ -991,7 +1109,7 @@ bool BotDungeonMgr::AreaProcsSpare(Player* bot, Unit const* centre, float radius
     return true;
 }
 
-bool BotDungeonMgr::OpenAllowed(Player* bot, Unit* target, char const* kind)
+bool BotWakeGate::OpenAllowed(Player* bot, Unit* target, char const* kind)
 {
     if (!bot || !target || !bot->GetMap() || !bot->GetMap()->IsDungeon())
         return true;
@@ -1068,104 +1186,4 @@ bool BotDungeonMgr::OpenAllowed(Player* bot, Unit* target, char const* kind)
         .Bool("in_combat", creature->IsInCombat()).Emit();
     throttle.second = 0;
     return false;
-}
-
-void BotDungeonMgr::OpenOn(Player* bot, Unit* target, bool movementOverridden)
-{
-    if (!target || !target->IsAlive())
-        return;
-
-    // A mounted player cannot start an attack at all (`Unit::Attack` refuses:
-    // "player cannot attack in mount state"), and the travel layer keeps a bot
-    // mounted out of combat - the same dismount the assist makes.
-    if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
-        BotTravelMgr::Dismount(bot);
-
-    if (bot->GetVictim() != target && !bot->Attack(target, !BotAI::StealthHoldsMelee(bot, target)))
-        return;
-
-    // As in the assist: `Attack` alone does not put the attacker *in combat*
-    // with its victim, and the rotation's steps are gated on combat - a
-    // puller that only auto-attacked would close in silently and cast
-    // nothing on the way. Only within the pull range: a pack re-opened from
-    // the entrance after a wipe would otherwise be pulled from across the
-    // instance, and a boss puts the whole party in its fight at once. Beside the last creatures of a fight the puller is in
-    // combat already: a reference to a creature it has not reached would count as that creature's fight, and the puller stay where it is.
-    float const pullRange = std::max(0.0f, sBotConfig->Dungeon.PullRange);
-    if (!(bot->IsInCombat() && BotPullChainOrders::LeftoverRuns(bot)) && !bot->IsInCombatWith(target)
-        && bot->IsWithinDistInMap(target, pullRange))
-        bot->SetInCombatWith(target);
-
-    BotAI::FaceForAction(bot, target);
-
-    if (movementOverridden || bot->IsWithinMeleeRange(target))
-        return;
-
-    // Walk it in. `UpdateCombatPosture` takes this over the tick the assist
-    // holds the target (which is the moment the pack starts hitting back or a
-    // member joins); this is the approach before that, so the puller is never
-    // left standing at range with a victim.
-    MotionMaster* const motion = bot->GetMotionMaster();
-    bool const chasing = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE;
-    AbstractFollower* const chase = chasing
-        ? dynamic_cast<AbstractFollower*>(motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE))
-        : nullptr;
-
-    // Once the pack is fighting, the tank holds the fight at its hold spot instead of chasing into the
-    // room.
-    if (TankHoldsSpot(bot, target))
-        return;
-
-    // The approach spends a ready gap closer or leap (Wild Charge, Charge, Infernal Strike) on the way in.
-    if (BotAI::MayMoveBot(bot, MoveOwner::Run, "OpenOn") && BotAI::UsePullWalkAbility(bot, target))
-        return;
-
-    if (chase && chase->GetTarget() == target)
-        return;
-
-    // The stand lane's step runs to its end.
-    if (BotPullApproachOrders::StandStepping(bot))
-        return;
-
-    if (BotAI::MayMoveBot(bot, MoveOwner::Run, "OpenOn") && !BotSteer::SteerBeyondHorizon(bot, target, "dungeon_chase"))
-        motion->MoveChase(target);
-}
-
-bool BotDungeonMgr::BoonOf(Player* bot, Run& run, BotGuideStep const& step, uint32 now, BoonTarget& out)
-{
-    if (!run.Gates.BoonActive || run.Gates.BoonAtStand || run.Gates.BoonFetch || run.Gates.BoonStepOrder != step.Order
-        || BotPrepOrders::FightsForErrand(run, bot))
-        return false;
-    run.Walk.GuideProgressMs = now;
-    run.Walk.GuideStepMs = now;
-    out.Boon = run.Gates.BoonPick;
-    out.Spawn = run.Gates.BoonSpawn;
-    out.Arrived = std::hypot(out.Spawn.X - bot->GetPositionX(), out.Spawn.Y - bot->GetPositionY()) <= BOT_DUNGEON_BOON_ARRIVE_YARDS;
-    return true;
-}
-
-bool BotDungeonMgr::BoonWalk(Player* bot, Run& run, BoonTarget const& boon, uint32 now, bool movementOverridden)
-{
-    run.Gates.BoonActMs = now ? now : 1;
-    if (BotCrossOrders::IsCrossing(bot))
-        return true;
-    BotGateSpawn const& sp = boon.Spawn;
-    if (boon.Arrived)
-    {
-        HoldAnchor(bot, movementOverridden);
-        return true;
-    }
-    if (movementOverridden)
-        return true;
-    if (BotCrossOrders::TryCross(bot, sp.X, sp.Y, sp.Z, "boon"))
-        return true;
-    if (BotCrossOrders::TryApproach(bot, sp.X, sp.Y, sp.Z, "boon"))
-        return true;
-    if (DungeonMoveNeedsIssue(bot) || !run.Gates.BoonMoveMs || getMSTimeDiff(run.Gates.BoonMoveMs, now) >= 2000)
-    {
-        run.Gates.BoonMoveMs = now ? now : 1;
-        if (BotAI::MayMoveBot(bot, MoveOwner::Run, "dungeon_boon"))
-            BotSteer::MoveTo(bot, sp.X, sp.Y, sp.Z, "dungeon_boon");
-    }
-    return true;
 }

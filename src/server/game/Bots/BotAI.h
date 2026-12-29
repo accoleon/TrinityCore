@@ -620,7 +620,7 @@ private:
     void StartFollow(Unit* target, char const* why = "start");
     void StopFollow();
     /// In a dungeon run the follow's slot point (and any point the follower walks instead) keeps out of
-    /// every un-engaged hostile's aggro radius (`BotDungeonMgr::MemberMoveAllowed`, kind `follow`). True while the
+    /// every un-engaged hostile's aggro radius (`BotWakeGate::MemberMoveAllowed`, kind `follow`). True while the
     /// slot is refused and this call owns the tick's movement (a walk to the nearest allowed point near the anchor,
     /// or a stand).
     bool FollowGateHolds(Player* anchor, float slotAngle);
@@ -704,7 +704,7 @@ private:
     ///         follow then, because the chase owns the movement generator.
     bool UpdatePartyAssist(Player* anchor);
     /// While the tank gathers a chained pull: the member fights, from where it stands, a creature that already fights
-    /// the party and that `BotDungeonMgr::OpenAllowed` lets through (near the members' wait point); it never moves for it.
+    /// the party and that `BotWakeGate::OpenAllowed` lets through (near the members' wait point); it never moves for it.
     /// The one with the most health in its reach (melee range for a melee posture), the held one while it stays in reach.
     void UpdateChainGatherAssist();
     /// The creature attacking a party member with the most health that \a usable accepts (null when none), one in the stack on
@@ -1634,7 +1634,7 @@ private:
     uint32 _meleeGateShortSinceMs = 0;
     bool _meleeGateFailedSet = false;
     Position _meleeGateFailed;
-    /// The pet gate's next test (`BotDungeonMgr::OpenAllowed`, kind `pet`).
+    /// The pet gate's next test (`BotWakeGate::OpenAllowed`, kind `pet`).
     uint32 _petGateNextMs = 0;
     /// Where the pet stood when its catch-up watch last saw it move, and since when it has not (`UpdatePetCatchUp`).
     Position _petStallPos;

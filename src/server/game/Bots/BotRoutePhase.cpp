@@ -22,6 +22,7 @@
 #include "BotEventLog.h"
 #include "BotInstanceController.h"
 #include "BotResourceBoard.h"
+#include "BotWakeGate.h"
 #include "CombatManager.h"
 #include "Creature.h"
 #include "DatabaseEnv.h"
@@ -156,7 +157,7 @@ namespace
             auto const living = std::find_if(first, last, [](auto const& one) { return one.second->IsAlive(); });
             if (living == last)
                 ++count.Dead;
-            else if (seen.Fighting.count(spawn) || BotDungeonMgr::FightsParty(living->second, group))
+            else if (seen.Fighting.count(spawn) || BotWakeGate::FightsParty(living->second, group))
             {
                 ++count.Fighting;
                 count.FightHealth += living->second->GetHealth();

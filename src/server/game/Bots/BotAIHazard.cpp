@@ -15,7 +15,6 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
-#include "BotDungeonMgr.h"
 #include "BotTurn.h"
 #include "BotAI.h"
 #include "BotConfig.h"
@@ -26,6 +25,7 @@
 #include "BotRotationMgr.h"
 #include "BotShelterOrders.h"
 #include "BotTankOrders.h"
+#include "BotWakeGate.h"
 #include "GameTime.h"
 #include "BotAIInternal.h"
 #include "BotBoonOrders.h"
@@ -643,7 +643,7 @@ bool BotAI::JumpOutOfStrike(BotHazard::Hazard const& strike, std::vector<BotHaza
     {
         Creature* nearest = nullptr;
         float margin = 0.0f;
-        return sBotDungeonMgr->MemberSpotClear(me, x, y, z, nearest, margin);
+        return BotWakeGate::MemberSpotClear(me, x, y, z, nearest, margin);
     };
     auto const jumpClear = [&](float x, float y, float z)
     {

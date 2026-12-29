@@ -29,6 +29,7 @@
 #include "BotOrderEmit.h"
 #include "BotPassageOrders.h"
 #include "BotPullerOrders.h"
+#include "BotWakeGate.h"
 #include "ChallengeModeRun.h"
 #include "Creature.h"
 #include "CreatureGroups.h"
@@ -242,7 +243,7 @@ BotForcesOrders::Survey BotForcesOrders::Look(BotInstanceController& controller,
         for (Creature* const creature : living)
         {
             counted.insert(creature->GetEntry());
-            bool const fights = creature->IsCharmed() || BotDungeonMgr::FightsParty(creature, group)
+            bool const fights = creature->IsCharmed() || BotWakeGate::FightsParty(creature, group)
                 || std::find(run.Pack.begin(), run.Pack.end(), creature->GetGUID()) != run.Pack.end();
             char const* why = fights ? nullptr : behind ? "behind" : skipped(creature) ? "skipped"
                 : BotAI::HoldsUnreachable(tank, creature->GetGUID()) ? "unreachable" : nullptr;
@@ -321,7 +322,7 @@ void BotForcesOrders::DropWayRest(BotInstanceController& controller, Run& run, P
         for (std::size_t i = 0; i < fetch.Spawns.size(); ++i)
         {
             Creature const* const creature = LivingOf(tank->GetMap(), fetch.Spawns[i]);
-            creatures.push_back({ fetch.Packs[i], !creature || creature->IsInCombat() || BotDungeonMgr::FightsParty(creature, group) });
+            creatures.push_back({ fetch.Packs[i], !creature || creature->IsInCombat() || BotWakeGate::FightsParty(creature, group) });
         }
         std::vector<std::size_t> const rest = BotForcesRules::WayRest(creatures);
         // The one the puller walks to now is drawn.

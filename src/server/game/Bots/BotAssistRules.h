@@ -112,7 +112,7 @@ namespace BotAssistRules
         bool Waited = false;            // it runs to the puller, or to the healer: a melee member lets it come
         bool InReach = false;           // the member's strikes reach it, or it stands in the wait point's fight
         bool InSight = false;
-        bool MayOpen = false;           // the member may open on it (`BotDungeonMgr::OpenAllowed`)
+        bool MayOpen = false;           // the member may open on it (`BotWakeGate::OpenAllowed`)
     };
 
     enum class Gathered : uint8 { Strike, NotAttackable, NotDrawn, Waited, OutOfReach, OutOfSight, NotOpen };

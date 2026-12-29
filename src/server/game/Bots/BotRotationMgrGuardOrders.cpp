@@ -30,7 +30,6 @@
 #include "BotAI.h"
 #include "BotDefensiveAura.h"
 #include "BotDefensiveOrders.h"
-#include "BotDungeonMgr.h"
 #include "BotEventLog.h"
 #include "BotGatherKit.h"
 #include "BotHealPredict.h"
@@ -45,6 +44,7 @@
 #include "BotTimeline.h"
 #include "BotTravelMgr.h"
 #include "BotTurn.h"
+#include "BotWakeGate.h"
 #include "GameTime.h"
 #include "Group.h"
 #include "GroupMgr.h"
@@ -1894,7 +1894,7 @@ namespace
         SpellInfo const* best = nullptr;
         float most = 0.0f;
         for (auto const& [info, castMs] : timed)
-            if ((member == healer || healer->IsWithinDistInMap(member, info->GetMaxRange(true, healer))) && !sBotDungeonMgr->HealWaitsForTank(healer, member, info))
+            if ((member == healer || healer->IsWithinDistInMap(member, info->GetMaxRange(true, healer))) && !BotWakeGate::HealWaitsForTank(healer, member, info))
                 if (float const amount = HealAmounts(healer, info, member, on, castMs, castMs + 1).front(); amount > most)
                 {
                     best = info;

@@ -37,6 +37,7 @@
 #include "BotFinishRules.h"
 #include "BotGateOrders.h"
 #include "BotHeldMember.h"
+#include "BotWakeGate.h"
 #include "BotWalkValidator.h"
 #include "InstanceBotInfo.h"
 #include "InstanceScript.h"
@@ -804,7 +805,7 @@ void BotPrepOrders::UpdateLeftover(BotInstanceController& controller, InstanceMa
             bool const committed = run.Pulls > run.Pull.OverlapPulls && !run.Pack.empty() && !run.Pull.PackClearedLogged;
             bool const drawing = run.Chain.ChainGathering || run.Pull.Walk != Run::PullState::WalkPlanState::None;
             bool const fights = std::any_of(run.Pack.begin(), run.Pack.end(), [&](ObjectGuid const& guid)
-                { return !run.Pull.Leftover.count(guid) && BotDungeonMgr::FightsParty(map->GetCreature(guid), group); });
+                { return !run.Pull.Leftover.count(guid) && BotWakeGate::FightsParty(map->GetCreature(guid), group); });
             switch (BotDungeonPrepRules::OverlapOf(committed, drawing, committed && fights, !run.Pull.OverlapBoss.IsEmpty(), BossLimit(tank), getMSTimeDiff(run.Pull.LeftoverSinceMs, now),
                 run.Pull.OverlapPickMs, OVERLAP_MAX_MS))
             {
@@ -898,7 +899,7 @@ void BotPrepOrders::UpdateLeftover(BotInstanceController& controller, InstanceMa
         left.RealPlayer = left.RealPlayer || IsRealPlayer(member);
         for (auto const& [guid, combat] : member->GetCombatManager().GetPvECombatRefs())
             if (Creature* const creature = combat->GetOther(member)->ToCreature(); creature && creature->IsAlive()
-                && !creature->IsControlledByPlayer() && IsFightableHostile(member, creature) && BotDungeonMgr::AnswersFight(creature))
+                && !creature->IsControlledByPlayer() && IsFightableHostile(member, creature) && BotWakeGate::AnswersFight(creature))
                 fighting.insert(creature);
     }
     for (ObjectGuid const& guid : run.Pack)

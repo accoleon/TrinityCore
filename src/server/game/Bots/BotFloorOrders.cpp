@@ -20,7 +20,6 @@
 #include "BotDungeonRun.h"
 #include "BotFloor.h"
 #include "BotFloorRules.h"
-#include "BotDungeonMgr.h"
 #include "BotEventLog.h"
 #include "BotGroupEvent.h"
 #include "BotHazardMgr.h"
@@ -28,6 +27,7 @@
 #include "BotNavLinks.h"
 #include "BotPerf.h"
 #include "BotSteer.h"
+#include "BotWakeGate.h"
 #include "GameTime.h"
 #include "Group.h"
 #include "GroupMgr.h"
@@ -229,7 +229,7 @@ bool BotFloorOrders::Execute(Player* bot, Run& run, uint32 now)
                 z = floorZ;
                 bot->UpdateAllowedPositionZ(x, y, z);
                 return std::fabs(z - floorZ) <= LAND_HEIGHT_YD && BotFloor::GroundAt(bot, x, y, z) == BotFloor::Ground::Open
-                    && BotFloor::SamePart(bot, floorX, floorY, floorZ, x, y, z) && sBotDungeonMgr->MemberSpotClear(bot, x, y, z, nearest, margin);
+                    && BotFloor::SamePart(bot, floorX, floorY, floorZ, x, y, z) && BotWakeGate::MemberSpotClear(bot, x, y, z, nearest, margin);
             }))
             return false;
         member.X = landX;

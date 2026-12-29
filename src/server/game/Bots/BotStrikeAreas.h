@@ -21,7 +21,7 @@
 #include "Define.h"
 #include <unordered_map>
 
-/// The rows of `bot_spell_strike_area` by the spell that is cast (`BotDungeonMgr::EnemyAreaRadius`).
+/// The rows of `bot_spell_strike_area` by the spell that is cast (`BotWakeGate::EnemyAreaRadius`).
 namespace BotStrikeAreas
 {
     struct StrikeArea

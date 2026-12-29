@@ -24,6 +24,7 @@
 #include "BotGuideMgr.h"
 #include "BotInstanceController.h"
 #include "BotPrePull.h"
+#include "BotWakeGate.h"
 #include "InstanceBotInfo.h"
 
 // The pre-pull phase of the preparation lane: the countdown before a boss pull and the members' spots during it.
@@ -331,7 +332,7 @@ Order& BotPrepOrders::GiveSpot(BotInstanceController& controller, Player* bot, R
             break;
         Creature* nearest = nullptr;
         float margin = 0.0f;
-        if (!sBotDungeonMgr->ClearOfUnengaged(bot, run, x, y, z, nearest, margin))
+        if (!BotWakeGate::ClearOfUnengaged(bot, run, x, y, z, nearest, margin))
             break;
         edgeR = r;
         found = true;

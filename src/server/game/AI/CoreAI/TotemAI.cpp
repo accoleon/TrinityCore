@@ -16,8 +16,8 @@
  */
 
 #include "TotemAI.h"
-#include "BotDungeonMgr.h"
 #include "BotEventLog.h"
+#include "BotWakeGate.h"
 #include "CellImpl.h"
 #include "Creature.h"
 #include "GridNotifiers.h"
@@ -77,12 +77,12 @@ void TotemAI::UpdateAI(uint32 diff)
         victim = nullptr;
         float extraSearchRadius = max_range > 0.0f ? EXTRA_CELL_SEARCH_RADIUS : 0.0f;
         Trinity::NearestAttackableUnitInObjectRangeCheck u_check(me, me->GetCharmerOrOwnerOrSelf(), max_range);
-        // A bot's totem in a dungeon run opens on nothing its owner may not open on (`BotDungeonMgr::OpenAllowed`):
+        // A bot's totem in a dungeon run opens on nothing its owner may not open on (`BotWakeGate::OpenAllowed`):
         // the nearest creature the party is not fighting (a boss beside the pack) is passed over.
         Player* const botOwner = me->GetOwner() && BotDoorRows::AsBot(me->GetOwner()) ? me->GetOwner()->ToPlayer() : nullptr;
         if (botOwner)
         {
-            auto const check = [&](Unit* unit) { return sBotDungeonMgr->OpenAllowed(botOwner, unit, "totem") && u_check(unit); };
+            auto const check = [&](Unit* unit) { return BotWakeGate::OpenAllowed(botOwner, unit, "totem") && u_check(unit); };
             Trinity::UnitLastSearcher<decltype(check)> checker(me, victim, check);
             Cell::VisitAllObjects(me, checker, max_range + extraSearchRadius);
         }
@@ -95,8 +95,8 @@ void TotemAI::UpdateAI(uint32 diff)
 
     // If have target
     // A bot's totem whose spell is an area that reaches a creature the party is not fighting does not cast it
-    // (`BotDungeonMgr::PetAreaAllowed`); it searches again on the next update.
-    if (victim && me->GetOwner() && BotDoorRows::AsBot(me->GetOwner()) && !sBotDungeonMgr->PetAreaAllowed(me, spellInfo, victim))
+    // (`BotWakeGate::PetAreaAllowed`); it searches again on the next update.
+    if (victim && me->GetOwner() && BotDoorRows::AsBot(me->GetOwner()) && !BotWakeGate::PetAreaAllowed(me, spellInfo, victim))
     {
         _victimGUID.Clear();
         victim = nullptr;

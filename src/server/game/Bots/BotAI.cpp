@@ -34,6 +34,7 @@
 #include "BotSpecMgr.h"
 #include "BotTalentMgr.h"
 #include "BotTurnMemo.h"
+#include "BotWakeGate.h"
 
 namespace
 {
@@ -460,7 +461,7 @@ void BotAI::UpdateAI(uint32 diff)
                 }
                 UpdatePetCleaveSpot(pet);
                 if (Unit* const petVictim = pet->GetVictim(); petVictim && pet->IsAlive()
-                    && !sBotDungeonMgr->OpenAllowed(me, petVictim, "pet"))
+                    && !BotWakeGate::OpenAllowed(me, petVictim, "pet"))
                 {
                     pet->AttackStop();
                     pet->GetMotionMaster()->Clear();

@@ -17,7 +17,7 @@
 
 #include "PetAI.h"
 #include "AIException.h"
-#include "BotDungeonMgr.h"
+#include "BotWakeGate.h"
 #include "CharmInfo.h"
 #include "Creature.h"
 #include "Errors.h"
@@ -85,7 +85,7 @@ void PetAI::UpdateAI(uint32 diff)
             return;
         }
 
-        // A bot's pet in a dungeon run gives up a target it may not fight (`BotDungeonMgr::PetMoveAllowed`: an
+        // A bot's pet in a dungeon run gives up a target it may not fight (`BotWakeGate::PetMoveAllowed`: an
         // encounter boss not fighting the party, or a walk into such a boss's aggro radius), tested every 500 ms.
         if (owner && owner->IsPlayer() && owner->ToPlayer()->GetSession() && owner->ToPlayer()->GetSession()->IsBotSession()
             && me->GetMap()->IsDungeon())
@@ -94,7 +94,7 @@ void PetAI::UpdateAI(uint32 diff)
             if (nowMs >= _botMoveTestMs)
             {
                 _botMoveTestMs = nowMs + 500;
-                if (!sBotDungeonMgr->PetMoveAllowed(me, me->GetVictim()))
+                if (!BotWakeGate::PetMoveAllowed(me, me->GetVictim()))
                 {
                     StopAttack();
                     return;
@@ -120,7 +120,7 @@ void PetAI::UpdateAI(uint32 diff)
 
             // A bot's pet in a dungeon run that is refused its target goes with its owner instead of standing where it is.
             if (nextTarget && !me->GetVictim() && nextTarget->IsAlive() && owner && owner->IsPlayer() && owner->ToPlayer()->GetSession()
-                && owner->ToPlayer()->GetSession()->IsBotSession() && me->GetMap()->IsDungeon() && !sBotDungeonMgr->PetMoveAllowed(me, nextTarget))
+                && owner->ToPlayer()->GetSession()->IsBotSession() && me->GetMap()->IsDungeon() && !BotWakeGate::PetMoveAllowed(me, nextTarget))
                 HandleReturnMovement();
         }
         else
@@ -128,7 +128,7 @@ void PetAI::UpdateAI(uint32 diff)
     }
 
     // A bot's pet in a dungeon run does not cast an area spell that reaches a creature not fighting the
-    // party (`BotDungeonMgr::PetAreaAllowed`): a channel of one already going (the Voidwalker's Consuming Shadows, the
+    // party (`BotWakeGate::PetAreaAllowed`): a channel of one already going (the Voidwalker's Consuming Shadows, the
     // Felguard's Felstorm) is stopped, tested every 500 ms. Only this tick's cast is affected; the autocast state stays.
     bool const botPet = owner && owner->IsPlayer() && owner->ToPlayer()->GetSession() && owner->ToPlayer()->GetSession()->IsBotSession()
         && me->GetMap()->IsDungeon();
@@ -140,7 +140,7 @@ void PetAI::UpdateAI(uint32 diff)
             _botAreaChannelTestMs = nowMs + 500;
             for (CurrentSpellTypes type : { CURRENT_CHANNELED_SPELL, CURRENT_GENERIC_SPELL })
                 if (Spell const* const current = me->GetCurrentSpell(type))
-                    if (!sBotDungeonMgr->PetAreaAllowed(me, current->GetSpellInfo(), me->GetVictim()))
+                    if (!BotWakeGate::PetAreaAllowed(me, current->GetSpellInfo(), me->GetVictim()))
                         me->InterruptSpell(type);
         }
     }
@@ -176,7 +176,7 @@ void PetAI::UpdateAI(uint32 diff)
                     [spellID](std::pair<uint32, uint32> const& entry) { return entry.first == spellID; });
                 if (held != _botAreaRefusedUntil.end() && nowMs < held->second)
                     continue;
-                if (!sBotDungeonMgr->PetAreaAllowed(me, spellInfo, me->GetVictim()))
+                if (!BotWakeGate::PetAreaAllowed(me, spellInfo, me->GetVictim()))
                 {
                     if (held != _botAreaRefusedUntil.end())
                         held->second = nowMs + 500;
@@ -541,10 +541,10 @@ bool PetAI::CanAttack(Unit* target)
     if (!target)
         return false;
 
-    // A bot's pet in a dungeon run does not attack what `BotDungeonMgr::PetMoveAllowed` refuses.
+    // A bot's pet in a dungeon run does not attack what `BotWakeGate::PetMoveAllowed` refuses.
     if (Unit* const owner = me->GetCharmerOrOwner())
         if (owner->IsPlayer() && owner->ToPlayer()->GetSession() && owner->ToPlayer()->GetSession()->IsBotSession()
-            && me->GetMap()->IsDungeon() && target->IsAlive() && !sBotDungeonMgr->PetMoveAllowed(me, target))
+            && me->GetMap()->IsDungeon() && target->IsAlive() && !BotWakeGate::PetMoveAllowed(me, target))
             return false;
 
     if (!target->IsAlive())

@@ -20,7 +20,6 @@
 #include "BotAIInternal.h"
 #include "BotAreaReach.h"
 #include "BotEncounterBoss.h"
-#include "BotDungeonMgr.h"
 #include "BotEncounter.h"
 #include "BotEventLog.h"
 #include "BotInstanceController.h"
@@ -28,6 +27,7 @@
 #include "BotPerf.h"
 #include "BotRotationMgr.h"
 #include "BotRotationMgrInternal.h"
+#include "BotWakeGate.h"
 #include "Creature.h"
 #include "Group.h"
 #include "InstanceScript.h"
@@ -572,7 +572,7 @@ bool BotThreatPictures::CastAllowed(Player* bot, Unit* target, SpellInfo const* 
     bool const beside = model ? model->Beside.Next() > 0.0f : ReachesOthers(info);
     float const besideYd = model ? std::clamp(model->ReachYd.Next(), BESIDE_YD, BESIDE_MAX_YD) : BESIDE_YD;
     // What nobody has pulled is in no picture: a patrol that comes by is struck by the procs as well.
-    if (beside && sBotDungeonMgr->PatrolComesBy(bot, creature->GetPositionX(), creature->GetPositionY(), creature->GetPositionZ(),
+    if (beside && BotWakeGate::PatrolComesBy(bot, creature->GetPositionX(), creature->GetPositionY(), creature->GetPositionZ(),
             BESIDE_YD + BotAreaReach::INSTANT_MARGIN_YD, LandSec(bot, target, info) + BotAreaReach::PROC_LOOK_SEC))
         return false;
     std::vector<float> adds = { Adds(bot, target, info, false) };

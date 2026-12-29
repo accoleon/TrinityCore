@@ -42,6 +42,7 @@
 #include "BotPatrolOrders.h"
 #include "BotPullApproachOrders.h"
 #include "BotSteer.h"
+#include "BotWakeGate.h"
 
 using BotOrder::Order;
 using BotOrder::OrderKind;
@@ -279,7 +280,7 @@ bool BotPullerOrders::PullerFightPack(BotInstanceController& controller, Player*
     if (!bot->IsInCombat() && !run.Carry.Waiting.empty())
         for (auto const& [guid, alive] : run.PackAlive)
             if (Creature* const creature = alive ? ObjectAccessor::GetCreature(*bot, guid) : nullptr; creature && creature->IsAlive())
-                ++(BotCarryOrders::Waits(run, creature) && !BotDungeonMgr::FightsParty(creature, bot->GetGroup()) ? carryWaiting : carryOther);
+                ++(BotCarryOrders::Waits(run, creature) && !BotWakeGate::FightsParty(creature, bot->GetGroup()) ? carryWaiting : carryOther);
     if (BotPullerRules::CarryDefers(carryWaiting, carryOther))
     {
         RunRow("pull", "pull", bot, run.Group, run.InstanceId).Str("result", "gave_up").UInt("pull_n", run.Pulls).Str("reason", "carry_waits")
@@ -1272,7 +1273,7 @@ bool BotPullerOrders::Opens(Player const* puller, Run const& run)
 {
     Unit const* const victim = puller->GetVictim();
     Creature const* const creature = victim ? victim->ToCreature() : nullptr;
-    return creature && creature->IsAlive() && !BotDungeonMgr::AnswersFight(creature)
+    return creature && creature->IsAlive() && !BotWakeGate::AnswersFight(creature)
         && std::find(run.Pack.begin(), run.Pack.end(), creature->GetGUID()) != run.Pack.end();
 }
 
@@ -1316,7 +1317,7 @@ void BotPullerOrders::EndFlagged(BotInstanceController& controller, InstanceMap*
             continue;
         for (auto const& [guid, combat] : member->GetCombatManager().GetPvECombatRefs())
             if (Creature* const creature = combat->GetOther(member)->ToCreature(); creature && creature->IsAlive()
-                && !creature->IsControlledByPlayer() && !BotDungeonMgr::AnswersFight(creature))
+                && !creature->IsControlledByPlayer() && !BotWakeGate::AnswersFight(creature))
                 flagged[creature].push_back(member);
     }
 

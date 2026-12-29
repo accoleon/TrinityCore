@@ -37,6 +37,7 @@
 #include "BotRotationMgrInternal.h"
 #include "BotEncounter.h"
 #include "BotSoakPlanner.h"
+#include "BotWakeGate.h"
 #include "CombatManager.h"
 #include "Creature.h"
 #include "DatabaseEnv.h"
@@ -271,7 +272,7 @@ namespace
         for (ObjectGuid const& guid : fighting)
         {
             Creature* const creature = map->GetCreature(guid);
-            if (!creature || !creature->IsAlive() || !BotDungeonMgr::FightsParty(creature, group)
+            if (!creature || !creature->IsAlive() || !BotWakeGate::FightsParty(creature, group)
                 || (!creature->GetSpawnId() && std::find(run.Pack.begin(), run.Pack.end(), guid) == run.Pack.end()))
                 continue;
             ++party.Pack.Fighting;
@@ -303,7 +304,7 @@ namespace
         }
         if (run.Chain.ChainGathering)
             for (ObjectGuid const& guid : run.Pack)
-                if (Creature const* const creature = map->GetCreature(guid); creature && creature->IsAlive() && !BotDungeonMgr::FightsParty(creature, group))
+                if (Creature const* const creature = map->GetCreature(guid); creature && creature->IsAlive() && !BotWakeGate::FightsParty(creature, group))
                 {
                     ++party.Pack.Undrawn;
                     // The tank fetches it: there and back.
@@ -357,7 +358,7 @@ namespace
                 {
                     if (!it->second->IsAlive())
                         continue;
-                    bool const fighting = BotDungeonMgr::FightsParty(it->second, group);
+                    bool const fighting = BotWakeGate::FightsParty(it->second, group);
                     (fighting ? fights : undrawn) += it->second->GetHealth();
                     ahead = ahead || (!fighting && other.Number == number);
                 }
@@ -379,7 +380,7 @@ namespace
             for (ObjectGuid const& guid : schedule->second.Fighting)
             {
                 Creature const* const creature = map->GetCreature(guid);
-                if (!creature || !creature->IsAlive() || !BotDungeonMgr::FightsParty(creature, group))
+                if (!creature || !creature->IsAlive() || !BotWakeGate::FightsParty(creature, group))
                     continue;
                 party.FightMs = std::max(now, 1u);
                 if (BotDungeonDetail::IsEncounterBoss(creature))

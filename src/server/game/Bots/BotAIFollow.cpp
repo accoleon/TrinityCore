@@ -27,6 +27,7 @@
 #include "BotHazardMgr.h"
 #include "BotLfgMgr.h"
 #include "BotRotationMgr.h"
+#include "BotWakeGate.h"
 
 namespace
 {
@@ -286,7 +287,7 @@ Player* BotAI::FollowPartyAnchor()
 
 bool BotAI::FollowGateHolds(Player* anchor, float slotAngle)
 {
-    if (!me->GetMap()->IsDungeon() || sBotLfgMgr->IsPartyTank(me) || !sBotDungeonMgr->InRunOnMap(me))
+    if (!me->GetMap()->IsDungeon() || sBotLfgMgr->IsPartyTank(me) || !BotWakeGate::InRunOnMap(me))
     {
         _followGateHeld = false;
         return false;
@@ -304,7 +305,7 @@ bool BotAI::FollowGateHolds(Player* anchor, float slotAngle)
     float const sx = anchor->GetPositionX() + std::cos(bearing) * distance;
     float const sy = anchor->GetPositionY() + std::sin(bearing) * distance;
     float const sz = anchor->GetPositionZ();
-    if (sBotDungeonMgr->MemberMoveAllowed(me, sx, sy, sz, "follow"))
+    if (BotWakeGate::MemberMoveAllowed(me, sx, sy, sz, "follow"))
     {
         if (_followGateHeld)
         {
@@ -338,7 +339,7 @@ bool BotAI::FollowGateHolds(Player* anchor, float slotAngle)
             continue;
         if (++tested > BOT_FOLLOW_GATE_MAX_TESTS)
             break;
-        if (!anchor->IsWithinLOS(alt.X, alt.Y, z + 2.0f) || !sBotDungeonMgr->MemberMoveAllowed(me, alt.X, alt.Y, z, "follow", 0.0f, false))
+        if (!anchor->IsWithinLOS(alt.X, alt.Y, z + 2.0f) || !BotWakeGate::MemberMoveAllowed(me, alt.X, alt.Y, z, "follow", 0.0f, false))
             continue;
         pick = { alt.X, alt.Y, z, alt.Off };
         found = true;
@@ -453,7 +454,7 @@ char const* BotAI::StopFails(Player* anchor, float x, float y, float z, float hi
     // A stop in a liquid that hurts the follower: the liquid step-out walks it back out, and the stop walks it in again.
     if (!me->IsImmuneToEnvironmentalDamage() && (SpotInHarmfulLiquid(x, y, z) || SpotInHarmfulLiquid(x, y, sz)))
         return "liquid";
-    if (!sBotDungeonMgr->MemberMoveAllowed(me, x, y, z, "follow", 0.0f, false))
+    if (!BotWakeGate::MemberMoveAllowed(me, x, y, z, "follow", 0.0f, false))
         return "aggro";
     return nullptr;
 }
@@ -885,9 +886,9 @@ void BotAI::PickFollowStop(Player* anchor, uint32 now, bool fresh)
     _stopPathCut = cut;
     bool const keep = !cut && std::hypot(mx - ax, my - ay) <= followDistance + BOT_STOP_KEEP_FAR_YD
         && BotEyesMeet(map, phase, mx, my, BotSteer::EyeZ(map, phase, mx, my, mz, me->GetCollisionHeight()), anchor)
-        && (sBotDungeonMgr->MemberMoveAllowed(me, mx, my, mz, "follow", 0.0f, false)
+        && (BotWakeGate::MemberMoveAllowed(me, mx, my, mz, "follow", 0.0f, false)
             // The anchor stands in such a reach itself: beside it is no better place, and the way lane leads both out of it.
-            || !sBotDungeonMgr->MemberMoveAllowed(me, ax, ay, az, "follow", 0.0f, false));
+            || !BotWakeGate::MemberMoveAllowed(me, ax, ay, az, "follow", 0.0f, false));
     bool const far = !keep;
     if (!_stopNoneLogMs || getMSTimeDiff(_stopNoneLogMs, now) >= BOT_STOP_NONE_RELOG_MS)
     {

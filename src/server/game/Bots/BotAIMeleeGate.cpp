@@ -33,6 +33,7 @@
 #include "BotShelterOrders.h"
 #include "BotTankFacing.h"
 #include "BotShelterPlan.h"
+#include "BotWakeGate.h"
 #include "BotWayOrders.h"
 #include <utility>
 
@@ -110,7 +111,7 @@ namespace
 
 bool BotAI::MeleeGateHolds(Unit* target, float wantRel)
 {
-    if (!me->GetMap()->IsDungeon() || !sBotDungeonMgr->InRunOnMap(me))
+    if (!me->GetMap()->IsDungeon() || !BotWakeGate::InRunOnMap(me))
     {
         _meleeGateOwn = _meleeGateHeld = _meleeGateSpotSet = false;
         _meleeGateTarget.Clear();
@@ -141,7 +142,7 @@ bool BotAI::MeleeGateHolds(Unit* target, float wantRel)
         {
             _meleeGateSplineId = me->movespline->GetId();
             G3D::Vector3 const end = me->movespline->FinalDestination();
-            if (!sBotDungeonMgr->MemberSpotClear(me, end.x, end.y, end.z, nearest, margin))
+            if (!BotWakeGate::MemberSpotClear(me, end.x, end.y, end.z, nearest, margin))
             {
                 _meleeGateOwn = true;
                 MeleeGatePick(target, wantRel, "chase_end", nearest, margin, end.x, end.y, end.z);
@@ -150,7 +151,7 @@ bool BotAI::MeleeGateHolds(Unit* target, float wantRel)
             // The walk to the end is tested too, against the encounter bosses not yet engaged: a chase that leads round
             // a pit or a ledge to a target below it can pass inside a boss's aggro radius on the way and pull it.
             float px = 0.0f, py = 0.0f, pz = 0.0f;
-            if (Creature* const boss = sBotDungeonMgr->PathEntersUnengagedBoss(me, me->movespline->GetPathPoints(), px, py, pz, margin, target))
+            if (Creature* const boss = BotWakeGate::PathEntersUnengagedBoss(me, me->movespline->GetPathPoints(), px, py, pz, margin, target))
             {
                 _meleeGateOwn = true;
                 MeleeGatePick(target, wantRel, "chase_path", boss, margin, px, py, pz);
@@ -192,15 +193,15 @@ bool BotAI::MeleeGateHolds(Unit* target, float wantRel)
         float const x = target->GetPositionX() + std::cos(a) * reach;
         float const y = target->GetPositionY() + std::sin(a) * reach;
         float const z = target->GetPositionZ();
-        if (!sBotDungeonMgr->MemberMoveAllowed(me, x, y, z, "melee_chase"))
+        if (!BotWakeGate::MemberMoveAllowed(me, x, y, z, "melee_chase"))
         {
-            sBotDungeonMgr->MemberSpotClear(me, x, y, z, nearest, margin);
+            BotWakeGate::MemberSpotClear(me, x, y, z, nearest, margin);
             _meleeGateOwn = true;
             MeleeGatePick(target, wantRel, "wanted", nearest, margin, x, y, z);
             return true;
         }
         // The spot the bot stands on (or passes), whatever move took it there.
-        if (!sBotDungeonMgr->MemberSpotClear(me, me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(), nearest, margin))
+        if (!BotWakeGate::MemberSpotClear(me, me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(), nearest, margin))
         {
             _meleeGateOwn = true;
             MeleeGatePick(target, wantRel, "own_spot", nearest, margin, me->GetPositionX(), me->GetPositionY(), me->GetPositionZ());
@@ -216,7 +217,7 @@ bool BotAI::MeleeGateHolds(Unit* target, float wantRel)
     {
         _meleeGateSplineId = me->movespline->GetId();
         float px = 0.0f, py = 0.0f, pz = 0.0f;
-        if (Creature* const boss = sBotDungeonMgr->PathEntersUnengagedBoss(me, me->movespline->GetPathPoints(), px, py, pz, margin, target))
+        if (Creature* const boss = BotWakeGate::PathEntersUnengagedBoss(me, me->movespline->GetPathPoints(), px, py, pz, margin, target))
         {
             motion->MoveIdle();
             me->StopMoving();
@@ -239,7 +240,7 @@ bool BotAI::MeleeGateHolds(Unit* target, float wantRel)
         _meleeGateNextMs = now + BOT_FOLLOW_GATE_TEST_MS;
         if (_meleeGateSpotSet)
             _meleeGateSpot.GetPosition(testX, testY, testZ);
-        if (!sBotDungeonMgr->MemberSpotClear(me, testX, testY, testZ, nearest, margin))
+        if (!BotWakeGate::MemberSpotClear(me, testX, testY, testZ, nearest, margin))
         {
             repick = true;
             why = _meleeGateSpotSet ? "spot" : "own_spot";
@@ -328,7 +329,7 @@ void BotAI::MeleeGatePick(Unit* target, float wantRel, char const* why, Creature
                 ++tested;
                 Creature* n = nullptr;
                 float m = 0.0f;
-                if (sBotDungeonMgr->MemberSpotClear(me, x, y, z, n, m) && MeleeGateReaches(me, x, y, z))
+                if (BotWakeGate::MemberSpotClear(me, x, y, z, n, m) && MeleeGateReaches(me, x, y, z))
                 {
                     px = x, py = y, pz = z, pickMargin = m, pickNearest = n, offDeg = float(k) * 30.0f;
                     found = true;
@@ -346,7 +347,7 @@ void BotAI::MeleeGatePick(Unit* target, float wantRel, char const* why, Creature
     {
         Creature* hereNearest = nullptr;
         float hereMargin = 0.0f;
-        if (!sBotDungeonMgr->MemberSpotClear(me, me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(), hereNearest, hereMargin)
+        if (!BotWakeGate::MemberSpotClear(me, me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(), hereNearest, hereMargin)
             && hereNearest)
         {
             float const away = hereNearest->GetAbsoluteAngle(me);
@@ -363,7 +364,7 @@ void BotAI::MeleeGatePick(Unit* target, float wantRel, char const* why, Creature
                         break;
                     Creature* n = nullptr;
                     float m = 0.0f;
-                    if (sBotDungeonMgr->MemberSpotClear(me, x, y, z, n, m) && MeleeGateReaches(me, x, y, z))
+                    if (BotWakeGate::MemberSpotClear(me, x, y, z, n, m) && MeleeGateReaches(me, x, y, z))
                     {
                         px = x, py = y, pz = z, pickMargin = m, pickNearest = n;
                         stepped = true;

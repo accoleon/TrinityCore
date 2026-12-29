@@ -40,6 +40,7 @@
 #include "BotPullChainOrders.h"
 #include "BotInstanceController.h"
 #include "BotOrderEmit.h"
+#include "BotWakeGate.h"
 #include "SpellAuras.h"
 #include "BotHazardMgr.h"
 #include "BotHealPredict.h"
@@ -1092,7 +1093,7 @@ namespace
         for (float yd = std::min(SAMPLE_YD, walkYd);; yd = std::min(yd + SAMPLE_YD, walkYd))
         {
             float const part = std::min(1.0f, yd / wholeYd);
-            if (!sBotDungeonMgr->MemberMoveAllowed(bot, bot->GetPositionX() + (caster->GetPositionX() - bot->GetPositionX()) * part,
+            if (!BotWakeGate::MemberMoveAllowed(bot, bot->GetPositionX() + (caster->GetPositionX() - bot->GetPositionX()) * part,
                 bot->GetPositionY() + (caster->GetPositionY() - bot->GetPositionY()) * part,
                 bot->GetPositionZ() + (caster->GetPositionZ() - bot->GetPositionZ()) * part, "kick_way", 0.0f, false))
                 return true;
@@ -1143,7 +1144,7 @@ namespace
         float const walkYd = KickStepInWalkYd(bot, kick, caster);
         // A long walk, or one of a member that is not in the fight yet, that would wake a pack the party has not pulled is not made.
         if ((distance > sBotTimeline->KickStepInYards() || !bot->GetVictim()) && bot->GetMap()->IsDungeon()
-            && !sBotDungeonMgr->MemberMoveAllowed(bot, caster->GetPositionX(), caster->GetPositionY(), caster->GetPositionZ(), "kick_step_in"))
+            && !BotWakeGate::MemberMoveAllowed(bot, caster->GetPositionX(), caster->GetPositionY(), caster->GetPositionZ(), "kick_step_in"))
         {
             reach.Why = "wakes";
             return reach;

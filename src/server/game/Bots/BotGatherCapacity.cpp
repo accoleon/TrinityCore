@@ -37,6 +37,7 @@
 #include "BotPullApproachOrders.h"
 #include "BotRotationMgr.h"
 #include "BotShelterOrders.h"
+#include "BotWakeGate.h"
 #include "BotWayRules.h"
 #include "ChallengeModeRun.h"
 #include "CharacterDatabase.h"
@@ -1471,7 +1472,7 @@ bool BotGatherCapacity::FitsCalled(BotInstanceController& controller, Player* ta
         if (!creature || !creature->IsAlive())
             continue;
         like = creature;
-        bool const fights = BotDungeonMgr::FightsParty(creature, group);
+        bool const fights = BotWakeGate::FightsParty(creature, group);
         if (!fights && !run.Chain.ChainGathering)
             continue;
         targets.push_back(MakeTarget(creature, tank, members, key, party.Fit, SEED_OTHER_PER_TANK, 0.0));
@@ -1505,7 +1506,7 @@ bool BotGatherCapacity::FitsCalled(BotInstanceController& controller, Player* ta
     std::vector<Target> extra;
     if (Decision const& d = party.Open; d.Open)
         for (Decision::Expected const& expected : d.Joins)
-            if (Creature* const creature = ObjectAccessor::GetCreature(*tank, expected.Guid); creature && creature->IsAlive() && !BotDungeonMgr::FightsParty(creature, group))
+            if (Creature* const creature = ObjectAccessor::GetCreature(*tank, expected.Guid); creature && creature->IsAlive() && !BotWakeGate::FightsParty(creature, group))
             {
                 double const at = d.FirstFightMs ? expected.Sec - getMSTimeDiff(d.FirstFightMs, now) / 1000.0 : double(expected.Sec);
                 if (at < 0.0)
@@ -1599,7 +1600,7 @@ std::vector<BotGatherProjection::TankSecond> BotGatherCapacity::TankAhead(BotIns
         if (!creature || !creature->IsAlive())
             continue;
         targets.push_back(MakeTarget(creature, tank, members, key, party.Fit, SEED_OTHER_PER_TANK, 0.0));
-        if (BotDungeonMgr::FightsParty(creature, group))
+        if (BotWakeGate::FightsParty(creature, group))
             MarkFighting(targets.back(), creature);
         else if (auto const join = joins.find(guid); join != joins.end())
             targets.back().ArriveSec = join->second;
@@ -1737,7 +1738,7 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
         uint32 const number = pull ? pull->Number : MAX_ROUTE_PULL;
         auto const range = map->GetCreatureBySpawnIdStore().equal_range(spawn);
         for (auto it = range.first; it != range.second; ++it)
-            if (Creature* const creature = it->second; creature && creature->IsAlive() && !BotDungeonMgr::FightsParty(creature, group))
+            if (Creature* const creature = it->second; creature && creature->IsAlive() && !BotWakeGate::FightsParty(creature, group))
                 pullCreatures[number].push_back(creature);
     }
     std::map<uint32, std::vector<Creature*>> byPull;
@@ -2529,7 +2530,7 @@ void BotGatherCapacity::Sample(Party& party, Player* tank, BotDungeonMgr::Run& r
 
     std::set<Creature*> fighting;
     for (ObjectGuid const& guid : run.Pack)
-        if (Creature* const creature = map->GetCreature(guid); creature && creature->IsAlive() && BotDungeonMgr::FightsParty(creature, group))
+        if (Creature* const creature = map->GetCreature(guid); creature && creature->IsAlive() && BotWakeGate::FightsParty(creature, group))
             fighting.insert(creature);
     for (Player* const member : members)
         for (Unit* const attacker : member->getAttackers())
@@ -2910,7 +2911,7 @@ void BotGatherCapacity::Forecast(Party& party, Player* tank, BotDungeonMgr::Run&
         {
             auto const range = map->GetCreatureBySpawnIdStore().equal_range(spawn);
             for (auto it = range.first; it != range.second; ++it)
-                if (Creature* const creature = it->second; creature && creature->IsAlive() && !BotDungeonMgr::FightsParty(creature, group))
+                if (Creature* const creature = it->second; creature && creature->IsAlive() && !BotWakeGate::FightsParty(creature, group))
                     creatures.push_back(creature);
         }
         if (creatures.empty())

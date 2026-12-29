@@ -54,6 +54,7 @@
 #include "BotTankRelief.h"
 #include "BotTankTools.h"
 #include "BotTargetPlanner.h"
+#include "BotWakeGate.h"
 #include "Creature.h"
 #include "Group.h"
 #include "InstanceBotInfo.h"
@@ -229,7 +230,7 @@ namespace
         {
             if (!creature || !creature->IsAlive() || !creature->IsInWorld() || creature->GetMap() != tank->GetMap()
                 || std::any_of(units.begin(), units.end(), [creature](StandUnit const& u) { return u.C == creature; })
-                || !BotDungeonMgr::FightsParty(creature, group))
+                || !BotWakeGate::FightsParty(creature, group))
                 return;
             float const yd = tank->GetExactDist2d(creature);
             if (yd > STAND_SCAN_YD)
@@ -288,7 +289,7 @@ namespace
             || !BotPullApproach::GraveCaster(sBotRotationMgr->CasterCost(tank, u.C->GetGUID())))
             return false;
         Creature const* const boss = ObjectAccessor::GetCreature(*tank, run.Carry.Boss);
-        return boss && boss->IsAlive() && BotDungeonMgr::FightsParty(boss, tank->GetGroup());
+        return boss && boss->IsAlive() && BotWakeGate::FightsParty(boss, tank->GetGroup());
     }
 
     /// Whether the run is in a gather stand's lane window.
@@ -419,7 +420,7 @@ namespace
         fight.Boss = BotEncounter::ActivePolicy(tank) != nullptr;
         fight.Draws = run.Pull.Walk != WalkPlanState::None && !run.Pull.WalkCollapseMs;
         for (auto const& [guid, combat] : tank->GetCombatManager().GetPvECombatRefs())
-            if (Creature const* const creature = combat->GetOther(tank)->ToCreature(); creature && creature->IsAlive() && BotDungeonMgr::AnswersFight(creature))
+            if (Creature const* const creature = combat->GetOther(tank)->ToCreature(); creature && creature->IsAlive() && BotWakeGate::AnswersFight(creature))
                 fight.Fought = true;
         fight.Opens = BotPullerOrders::Opens(tank, run);
         return BotPatrolRules::MovesFight(fight);
@@ -434,7 +435,7 @@ namespace
                 && tank->GetExactDist2d(creature) <= STAND_ANCHOR_YD;
         };
         return std::ranges::any_of(run.Pack, [&](ObjectGuid const& guid)
-            { Creature* const creature = ObjectAccessor::GetCreature(*tank, guid); return stands(creature) && BotDungeonMgr::FightsParty(creature, tank->GetGroup()); })
+            { Creature* const creature = ObjectAccessor::GetCreature(*tank, guid); return stands(creature) && BotWakeGate::FightsParty(creature, tank->GetGroup()); })
             || std::ranges::any_of(tank->GetThreatManager().GetThreatenedByMeList(), [&](auto const& entry) { return stands(entry.second->GetOwner()); });
     }
 
@@ -504,7 +505,7 @@ namespace BotPullApproachDetail
         for (ObjectGuid const& guid : run.Pack)
         {
             Creature* const creature = ObjectAccessor::GetCreature(*tank, guid);
-            if (!creature || !creature->IsAlive() || IsEncounterBoss(creature) || !BotDungeonMgr::FightsParty(creature, tank->GetGroup()))
+            if (!creature || !creature->IsAlive() || IsEncounterBoss(creature) || !BotWakeGate::FightsParty(creature, tank->GetGroup()))
                 continue;
             float const yd = tank->GetExactDist2d(creature);
             BotPullApproach::FarCaster const caster{ sBotRotationMgr->CasterCost(tank, guid), yd };
@@ -604,7 +605,7 @@ bool BotPullApproachOrders::ReliefRun(BotInstanceController& controller, Player*
     {
         Creature* nearest = nullptr;
         float margin = 0.0f;
-        return sBotDungeonMgr->ClearOfUnengaged(tank, run, x, y, z, nearest, margin) && PatrolKeeps(tank, state, now, x, y, z, true);
+        return BotWakeGate::ClearOfUnengaged(tank, run, x, y, z, nearest, margin) && PatrolKeeps(tank, state, now, x, y, z, true);
     };
     BotTankRelief::Point const from{ tank->GetPositionX(), tank->GetPositionY() };
     StandRefusals refused;
@@ -673,7 +674,7 @@ bool BotPullApproachOrders::PatrolStep(BotInstanceController& controller, Player
         double const leftSec = BotGatherCapacity::KillLeftSec(controller, run.Group, now);
         state.PatrolWatch = BotPatrolOrders::WatchOf(tank, tank->GetPosition(), [&](Creature const* creature)
             {
-                return std::find(run.Pack.begin(), run.Pack.end(), creature->GetGUID()) != run.Pack.end() || BotDungeonMgr::FightsParty(creature, group)
+                return std::find(run.Pack.begin(), run.Pack.end(), creature->GetGUID()) != run.Pack.end() || BotWakeGate::FightsParty(creature, group)
                     || std::find(run.Chain.ChainOrder.begin(), run.Chain.ChainOrder.end(), creature->GetGUID()) != run.Chain.ChainOrder.end();
             }, 0.0f, leftSec);
         float const untilSec = state.PatrolWatch.ToSec;
@@ -758,9 +759,9 @@ bool BotPullApproachOrders::PatrolStep(BotInstanceController& controller, Player
     {
         Creature* nearest = nullptr;
         float margin = 0.0f, hereMargin = 0.0f;
-        if (sBotDungeonMgr->ClearOfUnengaged(tank, run, x, y, z, nearest, margin))
+        if (BotWakeGate::ClearOfUnengaged(tank, run, x, y, z, nearest, margin))
             return true;
-        sBotDungeonMgr->ClearOfUnengaged(tank, run, tank->GetPositionX(), tank->GetPositionY(), tank->GetPositionZ(), nearest, hereMargin);
+        BotWakeGate::ClearOfUnengaged(tank, run, tank->GetPositionX(), tank->GetPositionY(), tank->GetPositionZ(), nearest, hereMargin);
         return margin >= hereMargin;
     };
     float const facing = tank->GetVictim() ? tank->GetAbsoluteAngle(tank->GetVictim()) : tank->GetOrientation();
@@ -1007,7 +1008,7 @@ bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tan
     };
     // The boss a pack was carried to is not dragged to that pack's casters, but for one that would kill from out of reach (`LeftCaster`).
     Creature const* const carryBoss = run.Carry.Boss.IsEmpty() ? nullptr : ObjectAccessor::GetCreature(*tank, run.Carry.Boss);
-    bool const bossFights = carryBoss && carryBoss->IsAlive() && BotDungeonMgr::FightsParty(carryBoss, tank->GetGroup());
+    bool const bossFights = carryBoss && carryBoss->IsAlive() && BotWakeGate::FightsParty(carryBoss, tank->GetGroup());
     auto const opensCaster = [&](StandUnit const& u)
     {
         return u.Kind == StandUnitKind::StandOff && (!bossFights || LeftCaster(tank, run, u)) && u.Yd >= STAND_CASTER_MIN_YD && u.Yd <= BotPullApproach::CasterWalkYd(walkedTo(u).Cost, STAND_CASTER_MAX_YD)
@@ -1100,13 +1101,13 @@ bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tan
         Player* const healer = StandHealer(tank);
         Creature* hereNearest = nullptr;
         float hereMargin = 0.0f;
-        bool const hereClear = sBotDungeonMgr->ClearOfUnengaged(tank, run, tank->GetPositionX(), tank->GetPositionY(), tank->GetPositionZ(),
+        bool const hereClear = BotWakeGate::ClearOfUnengaged(tank, run, tank->GetPositionX(), tank->GetPositionY(), tank->GetPositionZ(),
             hereNearest, hereMargin);
         auto const clear = [&](float x, float y, float z)
         {
             Creature* nearest = nullptr;
             float margin = 0.0f;
-            return (sBotDungeonMgr->ClearOfUnengaged(tank, run, x, y, z, nearest, margin) || (!hereClear && margin >= hereMargin))
+            return (BotWakeGate::ClearOfUnengaged(tank, run, x, y, z, nearest, margin) || (!hereClear && margin >= hereMargin))
                 && PatrolKeeps(tank, state, now, x, y, z, true);
         };
         // On its way to an immobile creature it goes on through the ground: the nearest way out is the way it came, and it would walk into the
@@ -1245,13 +1246,13 @@ bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tan
     // Clear of every creature not fighting the party; where the tank already stands inside one's margin, a spot no nearer it.
     Creature* hereNearest = nullptr;
     float hereMargin = 0.0f;
-    bool const hereClear = sBotDungeonMgr->ClearOfUnengaged(tank, run, tank->GetPositionX(), tank->GetPositionY(), tank->GetPositionZ(),
+    bool const hereClear = BotWakeGate::ClearOfUnengaged(tank, run, tank->GetPositionX(), tank->GetPositionY(), tank->GetPositionZ(),
         hereNearest, hereMargin);
     auto const clear = [&](float x, float y, float z)
     {
         Creature* nearest = nullptr;
         float margin = 0.0f;
-        return (sBotDungeonMgr->ClearOfUnengaged(tank, run, x, y, z, nearest, margin) || (!hereClear && margin >= hereMargin))
+        return (BotWakeGate::ClearOfUnengaged(tank, run, x, y, z, nearest, margin) || (!hereClear && margin >= hereMargin))
             && PatrolKeeps(tank, state, now, x, y, z, false);
     };
 
@@ -1601,7 +1602,7 @@ bool BotPullApproachOrders::TaggerStops(Player* tagger, Run& run, Creature const
     uint32 left = 0;
     for (ObjectGuid const& guid : run.Chain.Tags)
         if (Creature* const creature = ObjectAccessor::GetCreature(*tagger, guid); creature && creature->IsAlive()
-            && !BotDungeonMgr::FightsParty(creature, group))
+            && !BotWakeGate::FightsParty(creature, group))
         {
             run.Chain.ChainSkipped.insert(guid);
             ++left;

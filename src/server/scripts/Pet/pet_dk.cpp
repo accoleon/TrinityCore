@@ -21,7 +21,7 @@
  */
 
 #include "ScriptMgr.h"
-#include "BotDungeonMgr.h"
+#include "BotWakeGate.h"
 #include "Player.h"
 #include "WorldSession.h"
 #include "PetDefines.h"
@@ -52,7 +52,7 @@ struct npc_pet_dk_bloodworm : public AggressorAI
         // A bot's ghoul in a dungeon run does not fight what its owner's run refuses to it (an un-engaged encounter
         // boss, or a walk into one's aggro radius).
         if (owner && owner->IsPlayer() && owner->ToPlayer()->GetSession() && owner->ToPlayer()->GetSession()->IsBotSession()
-            && me->GetMap()->IsDungeon() && !sBotDungeonMgr->PetMoveAllowed(me, const_cast<Unit*>(target)))
+            && me->GetMap()->IsDungeon() && !BotWakeGate::PetMoveAllowed(me, const_cast<Unit*>(target)))
             return false;
         return AggressorAI::CanAIAttack(target);
     }
@@ -137,7 +137,7 @@ struct npc_pet_dk_risen_ghoul : public AggressorAI
         // A bot's ghoul in a dungeon run does not fight what its owner's run refuses to it (an un-engaged encounter
         // boss, or a walk into one's aggro radius).
         if (owner && owner->IsPlayer() && owner->ToPlayer()->GetSession() && owner->ToPlayer()->GetSession()->IsBotSession()
-            && me->GetMap()->IsDungeon() && !sBotDungeonMgr->PetMoveAllowed(me, const_cast<Unit*>(target)))
+            && me->GetMap()->IsDungeon() && !BotWakeGate::PetMoveAllowed(me, const_cast<Unit*>(target)))
             return false;
         return AggressorAI::CanAIAttack(target);
     }
@@ -157,7 +157,7 @@ struct npc_pet_dk_risen_ghoul : public AggressorAI
             Unit* const owner = me->GetOwner();
             Unit* const victim = me->GetVictim();
             if (victim && owner && owner->IsPlayer() && owner->ToPlayer()->GetSession() && owner->ToPlayer()->GetSession()->IsBotSession()
-                && me->GetMap()->IsDungeon() && !sBotDungeonMgr->PetMoveAllowed(me, victim))
+                && me->GetMap()->IsDungeon() && !BotWakeGate::PetMoveAllowed(me, victim))
             {
                 me->AttackStop();
                 me->InterruptNonMeleeSpells(false);

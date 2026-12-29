@@ -28,6 +28,7 @@
 #include "BotLustSchedule.h"
 #include "BotResourceBoard.h"
 #include "BotRootOrders.h"
+#include "BotWakeGate.h"
 #include "ChallengeModeRun.h"
 #include "CombatManager.h"
 #include "Creature.h"
@@ -195,14 +196,14 @@ namespace
                     }
                     else
                         for (auto it = range.first; it != range.second; ++it)
-                            if (BotLustSchedule::StillAhead(it->second->IsAlive(), BotDungeonMgr::FightsParty(it->second, group),
+                            if (BotLustSchedule::StillAhead(it->second->IsAlive(), BotWakeGate::FightsParty(it->second, group),
                                 it->second->IsFriendlyTo(member), reached))
                             {
                                 pull.Health.push_back(double(it->second->GetHealth()));
                                 pull.X = it->second->GetPositionX();
                                 pull.Y = it->second->GetPositionY();
                             }
-                            else if (it->second->IsAlive() && brought && BotDungeonMgr::FightsParty(it->second, group))
+                            else if (it->second->IsAlive() && brought && BotWakeGate::FightsParty(it->second, group))
                             {
                                 joins = true;
                                 carried.push_back(double(it->second->GetHealth()));

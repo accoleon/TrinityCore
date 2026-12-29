@@ -26,6 +26,7 @@
 #include "BotPaceOrders.h"
 #include "BotSteer.h"
 #include "BotTankTools.h"
+#include "BotWakeGate.h"
 #include "BotWayOrders.h"
 #include "Creature.h"
 #include "GameObject.h"
@@ -86,7 +87,7 @@ namespace
             for (GroupReference const& reference : group->GetMembers())
                 if (Player const* const member = reference.GetSource(); member && member->IsInWorld() && member->IsAlive() && member->GetMap() == tank->GetMap())
                 {
-                    if (float const yd = BotDungeonMgr::HealingAreaStrikeYd(member); yd > 0.0f)
+                    if (float const yd = BotWakeGate::HealingAreaStrikeYd(member); yd > 0.0f)
                         strikeYd = std::max(strikeYd, yd + boss->GetCombatReach() + BotAreaReach::LYING_MARGIN_YD);
                     if (member->HasAura(TALENT_ARCANE_PHOENIX))
                         calledYd = noticeYd + PHOENIX_BESIDE_YD + BotWayOrders::SummonedReach(NPC_ARCANE_PHOENIX) - tank->GetCombatReach();
@@ -116,7 +117,7 @@ bool BotBossFloorOrders::Find(Player* tank, Run const& run, Creature const* boss
         Creature* nearest = nullptr;
         float margin = 0.0f;
         Movement::PointsArray way;
-        if (sBotDungeonMgr->ClearOfUnengaged(tank, run, at.X, at.Y, z, nearest, margin, ABOUT_YD, false, 0.0f, &own)
+        if (BotWakeGate::ClearOfUnengaged(tank, run, at.X, at.Y, z, nearest, margin, ABOUT_YD, false, 0.0f, &own)
             && BotSteer::WalkedPath(tank, at.X, at.Y, z, way))
         {
             place.Relocate(at.X, at.Y, z);

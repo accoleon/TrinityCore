@@ -31,6 +31,7 @@
 #include "BotRootBreak.h"
 #include "BotShelterPlan.h"
 #include "BotSteer.h"
+#include "BotWakeGate.h"
 #include "CellImpl.h"
 #include "Creature.h"
 #include "GridNotifiersImpl.h"
@@ -2119,7 +2120,7 @@ AreaTrigger const* BotShelterOrders::EnderArea(Player const* bot)
     if (!bot->GetGroup() || !InstanceBotInfo::Of(script).GetShelterState(state) || state.ender.IsEmpty())
         return nullptr;
     Creature const* const ender = ObjectAccessor::GetCreature(*bot, state.ender);
-    if (!ender || !ender->IsAlive() || !BotDungeonMgr::FightsParty(ender, bot->GetGroup()))
+    if (!ender || !ender->IsAlive() || !BotWakeGate::FightsParty(ender, bot->GetGroup()))
         return nullptr;
     int32 const shelter = BotShelterPlan::EnderShelter(state.shelters, ender->GetPositionX(), ender->GetPositionY());
     return shelter < 0 || state.shelters[shelter].Effect.IsEmpty() ? nullptr : ObjectAccessor::GetAreaTrigger(*bot, state.shelters[shelter].Effect);

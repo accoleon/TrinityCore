@@ -15,7 +15,6 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
-#include "BotDungeonMgr.h"
 #include "BotPullApproachOrders.h"
 #include "BotAI.h"
 #include "BotConfig.h"
@@ -31,6 +30,7 @@
 #include "BotMeleeSpot.h"
 #include "BotDispelPlanner.h"
 #include "BotInstanceController.h"
+#include "BotWakeGate.h"
 #include "GameTime.h"
 
 namespace
@@ -1759,7 +1759,7 @@ bool BotAI::UpdateStandSpot(Unit* target, CombatPosture posture)
     }
     // The stand (the fallback walks above test no resting creature) keeps out of un-engaged aggro radii;
     // a refused one is not walked to and the bot stands.
-    if (!sBotDungeonMgr->MemberMoveAllowed(me, pick.X, pick.Y, pick.Z, healerPosture ? "healer_spot" : "ranged_spot"))
+    if (!BotWakeGate::MemberMoveAllowed(me, pick.X, pick.Y, pick.Z, healerPosture ? "healer_spot" : "ranged_spot"))
     {
         _stand.NextPickMs = now + BOT_STAND_NONE_RETRY_MS;
         return true;

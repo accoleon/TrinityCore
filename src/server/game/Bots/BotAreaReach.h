@@ -22,7 +22,7 @@
 #include "Define.h"
 #include <cmath>
 
-/// Whether an area spell reaches a creature nobody has pulled. Plain numbers in, no world read: `BotDungeonMgr::AreaOpenAllowed` fills them.
+/// Whether an area spell reaches a creature nobody has pulled. Plain numbers in, no world read: `BotWakeGate::AreaOpenAllowed` fills them.
 namespace BotAreaReach
 {
     /// The same for an area that strikes in the tick it is asked for: its targets stand where the test sees them.

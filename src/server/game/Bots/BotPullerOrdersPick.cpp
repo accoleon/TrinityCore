@@ -30,6 +30,7 @@
 #include "BotCarryOrders.h"
 #include "BotRotationMgr.h"
 #include "BotSteer.h"
+#include "BotWakeGate.h"
 #include "BotWayRules.h"
 
 namespace
@@ -1259,7 +1260,7 @@ bool BotPullerOrders::PatrolGate(BotInstanceController& controller, Player* bot,
         // Nor the tank's spot, where the fight is held.
         Creature* nearest = nullptr;
         float margin = 0.0f;
-        if (!sBotDungeonMgr->ClearOfUnengaged(bot, run, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), nearest, margin, 0.0f,
+        if (!BotWakeGate::ClearOfUnengaged(bot, run, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), nearest, margin, 0.0f,
                 /*roamFar=*/true, BOT_DUNGEON_PARTY_SPREAD_YD, &outPack))
             return "spot_not_clear";
 
@@ -1286,7 +1287,7 @@ bool BotPullerOrders::PatrolGate(BotInstanceController& controller, Player* bot,
                 float const z = a.z + t * (b.z - a.z);
                 if (roamer->GetExactDist2d(x, y) <= bot->GetMeleeRange(roamer) + BOT_DUNGEON_PULL_REACH_YARDS)
                     return std::string();
-                if (!sBotDungeonMgr->ClearOfUnengaged(bot, run, x, y, z, nearest, margin, 0.0f, false, 0.0f, &outPack))
+                if (!BotWakeGate::ClearOfUnengaged(bot, run, x, y, z, nearest, margin, 0.0f, false, 0.0f, &outPack))
                     return "walk_not_clear";
             }
         }
@@ -1636,7 +1637,7 @@ bool BotPullerOrders::PickRangedPullPoint(Player* tank, Run const& run, Creature
     {
         Creature* nearest = nullptr;
         float margin = 0.0f;
-        return !nearBoss(x, y, z) && sBotDungeonMgr->ClearOfUnengaged(tank, run, x, y, z, nearest, margin, 0.0f, false, 0.0f, &exclude);
+        return !nearBoss(x, y, z) && BotWakeGate::ClearOfUnengaged(tank, run, x, y, z, nearest, margin, 0.0f, false, 0.0f, &exclude);
     };
 
     // The candidates: points of the tank's own floor on rings round the target, inside the taunt's range, nearest to

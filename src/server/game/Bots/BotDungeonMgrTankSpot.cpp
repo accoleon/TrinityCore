@@ -25,6 +25,7 @@
 #include "BotPullChainOrders.h"
 #include "BotShelterOrders.h"
 #include "BotSteer.h"
+#include "BotWakeGate.h"
 
 namespace
 {
@@ -220,10 +221,10 @@ bool BotDungeonMgr::TankHoldsSpotLocked(BotInstanceController& controller, Playe
     {
         // The party fights where the tank holds the target - the melee members stand round it - so the
         // point and that spread (`BOT_DUNGEON_PARTY_SPREAD_YD` more) must be out of every un-engaged aggro radius.
-        safeTarget = ClearOfUnengaged(tank, run, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), unsafeBy,
+        safeTarget = BotWakeGate::ClearOfUnengaged(tank, run, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), unsafeBy,
             unsafeMargin, BOT_DUNGEON_PARTY_SPREAD_YD);
         if (!safeTarget && opened && run.Spot.HoldGateTarget != target->GetGUID() && !(run.Spot.SightPhase && run.Spot.SightTarget == target->GetGUID()))
-            MemberMoveAllowed(tank, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), "chase",
+            BotWakeGate::MemberMoveAllowed(tank, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), "chase",
                 BOT_DUNGEON_PARTY_SPREAD_YD);
     }
 
@@ -247,7 +248,7 @@ bool BotDungeonMgr::TankHoldsSpotLocked(BotInstanceController& controller, Playe
         {
             Creature* hereNearest = nullptr;
             float hereMargin = 0.0f;
-            bool const hereClear = ClearOfUnengaged(tank, run, tank->GetPositionX(), tank->GetPositionY(),
+            bool const hereClear = BotWakeGate::ClearOfUnengaged(tank, run, tank->GetPositionX(), tank->GetPositionY(),
                 tank->GetPositionZ(), hereNearest, hereMargin, 0.0f, /*roamFar=*/true, BOT_DUNGEON_PARTY_SPREAD_YD);
             BotEvent row = RunRow("pull", "hold_spot", tank, run.Group, run.InstanceId);
             row.Str("result", hereClear ? "dropped" : "kept_far").UInt("pull_n", run.Pulls)
@@ -388,7 +389,7 @@ bool BotDungeonMgr::TankHoldsSpotLocked(BotInstanceController& controller, Playe
             if (hold && getMSTimeDiff(run.Spot.HoldTargetSinceMs, now) >= BOT_DUNGEON_UNSAFE_HOLD_MS)
             {
                 float bossMargin = 0.0f;
-                if (!ClearOfUnengaged(tank, run, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), bossNear,
+                if (!BotWakeGate::ClearOfUnengaged(tank, run, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), bossNear,
                         bossMargin, BOT_DUNGEON_PARTY_SPREAD_YD) && bossNear && !IsEncounterBoss(bossNear))
                     bossNear = nullptr;
                 if (bossNear && run.Spot.HoldBossKeptTarget != target->GetGUID())
@@ -406,7 +407,7 @@ bool BotDungeonMgr::TankHoldsSpotLocked(BotInstanceController& controller, Playe
                 hold = false;
                 Creature* nearest = nullptr;
                 float margin = 0.0f;
-                ClearOfUnengaged(tank, run, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), nearest, margin,
+                BotWakeGate::ClearOfUnengaged(tank, run, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), nearest, margin,
                     BOT_DUNGEON_PARTY_SPREAD_YD);
                 BotEvent row = RunRow("pull", "hold_spot", tank, run.Group, run.InstanceId);
                 row.Str("result", "released").UInt("pull_n", run.Pulls).Str("target", target->GetName())
@@ -490,7 +491,7 @@ bool BotDungeonMgr::MeleePointsRefused(Player* tank, Run const& run, Unit* targe
         tested = true;
         Creature* nearest = nullptr;
         float margin = 0.0f;
-        if (ClearOfUnengaged(tank, run, x, y, z, nearest, margin))
+        if (BotWakeGate::ClearOfUnengaged(tank, run, x, y, z, nearest, margin))
             return false;
         if (nearest && IsEncounterBoss(nearest))
             outBoss = nearest;
@@ -530,7 +531,7 @@ bool BotDungeonMgr::PickSightPoint(Player* tank, Run const& run, Unit* target, f
                 continue;
             Creature* nearest = nullptr;
             float margin = 0.0f;
-            if (!ClearOfUnengaged(tank, run, x, y, z, nearest, margin, BOT_DUNGEON_SIGHT_SPREAD_YD))
+            if (!BotWakeGate::ClearOfUnengaged(tank, run, x, y, z, nearest, margin, BOT_DUNGEON_SIGHT_SPREAD_YD))
                 continue;
             candidates.push_back({ x, y, z, r });
         }
@@ -559,7 +560,7 @@ bool BotDungeonMgr::PickSightPoint(Player* tank, Run const& run, Unit* target, f
             continue;
         Creature* stopNearest = nullptr;
         float stopMargin = 0.0f;
-        if (!ClearOfUnengaged(tank, run, stop.x, stop.y, stop.z, stopNearest, stopMargin,
+        if (!BotWakeGate::ClearOfUnengaged(tank, run, stop.x, stop.y, stop.z, stopNearest, stopMargin,
                 std::max(BOT_DUNGEON_SIGHT_SPREAD_YD, stopSpreadYd)))
             continue;
         if (SightInTeleportTrigger(tank, c.X, c.Y, c.Z))
@@ -590,7 +591,7 @@ bool BotDungeonMgr::PickSightPoint(Player* tank, Run const& run, Unit* target, f
                 G3D::Vector3 const p = from + (to - from) * (float(step) / float(steps));
                 Creature* nearest = nullptr;
                 float margin = 0.0f;
-                blocked = !ClearOfUnengaged(tank, run, p.x, p.y, p.z, nearest, margin) || SightInTeleportTrigger(tank, p.x, p.y, p.z);
+                blocked = !BotWakeGate::ClearOfUnengaged(tank, run, p.x, p.y, p.z, nearest, margin) || SightInTeleportTrigger(tank, p.x, p.y, p.z);
             }
         }
         if (blocked)
@@ -667,7 +668,7 @@ bool BotDungeonMgr::TankSightPull(Player* tank, Run& run, Unit* target, bool inR
         {
             boss = nullptr;
             float chaseMargin = 0.0f;
-            if (ClearOfUnengaged(tank, run, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), blocker,
+            if (BotWakeGate::ClearOfUnengaged(tank, run, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), blocker,
                     chaseMargin, BOT_DUNGEON_PARTY_SPREAD_YD) || !blocker || IsEncounterBoss(blocker))
                 return false;
             spreadYd = BOT_DUNGEON_PARTY_SPREAD_YD;
@@ -714,7 +715,7 @@ bool BotDungeonMgr::TankSightPull(Player* tank, Run& run, Unit* target, bool inR
     // the chase then reaches it), or the bound is spent.
     Creature* nearest = nullptr;
     float margin = 0.0f;
-    bool const clearNow = ClearOfUnengaged(tank, run, creature->GetPositionX(), creature->GetPositionY(), creature->GetPositionZ(),
+    bool const clearNow = BotWakeGate::ClearOfUnengaged(tank, run, creature->GetPositionX(), creature->GetPositionY(), creature->GetPositionZ(),
         nearest, margin, run.Spot.SightSpreadYd);
     bool const spent = getMSTimeDiff(run.Spot.SightStartMs, now) >= BOT_DUNGEON_SIGHT_PULL_MS;
     if (clearNow || spent)
@@ -846,7 +847,7 @@ bool BotDungeonMgr::SightPullSpot(Player* member, float& x, float& y, float& z)
         && !map->isInLineOfSight(member->GetPhaseShift(), target->GetPositionX(), target->GetPositionY(),
             target->GetPositionZ() + target->GetCollisionHeight(), ox, oy, oz + member->GetCollisionHeight(), LINEOFSIGHT_ALL_CHECKS,
             VMAP::ModelIgnoreFlags::M2)
-        && ClearOfUnengaged(member, run, ox, oy, oz, nearest, margin))
+        && BotWakeGate::ClearOfUnengaged(member, run, ox, oy, oz, nearest, margin))
     {
         x = ox;
         y = oy;

@@ -34,6 +34,7 @@
 #include "BotPullerOrders.h"
 #include "BotSteer.h"
 #include "BotTankTools.h"
+#include "BotWakeGate.h"
 #include "BotWayRules.h"
 #include "Creature.h"
 #include "Group.h"
@@ -169,7 +170,7 @@ namespace
                 ForSpawns(tank->GetMap(), pull.Spawns, [&](Creature* creature)
                 {
                     pack.push_back(creature);
-                    struck = struck || BotDungeonMgr::FightsParty(creature, tank->GetGroup());
+                    struck = struck || BotWakeGate::FightsParty(creature, tank->GetGroup());
                     if (float const yd = tank->GetExactDist2d(creature); nearest < 0.0f || yd < nearest)
                         nearest = yd;
                 });
@@ -253,7 +254,7 @@ namespace
                 bool alive = false;
                 ForSpawns(map, { spawn }, [&](Creature* creature)
                 {
-                    alive = alive || (!BotDungeonMgr::FightsParty(creature, group) && !carry.Waiting.count(creature->GetGUID())
+                    alive = alive || (!BotWakeGate::FightsParty(creature, group) && !carry.Waiting.count(creature->GetGUID())
                         && !BotAI::HoldsUnreachable(tank, creature->GetGUID()));
                 });
                 return alive;
@@ -270,7 +271,7 @@ namespace
             Creature* boss = tank->FindNearestCreature(entry, CARRY_BOSS_SEARCH_YD, true);
             if (!boss)
                 boss = tank->FindNearestCreature(entry, CARRY_BOSS_SEARCH_YD, false);
-            if (boss && (!boss->IsAlive() || BotDungeonMgr::FightsParty(boss, group)))
+            if (boss && (!boss->IsAlive() || BotWakeGate::FightsParty(boss, group)))
             {
                 carry.Done.insert(entry);
                 carry.Opening.erase(entry);
@@ -327,7 +328,7 @@ namespace
         // A waiting creature the party fights now was woken before its boss could be pulled.
         for (auto const& [guid, entry] : carry.Waiting)
             if (Creature* const creature = ObjectAccessor::GetCreature(*tank, guid); creature && creature->IsAlive()
-                && BotDungeonMgr::FightsParty(creature, group) && carry.Woken.insert(guid).second)
+                && BotWakeGate::FightsParty(creature, group) && carry.Woken.insert(guid).second)
             {
                 auto const [member, yd] = NearestMember(group, creature);
                 RunRow("pull", "carry", tank, run.Group, run.InstanceId).Str("result", "woken").UInt("boss", entry)
@@ -343,7 +344,7 @@ namespace
         std::vector<Creature*> carried;
         auto const wait = [&](Creature* creature, uint32 entry)
         {
-            if (!BotDungeonMgr::FightsParty(creature, group))
+            if (!BotWakeGate::FightsParty(creature, group))
                 waiting.emplace(creature->GetGUID(), entry);
         };
         for (BotDungeonRoute::Pull const& pull : route->Pulls)
@@ -351,7 +352,7 @@ namespace
                 ForSpawns(map, pull.Spawns, [&](Creature* creature)
                 {
                     wait(creature, into);
-                    if (!BotDungeonMgr::FightsParty(creature, group))
+                    if (!BotWakeGate::FightsParty(creature, group))
                         carried.push_back(creature);
                 });
         for (auto it = carry.Deferred.begin(); it != carry.Deferred.end();)
@@ -399,7 +400,7 @@ namespace
             bool living = false;
             for (BotDungeonRoute::Pull const& pull : route->Pulls)
                 if (BotDungeonRoute::CarriedInto(pull, key) == entry)
-                    ForSpawns(map, pull.Spawns, [&](Creature* creature) { living = living || !BotDungeonMgr::FightsParty(creature, group); });
+                    ForSpawns(map, pull.Spawns, [&](Creature* creature) { living = living || !BotWakeGate::FightsParty(creature, group); });
             if (!living)
                 continue;
             // The bound runs from when the carry is the party's next pull, or the tank stands at the boss: a boss that can be
@@ -518,7 +519,7 @@ namespace
         {
             Creature* const creature = ObjectAccessor::GetCreature(*tank, guid);
             float const gapYd = creature && creature->IsAlive() ? creature->GetDistance(boss) : 0.0f;
-            if (!creature || !creature->IsAlive() || creature->isMoving() || gapYd <= BotCarryRules::PULL_GAP_YD || !BotDungeonMgr::FightsParty(creature, group))
+            if (!creature || !creature->IsAlive() || creature->isMoving() || gapYd <= BotCarryRules::PULL_GAP_YD || !BotWakeGate::FightsParty(creature, group))
             {
                 carry.StillMs.erase(guid);
                 continue;
@@ -664,7 +665,7 @@ bool BotCarryOrders::Defer(Run& run, Player* tank, Creature* head, Creature* blo
     run.Carry.Deferred[pull->Number] = boss;
     ForSpawns(tank->GetMap(), pull->Spawns, [&](Creature* creature)
     {
-        if (!BotDungeonMgr::FightsParty(creature, tank->GetGroup()))
+        if (!BotWakeGate::FightsParty(creature, tank->GetGroup()))
             run.Carry.Waiting.emplace(creature->GetGUID(), boss);
     });
     RunRow("pull", "carry", tank, run.Group, run.InstanceId).Str("result", "defer").UInt("route_pull", pull->Number).UInt("boss", boss)

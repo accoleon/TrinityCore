@@ -30,6 +30,7 @@
 #include "BotRouteView.h"
 #include "BotRotationMgr.h"
 #include "BotSteer.h"
+#include "BotWakeGate.h"
 #include "Cell.h"
 #include "CellImpl.h"
 #include "Creature.h"
@@ -431,7 +432,7 @@ namespace
                 *names += Trinity::StringFormat("{}{}", names->empty() ? "" : ",", creature->GetSpawnId());
             if (found)
                 found->push_back(creature);
-            float const procYd = BotDungeonMgr::WornProcYd(tank);
+            float const procYd = BotWakeGate::WornProcYd(tank);
             patrols.push_back({ std::move(track), aggro + marginYd, aggro + BOT_DUNGEON_PARTY_SPREAD_YD,
                 procYd > 0.0f ? procYd + creature->GetCombatReach() + FETCH_PACK_REACH_YD : 0.0f });
         }

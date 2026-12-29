@@ -42,6 +42,7 @@
 #include "BotRotationMgr.h"
 #include "BotSpawnIndex.h"
 #include "BotSteer.h"
+#include "BotWakeGate.h"
 #include "BotWayOrders.h"
 #include "BotWayRules.h"
 #include "ConditionMgr.h"
@@ -687,7 +688,7 @@ Creature* BotGateOrders::GuardOf(GateUse const& use, GateSpawn const& spawn, Map
         return nullptr;
     for (auto const& [spawnId, creature] : map->GetCreatureBySpawnIdStore())
         if (creature && creature->GetEntry() == use.GuardEntry && creature->IsInWorld() && creature->IsAlive()
-            && creature->GetExactDist2d(spawn.X, spawn.Y) <= GATE_GUARD_YD && !BotDungeonMgr::FightsParty(creature, group))
+            && creature->GetExactDist2d(spawn.X, spawn.Y) <= GATE_GUARD_YD && !BotWakeGate::FightsParty(creature, group))
             return creature;
     return nullptr;
 }
@@ -910,7 +911,7 @@ bool BotGateOrders::KeepsLeftover(BotInstanceController& controller, InstanceMap
     {
         Creature* const creature = spawned.second;
         return creature && creature->IsInWorld() && creature->IsAlive() && creature->IsInCombat() && BotCarryOrders::IntoOf(run, creature) == boss
-            && BotDungeonMgr::FightsParty(creature, puller->GetGroup());
+            && BotWakeGate::FightsParty(creature, puller->GetGroup());
     });
 }
 
@@ -922,7 +923,7 @@ bool BotGateOrders::CarriedFights(Run const& run, Player const* puller, uint32 b
         return true;
     for (auto const& [spawnId, creature] : puller->GetMap()->GetCreatureBySpawnIdStore())
         if (creature && creature->IsInWorld() && creature->IsAlive() && creature->IsInCombat() && BotCarryOrders::IntoOf(run, creature) == bossEntry
-            && BotDungeonMgr::FightsParty(creature, puller->GetGroup()))
+            && BotWakeGate::FightsParty(creature, puller->GetGroup()))
             return true;
     return false;
 }
@@ -2380,11 +2381,11 @@ void BotGateOrders::CarryOutUse(BotInstanceController& controller, Party& party,
                 Creature const* holder = nullptr;
                 for (auto const& [guid, combat] : user->GetCombatManager().GetPvECombatRefs())
                     if (Creature const* const creature = combat->GetOther(user)->ToCreature(); creature && creature->IsAlive()
-                        && (!holder || !BotDungeonMgr::AnswersFight(creature)))
+                        && (!holder || !BotWakeGate::AnswersFight(creature)))
                         holder = creature;
                 if (holder)
                     refused.UInt("combat_entry", holder->GetEntry()).UInt("combat_spawn", uint32(holder->GetSpawnId()))
-                        .Real("combat_yd", user->GetExactDist2d(holder)).Bool("combat_answers", BotDungeonMgr::AnswersFight(holder));
+                        .Real("combat_yd", user->GetExactDist2d(holder)).Bool("combat_answers", BotWakeGate::AnswersFight(holder));
             }
             refused.Emit();
         }

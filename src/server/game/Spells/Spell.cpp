@@ -19,7 +19,7 @@
 #include "BotCombatMetrics.h"
 #include "BotEncounterReport.h"
 #include "BotEncounter.h"
-#include "BotDungeonMgr.h"
+#include "BotWakeGate.h"
 #include "Spell.h"
 #include "AzeriteEmpoweredItem.h"
 #include "Battlefield.h"
@@ -8927,7 +8927,7 @@ void Spell::PreprocessSpellLaunch(TargetInfo& targetInfo)
     {
         // A bot member's (or its pet's) spell about to open on a creature outside the pull (`Group.pull.area_hit`): asked before the
         // launch puts the creature in combat.
-        sBotDungeonMgr->NoteOpenHit(m_originalCaster, targetUnit, m_spellInfo, uint32(targetInfo.MissCondition));
+        BotWakeGate::NoteOpenHit(m_originalCaster, targetUnit, m_spellInfo, uint32(targetInfo.MissCondition));
         m_originalCaster->SetInCombatWith(targetUnit, true);
     }
 

@@ -15,7 +15,6 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
-#include "BotDungeonMgr.h"
 #include "BotRecoveryOrders.h"
 #include "BotAI.h"
 #include "BotArchaeologyMgr.h"
@@ -24,6 +23,7 @@
 #include "BotQuestMgr.h"
 #include "BotRecoveryRules.h"
 #include "BotRotationMgr.h"
+#include "BotWakeGate.h"
 #include "BotWalkValidator.h"
 #include "Config.h"
 #include "PathGenerator.h"
@@ -212,8 +212,8 @@ static bool ReviveAwayFromCamp(Player* me, float offset, float& outX, float& out
     float z = 0.0f;
     bool found = false;
     // In a dungeon run the first pass also keeps the point out of every un-engaged hostile's aggro radius
-    // (`BotDungeonMgr::MemberMoveAllowed`, kind `revive`); the second is the search as it was.
-    bool const gated = sBotDungeonMgr->InRunOnMap(me);
+    // (`BotWakeGate::MemberMoveAllowed`, kind `revive`); the second is the search as it was.
+    bool const gated = BotWakeGate::InRunOnMap(me);
     // The walk out of a candidate is judged only where the walk validator refuses the bot's own legs.
     bool const judgeWalkOut = BotWalkValidator::CurrentMode() == BotWalkValidator::Mode::Enforce && !me->GetTransport();
     for (int pass = gated ? 0 : 1; pass < 2 && !found; ++pass)
@@ -231,7 +231,7 @@ static bool ReviveAwayFromCamp(Player* me, float offset, float& outX, float& out
             float const cx = corpseX + std::cos(angle) * r;
             float const cy = corpseY + std::sin(angle) * r;
             if ((openWorld ? !outsideAggro(cx, cy) : nearestHostileDistance(cx, cy) < corpseClearance + r * 0.5f)
-                || (pass == 0 && !sBotDungeonMgr->MemberMoveAllowed(me, cx, cy, corpseZ, "revive", 0.0f, false)))
+                || (pass == 0 && !BotWakeGate::MemberMoveAllowed(me, cx, cy, corpseZ, "revive", 0.0f, false)))
             {
                 ++notClear;
                 continue;

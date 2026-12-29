@@ -34,6 +34,7 @@
 #include "BotThreatPictures.h"
 #include "BotTurnMemo.h"
 #include "BotPaceOrders.h"
+#include "BotWakeGate.h"
 #include "ChallengeModeRun.h"
 #include "BotEncounterBoss.h"
 #include "BotGatherCapacity.h"
@@ -1392,7 +1393,7 @@ bool BotAI::AssistHoldsForThreat(Unit* target, Player* anchor)
 bool BotAI::StrikeInstead(Unit* target)
 {
     Unit* const other = BotThreatPictures::Covers(me) ? BotThreatPictures::Instead(me, target) : nullptr;
-    if (!other || !sBotDungeonMgr->OpenAllowed(me, other, "assist"))
+    if (!other || !BotWakeGate::OpenAllowed(me, other, "assist"))
     {
         StopAssistAttack();
         return false;
@@ -1522,7 +1523,7 @@ bool BotAI::UpdatePartyAssist(Player* anchor)
         Creature* const creature = unit ? unit->ToCreature() : nullptr;
         return creature && creature->IsAlive() && !creature->IsControlledByPlayer() && BotTurnMemo::MayAttack(me, creature)
             && !CarriesNoDamageMark(creature) && IsAssistTargetInReach(creature) && IsPartyFighting(creature)
-            && sBotDungeonMgr->OpenAllowed(me, creature, "assist");
+            && BotWakeGate::OpenAllowed(me, creature, "assist");
     };
     if (chainFocus && target && !ordered)
         if (Unit* const stacked = ChainStackSwitch(target, chainUsable))
@@ -1688,7 +1689,7 @@ void BotAI::UpdateChainGatherAssist()
             return BotAssistRules::GatheredOf(view);
         view.InReach = posture == CombatPosture::Melee ? inMelee || frees(creature) || BotPullChainOrders::FightReach(me, creature) : me->GetDistance(creature) <= reach;
         view.InSight = view.InReach && me->IsWithinLOSInMap(creature);
-        view.MayOpen = view.InSight && sBotDungeonMgr->OpenAllowed(me, creature, "chain_assist");
+        view.MayOpen = view.InSight && BotWakeGate::OpenAllowed(me, creature, "chain_assist");
         return BotAssistRules::GatheredOf(view);
     };
     auto const usable = [&](Unit* unit) { return BotAssistRules::TakesGathered(gathered(unit)); };
@@ -1957,7 +1958,7 @@ void BotAI::RefreshCarriedTarget(Player* anchor)
         return;
 
     AssistPick const pick = ResolvePartyAssistTarget(anchor, stale ? nullptr : target);
-    if (!pick.Target || pick.Target == target || !sBotDungeonMgr->OpenAllowed(me, pick.Target, "assist"))
+    if (!pick.Target || pick.Target == target || !BotWakeGate::OpenAllowed(me, pick.Target, "assist"))
         return;
     if (target)
         StopPartyAssist(stale ? (!target->IsAlive() ? "it died" : "it left the fight while the bot holds a carried area")
@@ -1981,7 +1982,7 @@ void BotAI::RefreshCarriedTarget(Player* anchor)
 bool BotAI::TakesOrdered(Unit* target)
 {
     bool const fought = IsPartyFighting(target);
-    return BotAssistRules::TakesOrdered(fought, !fought && sBotDungeonMgr->OpenAllowed(me, target, "assist"));
+    return BotAssistRules::TakesOrdered(fought, !fought && BotWakeGate::OpenAllowed(me, target, "assist"));
 }
 
 Unit* BotAI::TakenOrderTarget()
@@ -2000,7 +2001,7 @@ bool BotAI::KeepsAssistTarget(Unit* target)
     {
         view.Ordered = _targetOrder.Accepted && _targetOrder.Target == target->GetGUID()
             && BotOrder::TargetRole(_targetOrder.Role) != BotOrder::TargetRole::Hold;
-        view.MayOpen = view.Ordered && sBotDungeonMgr->OpenAllowed(me, target, "assist");
+        view.MayOpen = view.Ordered && BotWakeGate::OpenAllowed(me, target, "assist");
         view.Tank = sBotLfgMgr->IsPartyTank(me);
         if (view.Tank)
         {
@@ -2054,7 +2055,7 @@ bool BotAI::SetAsideTarget(Unit* target, char const* why)
                 if (attacker != target && (!other || attacker->GetHealth() > other->GetHealth())
                     && (posture == CombatPosture::Melee ? me->IsWithinMeleeRange(attacker) : me->GetDistance(attacker) <= reach)
                     && IsAssistTargetInReach(attacker) && !CarriesNoDamageMark(attacker) && me->IsWithinLOSInMap(attacker)
-                    && sBotDungeonMgr->OpenAllowed(me, attacker, "assist"))
+                    && BotWakeGate::OpenAllowed(me, attacker, "assist"))
                     other = attacker;
     if (!BotAssistRules::SetsAside(sBotLfgMgr->IsPartyTank(me), InBossEncounter(me, target), other != nullptr))
         return false;
@@ -2170,7 +2171,7 @@ bool BotAI::StrikeFromHeldSpot(Player* anchor, bool reachOnly, Unit const* passO
         return false;
     }
     Unit* const target = enemies[index];
-    if (!sBotDungeonMgr->OpenAllowed(me, target, "assist"))
+    if (!BotWakeGate::OpenAllowed(me, target, "assist"))
     {
         if (prison)
             NotePrisonPick(prison, "not_open");
@@ -2219,7 +2220,7 @@ bool BotAI::AssistEngageTarget(Unit* target, Player* anchor)
     // Only the tank opens. A non-tank in a dungeon run with its tank alive does not attack a creature that
     // is not already fighting the party (the tank's pull target walked to, a Skull mark on an idle mob): it waits,
     // following, for the tank's opener.
-    if (!sBotDungeonMgr->OpenAllowed(me, target, "assist"))
+    if (!BotWakeGate::OpenAllowed(me, target, "assist"))
     {
         // An ordered creature no member fights and none may open is not waited for while another one is in reach.
         if (!IsPartyFighting(target) && SetAsideTarget(target, "not_open"))
