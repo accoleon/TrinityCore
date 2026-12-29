@@ -1081,7 +1081,6 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     // creature. The tuning ids are resolved to level bands in the loader
     // (`BotGuideMgr::ResolveStepContentLevels`), because the client's tuning rows
     // are DB2 data, not a world table.
-    PrepareStatement(CHAR_SEL_BOT_GUIDE_CONTENT, "SELECT DISTINCT guide, quest_id, npc_id FROM bot_guide_step WHERE quest_id IS NOT NULL OR (npc_id IS NOT NULL AND action IN ('kill', 'collect', 'mob'))", CONNECTION_SYNCH);
     // The class a compiled guide belongs to, when it belongs to one: the guide's
     // own class marker (a class-named key folder, its `RegisterGuide` class gate,
     // or a class condition on its steps), derived into `bot_guide_class` because
