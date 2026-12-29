@@ -23989,37 +23989,13 @@ void Player::PetSpellInitialize()
 
     if (pet->IsPermanentPetFor(this))
     {
-        // spells loop, passive spells are never listed by the client's pet spell book
-        for (auto const& [spellId, petSpell] : pet->m_spells)
+        // spells loop
+        for (PetSpellMap::iterator itr = pet->m_spells.begin(); itr != pet->m_spells.end(); ++itr)
         {
-            if (petSpell.state == PETSPELL_REMOVED)
+            if (itr->second.state == PETSPELL_REMOVED)
                 continue;
 
-            SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE);
-            if (!spellInfo || spellInfo->IsPassive())
-                continue;
-
-            petSpellsPacket.Actions.push_back(MAKE_UNIT_ACTION_BUTTON(spellId, petSpell.active));
-        }
-
-        if (petSpellsPacket.Actions.size() > WorldPackets::Pet::PetSpells::MaxActions)
-        {
-            // keep the spells of the action bar, then the lowest spell ids
-            std::ranges::sort(petSpellsPacket.Actions, {}, [charmInfo](uint32 action)
-            {
-                uint32 const spellId = UNIT_ACTION_BUTTON_ACTION(action);
-                bool onActionBar = false;
-                for (uint8 i = 0; i < MAX_UNIT_ACTION_BAR_INDEX && !onActionBar; ++i)
-                    if (UnitActionBarEntry const* button = charmInfo->GetActionBarEntry(i))
-                        onActionBar = button->IsActionBarForSpell() && button->GetAction() == spellId;
-
-                return std::pair(!onActionBar, spellId);
-            });
-
-            TC_LOG_DEBUG("entities.pet", "Player::PetSpellInitialize: {} knows {} active spells, the client is sent {}",
-                pet->GetGUID().ToString(), petSpellsPacket.Actions.size(), WorldPackets::Pet::PetSpells::MaxActions);
-
-            petSpellsPacket.Actions.resize(WorldPackets::Pet::PetSpells::MaxActions);
+            petSpellsPacket.Actions.push_back(MAKE_UNIT_ACTION_BUTTON(itr->first, itr->second.active));
         }
     }
 
