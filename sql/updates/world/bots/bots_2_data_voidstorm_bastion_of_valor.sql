@@ -2,13 +2,13 @@
 -- wild void creatures that drop Spiteful Shadowgraft (91583), and Emrin Sparkpox (94849).
 -- The Griefbound are of an Alliance faction, so the same creature is friendly to one side and an enemy of the other. Empowering is the
 -- cast of For the Alliance (1267100) at one, by a click on it or with the Enigmatic Voidclarion; one creature counts again after 30 seconds.
--- Points: on the navmesh inside the quests' quest_poi area, 38 yards apart; Emrin at his map point. Ground z: the navmesh floor.
+-- Points: on the navmesh inside the quests' quest_poi area, 20 to 38 yards apart; Emrin at his map point. Ground z: the navmesh floor.
 -- Estimates: the number and places of the creatures but Emrin, the facings, the respawns, the 30 seconds.
 
 DELETE FROM `creature` WHERE `guid` BETWEEN 99988302 AND 99988338;
 INSERT INTO `creature` (`guid`, `id`, `map`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `MovementType`) VALUES
 (99988302, 259017, 2771, 3142, -839, -188.05, 0.4, 60, 0, 0),
-(99988303, 259014, 2771, 3106, -797, -151.01, 2.1, 60, 0, 0),
+(99988303, 259014, 2771, 3103, -837, -188.81, 2.1, 60, 0, 0),
 (99988304, 259017, 2771, 3142, -779, -156.24, 3.8, 60, 0, 0),
 (99988305, 247748, 2771, 3148, -887, -143.39, 5.5, 60, 0, 0),
 (99988306, 259017, 2771, 3184, -791, -158.19, 0.92, 60, 0, 0),
@@ -19,11 +19,11 @@ INSERT INTO `creature` (`guid`, `id`, `map`, `position_x`, `position_y`, `positi
 (99988311, 247748, 2771, 3226, -875, -150.75, 3.14, 60, 0, 0),
 (99988312, 259017, 2771, 3220, -773, -158.27, 4.84, 60, 0, 0),
 (99988313, 259014, 2771, 3082, -725, -181.14, 0.26, 60, 0, 0),
-(99988314, 259017, 2771, 3028, -785, -138.5, 1.96, 60, 0, 0),
+(99988314, 259017, 2771, 3087, -857, -187.67, 1.96, 60, 0, 0),
 (99988315, 259014, 2771, 3016, -893, -172.61, 3.66, 60, 0, 0),
 (99988316, 259017, 2771, 3052, -935, -138.47, 5.36, 60, 0, 0),
 (99988317, 247748, 2771, 3130, -971, -139.88, 0.78, 60, 0, 0),
-(99988318, 259017, 2771, 2980, -839, -136.91, 2.48, 60, 0, 0),
+(99988318, 259017, 2771, 3090, -818, -186.94, 2.48, 60, 0, 0),
 (99988319, 259014, 2771, 3016, -947, -151.42, 4.18, 60, 0, 0),
 (99988320, 247807, 2771, 3178, -821, -189.77, 0.4, 75, 5, 1),
 (99988321, 247808, 2771, 3184, -851, -152.42, 2.1, 75, 5, 1),

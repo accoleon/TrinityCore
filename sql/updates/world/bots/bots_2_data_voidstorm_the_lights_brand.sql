@@ -6,7 +6,7 @@
 -- picked up and takes a click.
 
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=22 AND `SourceGroup`=1 AND `SourceEntry`=239571 AND `SourceId`=0;
-DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=18 AND `SourceGroup`=240690 AND `SourceEntry`=1225692 AND `SourceId`=0;
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=18 AND `SourceGroup`=240690 AND `SourceEntry` IN (1225692, 1232135) AND `SourceId`=0;
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=18 AND `SourceGroup`=239571 AND `SourceEntry`=1225566 AND `SourceId`=0;
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=32 AND `SourceGroup`=5 AND `SourceEntry`=240690 AND `SourceId`=0;
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `NegativeCondition`, `ConditionStringValue1`, `Comment`) VALUES
@@ -50,6 +50,9 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (239571, 0, 2, 0, 61, 0, 0, 0, 0, 0, 0, 41, 100, 20, 0, 0, 0, 1, 0, 0, 0, 0, 'Burning Light - Linked - Despawn and respawn'),
 (239571, 0, 3, 4, 73, 0, 0, 0, 0, 0, 0, 134, 1225525, 2, 0, 0, 0, 7, 0, 0, 0, 0, 'Burning Light - On spell click - Burning Light, credit 239571'),
 (239571, 0, 4, 0, 61, 0, 0, 0, 0, 0, 0, 41, 100, 20, 0, 0, 0, 1, 0, 0, 0, 0, 'Burning Light - Linked - Despawn and respawn');
+
+UPDATE `creature_template` SET `AIName`='' WHERE `entry`=240690;
+DELETE FROM `smart_scripts` WHERE `source_type`=0 AND `entryorguid`=240690;
 
 DELETE FROM `npc_spellclick_spells` WHERE `npc_entry` IN (239571, 240690);
 INSERT INTO `npc_spellclick_spells` (`npc_entry`, `spell_id`, `cast_flags`) VALUES

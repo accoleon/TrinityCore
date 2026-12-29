@@ -1,0 +1,43 @@
+# The three quests the second wave left open.
+bot Alsemo human female mage frost
+  level 90
+  gear provision dps
+  quests rewarded 91565 92390 92155 92156 92157 92158 92159
+  quest 91597 held
+  quest 91583 held
+  at 2771 3111 -1375 -66.8
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 349
+bot Alsewo human male warrior fury
+  level 90
+  gear provision dps
+  quests rewarded 91565 92390 92155 92156 92157 92158 92159
+  quest 91597 held
+  quest 91583 held
+  at 2771 3111 -1375 -66.8
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 349
+bot Insemo human female mage frost
+  level 90
+  gear provision dps
+  quest 92510 held
+  at 2771 2660 -1326 -438
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 462
+bot Insewo human male warrior fury
+  level 90
+  gear provision dps
+  quest 92510 held
+  at 2771 2660 -1326 -438
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 462
+bot Chsemo human female mage frost
+  level 90
+  gear provision dps
+  quests rewarded 86510
+  quest 91546 held
+  at 2771 933 -499 -128
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 505
+bot Chsewo human male warrior fury
+  level 90
+  gear provision dps
+  quests rewarded 86510
+  quest 91546 held
+  at 2771 933 -499 -128
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 505
