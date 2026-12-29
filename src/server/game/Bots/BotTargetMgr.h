@@ -132,6 +132,8 @@ struct BotTargetState
     float LastPosX = 0.0f;
     float LastPosY = 0.0f;
 
+    // `caught` (travelling): since when the bot has stood still; 0 while it moves.
+    uint32 StandingSinceMs = 0;
     // `caught` (travelling): the first moment each attacker was seen on the bot.
     std::map<ObjectGuid, uint32> AttackerSinceMs;   // bot-state: owner BotTargetState
     float TargetPickDistance = 0.0f;        // how far the pick stood when it was made (straight line, events only)

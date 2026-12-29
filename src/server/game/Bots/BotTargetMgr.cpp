@@ -19,6 +19,7 @@
 #include "Group.h"
 #include "Log.h"
 #include "Map.h"
+#include "MoveSpline.h"
 #include "ObjectAccessor.h"
 #include "PathGenerator.h"
 #include "Pet.h"
@@ -1953,7 +1954,14 @@ void BotTargetMgr::EndLeaving(Player* bot, BotTargetState& state, BotTargetHints
 
 bool BotTargetMgr::IsCaught(Player* bot, BotTargetState& state, uint32 now) const
 {
+    // Standing this long, the bot is not on its way: it outruns nothing (a talk started the fight, or it waits at its step).
+    constexpr uint32 STANDING_CAUGHT_MS = 500;
     uint32 const caughtMs = uint32(std::max(0, sBotConfig->Target.CaughtMs));
+    if (bot->isMoving() || !bot->movespline->Finalized())
+        state.StandingSinceMs = 0;
+    else if (!state.StandingSinceMs)
+        state.StandingSinceMs = now;
+    bool const standing = state.StandingSinceMs && now - state.StandingSinceMs >= STANDING_CAUGHT_MS;
     bool caught = false;
     std::map<ObjectGuid, uint32> melee;
     for (Unit* attacker : bot->getAttackers())
@@ -1969,6 +1977,8 @@ bool BotTargetMgr::IsCaught(Player* bot, BotTargetState& state, uint32 now) cons
         uint32 const since = itr != state.AttackerSinceMs.end() ? itr->second : now;
         melee[attacker->GetGUID()] = since;
         if (now - since >= caughtMs)
+            caught = true;
+        if (standing)
             caught = true;
         // In melee and the bot is slower than it: it cannot be outrun.
         if (attacker->IsWithinMeleeRange(bot) && bot->GetSpeed(MOVE_RUN) + 0.01f < attacker->GetSpeed(MOVE_RUN))
