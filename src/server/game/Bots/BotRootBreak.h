@@ -106,6 +106,7 @@ namespace BotRootBreak
         bool Alone = false;         // the party's healer does not reach it: too far, out of sight, or none lives
         bool Tank = false;
         bool Outlives = false;      // Tank: the strike leaves it healthy (`BotPullApproachOrders::OutlivesStrike`)
+        bool Leads = false;         // Tank: free now it leads the jailer away before the strike's cast begins (`LeadsAway`)
         bool Healer = false;
         bool Melee = false;
         float HealthPct = 100.0f;
@@ -179,6 +180,15 @@ namespace BotRootBreak
     /// Whether a tank ends its prison by a cast that takes its own guard off it (`Release::ShedsArmor`): only out of a strike that kills it, at the last step before it.
     inline bool ShedsFor(Prisoner const& member, int32 strikeMs) { return !member.Outlives && Caught(member, strikeMs, TankMovesMs(member)); }
 
+    /// Whether a tank of \a healthPct that is free now leads its jailer off the members held beside it: the cast of the strike, \a castMs long, begins once it has
+    /// taken a few steps, and it is healthy enough to do without the guard its freeing cast ends.
+    constexpr int32 LEAD_AWAY_MS = 1500;
+    constexpr float LEAD_HEALTH_PCT = 60.0f;
+    constexpr bool LeadsAway(float healthPct, int32 strikeMs, int32 castMs)
+    {
+        return healthPct >= LEAD_HEALTH_PCT && strikeMs >= castMs + LEAD_AWAY_MS && strikeMs <= CLEAR_MS;
+    }
+
     /// Below this health a member ends its prison itself.
     constexpr float LOW_HEALTH_PCT = 50.0f;
     /// Whether \a release may be kept for the prison the strike follows: a cast for others, an immunity, or a caster's own with a long recovery. A damage
@@ -217,10 +227,12 @@ namespace BotRootBreak
     {
         std::vector<Answer> out;
         std::vector<bool> spent(members.size(), false);
+        auto const strikesOthers = [&]() { return std::ranges::any_of(members, [](Prisoner const& other) { return !other.Tank && other.Held && other.InStrike && !other.Freed; }); };
         auto const waits = [&](std::size_t i, Release const& release)
         {
             Prisoner const& member = members[i];
-            if (member.Freed || (release.AwaitsStrike && member.Held && !CannotAwaitStrike(member)) || (release.ShedsArmor && !ShedsFor(member, strikeMs)))
+            if (member.Freed || (release.AwaitsStrike && member.Held && !CannotAwaitStrike(member))
+                || (release.ShedsArmor && !ShedsFor(member, strikeMs) && !(member.Held && member.Leads && strikesOthers())))
                 return false;
             return member.Held ? release.EndsRoot && (member.PrisonPct > NEARLY_BROKEN_PCT || Caught(member, strikeMs, LastCastMs(member))) : member.Slowed && release.EndsSlow;
         };

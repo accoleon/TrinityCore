@@ -26,6 +26,7 @@
 #include "BotPullChainOrders.h"
 #include "BotPullJail.h"
 #include "BotQuestMgr.h"
+#include "BotRootOrders.h"
 #include "BotRotationMgr.h"
 #include "BotTankOrders.h"
 #include "BotTargetMarks.h"
@@ -828,7 +829,7 @@ BotAI::AssistPick BotAI::ResolveTankThreatPick(Player* anchor, Unit* current)
                 float strikeYd = 0.0f;
                 int32 const strikesMs = jailer ? BotPullApproachOrders::JailerStrikesMs(jailer, &strikeYd) : -1;
                 return strikesMs >= 0 && strikesMs <= BotPullJail::CLEAR_HOLD_MS && !BotPullApproachOrders::OutlivesStrike(jailer, held)
-                    && BotPullApproachOrders::JailerStrikeYd(jailer, held) < strikeYd + held->GetCombatReach() && BotPullApproachOrders::OutlivesStrike(jailer, me);
+                    && BotPullApproachOrders::JailerStrikeYd(jailer, held) < strikeYd + held->GetCombatReach() && (BotPullApproachOrders::OutlivesStrike(jailer, me) || BotRootOrders::FreesItself(me));
             };
             Unit* first = nullptr;
             for (Unit* mob : PartyFightEnemies(me))

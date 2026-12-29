@@ -1689,7 +1689,7 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                         int32 const strikesMs = jailer ? BotPullApproachOrders::JailerStrikesMs(jailer, &strikeYd) : -1;
                         float const leaveSec = strikesMs < 0 ? 0.0f : BotTargetPlan::LeaveStrikeSec(strikeYd > 0.0f ? strikeYd + held->GetCombatReach() : 0.0f, BotPullApproachOrders::JailerStrikeYd(jailer, held), held->GetSpeed(MOVE_RUN));
                         bool const coming = leaveSec > 0.0f && strikesMs <= BotPullJail::CLEAR_HOLD_MS;
-                        bool const outlives = coming && BotPullApproachOrders::OutlivesStrike(jailer, held);
+                        bool const outlives = coming && (BotPullApproachOrders::OutlivesStrike(jailer, held) || (tankHeld && BotRootOrders::FreesItself(held)));
                         addEnemy(creature, BotTargetPlan::UnitKind::Priority, int32(rank));
                         if (BotTargetPlan::Enemy& enemy = party.Enemies.back(); enemy.Guid == creature->GetGUID())
                         {

@@ -2511,7 +2511,7 @@ void BotRotationMgr::AddOpenCastKickNeeds(BotInstanceController& controller, Map
                 || std::find(seen.begin(), seen.end(), caster) != seen.end())
                 continue;
             seen.push_back(caster);
-            if (anchor->GetExactDist(caster) > AFFIX_CASTER_SEARCH_YD)
+            if (std::ranges::none_of(members, [caster](Player const* near) { return near->IsAlive() && near->GetExactDist(caster) <= AFFIX_CASTER_SEARCH_YD; }))
                 continue;
             for (uint32 i = CURRENT_FIRST_NON_MELEE_SPELL; i < CURRENT_AUTOREPEAT_SPELL; ++i)
             {

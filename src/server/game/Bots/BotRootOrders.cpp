@@ -355,7 +355,11 @@ void BotRootOrders::Plan(BotInstanceController& controller, Map* map)
                 if (Creature const* const jailer = BotPullApproachOrders::JailerOf(member))
                 {
                     float yd = 0.0f;
-                    int32 const ms = BotPullApproachOrders::JailerStrikesMs(jailer, &yd);
+                    uint32 strike = 0;
+                    int32 const ms = BotPullApproachOrders::JailerStrikesMs(jailer, &yd, &strike);
+                    SpellInfo const* const strikeInfo = strike ? sSpellMgr->GetSpellInfo(strike, DIFFICULTY_NONE) : nullptr;
+                    prisoner.Leads = prisoner.Tank && ms >= 0 && strikeInfo && jailer->GetVictim() == member
+                        && Rules::LeadsAway(prisoner.HealthPct, ms, int32(strikeInfo->CalcCastTime()));
                     float const atYd = BotPullApproachOrders::JailerStrikeYd(jailer, member);
                     prisoner.InStrike = ms >= 0 && yd > 0.0f && atYd <= yd + member->GetCombatReach();
                     if (prisoner.InStrike)
@@ -468,6 +472,14 @@ bool BotRootOrders::EndsSoon(BotInstanceController& controller, Player const* pr
     return party != controller.RootState().Parties.end() && std::any_of(party->second.Orders.begin(), party->second.Orders.end(), [&](auto const& entry)
     {
         return entry.second.Target == prisoner->GetGUID() || (entry.second.Both && entry.first == prisoner->GetGUID());
+    });
+}
+
+bool BotRootOrders::FreesItself(Player* tank)
+{
+    return sBotMgr->IsBotLoggedIn(tank->GetGUID()) && CanAct(tank) && std::ranges::any_of(CATALOGUE, [tank](Row const& row)
+    {
+        return row.Price == Rules::Cost::Form && PriceOf(tank, row) == Rules::Cost::Free && ReadySpell(tank, row);
     });
 }
 

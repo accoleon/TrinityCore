@@ -70,6 +70,8 @@ public:
     static void Act(Player* bot);
     /// Whether a cast ordered or under way ends \a prisoner's prison: nobody strikes it meanwhile.
     static bool EndsSoon(BotInstanceController& controller, Player const* prisoner);
+    /// Whether \a tank ends its prison itself at the last step before a strike, by the form it is in (`BotRootBreak::ShedsFor`): the party breaks the others' first.
+    static bool FreesItself(Player* tank);
     /// Whether \a bot keeps the damage cooldown \a spell for the prison about to hold it.
     static bool Keeps(Player const* bot, uint32 spell);
     /// Whether \a bot keeps \a spell, which saves its life, for the prison a strike of a jailer in the fight follows (`Cost::Life`).
