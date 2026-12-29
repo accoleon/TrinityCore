@@ -157,6 +157,21 @@ namespace
         return false;
     }
 
+    /// Whether the server opens \a creature's gossip to \a bot (Player::GetNPCIfCanInteractWith's reaction and combat rules): a
+    /// neutral creature talks although the bot could attack it.
+    bool TalksTo(Player const* bot, Creature const* creature)
+    {
+        if (!creature->IsInteractionAllowedWhileHostile() && creature->GetReactionTo(bot) <= REP_UNFRIENDLY)
+            return false;
+        return !creature->IsInCombat() || creature->IsInteractionAllowedInCombat();
+    }
+
+    /// Whether \a creature has to be fought and not talked to or clicked.
+    bool IsForFighting(Player const* bot, Creature const* creature)
+    {
+        return bot->IsValidAttackTarget(creature) && !TalksTo(bot, creature);
+    }
+
     /// Whether \a creature may be asked for a free gossip pick: a friendly, calm NPC in the bot's phase.
     bool IsFreeGossipSource(Player* bot, Creature* creature)
     {
@@ -1050,7 +1065,7 @@ bool BotQuestMgr::CreditGossipHelloProxyObjective(Player* bot, State& state, Bot
             bool const open = ownCreditOpen(entry);
             for (Creature* creature : creatures)
             {
-                if (!creature->IsAlive() || !creature->IsGossip() || bot->IsValidAttackTarget(creature) || !bot->InSamePhase(creature)
+                if (!creature->IsAlive() || !creature->IsGossip() || !TalksTo(bot, creature) || !bot->InSamePhase(creature)
                     || creature->IsInCombat())
                     continue;
                 float const dist = anyOfLabel ? bot->GetExactDist(creature)
@@ -1661,7 +1676,7 @@ bool BotQuestMgr::CreditStepQuestSmartGossip(Player* bot, State& state, BotGuide
     {
         if (!creature->IsAlive() || !creature->IsGossip() || creature->IsInCombat() || creature->IsInEvadeMode()
             || creature->HasUnitState(UNIT_STATE_EVADE) || creature->GetExactDist(creature->GetHomePosition()) > 2.0f
-            || bot->IsValidAttackTarget(creature) || !bot->InSamePhase(creature)
+            || IsForFighting(bot, creature) || !bot->InSamePhase(creature)
             || (GetSmartGossipSelects(creature).empty() && !(StepNamesGossipOption(step) && IsCppGossipCreature(creature))))
             continue;
         // One a walk does not reach is taken only when no reachable one is left.
@@ -1936,7 +1951,7 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
     };
     auto clickable = [&](Creature* c)
     {
-        return c->IsAlive() && bot->InSamePhase(c) && !usedClick(c) && !bot->IsValidAttackTarget(c) && offersClick(c);
+        return c->IsAlive() && bot->InSamePhase(c) && !usedClick(c) && !IsForFighting(bot, c) && offersClick(c);
     };
     // The water is read in the bot's phase shift: a creature's own one lacks the terrain swap of the bot's quest phase, and
     // reads the dry terrain that swap replaces.
@@ -1995,7 +2010,7 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
         }
         else if (Creature* const kept = state.GossipChoice.IsEmpty() ? nullptr : ObjectAccessor::GetCreature(*bot, state.GossipChoice);
             kept && kept->GetEntry() == step.NpcId && kept->IsAlive() && kept->IsGossip() && bot->InSamePhase(kept)
-            && !bot->IsValidAttackTarget(kept) && WalkableObjective(bot, state, kept))
+            && !IsForFighting(bot, kept) && WalkableObjective(bot, state, kept))
             npc = kept;
     }
     // The nearest one a walk does not reach (held unreachable, or its walk was refused) gives way to the nearest one it
@@ -2007,12 +2022,12 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
         Creature* reachable = nullptr;
         for (Creature* c : all)
             if (c->IsAlive() && bot->InSamePhase(c) && !usedClick(c) && (c->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK) || c->IsGossip())
-                && !bot->IsValidAttackTarget(c) && WalkableObjective(bot, state, c) && (!reachable || bot->GetExactDist2d(c) < bot->GetExactDist2d(reachable)))
+                && !IsForFighting(bot, c) && WalkableObjective(bot, state, c) && (!reachable || bot->GetExactDist2d(c) < bot->GetExactDist2d(reachable)))
                 reachable = c;
         if (reachable)
             npc = reachable;
     }
-    if (!npc || bot->IsValidAttackTarget(npc))
+    if (!npc || IsForFighting(bot, npc))
     {
         BOT_QUEST_DIAG(bot, state, npc ? "spellclick credit: NPC is an attack target" : "spellclick credit: no live NPC in range");
         return false;
@@ -2431,7 +2446,7 @@ bool BotQuestMgr::PickTalkStepGossipOption(Player* bot, State& state, BotGuideSt
 
     Creature* npc = atPointRow ? FindPointGossipNpc(bot, state, step)
         : bot->FindNearestCreature(step.NpcId, BOT_NPC_SEARCH_RANGE, true);
-    if (!npc || !npc->IsAlive() || !bot->InSamePhase(npc) || bot->IsValidAttackTarget(npc) || !npc->IsGossip())
+    if (!npc || !npc->IsAlive() || !bot->InSamePhase(npc) || IsForFighting(bot, npc) || !npc->IsGossip())
     {
         // The creature found at the point is lost: the row advances from where the bot stands, not walks back.
         if (atPointRow && !state.PointGossipNpc.IsEmpty())

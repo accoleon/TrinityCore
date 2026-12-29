@@ -73,6 +73,8 @@ namespace
     constexpr uint32 NO_PULL_MS = 8000;         // the target layer took no pull for this long
     constexpr uint32 RESOLVE_MAX = 5;           // candidates whose way in is planned per choice
     constexpr float PATROL_REST_SEC = 45.0f;
+    constexpr uint32 ENTRANCE_KEEP_MS = 120000; // the search plans many flights: its answer is kept this long
+    constexpr float ENTRANCE_AT_YD = 10.0f;     // the bot stands at the entrance already
 
     char const* PhaseName(Phase p)
     {
@@ -241,6 +243,39 @@ bool BotQuestMgr::HuntOwns(Player* bot, State& state, BotGuideStep const* step, 
     return true;
 }
 
+bool BotQuestMgr::HuntEntrance(Player* bot, State& state, uint64 key, G3D::Vector3 const& at, uint32 now, G3D::Vector3& out, std::string& why)
+{
+    G3D::Vector3 const here = Vec(bot);
+    BotHunt::State::Entrance& entrance = state.Hunt.Entrances[key];
+    if (!entrance.Ms || getMSTimeDiff(entrance.Ms, now) >= ENTRANCE_KEEP_MS || (entrance.Of - at).length() > MOVED_OFF_YD)
+    {
+        entrance = BotHunt::State::Entrance();
+        entrance.Of = at;
+        entrance.Ms = std::max<uint32>(now, 1);
+        std::string none;
+        entrance.Found = sBotTravelMgr->FindFlightGate(bot, at, here, /*wayOut*/ false, entrance.At, none);
+        BotGuideStep const& step = state.Route->Steps[state.Step];
+        if (float x = 0.0f, y = 0.0f, z = 0.0f; !entrance.Found && step.HasCoordinate() && sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z)
+            && (here - G3D::Vector3(x, y, z)).length() > ENTRANCE_AT_YD && sBotTravelMgr->PlanFlightLine(bot, x, y, z, /*covered*/ true).Ok)
+        {
+            entrance.Found = true;
+            entrance.At = G3D::Vector3(x, y, z);
+        }
+        HuntEv("entrance", bot, state).UInt("spawn", key).Bool("found", entrance.Found).Str("why", none)
+            .Real("x", entrance.At.x).Real("y", entrance.At.y).Real("z", entrance.At.z).Emit();
+    }
+    if (!entrance.Found)
+        why += ", no entrance";
+    else if ((entrance.At - here).length() <= ENTRANCE_AT_YD)
+        why += ", at the entrance";
+    else
+    {
+        out = entrance.At;
+        return true;
+    }
+    return false;
+}
+
 bool BotQuestMgr::ChooseHunt(Player* bot, State& state, uint32 now)
 {
     BotPerf::Scope const perfScope(BotPerf::Id::HuntChoose);
@@ -350,7 +385,7 @@ bool BotQuestMgr::ChooseHunt(Player* bot, State& state, uint32 now)
     std::string refused;
     std::size_t pick = BotHuntRules::NONE;
     G3D::Vector3 stand;
-    bool byAir = false;
+    bool byAir = false, outside = false;
     BotHunt::Danger risk;
     std::size_t crossing = BotHuntRules::NONE;      // the one whose walk crosses the fewest reaches, which the lane has to clear
     uint32 crossingCount = std::numeric_limits<uint32>::max();
@@ -435,6 +470,24 @@ bool BotQuestMgr::ChooseHunt(Player* bot, State& state, uint32 now)
                 break;
             }
         }
+        // Nothing beside it is open to the sky: the bot lands where a walk leads in, and chooses again there.
+        if (flies && !walks)
+        {
+            G3D::Vector3 entrance;
+            if (HuntEntrance(bot, state, c.Key, c.At, now, entrance, why))
+            {
+                if (BotHunt::Threat const* const by = BotHunt::Covering(bot, around, entrance, 0.0f, travelSec(entrance), c.C))
+                    why += Trinity::StringFormat(", entrance covered by {}", by->C->GetEntry());
+                else
+                {
+                    pick = i;
+                    stand = entrance;
+                    byAir = outside = true;
+                    risk = standOff > 0.0f ? BotHunt::Of(bot, around, c.C, stand, h.DamagePerSec, travelSec(c.At)) : c.Risk;
+                    break;
+                }
+            }
+        }
         // No way found at all (a bot on a piece of navmesh of its own): after the wait the steering tries, which can leave such a place.
         bool const noWay = !walks && !farWalk;
         uint32 const count = farWalk ? CROSS_MAX : noWay ? CROSS_MAX + 1 : crossed;
@@ -499,6 +552,7 @@ bool BotQuestMgr::ChooseHunt(Player* bot, State& state, uint32 now)
     h.Loss = risk.Loss;
     h.Blocked = risk.Blocked;
     h.ByAir = byAir;
+    h.Outside = outside;
     h.Clearing = pick >= own;
     h.TargetHealth = chosen.C ? BotHunt::HealthForBot(bot, chosen.C) : 0.0;
     h.ChosenMs = h.PhaseMs = h.CheckedMs = now;
@@ -510,9 +564,10 @@ bool BotQuestMgr::ChooseHunt(Player* bot, State& state, uint32 now)
     state.Layer.LaneActed = false;
     state.Layer.LaneTrail.clear();
     state.HasMoveTarget = false;
+    state.QuestWalkBest = 0.0f;     // the walk watchdog starts over
     HuntEv("choice", bot, state).UInt("entry", chosen.C ? chosen.C->GetEntry() : 0).UInt("spawn", chosen.Key)
         .Str("guid", h.Target.ToString()).Real("danger", risk.Loss).Bool("blocked", risk.Blocked).UInt("joins", risk.Joins).Str("who", risk.Who)
-        .UInt("candidates", alive).UInt("known", uint32(spawns.size())).UInt("threats", uint32(around.Threats.size())).Str("how", byAir ? "air" : "foot")
+        .UInt("candidates", alive).UInt("known", uint32(spawns.size())).UInt("threats", uint32(around.Threats.size())).Str("how", outside ? "air_outside" : byAir ? "air" : "foot")
         .Bool("clearing", h.Clearing).Bool("desperate", desperate && (risk.Blocked || risk.Loss > cfg.DangerLimit)).Str("why", h.Why)
         .Real("yards", bot->GetExactDist(chosen.At.x, chosen.At.y, chosen.At.z)).Real("kill_sec", risk.KillSec).Real("dps", h.DamagePerSec)
         .Real("x", stand.x).Real("y", stand.y).Real("z", stand.z).Str("refused", refused).UInt("us", us).Emit();
@@ -613,6 +668,8 @@ void BotQuestMgr::HuntLanded(Player* bot, State& state, uint32 now)
     h.Now = target ? Phase::Engage : Phase::Choose;
     h.PhaseMs = now;
     h.CheckedMs = 0;
+    if (h.Outside)
+        HuntAgain(state, "landed_outside");
     state.HasMoveTarget = false;
     state.Layer.LastFullDecisionMs = 0;
     state.Layer.SituationSinceMs = 0;
@@ -914,7 +971,18 @@ bool BotQuestMgr::AdvanceHunt(Player* bot, State& state, BotGuideStep const& ste
                 HuntAgain(state, "walk_too_long", uint32(sBotConfig->Target.Hunt.SkipMs));
                 return true;
             }
-            MoveToArriving(bot, state, h.Stand.x, h.Stand.y, h.Stand.z, 2.0f, /*allowFly*/ false, "hunt");
+            BotSteer::Issue steer;
+            MoveToArriving(bot, state, h.Stand.x, h.Stand.y, h.Stand.z, 2.0f, /*allowFly*/ false, "hunt", &steer);
+            // A walk that is refused or gets nowhere becomes a trip to the creature, as the row's own walk does: its stall
+            // handling flies there or leaves the place. A creature that wanders to and fro is no change of target.
+            state.QuestWalkHasPrev = false;
+            if (WatchQuestWalk(bot, state, h.Stand.x, h.Stand.y, h.Stand.z, steer) && state.Trip.Mode)
+            {
+                HuntEv("abandon", bot, state).UInt("spawn", h.Key).Str("why", "walk_no_progress").Str("phase", "walk")
+                    .UInt("ms", getMSTimeDiff(h.ChosenMs, now)).Emit();
+                state.Trip.Stranded = true;
+                DropHunt(bot, state, "walk_no_progress");
+            }
             return true;
         }
         case Phase::Engage:

@@ -124,6 +124,7 @@ namespace BotHunt
         float Loss = 0.0f;              // its danger when chosen
         bool Blocked = false;
         bool ByAir = false;
+        bool Outside = false;           // the landing is a place the creature is walked to from, not one beside it
         bool Clearing = false;          // not the step's own creature: one of those that would join the fight with it
         uint32 FlyTryMs = 0;
         uint32 FlyTries = 0;
@@ -137,7 +138,10 @@ namespace BotHunt
         float DamagePerSec = 0.0f;      // the bot's rate over its last kills, 0 = none measured
         uint32 Kills = 0;
 
-        std::map<uint64, uint32> SkipUntilMs;   // passed over until then; bot-state: owner BotHunt::State
+        std::map<uint64, uint32> SkipUntilMs;   // passed over until then; bot-state: owner State
+        /// The open place a creature under a roof is walked to from, searched once a while per creature.
+        struct Entrance { bool Found = false; G3D::Vector3 Of; G3D::Vector3 At; uint32 Ms = 0; };
+        std::map<uint64, Entrance> Entrances;   // bot-state: owner State
         std::vector<uint64> Killers;            // the bot died hunting it
         uint32 NoFlyUntilMs = 0;
         uint32 DangerSinceMs = 0;       // every candidate is above the danger limit since
@@ -148,7 +152,7 @@ namespace BotHunt
         G3D::Vector3 Safe;
         uint32 SafeCheckMs = 0;
         uint32 LootCheckMs = 0;
-        std::vector<ObjectGuid> CoveredCorpses;     // corpses inside a reach: left alone; bot-state: owner BotHunt::State
+        std::vector<ObjectGuid> CoveredCorpses;     // corpses inside a reach: left alone; bot-state: owner State
         SpawnPicture Spawns;
     };
 

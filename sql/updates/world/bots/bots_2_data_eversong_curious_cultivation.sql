@@ -2,9 +2,11 @@
 -- The flower's lock casts Inspecting 1229748 (credits 244430 and 242268). The Infested Lynx and the Lightbloated
 -- Magister are clicked for the sister spells 1235093 (244429) and 1235090 (244428); quest_poi_points places those two
 -- hidden objectives at the points where both guides name the lynx and the magister.
--- The seed drops from the Grovewarden and lies on the ground beside it. The corpse's loot is filled before the kill is
--- credited, while the item's objective is still closed, so its loot row asks for the quest by condition and not by
--- QuestRequired. The spoken lines are broadcast texts 285224 and 285225.
+-- The seed lies on the ground beside the Grovewarden once its kill is credited, and drops from a Grovewarden killed after
+-- that. A corpse's loot is filled before its kill is credited, so the crediting corpse holds no seed: the one on the ground
+-- is the way then. A seed picked up before the kill objective is done counts for nothing, and its maximum count of one
+-- refuses every later one, so both ask for that objective by condition. The spoken lines are broadcast texts 285224 and
+-- 285225.
 -- Points: quest_poi_points, z from the walkable floor. Estimates: the entry and model of the Strange Seed (no data
 -- names them), the Arator entry at the runestone and where both Arators stand, the poses, when the two lines are spoken.
 
@@ -15,7 +17,7 @@ DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=32 AND `SourceGroup`=5 
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=32 AND `SourceGroup`=8 AND `SourceEntry` IN (508217, 8386742);
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `ConditionStringValue1`, `NegativeCondition`, `Comment`) VALUES
 (1, 237394, 253386, 0, 0, 47, 0, 86742, 8, 0, '', 0, 'Light-Pulsing Seed drop - Curious Cultivation in progress'),
-(1, 237394, 253386, 0, 0, 48, 0, 459657, 0, 1, '', 0, 'Light-Pulsing Seed drop - Arator found'),
+(1, 237394, 253386, 0, 0, 48, 0, 459572, 0, 1, '', 0, 'Light-Pulsing Seed drop - the Grovewarden kill is credited'),
 (1, 237394, 253386, 0, 0, 48, 0, 465229, 0, 0, '', 0, 'Light-Pulsing Seed drop - not yet picked up'),
 (18, 251764, 1235093, 0, 0, 47, 0, 86742, 8, 0, '', 0, 'Infested Lynx click - Curious Cultivation in progress'),
 (18, 251764, 1235093, 0, 0, 48, 0, 460817, 0, 0, '', 0, 'Infested Lynx click - not yet examined'),

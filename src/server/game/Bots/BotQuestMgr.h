@@ -3304,6 +3304,9 @@ private:
     /// handling takes it away: a flight, a teleport object, the island recovery. True when the trip started.
     bool LeaveStrandedPlace(Player* bot, State& state, BotGuideStep const& step);
     bool ChooseHunt(Player* bot, State& state, uint32 now);
+    /// Where a bot that flies lands for the creature \a key at \a at when nothing beside it is open to the sky: the nearest open
+    /// place a walk leads from to it, else the row's own point. False when the bot already stands there, or neither is known.
+    bool HuntEntrance(Player* bot, State& state, uint64 key, G3D::Vector3 const& at, uint32 now, G3D::Vector3& out, std::string& why);
     /// The chosen creature is gone, moved off, or its spot became worse: the hunt chooses again.
     bool HuntSpotRose(Player* bot, State& state, uint32 now);
     void HuntAgain(State& state, char const* why, uint32 skipMs = 0) const;
