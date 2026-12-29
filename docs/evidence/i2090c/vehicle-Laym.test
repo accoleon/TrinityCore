@@ -1,0 +1,4 @@
+# Laym in a Wintergrasp Catapult (vehicle 79): the vehicle bar holds the creature's two spells.
+wth-char Laym
+expect 'eval return {b=UnitInVehicle("player") and HasVehicleActionBar()}' 'results[0].b' == true
+expect 'eval local s=(GetVehicleBarIndex()-1)*12 return {b=select(2,GetActionInfo(s+1)).." "..select(2,GetActionInfo(s+2))}' 'results[0].b' == '57606 50989'

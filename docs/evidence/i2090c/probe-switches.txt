@@ -1,0 +1,4 @@
+Temporary, not in the branch.
+PetSpells::Write, after PetGUID: when /logs/petraw exists, its hex bytes are the rest of the packet.
+Player::Update, account 1 with a pet: when /logs/petsend exists, it is removed and PetSpellInitialize runs.
+Slice configuration of the final build: PacketLogFile = "/logs/World.pkt" (tools/sent.py reads it).

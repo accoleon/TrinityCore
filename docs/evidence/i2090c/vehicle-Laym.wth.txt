@@ -1,0 +1,13 @@
+# test /home/accoleon/wowmidnight/stacks/active/i2090c/tree/docs/evidence/i2090c/vehicle-Laym.test (slice i2090c, 20261229T155533Z)
+
+# expect 'eval return {b=UnitInVehicle("player") and HasVehicleActionBar()}' results[0].b == true
+> .wth eval Laym return {b=UnitInVehicle("player") and HasVehicleActionBar()}
+< wth req=173 -> Laym (eval)
+INFO WTH reply req=173 player=Laym ok=1 json={"results":[{"b":true}]}
+= PASS results[0].b -> 'true' == true
+
+# expect 'eval local s=(GetVehicleBarIndex()-1)*12 return {b=select(2,GetActionInfo(s+1)).." "..select(2,GetActionInfo(s+2))}' results[0].b == '57606 50989'
+> .wth eval Laym local s=(GetVehicleBarIndex()-1)*12 return {b=select(2,GetActionInfo(s+1)).." "..select(2,GetActionInfo(s+2))}
+< wth req=174 -> Laym (eval)
+INFO WTH reply req=174 player=Laym ok=1 json={"results":[{"b":"57606 50989"}]}
+= PASS results[0].b -> '57606 50989' == 57606 50989

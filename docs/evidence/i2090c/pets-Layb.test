@@ -1,0 +1,6 @@
+# Layb, just logged in: every spell of the Bear reaches the client, the pet bar keeps its ten slots.
+wth-char Layb
+expect 'eval return {b=C_SpellBook.IsSpellInSpellBook(263934,1)}' 'results[0].b' == true
+expect 'eval return {b=C_SpellBook.IsSpellInSpellBook(65220,1)}' 'results[0].b' == true
+expect 'eval return {b=C_SpellBook.IsSpellInSpellBook(61684,1)}' 'results[0].b' == true
+expect 'eval local a={} for i=1,10 do local n,_,_,_,_,_,s=GetPetActionInfo(i) a[i]=tostring(s or n) end return {b=table.concat(a," ")}' 'results[0].b' == 'PET_ACTION_ATTACK PET_ACTION_FOLLOW PET_ACTION_WAIT 94019 61684 16827 2649 PET_MODE_AGGRESSIVE PET_MODE_DEFENSIVE PET_MODE_PASSIVE'

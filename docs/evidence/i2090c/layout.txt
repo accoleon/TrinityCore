@@ -1,0 +1,25 @@
+SMSG_PET_SPELLS_MESSAGE as the retail client 12.1.7.71586 reads it
+
+field                 type         shown by
+PetGUID               packed guid  client code
+CreatureFamily        u16          client code
+Specialization        u16          client code
+TimeLimit             u32          client code
+CommandState          u8           client code
+Flag                  u8           client code
+ReactState            u8           client code
+ActionButtons         18 x u32     client code (loop bound 0x12 in reader and handler). Probes: buttons 1-10 are the pet bar (bar-swapped, bar-one-new);
+                                   a spell in buttons 11-18 enters the pet spell book without being in Actions (base, t1a, sweep-a) and takes the
+                                   first empty slot of the bar (barzero)
+count of Actions      u32          client code; probe present-two-actions-one-cooldown: 0x3F800000 here allocates 4078 MB
+count of Cooldowns    u32          client code; reads.txt cooldown-2, warlock-2-cooldown
+count of SpellHistory u32          client code; only 0 was sent
+Actions               u32 each     reads.txt: 263934 and 65220 are in the book and are sent in Actions only
+Cooldowns             i32 spell, i32 duration, i32 category duration, float mod rate, u16 category
+                                   client code; reads.txt cooldown-2 (61684) and warlock-2-cooldown (89766): spell and time left are shown
+SpellHistory          i32 category, i32 recovery time, float mod rate, u8 charges
+                                   client code; no pet with charges was staged
+
+Client code: reader 0x14070db50, handler 0x142504910, decompiled in /home/accoleon/wowmidnight-runtime/re/71586/reader.c and handler.c.
+What else the client does with buttons 11-18 is unknown; the server writes 0.
+Passive spells in Actions: 65220, 263934 and 94019 are in the pet spell book; 8875, 19581, 88680 and 34902 are sent and not in it. No login with them failed.

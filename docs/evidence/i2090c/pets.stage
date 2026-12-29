@@ -1,0 +1,10 @@
+# Two dwarf Beast Mastery hunters, a mage and a Demonology warlock, moved to the client account with `character changeaccount`.
+defaults
+  level 90
+  goal none
+  gear provision dps mplus 10
+  at 0 -8832.0 622.0 93.9
+
+bot Laya,Layb dwarf male hunter beastmastery
+bot Laym human female mage frost
+bot Layw human male warlock demonology
