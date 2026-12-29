@@ -17,6 +17,7 @@
 
 #include "BotForcesOrders.h"
 #include "BotAI.h"
+#include "BotBoonOrders.h"
 #include "BotCarryOrders.h"
 #include "BotConfig.h"
 #include "BotDungeonMgrInternal.h"
@@ -982,7 +983,7 @@ void BotForcesOrders::Leave(BotInstanceController& controller, Party& party, Sur
     for (BotGateOrders::Gate const& gate : BotGateOrders::GatesOf(run.MapId))
         for (BotGateOrders::GateUse const& use : gate.Uses)
             uses.emplace(use.UseType, use.Entry);
-    for (BotDungeonMgr::DungeonBoon const& boon : sBotDungeonMgr->CopyDungeonBoons(run.MapId))
+    for (BotDungeonBoon const& boon : BotBoonOrders::CopyDungeonBoons(run.MapId))
         uses.emplace(boon.UseType, boon.Entry);
     for (auto const& [spawn, creature] : map->GetCreatureBySpawnIdStore())
         if (creature && uses.count({ uint8(2), creature->GetEntry() }))

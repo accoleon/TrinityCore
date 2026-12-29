@@ -54,8 +54,6 @@
 
 namespace
 {
-    // How close the puller stands to a boon's spawn before a member uses it.
-    constexpr float BOT_DUNGEON_BOON_ARRIVE_YARDS = 8.0f;
     /// The first ring round the head on which `PickHoldSpot` looks for a spot off the patrols' walks.
     constexpr float HOLD_BESIDE_MIN_YD = 5.0f;
     /// How far from the landing point the entry settle *looks* for a creature
@@ -515,43 +513,4 @@ void BotDungeonMgr::OpenOn(Player* bot, Unit* target, bool movementOverridden)
 
     if (BotAI::MayMoveBot(bot, MoveOwner::Run, "OpenOn") && !BotSteer::SteerBeyondHorizon(bot, target, "dungeon_chase"))
         motion->MoveChase(target);
-}
-
-bool BotDungeonMgr::BoonOf(Player* bot, Run& run, BotGuideStep const& step, uint32 now, BoonTarget& out)
-{
-    if (!run.Gates.BoonActive || run.Gates.BoonAtStand || run.Gates.BoonFetch || run.Gates.BoonStepOrder != step.Order
-        || BotPrepOrders::FightsForErrand(run, bot))
-        return false;
-    run.Walk.GuideProgressMs = now;
-    run.Walk.GuideStepMs = now;
-    out.Boon = run.Gates.BoonPick;
-    out.Spawn = run.Gates.BoonSpawn;
-    out.Arrived = std::hypot(out.Spawn.X - bot->GetPositionX(), out.Spawn.Y - bot->GetPositionY()) <= BOT_DUNGEON_BOON_ARRIVE_YARDS;
-    return true;
-}
-
-bool BotDungeonMgr::BoonWalk(Player* bot, Run& run, BoonTarget const& boon, uint32 now, bool movementOverridden)
-{
-    run.Gates.BoonActMs = now ? now : 1;
-    if (BotCrossOrders::IsCrossing(bot))
-        return true;
-    BotGateSpawn const& sp = boon.Spawn;
-    if (boon.Arrived)
-    {
-        HoldAnchor(bot, movementOverridden);
-        return true;
-    }
-    if (movementOverridden)
-        return true;
-    if (BotCrossOrders::TryCross(bot, sp.X, sp.Y, sp.Z, "boon"))
-        return true;
-    if (BotCrossOrders::TryApproach(bot, sp.X, sp.Y, sp.Z, "boon"))
-        return true;
-    if (DungeonMoveNeedsIssue(bot) || !run.Gates.BoonMoveMs || getMSTimeDiff(run.Gates.BoonMoveMs, now) >= 2000)
-    {
-        run.Gates.BoonMoveMs = now ? now : 1;
-        if (BotAI::MayMoveBot(bot, MoveOwner::Run, "dungeon_boon"))
-            BotSteer::MoveTo(bot, sp.X, sp.Y, sp.Z, "dungeon_boon");
-    }
-    return true;
 }

@@ -16,6 +16,7 @@
  */
 
 #include "BotAssistRules.h"
+#include "BotBoonOrders.h"
 #include "BotTravelMgr.h"
 #include "BotAI.h"
 #include "BotBossFloorOrders.h"
@@ -773,8 +774,8 @@ std::optional<bool> BotPullerOrders::PullerGuideWalk(BotInstanceController& cont
     // A boon (`bot_dungeon_boon`) of the step the controller decided the party uses first: the walk aims at its
     // spawn and the controller's boon order has a member able to use it use it.
     BotGateOrders::Target gate;
-    BotDungeonMgr::BoonTarget boon;
-    bool const boonActive = sBotDungeonMgr->BoonOf(bot, run, *step, now, boon);
+    BotDungeonBoonTarget boon;
+    bool const boonActive = BotBoonOrders::BoonOf(bot, run, *step, now, boon);
 
     // A run with a pull route pulls the route's next pack, in route order, before the walk goes on: the walk
     // reaches the route's packs, and the walk clear below takes only route creatures. A density refusal holds the
@@ -902,7 +903,7 @@ std::optional<bool> BotPullerOrders::PullerGuideWalk(BotInstanceController& cont
             return false;
     }
 
-    if (boonActive ? sBotDungeonMgr->BoonWalk(bot, run, boon, now, movementOverridden)
+    if (boonActive ? BotBoonOrders::BoonWalk(bot, run, boon, now, movementOverridden)
         : gateActive ? BotGateOrders::CarryOut(controller, bot, run, gate, now, movementOverridden)
         : sBotDungeonMgr->WalkToGuideStep(bot, run, walkStep, now, movementOverridden))
         return false;

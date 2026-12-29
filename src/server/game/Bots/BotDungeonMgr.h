@@ -39,8 +39,6 @@ class Group;
 class Player;
 class Unit;
 class SpellInfo;
-struct BotDungeonBoon;
-struct BotDungeonBoonTarget;
 struct BotDungeonRun;
 struct BotGuideRoute;
 struct BotGuideStep;
@@ -268,12 +266,6 @@ public:
     /// there too or is inside (at most WALKIN_GATHER_MAX_MS). True when it owns the bot's tick.
     bool UpdateWalkIn(Player* bot);
 
-    using DungeonBoon = BotDungeonBoon;
-
-    /// (Re)load `characters.bot_dungeon_boon` with the dungeon gates (`BotGateOrders::LoadTable`); at world
-    /// init and by `.bots navlinks reload`. Swapped whole.
-    void LoadDungeonBoons(bool reload = false);
-    std::vector<DungeonBoon> CopyDungeonBoons(uint32 mapId) const;
     /// (Re)load `characters.bot_dungeon_route_pull`: the pull routes by map and difficulty.
     void LoadRoutes(bool reload = false);
     /// (Re)load `characters.bot_dungeon_corridor` and `bot_dungeon_avoid`.
@@ -443,14 +435,6 @@ private:
     /// compiled world point. Returns true while the bot still has to walk, in
     /// which case the tick's pull is skipped.
     bool WalkToGuideStep(Player* bot, Run& run, BotGuideStep const& step, uint32 now, bool movementOverridden);
-
-    using BoonTarget = BotDungeonBoonTarget;
-    /// The boon of \a step the controller decided the party uses before its next pull (`BotBoonOrders`): true with
-    /// \a boon naming the spawn and whether the puller \a bot stands by it.
-    bool BoonOf(Player* bot, Run& run, BotGuideStep const& step, uint32 now, BoonTarget& out);
-    /// One tick of the puller's walk to a boon: it marches the party to the spawn (nav links, near-mouth approach) and
-    /// holds by it while the controller's boon order is carried out.
-    bool BoonWalk(Player* bot, Run& run, BoonTarget const& boon, uint32 now, bool movementOverridden);
 
     /// The step's point is on this instance map and the puller is still beyond
     /// its arrive radius - the walk `WalkToGuideStep` would make this tick
@@ -693,8 +677,6 @@ private:
     };
     /// `world.bot_instance_entry_quest` by map id. Loaded once at world init, read-only after.
     std::map<uint32, std::vector<EntryQuest>> _entryQuests;
-    /// The guide boons by map; swapped whole on reload, under `_guideTablesMutex`.
-    std::map<uint32, std::vector<DungeonBoon>> _boons;
     /// The pull routes by (map, difficulty, route id); swapped whole on reload, under `_guideTablesMutex`.
     BotDungeonRoute::Routes _routes;
     BotCorridorRules::Corridors _corridors;

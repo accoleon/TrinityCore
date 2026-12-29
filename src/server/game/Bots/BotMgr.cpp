@@ -18,6 +18,7 @@
 #include "BotDb.h"
 #include "BotAI.h"
 #include "BotArchaeologyMgr.h"
+#include "BotBoonOrders.h"
 #include "BotBurstOrders.h"
 #include "BotCombatMetrics.h"
 #include "BotEncounter.h"
@@ -444,7 +445,7 @@ void BotMgr::Initialize()
     // event-summoned bosses for the same reason - it is a fact about instance
     // maps, not about a run. `.bots navlinks reload` re-runs this at runtime.
     BotNavLinks::Load();
-    sBotDungeonMgr->LoadDungeonBoons();
+    BotBoonOrders::LoadDungeonBoons();
     BotPullChainOrders::LoadPullChains();
     sBotDungeonMgr->LoadRoutes();
     sBotDungeonMgr->LoadCorridors();

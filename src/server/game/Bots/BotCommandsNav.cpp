@@ -17,6 +17,7 @@
 // Bot commands: places, paths, floors, the router and walk checks.
 
 #include "GameTables.h"
+#include "BotBoonOrders.h"
 #include "BotBurstOrders.h"
 #include "BotGateOrders.h"
 #include "BotPullChainOrders.h"
@@ -185,7 +186,7 @@ namespace BotCommands
         if (StringEqualI(subcommand, "reload"))
         {
             BotNavLinks::Load(true);
-            sBotDungeonMgr->LoadDungeonBoons(true);
+            BotBoonOrders::LoadDungeonBoons(true);
             BotPullChainOrders::LoadPullChains(true);
             sBotDungeonMgr->LoadRoutes(true);
             sBotDungeonMgr->LoadCorridors(true);

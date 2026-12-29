@@ -20,6 +20,7 @@
 #include "BotAI.h"
 #include "BotCrossOrders.h"
 #include "BotDungeonMgr.h"
+#include "BotDungeonMgrInternal.h"
 #include "BotDungeonPrepRules.h"
 #include "BotDungeonRun.h"
 #include "BotEventLog.h"
@@ -34,6 +35,7 @@
 #include "BotKeystoneOrders.h"
 #include "BotOrderEmit.h"
 #include "BotPaceOrders.h"
+#include "BotPassageOrders.h"
 #include "BotPrepOrders.h"
 #include "BotPullApproachOrders.h"
 #include "BotPullChainOrders.h"
@@ -45,6 +47,7 @@
 #include "BotTravelMgr.h"
 #include "ConditionMgr.h"
 #include "Creature.h"
+#include "DatabaseEnv.h"
 #include "GameObject.h"
 #include "Group.h"
 #include "GroupMgr.h"
@@ -61,6 +64,8 @@
 #include "Timer.h"
 #include <algorithm>
 #include <cmath>
+#include <map>
+#include <shared_mutex>
 #include <optional>
 #include <vector>
 
@@ -71,8 +76,12 @@ namespace
     using BotOrder::OrderState;
     using BotOrder::Reason;
     using Run = BotInstanceController::Run;
-    using DungeonBoon = BotDungeonMgr::DungeonBoon;
+    using DungeonBoon = BotDungeonBoon;
     using GateSpawn = BotGateSpawn;
+
+    // The guide boons by map: swapped whole on reload, read from map update threads.
+    std::shared_mutex g_boonsLock;
+    std::map<uint32, std::vector<BotDungeonBoon>> g_boons;
 
     // How close the puller stands to the spawn when it has arrived; how close the user stands before it casts the
     // form spell; the settle of the user's click cast (Den of Nalorakk's Burn Incense, 4 s); the tries and the stall after
@@ -416,7 +425,7 @@ namespace
         needGone = false;
         // At a chained gather's party stand beside the spawn a member uses the boon in the fight; elsewhere the puller
         // walks the party to it between pulls.
-        std::vector<DungeonBoon> const boons = sBotDungeonMgr->CopyDungeonBoons(run.MapId);
+        std::vector<DungeonBoon> const boons = BotBoonOrders::CopyDungeonBoons(run.MapId);
         std::vector<Player*> const living = LivingOn(group, map);
         bool const atStand = AtStand(controller, map, run, step, boons, living) && !fetching;
         // The keystone start holds the party at the Font: the boon is decided once the run goes on.
@@ -1103,7 +1112,7 @@ bool BotBoonOrders::Execute(BotInstanceController& controller, Player* bot, Run&
         }
         // An enemy's hit broke the cast: the use is over now, not at the end of its settle.
         uint32 castMs = 0;
-        for (DungeonBoon const& boon : sBotDungeonMgr->CopyDungeonBoons(run.MapId))
+        for (DungeonBoon const& boon : BotBoonOrders::CopyDungeonBoons(run.MapId))
             if (boon.Entry == order->TargetEntry && boon.UseType == order->Boon.UseType)
                 castMs = std::max(castMs, BoonCastMs(boon));
         if (BotDungeonPrepRules::BoonUseBroken(getMSTimeDiff(order->Boon.FiredMs, now), castMs, bot->HasUnitState(UNIT_STATE_CASTING)))
@@ -1295,4 +1304,86 @@ bool BotBoonOrders::Execute(BotInstanceController& controller, Player* bot, Run&
     }
     changed = true;
     return finish(true);
+}
+
+void BotBoonOrders::LoadDungeonBoons(bool reload)
+{
+    uint32 const rows = BotGateOrders::LoadTable();
+    uint32 const passages = BotPassageOrders::LoadTable();
+
+    std::map<uint32, std::vector<DungeonBoon>> freshBoons;
+    uint32 boonRows = 0;
+    if (PreparedQueryResult result = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_DUNGEON_BOONS)))
+    {
+        do
+        {
+            Field* const fields = result->Fetch();
+            DungeonBoon boon;
+            boon.MapId = fields[0].GetUInt32();
+            boon.BossEntry = fields[1].GetUInt32();
+            std::string const type = fields[2].GetString();
+            boon.UseType = type == "gameobject" ? 1 : type == "creature" ? 2 : 0;
+            boon.Entry = fields[3].GetUInt32();
+            boon.Aura = fields[4].GetUInt32();
+            boon.RefreshS = fields[5].GetUInt32();
+            boon.FormSpell = fields[6].GetUInt32();
+            if (!boon.UseType || !boon.Entry || !boon.Aura)
+                continue;
+            freshBoons[boon.MapId].push_back(boon);
+            ++boonRows;
+        } while (result->NextRow());
+    }
+
+    {
+        std::unique_lock<std::shared_mutex> const tablesLock(g_boonsLock);
+        g_boons.swap(freshBoons);
+    }
+    BotEvent("Debug", "startup", "dungeon_gates").By(reload ? "gm" : "framework").Str("phase", reload ? "reload" : "startup")
+        .UInt("rows", rows).UInt("boon_rows", boonRows).UInt("passages", passages).Emit();
+}
+
+std::vector<BotDungeonBoon> BotBoonOrders::CopyDungeonBoons(uint32 mapId)
+{
+    std::shared_lock<std::shared_mutex> const tablesLock(g_boonsLock);
+    auto const it = g_boons.find(mapId);
+    return it == g_boons.end() ? std::vector<DungeonBoon>() : it->second;
+}
+
+bool BotBoonOrders::BoonOf(Player* bot, Run& run, BotGuideStep const& step, uint32 now, BotDungeonBoonTarget& out)
+{
+    if (!run.Gates.BoonActive || run.Gates.BoonAtStand || run.Gates.BoonFetch || run.Gates.BoonStepOrder != step.Order
+        || BotPrepOrders::FightsForErrand(run, bot))
+        return false;
+    run.Walk.GuideProgressMs = now;
+    run.Walk.GuideStepMs = now;
+    out.Boon = run.Gates.BoonPick;
+    out.Spawn = run.Gates.BoonSpawn;
+    out.Arrived = std::hypot(out.Spawn.X - bot->GetPositionX(), out.Spawn.Y - bot->GetPositionY()) <= BOON_ARRIVE_YARDS;
+    return true;
+}
+
+bool BotBoonOrders::BoonWalk(Player* bot, Run& run, BotDungeonBoonTarget const& boon, uint32 now, bool movementOverridden)
+{
+    run.Gates.BoonActMs = now ? now : 1;
+    if (BotCrossOrders::IsCrossing(bot))
+        return true;
+    BotGateSpawn const& sp = boon.Spawn;
+    if (boon.Arrived)
+    {
+        sBotDungeonMgr->HoldAnchor(bot, movementOverridden);
+        return true;
+    }
+    if (movementOverridden)
+        return true;
+    if (BotCrossOrders::TryCross(bot, sp.X, sp.Y, sp.Z, "boon"))
+        return true;
+    if (BotCrossOrders::TryApproach(bot, sp.X, sp.Y, sp.Z, "boon"))
+        return true;
+    if (DungeonMoveNeedsIssue(bot) || !run.Gates.BoonMoveMs || getMSTimeDiff(run.Gates.BoonMoveMs, now) >= 2000)
+    {
+        run.Gates.BoonMoveMs = now ? now : 1;
+        if (BotAI::MayMoveBot(bot, MoveOwner::Run, "dungeon_boon"))
+            BotSteer::MoveTo(bot, sp.X, sp.Y, sp.Z, "dungeon_boon");
+    }
+    return true;
 }

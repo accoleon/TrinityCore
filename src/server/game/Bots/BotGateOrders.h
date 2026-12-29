@@ -86,7 +86,7 @@ public:
         std::vector<GateUse> Uses;
     };
 
-    /// (Re)load `characters.bot_dungeon_gate`, swapped whole; returns its rows. Read by `BotDungeonMgr::LoadDungeonBoons`.
+    /// (Re)load `characters.bot_dungeon_gate`, swapped whole; returns its rows. Read by `BotBoonOrders::LoadDungeonBoons`.
     static uint32 LoadTable();
     /// The gates of \a mapId, and the maps that have any (`.bots navlinks list`).
     static std::vector<Gate> GatesOf(uint32 mapId);
