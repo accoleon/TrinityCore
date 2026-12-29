@@ -2034,7 +2034,10 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
 bool BotTravelMgr::ReplaceFlightLeg(Player* bot, float x, float y, float z, char const* walkBlocked, BotFlightInteract const* interact)
 {
     constexpr uint32 REPLACE_RETRY_MS = 10000;
-    BotTravelFlightLeg const old = *StateFor(bot).Flight;
+    Optional<BotTravelState::FlightLeg>& flight = StateFor(bot).Flight;
+    if (!flight)
+        return false;
+    BotTravelFlightLeg const old = *flight;
     if (ReplacementRefused(bot, x, y) && getMSTimeDiff(old.TriedMs, getMSTime()) < REPLACE_RETRY_MS)
         return true;
     // The plan starts from where the spline has carried the bot; the position is written only now and then on the way.
@@ -2043,7 +2046,7 @@ bool BotTravelMgr::ReplaceFlightLeg(Player* bot, float x, float y, float z, char
         Movement::Location const at = bot->movespline->ComputePosition();
         bot->UpdatePosition(at.x, at.y, at.z, at.orientation);
     }
-    StateFor(bot).Flight->Done = true;
+    flight->Done = true;
     // From the air no leg is too short to fly: the alternative is a fall.
     if (TryFlyTo(bot, x, y, z, walkBlocked ? walkBlocked : "in_air", interact))
     {
@@ -2051,8 +2054,7 @@ bool BotTravelMgr::ReplaceFlightLeg(Player* bot, float x, float y, float z, char
             .UInt("ms", getMSTimeDiff(old.AtMs, getMSTime())).Emit();
         return true;
     }
-    BotTravelFlightLeg& leg = *StateFor(bot).Flight;
-    leg = old;
+    BotTravelFlightLeg& leg = flight.emplace(old);
     leg.TriedX = x;
     leg.TriedY = y;
     leg.TriedMs = std::max<uint32>(getMSTime(), 1);
@@ -2189,9 +2191,10 @@ bool BotTravelMgr::FliesLeg(Player const* bot)
 
 bool BotTravelMgr::ReleaseFlightLeg(Player* bot, char const* why)
 {
-    if (!FliesLeg(bot))
+    Optional<BotTravelState::FlightLeg>& flight = StateFor(bot).Flight;
+    if (!flight || !FliesLeg(bot))
         return CancelFlightLeg(bot, why);
-    BotTravelFlightLeg& leg = *StateFor(bot).Flight;
+    BotTravelFlightLeg& leg = *flight;
     if (leg.Released)
         return true;
     leg.Released = true;
