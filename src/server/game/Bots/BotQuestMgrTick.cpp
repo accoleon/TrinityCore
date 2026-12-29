@@ -2509,7 +2509,10 @@ bool BotQuestMgr::TickStepAction(QuestTick& tick)
                 DoClick(bot, state, freed);
             }
             else if (step.Action == BotGuideAction::Objective)
-                DoHint(bot, state, step);
+            {
+                if (!CreditEmoteObjective(bot, state, step))
+                    DoHint(bot, state, step);
+            }
             else
                 DoKill(bot, state, step);
             break;
@@ -2607,6 +2610,8 @@ bool BotQuestMgr::TickStepAction(QuestTick& tick)
                 if (CreditGossipSelectObjective(bot, state, step))
                     break;
                 if (CreditTalkToObjective(bot, state, step.QuestId))
+                    break;
+                if (CreditEmoteObjective(bot, state, step))
                     break;
                 // An id-less talk line (`talk_unbound`) stops the bot.
                 BOT_QUEST_DIAG(bot, state, "talk/target step without an npc id");

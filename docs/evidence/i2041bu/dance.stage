@@ -1,0 +1,17 @@
+# Got No Rhythm: the two dances and the talk between them, on both guide sources.
+
+defaults
+  gear provision dps
+  money 100000
+  goal questing
+  level 83
+
+bot Rhytha human female mage frost
+  quest 93048 held
+  at quest 93048
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 59
+
+bot Rhythu human male warrior fury
+  quest 93048 held
+  at quest 93048
+  route "RestedXP Midnight\a) GZul'aman Part 1 (A)" step 71

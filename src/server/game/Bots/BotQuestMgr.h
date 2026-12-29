@@ -1301,6 +1301,9 @@ private:
         uint32 SelfBuffFails = 0;
         uint32 ItemMissingStep = UINT32_MAX;        // the `use` row whose item is missing at its point, and since when
         uint32 ItemMissingMs = 0;
+        uint32 EmoteStep = UINT32_MAX;              // the row whose criteria tree counts a text emote, its last emote and their number
+        uint32 EmoteMs = 0;
+        uint32 EmoteTries = 0;
         uint32 SelfBuffCasts = 0;
         int32 SelfBuffWalkPoint = -1;
         uint8 SelfBuffPendingKind = 0;
@@ -2768,6 +2771,10 @@ private:
     /// bot opens the NPC's trainer option and buys that spell as a client does. True while it walks or retries;
     /// false when the row is not such a trainer row or the attempts are spent.
     bool CreditTrainerObjective(Player* bot, State& state, BotGuideStep const& step);
+    /// A row whose own objective is a criteria tree that counts a text emote ("Dance with Kovu"): at the row's point
+    /// the bot sends the emote through WorldSession::HandleTextEmoteOpcode until the core credits it, and the row is
+    /// done. True while it walks there or repeats the emote; false when the row is not such a row or the attempts are spent.
+    bool CreditEmoteObjective(Player* bot, State& state, BotGuideStep const& step);
     /// A `talk` leg naming an NPC that is the target of an incomplete kill/talk objective of a quest in the bot's
     /// log (the step's own quest first, else any - a branch quest the guide lists under its sibling): interact the
     /// way a client does - the NPC's spellclick (CMSG_SPELL_CLICK, a felsaber to mount) or, where its SmartAI acts

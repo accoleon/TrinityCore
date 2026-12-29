@@ -1006,6 +1006,19 @@ namespace
             CollectLearnSpellCriteria(child, spells, depth + 1);
     }
 
+    /// The first text emote a criteria tree counts (a DoEmote criterion under \a tree), 0 when it counts none.
+    uint32 FindEmoteCriterion(CriteriaTree const* tree, uint32 depth = 0)
+    {
+        if (!tree || depth > 8)
+            return 0;
+        if (::Criteria const* criteria = tree->Criteria)
+            return CriteriaType(criteria->Entry->Type) == CriteriaType::DoEmote ? uint32(criteria->Entry->Asset.EmoteID) : 0;
+        for (CriteriaTree const* child : tree->Children)
+            if (uint32 const emote = FindEmoteCriterion(child, depth + 1))
+                return emote;
+        return 0;
+    }
+
     /// Learning \a taught at a trainer gives \a wanted: it is that spell, teaches it, or gives the skill that brings it.
     bool TrainerSpellGives(uint32 taught, uint32 wanted)
     {
@@ -1108,6 +1121,62 @@ bool BotQuestMgr::CreditTrainerObjective(Player* bot, State& state, BotGuideStep
         .Str("kind", "trainer").UInt("menu", menuId).UInt("trainer", trainerId).UInt("objective", own->ID)
         .Int("total_from", before).Int("total_to", after).Emit();
     return true;    // the learn's credit lands in the same call; a miss is retried up to the attempt cap
+}
+
+bool BotQuestMgr::CreditEmoteObjective(Player* bot, State& state, BotGuideStep const& step)
+{
+    if (!bot || !step.QuestId || step.ObjectiveIndex < 1 || bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_INCOMPLETE)
+        return false;
+    Quest const* const quest = sObjectMgr->GetQuestTemplate(step.QuestId);
+    QuestObjective const* const own = quest ? GetGuideQuestObjective(quest, step.ObjectiveIndex) : nullptr;
+    if (!own || own->Type != QUEST_OBJECTIVE_CRITERIA_TREE || own->ObjectID <= 0)
+        return false;
+    uint32 const emote = FindEmoteCriterion(sCriteriaMgr->GetCriteriaTree(uint32(own->ObjectID)));
+    if (!emote)
+        return false;
+    if (bot->GetQuestObjectiveData(*own) >= own->Amount)
+    {
+        state.EvDoneWhy = "emote_credited";
+        Advance(bot, state);
+        return true;
+    }
+
+    float x = 0.0f, y = 0.0f, z = 0.0f;
+    if (!sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z))
+        return false;
+    if (bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
+    {
+        WalkToTarget(bot, state, x, y, z);
+        return true;
+    }
+
+    // The place gives an aura the criterion asks for, on its own timer: the emote is repeated until it counts.
+    constexpr uint32 EMOTE_RETRY_MS = 2 * IN_MILLISECONDS;
+    constexpr uint32 EMOTE_MAX_TRIES = 15;
+    uint32 const now = getMSTime();
+    if (state.EmoteStep != state.Step)
+    {
+        state.EmoteStep = state.Step;
+        state.EmoteMs = 0;
+        state.EmoteTries = 0;
+    }
+    if (state.EmoteMs && getMSTimeDiff(state.EmoteMs, now) < EMOTE_RETRY_MS)
+        return true;
+    if (state.EmoteTries >= EMOTE_MAX_TRIES)
+        return false;
+    state.EmoteMs = now;
+    ++state.EmoteTries;
+
+    int32 const before = bot->GetQuestObjectiveData(*own);
+    WorldPackets::Chat::CTextEmote packet{ WorldPacket(CMSG_SEND_TEXT_EMOTE) };
+    packet.EmoteID = int32(emote);
+    packet.SoundIndex = -1;
+    bot->GetSession()->HandleTextEmoteOpcode(packet);
+    int32 const after = bot->GetQuestObjectiveData(*own);
+    if (after != before || state.EmoteTries >= EMOTE_MAX_TRIES)
+        InteractEv("use", bot, state, 0, ObjectGuid::Empty, step.QuestId, after != before ? "credited" : "gave_up").Str("kind", "text_emote")
+            .UInt("text_emote", emote).UInt("objective", own->ID).UInt("tries", state.EmoteTries).Emit();
+    return true;
 }
 
 BotQuestMgr::State::CarryLink const& BotQuestMgr::FindCarryLink(Player* bot, State& state, uint32 row)
