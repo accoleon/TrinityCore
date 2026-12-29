@@ -1,0 +1,37 @@
+# Hammerfall from the row where the bot stands on map 0; Strung Along held since before its credits.
+bot Hama human female mage frost
+  level 88
+  gear provision dps
+  quests rewarded 86902 86845
+  quest 86846 held
+  quest 91000 held
+  at 0 -1015 -3523 61
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Arator's Journey (Full Zone)" step 50
+bot Hamb human male warrior fury
+  level 88
+  gear provision dps
+  quests rewarded 86902 86845
+  quest 86846 held
+  quest 91000 held
+  at 0 -1015 -3523 61
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Arator's Journey (Full Zone)" step 50
+bot Hamc human female hunter beastmastery
+  level 88
+  gear provision dps
+  quests rewarded 86902 86845
+  quest 86846 held
+  quest 91000 held
+  at 0 -1015 -3523 61
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Arator's Journey (Full Zone)" step 50
+bot Heda human female mage frost
+  level 90
+  gear provision dps
+  quest 91148 held
+  at 2771 2852 -467 -157
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 330
+bot Hedb human male warrior fury
+  level 90
+  gear provision dps
+  quest 91148 held
+  at 2771 2852 -467 -157
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 330

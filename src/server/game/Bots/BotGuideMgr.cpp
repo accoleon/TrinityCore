@@ -1320,6 +1320,26 @@ std::vector<BotInstanceRoutePoint> const* BotGuideMgr::GetInstanceRoute(uint32 i
     return itr == _instanceRoutes.end() ? nullptr : &itr->second;
 }
 
+namespace
+{
+    /// The map \a mapId's creatures stand on: the parent of a cosmetic copy without a creature spawn (Arathi Highlands 3,
+    /// 2796, is a copy of the Eastern Kingdoms in the same coordinates), else \a mapId itself.
+    uint32 PopulatedMapOf(uint32 mapId)
+    {
+        static std::unordered_set<uint32> const populated = []
+        {
+            std::unordered_set<uint32> maps;
+            for (auto const& [spawnId, data] : sObjectMgr->GetAllCreatureData())
+                maps.insert(data.mapId);
+            return maps;
+        }();
+        MapEntry const* const entry = sMapStore.LookupEntry(mapId);
+        if (!entry || entry->CosmeticParentMapID < 0 || populated.contains(mapId))
+            return mapId;
+        return uint32(entry->CosmeticParentMapID);
+    }
+}
+
 void BotGuideMgr::LoadRouteSteps(BotGuideRoute& route, uint8 faction)
 {
     CharacterDatabasePreparedStatement* stepStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_GUIDE_STEPS);
@@ -1370,12 +1390,15 @@ void BotGuideMgr::LoadRouteSteps(BotGuideRoute& route, uint8 faction)
             if (!f[24].IsNull())
             {
                 step.HasMapId = true;
-                step.MapId = f[24].GetUInt32();
+                step.MapId = PopulatedMapOf(f[24].GetUInt32());
             }
             step.AreaId          = f[25].IsNull() ? 0u : f[25].GetUInt32();
             step.LocSource       = ParseLocSource(f[26].IsNull() ? std::string() : f[26].GetString());
             step.Sticky          = !f[27].IsNull() && f[27].GetUInt8() != 0;
             step.LocUiMap        = f[28].IsNull() ? 0u : f[28].GetUInt32();
+            // The copy's UiMap has no floor on the parent map.
+            if (step.HasMapId && step.MapId != f[24].GetUInt32())
+                step.LocUiMap = 0;
             step.NoTravel        = !f[29].IsNull() && f[29].GetUInt8() != 0;
             step.TravelCfg       = f[30].IsNull() ? std::string() : f[30].GetString();
             step.DingLevel       = f[34].IsNull() ? 0u : uint32(f[34].GetUInt16());
