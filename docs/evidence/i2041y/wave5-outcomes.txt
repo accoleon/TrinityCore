@@ -1,23 +1,134 @@
-Axevola 115 start 17:28:33 | step 15 collect 49452 @ (1182, -98, 32) | obj None
-Axevolb 116 start 17:28:33 | step 10 collect 49452 @ (1182, -96, 32) | obj None
-Axevolc 117 start 17:28:33 | step 41 kill 49450 @ (1445, -257, 11) | obj None
-Batvola 112 start 17:28:33 | step 295 accept 70751 @ (956, -184, 190) | obj None
-Batvolb 113 start 17:28:33 | step 294 kill 66118 @ (1254, 36, 237) | obj None
-Batvolc 114 start 17:28:33 | step 295 accept 70751 @ (955, -184, 190) | obj None
-Corvola 99 start 17:28:32 | step 474 collect 66055 @ (2341, 2659, 115) | obj None
-Corvolb 100 start 17:28:32 | step 490 collect 66056 @ (2109, 2699, 208) | obj None
-Corvolc 101 start 17:28:32 | step 490 collect 66056 @ (2100, 2702, 208) | obj None
-Cozvola 96 start 17:28:32 | step 866 talk 66780 @ (2364, 2660, 384) | obj None
-Cozvolb 97 start 17:28:32 | step 825 collect 66055 @ (2452, 2669, 115) | obj None
-Cozvolc 98 start 17:28:32 | step None None None @ None | obj None
-Oarvola 105 start 17:28:32 | step 490 collect 66056 @ (2109, 2677, 207) | obj None
-Oarvolb 106 start 17:28:32 | step 490 collect 66056 @ (2101, 2706, 208) | obj None
-Oarvolc 107 start 17:28:32 | step 490 collect 66056 @ (2103, 2704, 208) | obj None
-Oazvola 102 start 17:28:32 | step 31 objective 67700 @ (-8614, 1306, 6) | obj None
-Oazvolb 103 start 17:28:32 | step 22 talk 66589 @ (-8404, 1063, 32) | obj {"step":21,"quest":66589,"objective":429652,"objective_type":0,"object":189772,"from":0,"to":1,"required":1}
-Oazvolc 104 start 17:28:32 | step 18 talk 66589 @ (-8475, 1040, 60) | obj {"step":17,"quest":72240,"objective":431790,"objective_type":0,"object":198373,"from":0,"to":1,"required":1}
-Shrvola 110 start 17:28:33 | step 469 kill 66049 @ (2043, 2477, 174) | obj {"step":468,"quest":66049,"objective":423820,"objective_type":0,"object":190684,"from":0,"to":1,"required":1}
-     17:28:41 mechanic_skip 66049
-Shrvolb 111 start 17:28:33 | step 465 kill 66044 @ (2368, 2416, 218) | obj None
-Shzvola 108 start 17:28:32 | step 776 talk 66078 @ (1829, 1146, 205) | obj None
-Shzvolb 109 start 17:28:32 | step 784 kill 65957 @ (1783, 1790, 84) | obj None
+Axevola 115 start 17:10:48 | step 15 collect 49452 @ (1337, -89, 10) | obj {"step":12,"quest":49452,"objective":333137,"objective_type":1,"object":158063,"from":1,"to":2,"required":5}
+     17:10:48 accepted 49452
+     17:12:12 DIED by 134106 Lumbergrasp Sentinel att2 q49452 s10
+     17:15:35 DIED by 134106 Lumbergrasp Sentinel att1 q49452 s12
+     17:16:57 DIED by 129768 Timberbough Invader att8 q49452 s12
+     17:18:37 DIED by 134106 Lumbergrasp Sentinel att3 q49452 s15
+     17:19:22 DIED by 134106 Lumbergrasp Sentinel att1 q49452 s15
+     17:19:49 DIED by 129624 Timberfang Lurker att4 q49452 s15
+     17:19:53 FAILED s15 q49452 step_kills_bot died 3 time(s) at this step (collect), no progress
+Axevolb 116 start 17:10:48 | step 10 collect 49452 @ (1293, -125, 11) | obj None
+     17:10:48 accepted 49452
+     17:12:51 DIED by 129624 Timberfang Lurker att5 q49452 s10
+     17:13:13 DIED by 129624 Timberfang Lurker att5 q49452 s10
+     17:14:49 DIED by 129624 Timberfang Lurker att3 q49452 s10
+     17:14:53 FAILED s10 q49452 step_kills_bot died 3 time(s) at this step (collect), no progress
+Axevolc 117 start 17:10:48 | step 41 kill 49450 @ (1330, -123, 6) | obj {"step":41,"quest":49454,"objective":294681,"objective_type":0,"object":129842,"from":9,"to":11,"required":12}
+     17:10:48 accepted 49452
+     17:11:54 DIED by 129768 Timberbough Invader att2 q49452 s10
+     17:17:49 turned_in 49452
+Batvola 112 start 17:10:48 | step 295 accept 70751 @ (1204, 10, 237) | obj {"step":294,"quest":66118,"objective":427633,"objective_type":0,"object":187090,"from":3,"to":4,"required":4}
+     17:14:10 DIED by 190204 Tempest Veteran att1 q66117 s289
+     17:27:17 FAILED s295 q70751 step_timeout interaction budget of 180000 ms spent at step 295 (accept); guide point (956, -183) is 0 yd away
+Batvolb 113 start 17:10:48 | step 294 kill 66118 @ (969, 297, 83) | obj {"step":294,"quest":66118,"objective":427633,"objective_type":0,"object":187090,"from":1,"to":2,"required":4}
+Batvolc 114 start 17:10:48 | step 295 accept 70751 @ (1171, -16, 243) | obj {"step":294,"quest":66118,"objective":427633,"objective_type":0,"object":187090,"from":3,"to":4,"required":4}
+     17:22:45 FAILED s295 q70751 step_timeout interaction budget of 180000 ms spent at step 295 (accept); guide point (956, -183) is 0 yd away
+Corvola 99 start 17:10:47 | step 474 collect 66055 @ (2229, 2603, 129) | obj {"step":474,"quest":66055,"objective":423852,"objective_type":1,"object":191131,"from":8,"to":10,"required":12
+     17:10:47 accepted 65939
+     17:15:33 FAILED sNone qNone None None
+     17:16:31 accepted 66044
+     17:22:41 turned_in 66044
+     17:23:04 mechanic_skip 66049
+     17:23:24 accepted 66055
+Corvolb 100 start 17:10:47 | step 490 collect 66056 @ (2132, 2691, 208) | obj {"step":489,"quest":66056,"objective":423854,"objective_type":0,"object":194540,"from":0,"to":1,"required":1}
+     17:10:47 accepted 65939
+     17:16:57 accepted 66044
+     17:20:01 turned_in 66044
+     17:20:31 mechanic_skip 66049
+     17:20:45 accepted 66055
+     17:27:37 turned_in 65939
+     17:27:45 turned_in 66055
+     17:27:45 accepted 66056
+Corvolc 101 start 17:10:47 | step 490 collect 66056 @ (2132, 2691, 208) | obj {"step":489,"quest":66056,"objective":423854,"objective_type":0,"object":194540,"from":0,"to":1,"required":1}
+     17:10:47 accepted 65939
+     17:13:44 accepted 66044
+     17:14:59 turned_in 66044
+     17:15:29 mechanic_skip 66049
+     17:15:44 accepted 66055
+     17:21:17 turned_in 65939
+     17:21:25 turned_in 66055
+     17:21:25 accepted 66056
+     17:25:54 FAILED s490 q66056 objective_no_credit objective total 1 after 240000 ms in place
+Cozvola 96 start 17:10:46 | step 860 talk 66779 @ (2349, 2639, 384) | obj {"step":856,"quest":66779,"objective":428076,"objective_type":0,"object":190844,"from":0,"to":1,"required":1}
+     17:10:47 accepted 65939
+     17:11:27 accepted 66044
+     17:15:31 DIED by 189768 Qalashi Flamelobber att1 q65939 s812
+     17:18:17 DIED by 187868 Molten Uprising att3 q65939 s812
+     17:18:52 DIED by 187868 Molten Uprising att3 q65939 s812
+     17:20:55 turned_in 65939
+     17:20:55 turned_in 66044
+     17:21:05 mechanic_skip 66049
+     17:21:25 accepted 66055
+     17:26:34 turned_in 66055
+     17:26:34 accepted 66056
+     17:27:08 turned_in 66056
+Cozvolb 97 start 17:10:46 | step 825 collect 66055 @ (2126, 2488, 174) | obj {"step":825,"quest":66055,"objective":423852,"objective_type":1,"object":191131,"from":8,"to":10,"required":12
+     17:10:47 accepted 65939
+     17:12:31 accepted 66044
+     17:21:50 turned_in 65939
+     17:21:50 turned_in 66044
+     17:22:28 mechanic_skip 66049
+     17:24:55 accepted 66055
+Cozvolc 98 start 17:10:47 | step 902 turnin 65795 @ (655, 804, 265) | obj {"step":897,"quest":65794,"objective":423377,"objective_type":0,"object":185906,"from":0,"to":1,"required":1}
+     17:10:47 accepted 65939
+     17:11:50 accepted 66044
+     17:15:20 turned_in 65939
+     17:15:20 turned_in 66044
+     17:15:30 mechanic_skip 66049
+     17:15:45 accepted 66055
+     17:19:40 turned_in 66055
+     17:19:41 accepted 66056
+     17:20:27 turned_in 66056
+Oarvola 105 start 17:10:47 | step 490 collect 66056 @ (2132, 2691, 208) | obj {"step":489,"quest":66056,"objective":423854,"objective_type":0,"object":194540,"from":0,"to":1,"required":1}
+     17:10:47 accepted 66055
+     17:15:45 turned_in 66055
+     17:15:45 accepted 66056
+     17:20:13 FAILED s490 q66056 objective_no_credit objective total 1 after 240000 ms in place
+Oarvolb 106 start 17:10:47 | step 490 collect 66056 @ (2132, 2691, 208) | obj {"step":489,"quest":66056,"objective":423854,"objective_type":0,"object":194540,"from":0,"to":1,"required":1}
+     17:10:48 accepted 66055
+     17:16:17 turned_in 66055
+     17:16:18 accepted 66056
+     17:20:41 FAILED s490 q66056 objective_no_credit objective total 1 after 240000 ms in place
+Oarvolc 107 start 17:10:47 | step 490 collect 66056 @ (2132, 2691, 208) | obj {"step":489,"quest":66056,"objective":423854,"objective_type":0,"object":194540,"from":0,"to":1,"required":1}
+     17:10:48 accepted 66055
+     17:14:34 turned_in 66055
+     17:14:34 accepted 66056
+     17:18:55 FAILED s490 q66056 objective_no_credit objective total 1 after 240000 ms in place
+Oazvola 102 start 17:10:47 | step 31 objective 67700 @ (-8641, 1328, 5) | obj {"step":25,"quest":66596,"objective":429749,"objective_type":0,"object":184776,"from":0,"to":1,"required":1}
+     17:11:25 accepted 66055
+     17:15:17 turned_in 66055
+     17:15:18 accepted 66056
+     17:16:05 turned_in 66056
+Oazvolb 103 start 17:10:47 | step 21 talk 66589 @ (-8475, 1040, 60) | obj {"step":20,"quest":72240,"objective":431790,"objective_type":0,"object":198373,"from":0,"to":1,"required":1}
+     17:11:23 accepted 66055
+     17:15:20 turned_in 66055
+     17:15:21 accepted 66056
+     17:16:53 turned_in 66056
+Oazvolc 104 start 17:10:47 | step 17 talk 72240 @ (-8520, 1059, 60) | obj {"step":16,"quest":66589,"objective":429653,"objective_type":0,"object":189771,"from":0,"to":1,"required":1}
+     17:11:23 accepted 66055
+     17:15:50 turned_in 66055
+     17:15:50 accepted 66056
+     17:16:35 turned_in 66056
+Shrvola 110 start 17:10:47 | step 468 talk 66049 @ (2253, 2315, 163) | obj {"step":465,"quest":66044,"objective":423806,"objective_type":0,"object":186592,"from":0,"to":1,"required":1}
+     17:11:07 accepted 65691
+     17:12:45 DIED by 196680 Liftenoth att2 q65691 s432
+     17:14:52 DIED by 196767 Chadenoth att1 q65691 s433
+     17:15:29 DIED by 196680 Liftenoth att3 q65691 s433
+     17:16:07 turned_in 65691
+     17:16:29 accepted 65939
+     17:21:48 DIED by 187868 Molten Uprising att6 q65939 s453
+     17:23:21 DIED by 186892 Qalashi Necksnapper att6 q65939 s453
+     17:26:14 accepted 66044
+     17:27:46 turned_in 66044
+Shrvolb 111 start 17:10:48 | step 465 kill 66044 @ (2368, 2416, 218) | obj {"step":462,"quest":66044,"objective":423848,"objective_type":0,"object":186948,"from":0,"to":1,"required":1}
+     17:11:07 accepted 65691
+     17:16:00 turned_in 65691
+     17:16:23 accepted 65939
+     17:26:45 accepted 66044
+Shzvola 108 start 17:10:47 | step 776 talk 66078 @ (1685, 1283, 186) | obj {"step":776,"quest":66078,"objective":423893,"objective_type":0,"object":187158,"from":5,"to":6,"required":8}
+     17:11:07 accepted 65691
+     17:16:41 turned_in 65691
+     17:23:51 FAILED s776 q66078 objective_no_credit objective total 6 after 180000 ms in place (objective 423893 (creature 187158) 6/8, last credit 186 s ago)
+Shzvolb 109 start 17:10:47 | step 784 kill 65957 @ (1728, 1813, 126) | obj {"step":784,"quest":65957,"objective":423627,"objective_type":0,"object":186509,"from":0,"to":1,"required":1}
+     17:10:56 accepted 65691
+     17:15:42 turned_in 65691
