@@ -126,6 +126,14 @@ namespace
             || bot->HasAuraType(SPELL_AURA_DAMAGE_IMMUNITY);
     }
 
+    /// The creature the step's item pulled, while it lives and fights. It can turn to another player who used the same
+    /// item on it, and its death credits only those who harmed it.
+    Creature* ItemFightOf(Player* bot, BotTargetHints const& hints)
+    {
+        Creature* const pulled = hints.ItemFight.IsEmpty() ? nullptr : ObjectAccessor::GetCreature(*bot, hints.ItemFight);
+        return pulled && pulled->IsAlive() && bot->IsInCombatWith(pulled) && bot->IsValidAttackTarget(pulled) ? pulled : nullptr;
+    }
+
     /// The live attackers on the bot, their count and the highest level above the bot.
     uint32 LiveAttackers(Player* bot, int32* maxLevelDiff = nullptr)
     {
@@ -451,6 +459,9 @@ namespace
             take(_bot);
             if (Pet* const pet = _bot->GetPet())
                 take(pet);
+
+            if (Creature* const pulled = ItemFightOf(_bot, _hints))
+                AddUnique(_attackers, pulled);
 
             // The summons of the step's own event (the waves a quest NPC sends at the bot) are fought before anything
             // else on the bot: their death moves the event on, an incidental attacker's does not.
@@ -2045,7 +2056,7 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
         state.LaneBlockers.clear();
         state.LaneRunForVehicle = false;
     }
-    bool const caught = IsCaught(bot, state, now);
+    bool const caught = IsCaught(bot, state, now) || ItemFightOf(bot, hints);
 
     Block const block = ResolveBlock(bot, state.Situation);
     state.Block = block.Name;
@@ -2435,8 +2446,10 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
     if (decision.Verb == BotTargetDecision::Kind::Engage && decision.Target)
     {
         Creature* const t = decision.Target;
+        // A melee bot under a creature nobody fights yet (a bird hovering just over its swing) hits it only in melee range.
+        bool const swings = facts.Reach() > 8.0f || t->IsEngaged() || bot->IsWithinMeleeRange(t);
         bool const hitting = bot->getAttackers().count(t)
-            || (bot->GetDistance(t) <= facts.Reach() + 2.0f && bot->IsWithinLOSInMap(t));
+            || (swings && bot->GetDistance(t) <= facts.Reach() + 2.0f && bot->IsWithinLOSInMap(t));
 
         // The pick is dropped for the rest of the step as one the bot cannot reach.
         auto const dropUnreachable = [&](uint32 ms, float walk)

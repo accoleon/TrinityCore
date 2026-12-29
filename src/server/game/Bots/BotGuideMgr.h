@@ -737,6 +737,9 @@ public:
     /// An `objective` step takes the floor of its quest objective's target spawn, when one of \a floors is.
     /// So does a step that names its target (accept, turnin, talk, kill).
     bool PreferTargetFloor(Player* bot, BotGuideStep const& step, std::vector<float> const& floors, float& z) const;
+    /// A `use` or `kill` step whose creature hovers takes the highest of \a floors under that creature: the creature's own
+    /// height is on none of them, and the floor nearest the bot is the ground when the bot stands under a platform.
+    bool PreferHoverFloor(Player* bot, BotGuideStep const& step, std::vector<float> const& floors, float& z) const;
     /// An `objective` step takes the floor of \a floors that lies inside a scripted or quest-bound
     /// AreaTrigger.db2 trigger on the bot's map at the step's (x, y), when those floors are one level; false otherwise.
     bool PreferAreaTriggerFloor(Player* bot, BotGuideStep const& step, float x, float y, std::vector<float> const& floors, float& z) const;
@@ -1084,6 +1087,8 @@ private:
     mutable std::mutex _snapMutex;
     mutable std::unordered_map<BotGuideStep const*, SnapResult> _snapCache;
     mutable std::unordered_map<BotGuideStep const*, SnapResult> _floorTargetCache;
+    /// The spawn of PreferHoverFloor's creature nearest the step's point; Found = it hovers.
+    mutable std::unordered_map<BotGuideStep const*, SnapResult> _hoverTargetCache;
     /// A creature spawn PreferStepCreatureFloor weighs for a step: \a Named when it is the step's creature, \a Yd its
     /// horizontal distance from the step's point.
     struct StepCreatureSpawn { float X = 0.0f, Y = 0.0f, Z = 0.0f, Yd = 0.0f; bool Named = false; uint8 PhaseUseFlags = 0; uint32 PhaseId = 0, PhaseGroup = 0, Entry = 0; };

@@ -67,6 +67,7 @@ struct BotTargetHints
     uint32 StickyMs = 0;                    // when the sticky kill list was last collected
     std::map<uint32, std::vector<uint32>> RowEntries;   // a bound group's rows, each its own entries
     std::vector<uint32> Protected;          // creatures the step itself works on (use/cast/click/talk)
+    ObjectGuid ItemFight;                   // the objective creature the step's item pulled: the bot's fight whoever it attacks
     bool HoldPosition = false;              // a scripted event or an escort holds the bot: answer attackers only
     std::vector<uint32> EventActors;        // a scripted event's actors in its act phase: fair game in another player's fight
     std::vector<uint32> GroupNpcs;          // every creature the step's group (its rows of one step_order) names

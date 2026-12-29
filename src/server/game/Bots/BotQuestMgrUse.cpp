@@ -387,6 +387,7 @@ namespace
             case SPELL_FAILED_AFFECTING_COMBAT:
             case SPELL_FAILED_INTERRUPTED:
             case SPELL_FAILED_STUNNED:
+            case SPELL_FAILED_PREVENTED_BY_MECHANIC:     // the bot's own Ice Block, a fear
             case SPELL_FAILED_NOT_STANDING:
                 return true;
             default:
@@ -1406,7 +1407,7 @@ bool BotQuestMgr::UseItemOnStepCreature(Player* bot, State& state, BotGuideStep 
             std::to_string(uint32(bot->GetDistance(target))) + " yd away");
         if (ItemUseApproachStalled(bot, state, target, questId))
             return true;        // the next tick picks another one
-        WalkToTarget(bot, state, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ());
+        GoToUseTarget(bot, state, target);
         return true;
     }
 
@@ -1439,7 +1440,7 @@ bool BotQuestMgr::UseItemOnStepCreature(Player* bot, State& state, BotGuideStep 
     }
     if (result == SPELL_CAST_OK)
         state.ItemUseSeeded.insert(target->GetGUID());
-    if (NoteItemUseResult(bot, state, questId, item->GetEntry(), spellId, target->GetEntry(), result))
+    if (NoteItemUseResult(bot, state, questId, item->GetEntry(), spellId, target, result))
         return true;        // the step failed on the refusal or no-credit bound
     RefreshStepBudget(state, now);
     if (step.Bound)
@@ -1694,7 +1695,7 @@ bool BotQuestMgr::UseItemBesideCorpse(Player* bot, State& state, BotGuideStep co
         state.CorpseUsePendingTotal = total;
         state.CorpseUsePendingMs = now;
     }
-    else if (NoteItemUseResult(bot, state, questId, item->GetEntry(), spellId, corpse->GetEntry(), result))
+    else if (NoteItemUseResult(bot, state, questId, item->GetEntry(), spellId, corpse, result))
         return true;        // the step failed on the refusal
     RefreshStepBudget(state, now);
     state.BoundIdleRows = 0;
@@ -1770,7 +1771,7 @@ bool BotQuestMgr::GatherOwnedSummonsWithItem(Player* bot, State& state, uint32 q
     {
         if (ItemUseApproachStalled(bot, state, target, questId))
             return true;        // the next tick picks another one
-        WalkToTarget(bot, state, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ());
+        GoToUseTarget(bot, state, target);
         return true;
     }
 
@@ -1962,7 +1963,7 @@ bool BotQuestMgr::UseItemAtSpellTargetCreature(Player* bot, State& state, uint32
             std::to_string(uint32(bot->GetDistance(target))) + " yd away");
         if (ItemUseApproachStalled(bot, state, target, questId))
             return true;        // the next tick picks another one
-        WalkToTarget(bot, state, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ());
+        GoToUseTarget(bot, state, target);
         return true;
     }
 
@@ -2006,7 +2007,7 @@ bool BotQuestMgr::UseItemAtSpellTargetCreature(Player* bot, State& state, uint32
     if (result == SPELL_CAST_OK)
         state.ItemUseSeeded.insert(target->GetGUID());
     uint32 const stepBefore = state.Step;
-    bool const stepFailed = NoteItemUseResult(bot, state, questId, item->GetEntry(), spellId, target->GetEntry(), result);
+    bool const stepFailed = NoteItemUseResult(bot, state, questId, item->GetEntry(), spellId, target, result);
     if (!stepFailed && state.Step == stepBefore)
         RefreshStepBudget(state, now);
     return true;
@@ -2695,7 +2696,7 @@ void BotQuestMgr::WalkIntoAim(Player* bot, State& state, Creature* target, float
     {
         if (bot->GetDistance(target) > reach || bot->IsWithinLOSInMap(target))
         {
-            WalkToTarget(bot, state, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ());
+            GoToUseTarget(bot, state, target);
             return;
         }
 
@@ -2823,13 +2824,18 @@ bool BotQuestMgr::ItemUseApproachStalled(Player* bot, State& state, Creature* ta
     return true;
 }
 
-bool BotQuestMgr::NoteItemUseResult(Player* bot, State& state, uint32 questId, uint32 itemId, uint32 spellId, uint32 targetEntry, SpellCastResult result)
+bool BotQuestMgr::NoteItemUseResult(Player* bot, State& state, uint32 questId, uint32 itemId, uint32 spellId, WorldObject const* target, SpellCastResult result)
 {
     SyncItemUseStreak(state);
+    uint32 const targetEntry = target->GetEntry();
     if (result == SPELL_CAST_OK)
     {
+        // A fight outlasts the item's cooldown: its creature gives the credit when it dies.
+        Creature const* const fought = target->ToCreature();
+        bool const sameFight = target->GetGUID() == state.ItemUseLandedGuid && fought && fought->IsAlive() && bot->IsInCombatWith(fought);
         ++state.ItemUseLandedCount;
         state.ItemUseLandedEntry = targetEntry;
+        state.ItemUseLandedGuid = target->GetGUID();
         state.ItemUseFails = 0;
         int32 const total = GetQuestObjectiveTotal(bot, questId);
         if (state.ItemUseLanded == 0 || total > state.ItemUseTotal)
@@ -2838,7 +2844,7 @@ bool BotQuestMgr::NoteItemUseResult(Player* bot, State& state, uint32 questId, u
             state.ItemUseLanded = 1;
             return false;
         }
-        if (++state.ItemUseLanded < ITEM_USE_MAX_LANDED_NO_CREDIT)
+        if (sameFight || ++state.ItemUseLanded < ITEM_USE_MAX_LANDED_NO_CREDIT)
             return false;
         // The creature the item lands on credits the row's objective through its gossip hello: the row opens that
         // gossip from here on instead of giving up.

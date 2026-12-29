@@ -104,6 +104,19 @@ bool BotQuestMgr::HoldForLanding(Player* bot, State& state)
                     .Real("y", bot->GetPositionY()).Real("z", bot->GetPositionZ()).Real("ground_z", ground).Emit();
                 return false;
             }
+            // A flight stopped short of its goal, over the edge of the goal's floor, lands on that floor: no walk leads back
+            // up to it from the ground below. Where no air leg gets there, the bot lands under itself.
+            constexpr float OTHER_LEVEL_YD = 10.0f;
+            constexpr float GOAL_NEAR_YD = 100.0f;
+            float const gx = state.MoveX, gy = state.MoveY, gz = state.MoveZ;
+            if ((gx != 0.0f || gy != 0.0f) && std::fabs(gz - ground) > OTHER_LEVEL_YD && bot->GetExactDist2d(gx, gy) <= GOAL_NEAR_YD)
+            {
+                PathGenerator path(bot);
+                path.CalculatePath(bot->GetPositionX(), bot->GetPositionY(), ground, gx, gy, gz, false);
+                if (path.GetPathType() != PATHFIND_NORMAL
+                    && MoveToArriving(bot, state, gx, gy, gz, BOT_ARRIVE_RANGE, /*allowFly*/ false, "land_goal") == BotMoveOutcome::Walking)
+                    return true;
+            }
             MoveToArriving(bot, state, bot->GetPositionX(), bot->GetPositionY(), ground, BOT_ARRIVE_RANGE, /*allowFly*/ false, "land");
         }
     }
@@ -553,45 +566,49 @@ namespace
     constexpr float INTERACT_LAND_MARGIN_YD = 0.5f;
 }
 
+float BotQuestMgr::GroundAirPoint(Player* bot, State& state, float x, float y, float z, char const* caller)
+{
+    // A point hanging in the air over the floor under it (a flying creature's position) is no walk or flight goal: the
+    // bot goes to that floor and acts from there. For a bot standing near the point, a floor far below its own level (the
+    // ground under a ledge the point hangs past) is not one either: the bot keeps its level, under the point where that
+    // level reaches it, else at its own height. A floor above the bot, and any floor for a bot in the air, whose height is
+    // no level, stays the goal. A point in water keeps its depth.
+    constexpr float AIR_POINT_ABOVE_FLOOR_YD = 10.0f;
+    constexpr float AIR_POINT_OWN_LEVEL_YD = 100.0f;
+    Map* const map = bot->GetMap();
+    PhaseShift const& ps = bot->GetPhaseShift();
+    float const groundZ = map->GetHeight(ps, x, y, z + 0.5f, true, 400.0f);
+    if (groundZ <= INVALID_HEIGHT || z - groundZ <= AIR_POINT_ABOVE_FLOOR_YD
+        || (map->GetLiquidStatus(ps, x, y, z, {}, nullptr, bot->GetCollisionHeight()) & (LIQUID_MAP_IN_WATER | LIQUID_MAP_UNDER_WATER)))
+        return z;
+
+    float const botZ = bot->GetPositionZ();
+    float floorZ = groundZ;
+    char const* floorKind = "under_point";
+    if (botZ - groundZ > AIR_POINT_ABOVE_FLOOR_YD && !BotTravelMgr::InAir(bot) && bot->GetExactDist2d(x, y) <= AIR_POINT_OWN_LEVEL_YD)
+    {
+        float const level = map->GetHeight(ps, x, y, botZ + AIR_POINT_ABOVE_FLOOR_YD, true, 2.0f * AIR_POINT_ABOVE_FLOOR_YD);
+        bool const onLevel = level > INVALID_HEIGHT && std::fabs(level - botZ) <= AIR_POINT_ABOVE_FLOOR_YD;
+        floorZ = onLevel ? level : botZ;
+        floorKind = onLevel ? "bot_level" : "bot_height";
+    }
+    if (std::fabs(state.AirFlooredX - x) > 1.0f || std::fabs(state.AirFlooredY - y) > 1.0f
+        || std::fabs(state.AirFlooredZ - floorZ) > 1.0f)
+    {
+        state.AirFlooredX = x;
+        state.AirFlooredY = y;
+        state.AirFlooredZ = floorZ;
+        BotEvent("Travel", "steer", "air_point_floored").Bot(bot).Str("caller", caller ? caller : "")
+            .Real("x", x).Real("y", y).Real("z", z).Real("ground_z", groundZ).Real("floor_z", floorZ).Str("floor", floorKind)
+            .Real("bot_z", botZ).Emit();
+    }
+    return floorZ;
+}
+
 BotMoveOutcome BotQuestMgr::MoveToArriving(Player* bot, State& state, float x, float y, float z, float arrivalRange, bool allowFly,
     char const* caller, BotSteer::Issue* issue, BotArriveMetric metric)
 {
-    // A point hanging in the air over the floor under it (a flying creature's position) is no walk or flight goal: the
-    // bot goes to that floor and acts from there. Near the bot, a floor far off the bot's own level (the ground below a
-    // ledge the point hangs past) is not one either: the bot keeps its level, under the point where that level reaches
-    // it, else at its own height. A point in water keeps its depth.
-    constexpr float AIR_POINT_ABOVE_FLOOR_YD = 10.0f;
-    constexpr float AIR_POINT_OWN_LEVEL_YD = 100.0f;
-    {
-        Map* const map = bot->GetMap();
-        PhaseShift const& ps = bot->GetPhaseShift();
-        float const groundZ = map->GetHeight(ps, x, y, z + 0.5f, true, 400.0f);
-        if (groundZ > INVALID_HEIGHT && z - groundZ > AIR_POINT_ABOVE_FLOOR_YD
-            && !(map->GetLiquidStatus(ps, x, y, z, {}, nullptr, bot->GetCollisionHeight()) & (LIQUID_MAP_IN_WATER | LIQUID_MAP_UNDER_WATER)))
-        {
-            float const botZ = bot->GetPositionZ();
-            float floorZ = groundZ;
-            char const* floorKind = "under_point";
-            if (std::fabs(groundZ - botZ) > AIR_POINT_ABOVE_FLOOR_YD && bot->GetExactDist2d(x, y) <= AIR_POINT_OWN_LEVEL_YD)
-            {
-                float const level = map->GetHeight(ps, x, y, botZ + AIR_POINT_ABOVE_FLOOR_YD, true, 2.0f * AIR_POINT_ABOVE_FLOOR_YD);
-                bool const onLevel = level > INVALID_HEIGHT && std::fabs(level - botZ) <= AIR_POINT_ABOVE_FLOOR_YD;
-                floorZ = onLevel ? level : botZ;
-                floorKind = onLevel ? "bot_level" : "bot_height";
-            }
-            if (std::fabs(state.AirFlooredX - x) > 1.0f || std::fabs(state.AirFlooredY - y) > 1.0f
-                || std::fabs(state.AirFlooredZ - floorZ) > 1.0f)
-            {
-                state.AirFlooredX = x;
-                state.AirFlooredY = y;
-                state.AirFlooredZ = floorZ;
-                BotEvent("Travel", "steer", "air_point_floored").Bot(bot).Str("caller", caller ? caller : "")
-                    .Real("x", x).Real("y", y).Real("z", z).Real("ground_z", groundZ).Real("floor_z", floorZ).Str("floor", floorKind)
-                    .Real("bot_z", botZ).Emit();
-            }
-            z = floorZ;
-        }
-    }
+    z = GroundAirPoint(bot, state, x, y, z, caller);
 
     // Horizontal is BotTravelMgr::HorizontalDistance, the measure the travel code tests its own radii with.
     float const distance = metric == BotArriveMetric::Horizontal

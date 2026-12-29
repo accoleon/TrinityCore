@@ -731,6 +731,7 @@ void BotQuestMgr::BuildTargetHints(Player* bot, State& state, BotGuideStep const
     // used on loses the credit), and a bot an event holds at its point or an escort leads answers
     // its attackers only.
     hints.Protected.clear();
+    hints.ItemFight.Clear();
     // The quest NPC the bot walks to for its gossip is the step's own.
     if (step && state.QuestGossipRoute == state.Route && state.QuestGossipStep == state.Step && !state.QuestGossipDone && state.QuestGossipEntry)
         hints.Protected.push_back(state.QuestGossipEntry);
@@ -744,11 +745,15 @@ void BotQuestMgr::BuildTargetHints(Player* bot, State& state, BotGuideStep const
     if (step && !step->NpcId && step->ItemId && step->Action == BotGuideAction::Use && step->QuestId
         && step->ObjectiveIndex >= 1 && bot->GetQuestStatus(step->QuestId) == QUEST_STATUS_INCOMPLETE)
         if (Quest const* quest = sObjectMgr->GetQuestTemplate(step->QuestId))
-            if (QuestObjective const* objective = GetGuideQuestObjective(quest, step->ObjectiveIndex))
-                if (objective->Type == QUEST_OBJECTIVE_MONSTER && objective->ObjectID > 0
-                    && bot->GetQuestObjectiveData(*objective) < objective->Amount
-                    && std::find(hints.Protected.begin(), hints.Protected.end(), uint32(objective->ObjectID)) == hints.Protected.end())
+            if (QuestObjective const* objective = GetGuideQuestObjective(quest, step->ObjectiveIndex);
+                objective && objective->Type == QUEST_OBJECTIVE_MONSTER && objective->ObjectID > 0
+                && bot->GetQuestObjectiveData(*objective) < objective->Amount)
+            {
+                if (std::find(hints.Protected.begin(), hints.Protected.end(), uint32(objective->ObjectID)) == hints.Protected.end())
                     hints.Protected.push_back(uint32(objective->ObjectID));
+                if (state.ItemUseLandedEntry == uint32(objective->ObjectID))
+                    hints.ItemFight = state.ItemUseLandedGuid;
+            }
     // A `use` row without a creature whose item spell's conditions name the creatures it works on
     // (46716 Ireroot Seeds -> 65455 -> the 2002-2005 sprites of quest 13946): those are the step's own targets too,
     // not trash for the layer to pull - the step's every tick went to fighting them and none to the seeds.

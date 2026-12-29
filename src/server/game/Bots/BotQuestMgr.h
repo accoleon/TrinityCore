@@ -191,7 +191,8 @@ public:
     bool IsLeaving(Player const* bot) const;
     /// The bot walks an approach lane (BotTargetMgr's `approach` situation): no mount.
     bool IsApproaching(Player const* bot) const;
-    /// The bot's trip flies a hop whose walk is blocked (pending or in the air): the approach lane keeps its mount.
+    /// The bot flies because no walk leads there, on its trip's hop or on an approach (pending or in the air): the approach
+    /// lane keeps its mount.
     bool BlockedWalkFlight(Player const* bot) const;
     /// A `rest ready` window is open (and fresh) - its rule holds the bot until it is
     /// `ready_for_combat`, whatever the rule's entry condition reads by then.
@@ -1115,6 +1116,7 @@ private:
         uint32 ApproachReachedMs = 0;
         uint32 ApproachSilent = 0;
         uint32 ApproachFlightMs = 0;           ///< when ApproachPoint's flight was last refused (0 = never)
+        uint32 ApproachFlyMs = 0;              ///< when ApproachPoint last chose to fly, no walk leading there (0 = never)
         // TalkByGossip: the creature whose gossip was opened, for which step, when, and the objective total after it.
         ObjectGuid TalkGossipNpc;
         uint32 TalkGossipStep = UINT32_MAX;
@@ -1342,13 +1344,14 @@ private:
         uint32 ItemUseKey = UINT32_MAX;
         uint32 ItemUseStep = UINT32_MAX;
         uint32 ItemUseFails = 0;
-        // Consecutive landed uses without objective progress, and the objective total the streak started at.
+        // Consecutive landed uses without objective progress (the uses on one creature the bot fights are one), and the objective total the streak started at.
         uint32 ItemUseLanded = 0;
         int32 ItemUseTotal = 0;
         // Every landed quest-item use (never reset) and the entry of the creature the last one landed on: a bound use
         // row reads them to see that its use landed this tick (HandOverToBoundTalkRow).
         uint32 ItemUseLandedCount = 0;
         uint32 ItemUseLandedEntry = 0;
+        ObjectGuid ItemUseLandedGuid;
         // The step (and its open key) whose item lands on a creature whose gossip hello credits the row's objective
         // without crediting it: its use row opens that gossip (CreditGossipHelloProxyObjective) instead of using the item.
         uint32 ItemUseHelloStep = UINT32_MAX;
@@ -1941,8 +1944,8 @@ private:
     void DoBoundTalk(Player* bot, State& state, BotGuideStep const& step);
     void MoveTo(Player* bot, State& state, float x, float y, float z);
     /// A bot in the air (BotTravelMgr::InAir) is never dismounted for an item use or an interaction: it
-    /// waits for the landing, and a flying bot with no leg running is set down on the ground under it. True while it
-    /// is in the air (the caller waits).
+    /// waits for the landing, and a flying bot with no leg running is set down on the ground under it, or on the floor of
+    /// its goal when no walk leads there from that ground. True while it is in the air (the caller waits).
     bool HoldForLanding(Player* bot, State& state);
     /// Zygor's `|walk` row before the current step. A bot on a step whose point is inside a building (its
     /// column reads an indoor WMO group: BotSteer::IndoorColumn) while it stands outside it is walked first to the
@@ -2570,6 +2573,11 @@ private:
     /// from spawn to spawn and waits for the script. Only after several stayed silent does it credit one directly. False
     /// when \a candidates holds no such creature.
     bool HuntApproachCredits(Player* bot, State& state, BotGuideStep const& step, uint32 questId, std::vector<uint32> const& candidates);
+    /// The height a bot goes to for (x, y, z): the floor under a point hanging in the air, or the bot's own level where the
+    /// bot stands on a ledge the point hangs past; else \a z.
+    float GroundAirPoint(Player* bot, State& state, float x, float y, float z, char const* caller);
+    /// Walks to the creature the step's item or spell is for, or flies up to its floor from a level no walk leads up from.
+    void GoToUseTarget(Player* bot, State& state, Creature const* target);
     /// Goes to a creature's place, by air where no walk path leads to it and the bot can fly.
     void ApproachPoint(Player* bot, State& state, BotGuideStep const& step, float x, float y, float z);
     /// True for \a waitMs from the bot's arrival at \a creature, or from the last credit there.
@@ -3115,7 +3123,7 @@ private:
     /// the bot cast the item or moved into range (so the caller must not
     /// advance); false when the quest has no such objective or the bot carries
     /// no usable quest item.
-    bool NoteItemUseResult(Player* bot, State& state, uint32 questId, uint32 itemId, uint32 spellId, uint32 targetEntry, SpellCastResult result);
+    bool NoteItemUseResult(Player* bot, State& state, uint32 questId, uint32 itemId, uint32 spellId, WorldObject const* target, SpellCastResult result);
     /// Restart the item-use streak (NoteItemUseResult's counters and ItemUseSeeded) when the step changed or
     /// reopened since it was keyed.
     static void SyncItemUseStreak(State& state);

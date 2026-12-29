@@ -149,6 +149,7 @@ void BotQuestMgr::ApproachPoint(Player* bot, State& state, BotGuideStep const& s
         }
         if (!walkable)
         {
+            state.ApproachFlyMs = now ? now : 1;
             if (bot->HasUnitState(UNIT_STATE_CASTING))
                 return;
             if (!bot->IsMounted())
@@ -171,6 +172,17 @@ void BotQuestMgr::ApproachPoint(Player* bot, State& state, BotGuideStep const& s
         }
     }
     RideToTarget(bot, state, x, y, z);
+}
+
+void BotQuestMgr::GoToUseTarget(Player* bot, State& state, Creature const* target)
+{
+    constexpr float LEVEL_ABOVE_YD = 10.0f;
+    float const x = target->GetPositionX(), y = target->GetPositionY();
+    float const z = GroundAirPoint(bot, state, x, y, target->GetPositionZ(), "use");
+    if (z - bot->GetPositionZ() > LEVEL_ABOVE_YD && state.Route && state.Step < state.Route->Steps.size())
+        ApproachPoint(bot, state, state.Route->Steps[state.Step], x, y, z);
+    else
+        WalkToTarget(bot, state, x, y, z);
 }
 
 bool BotQuestMgr::AwaitCreatureScript(Player* bot, State& state, Creature const* creature, uint32 questId, uint32 waitMs)

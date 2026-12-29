@@ -1778,6 +1778,9 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
             keep(state.ClickLootSource);
         if (!pick)
             pick = PickClickObject(bot, clickEntries, step.QuestId, 0, &state);
+        // Another part of the bar the bot has used is no stand-in for the row's own object, which is walked to.
+        if (pick && pick->GetEntry() != step.GameObjectId && state.UsedGooberQuest == step.QuestId && IsSpentGoober(bot, state, pick))
+            pick = nullptr;
         BotGuideStep single = step;
         if (pick)
             single.GameObjectId = pick->GetEntry();

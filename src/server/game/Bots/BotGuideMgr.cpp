@@ -3185,6 +3185,54 @@ bool BotGuideMgr::PreferTargetFloor(Player* bot, BotGuideStep const& step, std::
     return true;
 }
 
+bool BotGuideMgr::PreferHoverFloor(Player* bot, BotGuideStep const& step, std::vector<float> const& floors, float& z) const
+{
+    constexpr float HOVER_TARGET_YD = 60.0f;
+    constexpr float HOVER_MIN_YD = 8.0f;            // over its own floor: more than a slope or a perch
+    if (floors.size() < 2 || !step.HasWorldCoordinate || (step.Action != BotGuideAction::Use && step.Action != BotGuideAction::Kill))
+        return false;
+
+    std::optional<SnapResult> known;
+    {
+        std::lock_guard<std::mutex> lock(_snapMutex);
+        if (auto const it = _hoverTargetCache.find(&step); it != _hoverTargetCache.end())
+            known = it->second;
+    }
+    if (!known)
+    {
+        known.emplace();
+        std::vector<uint32> creatures = step.NpcEntries();
+        if (creatures.empty() && step.QuestId && step.ObjectiveIndex >= 1)
+            if (QuestObjective const* own = GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(step.QuestId), step.ObjectiveIndex);
+                own && own->Type == QUEST_OBJECTIVE_MONSTER && own->ObjectID > 0)
+                creatures.push_back(uint32(own->ObjectID));
+        if (auto const spawn = BotSpawnIndex::Creatures().Nearest(creatures, bot->GetMapId(), step.WorldX, step.WorldY, HOVER_TARGET_YD))
+        {
+            std::vector<FloorProbe> under;
+            ProbeFloors(bot->GetMap(), bot->GetPhaseShift(), spawn->X, spawn->Y, under);
+            bool const stands = std::ranges::any_of(under, [&spawn](FloorProbe const& f) { return std::fabs(f.Z - spawn->Z) < HOVER_MIN_YD; });
+            bool const over = std::ranges::any_of(under, [&spawn](FloorProbe const& f) { return f.Z < spawn->Z; });
+            known->Found = over && !stands;
+            known->X = spawn->X;
+            known->Y = spawn->Y;
+            known->Z = spawn->Z;
+        }
+        std::lock_guard<std::mutex> lock(_snapMutex);
+        _hoverTargetCache.try_emplace(&step, *known);
+    }
+    if (!known->Found)
+        return false;
+
+    std::optional<float> highest;
+    for (float const floor : floors)
+        if (floor <= known->Z && (!highest || floor > *highest))
+            highest = floor;
+    if (!highest)
+        return false;
+    z = *highest;
+    return true;
+}
+
 /// An `objective` step whose point has several floors takes the floor that lies inside a scripted
 /// (areatrigger_scripts) or quest-bound (areatrigger_involvedrelation) AreaTrigger.db2 trigger, when the floors inside
 /// such triggers are one level (within AREA_TRIGGER_LEVEL_YD of each other: a WMO floor and the mesh layer just under
@@ -3890,6 +3938,8 @@ bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float
         }
         else if (PreferTargetFloor(bot, step, floors, z))
             rule = step.Action == BotGuideAction::Objective ? "objective-target" : "named-target";
+        else if (PreferHoverFloor(bot, step, floors, z))
+            rule = "hover-target";
         else if (PreferAreaTriggerFloor(bot, step, x, y, floors, z))
             rule = "area-trigger";
         else if (PreferQuestPoiFloor(step, bot->GetMapId(), every, z))
@@ -3953,6 +4003,8 @@ bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float
             char const* rule = nullptr;
             if (PreferTargetFloor(bot, step, floors, z))
                 rule = step.Action == BotGuideAction::Objective ? "objective-target-parent" : "named-target-parent";
+            else if (PreferHoverFloor(bot, step, floors, z))
+                rule = "hover-target-parent";
             else if (PreferAreaTriggerFloor(bot, step, x, y, floors, z))
                 rule = "area-trigger-parent";
             else if (PreferQuestPoiFloor(step, bot->GetMapId(), floors, z))

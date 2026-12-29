@@ -1,0 +1,10 @@
+PASS  2  db  4 == 4  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  3  db  3 == 3  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  4  db  0 == 0  SELECT COUNT(*) FROM bot_guide_step WHERE quest_id=86624 AND
+PASS  5  db  0 == 0  SELECT COUNT(*) FROM bot_guide_step WHERE item_id=127030 AND
+PASS  6  db  6 == 6  SELECT COUNT(*) FROM smart_scripts WHERE entryorguid IN (930
+PASS  7  db  1 == 1  SELECT COUNT(*) FROM gameobject WHERE guid=99475568 AND id=5
+PASS  8  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='bots_2_data_falcon_
+PASS  9  log  0 == 0  38646|65752|86624|93064|94009|186052|544145|99475568|1852965
+PASS  10  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+check: 9 passed, 0 failed

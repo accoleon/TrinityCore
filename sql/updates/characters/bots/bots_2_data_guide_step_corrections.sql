@@ -318,15 +318,15 @@ WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `quest_id` = 79
 
 -- "Urgent Recovery" (78531): the addon names the credit 214512, which stands nowhere; five objects and the sheep give it, each at its row's point.
 UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `npc_name` = NULL, `gameobject_id` = 414957
-WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `quest_id` = 78531 AND `npc_id` = 214512 AND ABS(`world_x` - 2031) < 3 AND ABS(`world_y` - -920) < 3;
+WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `quest_id` = 78531 AND `npc_id` = 214512 AND ABS(`world_x` - 2031) < 3 AND ABS(`world_y` + 920) < 3;
 UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `npc_name` = NULL, `gameobject_id` = 414871
-WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `quest_id` = 78531 AND `npc_id` = 214512 AND ABS(`world_x` - 2000) < 3 AND ABS(`world_y` - -980) < 3;
+WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `quest_id` = 78531 AND `npc_id` = 214512 AND ABS(`world_x` - 2000) < 3 AND ABS(`world_y` + 980) < 3;
 UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `npc_name` = NULL, `gameobject_id` = 414927
-WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `quest_id` = 78531 AND `npc_id` = 214512 AND ABS(`world_x` - 2053) < 3 AND ABS(`world_y` - -1021) < 3;
+WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `quest_id` = 78531 AND `npc_id` = 214512 AND ABS(`world_x` - 2053) < 3 AND ABS(`world_y` + 1021) < 3;
 UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `npc_name` = NULL, `gameobject_id` = 414919
-WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `quest_id` = 78531 AND `npc_id` = 214512 AND ABS(`world_x` - 2073) < 3 AND ABS(`world_y` - -951) < 3;
+WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `quest_id` = 78531 AND `npc_id` = 214512 AND ABS(`world_x` - 2073) < 3 AND ABS(`world_y` + 951) < 3;
 UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `npc_name` = NULL, `gameobject_id` = 415005
-WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `quest_id` = 78531 AND `npc_id` = 214512 AND ABS(`world_x` - 2137) < 3 AND ABS(`world_y` - -932) < 3;
+WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `quest_id` = 78531 AND `npc_id` = 214512 AND ABS(`world_x` - 2137) < 3 AND ABS(`world_y` + 932) < 3;
 UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 214543, `npc_name` = 'Polymorphed Victim'
 WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `quest_id` = 78531 AND `npc_id` = 214512 AND `npc_name` = 'Polymorphed Victim';
 -- The seventh credit comes from the Tower Fragment, which aids two survivors: the addon's last point has nothing left to give.
@@ -566,3 +566,48 @@ WHERE `source` = 'zygor' AND `quest_id` = 65898 AND `action` = 'click' AND `game
 -- "Shaky Grounds": the addon's one point is between the three Trapped Cavestones; a totem goes beside each of them.
 UPDATE `bot_guide_step` SET `npc_id` = 195224, `npc_ids` = '195224,195566,195567'
 WHERE `source` = 'rxp' AND `quest_id` = 70414 AND `action` = 'use' AND `item_id` = 198980;
+
+-- "Rational Explanation": the RestedXP guides' points at the clues of Tranquillien are the objects a player clicks there. Each row clicks its
+-- object, until the clues found reach the share the addon's line names for it.
+DELETE FROM `bot_condition` WHERE `owner` = 'guide' AND `cond_id` IN (1852965901, 1852965902, 1852965903);
+INSERT INTO `bot_condition` (`owner`, `cond_id`, `alt`, `kind`, `arg1`, `arg2`, `arg3`, `op`, `negate`, `raw`) VALUES
+('guide', 1852965901, 0, 'objective_remaining', 86624, 2, 90, '<=', 0, NULL),
+('guide', 1852965902, 0, 'objective_remaining', 86624, 2, 40, '<=', 0, NULL),
+('guide', 1852965903, 0, 'objective_remaining', 86624, 2, 15, '<=', 0, NULL);
+UPDATE `bot_guide_step` SET `action` = 'click', `gameobject_id` = 527101, `bound` = 1, `complete_cond` = 1852965901
+WHERE `source` = 'rxp' AND `quest_id` = 86624 AND `objective_index` = 2 AND `action` = 'objective'
+  AND ABS(`world_x` - 5802.02) < 2 AND ABS(`world_y` + 4454.33) < 2;
+UPDATE `bot_guide_step` SET `action` = 'click', `gameobject_id` = 544145, `bound` = 1, `complete_cond` = 1620599638
+WHERE `source` = 'rxp' AND `quest_id` = 86624 AND `objective_index` = 2 AND `action` = 'objective'
+  AND ABS(`world_x` - 5781.93) < 2 AND ABS(`world_y` + 4455.27) < 2;
+UPDATE `bot_guide_step` SET `action` = 'click', `gameobject_id` = 544143, `bound` = 1, `complete_cond` = 2104970316
+WHERE `source` = 'rxp' AND `quest_id` = 86624 AND `objective_index` = 2 AND `action` = 'objective'
+  AND ABS(`world_x` - 6078.21) < 2 AND ABS(`world_y` + 4349.83) < 2;
+UPDATE `bot_guide_step` SET `action` = 'click', `gameobject_id` = 505577, `bound` = 1, `complete_cond` = 1421867198
+WHERE `source` = 'rxp' AND `quest_id` = 86624 AND `objective_index` = 2 AND `action` = 'objective'
+  AND ABS(`world_x` - 6050.59) < 2 AND ABS(`world_y` + 4360.19) < 2;
+UPDATE `bot_guide_step` SET `action` = 'click', `gameobject_id` = 527099, `bound` = 1, `complete_cond` = 1852965902
+WHERE `source` = 'rxp' AND `quest_id` = 86624 AND `objective_index` = 2 AND `action` = 'objective'
+  AND ABS(`world_x` - 5977.77) < 2 AND ABS(`world_y` + 4441.15) < 2;
+UPDATE `bot_guide_step` SET `action` = 'click', `gameobject_id` = 527094, `bound` = 1, `complete_cond` = 448904768
+WHERE `source` = 'rxp' AND `quest_id` = 86624 AND `objective_index` = 2 AND `action` = 'objective'
+  AND ABS(`world_x` - 5989.07) < 2 AND ABS(`world_y` + 4460.92) < 2;
+UPDATE `bot_guide_step` SET `action` = 'click', `gameobject_id` = 544139, `bound` = 1, `complete_cond` = 1852965903
+WHERE `source` = 'rxp' AND `quest_id` = 86624 AND `objective_index` = 2 AND `action` = 'objective'
+  AND ABS(`world_x` - 5928.19) < 2 AND ABS(`world_y` + 4484.46) < 2;
+UPDATE `bot_guide_step` SET `action` = 'click', `gameobject_id` = 544144, `bound` = 1, `complete_cond` = 2130744512
+WHERE `source` = 'rxp' AND `quest_id` = 86624 AND `objective_index` = 2 AND `action` = 'objective'
+  AND ABS(`world_x` - 5921.28) < 2 AND ABS(`world_y` + 4510.82) < 2;
+
+-- Its sticky line of Innkeeper Kalarin also names the journal the later rows click: the row ends when he is spoken with, as the plain
+-- row of the same creature does, and the journal is left to its own rows.
+UPDATE `bot_guide_step` SET `complete_cond` = 2024169347
+WHERE `source` = 'rxp' AND `quest_id` = 86624 AND `objective_index` = 3 AND `action` = 'kill' AND `complete_cond` = 587230293;
+
+-- "A Sight For Sore Eyes": the addon's lines mark the falcons with Granny's Flare Grenades (127030); the import gave the grenade row the other
+-- quest of the same lines, "Children of the Night", in some guides and a row to fight the falcons beside it in others.
+UPDATE `bot_guide_step` SET `quest_id` = 38646
+WHERE `source` = 'rxp' AND `quest_id` = 38645 AND `action` = 'use' AND `item_id` = 127030 AND `objective_index` = 1;
+DELETE p FROM `bot_guide_step_point` p JOIN `bot_guide_step` s ON s.`id` = p.`step_id`
+WHERE s.`source` = 'rxp' AND s.`quest_id` = 38646 AND s.`action` = 'kill' AND s.`objective_index` = 1;
+DELETE FROM `bot_guide_step` WHERE `source` = 'rxp' AND `quest_id` = 38646 AND `action` = 'kill' AND `objective_index` = 1;

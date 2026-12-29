@@ -333,7 +333,9 @@ bool BotQuestMgr::BlockedWalkFlight(Player const* bot) const
     if (!bot)
         return false;
     State* const stp = FindState(bot->GetGUID());
-    return stp && (stp->Trip.FlyBlocked == 2 || stp->Trip.FlyBlocked == 3);
+    constexpr uint32 APPROACH_FLIGHT_MS = 3000;     // the mount up to the take-off
+    return stp && (stp->Trip.FlyBlocked == 2 || stp->Trip.FlyBlocked == 3
+        || (stp->ApproachFlyMs && getMSTimeDiff(stp->ApproachFlyMs, getMSTime()) < APPROACH_FLIGHT_MS));
 }
 
 bool BotQuestMgr::StartMoveTo(Player* bot, float x, float y, float z, uint32 timeoutSec, std::string_view mode, std::string& error)

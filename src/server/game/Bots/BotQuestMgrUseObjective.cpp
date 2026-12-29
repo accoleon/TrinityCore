@@ -403,7 +403,7 @@ bool BotQuestMgr::UseCreditItemOnQuestCreature(Player* bot, State& state, Quest 
             std::to_string(uint32(targetDistance)) + " yd away");
         if (ItemUseApproachStalled(bot, state, target, questId))
             return true;        // the next tick picks another one
-        WalkToTarget(bot, state, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ());
+        GoToUseTarget(bot, state, target);
         return true;
     }
     if (!ready)
@@ -428,7 +428,7 @@ bool BotQuestMgr::UseCreditItemOnQuestCreature(Player* bot, State& state, Quest 
         .Real("yd", bot->GetDistance(target)).Str("why", "credit_on_hit").Bool("credit_open", servedOpen).Emit();
     if (result == SPELL_CAST_OK)
         state.ItemUseSeeded.insert(target->GetGUID());
-    NoteItemUseResult(bot, state, questId, item->GetEntry(), spellId, target->GetEntry(), result);
+    NoteItemUseResult(bot, state, questId, item->GetEntry(), spellId, target, result);
     return true;
 }
 
@@ -1014,9 +1014,13 @@ bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 q
             // The item's spell range (200 yd for the extinguisher) is longer
             // than the walk distance, but closing in keeps the bot in line of
             // sight and lets it reach targets outside the search radius.
-            if (Creature* creature = target->ToCreature(); creature && ItemUseApproachStalled(bot, state, creature, questId))
+            Creature* const creature = target->ToCreature();
+            if (creature && ItemUseApproachStalled(bot, state, creature, questId))
                 return true;        // the next tick picks another one
-            WalkToTarget(bot, state, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ());
+            if (creature)
+                GoToUseTarget(bot, state, creature);
+            else
+                WalkToTarget(bot, state, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ());
             return true;
         }
 
@@ -1061,7 +1065,7 @@ bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 q
             InteractEv("use", bot, state, target->GetEntry(), target->GetGUID(), questId, "used").Str("kind", "quest_item")
                 .UInt("item", item->GetEntry()).UInt("spell", spellId).UInt("cast_result", uint32(result))
                 .Bool("guide_item", item->GetEntry() == guideItemId).Emit();
-            NoteItemUseResult(bot, state, questId, item->GetEntry(), spellId, target->GetEntry(), result);
+            NoteItemUseResult(bot, state, questId, item->GetEntry(), spellId, target, result);
         }
         return true;
     }
