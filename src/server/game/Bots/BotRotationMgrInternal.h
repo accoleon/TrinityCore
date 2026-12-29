@@ -202,7 +202,7 @@ namespace BotRotationDsl
 
     // The **derived-spell** vocabulary: a name in spell-id / expression position whose value is not
     // a constant but a fact about the bot that parses the rotation (`BotRotationMgr::
-    // ResolveDerivedSpellId`). The reference grammar (`tools/voidspark-compiler/dslcheck.py`) reads
+    // ResolveDerivedSpellId`). The reference grammar (`contrib/bots/rotation-dsl/dslcheck.py`) reads
     // this table through `--check-engine` and declares the same names, so a derived token cannot
     // exist on one side only. `taunt` is deliberately NOT in `SYMBOLS[]` above: that table is
     // compile-time constants - the same value in every bot's evaluation - while a derived value is

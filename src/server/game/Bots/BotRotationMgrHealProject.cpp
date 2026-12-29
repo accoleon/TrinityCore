@@ -79,8 +79,8 @@ using namespace BotRotationDetail;
 // The rotation DSL - the parser, the gate table and the evaluator.
 //
 // The rotation of a `bot_rotation_strategies` row is text (grammar:
-// `tools/voidspark-compiler/dslcheck.py`, the reference parser; gate vocabulary:
-// `tools/voidspark-compiler/aplmap.py`'s `GATES`). Everything below is read once per rotation at
+// `contrib/bots/rotation-dsl/dslcheck.py`, the reference parser; gate vocabulary:
+// `contrib/bots/rotation-dsl/dsl_vocab.py`'s `GATES`). Everything below is read once per rotation at
 // load and evaluated per rotation tick: no per-strategy C++ class, no re-parsing, and the engine
 // facts the gates read are the ones the row-based rotations read (`TargetSource` is implemented by
 // `BotRotationMgr` with the same helpers the per-tick loop uses).

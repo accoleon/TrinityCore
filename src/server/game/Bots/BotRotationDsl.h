@@ -36,9 +36,9 @@ class WorldObject;
 ///
 /// The rotation of a `characters.bot_rotation_strategies` row is **text**: one rule
 /// per line, `when <expr> -> <action>`, first match wins, `#` starts a comment.
-/// The grammar is `tools/voidspark-compiler/dslcheck.py` (the reference parser,
+/// The grammar is `contrib/bots/rotation-dsl/dslcheck.py` (the reference parser,
 /// which also checks every rule the compiler publishes) and the gate vocabulary
-/// is `tools/voidspark-compiler/aplmap.py` (`GATES`); this module is the one
+/// is `contrib/bots/rotation-dsl/dsl_vocab.py` (`GATES`); this module is the one
 /// reader of that text - parse once at load into a compact tree, evaluate per
 /// tick, no per-strategy C++ class and no re-parsing.
 ///
