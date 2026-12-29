@@ -1,0 +1,17 @@
+# Two bots per quest, one per guide source, each at the giver with the quest in the log. Wave 7.
+defaults
+  gear provision dps
+
+bot Wetelith human female warrior fury
+  level 83
+  quest 86639 held
+  at quest 86639
+  route "RestedXP Midnight\cac) Eversong Woods Route 4 (A) 2" step 202
+  goal questing
+
+bot Wevelith human female warrior fury
+  level 90
+  quest 90852 held
+  at quest 90852
+  route "RestedXP Midnight\cd) Voidstorm Route 4 (A)" step 294
+  goal questing
