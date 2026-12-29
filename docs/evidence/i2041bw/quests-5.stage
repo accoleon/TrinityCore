@@ -1,0 +1,17 @@
+# Two bots per quest, one per guide source, each at the giver with the quest in the log. Wave 5.
+defaults
+  gear provision dps
+
+bot Vugedran human female warrior fury
+  level 90
+  quest 94530 held
+  at 0 3881.9 -7120 335.1
+  route "Leveling Guides\Midnight (80-90)\Extra Storylines\The Curse of Ula'tek Campaign" step 244
+  goal questing
+
+bot Vugelith human female warrior fury
+  level 90
+  quest 94530 held
+  at 0 3881.9 -7120 335.1
+  route "RestedXP Midnight\f) The Call of the Void" step 36
+  goal questing

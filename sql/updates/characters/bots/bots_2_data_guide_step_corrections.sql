@@ -833,16 +833,13 @@ UPDATE `bot_guide_step` SET `objective_index` = 3, `complete_cond` = 2089140822 
 -- One touched tile matches them, and its gossip hello credits 240667: every tile row is worked as the RestedXP row of that objective.
 UPDATE `bot_guide_step` SET `action` = 'kill', `npc_id` = 240667, `quest_id` = 86644, `objective_index` = 5, `complete_cond` = 1538356574 WHERE `source` = 'zygor' AND `action` = 'talk' AND `npc_id` IN (236650, 240685, 240697, 240707, 240708, 240709, 240710, 240711);
 
--- TEMP
-UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `gameobject_id` = 616277 WHERE `source` = 'zygor' AND `quest_id` = 93734 AND `objective_index` = 2 AND `action` = 'kill';
--- TEMP END
-
 -- Rescue from the Shadows (86660): the RestedXP routes name two turn-in points; Zul'jarra (244588) stands at the second only.
 UPDATE `bot_guide_step` SET `world_x` = 6213.46, `world_y` = -6931.69 WHERE `source` = 'rxp' AND `quest_id` = 86660 AND `action` = 'turnin' AND `world_y` BETWEEN -7001 AND -6999;
 
--- The Call of the Void (94530): the way out of the tomb is Umbric's Portal at the row's point, a use as in the Zygor row. As a kill row
--- the point is taken at the surface height, which no walk out of the tomb reaches.
-UPDATE `bot_guide_step` SET `action` = 'use', `npc_id` = NULL WHERE `source` = 'rxp' AND `quest_id` = 94530 AND `objective_index` = 3 AND `action` = 'kill' AND `npc_id` = 259937;
+-- The Call of the Void (94530): the way out of the tomb is a click on Umbric's Portal (9121601). The named object gives the point its floor;
+-- without it the point is taken at the surface height, which no walk out of the tomb reaches.
+UPDATE `bot_guide_step` SET `action` = 'click', `gameobject_id` = 9121601, `npc_id` = NULL WHERE `source` = 'zygor' AND `quest_id` = 94530 AND `objective_index` = 3 AND `action` IN ('kill', 'use');
+UPDATE `bot_guide_step` SET `action` = 'click', `gameobject_id` = 9121601, `npc_id` = NULL WHERE `source` = 'rxp' AND `quest_id` = 94530 AND `objective_index` = 3 AND `action` IN ('kill', 'use');
 
 -- The Mark of Sacrifice (92508): the RestedXP rows name the credit creature for each beast that carries the ink, at the giver's point.
 -- Each row gets its beast's entry and the point of the Zygor row, which stands among them.
