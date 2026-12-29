@@ -10,7 +10,7 @@ template ride
   level 14
   quest 66114 held
   at creature 186795
-  route "RestedXP Speed Leveling\bb) The Waking Shores Midnight (A)" step 99
+  route "RestedXP Speed Leveling\bb) The Waking Shores Midnight (A)" step 101
 
 template wings
   level 15
@@ -22,6 +22,6 @@ bot Zridea human male mage frost from ride
 bot Zrideb human male paladin retribution from ride
 bot Zwinga human male hunter marksmanship from wings
 bot Zwingb human male warrior arms from wings
-  at creature 194174
+  at creature 193287
 bot Zridec human male warrior arms from ride
   route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 201
