@@ -1,6 +1,6 @@
 -- Researching the Storm (93970): the Research Console of Howling Ridge. Its option credits the communion and teaches
 -- Amassing Voidlust (1225312), which the quest asks for; the core has no script action that teaches a spell, so a server-side
--- spell does. The spell comes before the credit: a learned spell does not complete a quest by itself, the next credit does.
+-- spell does.
 -- Point: quest_poi_points and Zygor. Ground z: the navmesh floor.
 -- A player whose communion is already counted without the spell learns it by coming near the console. Estimate: the console teaches the spell at once, without its own talent window.
 

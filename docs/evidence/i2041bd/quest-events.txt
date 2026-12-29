@@ -1,35 +1,35 @@
-Events of the 23 quests on slice i2041bd (UTC). objective = the last count of each objective by the first bot that completed it; turned_in = every bot.
+Events of the 23 quests on slice i2041bd (UTC). objective = the last count of each objective by every bot that completed it; turned_in = every bot.
 
 86544
    objective 457367 | Postwa 16:07:41 1/1 , Postma 16:07:41 1/1 , Posbma 16:13:39 1/1 , Posbwa 16:13:39 1/1
    objective 461215 | Postma 16:08:10 3/3 , Postwa 16:08:37 3/3 , Posbma 16:14:08 3/3 , Posbwa 16:14:35 3/3
    objective 459483 | Postma 16:08:25 1/1 , Postwa 16:08:52 1/1 , Posbma 16:14:23 1/1 , Posbwa 16:14:50 1/1
-   objective 459484 | Postma 16:08:39 1/1 , Postwa 16:09:06 1/1 , Posbma 16:14:37 1/1 , Posbwa 16:15:04 1/1
-   objective 459485 | Postma 16:08:50 1/1 , Postwa 16:09:16 1/1 , Posbma 16:14:47 1/1 , Posbwa 16:15:14 1/1
-   objective 466696 | Posbma 16:14:23 1/1 , Posbwa 16:14:50 1/1
-   turned_in | Posbma 16:14:53 , Posbwa 16:15:20
+   objective 459484 | Postma 16:08:39 1/1 , Postwa 16:09:06 1/1 , Posbma 16:14:37 1/1 , Posbwa 16:15:04 1/1 , Posfma 16:20:46 1/1 , Posfwa 16:20:51 1/1 , Poshma 16:24:55 1/1 , Poshwa 16:25:00 1/1
+   objective 459485 | Postma 16:08:50 1/1 , Postwa 16:09:16 1/1 , Posbma 16:14:47 1/1 , Posbwa 16:15:14 1/1 , Posfma 16:20:56 1/1 , Posfwa 16:21:01 1/1 , Poshma 16:25:05 1/1 , Poshwa 16:25:10 1/1
+   objective 466696 | Posbma 16:14:23 1/1 , Posbwa 16:14:50 1/1 , Posgwa 16:24:59 1/1 , Posgma 16:25:00 1/1
+   turned_in | Posbma 16:14:53 , Posbwa 16:15:20 , Posgma 16:25:05 , Posgwa 16:25:06 , Poshma 16:25:11 , Poshwa 16:25:16
 90910
-   objective 462563 | Kalgma 16:07:43 1/1 , Kalgwa 16:07:43 1/1 , Postma 16:08:17 1/1 , Postwa 16:08:44 1/1
+   objective 462563 | Kalgma 16:07:43 1/1 , Kalgwa 16:07:43 1/1 , Postma 16:08:17 1/1 , Postwa 16:08:44 1/1 , Posbma 16:14:15 1/1 , Posbwa 16:14:42 1/1
    turned_in | Kalbwa 16:13:31 , Kalbma 16:13:31
 91339
-   objective 462791 | Cribma 16:10:04 9/9 , Cribwa 16:10:48 9/9 , Kalbma 16:16:06 9/9
+   objective 462791 | Cribma 16:10:04 9/9 , Cribwa 16:10:48 9/9 , Kalbma 16:16:06 9/9 , Kalbwa 16:17:50 9/9
    turned_in | Cribma 16:10:14 , Cribwa 16:10:57
 91885
-   objective 463969 | Drainwa 16:09:43 14/17 , Drainma 16:13:00 11/17 , Drabwa 16:16:16 17/17 , Drabma 16:16:33 16/17
+   objective 463969 | Drainwa 16:09:43 14/17 , Drainma 16:13:00 11/17 , Drabwa 16:16:16 17/17 , Drabma 16:16:33 16/17 , Dradma 16:23:52 17/17 , Dradwa 16:23:19 17/17
    objective 467301 | Drainwa 16:10:11 4/50
    objective 467302 | Drainma 16:10:04 2/17 , Drainwa 16:10:01 1/17 , Drabma 16:15:28 1/17
-   turned_in | Drabwa 16:16:25 , Drabma 16:16:41
+   turned_in | Drabwa 16:16:25 , Drabma 16:16:41 , Dradwa 16:23:27 , Dradma 16:24:01
 86509
    objective 459850 | Fiendma 16:07:35 1/1 , Fiendwa 16:07:38 1/1
    turned_in | Fiendma 16:07:37 , Fiendwa 16:07:41
 93970
-   objective 468011 | Resewa 16:07:42 1/1 , Resema 16:07:47 1/1 , Resbwa 16:13:39 1/1 , Resbma 16:13:44 1/1
-   turned_in | Resbwa 16:13:40 , Resbma 16:13:44
+   objective 468011 | Resewa 16:07:42 1/1 , Resema 16:07:47 1/1 , Resbwa 16:13:39 1/1 , Resbma 16:13:44 1/1 , Resdwa 16:20:46 1/1 , Resfwa 16:20:46 1/1 , Resdma 16:20:51 1/1 , Resfma 16:20:51 1/1 , Resjwa 16:27:08 1/1 , Resjma 16:27:13 1/1
+   turned_in | Resbwa 16:13:40 , Resbma 16:13:44 , Resdwa 16:20:46 , Resfwa 16:20:46 , Resdma 16:20:51 , Resfma 16:20:51 , Resiwa 16:26:59 , Resima 16:26:59 , Resjwa 16:27:08 , Resjma 16:27:13
 90571
    objective 461130 | Beabma 16:14:17 3/3 , Beabwa 16:14:34 3/3
-   objective 461131 | Beastma 16:07:50 1/1 , Beastwa 16:07:59 1/1 , Fiendwa 16:11:05 1/1 , Fiendma 16:11:16 1/1
-   objective 461133 | Beastwa 16:08:54 1/1 , Beastma 16:10:06 1/1 , Fiendwa 16:11:42 1/1 , Fiendma 16:12:15 1/1
-   objective 461132 | Beabma 16:13:59 1/1 , Beabwa 16:14:08 1/1 , Resbma 16:16:17 1/1 , Resbwa 16:16:21 1/1
+   objective 461131 | Beastma 16:07:50 1/1 , Beastwa 16:07:59 1/1 , Fiendwa 16:11:05 1/1 , Fiendma 16:11:16 1/1 , Beabma 16:13:47 1/1 , Beabwa 16:13:56 1/1 , Resbma 16:16:10 1/1 , Resbwa 16:16:13 1/1 , Resfwa 16:23:05 1/1 , Resdwa 16:23:26 1/1 , Resfma 16:23:44 1/1 , Resdma 16:23:52 1/1
+   objective 461133 | Beastwa 16:08:54 1/1 , Beastma 16:10:06 1/1 , Fiendwa 16:11:42 1/1 , Fiendma 16:12:15 1/1 , Beabma 16:14:17 1/1 , Beabwa 16:14:34 1/1
+   objective 461132 | Beabma 16:13:59 1/1 , Beabwa 16:14:08 1/1 , Resbma 16:16:17 1/1 , Resbwa 16:16:21 1/1 , Resdwa 16:23:34 1/1 , Resfwa 16:23:43 1/1 , Resfma 16:23:56 1/1 , Resdma 16:24:00 1/1
    turned_in | Beabma 16:14:48 , Beabwa 16:14:56
 91380
    objective 463331 | Bellywa 16:07:46 1/1 , Bellyma 16:07:53 1/1
@@ -52,8 +52,8 @@ Events of the 23 quests on slice i2041bd (UTC). objective = the last count of ea
    objective 465176 | Wakema 16:09:13 1/1 , Wakewa 16:09:47 1/1 , Huntwa 16:10:23 1/1 , Huntma 16:10:57 1/1
    turned_in | Wakema 16:10:21 , Wakewa 16:10:55
 90924
-   objective 465423 | Wickma 16:07:43 1/1 , Wickwa 16:07:48 1/1 , Heroma 16:08:49 1/1 , Herowa 16:08:54 1/1
-   objective 465422 | Wickwa 16:07:59 1/1 , Wickma 16:09:12 1/1 , Herowa 16:09:12 1/1 , Heroma 16:10:26 1/1
+   objective 465423 | Wickma 16:07:43 1/1 , Wickwa 16:07:48 1/1 , Heroma 16:08:49 1/1 , Herowa 16:08:54 1/1 , Wakema 16:10:29 1/1 , Wakewa 16:11:03 1/1
+   objective 465422 | Wickwa 16:07:59 1/1 , Wickma 16:09:12 1/1 , Herowa 16:09:12 1/1 , Heroma 16:10:26 1/1 , Wakewa 16:11:39 1/1 , Wakema 16:12:52 1/1
    turned_in | Wicbwa 16:13:33 , Wicbma 16:13:33
 91145
    objective 462313 | Herowa 16:07:34 1/1 , Heroma 16:07:36 1/1
@@ -80,7 +80,7 @@ Events of the 23 quests on slice i2041bd (UTC). objective = the last count of ea
    objective 465306 | Gifbma 16:13:53 1/1 , Gifbwa 16:14:08 1/1 , Stabwa 16:16:49 1/1
    turned_in | Gifbma 16:13:59 , Gifbwa 16:14:14 , Stabwa 16:16:56
 92607
-   objective 465443 | Carvema 16:07:45 1/1 , Carvewa 16:07:45 1/1 , Gifbma 16:14:12 1/1 , Gifbwa 16:14:27 1/1
+   objective 465443 | Carvema 16:07:45 1/1 , Carvewa 16:07:45 1/1 , Gifbma 16:14:12 1/1 , Gifbwa 16:14:27 1/1 , Stabwa 16:17:09 1/1
    objective 465444 | Carvewa 16:07:58 1/1 , Carvema 16:10:13 1/1 , Gifbma 16:14:22 1/1 , Gifbwa 16:16:41 1/1
    turned_in | Carvewa 16:08:05 , Carvema 16:10:19 , Gifbma 16:14:29 , Gifbwa 16:16:48
 90872
@@ -92,11 +92,12 @@ Events of the 23 quests on slice i2041bd (UTC). objective = the last count of ea
    objective 461748 | Violma 16:09:44 10/10 , Violwa 16:10:24 10/10
    turned_in | Violma 16:09:52 , Violwa 16:10:32
 92508
-   objective 468013 | Markwa 16:08:03 3/3 , Markma 16:08:13 3/3
-   objective 468019 | Markwa 16:08:19 6/6 , Markma 16:08:29 6/6
-   objective 468020 | Markwa 16:08:35 9/9 , Markma 16:08:53 9/9
-   objective 465671 | Markwa 16:08:51 12/12 , Markma 16:09:12 12/12
-   turned_in | Markwa 16:10:08 , Markma 16:10:28
+   objective 468013 | Markwa 16:08:03 3/3 , Markma 16:08:13 3/3 , Marcwa 16:18:59 3/3 , Marcma 16:19:04 3/3 , Mardwa 16:21:09 3/3 , Mardma 16:21:13 3/3
+   objective 468019 | Markwa 16:08:19 6/6 , Markma 16:08:29 6/6 , Marcwa 16:19:18 6/6 , Marcma 16:19:22 6/6 , Mardwa 16:21:23 6/6 , Mardma 16:21:42 6/6
+   objective 468020 | Markwa 16:08:35 9/9 , Markma 16:08:53 9/9 , Marcwa 16:19:33 9/9 , Marcma 16:19:54 9/9 , Mardwa 16:21:41 9/9 , Mardma 16:21:56 9/9
+   objective 465671 | Markwa 16:08:51 12/12 , Markma 16:09:12 12/12 , Marcwa 16:19:57 12/12 , Mardwa 16:22:30 12/12 , Mardma 16:22:54 12/12
+   objective 467012 | Marcwa 16:19:09 1/1 , Mardma 16:21:10 1/1 , Mardwa 16:21:11 1/1
+   turned_in | Markwa 16:10:08 , Markma 16:10:28 , Mardwa 16:23:49 , Mardma 16:24:11
 92659
    objective 465383 | Condma 16:08:56 6/6 , Condwa 16:08:57 6/6
    turned_in | Condma 16:09:16 , Condwa 16:09:16
