@@ -1,0 +1,63 @@
+# Two bots per quest, one per guide source, each at the giver with the quest in the log. Wave 4.
+defaults
+  gear provision dps
+
+bot Vodadran human male mage frost
+  level 83
+  quests rewarded 90669 90837 95114 92926 91386 92408
+  quest 90818 held
+  at quest 90818
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 25
+  goal questing
+
+bot Vodalith human female warrior fury
+  level 83
+  quests rewarded 90669 90837 95114 92926 91386 92408
+  quest 90818 held
+  at quest 90818
+  route "RestedXP Midnight\a) ASilvermoon & Voidstorm (A)" step 17
+  goal questing
+
+bot Vopadran human male mage frost
+  level 83
+  quest 86644 held
+  at quest 86644
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 440
+  goal questing
+
+bot Vozalith human female warrior fury
+  level 83
+  quests rewarded 86657 86658 86659
+  quest 86660 held
+  at quest 86660
+  route "RestedXP Midnight\a) GZul'aman Part 1 (A)" step 253
+  goal questing
+
+bot Vofedran human male mage frost
+  level 83
+  quest 93734 held
+  at 0 3515 -7487 294.5
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 378
+  goal questing
+
+bot Vogedran human male mage frost
+  level 90
+  quest 94530 held
+  at 0 3881.9 -7120 335.1
+  route "Leveling Guides\Midnight (80-90)\Extra Storylines\The Curse of Ula'tek Campaign" step 244
+  goal questing
+
+bot Vogelith human female warrior fury
+  level 90
+  quest 94530 held
+  at 0 3881.9 -7120 335.1
+  route "RestedXP Midnight\f) The Call of the Void" step 36
+  goal questing
+
+bot Voselith human female warrior fury
+  level 90
+  quests rewarded 92507 90860 90924
+  quest 92508 held
+  at quest 92508
+  route "RestedXP Midnight\a) A More Potent Foe" step 13
+  goal questing

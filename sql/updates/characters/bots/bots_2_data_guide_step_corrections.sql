@@ -830,11 +830,26 @@ UPDATE `bot_guide_step` SET `quest_id` = 86644, `objective_index` = 3, `complete
 UPDATE `bot_guide_step` SET `npc_id` = 244858, `objective_index` = 3, `complete_cond` = 2089140822 WHERE `source` = 'rxp' AND `quest_id` = 86644 AND `npc_id` = 236610 AND `npc_name` = 'Spawn of Shadra';
 UPDATE `bot_guide_step` SET `npc_id` = 244857, `objective_index` = 3, `complete_cond` = 2089140822 WHERE `source` = 'rxp' AND `quest_id` = 86644 AND `npc_id` = 236610 AND `npc_name` = 'Child of Hir''eek';
 UPDATE `bot_guide_step` SET `objective_index` = 3, `complete_cond` = 2089140822 WHERE `source` = 'rxp' AND `quest_id` = 86644 AND `action` = 'collect' AND `item_id` IN (244143, 244144);
--- One touched tile matches them: every tile row carries the quest, its objective and that objective's condition.
-UPDATE `bot_guide_step` SET `quest_id` = 86644, `objective_index` = 5, `complete_cond` = 1538356574 WHERE `source` = 'zygor' AND `quest_id` IS NULL AND `action` = 'talk' AND `npc_id` IN (236650, 240697, 240707, 240708, 240709, 240710, 240711);
+-- One touched tile matches them, and its gossip hello credits 240667: every tile row is worked as the RestedXP row of that objective.
+UPDATE `bot_guide_step` SET `action` = 'kill', `npc_id` = 240667, `quest_id` = 86644, `objective_index` = 5, `complete_cond` = 1538356574 WHERE `source` = 'zygor' AND `action` = 'talk' AND `npc_id` IN (236650, 240685, 240697, 240707, 240708, 240709, 240710, 240711);
 
--- Precious Trinkets (93734): the use of Groffa's Treasure credits 256018; the Zygor row is worked as the RestedXP row of the same objective.
-UPDATE `bot_guide_step` SET `action` = 'kill', `npc_id` = 256018, `gameobject_id` = NULL WHERE `source` = 'zygor' AND `quest_id` = 93734 AND `objective_index` = 2 AND `action` = 'click';
+-- TEMP
+UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `gameobject_id` = 616277 WHERE `source` = 'zygor' AND `quest_id` = 93734 AND `objective_index` = 2 AND `action` = 'kill';
+-- TEMP END
+
+-- Rescue from the Shadows (86660): the RestedXP routes name two turn-in points; Zul'jarra (244588) stands at the second only.
+UPDATE `bot_guide_step` SET `world_x` = 6213.46, `world_y` = -6931.69 WHERE `source` = 'rxp' AND `quest_id` = 86660 AND `action` = 'turnin' AND `world_y` BETWEEN -7001 AND -6999;
+
+-- The Call of the Void (94530): the way out of the tomb is Umbric's Portal at the row's point, a use as in the Zygor row. As a kill row
+-- the point is taken at the surface height, which no walk out of the tomb reaches.
+UPDATE `bot_guide_step` SET `action` = 'use', `npc_id` = NULL WHERE `source` = 'rxp' AND `quest_id` = 94530 AND `objective_index` = 3 AND `action` = 'kill' AND `npc_id` = 259937;
+
+-- The Mark of Sacrifice (92508): the RestedXP rows name the credit creature for each beast that carries the ink, at the giver's point.
+-- Each row gets its beast's entry and the point of the Zygor row, which stands among them.
+UPDATE `bot_guide_step` SET `npc_id` = 235560, `world_x` = 2134.07, `world_y` = 1827.57 WHERE `source` = 'rxp' AND `quest_id` = 92508 AND `objective_index` = 2 AND `npc_id` = 256954 AND `npc_name` = 'Duskcry Voidwalker';
+UPDATE `bot_guide_step` SET `npc_id` = 235561, `world_x` = 2134.07, `world_y` = 1827.57 WHERE `source` = 'rxp' AND `quest_id` = 92508 AND `objective_index` = 2 AND `npc_id` = 256954 AND `npc_name` = 'Clawing Voidwalker';
+UPDATE `bot_guide_step` SET `npc_id` = 235563, `world_x` = 2134.07, `world_y` = 1827.57 WHERE `source` = 'rxp' AND `quest_id` = 92508 AND `objective_index` = 2 AND `npc_id` = 256954 AND `npc_name` = 'Hovering Siphoid';
+UPDATE `bot_guide_step` SET `npc_id` = 238369, `world_x` = 2134.07, `world_y` = 1827.57 WHERE `source` = 'rxp' AND `quest_id` = 92508 AND `objective_index` = 2 AND `npc_id` = 256954 AND `npc_name` = 'Whipwind Shredclaw';
 
 -- Tell the People What You Have Seen (86890): Halduron Brightwing takes the talk; the RestedXP rows name the credit creature.
 UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 250363, `gossip_option_id` = 135501 WHERE `source` = 'rxp' AND `quest_id` = 86890 AND `objective_index` = 2 AND `npc_id` = 241742;
