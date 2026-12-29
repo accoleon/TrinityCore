@@ -541,6 +541,11 @@ DELETE s FROM `bot_guide_step` s JOIN (SELECT DISTINCT `source`, `guide` FROM `b
   WHERE `quest_id` = 65691 AND `objective_index` = 2 AND `action` = 'kill') k ON k.`source` = s.`source` AND k.`guide` = s.`guide`
 WHERE s.`quest_id` = 65691 AND s.`objective_index` = 1 AND s.`action` IN ('kill', 'objective');
 
+-- "A Shattered Past": the addon's arrow points through the vaults are bare points without a height, and the floor found for one of them is
+-- the citadel's, 150 yd above. The collect step after them has the same area.
+DELETE FROM `bot_guide_step` WHERE `source` = 'rxp' AND `action` = 'objective' AND `quest_id` IS NULL AND `sticky` = 1 AND `arrive_radius` = 10
+  AND `map_id` = 2444 AND `world_x` BETWEEN 2150 AND 2475 AND `world_y` BETWEEN 2490 AND 2705;
+
 -- "For the Benefit of the Queen": the addons' step for the ride waits at the ride's end. A bot that loses the ride (a logout, a server
 -- restart) starts it again at Majordomo Selistra: the step is the talk with her that starts it, and ends with the ride's credit.
 UPDATE `bot_guide_step` SET `action` = 'talk', `bound` = 1, `npc_id` = 186795, `npc_name` = 'Majordomo Selistra', `gossip_option_id` = 54941,

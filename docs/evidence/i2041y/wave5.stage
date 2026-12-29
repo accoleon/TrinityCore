@@ -1,0 +1,82 @@
+defaults
+  gear provision dps normal
+  goal questing
+
+template QCoz
+  level 24
+  at creature 186681
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 463
+
+template QCor
+  level 24
+  at creature 186681
+  route "RestedXP Midnight\br) The Waking Shores Midnight (A) 2" step 281
+
+template QShz
+  level 24
+  quests rewarded 65687 65690 65782
+  at creature 185628
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 439
+
+template QShr
+  level 24
+  quests rewarded 65687 65690 65782
+  at creature 185628
+  route "RestedXP Speed Leveling\a) The Waking Shores Midnight" step 272
+
+template QPro
+  level 30
+  quests rewarded 65895
+  at creature 186300
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 139
+
+template QBat
+  level 16
+  at 2444 1335 -85 150
+  route "RestedXP Midnight\bb) The Waking Shores Midnight (A) 2" step 185
+
+template QAxe
+  level 46
+  quests rewarded 49465 49451 48557 49453
+  at creature 129613
+  route "RestedXP Midnight\bf) Tiragarde Sound Midnight (A) 2" step 6
+
+template QVoi
+  level 90
+  at creature 235535
+  route "Leveling Guides\Midnight (80-90)\Story Campaigns\Voidstorm (Story Only)" step 34
+
+template QOaz
+  level 24
+  quests rewarded 65939 66044 66049
+  at creature 186493
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 484
+
+template QOar
+  level 24
+  quests rewarded 65939 66044 66049
+  at creature 186493
+  route "RestedXP Midnight\br) The Waking Shores Midnight (A) 2" step 294
+
+bot Cozvola human male mage frost from QCoz
+bot Cozvolb human female paladin retribution from QCoz
+bot Cozvolc human male hunter beastmastery from QCoz
+bot Corvola human male mage frost from QCor
+bot Corvolb human female paladin retribution from QCor
+bot Corvolc human male hunter beastmastery from QCor
+bot Oazvola human male mage frost from QOaz
+bot Oazvolb human female paladin retribution from QOaz
+bot Oazvolc human male hunter beastmastery from QOaz
+bot Oarvola human male mage frost from QOar
+bot Oarvolb human female paladin retribution from QOar
+bot Oarvolc human male hunter beastmastery from QOar
+bot Shzvola human male mage frost from QShz
+bot Shzvolb human female paladin retribution from QShz
+bot Shrvola human male mage frost from QShr
+bot Shrvolb human female paladin retribution from QShr
+bot Batvola human male mage frost from QBat
+bot Batvolb human female paladin retribution from QBat
+bot Batvolc human male hunter beastmastery from QBat
+bot Axevola human male mage frost from QAxe
+bot Axevolb human female paladin retribution from QAxe
+bot Axevolc human male hunter beastmastery from QAxe
