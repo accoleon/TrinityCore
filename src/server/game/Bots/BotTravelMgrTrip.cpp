@@ -1524,7 +1524,7 @@ struct BotTravelMgr::RoutedTripRun
         bool const canRecover = host.CanIslandRecover();
         // A bot off the navmesh is judged from the polygon its place snaps to, so the search alone does not find it stranded.
         std::string strandedDetail;
-        bool const stranded = mgr.Stranded(bot, &strandedDetail);
+        bool const stranded = mgr.Stranded(bot, &strandedDetail, /*stalled*/ true);
         watchdogEvent("fired").Bool("stranded", stranded)
             .Str("island", IslandVerdict(island.R)).Int("island_searched", island.R.Searched).UInt("island_us", island.Us)
             .Int("island_searched_before", island.SearchedBefore).UInt("island_first_us", island.FirstUs)

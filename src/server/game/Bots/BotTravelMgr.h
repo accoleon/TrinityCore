@@ -411,10 +411,11 @@ public:
     /// A flight to (x, y) was refused, or a walk there blocked, from where the bot stands.
     static void NoteFlightRefused(Player* bot, float x, float y) { NoteStuck(bot, true, x, y); }
     static void NoteWalkBlocked(Player* bot, float x, float y) { NoteStuck(bot, false, x, y); }
-    /// The bot can neither walk nor fly away from where it stands: it has failed there for STRANDED_MS, its navmesh island is
+    /// The bot can neither walk nor fly away from where it stands: it has failed there for STRANDED_MS (or \a stalled: a walk of
+    /// its trip just stood still for the whole stall time), its navmesh island is
     /// closed (or it stands off the navmesh, or walks to several targets are blocked), and flights to several different
     /// targets are refused. \a detail says what was found when the test ran.
-    bool Stranded(Player* bot, std::string* detail = nullptr);
+    bool Stranded(Player* bot, std::string* detail = nullptr, bool stalled = false);
 
     /// Summon the bot's mount for a walk or fly hop of \a hopYd yards, when the bot may ride here (level, outdoors,
     /// the area's ground-mount flag) and the ride with its mount-up beats the walk. Only the mount spell is cast - the

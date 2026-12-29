@@ -2274,11 +2274,11 @@ void BotTravelMgr::NoteStuck(Player* bot, bool flight, float x, float y)
     AddTarget(flight ? place.Flights : place.Walks, x, y);
 }
 
-bool BotTravelMgr::Stranded(Player* bot, std::string* detail)
+bool BotTravelMgr::Stranded(Player* bot, std::string* detail, bool stalled)
 {
     constexpr uint32 TEST_EVERY_MS = 30000;
     BotTravelStuckPlace& place = StateFor(bot).Stuck;
-    if (place.FailMs < STRANDED_MS || HeldElsewhere(bot) || !AtStuckPlace(bot, place))
+    if ((!stalled && place.FailMs < STRANDED_MS) || HeldElsewhere(bot) || !AtStuckPlace(bot, place))
         return false;
     uint32 const now = std::max<uint32>(getMSTime(), 1);
     if (!detail && place.TestedMs && getMSTimeDiff(place.TestedMs, now) < TEST_EVERY_MS)
