@@ -3629,7 +3629,23 @@ bool BotGuideMgr::PreferCreditObjectFloor(Player* bot, BotGuideStep const& step,
 {
     constexpr float CREDIT_OBJECT_YD = 5.0f;
     constexpr float OBJECT_FLOOR_YD = 3.0f;
-    if ((step.Action != BotGuideAction::Objective && step.Action != BotGuideAction::Kill) || !step.HasWorldCoordinate)
+    if (!step.HasWorldCoordinate)
+        return false;
+    // An object at the point that loots the item the row collects names the floor the same way.
+    if ((step.Action == BotGuideAction::Collect || step.Action == BotGuideAction::Objective) && step.QuestId && step.ObjectiveIndex >= 1)
+        if (QuestObjective const* own = GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(step.QuestId), step.ObjectiveIndex);
+            own && own->Type == QUEST_OBJECTIVE_ITEM && own->ObjectID > 0)
+            if (auto const object = BotSpawnIndex::GameObjects().Nearest(BotQuestDetail::GetItemSourceGameObjects(uint32(own->ObjectID)),
+                bot->GetMapId(), step.WorldX, step.WorldY, CREDIT_OBJECT_YD))
+            {
+                float floor = 0.0f;
+                x = step.WorldX;
+                y = step.WorldY;
+                z = NearestFloorAt(bot, x, y, object->Z, floor) && std::fabs(floor - object->Z) <= OBJECT_FLOOR_YD ? floor : object->Z;
+                return true;
+            }
+
+    if (step.Action != BotGuideAction::Objective && step.Action != BotGuideAction::Kill)
         return false;
     auto const onMap = GetCreditObjectSpawns().find(bot->GetMapId());
     if (onMap == GetCreditObjectSpawns().end())

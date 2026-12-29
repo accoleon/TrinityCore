@@ -1160,24 +1160,32 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
             // A `use` line that its own step group follows with an objective step of the same
             // quest (`use the Milly's Fire Extinguisher##58362` + `|q 26391/1` at the vineyard)
             // is that step's hint: the objective step hunts the targets' spawns and has its own
-            // budget and its own stop. Handing over is a normal advance, not a skip.
+            // budget and its own stop. Handing over is a normal advance, not a skip. A `use` row that names no quest
+            // looks into the next group too: that group's kill row waits for a target that is dead for now.
             if (state.Route)
+            {
+                uint32 lastOrder = step.Order;
                 for (uint32 i = state.Step + 1; i < state.Route->Steps.size(); ++i)
                 {
                     BotGuideStep const& next = state.Route->Steps[i];
-                    if (next.Order != step.Order)
-                        break;
+                    if (next.Order != lastOrder)
+                    {
+                        if (step.QuestId || lastOrder != step.Order)
+                            break;
+                        lastOrder = next.Order;
+                    }
                     if (next.QuestId == questId
                         && (next.Action == BotGuideAction::Objective || next.Action == BotGuideAction::Collect
                             || next.Action == BotGuideAction::Complete || next.Action == BotGuideAction::Kill))
                     {
-                        BOT_QUEST_DIAG(bot, state, "no target for the quest item in range; the group's "
+                        BOT_QUEST_DIAG(bot, state, "no target for the quest item in range; the "
                             + std::string(ActionName(next.Action)) + " step " + std::to_string(i) + " of quest "
                             + std::to_string(questId) + " carries the objective");
                         Advance(bot, state);
                         return;
                     }
                 }
+            }
 
             // Otherwise the target is judged where the step means it: a `use` line usually carries
             // no point of its own and inherits its group's, so a bot not there yet walks there first.

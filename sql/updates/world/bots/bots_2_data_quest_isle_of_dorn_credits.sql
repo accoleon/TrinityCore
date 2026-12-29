@@ -99,7 +99,7 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (216643, 0, 0, 0, 10, 0, 2, 15, 0, 0, 1, 33, 216643, 0, 0, 7, 0, 0, 0, 0, 0, 'Regroup with Magni - OOC LOS player 15 yd - Quest Credit'),
 (222003, 0, 0, 0, 10, 0, 2, 20, 0, 0, 1, 33, 222003, 0, 0, 7, 0, 0, 0, 0, 0, 'Dornogal reached - OOC LOS player 20 yd - Quest Credit'),
 (219753, 0, 0, 0, 10, 0, 2, 20, 0, 0, 1, 33, 219753, 0, 0, 7, 0, 0, 0, 0, 0, 'Regroup with Baelgrim - OOC LOS player 20 yd - Quest Credit'),
-(222335, 0, 0, 0, 60, 0, 2000, 2000, 2000, 2000, 0, 33, 222335, 0, 0, 18, 8, 0, 0, 0, 0, 'Prismatic Codex - Every 2 s, players within 8 yd - Quest Credit'),
+(222335, 0, 0, 0, 60, 0, 2000, 2000, 2000, 2000, 0, 33, 222335, 0, 0, 18, 20, 0, 0, 0, 0, 'Prismatic Codex - Every 2 s, players within 20 yd - Quest Credit'),
 (219868, 0, 0, 0, 10, 0, 2, 20, 0, 0, 1, 33, 219868, 0, 0, 7, 0, 0, 0, 0, 0, 'Scene investigated - OOC LOS player 20 yd - Quest Credit'),
 (219941, 0, 0, 0, 10, 0, 2, 12, 0, 0, 1, 33, 219941, 0, 0, 7, 0, 0, 0, 0, 0, 'Entered office - OOC LOS player 12 yd - Quest Credit'),
 (211858, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 33, 222098, 0, 0, 18, 50, 0, 0, 0, 0, 'Queensguard Zirix - On aggro - Quest Credit'),
