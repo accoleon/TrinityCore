@@ -1,0 +1,12 @@
+defaults
+  gear provision dps normal
+  goal questing
+
+template QVrx
+  level 90
+  at creature 235535
+  route "RestedXP Midnight\ce) Voidstorm Route (A)" step 128
+
+bot Vrxtuza human male mage frost from QVrx
+bot Vrxtuzb human female paladin retribution from QVrx
+bot Vrxtuzc human male hunter beastmastery from QVrx

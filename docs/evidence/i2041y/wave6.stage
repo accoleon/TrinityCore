@@ -1,0 +1,21 @@
+defaults
+  gear provision dps normal
+  goal questing
+
+template QAzy
+  level 46
+  quests rewarded 49465 49451 48557 49453
+  at creature 129613
+  route "Leveling Guides\Battle for Azeroth (10-70)\Kul Tiras\Tiragarde Sound (10-70)" step 51
+
+template QVrx
+  level 90
+  at creature 235535
+  route "RestedXP Midnight\ce) Voidstorm Route (A)" step 128
+
+bot Azywexa human male mage frost from QAzy
+bot Azywexb human female paladin retribution from QAzy
+bot Azywexc human male hunter beastmastery from QAzy
+bot Vrxwexa human male mage frost from QVrx
+bot Vrxwexb human female paladin retribution from QVrx
+bot Vrxwexc human male hunter beastmastery from QVrx

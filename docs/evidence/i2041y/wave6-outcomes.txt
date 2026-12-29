@@ -1,0 +1,19 @@
+Azywexa 118 start 17:38:46 | step 100 click 49452 @ (1293, -125, 11) | obj None
+     17:38:47 accepted 49452
+     17:40:23 DIED by 129624 Timberfang Lurker att3 q49452 s100
+     17:42:24 DIED by 129624 Timberfang Lurker att5 q49452 s100
+Azywexb 119 start 17:38:46 | step 118 talk 49468 @ (1390, -455, 18) | obj {"step":116,"quest":50058,"objective":333144,"objective_type":0,"object":129833,"from":0,"to":1,"required":1}
+     17:38:47 accepted 49452
+     17:40:31 turned_in 49452
+Azywexc 120 start 17:38:46 | step 116 kill 50058 @ (1443, -424, 24) | obj {"step":116,"quest":49450,"objective":294639,"objective_type":0,"object":134318,"from":2,"to":3,"required":10}
+     17:38:47 accepted 49452
+     17:39:09 turned_in 49452
+Vrxwexa 121 start 17:38:46 | step 230 kill 86565 @ (2194, 2017, -87) | obj {"step":229,"quest":86565,"objective":461332,"objective_type":0,"object":243730,"from":0,"to":1,"required":1}
+     17:38:46 accepted 86565
+Vrxwexb 122 start 17:38:46 | step 231 kill 86565 @ (2159, 2132, -57) | obj {"step":230,"quest":86565,"objective":456982,"objective_type":0,"object":235570,"from":0,"to":1,"required":1}
+     17:38:47 accepted 86565
+     17:42:21 FAILED s231 q86565 hop_failed from map 2771 (2188, 2118, -56) to map 2771 (2188, 2118): walk hop 1/1 'walk' to (2188, 2118, -49) made no progress for 45 s (7 yd left, d3_
+Vrxwexc 123 start 17:38:46 | step 248 kill 86530 @ (202, 1114, -286) | obj {"step":248,"quest":86531,"objective":458684,"objective_type":0,"object":238581,"from":1,"to":2,"required":25}
+     17:38:47 accepted 86565
+     17:39:24 turned_in 86565
+     17:43:47 DIED by 241040 Netherbreaker att3 q86530 s248
