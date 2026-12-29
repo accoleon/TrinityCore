@@ -323,9 +323,10 @@ public:
     uint32 ResumeAllStopped(std::vector<ObjectGuid>* cleared = nullptr, char const* why = "gm_resume");
     /// A teleport of \a guid completed (`BotMgr::AcknowledgeTeleport`, world thread). The bot's next routed-trip tick
     /// (`BotTravelMgr::UpdateTrip`) reads it: a teleport the trip did not plan ends the trip as `teleported`.
-    void NoteTeleport(ObjectGuid guid);
-    /// Read and clear the teleport notice of \a guid (map thread).
-    bool TakeTeleport(ObjectGuid guid);
+    /// \a shortHop: it moved the bot no farther than a movement spell (Blink) does.
+    void NoteTeleport(ObjectGuid guid, bool shortHop);
+    /// Read and clear the teleport notice of \a guid (map thread); \a shortHop receives the notice's own.
+    bool TakeTeleport(ObjectGuid guid, bool* shortHop = nullptr);
     /// The bots `FailStep` queued for a logout (relog retry or stop); drained by
     /// `BotMgr::Update` on the world thread, where a logout is safe.
     /// The logouts queued from map threads, each with its `Pool.logout` reason (step_relog, step_stopped, route_stopped).
@@ -696,6 +697,8 @@ private:
         // Trips to a cross-map route that ended without landing the bot: after
         // MAX_ROUTE_TRAVEL_ATTEMPTS the guide is abandoned for one on the bot's map.
         uint32 RouteTravelFailures = 0;
+        // The teleport the trip read this tick was a short one (Blink): the trip it ended is planned again, not a failed one.
+        bool ShortTeleport = false;
         // Guides whose trip was refused this session: excluded from every later selection.
         std::vector<std::string> RefusedRoutes;
     };
@@ -3598,7 +3601,7 @@ private:
     std::vector<std::pair<ObjectGuid, char const*>> _pendingLogouts;  // guarded by _stopMutex
     mutable std::mutex _stopMutex;
     // bot-state: teardown BotQuestMgr::StopBot
-    std::set<ObjectGuid> _teleported;                 // guarded by _teleportMutex: NoteTeleport / TakeTeleport
+    std::map<ObjectGuid, bool> _teleported;           // guid -> short hop; guarded by _teleportMutex: NoteTeleport / TakeTeleport
     mutable std::mutex _teleportMutex;
     State* FindState(ObjectGuid guid) const;
     State& StateFor(ObjectGuid guid);

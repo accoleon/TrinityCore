@@ -588,7 +588,7 @@ struct BotQuestMgr::TravelHost final : BotTravelHost
         return current && (BotQuestMgr::RowForceWalk(_bot, *current) || BotQuestMgr::RowNoTravel(_bot, _state, *current));
     }
     void TookIslandRecovery() override { _state.IslandRecoverStep = _state.Step; }
-    bool TakeTeleport() override { return _mgr.TakeTeleport(_bot->GetGUID()); }
+    bool TakeTeleport() override { return _mgr.TakeTeleport(_bot->GetGUID(), &_state.ShortTeleport); }
     void Diag(std::string const& reason) override { _mgr.DiagStep(_bot, _state, reason); }
     uint64 AttemptId() const override { return _state.EvAttemptId; }
     // The span's id is set (open) or cleared (close) before ActEdgeEnd: the segment it opens stamps the trip and hop ids.

@@ -918,16 +918,22 @@ uint32 BotQuestMgr::ResumeAllStopped(std::vector<ObjectGuid>* cleared, char cons
     return count;
 }
 
-void BotQuestMgr::NoteTeleport(ObjectGuid guid)
+void BotQuestMgr::NoteTeleport(ObjectGuid guid, bool shortHop)
 {
     std::lock_guard<std::mutex> lock(_teleportMutex);
-    _teleported.insert(guid);
+    _teleported[guid] = shortHop;
 }
 
-bool BotQuestMgr::TakeTeleport(ObjectGuid guid)
+bool BotQuestMgr::TakeTeleport(ObjectGuid guid, bool* shortHop /*= nullptr*/)
 {
     std::lock_guard<std::mutex> lock(_teleportMutex);
-    return _teleported.erase(guid) != 0;
+    auto const itr = _teleported.find(guid);
+    if (itr == _teleported.end())
+        return false;
+    if (shortHop)
+        *shortHop = itr->second;
+    _teleported.erase(itr);
+    return true;
 }
 
 std::vector<std::pair<ObjectGuid, char const*>> BotQuestMgr::TakePendingLogouts()

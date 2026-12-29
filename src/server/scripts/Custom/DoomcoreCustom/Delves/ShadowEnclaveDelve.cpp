@@ -382,6 +382,17 @@ struct npc_lord_antenorian : public ScriptedAI
         DoCastSelf(SPELL_ANTENORIAN_COSMETIC_AURA);
     }
 
+    // The aura is a channel without an end, and a channelling creature makes no melee swings.
+    void JustEngagedWith(Unit* /*who*/) override
+    {
+        me->InterruptNonMeleeSpells(false);
+    }
+
+    void JustReachedHome() override
+    {
+        DoCastSelf(SPELL_ANTENORIAN_COSMETIC_AURA);
+    }
+
     void JustDied(Unit* /*killer*/) override
     {
         me->Yell("The shadows... will consume... everything...", LANG_UNIVERSAL);

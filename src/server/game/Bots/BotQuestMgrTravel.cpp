@@ -1769,6 +1769,7 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
     // the arrival check below decides what happens once it is gone.
     if (state.Trip.Mode)
     {
+        state.ShortTeleport = false;
         if (UpdateTravelPlan(bot, state))
             return true;
 
@@ -1777,7 +1778,8 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
         // long). One retry is reasonable - a pier whose transport is on its other
         // map, a portal in a phase - but a trip that cannot be made must not
         // restart forever.
-        if (bot->GetMapId() != tgtMap && ++state.RouteTravelFailures >= MAX_ROUTE_TRAVEL_ATTEMPTS)
+        // A trip the bot's own Blink ended is no such trip: it is planned again from the landing.
+        if (bot->GetMapId() != tgtMap && !state.ShortTeleport && ++state.RouteTravelFailures >= MAX_ROUTE_TRAVEL_ATTEMPTS)
             return abandon("the trip to map " + std::to_string(tgtMap) + " failed "
                 + std::to_string(state.RouteTravelFailures) + " time(s); no travel mode completes it");
     }

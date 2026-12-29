@@ -262,6 +262,8 @@ namespace
     constexpr float ARRIVAL_GROUND_YD = 150.0f;
     /// Longer than one world update can take.
     constexpr uint32 LEFT_MAP_STAYS_MS = 10 * IN_MILLISECONDS;
+    /// The longest teleport a player makes with a movement spell on the way (Blink, Shimmer: 20 yd), with room for slopes.
+    constexpr float MOVE_SPELL_TELEPORT_YD = 30.0f;
 }
 
 void BotMgr::AcknowledgeTeleport(Player* bot, WorldSession* session, bool waitForGround)
@@ -292,10 +294,11 @@ void BotMgr::AcknowledgeTeleport(Player* bot, WorldSession* session, bool waitFo
             bot->GetMotionMaster()->Clear(MOTION_SLOT_ACTIVE);
             bot->ClearUnitState(UNIT_STATE_MOVING);
         }
+        bool const shortHop = bot->GetExactDist(bot->GetTeleportDest().Location) <= MOVE_SPELL_TELEPORT_YD;
         WorldPackets::Movement::MoveTeleportAck ack((WorldPacket(CMSG_MOVE_TELEPORT_ACK)));
         ack.MoverGUID = bot->GetGUID();
         session->HandleMoveTeleportAck(ack);
-        sBotQuestMgr->NoteTeleport(bot->GetGUID());
+        sBotQuestMgr->NoteTeleport(bot->GetGUID(), shortHop);
         return;
     }
 
@@ -324,7 +327,7 @@ void BotMgr::AcknowledgeTeleport(Player* bot, WorldSession* session, bool waitFo
                 return;
             }
         session->HandleMoveWorldportAck();
-        sBotQuestMgr->NoteTeleport(bot->GetGUID());
+        sBotQuestMgr->NoteTeleport(bot->GetGUID(), false);
     }
 }
 
