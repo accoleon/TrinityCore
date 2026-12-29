@@ -1001,7 +1001,9 @@ private:
     void LoadRouteSteps(BotGuideRoute& route, uint8 faction);
     void LoadRouteJumps(BotGuideRoute& route);
     void OrderGuideChains();                        // chain order inside a band
-    void LoadStepDefects();                         // bot_guide_step_defect (owner guide) + the stale-row guard
+    /// An unbound step with a quest; \a Guide points into the loader's own table.
+    struct QuestStepRef { std::string_view Guide; uint32 QuestId; uint32 StepId; };
+    void LoadStepDefects(std::vector<QuestStepRef> const& questSteps);     // bot_guide_step_defect (owner guide) + the stale-row guard
     /// A `quest_missing` / `no_starter` / `no_ender` row the world data this server loaded contradicts.
     bool DefectContradictedByLoadedWorld(BotGuideStepDefect const& defect) const;
 

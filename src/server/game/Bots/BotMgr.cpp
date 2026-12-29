@@ -55,6 +55,7 @@
 #include "BotInstanceController.h"
 #include "BotVendorMgr.h"
 #include "LFGMgr.h"
+#include <future>
 
 namespace
 {
@@ -410,14 +411,26 @@ void BotMgr::Initialize()
     BotDb::Start();
     BotWorldIndex::Build();
     BotSpawnIndex::Build();
+    // The travel graph and the spawn, credit and spell indexes load beside the guides. Each writes only what is its own and reads
+    // stores that are complete by now; the graph alone reads terrain, which the terrain manager and the vmaps load without a lock,
+    // so it is done before anything else here may. A future's destructor waits for its thread, so an exception leaves none behind,
+    // and get() throws a loader's own exception on this thread.
+    std::future<void> router = std::async(std::launch::async, [] { sBotRouter->Load(); });
     uint32 const indexStart = getMSTime();
-    BotQuestDetail::BuildCreatureIndexes();
-    BotGuideMgr::BuildSpawnIndexes();
-    BotDungeonMgr::BuildMapSpawnIndex();
-    BotTankTools::BuildTauntNames();
-    BotThreatPictures::BuildDamageNames();
-    TC_LOG_INFO("server.loading", ">> Bot spawn, credit and spell indexes built in {} ms", GetMSTimeDiffToNow(indexStart));
+    std::vector<std::future<uint32>> indexes;
+    for (void (*build)() : { &BotQuestDetail::BuildCreatureIndexes, &BotGuideMgr::BuildSpawnIndexes, &BotDungeonMgr::BuildMapSpawnIndex,
+        &BotTankTools::BuildTauntNames, &BotThreatPictures::BuildDamageNames })
+        indexes.push_back(std::async(std::launch::async, [build, indexStart]
+        {
+            build();
+            return GetMSTimeDiffToNow(indexStart);
+        }));
     sBotGuideMgr->Load();
+    uint32 indexMs = 0;
+    for (std::future<uint32>& index : indexes)
+        indexMs = std::max(indexMs, index.get());
+    TC_LOG_INFO("server.loading", ">> Bot spawn, credit and spell indexes built in {} ms", indexMs);
+    router.get();
 
     // The event-summoned bosses a dungeon run's full clear excludes (`world.instance_event_summoned`, a fact about instance maps,
     // so it is loaded once here beside the routes rather than per run.
@@ -522,7 +535,6 @@ void BotMgr::Initialize()
     // estimates are computed on demand from the core's own data, so this only
     // logs what the modes are priced from.
     sBotTravelMgr->Load();
-    sBotRouter->Load();
 
     // Resolve the Chromie Time policy (Bot.ChromieTime.Expansion): the timeline every bot
     // without one is put into, so it levels with the world scaled to it.

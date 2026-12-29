@@ -61,6 +61,7 @@
 #include <limits>
 #include <cmath>
 #include <cstdlib>
+#include <future>
 #include <unordered_map>
 #include <unordered_set>
 
@@ -399,6 +400,12 @@ void BotGuideMgr::Load()
         return;
     _loaded = true;
 
+    // The slowest statement of this load runs on the pool's second connection beside the others; only the query is off this thread.
+    std::future<PreparedQueryResult> startMaps = std::async(std::launch::async, []
+    {
+        return CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_GUIDE_START_MAPS));
+    });
+
     if (QueryResult result = WorldDatabase.Query("SELECT DISTINCT QuestId FROM areatrigger_task_quest"))
         do
             _areaTaskQuests.insert(result->Fetch()[0].GetUInt32());
@@ -567,7 +574,7 @@ void BotGuideMgr::Load()
     }
 
     // Start map per guide: the map of the first located step.
-    if (PreparedQueryResult startResult = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_GUIDE_START_MAPS)))
+    if (PreparedQueryResult startResult = startMaps.get())
     {
         do
         {
@@ -615,27 +622,42 @@ void BotGuideMgr::Load()
     // reads this index so a bot is never handed a guide whose content starts
     // above it - Zygor's guide-level label (`Stormsong Valley (10-70)`) is wide
     // and says nothing about where inside the zone the content sits.
-    CharacterDatabasePreparedStatement* contentStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_GUIDE_CONTENT);
-    if (PreparedQueryResult contentResult = CharacterDatabase.Query(contentStmt))
+    // The scan is not DISTINCT: comparing the guide names in SQL costs more than the rows. A guide's rows follow each other, so its
+    // (quest, creature) pairs are told apart here, and the same rows give the dead share its unbound quest steps.
+    std::unordered_map<std::string, std::unordered_set<uint64>> contentPairs;
+    std::vector<QuestStepRef> questSteps;
+    if (QueryResult contentResult = CharacterDatabase.Query("SELECT guide, quest_id, npc_id, id, bound FROM bot_guide_step "
+        "WHERE quest_id IS NOT NULL OR (npc_id IS NOT NULL AND action IN ('kill', 'collect', 'mob'))"))
     {
+        constexpr uint32 NO_ID = std::numeric_limits<uint32>::max();
         uint32 rows = 0;
+        decltype(contentPairs)::value_type* current = nullptr;
         do
         {
             Field* f = contentResult->Fetch();
-            std::string const guide = f[0].GetString();
+            std::string_view const guide = f[0].GetStringView();
+            if (!current || current->first != guide)
+                current = &*contentPairs.try_emplace(std::string(guide)).first;
+
+            int32 const quest = f[1].IsNull() ? 0 : f[1].GetInt32();
+            uint32 const npc = f[2].IsNull() ? 0u : f[2].GetUInt32();
+            if (quest > 0 && !f[4].GetUInt8())
+                questSteps.push_back({ current->first, uint32(quest), f[3].GetUInt32() });
+
             if (guide.empty())
+                continue;
+            if (!current->second.insert((uint64(f[1].IsNull() ? NO_ID : uint32(quest)) << 32) | (f[2].IsNull() ? NO_ID : npc)).second)
                 continue;
 
             ++rows;
             uint16 stepMin = 0;
             uint16 stepMax = 0;
-            if (!ResolveStepContentLevels(f[1].IsNull() ? 0u : f[1].GetUInt32(),
-                    f[2].IsNull() ? 0u : f[2].GetUInt32(), stepMin, stepMax))
+            if (!ResolveStepContentLevels(uint32(quest), npc, stepMin, stepMax))
                 continue;
 
-            auto itr = _guideContentLevels.find(guide);
+            auto itr = _guideContentLevels.find(current->first);
             if (itr == _guideContentLevels.end())
-                _guideContentLevels.emplace(guide, std::make_pair(stepMin, stepMax));
+                _guideContentLevels.emplace(current->first, std::make_pair(stepMin, stepMax));
             else
             {
                 itr->second.first = std::min(itr->second.first, stepMin);
@@ -873,7 +895,7 @@ void BotGuideMgr::Load()
     }
     BotEvent("Debug", "startup", "guide_step_paths").By("framework").UInt("points", pathPoints).UInt("steps", uint32(_stepPaths.size())).Emit();
 
-    LoadStepDefects();
+    LoadStepDefects(questSteps);
 }
 
 void BotGuideMgr::OrderGuideChains()
@@ -1075,7 +1097,7 @@ bool BotGuideMgr::DefectContradictedByLoadedWorld(BotGuideStepDefect const& defe
     return false;
 }
 
-void BotGuideMgr::LoadStepDefects()
+void BotGuideMgr::LoadStepDefects(std::vector<QuestStepRef> const& questSteps)
 {
     // The compiler's dead guide targets (tools/tc-probe, imported by import-routes.sh from the same build as
     // bot_guide_step). The step each row names is joined in, so the stale-row guard sees the step's own quest,
@@ -1127,24 +1149,22 @@ void BotGuideMgr::LoadStepDefects()
 
     // The dead share per guide. A quest is dead when any of its steps in the guide has an accepted row.
     _guideDeadShare.clear();
-    if (QueryResult result = CharacterDatabase.Query(
-        "SELECT guide, quest_id, id FROM bot_guide_step WHERE quest_id > 0 AND bound = 0"))
+    if (!questSteps.empty())
     {
-        std::unordered_map<std::string, std::unordered_map<uint32, bool>> quests;
-        do
+        std::unordered_map<std::string_view, std::unordered_map<uint32, bool>> quests;
+        for (QuestStepRef const& step : questSteps)
         {
-            Field* f = result->Fetch();
-            bool& dead = quests[f[0].GetString()][f[1].GetUInt32()];
-            if (_stepDefects.count(f[2].GetUInt32()))
+            bool& dead = quests[step.Guide][step.QuestId];
+            if (_stepDefects.count(step.StepId))
                 dead = true;
-        } while (result->NextRow());
+        }
 
         for (auto const& [guide, byQuest] : quests)
         {
             uint32 deadQuests = 0;
             for (auto const& [questId, dead] : byQuest)
                 deadQuests += dead ? 1u : 0u;
-            _guideDeadShare[guide] = { uint32(byQuest.size()), deadQuests };
+            _guideDeadShare[std::string(guide)] = { uint32(byQuest.size()), deadQuests };
         }
     }
     uint32 deadGuides = 0;

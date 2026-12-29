@@ -301,6 +301,9 @@ void BotRouter::LoadAreaTriggerEntrances()
     if (!r)
         return;
     uint32 added = 0;
+    // The terrain manager keeps no terrain alive by itself, and a terrain drops its grids with it: held here, a map with many
+    // entrances is built once and a grid is read once.
+    std::unordered_map<uint32, std::shared_ptr<TerrainInfo>> terrains;
     do
     {
         Field* f = r->Fetch();
@@ -336,6 +339,8 @@ void BotRouter::LoadAreaTriggerEntrances()
         // The source's own zone: its area chain, as a bot standing there resolves it. The position-only DB2 answer can
         // be an older zone whose region overlaps (the Den of Nalorakk portal resolves to Eastern Plaguelands 23, the bot
         // walking there to Zul'Aman 2437), and the walk link between the two would never form.
+        if (auto const [terrain, first] = terrains.try_emplace(a.Map); first)
+            terrain->second = sTerrainMgr.LoadTerrain(a.Map);
         BotRouterPos const srcPos{ a.Map, a.X, a.Y, a.Z, 0 };
         a.UiMap = NodelessToParent(a.Map, UiMapFromAreaChain(sTerrainMgr.GetAreaId(PhasingHandler::GetEmptyPhaseShift(), a.Map, a.X, a.Y, a.Z), srcPos));
         if (!a.UiMap)
