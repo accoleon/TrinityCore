@@ -18,6 +18,7 @@
 #include "BotAssistRules.h"
 #include "BotBoonOrders.h"
 #include "BotHazardMgr.h"
+#include "BotTankOrders.h"
 #include "BotTravelMgr.h"
 #include "BotAI.h"
 #include "BotBossFloorOrders.h"
@@ -1147,7 +1148,7 @@ bool BotPullerOrders::PullerCommit(BotInstanceController& controller, Player* bo
 
     run.Pull.AddsSeen.clear();
     run.Pull.DeathsBefore = run.Deaths;
-    sBotDungeonMgr->PickHoldSpot(bot, run, target);
+    BotTankOrders::PickHoldSpot(bot, run, target);
 
     // A ranged pull: the tank's taunt brings the creature to where the party stands, and the tank does not walk to it.
     run.Pull.PackRanged = party.RangedPullTarget == target->GetGUID();
@@ -1629,7 +1630,7 @@ void BotPullerOrders::OpenOn(Player* bot, Unit* target, bool movementOverridden)
 
     // Once the pack is fighting, the tank holds the fight at its hold spot instead of chasing into the
     // room.
-    if (sBotDungeonMgr->TankHoldsSpot(bot, target))
+    if (BotTankOrders::TankHoldsSpot(bot, target))
         return;
 
     // The approach spends a ready gap closer or leap (Wild Charge, Charge, Infernal Strike) on the way in.

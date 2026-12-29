@@ -36,6 +36,8 @@ namespace BotEncounter { struct Policy; }
 class BotInstanceController;
 class Creature;
 class Map;
+class Player;
+class Unit;
 
 /// The tank lane of the instance's order board: which party tank holds which boss of an encounter whose policy says
 /// `tanks each_boss`, and the tank orders that carry it out (`BotOrder::TankFields`):
@@ -149,7 +151,7 @@ namespace BotTankOrders
     };
 
     /// The tank holding a gathered pack (`Run::Chain.ChainFighting`) on a pile of ground areas steps out of it with the
-    /// pack: `Step` is true while the step runs. Called by `BotDungeonMgr::TankHoldsSpotLocked`.
+    /// pack: `Step` is true while the step runs. Called by `TankHoldsSpotLocked` (BotTankOrdersSpot.cpp).
     struct TC_GAME_API GroundStepper
     {
         static bool Step(BotInstanceController& controller, Player* tank, BotDungeonRun& run);
@@ -167,6 +169,31 @@ namespace BotTankOrders
     /// The executor's answer to order \a id (`Board::Ack`), and its fire.
     void Ack(BotInstanceController& controller, uint64 id, BotOrder::Reason refusal, Map const* map);
     void Fire(BotInstanceController& controller, uint64 id, Map const* map);
+
+    /// The tank's hold spot: whether the run's tank holds the fight it opened at the spot it picked
+    /// when the pull opened (`PickHoldSpot`) instead of chasing \a target. True when this call took the tank's
+    /// movement for the tick (it walks back to the spot, or stands on it facing \a target): the pack is engaged
+    /// and \a target is away from the spot, inside the spot's wait (`BOT_DUNGEON_HOLD_SPOT_WAIT_MS`) or standing
+    /// where an un-engaged hostile's aggro radius reaches. False leaves the caller's chase in charge. A
+    /// fight that opens with the tank more than `BOT_DUNGEON_HOLD_SPOT_BACK_YD` from the spot, on a point itself
+    /// clear, gives the spot up for the pull (`hold_spot result=dropped`) instead of walking the tank back to it.
+    /// A target whose unsafe point is an encounter boss's aggro radius is not held past the spot's wait:
+    /// the call returns false with \a gateChase set, and the caller's chase runs through the melee gate (a stand point
+    /// at melee reach that `MemberMoveAllowed`, kind `melee_chase`, allows - `BotAI::MeleeGateHolds`).
+    bool TankHoldsSpot(Player* tank, Unit* target, bool* gateChase = nullptr);
+    /// Whether the run's tank may move to (\a x, \a y, \a z): no un-engaged hostile's aggro radius
+    /// (`Creature::GetAttackDistance` + `BOT_DUNGEON_CLEAR_SPOT_MARGIN`, in its line of sight) reaches the point.
+    /// A refusal writes a throttled `Group.pull.move_refused` row naming \a what. True for any bot that is not a
+    /// run's tank.
+    bool TankMoveAllowed(Player* tank, float x, float y, float z, char const* what);
+    /// The sight pull's point for \a member, a non-tank member of a run whose tank is pulling a target out of
+    /// an encounter boss's aggro radius by line of sight (`TankSightPull`, phase moving, asked for by the tank within the
+    /// last `BOT_DUNGEON_SIGHT_SEEN_MS`). The point is out of the target's sight (or beyond its spell range) and clear of
+    /// every un-engaged aggro radius. False when no sight pull is on.
+    bool SightPullSpot(Player* member, float& x, float& y, float& z);
+    /// Picks the run's hold spot for the pull opening on \a head (the tank's own point, then its
+    /// trail back) and writes the `Group.pull.hold_spot` row.
+    void PickHoldSpot(Player* bot, BotDungeonRun& run, Creature* head);
 }
 
 #endif // TRINITYCORE_BOT_TANK_ORDERS_H

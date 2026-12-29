@@ -29,8 +29,6 @@
 #include <string>
 #include <vector>
 
-namespace G3D { class Vector3; }
-
 class Creature;
 class Group;
 class Player;
@@ -161,28 +159,6 @@ public:
 
     /// Whether `bot` is the puller of the run it is in.
     bool IsMarchAnchor(Player* bot);
-
-    /// The tank's hold spot: whether the run's tank holds the fight it opened at the spot it picked
-    /// when the pull opened (`PickHoldSpot`) instead of chasing \a target. True when this call took the tank's
-    /// movement for the tick (it walks back to the spot, or stands on it facing \a target): the pack is engaged
-    /// and \a target is away from the spot, inside the spot's wait (`BOT_DUNGEON_HOLD_SPOT_WAIT_MS`) or standing
-    /// where an un-engaged hostile's aggro radius reaches. False leaves the caller's chase in charge. A
-    /// fight that opens with the tank more than `BOT_DUNGEON_HOLD_SPOT_BACK_YD` from the spot, on a point itself
-    /// clear, gives the spot up for the pull (`hold_spot result=dropped`) instead of walking the tank back to it.
-    /// A target whose unsafe point is an encounter boss's aggro radius is not held past the spot's wait:
-    /// the call returns false with \a gateChase set, and the caller's chase runs through the melee gate (a stand point
-    /// at melee reach that `MemberMoveAllowed`, kind `melee_chase`, allows - `BotAI::MeleeGateHolds`).
-    bool TankHoldsSpot(Player* tank, Unit* target, bool* gateChase = nullptr);
-    /// Whether the run's tank may move to (\a x, \a y, \a z): no un-engaged hostile's aggro radius
-    /// (`Creature::GetAttackDistance` + `BOT_DUNGEON_CLEAR_SPOT_MARGIN`, in its line of sight) reaches the point.
-    /// A refusal writes a throttled `Group.pull.move_refused` row naming \a what. True for any bot that is not a
-    /// run's tank.
-    bool TankMoveAllowed(Player* tank, float x, float y, float z, char const* what);
-    /// The sight pull's point for \a member, a non-tank member of a run whose tank is pulling a target out of
-    /// an encounter boss's aggro radius by line of sight (`TankSightPull`, phase moving, asked for by the tank within the
-    /// last `BOT_DUNGEON_SIGHT_SEEN_MS`). The point is out of the target's sight (or beyond its spell range) and clear of
-    /// every un-engaged aggro radius. False when no sight pull is on.
-    bool SightPullSpot(Player* member, float& x, float& y, float& z);
 
     /// One entry per live run, for `.bots dungeon status`.
     struct RunStatus
@@ -526,26 +502,6 @@ private:
     bool GuideOrderEncounterLocked(Player* bot, Run const& run, BotGuideStep const& step, uint32& bossId) const;
     DungeonEncounterEntry const* GuideLinkedEncounter(Player* bot, Run const& run, BotGuideStep const& step,
         InstanceScript*& script, uint32& bossIndex) const;
-
-    /// Picks the run's hold spot for the pull opening on \a head (the tank's own point, then its
-    /// trail back) and writes the `Group.pull.hold_spot` row.
-    void PickHoldSpot(Player* bot, Run& run, Creature* head);
-    bool TankHoldsSpotLocked(BotInstanceController& controller, Player* tank, Run& run, Unit* target, bool* gateChase);
-    /// Whether at least one melee point round \a target was tested and every one is inside an un-engaged creature's
-    /// aggro radius or patrol course; \a outBoss is an encounter boss among the blockers (or null), \a outBlocker the
-    /// blocker with the least margin. The points are tested the way the melee gate tests them (ground at melee reach on
-    /// 12 bearings, `ClearOfUnengaged`).
-    bool MeleePointsRefused(Player* tank, Run const& run, Unit* target, Creature*& outBoss, Creature*& outBlocker) const;
-    /// The sight pull's point for \a tank against \a target: clear of every un-engaged aggro radius plus the
-    /// party's spread, reached on the navmesh along clear points, and such that the target, walking its own path toward a
-    /// victim on it, first has it in line of sight within `BOT_DUNGEON_SIGHT_RANGE_YD` (\a stop) at a point itself clear of
-    /// every un-engaged aggro radius plus \a stopSpreadYd (at least `BOT_DUNGEON_SIGHT_SPREAD_YD`). False when none.
-    bool PickSightPoint(Player* tank, Run const& run, Unit* target, float& x, float& y, float& z, uint32& tested,
-        uint32& candidateCount, uint32& seen, float& walk, G3D::Vector3& stop, float stopSpreadYd) const;
-    /// The sight pull's step for \a tank on \a target (called by `TankHoldsSpotLocked`): true while the pull
-    /// holds the tank (taunt phase: it stands facing the target; moving phase: it walks to or stands on the point).
-    /// Writes `Group.pull.sight_pull` rows (started / arrived / released).
-    bool TankSightPull(Player* tank, Run& run, Unit* target, bool inReach);
 
     // Restarts a guided run's step give-up clocks while a between-fights hold holds it.
     static void KeepGuideClocks(Run& run, uint32 now);

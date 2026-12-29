@@ -19,7 +19,6 @@
 #include "BotAI.h"
 #include "BotConfig.h"
 #include "BotCrossOrders.h"
-#include "BotDungeonMgr.h"
 #include "BotEncounter.h"
 #include "BotEventLog.h"
 #include "BotFloor.h"
@@ -34,6 +33,7 @@
 #include "BotShelterOrders.h"
 #include "BotTankFacing.h"
 #include "BotShelterPlan.h"
+#include "BotTankOrders.h"
 #include "BotWakeGate.h"
 #include "BotWayOrders.h"
 #include <utility>
@@ -1024,14 +1024,14 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
     uint32 tankAttackers = 0;
 
     // While the run's tank pulls a target out of an encounter boss's aggro radius by line of sight
-    // (`BotDungeonMgr::TankSightPull`), every other member stands with it on the point out of the target's sight, so the
+    // (`TankSightPull`, BotTankOrdersSpot.cpp), every other member stands with it on the point out of the target's sight, so the
     // target walks out of the radius to whichever of them it is on.
     if (!isTank)
     {
         float sx = 0.0f, sy = 0.0f, sz = 0.0f;
         // The sight pull's point, the member's shelter spot while the party shelters from an instance hazard, or a spot
         // beside the tank while the member stands where an un-engaged patrol walks in soon.
-        if (sBotDungeonMgr->SightPullSpot(me, sx, sy, sz) || BotShelterOrders::MemberSpot(me, target, sx, sy, sz)
+        if (BotTankOrders::SightPullSpot(me, sx, sy, sz) || BotShelterOrders::MemberSpot(me, target, sx, sy, sz)
             || BotPatrolOrders::StandSpot(me, sx, sy, sz))
         {
             _meleeChaseGenerator = nullptr;
@@ -1113,7 +1113,7 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
             return;
 
         bool tankGated = false;
-        if (!stepping && isTank && sBotDungeonMgr->TankHoldsSpot(me, target, &tankGated))
+        if (!stepping && isTank && BotTankOrders::TankHoldsSpot(me, target, &tankGated))
             return;
 
         if (!stepping && isTank && TankStepBack(target, inReach, uint32(tankBehind), tankAttackers))
@@ -1781,7 +1781,7 @@ bool BotAI::TankStepBack(Unit* target, bool inReach, uint32 behind, uint32 attac
             continue;
         }
         // A step into an un-engaged creature's aggro radius is refused like one off a ledge.
-        if (!sBotDungeonMgr->TankMoveAllowed(me, cx, cy, cz, "step_back"))
+        if (!BotTankOrders::TankMoveAllowed(me, cx, cy, cz, "step_back"))
         {
             ++aggroRefused;
             continue;

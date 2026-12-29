@@ -48,7 +48,7 @@ struct PatrolJoin
 ///   * the stand of a keystone pull (`WatchOf`, `ReachedAt`): the hold spot and a gather's stand are chosen where no patrol that
 ///     is no part of the pull comes near while the fight is projected to last;
 ///   * the hold spot's draw test (`DrawPatrols`, `DrawCrossedBy`): a spot whose line from the pack's head crosses a patrol's
-///     path within its aggro reach is refused (`BotDungeonMgr::PickHoldSpot`);
+///     path within its aggro reach is refused (`BotTankOrders::PickHoldSpot`);
 ///   * the gather capacity lane (`Joiners`): a patrol that meets the party on its walk over the packs or at the stand before the
 ///     projected kill, and a creature that stands beside the stand, join the candidate's projection with their chance;
 ///   * the members' stand (`StandSpot`): a fighting non-tank member standing where a patrol's walk reaches within the
