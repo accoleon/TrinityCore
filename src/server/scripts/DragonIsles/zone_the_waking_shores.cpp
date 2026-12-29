@@ -22,8 +22,12 @@
 #include "MotionMaster.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
+#include "QuestDef.h"
+#include "ScriptedCreature.h"
 #include "ScriptMgr.h"
 #include "SpellScript.h"
+#include "TemporarySummon.h"
+#include <map>
 
 enum ProfessionalProtography
 {
@@ -182,9 +186,355 @@ class spell_waking_shores_pulling_weeds : public AuraScript
     Position _pullStart;
 };
 
+namespace ShadowOfHisWings
+{
+    enum Ids : uint32
+    {
+        QUEST_THE_SHADOW_OF_HIS_WINGS   = 65691,
+        OBJECTIVE_CYGENOTH_CONFRONTED   = 423423,
+
+        NPC_CYGENOTH                    = 186118,
+        NPC_AYASANTH                    = 186135,
+        NPC_INGOT                       = 196349,
+
+        SPELL_MIND_FLAY                 = 394167,
+        SPELL_WORLDBREAKERS_WRATH       = 394262,
+        SPELL_CRIMSON_FLAME             = 394275
+    };
+
+    enum Texts : uint8
+    {
+        SAY_CYGENOTH_SILENCE            = 0,
+        SAY_CYGENOTH_POWERS             = 1,
+
+        SAY_AYASANTH_CHARADE            = 0,
+        SAY_AYASANTH_AFTERMATH          = 1
+    };
+
+    enum Data : uint32
+    {
+        DATA_BOUND                      = 1
+    };
+
+    // Estimates: the distances, the helpers' places beside the player, and in npc_cygenoth the length of the dialogue and the
+    // time between two casts of a spell.
+    float constexpr ConfrontRange = 45.0f;
+    float constexpr ConfrontHeight = 15.0f;
+    float constexpr FightRange = 90.0f;
+    float constexpr CompanionFollowDistance = 3.0f;
+    float constexpr CompanionCatchUpDistance = 60.0f;
+    float constexpr CompanionSearchRange = 150.0f;
+
+    bool OnQuest(Player const* player)
+    {
+        return player->GetQuestStatus(QUEST_THE_SHADOW_OF_HIS_WINGS) == QUEST_STATUS_INCOMPLETE;
+    }
+
+    Creature* FindOwn(Player const* player, uint32 entry)
+    {
+        std::list<Creature*> creatures;
+        player->GetCreatureListWithEntryInGrid(creatures, entry, CompanionSearchRange);
+        for (Creature* creature : creatures)
+            if (creature->GetPrivateObjectOwner() == player->GetGUID() && creature->IsAlive())
+                return creature;
+        return nullptr;
+    }
+
+    void SummonCompanions(Player* player)
+    {
+        for (uint32 entry : { NPC_AYASANTH, NPC_INGOT })
+            if (!FindOwn(player, entry))
+                player->SummonCreature(entry, player->GetNearPosition(CompanionFollowDistance, entry == NPC_AYASANTH ? float(M_PI) * 0.75f : float(M_PI) * 1.25f),
+                    TEMPSUMMON_MANUAL_DESPAWN, 0s, 0, 0, player->GetGUID());
+    }
+}
+
+// 186118 - Cygenoth
+// The spawn offers its fight to each player on the quest who comes near; the fight itself is the player's personal clone.
+struct npc_cygenoth : public ScriptedAI
+{
+    npc_cygenoth(Creature* creature) : ScriptedAI(creature) { }
+
+    void Reset() override
+    {
+        _scheduler.CancelAll();
+        _saidPowers = false;
+    }
+
+    void IsSummonedBy(WorldObject* summoner) override
+    {
+        Player* player = summoner->ToPlayer();
+        if (!player || !me->IsPrivateObject())
+            return;
+
+        me->SetReactState(REACT_PASSIVE);
+        me->SetImmuneToAll(true);
+        me->SetFacingToObject(player);
+        ShadowOfHisWings::SummonCompanions(player);
+
+        bool const heardBefore = player->GetQuestObjectiveData(ShadowOfHisWings::QUEST_THE_SHADOW_OF_HIS_WINGS, ShadowOfHisWings::OBJECTIVE_CYGENOTH_CONFRONTED) > 0;
+        if (!heardBefore)
+            _dialogue.Schedule(2s, [this](TaskContext const&)
+            {
+                if (Player* owner = GetOwner())
+                    if (Creature* ayasanth = ShadowOfHisWings::FindOwn(owner, ShadowOfHisWings::NPC_AYASANTH))
+                        ayasanth->AI()->Talk(ShadowOfHisWings::SAY_AYASANTH_CHARADE, owner);
+            });
+        _dialogue.Schedule(heardBefore ? 2s : 8s, [this](TaskContext const&) { BeginFight(); });
+    }
+
+    // A player on the quest fights the personal clone, and the clone fights that player, not the helpers.
+    bool CanAIAttack(Unit const* target) const override
+    {
+        if (me->IsPrivateObject())
+            return target->GetEntry() != ShadowOfHisWings::NPC_AYASANTH && target->GetEntry() != ShadowOfHisWings::NPC_INGOT;
+        Player const* player = target->GetCharmerOrOwnerPlayerOrPlayerItself();
+        return !player || !ShadowOfHisWings::OnQuest(player);
+    }
+
+    void JustEngagedWith(Unit* /*who*/) override
+    {
+        _scheduler
+            .Schedule(2s, [this](TaskContext& task) { Cast(task, ShadowOfHisWings::SPELL_CRIMSON_FLAME, 9s); })
+            .Schedule(8s, [this](TaskContext& task) { Cast(task, ShadowOfHisWings::SPELL_MIND_FLAY, 21s); })
+            .Schedule(15s, [this](TaskContext& task) { Cast(task, ShadowOfHisWings::SPELL_WORLDBREAKERS_WRATH, 26s); });
+    }
+
+    void DamageTaken(Unit* /*attacker*/, uint32& damage, DamageEffectType /*damageType*/, SpellInfo const* /*spellInfo*/) override
+    {
+        if (_saidPowers || !me->HealthBelowPctDamaged(15, damage))
+            return;
+        _saidPowers = true;
+        if (Player* owner = GetOwner())
+            Talk(ShadowOfHisWings::SAY_CYGENOTH_POWERS, owner);
+    }
+
+    void EnterEvadeMode(EvadeReason why) override
+    {
+        if (me->IsPrivateObject())
+            EndFight();
+        else
+            ScriptedAI::EnterEvadeMode(why);
+    }
+
+    void JustDied(Unit* /*killer*/) override
+    {
+        _scheduler.CancelAll();
+        if (Player* owner = GetOwner())
+        {
+            BindAyasanth(false);
+            if (Creature* ayasanth = ShadowOfHisWings::FindOwn(owner, ShadowOfHisWings::NPC_AYASANTH))
+                ayasanth->AI()->Talk(ShadowOfHisWings::SAY_AYASANTH_AFTERMATH, owner);
+        }
+        me->DespawnOrUnsummon(30s, 5s);
+    }
+
+    void UpdateAI(uint32 diff) override
+    {
+        if (!me->IsPrivateObject())
+            OfferFights(diff);
+        else if (me->IsAlive())
+        {
+            Player const* owner = GetOwner();
+            if (!owner || !owner->IsAlive() || !me->IsWithinDist(owner, ShadowOfHisWings::FightRange) || !ShadowOfHisWings::OnQuest(owner))
+            {
+                EndFight();
+                return;
+            }
+            _dialogue.Update(diff);
+        }
+
+        if (!UpdateVictim())
+            return;
+
+        _scheduler.Update(diff);
+    }
+
+private:
+    Player* GetOwner() const
+    {
+        return me->IsPrivateObject() ? ObjectAccessor::GetPlayer(*me, me->GetPrivateObjectOwner()) : nullptr;
+    }
+
+    void Cast(TaskContext& task, uint32 spellId, Milliseconds again)
+    {
+        if (me->HasUnitState(UNIT_STATE_CASTING))
+        {
+            task.Repeat(500ms);
+            return;
+        }
+        DoCastVictim(spellId);
+        task.Repeat(again);
+    }
+
+    void OfferFights(uint32 diff)
+    {
+        _offerTimer += diff;
+        if (_offerTimer < 1000)
+            return;
+        _offerTimer = 0;
+
+        std::erase_if(_fights, [this](std::pair<ObjectGuid const, ObjectGuid> const& fight)
+        {
+            return !ObjectAccessor::GetPlayer(*me, fight.first) || !ObjectAccessor::GetCreature(*me, fight.second);
+        });
+
+        std::vector<Player*> players;
+        me->GetPlayerListInGrid(players, ShadowOfHisWings::ConfrontRange);
+        for (Player* player : players)
+        {
+            if (!ShadowOfHisWings::OnQuest(player) || _fights.contains(player->GetGUID())
+                || std::fabs(player->GetPositionZ() - me->GetPositionZ()) > ShadowOfHisWings::ConfrontHeight || !me->IsWithinLOSInMap(player))
+                continue;
+            if (TempSummon const* clone = me->SummonPersonalClone(me->GetHomePosition(), TEMPSUMMON_MANUAL_DESPAWN, 0s, 0, 0, player))
+                _fights[player->GetGUID()] = clone->GetGUID();
+        }
+    }
+
+    void BeginFight()
+    {
+        Player* owner = GetOwner();
+        if (!owner)
+            return;
+        Talk(ShadowOfHisWings::SAY_CYGENOTH_SILENCE, owner);
+        BindAyasanth(true);
+        owner->KilledMonsterCredit(ShadowOfHisWings::NPC_CYGENOTH, me->GetGUID());
+        me->SetImmuneToAll(false);
+        me->SetReactState(REACT_AGGRESSIVE);
+        AttackStart(owner);
+    }
+
+    void EndFight()
+    {
+        BindAyasanth(false);
+        me->DespawnOrUnsummon();
+    }
+
+    void BindAyasanth(bool bound) const
+    {
+        if (Player const* owner = GetOwner())
+            if (Creature* ayasanth = ShadowOfHisWings::FindOwn(owner, ShadowOfHisWings::NPC_AYASANTH))
+                ayasanth->AI()->SetData(ShadowOfHisWings::DATA_BOUND, bound ? 1 : 0);
+    }
+
+    TaskScheduler _scheduler;
+    TaskScheduler _dialogue;
+    std::map<ObjectGuid /*player*/, ObjectGuid /*clone*/> _fights;
+    uint32 _offerTimer = 0;
+    bool _saidPowers = false;
+};
+
+// 186135 - Ayasanth, 196349 - Ingot
+// They go with their player while the quest is in progress and fight what the player fights.
+struct npc_shadow_of_his_wings_companion : public ScriptedAI
+{
+    npc_shadow_of_his_wings_companion(Creature* creature) : ScriptedAI(creature) { }
+
+    void IsSummonedBy(WorldObject* summoner) override
+    {
+        if (Player const* player = summoner->ToPlayer())
+        {
+            me->SetReactState(REACT_PASSIVE);
+            me->SetFaction(player->GetFaction());
+            Follow();
+        }
+    }
+
+    void SetData(uint32 id, uint32 value) override
+    {
+        if (id != ShadowOfHisWings::DATA_BOUND)
+            return;
+        _bound = value != 0;
+        me->SetControlled(_bound, UNIT_STATE_STUNNED);
+    }
+
+    // The quest is the player's fight: a helper stays with one health point.
+    void DamageTaken(Unit* /*attacker*/, uint32& damage, DamageEffectType /*damageType*/, SpellInfo const* /*spellInfo*/) override
+    {
+        if (damage >= me->GetHealth())
+            damage = uint32(me->GetHealth() - 1);
+    }
+
+    void EnterEvadeMode(EvadeReason /*why*/) override
+    {
+        me->CombatStop(true);
+        Follow();
+    }
+
+    void UpdateAI(uint32 diff) override
+    {
+        _checkTimer += diff;
+        if (_checkTimer < 500)
+            return;
+        _checkTimer = 0;
+
+        Player* owner = ObjectAccessor::GetPlayer(*me, me->GetPrivateObjectOwner());
+        if (!owner || !me->IsPrivateObject())
+        {
+            me->DespawnOrUnsummon();
+            return;
+        }
+        if (!ShadowOfHisWings::OnQuest(owner))
+        {
+            me->DespawnOrUnsummon(20s);
+            return;
+        }
+        if (_bound)
+            return;
+        if (!me->IsWithinDist(owner, ShadowOfHisWings::CompanionCatchUpDistance))
+        {
+            if (!owner->IsFlying() && owner->IsAlive())
+            {
+                me->CombatStop(true);
+                me->NearTeleportTo(owner->GetPosition());
+                Follow();
+            }
+            return;
+        }
+
+        Unit* target = owner->GetVictim();
+        if (!target && !owner->getAttackers().empty())
+            target = *owner->getAttackers().begin();
+        if (target && target->IsAlive() && me->IsValidAttackTarget(target) && owner->IsEngagedBy(target))
+        {
+            if (me->GetVictim() != target)
+                AttackStart(target);
+        }
+        else if (me->GetVictim())
+            EnterEvadeMode(EvadeReason::Other);
+    }
+
+private:
+    void Follow()
+    {
+        if (Player* owner = ObjectAccessor::GetPlayer(*me, me->GetPrivateObjectOwner()))
+            me->GetMotionMaster()->MoveFollow(owner, ShadowOfHisWings::CompanionFollowDistance,
+                ChaseAngle(me->GetEntry() == ShadowOfHisWings::NPC_AYASANTH ? float(M_PI) * 0.75f : float(M_PI) * 1.25f));
+    }
+
+    uint32 _checkTimer = 0;
+    bool _bound = false;
+};
+
+// 65691 - The Shadow of His Wings
+class quest_the_shadow_of_his_wings : public QuestScript
+{
+public:
+    quest_the_shadow_of_his_wings() : QuestScript("quest_the_shadow_of_his_wings") { }
+
+    void OnQuestStatusChange(Player* player, Quest const* /*quest*/, QuestStatus oldStatus, QuestStatus newStatus) override
+    {
+        if (oldStatus == QUEST_STATUS_NONE && newStatus == QUEST_STATUS_INCOMPLETE)
+            ShadowOfHisWings::SummonCompanions(player);
+    }
+};
+
 void AddSC_zone_the_waking_shores()
 {
     RegisterAreaTriggerAI(at_waking_shores_vertical_enhancement_apparatus);
     RegisterSpellScript(spell_wulferd_camera_catalog);
     RegisterSpellScript(spell_waking_shores_pulling_weeds);
+    RegisterCreatureAI(npc_cygenoth);
+    RegisterCreatureAI(npc_shadow_of_his_wings_companion);
+    new quest_the_shadow_of_his_wings();
 }

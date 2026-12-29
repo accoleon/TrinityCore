@@ -15,9 +15,22 @@ INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry
 (32, 5, 186118, 0, 0, 47, 0, 65691, 64, 0, '', 1, 'Cygenoth is seen until quest 65691 is rewarded'),
 (32, 5, 186163, 0, 0, 47, 0, 65691, 64, 0, '', 0, 'Doventhal the Chosen is seen once quest 65691 is rewarded');
 
--- Cygenoth is each player's fight, and everyone on the quest needs the one spawn: an elite's corpse decay and the
--- spawn's own delay together keep him away for ten minutes after a kill. His corpse stays 30 s for its loot and he is
--- back 5 s later (both times are estimates).
+-- Each player on the quest gets a Cygenoth of his own (npc_cygenoth): the spawn stays for everyone else, and near it the player
+-- meets a personal clone, with a short dialogue before the fight. Ayasanth 186135 and Ingot 196349 (the entries without a quest or
+-- gossip flag) come along from the quest's accept and fight beside the player, seen by that player only.
+-- The spawn itself, killed by a player who is not on the quest, is back 35 s after its death.
 DELETE FROM `smart_scripts` WHERE `entryorguid` = 186118 AND `source_type` = 0;
-INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `action_type`, `action_param1`, `action_param2`, `target_type`, `comment`) VALUES
-(186118, 0, 0, 0, 6, 0, 100, 0, 0, 0, 0, 0, 41, 30000, 5, 1, 'Cygenoth - On Death - Despawn in 30 s, respawn 5 s later');
+UPDATE `creature_template` SET `ScriptName` = 'npc_cygenoth' WHERE `entry` = 186118;
+UPDATE `creature_template` SET `ScriptName` = 'npc_shadow_of_his_wings_companion' WHERE `entry` IN (186135, 196349);
+
+DELETE FROM `quest_template_addon` WHERE `ID` = 65691;
+INSERT INTO `quest_template_addon` (`ID`, `ScriptName`) VALUES
+(65691, 'quest_the_shadow_of_his_wings');
+
+-- Heard by the player on the quest only (TextRange 5). The speaker of broadcast text 216466 is an estimate.
+DELETE FROM `creature_text` WHERE `CreatureID` IN (186118, 186135);
+INSERT INTO `creature_text` (`CreatureID`, `GroupID`, `ID`, `Text`, `Type`, `Language`, `Probability`, `BroadcastTextId`, `TextRange`, `comment`) VALUES
+(186118, 0, 0, 'Silence!', 14, 0, 100, 216460, 5, 'Cygenoth - binds Ayasanth and attacks'),
+(186118, 1, 0, 'The Earthwarder will not stand for this. Witness the powers he has gifted me!', 12, 0, 100, 0, 5, 'Cygenoth - at 15% health'),
+(186135, 0, 0, 'Enough of this charade, Cygenoth. Deathwing is dead, and no cult can--', 12, 0, 100, 216459, 5, 'Ayasanth - to Cygenoth'),
+(186135, 1, 0, 'So he was Twilight\'s Hammer all along. One of the last.', 12, 0, 100, 216466, 5, 'Ayasanth - Cygenoth is dead');

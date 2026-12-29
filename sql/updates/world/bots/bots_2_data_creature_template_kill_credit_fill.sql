@@ -408,7 +408,9 @@ UPDATE `creature_template` SET `KillCredit1`=175294 WHERE `entry`=175123;
 UPDATE `creature_template` SET `KillCredit2`=177404, `faction`=35 WHERE `entry`=177301;
 UPDATE `creature_template` SET `KillCredit2`=181260, `faction`=35 WHERE `entry` IN (178098, 178099);
 UPDATE `creature_template` SET `KillCredit1`=182351, `faction`=35 WHERE `entry` IN (180704, 180706, 180722, 181197);
-UPDATE `creature_template` SET `KillCredit1`=191596, `faction`=35 WHERE `entry` IN (181016, 186892, 186915, 189768, 190079, 190117, 191597, 195187);
+UPDATE `creature_template` SET `KillCredit1`=191596, `faction`=35 WHERE `entry` IN (181016, 186915, 190117);
+-- The Obsidian Citadel's Qalashi of the campaign (65939) are hostile, as the other Qalashi there.
+UPDATE `creature_template` SET `KillCredit1`=191596, `faction`=3295 WHERE `entry` IN (186892, 189768, 190079, 191597, 195187);
 UPDATE `creature_template` SET `KillCredit2`=184571, `faction`=35 WHERE `entry`=181064;
 UPDATE `creature_template` SET `KillCredit1`=199692, `faction`=14, `AIName`='SmartAI' WHERE `entry` IN (181536, 187036);
 UPDATE `creature_template` SET `KillCredit1`=183799, `faction`=35 WHERE `entry`=181657;
@@ -420,7 +422,7 @@ UPDATE `creature_template` SET `KillCredit1`=182376, `faction`=35 WHERE `entry`=
 UPDATE `creature_template` SET `KillCredit1`=185152, `faction`=190 WHERE `entry`=185148;
 UPDATE `creature_template` SET `KillCredit1`=185614, `faction`=14, `AIName`='SmartAI' WHERE `entry`=185591;
 UPDATE `creature_template` SET `KillCredit1`=186614, `faction`=3295, `AIName`='SmartAI' WHERE `entry` IN (186109, 186638, 191524);
-UPDATE `creature_template` SET `KillCredit1`=185629, `faction`=14, `AIName`='SmartAI' WHERE `entry`=186118;
+UPDATE `creature_template` SET `KillCredit1`=185629, `faction`=14, `AIName`='' WHERE `entry`=186118;
 UPDATE `creature_template` SET `KillCredit1`=186396, `faction`=14, `AIName`='SmartAI' WHERE `entry`=186401;
 UPDATE `creature_template` SET `KillCredit1`=186614, `faction`=3295 WHERE `entry` IN (186509, 186511);
 UPDATE `creature_template` SET `KillCredit1`=186614, `faction`=14 WHERE `entry`=186512;
