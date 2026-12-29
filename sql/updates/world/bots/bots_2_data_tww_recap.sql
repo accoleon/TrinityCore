@@ -344,13 +344,14 @@ INSERT INTO `creature` (`guid`, `id`, `map`, `position_x`, `position_y`, `positi
 
 -- The War Within Recap, second part (91868): the Tome of History stands beside the character each chapter ends with. The places are estimates
 -- around the guides' coordinates; the heights are the navmesh floor, at Orweyna's camp her own height.
+-- 99640704: Faerin stands on the crashed ship, which has no object or collision here; the Tome is on the cavern floor below her.
 DELETE FROM `creature` WHERE `guid` BETWEEN 99640700 AND 99640709;
 INSERT INTO `creature` (`guid`, `id`, `map`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`) VALUES
 (99640700, 248956, 2601, 2194, -2748, 426.2, 0, 120),
 (99640701, 248956, 2601, 1752, -1540, -151.0, 0, 120),
 (99640702, 248956, 2601, 1362, -88, 16.1, 0, 120),
 (99640703, 248956, 2601, 1914.5, 1605.5, 62.2, 0, 120),
-(99640704, 248956, 2601, -383.5, 449.5, -921.1, 0, 120),
+(99640704, 248956, 2601, -383.5, 449.5, -999.3, 0, 120),
 (99640705, 248956, 2601, -1117.5, 13.5, -1213.4, 0, 120),
 (99640706, 248956, 2601, -1955, -1304, -1273.9, 0, 120),
 (99640707, 248956, 2601, -1614, -1700, -1499.9, 0, 120),
