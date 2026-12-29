@@ -583,6 +583,8 @@ namespace TheRookery
 {
     static constexpr uint32 MapId = 2648;
     static constexpr Difficulty FollowerDifficulty = Difficulty(205);
+    static constexpr uint32 CallingTheStormriders = 80022;
+    static WorldLocation const Outside = { 2552, 2800.0f, -2206.0f, 266.9f, 1.57f };
 }
 
 // 222177 - Baelgrim, outside the Stormperch (80022 "Calling the Stormriders")
@@ -609,6 +611,17 @@ public:
     {
         if (player->GetMapId() != TheRookery::MapId && player->GetDungeonDifficultyID() == TheRookery::FollowerDifficulty)
             player->SetDungeonDifficultyID(DIFFICULTY_NORMAL);
+    }
+
+    // The follower difficulty is not one a player can select, so a login resets it and enters the dungeon of a group. A
+    // lone player on the quest is set down beside Baelgrim, who takes them in again.
+    void OnLogin(Player* player, bool /*firstLogin*/) override
+    {
+        if (player->GetMapId() != TheRookery::MapId || player->GetGroup() || player->GetMap()->GetDifficultyID() == TheRookery::FollowerDifficulty)
+            return;
+        QuestStatus const status = player->GetQuestStatus(TheRookery::CallingTheStormriders);
+        if (status == QUEST_STATUS_INCOMPLETE || status == QUEST_STATUS_COMPLETE)
+            player->TeleportTo(TheRookery::Outside);
     }
 };
 
