@@ -1174,6 +1174,7 @@ bool BotQuestMgr::TakeCarryAuraAgain(Player* bot, State& state, uint32 row)
     MoveCursorBack(state, link.GiverRow);
     state.DeathCount = 0;
     state.OutmatchedDeaths = 0;
+    state.EventRetreats = 0;
     GuideEv("cursor", "rewound", bot, state).Str("result", "rewound").Str("reason", "carry_aura").UInt("to_step", link.GiverRow)
         .UInt("from_step", from).UInt("carry_step", row).UInt("quest", carry.QuestId).UInt("aura", link.Aura).UInt("rewinds", state.CarryRounds).Emit();
     return true;

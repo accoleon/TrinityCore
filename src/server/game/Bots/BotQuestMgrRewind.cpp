@@ -253,6 +253,7 @@ bool BotQuestMgr::RewindToPrerequisite(Player* bot, State& state, uint32 prereqQ
     state.HazardAvoidCount = 0;
     state.DeathCount = 0;   // a new step starts with a clean death count
     state.OutmatchedDeaths = 0;
+    state.EventRetreats = 0;
     state.RetreatActive = false;
     state.RetreatCount = 0;
     ClearTravelPlan(state);
@@ -486,6 +487,7 @@ bool BotQuestMgr::RewindToQuestObjectives(Player* bot, State& state, uint32 ques
     MoveCursorBack(state, rewindIndex);
     state.DeathCount = 0;   // a new step starts with a clean death count
     state.OutmatchedDeaths = 0;
+    state.EventRetreats = 0;
     BotGuideStep const& candidate = state.Route->Steps[state.Step];
     ++state.RetryCount;
     RewindBudgetOf(bot, state, questId).TurnIn = state.RetryCount;
@@ -596,6 +598,7 @@ bool BotQuestMgr::RewindUncreditedStep(Player* bot, State& state, uint32 questId
     MoveCursorBack(state, target);
     state.DeathCount = 0;   // a new step starts with a clean death count
     state.OutmatchedDeaths = 0;
+    state.EventRetreats = 0;
     SaveRouteCursor(bot, state);
     GuideEv("cursor", "rewound", bot, state).Str("result", "retry").Str("reason", "step_not_credited").Str("failed", reason)
         .UInt("quest", questId).UInt("from_step", from).UInt("to_step", target).UInt("zygor_step", state.Route->Steps[target].Order)
@@ -629,6 +632,7 @@ bool BotQuestMgr::RetakeQuestForSourceItem(Player* bot, State& state, uint32 que
     MoveCursorBack(state, target);
     state.DeathCount = 0;
     state.OutmatchedDeaths = 0;
+    state.EventRetreats = 0;
     SaveRouteCursor(bot, state);
     GuideEv("cursor", "rewound", bot, state).Str("result", "retake").Str("reason", "source_item_missing")
         .UInt("quest", questId).UInt("item", itemId).UInt("from_step", from).UInt("to_step", target)
@@ -687,6 +691,7 @@ bool BotQuestMgr::RewindToUnfinishedQuest(Player* bot, State& state)
         state.HazardAvoidCount = 0;
         state.DeathCount = 0;   // a new step starts with a clean death count
         state.OutmatchedDeaths = 0;
+        state.EventRetreats = 0;
         state.RetreatActive = false;
         state.RetreatCount = 0;
         ClearTravelPlan(state);

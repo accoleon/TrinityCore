@@ -198,6 +198,10 @@ namespace
     /// adds, the second is the same fight lost again.
     constexpr uint32 OUTMATCHED_GIVEUP_COUNT = 2;
 
+    /// How many losses (retreats and deaths) to the creatures the step's own event summons end the step: such a bot starts
+    /// the event again after each one, and a retreat costs it nothing that any other counter sees.
+    constexpr uint32 EVENT_LOST_GIVEUP_COUNT = 5;
+
     /// The step's objective creature out-lasts the bot: OUTMATCHED_GIVEUP_COUNT deaths to it while it kept at least
     /// OUTMATCHED_TARGET_HP_PCT of its health. The `detail` names the creature, its health left and the death count.
     char const* const PROBLEM_OBJECTIVE_OUTMATCHED = "objective_outmatched";
@@ -862,6 +866,7 @@ bool BotQuestMgr::TickInstanceHolds(QuestTick& tick)
         // clean when the hold ends.
         state.DeathCount = 0;
         state.OutmatchedDeaths = 0;
+        state.EventRetreats = 0;
         return true;
     }
 
@@ -871,6 +876,7 @@ bool BotQuestMgr::TickInstanceHolds(QuestTick& tick)
     {
         state.DeathCount = 0;
         state.OutmatchedDeaths = 0;
+        state.EventRetreats = 0;
         return true;
     }
     return false;
@@ -1457,6 +1463,7 @@ bool BotQuestMgr::TickObjectiveWatch(QuestTick& tick)
             state.HazardAvoidCount = 0;
             state.DeathCount = 0;
             state.OutmatchedDeaths = 0;
+            state.EventRetreats = 0;
         }
         else
             state.ProgressData = progress;
@@ -1478,14 +1485,18 @@ bool BotQuestMgr::TickDeathGiveUps(QuestTick& tick)
     // triage ledger and the route stops running that quest's steps; a step that only
     // carries the bot somewhere is skipped. The counter is cleared by objective
     // progress above and by Advance, so only deaths that bought no progress count.
-    if (state.OutmatchedDeaths >= OUTMATCHED_GIVEUP_COUNT)
+    bool const eventLost = state.EventRetreats
+        && (state.EventRetreats + state.DeathCount >= EVENT_LOST_GIVEUP_COUNT || state.DeathCount >= DEATH_GIVEUP_COUNT);
+    if (state.OutmatchedDeaths >= OUTMATCHED_GIVEUP_COUNT || eventLost)
     {
         uint32 const questId = ResolveStepQuest(state, step);
-        std::string const detail = Trinity::StringFormat("died {} time(s) to {} (entry {}), which kept {:.0f}% of its health; "
+        std::string const detail = eventLost ? Trinity::StringFormat("lost the step's event {} time(s) ({} retreats, {} deaths) with no "
+            "progress", state.EventRetreats + state.DeathCount, state.EventRetreats, state.DeathCount)
+            : Trinity::StringFormat("died {} time(s) to {} (entry {}), which kept {:.0f}% of its health; "
             "a solo fight against it is lost", state.OutmatchedDeaths, state.OutmatchedName, state.OutmatchedEntry,
             state.OutmatchedHpPct);
         // Another creature credits the same objective: the bot hunts that one and keeps the quest.
-        if (objectiveLeg && questId && bot->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE
+        if (!eventLost && objectiveLeg && questId && bot->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE
             && AvoidOutmatchedCreature(bot, state, questId))
         {
             StopCombat(bot, state);
@@ -1493,6 +1504,7 @@ bool BotQuestMgr::TickDeathGiveUps(QuestTick& tick)
                 .UInt("others", state.OutmatchedOthers.size()).Str("detail", detail).Emit();
             state.LayerHints = BotTargetHints();
             state.OutmatchedDeaths = 0;
+            state.EventRetreats = 0;
             state.DeathCount = 0;
             return true;
         }

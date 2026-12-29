@@ -1538,6 +1538,7 @@ void BotQuestMgr::EnterRoute(Player* bot, State& state, BotGuideRoute const* rou
     state.HazardAvoidCount = 0;
     state.DeathCount = 0;   // a new step starts with a clean death count
     state.OutmatchedDeaths = 0;
+    state.EventRetreats = 0;
     state.RetreatActive = false;    // the fight belonged to the old guide
     state.RetreatCount = 0;
     state.ProgressQuestId = 0;
@@ -1727,6 +1728,7 @@ void BotQuestMgr::TakeStepJump(Player* bot, State& state, BotGuideStepJump const
     state.HazardAvoidCount = 0;
     state.DeathCount = 0;
     state.OutmatchedDeaths = 0;
+    state.EventRetreats = 0;
     state.RetreatActive = false;
     state.RetreatCount = 0;
     state.ObjectiveCreditStalled = false;

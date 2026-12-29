@@ -1917,6 +1917,8 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
     state.RetreatLastX = bot->GetPositionX();
     state.RetreatLastY = bot->GetPositionY();
     ++state.RetreatCount;
+    if (eventSummons)
+        ++state.EventRetreats;
 
     state.RetreatX = x;
     state.RetreatY = y;

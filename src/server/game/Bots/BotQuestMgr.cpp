@@ -1993,6 +1993,7 @@ void BotQuestMgr::Advance(Player* bot, State& state)
     state.HazardAvoidCount = 0;
     state.DeathCount = 0;   // a new step starts with a clean death count
     state.OutmatchedDeaths = 0;
+    state.EventRetreats = 0;
     state.RetreatActive = false;    // a new step fights its own fight
     state.RetreatCount = 0;
     ResetStepInteraction(state);

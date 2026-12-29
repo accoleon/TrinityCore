@@ -1602,6 +1602,7 @@ private:
         // OUTMATCHED_TARGET_HP_PCT of its health (OUTMATCHED_GIVEUP_COUNT in BotQuestMgr.cpp), and the last such
         // killer. Reset with DeathCount.
         uint32 OutmatchedDeaths = 0;
+        uint32 EventRetreats = 0;           // retreats from the step's own summoned creatures without objective progress
         uint32 OutmatchedEntry = 0;
         std::string OutmatchedName;
         float OutmatchedHpPct = 0.0f;
