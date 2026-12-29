@@ -1,0 +1,104 @@
+Axerana 114 start 16:40:13 | step 11 kill 49451 @ (1182, -98, 32) | obj {"step":10,"quest":49452,"objective":333137,"objective_type":1,"object":158063,"from":0,"to":1,"required":5}
+     16:40:14 accepted 49452
+     16:43:33 DIED by 129624 Timberfang Lurker att5 q49451 s11
+     16:45:03 DIED by 129768 Timberbough Invader att2 q49451 s11
+     16:47:20 DIED by 129624 Timberfang Lurker att1 q49451 s11
+     16:47:24 FAILED s11 q49451 step_kills_bot died 3 time(s) at this step (kill), no progress
+     16:48:50 DIED by 129624 Timberfang Lurker att8 q49451 s11
+     16:49:20 DIED by 129768 Timberbough Invader att5 q49451 s11
+     16:50:22 DIED by 134106 Lumbergrasp Sentinel att1 q49451 s11
+     16:50:26 FAILED s11 q49451 step_kills_bot died 3 time(s) at this step (kill), no progress
+Axeranb 115 start 16:40:14 | step 13 kill 49451 @ (1376, -62, 12) | obj {"step":12,"quest":49452,"objective":333137,"objective_type":1,"object":158063,"from":1,"to":2,"required":5}
+     16:40:14 accepted 49452
+Axeranc 116 start 16:40:14 | step 11 kill 49451 @ (1337, -87, 10) | obj {"step":10,"quest":49452,"objective":333137,"objective_type":1,"object":158063,"from":0,"to":1,"required":5}
+     16:40:14 accepted 49452
+     16:42:51 DIED by 129768 Timberbough Invader att1 q49452 s10
+Batrana 111 start 16:40:13 | step 294 kill 66118 @ (1269, -15, 144) | obj {"step":289,"quest":66117,"objective":427343,"objective_type":0,"object":189864,"from":29,"to":30,"required":3
+     16:42:17 DIED by 187075 Enraged Shards att3 q66117 s289
+     16:45:35 DIED by 187212 Rumbling Proto-Dragon att1 q66117 s289
+     16:46:40 DIED by 187212 Rumbling Proto-Dragon att1 q66117 s289
+     16:47:39 DIED by 187075 Enraged Shards att7 q66117 s289
+     16:51:31 DIED by 187075 Enraged Shards att6 q66117 s289
+Batranb 112 start 16:40:13 | step 289 kill 66117 @ (1335, -85, 140) | obj {"step":289,"quest":66117,"objective":427343,"objective_type":0,"object":189864,"from":27,"to":28,"required":3
+Batranc 113 start 16:40:14 | step 295 accept 70751 @ (1283, 39, 167) | obj {"step":294,"quest":66118,"objective":427633,"objective_type":0,"object":187090,"from":3,"to":4,"required":4}
+Corrana 99 start 16:40:12 | step 460 kill 66044 @ (2368, 2416, 218) | obj {"step":457,"quest":66044,"objective":423848,"objective_type":0,"object":186948,"from":0,"to":1,"required":1}
+     16:40:13 accepted 65939
+     16:42:50 DIED by 190116 Qalashi Skullhauler att1 q65939 s448
+     16:47:00 accepted 66044
+Corranb 100 start 16:40:13 | step 469 objective 0 @ (2228, 2602, 129) | obj {"step":467,"quest":66055,"objective":423852,"objective_type":1,"object":191131,"from":0,"to":1,"required":12}
+     16:40:13 accepted 65939
+     16:47:16 accepted 66044
+     16:51:36 turned_in 66044
+     16:52:06 mechanic_skip 66049
+     16:52:21 accepted 66055
+Corranc 101 start 16:40:13 | step 476 objective 0 @ (2396, 2551, 261) | obj {"step":467,"quest":66055,"objective":423852,"objective_type":1,"object":191131,"from":0,"to":1,"required":12}
+     16:40:13 accepted 65939
+     16:43:51 accepted 66044
+     16:48:51 turned_in 66044
+     16:49:21 mechanic_skip 66049
+     16:49:37 accepted 66055
+Cozrana 96 start 16:40:12 | step 813 kill 65939 @ (2314, 2470, 217) | obj {"step":813,"quest":65939,"objective":423988,"objective_type":0,"object":191596,"from":8,"to":10,"required":12
+     16:40:13 accepted 65939
+     16:40:52 accepted 66044
+     16:42:13 DIED by 186592 Champion Choruk att1 q66044 s812
+     16:51:15 DIED by 189734 Qalashi Boltthrower att2 q65939 s813
+     16:52:02 DIED by 195187 Djaradin Flametamer att4 q65939 s813
+Cozranb 97 start 16:40:12 | step 826 collect 66055 @ (2126, 2488, 174) | obj {"step":825,"quest":66055,"objective":429244,"objective_type":0,"object":192998,"from":0,"to":1,"required":1}
+     16:40:13 accepted 65939
+     16:41:56 accepted 66044
+     16:49:40 turned_in 65939
+     16:49:40 turned_in 66044
+     16:49:50 mechanic_skip 66049
+     16:52:18 accepted 66055
+Cozranc 98 start 16:40:12 | step 826 collect 66055 @ (2127, 2488, 174) | obj {"step":825,"quest":66055,"objective":429244,"objective_type":0,"object":192998,"from":0,"to":1,"required":1}
+     16:40:13 accepted 65939
+     16:40:55 accepted 66044
+     16:49:53 turned_in 65939
+     16:49:53 turned_in 66044
+     16:50:03 mechanic_skip 66049
+     16:52:30 accepted 66055
+Prorana 108 start 16:40:13 | step 267 click 65898 @ (603, 2112, 381) | obj {"step":267,"quest":65898,"objective":427653,"objective_type":1,"object":193601,"from":0,"to":1,"required":1}
+     16:40:14 accepted 65898
+     16:48:38 FAILED s267 q65898 objective_no_credit objective total 1 after 450000 ms in place
+Proranb 109 start 16:40:13 | step 290 kill 66652 @ (-1907, 3870, 510) | obj {"step":267,"quest":65898,"objective":427653,"objective_type":1,"object":193601,"from":0,"to":1,"required":1}
+     16:40:14 accepted 65898
+     16:43:20 turned_in 65898
+Proranc 110 start 16:40:13 | step 290 kill 66652 @ (-1907, 3870, 510) | obj {"step":267,"quest":65898,"objective":431697,"objective_type":0,"object":186334,"from":0,"to":1,"required":1}
+     16:40:14 accepted 65898
+     16:46:31 turned_in 65898
+Shrrana 105 start 16:40:13 | step 434 kill 65691 @ (2864, 1868, 117) | obj {"step":432,"quest":65691,"objective":423423,"objective_type":0,"object":186118,"from":0,"to":1,"required":1}
+     16:40:33 accepted 65691
+     16:43:52 DIED by 186118 Cygenoth att1 q65691 s434
+     16:44:16 FAILED s434 q65691 interaction_no_credit 'Doventhal the Chosen' (entry 186163) is not an objective, starter or ender of quest 65691
+Shrranb 106 start 16:40:13 | step 435 turnin 65691 @ (2953, 1864, 108) | obj {"step":434,"quest":65691,"objective":423207,"objective_type":0,"object":185629,"from":0,"to":1,"required":1}
+     16:40:21 accepted 65691
+     16:50:38 DIED by 196680 Liftenoth att3 q65691 s434
+Shrranc 107 start 16:40:13 | step 455 kill 65939 @ (2112, 1943, 120) | obj {"step":455,"quest":65939,"objective":423988,"objective_type":0,"object":191596,"from":6,"to":8,"required":12}
+     16:40:21 accepted 65691
+     16:45:01 turned_in 65691
+     16:45:23 accepted 65939
+Shzrana 102 start 16:40:13 | step 784 kill 65957 @ (1817, 1269, 188) | obj {"step":777,"quest":66078,"objective":423893,"objective_type":0,"object":187158,"from":7,"to":8,"required":8}
+     16:40:33 accepted 65691
+     16:43:41 DIED by 196680 Liftenoth att2 q65691 s752
+     16:46:12 DIED by 196680 Liftenoth att1 q0 s753
+     16:47:49 turned_in 65691
+Shzranb 103 start 16:40:13 | step 785 kill 65957 @ (1728, 1813, 126) | obj {"step":784,"quest":65957,"objective":423628,"objective_type":0,"object":186511,"from":0,"to":1,"required":1}
+     16:40:21 accepted 65691
+     16:44:46 turned_in 65691
+Shzranc 104 start 16:40:13 | step 777 talk 66078 @ (1685, 1283, 186) | obj {"step":777,"quest":66078,"objective":423893,"objective_type":0,"object":187158,"from":6,"to":7,"required":8}
+     16:40:21 accepted 65691
+     16:41:16 DIED by 185594 Worldbreaker Guard att2 q0 s750
+     16:46:40 DIED by 196680 Liftenoth att1 q65691 s752
+     16:49:26 turned_in 65691
+Voirana 117 start 16:40:14 | step 75 accept 86528 @ (702, 1070, -294) | obj {"step":75,"quest":86530,"objective":458686,"objective_type":1,"object":237380,"from":3,"to":4,"required":5}
+     16:40:15 accepted 86565
+     16:47:05 turned_in 86565
+     16:51:19 DIED by 241040 Netherbreaker att1 q86528 s75
+Voiranb 118 start 16:40:14 | step 80 talk 0 @ (396, 1250, -343) | obj {"step":78,"quest":86531,"objective":458754,"objective_type":0,"object":237886,"from":5,"to":6,"required":34}
+     16:40:15 accepted 86565
+     16:43:06 turned_in 86565
+     16:46:38 DIED by 236859 Manaforge Netherdrifter att3 q86528 s75
+Voiranc 119 start 16:40:14 | step 91 click 86537 @ (263, 1385, -351) | obj {"step":91,"quest":86538,"objective":458688,"objective_type":1,"object":237744,"from":48,"to":50,"required":50
+     16:40:15 accepted 86565
+     16:40:45 turned_in 86565
+     16:42:37 DIED by 241040 Netherbreaker att1 q86528 s75

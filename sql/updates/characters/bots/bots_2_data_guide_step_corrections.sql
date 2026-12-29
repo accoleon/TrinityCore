@@ -535,6 +535,12 @@ WHERE `source` = 'rxp' AND `guide` = 'RestedXP Speed Leveling\\br) The Waking Sh
 UPDATE `bot_guide_next` SET `next_guide` = 'RestedXP Speed Leveling\\ba) Horde Val''sharah'
 WHERE `source` = 'rxp' AND `guide` = 'RestedXP Speed Leveling\\br) The Waking Shores Midnight (H) 1';
 
+-- "The Shadow of His Wings": the steps for "Cygenoth confronted" (objective 1) end when he turns hostile, and a bot leaves the fight of a
+-- step it has done. The step that slays him comes to the same place and confronts him on the way.
+DELETE s FROM `bot_guide_step` s JOIN (SELECT DISTINCT `source`, `guide` FROM `bot_guide_step`
+  WHERE `quest_id` = 65691 AND `objective_index` = 2 AND `action` = 'kill') k ON k.`source` = s.`source` AND k.`guide` = s.`guide`
+WHERE s.`quest_id` = 65691 AND s.`objective_index` = 1 AND s.`action` IN ('kill', 'objective');
+
 -- "For the Benefit of the Queen": the addons' step for the ride waits at the ride's end. A bot that loses the ride (a logout, a server
 -- restart) starts it again at Majordomo Selistra: the step is the talk with her that starts it, and ends with the ride's credit.
 UPDATE `bot_guide_step` SET `action` = 'talk', `bound` = 1, `npc_id` = 186795, `npc_name` = 'Majordomo Selistra', `gossip_option_id` = 54941,

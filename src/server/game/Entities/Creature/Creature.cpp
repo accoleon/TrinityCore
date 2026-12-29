@@ -2708,6 +2708,10 @@ bool Creature::CanAssistTo(Unit const* u, Unit const* enemy, bool checkfaction /
     if (enemy->GetTypeId() == TYPEID_UNIT && enemy->ToCreature()->IsInEvadeMode())
         return false;
 
+    // another player's private creature has no part in this fight
+    if (!CheckPrivateObjectOwnerVisibility(enemy))
+        return false;
+
     // we don't need help from non-combatant ;)
     if (IsCivilian())
         return false;

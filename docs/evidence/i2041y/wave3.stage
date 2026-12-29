@@ -1,0 +1,62 @@
+defaults
+  gear provision dps normal
+  goal questing
+template QCoz
+  level 24
+  at creature 186681
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 463
+template QCor
+  level 24
+  at creature 186681
+  route "RestedXP Midnight\br) The Waking Shores Midnight (A) 2" step 281
+template QShz
+  level 24
+  quests rewarded 65687 65690 65782
+  at creature 185628
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 439
+template QShr
+  level 24
+  quests rewarded 65687 65690 65782
+  at creature 185628
+  route "RestedXP Speed Leveling\a) The Waking Shores Midnight" step 272
+template QPro
+  level 30
+  quests rewarded 65895
+  at creature 186300
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 139
+template QBat
+  level 16
+  at 2444 1335 -85 150
+  route "RestedXP Midnight\bb) The Waking Shores Midnight (A) 2" step 185
+template QAxe
+  level 46
+  at creature 129613
+  route "RestedXP Midnight\bf) Tiragarde Sound Midnight (A) 2" step 6
+template QVoi
+  level 90
+  at creature 235535
+  route "Leveling Guides\Midnight (80-90)\Story Campaigns\Voidstorm (Story Only)" step 34
+bot Cozrana human male mage frost from QCoz
+bot Cozranb human female paladin retribution from QCoz
+bot Cozranc human male hunter beastmastery from QCoz
+bot Corrana human male mage frost from QCor
+bot Corranb human female paladin retribution from QCor
+bot Corranc human male hunter beastmastery from QCor
+bot Shzrana human male mage frost from QShz
+bot Shzranb human female paladin retribution from QShz
+bot Shzranc human male hunter beastmastery from QShz
+bot Shrrana human male mage frost from QShr
+bot Shrranb human female paladin retribution from QShr
+bot Shrranc human male hunter beastmastery from QShr
+bot Prorana human male mage frost from QPro
+bot Proranb human female paladin retribution from QPro
+bot Proranc human male hunter beastmastery from QPro
+bot Batrana human male mage frost from QBat
+bot Batranb human female paladin retribution from QBat
+bot Batranc human male hunter beastmastery from QBat
+bot Axerana human male mage frost from QAxe
+bot Axeranb human female paladin retribution from QAxe
+bot Axeranc human male hunter beastmastery from QAxe
+bot Voirana human male mage frost from QVoi
+bot Voiranb human female paladin retribution from QVoi
+bot Voiranc human male hunter beastmastery from QVoi

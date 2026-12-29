@@ -450,7 +450,7 @@ private:
 };
 
 // 186135 - Ayasanth, 196349 - Ingot
-// They go with their player while the quest is in progress and fight what the player fights.
+// They go with their player until the quest is turned in and fight what the player fights.
 struct npc_shadow_of_his_wings_companion : public ScriptedAI
 {
     npc_shadow_of_his_wings_companion(Creature* creature) : ScriptedAI(creature) { }
@@ -499,7 +499,7 @@ struct npc_shadow_of_his_wings_companion : public ScriptedAI
             me->DespawnOrUnsummon();
             return;
         }
-        if (!ShadowOfHisWings::OnQuest(owner))
+        if (!ShadowOfHisWings::OnQuest(owner) && owner->GetQuestStatus(ShadowOfHisWings::QUEST_THE_SHADOW_OF_HIS_WINGS) != QUEST_STATUS_COMPLETE)
         {
             if (!_leaving)
                 me->DespawnOrUnsummon(20s);
