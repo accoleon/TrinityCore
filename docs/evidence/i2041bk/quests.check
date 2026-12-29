@@ -1,0 +1,7 @@
+db world "SELECT COUNT(*) FROM gossip_menu WHERE MenuID IN (27883,28049,28291,28300,28301) AND TextID=16777215" == 5
+db world "SELECT COUNT(*) FROM npc_text WHERE ID=16777215" == 1
+db world "SELECT COUNT(*) FROM creature_queststarter WHERE quest=70550 AND id=194680" == 1
+db world "SELECT COUNT(*) FROM smart_scripts WHERE source_type=0 AND entryorguid=194292 AND action_type=29" == 0
+db world "SELECT COUNT(*) FROM creature WHERE guid BETWEEN 99989300 AND 99989304" == 5
+db "SELECT COUNT(DISTINCT quest) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name REGEXP '^.{5}[bdef](ma|wa)$' AND quest IN (65869,65902,66049,66256,66331,66344,69094,69095,65803,65806,65954,70739,70338,66210,65847,65595,66270,70550,65594)" == 19
+log DBErrors.log "gossip_menu.*(27883|28049|28291|2830[01])" == 0
