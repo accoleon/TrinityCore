@@ -778,6 +778,10 @@ namespace
                         hits = std::max(1.0f, hits * fraction);
                         duration = float(channelRemainingMs);
                     }
+                    // The average of a cast is that of the members it struck, mostly the tank in its armor: a cast of one hit deals this member its own hit, and
+                    // no cast that hits deals less than that.
+                    if (hasHit && !channelRemainingMs && strike > 0.0f)
+                        total = !periodMs && hits < 1.5f ? strike : std::max(total, strike);
                     target.TotalUnreduced = total * scriptShare * factor * half;
                     target.Hits = std::max(1.0f, hits);
                     target.DurationMs = uint32(duration);
