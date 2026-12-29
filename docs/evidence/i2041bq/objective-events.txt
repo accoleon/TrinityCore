@@ -1,0 +1,44 @@
+== Gloaminma
+70899 2952 152.0 -65.0 218.0 executor map_change {"from_map":2952,"to_map":0,"to_x":4781.7001953125,"to_y":-4120.2998046875,"to_z":31.299999237060547,"options":128,"spell":0,"alive":true,"transport":"none","casting":0}
+70899 0 4782.0 -4120.0 31.0 executor hop_done {"trip_no":1,"hop":2,"hops":3,"kind":"portal","edge_id":9000332,"edge_kind":1,"ms":10198,"how":"map_changed"}
+70907 0 4817.0 -4060.0 31.0 quest turned_in {"step":591,"quest":86636,"quest_level":82,"to":"npc","entry":236730,"xp":28860,"reward_item":0}
+== Gloamoutwar
+70896 0 4815.0 -4059.0 31.0 quest turned_in {"step":49,"quest":86636,"quest_level":82,"to":"npc","entry":242433,"xp":28860,"reward_item":0}
+== Gloamrexma
+70885 0 4745.0 -4148.0 23.0 executor map_change {"from_map":0,"to_map":2952,"to_x":-17.39900016784668,"to_y":233.83099365234375,"to_z":265.4460144042969,"options":128,"spell":0,"alive":true,"transport":"none","casting":0}
+70885 2952 -17.0 234.0 265.0 quest objective {"step":26,"quest":86636,"objective":460909,"objective_type":14,"object":215988,"from":0,"to":1,"required":1}
+70900 2952 -31.0 138.0 255.0 quest objective {"step":28,"quest":86636,"objective":472361,"objective_type":0,"object":220749,"from":0,"to":1,"required":1}
+70901 2952 -31.0 138.0 255.0 quest objective {"step":28,"quest":86636,"objective":472362,"objective_type":14,"object":225238,"from":0,"to":1,"required":1}
+71099 2952 143.0 -16.0 212.0 quest objective {"step":29,"quest":86636,"objective":460333,"objective_type":0,"object":246717,"from":0,"to":1,"required":1}
+71109 2952 143.0 -16.0 212.0 quest objective {"step":31,"quest":86636,"objective":460910,"objective_type":1,"object":253153,"from":0,"to":1,"required":1}
+71122 2952 154.0 -66.0 218.0 executor map_change {"from_map":2952,"to_map":0,"to_x":4781.7001953125,"to_y":-4120.2998046875,"to_z":31.299999237060547,"options":128,"spell":0,"alive":true,"transport":"none","casting":0}
+71130 0 4816.0 -4062.0 31.0 quest turned_in {"step":49,"quest":86636,"quest_level":82,"to":"npc","entry":242433,"xp":28860,"reward_item":0}
+== Gloamrexwar
+70884 0 4746.0 -4148.0 23.0 executor map_change {"from_map":0,"to_map":2952,"to_x":-17.39900016784668,"to_y":233.83099365234375,"to_z":265.4460144042969,"options":128,"spell":0,"alive":true,"transport":"none","casting":0}
+70884 2952 -17.0 234.0 265.0 quest objective {"step":26,"quest":86636,"objective":460909,"objective_type":14,"object":215988,"from":0,"to":1,"required":1}
+70899 2952 -31.0 139.0 255.0 quest objective {"step":28,"quest":86636,"objective":472361,"objective_type":0,"object":220749,"from":0,"to":1,"required":1}
+70899 2952 -31.0 139.0 255.0 quest objective {"step":28,"quest":86636,"objective":472362,"objective_type":14,"object":225238,"from":0,"to":1,"required":1}
+71028 2952 130.0 -53.0 215.0 quest objective {"step":29,"quest":86636,"objective":460333,"objective_type":0,"object":246717,"from":0,"to":1,"required":1}
+71038 2952 130.0 -53.0 215.0 quest objective {"step":31,"quest":86636,"objective":460910,"objective_type":1,"object":253153,"from":0,"to":1,"required":1}
+71046 2952 150.0 -64.0 218.0 executor map_change {"from_map":2952,"to_map":0,"to_x":4781.7001953125,"to_y":-4120.2998046875,"to_z":31.299999237060547,"options":128,"spell":0,"alive":true,"transport":"none","casting":0}
+71055 0 4816.0 -4062.0 31.0 quest turned_in {"step":49,"quest":86636,"quest_level":82,"to":"npc","entry":242433,"xp":28860,"reward_item":0}
+== Gloamzyma
+70913 0 4746.0 -4146.0 23.0 executor map_change {"from_map":0,"to_map":2952,"to_x":-17.39900016784668,"to_y":233.83099365234375,"to_z":265.4460144042969,"options":128,"spell":0,"alive":true,"transport":"none","casting":0}
+70913 2952 -17.0 234.0 265.0 quest objective {"step":585,"quest":86636,"objective":460909,"objective_type":14,"object":215988,"from":0,"to":1,"required":1}
+70928 2952 -31.0 139.0 255.0 quest objective {"step":587,"quest":86636,"objective":472361,"objective_type":0,"object":220749,"from":0,"to":1,"required":1}
+70928 2952 -31.0 139.0 255.0 quest objective {"step":587,"quest":86636,"objective":472362,"objective_type":14,"object":225238,"from":0,"to":1,"required":1}
+71111 2952 142.0 -20.0 213.0 quest objective {"step":588,"quest":86636,"objective":460333,"objective_type":0,"object":246717,"from":0,"to":1,"required":1}
+71112 2952 141.0 -22.0 214.0 quest objective {"step":589,"quest":86636,"objective":460910,"objective_type":1,"object":253153,"from":0,"to":1,"required":1}
+71130 2952 154.0 -65.0 218.0 executor map_change {"from_map":2952,"to_map":0,"to_x":4781.7001953125,"to_y":-4120.2998046875,"to_z":31.299999237060547,"options":128,"spell":0,"alive":true,"transport":"none","casting":0}
+71130 0 4782.0 -4120.0 31.0 executor hop_done {"trip_no":12,"hop":2,"hops":3,"kind":"portal","edge_id":9000332,"edge_kind":1,"ms":261,"how":"map_changed"}
+71139 0 4817.0 -4061.0 31.0 quest turned_in {"step":591,"quest":86636,"quest_level":82,"to":"npc","entry":242433,"xp":28860,"reward_item":0}
+== Gloamzywar
+70894 0 4746.0 -4146.0 23.0 executor map_change {"from_map":0,"to_map":2952,"to_x":-17.39900016784668,"to_y":233.83099365234375,"to_z":265.4460144042969,"options":128,"spell":0,"alive":true,"transport":"none","casting":0}
+70895 2952 -17.0 234.0 265.0 quest objective {"step":585,"quest":86636,"objective":460909,"objective_type":14,"object":215988,"from":0,"to":1,"required":1}
+70909 2952 -31.0 139.0 255.0 quest objective {"step":587,"quest":86636,"objective":472361,"objective_type":0,"object":220749,"from":0,"to":1,"required":1}
+70909 2952 -31.0 139.0 255.0 quest objective {"step":587,"quest":86636,"objective":472362,"objective_type":14,"object":225238,"from":0,"to":1,"required":1}
+71069 2952 127.0 -57.0 215.0 quest objective {"step":588,"quest":86636,"objective":460333,"objective_type":0,"object":246717,"from":0,"to":1,"required":1}
+71069 2952 127.0 -57.0 215.0 quest objective {"step":590,"quest":86636,"objective":460910,"objective_type":1,"object":253153,"from":0,"to":1,"required":1}
+71087 2952 153.0 -65.0 218.0 executor map_change {"from_map":2952,"to_map":0,"to_x":4781.7001953125,"to_y":-4120.2998046875,"to_z":31.299999237060547,"options":128,"spell":0,"alive":true,"transport":"none","casting":0}
+71088 0 4782.0 -4120.0 31.0 executor hop_done {"trip_no":6,"hop":2,"hops":3,"kind":"portal","edge_id":9000332,"edge_kind":1,"ms":254,"how":"map_changed"}
+71095 0 4817.0 -4061.0 31.0 quest turned_in {"step":591,"quest":86636,"quest_level":82,"to":"npc","entry":242433,"xp":28860,"reward_item":0}
