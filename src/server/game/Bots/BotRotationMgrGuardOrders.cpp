@@ -87,6 +87,8 @@ namespace
     constexpr float HEALER_SPARE_PCT = 20.0f;
     // A member at this much of its health takes little of a heal in before the next hit on it.
     constexpr float HEALED_PCT = 90.0f;
+    // A health potion gives half the health once in five minutes: above this most of it is lost, and the member has none at its next low health.
+    constexpr float POTION_PCT = 60.0f;
     // A healer with this much of its mana weighs what a heal fills in the whole party; under it the cheapest that is enough goes.
     constexpr float FILL_MANA_PCT = 35.0f;
     // A health potion or healthstone of the plan is for a member at this health or less: above it one goes only before a death that is near.
@@ -1297,7 +1299,7 @@ void BotRotationMgr::RunLastAnswer(Player* bot)
     for (BotConsumables::Category const category : { BotConsumables::Category::Healthstone, BotConsumables::Category::HealPotion })
     {
         float const healthPct = bot->GetHealthPct();
-        if (healthPct >= HEALED_PCT || !BotConsumables::Count(bot, category, true))
+        if (healthPct >= (category == BotConsumables::Category::HealPotion ? POTION_PCT : HEALED_PCT) || !BotConsumables::Count(bot, category, true))
             continue;
         if (uint32 const leftMs = CastLeftMs(bot))
         {

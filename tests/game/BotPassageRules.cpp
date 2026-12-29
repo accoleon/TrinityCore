@@ -52,10 +52,6 @@ TEST_CASE("BotPassageRules: a short calm holds the way to the ridge with the par
 
 TEST_CASE("BotPassageRules: the party's speed is cast before a concealment laid at the start", "[bots][passage]")
 {
-    REQUIRE(HurriesConcealed(Means::Conceal, 0, false));
-    REQUIRE_FALSE(HurriesConcealed(Means::Conceal, 0, true));
-    REQUIRE_FALSE(HurriesConcealed(Means::Conceal, 3, false));
-    REQUIRE_FALSE(HurriesConcealed(Means::Walk, 0, false));
     REQUIRE(WaitsForHurry(0));
     REQUIRE_FALSE(WaitsForHurry(HURRY_WAIT_MS));
     // Stampeding Roar on a way of 90 yd at a run.

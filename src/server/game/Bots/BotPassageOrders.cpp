@@ -975,16 +975,15 @@ void BotPassageOrders::Advance(BotInstanceController& controller, Player* tank, 
             reading.Hazard = !BotShelterOrders::CalmHolds(tank, way, reading.WalkMs + takeMs, active.Of.CalmMs);
             active.Hurries = ObjectGuid::Empty;
             // A calm too short for the party's own pace may hold the walk with a member's speed for the party, cast before a concealment is laid.
-            // A walk concealed from its start is hurried in any case: the concealment does not last long.
-            bool const hurried = BotPassageRules::HurriesConcealed(means.Kind, active.From, active.Leaps);
-            if (hurried || (reading.Hazard && (means.Kind == Means::Walk || (means.Kind == Means::Conceal && active.From))))
+            if (BotPassageRules::Hurries(means.Kind, active.Leaps))
             {
+                uint32 const hurriedMs = active.From ? WalkMs(members, active.Of, active.From) : reading.WalkMs;
                 uint32 savesMs = 0;
                 ObjectGuid hurries;
                 for (Player* const member : members)
                 {
                     auto const [share, sec] = BotAI::PassageAllySpeed(member, 0);
-                    if (uint32 const ms = BotPassageRules::HurrySavesMs(share, sec, reading.WalkMs, takeMs); ms > savesMs)
+                    if (uint32 const ms = BotPassageRules::HurrySavesMs(share, sec, hurriedMs, takeMs); ms > savesMs)
                     {
                         savesMs = ms;
                         hurries = member->GetGUID();
@@ -1610,9 +1609,8 @@ bool BotPassageOrders::Execute(BotInstanceController& controller, Player* bot, R
     // Speed is cast before the concealment is laid, which a cast of the member's own takes off for half a second.
     if (active.At == Step::Take && conceals && active.Leaps && active.Sped && bot->GetGUID() != active.Caster)
         BotAI::UsePassageAbility(bot, false, BotPassageRules::LONG_SPEED_SEC, way.back().X, way.back().Y, way.back().Z);
-    // The party's speed against the hazard: once, as the party sets out and before anything conceals it.
-    if (active.Hurries == bot->GetGUID() && (active.At == Step::Gather ? active.Nears : active.At == Step::Walk ? !conceals
-            : BotPassageRules::HurriesConcealed(active.Of.Means[active.Means].Kind, active.From, active.Leaps) && !active.Cast)
+    // The party's speed: once, as the party sets out, and before the concealment is laid where the means is one.
+    if (active.Hurries == bot->GetGUID() && (active.At == Step::Take ? !active.Cast : active.At == Step::Walk && !conceals)
         && BotAI::PassageAllySpeed(bot, 0).first > 0.0f
         && BotAI::UsePassageAbility(bot, false, BotPassageRules::LONG_SPEED_SEC, way.back().X, way.back().Y, way.back().Z))
         active.Hurries = ObjectGuid::Empty;
