@@ -619,7 +619,7 @@ bool BotAI::HandleCorpseRecovery(uint32 /*diff*/)
     if (me->IsAlive() && !me->HasPlayerFlag(PLAYER_FLAGS_GHOST))
     {
         _corpseRecoveryStartMs = 0;
-        _graveyardRevive.reset();
+        _reviveAt.reset();
         ResetDungeonDeath();
         return false;
     }
@@ -700,27 +700,27 @@ bool BotAI::HandleCorpseRecovery(uint32 /*diff*/)
     // state, and the teleport's acknowledgement (`BotMgr::AcknowledgeTeleport` -> `NoteTeleport`) ends an open routed
     // trip `teleported`, so the step plans its travel again from the graveyard. `DeathCount` is not reset: the
     // step's three-death give-up stays.
-    // The bot stands up only once the teleport has landed it at the graveyard: resurrected before, it stands alive at
+    // The bot stands up only once the teleport has landed it at the revive point: resurrected before, it stands alive at
     // its corpse until the acknowledgement, and the creature that killed it engages it there and keeps that combat
     // across the teleport (no mount, the walk back fights it).
-    if (_graveyardRevive && _graveyardRevive->GetMapId() != me->GetMapId())
-        _graveyardRevive.reset();
-    if (_graveyardRevive)
+    if (_reviveAt && _reviveAt->GetMapId() != me->GetMapId())
+        _reviveAt.reset();
+    if (_reviveAt)
     {
-        WorldLocation const graveyard = *_graveyardRevive;
+        WorldLocation const at = *_reviveAt;
         if (!me->IsBeingTeleported()
-            && me->GetExactDist(graveyard.GetPositionX(), graveyard.GetPositionY(), graveyard.GetPositionZ()) > BOT_DUNGEON_ENTRANCE_LANDED_YD)
+            && me->GetExactDist(at.GetPositionX(), at.GetPositionY(), at.GetPositionZ()) > BOT_DUNGEON_ENTRANCE_LANDED_YD)
         {
-            // The teleport did not land at the graveyard: send it again.
-            if (!BotSteer::TeleportToSafeSpot(me, graveyard))
-                _graveyardRevive.reset();
+            // The teleport did not land there: send it again.
+            if (!BotSteer::TeleportToSafeSpot(me, at))
+                _reviveAt.reset();
             return true;
         }
         if (me->IsBeingTeleported())
             return true;
     }
 
-    if (!_graveyardRevive && !me->GetMap()->Instanceable()
+    if (!_reviveAt && !me->GetMap()->Instanceable()
         && sBotQuestMgr->GetCombatContext(me).DeathsAtStep >= BOT_GRAVEYARD_REVIVE_AFTER_DEATHS)
     {
         char const* method = "none";
@@ -729,16 +729,17 @@ bool BotAI::HandleCorpseRecovery(uint32 /*diff*/)
         if (std::strcmp(method, "graveyard") == 0 && graveyard.GetMapId() == me->GetMapId()
             && graveyardYd > BOT_GRAVEYARD_REVIVE_MIN_YARDS && BotSteer::TeleportToSafeSpot(me, graveyard))
         {
-            _graveyardRevive = graveyard;
-            _graveyardReviveYd = graveyardYd;
+            _reviveAt = graveyard;
+            _reviveAtYd = graveyardYd;
+            _reviveHow = "graveyard";
             return true;
         }
     }
 
-    if (_graveyardRevive)
+    if (_reviveAt)
     {
-        float const graveyardYd = _graveyardReviveYd;
-        _graveyardRevive.reset();
+        float const movedYd = _reviveAtYd;
+        _reviveAt.reset();
         // Combat that reached the bot while it lay dead ends with the revive.
         me->CombatStop(true);
         me->ResurrectPlayer(1.0f);
@@ -750,7 +751,7 @@ bool BotAI::HandleCorpseRecovery(uint32 /*diff*/)
         _corpseRecoveryStartMs = 0;
         sBotLootMgr->RepairEquipment(me);
         sBotQuestMgr->OnBotResurrected(me);
-        WriteRevived("graveyard", graveyardYd, now);
+        WriteRevived(_reviveHow, movedYd, now);
         sBotArchaeologyMgr->OnBotResurrected(me);
         return false;
     }
@@ -763,6 +764,13 @@ bool BotAI::HandleCorpseRecovery(uint32 /*diff*/)
     _evOffsetNotClear = search.NotClear;
     _evOffsetNoFloor = search.NoFloor;
     _evOffsetNoWalk = search.NoWalk;
+    if (moved)
+    {
+        _reviveAt = WorldLocation(me->GetMapId(), reviveX, reviveY, reviveZ, me->GetOrientation());
+        _reviveAtYd = std::hypot(reviveX - corpseX, reviveY - corpseY);
+        _reviveHow = "offset";
+        return true;
+    }
 
     me->ResurrectPlayer(1.0f);
     me->SpawnCorpseBones();
@@ -770,13 +778,10 @@ bool BotAI::HandleCorpseRecovery(uint32 /*diff*/)
     me->SetStandState(UNIT_STAND_STATE_STAND);
     me->GetMotionMaster()->Clear();
 
-    // The position is the point the revive puts the bot at: without the reclaim-offset move
-    // that is where it fell, and with it, the point the near teleport lands on
-    // (`BotMgr::AcknowledgeTeleport`, the same tick).
     _corpseRecoveryStartMs = 0;
     sBotLootMgr->RepairEquipment(me);
     sBotQuestMgr->OnBotResurrected(me);
-    WriteRevived(moved ? "offset" : "in_place", moved ? std::hypot(reviveX - corpseX, reviveY - corpseY) : 0.0f, now);
+    WriteRevived("in_place", 0.0f, now);
     sBotArchaeologyMgr->OnBotResurrected(me);
     return false;
 }
