@@ -1,0 +1,59 @@
+# The merged build: the eight bots of i2041ad and one at Shaky Grounds (70414).
+
+defaults
+  money 500000
+  chromietime df
+  goal questing
+
+template wyrms
+  level 36
+  gear provision dps normal
+  quest 65752 held
+
+template falcons
+  level 36
+  gear provision dps normal
+  quest 38646 held
+  at 1220 2708 7488 22
+
+bot Zgdplza human male hunter marksmanship from wyrms
+  at 2444 -5403 1149 942
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 97
+
+bot Zgdplrb human male warrior arms from wyrms
+  at 2444 -5403 1149 942
+  route "RestedXP Speed Leveling\bt) The Azure Span Midnight (A)" step 57
+
+bot Zgdgrzc human male paladin retribution from wyrms
+  at 2444 -5404 1148 735
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 97
+
+bot Zgdgrrd human male mage frost from wyrms
+  at 2444 -5404 1148 735
+  route "RestedXP Speed Leveling\bt) The Azure Span Midnight (A)" step 57
+
+bot Zgdmonk human male monk windwalker from falcons
+  quest 38645 held
+  quests rewarded 38644 38647
+  route "RestedXP Midnight\bc) Val'sharah Speedrun Midnight (A) 2" step 148
+
+bot Zgdwarr human male warrior arms from falcons
+  route "Leveling Guides\Legion (10-70)\Val'sharah" step 162
+
+bot Zgdhunt human male hunter beastmastery from falcons
+  quests rewarded 38645 38644 38647
+  route "RestedXP Midnight\bc) Val'sharah Speedrun Midnight (A) 2" step 148
+
+bot Zgdclue human male paladin retribution
+  level 83
+  gear provision dps normal
+  quests rewarded 86621 86623
+  quest 86624 held
+  at 0 5784 -4346 92
+  route "RestedXP Midnight\cab) Eversong Woods Route 4 (A)" step 105
+
+bot Zgdshak human male mage frost
+  level 20
+  gear provision dps normal
+  at 2444 2395 1700 206
+  route "RestedXP Speed Leveling\bb) The Waking Shores Midnight (A)" step 260

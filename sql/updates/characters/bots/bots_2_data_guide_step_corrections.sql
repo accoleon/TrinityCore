@@ -611,3 +611,17 @@ WHERE `source` = 'rxp' AND `quest_id` = 38645 AND `action` = 'use' AND `item_id`
 DELETE p FROM `bot_guide_step_point` p JOIN `bot_guide_step` s ON s.`id` = p.`step_id`
 WHERE s.`source` = 'rxp' AND s.`quest_id` = 38646 AND s.`action` = 'kill' AND s.`objective_index` = 1;
 DELETE FROM `bot_guide_step` WHERE `source` = 'rxp' AND `quest_id` = 38646 AND `action` = 'kill' AND `objective_index` = 1;
+
+-- "Aiding Azure Span": the RestedXP routes that hand the quest in with the next step leave out the talk with the flight master, its one
+-- objective. The talk follows the accept row in its step, with the accept row's id plus 900000000.
+DELETE FROM `bot_guide_step` WHERE `source` = 'rxp' AND `quest_id` = 65855 AND `action` = 'talk' AND `id` BETWEEN 900000000 AND 999999999;
+INSERT INTO `bot_guide_step` (`id`, `source`, `guide`, `faction`, `level_min`, `level_max`, `step_order`, `action`, `quest_id`,
+    `objective_index`, `npc_id`, `npc_name`, `coord_frame`, `coord_map`, `instance_map`, `floor`, `world_x`, `world_y`, `x`, `y`,
+    `map_id`, `area_id`, `loc_source`, `loc_uimap`)
+SELECT 900000000 + a.`id`, a.`source`, a.`guide`, a.`faction`, a.`level_min`, a.`level_max`, a.`step_order`, 'talk', a.`quest_id`,
+    1, 189459, 'Arc Tel XVII', a.`coord_frame`, a.`coord_map`, a.`instance_map`, a.`floor`, -5341.6, 1457.75, 37.07, 60.82, a.`map_id`, a.`area_id`,
+    a.`loc_source`, a.`loc_uimap`
+FROM `bot_guide_step` a
+WHERE a.`source` = 'rxp' AND a.`quest_id` = 65855 AND a.`action` = 'accept'
+    AND NOT EXISTS (SELECT 1 FROM `bot_guide_step` t WHERE t.`source` = a.`source` AND t.`guide` = a.`guide`
+        AND t.`quest_id` = a.`quest_id` AND t.`action` = 'talk');

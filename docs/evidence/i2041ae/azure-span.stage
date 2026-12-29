@@ -1,0 +1,23 @@
+# Aiding Azure Span (65855) on the RestedXP route, and the clues of Tranquillien (86624) once more.
+defaults
+  money 500000
+  chromietime df
+  goal questing
+  gear provision dps normal
+
+bot Zhaidaa human male mage frost
+  level 36
+  at 2444 -5504 1195 759
+  route "RestedXP Speed Leveling\bt) The Azure Span Midnight (A)" step 64
+bot Zhclueb human male paladin retribution
+  level 83
+  quests rewarded 86621 86623
+  quest 86624 held
+  at 0 5784 -4346 92
+  route "RestedXP Midnight\cab) Eversong Woods Route 4 (A)" step 105
+bot Zhcluec human male warrior fury
+  level 83
+  quests rewarded 86621 86623
+  quest 86624 held
+  at 0 5784 -4346 92
+  route "RestedXP Midnight\cab) Eversong Woods Route 4 (A)" step 105
