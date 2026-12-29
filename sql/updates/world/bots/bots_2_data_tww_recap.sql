@@ -4,6 +4,7 @@
 -- through UiMapAssignment; z = the `.bots floors` surface.
 -- Gossip option ids and texts are those of that guide and of ZygorLevelingCommonTWW.lua ("Lorewalking Recap"); menu 91340 is private
 -- (retail's menu id is not known).
+-- Options 18-20 (135193, 135196, 135241): their texts and the places they carry the player to are estimates.
 -- creature 248956 Tome of History (menu 40111); 248948 / 249108 / 252556 are the credits of its conversations.
 -- npcflag 1 gossip, 2 questgiver, 16777216 spellclick.
 
@@ -39,9 +40,10 @@ INSERT INTO `creature_queststarter` (`id`, `quest`) VALUES
 (248956, 91864),
 (248956, 91868);
 
-DELETE FROM `creature_questender` WHERE `id`=248956 AND `quest` IN (91843, 91868);
+DELETE FROM `creature_questender` WHERE `id`=248956 AND `quest` IN (91843, 91864, 91868);
 INSERT INTO `creature_questender` (`id`, `quest`) VALUES
 (248956, 91843),
+(248956, 91864),
 (248956, 91868);
 
 DELETE FROM `quest_template_addon` WHERE `ID` IN (91864, 91868);
@@ -89,7 +91,7 @@ DELETE FROM `gossip_menu` WHERE `MenuID`=91340;
 INSERT INTO `gossip_menu` (`MenuID`, `TextID`) VALUES
 (91340, 1);
 
-DELETE FROM `gossip_menu_option` WHERE (`MenuID`, `OptionID`) IN ((40111, 2), (40111, 3), (40111, 4), (40111, 5), (40111, 6), (40111, 7), (40111, 8), (40111, 9), (40111, 10), (40111, 11), (40111, 12), (40111, 13), (40111, 14), (40111, 15), (40111, 16), (40111, 17), (91340, 0));
+DELETE FROM `gossip_menu_option` WHERE (`MenuID`, `OptionID`) IN ((40111, 2), (40111, 3), (40111, 4), (40111, 5), (40111, 6), (40111, 7), (40111, 8), (40111, 9), (40111, 10), (40111, 11), (40111, 12), (40111, 13), (40111, 14), (40111, 15), (40111, 16), (40111, 17), (40111, 18), (40111, 19), (40111, 20), (91340, 0));
 INSERT INTO `gossip_menu_option` (`MenuID`, `GossipOptionID`, `OptionID`, `OptionText`, `Flags`) VALUES
 (40111, 135075, 2, 'I wish to learn more about the Harbinger.', 1),
 (40111, 135151, 3, 'I wish to learn about the Radiant Song.', 1),
@@ -107,12 +109,15 @@ INSERT INTO `gossip_menu_option` (`MenuID`, `GossipOptionID`, `OptionID`, `Optio
 (40111, 137367, 15, 'I wish to learn more about the Titanic Failsafe.', 1),
 (40111, 135276, 16, 'I wish to learn more about the combined fight against the nerubians.', 1),
 (40111, 136269, 17, 'Tell me about the defeat of Queen Ansurek.', 1),
+(40111, 135193, 18, 'I wish to learn about the nerubian incursion in Khaz Algar.', 1),
+(40111, 135196, 19, 'I wish to learn about Taelloch.', 1),
+(40111, 135241, 20, 'I wish to learn about the High Speaker''s reaction.', 1),
 (91340, 124153, 0, 'What do you need me to do?', 1);
 
 -- Player Choice 974 "Which story would you like to hear?"
 UPDATE `playerchoice` SET `ScriptName`='playerchoice_war_within_recap' WHERE `ChoiceId`=974;
 
-DELETE FROM `conditions` WHERE (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`) IN ((15, 40111, 2), (15, 40111, 3), (15, 40111, 4), (15, 40111, 5), (15, 40111, 6), (15, 40111, 7), (15, 40111, 8), (15, 40111, 9), (15, 40111, 10), (15, 40111, 11), (15, 40111, 12), (15, 40111, 13), (15, 40111, 14), (15, 40111, 15), (15, 40111, 16), (15, 40111, 17), (15, 91340, 0), (18, 214298, 429488), (18, 214300, 429488), (18, 214302, 429488), (18, 219873, 36177), (18, 219873, 440240), (22, 1, 214298), (22, 1, 214300), (22, 1, 214302), (22, 1, 432889), (22, 2, 432889), (22, 2, 433329));
+DELETE FROM `conditions` WHERE (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`) IN ((15, 40111, 2), (15, 40111, 3), (15, 40111, 4), (15, 40111, 5), (15, 40111, 6), (15, 40111, 7), (15, 40111, 8), (15, 40111, 9), (15, 40111, 10), (15, 40111, 11), (15, 40111, 12), (15, 40111, 13), (15, 40111, 14), (15, 40111, 15), (15, 40111, 16), (15, 40111, 17), (15, 40111, 18), (15, 40111, 19), (15, 40111, 20), (15, 91340, 0), (18, 214298, 429488), (18, 214300, 429488), (18, 214302, 429488), (18, 219873, 36177), (18, 219873, 440240), (22, 1, 214298), (22, 1, 214300), (22, 1, 214302), (22, 1, 432889), (22, 2, 432889), (22, 2, 433329));
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `NegativeCondition`, `Comment`) VALUES
 (15, 40111, 2, 0, 0, 9, 0, 91843, 0, 0, 0, 'Tome of History - the Harbinger - 91843 in progress'),
 (15, 40111, 3, 0, 0, 9, 0, 91864, 0, 0, 0, 'Tome of History - the Radiant Song - 91864 in progress'),
@@ -146,6 +151,15 @@ INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry
 (15, 40111, 16, 0, 0, 48, 0, 467345, 0, 1, 0, 'Tome of History - option 16 - once the objective before it is done'),
 (15, 40111, 17, 0, 0, 48, 0, 465224, 0, 0, 0, 'Tome of History - option 17 - until 91868 credits 252752'),
 (15, 40111, 17, 0, 0, 48, 0, 465092, 0, 1, 0, 'Tome of History - option 17 - once the objective before it is done'),
+(15, 40111, 18, 0, 0, 9, 0, 91864, 0, 0, 0, 'Tome of History - the nerubian incursion - 91864 in progress'),
+(15, 40111, 19, 0, 0, 9, 0, 91864, 0, 0, 0, 'Tome of History - Taelloch - 91864 in progress'),
+(15, 40111, 20, 0, 0, 9, 0, 91864, 0, 0, 0, 'Tome of History - the High Speakers reaction - 91864 in progress'),
+(15, 40111, 18, 0, 0, 48, 0, 465010, 0, 0, 0, 'Tome of History - the nerubian incursion - until 91864 credits 249109'),
+(15, 40111, 18, 0, 0, 8, 0, 80022, 0, 0, 0, 'Tome of History - the nerubian incursion - Calling the Stormriders rewarded'),
+(15, 40111, 19, 0, 0, 48, 0, 465020, 0, 0, 0, 'Tome of History - Taelloch - until 91864 credits 249110'),
+(15, 40111, 19, 0, 0, 8, 0, 78837, 0, 0, 0, 'Tome of History - Taelloch - Pomp and Dire Circumstance rewarded'),
+(15, 40111, 20, 0, 0, 48, 0, 465024, 0, 0, 0, 'Tome of History - the High Speakers reaction - until 91864 credits 249112'),
+(15, 40111, 20, 0, 0, 8, 0, 78706, 0, 0, 0, 'Tome of History - the High Speakers reaction - The High Speakers Secret rewarded'),
 (15, 91340, 0, 0, 0, 9, 0, 80321, 0, 0, 0, 'Archmage Khadgar - Departure in progress'),
 (18, 214298, 429488, 0, 0, 9, 0, 78529, 0, 0, 0, 'Pile of Rubble - Shove Rocks - Violent Impact in progress'),
 (18, 214300, 429488, 0, 0, 9, 0, 78529, 0, 0, 0, 'Rubble - Shove Rocks - Violent Impact in progress'),
@@ -199,6 +213,14 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (248956, 0, 32, 0, 61, 0, 0, 33, 249643, 0, 7, 0, 0, 0, 0, 'Tome of History - On Link - Quest Credit 249643 (91868)'),
 (248956, 0, 33, 34, 62, 40111, 17, 72, 0, 0, 7, 0, 0, 0, 0, 'Tome of History - On Gossip Option 17 Selected - Close Gossip'),
 (248956, 0, 34, 0, 61, 0, 0, 33, 252752, 0, 7, 0, 0, 0, 0, 'Tome of History - On Link - Quest Credit 252752 (91868)'),
+(248956, 0, 35, 36, 62, 40111, 18, 72, 0, 0, 7, 0, 0, 0, 0, 'Tome of History - On Gossip Option 18 Selected - Close Gossip'),
+(248956, 0, 36, 37, 61, 0, 0, 33, 249109, 0, 7, 0, 0, 0, 0, 'Tome of History - On Link - Quest Credit 249109 (91864)'),
+(248956, 0, 37, 0, 61, 0, 0, 62, 2552, 0, 7, 2725, -4724, 69.5, 4.0, 'Tome of History - On Link - Carry The Player'),
+(248956, 0, 38, 39, 62, 40111, 19, 72, 0, 0, 7, 0, 0, 0, 0, 'Tome of History - On Gossip Option 19 Selected - Close Gossip'),
+(248956, 0, 39, 40, 61, 0, 0, 33, 249110, 0, 7, 0, 0, 0, 0, 'Tome of History - On Link - Quest Credit 249110 (91864)'),
+(248956, 0, 40, 0, 61, 0, 0, 62, 2601, 0, 7, 806, -4289, 109.7, 3.1, 'Tome of History - On Link - Carry The Player'),
+(248956, 0, 41, 42, 62, 40111, 20, 72, 0, 0, 7, 0, 0, 0, 0, 'Tome of History - On Gossip Option 20 Selected - Close Gossip'),
+(248956, 0, 42, 0, 61, 0, 0, 33, 249112, 0, 7, 0, 0, 0, 0, 'Tome of History - On Link - Quest Credit 249112 (91864)'),
 (219956, 0, 0, 1, 62, 91340, 0, 72, 0, 0, 7, 0, 0, 0, 0, 'Archmage Khadgar - On Gossip Option 0 Selected - Close Gossip'),
 (219956, 0, 1, 0, 61, 0, 0, 33, 230058, 0, 7, 0, 0, 0, 0, 'Archmage Khadgar - On Link - Quest Credit \'Departure\''),
 (214298, 0, 0, 0, 8, 429488, 0, 33, 214301, 0, 7, 0, 0, 0, 0, 'Pile of Rubble - On Spellhit \'Shove Rocks\' - Quest Credit \'Violent Impact\''),
@@ -345,7 +367,7 @@ INSERT INTO `creature` (`guid`, `id`, `map`, `position_x`, `position_y`, `positi
 -- The War Within Recap, second part (91868): the Tome of History stands beside the character each chapter ends with. The places are estimates
 -- around the guides' coordinates; the heights are the navmesh floor, at Orweyna's camp her own height.
 -- 99640704: Faerin stands on the crashed ship, which has no object or collision here; the Tome is on the cavern floor below her.
-DELETE FROM `creature` WHERE `guid` BETWEEN 99640700 AND 99640709;
+DELETE FROM `creature` WHERE `guid` BETWEEN 99640700 AND 99640711;
 INSERT INTO `creature` (`guid`, `id`, `map`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`) VALUES
 (99640700, 248956, 2601, 2194, -2748, 426.2, 0, 120),
 (99640701, 248956, 2601, 1752, -1540, -151.0, 0, 120),
@@ -356,4 +378,6 @@ INSERT INTO `creature` (`guid`, `id`, `map`, `position_x`, `position_y`, `positi
 (99640706, 248956, 2601, -1955, -1304, -1273.9, 0, 120),
 (99640707, 248956, 2601, -1614, -1700, -1499.9, 0, 120),
 (99640708, 248956, 2552, 2264.5, -3211.5, 140.1, 0, 120),
-(99640709, 248956, 2552, 2940.5, -2383, 265.8, 0, 120);
+(99640709, 248956, 2552, 2940.5, -2383, 265.8, 0, 120),
+(99640710, 248956, 2552, 2566, -2286, 162.9, 4.0, 120),
+(99640711, 248956, 2601, 3340, -2713, 326.3, 4.0, 120);
