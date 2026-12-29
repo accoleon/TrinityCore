@@ -617,6 +617,7 @@ bool BotQuestMgr::ReboardQuestVehicle(Player* bot, State& state, BotGuideStep co
 {
     constexpr uint32 BOT_REBOARD_CLICK_MAX = 5;
     constexpr uint32 BOT_REBOARD_RETRY_MS = 3000;
+    constexpr float REBOARD_WALK_YD = 15.0f;
     if (!questId || !state.Route || state.Step >= state.Route->Steps.size() || bot->GetVehicle()
         || bot->HasAuraType(SPELL_AURA_CONTROL_VEHICLE) || bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE)
         return false;
@@ -701,7 +702,11 @@ bool BotQuestMgr::ReboardQuestVehicle(Player* bot, State& state, BotGuideStep co
         BOT_QUEST_DIAG(bot, state, "the step's objectives are fought from the vehicle of row " + std::to_string(boardRow->Order)
             + "; walking back to '" + source->GetName() + "' (entry " + std::to_string(source->GetEntry()) + ") to board it again",
             std::to_string(uint32(bot->GetDistance(source))) + " yd away");
-        MoveToArriving(bot, state, source->GetPositionX(), source->GetPositionY(), source->GetPositionZ(), 0.5f, /*allowFly*/ false);
+        // From a ledge or a canyon floor under the NPC no walk leads up to it: that way is flown.
+        if (bot->GetDistance(source) > REBOARD_WALK_YD || BotTravelMgr::OnFlightLeg(bot))
+            ApproachPoint(bot, state, step, source->GetPositionX(), source->GetPositionY(), source->GetPositionZ());
+        else
+            MoveToArriving(bot, state, source->GetPositionX(), source->GetPositionY(), source->GetPositionZ(), 0.5f, /*allowFly*/ false);
         return true;
     }
 

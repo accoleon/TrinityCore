@@ -17,3 +17,13 @@ bot Zlostb human male paladin retribution from wings
   route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 226
 bot Zlostc human male mage frost from wings
   route "RestedXP Speed Leveling\bb) The Waking Shores Midnight (A)" step 175
+
+# A bot whose ride was lost over the canyon: it starts on the ledge under the whelps, the ride's own objective credited.
+template ledge
+  quest 70061 held
+  at 2444 1589 -270 259.4
+
+bot Zlostd human male warrior fury from ledge
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 228
+bot Zloste human male hunter marksmanship from ledge
+  route "RestedXP Speed Leveling\bb) The Waking Shores Midnight (A)" step 176
