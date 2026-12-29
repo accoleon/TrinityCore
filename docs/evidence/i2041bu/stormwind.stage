@@ -1,0 +1,18 @@
+# The trip to Voidstorm through Stormwind's portal room, from Dornogal and from Stormwind.
+
+defaults
+  gear provision dps
+  money 100000
+  goal questing
+
+template trip
+  level 88
+  quest 88768 held
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 131
+
+bot Porta human male mage frost from trip
+  at creature 212369
+bot Porto human female warrior fury from trip
+  at creature 212369
+bot Porti human female warrior fury from trip
+  at creature 201312
