@@ -1,0 +1,357 @@
+defaults
+  gear provision dps
+  goal questing
+
+# 78539
+bot Merriama human female mage frost
+  level 75
+  quest 78539 held
+  at 2552 2562 -2286 163.5
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 334
+
+# 78539
+bot Merriawa human female warrior arms
+  level 75
+  quest 78539 held
+  at 2552 2562 -2286 163.5
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 334
+
+# 78542
+bot Merribma human female mage frost
+  level 75
+  quest 78542 held
+  at 2552 2690 -4722 69.6
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 419
+
+# 78542
+bot Merribwa human female warrior arms
+  level 75
+  quest 78542 held
+  at 2552 2690 -4722 69.6
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 419
+
+# 79542
+bot Merricma human female mage frost
+  level 80
+  quest 79542 held
+  at 2552 3215 -2696 403
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 521
+
+# 79542
+bot Merricwa human female warrior arms
+  level 80
+  quest 79542 held
+  at 2552 3215 -2696 403
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 521
+
+# 79543
+bot Merridma human female mage frost
+  level 80
+  quest 79543 held
+  at 2552 2953 -2212 251.5
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 523
+
+# 79543
+bot Merridwa human female warrior arms
+  level 80
+  quest 79543 held
+  at 2552 2953 -2212 251.5
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 523
+
+# 79544
+bot Merriema human female mage frost
+  level 80
+  quest 79544 held
+  at 2552 2597 -2697 220.5
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 528
+
+# 79544
+bot Merriewa human female warrior arms
+  level 80
+  quest 79544 held
+  at 2552 2597 -2697 220.5
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 528
+
+# 79545
+bot Merrifma human female mage frost
+  level 80
+  quest 79545 held
+  at 2552 2616 -2455 243.3
+  money 100000
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 531
+
+# 79545
+bot Merrifwa human female warrior arms
+  level 80
+  quest 79545 held
+  at 2552 2616 -2455 243.3
+  money 100000
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 531
+
+# 79546
+bot Merrigma human female mage frost
+  level 80
+  quest 79546 held
+  at 2552 2758 -2838 228
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 543
+
+# 79546
+bot Merrigwa human female warrior arms
+  level 80
+  quest 79546 held
+  at 2552 2758 -2838 228
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 543
+
+# 79528
+bot Merrihma human female mage frost
+  level 80
+  quest 79528 held
+  at 2552 2904 -2543 239.5
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 549
+
+# 79528
+bot Merrihwa human female warrior arms
+  level 80
+  quest 79528 held
+  at 2552 2904 -2543 239.5
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 549
+
+# 79529
+bot Merriima human female mage frost
+  level 80
+  quest 79529 held
+  at 2552 3212 -2692 403.5
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 552
+
+# 79529
+bot Merriiwa human female warrior arms
+  level 80
+  quest 79529 held
+  at 2552 3212 -2692 403.5
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 552
+
+# 79530
+bot Merrijma human female mage frost
+  level 80
+  quest 79530 held
+  at 2601 2680 -2416 305.6
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 561
+
+# 79530
+bot Merrijwa human female warrior arms
+  level 80
+  quest 79530 held
+  at 2601 2680 -2416 305.6
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 561
+
+# 78747
+bot Merrikma human female mage frost
+  level 75
+  quest 78747 held
+  at 2552 2592 -3709 247.5
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 349
+
+# 78747
+bot Merrikwa human female warrior arms
+  level 75
+  quest 78747 held
+  at 2552 2592 -3709 247.5
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 349
+
+# 78749
+bot Merrilma human female mage frost
+  level 75
+  quest 78749 held
+  at 2552 2925 -3672 232.5
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 356
+
+# 78749
+bot Merrilwa human female warrior arms
+  level 75
+  quest 78749 held
+  at 2552 2925 -3672 232.5
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 356
+
+# 78758
+bot Merrimma human female mage frost
+  level 75
+  quest 78758 held
+  at 2552 2509 -3914 141
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 396
+
+# 78758
+bot Merrimwa human female warrior arms
+  level 75
+  quest 78758 held
+  at 2552 2509 -3914 141
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 396
+
+# 78759
+bot Merrinma human female mage frost
+  level 75
+  quest 78759 held
+  at quest 78759
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 407
+
+# 78759
+bot Merrinwa human female warrior arms
+  level 75
+  quest 78759 held
+  at quest 78759
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 407
+
+# 79338
+bot Merrioma human female mage frost
+  level 75
+  quest 79338 held
+  at 2552 2618 -3535 180.9
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 368
+
+# 79338
+bot Merriowa human female warrior arms
+  level 75
+  quest 79338 held
+  at 2552 2618 -3535 180.9
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 368
+
+# 79342
+bot Merripma human female mage frost
+  level 75
+  quest 79342 held
+  at 2552 1906 -4304 0.5
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 376
+
+# 79342
+bot Merripwa human female warrior arms
+  level 75
+  quest 79342 held
+  at 2552 1906 -4304 0.5
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 376
+
+# 82895
+bot Merriqma human female mage frost
+  level 75
+  quest 82895 held
+  at 2552 2698 -3235 179
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 381
+
+# 82895
+bot Merriqwa human female warrior arms
+  level 75
+  quest 82895 held
+  at 2552 2698 -3235 179
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 381
+
+# 80217
+bot Merrirma human female mage frost
+  level 75
+  quest 80217 held
+  at 2552 3840 -3800 194.5
+  route "RestedXP Speed Leveling\a) Brotherhood in the Skolzgal Wood" step 34
+
+# 80217
+bot Merrirwa human female warrior arms
+  level 75
+  quest 80217 held
+  at 2552 3840 -3800 194.5
+  route "RestedXP Speed Leveling\a) Brotherhood in the Skolzgal Wood" step 34
+
+# 83084
+bot Merrisma human female mage frost
+  level 75
+  quest 83084 held
+  at 2552 3957 -2153 417.8
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 504
+
+# 83084
+bot Merriswa human female warrior arms
+  level 75
+  quest 83084 held
+  at 2552 3957 -2153 417.8
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 504
+
+# 78714
+bot Merritma human female mage frost
+  level 75
+  quest 78714 held
+  at 1 -7079 1234 -112
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 12
+
+# 78714
+bot Merritwa human female warrior arms
+  level 75
+  quest 78714 held
+  at 1 -7079 1234 -112
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 12
+
+# 78715
+bot Merriuma human female mage frost
+  level 75
+  quest 78715 held
+  at 2698 -8352 1735 315.2
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 14
+
+# 78715
+bot Merriuwa human female warrior arms
+  level 75
+  quest 78715 held
+  at 2698 -8352 1735 315.2
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 14
+
+# 78719
+bot Merrivma human female mage frost
+  level 75
+  quest 78719 held
+  at 1220 -778 4438 738.3
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 31
+
+# 78719
+bot Merrivwa human female warrior arms
+  level 75
+  quest 78719 held
+  at 1220 -778 4438 738.3
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 31
+
+# 78718
+bot Merriwma human female mage frost
+  level 75
+  quest 78718 held
+  at 1220 -716 4453 733.3
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 32
+
+# 78718
+bot Merriwwa human female warrior arms
+  level 75
+  quest 78718 held
+  at 1220 -716 4453 733.3
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 32
+
+# 78721
+bot Merrixma human female mage frost
+  level 75
+  quest 78721 held
+  at 1220 -836 4563 728.6
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 34
+
+# 78721
+bot Merrixwa human female warrior arms
+  level 75
+  quest 78721 held
+  at 1220 -836 4563 728.6
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 34
+
+# 82467
+bot Merriyma human female mage frost
+  level 75
+  quest 82467 held
+  quests rewarded 82465
+  at creature 223924
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 225
+
+# 82467
+bot Merriywa human female warrior arms
+  level 75
+  quest 82467 held
+  quests rewarded 82465
+  at creature 223924
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 225
