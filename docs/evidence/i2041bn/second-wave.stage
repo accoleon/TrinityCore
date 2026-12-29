@@ -1,0 +1,243 @@
+defaults
+  gear provision dps
+  goal questing
+
+# 79542
+bot Khazcma human female mage frost
+  level 80
+  quest 79542 held
+  at 2552 3215 -2696 403
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 521
+
+# 79542
+bot Khazcwa human female warrior arms
+  level 80
+  quest 79542 held
+  at 2552 3215 -2696 403
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 521
+
+# 79543
+bot Khazdma human female mage frost
+  level 80
+  quest 79543 held
+  at 2552 2953 -2212 251.5
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 523
+
+# 79543
+bot Khazdwa human female warrior arms
+  level 80
+  quest 79543 held
+  at 2552 2953 -2212 251.5
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 523
+
+# 79544
+bot Khazema human female mage frost
+  level 80
+  quest 79544 held
+  at 2552 2597 -2697 220.5
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 528
+
+# 79544
+bot Khazewa human female warrior arms
+  level 80
+  quest 79544 held
+  at 2552 2597 -2697 220.5
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 528
+
+# 79545
+bot Khazfma human female mage frost
+  level 80
+  quest 79545 held
+  at 2552 2616 -2455 243.3
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 531
+
+# 79545
+bot Khazfwa human female warrior arms
+  level 80
+  quest 79545 held
+  at 2552 2616 -2455 243.3
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 531
+
+# 79546
+bot Khazgma human female mage frost
+  level 80
+  quest 79546 held
+  at 2552 2758 -2838 228
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 543
+
+# 79546
+bot Khazgwa human female warrior arms
+  level 80
+  quest 79546 held
+  at 2552 2758 -2838 228
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 543
+
+# 79528
+bot Khazhma human female mage frost
+  level 80
+  quest 79528 held
+  at 2552 2904 -2543 239.5
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 549
+
+# 79528
+bot Khazhwa human female warrior arms
+  level 80
+  quest 79528 held
+  at 2552 2904 -2543 239.5
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 549
+
+# 79529
+bot Khazima human female mage frost
+  level 80
+  quest 79529 held
+  at 2552 3212 -2692 403.5
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 552
+
+# 79529
+bot Khaziwa human female warrior arms
+  level 80
+  quest 79529 held
+  at 2552 3212 -2692 403.5
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 552
+
+# 79530
+bot Khazjma human female mage frost
+  level 80
+  quest 79530 held
+  at 2601 2680 -2416 305.6
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 561
+
+# 79530
+bot Khazjwa human female warrior arms
+  level 80
+  quest 79530 held
+  at 2601 2680 -2416 305.6
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 561
+
+# 78758
+bot Khazmma human female mage frost
+  level 75
+  quest 78758 held
+  at 2552 2509 -3914 141
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 396
+
+# 78758
+bot Khazmwa human female warrior arms
+  level 75
+  quest 78758 held
+  at 2552 2509 -3914 141
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 396
+
+# 79338
+bot Khazoma human female mage frost
+  level 75
+  quest 79338 held
+  at 2552 2618 -3535 180.9
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 368
+
+# 79338
+bot Khazowa human female warrior arms
+  level 75
+  quest 79338 held
+  at 2552 2618 -3535 180.9
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 368
+
+# 80217
+bot Khazrma human female mage frost
+  level 75
+  quest 80217 held
+  at 2552 3835 -3767 165
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 471
+
+# 80217
+bot Khazrwa human female warrior arms
+  level 75
+  quest 80217 held
+  at 2552 3835 -3767 165
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 471
+
+# 83084
+bot Khazsma human female mage frost
+  level 75
+  quest 83084 held
+  at 2552 3957 -2153 417.8
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 504
+
+# 83084
+bot Khazswa human female warrior arms
+  level 75
+  quest 83084 held
+  at 2552 3957 -2153 417.8
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 504
+
+# 78714
+bot Khaztma human female mage frost
+  level 75
+  quest 78714 held
+  at 1 -7079 1234 -112
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 12
+
+# 78714
+bot Khaztwa human female warrior arms
+  level 75
+  quest 78714 held
+  at 1 -7079 1234 -112
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 12
+
+# 78719
+bot Khazvma human female mage frost
+  level 75
+  quest 78719 held
+  at 1220 -778 4438 738.3
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 31
+
+# 78719
+bot Khazvwa human female warrior arms
+  level 75
+  quest 78719 held
+  at 1220 -778 4438 738.3
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 31
+
+# 78718
+bot Khazwma human female mage frost
+  level 75
+  quest 78718 held
+  at 1220 -716 4453 733.3
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 32
+
+# 78718
+bot Khazwwa human female warrior arms
+  level 75
+  quest 78718 held
+  at 1220 -716 4453 733.3
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 32
+
+# 78721
+bot Khazxma human female mage frost
+  level 75
+  quest 78721 held
+  at 1220 -836 4563 728.6
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 34
+
+# 78721
+bot Khazxwa human female warrior arms
+  level 75
+  quest 78721 held
+  at 1220 -836 4563 728.6
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 34
+
+# 82467
+bot Khazyma human female mage frost
+  level 75
+  quest 82467 held
+  quests rewarded 82465
+  at creature 223924
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 225
+
+# 82467
+bot Khazywa human female warrior arms
+  level 75
+  quest 82467 held
+  quests rewarded 82465
+  at creature 223924
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 225
