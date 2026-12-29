@@ -2776,17 +2776,33 @@ class spell_pri_mind_flay_insanity : public SpellScript
     }
 };
 
-// The rings of a priest in combat pass over the creatures that are not.
-bool IsStruckByHalo(Unit const* caster, Unit const* unit)
+// A ring sent out in combat passes over the creatures that are not, also once the priest's fight has ended. So do the rings that no cast of
+// the priest sends out: Power Surge's and the way back.
+struct areatrigger_pri_halo_ring : AreaTriggerAI
 {
-    return unit->IsInCombat() || !unit->IsCreature() || !caster->IsInCombat();
-}
+    using AreaTriggerAI::AreaTriggerAI;
+
+    void OnCreate(Spell const* creatingSpell) override
+    {
+        Unit const* caster = at->GetCaster();
+        _sparesIdle = (creatingSpell && creatingSpell->IsTriggered()) || (caster && caster->IsInCombat());
+    }
+
+protected:
+    bool IsStruck(Unit const* unit) const
+    {
+        return unit->IsInCombat() || !unit->IsCreature() || !_sparesIdle;
+    }
+
+private:
+    bool _sparesIdle = false;
+};
 
 // 120517 - Halo (Holy)
 // 120644 - Halo (Shadow)
-struct areatrigger_pri_halo : AreaTriggerAI
+struct areatrigger_pri_halo : areatrigger_pri_halo_ring
 {
-    using AreaTriggerAI::AreaTriggerAI;
+    using areatrigger_pri_halo_ring::areatrigger_pri_halo_ring;
 
     void OnUnitEnter(Unit* unit) override
     {
@@ -2794,7 +2810,7 @@ struct areatrigger_pri_halo : AreaTriggerAI
         {
             if (caster->IsValidAttackTarget(unit))
             {
-                if (IsStruckByHalo(caster, unit))
+                if (IsStruck(unit))
                     caster->CastSpell(unit, at->GetSpellId() == SPELL_PRIEST_HALO_SHADOW ? SPELL_PRIEST_HALO_SHADOW_DAMAGE : SPELL_PRIEST_HALO_HOLY_DAMAGE,
                         TRIGGERED_IGNORE_GCD | TRIGGERED_IGNORE_CAST_IN_PROGRESS);
             }
@@ -2807,9 +2823,9 @@ struct areatrigger_pri_halo : AreaTriggerAI
 
 // 449840 - Halo (Holy)
 // 453094 - Halo (Shadow)
-struct areatrigger_pri_halo_return : AreaTriggerAI
+struct areatrigger_pri_halo_return : areatrigger_pri_halo_ring
 {
-    using AreaTriggerAI::AreaTriggerAI;
+    using areatrigger_pri_halo_ring::areatrigger_pri_halo_ring;
 
     void OnUnitExit(Unit* unit, AreaTriggerExitReason reason) override
     {
@@ -2820,7 +2836,7 @@ struct areatrigger_pri_halo_return : AreaTriggerAI
         {
             if (caster->IsValidAttackTarget(unit))
             {
-                if (IsStruckByHalo(caster, unit))
+                if (IsStruck(unit))
                     caster->CastSpell(unit, at->GetSpellId() == SPELL_PRIEST_HALO_SHADOW_RETURN ? SPELL_PRIEST_HALO_SHADOW_DAMAGE : SPELL_PRIEST_HALO_HOLY_DAMAGE,
                         TRIGGERED_IGNORE_GCD | TRIGGERED_IGNORE_CAST_IN_PROGRESS);
             }
