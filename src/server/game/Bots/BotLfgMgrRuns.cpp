@@ -733,8 +733,9 @@ void BotLfgMgr::CheckBotsLeftInInstances()
         // Any other seat keeps the position rule: a broken vehicle or one that never ejects is not a reason to stay.
         Unit const* const seat = bot->GetVehicleBase();
         bool const ownScene = seat && seat->IsSummon() && seat->ToTempSummon()->GetSummonerGUID() == bot->GetGUID();
+        // A caster fights where it stands: a fight is not a park.
         bool const moved = watch.SinceMs
-            && (ownScene
+            && (ownScene || bot->IsInCombat()
                 || std::fabs(position[0] - watch.Position[0]) > 0.5f
                 || std::fabs(position[1] - watch.Position[1]) > 0.5f
                 || std::fabs(position[2] - watch.Position[2]) > 0.5f);
