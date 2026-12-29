@@ -4,6 +4,8 @@
 -- 147500 of the quest's points (the parts are shown with Saddled Up! 1245649, Valsarin without it until the bar is full); the
 -- spells Mount Saddled Hawkstrider 1244807 (summons 247384), Saddled Up! 1245649 and its cancel 1245650; the Zygor step
 -- ("Run over various objects and grubs", "Exit the Hawkstrider").
+-- The rider sees through the bird he controls, so a creature's line of sight script meets the bird, not the rider; its credit
+-- goes to the vehicle's passengers.
 -- Estimates: the vehicle (349, the seat of the other hawkstriders a player rides; no source names this one's), its immunity (the
 -- garden's hostile hawkstriders attack the bird, not the rider, and kill it under him), how many spawns
 -- there are and where inside the outline (z from the navmesh), the 4 yards of the bird's reach, the 10 yards of Valsarin's, the
@@ -82,11 +84,11 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (247384, 0, 2, 0, 27, 512, 0, 0, 0, 0, 0, 134, 1245649, 2, 7, 'Saddled Hawkstrider - Passenger boarded (while charmed) - Rider casts Saddled Up!'),
 (247384, 0, 3, 4, 28, 512, 0, 0, 0, 0, 0, 134, 1245650, 2, 7, 'Saddled Hawkstrider - Passenger removed (while charmed) - Rider casts Cancel Saddled Up'),
 (247384, 0, 4, 0, 61, 512, 0, 0, 0, 0, 0, 41, 1000, 0, 1, 'Saddled Hawkstrider - On link - Despawn'),
-(247391, 0, 0, 1, 10, 1, 1, 4, 0, 0, 1, 33, 247391, 0, 7, 'Untilled Earth - A player riding the Saddled Hawkstrider within 4 yards - Credit the player, once per spawn'),
+(247391, 0, 0, 1, 10, 1, 1, 4, 0, 0, 0, 33, 247391, 0, 7, 'Untilled Earth - A Saddled Hawkstrider within 4 yards - Credit its rider, once per spawn'),
 (247391, 0, 1, 0, 61, 0, 0, 0, 0, 0, 0, 41, 500, 45, 1, 'Untilled Earth - On link - Despawn and respawn'),
-(247389, 0, 0, 1, 10, 1, 1, 4, 0, 0, 1, 33, 247389, 0, 7, 'Mulch Muncher - A player riding the Saddled Hawkstrider within 4 yards - Credit the player, once per spawn'),
+(247389, 0, 0, 1, 10, 1, 1, 4, 0, 0, 0, 33, 247389, 0, 7, 'Mulch Muncher - A Saddled Hawkstrider within 4 yards - Credit its rider, once per spawn'),
 (247389, 0, 1, 0, 61, 0, 0, 0, 0, 0, 0, 37, 0, 0, 1, 'Mulch Muncher - On link - Die'),
-(248102, 0, 0, 1, 10, 1, 1, 4, 0, 0, 1, 33, 248102, 0, 7, 'Bag of Seeds - A player riding the Saddled Hawkstrider within 4 yards - Credit the player, once per spawn'),
+(248102, 0, 0, 1, 10, 1, 1, 4, 0, 0, 0, 33, 248102, 0, 7, 'Bag of Seeds - A Saddled Hawkstrider within 4 yards - Credit its rider, once per spawn'),
 (248102, 0, 1, 0, 61, 0, 0, 0, 0, 0, 0, 41, 500, 45, 1, 'Bag of Seeds - On link - Despawn and respawn');
 
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=15 AND `SourceGroup`=10248307 AND `SourceEntry`=0;
@@ -95,9 +97,6 @@ INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry
 (15, 10248307, 0, 0, 0, 47, 0, 91347, 8, 0, 0, 'Ranger Valsarin - Saddle me up! while Strider Stampede is incomplete'),
 (15, 10248307, 0, 0, 0, 56, 0, 147500, 0, 0, 0, 'Ranger Valsarin - Saddle me up! to a player not riding whose bar is not full'),
 (22, 4, 248307, 0, 0, 47, 0, 91347, 8, 0, 0, 'Ranger Valsarin - return credit only for a player with Strider Stampede incomplete'),
-(22, 1, 247391, 0, 0, 47, 0, 91347, 8, 0, 0, 'Untilled Earth - only for a player with Strider Stampede incomplete'),
-(22, 1, 247391, 0, 0, 1, 0, 1245649, 0, 0, 0, 'Untilled Earth - only for a player with Saddled Up!'),
-(22, 1, 247389, 0, 0, 47, 0, 91347, 8, 0, 0, 'Mulch Muncher - only for a player with Strider Stampede incomplete'),
-(22, 1, 247389, 0, 0, 1, 0, 1245649, 0, 0, 0, 'Mulch Muncher - only for a player with Saddled Up!'),
-(22, 1, 248102, 0, 0, 47, 0, 91347, 8, 0, 0, 'Bag of Seeds - only for a player with Strider Stampede incomplete'),
-(22, 1, 248102, 0, 0, 1, 0, 1245649, 0, 0, 0, 'Bag of Seeds - only for a player with Saddled Up!');
+(22, 1, 247391, 0, 0, 51, 0, 5, 247384, 0, 0, 'Untilled Earth - only for a Saddled Hawkstrider'),
+(22, 1, 247389, 0, 0, 51, 0, 5, 247384, 0, 0, 'Mulch Muncher - only for a Saddled Hawkstrider'),
+(22, 1, 248102, 0, 0, 51, 0, 5, 247384, 0, 0, 'Bag of Seeds - only for a Saddled Hawkstrider');

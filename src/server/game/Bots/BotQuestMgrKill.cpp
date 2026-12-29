@@ -877,18 +877,20 @@ bool BotQuestMgr::VehicleLegBefore(State const& state, uint32 questId)
     return false;
 }
 
-bool BotQuestMgr::HandToBoundRow(Player* bot, State& state, uint32 row)
+bool BotQuestMgr::HoldsReagentsForLaterUse(Player* bot, State const& state, BotGuideStep const& step)
 {
-    uint32 first = 0, end = 0;
-    BoundGroupRange(state, state.Step, first, end);
-    for (uint32 n = end - first; n > 0 && state.Step != row; --n)
-    {
-        uint32 const before = state.Step;
-        NextBoundRow(bot, state);
-        if (state.Step == before)
-            break;
-    }
-    return state.Step == row;
+    Quest const* const quest = sObjectMgr->GetQuestTemplate(step.QuestId);
+    QuestObjective const* const own = quest ? GetGuideQuestObjective(quest, step.ObjectiveIndex) : nullptr;
+    if (!own || own->Type != QUEST_OBJECTIVE_ITEM || !state.Route)
+        return false;
+    uint32 const partId = GetQuestItemMaking(quest, uint32(own->ObjectID));
+    Item* const part = partId ? bot->GetItemByEntry(partId) : nullptr;
+    SpellInfo const* const use = part ? sSpellMgr->GetSpellInfo(GetItemOnUseSpell(part), DIFFICULTY_NONE) : nullptr;
+    if (!use || SpellReagentsMissing(bot, part, use))
+        return false;
+    std::vector<BotGuideStep> const& rows = state.Route->Steps;
+    return std::any_of(rows.begin() + state.Step, rows.end(), [&step, partId](BotGuideStep const& row)
+        { return row.Action == BotGuideAction::Use && row.QuestId == step.QuestId && row.ItemId == partId; });
 }
 
 void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
@@ -1025,6 +1027,17 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
         if (step.QuestId == questId && EnterSequenceAreaTrigger(bot, state, step))
             return;
 
+        // The row's own objective is an item that a later use row makes from what the kills drop: with every reagent in the
+        // bags the kills are done, and the cursor goes on to that row.
+        if (step.QuestId == questId && step.ObjectiveIndex >= 1 && !bot->IsInCombat() && HoldsReagentsForLaterUse(bot, state, step))
+        {
+            BOT_QUEST_DIAG(bot, state, "holds what makes the item of objective " + std::to_string(step.ObjectiveIndex) + " of quest "
+                + std::to_string(questId) + "; the kill row is done");
+            ForgetObjectiveRow(state);
+            AdvancePastBoundGroup(bot, state);
+            return;
+        }
+
         // The group's corpse-use row (its item is used beside the kills' corpses): a fresh corpse near and nothing on
         // the bot hands the cursor to it before the next pull.
         if (step.Bound && !bot->IsInCombat())
@@ -1034,26 +1047,20 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
             uint32 useSpell = 0;
             float useRadius = 0.0f;
             uint32 const useRow = CorpseUseRow(bot, state, state.Step, useQuest, useItem, useSpell, useRadius);
-            if (useRow != UINT32_MAX && FindUnusedCorpse(bot, state, CorpseUseKillEntries(bot, state, useRow))
-                && HandToBoundRow(bot, state, useRow))
-                return;
-
-            // The row's own objective is an item the group's use row makes from what the kills drop: with every reagent in
-            // the bags the cursor goes to that row.
-            Quest const* const rowQuest = step.QuestId == questId ? sObjectMgr->GetQuestTemplate(questId) : nullptr;
-            QuestObjective const* const made = rowQuest && step.ObjectiveIndex >= 1 ? GetGuideQuestObjective(rowQuest, step.ObjectiveIndex) : nullptr;
-            uint32 const partId = made && made->Type == QUEST_OBJECTIVE_ITEM ? GetQuestItemMaking(rowQuest, uint32(made->ObjectID)) : 0;
-            if (Item* const part = partId ? bot->GetItemByEntry(partId) : nullptr)
-                if (SpellInfo const* const use = sSpellMgr->GetSpellInfo(GetItemOnUseSpell(part), DIFFICULTY_NONE);
-                    use && !SpellReagentsMissing(bot, part, use))
+            if (useRow != UINT32_MAX && FindUnusedCorpse(bot, state, CorpseUseKillEntries(bot, state, useRow)))
+            {
+                uint32 first = 0, end = 0;
+                BoundGroupRange(state, state.Step, first, end);
+                for (uint32 n = end - first; n > 0 && state.Step != useRow; --n)
                 {
-                    uint32 first = 0, end = 0;
-                    BoundGroupRange(state, state.Step, first, end);
-                    for (uint32 row = first; row < end; ++row)
-                        if (BotGuideStep const& other = state.Route->Steps[row]; other.Action == BotGuideAction::Use
-                            && other.ItemId == partId && HandToBoundRow(bot, state, row))
-                            return;
+                    uint32 const before = state.Step;
+                    NextBoundRow(bot, state);
+                    if (state.Step == before)
+                        break;
                 }
+                if (state.Step == useRow)
+                    return;
+            }
         }
 
         if (step.QuestId == questId && SummonByTalk(bot, state, step))
