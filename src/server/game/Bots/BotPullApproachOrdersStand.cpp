@@ -901,7 +901,7 @@ bool BotPullApproachOrders::PrisonStep(Player* tank, Run& run, BotTankOrders::St
     {
         Creature* nearest = nullptr;
         float margin = 0.0f;
-        return sBotDungeonMgr->ClearOfUnengaged(tank, run, x, y, z, nearest, margin);
+        return BotWakeGate::ClearOfUnengaged(tank, run, x, y, z, nearest, margin);
     };
     for (float yd = PRISON_STEP_YD; yd <= PRISON_STEP_MAX_YD; yd += PRISON_STEP_YD)
         for (uint32 i = 0; i < PRISON_STEP_ANGLES; ++i)
