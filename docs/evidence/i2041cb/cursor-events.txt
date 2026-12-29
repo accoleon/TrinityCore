@@ -1,0 +1,314 @@
+run 4 build 9392d7285f4b52fe revision 43acffaa0328+
+15:11:06 | Capedaq | cursor.caught_up | from_step:252,to_step:252,return_step:252,quest:0,reason:nothing_open,rows_read:252,us:8}
+15:11:06 | Capezaq | cursor.caught_up | from_step:699,to_step:699,return_step:699,quest:0,reason:nothing_open,rows_read:699,us:29}
+15:11:06 | Capeboq | cursor.caught_up | from_step:252,to_step:232,return_step:252,quest:48004,reason:quest_not_taken,rows_read:234,us:20}
+15:11:06 | Capeboq | cursor.skipped | n:1,now_at:233,quest:48004,after:caught_up}
+15:11:06 | Capebiq | cursor.caught_up | from_step:699,to_step:678,return_step:699,quest:86639,reason:quest_not_taken,rows_read:681,us:36}
+15:11:06 | Capebiq | cursor.skipped | n:2,now_at:680,quest:86639,after:caught_up}
+15:11:06 | Capecoq | cursor.caught_up | from_step:163,to_step:163,return_step:163,quest:0,reason:nothing_open,rows_read:163,us:14}
+15:11:07 | Capeciq | cursor.caught_up | from_step:699,to_step:687,return_step:699,quest:86639,reason:quest_left_open,rows_read:688,us:34}
+15:11:07 | Capedoq | cursor.caught_up | from_step:699,to_step:595,return_step:699,quest:91271,reason:quest_not_taken,rows_read:597,us:30}
+15:11:07 | Capeliq | cursor.caught_up | from_step:49,to_step:49,return_step:49,quest:0,reason:nothing_open,rows_read:49,us:9}
+15:11:07 | Capefoq | cursor.caught_up | from_step:511,to_step:80,return_step:511,quest:37327,reason:quest_not_taken,rows_read:83,us:18}
+15:11:07 | Capefoq | cursor.skipped | n:2,now_at:82,quest:37327,after:caught_up}
+15:11:07 | Capegoq | cursor.caught_up | from_step:252,to_step:4,return_step:252,quest:49452,reason:quest_not_taken,rows_read:7,us:13}
+15:11:07 | Capegoq | cursor.skipped | n:2,now_at:6,quest:49452,after:caught_up}
+15:11:12 | Capeboq | quest.accepted | step:233,quest:48004,quest_level:60,from:npc,entry:124802
+15:11:31 | Capefoq | cursor.skipped | n:133,now_at:216,quest:36062,after:caught_up}
+15:11:42 | Capebiq | quest.accepted | step:680,quest:86639,quest_level:83,from:npc,entry:236099
+15:11:42 | Capebiq | cursor.skipped | n:2,now_at:683,quest:86639,after:caught_up}
+15:11:49 | Capegoq | cursor.skipped | n:2,now_at:10,quest:49452,after:caught_up}
+15:12:03 | Capefoq | cursor.skipped | n:188,now_at:405,quest:37327,after:caught_up}
+15:12:44 | Capefoq | cursor.skipped | n:4,now_at:411,quest:37329,after:caught_up}
+15:12:52 | Capecoq | quest.turned_in | step:249,quest:91301,quest_level:83,to:npc,entry:245285,xp:7625,reward_item:0}
+15:13:34 | Capeboq | quest.turned_in | step:243,quest:48004,quest_level:60,to:npc,entry:124802,xp:2062,reward_item:0}
+15:13:34 | Capeboq | cursor.skipped | n:8,now_at:252,quest:0,after:caught_up}
+15:13:37 | Capebiq | cursor.skipped | n:1,now_at:689,quest:86639,after:caught_up}
+15:13:44 | Capeciq | cursor.skipped | n:1,now_at:689,quest:86639,after:caught_up}
+15:13:47 | Capebiq | quest.turned_in | step:690,quest:86639,quest_level:83,to:npc,entry:236099,xp:15187,reward_item:0}
+15:13:47 | Capebiq | cursor.skipped | n:8,now_at:699,quest:0,after:caught_up}
+15:13:57 | Capeciq | quest.turned_in | step:690,quest:86639,quest_level:83,to:npc,entry:236099,xp:15187,reward_item:0}
+15:13:57 | Capeciq | cursor.skipped | n:8,now_at:699,quest:0,after:caught_up}
+15:15:40 | Capefoq | quest.accepted | step:420,quest:35926,quest_level:45,from:npc,entry:83609
+15:16:16 | Capefoq | quest.given_up | step:421,quest:35926,reason:objective_no_credit,then:catch_up_goes_on,return_step:511,level:45}
+15:16:21 | Capefoq | quest.given_up | step:425,quest:35926,reason:the route gave up on it for this pass [objective_no_credit],then:abandoned}
+15:16:34 | Capeciq | quest.turned_in | step:714,quest:92396,quest_level:83,to:npc,entry:250798,xp:7625,reward_item:0}
+15:17:03 | Capedoq | cursor.skipped | n:89,now_at:699,quest:0,after:caught_up}
+15:17:41 | Capebiq | quest.turned_in | step:714,quest:92396,quest_level:83,to:npc,entry:250798,xp:7625,reward_item:0}
+15:17:55 | Capeliq | step.failed | step:51,zygor_step:31,action:kill,quest_id:26708,reason:step_kills_bot,framework_attempts:1,then:relog}
+15:18:03 | Capezaq | quest.turned_in | step:714,quest:92396,quest_level:83,to:npc,entry:250798,xp:7625,reward_item:0}
+15:19:16 | Capebiz | quest.given_up | step:699,quest:9454,reason:no step of the current route names it, so the slot is dead weight (the log held 3 of 35 slots); swept on the bot's own clock (1 credited objective(s), 1 such quests: Bot.Questing.AbandonUnwantedQuests),t
+15:19:16 | Capeciz | quest.given_up | step:699,quest:24691,reason:no step of the current route names it, so the slot is dead weight (the log held 4 of 35 slots); swept on the bot's own clock (65 credited objective(s), 1 such quests: Bot.Questing.AbandonUnwantedQuests)
+15:19:16 | Capeliz | quest.accepted | step:47,quest:26708,quest_level:25,from:npc,entry:43733
+15:19:16 | Capedoz | quest.given_up | step:114,quest:60891,reason:no step of the current route names it, so the slot is dead weight (the log held 1 of 35 slots); swept on the bot's own clock (0 credited objective(s), 1 such quests: Bot.Questing.AbandonUnwantedQuests),
+15:19:17 | Capegoz | step.jump | zygor_step:0,ord:0,why:step completed,label:Chromie_Time_Start,from_step:2,to_step:2,target_guide:}
+
+run 6 build 8db0fca385d0b6e9 revision 723bdef564aa
+15:26:00 | Capeday | cursor.caught_up | from_step:252,to_step:252,return_step:252,quest:0,reason:nothing_open,rows_read:252,us:16}
+15:26:01 | Capedaz | cursor.caught_up | from_step:271,to_step:271,return_step:271,quest:0,reason:nothing_open,rows_read:271,us:21}
+15:26:01 | Capedaq | cursor.caught_up | from_step:318,to_step:318,return_step:318,quest:0,reason:nothing_open,rows_read:318,us:19}
+15:26:01 | Capezay | cursor.caught_up | from_step:699,to_step:699,return_step:699,quest:0,reason:nothing_open,rows_read:699,us:41}
+15:26:01 | Capezaz | cursor.caught_up | from_step:712,to_step:712,return_step:712,quest:0,reason:nothing_open,rows_read:712,us:53}
+15:26:01 | Capezaq | cursor.caught_up | from_step:778,to_step:778,return_step:778,quest:0,reason:nothing_open,rows_read:778,us:47}
+15:26:02 | Capeboy | cursor.caught_up | from_step:252,to_step:232,return_step:252,quest:48004,reason:quest_not_taken,rows_read:234,us:25}
+15:26:02 | Capeboy | cursor.skipped | n:1,now_at:233,quest:48004,after:caught_up}
+15:26:02 | Capeboz | cursor.caught_up | from_step:271,to_step:271,return_step:271,quest:0,reason:nothing_open,rows_read:271,us:21}
+15:26:02 | Capeboq | cursor.caught_up | from_step:286,to_step:286,return_step:286,quest:0,reason:nothing_open,rows_read:286,us:23}
+15:26:02 | Capebiy | cursor.caught_up | from_step:699,to_step:678,return_step:699,quest:86639,reason:quest_not_taken,rows_read:681,us:50}
+15:26:02 | Capebiy | cursor.skipped | n:2,now_at:680,quest:86639,after:caught_up}
+15:26:02 | Capebiz | cursor.caught_up | from_step:724,to_step:724,return_step:724,quest:0,reason:nothing_open,rows_read:724,us:46}
+15:26:02 | Capebiq | cursor.caught_up | from_step:773,to_step:773,return_step:773,quest:0,reason:nothing_open,rows_read:773,us:37}
+15:26:03 | Capecoy | cursor.caught_up | from_step:248,to_step:163,return_step:248,quest:91301,reason:quest_left_open,rows_read:165,us:27}
+15:26:03 | Capecoy | cursor.skipped | n:1,now_at:164,quest:91301,after:caught_up}
+15:26:03 | Capecoz | cursor.caught_up | from_step:278,to_step:163,return_step:278,quest:91301,reason:quest_not_taken,rows_read:166,us:34}
+15:26:03 | Capecoz | cursor.skipped | n:2,now_at:165,quest:91301,after:caught_up}
+15:26:03 | Capecoq | cursor.caught_up | from_step:334,to_step:334,return_step:334,quest:0,reason:nothing_open,rows_read:334,us:41}
+15:26:03 | Capeciy | cursor.caught_up | from_step:699,to_step:687,return_step:699,quest:86639,reason:quest_left_open,rows_read:688,us:109}
+15:26:04 | Capeciz | cursor.caught_up | from_step:706,to_step:706,return_step:706,quest:0,reason:nothing_open,rows_read:706,us:53}
+15:26:04 | Capeciq | cursor.caught_up | from_step:773,to_step:773,return_step:773,quest:0,reason:nothing_open,rows_read:773,us:39}
+15:26:04 | Capedoy | cursor.caught_up | from_step:507,to_step:214,return_step:507,quest:36062,reason:quest_not_taken,rows_read:211,us:28}
+15:26:04 | Capedoy | cursor.skipped | n:2,now_at:216,quest:36062,after:caught_up}
+15:26:04 | Capedoz | cursor.caught_up | from_step:117,to_step:117,return_step:117,quest:0,reason:nothing_open,rows_read:117,us:18}
+15:26:04 | Capedoq | cursor.caught_up | from_step:716,to_step:247,return_step:716,quest:92396,reason:quest_not_taken,rows_read:249,us:39}
+15:26:05 | Capeloy | cursor.caught_up | from_step:114,to_step:114,return_step:114,quest:0,reason:nothing_open,rows_read:114,us:19}
+15:26:06 | Capeliy | cursor.caught_up | from_step:49,to_step:49,return_step:49,quest:0,reason:nothing_open,rows_read:49,us:8}
+15:26:06 | Capeliz | cursor.caught_up | from_step:51,to_step:51,return_step:51,quest:0,reason:nothing_open,rows_read:51,us:8}
+15:26:06 | Capeliq | cursor.caught_up | from_step:51,to_step:51,return_step:51,quest:0,reason:nothing_open,rows_read:51,us:9}
+15:26:06 | Capefoy | cursor.caught_up | from_step:507,to_step:214,return_step:507,quest:36062,reason:quest_not_taken,rows_read:211,us:33}
+15:26:06 | Capefoy | cursor.skipped | n:2,now_at:216,quest:36062,after:caught_up}
+15:26:07 | Capefoz | cursor.caught_up | from_step:484,to_step:507,return_step:507,quest:0,reason:nothing_open,rows_read:459,us:113}
+15:26:07 | Capefoq | cursor.caught_up | from_step:429,to_step:418,return_step:511,quest:35926,reason:quest_not_taken,rows_read:415,us:53}
+15:26:07 | Capefoq | cursor.skipped | n:2,now_at:420,quest:35926,after:caught_up}
+15:26:07 | Capegoy | cursor.caught_up | from_step:70,to_step:47,return_step:70,quest:26708,reason:quest_not_taken,rows_read:48,us:11}
+15:26:07 | Capegoz | cursor.caught_up | from_step:44,to_step:44,return_step:44,quest:0,reason:nothing_open,rows_read:44,us:9}
+15:26:07 | Capegoq | cursor.caught_up | from_step:13,to_step:13,return_step:252,quest:49451,reason:quest_left_open,rows_read:14,us:16}
+15:26:13 | Capeboy | quest.accepted | step:233,quest:48004,quest_level:60,from:npc,entry:124802
+15:26:15 | Capefoq | quest.accepted | step:420,quest:35926,quest_level:46,from:npc,entry:83609
+15:26:38 | Capedoy | cursor.skipped | n:203,now_at:420,quest:35926,after:caught_up}
+15:26:39 | Capezaz | quest.given_up | step:712,quest:92396,reason:step_break_offs,then:skip_quest,elites:244432 (Hal'nok the Trampler L83 elite)}
+15:26:39 | Capezaz | quest.given_up | step:715,quest:92396,reason:the solo bot is outclassed by [244432 (Hal'nok the Trampler L83 elite)]: broke off 2 time(s) at this grab_and_go step (objective): an attacker above Bot.Target.MaxLevelAbove or a non-objective elite whi
+15:26:40 | Capefoy | cursor.skipped | n:235,now_at:452,quest:37281,after:caught_up}
+15:26:43 | Capebiy | quest.accepted | step:680,quest:86639,quest_level:83,from:npc,entry:236099
+15:26:43 | Capebiy | cursor.skipped | n:2,now_at:683,quest:86639,after:caught_up}
+15:27:01 | Capecoz | quest.accepted | step:165,quest:91301,quest_level:83,from:npc,entry:246557
+15:27:01 | Capecoz | cursor.skipped | n:82,now_at:248,quest:91301,after:caught_up}
+15:27:02 | Capecoz | cursor.rewound | step:164,result:retry,reason:step_not_credited,failed:objective_blocked,quest:91301,from_step:248,to_step:164,zygor_step:128,action:kill,total:0,attempt:1}
+15:27:02 | Capecoz | cursor.skipped | n:83,now_at:248,quest:91301,after:caught_up}
+15:27:04 | Capedoq | quest.accepted | step:248,quest:92396,quest_level:83,from:npc,entry:250791
+15:27:05 | Capedoq | cursor.skipped | n:79,now_at:373,quest:92396,after:caught_up}
+15:27:10 | Capecoy | cursor.skipped | n:83,now_at:248,quest:0,after:caught_up}
+15:27:10 | Capefoq | quest.given_up | step:421,quest:35926,reason:objective_no_credit,then:catch_up_goes_on,return_step:511,level:46}
+15:27:10 | Capefoq | cursor.skipped | n:4,now_at:429,quest:35959,after:caught_up}
+15:27:14 | Capefoy | step.jump | zygor_step:228,ord:0,why:step completed,label:Merge_2,from_step:454,to_step:496,target_guide:}
+15:27:14 | Capefoy | cursor.skipped | n:11,now_at:507,quest:0,after:caught_up}
+15:27:17 | Capefoq | quest.given_up | step:429,quest:35926,reason:the route gave up on it for this pass [objective_no_credit],then:abandoned}
+15:27:29 | Capecoz | quest.turned_in | step:249,quest:91301,quest_level:83,to:npc,entry:245285,xp:7625,reward_item:0}
+15:27:30 | Capecoz | cursor.skipped | n:28,now_at:278,quest:0,after:caught_up}
+15:27:30 | Capedoz | step.failed | step:118,zygor_step:48,action:turnin,quest_id:28265,reason:step_break_offs,framework_attempts:1,then:relog}
+15:27:37 | Capecoy | quest.turned_in | step:249,quest:91301,quest_level:83,to:npc,entry:245285,xp:7625,reward_item:0}
+15:27:46 | Capeciy | cursor.skipped | n:1,now_at:689,quest:86639,after:caught_up}
+15:27:59 | Capeciy | quest.turned_in | step:690,quest:86639,quest_level:83,to:npc,entry:236099,xp:15187,reward_item:0}
+15:28:00 | Capeciy | cursor.skipped | n:8,now_at:699,quest:0,after:caught_up}
+15:28:03 | Capezaq | step.jump | zygor_step:520,ord:0,why:step completed,label:Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Midnight Intro & Campaign (Full Zone),from_step:878,to_step:878,target_guide:Leveling Guides\\Midnight (80-90)\\Ful
+15:28:09 | Capedaq | step.failed | step:321,zygor_step:212,action:collect,quest_id:49395,reason:no_drop_source,framework_attempts:1,then:relog}
+15:28:37 | Capeboy | quest.turned_in | step:243,quest:48004,quest_level:60,to:npc,entry:124802,xp:2062,reward_item:0}
+15:28:37 | Capeboy | cursor.skipped | n:8,now_at:252,quest:0,after:caught_up}
+15:28:39 | Capebiy | cursor.skipped | n:1,now_at:689,quest:86639,after:caught_up}
+15:28:39 | Capeloy | step.failed | step:117,zygor_step:48,action:talk,quest_id:28265,reason:step_break_offs,framework_attempts:1,then:relog}
+15:28:50 | Capebiy | quest.turned_in | step:690,quest:86639,quest_level:83,to:npc,entry:236099,xp:15187,reward_item:0}
+15:28:51 | Capebiy | cursor.skipped | n:8,now_at:699,quest:0,after:caught_up}
+15:29:00 | Capeciq | step.jump | zygor_step:520,ord:0,why:step completed,label:Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Midnight Intro & Campaign (Full Zone),from_step:878,to_step:878,target_guide:Leveling Guides\\Midnight (80-90)\\Ful
+15:29:04 | Capebiq | step.jump | zygor_step:520,ord:0,why:step completed,label:Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Midnight Intro & Campaign (Full Zone),from_step:878,to_step:878,target_guide:Leveling Guides\\Midnight (80-90)\\Ful
+15:29:25 | Capezaq | step.jump | zygor_step:96,ord:0,why:step completed,label:Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Zul'Aman (Full Zone),from_step:159,to_step:159,target_guide:Leveling Guides\\Midnight (80-90)\\Full Zones (Story + S
+15:29:33 | Capedoy | quest.accepted | step:420,quest:35926,quest_level:45,from:npc,entry:83609
+15:29:54 | Capegoy | quest.given_up | step:47,quest:26708,reason:step_timeout,then:catch_up_goes_on,return_step:70,level:25}
+15:29:54 | Capegoy | cursor.skipped | n:22,now_at:70,quest:0,after:caught_up}
+15:30:10 | Capedoy | quest.given_up | step:421,quest:35926,reason:objective_no_credit,then:catch_up_goes_on,return_step:507,level:45}
+15:30:10 | Capedoy | cursor.skipped | n:27,now_at:452,quest:37281,after:caught_up}
+15:30:37 | Capeciq | step.jump | zygor_step:96,ord:0,why:step completed,label:Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Zul'Aman (Full Zone),from_step:159,to_step:159,target_guide:Leveling Guides\\Midnight (80-90)\\Full Zones (Story + S
+15:30:38 | Capefoz | step.failed | step:516,zygor_step:258,action:click,quest_id:34922,reason:objective_no_credit,framework_attempts:1,then:relog}
+15:30:43 | Capebiq | step.jump | zygor_step:96,ord:0,why:step completed,label:Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Zul'Aman (Full Zone),from_step:159,to_step:159,target_guide:Leveling Guides\\Midnight (80-90)\\Full Zones (Story + S
+15:30:53 | Capedoy | step.jump | zygor_step:228,ord:0,why:step completed,label:Merge_2,from_step:454,to_step:496,target_guide:}
+15:30:53 | Capedoy | cursor.skipped | n:11,now_at:507,quest:0,after:caught_up}
+15:30:55 | Capeciz | quest.turned_in | step:714,quest:92396,quest_level:83,to:npc,entry:250798,xp:7625,reward_item:0}
+15:30:56 | Capebiy | quest.turned_in | step:714,quest:92396,quest_level:83,to:npc,entry:250798,xp:7625,reward_item:0}
+15:30:56 | Capecoz | quest.accepted | step:290,quest:86639,quest_level:83,from:npc,entry:236099
+15:30:58 | Capedoy | quest.given_up | step:507,quest:35926,reason:the route gave up on it for this pass [objective_no_credit],then:abandoned}
+15:31:42 | Capeciy | quest.turned_in | step:714,quest:92396,quest_level:83,to:npc,entry:250798,xp:7625,reward_item:0}
+15:32:21 | Capeliq | step.failed | step:51,zygor_step:31,action:kill,quest_id:26708,reason:step_kills_bot,framework_attempts:2,then:stop}
+15:32:59 | Capezay | quest.given_up | step:712,quest:92396,reason:step_break_offs,then:skip_quest,elites:244040 (Amani Bearserker L83 elite)}
+15:32:59 | Capezay | quest.given_up | step:715,quest:92396,reason:the solo bot is outclassed by [244040 (Amani Bearserker L83 elite)]: broke off 3 time(s) at this travelling step (objective): an attacker above Bot.Target.MaxLevelAbove or a non-objective elite while so
+15:33:21 | Capedoq | quest.turned_in | step:714,quest:92396,quest_level:83,to:npc,entry:250798,xp:7625,reward_item:0}
+15:33:22 | Capedoq | cursor.skipped | n:1,now_at:716,quest:0,after:caught_up}
+15:33:46 | Capecoz | quest.turned_in | step:309,quest:86639,quest_level:83,to:npc,entry:236099,xp:15187,reward_item:0}
+15:34:09 | Capecoy | quest.accepted | step:290,quest:86639,quest_level:83,from:npc,entry:236099
+15:34:40 | Capebiy | quest.given_up | step:744,quest:91281,reason:no step of the current route names it, so the slot is dead weight (the log held 2 of 35 slots); swept on the bot's own clock (0 credited objective(s), 1 such quests: Bot.Questing.AbandonUnwantedQuests),
+15:34:41 | Capebiz | step.jump | zygor_step:520,ord:0,why:step completed,label:Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Midnight Intro & Campaign (Full Zone),from_step:878,to_step:878,target_guide:Leveling Guides\\Midnight (80-90)\\Ful
+15:34:51 | Capeboq | step.failed | step:321,zygor_step:212,action:collect,quest_id:49395,reason:no_drop_source,framework_attempts:1,then:relog}
+15:35:31 | Capebiy | quest.given_up | step:744,quest:91281,reason:no step of the current route names it, so the slot is dead weight (the log held 2 of 35 slots); swept on the bot's own clock (0 credited objective(s), 1 such quests: Bot.Questing.AbandonUnwantedQuests),
+
+run 7 build 8db0fca385d0b6e9 revision 723bdef564aa
+15:35:53 | Capeday | cursor.caught_up | from_step:276,to_step:276,return_step:276,quest:0,reason:nothing_open,rows_read:276,us:29}
+15:35:53 | Capedaz | cursor.caught_up | from_step:318,to_step:318,return_step:318,quest:0,reason:nothing_open,rows_read:318,us:41}
+15:35:54 | Capedaq | cursor.caught_up | from_step:321,to_step:321,return_step:321,quest:0,reason:nothing_open,rows_read:321,us:36}
+15:35:54 | Capedaq | step.failed | step:321,zygor_step:212,action:collect,quest_id:49395,reason:no_drop_source,framework_attempts:2,then:stop}
+15:35:54 | Capezay | cursor.caught_up | from_step:716,to_step:716,return_step:716,quest:0,reason:nothing_open,rows_read:716,us:72}
+15:35:54 | Capezaz | cursor.caught_up | from_step:778,to_step:778,return_step:778,quest:0,reason:nothing_open,rows_read:778,us:95}
+15:35:55 | Capezaq | cursor.caught_up | from_step:37,to_step:37,return_step:37,quest:0,reason:nothing_open,rows_read:37,us:22}
+15:35:55 | Capeboy | cursor.caught_up | from_step:271,to_step:271,return_step:271,quest:0,reason:nothing_open,rows_read:271,us:39}
+15:35:55 | Capeboz | cursor.caught_up | from_step:292,to_step:292,return_step:292,quest:0,reason:nothing_open,rows_read:292,us:63}
+15:35:56 | Capeboq | cursor.caught_up | from_step:321,to_step:321,return_step:321,quest:0,reason:nothing_open,rows_read:321,us:45}
+15:35:56 | Capeboq | step.failed | step:321,zygor_step:212,action:collect,quest_id:49395,reason:no_drop_source,framework_attempts:2,then:stop}
+15:35:56 | Capebiy | cursor.caught_up | from_step:744,to_step:744,return_step:744,quest:0,reason:nothing_open,rows_read:744,us:86}
+15:35:56 | Capebiy | quest.given_up | step:744,quest:91281,reason:no step of the current route names it, so the slot is dead weight (the log held 2 of 35 slots); swept on the bot's own clock (0 credited objective(s), 1 such quests: Bot.Questing.AbandonUnwantedQuests),
+15:35:57 | Capebiz | cursor.caught_up | from_step:1,to_step:1,return_step:1,quest:0,reason:nothing_open,rows_read:1,us:3}
+15:35:57 | Capebiq | cursor.caught_up | from_step:39,to_step:39,return_step:39,quest:0,reason:nothing_open,rows_read:39,us:9}
+15:35:57 | Capecoy | cursor.caught_up | from_step:300,to_step:300,return_step:300,quest:0,reason:nothing_open,rows_read:300,us:56}
+15:35:58 | Capecoz | cursor.caught_up | from_step:330,to_step:330,return_step:330,quest:0,reason:nothing_open,rows_read:330,us:58}
+15:35:58 | Capecoq | cursor.caught_up | from_step:359,to_step:359,return_step:359,quest:0,reason:nothing_open,rows_read:359,us:55}
+15:35:59 | Capeciy | cursor.caught_up | from_step:744,to_step:744,return_step:744,quest:0,reason:nothing_open,rows_read:744,us:98}
+15:35:59 | Capeciz | cursor.caught_up | from_step:762,to_step:762,return_step:762,quest:0,reason:nothing_open,rows_read:762,us:73}
+15:35:59 | Capeciq | cursor.caught_up | from_step:30,to_step:30,return_step:30,quest:0,reason:nothing_open,rows_read:30,us:9}
+15:36:00 | Capedoy | cursor.caught_up | from_step:516,to_step:516,return_step:516,quest:0,reason:nothing_open,rows_read:468,us:56}
+15:36:00 | Capedoz | cursor.caught_up | from_step:117,to_step:117,return_step:117,quest:0,reason:nothing_open,rows_read:117,us:24}
+15:36:00 | Capedoq | cursor.caught_up | from_step:735,to_step:735,return_step:735,quest:0,reason:nothing_open,rows_read:735,us:95}
+15:36:01 | Capeloy | cursor.caught_up | from_step:117,to_step:117,return_step:117,quest:0,reason:nothing_open,rows_read:117,us:28}
+15:36:02 | Capeliy | cursor.caught_up | from_step:51,to_step:51,return_step:51,quest:0,reason:nothing_open,rows_read:51,us:16}
+15:36:02 | Capeliz | cursor.caught_up | from_step:51,to_step:51,return_step:51,quest:0,reason:nothing_open,rows_read:51,us:21}
+15:36:03 | Capefoy | cursor.caught_up | from_step:516,to_step:516,return_step:516,quest:0,reason:nothing_open,rows_read:468,us:65}
+15:36:03 | Capefoz | cursor.caught_up | from_step:516,to_step:516,return_step:516,quest:0,reason:nothing_open,rows_read:468,us:67}
+15:36:04 | Capefoq | cursor.caught_up | from_step:429,to_step:429,return_step:511,quest:35959,reason:quest_left_open,rows_read:424,us:68}
+15:36:04 | Capegoy | cursor.caught_up | from_step:45,to_step:45,return_step:45,quest:0,reason:nothing_open,rows_read:45,us:15}
+15:36:04 | Capegoz | cursor.caught_up | from_step:216,to_step:216,return_step:216,quest:0,reason:nothing_open,rows_read:216,us:60}
+15:36:05 | Capegoq | cursor.caught_up | from_step:14,to_step:14,return_step:252,quest:49451,reason:quest_left_open,rows_read:15,us:29}
+15:36:10 | Capebiz | step.jump | zygor_step:96,ord:0,why:step completed,label:Leveling Guides\\Midnight (80-90)\\Full Zones (Story + Side Quests)\\Zul'Aman (Full Zone),from_step:159,to_step:159,target_guide:Leveling Guides\\Midnight (80-90)\\Full Zones (Story + S
+
+run 8 build 8db0fca385d0b6e9 revision 723bdef564aa
+15:37:12 | Capegox | cursor.caught_up | from_step:70,to_step:51,return_step:70,quest:26708,reason:quest_left_open,rows_read:52,us:19}
+15:37:12 | Capedoy | cursor.caught_up | from_step:516,to_step:516,return_step:516,quest:0,reason:nothing_open,rows_read:468,us:35}
+15:37:12 | Capefoq | cursor.caught_up | from_step:429,to_step:429,return_step:511,quest:35959,reason:quest_left_open,rows_read:424,us:33}
+15:37:12 | Capecoy | cursor.caught_up | from_step:304,to_step:304,return_step:304,quest:0,reason:nothing_open,rows_read:304,us:34}
+15:37:12 | Capebiy | cursor.caught_up | from_step:744,to_step:744,return_step:744,quest:0,reason:nothing_open,rows_read:744,us:129}
+15:37:13 | Capeboy | cursor.caught_up | from_step:277,to_step:277,return_step:277,quest:0,reason:nothing_open,rows_read:277,us:37}
+15:37:13 | Capezay | cursor.caught_up | from_step:716,to_step:716,return_step:716,quest:0,reason:nothing_open,rows_read:716,us:98}
+15:37:13 | Capeday | cursor.caught_up | from_step:286,to_step:286,return_step:286,quest:0,reason:nothing_open,rows_read:286,us:43}
+15:37:14 | Capefoy | cursor.caught_up | from_step:516,to_step:516,return_step:516,quest:0,reason:nothing_open,rows_read:468,us:64}
+15:37:21 | Capecoy | quest.turned_in | step:309,quest:86639,quest_level:83,to:npc,entry:236099,xp:15187,reward_item:0}
+15:40:14 | Capefoy | step.failed | step:516,zygor_step:258,action:click,quest_id:34922,reason:objective_no_credit,framework_attempts:1,then:relog}
+15:40:38 | Capedoy | step.failed | step:516,zygor_step:258,action:click,quest_id:34922,reason:objective_no_credit,framework_attempts:1,then:relog}
+15:41:03 | Capegox | quest.given_up | step:51,quest:26708,reason:step_break_offs,then:skip_quest,elites:43496 (Darkblaze L30 elite)}
+15:41:03 | Capegox | quest.given_up | step:52,quest:26708,reason:the solo bot is outclassed by [43496 (Darkblaze L30 elite)]: broke off 3 time(s) at this travelling step (kill): an attacker above Bot.Target.MaxLevelAbove or a non-objective elite while solo, max level 
+15:41:03 | Capegox | cursor.skipped | n:18,now_at:70,quest:0,after:caught_up}
+15:41:26 | Capelow | quest.given_up | step:114,quest:60891,reason:no step of the current route names it, so the slot is dead weight (the log held 1 of 35 slots); swept on the bot's own clock (0 credited objective(s), 1 such quests: Bot.Questing.AbandonUnwantedQuests),
+15:41:26 | Capeliw | quest.accepted | step:47,quest:26708,quest_level:25,from:npc,entry:43733
+15:41:32 | Capegox | step.jump | zygor_step:0,ord:0,why:step completed,label:Chromie_Time_Start,from_step:2,to_step:2,target_guide:}
+
+run 9 build 362b1b73b2608f36 revision 77f67cad340b
+15:41:58 | Deadla | cursor.caught_up | from_step:70,to_step:51,return_step:70,quest:26708,reason:quest_left_open,rows_read:52,us:32}
+15:41:58 | Deadle | cursor.caught_up | from_step:70,to_step:51,return_step:70,quest:26708,reason:quest_left_open,rows_read:52,us:22}
+15:41:58 | Deadli | cursor.caught_up | from_step:70,to_step:51,return_step:70,quest:26708,reason:quest_left_open,rows_read:52,us:45}
+15:41:59 | Deadlo | cursor.caught_up | from_step:70,to_step:51,return_step:70,quest:26708,reason:quest_left_open,rows_read:52,us:32}
+15:41:59 | Capedaw | cursor.caught_up | from_step:252,to_step:252,return_step:252,quest:0,reason:nothing_open,rows_read:252,us:12}
+15:41:59 | Capezaw | cursor.caught_up | from_step:699,to_step:699,return_step:699,quest:0,reason:nothing_open,rows_read:699,us:44}
+15:42:00 | Capebow | cursor.caught_up | from_step:252,to_step:232,return_step:252,quest:48004,reason:quest_not_taken,rows_read:234,us:41}
+15:42:00 | Capebow | cursor.skipped | n:1,now_at:233,quest:48004,after:caught_up}
+15:42:00 | Capebiw | cursor.caught_up | from_step:699,to_step:678,return_step:699,quest:86639,reason:quest_not_taken,rows_read:681,us:66}
+15:42:00 | Capebiw | cursor.skipped | n:2,now_at:680,quest:86639,after:caught_up}
+15:42:01 | Capecow | cursor.caught_up | from_step:248,to_step:163,return_step:248,quest:91301,reason:quest_left_open,rows_read:165,us:33}
+15:42:01 | Capecow | cursor.skipped | n:1,now_at:164,quest:91301,after:caught_up}
+15:42:01 | Capeciw | cursor.caught_up | from_step:699,to_step:687,return_step:699,quest:86639,reason:quest_left_open,rows_read:688,us:70}
+15:42:01 | Capedow | cursor.caught_up | from_step:507,to_step:214,return_step:507,quest:36062,reason:quest_not_taken,rows_read:211,us:41}
+15:42:01 | Capedow | cursor.skipped | n:2,now_at:216,quest:36062,after:caught_up}
+15:42:02 | Capelow | cursor.caught_up | from_step:114,to_step:114,return_step:114,quest:0,reason:nothing_open,rows_read:114,us:24}
+15:42:02 | Capeliw | cursor.caught_up | from_step:49,to_step:49,return_step:49,quest:0,reason:nothing_open,rows_read:49,us:13}
+15:42:02 | Capefow | cursor.caught_up | from_step:507,to_step:214,return_step:507,quest:36062,reason:quest_not_taken,rows_read:211,us:51}
+15:42:02 | Capefow | cursor.skipped | n:2,now_at:216,quest:36062,after:caught_up}
+15:42:02 | Capegow | cursor.caught_up | from_step:70,to_step:51,return_step:70,quest:26708,reason:quest_left_open,rows_read:52,us:26}
+15:42:03 | Capedoy | cursor.caught_up | from_step:516,to_step:418,return_step:516,quest:35926,reason:quest_not_taken,rows_read:415,us:90}
+15:42:03 | Capedoy | cursor.skipped | n:2,now_at:420,quest:35926,after:caught_up}
+15:42:05 | Capebow | quest.accepted | step:233,quest:48004,quest_level:60,from:npc,entry:124802
+15:42:34 | Capedoy | quest.accepted | step:420,quest:35926,quest_level:45,from:npc,entry:83609
+15:42:35 | Capedow | cursor.skipped | n:203,now_at:420,quest:35926,after:caught_up}
+15:42:36 | Capefow | cursor.skipped | n:235,now_at:452,quest:37281,after:caught_up}
+15:42:41 | Capebiw | quest.accepted | step:680,quest:86639,quest_level:83,from:npc,entry:236099
+15:42:41 | Capebiw | cursor.skipped | n:2,now_at:683,quest:86639,after:caught_up}
+15:43:09 | Capedoy | quest.given_up | step:421,quest:35926,reason:objective_no_credit,then:catch_up_goes_on,return_step:516,level:45}
+15:43:10 | Capedoy | cursor.skipped | n:91,now_at:516,quest:0,after:caught_up}
+15:43:10 | Capefow | step.jump | zygor_step:228,ord:0,why:step completed,label:Merge_2,from_step:454,to_step:496,target_guide:}
+15:43:10 | Capefow | cursor.skipped | n:11,now_at:507,quest:0,after:caught_up}
+15:43:14 | Capedoy | quest.given_up | step:516,quest:35926,reason:the route gave up on it for this pass [objective_no_credit],then:abandoned}
+15:43:27 | Capecow | cursor.skipped | n:83,now_at:248,quest:0,after:caught_up}
+15:43:55 | Capecow | quest.turned_in | step:249,quest:91301,quest_level:83,to:npc,entry:245285,xp:7625,reward_item:0}
+15:43:57 | Capeciw | cursor.skipped | n:1,now_at:689,quest:86639,after:caught_up}
+15:44:05 | Capegox | step.jump | zygor_step:3,ord:8,why:condition,label:Dragonflight,from_step:5,to_step:68,target_guide:Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Intro & The Waking Shores (Full Zone)}
+15:44:09 | Capeciw | quest.turned_in | step:690,quest:86639,quest_level:83,to:npc,entry:236099,xp:15187,reward_item:0}
+15:44:09 | Capeciw | cursor.skipped | n:8,now_at:699,quest:0,after:caught_up}
+15:44:30 | Capebiw | cursor.skipped | n:1,now_at:689,quest:86639,after:caught_up}
+15:44:32 | Capebow | quest.turned_in | step:243,quest:48004,quest_level:60,to:npc,entry:124802,xp:2062,reward_item:0}
+15:44:32 | Capebow | cursor.skipped | n:8,now_at:252,quest:0,after:caught_up}
+15:44:39 | Capebiw | quest.turned_in | step:690,quest:86639,quest_level:83,to:npc,entry:236099,xp:15187,reward_item:0}
+15:44:39 | Capebiw | cursor.skipped | n:8,now_at:699,quest:0,after:caught_up}
+15:44:53 | Capelow | step.failed | step:117,zygor_step:48,action:talk,quest_id:28265,reason:step_break_offs,framework_attempts:1,then:relog}
+15:45:29 | Capedow | quest.accepted | step:420,quest:35926,quest_level:45,from:npc,entry:83609
+15:46:27 | Capedow | quest.given_up | step:421,quest:35926,reason:objective_no_credit,then:catch_up_goes_on,return_step:507,level:45}
+15:46:27 | Capedow | cursor.skipped | n:27,now_at:452,quest:37281,after:caught_up}
+15:46:45 | Capedoy | step.failed | step:516,zygor_step:258,action:click,quest_id:34922,reason:objective_no_credit,framework_attempts:1,then:relog}
+15:47:01 | Capezaw | quest.given_up | step:712,quest:92396,reason:step_break_offs,then:skip_quest,elites:244040 (Amani Bearserker L83 elite), 244432 (Hal'nok the Trampler L83 elite)}
+15:47:01 | Capezaw | quest.given_up | step:715,quest:92396,reason:the solo bot is outclassed by [244040 (Amani Bearserker L83 elite), 244432 (Hal'nok the Trampler L83 elite)]: broke off 2 time(s) at this grab_and_go step (objective): an attacker above Bot.Target.MaxLe
+15:47:11 | Capedow | step.jump | zygor_step:228,ord:0,why:step completed,label:Merge_2,from_step:454,to_step:496,target_guide:}
+15:47:11 | Capedow | cursor.skipped | n:11,now_at:507,quest:0,after:caught_up}
+15:47:14 | Capedow | quest.given_up | step:507,quest:35926,reason:the route gave up on it for this pass [objective_no_credit],then:abandoned}
+15:47:49 | Capeciw | quest.turned_in | step:714,quest:92396,quest_level:83,to:npc,entry:250798,xp:7625,reward_item:0}
+15:48:06 | Capefow | step.failed | step:516,zygor_step:258,action:click,quest_id:34922,reason:objective_no_credit,framework_attempts:1,then:relog}
+15:50:18 | Capebiw | quest.turned_in | step:714,quest:92396,quest_level:83,to:npc,entry:250798,xp:7625,reward_item:0}
+15:50:29 | Capecow | quest.accepted | step:290,quest:86639,quest_level:83,from:npc,entry:236099
+15:51:04 | Deadlo | quest.given_up | step:51,quest:26708,reason:step_kills_bot,then:catch_up_goes_on,return_step:70,level:25}
+15:51:04 | Deadlo | cursor.skipped | n:18,now_at:70,quest:0,after:caught_up}
+15:51:06 | Deadlo | quest.given_up | step:70,quest:26708,reason:the route gave up on it for this pass [step_kills_bot],then:abandoned}
+
+run 10 build 8d9bee1a574de348 revision 9c0c9502bad6
+15:51:32 | Deadlo | cursor.caught_up | from_step:70,to_step:70,return_step:70,quest:0,reason:nothing_open,rows_read:70,us:27}
+15:51:32 | Deadla | cursor.caught_up | from_step:51,to_step:51,return_step:70,quest:26708,reason:quest_left_open,rows_read:52,us:11}
+15:51:32 | Capedow | cursor.caught_up | from_step:516,to_step:418,return_step:516,quest:35926,reason:quest_not_taken,rows_read:415,us:29}
+15:51:32 | Capedow | cursor.skipped | n:2,now_at:420,quest:35926,after:caught_up}
+15:51:32 | Capefow | cursor.caught_up | from_step:516,to_step:516,return_step:516,quest:0,reason:nothing_open,rows_read:468,us:17}
+15:51:33 | Capebow | cursor.caught_up | from_step:271,to_step:271,return_step:271,quest:0,reason:nothing_open,rows_read:271,us:18}
+15:51:33 | Capebiw | cursor.caught_up | from_step:716,to_step:716,return_step:716,quest:0,reason:nothing_open,rows_read:716,us:25}
+15:51:33 | Capecow | cursor.caught_up | from_step:299,to_step:299,return_step:299,quest:0,reason:nothing_open,rows_read:299,us:28}
+15:51:33 | Capeciw | cursor.caught_up | from_step:716,to_step:716,return_step:716,quest:0,reason:nothing_open,rows_read:716,us:26}
+15:51:33 | Capedaw | cursor.caught_up | from_step:277,to_step:277,return_step:277,quest:0,reason:nothing_open,rows_read:277,us:9}
+15:51:34 | Capezaw | cursor.caught_up | from_step:729,to_step:247,return_step:729,quest:92396,reason:quest_not_taken,rows_read:249,us:19}
+15:51:34 | Capedoy | cursor.caught_up | from_step:516,to_step:418,return_step:516,quest:35926,reason:quest_not_taken,rows_read:415,us:25}
+15:51:34 | Capedoy | cursor.skipped | n:2,now_at:420,quest:35926,after:caught_up}
+15:51:34 | Capelow | cursor.caught_up | from_step:117,to_step:117,return_step:117,quest:0,reason:nothing_open,rows_read:117,us:10}
+15:51:34 | Capeliw | cursor.caught_up | from_step:51,to_step:51,return_step:51,quest:0,reason:nothing_open,rows_read:51,us:6}
+15:52:01 | Deadlo | step.jump | zygor_step:0,ord:0,why:step completed,label:Chromie_Time_Start,from_step:2,to_step:2,target_guide:}
+15:52:05 | Capedoy | quest.accepted | step:420,quest:35926,quest_level:45,from:npc,entry:83609
+15:52:45 | Capezaw | quest.accepted | step:248,quest:92396,quest_level:83,from:npc,entry:250791
+15:52:46 | Capezaw | cursor.skipped | n:79,now_at:373,quest:92396,after:caught_up}
+15:52:59 | Capelow | step.failed | step:117,zygor_step:48,action:talk,quest_id:28265,reason:step_break_offs,framework_attempts:2,then:stop}
+15:53:00 | Capedoy | quest.given_up | step:421,quest:35926,reason:objective_no_credit,then:catch_up_goes_on,return_step:516,level:45}
+15:53:01 | Capedoy | cursor.skipped | n:91,now_at:516,quest:0,after:caught_up}
+15:53:05 | Capedoy | quest.given_up | step:516,quest:35926,reason:the route gave up on it for this pass [objective_no_credit],then:abandoned}
+15:53:42 | Capecow | quest.turned_in | step:309,quest:86639,quest_level:83,to:npc,entry:236099,xp:15187,reward_item:0}
+15:54:25 | Capedow | quest.accepted | step:420,quest:35926,quest_level:45,from:npc,entry:83609
+15:54:37 | Capefow | step.failed | step:516,zygor_step:258,action:click,quest_id:34922,reason:objective_no_credit,framework_attempts:2,then:stop}
+
+run 11 build 8d9bee1a574de348 revision 9c0c9502bad6
+15:55:01 | Deadla | cursor.caught_up | from_step:51,to_step:51,return_step:70,quest:26708,reason:quest_left_open,rows_read:52,us:15}
+15:55:02 | Deadle | cursor.caught_up | from_step:51,to_step:51,return_step:70,quest:26708,reason:quest_left_open,rows_read:52,us:17}
+15:55:02 | Deadli | cursor.caught_up | from_step:51,to_step:51,return_step:70,quest:26708,reason:quest_left_open,rows_read:52,us:16}
+15:55:02 | Capedow | cursor.caught_up | from_step:421,to_step:421,return_step:516,quest:35926,reason:quest_left_open,rows_read:416,us:28}
+15:55:03 | Capebow | cursor.caught_up | from_step:288,to_step:288,return_step:288,quest:0,reason:nothing_open,rows_read:288,us:18}
+15:55:03 | Capebiw | cursor.caught_up | from_step:720,to_step:720,return_step:720,quest:0,reason:nothing_open,rows_read:720,us:20}
+15:55:03 | Capecow | cursor.caught_up | from_step:315,to_step:315,return_step:315,quest:0,reason:nothing_open,rows_read:315,us:25}
+15:55:03 | Capeciw | cursor.caught_up | from_step:735,to_step:735,return_step:735,quest:0,reason:nothing_open,rows_read:735,us:37}
+15:55:04 | Capedaw | cursor.caught_up | from_step:292,to_step:292,return_step:292,quest:0,reason:nothing_open,rows_read:292,us:21}
+15:55:04 | Capezaw | cursor.caught_up | from_step:695,to_step:695,return_step:729,quest:92396,reason:quest_left_open,rows_read:696,us:35}
+15:55:04 | Capedoy | cursor.caught_up | from_step:516,to_step:516,return_step:516,quest:0,reason:nothing_open,rows_read:468,us:21}
+15:55:04 | Capeliw | cursor.caught_up | from_step:51,to_step:51,return_step:51,quest:0,reason:nothing_open,rows_read:51,us:10}
+15:55:05 | Capegow | cursor.caught_up | from_step:51,to_step:51,return_step:70,quest:26708,reason:quest_left_open,rows_read:52,us:12}
+15:55:05 | Capeday | cursor.caught_up | from_step:318,to_step:318,return_step:318,quest:0,reason:nothing_open,rows_read:318,us:12}
+15:55:05 | Capefoy | cursor.caught_up | from_step:516,to_step:516,return_step:516,quest:0,reason:nothing_open,rows_read:468,us:18}
+15:55:07 | Deadlo | step.jump | zygor_step:3,ord:8,why:condition,label:Dragonflight,from_step:5,to_step:68,target_guide:Leveling Guides\\Dragonflight (10-70)\\Full Zones (Story + Side Quests)\\Intro & The Waking Shores (Full Zone)}
+

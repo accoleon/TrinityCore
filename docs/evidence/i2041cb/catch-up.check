@@ -1,0 +1,8 @@
+# the state the wave leaves: the kept text, the deadly give-up with its level, the rewards of the quests gone back for
+db "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='character_bot_route' AND COLUMN_NAME='catch_up'" == 1
+db "SELECT COUNT(*) FROM updates WHERE name='bots_1_schema_character_bot_route.sql'" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c USING(guid) WHERE c.name='Capebow' AND r.quest=48004" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c USING(guid) WHERE c.name IN ('Capebiw','Capeciw') AND r.quest=86639" == 2
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c USING(guid) WHERE c.name='Capecow' AND r.quest=91301" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c USING(guid) WHERE c.name IN ('Capefow','Capefoy') AND r.quest IN (35699,37331,35713,35716,35878)" == 0
+db "SELECT COUNT(*) FROM character_bot_route r JOIN characters c USING(guid) WHERE c.name='Capedoy' AND r.catch_up REGEXP '35926$'" == 1

@@ -1,0 +1,16 @@
+# g: 26708 held with a sword and no other gear, in the camp a level 30 elite walks
+defaults
+  level 25
+  gear
+    main_hand=,id=25
+  quests rewarded 26651 26668 26693 26692 26694 26713 26714
+  quest 26726 complete
+  quest 26708 held
+  at quest 26708
+  goal questing
+  route "RestedXP Speed Leveling\a) Redridge Mountains 2" step 41
+
+bot Deadla human male warrior fury
+bot Deadle human male paladin retribution
+bot Deadli human female mage frost
+bot Deadlo human female warlock destruction
