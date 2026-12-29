@@ -1,0 +1,33 @@
+1 guides, 1 with findings
+  target_no_spawn                8 certain     0 possible
+  credit_no_source               2 certain     0 possible
+  no_guide_row                   3 certain     0 possible
+  not checked, by objective type: 14 x3, 21 x2
+stops certain possible quests  guide
+    4      10        2    149  zygor Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)
+    step 221   quest 92508 The Mark of Sacrifice, objective 1 (467012, credit 255718): certain no_guide_row
+      no guide row works on objective 1 "Meet up with Leona at Nexus-Point Antius"
+    step 349   quest 91597 Voidscar Arena: For My Alliance, objective 1 (467290, credit 256219): certain target_no_spawn [mechanic_skip]
+      credit creature 256219 [DNT] - Kill Credit: no spawn or summon of creature 259017 Griefbound Sicarius, creature 247748 Griefbound Voidwalker, creature 259014 Griefbound Voidwraith
+    step 358   quest 94849 Voidscar Arena: A Familiar Grudge, objective 1 (469248, credit 247459): certain target_no_spawn [mechanic_skip]
+      credit creature 247459 Emrin Sparkpox: no spawn or summon of creature 247459 Emrin Sparkpox
+    step 385   quest 91599 Voidscar Arena: A Familiar Grudge, objective 1 (467310, credit 247462): certain target_no_spawn [mechanic_skip]
+      credit creature 247462 Manus Deathwake: no spawn or summon of creature 247462 Manus Deathwake
+    step 393   quest 91605 Voidscar Arena: The Wrong Side, objective 2 (469233, credit 558060): certain target_no_spawn
+      no spawn or summon of gameobject 558060 Shadowgraft Energy Container
+    step 392   quest 91605 Voidscar Arena: The Wrong Side, objective 3 (469231, credit 258875): certain target_no_spawn [mechanic_skip]
+      credit creature 258875 [DNT] - Kill Credit: no spawn or summon of gameobject 621755 Graftshaper Tongs, gameobject 621754 Graftshaper Hammer, gameobject 621753 Graftshaper Chisel
+    step 390   quest 91603 Voidscar Arena: Two Against One, objective 1 (467770, credit 557566): certain target_no_spawn
+      no spawn or summon of gameobject 557566 Graftnode of Grief
+    step 391   quest 91603 Voidscar Arena: Two Against One, objective 2 (467771, credit 557567): certain target_no_spawn
+      no spawn or summon of gameobject 557567 Graftnode of Hate
+    step 397   quest 91606 Voidscar Arena: Clearing House, objective 1 (467887, credit 247811): certain target_no_spawn [mechanic_skip]
+      credit creature 247811 Trelus the Grafter: no spawn or summon of creature 247811 Trelus the Grafter
+    step 436   quest 90875 Across Worlds, objective 4 (462316, credit 246061): certain credit_no_source
+      credit creature 246061 [DNT] Kill Credit: no kill credit creature, smart_scripts action 33, cast kill-credit spell, spell click or event script gives it, and it has no spawn
+    step 436   quest 90875 Across Worlds, objective 4 (462316, credit 246061): certain no_guide_row
+      no guide row works on objective 4 "Behold: Home"
+    step 478   quest 91533 What We Leave Behind, objective 2 (463500, credit 248209): certain no_guide_row
+      no guide row works on objective 2 "Letter collected"
+    step 507   quest 91546 To Be Changed, objective 2 (464049, credit 249452): certain credit_no_source [mechanic_skip]
+      credit creature 249452 (no template): no kill credit creature, smart_scripts action 33, cast kill-credit spell, spell click or event script gives it, and it has no spawn
