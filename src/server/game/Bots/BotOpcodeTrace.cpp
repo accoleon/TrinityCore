@@ -34,8 +34,17 @@
 /// Known gap: OnPacketReceive fires only for packets dispatched in WorldSession::Update.
 /// Opcodes consumed at socket level in WorldSocket::ReadDataHandler (AUTH_SESSION,
 /// AUTH_CONTINUED_SESSION, KEEP_ALIVE, PING, ENABLE_NAGLE, ...) are not traced.
+///
+/// Client login state: independently of the trace, each packet by which a client session
+/// reports its login state writes one INFO line on the logger `server.client`, which follows
+/// the client's progress from the server's log. `showing` is 1 when the loading screen opens
+/// and 0 when it closes, `map` is the MapID the client sends with it:
+///   CLIENT account=1 char=- at=<UTC timestamp> character-list
+///   CLIENT account=1 char=- at=<UTC timestamp> player-login
+///   CLIENT account=1 char=Testone at=<UTC timestamp> loading-screen showing=0 map=0
 
 #include "ScriptMgr.h"
+#include "CharacterPackets.h"
 #include "Log.h"
 #include "Opcodes.h"
 #include "Player.h"
@@ -48,6 +57,7 @@
 namespace
 {
     constexpr char const* OpcodeTraceLogger = "network.opcode.trace";
+    constexpr char const* ClientStateLogger = "server.client";
 
     std::string OpcodeTraceTimestamp()
     {
@@ -89,11 +99,35 @@ public:
 
     void OnPacketReceive(WorldSession* session, WorldPacket& packet) override
     {
-        if (!sLog->ShouldLog(OpcodeTraceLogger, LOG_LEVEL_TRACE))
-            return;
-
         // ScriptMgr.h: the session may be null for auth packets.
         if (!session)
+            return;
+
+        switch (packet.GetOpcode())
+        {
+            case CMSG_ENUM_CHARACTERS:
+                TC_LOG_INFO(ClientStateLogger, "CLIENT account={} char={} at={} character-list",
+                    session->GetAccountId(), OpcodeTraceCharName(session), OpcodeTraceTimestamp());
+                break;
+            case CMSG_PLAYER_LOGIN:
+                TC_LOG_INFO(ClientStateLogger, "CLIENT account={} char={} at={} player-login",
+                    session->GetAccountId(), OpcodeTraceCharName(session), OpcodeTraceTimestamp());
+                break;
+            case CMSG_LOADING_SCREEN_NOTIFY:
+            {
+                // Read a copy: the handler reads this packet after the hook.
+                WorldPackets::Character::LoadingScreenNotify notify{ WorldPacket(packet) };
+                notify.Read();
+                TC_LOG_INFO(ClientStateLogger, "CLIENT account={} char={} at={} loading-screen showing={} map={}",
+                    session->GetAccountId(), OpcodeTraceCharName(session), OpcodeTraceTimestamp(),
+                    notify.Showing ? 1 : 0, notify.MapID);
+                break;
+            }
+            default:
+                break;
+        }
+
+        if (!sLog->ShouldLog(OpcodeTraceLogger, LOG_LEVEL_TRACE))
             return;
 
         TC_LOG_TRACE("network.opcode.trace", "{} C->S {} size={} account={} char={}",
