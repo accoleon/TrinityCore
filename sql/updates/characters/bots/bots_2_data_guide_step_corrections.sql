@@ -509,6 +509,12 @@ UPDATE `bot_guide_step` SET `world_x` = 2182, `world_y` = 2115.4
 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 86565 AND `objective_index` = 3 AND `action` = 'objective' AND `map_id` = 2771
   AND `world_x` BETWEEN 2186 AND 2188 AND `world_y` BETWEEN 2117 AND 2120;
 
+-- "No Prayer for the Wicked": the addons' point for the first objective is at the edge of a roof, from under which a bot cannot take
+-- off for Sinewshredder, who stands 30 yd above. The row's point is 4 yd nearer to Lothraxion, under open sky.
+UPDATE `bot_guide_step` SET `world_x` = 2194.4, `world_y` = 2016
+WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 86565 AND `objective_index` = 1 AND `action` = 'objective' AND `map_id` = 2771
+  AND `world_x` BETWEEN 2195 AND 2198 AND `world_y` BETWEEN 2011 AND 2014;
+
 -- The addon lists Ohn'ahran Plains, The Azure Span and Thaldraszus under "Level 10-80 (W/O Chromie Time)". A bot levels in Chromie Time,
 -- whose chain goes from The Waking Shores to Val'sharah and Highmountain, so these guides are never offered to it.
 DELETE FROM `bot_condition` WHERE `owner` = 'guide' AND `cond_id` = 328591941;

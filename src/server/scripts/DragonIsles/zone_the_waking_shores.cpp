@@ -197,6 +197,7 @@ namespace ShadowOfHisWings
         NPC_AYASANTH                    = 186135,
         NPC_INGOT                       = 196349,
 
+        SPELL_CORRUPTED_INFUSION        = 394166,
         SPELL_MIND_FLAY                 = 394167,
         SPELL_WORLDBREAKERS_WRATH       = 394262,
         SPELL_CRIMSON_FLAME             = 394275
@@ -221,6 +222,7 @@ namespace ShadowOfHisWings
     float constexpr ConfrontRange = 45.0f;
     float constexpr ConfrontHeight = 15.0f;
     float constexpr FightRange = 90.0f;
+    float constexpr CastDistance = 25.0f;
     float constexpr CompanionFollowDistance = 3.0f;
     float constexpr CompanionCatchUpDistance = 60.0f;
     float constexpr CompanionSearchRange = 150.0f;
@@ -258,6 +260,7 @@ struct npc_cygenoth : public ScriptedAI
     void Reset() override
     {
         _scheduler.CancelAll();
+        me->RemoveAurasDueToSpell(ShadowOfHisWings::SPELL_CORRUPTED_INFUSION);
         _saidPowers = false;
     }
 
@@ -289,15 +292,18 @@ struct npc_cygenoth : public ScriptedAI
         if (me->IsPrivateObject())
             return target->GetEntry() != ShadowOfHisWings::NPC_AYASANTH && target->GetEntry() != ShadowOfHisWings::NPC_INGOT;
         Player const* player = target->GetCharmerOrOwnerPlayerOrPlayerItself();
-        return !player || !ShadowOfHisWings::OnQuest(player);
+        return !player || player->GetQuestStatus(ShadowOfHisWings::QUEST_THE_SHADOW_OF_HIS_WINGS) == QUEST_STATUS_NONE;
+    }
+
+    // He fights with spells and keeps his place while his target is in reach of them.
+    void AttackStart(Unit* who) override
+    {
+        AttackStartCaster(who, ShadowOfHisWings::CastDistance);
     }
 
     void JustEngagedWith(Unit* /*who*/) override
     {
-        _scheduler
-            .Schedule(2s, [this](TaskContext& task) { Cast(task, ShadowOfHisWings::SPELL_CRIMSON_FLAME, 9s); })
-            .Schedule(8s, [this](TaskContext& task) { Cast(task, ShadowOfHisWings::SPELL_MIND_FLAY, 21s); })
-            .Schedule(15s, [this](TaskContext& task) { Cast(task, ShadowOfHisWings::SPELL_WORLDBREAKERS_WRATH, 26s); });
+        _scheduler.Schedule(2s, [this](TaskContext& task) { Cast(task, ShadowOfHisWings::SPELL_CRIMSON_FLAME, 9s); });
     }
 
     void DamageTaken(Unit* /*attacker*/, uint32& damage, DamageEffectType /*damageType*/, SpellInfo const* /*spellInfo*/) override
@@ -307,6 +313,25 @@ struct npc_cygenoth : public ScriptedAI
         _saidPowers = true;
         if (Player* owner = GetOwner())
             Talk(ShadowOfHisWings::SAY_CYGENOTH_POWERS, owner);
+
+        // Mind Flay and Worldbreaker's Wrath need the infusion on their caster, and Crimson Flame cannot be cast with it.
+        _scheduler.CancelAll();
+        _scheduler.Schedule(100ms, [this](TaskContext& task)
+        {
+            if (!me->HasAura(ShadowOfHisWings::SPELL_CORRUPTED_INFUSION))
+            {
+                if (!me->GetCurrentSpell(CURRENT_GENERIC_SPELL) || me->GetCurrentSpell(CURRENT_GENERIC_SPELL)->GetSpellInfo()->Id != ShadowOfHisWings::SPELL_CORRUPTED_INFUSION)
+                {
+                    me->InterruptNonMeleeSpells(false);
+                    DoCastSelf(ShadowOfHisWings::SPELL_CORRUPTED_INFUSION);
+                }
+                task.Repeat(250ms);
+                return;
+            }
+            _scheduler
+                .Schedule(500ms, [this](TaskContext& next) { Cast(next, ShadowOfHisWings::SPELL_MIND_FLAY, 15s); })
+                .Schedule(9s, [this](TaskContext& next) { Cast(next, ShadowOfHisWings::SPELL_WORLDBREAKERS_WRATH, 15s); });
+        });
     }
 
     void EnterEvadeMode(EvadeReason why) override
@@ -476,7 +501,9 @@ struct npc_shadow_of_his_wings_companion : public ScriptedAI
         }
         if (!ShadowOfHisWings::OnQuest(owner))
         {
-            me->DespawnOrUnsummon(20s);
+            if (!_leaving)
+                me->DespawnOrUnsummon(20s);
+            _leaving = true;
             return;
         }
         if (_bound)
@@ -492,13 +519,20 @@ struct npc_shadow_of_his_wings_companion : public ScriptedAI
             return;
         }
 
+        // Cygenoth's fight is the player's own; a helper first draws off whoever else has joined it.
         Unit* target = owner->GetVictim();
-        if (!target && !owner->getAttackers().empty())
-            target = *owner->getAttackers().begin();
+        for (Unit* attacker : owner->getAttackers())
+            if (!target || attacker->GetEntry() != ShadowOfHisWings::NPC_CYGENOTH)
+                target = attacker;
         if (target && target->IsAlive() && me->IsValidAttackTarget(target) && owner->IsEngagedBy(target))
         {
             if (me->GetVictim() != target)
                 AttackStart(target);
+            if (target->GetEntry() != ShadowOfHisWings::NPC_CYGENOTH && target->GetVictim() == owner && target->CanHaveThreatList())
+            {
+                target->GetThreatManager().AddThreat(me, 1.0f, nullptr, true, true);
+                target->GetThreatManager().MatchUnitThreatToHighestThreat(me);
+            }
         }
         else if (me->GetVictim())
             EnterEvadeMode(EvadeReason::Other);
@@ -514,6 +548,7 @@ private:
 
     uint32 _checkTimer = 0;
     bool _bound = false;
+    bool _leaving = false;
 };
 
 // 65691 - The Shadow of His Wings

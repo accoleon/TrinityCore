@@ -1,0 +1,100 @@
+Axeyona 114 start 16:08:28 | step 11 kill 49451 @ (1337, -87, 10) | obj {"step":10,"quest":49452,"objective":333137,"objective_type":1,"object":158063,"from":0,"to":1,"required":5}
+     16:08:29 accepted 49452
+     16:10:15 DIED by 129624 Timberfang Lurker att5 q49465 s8
+     16:12:45 DIED by 129624 Timberfang Lurker att5 q49451 s11
+     16:13:50 DIED by 129768 Timberbough Invader att5 q49451 s11
+     16:18:46 DIED by 134106 Lumbergrasp Sentinel att1 q49451 s11
+     16:18:50 FAILED s11 q49451 step_kills_bot died 3 time(s) at this step (kill), no progress
+Axeyonb 115 start 16:08:28 | step 16 collect 49452 @ (1350, -10, 13) | obj {"step":15,"quest":49452,"objective":333137,"objective_type":1,"object":158063,"from":2,"to":3,"required":5}
+     16:08:29 accepted 49452
+Axeyonc 116 start 16:08:29 | step 11 kill 49451 @ (1333, -87, 11) | obj {"step":10,"quest":49452,"objective":333137,"objective_type":1,"object":158063,"from":0,"to":1,"required":5}
+     16:08:29 accepted 49452
+     16:10:46 DIED by 129624 Timberfang Lurker att2 q49452 s10
+     16:13:23 DIED by 129624 Timberfang Lurker att3 q49452 s10
+     16:18:25 DIED by 129624 Timberfang Lurker att2 q49451 s11
+Batyona 111 start 16:08:28 | step 294 kill 66118 @ (1277, -14, 144) | obj {"step":294,"quest":66118,"objective":427633,"objective_type":0,"object":187090,"from":1,"to":2,"required":4}
+Batyonb 112 start 16:08:28 | step 289 kill 66117 @ (1335, -85, 140) | obj {"step":289,"quest":66117,"objective":427343,"objective_type":0,"object":189864,"from":32,"to":33,"required":3
+Batyonc 113 start 16:08:28 | step 295 accept 70751 @ (1202, -109, 165) | obj {"step":294,"quest":66118,"objective":427633,"objective_type":0,"object":187090,"from":3,"to":4,"required":4}
+     16:19:15 FAILED s295 q70751 step_timeout interaction budget of 180000 ms spent at step 295 (accept); guide point (956, -183) is 0 yd away
+Coryona 99 start 16:08:27 | step 477 objective 0 @ (2396, 2551, 261) | obj {"step":469,"quest":66055,"objective":429244,"objective_type":0,"object":192998,"from":0,"to":1,"required":1}
+     16:08:27 accepted 65939
+     16:12:04 DIED by 190116 Qalashi Skullhauler att3 q65939 s449
+     16:12:39 DIED by 195187 Djaradin Flametamer att3 q65939 s449
+     16:13:54 accepted 66044
+     16:16:11 turned_in 66044
+     16:16:41 mechanic_skip 66049
+     16:16:56 accepted 66055
+     16:19:35 mechanic_skip 66055
+Coryonb 100 start 16:08:27 | step 461 kill 66044 @ (2368, 2416, 218) | obj {"step":458,"quest":66044,"objective":423848,"objective_type":0,"object":186948,"from":0,"to":1,"required":1}
+     16:08:27 accepted 65939
+     16:13:51 accepted 66044
+Coryonc 101 start 16:08:27 | step 461 kill 66044 @ (2368, 2416, 218) | obj {"step":458,"quest":66044,"objective":423848,"objective_type":0,"object":186948,"from":0,"to":1,"required":1}
+     16:08:27 accepted 65939
+     16:10:43 accepted 66044
+Cozyona 96 start 16:08:26 | step 826 collect 66055 @ (2134, 2494, 174) | obj {"step":825,"quest":66055,"objective":429244,"objective_type":0,"object":192998,"from":0,"to":1,"required":1}
+     16:08:27 accepted 65939
+     16:09:07 accepted 66044
+     16:10:14 FAILED sNone qNone None None
+     16:13:57 turned_in 65939
+     16:13:57 turned_in 66044
+     16:14:07 mechanic_skip 66049
+     16:16:34 accepted 66055
+     16:17:24 mechanic_skip 66055
+Cozyonb 97 start 16:08:26 | step 812 kill 66044 @ (2084, 2338, 247) | obj {"step":800,"quest":66044,"objective":423848,"objective_type":0,"object":186948,"from":0,"to":1,"required":1}
+     16:08:27 accepted 65939
+     16:10:11 accepted 66044
+Cozyonc 98 start 16:08:26 | step 820 click 66049 @ (2043, 2477, 174) | obj {"step":820,"quest":66049,"objective":431735,"objective_type":0,"object":198188,"from":0,"to":1,"required":1}
+     16:08:27 accepted 65939
+     16:09:14 accepted 66044
+     16:18:09 turned_in 65939
+     16:18:10 turned_in 66044
+     16:18:20 mechanic_skip 66049
+Proyona 108 start 16:08:27 | step 267 click 65898 @ (603, 2112, 381) | obj {"step":267,"quest":65898,"objective":427653,"objective_type":1,"object":193601,"from":0,"to":1,"required":1}
+     16:08:28 accepted 65898
+     16:16:52 FAILED s267 q65898 objective_no_credit objective total 1 after 450000 ms in place
+Proyonb 109 start 16:08:28 | step 267 click 65898 @ (602, 2111, 381) | obj {"step":267,"quest":65898,"objective":427653,"objective_type":1,"object":193601,"from":0,"to":1,"required":1}
+     16:08:29 accepted 65898
+     16:17:32 FAILED s267 q65898 objective_no_credit objective total 1 after 450000 ms in place
+Proyonc 110 start 16:08:28 | step 302 talk 0 @ (-2106, 4247, 531) | obj {"step":300,"quest":66655,"objective":427962,"objective_type":1,"object":193257,"from":5,"to":6,"required":6}
+     16:08:29 accepted 65898
+     16:09:41 turned_in 65898
+Shryona 105 start 16:08:27 | step 456 kill 65939 @ (2112, 1943, 120) | obj {"step":456,"quest":65939,"objective":423988,"objective_type":0,"object":191596,"from":0,"to":2,"required":12}
+     16:08:47 accepted 65691
+     16:14:10 DIED by 186118 Cygenoth att1 q0 s433
+     16:15:04 given_up 65691
+     16:15:04 given_up 65691
+     16:16:12 accepted 65939
+Shryonb 106 start 16:08:27 | step 447 use 0 @ (2112, 1943, 120) | obj {"step":435,"quest":65691,"objective":423207,"objective_type":0,"object":185629,"from":0,"to":1,"required":1}
+     16:08:35 accepted 65691
+     16:17:38 turned_in 65691
+     16:18:00 accepted 65939
+Shryonc 107 start 16:08:27 | step 436 turnin 65691 @ (2920, 1879, 108) | obj {"step":435,"quest":65691,"objective":423207,"objective_type":0,"object":185629,"from":0,"to":1,"required":1}
+     16:08:36 accepted 65691
+     16:13:39 FAILED s436 q65691 step_break_offs broke off 3 time(s) at this travelling step (turnin): an attacker above Bot.Target.MaxLevelAbove or a non-objective elite while solo, max le
+Shzyona 102 start 16:08:27 | step 752 kill 65691 @ (2949, 1852, 109) | obj {"step":751,"quest":65691,"objective":423423,"objective_type":0,"object":186118,"from":0,"to":1,"required":1}
+     16:08:47 accepted 65691
+     16:10:15 DIED by 196767 Chadenoth att4 q65691 s752
+     16:10:53 DIED by 196767 Chadenoth att4 q65691 s752
+     16:14:00 DIED by 186118 Cygenoth att4 q65691 s752
+     16:14:04 FAILED s752 q65691 step_kills_bot died 3 time(s) at this step (kill), no progress
+Shzyonb 103 start 16:08:27 | step 784 kill 65957 @ (1817, 1269, 188) | obj {"step":784,"quest":65956,"objective":423625,"objective_type":0,"object":186614,"from":0,"to":2,"required":20}
+     16:08:35 accepted 65691
+     16:13:19 turned_in 65691
+Shzyonc 104 start 16:08:27 | step 787 kill 65956 @ (2145, 1841, 163) | obj {"step":787,"quest":65956,"objective":423625,"objective_type":0,"object":186614,"from":7,"to":9,"required":20}
+     16:08:36 accepted 65691
+     16:09:46 DIED by 196680 Liftenoth att2 q65691 s752
+     16:12:22 turned_in 65691
+Voiyona 117 start 16:08:28 | step 75 accept 86528 @ (703, 1070, -294) | obj {"step":75,"quest":86530,"objective":458686,"objective_type":1,"object":237380,"from":3,"to":4,"required":5}
+     16:08:29 accepted 86565
+     16:11:52 turned_in 86565
+     16:15:58 DIED by 241040 Netherbreaker att1 q86528 s75
+     16:16:29 DIED by 241040 Netherbreaker att1 q86528 s75
+     16:19:43 DIED by 241040 Netherbreaker att1 q86528 s75
+     16:19:47 FAILED s75 q86528 step_kills_bot died 3 time(s) at this step (accept), no progress
+Voiyonb 118 start 16:08:29 | step 57 kill 86565 @ (2196, 2014, -87) | obj {"step":56,"quest":86565,"objective":461332,"objective_type":0,"object":243730,"from":0,"to":1,"required":1}
+     16:08:39 accepted 86565
+Voiyonc 119 start 16:08:29 | step 90 click 86537 @ (132, 1386, -364) | obj {"step":89,"quest":86537,"objective":458698,"objective_type":2,"object":523393,"from":0,"to":1,"required":1}
+     16:08:29 accepted 86565
+     16:09:04 turned_in 86565
+     16:11:33 DIED by 241040 Netherbreaker att2 q86528 s75
+     16:13:03 DIED by 236860 Devouring Enforcer att1 q86531 s78

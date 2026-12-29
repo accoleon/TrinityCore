@@ -1,0 +1,71 @@
+defaults
+  gear provision dps normal
+  goal questing
+
+template QCoz
+  level 24
+  at creature 186681
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 463
+
+template QCor
+  level 24
+  at creature 186681
+  route "RestedXP Midnight\br) The Waking Shores Midnight (A) 2" step 281
+
+template QShz
+  level 24
+  quests rewarded 65687 65690 65782
+  at creature 185628
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 439
+
+template QShr
+  level 24
+  quests rewarded 65687 65690 65782
+  at creature 185628
+  route "RestedXP Speed Leveling\a) The Waking Shores Midnight" step 272
+
+template QPro
+  level 30
+  quests rewarded 65895
+  at creature 186300
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 139
+
+template QBat
+  level 16
+  at 2444 1335 -85 150
+  route "RestedXP Midnight\bb) The Waking Shores Midnight (A) 2" step 185
+
+template QAxe
+  level 46
+  at creature 129613
+  route "RestedXP Midnight\bf) Tiragarde Sound Midnight (A) 2" step 6
+
+template QVoi
+  level 90
+  at creature 235535
+  route "Leveling Guides\Midnight (80-90)\Story Campaigns\Voidstorm (Story Only)" step 34
+
+bot Cozyela human male mage frost from QCoz
+bot Cozyelb human female paladin retribution from QCoz
+bot Cozyelc human male hunter beastmastery from QCoz
+bot Coryela human male mage frost from QCor
+bot Coryelb human female paladin retribution from QCor
+bot Coryelc human male hunter beastmastery from QCor
+bot Shzyela human male mage frost from QShz
+bot Shzyelb human female paladin retribution from QShz
+bot Shzyelc human male hunter beastmastery from QShz
+bot Shryela human male mage frost from QShr
+bot Shryelb human female paladin retribution from QShr
+bot Shryelc human male hunter beastmastery from QShr
+bot Proyela human male mage frost from QPro
+bot Proyelb human female paladin retribution from QPro
+bot Proyelc human male hunter beastmastery from QPro
+bot Batyela human male mage frost from QBat
+bot Batyelb human female paladin retribution from QBat
+bot Batyelc human male hunter beastmastery from QBat
+bot Axeyela human male mage frost from QAxe
+bot Axeyelb human female paladin retribution from QAxe
+bot Axeyelc human male hunter beastmastery from QAxe
+bot Voiyela human male mage frost from QVoi
+bot Voiyelb human female paladin retribution from QVoi
+bot Voiyelc human male hunter beastmastery from QVoi
