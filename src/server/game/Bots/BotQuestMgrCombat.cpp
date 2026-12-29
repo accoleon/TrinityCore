@@ -1523,8 +1523,26 @@ void BotQuestMgr::StepKillObjectiveEntries(Player* bot, State& state, BotGuideSt
         && std::ranges::none_of(entries, [](uint32 entry) { return BotQuestDetail::CreatureEntryIsSpawned(entry); }))
         for (uint32 entry : BotQuestDetail::GetKillCreditCreatures(uint32(objective->ObjectID)))
             add(entry);
-    // A progress bar takes any mix of the creatures that fill it, whichever of them the row names.
-    BotQuestDetail::AddProgressBarKillTargets(bot, questId, objective, entries);
+    // A progress bar takes any mix of the creatures that fill it: those the step's rows give by name only (the guide's
+    // singular may lack a last letter), or all of them when no row names one.
+    std::vector<uint32> fillers;
+    BotQuestDetail::AddProgressBarKillTargets(bot, questId, objective, fillers);
+    if (!fillers.empty())
+    {
+        bool named = !entries.empty();
+        for (BotGuideStep const& row : steps)
+            if (row.Order == step.Order && row.QuestId == step.QuestId && row.ObjectiveIndex == step.ObjectiveIndex && !row.NpcName.empty()
+                && row.NpcEntries().empty() && (row.Action == BotGuideAction::Kill || row.Action == BotGuideAction::Mob))
+                for (uint32 entry : fillers)
+                    if (CreatureTemplate const* const info = sObjectMgr->GetCreatureTemplate(entry); info && info->Name.starts_with(row.NpcName))
+                    {
+                        named = true;
+                        add(entry);
+                    }
+        if (!named)
+            for (uint32 entry : fillers)
+                add(entry);
+    }
     DropOutmatchedTargets(state, questId, entries);
 }
 

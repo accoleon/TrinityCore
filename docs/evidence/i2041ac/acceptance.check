@@ -1,0 +1,10 @@
+# After wave.stage: the four turn-ins (and 93801 and 91561), and no loader complaint about the touched ids.
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Acyexzy' AND r.quest=91560" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Acyexzy' AND r.quest=93801" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Acyexrx' AND r.quest=91560" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Acyexrx' AND r.quest=93801" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Acycuzy' AND r.quest=86742" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Acycurx' AND r.quest=86742" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name IN ('Acyexzy','Acyexrx') AND r.quest=91561" == 2
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name IN ('Acycuzy','Acycurx') AND r.quest=86744" == 2
+log DBErrors.log "605193|508217|8386742|9959[56]0|\b(248000|248001|248039|254402|253620|251764|251769|251871|252596|236736|237394|236903|253386|1256557|154883|1235090|1235093)\b" == 0
