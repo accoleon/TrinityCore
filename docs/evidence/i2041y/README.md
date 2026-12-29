@@ -23,3 +23,6 @@ gifted me!".
 Two bot rules changed beside the data: what an enemy casts in its fight with the bot no longer counts toward the five ground hazards that
 end a kill step (`BotQuestMgrCombat.cpp`), and the log sweep leaves an area's quest alone (`BotQuestMgrLog.cpp`): bots whose guide does
 not name 66117 abandoned it at every area they entered.
+
+Waves 6 to 8 run the two sources the first five leave out: 49452 on the Zygor guide and 86565 on RestedXP. RestedXP's rows for the Stellar
+Vortex have the action `kill` and x 2188.32; the moved point reaches them from wave 8 on.
