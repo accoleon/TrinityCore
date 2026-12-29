@@ -296,7 +296,10 @@ bool BotQuestMgr::AvoidHazards(Player* bot, State& state)
     {
         state.HazardAvoidActive = true;
         state.HazardSource = threat->Source->GetGUID();
-        ++state.HazardAvoidCount;
+        // The count is for an effect on the step's way. What an enemy casts in its fight with the bot ends with that fight.
+        Unit const* const caster = threat->Source->ToUnit();
+        if (!caster || !caster->IsEngagedBy(bot))
+            ++state.HazardAvoidCount;
         BotEvent("Combat", "avoid", "hazard").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).Str("what", "avoiding")
             .Str("source", BotHazard::GetSourceName(*threat)).Real("radius", threat->Radius).Emit();
 
