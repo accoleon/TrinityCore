@@ -1,0 +1,15 @@
+# Two bots at the start of Face the Tide (86513), with The Harvest (86512) beside it.
+bot Tidya human male warrior arms
+  level 90
+  gear provision dps
+  quest 86513 held
+  quest 86512 held
+  at 2771 725 -855 -255
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 240
+bot Tidyb human male paladin retribution
+  level 90
+  gear provision dps
+  quest 86513 held
+  quest 86512 held
+  at 2771 725 -855 -255
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 240

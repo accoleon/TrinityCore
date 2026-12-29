@@ -51,7 +51,8 @@ include _kits/defend_hp.dsl 45438 10 25
 when knows(11426) and ready(11426) and in_combat and not has_aura(11426) and (melee_attackers_within(8) >= 1 or attackers >= 2 or self_hp_pct <= 80) -> cast 11426 self
 when knows(122) and ready(122) and in_combat and not (group_tank and group_tank_hp > 0) and (melee_attackers_within(8) >= 2 or (melee_attackers_within(8) >= 1 and self_hp_pct <= 60)) -> cast 122 self
 when knows(120) and ready(120) and victim and in_combat and melee_attackers_within(8) >= 3 -> cast 120 victim
-when knows(1449) and ready(1449) and in_combat and melee_attackers_within(10) >= 3 and self_mana_pct >= 15 -> cast 1449 self
+# Arcane Explosion (0.62 spell power a target) outweighs one Frostbolt (2.45 in 1.75 s) from five targets on.
+when knows(1449) and ready(1449) and in_combat and melee_attackers_within(10) >= 5 and self_mana_pct >= 15 -> cast 1449 self
 # Arcane Intellect.
 when knows(1459) and self_level >= 8 and ready(1459) and any(party_members, hp_pct > 0 and distance <= 40 and not has_aura(1459)) and not weapon_imbued(1459) and not poison_class_up(1459) and not heal_not_needed(1459) and not dot_still_running(1459) -> cast 1459
 # Single target, after SimulationCraft's midnight mage_frost list (frostfire and spellslinger) and the retail raid finder
@@ -77,7 +78,6 @@ when knows(30455) and ready(30455) and victim and in_combat and not knows(431044
 when knows(44614) and ready(44614) and victim and in_combat -> cast 44614 victim
 # Fire Blast while Ice Lance is not learned; Arcane Explosion on two melee enemies.
 when knows(319836) and not knows(30455) and ready(319836) and victim and in_combat -> cast 319836 victim
-when knows(1449) and ready(1449) and in_combat and melee_attackers_within(10) >= 2 and self_mana_pct >= 40 -> cast 1449 self
 # Frostbolt: the builder and the filler.
 when knows(116) and ready(116) and in_combat and victim and not is_moving -> cast 116 victim
 # Moving: Ice Lance.

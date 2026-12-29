@@ -52,7 +52,8 @@ when knows(1459) and self_level >= 8 and ready(1459) and any(party_members, hp_p
 # Item 1317: pack rows - Blazing Barrier, Frost Nova (not with a living group tank) and Arcane Explosion when melee enemies reach the bot.
 when knows(235313) and ready(235313) and in_combat and not has_aura(235313) and (melee_attackers_within(8) >= 1 or attackers >= 2 or self_hp_pct <= 80) -> cast 235313 self
 when knows(122) and ready(122) and in_combat and not (group_tank and group_tank_hp > 0) and (melee_attackers_within(8) >= 2 or (melee_attackers_within(8) >= 1 and self_hp_pct <= 60)) -> cast 122 self
-when knows(1449) and ready(1449) and in_combat and melee_attackers_within(10) >= 3 and self_mana_pct >= 15 -> cast 1449 self
+# Arcane Explosion (0.62 spell power a target) outweighs one Fireball (3.88 in 1.75 s) from six targets on.
+when knows(1449) and ready(1449) and in_combat and melee_attackers_within(10) >= 6 and self_mana_pct >= 15 -> cast 1449 self
 # The Fire priority follows SimulationCraft midnight ActionPriorityLists/default/mage_fire.simc (the
 # sf_combustion, sf_filler and fireblast lists). Pyroblast and Flamestrike are cast on Hot Streak! 48108 (instant)
 # or Pyroclasm 269651 only; neither is a hard-cast filler. Flamestrike replaces Pyroblast only at 3+ enemies
@@ -79,9 +80,8 @@ when knows(11366) and ready(11366) and in_combat and victim and (has_aura(48108)
 # or more charges banked it fires anyway rather than let a charge recharge unused.
 when knows(108853) and self_level >= 32 and ready(108853) and in_combat and victim and not has_aura(48108) and (((has_aura(190319) or has_aura(383874)) and in_flight(11366, 133, 257541, 2948, 431044) + has_aura(48107) <= 1) or (not has_aura(190319) and not has_aura(383874) and has_aura(48107) and (in_flight(11366, 133, 257541, 2948, 431044) == 0 or charges(108853) >= 2))) -> cast 108853 victim
 when in_combat and victim and (has_aura(190319) or has_aura(383874)) and not has_aura(48108) and in_flight(11366, 133, 257541, 2948, 431044) + has_aura(48107) >= 2 -> noop
-# Item 1317: Fire Blast (319836) until the level-32 Fire Blast 108853 replaces it; Arcane Explosion on two melee enemies.
+# Item 1317: Fire Blast (319836) until the level-32 Fire Blast 108853 replaces it.
 when knows(319836) and not knows(108853) and ready(319836) and victim and in_combat -> cast 319836 victim
-when knows(1449) and ready(1449) and in_combat and melee_attackers_within(10) >= 2 and self_mana_pct >= 40 -> cast 1449 self
 # Pyroclasm 269651: the empowered Pyroblast (Flamestrike at 3+ enemies with Fuel the Fire).
 when knows(1254851) and knows(416094) and ready(1254851) and in_combat and victim and has_aura(269651) and target_enemies_within(8) >= 3 and not is_moving -> cast 1254851
 when knows(11366) and ready(11366) and in_combat and victim and has_aura(269651) and not is_moving -> cast 11366 victim

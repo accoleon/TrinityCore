@@ -1,0 +1,31 @@
+# Mages alone against Val'sharah's packs: the druids' barrow (38145) and the Thistleleaf grove (40221).
+bot Magaa human female mage arcane
+  level 24
+  gear provision dps
+  quest 38145 held
+  at 1220 1822.7 6902.5 23.9
+  route "RestedXP Speed Leveling\bc) Val'sharah Speedrun Midnight (A)" step 41
+bot Magab human female mage arcane
+  level 30
+  gear provision dps
+  quest 40221 held
+  at 1220 1819 6635 78.5
+  route "RestedXP Midnight\bc) Val'sharah Speedrun Midnight (A) 2" step 58
+bot Magac human female mage fire
+  level 24
+  gear provision dps
+  quest 38145 held
+  at 1220 1858 6957 39
+  route "RestedXP Speed Leveling\bc) Val'sharah Speedrun Midnight (A)" step 41
+bot Magad human female mage fire
+  level 30
+  gear provision dps
+  quest 40221 held
+  at 1220 1914 6572 74.5
+  route "RestedXP Midnight\bc) Val'sharah Speedrun Midnight (A) 2" step 58
+bot Magae human female mage frost
+  level 30
+  gear provision dps
+  quest 40221 held
+  at 1220 1753 6470 74.5
+  route "RestedXP Midnight\bc) Val'sharah Speedrun Midnight (A) 2" step 58

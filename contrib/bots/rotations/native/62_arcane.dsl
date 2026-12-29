@@ -58,14 +58,15 @@ include _kits/defend_hp.dsl 45438 10 25
 # step 2: 1459 Arcane Intellect
 when knows(1459) and self_level >= 8 and ready(1459) and any(party_members, hp_pct > 0 and distance <= 40 and not has_aura(1459)) and not weapon_imbued(1459) and not poison_class_up(1459) and not heal_not_needed(1459) and not dot_still_running(1459) -> cast 1459
 
-# Item 1317: pack rows - Prismatic Barrier, Frost Nova (not with a living group tank) and Arcane Explosion when melee enemies reach the bot.
+# Item 1317: pack rows - Prismatic Barrier, Frost Nova (not with a living group tank) and Arcane Explosion when melee enemies reach the bot:
+# from five on, as one Arcane Blast (1.49 spell power, more per Arcane Charge) outweighs four Arcane Explosion hits (0.62 each).
 # Prismatic Barrier is a defensive: with a living group tank only when the bot's own health is down or its projection is
 # deadly (retail Arcane mages in a raid cast it under once a minute); without one, also for melee enemies on the bot.
 # A bleed or another aura that would take it below that is answered as it lands (`aura_lowest_pct`). Never
 # twice in a row: a hit that breaks the first shield at once would otherwise spend the second charge on the next tick.
 when knows(235450) and ready(235450) and in_combat and not has_aura(235450) and last_cast_spell_id != 235450 and (self_hp_pct <= 60 or self_deadly or (group_members < 10 and aura_lowest_pct <= 60) or (not (group_tank and group_tank_hp > 0) and (melee_attackers_within(8) >= 1 or attackers >= 2))) -> cast 235450 self
 when knows(122) and ready(122) and in_combat and not (group_tank and group_tank_hp > 0) and (melee_attackers_within(8) >= 2 or (melee_attackers_within(8) >= 1 and self_hp_pct <= 60)) -> cast 122 self
-when knows(1449) and ready(1449) and in_combat and melee_attackers_within(10) >= 3 and self_mana_pct >= 15 -> cast 1449 self
+when knows(1449) and ready(1449) and in_combat and melee_attackers_within(10) >= 5 and self_mana_pct >= 15 -> cast 1449 self
 
 # Mirror Image: the logged mages press it beside the pack they fight, the nearest creature 7 yards off in the median, about once in three
 # minutes, ahead of heavy damage more often than hurt. With Refractive Images 1309497 it prevents and delays 30 percent of every hit for its 15 s.
@@ -109,13 +110,11 @@ when knows(44425) and ready(44425) and in_combat and victim and power(16) >= 1 a
 when knows(12051) and ready(12051) and in_combat and self_mana_pct < 10 -> cast 12051 self
 # Charge builders ahead of Arcane Blast: Arcane Orb on its cooldown (Arcane Barrage refunds the charges it spends, so a
 # below-3-charges gate kept it near 1.5 casts a minute against the reference mage's 2.5; it is instant, so it also fills
-# a moving global cooldown), Arcane Explosion with 3+ enemies within 10 yards.
+# a moving global cooldown), Arcane Explosion with 3+ enemies within 10 yards, or 5+ without a living group tank: alone, the
+# enemy that dies first stops hitting first.
 when knows(153626) and ready(153626) and in_combat and victim -> cast 153626 victim
 # Not with the Sunfury tree (Spellfire Spheres 448601): its Arcane Blast and Arcane Orb carry the charges on a pack too (actions.sunfury).
-when knows(1449) and not knows(448601) and ready(1449) and in_combat and enemies_within(10) >= 3 and power(16) < max_power(16) -> cast 1449 self
-# Item 1317: two melee enemies on the bot with mana to spare: Arcane Explosion.
-# Not with the Sunfury tree (Spellfire Spheres 448601): its Arcane Blast and Arcane Orb carry the charges on a pack too (actions.sunfury).
-when knows(1449) and not knows(448601) and ready(1449) and in_combat and melee_attackers_within(10) >= 2 and self_mana_pct >= 40 -> cast 1449 self
+when knows(1449) and not knows(448601) and ready(1449) and in_combat and (enemies_within(10) >= 5 or (group_tank and group_tank_hp > 0 and enemies_within(10) >= 3)) and power(16) < max_power(16) -> cast 1449 self
 # Arcane Blast: the builder and the filler.
 when knows(30451) and ready(30451) and in_combat and victim -> cast 30451 victim
 # Arcane Blast not castable (moving, out of mana): Arcane Barrage with any charge (it refunds the charges it spends) and, with the

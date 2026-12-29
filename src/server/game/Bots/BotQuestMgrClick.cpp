@@ -881,6 +881,26 @@ namespace BotQuestDetail
             [](SaiCreditSource const& source) { return source.first == SMART_SCRIPT_TYPE_GAMEOBJECT; });
     }
 
+    std::vector<uint32> CaptiveObjects(Player* bot, BotGuideStep const& step)
+    {
+        std::vector<uint32> objects;
+        if (!step.QuestId || step.ObjectiveIndex < 1 || step.GameObjectId || step.ItemId
+            || bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_INCOMPLETE)
+            return objects;
+        Quest const* const quest = sObjectMgr->GetQuestTemplate(step.QuestId);
+        QuestObjective const* const own = quest ? GetGuideQuestObjective(quest, step.ObjectiveIndex) : nullptr;
+        if (!own || own->Type != QUEST_OBJECTIVE_MONSTER || own->ObjectID <= 0 || IsGuideQuestObjectiveDone(bot, step.QuestId, *own)
+            || !GameObjectScriptCredits(uint32(own->ObjectID)))
+            return objects;
+        CreatureTemplate const* const captive = sObjectMgr->GetCreatureTemplate(uint32(own->ObjectID));
+        if (!captive || captive->npcflag || !IsFriendlyCreditStandIn(bot, captive->Entry))
+            return objects;
+        for (auto const& [type, entry] : GetSaiCreditIndex().at(captive->Entry))
+            if (type == SMART_SCRIPT_TYPE_GAMEOBJECT && entry > 0 && GetPhasedSpawnInfo("gameobject", uint32(entry)).Spawns)
+                objects.push_back(uint32(entry));
+        return objects;
+    }
+
     std::vector<uint32> ScriptCountedOptionalCredits(Player* bot, BotGuideStep const& step)
     {
         std::vector<uint32> optional;

@@ -237,6 +237,11 @@ namespace BotQuestDetail
 
     /// Whether a gameobject's SmartAI gives kill credit \a creditEntry: the object is what the row's click means.
     bool GameObjectScriptCredits(uint32 creditEntry);
+
+    /// The spawned gameobjects whose script credits the row's own open MONSTER objective, when that objective's
+    /// creature is spawned, friendly and has nothing of its own to use (a captive in a cage). Empty for a row that names an
+    /// object itself.
+    std::vector<uint32> CaptiveObjects(Player* bot, BotGuideStep const& step);
 }
 
 #endif // TRINITYCORE_BOT_QUEST_MGR_ACTIONS_SHARED_H

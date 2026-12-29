@@ -73,6 +73,7 @@
 #include <cmath>
 #include <mutex>
 #include <unordered_set>
+#include "BotQuestMgrActionsShared.h"
 #include "BotQuestMgrInternal.h"
 
 using namespace BotQuestDetail;
@@ -2396,9 +2397,24 @@ bool BotQuestMgr::TickStepAction(QuestTick& tick)
         case BotGuideAction::Accept:                               DoAccept(bot, state, step); break;
         case BotGuideAction::TurnIn:                               DoTurnIn(bot, state, step); break;
         case BotGuideAction::Kill:
-        case BotGuideAction::Mob:                                  DoKill(bot, state, step); break;
-        case BotGuideAction::Collect:
+        case BotGuideAction::Mob:
         case BotGuideAction::Objective:
+            // The row's creature is a captive that an object's use frees: the row is that object's click.
+            if (std::vector<uint32> cages = CaptiveObjects(bot, step); !cages.empty())
+            {
+                BotGuideStep freed = step;
+                freed.Action = BotGuideAction::Click;
+                freed.GameObjectId = cages.front();
+                freed.TargetIds = cages.size() > 1 ? std::move(cages) : std::vector<uint32>();
+                freed.NpcId = 0;
+                DoClick(bot, state, freed);
+            }
+            else if (step.Action == BotGuideAction::Objective)
+                DoHint(bot, state, step);
+            else
+                DoKill(bot, state, step);
+            break;
+        case BotGuideAction::Collect:
         case BotGuideAction::Complete:                             DoHint(bot, state, step); break;
         case BotGuideAction::Use:
         case BotGuideAction::Cast:                                 DoUse(bot, state, step); break;
