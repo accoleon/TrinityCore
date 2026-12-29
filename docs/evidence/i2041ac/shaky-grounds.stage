@@ -1,0 +1,14 @@
+# Shaky Grounds (70414): two bots at the accept step.
+defaults
+  money 500000
+  chromietime df
+  goal questing
+  gear provision dps normal
+  level 20
+
+bot Acfsgra human male hunter marksmanship
+  at 2444 2395 1700 206
+  route "RestedXP Speed Leveling\bb) The Waking Shores Midnight (A)" step 260
+bot Acfsgrb human male warrior fury
+  at 2444 2395 1700 206
+  route "RestedXP Speed Leveling\bb) The Waking Shores Midnight (A)" step 260
