@@ -15,12 +15,13 @@ template ride
 template wings
   level 15
   quest 70061 held
-  at quest 70061
+  at 2444 1571 -219 312
   route "RestedXP Speed Leveling\bb) The Waking Shores Midnight (A)" step 175
 
 bot Zridea human male mage frost from ride
 bot Zrideb human male paladin retribution from ride
 bot Zwinga human male hunter marksmanship from wings
 bot Zwingb human male warrior arms from wings
+  at creature 194174
 bot Zridec human male warrior arms from ride
   route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 201

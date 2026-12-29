@@ -514,8 +514,8 @@ UPDATE `bot_guide_next` SET `next_guide` = 'RestedXP Speed Leveling\\ba) Horde V
 WHERE `source` = 'rxp' AND `guide` = 'RestedXP Speed Leveling\\br) The Waking Shores Midnight (H) 1';
 
 -- "For the Benefit of the Queen": the addons' step for the ride waits at the ride's end. A bot that loses the ride (a logout, a server
--- restart) starts it again at Majordomo Selistra: the step is the talk with her that starts it.
-UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 186795, `npc_name` = 'Majordomo Selistra', `gossip_option_id` = 54941,
+-- restart) starts it again at Majordomo Selistra: the step is the talk with her that starts it, and ends with the ride's credit.
+UPDATE `bot_guide_step` SET `action` = 'talk', `bound` = 1, `npc_id` = 186795, `npc_name` = 'Majordomo Selistra', `gossip_option_id` = 54941,
   `world_x` = 3721.86, `world_y` = 258.581
 WHERE `quest_id` = 66114 AND `objective_index` = 1 AND `map_id` = 2444
   AND ((`source` = 'rxp' AND `action` = 'kill' AND `gossip_option_id` = 54941) OR (`source` = 'zygor' AND `action` = 'objective'));
