@@ -195,6 +195,10 @@ namespace BotQuestDetail
     // The most of a step's interaction clock the target layer's fights and rests may leave uncharged.
     constexpr uint32 LAYER_HOLD_UNCHARGED_MAX_MS = 10 * MINUTE * IN_MILLISECONDS;
     bool SpellReagentsMissing(Player* bot, Item* castItem, SpellInfo const* spellInfo);
+
+    /// The use of another item \a quest counts makes \a itemId: eight Fragmented Keystones 237895 combine into the
+    /// Master's Override 242254. Such an item has no loot source of its own.
+    bool QuestItemUseMakesItem(Quest const* quest, uint32 itemId);
     bool IsQuestItemForQuest(Item* item, uint32 onUseSpell, Quest const* quest, uint32 guideItemId);
     int32 GetQuestObjectiveTotal(Player* bot, uint32 questId);
     std::string DescribeTravelTarget(Player* bot, BotGuideStep const& step);

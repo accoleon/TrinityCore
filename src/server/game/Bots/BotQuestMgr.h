@@ -2993,6 +2993,10 @@ private:
     /// The bot is seated in a vehicle its seat lets it control: drive it to the step's point
     /// and leave it on arrival. False when the bot controls no vehicle.
     bool DriveControlledVehicle(Player* bot, State& state, BotGuideStep const& step);
+    /// \a vehicle, a ride summoned for \a bot, is driven over the nearest creature whose own script fills an open part of
+    /// \a questId's progress bar for a player who comes near it (Strider Stampede 91347: the Saddled Hawkstrider over
+    /// Untilled Earth). The bot stays seated while such a part is open. False when no part is filled that way.
+    bool DriveToBarPart(Player* bot, State& state, uint32 questId, Creature* vehicle);
     /// A vehicle the bot drives casts its own self speed buff (Gallop 52268 on the Havenshire horses: an
     /// aura-31 SPELL_AURA_MOD_INCREASE_SPEED on the vehicle) while it has \a remaining yards to go, as a player presses
     /// the bar button on a long ride. True when a spell was cast.

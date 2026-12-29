@@ -1,0 +1,30 @@
+# 91494, 91347 and 86541, each from its accept step beside the quest giver: one bot on the RestedXP route, one on the Zygor route.
+defaults
+  money 500000
+  goal questing
+  gear provision dps normal
+
+bot Amelfrxp human male paladin retribution
+  level 84
+  at 0 6303.0 -3526.0 17.0
+  route "RestedXP Midnight\a) Eversong Woods Route 2" step 88
+bot Amelfzyg human female mage frost
+  level 84
+  at 0 6303.0 -3526.0 17.0
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 313
+bot Amstrrxp human male warrior fury
+  level 84
+  at 0 7137.0 -4528.0 134.6
+  route "RestedXP Midnight\a) Eversong Woods Part 2" step 49
+bot Amstrzyg human female hunter beastmastery
+  level 84
+  at 0 7137.0 -4528.0 134.6
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 227
+bot Amkeyrxp human male paladin retribution
+  level 89
+  at 2771 83.5 792.0 -265.9
+  route "RestedXP Midnight\a) Voidstorm Route" step 160
+bot Amkeyzyg human female hunter beastmastery
+  level 89
+  at 2771 83.5 792.0 -265.9
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 131

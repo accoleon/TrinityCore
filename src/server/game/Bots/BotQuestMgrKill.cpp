@@ -1049,7 +1049,8 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
                     {
                         uint32 const itemId = uint32(own->ObjectID);
                         if (GetItemSourceCreatures(itemId).empty() && GetItemSourceGameObjects(itemId).empty()
-                            && GetItemSpellClickCreatures(itemId).empty() && GetItemGoldVendors(itemId).empty())
+                            && GetItemSpellClickCreatures(itemId).empty() && GetItemGoldVendors(itemId).empty()
+                            && !QuestItemUseMakesItem(quest, itemId))
                         {
                             std::string const detail = DescribeMissingDropSource(itemId);
                             RecordProblem(bot, state, questId, PROBLEM_NO_DROP_SOURCE, detail);

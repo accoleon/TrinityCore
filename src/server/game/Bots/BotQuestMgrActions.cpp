@@ -878,6 +878,14 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
                 if (fightable || ApproachCreditsEntry(entry, bar ? entry : uint32(own->ObjectID)))
                     prey.push_back(entry);
             }
+            // The friendly creatures whose spell click fills a part of the bar are gone to as well, spawn after spawn.
+            if (bar)
+                for (QuestObjective const& part : quest->GetObjectives())
+                    if (IsBarCreaturePart(part) && bot->GetQuestObjectiveData(part) < part.Amount)
+                        if (auto const click = GetSpellClickCreditIndex().find(uint32(part.ObjectID)); click != GetSpellClickCreditIndex().end())
+                            for (auto const& [entry, spellId] : click->second)
+                                if (IsFriendlyCreditStandIn(bot, entry) && std::ranges::find(prey, entry) == prey.end())
+                                    prey.push_back(entry);
             if (!prey.empty())
             {
                 if (state.ObjectiveKillStep != state.Step || state.ObjectiveKillRoute != state.Route)

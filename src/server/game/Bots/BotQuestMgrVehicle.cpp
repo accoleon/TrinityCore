@@ -70,6 +70,7 @@
 #include <limits>
 #include <mutex>
 #include "BotQuestMgrInternal.h"
+#include "BotQuestMgrActionsShared.h"
 
 using namespace BotQuestDetail;
 
@@ -477,6 +478,8 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
         if (engage == VehicleEngage::Cast || engage == VehicleEngage::Driving)
             return true;
         holdSeated = engage == VehicleEngage::Waiting;
+        if (engage == VehicleEngage::None && questId && DriveToBarPart(bot, state, questId, quested))
+            return true;
         // A used weapon whose spells serve no open objective any more is left at once, not driven to the
         // step's point (the golem 42601 despawns on leaving its area and the turn-in step times out). An airborne one
         // (Wyrmrest Vanquisher 27996, Wintergarde Gryphon 27258) is still driven to the step's point and left there:
@@ -602,6 +605,54 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
     state.HasMoveTarget = false;
     state.SelfLeftVehicle = true;
     bot->ExitVehicle();
+    return true;
+}
+
+bool BotQuestMgr::DriveToBarPart(Player* bot, State& state, uint32 questId, Creature* vehicle)
+{
+    constexpr float SEARCH_YD = 150.0f;
+    TempSummon const* const ride = vehicle->ToTempSummon();
+    Quest const* const quest = sObjectMgr->GetQuestTemplate(questId);
+    if (!ride || ride->GetSummonerGUID() != bot->GetGUID() || !quest || bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE)
+        return false;
+
+    Creature* target = nullptr;
+    bool open = false;
+    for (QuestObjective const& part : quest->GetObjectives())
+    {
+        uint32 const entry = uint32(part.ObjectID);
+        if (!IsBarCreaturePart(part) || bot->GetQuestObjectiveData(part) >= part.Amount
+            || !bot->IsQuestObjectiveCompletable(questId, part.ID) || ApproachCreditRange(entry, entry) <= 0.0f)
+            continue;
+        open = true;
+        std::list<Creature*> found;
+        vehicle->GetCreatureListWithEntryInGrid(found, entry, SEARCH_YD);
+        for (Creature* candidate : found)
+            if (candidate->IsAlive() && bot->CanSeeOrDetect(candidate)
+                && (!target || vehicle->GetExactDistSq(candidate) < vehicle->GetExactDistSq(target)))
+                target = candidate;
+    }
+    if (!open)
+        return false;
+    if (!target)
+    {
+        BOT_QUEST_DIAG(bot, state, "seated on '" + vehicle->GetName() + "': every creature it fills the bar with is gone; waiting for a respawn");
+        return true;
+    }
+    if (!state.HasMoveTarget || std::fabs(state.MoveX - target->GetPositionX()) > 1.0f
+        || std::fabs(state.MoveY - target->GetPositionY()) > 1.0f || vehicle->movespline->Finalized())
+    {
+        state.HasMoveTarget = true;
+        state.MoveX = target->GetPositionX();
+        state.MoveY = target->GetPositionY();
+        state.MoveZ = target->GetPositionZ();
+        vehicle->GetMotionMaster()->MovePoint(0, state.MoveX, state.MoveY, state.MoveZ, true);
+        BOT_QUEST_DIAG(bot, state, "driving '" + vehicle->GetName() + "' over '" + target->GetName() + "' (entry "
+            + std::to_string(target->GetEntry()) + ") for quest " + std::to_string(questId),
+            std::to_string(uint32(vehicle->GetDistance(target))) + " yd away");
+    }
+    if (!vehicle->movespline->Finalized())
+        RefreshStepBudget(state, getMSTime());
     return true;
 }
 

@@ -205,6 +205,22 @@ namespace BotQuestDetail
         return false;
     }
 
+    bool QuestItemUseMakesItem(Quest const* quest, uint32 itemId)
+    {
+        return std::ranges::any_of(quest->GetObjectives(), [itemId](QuestObjective const& objective)
+        {
+            ItemTemplate const* const part = objective.Type == QUEST_OBJECTIVE_ITEM && objective.ObjectID > 0
+                && uint32(objective.ObjectID) != itemId ? sObjectMgr->GetItemTemplate(uint32(objective.ObjectID)) : nullptr;
+            return part && std::ranges::any_of(part->Effects, [itemId](ItemEffectEntry const* use)
+            {
+                SpellInfo const* const spellInfo = use->TriggerType == ITEM_SPELLTRIGGER_ON_USE
+                    ? sSpellMgr->GetSpellInfo(uint32(use->SpellID), DIFFICULTY_NONE) : nullptr;
+                return spellInfo && std::ranges::any_of(spellInfo->GetEffects(), [itemId](SpellEffectInfo const& effect)
+                    { return effect.IsEffect(SPELL_EFFECT_CREATE_ITEM) && uint32(effect.ItemType) == itemId; });
+            });
+        });
+    }
+
     /// True when \a item is *this quest's* item. A bot carries quest items of several quests at
     /// once, and an unrelated one used on an objective does nothing while making the controller
     /// believe it is busy (all vanilla quest items look alike: ITEM_CLASS_QUEST with an on-use

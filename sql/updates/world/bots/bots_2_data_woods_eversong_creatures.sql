@@ -1754,6 +1754,7 @@ INSERT INTO `smart_scripts` (`entryorguid`,`source_type`,`id`,`link`,`Difficulti
 (247552,0,1,0,'',0,0,100,0,500,1500,4000,6000,11,1258605,4160,0,0,0,0,2,0,0,0,0,0,'Princess Naz''jena - In Combat - Cast ''Tidal Charm'''),
 (247553,0,0,0,'',0,0,100,0,4000,7000,13000,18000,11,1249684,4096,0,0,0,0,2,0,0,0,0,0,'Daggerspine Snapdragon - In Combat - Cast ''Undertow Venom'''),
 (247966,0,0,0,'',0,0,100,0,500,1500,4000,6000,11,1249681,4160,0,0,0,0,2,0,0,0,0,0,'Daggerspine Infuser - In Combat - Cast ''Lightning Bolt'''),
+(247966,0,1,0,'',8,0,100,1,1244510,0,0,0,33,247952,0,0,0,0,0,7,0,0,0,0,0,'Daggerspine Infuser - On hit by Siphoning (the Discarded Wand) - Credit the player'),
 (248493,0,0,0,'',0,0,100,0,4000,7000,13000,18000,11,1604,4096,0,0,0,0,2,0,0,0,0,0,'Lasher - In Combat - Cast ''Dazed'''),
 (248792,0,0,0,'',0,0,100,0,4000,7000,13000,18000,11,1255461,4096,0,0,0,0,2,0,0,0,0,0,'Gareth the Listener - In Combat - Cast ''Slice'''),
 (248792,0,1,0,'',0,0,100,0,8000,11000,16000,21000,11,1256547,4096,0,0,0,0,2,0,0,0,0,0,'Gareth the Listener - In Combat - Cast ''Shadow Laceration'''),
