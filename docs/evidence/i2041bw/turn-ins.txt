@@ -34,6 +34,7 @@ Guide/quest events of the staged bots (bots-events.sqlite), local time PST on th
 92508 PASS Zygor 13:45:31 (wave 3) | RestedXP 13:51:48 (wave 4) | bots left out for a self-credit: none | full objectives: Zygor 465671=12/12 467012=1/1 468013=3/3 468019=6/6 468020=9/9 ; RestedXP 465671=12/12 467012=1/1 468013=3/3 468019=6/6 468020=9/9
 90875 PASS Zygor 13:26:49 (wave 1) | RestedXP 13:26:08 (wave 1) | bots left out for a self-credit: none | full objectives: Zygor 461708=1/1 461822=1/1 462316=1/1 ; RestedXP 461708=1/1 461822=1/1 462316=1/1
 91533 PASS Zygor 13:25:32 (wave 1), 13:35:46 (wave 2) | RestedXP 13:35:46 (wave 2) | bots left out for a self-credit: none | full objectives: Zygor 463498=1/1 463500=1/1 ; RestedXP 463498=1/1 463500=1/1
-86639 OPEN Zygor 14:03:37 (wave 6) | RestedXP - | bots left out for a self-credit: none | full objectives: Zygor 457329=10/10 464803=1/1 464804=1/1 464805=1/1 464806=1/1 ; RestedXP 
-90852 OPEN Zygor 14:04:02 (wave 6) | RestedXP - | bots left out for a self-credit: none | full objectives: Zygor 461982=3/3 462205=1/1 ; RestedXP 
-35 of 37 quests turned in by both bots without a self-credit
+86639 PASS Zygor 14:03:37 (wave 6) | RestedXP 14:10:28 (wave 7) | bots left out for a self-credit: none | full objectives: Zygor 457329=10/10 464803=1/1 464804=1/1 464805=1/1 464806=1/1 ; RestedXP 457329=10/10 464803=1/1 464804=1/1 464805=1/1 464806=1/1
+90852 PASS Zygor 14:04:02 (wave 6) | RestedXP 14:08:48 (wave 7) | bots left out for a self-credit: none | full objectives: Zygor 461982=3/3 462205=1/1 ; RestedXP 461982=3/3 462205=1/1 466440=1/1
+37 of 37 quests turned in by both bots without a self-credit
+86660 RestedXP 13:47:00 (wave 3) is not counted as proof: that bot was moved by a navmesh probe before it turned in; 13:54:24 (wave 4) is untouched.

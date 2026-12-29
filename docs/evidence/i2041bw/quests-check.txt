@@ -1,0 +1,8 @@
+PASS  2  db  144 >= 100  SELECT COUNT(*) FROM creature WHERE guid BETWEEN 99997000 AN
+PASS  3  db  4 >= 4  SELECT COUNT(*) FROM gameobject WHERE guid BETWEEN 99944000 
+PASS  4  db  0 == 0  SELECT COUNT(*) FROM areatrigger WHERE SpawnId BETWEEN 99997
+PASS  5  db  5 == 5  SELECT COUNT(*) FROM updates WHERE name IN ('bots_2_data_sil
+PASS  6  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='bots_2_data_guide_s
+PASS  7  db  0 == 0  SELECT COUNT(*) FROM bot_guide_step WHERE quest_id=94530 AND
+PASS  8  db  1 == 1  SELECT COUNT(*) FROM bot_guide_step WHERE quest_id=93734 AND
+check: 7 passed, 0 failed

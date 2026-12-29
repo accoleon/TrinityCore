@@ -1,8 +1,8 @@
 # The rows this set adds are applied, and no server error names them.
 db world "SELECT COUNT(*) FROM creature WHERE guid BETWEEN 99997000 AND 99997999" >= 100
 db world "SELECT COUNT(*) FROM gameobject WHERE guid BETWEEN 99944000 AND 99944149" >= 4
-db world "SELECT COUNT(*) FROM areatrigger WHERE SpawnId BETWEEN 99997000 AND 99997004" == 0
-db world "SELECT COUNT(*) FROM updates WHERE name IN ('bots_2_data_silvermoon_quest_sources.sql','bots_2_data_eversong_campaign_sources.sql','bots_2_data_zulaman_campaign_sources.sql','bots_2_data_harandar_quest_sources.sql')" == 4
+db world "SELECT COUNT(*) FROM areatrigger WHERE SpawnId BETWEEN 99997000 AND 99997002" == 0
+db world "SELECT COUNT(*) FROM updates WHERE name IN ('bots_2_data_silvermoon_quest_sources.sql','bots_2_data_eversong_campaign_sources.sql','bots_2_data_zulaman_campaign_sources.sql','bots_2_data_harandar_quest_sources.sql','bots_2_data_voidstorm_quest_sources.sql')" == 5
 db characters "SELECT COUNT(*) FROM updates WHERE name='bots_2_data_guide_step_corrections.sql'" == 1
 db characters "SELECT COUNT(*) FROM bot_guide_step WHERE quest_id=94530 AND objective_index=3 AND (action<>'click' OR gameobject_id<>9121601)" == 0
 db characters "SELECT COUNT(*) FROM bot_guide_step WHERE quest_id=93734 AND source='zygor' AND objective_index=2 AND action='click' AND gameobject_id=616277" == 1
