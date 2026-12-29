@@ -19,6 +19,7 @@
 #include "GossipDef.h"
 #include "ObjectMgr.h"
 #include "Player.h"
+#include "QuestDef.h"
 #include "ScriptMgr.h"
 
 namespace Scripts::KhazAlgar::WarWithinRecap
@@ -31,6 +32,7 @@ namespace Creatures
 namespace Quests
 {
     static constexpr uint32 HarbingerOfTheVoid = 91843;
+    static constexpr uint32 CatchUpWithAlleria = 452989;   // objective of A Light in the Dark: Speak with Anduin
 }
 
 namespace PlayerChoices
@@ -56,6 +58,24 @@ public:
             player->PlayerTalkClass->SendQuestGiverQuestDetails(quest, tome->GetGUID(), true, false);
     }
 };
+
+// 78948 - A Light in the Dark
+// The server has no scenario for "Defeat Xal'atath", so its criteria tree is credited once Anduin starts the chase.
+class quest_a_light_in_the_dark : public QuestScript
+{
+public:
+    quest_a_light_in_the_dark() : QuestScript("quest_a_light_in_the_dark") { }
+
+    void OnQuestObjectiveChange(Player* player, Quest const* quest, QuestObjective const& objective, int32 /*oldAmount*/, int32 newAmount) override
+    {
+        if (objective.ID != Quests::CatchUpWithAlleria || newAmount < objective.Amount)
+            return;
+
+        for (QuestObjective const& other : quest->GetObjectives())
+            if (other.Type == QUEST_OBJECTIVE_CRITERIA_TREE)
+                player->KillCreditCriteriaTreeObjective(other);
+    }
+};
 }
 
 void AddSC_campaign_war_within_recap()
@@ -63,4 +83,5 @@ void AddSC_campaign_war_within_recap()
     using namespace Scripts::KhazAlgar::WarWithinRecap;
 
     new playerchoice_war_within_recap();
+    new quest_a_light_in_the_dark();
 }

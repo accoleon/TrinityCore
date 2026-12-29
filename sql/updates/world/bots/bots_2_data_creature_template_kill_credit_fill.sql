@@ -486,7 +486,7 @@ UPDATE `creature_template` SET `KillCredit1`=206829, `faction`=35 WHERE `entry`=
 UPDATE `creature_template` SET `KillCredit1`=208027, `faction`=35 WHERE `entry` IN (206865, 207072);
 UPDATE `creature_template` SET `KillCredit1`=207075, `faction`=35 WHERE `entry`=206907;
 UPDATE `creature_template` SET `KillCredit1`=209545, `faction`=35 WHERE `entry`=207087;
-UPDATE `creature_template` SET `KillCredit1`=226951, `faction`=35 WHERE `entry`=207207;
+UPDATE `creature_template` SET `KillCredit1`=226951, `faction`=16 WHERE `entry`=207207;
 UPDATE `creature_template` SET `KillCredit2`=207273, `faction`=35 WHERE `entry`=207272;
 UPDATE `creature_template` SET `KillCredit1`=208495, `faction`=35 WHERE `entry` IN (207301, 207302, 207304, 209175);
 UPDATE `creature_template` SET `KillCredit1`=207562, `faction`=188 WHERE `entry`=207558;
@@ -508,7 +508,7 @@ UPDATE `creature_template` SET `KillCredit1`=209544, `faction`=35 WHERE `entry`=
 UPDATE `creature_template` SET `KillCredit2`=211780, `faction`=35 WHERE `entry`=211781;
 UPDATE `creature_template` SET `KillCredit1`=219573, `faction`=16, `ScriptName`='npc_queensguard_zirix' WHERE `entry`=211858;
 UPDATE `creature_template` SET `KillCredit1`=208784, `faction`=16 WHERE `entry`=212007;
-UPDATE `creature_template` SET `KillCredit1`=217345, `faction`=35 WHERE `entry`=212759;
+UPDATE `creature_template` SET `KillCredit1`=217345, `faction`=14 WHERE `entry`=212759;
 UPDATE `creature_template` SET `KillCredit1`=216604, `faction`=35 WHERE `entry`=212935;
 UPDATE `creature_template` SET `KillCredit1`=213782, `faction`=35 WHERE `entry`=214127;
 UPDATE `creature_template` SET `KillCredit1`=221009, `faction`=35 WHERE `entry`=214263;

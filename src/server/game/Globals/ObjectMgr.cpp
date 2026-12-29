@@ -5178,6 +5178,7 @@ void ObjectMgr::LoadQuests()
                 case QUEST_OBJECTIVE_WINPVPPETBATTLES:
                 case QUEST_OBJECTIVE_PROGRESS_BAR:
                 case QUEST_OBJECTIVE_KILL_WITH_LABEL:
+                case QUEST_OBJECTIVE_CONDITIONAL:
                     break;
                 default:
                     TC_LOG_ERROR_AGG("quest_objective", "Quest {} objective {} has unhandled type {}", qinfo->GetQuestId(), obj.ID, obj.Type);

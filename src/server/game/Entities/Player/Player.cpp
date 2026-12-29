@@ -18061,6 +18061,9 @@ bool Player::IsQuestObjectiveComplete(uint16 slot, Quest const* quest, QuestObje
             if (!IsQuestObjectiveProgressBarComplete(slot, quest))
                 return false;
             break;
+        case QUEST_OBJECTIVE_CONDITIONAL:
+            // The client's condition over the objectives after it: it names no object and nothing credits it
+            break;
         default:
             TC_LOG_ERROR("entities.player.quest", "Player::CanCompleteQuest: Player '{}' ({}) tried to complete a quest (ID: {}) with an unknown objective type {}",
                 GetName(), GetGUID().ToString(), objective.QuestID, objective.Type);
