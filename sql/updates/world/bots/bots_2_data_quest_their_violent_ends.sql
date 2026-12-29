@@ -1,7 +1,6 @@
 -- Their Violent Ends (90874): Despair Watchers and Dark Abductors carry the Abductor's Marks beside Eruundi and stand around the prospects and
 -- summons of Slayer's Rise. Estimates: their number and places.
 UPDATE `creature_template` SET `faction`=14 WHERE `entry` IN (244625, 244770);
-UPDATE `creature_template_difficulty` SET `ContentTuningID`=3321 WHERE `Entry` IN (244625, 244770);
 DELETE FROM `creature` WHERE `guid` BETWEEN 99995024 AND 99995043;
 INSERT INTO `creature` (`guid`, `id`, `map`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `MovementType`) VALUES
 (99995024, 244625, 2771, 2650, 120, -98.8, 0.0, 30, 5, 1),

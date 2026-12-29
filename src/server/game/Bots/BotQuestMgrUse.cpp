@@ -1099,6 +1099,16 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
             }
         }
 
+        // A creature at the point can credit the objective for the bot's presence, on its own timer.
+        constexpr uint32 PRESENCE_CREDIT_WAIT_MS = 5 * IN_MILLISECONDS;
+        if (!blocker.empty() && step.QuestId == questId && state.ItemMissingStep != state.Step)
+        {
+            state.ItemMissingStep = state.Step;
+            state.ItemMissingMs = getMSTime();
+        }
+        if (!blocker.empty() && step.QuestId == questId && getMSTimeDiff(state.ItemMissingMs, getMSTime()) < PRESENCE_CREDIT_WAIT_MS)
+            return;
+
         if (!blocker.empty())
         {
             RecordProblem(bot, state, questId, PROBLEM_QUEST_ITEM_MISSING, blocker);

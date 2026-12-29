@@ -1,7 +1,6 @@
 -- Playing in the Mud (78755): the Scornful Sandshoals and Frenzied Tidecores that carry the two globules an Elementally Charged Silt is made of
 -- stand around the silt mounds of the guides' two shores. Estimates: their number and places.
 UPDATE `creature_template` SET `faction`=14 WHERE `entry` IN (213699, 214662);
-UPDATE `creature_template_difficulty` SET `ContentTuningID`=2677 WHERE `Entry` IN (213699, 214662);
 DELETE FROM `creature` WHERE `guid` BETWEEN 99995000 AND 99995023;
 INSERT INTO `creature` (`guid`, `id`, `map`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `MovementType`) VALUES
 (99995000, 213699, 2552, 2065, -4294, 0.3, 0.0, 30, 5, 1),

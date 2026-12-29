@@ -1299,6 +1299,8 @@ private:
         uint32 SelfBuffKey = UINT32_MAX;
         uint32 SelfBuffStep = UINT32_MAX;
         uint32 SelfBuffFails = 0;
+        uint32 ItemMissingStep = UINT32_MAX;        // the `use` row whose item is missing at its point, and since when
+        uint32 ItemMissingMs = 0;
         uint32 SelfBuffCasts = 0;
         int32 SelfBuffWalkPoint = -1;
         uint8 SelfBuffPendingKind = 0;

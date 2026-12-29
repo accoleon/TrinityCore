@@ -11455,3 +11455,5 @@ DELETE FROM `creature_loot_template` WHERE `Entry` = 242765;
 INSERT INTO `creature_loot_template` (`Entry`, `ItemType`, `Item`, `Chance`, `QuestRequired`, `GroupId`, `MinCount`, `MaxCount`, `Comment`) VALUES
 (242765, 0, 246117, 100, 1, 0, 1, 1, 'Gomphusta - Carved Key');
 UPDATE `creature_template_difficulty` SET `LootID` = 242765 WHERE `Entry` = 242765;
+UPDATE `creature_template_difficulty` SET `ContentTuningID` = 2677 WHERE `DifficultyID` = 0 AND `Entry` IN (213699, 214662);
+UPDATE `creature_template_difficulty` SET `ContentTuningID` = 3321 WHERE `DifficultyID` = 0 AND `Entry` IN (244625, 244770);
