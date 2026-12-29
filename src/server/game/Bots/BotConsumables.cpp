@@ -414,7 +414,7 @@ UseResult UseTrinket(Player* bot, Unit* victim, Unit* ally, uint32& itemEntry, u
     std::optional<PartyShield> const shield = PartyShieldTrinket(bot);
     InstanceScript const* const instance = shield ? bot->GetInstanceScript() : nullptr;
     std::array<uint8, 2> slots = { uint8(EQUIPMENT_SLOT_TRINKET1), uint8(EQUIPMENT_SLOT_TRINKET2) };
-    if (instance && instance->IsEncounterInProgress())
+    if (shield && instance && instance->IsEncounterInProgress())
         if (Item const* const second = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slots[1]); second && UseSpell(second->GetTemplate()) == shield->Spell)
             std::swap(slots[0], slots[1]);
     for (uint8 const slot : slots)
@@ -428,8 +428,8 @@ UseResult UseTrinket(Player* bot, Unit* victim, Unit* ally, uint32& itemEntry, u
         if (!info || info->IsPassive())
             continue;
         // A cast-time use (Drum of Renewed Bonds, a 4 s quest ritual) is not a combat effect; the PvP
-        // medallion only removes loss-of-control effects.
-        if (info->CalcCastTime() > 0 || info->HasAura(SPELL_AURA_MECHANIC_IMMUNITY))
+        // medallion only removes loss-of-control effects. A use that needs a spell focus object works beside that object only.
+        if (info->CalcCastTime() > 0 || info->RequiresSpellFocus || info->HasAura(SPELL_AURA_MECHANIC_IMMUNITY))
             continue;
         if (!bot->GetSpellHistory()->IsReady(info, proto->GetId()))
         {
