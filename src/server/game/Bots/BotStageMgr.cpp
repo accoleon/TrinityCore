@@ -1029,6 +1029,18 @@ bool BotStageMgr::IsLaneReady(Lane const& lane, BotStageAction const& action, st
             for (std::string const& member : action.Members)
                 if (!IsBotReady(member, action.Verb, false, false, why))
                     return false;
+            if (action.Finder)
+            {
+                bool stray = false;
+                for (std::string const& member : action.Members)
+                    if (Player* bot = ObjectAccessor::FindConnectedPlayerByName(member); bot && sBotLfgMgr->LeaveStrayInstance(bot))
+                    {
+                        why = Trinity::StringFormat("'{}' to leave the instance of an earlier run", member);
+                        stray = true;
+                    }
+                if (stray)
+                    return false;
+            }
             return true;
         case BotStageAction::Kind::Talents:
         case BotStageAction::Kind::Gear:

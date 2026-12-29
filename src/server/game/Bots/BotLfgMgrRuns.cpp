@@ -1039,6 +1039,15 @@ uint32 BotLfgMgr::ReleaseStagedRun(ObjectGuid guid, std::vector<ObjectGuid> cons
     return uint32(bots.size());
 }
 
+bool BotLfgMgr::LeaveStrayInstance(Player* bot)
+{
+    if (!bot->GetMap()->IsDungeon() || bot->GetGroup())
+        return false;
+
+    SendBotOutOfInstance(bot, "staged again");
+    return true;
+}
+
 void BotLfgMgr::RaiseForStage(Player* bot)
 {
     if (bot->IsAlive())

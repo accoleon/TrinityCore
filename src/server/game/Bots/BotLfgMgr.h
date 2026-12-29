@@ -301,6 +301,11 @@ public:
     /// alive and out of combat, so the stage's group enters a fresh one. A group with a real player's session in
     /// it is left as it is. World thread. @return the number of bots released.
     uint32 ReleaseStagedRun(ObjectGuid guid, std::vector<ObjectGuid> const& block);
+
+    /// A member of a stage's finder group that stands in an instance without a group is sent out: it logged in
+    /// there after `ReleaseStagedRun` took it from its run while offline, and the invite refuses a target in
+    /// another copy of the leader's map. World thread. @return true when \a bot was in one.
+    bool LeaveStrayInstance(Player* bot);
     /// How many teardown-tagged members still hold \a guid; \a kept receives the kept-tagged ones
     /// (`_savedSeats`, `_seatRows`). World thread, like every table here.
     std::size_t CountBotState(ObjectGuid guid, std::size_t& kept) const;
