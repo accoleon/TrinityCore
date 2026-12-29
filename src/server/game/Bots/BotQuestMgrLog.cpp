@@ -361,6 +361,14 @@ uint32 BotQuestMgr::SweepUnwantedLogQuests(Player* bot, State& state)
 
     std::vector<UnwantedLogQuest> unwanted;
     CollectUnwantedLogQuests(bot, state, 0, remaining, routeQuestIds, unwanted, true);
+
+    // An area's quest is not swept: the area gives it again at the next entry, and takes it out of the log at the exit.
+    std::erase_if(unwanted, [](UnwantedLogQuest const& candidate)
+    {
+        Quest const* const quest = sObjectMgr->GetQuestTemplate(candidate.QuestId);
+        return quest && quest->GetQuestType() == QUEST_TYPE_TASK;
+    });
+
     for (UnwantedLogQuest const& victim : unwanted)
         if (AbandonLogQuest(bot, victim.QuestId,
                 "no step of the current route names it, so the slot is dead weight (the log held "

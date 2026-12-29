@@ -6,3 +6,4 @@
 | /home/accoleon/wowmidnight-runtime/evidence/i2041y/wave2-events.sqlite.zst | 614d966d652971272fcb6e33be1f148b |
 | /home/accoleon/wowmidnight-runtime/evidence/i2041y/wave3-events.sqlite.zst | ac14c87eb252c48e5f37bfb8d2b760e9 |
 | /home/accoleon/wowmidnight-runtime/evidence/i2041y/wave4-events.sqlite.zst | 9d165b2b1b8215d0ab6dd0ac256ce001 |
+| /home/accoleon/wowmidnight-runtime/evidence/i2041y/wave5-events.sqlite.zst | b6a58104618ee0dc1cff0177cefa8e1a |

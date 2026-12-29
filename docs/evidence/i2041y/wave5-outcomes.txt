@@ -1,0 +1,23 @@
+Axevola 115 start 17:28:33 | step 15 collect 49452 @ (1182, -98, 32) | obj None
+Axevolb 116 start 17:28:33 | step 10 collect 49452 @ (1182, -96, 32) | obj None
+Axevolc 117 start 17:28:33 | step 41 kill 49450 @ (1445, -257, 11) | obj None
+Batvola 112 start 17:28:33 | step 295 accept 70751 @ (956, -184, 190) | obj None
+Batvolb 113 start 17:28:33 | step 294 kill 66118 @ (1254, 36, 237) | obj None
+Batvolc 114 start 17:28:33 | step 295 accept 70751 @ (955, -184, 190) | obj None
+Corvola 99 start 17:28:32 | step 474 collect 66055 @ (2341, 2659, 115) | obj None
+Corvolb 100 start 17:28:32 | step 490 collect 66056 @ (2109, 2699, 208) | obj None
+Corvolc 101 start 17:28:32 | step 490 collect 66056 @ (2100, 2702, 208) | obj None
+Cozvola 96 start 17:28:32 | step 866 talk 66780 @ (2364, 2660, 384) | obj None
+Cozvolb 97 start 17:28:32 | step 825 collect 66055 @ (2452, 2669, 115) | obj None
+Cozvolc 98 start 17:28:32 | step None None None @ None | obj None
+Oarvola 105 start 17:28:32 | step 490 collect 66056 @ (2109, 2677, 207) | obj None
+Oarvolb 106 start 17:28:32 | step 490 collect 66056 @ (2101, 2706, 208) | obj None
+Oarvolc 107 start 17:28:32 | step 490 collect 66056 @ (2103, 2704, 208) | obj None
+Oazvola 102 start 17:28:32 | step 31 objective 67700 @ (-8614, 1306, 6) | obj None
+Oazvolb 103 start 17:28:32 | step 22 talk 66589 @ (-8404, 1063, 32) | obj {"step":21,"quest":66589,"objective":429652,"objective_type":0,"object":189772,"from":0,"to":1,"required":1}
+Oazvolc 104 start 17:28:32 | step 18 talk 66589 @ (-8475, 1040, 60) | obj {"step":17,"quest":72240,"objective":431790,"objective_type":0,"object":198373,"from":0,"to":1,"required":1}
+Shrvola 110 start 17:28:33 | step 469 kill 66049 @ (2043, 2477, 174) | obj {"step":468,"quest":66049,"objective":423820,"objective_type":0,"object":190684,"from":0,"to":1,"required":1}
+     17:28:41 mechanic_skip 66049
+Shrvolb 111 start 17:28:33 | step 465 kill 66044 @ (2368, 2416, 218) | obj None
+Shzvola 108 start 17:28:32 | step 776 talk 66078 @ (1829, 1146, 205) | obj None
+Shzvolb 109 start 17:28:32 | step 784 kill 65957 @ (1783, 1790, 84) | obj None
