@@ -1,0 +1,9 @@
+# The spawns, the credits and the links of Truth of the Past, The Soul Price and A More Potent Foe; the turn-ins of both level 90 bots.
+db world "SELECT COUNT(*) FROM creature WHERE guid BETWEEN 99402300 AND 99402329 AND map = 1669" == 30
+db world "SELECT COUNT(*) FROM creature_template WHERE entry IN (252210,252212,252213,252214,252215,252216) AND faction = 14" == 6
+db world "SELECT COUNT(*) FROM creature_template_difficulty WHERE Entry IN (252210,252212,252213,252214,252215,252216) AND ContentTuningID = 3321" == 6
+db world "SELECT COUNT(*) FROM graveyard_zone WHERE GhostZone = 8701" == 7
+db "SELECT COUNT(*) FROM bot_travel_edge WHERE id IN (9000300, 9000301)" == 2
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid = r.guid WHERE c.name IN ('Argmelee','Argranged') AND r.quest IN (92505, 92506, 92507)" == 6
+db "SELECT COUNT(*) FROM character_queststatus q JOIN characters c ON c.guid = q.guid WHERE c.name IN ('Argmelee','Argranged') AND q.quest IN (92508, 92509)" == 4
+log DBErrors.log "guid: 994023|9940230[0-9].*(invalid|does not|not exist|skipped)" == 0

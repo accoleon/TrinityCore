@@ -1,0 +1,10 @@
+# Truth of the Past (92505) to The Mark of Sacrifice (92508): one melee and one ranged bot at Leona Darkstrider, the quest not taken.
+# Level 90: the quests have the ContentTuning 3313 (90 to 90) and the guide row asks for level 90.
+defaults
+  gear provision dps
+  goal questing
+  at 2771 881 -611 -131.37
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 212
+
+bot Argmelee human male warrior arms 90
+bot Argranged human female warlock affliction 90

@@ -1,0 +1,8 @@
+# The stairs west of the spirits: a hunter hunting for The Soul Price from below them, to see which spirit holds it in combat out of reach.
+bot Argstairs human male hunter beastmastery 90
+  gear provision dps
+  quests rewarded 92505
+  quest 92506 held
+  at 1669 6203 9872 -26.6
+  goal questing
+  route "RestedXP Midnight\a) A More Potent Foe" step 5

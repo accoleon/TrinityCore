@@ -1,0 +1,9 @@
+# Truth of the Past (92505) to The Mark of Sacrifice (92508): one melee and one ranged bot at Leona Darkstrider, the quest not taken.
+defaults
+  gear provision dps
+  goal questing
+  at 2771 881 -611 -131.37
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 212
+
+bot Argusmelee human male warrior arms 88
+bot Argusranged human female warlock affliction 88
