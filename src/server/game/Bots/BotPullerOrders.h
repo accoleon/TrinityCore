@@ -301,7 +301,7 @@ private:
     /// covers it, the tank's spot or the tank's walk to it, and the tank reaches it; else (a) the pull waits
     /// (`Group.pull.patrol_wait` begin, then end `away` / `gave_up`) until the patrol walks away out of reach with an
     /// estimated walk back of at least `BOT_DUNGEON_PATROL_WAIT_RETURN_MS` plus `..._PER_MEMBER_MS` per pack member,
-    /// at most `BOT_DUNGEON_PATROL_WAIT_MAX_MS`. A wanderer (no path to walk away along) that cannot be pulled alone
+    /// at most `BOT_DUNGEON_PATROL_WAIT_MAX_MS`. On a keystone clock one the party lives through beside the pack is not waited for (`fits`). A wanderer (no path to walk away along) that cannot be pulled alone
     /// is added to \a pack (`patrol_wait result=in_pack`). False = hold this tick (the caller anchors the tank).
     static bool PatrolGate(BotInstanceController& controller, Player* bot, Run& run, PullDensity const& density, Creature*& target, std::vector<ObjectGuid>& pack,
         char const* picker, uint32 now);

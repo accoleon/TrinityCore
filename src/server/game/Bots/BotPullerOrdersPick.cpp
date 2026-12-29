@@ -21,6 +21,7 @@
 #include "BotDungeonMgrInternal.h"
 #include "BotEncounter.h"
 #include "BotEncounterBoss.h"
+#include "BotGatherCapacity.h"
 #include "BotGuideMgr.h"
 #include "BotHazardMgr.h"
 #include "BotInstanceController.h"
@@ -226,6 +227,8 @@ namespace
     constexpr uint32 BOT_DUNGEON_PATROL_WAIT_MAX_MS = 30000;
     /// How often the gate re-evaluates while it waits, and the spacing of the tank's walk samples (case b).
     constexpr uint32 BOT_DUNGEON_PATROL_WAIT_EVAL_MS = 500;
+    /// How near each other the creatures of one patrol walk.
+    constexpr float BOT_DUNGEON_PATROL_BESIDE_YD = 15.0f;
     constexpr float BOT_DUNGEON_PATROL_WALK_STEP_YD = 5.0f;
 
     /// The creatures a pull on \a head draws in - the pack the pull
@@ -1149,6 +1152,17 @@ bool BotPullerOrders::PatrolGate(BotInstanceController& controller, Player* bot,
             threats.push_back({ creature, atHead, headMargin, "head" });
     }
 
+    // The creatures that walk one path beside each other are one patrol: \a roamer and the threats with it.
+    auto const walkersWith = [&](Creature* roamer)
+    {
+        std::vector<Creature*> walkers{ roamer };
+        uint32 const path = PatrolPathOf(roamer);
+        for (Candidate const& other : threats)
+            if (path && other.Roamer != roamer && other.Threat.PathId == path && other.Roamer->GetExactDist2d(roamer) <= BOT_DUNGEON_PATROL_BESIDE_YD)
+                walkers.push_back(other.Roamer);
+        return walkers;
+    };
+
     // The patrol waited on is gone (killed, engaged, its path no longer reaches): the wait ends.
     auto const endWait = [&](char const* result, Creature* roamer, PatrolCourse const* course, uint32 needMs)
     {
@@ -1166,7 +1180,8 @@ bool BotPullerOrders::PatrolGate(BotInstanceController& controller, Player* bot,
         row.Emit();
         // A patrol that only stopped reaching the fight (the tank or the head moved) is asked again next time.
         if (roamer && std::string_view(result) != "gone" && std::string_view(result) != "switched")
-            party.PatrolWaitDone.insert(roamer->GetGUID());
+            for (Creature* const walker : walkersWith(roamer))
+                party.PatrolWaitDone.insert(walker->GetGUID());
         party.PatrolWaitRoamer = ObjectGuid::Empty;
         party.PatrolWaitSinceMs = 0;
     };
@@ -1354,6 +1369,30 @@ bool BotPullerOrders::PatrolGate(BotInstanceController& controller, Player* bot,
         {
             party.PatrolWaitDone.insert(roamer->GetGUID());
             continue;
+        }
+
+        // On a keystone clock a patrol the party lives through beside the planned pack is not waited for: it joins the fight if it comes.
+        if (keystone && party.PatrolWaitRoamer != roamer->GetGUID())
+        {
+            std::vector<Creature*> fight = walkersWith(roamer);
+            std::size_t const walkers = fight.size();
+            for (ObjectGuid const& guid : pack)
+                if (Creature* const member = ObjectAccessor::GetCreature(*bot, guid); member && member->IsAlive())
+                    fight.push_back(member);
+            if (std::ranges::find(fight, target) == fight.end())
+                fight.push_back(target);
+            double killSec = 0.0;
+            if (BotGatherCapacity::FitsBeside(controller, bot, run, {}, fight, killSec))
+            {
+                for (std::size_t i = 0; i < walkers; ++i)
+                    party.PatrolWaitDone.insert(fight[i]->GetGUID());
+                RunRow("pull", "patrol_wait", bot, run.Group, run.InstanceId).Str("result", "fits").UInt("pull_n", run.Pulls + 1)
+                    .UInt("head_entry", target->GetEntry()).Str("head_name", target->GetName()).UInt("head_spawn", uint32(target->GetSpawnId()))
+                    .UInt("entry", roamer->GetEntry()).Str("name", roamer->GetName()).UInt("spawn_id", uint32(roamer->GetSpawnId()))
+                    .UInt("walkers", uint32(walkers)).UInt("pack", uint32(pack.size())).Real("kill_sec", float(killSec))
+                    .UInt("wait_ms", 0).Str("picker", picker).Emit();
+                continue;
+            }
         }
 
         // Case a: wait until it walks away with a long enough walk back.
