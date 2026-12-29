@@ -1020,7 +1020,7 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     PrepareStatement(CHAR_SEL_BOT_DUNGEON_GUIDE, "SELECT instance_map, source, guide, lfg_dungeon_id FROM bot_dungeon_guide ORDER BY instance_map, source, guide", CONNECTION_SYNCH);
     // The authored traversal links. `verified = 1` is the
     // whole WHERE clause: the table's schema migration is
-    // `local_sql_fixes/characters/bots_1_schema_bot_nav_link.sql`, and
+    // `sql/updates/characters/bots/bots_1_schema_bot_nav_link.sql`, and
     // only `verified = 1` rows may steer a bot. The `kind` is printed by
     // `.bots navlinks list` and carries no behaviour (`jump`/`walk`/`drop`/`climb`).
     PrepareStatement(CHAR_SEL_BOT_NAV_LINKS, "SELECT id, map_id, from_x, from_y, from_z, to_x, to_y, to_z, radius, bidirectional, kind, use_type, use_entry, gossip_menu_id, gossip_option_id FROM bot_nav_link WHERE verified = 1", CONNECTION_SYNCH);

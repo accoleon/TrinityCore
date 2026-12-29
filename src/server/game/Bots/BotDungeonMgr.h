@@ -488,7 +488,7 @@ private:
     /// One event-summoned boss of a map: the creature entry and the source that
     /// summons it (a script path and class, a `smart_scripts` row, or the reason
     /// the boss cannot be reached at all) - the provenance that makes the row
-    /// checkable, the way every `local_sql_fixes` row carries its own.
+    /// checkable, the way every SQL fix row carries its own.
     struct EventSummonedBoss
     {
         uint32 Entry = 0;

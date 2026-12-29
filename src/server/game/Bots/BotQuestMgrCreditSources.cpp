@@ -1070,7 +1070,7 @@ namespace BotQuestDetail
     /// that delivers it. Quest 26209's four "Clue #N obtained" rows are the case in
     /// this data: they name the info creatures 42414-42417, none of which has a
     /// spawn in any table, and the homeless NPCs' priced gossip option credits them
-    /// (local_sql_fixes/world/2026_09_26_02_world_quest_26209.sql).
+    /// (sql/updates/world/bots/bots_2_data_quest_26209.sql).
     std::vector<uint32> GetSpawnlessMonsterObjectives(Player* bot, uint32 questId)
     {
         std::vector<uint32> entries;
