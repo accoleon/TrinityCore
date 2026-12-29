@@ -551,6 +551,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/, uint32* nextActionMs)
         { "OpenStep", BotPerf::Id::QuestUpdateBot, &BotQuestMgr::TickOpenStep },
         { "RouteEnd", BotPerf::Id::QuestUpdateBot, &BotQuestMgr::TickRouteEnd },
         { "BindStep", BotPerf::Id::QuestUpdateBot, &BotQuestMgr::TickBindStep },
+        { "HeldAloft", BotPerf::Id::QuestUpdateBot, &BotQuestMgr::TickHeldAloft },
         { "ObjectiveWatch", BotPerf::Id::QuestUpdateBot, &BotQuestMgr::TickObjectiveWatch },
         { "DeathGiveUps", BotPerf::Id::QuestUpdateBot, &BotQuestMgr::TickDeathGiveUps },
         { "InteractWatchdog", BotPerf::Id::QuestUpdateBot, &BotQuestMgr::TickInteractWatchdog },

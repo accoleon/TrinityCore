@@ -946,6 +946,13 @@ private:
     {
         uint32 CurrentQuest = 0;        // set by complete/objective/collect hints
         uint32 LastInteractNpcId = 0;   // most recent talk/target NPC
+        // The collect rows' yields to the spellclick ride beside them, tried for the quest `ClickQuest` at objective
+        // progress `ClickProgress`, and the hold in the air.
+        uint32 ClickQuest = 0;
+        uint32 ClickProgress = 0;
+        uint32 ClickYields = 0;
+        uint32 HeldSinceMs = 0;         // 0 = not held
+        bool HeldExpired = false;       // this hold ran out and the ordinary stages have the bot
         // The quest's own gossip option taken to re-enter what the quest gave and a relog dropped (Salanar's
         // "I must return to the Realm of Shadows" re-casts the Realm of Shadows phase 52693), once per step attempt.
         BotGuideRoute const* QuestGossipRoute = nullptr;
@@ -2256,6 +2263,15 @@ private:
     bool TickOpenStep(QuestTick& tick);
     bool TickRouteEnd(QuestTick& tick);
     bool TickBindStep(QuestTick& tick);
+    /// A world script holds the bot in the air (a rope, a harness): it loots and fights where it hangs and waits.
+    bool TickHeldAloft(QuestTick& tick);
+    /// A `cast` step whose spell the bot does not know but a spellclick creature at the step's point gives: click it.
+    bool ClickStepSpell(Player* bot, State& state, BotGuideStep const& step);
+    /// The creatures spawned at a `cast` step's point (\a x, \a y, \a z, resolved here) whose spellclick casts its spell.
+    std::vector<uint32> ClickCreaturesAtStep(Player* bot, BotGuideStep const& step, float& x, float& y, float& z);
+    /// A collect row whose object lies far above or below the bot, beside a click row that carries the bot to it,
+    /// moves the cursor to that row.
+    bool YieldCollectToClick(Player* bot, State& state, BotGuideStep const& step);
     bool TickObjectiveWatch(QuestTick& tick);
     bool TickDeathGiveUps(QuestTick& tick);
     bool TickInteractWatchdog(QuestTick& tick);

@@ -635,6 +635,8 @@ bool BotQuestMgr::CastStepSpell(Player* bot, State& state, BotGuideStep const& s
     }
     if (!stepSpell || !bot->HasSpell(step.SpellId))
     {
+        if (stepSpell && ClickStepSpell(bot, state, step))
+            return true;
         failure = "cast step spell " + std::to_string(step.SpellId) + " is not known";
         BOT_QUEST_DIAG(bot, state, failure);
         return false;
@@ -746,5 +748,195 @@ bool BotQuestMgr::CastStepSpell(Player* bot, State& state, BotGuideStep const& s
     state.CastBefore = before;
     state.CastSpell = castId;
     state.CastMs = getMSTime();
+    return true;
+}
+
+namespace
+{
+    /// How far from a cast row's point the creature that gives its spell may stand.
+    constexpr float CLICK_STEP_SEARCH_YD = 30.0f;
+    /// A height difference no walk or jump covers: the object is only reached by being carried to it.
+    constexpr float CARRIED_HEIGHT_YD = 30.0f;
+    /// How often a collect row yields to the ride before it is left to the ordinary failure handling.
+    constexpr uint32 CLICK_STEP_YIELDS = 3;
+    /// The longest a world script's hold keeps the ordinary stages off the bot.
+    constexpr uint32 HELD_ALOFT_MAX_MS = 3 * MINUTE * IN_MILLISECONDS;
+
+    /// Spell -> the creatures whose spellclick casts it.
+    std::vector<uint32> const& SpellClickCreaturesGiving(uint32 spellId)
+    {
+        static std::unordered_map<uint32, std::vector<uint32>> const index = []
+        {
+            std::unordered_map<uint32, std::vector<uint32>> built;
+            for (auto const& [entry, creature] : sObjectMgr->GetCreatureTemplates())
+                for (auto const& [npc, info] : sObjectMgr->GetSpellClickInfoMapBounds(entry))
+                    built[info.spellId].push_back(npc);
+            return built;
+        }();
+        static std::vector<uint32> const none;
+        auto const itr = index.find(spellId);
+        return itr != index.end() ? itr->second : none;
+    }
+
+    /// A script, not the bot's own flight, a seat or a spell's gravity effect (which ends with its aura), keeps the
+    /// bot off the ground.
+    bool HeldAloft(Player const* bot)
+    {
+        return bot->IsAlive() && bot->IsGravityDisabled() && !bot->CanFly() && !bot->HasAuraType(SPELL_AURA_FLY)
+            && !bot->HasAuraType(SPELL_AURA_DISABLE_GRAVITY) && !bot->HasAuraType(SPELL_AURA_MOD_ROOT_DISABLE_GRAVITY)
+            && !bot->HasAuraType(SPELL_AURA_MOD_STUN_DISABLE_GRAVITY) && !bot->IsMounted() && !bot->IsInFlight()
+            && !bot->GetVehicle() && !bot->GetTransport();
+    }
+}
+
+std::vector<uint32> BotQuestMgr::ClickCreaturesAtStep(Player* bot, BotGuideStep const& step, float& x, float& y, float& z)
+{
+    std::vector<uint32> atPoint;
+    std::vector<uint32> const& givers = SpellClickCreaturesGiving(step.SpellId);
+    if (givers.empty() || !step.HasCoordinate() || !sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z))
+        return atPoint;
+    for (uint32 entry : givers)
+    {
+        float spawnX = 0.0f, spawnY = 0.0f, spawnZ = 0.0f;
+        if (FindCreatureSpawnNear(bot->GetMapId(), entry, x, y, spawnX, spawnY, spawnZ)
+            && std::hypot(spawnX - x, spawnY - y) <= CLICK_STEP_SEARCH_YD)
+            atPoint.push_back(entry);
+    }
+    return atPoint;
+}
+
+bool BotQuestMgr::ClickStepSpell(Player* bot, State& state, BotGuideStep const& step)
+{
+    float x = 0.0f, y = 0.0f, z = 0.0f;
+    std::vector<uint32> const givers = ClickCreaturesAtStep(bot, step, x, y, z);
+    if (givers.empty())
+        return false;
+
+    // The click has already landed: the row is done.
+    if (bot->HasAura(step.SpellId))
+    {
+        Advance(bot, state);
+        return true;
+    }
+    return SpellClickStepCreature(bot, state, step, givers, "cast_step_spell", /*walkToSpawn*/ true);
+}
+
+bool BotQuestMgr::YieldCollectToClick(Player* bot, State& state, BotGuideStep const& step)
+{
+    if (!state.Route || !step.QuestId || (step.Action != BotGuideAction::Collect && step.Action != BotGuideAction::Objective))
+        return false;
+    Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId);
+    if (!quest || bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_INCOMPLETE)
+        return false;
+    uint32 progress = 0;
+    for (QuestObjective const& objective : quest->GetObjectives())
+        progress += uint32(std::max(bot->GetQuestObjectiveData(objective), 0));
+    if (state.ClickQuest != step.QuestId || state.ClickProgress != progress)
+    {
+        state.ClickQuest = step.QuestId;
+        state.ClickProgress = progress;
+        state.ClickYields = 0;
+    }
+    if (state.ClickYields >= CLICK_STEP_YIELDS)
+        return false;
+
+    // The click row just after this one, or just before it (the bot is back where the click is).
+    for (int32 const offset : { 1, -1 })
+    {
+        int64 const index = int64(state.Step) + offset;
+        if (index < 0 || index >= int64(state.Route->Steps.size()))
+            continue;
+        BotGuideStep const& click = state.Route->Steps[index];
+        if (click.Action != BotGuideAction::Cast || !click.SpellId || bot->HasSpell(click.SpellId)
+            || bot->HasAura(click.SpellId))
+            continue;
+        float x = 0.0f, y = 0.0f, z = 0.0f;
+        if (ClickCreaturesAtStep(bot, click, x, y, z).empty() || bot->GetExactDist2d(x, y) > CLICK_STEP_SEARCH_YD
+            || std::fabs(bot->GetPositionZ() - z) > CARRIED_HEIGHT_YD / 2)
+            continue;
+
+        for (QuestObjective const& objective : quest->GetObjectives())
+        {
+            if (objective.Type != QUEST_OBJECTIVE_ITEM || bot->GetQuestObjectiveData(objective) >= objective.Amount)
+                continue;
+            bool carried = false, reachable = false;
+            for (uint32 source : GetItemSourceGameObjects(uint32(objective.ObjectID)))
+                for (BotWorldIndex::SpawnPos const& spawn : BotWorldIndex::GameObjectSpawns(source))
+                    if (spawn.Map == bot->GetMapId() && std::hypot(spawn.X - x, spawn.Y - y) <= CLICK_STEP_SEARCH_YD)
+                    {
+                        bool const far = std::fabs(spawn.Z - z) > CARRIED_HEIGHT_YD;
+                        carried = carried || far;
+                        reachable = reachable || !far;
+                    }
+            if (!carried || reachable)
+                continue;
+            GuideEv("step", "skipped", bot, state).Str("guide", state.Route->Key).UInt("zygor_step", step.Order)
+                .Str("action", ActionName(step.Action)).Str("kind", "yield_to_click").UInt("spell", click.SpellId).Emit();
+            ++state.ClickYields;
+            state.CurrentQuest = step.QuestId;
+            if (offset > 0)
+                Advance(bot, state);
+            else
+                state.Step = uint32(index);
+            return true;
+        }
+    }
+    return false;
+}
+
+bool BotQuestMgr::TickHeldAloft(QuestTick& tick)
+{
+    Player* const bot = tick.Bot;
+    State& state = tick.BotState;
+    BotGuideStep const& step = *tick.Step;
+    if (!HeldAloft(bot))
+    {
+        state.HeldSinceMs = 0;
+        state.HeldExpired = false;
+        return YieldCollectToClick(bot, state, step);
+    }
+
+    if (!state.HeldSinceMs)
+        state.HeldSinceMs = tick.Now ? tick.Now : 1;
+    uint32 const heldMs = getMSTimeDiff(state.HeldSinceMs, tick.Now);
+    if (heldMs >= HELD_ALOFT_MAX_MS)
+    {
+        if (!state.HeldExpired)
+            InteractEv("held", bot, state, 0, ObjectGuid::Empty, state.CurrentQuest, "expired").UInt("ms", heldMs).Emit();
+        state.HeldExpired = true;
+        return false;
+    }
+
+    RefreshStepBudget(state, tick.Now);
+    state.RestExit = "held aloft";
+    // The click row that put the bot here is done.
+    if (step.Action == BotGuideAction::Cast && step.SpellId && bot->HasAura(step.SpellId))
+    {
+        InteractEv("cast", bot, state, step.SpellId, ObjectGuid::Empty, state.CurrentQuest, "carried")
+            .UInt("spell", step.SpellId).Emit();
+        Advance(bot, state);
+        return true;
+    }
+    if (!bot->movespline->Finalized())
+        return true;
+
+    if (Quest const* quest = step.QuestId ? sObjectMgr->GetQuestTemplate(step.QuestId) : nullptr;
+        quest && bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_INCOMPLETE)
+        for (QuestObjective const& objective : quest->GetObjectives())
+        {
+            if (objective.Type != QUEST_OBJECTIVE_ITEM || bot->GetQuestObjectiveData(objective) >= objective.Amount)
+                continue;
+            for (uint32 entry : GetItemSourceGameObjects(uint32(objective.ObjectID)))
+                if (GameObject* go = bot->FindNearestGameObject(entry, BOT_INTERACT_RANGE);
+                    go && go->isSpawned() && BotLootMgr::ChestOpenableBy(bot, go))
+                {
+                    LootQuestGameObject(bot, state, go, step.QuestId, uint32(objective.ObjectID));
+                    return true;
+                }
+        }
+
+    // What attacks the bot is fought from where it hangs.
+    if (bot->IsInCombat())
+        RunTargetLayer(bot, state, &step);
     return true;
 }
