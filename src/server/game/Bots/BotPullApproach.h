@@ -241,43 +241,6 @@ namespace BotPullApproach
     {
         return placed && HoldsPlace(marginYd) && (!stopped || placeYd <= PLACE_NEAR_YD);
     }
-    /// Where the puller meets the gather it drew. The pack trails it by tens of yards and walks slower than it does: turned back to the pack, both
-    /// close the gap, while a puller that stands leaves the whole of it to the creatures.
-    struct Comer
-    {
-        Point At;
-        float Speed = 0.0f;         // 0: it does not come
-    };
-    constexpr float MEET_NEAR_YD = 8.0f;        // a creature this near the puller is at it
-    constexpr float MEET_SHARE = 0.8f;          // the pack has closed with this share of it there
-    constexpr float MEET_STEP_YD = 4.0f;        // the puller's ways toward each creature are looked at in these steps
-    constexpr float MEET_WALK_YD = 35.0f;       // the longest way back
-    constexpr float MEET_PLACE_YD = 30.0f;      // how far from the place of the stand
-    constexpr float MEET_SAVES_SEC = 1.0f;      // less than this is not worth the turn
-    constexpr float MEET_PLACE_SEC = 0.1f;      // what a yard from the place counts, in seconds: a turn back off it has to save that much more
-    constexpr float MEET_NEVER_SEC = 60.0f;     // what a creature that does not come counts
-    /// The seconds until `MEET_SHARE` of \a pack is within `MEET_NEAR_YD` of \a spot.
-    TC_GAME_API float ClosesSec(Point spot, std::vector<Comer> const& pack);
-    struct MeetSpot
-    {
-        Point At;
-        float Sec = 0.0f;           // until the pack has closed on the puller there, its walk included
-        float WalkYd = 0.0f;
-        float LateSec = 0.0f;       // how long the puller fights there before every member is beside it (`PartyLateSec`)
-    };
-    /// A member this near the puller is with it: the healer reaches both, and what strikes the member is in the puller's reach.
-    constexpr float MEET_PARTY_YD = 25.0f;
-    constexpr float MEET_PARTY_MAX_SEC = 5.0f;  // one that is far off counts no more than this
-    /// How long after the puller, \a walkSec from \a spot, the last of \a members comes within `MEET_PARTY_YD` of the spot.
-    TC_GAME_API float PartyLateSec(Point spot, float walkSec, std::vector<Comer> const& members);
-    /// The spots on the ways from \a from toward the creatures of \a pack and the \a members where the puller, \a speed its run speed, has the pack at
-    /// it and its party beside it at least `MEET_SAVES_SEC` sooner than at \a place, the best first. None for a pack that comes to the place with the
-    /// puller and a party that is there.
-    TC_GAME_API std::vector<MeetSpot> MeetSpots(Point from, Point place, float speed, std::vector<Comer> const& pack, std::vector<Comer> const& members = {});
-    /// Whether a pack may be met at a spot a patrol first comes to at \a patrolSec (negative: none before the fight there ends). One it comes to
-    /// joins the fight, or drives the puller off the spot with the whole pack behind it.
-    constexpr bool MeetsClear(float patrolSec) { return patrolSec < 0.0f; }
-
     /// The puller's walk from \a from over the packs of \a stops (`GatherPacks`) to the last of them before \a stand, in yards: it draws
     /// each from \a drawYd off, and walks on to the next from there.
     constexpr float DRAW_FROM_YD = 16.0f;

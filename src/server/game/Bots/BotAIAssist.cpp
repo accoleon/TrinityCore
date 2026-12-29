@@ -818,7 +818,28 @@ BotAI::AssistPick BotAI::ResolveTankThreatPick(Player* anchor, Unit* current)
             };
             bool const swarmed = std::ranges::count_if(view, [this](TankThreatEntry const& entry)
                 { return entry.Hold != TankHold::Loose && me->IsWithinMeleeRange(entry.Mob); }) >= SWARMED_BY;
+            // The jailer's next strike kills the member in this prison: the tank, which outlives it, breaks that one before its own.
+            auto const dooms = [this, &holdsAnother](Creature const* creature)
+            {
+                if (!holdsAnother(creature) || !me->HasInArc(float(M_PI), creature))
+                    return false;
+                Player* const held = ObjectAccessor::GetPlayer(*me, creature->ToTempSummon()->GetSummonerGUID());
+                Creature const* const jailer = BotPullApproachOrders::JailerOf(held);
+                float strikeYd = 0.0f;
+                int32 const strikesMs = jailer ? BotPullApproachOrders::JailerStrikesMs(jailer, &strikeYd) : -1;
+                return strikesMs >= 0 && strikesMs <= BotPullJail::CLEAR_HOLD_MS && !BotPullApproachOrders::OutlivesStrike(jailer, held)
+                    && BotPullApproachOrders::JailerStrikeYd(jailer, held) < strikeYd + held->GetCombatReach() && BotPullApproachOrders::OutlivesStrike(jailer, me);
+            };
             Unit* first = nullptr;
+            for (Unit* mob : PartyFightEnemies(me))
+                if (mob->GetTypeId() == TYPEID_UNIT && me->IsWithinMeleeRange(mob) && mob->IsAlive() && dooms(mob->ToCreature())
+                    && (!first || mob->GetHealth() < first->GetHealth()))
+                    first = mob;
+            if (first)
+            {
+                take(ClassifyForTank(first), me, "the next strike kills the member it holds, and not the tank");
+                return pick;
+            }
             for (Unit* mob : PartyFightEnemies(me))
                 if (mob->GetTypeId() == TYPEID_UNIT && me->IsWithinMeleeRange(mob) && BotInstanceController::IsKillFirst(me->GetMapId(), mob->GetEntry())
                     && IsAssistTargetInReach(mob) && !CarriesNoDamageMark(mob) && (!swarmed || !holdsAnother(mob->ToCreature()))

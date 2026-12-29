@@ -59,8 +59,6 @@ public:
     static bool OwnsMovement(Player* bot);
     /// Whether the gather holds \a bot at its wait point while the puller still draws (`OwnsMovement` before the stand), read without moving it.
     static bool WaitsForDraw(Player const* bot);
-    /// Where a gather under way leads the member \a bot, its stand; nothing once the party stands there.
-    static std::optional<Position> StandAhead(Player const* bot);
     /// Whether \a creature is the prison that holds the puller of \a bot's run: the members leave the wait point to break it.
     static bool HoldsPuller(Player const* bot, Creature const* creature);
     /// Whether \a creature is the prison that holds a living member of \a bot's party, \a bot included.
@@ -123,10 +121,7 @@ public:
     /// Where \a bot, a member, waits: the stand once its walk there takes no less than what the puller still has to walk, draws
     /// included, so that it arrives with it, and it has a way there (`BotPullChainRules::HasWay`); else the shared wait point. No creature the gather leaves out may reach the stand,
     /// and it stops short of one the puller has still to draw. One a drawn creature goes for goes to the puller (`ToPuller`).
-    /// While its rings still go out (`RingsReachAhead`) it stands short of a creature nobody has pulled.
     static Position MemberWaitOf(Player* bot, Run& run);
-    /// The place itself, whatever \a bot still sends out.
-    static Position PlaceOf(Player* bot, Run& run);
     /// Whether \a bot is the member that stays in reach of a caster the puller left behind (`BotPullChainRules::KeptNear`, `StayerOf`); looked at
     /// again every `PULLER_WAY_MS`.
     static bool ToCaster(Player* bot, Run& run);

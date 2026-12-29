@@ -103,58 +103,6 @@ namespace BotPullApproach
         return best;
     }
 
-    float ClosesSec(Point spot, std::vector<Comer> const& pack)
-    {
-        if (pack.empty())
-            return 0.0f;
-        std::vector<float> sec;
-        for (Comer const& comer : pack)
-        {
-            float const leftYd = std::max(0.0f, Dist(comer.At, spot) - MEET_NEAR_YD);
-            sec.push_back(leftYd <= 0.0f ? 0.0f : comer.Speed > 0.0f ? std::min(MEET_NEVER_SEC, leftYd / comer.Speed) : MEET_NEVER_SEC);
-        }
-        std::size_t const last = std::max<std::size_t>(1, std::size_t(std::ceil(MEET_SHARE * float(sec.size()) - 0.001f))) - 1;
-        std::nth_element(sec.begin(), sec.begin() + last, sec.end());
-        return sec[last];
-    }
-
-    float PartyLateSec(Point spot, float walkSec, std::vector<Comer> const& members)
-    {
-        float last = 0.0f;
-        for (Comer const& member : members)
-        {
-            float const leftYd = std::max(0.0f, Dist(member.At, spot) - MEET_PARTY_YD);
-            last = std::max(last, leftYd / std::max(1.0f, member.Speed) - walkSec);
-        }
-        return std::min(last, MEET_PARTY_MAX_SEC);
-    }
-
-    std::vector<MeetSpot> MeetSpots(Point from, Point place, float speed, std::vector<Comer> const& pack, std::vector<Comer> const& members)
-    {
-        float const run = std::max(1.0f, speed);
-        float const placeSec = ClosesSec(place, pack) + PartyLateSec(place, Dist(from, place) / run, members);
-        std::vector<MeetSpot> spots;
-        std::vector<Comer> toward = pack;
-        toward.insert(toward.end(), members.begin(), members.end());
-        for (Comer const& comer : toward)
-        {
-            float const yd = Dist(from, comer.At);
-            for (float walkYd = 0.0f; walkYd <= std::min(yd, MEET_WALK_YD); walkYd += MEET_STEP_YD)
-            {
-                float const part = yd > 0.0f ? walkYd / yd : 0.0f;
-                Point const at{ from.first + (comer.At.first - from.first) * part, from.second + (comer.At.second - from.second) * part };
-                if (Dist(at, place) > MEET_PLACE_YD)
-                    continue;
-                float const sec = std::max(walkYd / run, ClosesSec(at, pack));
-                float const lateSec = PartyLateSec(at, walkYd / run, members);
-                if (sec + lateSec + MEET_SAVES_SEC + MEET_PLACE_SEC * Dist(at, place) <= placeSec)
-                    spots.push_back({ at, sec, walkYd, lateSec });
-            }
-        }
-        std::ranges::stable_sort(spots, {}, [&](MeetSpot const& spot) { return spot.Sec + spot.LateSec + MEET_PLACE_SEC * Dist(spot.At, place); });
-        return spots;
-    }
-
     bool EndsAtGround(Point from, Point to, std::vector<Threat> const& grounds)
     {
         for (Threat const& ground : grounds)

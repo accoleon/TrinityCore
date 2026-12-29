@@ -421,16 +421,8 @@ namespace
         return strike ? sSpellMgr->GetSpellInfo(strike, spell->Difficulty) : nullptr;
     }
 
-    /// Halo lists a ring for each combination of its two talents and creates one of them (`spell_pri_halo_effect_selector`): whether \a effect
-    /// is the ring of \a caster. True for every other spell.
-    bool HaloRingWorn(SpellInfo const* spell, SpellEffectInfo const& effect, WorldObject const* caster)
-    {
-        constexpr uint32 HALO_HOLY = 120517, HALO_SHADOW = 120644, TALENT_DIVINE_HALO = 449806, TALENT_PHANTOM_REACH = 459559;
-        Unit const* const priest = caster ? caster->ToUnit() : nullptr;
-        if ((spell->Id != HALO_HOLY && spell->Id != HALO_SHADOW) || effect.EffectIndex > EFFECT_3 || !priest)
-            return true;
-        return effect.EffectIndex == (priest->HasAura(TALENT_DIVINE_HALO) ? EFFECT_1 : EFFECT_0) + (priest->HasAura(TALENT_PHANTOM_REACH) ? 2 : 0);
-    }
+    /// Whether \a spell strikes only creatures in combat while its caster is: Halo, Holy and Shadow.
+    constexpr bool SparesIdle(uint32 spell) { return spell == 120517 || spell == 120644; }
 }
 
 void BotDungeonMgr::LoadStrikeAreas()
@@ -459,7 +451,7 @@ void BotDungeonMgr::LoadStrikeAreas()
 float BotDungeonMgr::EnemyAreaRadius(SpellInfo const* spell, WorldObject* caster, bool& casterCentered)
 {
     casterCentered = false;
-    if (!spell)
+    if (!spell || (SparesIdle(spell->Id) && caster && caster->IsUnit() && caster->ToUnit()->IsInCombat()))
         return 0.0f;
     float radius = 0.0f;
     bool waves = false;     // a script's strike may be a line from the caster, which reaches what stands in it
@@ -476,10 +468,7 @@ float BotDungeonMgr::EnemyAreaRadius(SpellInfo const* spell, WorldObject* caster
                     || effect.IsAura(SPELL_AURA_PERIODIC_TRIGGER_SPELL_WITH_VALUE)))
                 if (SpellInfo const* const triggered = sSpellMgr->GetSpellInfo(effect.TriggerSpell, info->Difficulty))
                     self(triggered, self, false);
-            if (!HaloRingWorn(info, effect, caster))
-                continue;
-            // An areatrigger the spell puts round the caster (Halo 120644: a ring created where the priest stands, or
-            // attached to the priest with Divine Halo) reaches what its shape reaches, the largest the shape grows to.
+            // An areatrigger the spell puts round the caster reaches what its shape reaches, the largest the shape grows to.
             bool const atCaster = ((effect.IsEffect(SPELL_EFFECT_CREATE_AREATRIGGER) || effect.IsEffect(SPELL_EFFECT_CREATE_AREATRIGGER_2))
                     && effect.TargetA.GetTarget() == TARGET_DEST_CASTER)
                 || (effect.IsAura(SPELL_AURA_AREA_TRIGGER) && effect.TargetA.GetTarget() == TARGET_UNIT_CASTER);

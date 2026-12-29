@@ -197,7 +197,7 @@ namespace
     constexpr uint32 SPELL_TRAVEL_FORM_GROUND = 165961;
 
     bool InTravelForm(Player const* player) { return player->GetClass() == CLASS_DRUID && player->HasAura(SPELL_TRAVEL_FORM_GROUND); }
-    bool TakesTravelForm(Player const* player) { return player->GetClass() == CLASS_DRUID && player->HasSpell(SPELL_TRAVEL_FORM) && !player->IsInWater(); }
+    bool TakesTravelForm(Player const* player) { return player->GetClass() == CLASS_DRUID && player->HasSpell(SPELL_TRAVEL_FORM) && !player->IsUnderWater() && !player->HasUnitMovementFlag(MOVEMENTFLAG_SWIMMING); }
 
     bool Mounted(Player const* player) { return player->IsMounted() || player->HasAuraType(SPELL_AURA_MOUNTED) || InTravelForm(player); }
 

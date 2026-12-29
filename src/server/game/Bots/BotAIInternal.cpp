@@ -266,7 +266,7 @@ namespace BotAIDetail
         return knock;
     }
 
-    std::vector<RestingReach> RestingReaches(Player* bot, float carriedYd)
+    std::vector<RestingReach> RestingReaches(Player* bot)
     {
         // The farthest throw from the bot's place plus the widest distance a creature notices it at.
         constexpr float SearchYd = 90.0f;
@@ -284,7 +284,7 @@ namespace BotAIDetail
         std::vector<RestingReach> resting;
         for (Unit* const unit : found)
             resting.push_back({ unit->GetPositionX(), unit->GetPositionY(), unit->GetPositionZ(),
-                std::max(unit->ToCreature()->GetAttackDistance(bot), carriedYd > 0.0f ? carriedYd + unit->GetCombatReach() : 0.0f) + MarginYd });
+                unit->ToCreature()->GetAttackDistance(bot) + MarginYd });
         return resting;
     }
 
@@ -625,12 +625,6 @@ namespace BotAIDetail
 
 namespace BotThrowLanding
 {
-    namespace
-    {
-        constexpr uint32 HALO_HOLY = 120517, HALO_SHADOW = 120644, HALO_HOLY_RETURN = 449840, HALO_SHADOW_RETURN = 453094;
-        constexpr uint32 SURGE_HOLY = 453112, SURGE_SHADOW = 453113, TALENT_POWER_SURGE = 453109, TALENT_DIVINE_HALO = 449806;
-    }
-
     std::optional<Position> Ahead(Player* bot, uint32 withinMs)
     {
         Creature* boss = nullptr;
@@ -656,29 +650,5 @@ namespace BotThrowLanding
             }
         }
         return land;
-    }
-
-    float RingYd(Player* bot)
-    {
-        if (bot->GetClass() != CLASS_PRIEST)
-            return 0.0f;
-        uint32 const halo = bot->HasSpell(HALO_SHADOW) ? HALO_SHADOW : bot->HasSpell(HALO_HOLY) ? HALO_HOLY : 0;
-        SpellInfo const* const info = halo ? sSpellMgr->GetSpellInfo(halo, bot->GetMap()->GetDifficultyID()) : nullptr;
-        if (!info)
-            return 0.0f;
-        constexpr Milliseconds ReadySoon = 10s;
-        bool const runs = std::ranges::any_of(std::initializer_list<uint32>{ HALO_HOLY, HALO_SHADOW, HALO_HOLY_RETURN, HALO_SHADOW_RETURN, SURGE_HOLY, SURGE_SHADOW },
-            [bot](uint32 aura) { return bot->HasAura(aura); });
-        if (!runs && bot->GetSpellHistory()->GetRemainingCooldown(info) > ReadySoon)
-            return 0.0f;
-        bool centred = false;
-        return BotDungeonMgr::EnemyAreaRadius(info, bot, centred);
-    }
-
-    uint32 RingsRunMs(Player const* bot)
-    {
-        // The cast and one ring's way out; its way back; the further rings Power Surge sends.
-        constexpr uint32 RING_MS = 4000, BACK_MS = 2500, SURGE_MS = 10000;
-        return RING_MS + (bot->HasAura(TALENT_DIVINE_HALO) ? BACK_MS : 0) + (bot->HasAura(TALENT_POWER_SURGE) ? SURGE_MS : 0);
     }
 }

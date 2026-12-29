@@ -1084,36 +1084,6 @@ namespace
         return std::size_t(std::count_if(joined.begin(), joined.end(), [](PatrolJoin const& join) { return BotPatrolRules::LikelyJoins(join.Chance); }));
     }
 
-    /// Whether a gather cut before the pack \a before of \a order (keys of \a packs) has a creature of the packs left join its first part all the same, at the
-    /// place that part is fought at (\a stand: the whole gather's). Such a cut only leaves out what the party fights.
-    bool LeftJoins(Player* tank, BotInstanceController::Run const& run, std::map<uint32, std::vector<Creature*>>& packs, std::vector<uint32> const& order,
-        std::size_t before, Position const* stand)
-    {
-        std::vector<Creature*> taken;
-        std::vector<ObjectGuid> own;
-        for (std::size_t i = 0; i < before; ++i)
-            for (Creature* const creature : packs[order[i]])
-            {
-                taken.push_back(creature);
-                own.push_back(creature->GetGUID());
-            }
-        Position place;
-        if (stand)
-        {
-            bool found = false;
-            uint32 tested = 0;
-            Creature* blocker = nullptr;
-            float blockerMargin = 0.0f;
-            place = BotPullApproachOrders::TrimmedStand(tank, run, *stand, taken, &own, found, tested, blocker, blockerMargin);
-        }
-        std::vector<PatrolJoin> const joined = BotPatrolOrders::Joiners(tank, run, taken, stand ? &place : nullptr, 0.0, true);
-        return std::any_of(joined.begin(), joined.end(), [&](PatrolJoin const& join)
-        {
-            return BotPatrolRules::LikelyJoins(join.Chance) && std::any_of(order.begin() + std::ptrdiff_t(before), order.end(), [&](uint32 key)
-                { return std::find(packs[key].begin(), packs[key].end(), join.Patrol) != packs[key].end(); });
-        });
-    }
-
     /// `ProjectWithPatrols` of the \a targets of \a pack brought to the creatures the party is \a fighting. These are in reach
     /// from the start at the health they have and at their full rates; the brought ones keep
     /// their arrival on the tank's walk and stand at \a drawn's draw time. The members start at the health they have. With
@@ -2101,77 +2071,11 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
         }
         return pass || together;
     };
-    // A given gather is taken whole, or in the parts the key's spare seconds pay for (`BotGatherSpare`). Asked for beside a fight that runs it comes
-    // whole or not at all: what is left of the last gather splits none, it dies first. The pull that begins there was asked for whole.
-    double shareSec = 0.0;
-    BotGatherSpare::Plan parts;
-    char const* spareWhy = beside.empty() ? "" : "beside";
+    // A given gather is taken whole: what is left of the last gather splits none, it dies first.
     if (take == GatherTake::Whole)
     {
-        std::vector<std::vector<Target>> packTargets;
-        std::size_t head = 0;       // the packs up to the last one that is always taken come first
-        for (std::size_t i = 0; i < order.size(); ++i)
-        {
-            packTargets.emplace_back();
-            for (Creature* const creature : byPull[order[i]])
-            {
-                packTargets.back().push_back(MakeTarget(creature, tank, members, keyLevel, fit, otherPerTank, seedPerHealth));
-                packTargets.back().back().Pack = order[i] + 1;
-            }
-            if (base.count(order[i]))
-                head = i;
-        }
-        // The packs before the creature whose death ends the zone's hazard, when the gather holds it.
-        ObjectGuid const ender = BotShelterOrders::EnderOf(map);
-        std::size_t beforeEnder = 0;
-        for (std::size_t i = 0; i < order.size() && !ender.IsEmpty(); ++i)
-            if (std::ranges::any_of(byPull[order[i]], [&](Creature const* creature) { return creature->GetGUID() == ender; }))
-                beforeEnder = i;
-        auto const part = [&](std::size_t from, std::size_t to) -> BotGatherSpare::Part
-        {
-            std::vector<Target> targets;
-            double walked = 0.0;
-            for (std::size_t i = from; i < to; ++i)
-            {
-                if (i > from)
-                    walked += WalkSec(byPull[order[i - 1]].front()->GetExactDist2d(byPull[order[i]].front()), tagYd, GATHER_YD_PER_SEC);
-                for (Target target : packTargets[i])
-                {
-                    target.ArriveSec = walked;
-                    targets.push_back(std::move(target));
-                }
-            }
-            Model drawn = fit;
-            if (from)
-                drawn.Away = 0;     // they are back before the first part ends
-            drawn.DrawSec = DrawSecOf(to - from, walked, STACK_SEC, fit.DrawSec);
-            // The haste and the major cooldowns go to the first part.
-            FightProj const proj = ProjectFight(drawn, tank, members, std::move(targets), d1, lust && !from, false, 0.0, from ? BotGatherProjection::SIM_HORIZON_SEC : 0.0);
-            double const walkSec = from ? WalkSec(byPull[order[from - 1]].front()->GetExactDist2d(byPull[order[from]].front()), tagYd, GATHER_YD_PER_SEC) : 0.0;
-            return { BotGatherSpare::Expected(DeathsOf(proj.Killed ? std::min(proj.Chance, 0.99) : 0.99), false), walkSec + (proj.Killed ? proj.KillSec : BotGatherProjection::SIM_HORIZON_SEC)
-                    + (to <= beforeEnder ? BotGatherSpare::HAZARD_DRAW_SEC : 0.0),
-                BotGatherSpare::Expected(std::min(proj.TankDeaths, DeathsOf(0.99)), false) };
-        };
-        bool parted = false;
-        std::map<std::size_t, bool> leaves;     // a cut -> whether no pack behind it comes to the fight before it anyway
-        auto const cuts = [&](std::size_t before)
-        {
-            bool const apart = before > head && closure(before).size() == before;
-            parted = parted || apart;
-            if (!apart)
-                return false;
-            auto const [leave, asked] = leaves.try_emplace(before, true);
-            if (asked)
-                leave->second = !LeftJoins(tank, run, byPull, order, before, standPos);
-            return leave->second;
-        };
-        parts = BotGatherSpare::Best(order.size(), spare.Sec, spare.RouteLeft, part, [&](std::size_t before) { return spare.Known && beside.empty() && cuts(before); });
-        shareSec = BotGatherSpare::WorthSec(spare.Sec, parts.WholeDeaths - parts.Deaths, spare.RouteLeft, parts.WholeTankDeaths - parts.TankDeaths);
-        spareWhy = !beside.empty() ? "beside" : !spare.Known ? "no_pace" : parts.Cuts() ? "cut" : !parted ? "linked" : "whole";
-        ask(closure(parts.Ends.front()), true, false);
-        reason = parts.Cuts() ? "spare" : "given";
-        if (parts.Cuts())
-            refusal = "spare";
+        ask(closure(order.size()), true, false);
+        reason = "given";
     }
     else if (take == GatherTake::WholeOrNone)
     {
@@ -2357,12 +2261,10 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
     RunRow("pull", "capacity", tank, run.Group, run.InstanceId).Str("result", "decide").UInt("chain", chain).UInt("seq", d.Seq)
         .UInt("key_level", run.PullRoute.KeyLevel).Str("candidates", candidates.str()).UInt("chosen", creaturesAt)
         .UInt("beside", beside.size()).Real("fought_s", std::isfinite(chosenProj.FoughtSec) ? chosenProj.FoughtSec : -1.0).Real("arrive_s", chosenProj.ArriveSec).UInt("ceiling", ceiling).UInt("gather_max", gatherMax)
-        .UInt("pulls_taken", uint32(chosen)).UInt("pulls_total", uint32(order.size())).Str("route_pulls", pulls.str()).Str("reason", reason).Str("spare_why", spareWhy)
-        .Real("spare_s", spare.Sec).Real("spare_share_s", shareSec).Real("spare_pace", spare.Pace).Real("route_left_s", spare.LeftSec)
-        .UInt("parts", parts.Ends.size()).Real("parts_extra_s", parts.Ends.empty() ? 0.0 : parts.ExtraSec()).Real("whole_kill_s", parts.WholeSec)
-        .Real("whole_deaths", parts.WholeDeaths).Real("parts_deaths", parts.Deaths)
+        .UInt("pulls_taken", uint32(chosen)).UInt("pulls_total", uint32(order.size())).Str("route_pulls", pulls.str()).Str("reason", reason)
+        .Real("spare_s", spare.Sec).Real("spare_pace", spare.Pace).Real("route_left_s", spare.LeftSec)
         .Bool("forced", !chosenPass).Real("proj_kill_s", d.ProjKillSec).UInt("proj_summoned", chosenProj.Summoned).Real("proj_absorbed", chosenProj.Absorbed).Real("proj_draw_s", chosenDraw).Real("proj_survival_s", chosenProj.Min)
-        .Real("proj_death_chance", chosenProj.Chance).Real("max_death_chance", parts.Cuts() ? BotGatherProjection::DeathChance(parts.WorstDeaths / BotGatherSpare::FRESH_SEEN) : (beside.empty() ? MAX_DEATH_CHANCE : OVERLAP_MAX_DEATH_CHANCE) * fit.Scale)
+        .Real("proj_death_chance", chosenProj.Chance).Real("max_death_chance", (beside.empty() ? MAX_DEATH_CHANCE : OVERLAP_MAX_DEATH_CHANCE) * fit.Scale)
         .Str("weakest", chosenProj.Min >= 0.0 && !chosenProj.Members.empty() ? chosenProj.Members[chosenProj.Weakest].Name : std::string())
         .Str("members", projected.str()).Real("proj_inflow", d.ProjInflow).Real("proj_damage", d.ProjDamage).Real("d1", d1)
         .Real("damage_mult", fit.DamageMult).UInt("away", fit.Away).Real("away_s", fit.AwaySec).Real("aoe_exp", fit.AoeExp).Real("tank_reach", fit.Tank.Reach).Real("other_reach", fit.OtherReach)

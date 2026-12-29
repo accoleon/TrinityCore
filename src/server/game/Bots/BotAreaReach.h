@@ -40,11 +40,6 @@ namespace BotAreaReach
     inline constexpr float HEAL_WAITS_PCT = 50.0f;
     inline constexpr bool HealWaits(float healthPct) { return healthPct >= HEAL_WAITS_PCT; }
 
-    /// Whether a cast sends rings out for some time from wherever the caster is by then: Halo, whose ring moves with the priest under Divine Halo and
-    /// is sent again under Power Surge. A priest that walks with its party has it judged every `RING_STEP_YD` of that walk.
-    inline constexpr float RING_STEP_YD = 10.0f;
-    inline constexpr bool RingsOnWay(uint32 spell) { return spell == 120517 || spell == 120644; }
-
     inline constexpr float MarginYd(bool strikesAtOnce)
     {
         return strikesAtOnce ? INSTANT_MARGIN_YD : LASTING_MARGIN_YD;

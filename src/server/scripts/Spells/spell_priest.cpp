@@ -2776,6 +2776,12 @@ class spell_pri_mind_flay_insanity : public SpellScript
     }
 };
 
+// The rings of a priest in combat pass over the creatures that are not.
+bool IsStruckByHalo(Unit const* caster, Unit const* unit)
+{
+    return unit->IsInCombat() || !unit->IsCreature() || !caster->IsInCombat();
+}
+
 // 120517 - Halo (Holy)
 // 120644 - Halo (Shadow)
 struct areatrigger_pri_halo : AreaTriggerAI
@@ -2787,8 +2793,11 @@ struct areatrigger_pri_halo : AreaTriggerAI
         if (Unit* caster = at->GetCaster())
         {
             if (caster->IsValidAttackTarget(unit))
-                caster->CastSpell(unit, at->GetSpellId() == SPELL_PRIEST_HALO_SHADOW ? SPELL_PRIEST_HALO_SHADOW_DAMAGE : SPELL_PRIEST_HALO_HOLY_DAMAGE,
-                    TRIGGERED_IGNORE_GCD | TRIGGERED_IGNORE_CAST_IN_PROGRESS);
+            {
+                if (IsStruckByHalo(caster, unit))
+                    caster->CastSpell(unit, at->GetSpellId() == SPELL_PRIEST_HALO_SHADOW ? SPELL_PRIEST_HALO_SHADOW_DAMAGE : SPELL_PRIEST_HALO_HOLY_DAMAGE,
+                        TRIGGERED_IGNORE_GCD | TRIGGERED_IGNORE_CAST_IN_PROGRESS);
+            }
             else if (caster->IsValidAssistTarget(unit))
                 caster->CastSpell(unit, at->GetSpellId() == SPELL_PRIEST_HALO_SHADOW ? SPELL_PRIEST_HALO_SHADOW_HEAL : SPELL_PRIEST_HALO_HOLY_HEAL,
                     TRIGGERED_IGNORE_GCD | TRIGGERED_IGNORE_CAST_IN_PROGRESS);
@@ -2810,8 +2819,11 @@ struct areatrigger_pri_halo_return : AreaTriggerAI
         if (Unit* caster = at->GetCaster())
         {
             if (caster->IsValidAttackTarget(unit))
-                caster->CastSpell(unit, at->GetSpellId() == SPELL_PRIEST_HALO_SHADOW_RETURN ? SPELL_PRIEST_HALO_SHADOW_DAMAGE : SPELL_PRIEST_HALO_HOLY_DAMAGE,
-                    TRIGGERED_IGNORE_GCD | TRIGGERED_IGNORE_CAST_IN_PROGRESS);
+            {
+                if (IsStruckByHalo(caster, unit))
+                    caster->CastSpell(unit, at->GetSpellId() == SPELL_PRIEST_HALO_SHADOW_RETURN ? SPELL_PRIEST_HALO_SHADOW_DAMAGE : SPELL_PRIEST_HALO_HOLY_DAMAGE,
+                        TRIGGERED_IGNORE_GCD | TRIGGERED_IGNORE_CAST_IN_PROGRESS);
+            }
             else if (caster->IsValidAssistTarget(unit))
                 caster->CastSpell(unit, at->GetSpellId() == SPELL_PRIEST_HALO_SHADOW_RETURN ? SPELL_PRIEST_HALO_SHADOW_HEAL : SPELL_PRIEST_HALO_HOLY_HEAL,
                     TRIGGERED_IGNORE_GCD | TRIGGERED_IGNORE_CAST_IN_PROGRESS);

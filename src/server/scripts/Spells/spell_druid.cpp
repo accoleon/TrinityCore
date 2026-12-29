@@ -6819,16 +6819,22 @@ class spell_dru_travel_form : public AuraScript
     }
 
 public:
+    // Water the player wades through changes no form.
+    static bool Swims(Player const* player)
+    {
+        return player->IsUnderWater() || (player->IsInWater() && player->HasUnitMovementFlag(MOVEMENTFLAG_SWIMMING));
+    }
+
     static uint32 GetFormSpellId(Player const* player, Difficulty difficulty, bool requiresOutdoor)
     {
         // Check what form is appropriate
-        if (player->HasSpell(SPELL_DRUID_FORM_AQUATIC_PASSIVE) && player->IsInWater()) // Aquatic form
+        if (player->HasSpell(SPELL_DRUID_FORM_AQUATIC_PASSIVE) && Swims(player)) // Aquatic form
             return SPELL_DRUID_FORM_AQUATIC;
 
         if (!player->IsInCombat() && player->GetSkillValue(SKILL_RIDING) >= 225 && AllowsFlying(player) && CheckLocationForForm(player, difficulty, requiresOutdoor, SPELL_DRUID_FORM_FLIGHT) == SPELL_CAST_OK) // Flight form
             return player->GetSkillValue(SKILL_RIDING) >= 300 ? SPELL_DRUID_FORM_SWIFT_FLIGHT : SPELL_DRUID_FORM_FLIGHT;
 
-        if (!player->IsInWater() && CheckLocationForForm(player, difficulty, requiresOutdoor, SPELL_DRUID_FORM_STAG) == SPELL_CAST_OK) // Stag form
+        if (!Swims(player) && CheckLocationForForm(player, difficulty, requiresOutdoor, SPELL_DRUID_FORM_STAG) == SPELL_CAST_OK) // Stag form
             return SPELL_DRUID_FORM_STAG;
 
         return 0;
@@ -6892,7 +6898,7 @@ class spell_dru_travel_form_dummy : public SpellScript
         if (!player)
             return SPELL_FAILED_CUSTOM_ERROR;
 
-        uint32 spellId = (player->HasSpell(SPELL_DRUID_FORM_AQUATIC_PASSIVE) && player->IsInWater()) ? SPELL_DRUID_FORM_AQUATIC : SPELL_DRUID_FORM_STAG;
+        uint32 spellId = (player->HasSpell(SPELL_DRUID_FORM_AQUATIC_PASSIVE) && spell_dru_travel_form::Swims(player)) ? SPELL_DRUID_FORM_AQUATIC : SPELL_DRUID_FORM_STAG;
 
         SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId, GetCastDifficulty());
         return spellInfo->CheckLocation(player->GetMapId(), player->GetMap()->GetDifficultyID(), player->GetZoneId(), player->GetAreaId(), player);

@@ -59,9 +59,6 @@ namespace BotGatherSpare
     constexpr double LEAST_SHARE_AVOIDED = 0.25;
     // Between two fights, beside the walk: the party gathers and recovers.
     constexpr double BETWEEN_SEC = 4.0;
-    // What a draw takes longer without the creature whose death ends the zone's hazard: the tank waits a hazard out in a shelter on the way,
-    // where the draw that brings the creature runs on through it.
-    constexpr double HAZARD_DRAW_SEC = 16.0;
 
     /// The second at which the log of \a way had \a forces and \a bosses.
     inline double LogSec(Way const& way, uint32 forces, uint32 bosses)
@@ -161,83 +158,6 @@ namespace BotGatherSpare
     inline bool Waits(double with, double apart, double savedSec, double spareSec, double routeLeft)
     {
         return with > apart && with - apart >= LEAST_SHARE_AVOIDED * with && savedSec <= WorthSec(spareSec, with - apart, routeLeft);
-    }
-
-    /// A fight of consecutive packs of a gather: the chances of a death added up over it, its seconds with the walk to it, and the tank's part of the deaths.
-    struct Part { double Deaths = 0.0; double Sec = 0.0; double TankDeaths = 0.0; };
-
-    /// How a gather is fought: \a Ends, one past the last pack of each part; what the parts hold together, and the seconds beyond the whole's.
-    struct Plan
-    {
-        std::vector<std::size_t> Ends;
-        double Deaths = 0.0;
-        double Sec = 0.0;
-        double WorstDeaths = 0.0;       // of its most dangerous part
-        double WholeDeaths = 0.0;
-        double WholeSec = 0.0;
-        double TankDeaths = 0.0;        // the tank's part of Deaths and of WholeDeaths
-        double WholeTankDeaths = 0.0;
-
-        bool Cuts() const { return Ends.size() > 1; }
-        double ExtraSec() const { return Sec - WholeSec; }
-    };
-
-    /// The way to fight \a packs packs with the least deaths whose seconds beyond the whole's are worth what it avoids (`WorthSec`). \a part: the fight of the
-    /// packs [from, to). \a cuts: whether the gather may end before a pack. The whole is kept when the best plan avoids less than LEAST_SHARE_AVOIDED.
-    inline Plan Best(std::size_t packs, double spareSec, double routeLeft, std::function<Part(std::size_t, std::size_t)> const& part, std::function<bool(std::size_t)> const& cuts)
-    {
-        Plan whole;
-        if (!packs)
-            return whole;
-        Part const all = part(0, packs);
-        whole.Ends = { packs };
-        whole.Deaths = whole.WorstDeaths = whole.WholeDeaths = all.Deaths;
-        whole.Sec = whole.WholeSec = all.Sec;
-        whole.TankDeaths = whole.WholeTankDeaths = all.TankDeaths;
-        double const mostSec = std::max(spareSec, CostSec(all.Deaths, all.TankDeaths));
-        // Of the plans up to each pack, those no other beats in both deaths and seconds.
-        std::vector<std::vector<Plan>> to(packs + 1);
-        to[0].push_back(Plan());
-        for (std::size_t end = 1; end <= packs; ++end)
-        {
-            if (end < packs && !cuts(end))
-                continue;
-            std::vector<Plan> found;
-            for (std::size_t from = 0; from < end; ++from)
-            {
-                if (to[from].empty())
-                    continue;
-                Part const next = !from && end == packs ? all : part(from, end);
-                for (Plan const& before : to[from])
-                {
-                    Plan plan = before;
-                    plan.Ends.push_back(end);
-                    plan.Deaths += next.Deaths;
-                    plan.TankDeaths += next.TankDeaths;
-                    plan.WorstDeaths = std::max(plan.WorstDeaths, next.Deaths);
-                    plan.Sec += next.Sec + (from ? BETWEEN_SEC : 0.0);
-                    if (plan.Sec <= all.Sec + mostSec)
-                        found.push_back(std::move(plan));
-                }
-            }
-            std::stable_sort(found.begin(), found.end(), [](Plan const& a, Plan const& b) { return a.Sec != b.Sec ? a.Sec < b.Sec : a.Deaths < b.Deaths; });
-            for (Plan& plan : found)
-                if (to[end].empty() || plan.Deaths < to[end].back().Deaths)
-                    to[end].push_back(std::move(plan));
-        }
-        // From the safest plan on.
-        for (auto plan = to[packs].rbegin(); plan != to[packs].rend(); ++plan)
-        {
-            double const avoided = all.Deaths - plan->Deaths;
-            if (plan->Cuts() && avoided > 0.0 && avoided >= LEAST_SHARE_AVOIDED * all.Deaths && plan->Sec - all.Sec <= WorthSec(spareSec, avoided, routeLeft, all.TankDeaths - plan->TankDeaths))
-            {
-                plan->WholeDeaths = all.Deaths;
-                plan->WholeSec = all.Sec;
-                plan->WholeTankDeaths = all.TankDeaths;
-                return *plan;
-            }
-        }
-        return whole;
     }
 }
 

@@ -27,7 +27,6 @@
 #include "BotPullJail.h"
 #include "BotAIInternal.h"
 #include "BotRotationMgr.h"
-#include "BotThrowLanding.h"
 #include "BotHealerReach.h"
 #include "BotMeleeSpot.h"
 #include "BotDispelPlanner.h"
@@ -868,10 +867,7 @@ bool BotAI::UpdateThrowStand(Unit* target, CombatPosture posture)
         // Over a floor that falls away the throw carries farther than over level ground: from here it ends where a creature nobody fights notices the member.
         auto const thrown = [&](std::vector<RestingReach> const& reaches, float x, float y)
             { return ThrownToResting(me, reaches, speeds, caster->GetPositionX(), caster->GetPositionY(), x, y); };
-        // The rings a priest takes along reach farther than it is noticed: they too are to land clear, where a place allows it.
-        float const ringYd = BotThrowLanding::RingYd(me);
-        std::vector<RestingReach> const ringed = ringYd > 0.0f ? RestingReaches(me, ringYd) : resting;
-        bool const thrownFar = spots.empty() && thrown(ringed, me->GetPositionX(), me->GetPositionY());
+        bool const thrownFar = spots.empty() && thrown(resting, me->GetPositionX(), me->GetPositionY());
         if (thrownFar)
         {
             constexpr int32 Bearings = 24;
@@ -886,13 +882,6 @@ bool BotAI::UpdateThrowStand(Unit* target, CombatPosture posture)
                     spots.push_back({ x, y, 0.0f, walkYd });
             }
             std::sort(spots.begin(), spots.end(), [](auto const& a, auto const& b) { return a.Cost < b.Cost; });
-        }
-        if (ringYd > 0.0f)
-        {
-            auto const kept = std::stable_partition(spots.begin(), spots.end(), [&](auto const& spot) { return !thrown(ringed, spot.X, spot.Y); });
-            // Nobody notices it from here, and no other place is clear of the rings: it stays.
-            if (thrownFar && kept == spots.begin() && !thrown(resting, me->GetPositionX(), me->GetPositionY()))
-                spots.clear();
         }
         VictimHold const free;
         constexpr std::size_t MaxPaths = 6;

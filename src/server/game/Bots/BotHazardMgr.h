@@ -386,7 +386,8 @@ namespace BotHazard
         return hazard.HasPoint && hazard.StrikesAtMs && !hazard.Frontal && !hazard.HasToward && hazard.HalfWidth <= 0.0f;
     }
 
-    /// Whether a walk of \a bot to (x, y) in a dungeon fight ends up in an announced strike at a point as it lands (`WalkMeetsImpact`).
+    /// Whether a walk of \a bot to (x, y) in a dungeon fight ends up in an announced strike at a point as it lands, or in the area of a creature's cast
+    /// that ends within CAST_AREA_NEAR_MS (`WalkMeetsImpact`).
     bool StepMeetsStrike(Player* bot, float x, float y);
 
     /// Whether a way along \a path (its first point is where it starts) at \a speed (yd/s) stands in the circle as it lands in
@@ -914,6 +915,8 @@ namespace BotHazard
 
     // How long a cast_spots snapshot outlives its strike: the hits and the scan that follows them.
     constexpr int64 SPOT_LINGER_MS = 500;
+    // Too short to walk into a cast area, strike and leave it before the cast ends.
+    constexpr int64 CAST_AREA_NEAR_MS = 1500;
     // The strike comes up to this long after its time: the missile lands with a map update.
     constexpr int64 SPOT_LATE_MS = 200;
     // No strike is waited for longer than this past its time.

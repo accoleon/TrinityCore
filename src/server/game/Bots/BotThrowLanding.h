@@ -30,10 +30,6 @@ namespace BotThrowLanding
     /// The landing of \a bot from where it stands when the encounter's boss or the bot's target casts a throw round itself within \a withinMs, a cast under
     /// way included; the nearest one in time. None without such a cast.
     std::optional<Position> Ahead(Player* bot, uint32 withinMs);
-    /// The radius of the rings \a bot takes along (Halo): they run, or the spell is ready again before a throw that comes soon. 0 for none.
-    float RingYd(Player* bot);
-    /// How long the rings of a Halo cast now go out from \a bot, in ms.
-    uint32 RingsRunMs(Player const* bot);
 }
 
 #endif

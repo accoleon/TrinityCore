@@ -2122,6 +2122,16 @@ bool BotHazard::StepMeetsStrike(Player* bot, float x, float y)
     if (!bot->IsInCombat() || !bot->GetMap()->IsDungeon())
         return false;
     std::vector<Hazard> strikes = CollectShared(bot, SEARCH_RANGE);
+    int64 const nowMs = int64(GameTime::GetGameTimeMS());
+    for (Hazard& hazard : strikes)
+        // A creature's cast area strikes as its cast ends. While there is time to walk in, strike and leave again it stops no walk.
+        if (IsCastArea(hazard) && hazard.CastEndsAtMs && hazard.CastEndsAtMs - nowMs <= CAST_AREA_NEAR_MS)
+        {
+            GetCentre(hazard, hazard.PointX, hazard.PointY);
+            hazard.Radius += hazard.SourceReach();
+            hazard.HasPoint = true;
+            hazard.StrikesAtMs = hazard.StrikesByMs = hazard.CastEndsAtMs;
+        }
     std::erase_if(strikes, [](Hazard const& hazard) { return !hazard.StrikesAtMs || hazard.Wanders; });
     return !strikes.empty() && WalkMeetsWanderer(bot, strikes, x, y);
 }

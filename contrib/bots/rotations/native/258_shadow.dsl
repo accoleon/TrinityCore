@@ -78,9 +78,8 @@ when is_in_instance and carries(damage_potion) > 0 and knows(228260) and ready(2
 when knows(228260) and ready(228260) and in_combat and victim and not has_aura(194249) and not has_aura(1242171) and not has_aura(1279437) and not boss_near(228260) and pack_stacked(8, 60) and (encounter_in_progress or own_aura_up(10060) or not burst_waits(228260)) and target_aura_remaining(34914) > 0 -> cast 228260 victim
 # Vampiric Touch on an enemy of the pack at half health or more.
 when knows(34914) and ready(34914) and victim and in_combat and pull_gather != 1 and target_enemies_within(10) >= 2 and enemy_without_my_aura(34914, 40, 50) -> cast 34914 enemy_without_my_aura(34914, 40, 50)
-# 3. Halo 120644 on cooldown, whatever the party fights: each of its rings readies a Mind Flay: Insanity. Its ring starts no pack: the engine
-# holds it while a creature nobody fights stands in reach. Power Surge sends two more rings, 5 and 10 s later, from wherever the priest is by then:
-# it waits while the tank draws the pack.
+# 3. Halo 120644 on cooldown, whatever the party fights: each of its rings readies a Mind Flay: Insanity. Its rings pass over
+# creatures nobody fights, so it needs no room round the party. It waits while the tank draws the pack: Power Surge sends two more rings, 5 and 10 s later.
 when knows(120644) and ready(120644) and in_combat and victim and target_distance <= 30 and pull_gather != 1 -> cast 120644
 # Voidform's button is Void Volley while a charge of it is up.
 when knows(228260) and ready(228260) and in_combat and victim and (has_aura(1242171) or has_aura(1279437)) -> cast 228260 victim
