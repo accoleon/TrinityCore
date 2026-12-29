@@ -1,0 +1,66 @@
+# The four Val'sharah bots of camps.stage with the mages in the live mages' specialization (arcane) and a weapon for the second one.
+defaults
+  goal questing
+
+template Barrow
+  quests rewarded 38143
+  quest 38144 held
+  quest 38145 held
+  at 1220 1813.22 6869.72 -14.33
+
+bot Barrowma human male mage arcane from Barrow
+  level 23
+  gear
+    head=,id=175188,bonus_id=6500,context=11
+    shoulder=,id=175197,bonus_id=6500,context=11
+    chest=,id=175176,bonus_id=6500,context=11
+    legs=,id=175192,bonus_id=6500,context=11
+    feet=,id=175181,bonus_id=6500,context=11
+    wrist=,id=175203,bonus_id=6500,context=11
+    trinket1=,id=259000,bonus_id=13617,context=11
+    back=,id=121646,bonus_id=13617,context=11
+    main_hand=,id=157642,bonus_id=3578,context=11
+  route "RestedXP Speed Leveling\bc) Val'sharah Speedrun Midnight (A)" step 40
+
+bot Barrowmb worgen male mage arcane from Barrow
+  level 31
+  gear
+    head=,id=258984,bonus_id=13617,context=11
+    shoulder=,id=197997,bonus_id=13642,context=11
+    chest=,id=49399,context=75
+    waist=,id=197996,bonus_id=13642,context=11
+    finger1=,id=258990,bonus_id=13617,context=11
+    trinket2=,id=141618,bonus_id=13617,context=11
+    back=,id=121646,bonus_id=13617,context=11
+    main_hand=,id=157642,bonus_id=3578,context=11
+  route "RestedXP Midnight\bc) Val'sharah Speedrun Midnight (A) 2" step 40
+
+bot Barrowpa human female paladin retribution from Barrow
+  level 28
+  gear
+    chest=,id=57525,bonus_id=13617,context=11
+    waist=,id=121598,bonus_id=13617,context=11
+    feet=,id=2691,bonus_id=13617,context=11
+    wrist=,id=57397,bonus_id=13617,context=11
+    finger2=,id=257288,bonus_id=13617,context=11
+    trinket1=,id=257300,bonus_id=13617,context=11
+    trinket2=,id=141618,bonus_id=13617,context=11
+    back=,id=121646,bonus_id=13617,context=11
+    main_hand=,id=157646,bonus_id=3578,context=11
+  route "RestedXP Midnight\bc) Val'sharah Speedrun Midnight (A) 2" step 40
+
+bot Barrowwa human male warrior arms from Barrow
+  level 28
+  gear
+    head=,id=175175,bonus_id=6500,context=11
+    neck=,id=258988,bonus_id=13617,context=11
+    chest=,id=121574,bonus_id=13617/13617,context=11
+    legs=,id=175191,bonus_id=6500,context=11
+    wrist=,id=175204,bonus_id=6500,context=11
+    hands=,id=121582,bonus_id=13617,context=11
+    finger1=,id=121643,bonus_id=13617,context=11
+    trinket2=,id=258999,bonus_id=13617,context=11
+    back=,id=121646,bonus_id=13617,context=11
+    main_hand=,id=157647,bonus_id=3578,context=11
+  route "RestedXP Midnight\bc) Val'sharah Speedrun Midnight (A) 2" step 40
+
