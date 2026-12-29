@@ -1926,7 +1926,14 @@ bool BotPullApproachOrders::OutlivesStrike(Creature const* jailer, Player* membe
     uint32 spell = 0;
     if (JailerStrikesMs(jailer, &yd, &spell) < 0 || yd <= 0.0f)
         return false;
-    float const leftPct = sBotRotationMgr->HealthLeftPct(const_cast<Creature*>(jailer), spell, member);
+    float leftPct = sBotRotationMgr->HealthLeftPct(const_cast<Creature*>(jailer), spell, member);
+    if (SpellInfo const* const info = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE); info && info->HasAura(SPELL_AURA_MOD_STUN) && info->GetDuration() > 0
+        && sBotLfgMgr->IsPartyTank(member))
+    {
+        BotRotationMgr::HealProjection projection;
+        sBotRotationMgr->ProjectedHealthPct(member, member, &projection, uint32(info->GetDuration()), false);
+        leftPct -= BotPullJail::StunnedLossPct(projection.RateLossPct, float(member->m_activePlayerData->DodgePercentage) + float(member->m_activePlayerData->ParryPercentage));
+    }
     // A strike that takes nothing off a member without a tank's armor is one of unknown damage.
     return BotPullJail::Outlives(leftPct) && (sBotLfgMgr->IsPartyTank(member) || leftPct < member->GetHealthPct());
 }

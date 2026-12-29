@@ -6219,6 +6219,16 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
         return true;
     };
 
+    // A puller that waits on its way leads a jailer off a held member beside it.
+    if (!movementOverridden && run.Pull.WalkGather && run.Pull.Jail.Wait != BotPullJail::Wait::None)
+    {
+        BotTankOrders::StandStepState& step = controller.TankState().StandStep[tank->GetGUID()];
+        if (step.ChainId != run.Chain.ChainId)
+            step = BotTankOrders::StandStepState{ run.Chain.ChainId };
+        if (PrisonStep(tank, run, step, now))
+            return true;
+    }
+
     if (run.Pull.Walk == WalkPlanState::Asked)
     {
         if (getMSTimeDiff(run.Pull.WalkAskedMs, now) < ASK_MAX_MS || int32(now - run.Pull.WalkAskedMs) < 0)

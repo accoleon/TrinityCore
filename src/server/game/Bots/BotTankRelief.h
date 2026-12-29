@@ -92,9 +92,9 @@ namespace BotTankRelief
     constexpr bool CountsDeferred(bool defers, float nowPct) { return defers && nowPct > GRAVE_NOW_PCT; }
 
     /// Whether the relief takes the stun \a spell. A pack that comes out of a stun swings all at once. Logged Brewmasters and Warlocks stop casts with
-    /// Leg Sweep and Shadowfury and answer their tank's low health with neither.
+    /// Leg Sweep and Shadowfury: they are kept for that while the tank can run out of its pack (\a runs).
     constexpr uint32 SPELL_LEG_SWEEP = 119381, SPELL_SHADOWFURY = 30283;
-    constexpr bool TakesStun(uint32 spell) { return spell != SPELL_LEG_SWEEP && spell != SPELL_SHADOWFURY; }
+    constexpr bool TakesStun(uint32 spell, bool runs) { return !runs || (spell != SPELL_LEG_SWEEP && spell != SPELL_SHADOWFURY); }
 
     /// Whether a tank at \a nowPct is relieved by a stun. The creatures' swings that come ready under it land together at its end, which costs a tank
     /// that takes them whole more than the stun spares it, unless it is so low that the seconds without swings are what it is healed in. One that

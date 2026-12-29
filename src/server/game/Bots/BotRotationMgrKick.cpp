@@ -3214,6 +3214,9 @@ void BotRotationMgr::PlanTankRelief(BotInstanceController& controller, Map* map)
             return false;
         };
 
+        // A tank in its shelter or held by a root has no place to run to.
+        float shelterX = 0.0f, shelterY = 0.0f, shelterZ = 0.0f;
+        bool const runs = !tank->HasUnitState(UNIT_STATE_ROOT) && !BotShelterOrders::TankSpot(tank, shelterX, shelterY, shelterZ);
         struct Pick { Player* Bot = nullptr; StopAbility const* Ability = nullptr; Creature* At = nullptr; std::vector<Creature*> Takes; };
         Pick best;
         for (Player* const member : members)
@@ -3230,7 +3233,7 @@ void BotRotationMgr::PlanTankRelief(BotInstanceController& controller, Map* map)
                     lowest = std::min(lowest, other->GetHealthPct());
             for (StopAbility const& ability : StopTable())
             {
-                if (ability.Class != member->GetClass() || ability.Radius <= 0.0f || !BotTankRelief::TakesStun(ability.Spell) || !member->HasSpell(ability.Spell)
+                if (ability.Class != member->GetClass() || ability.Radius <= 0.0f || !BotTankRelief::TakesStun(ability.Spell, runs) || !member->HasSpell(ability.Spell)
                     || (healer && !BotTankRelief::HealerStuns(lowest, facts, ability.DelayMs)))
                     continue;
                 SpellInfo const* const info = sSpellMgr->GetSpellInfo(ability.Spell, DIFFICULTY_NONE);
@@ -3285,7 +3288,7 @@ void BotRotationMgr::PlanTankRelief(BotInstanceController& controller, Map* map)
             kickBoard.Members[best.Bot->GetGUID()].Stop = std::move(stop);
             relief.StunMs = now ? now : 1;
         }
-        else if (BotTankRelief::Runs(relief.Defers, answersLeft(), getMSTimeDiff(relief.NeedMs, now), false, sinceStun,
+        else if (runs && BotTankRelief::Runs(relief.Defers, answersLeft(), getMSTimeDiff(relief.NeedMs, now), false, sinceStun,
             relief.RunMs ? getMSTimeDiff(relief.RunMs, now) : UINT32_MAX))
         {
             // Asked again with each look until the stand lane has carried it out.

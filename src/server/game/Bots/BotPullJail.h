@@ -207,6 +207,11 @@ namespace BotPullJail
     constexpr float OUTLIVES_PCT = 40.0f;
     constexpr bool Outlives(float leftPct) { return leftPct >= OUTLIVES_PCT; }
 
+    /// What the swings of its pack take from a stunned tank (percent of its health): \a lossPct is what they take from it while it avoids \a avoidPct of
+    /// them, and stunned it avoids none.
+    constexpr float AVOID_MOST_PCT = 75.0f;
+    constexpr float StunnedLossPct(float lossPct, float avoidPct) { return lossPct * 100.0f / (100.0f - std::clamp(avoidPct, 0.0f, AVOID_MOST_PCT)); }
+
     /// Whether its walk of \a yd out of the area waits for nothing any more: the prison, or the strike when that lands first, comes within a second of its end.
     constexpr bool LeavesNow(int32 prisonMs, int32 strikeMs, float yd, float speed)
     {
