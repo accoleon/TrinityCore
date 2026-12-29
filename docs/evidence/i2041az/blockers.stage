@@ -1,0 +1,43 @@
+# Quests that stopped bots: the small drums (42622), the Rook's Guard (38715), Callum's traces (91146), the shipments (91493),
+# and a mage without gear whose quest (40221) kills it.
+bot Druma human male warrior arms
+  level 40
+  gear provision dps
+  quest 42622 held 4 0 4
+  at 1220 4040 4368 768.5
+  route "RestedXP Speed Leveling\bd) Highmountain Speedrun Midnight 1 (A)" step 178
+bot Drumb human female mage frost
+  level 40
+  gear provision dps
+  quest 42622 held 4 0 4
+  at 1220 4144 4394 769
+  route "RestedXP Speed Leveling\bd) Highmountain Speedrun Midnight 1 (A)" step 178
+bot Rooka human female mage frost
+  level 34
+  gear provision dps
+  quest 38715 held 1 0 0
+  at 1220 3019.3 7287.5 53.3
+  route "RestedXP Midnight\bc) Val'sharah Speedrun Midnight (A) 2" step 177
+bot Rookb human male warrior arms
+  level 34
+  gear provision dps
+  quest 38715 held 1 0 0
+  at 1220 3019.3 7287.5 53.3
+  route "RestedXP Midnight\bc) Val'sharah Speedrun Midnight (A) 2" step 177
+bot Lighta human male warrior arms
+  level 90
+  gear provision dps
+  quest 91146 held
+  at 2771 2852 -466 -157
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 324
+bot Shipa human female mage frost
+  level 90
+  gear provision dps
+  quest 91493 held
+  at 0 6298 -3524 17.5
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 311
+bot Frail human female mage arcane
+  level 24
+  quest 40221 held
+  at 1220 1819 6635 78.5
+  route "RestedXP Midnight\bc) Val'sharah Speedrun Midnight (A) 2" step 58

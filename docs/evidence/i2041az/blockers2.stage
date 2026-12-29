@@ -1,0 +1,25 @@
+# Realignment (65847) from the start and as it stands with one infection counted after all three were used, and an ungeared mage
+# whose way to a giver (38862) kills it.
+bot Leyc human female mage frost
+  level 60
+  gear provision dps
+  quest 65847 held
+  at 2444 -3790 3830 126.5
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 214
+bot Leyd human female mage frost
+  level 60
+  gear provision dps
+  quest 65847 held 1 1 1 1 1
+  at 2444 -3790 3830 126.5
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 216
+bot Frailc human female mage arcane
+  level 24
+  quest 40221 held
+  at 1220 1819 6635 78.5
+  route "RestedXP Midnight\bc) Val'sharah Speedrun Midnight (A) 2" step 58
+bot Shipc human female mage frost
+  level 90
+  gear provision dps
+  quest 91493 held 1 0 1
+  at 0 6298 -3524 17.5
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 311
