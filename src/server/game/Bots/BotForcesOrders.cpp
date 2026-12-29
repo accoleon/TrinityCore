@@ -222,8 +222,8 @@ BotForcesOrders::Survey BotForcesOrders::Look(BotInstanceController& controller,
         {
             if (Creature* const creature = LivingOf(map, spawn))
             {
-                // One that is beaten, not killed, turns friendly.
-                if (!creature->IsFriendlyTo(tank))
+                // One that is beaten, not killed, turns friendly. One a member controls is friendly until the control ends.
+                if (creature->IsCharmed() || !creature->IsFriendlyTo(tank))
                 {
                     living.push_back(creature);
                     nearest = std::min(nearest, tank->GetExactDist2d(creature));
@@ -242,7 +242,7 @@ BotForcesOrders::Survey BotForcesOrders::Look(BotInstanceController& controller,
         for (Creature* const creature : living)
         {
             counted.insert(creature->GetEntry());
-            bool const fights = BotDungeonMgr::FightsParty(creature, group)
+            bool const fights = creature->IsCharmed() || BotDungeonMgr::FightsParty(creature, group)
                 || std::find(run.Pack.begin(), run.Pack.end(), creature->GetGUID()) != run.Pack.end();
             char const* why = fights ? nullptr : behind ? "behind" : skipped(creature) ? "skipped"
                 : BotAI::HoldsUnreachable(tank, creature->GetGUID()) ? "unreachable" : nullptr;

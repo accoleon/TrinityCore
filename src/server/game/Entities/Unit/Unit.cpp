@@ -3813,8 +3813,8 @@ void Unit::UpdateLiquidStatusOnPositionChange(Optional<LiquidData> const& newLiq
     if (!IsControlledByPlayer())
         return;
 
-    // remove appropriate auras if we are swimming/not swimming respectively
-    if (IsInWater())
+    // remove appropriate auras if we are swimming/not swimming respectively, wading through shallow water is not swimming
+    if (IsUnderWater() || (IsInWater() && HasUnitMovementFlag(MOVEMENTFLAG_SWIMMING)))
         RemoveAurasWithInterruptFlags(SpellAuraInterruptFlags::UnderWater);
     else
         RemoveAurasWithInterruptFlags(SpellAuraInterruptFlags::AboveWater);

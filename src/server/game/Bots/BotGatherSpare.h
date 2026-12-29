@@ -23,11 +23,10 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
-#include <functional>
 #include <vector>
 
-/// What a keystone party does with the seconds its key can spare: it buys safety with them. A gather is fought in parts, and a pull waits for the
-/// fight that runs, while the seconds that costs fit in the gather's share of the spare ones, or are fewer than the avoided deaths would cost the
+/// What a keystone party does with the seconds its key can spare: it buys safety with them. A pull waits for the fight that runs
+/// while the seconds that costs fit in the gather's share of the spare ones, or are fewer than the avoided deaths would cost the
 /// key: a key with nothing to spare has no seconds for a death either. Plain functions over numbers, free of units.
 namespace BotGatherSpare
 {

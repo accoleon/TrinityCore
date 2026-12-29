@@ -474,7 +474,10 @@ bool BotRotationDetail::TakesLongCooldown(Player const* bot, Unit const* target,
     if (BotAI::PrisonerIn(target, bot->GetGroup()))
         return false;
     SpellInfo const* const info = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE);
-    uint32 const leastMs = info ? BotCastTiming::LeastLifeMs(uint32(std::max(0, info->GetMaxDuration())), std::max(info->RecoveryTime, info->CategoryRecoveryTime)) : 0;
+    uint32 const worksMs = info ? uint32(std::max(0, info->GetMaxDuration())) : 0;
+    uint32 const cooldownMs = info ? std::max(info->RecoveryTime, info->CategoryRecoveryTime) : 0;
+    // Without a cooldown the cast costs what another one would have done at once: worth it for half of the work.
+    uint32 const leastMs = cooldownMs ? BotCastTiming::LeastLifeMs(worksMs, cooldownMs) : worksMs / 2;
     if (!leastMs || !sBotRotationMgr->DiesBeforeCast(target, leastMs))
         return true;
     return std::ranges::none_of(bot->GetCombatManager().GetPvECombatRefs(), [&](auto const& entry)

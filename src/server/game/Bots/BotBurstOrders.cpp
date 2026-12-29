@@ -528,6 +528,15 @@ namespace
         return creatures;
     }
 
+    /// Whether \a bot fights the boss \a window counts from and the encounter's plan deals the party's cooldowns over that boss's raid damage
+    /// (`bot_encounter_raid_cooldown`): the moment a log pressed one in its own, shorter or longer fight says nothing here.
+    bool DealtByEncounter(Player const* bot, BotBurstPlan::Window const& window)
+    {
+        Creature* fought = nullptr;
+        BotEncounter::Policy const* const policy = window.At == BotBurstPlan::Anchor::Boss ? BotEncounter::ActivePolicy(bot, &fought) : nullptr;
+        return policy && !policy->RaidCooldowns.empty() && fought && fought->GetEntry() == window.AnchorId;
+    }
+
     /// The ms until the next window's step that names the press for \a bot, when a use now would leave it without it there; nothing when it is free.
     std::optional<uint32> KeptForWindow(BotInstanceController& controller, BotBurstOrders::PartyState const& party, BotBurstOrders::Track const& track, Player const* bot, Action what,
         uint32 spell, uint32 now, BotBurstPlan::Config const& config = CONFIG, bool used = false)
@@ -546,6 +555,9 @@ namespace
             for (BotBurstPlan::Step const& step : window.Steps)
                 if (step.Spec == spec && step.What == what && (what != Action::Spell || step.Spell == spell) && !(progress.Stood && !WaitsForPack(bot, what)))
                 {
+                    if (what == Action::Spell && track.Plan == party.Of(Kind::Guard).Plan && CoverOf(step, const_cast<Player*>(bot)) == Cover::Party
+                        && DealtByEncounter(bot, window))
+                        break;
                     double const startsInSec = StartsInSec(party, track, i, now);
                     double soonestSec = startsInSec;
                     if (&config == &CONFIG && track.Plan == party.Of(Kind::Burst).Plan && what == Action::Spell && window.OpensBoss() && window.AnchorId != party.CarriedBoss
@@ -648,6 +660,8 @@ namespace
         if (kind == Kind::Guard)
         {
             order.Burst.For = uint8(CoverOf(step, member));
+            if (Cover(order.Burst.For) == Cover::Party && DealtByEncounter(member, window))
+                return;
             if (step.TargetSpec)
             {
                 auto const target = std::find_if(members.begin(), members.end(), [&](Player const* one) { return one != member && SpecOf(one) == step.TargetSpec; });

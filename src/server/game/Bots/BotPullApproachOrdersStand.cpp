@@ -280,6 +280,17 @@ namespace
         return anchor && held;
     }
 
+    /// Whether \a u, of a pack carried into its boss, stands off out of the members' reach while it casts what the party cannot let through: the
+    /// tank walks to it with the boss.
+    bool LeftCaster(Player* tank, Run const& run, StandUnit const& u)
+    {
+        if (run.Carry.Boss.IsEmpty() || u.Kind != StandUnitKind::StandOff || u.Yd < BotPullApproach::BRING_YD || IsEncounterBoss(u.C)
+            || !BotPullApproach::GraveCaster(sBotRotationMgr->CasterCost(tank, u.C->GetGUID())))
+            return false;
+        Creature const* const boss = ObjectAccessor::GetCreature(*tank, run.Carry.Boss);
+        return boss && boss->IsAlive() && BotDungeonMgr::FightsParty(boss, tank->GetGroup());
+    }
+
     /// Whether the run is in a gather stand's lane window.
     bool StandWindow(Run const& run, uint32 now)
     {
@@ -904,7 +915,8 @@ bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tan
     std::vector<StandUnit> const units = StandUnits(tank, run, state, now);
     if (window)
         PullStandOff(tank, run, units, state, now);
-    if (!window && !AnchorFight(tank, run, units))
+    bool const left = !window && std::any_of(units.begin(), units.end(), [&](StandUnit const& u) { return LeftCaster(tank, run, u); });
+    if (!window && !left && !AnchorFight(tank, run, units))
     {
         state.Gate = run.Chain.StandAtMs && !run.Chain.ChainGathering && !run.Chain.ChainFighting ? "chain_over" : "no_window";
         if (!state.Anchor.IsEmpty())
@@ -993,12 +1005,12 @@ bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tan
     {
         return BotPullApproach::FarCaster{ sBotRotationMgr->CasterCost(tank, u.C->GetGUID()), u.Yd };
     };
-    // The boss a pack was carried to is not dragged to that pack's casters.
+    // The boss a pack was carried to is not dragged to that pack's casters, but for one that would kill from out of reach (`LeftCaster`).
     Creature const* const carryBoss = run.Carry.Boss.IsEmpty() ? nullptr : ObjectAccessor::GetCreature(*tank, run.Carry.Boss);
     bool const bossFights = carryBoss && carryBoss->IsAlive() && BotDungeonMgr::FightsParty(carryBoss, tank->GetGroup());
     auto const opensCaster = [&](StandUnit const& u)
     {
-        return u.Kind == StandUnitKind::StandOff && !bossFights && u.Yd >= STAND_CASTER_MIN_YD && u.Yd <= BotPullApproach::CasterWalkYd(walkedTo(u).Cost, STAND_CASTER_MAX_YD)
+        return u.Kind == StandUnitKind::StandOff && (!bossFights || LeftCaster(tank, run, u)) && u.Yd >= STAND_CASTER_MIN_YD && u.Yd <= BotPullApproach::CasterWalkYd(walkedTo(u).Cost, STAND_CASTER_MAX_YD)
             && u.C->GetVictim() == tank && AnchorOpen(state, u.C->GetGUID(), now) && tank->IsWithinLOSInMap(u.C);
     };
     if (anchor && window && std::string_view(state.AnchorWhy) == "caster" && !BotPullApproach::GraveCaster(sBotRotationMgr->CasterCost(tank, anchor->GetGUID()))
@@ -1028,7 +1040,7 @@ bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tan
             return (still == state.StillSince.end() || getMSTimeDiff(still->second, now) < STAND_CASTER_ESCORTED_MS)
                 && controller.TargetLane().HasOpen(caster, BotOrder::TargetRole::Escort);
         };
-        if (!pick && window)
+        if (!pick && (window || left))
             for (StandUnit const& u : units)
                 if (opensCaster(u) && !waitsForEscort(u.C->GetGUID()) && (!pick || BotPullApproach::WalkedToBefore(walkedTo(u), picked)))
                 {

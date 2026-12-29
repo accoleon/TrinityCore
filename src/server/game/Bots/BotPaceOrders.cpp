@@ -467,6 +467,8 @@ namespace
             }
             if (info->CheckShapeshift(member->GetShapeshiftForm()) != SPELL_CAST_OK)
                 member->RemoveAurasByType(SPELL_AURA_MOD_SHAPESHIFT);
+            // Left without its form the spell's own aura would only be renewed.
+            member->RemoveAura(SPELL_TRAVEL_FORM);
             SpellCastResult const result = member->CastSpell(member, SPELL_TRAVEL_FORM);
             if (!InTravelForm(member))
             {

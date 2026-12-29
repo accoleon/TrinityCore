@@ -519,10 +519,14 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             // The cast that ends a member's prison goes out as the prison lands.
             BotRootOrders::Act(bot);
             // A defensive ordered for a hit that is due comes before the steps of the party's guard plan, and those before the reactive defensives.
-            RunHealthReturn(bot);
-            RunDefensiveOrders(bot);
-            RunLastAnswer(bot);
-            RunGuardOrders(bot);
+            // A member out of combat casts none on a passage its cast would give away.
+            if (bot->IsInCombat() || !BotPassageOrders::CastUncovers(bot))
+            {
+                RunHealthReturn(bot);
+                RunDefensiveOrders(bot);
+                RunLastAnswer(bot);
+                RunGuardOrders(bot);
+            }
             AnswerThrows(bot);
             // While no tank stands, and in a raised member's first seconds: its own defensive or its threat drop.
             BotAfterTankOrders::Act(bot);
