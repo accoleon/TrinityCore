@@ -218,7 +218,6 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (192404, 0, 1, 0, 61, 0, 0, 0, 0, 0, 33, 192404, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 'Called to Nozdormu - Linked - Credit'),
 (186931, 0, 0, 1, 62, 10186931, 0, 0, 0, 0, 72, 0, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 'Nozdormu - On option - Close gossip'),
 (186931, 0, 1, 0, 61, 0, 0, 0, 0, 0, 33, 186931, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 'Nozdormu - Linked - Credit'),
-(189844, 0, 0, 0, 10, 2, 25, 0, 0, 1, 33, 189844, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 'Temple door bubble - Player within 25 yd - Credit'),
 (186499, 0, 0, 1, 62, 10186499, 0, 0, 0, 0, 72, 0, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 'Chromie - On option - Close gossip'),
 (186499, 0, 1, 0, 61, 0, 0, 0, 0, 0, 33, 186499, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 'Chromie - Linked - Credit'),
 (187341, 0, 0, 1, 8, 375361, 0, 0, 0, 0, 33, 187341, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 'Injured Resistance Fighter - On hit by Restoring - Credit'),
@@ -231,6 +230,10 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (9121462, 1, 0, 0, 64, 0, 0, 0, 0, 0, 62, 2512, 0, 0, 0, 0, 0, 7, 955, 2090, 298.4, 0.8, 'Time Portal - On use - Teleport to the third time'),
 (9121463, 1, 0, 0, 64, 0, 0, 0, 0, 0, 33, 190853, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 'Time Portal - On use - Credit the end of the race'),
 (9121463, 1, 1, 0, 64, 0, 0, 0, 0, 0, 62, 2512, 0, 0, 0, 0, 0, 7, -1304, 7422, 750.5, 2.4, 'Time Portal - On use - Teleport to Andantenormu');
+
+-- On its own timer: a flier who lands on the door and stands still is seen too.
+INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `action_type`, `action_param1`, `target_type`, `target_param1`, `comment`) VALUES
+(189844, 0, 0, 0, 60, 0, 1000, 1000, 1000, 1000, 33, 189844, 18, 25, 'Temple door bubble - Every 1 s, players within 25 yd - Credit');
 
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=15 AND `SourceGroup`=10183972 AND `SourceEntry`=0 AND `SourceId`=0;
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=15 AND `SourceGroup`=10186499 AND `SourceEntry`=0 AND `SourceId`=0;
@@ -254,7 +257,5 @@ INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry
 (15, 10186931, 0, 0, 0, 48, 0, 429746, 0, 0, 0, '', 'Nozdormu - until credited'),
 (22, 1, 186652, 0, 0, 9, 0, 66035, 0, 0, 0, '', 'Temprgrlglr Mote - while the quest is taken'),
 (22, 1, 187341, 0, 0, 9, 0, 66030, 0, 0, 0, '', 'Injured Resistance Fighter - while the quest is taken'),
-(22, 1, 189844, 0, 0, 9, 0, 65938, 0, 0, 0, '', 'Temple door bubble - while the quest is taken'),
-(22, 1, 189844, 0, 0, 48, 0, 423756, 0, 0, 0, '', 'Temple door bubble - until credited'),
 (22, 11, 186711, 0, 0, 9, 0, 65935, 0, 0, 0, '', 'Chromie - while the quest is taken'),
 (22, 11, 186711, 0, 0, 48, 0, 427507, 0, 0, 0, '', 'Chromie - until credited');
