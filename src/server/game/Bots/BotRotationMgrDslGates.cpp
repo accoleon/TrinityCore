@@ -41,6 +41,7 @@
 #include "BotPrepOrders.h"
 #include "BotPrePull.h"
 #include "BotPullApproachOrders.h"
+#include "BotPullChainOrders.h"
 #include "BotQuestMgr.h"
 #include "BotRotationMgrInternal.h"
 #include "BotStandOpener.h"
@@ -2566,9 +2567,9 @@ namespace BotRotationDsl
                 case G_Resting:             return Value::Num(sBotQuestMgr->IsResting(bot) ? 1 : 0);
                 case G_ReadyForCombat:      return Value::Num(sBotRotationMgr->IsReadyForCombat(bot, ctx.Source) ? 1 : 0);
                 case G_FirstGather:         return Value::Num(BotPrepOrders::IsFirstGather(bot) ? 1 : 0);
-                case G_PullGather:          return Value::Num(sBotDungeonMgr->PullGatherPhase(bot));
+                case G_PullGather:          return Value::Num(BotPullChainOrders::PullGatherPhase(bot));
                 case G_InterruptsShort:     return Value::Num(sBotRotationMgr->InterruptsShort(bot) ? 1 : 0);
-                case G_StandMs:             return Value::Num(sBotDungeonMgr->PullStandMs(bot));
+                case G_StandMs:             return Value::Num(BotPullChainOrders::PullStandMs(bot));
                 case G_StandInMs:           return Value::Num(BotPullApproachOrders::StandInMs(bot));
                 case G_GatherInMs:          return Value::Num(BotPullApproachOrders::GatherInMs(bot));
                 case G_PackStacked:

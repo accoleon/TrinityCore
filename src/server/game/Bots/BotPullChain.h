@@ -129,7 +129,7 @@ namespace BotPullChain
         /// The chain's creatures in the gather's order (`bot_dungeon_pull_chain.ordinal`): the tank walks to the first of
         /// them not fighting the party yet; a creature of the committed pack outside the chain comes after them, nearest first.
         std::vector<ObjectGuid> ChainOrder;   // bot-state: owner State
-        /// The gather's stand (`BotDungeonMgr::ChainStandOf`): its kind and its spot, if it has one.
+        /// The gather's stand (`BotPullChainOrders::ChainStandOf`): its kind and its spot, if it has one.
         BotPullChain::StandKind StandKind = BotPullChain::StandKind::None;
         Position StandPos;
         /// \a StandPos is the place of a `Tank` stand (`Stand::Placed`), which the puller goes to once its last pack is drawn.

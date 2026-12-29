@@ -305,69 +305,6 @@ void BotDungeonMgr::FinishLinkedGuideSteps(Player* bot, Run& run, uint32 now)
     }
 }
 
-uint32 BotDungeonMgr::PullGatherPhase(Player* bot) const
-{
-    if (!bot || !bot->IsInWorld() || !bot->GetGroup())
-        return 0;
-
-    BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
-    if (!entry)
-        return 0;
-
-    Run const& r = *entry;
-    if (r.MapId != bot->GetMapId() || !r.Pull.WalkGather || !r.Chain.ChainGathering)
-        return 0;
-    return r.Pull.WalkCollapseMs || r.Pull.Jail.Wait != BotPullJail::Wait::None ? 2 : 1;
-}
-
-namespace
-{
-    /// Whether the tank of \a bot's key draws a gather out of the company of \a bot. Not for the member that draws a part of the gather, nor
-    /// with creatures of the pack before still to finish.
-    bool BehindDraw(BotDungeonMgr const& mgr, Player* bot)
-    {
-        /// A member this near its tank fights on the way with it.
-        constexpr float WITH_TANK_YD = 15.0f;
-        if (mgr.PullGatherPhase(bot) != 1 || sBotLfgMgr->IsPartyTank(bot))
-            return false;
-        BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
-        if (!entry || !entry->PullRoute.KeyLevel || entry->Chain.Tagger == bot->GetGUID() || !entry->Pull.Leftover.empty())
-            return false;
-        Player const* const tank = ObjectAccessor::GetPlayer(*bot, entry->Tank);
-        return tank && tank->IsAlive() && tank->IsInCombat() && tank->GetExactDist2d(bot) > WITH_TANK_YD;
-    }
-}
-
-bool BotDungeonMgr::KeepsUpWithDraw(Player* bot) const
-{
-    return !sBotRotationMgr->IsPartyHealer(bot) && BehindDraw(*this, bot);
-}
-
-bool BotDungeonMgr::HealerKeepsUpWithDraw(Player* bot) const
-{
-    return sBotRotationMgr->IsPartyHealer(bot) && BehindDraw(*this, bot);
-}
-
-uint32 BotDungeonMgr::PullStandMs(Player* bot) const
-{
-    if (!bot || !bot->IsInWorld() || !bot->GetGroup())
-        return 0;
-
-    BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
-    if (!entry)
-        return 0;
-
-    Run const& r = *entry;
-    // Where the guide marks the route's phases, the stand of the present gather answers.
-    if (r.MapId == bot->GetMapId() && !r.Wipe && !r.Ending)
-        if (BotRoutePhase::PartyState const* const phase = BotRoutePhase::Of(*entry.Controller(), r.Group); phase && phase->Gathers())
-            return phase->Stands() ? std::max<uint32>(1, getMSTimeDiff(phase->StandMs, getMSTime())) : 0;
-    // `StandAtMs` is set by a guide stand alone; the chain's `StandKind` ends with its gather, the fight at the stand goes on.
-    if (r.MapId != bot->GetMapId() || !BotPullChainRules::Stacks({ r.Chain.ChainGathering, r.Chain.ChainFighting, r.Wipe, r.Ending }, r.Chain.StandAtMs))
-        return 0;
-    return std::max<uint32>(1, getMSTimeDiff(r.Chain.StandAtMs, getMSTime()));
-}
-
 void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverridden, bool& mayHoldRunPlace)
 {
     BotPerf::Scope const perfScope(BotPerf::Id::DungeonUpdateBot);

@@ -17,7 +17,6 @@
 
 #include "BotLustOrders.h"
 #include "BotBurstOrders.h"
-#include "BotDungeonMgr.h"
 #include "BotDungeonRun.h"
 #include "BotEncounter.h"
 #include "BotEncounterBoss.h"
@@ -26,6 +25,7 @@
 #include "BotGuideMgr.h"
 #include "BotInstanceController.h"
 #include "BotLustSchedule.h"
+#include "BotPullChainOrders.h"
 #include "BotResourceBoard.h"
 #include "BotRootOrders.h"
 #include "BotWakeGate.h"
@@ -210,7 +210,7 @@ namespace
                             }
                     pull.Named = pull.Named || BotInstanceController::KeystoneLustPull(run.MapId, run.PullRoute.RouteId, spawn) != 0;
                     if (!pull.Gather)
-                        pull.Gather = sBotDungeonMgr->PullChainOf(run.MapId, run.PullRoute.RouteId, spawn);
+                        pull.Gather = BotPullChainOrders::PullChainOf(run.MapId, run.PullRoute.RouteId, spawn);
                 }
                 if (pull.Health.empty())
                     continue;
@@ -270,7 +270,7 @@ Creature const* BotLustOrders::Update(BotInstanceController& controller, Map* ma
             health.push_back(double(creature->GetHealth()));
             allHealth += health.back();
             if (!gather && creature->GetSpawnId())
-                gather = sBotDungeonMgr->PullChainOf(run->MapId, run->PullRoute.RouteId, creature->GetSpawnId());
+                gather = BotPullChainOrders::PullChainOf(run->MapId, run->PullRoute.RouteId, creature->GetSpawnId());
             // A boss missed here is worth one creature, and its own health counts as a boss fight still ahead.
             if (BotDungeonDetail::IsEncounterBoss(creature))
             {

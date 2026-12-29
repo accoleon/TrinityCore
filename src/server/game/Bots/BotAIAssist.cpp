@@ -20,7 +20,6 @@
 #include "BotAI.h"
 #include "BotAssistRules.h"
 #include "BotConfig.h"
-#include "BotDungeonMgr.h"
 #include "BotEncounter.h"
 #include "BotInstanceController.h"
 #include "BotLfgMgr.h"
@@ -783,7 +782,7 @@ BotAI::AssistPick BotAI::ResolveTankThreatPick(Player* anchor, Unit* current)
     // the pack it brought (a player dodges, parries and blocks nothing from behind), and the creatures on the members at
     // the stand come into its reach as it holds there. The current target in reach keeps it unless one in reach is loose
     // on the healer; else the one loose on the healer, then one loose on another member, then the nearest.
-    if (sBotDungeonMgr->PullGatherPhase(me) == 2 || sBotDungeonMgr->PullStandMs(me) || BotPullApproachOrders::StackHolds(me))
+    if (BotPullChainOrders::PullGatherPhase(me) == 2 || BotPullChainOrders::PullStandMs(me) || BotPullApproachOrders::StackHolds(me))
     {
         bool const curInReach = cur && me->IsWithinMeleeRange(cur->Mob);
         TankThreatEntry const* best = nullptr;
@@ -1635,7 +1634,7 @@ void BotAI::UpdateChainGatherAssist()
     }
 
     // The healer behind the draw keeps its feet for the way: a creature to strike would hold it where that one stands.
-    if (sBotDungeonMgr->HealerKeepsUpWithDraw(me))
+    if (BotPullChainOrders::HealerKeepsUpWithDraw(me))
     {
         StopAssistAttack();
         return;
@@ -1647,11 +1646,11 @@ void BotAI::UpdateChainGatherAssist()
     // tagger strikes what attacks another member and, of what follows the puller, only the creatures the puller has struck: a
     // creature it drew by walking near it has no threat on the puller yet, and the first damage turns it on whoever deals it. The
     // tagger fights what it tagged. The healer leaves everything on the puller until the stand.
-    bool const drawing = sBotDungeonMgr->PullGatherPhase(me) == 1 && !BotPullChainOrders::IsTagger(me);
+    bool const drawing = BotPullChainOrders::PullGatherPhase(me) == 1 && !BotPullChainOrders::IsTagger(me);
     bool const healer = sBotRotationMgr->IsPartyHealer(me);
     // At the stand (`PullGatherPhase` 2) and during the draw a melee member waits for the creatures still running to the puller: a
     // chase out to one spends its gap closers and area strikes away from the pack.
-    bool const closing = posture == CombatPosture::Melee && (drawing || sBotDungeonMgr->PullGatherPhase(me) == 2);
+    bool const closing = posture == CombatPosture::Melee && (drawing || BotPullChainOrders::PullGatherPhase(me) == 2);
     bool const healerAttacked = healer && std::any_of(me->getAttackers().begin(), me->getAttackers().end(), [this](Unit const* unit)
     {
         Creature const* const creature = unit ? unit->ToCreature() : nullptr;
@@ -1702,7 +1701,7 @@ void BotAI::UpdateChainGatherAssist()
         || (posture == CombatPosture::Melee ? !me->IsWithinMeleeRange(ordered) && !frees(ordered) && !BotPullChainOrders::FightReach(me, ordered)
                                             : me->GetDistance(ordered) > reach)
         || !me->IsWithinLOSInMap(ordered)
-        || !BotStandOpener::TakesOrder(sBotDungeonMgr->PullGatherPhase(me) == 2,
+        || !BotStandOpener::TakesOrder(BotPullChainOrders::PullGatherPhase(me) == 2,
             BotOrder::TargetRole(_targetOrder.Role) == BotOrder::TargetRole::Focus, BotInstanceController::IsKillFirst(me->GetMapId(), ordered->GetEntry()),
             HoldsWard(ordered), IsEarlySummoner(ordered))))
         ordered = nullptr;
@@ -1740,7 +1739,7 @@ void BotAI::UpdateChainGatherAssist()
         target = nullptr;
     }
     // From the stand on the summoner is struck as soon as it is in reach, whatever the member strikes.
-    if (Unit* const pick = target && !ordered && sBotDungeonMgr->PullGatherPhase(me) == 2 ? ChainFocusPick(usable) : nullptr;
+    if (Unit* const pick = target && !ordered && BotPullChainOrders::PullGatherPhase(me) == 2 ? ChainFocusPick(usable) : nullptr;
         pick && pick != target && IsEarlySummoner(pick)
         && StrikeRank(pick, group) > StrikeRank(target, group))
     {
@@ -2105,7 +2104,7 @@ bool BotAI::StrikeFromHeldSpot(Player* anchor, bool reachOnly, Unit const* passO
     bool const breaksOwn = prison && !(orderedUnit && orderedUnit->GetEntry() == prison->GetEntry() && orderedUnit->IsAlive()
         && (posture == CombatPosture::Melee ? me->IsWithinMeleeRange(orderedUnit) : me->GetDistance(orderedUnit) <= reach));
     // While the gather is drawn the same creatures are left to the puller here as from the wait point (`UpdateChainGatherAssist`).
-    bool const drawing = sBotDungeonMgr->PullGatherPhase(me) == 1 && !BotPullChainOrders::IsTagger(me);
+    bool const drawing = BotPullChainOrders::PullGatherPhase(me) == 1 && !BotPullChainOrders::IsTagger(me);
     bool const healer = drawing && sBotRotationMgr->IsPartyHealer(me);
     auto const leftToPuller = [&](Unit* unit)
     {

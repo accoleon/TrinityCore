@@ -16,11 +16,11 @@
  */
 
 #include "BotRoutePhase.h"
-#include "BotDungeonMgr.h"
 #include "BotDungeonMgrInternal.h"
 #include "BotEncounterBoss.h"
 #include "BotEventLog.h"
 #include "BotInstanceController.h"
+#include "BotPullChainOrders.h"
 #include "BotResourceBoard.h"
 #include "BotWakeGate.h"
 #include "CombatManager.h"
@@ -92,7 +92,7 @@ namespace
             if (phase.Is == Kind::Gather)
                 for (BotDungeonRoute::Pull const& pull : run.PullRoute.Route->Pulls)
                     for (uint64 const spawn : pull.Spawns)
-                        if (phase.Chain ? sBotDungeonMgr->PullChainOf(run.MapId, run.PullRoute.RouteId, spawn) == phase.Chain : phase.Pulls.count(pull.Number) != 0)
+                        if (phase.Chain ? BotPullChainOrders::PullChainOf(run.MapId, run.PullRoute.RouteId, spawn) == phase.Chain : phase.Pulls.count(pull.Number) != 0)
                         {
                             phase.Spawns.insert(spawn);
                             phase.Pulls.insert(pull.Number);
@@ -239,7 +239,7 @@ namespace
             return;
         }
         // A tank that still brings the gather to a stand of its own only passes a marked point on the way there.
-        bool const passes = draws && (run.Chain.StandKind == BotDungeonMgr::ChainStandKind::Party || run.Chain.TankPlace)
+        bool const passes = draws && (run.Chain.StandKind == BotPullChainOrders::ChainStandKind::Party || run.Chain.TankPlace)
             && tank->GetExactDist2d(run.Chain.StandPos) > AT_YD;
         bool const atPlace = tank->GetGUID() == run.Tank && tank->IsAlive() && !count.Undrawn && !passes
             && tank->GetExactDist2d(phase.Place) <= (phase.Radius > 0.0f ? phase.Radius : AT_YD);

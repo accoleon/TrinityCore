@@ -19,11 +19,15 @@
 #define TRINITYCORE_BOT_PULL_CHAIN_ORDERS_H
 
 #include "BotOrderBoard.h"
+#include "BotPullChain.h"
 #include "BotPullChainRules.h"
 #include "Define.h"
 #include "ObjectGuid.h"
 #include "Position.h"
+#include <map>
+#include <mutex>
 #include <optional>
+#include <vector>
 
 class BotInstanceController;
 class InstanceMap;
@@ -51,6 +55,39 @@ public:
 
     /// The controller's tick: closes the orders whose gather or fight is over and drops the old records.
     static void Plan(BotInstanceController& controller, InstanceMap* map);
+
+    /// A chained gather's stand (`bot_dungeon_chain_stand`, the guide's `stand chain` lines).
+    using ChainStandKind = BotPullChain::StandKind;
+    using ChainStand = BotPullChain::Stand;
+    /// The rotation gate `pull_gather`: 1 while the tank of `bot`'s run pulls a chained gather (drawing the chain's creatures
+    /// or bringing them back to the members' wait point), 2 while it stands there for the pack to close on it or waits before a
+    /// jailer's leg (`BotPullJail`), 0 otherwise.
+    /// Every member of the run reads it (the healer plans its stand heals on it).
+    static uint32 PullGatherPhase(Player* bot);
+    /// Whether \a bot, a damage dealer, keeps its strikes back while its tank draws a chained gather out of its company: the tank holds the
+    /// creatures by a blow or two, and a cast on the way costs the member the way.
+    static bool KeepsUpWithDraw(Player* bot);
+    /// The same for the party's healer: it goes with the draw and heals from the walk, with no creature of its own to strike and no cast that
+    /// stands for a member in good health.
+    static bool HealerKeepsUpWithDraw(Player* bot);
+    /// The rotation gate `stand_ms`: the milliseconds since the stand of `bot`'s run's chained gather with a guide stand
+    /// began (the puller reached it; at least 1), while that chain still gathers or fights; 0 otherwise. Every member reads
+    /// it: the rotations hold their major cooldowns while the gather is drawn and spend them from the stand's start.
+    static uint32 PullStandMs(Player* bot);
+    /// (Re)load `characters.bot_dungeon_pull_chain` with the boons: the spawns each chained pull of a map gathers.
+    static void LoadPullChains(bool reload = false);
+    /// (Re)load `characters.bot_dungeon_chain_stand` (with the pull chains).
+    static void LoadChainStands(bool reload = false);
+    /// The stand line of \a chain on \a mapId; a `None` kind when the guide gives none.
+    static ChainStand ChainStandOf(uint32 mapId, uint32 chain);
+    /// The spawns of \a chain on \a mapId in the guide's order (`bot_dungeon_pull_chain`); empty when none.
+    static std::vector<uint64> PullChainSpawns(uint32 mapId, uint32 chain);
+    /// The pull chain \a spawnId is on in \a mapId for a run on the route of id \a route (0: none).
+    static uint32 PullChainOf(uint32 mapId, uint32 route, uint64 spawnId);
+    /// The lock of the pull chain tables, for a caller that reads more than one of them as one set.
+    static std::unique_lock<std::recursive_mutex> LockChainTables();
+    /// Spawn id -> chain for a run on the route of id \a route in \a mapId, null when none; valid while `LockChainTables` is held.
+    static std::map<uint64, uint32> const* ChainsOnRoute(uint32 mapId, uint32 route);
 
     // ---- the members' tick ------------------------------------------------------------------------------------------
 

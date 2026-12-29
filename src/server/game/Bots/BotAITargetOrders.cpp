@@ -1326,7 +1326,7 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
             // a melee dealer only on a caster inside that spot's pack; one away from it is drawn in by the gather or left to a
             // ranged kick, and the melee stay on the stacked pack's cleave targets.
             std::optional<Position> standPack;
-            if (guardRun && guardRun->MapId == map->GetId() && guardRun->Chain.StandKind != BotDungeonMgr::ChainStandKind::None)
+            if (guardRun && guardRun->MapId == map->GetId() && guardRun->Chain.StandKind != BotPullChainOrders::ChainStandKind::None)
             {
                 if (guardRun->Chain.ChainGathering)
                     standPack = guardRun->Chain.ChainWait;
@@ -1385,7 +1385,7 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                     if (stragglers.count(caster))
                         continue;
                     // While the tank draws a gather nobody is sent to guard a caster: the drawn creatures round it turn on the member.
-                    if (sBotDungeonMgr->PullGatherPhase(member) == 1)
+                    if (BotPullChainOrders::PullGatherPhase(member) == 1)
                         continue;
                     std::vector<uint32> const casts = BotRotationMgr::GuardCasts(caster);
                     if (std::none_of(casts.begin(), casts.end(), [&](uint32 spell)

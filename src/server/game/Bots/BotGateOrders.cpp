@@ -16,6 +16,7 @@
  */
 
 #include "BotGateOrders.h"
+#include "BotPullChainOrders.h"
 #include "BotTravelMgr.h"
 #include "BotAI.h"
 #include "BotGuideMgr.h"
@@ -1219,7 +1220,7 @@ void BotGateOrders::ShareErrands(BotInstanceController& controller, Party& party
             rallyY = spendsAt->GetPositionY();
         }
     }
-    else if (drawing && run.Chain.StandKind == BotDungeonMgr::ChainStandKind::Party)
+    else if (drawing && run.Chain.StandKind == BotPullChainOrders::ChainStandKind::Party)
     {
         rallyX = run.Chain.StandPos.GetPositionX();
         rallyY = run.Chain.StandPos.GetPositionY();

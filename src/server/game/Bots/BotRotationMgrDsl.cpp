@@ -826,7 +826,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
     auto const keepsUp = [&]()
     {
         if (!keepsUpAsked)
-            keepsUpAsked = sBotDungeonMgr->KeepsUpWithDraw(bot);
+            keepsUpAsked = BotPullChainOrders::KeepsUpWithDraw(bot);
         return *keepsUpAsked;
     };
 
@@ -1252,7 +1252,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             int32 standMs = int32(castInfo->CalcCastTime());
             if (standMs > 0)
                 bot->ModSpellCastTime(castInfo, standMs);
-            if (standMs > 0 && sBotDungeonMgr->HealerKeepsUpWithDraw(bot))
+            if (standMs > 0 && BotPullChainOrders::HealerKeepsUpWithDraw(bot))
             {
                 if (StateFor(bot).RefusalLogged.Due((uint64(castId) << 8) | 62u))
                     FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "gather_draw_heal")
@@ -1763,7 +1763,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         }
         // ... nor on one whose neighbour nobody has pulled a worn proc would strike. While the puller draws a gather that holds for an
         // ordered interrupt too: the neighbour is on its way to the puller, and the proc's hit turns it on the member.
-        bool const kickSpills = orderedKick && sBotDungeonMgr->PullGatherPhase(bot) == 1 && !BotPullChainOrders::IsTagger(bot);
+        bool const kickSpills = orderedKick && BotPullChainOrders::PullGatherPhase(bot) == 1 && !BotPullChainOrders::IsTagger(bot);
         if (castTarget != bot && (kickSpills || (!orderedKick && !orderedCast)) && (!castInfo->IsPositive() || SpellNeedsEnemyTarget(castInfo))
             && !BotWakeGate::ProcOpenAllowed(bot, castTarget, !castInfo->HasAura(SPELL_AURA_MOD_TAUNT) && !castInfo->HasEffect(SPELL_EFFECT_ATTACK_ME)))
         {

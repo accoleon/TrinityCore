@@ -33,7 +33,6 @@
 #include "BotGateOrders.h"
 #include "BotHoldOrders.h"
 #include "BotDispelPlanner.h"
-#include "BotDungeonMgr.h"
 #include "BotEncounter.h"
 #include "BotPullPlanOrders.h"
 #include "BotPullApproachOrders.h"
@@ -2684,7 +2683,7 @@ void BotRotationMgr::PlanStopOrders(BotInstanceController& controller, Map* map,
                     && !BotGateOrders::UsesSpawn(member)
                     // The tank drawing a chained gather keeps ahead of its creatures: the reference Brewmaster stuns or
                     // incapacitates none of them on the walk (`PullGatherPhase` 1).
-                    && !(sBotLfgMgr->IsPartyTank(member) && sBotDungeonMgr->PullGatherPhase(member) == 1))
+                    && !(sBotLfgMgr->IsPartyTank(member) && BotPullChainOrders::PullGatherPhase(member) == 1))
                     members.push_back(member);
 
         auto const readyStop = [&](Player* member, StopAbility const& ability)
@@ -3005,7 +3004,7 @@ void BotRotationMgr::PlanLooseStops(BotInstanceController& controller, Map* map)
                 members.push_back(member);
         }
         // On a gather's walk a member a creature goes for walks to the puller (`BotPullChainOrders::ToPuller`).
-        if (!any || !tankOnMap || (tank && sBotDungeonMgr->PullGatherPhase(tank) == 1))
+        if (!any || !tankOnMap || (tank && BotPullChainOrders::PullGatherPhase(tank) == 1))
             continue;
 
         struct Coming { Creature* Who; BotPickUpRules::Loose Facts; Player* Victim; };

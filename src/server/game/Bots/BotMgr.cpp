@@ -41,6 +41,7 @@
 #include "BotPaceOrders.h"
 #include "BotPoolMgr.h"
 #include "BotPreyMgr.h"
+#include "BotPullChainOrders.h"
 #include "BotQuestMgrInternal.h"
 #include "BotRotationMgr.h"
 #include "BotSpawnIndex.h"
@@ -444,6 +445,9 @@ void BotMgr::Initialize()
     // maps, not about a run. `.bots navlinks reload` re-runs this at runtime.
     BotNavLinks::Load();
     sBotDungeonMgr->LoadDungeonBoons();
+    BotPullChainOrders::LoadPullChains();
+    sBotDungeonMgr->LoadRoutes();
+    sBotDungeonMgr->LoadCorridors();
     // The guides' kill-first trash (`bot_dungeon_kill_first`), planned by each instance controller's target lane.
     BotInstanceController::LoadKillFirst();
     BotInstanceController::LoadReflect();

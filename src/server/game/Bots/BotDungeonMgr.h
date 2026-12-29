@@ -193,21 +193,6 @@ public:
     /// The creature the run of \a member is heading for out of combat - the head of the pack it picked, alive
     /// and not fighting - for the follow stop's sight test; nullptr when none is known (no run, no pack, a fight on).
     Creature* FollowNextTarget(Player* member) const;
-    /// The rotation gate `pull_gather`: 1 while the tank of `bot`'s run pulls a chained gather (drawing the chain's creatures
-    /// or bringing them back to the members' wait point), 2 while it stands there for the pack to close on it or waits before a
-    /// jailer's leg (`BotPullJail`), 0 otherwise.
-    /// Every member of the run reads it (the healer plans its stand heals on it).
-    uint32 PullGatherPhase(Player* bot) const;
-    /// The rotation gate `stand_ms`: the milliseconds since the stand of `bot`'s run's chained gather with a guide stand
-    /// began (the puller reached it; at least 1), while that chain still gathers or fights; 0 otherwise. Every member reads
-    /// it: the rotations hold their major cooldowns while the gather is drawn and spend them from the stand's start.
-    uint32 PullStandMs(Player* bot) const;
-    /// Whether \a bot, a damage dealer, keeps its strikes back while its tank draws a chained gather out of its company: the tank holds the
-    /// creatures by a blow or two, and a cast on the way costs the member the way.
-    bool KeepsUpWithDraw(Player* bot) const;
-    /// The same for the party's healer: it goes with the draw and heals from the walk, with no creature of its own to strike and no cast that
-    /// stands for a member in good health.
-    bool HealerKeepsUpWithDraw(Player* bot) const;
 
     /// One entry per live run, for `.bots dungeon status`.
     struct RunStatus
@@ -285,29 +270,16 @@ public:
 
     using DungeonBoon = BotDungeonBoon;
 
-    /// (Re)load `characters.bot_dungeon_boon` with the dungeon gates (`BotGateOrders::LoadTable`) and the pull chains; at world
+    /// (Re)load `characters.bot_dungeon_boon` with the dungeon gates (`BotGateOrders::LoadTable`); at world
     /// init and by `.bots navlinks reload`. Swapped whole.
     void LoadDungeonBoons(bool reload = false);
     std::vector<DungeonBoon> CopyDungeonBoons(uint32 mapId) const;
-    /// (Re)load `characters.bot_dungeon_pull_chain` with the boons: the spawns each chained pull of a map gathers.
-    void LoadPullChains(bool reload = false);
-    /// (Re)load `characters.bot_dungeon_route_pull`: the pull routes by map and difficulty (with the pull chains).
+    /// (Re)load `characters.bot_dungeon_route_pull`: the pull routes by map and difficulty.
     void LoadRoutes(bool reload = false);
     /// (Re)load `characters.bot_dungeon_corridor` and `bot_dungeon_avoid`.
     void LoadCorridors(bool reload = false);
     /// The corridor of a route, null when it has none.
     std::shared_ptr<BotCorridorRules::Corridor const> CorridorOf(uint32 mapId, uint32 route);
-    /// A chained gather's stand (`bot_dungeon_chain_stand`, the guide's `stand chain` lines).
-    using ChainStandKind = BotPullChain::StandKind;
-    using ChainStand = BotPullChain::Stand;
-    /// (Re)load `characters.bot_dungeon_chain_stand` (with the pull chains).
-    void LoadChainStands(bool reload = false);
-    /// The stand line of \a chain on \a mapId; a `None` kind when the guide gives none.
-    ChainStand ChainStandOf(uint32 mapId, uint32 chain) const;
-    /// The spawns of \a chain on \a mapId in the guide's order (`bot_dungeon_pull_chain`); empty when none.
-    std::vector<uint64> PullChainSpawns(uint32 mapId, uint32 chain) const;
-    /// The pull chain \a spawnId is on in \a mapId for a run on the route of id \a route (0: none).
-    uint32 PullChainOf(uint32 mapId, uint32 route, uint64 spawnId) const;
 
     /// A staged group placed at a boss's pull point (a stage group's `cleared`, `BotStageMgr::ClearPathTrash`): the
     /// group's run in \a instanceId starts its guide at \a order with the order's `path` walked up to waypoint
@@ -723,12 +695,6 @@ private:
     std::map<uint32, std::vector<EntryQuest>> _entryQuests;
     /// The guide boons by map; swapped whole on reload, under `_guideTablesMutex`.
     std::map<uint32, std::vector<DungeonBoon>> _boons;
-    /// The chained pulls: spawn id -> chain by (map, route id), and chain -> its spawns in file order by map (a chain id is
-    /// one route's); swapped whole on reload, under `_guideTablesMutex`.
-    std::map<std::pair<uint32, uint32>, std::map<uint64, uint32>> _pullChainOf;
-    std::map<uint32, std::map<uint32, std::vector<uint64>>> _pullChains;
-    /// The chained gathers' stands by map and chain; swapped whole on reload, under `_guideTablesMutex`.
-    std::map<uint32, std::map<uint32, ChainStand>> _chainStands;
     /// The pull routes by (map, difficulty, route id); swapped whole on reload, under `_guideTablesMutex`.
     BotDungeonRoute::Routes _routes;
     BotCorridorRules::Corridors _corridors;

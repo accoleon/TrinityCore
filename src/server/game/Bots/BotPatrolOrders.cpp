@@ -765,7 +765,7 @@ namespace
     template <class Run>
     bool FetchesToParty(Run const& run)
     {
-        return run.Pull.WalkGather && run.Chain.StandKind == BotDungeonMgr::ChainStandKind::Party;
+        return run.Pull.WalkGather && run.Chain.StandKind == BotPullChainOrders::ChainStandKind::Party;
     }
 
     /// Whether the walk to the pull's first creature waits for the patrols (`BotPatrolRules::DrawWaits`). \a pack receives what is still to be drawn.
@@ -837,7 +837,7 @@ bool BotPatrolOrders::DrawHolds(BotInstanceController& controller, Player* tank,
         return holds;
     }
     Position const place = !run.Pull.WalkGather ? pack.front()->GetPosition()
-        : run.Chain.StandKind == BotDungeonMgr::ChainStandKind::Party ? run.Chain.StandPos : run.Chain.FightPos;
+        : run.Chain.StandKind == BotPullChainOrders::ChainStandKind::Party ? run.Chain.StandPos : run.Chain.FightPos;
     return PullWaits(controller.PatrolState().Gathers[run.Group], tank, run, pack, "draw", now, GATHER_WAIT_MS,
         [&] { return DrawCourse(tank, run.Pull.WalkLegs, run.Pull.WalkLegIdx, ahead, place); });
 }

@@ -21,7 +21,6 @@
 #include "BotAIInternal.h"
 #include "BotCarryOrders.h"
 #include "BotConsumables.h"
-#include "BotDungeonMgr.h"
 #include "BotEncounterBoss.h"
 #include "BotEventLog.h"
 #include "BotInstanceController.h"
@@ -31,6 +30,7 @@
 #include "BotPositionOrders.h"
 #include "BotPrepOrders.h"
 #include "BotPullApproachOrders.h"
+#include "BotPullChainOrders.h"
 #include "BotResourceBoard.h"
 #include "BotTimeline.h"
 #include "BotRotationMgr.h"
@@ -341,7 +341,7 @@ namespace
         auto const pull = std::ranges::find(pulls, number, &BotDungeonRoute::Pull::Number);
         if (pull == pulls.end())
             return false;
-        auto const gatherOf = [&](uint64 spawn) { return sBotDungeonMgr->PullChainOf(run.MapId, run.PullRoute.RouteId, spawn); };
+        auto const gatherOf = [&](uint64 spawn) { return BotPullChainOrders::PullChainOf(run.MapId, run.PullRoute.RouteId, spawn); };
         std::set<uint32> gathers;
         for (uint64 const spawn : pull->Spawns)
             if (uint32 const gather = gatherOf(spawn))
@@ -421,11 +421,11 @@ namespace
         for (BotDungeonRoute::Pull const& pull : route.Pulls)
             if (pulls.count(pull.Number))
                 for (uint64 const spawn : pull.Spawns)
-                    if (uint32 const gather = sBotDungeonMgr->PullChainOf(run.MapId, run.PullRoute.RouteId, spawn))
+                    if (uint32 const gather = BotPullChainOrders::PullChainOf(run.MapId, run.PullRoute.RouteId, spawn))
                         gathers.insert(gather);
         for (BotDungeonRoute::Pull const& pull : route.Pulls)
             if (std::any_of(pull.Spawns.begin(), pull.Spawns.end(), [&](uint64 spawn)
-                { return gathers.count(sBotDungeonMgr->PullChainOf(run.MapId, run.PullRoute.RouteId, spawn)) != 0; }))
+                { return gathers.count(BotPullChainOrders::PullChainOf(run.MapId, run.PullRoute.RouteId, spawn)) != 0; }))
                 standing.Gather.insert(pull.Number);
         party.Gathering = standing.Gather;
         party.Gathering.insert(pulls.begin(), pulls.end());
@@ -963,7 +963,7 @@ namespace
         if (run.Chain.ChainId && run.Chain.ChainGathering && !run.Chain.StandAtMs)
             for (BotDungeonRoute::Pull const& pull : run.PullRoute.Route->Pulls)
                 if (std::any_of(pull.Spawns.begin(), pull.Spawns.end(), [&](uint64 spawn)
-                    { return sBotDungeonMgr->PullChainOf(run.MapId, run.PullRoute.RouteId, spawn) == run.Chain.ChainId; }))
+                    { return BotPullChainOrders::PullChainOf(run.MapId, run.PullRoute.RouteId, spawn) == run.Chain.ChainId; }))
                     gather.insert(pull.Number);
         std::map<uint32, std::optional<uint32>> bosses;
         std::optional<uint32> standMs;

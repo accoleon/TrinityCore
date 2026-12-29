@@ -29,6 +29,7 @@
 #include "BotLfgMgr.h"
 #include "BotPatrolOrders.h"
 #include "BotPullApproachOrders.h"
+#include "BotPullChainOrders.h"
 #include "BotRotationMgr.h"
 #include "BotShelterOrders.h"
 #include "BotTankFacing.h"
@@ -1107,7 +1108,7 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
         // A tank with two or more of its attackers behind it in melee reach steps off them before any held spot keeps it
         // there (a player dodges, parries and blocks nothing from behind: Unit::RollMeleeOutcomeAgainst), except while it
         // still draws a chained gather (the pull-walk orders move it).
-        if (!stepping && isTank && tankBehind >= 2 && sBotDungeonMgr->PullGatherPhase(me) != 1
+        if (!stepping && isTank && tankBehind >= 2 && BotPullChainOrders::PullGatherPhase(me) != 1
             && TankStepBack(target, inReach, uint32(tankBehind), tankAttackers))
             return;
 

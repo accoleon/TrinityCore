@@ -22,14 +22,18 @@
 #include "BotBoonOrders.h"
 #include "BotBossFloorOrders.h"
 #include "BotDungeonMgrInternal.h"
+#include "BotEventLog.h"
 #include "BotGateOrders.h"
 #include "BotHealerReach.h"
 #include "BotInstanceController.h"
+#include "BotLfgMgr.h"
 #include "BotOrderEmit.h"
 #include "BotPaceOrders.h"
 #include "BotPerf.h"
 #include "BotPriorityEnemy.h"
 #include "BotPullApproachOrders.h"
+#include "BotPullJail.h"
+#include "BotRoutePhase.h"
 #include "BotShelterOrders.h"
 #include "BotRotationMgr.h"
 #include "BotSteer.h"
@@ -38,6 +42,7 @@
 #include "BotWakeGate.h"
 #include "BotWayRules.h"
 #include "Creature.h"
+#include "DatabaseEnv.h"
 #include "Group.h"
 #include "InstanceBotInfo.h"
 #include "InstanceScript.h"
@@ -49,9 +54,13 @@
 #include "SpellHistory.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
+#include "StringConvert.h"
 #include "TemporarySummon.h"
+#include "Util.h"
 #include <algorithm>
 #include <cmath>
+#include <mutex>
+#include <map>
 
 using namespace BotDungeonDetail;
 namespace Rules = BotPullChainRules;
@@ -63,6 +72,16 @@ namespace
     using BotOrder::OrderKind;
     using BotOrder::OrderState;
     using BotOrder::Reason;
+
+    // The chained pulls and the chained gathers' stands: swapped whole on reload and read from map update threads under this
+    // lock, which a reader of two tables holds across both reads.
+    std::recursive_mutex g_chainTablesLock;
+    /// The chained pulls: spawn id -> chain by (map, route id), and chain -> its spawns in file order by map (a chain id is
+    /// one route's).
+    std::map<std::pair<uint32, uint32>, std::map<uint64, uint32>> g_pullChainOf;
+    std::map<uint32, std::map<uint32, std::vector<uint64>>> g_pullChains;
+    /// The chained gathers' stands by map and chain.
+    std::map<uint32, std::map<uint32, BotPullChainOrders::ChainStand>> g_chainStands;
 
     // A closed order's record is kept this long.
     constexpr uint32 KEEP_MS = 10000;
@@ -1361,7 +1380,7 @@ bool BotPullChainOrders::OwnsMovement(Player* bot)
     }
     // A melee member fighting a creature of the party's fight within the fight reach of the wait point: its combat
     // posture places it (UpdateChainGatherAssist).
-    if (Unit* const victim = bot->GetVictim(); victim && !sBotDungeonMgr->HealerKeepsUpWithDraw(bot) && BotAI::ResolveCombatPosture(bot) == BotAI::CombatPosture::Melee
+    if (Unit* const victim = bot->GetVictim(); victim && !HealerKeepsUpWithDraw(bot) && BotAI::ResolveCombatPosture(bot) == BotAI::CombatPosture::Melee
         && (puller ? victim->ToCreature() && HoldsPuller(bot, victim->ToCreature()) && bot->IsWithinMeleeRange(victim) : FightReach(bot, victim)))
         return true;
     WalkToWait(bot, run, wait);
@@ -1474,7 +1493,7 @@ void BotPullChainOrders::WalkToWait(Player* bot, Run const& run, Position const&
                 float x = step.GetPositionX(), y = step.GetPositionY(), z = step.GetPositionZ();
                 if (ai && bot->IsInCombat())
                     ai->EndOffGround(x, y, z, Rules::GROUND_ASIDE_YD);
-                if (!ai || !bot->IsInCombat() || ai->WalkPastGround(x, y, z, "chain_wait", Rules::GroundHoldMs(sBotDungeonMgr->HealerKeepsUpWithDraw(bot),
+                if (!ai || !bot->IsInCombat() || ai->WalkPastGround(x, y, z, "chain_wait", Rules::GroundHoldMs(HealerKeepsUpWithDraw(bot),
                     follows || ahead, bot->GetHealthPct())) != BotGroundWalk::GroundLeg::Hold)
                     motion->MovePoint(0, x, y, z, true);
                 else if (bot->isMoving())
@@ -1488,4 +1507,168 @@ void BotPullChainOrders::WalkToWait(Player* bot, Run const& run, Position const&
         case Rules::WaitMove::Stand:
             break;
     }
+}
+
+uint32 BotPullChainOrders::PullGatherPhase(Player* bot)
+{
+    if (!bot || !bot->IsInWorld() || !bot->GetGroup())
+        return 0;
+
+    BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
+    if (!entry)
+        return 0;
+
+    Run const& r = *entry;
+    if (r.MapId != bot->GetMapId() || !r.Pull.WalkGather || !r.Chain.ChainGathering)
+        return 0;
+    return r.Pull.WalkCollapseMs || r.Pull.Jail.Wait != BotPullJail::Wait::None ? 2 : 1;
+}
+
+namespace
+{
+    /// Whether the tank of \a bot's key draws a gather out of the company of \a bot. Not for the member that draws a part of the gather, nor
+    /// with creatures of the pack before still to finish.
+    bool BehindDraw(Player* bot)
+    {
+        /// A member this near its tank fights on the way with it.
+        constexpr float WITH_TANK_YD = 15.0f;
+        if (BotPullChainOrders::PullGatherPhase(bot) != 1 || sBotLfgMgr->IsPartyTank(bot))
+            return false;
+        BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
+        if (!entry || !entry->PullRoute.KeyLevel || entry->Chain.Tagger == bot->GetGUID() || !entry->Pull.Leftover.empty())
+            return false;
+        Player const* const tank = ObjectAccessor::GetPlayer(*bot, entry->Tank);
+        return tank && tank->IsAlive() && tank->IsInCombat() && tank->GetExactDist2d(bot) > WITH_TANK_YD;
+    }
+}
+
+bool BotPullChainOrders::KeepsUpWithDraw(Player* bot)
+{
+    return !sBotRotationMgr->IsPartyHealer(bot) && BehindDraw(bot);
+}
+
+bool BotPullChainOrders::HealerKeepsUpWithDraw(Player* bot)
+{
+    return sBotRotationMgr->IsPartyHealer(bot) && BehindDraw(bot);
+}
+
+uint32 BotPullChainOrders::PullStandMs(Player* bot)
+{
+    if (!bot || !bot->IsInWorld() || !bot->GetGroup())
+        return 0;
+
+    BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID());
+    if (!entry)
+        return 0;
+
+    Run const& r = *entry;
+    // Where the guide marks the route's phases, the stand of the present gather answers.
+    if (r.MapId == bot->GetMapId() && !r.Wipe && !r.Ending)
+        if (BotRoutePhase::PartyState const* const phase = BotRoutePhase::Of(*entry.Controller(), r.Group); phase && phase->Gathers())
+            return phase->Stands() ? std::max<uint32>(1, getMSTimeDiff(phase->StandMs, getMSTime())) : 0;
+    // `StandAtMs` is set by a guide stand alone; the chain's `StandKind` ends with its gather, the fight at the stand goes on.
+    if (r.MapId != bot->GetMapId() || !BotPullChainRules::Stacks({ r.Chain.ChainGathering, r.Chain.ChainFighting, r.Wipe, r.Ending }, r.Chain.StandAtMs))
+        return 0;
+    return std::max<uint32>(1, getMSTimeDiff(r.Chain.StandAtMs, getMSTime()));
+}
+
+void BotPullChainOrders::LoadPullChains(bool reload)
+{
+    std::map<std::pair<uint32, uint32>, std::map<uint64, uint32>> freshOf;
+    std::map<uint32, std::map<uint32, std::vector<uint64>>> fresh;
+    uint32 rows = 0;
+    if (PreparedQueryResult result = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_DUNGEON_PULL_CHAINS)))
+    {
+        do
+        {
+            Field* const fields = result->Fetch();
+            uint32 const mapId = fields[0].GetUInt32();
+            uint32 const chain = fields[1].GetUInt32();
+            uint64 const spawn = fields[2].GetUInt64();
+            uint32 const route = fields[3].GetUInt32();
+            if (!chain || !spawn || !freshOf[{ mapId, route }].emplace(spawn, chain).second)
+                continue;
+            fresh[mapId][chain].push_back(spawn);
+            ++rows;
+        } while (result->NextRow());
+    }
+
+    {
+        std::lock_guard<std::recursive_mutex> tablesLock(g_chainTablesLock);
+        g_pullChainOf.swap(freshOf);
+        g_pullChains.swap(fresh);
+    }
+    BotEvent("Debug", "startup", "pull_chains").By(reload ? "gm" : "framework").Str("phase", reload ? "reload" : "startup")
+        .UInt("rows", rows).Emit();
+    LoadChainStands(reload);
+}
+
+void BotPullChainOrders::LoadChainStands(bool reload)
+{
+    std::map<uint32, std::map<uint32, ChainStand>> fresh;
+    uint32 rows = 0;
+    if (PreparedQueryResult result = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_DUNGEON_CHAIN_STANDS)))
+    {
+        do
+        {
+            Field* const fields = result->Fetch();
+            uint32 const mapId = fields[0].GetUInt32();
+            uint32 const chain = fields[1].GetUInt32();
+            uint8 const kind = fields[2].GetUInt8();
+            if (!chain || (kind != uint8(ChainStandKind::Party) && kind != uint8(ChainStandKind::Tank)))
+                continue;
+            ChainStand stand;
+            stand.Kind = ChainStandKind(kind);
+            stand.Pos.Relocate(fields[3].GetFloat(), fields[4].GetFloat(), fields[5].GetFloat());
+            for (std::string_view token : Trinity::Tokenize(fields[6].GetStringView(), ',', false))
+                if (Optional<uint64> const spawn = Trinity::StringTo<uint64>(token); spawn && *spawn)
+                    stand.Tags.push_back(*spawn);
+            fresh[mapId][chain] = std::move(stand);
+            ++rows;
+        } while (result->NextRow());
+    }
+    {
+        std::lock_guard<std::recursive_mutex> tablesLock(g_chainTablesLock);
+        g_chainStands.swap(fresh);
+    }
+    BotEvent("Debug", "startup", "chain_stands").By(reload ? "gm" : "framework").Str("phase", reload ? "reload" : "startup")
+        .UInt("rows", rows).Emit();
+}
+
+BotPullChainOrders::ChainStand BotPullChainOrders::ChainStandOf(uint32 mapId, uint32 chain)
+{
+    std::lock_guard<std::recursive_mutex> tablesLock(g_chainTablesLock);
+    if (auto const of = g_chainStands.find(mapId); of != g_chainStands.end())
+        if (auto const it = of->second.find(chain); it != of->second.end())
+            return it->second;
+    return ChainStand();
+}
+
+std::vector<uint64> BotPullChainOrders::PullChainSpawns(uint32 mapId, uint32 chain)
+{
+    std::lock_guard<std::recursive_mutex> tablesLock(g_chainTablesLock);
+    if (auto const of = g_pullChains.find(mapId); of != g_pullChains.end())
+        if (auto const it = of->second.find(chain); it != of->second.end())
+            return it->second;
+    return {};
+}
+
+uint32 BotPullChainOrders::PullChainOf(uint32 mapId, uint32 route, uint64 spawnId)
+{
+    std::lock_guard<std::recursive_mutex> tablesLock(g_chainTablesLock);
+    if (auto const of = g_pullChainOf.find({ mapId, route }); of != g_pullChainOf.end())
+        if (auto const it = of->second.find(spawnId); it != of->second.end())
+            return it->second;
+    return 0;
+}
+
+std::unique_lock<std::recursive_mutex> BotPullChainOrders::LockChainTables()
+{
+    return std::unique_lock<std::recursive_mutex>(g_chainTablesLock);
+}
+
+std::map<uint64, uint32> const* BotPullChainOrders::ChainsOnRoute(uint32 mapId, uint32 route)
+{
+    auto const of = g_pullChainOf.find({ mapId, route });
+    return of == g_pullChainOf.end() ? nullptr : &of->second;
 }

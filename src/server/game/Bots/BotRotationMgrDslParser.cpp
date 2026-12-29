@@ -224,10 +224,10 @@ namespace BotRotationDsl
         { "ready_for_combat",        G_ReadyForCombat,       false },
         { "first_gather",            G_FirstGather,          false },
         // The bot pulls a chained gather of its run: 1 while it draws and brings the pack, 2 while it stands for the pack
-        // to close on it (`BotDungeonMgr::PullGatherPhase`), 0 otherwise.
+        // to close on it (`BotPullChainOrders::PullGatherPhase`), 0 otherwise.
         { "pull_gather",             G_PullGather,           false },
         // Milliseconds since the stand of the run's chained gather with a guide stand began, while that chain gathers or
-        // fights (at least 1), 0 otherwise (`BotDungeonMgr::PullStandMs`).
+        // fights (at least 1), 0 otherwise (`BotPullChainOrders::PullStandMs`).
         { "stand_ms",                G_StandMs,              false },
         // Milliseconds until the tank that brings a drawn gather back is at its `Party` stand, -1 while it still draws, at the
         // stand and outside a gather (`BotPullApproachOrders::StandInMs`).

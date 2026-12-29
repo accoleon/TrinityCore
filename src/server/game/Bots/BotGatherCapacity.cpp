@@ -20,6 +20,7 @@
 #include "BotConfig.h"
 #include "BotEncounterBoss.h"
 #include "BotFinishRules.h"
+#include "BotPullChainOrders.h"
 #include "BotTankTools.h"
 #include "BotGatherProjection.h"
 #include "BotGatherSet.h"
@@ -1863,7 +1864,7 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
     double const otherPerTank = knownTank > 0.0 ? knownOther / knownTank : SEED_OTHER_PER_TANK;
     double const seedPerHealth = maxSum > 0.0 ? SEED_INFLOW_PER_CREATURE * ChallengeModeRun::GetLevelMultiplier(keyLevel)
         / ChallengeModeRun::GetLevelMultiplier(SEED_INFLOW_KEY) * (known + unknown) / maxSum : 0.0;
-    BotDungeonMgr::ChainStand const stand = sBotDungeonMgr->ChainStandOf(run.MapId, chain);
+    BotPullChainOrders::ChainStand const stand = BotPullChainOrders::ChainStandOf(run.MapId, chain);
     Position const* const standPos = stand.Place();
 
     // A candidate is the head's pack and a prefix of the route pulls, closed over the creature assistance radius: another route

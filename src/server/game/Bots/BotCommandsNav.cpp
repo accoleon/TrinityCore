@@ -19,6 +19,7 @@
 #include "GameTables.h"
 #include "BotBurstOrders.h"
 #include "BotGateOrders.h"
+#include "BotPullChainOrders.h"
 #include "BotRoutePhase.h"
 #include "BotStrikeOrder.h"
 #include "BotTargetBoard.h"
@@ -185,6 +186,9 @@ namespace BotCommands
         {
             BotNavLinks::Load(true);
             sBotDungeonMgr->LoadDungeonBoons(true);
+            BotPullChainOrders::LoadPullChains(true);
+            sBotDungeonMgr->LoadRoutes(true);
+            sBotDungeonMgr->LoadCorridors(true);
             BotInstanceController::LoadKillFirst(true);
             BotInstanceController::LoadReflect(true);
             BotInstanceController::LoadFocus(true);

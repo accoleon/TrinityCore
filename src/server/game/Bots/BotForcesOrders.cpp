@@ -28,6 +28,7 @@
 #include "BotInstanceController.h"
 #include "BotOrderEmit.h"
 #include "BotPassageOrders.h"
+#include "BotPullChainOrders.h"
 #include "BotPullerOrders.h"
 #include "BotWakeGate.h"
 #include "ChallengeModeRun.h"
@@ -991,8 +992,8 @@ void BotForcesOrders::Leave(BotInstanceController& controller, Party& party, Sur
             clear.emplace_back(object->GetPositionX(), object->GetPositionY());
     std::set<uint32> chains;
     for (uint64 const spawn : survey.Planned)
-        if (uint32 const chain = sBotDungeonMgr->PullChainOf(run.MapId, run.PullRoute.RouteId, spawn); chain && chains.insert(chain).second)
-            if (BotDungeonMgr::ChainStand const stand = sBotDungeonMgr->ChainStandOf(run.MapId, chain); stand.Place())
+        if (uint32 const chain = BotPullChainOrders::PullChainOf(run.MapId, run.PullRoute.RouteId, spawn); chain && chains.insert(chain).second)
+            if (BotPullChainOrders::ChainStand const stand = BotPullChainOrders::ChainStandOf(run.MapId, chain); stand.Place())
                 clear.emplace_back(stand.Pos.GetPositionX(), stand.Pos.GetPositionY());
 
     struct Choice { std::vector<Creature*> Creatures; double Sec = 0.0; };

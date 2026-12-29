@@ -36,6 +36,7 @@
 #include "BotPaceOrders.h"
 #include "BotPrepOrders.h"
 #include "BotPullApproachOrders.h"
+#include "BotPullChainOrders.h"
 #include "BotPullerOrders.h"
 #include "BotRecoveryOrders.h"
 #include "BotRotationMgr.h"
@@ -315,7 +316,7 @@ namespace
             run.Gates.BoonStandChain = 0;
             return false;
         }
-        if (run.Chain.ChainGathering && run.Chain.StandKind == BotDungeonMgr::ChainStandKind::Party
+        if (run.Chain.ChainGathering && run.Chain.StandKind == BotPullChainOrders::ChainStandKind::Party
             && run.Gates.BoonStandChain != run.Chain.ChainId)
         {
             std::optional<Position> const clear = StandWalkClear(controller, map, run, step, boons, living);
@@ -335,7 +336,7 @@ namespace
     /// Whether the place where the gather under way stands is known: the party's stand, or the place the guide gives the puller.
     bool StandKnown(Run const& run)
     {
-        return run.Chain.ChainGathering && (run.Chain.StandKind == BotDungeonMgr::ChainStandKind::Party || run.Chain.TankPlace);
+        return run.Chain.ChainGathering && (run.Chain.StandKind == BotPullChainOrders::ChainStandKind::Party || run.Chain.TankPlace);
     }
 
     /// Where the party goes from a boon used during a gather: its stand when it is known, else the puller.
