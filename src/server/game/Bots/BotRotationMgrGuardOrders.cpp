@@ -1889,6 +1889,54 @@ namespace
     }
 }
 
+namespace
+{
+    /// Strikes an enemy for the last of the holy power that Word of Glory takes, when that heal is then in before the hit \a landMs from now and
+    /// gives \a member what it is \a shortBy or nearly as much as \a heal does.
+    bool BuildsForFreeHeal(Player* healer, Player* member, BotBlowHeal::Heal const& heal, float shortBy, uint32 landMs, uint32 gcdMs)
+    {
+        static constexpr uint32 WORD_OF_GLORY = 85673;
+        static constexpr int32 HOLY_POWER_COST = 3;
+        static constexpr float NEARLY = 0.6f;
+        // Judgment, whose button casts Hammer of Wrath during Avenging Wrath, and Holy Shock
+        static constexpr std::array<uint32, 2> BUILDERS = { 275773, 20473 };
+        if (healer->GetClass() != CLASS_PALADIN || !healer->HasSpell(WORD_OF_GLORY) || member->GetHealthPct() <= BotBlowHeal::FULL_HEAL_PCT)
+            return false;
+        int32 const lacks = HOLY_POWER_COST - healer->GetPower(POWER_HOLY_POWER);
+        if (lacks <= 0 || uint32(lacks) * gcdMs + BLOW.LandSlackMs > landMs)
+            return false;
+        Unit* enemy = healer->GetVictim();
+        if (!enemy)
+            enemy = member->GetVictim();
+        SpellInfo const* const word = sSpellMgr->GetSpellInfo(WORD_OF_GLORY, DIFFICULTY_NONE);
+        if (!enemy || !enemy->IsAlive() || !word || !healer->IsValidAttackTarget(enemy))
+            return false;
+        std::vector<Player*> const on = { member };
+        if (HealAmounts(healer, word, member, on, 0, 1).front() < std::min(shortBy, heal.Amounts[heal.Target] * NEARLY))
+            return false;
+        std::vector<SpellInfo const*> ready;
+        for (uint32 const builder : BUILDERS)
+            if (SpellInfo const* const button = healer->HasSpell(builder) ? sSpellMgr->GetSpellInfo(builder, DIFFICULTY_NONE) : nullptr)
+                if (SpellInfo const* const info = static_cast<Unit const*>(healer)->GetCastSpellInfo(button).SpellInfo; info && healer->GetSpellHistory()->IsReady(info))
+                    ready.push_back(info);
+        if (int32(ready.size()) < lacks)
+            return false;
+        BotAI::FaceForAction(healer, enemy);
+        for (SpellInfo const* const info : ready)
+        {
+            if (BotAI::GlobalCooldownBars(healer, info))
+                return true;
+            BotCastSiteScope const castSite(BotCastSite::Rotation);
+            if (healer->CastSpell(enemy, info->Id) != SPELL_CAST_OK)
+                continue;
+            BotEvent("Combat", "rotation", "blow_heal").Bot(healer).Str("what", "builds").UInt("spell", info->Id).UInt("instead", heal.Spell)
+                .Str("target", member->GetName()).UInt("land_in_ms", landMs).Int("lacks", lacks).Real("short", shortBy).Real("hp_pct", member->GetHealthPct()).Emit();
+            return true;
+        }
+        return false;
+    }
+}
+
 bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
 {
     if (!bot->IsAlive())
@@ -2270,6 +2318,9 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
             }
         }
         BotBlowHeal::Heal const heal = heals[*best];
+        // The Paladin's free heal comes as soon as a cast that costs mana: the strike that builds the holy power for it goes first.
+        if (heal.CastMs && BuildsForFreeHeal(bot, members[heal.Target], heal, shorts[heal.Target], lands[heal.Target], gcdMs))
+            return true;
         // A member about to fall by whatever strikes it has the heal before a bearer that stands well has the dispel.
         // So has the healer that falls itself, whoever bears the aura.
         bool const healFirst = (own && bearer != bot) || (members[heal.Target]->GetHealthPct() <= BotBlowHeal::FALLS_PCT && members[heal.Target] != bearer && bearer

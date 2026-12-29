@@ -6545,7 +6545,9 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
     // A gather leg's walk arrives once the puller stands within its creature's aggro radius: the leg's join bound runs
     // from there, not from the leg's start (the walk to a far pack takes longer than the bound).
     bool const bringsBoss = target && BringsBoss(run);
-    if (!order->Walk.ArrivedMs && (((!run.Pull.WalkGather || order->Walk.Open) && !bringsBoss) || !target
+    // The head of a pull that opens is still to be walked to.
+    bool const opensFar = target && order->Walk.Open && !bringsBoss && !target->IsInCombat() && !tank->IsWithinDistInMap(target, std::max(0.0f, sBotConfig->Dungeon.PullRange));
+    if (!order->Walk.ArrivedMs && (((!run.Pull.WalkGather || order->Walk.Open) && !bringsBoss && !opensFar) || !target
         || tank->IsWithinDist(target, AggroRadius(target, tank))))
         order->Walk.ArrivedMs = now ? now : 1;
 
@@ -6569,8 +6571,11 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
         if (order->State != OrderState::Fired)
         {
             sBotDungeonMgr->OpenOn(tank, target, movementOverridden);
-            board.SetState(*order, OrderState::Fired, Reason::None, now);
-            changed = true;
+            if (!opensFar)
+            {
+                board.SetState(*order, OrderState::Fired, Reason::None, now);
+                changed = true;
+            }
         }
         return finish(true);
     }
