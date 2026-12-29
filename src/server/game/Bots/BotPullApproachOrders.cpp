@@ -4500,7 +4500,9 @@ bool BotPullApproachOrders::WaitsForMember(BotOrder::Board& board, Player* tank,
     Position const goal = next ? next->GetPosition() : !toStand ? tank->GetPosition()
         : run.Chain.StandKind == BotPullChainOrders::ChainStandKind::Party ? run.Chain.StandPos : GatherWait(run);
     BotHeldMember::View view;
-    view.Draws = run.Chain.ContactMs && tank->IsInCombat() && !run.Pull.WalkCollapseMs && !tank->HasUnitState(UNIT_STATE_JUMPING);
+    // The way to its shelter waits for nobody.
+    view.Draws = run.Chain.ContactMs && tank->IsInCombat() && !run.Pull.WalkCollapseMs && !tank->HasUnitState(UNIT_STATE_JUMPING)
+        && !(toStand && run.Pull.WalkStopWhy == "shelter");
     view.Waiting = waiting;
     view.PullerPct = tank->GetHealthPct();
     view.WaitMs = waiting ? getMSTimeDiff(jail.MemberSinceMs, now) : 0;
@@ -4519,6 +4521,7 @@ bool BotPullApproachOrders::WaitsForMember(BotOrder::Board& board, Player* tank,
         seen.Reached = !healer || one == healer || (healer->IsWithinDistInMap(one, sBotRotationMgr->HealRange(healer)) && healer->IsWithinLOSInMap(one));
         seen.PullerYd = tank->GetExactDist2d(one);
         seen.GoalYd = one->GetExactDist2d(goal);
+        seen.Struck = seen.Held && StruckInPrison(tank, one, tank->GetPosition()) && !StruckInPrison(tank, one, goal);
         if (BotHeldMember::Waits(seen) && (!member || (seen.Held && (!view.Held || one->GetGUID() == jail.Member))))
         {
             member = one;
@@ -4808,6 +4811,10 @@ bool BotPullApproachOrders::SeeksInGather(BotOrder::Board& board, Player* tank, 
     float const standYd = run.Pull.WalkRegroup ? GatherWait(run).GetExactDist2d(spot) : std::numeric_limits<float>::max();
     BotShelterPlan::GatherSeek const seek = BotShelterPlan::SeekInGather(stands, spotYd, standYd, inTime);
     if (seek == BotShelterPlan::GatherSeek::GoesOn)
+        return false;
+    // Its way leads there already.
+    if (seek == BotShelterPlan::GatherSeek::ToShelter && run.Chain.StandMoved && run.Pull.WalkLegIdx >= run.Pull.WalkLegs.size() && run.Pull.WalkStopWhy == "shelter"
+        && run.Chain.StandPos.GetExactDist2d(spot) <= BotShelterPlan::GATHER_SPOT_YD)
         return false;
     RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", "stop").Str("why", edge ? "hazard_edge" : "shelter").UInt("chain", run.Chain.ChainId)
         .UInt("leg", run.Pull.WalkLegIdx).UInt("legs", run.Pull.WalkLegs.size()).Bool("stands", stands).Real("shelter_yd", spotYd)
@@ -5791,12 +5798,10 @@ float BotPullApproachOrders::DrawStandSec(Player* tank, Run const& run, Position
     }
     else if (!left.empty())
     {
-        // It stands where it has drawn the last one.
-        place = left.back()->GetPosition();
-        std::vector<BotPullApproach::Point> points;
-        for (Creature const* const creature : left)
-            points.emplace_back(creature->GetPositionX(), creature->GetPositionY());
-        seconds = BotPullApproach::DrawSec({ tank->GetPositionX(), tank->GetPositionY() }, points, points.back(), BotPaceOrders::SteadySpeed(tank));
+        // It is struck from the first one on, and the fight that begins there ends a drink.
+        place = left.front()->GetPosition();
+        BotPullApproach::Point const first = { place.GetPositionX(), place.GetPositionY() };
+        seconds = BotPullApproach::DrawSec({ tank->GetPositionX(), tank->GetPositionY() }, { first }, first, BotPaceOrders::SteadySpeed(tank));
     }
     // A mount is that much earlier at the first one.
     if (!left.empty() && BotPaceOrders::Rides(tank))

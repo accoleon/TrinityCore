@@ -288,6 +288,12 @@ private:
     /// itself or to the one the gather was planned at; with none a member holds the patrol when it can
     /// (`BotHoldOrders`). True while the step owns the tank's feet.
     static bool PatrolStep(BotInstanceController& controller, Player* tank, BotDungeonRun& run, BotTankOrders::StandStepState& state, uint32 now);
+    /// The tank leads a jailer away from a member its prison holds, before the area strike that kills the member (`StruckInPrison`). True while the
+    /// step owns the tank's feet.
+    static bool PrisonStep(Player* tank, BotDungeonRun& run, BotTankOrders::StandStepState& state, uint32 now);
+    /// Whether a jailer that fights \a tank kills the held \a member with its next area strike when the tank stands at \a at: the jailer comes to its
+    /// melee reach there.
+    static bool StruckInPrison(Player* tank, Player* member, Position const& at);
     /// The tank's run out of its pack that `BotRotationMgr::PlanTankRelief` asked for: begun, or going on. True while it holds the tank's feet.
     static bool ReliefRun(BotInstanceController& controller, Player* tank, BotDungeonRun& run, BotTankOrders::StandStepState& state, uint32 now);
     static Creature* StandAtEnder(Player* tank, BotDungeonRun const& run, uint32 chain, std::vector<Creature*> const& stops, BotPullChain::Stand& stand);

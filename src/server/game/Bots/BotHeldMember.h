@@ -48,6 +48,7 @@ namespace BotHeldMember
         bool Waiting = false;       // it stands for the member already
         bool Held = false;          // a prison holds the member
         bool Reached = true;        // the healer reaches it
+        bool Struck = false;        // the creature that follows the puller strikes the held member here, and not where the puller goes next
         float PullerYd = 0.0f;      // the member's distance to the puller
         float GoalYd = 0.0f;        // ... and to where the puller goes next
         float PullerPct = 100.0f;
@@ -58,6 +59,8 @@ namespace BotHeldMember
     constexpr bool Waits(View const& view)
     {
         if (!view.Draws || view.PullerPct < PULLER_PCT || view.WaitMs >= WAIT_MS || view.WaitsMs >= WAITS_MS)
+            return false;
+        if (view.Struck)
             return false;
         if (view.Held)
             return Apart(view.Reached, std::max(view.PullerYd, view.GoalYd));

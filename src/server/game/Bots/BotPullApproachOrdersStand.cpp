@@ -188,6 +188,12 @@ namespace
     constexpr uint32 PATROL_READ_MS = 1000;
     constexpr uint32 PATROL_NONE_MS = 5000;
     constexpr float PATROL_THERE_YD = 1.5f;
+    /// The step that leads a jailer off a held member: how often it is asked, its lengths and directions, and how long it lasts at most.
+    constexpr uint32 PRISON_READ_MS = 200;
+    constexpr float PRISON_STEP_YD = 4.0f;
+    constexpr float PRISON_STEP_MAX_YD = 24.0f;
+    constexpr uint32 PRISON_STEP_ANGLES = 16;
+    constexpr uint32 PRISON_STEP_MAX_MS = 4000;
 
     enum class StandUnitKind : uint8 { Coming, StandOff, Immobile, Held };
 
@@ -865,6 +871,62 @@ void BotPullApproachOrders::StandPackRow(BotInstanceController& controller, Play
         .UInt("tank_motion", uint32(tank->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE))).Emit();
 }
 
+bool BotPullApproachOrders::PrisonStep(Player* tank, Run& run, BotTankOrders::StandStepState& state, uint32 now)
+{
+    // The step goes on to its end.
+    if (state.Stepping && std::string_view(state.StepWhy) == "prison")
+    {
+        if (tank->GetExactDist2d(state.StepSpot) > 0.75f && getMSTimeDiff(state.StepMs, now) < PRISON_STEP_MAX_MS
+            && tank->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE)
+            return true;
+        state.Stepping = false;
+        state.Origin = tank->GetPosition();
+        state.OriginSet = true;
+    }
+    Group const* const group = tank->GetGroup();
+    if (!group || group->isRaidGroup() || !tank->IsInCombat() || tank->IsMovementPreventedByCasting()
+        || (state.PrisonMs && getMSTimeDiff(state.PrisonMs, now) < PRISON_READ_MS))
+        return false;
+    state.PrisonMs = now ? now : 1;
+    std::vector<Player*> held;
+    for (GroupReference const& reference : group->GetMembers())
+        if (Player* const member = reference.GetSource(); member && member != tank && member->IsInWorld() && member->GetMap() == tank->GetMap()
+            && member->IsAlive() && Imprisoned(member))
+            held.push_back(member);
+    auto const struck = [&](Position const& at) { return std::ranges::any_of(held, [&](Player* member) { return StruckInPrison(tank, member, at); }); };
+    if (held.empty() || !struck(tank->GetPosition()))
+        return false;
+    std::vector<BotHazard::Hazard> const hazards = BotHazard::CollectShared(tank, BotHazard::SEARCH_RANGE);
+    auto const clear = [&](float x, float y, float z)
+    {
+        Creature* nearest = nullptr;
+        float margin = 0.0f;
+        return sBotDungeonMgr->ClearOfUnengaged(tank, run, x, y, z, nearest, margin);
+    };
+    for (float yd = PRISON_STEP_YD; yd <= PRISON_STEP_MAX_YD; yd += PRISON_STEP_YD)
+        for (uint32 i = 0; i < PRISON_STEP_ANGLES; ++i)
+        {
+            float const angle = float(i) * 2.0f * float(M_PI) / float(PRISON_STEP_ANGLES);
+            float const x = tank->GetPositionX() + yd * std::cos(angle), y = tank->GetPositionY() + yd * std::sin(angle);
+            float z = 0.0f;
+            if (struck(Position(x, y, tank->GetPositionZ())) || !StandSpotSafe(tank, clear, nullptr, hazards, x, y, z))
+                continue;
+            if (!StandLaunchStep(tank, x, y, z, tank->GetAbsoluteAngle(x, y), tank->GetSpeed(MOVE_RUN)))
+                return false;
+            state.Stepping = true;
+            state.StepSpot.Relocate(x, y, z);
+            state.StepMs = now ? now : 1;
+            state.StepWhy = "prison";
+            state.Gate = "prison";
+            ++state.Steps;
+            RunRow("pull", "stand", tank, run.Group, run.InstanceId).Str("result", "prison_moves").UInt("chain", run.Chain.ChainId).Real("step_yd", yd)
+                .UInt("member", held.front()->GetGUID().GetCounter()).Real("member_yd", tank->GetExactDist2d(held.front())).Real("x", x).Real("y", y)
+                .Real("tank_hp_pct", tank->GetHealthPct()).Emit();
+            return true;
+        }
+    return false;
+}
+
 bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tank, Run& run, char const* source)
 {
     // The stand's start is set only for a chain with a stand and cleared when the next chain begins; the chain's end (the
@@ -909,7 +971,7 @@ bool BotPullApproachOrders::Stand(BotInstanceController& controller, Player* tan
         state.Stepping = false;
         return false;
     }
-    if (ReliefRun(controller, tank, run, state, now))
+    if (ReliefRun(controller, tank, run, state, now) || PrisonStep(tank, run, state, now))
         return true;
     if (patrols && PatrolStep(controller, tank, run, state, now))
         return true;
@@ -1867,6 +1929,31 @@ bool BotPullApproachOrders::OutlivesStrike(Creature const* jailer, Player* membe
     float const leftPct = sBotRotationMgr->HealthLeftPct(const_cast<Creature*>(jailer), spell, member);
     // A strike that takes nothing off a member without a tank's armor is one of unknown damage.
     return BotPullJail::Outlives(leftPct) && (sBotLfgMgr->IsPartyTank(member) || leftPct < member->GetHealthPct());
+}
+
+bool BotPullApproachOrders::StruckInPrison(Player* tank, Player* member, Position const& at)
+{
+    for (auto const& [guid, combat] : tank->GetCombatManager().GetPvECombatRefs())
+    {
+        Creature* const jailer = combat->GetOther(tank)->ToCreature();
+        if (!jailer || !jailer->IsAlive() || !Jails(jailer) || jailer->GetVictim() != tank || jailer->HasUnitState(UNIT_STATE_ROOT | UNIT_STATE_STUNNED))
+            continue;
+        float strikeYd = 0.0f;
+        uint32 spell = 0;
+        int32 const strikesMs = JailerStrikesMs(jailer, &strikeYd, &spell);
+        SpellInfo const* const info = strikesMs >= 0 && strikeYd > 0.0f ? sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE) : nullptr;
+        // It stands for the cast: one under way strikes where it is.
+        if (!info || strikesMs <= int32(info->CalcCastTime()) || strikesMs > int32(BotPullJail::CLEAR_HOLD_MS) || OutlivesStrike(jailer, member))
+            continue;
+        float const reachYd = jailer->GetMeleeRange(tank), wayYd = jailer->GetExactDist2d(at);
+        // It comes straight to its melee reach of the tank there.
+        float const share = wayYd > reachYd ? (wayYd - reachYd) / wayYd : 0.0f;
+        float const x = jailer->GetPositionX() + (at.GetPositionX() - jailer->GetPositionX()) * share;
+        float const y = jailer->GetPositionY() + (at.GetPositionY() - jailer->GetPositionY()) * share;
+        if (member->GetExactDist2d(x, y) <= strikeYd + member->GetCombatReach() + 1.0f)
+            return true;
+    }
+    return false;
 }
 
 namespace

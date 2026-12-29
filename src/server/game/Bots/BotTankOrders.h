@@ -114,6 +114,7 @@ namespace BotTankOrders
         Position PatrolSpot;
         bool PatrolMoves = false;
         uint32 PatrolNoneMs = 0;        // the last search that found no clear place
+        uint32 PrisonMs = 0;            // the last look at the members a prison holds
     };
 
     /// The relief of a tank from its pack's swings (`BotTankRelief`): asked by the controller's look, the run carried out by the stand lane.
