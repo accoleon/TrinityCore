@@ -1089,7 +1089,12 @@ BotRouterResult BotRouter::Plan(Player* bot, BotRouterPos const& from, BotRouter
     start.Type = NT_START; start.Map = from.Map; start.X = from.X; start.Y = from.Y; start.Z = from.Z;
     start.UiMap = ResolveUiMap(from, bot);
     end.Type = NT_END; end.Map = to.Map; end.X = to.X; end.Y = to.Y; end.Z = to.Z;
-    end.UiMap = ResolveUiMap(to);
+    // The zones' boxes overlap at their borders, so a point's own box can be its neighbour's: on the bot's map the
+    // terrain tells the area it stands in.
+    if (!to.UiMap && bot && to.Map == bot->GetMapId() && to.Z != 0.0f)
+        end.UiMap = NodelessToParent(to.Map, UiMapFromAreaChain(bot->GetMap()->GetAreaId(bot->GetPhaseShift(), to.X, to.Y, to.Z), to));
+    if (!end.UiMap)
+        end.UiMap = ResolveUiMap(to);
     res.FromUiMap = start.UiMap;
     res.ToUiMap = end.UiMap;
     start.Continent = ContinentOf(start.UiMap); end.Continent = ContinentOf(end.UiMap);
