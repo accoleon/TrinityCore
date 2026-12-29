@@ -7,12 +7,13 @@ defaults
 
 template trip
   level 83
+  quests rewarded 86852
   quest 93048 held
   route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 59
 
-bot Portella human male mage frost from trip
+bot Portemla human male mage frost from trip
   at creature 212369
-bot Portello human female warrior fury from trip
+bot Portemlo human female warrior fury from trip
   at creature 212369
-bot Portelli human female warrior fury from trip
+bot Portemli human female warrior fury from trip
   at creature 201312

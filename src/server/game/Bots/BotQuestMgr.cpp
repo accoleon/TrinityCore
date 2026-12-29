@@ -3070,6 +3070,9 @@ void BotQuestMgr::DoBoundTalk(Player* bot, State& state, BotGuideStep const& ste
         state.BoundTalkStallMs = 0;
     }
 
+    if (CreditEmoteObjective(bot, state, step))
+        return;
+
     if (step.NpcId)
     {
         state.LastInteractNpcId = step.NpcId;

@@ -6,12 +6,23 @@ defaults
   goal questing
   level 83
 
-bot Rhytha human female mage frost
+bot Rhyma human female mage frost
   quest 93048 held
   at quest 93048
   route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 59
 
-bot Rhythu human male warrior fury
+bot Rhymu human male warrior fury
   quest 93048 held
   at quest 93048
   route "RestedXP Midnight\a) GZul'aman Part 1 (A)" step 71
+
+bot Altara human female mage frost
+  quests rewarded 93048
+  quest 93050 held
+  at quest 93050
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 71
+
+bot Altaru human male warrior fury
+  quests rewarded 93048
+  at quest 93050
+  route "RestedXP Midnight\a) GZul'aman Part 1 (A)" step 105

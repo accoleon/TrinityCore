@@ -628,6 +628,15 @@ namespace
 
                 AddUnique(_inTheWay, c);
             }
+
+            // The creature the layer already goes to stays in the set: its walk may lead out of the corridor's length,
+            // where dropping it turns the bot to another target and back again.
+            if (_state.Situation == BotSituation::ObjectiveArea && !_state.Target.IsEmpty() && !_state.TargetIsObjective && !_excluded.count(_state.Target))
+                if (Creature* const held = ObjectAccessor::GetCreature(*_bot, _state.Target);
+                    held && !ExcludedEntry(held) && !_protected.count(held->GetEntry())
+                    && _bot->GetDistance(held) <= 2.0f * corridorLength
+                    && WorthFighting(_bot, held, IsObjectiveEntry(held->GetEntry()), above, &_hints.EventActors))
+                    AddUnique(_inTheWay, held);
         }
 
         // How many other fighting creatures stand within `Bot.Target.PackRadius` of the unit.

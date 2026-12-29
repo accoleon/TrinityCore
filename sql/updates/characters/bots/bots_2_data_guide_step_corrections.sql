@@ -790,3 +790,7 @@ WHERE `source` = 'zygor' AND `quest_id` = 93178 AND `objective_index` = 3 AND `a
 UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `npc_name` = NULL, `gameobject_id` = CASE
     WHEN `world_y` < -7200 THEN 567168 WHEN `world_y` < -7000 THEN 572157 WHEN `world_x` > 4000 THEN 572158 ELSE 572159 END
 WHERE `source` = 'rxp' AND `quest_id` = 91831 AND `objective_index` = 1 AND `action` = 'kill' AND `npc_id` = 250710;
+-- "Altar History" (93050): each row names the altar that stands at its place; the RestedXP row of the last one named the quest giver.
+UPDATE `bot_guide_step` SET `npc_id` = 257781 WHERE `source` = 'rxp' AND `quest_id` = 93050 AND `objective_index` = 4 AND `action` = 'kill' AND `npc_id` = 254146;
+UPDATE `bot_guide_step` SET `action` = 'kill', `npc_id` = ELT(`objective_index`, 257776, 257779, 257780, 257781)
+WHERE `source` = 'zygor' AND `quest_id` = 93050 AND `objective_index` BETWEEN 1 AND 4 AND `action` = 'objective';
