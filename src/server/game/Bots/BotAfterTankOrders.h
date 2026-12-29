@@ -86,6 +86,10 @@ public:
     /// first.
     static bool StepToCorpse(BotInstanceController& controller, Player* bot, Run const& run);
 
+    /// Whether \a cast would spend the power that the battle resurrection \a bot has accepted costs. A raiser below `KEY_LOW_PCT` of its health
+    /// spends it on itself. Called with no controller held.
+    static bool KeepsRaise(Player* bot, SpellInfo const* cast);
+
     /// The seconds the creatures \a group fights still live at the party's damage now; -1: not known.
     static float FightLeftSec(BotInstanceController& controller, ObjectGuid group);
 };

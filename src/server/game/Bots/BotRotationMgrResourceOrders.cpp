@@ -331,7 +331,7 @@ void BotRotationMgr::PlanBattleResOrders(BotInstanceController& controller, Map*
                     raiserHazards[groupGuid] = { hazardSpell, hazardEntry };
                 float const range = ResurrectRange(member, true);
                 for (Player* const corpse : dead)
-                    if (member->IsWithinDistInMap(corpse, range) && member->IsWithinLOSInMap(corpse))
+                    if (member->IsWithinDistInMap(corpse, range) && member->IsWithinLOSInMap(corpse) && !InterferenceRefuses(member, corpse))
                         agent.InReach.push_back(corpse->GetGUID());
                 snapshot.Agents.push_back(std::move(agent));
             }
@@ -342,7 +342,10 @@ void BotRotationMgr::PlanBattleResOrders(BotInstanceController& controller, Map*
     for (BotBattleResPlan::Dead& dead : snapshot.Dead)
     {
         BotBattleResRules::Death& death = deaths[dead.Guid];
-        death.Charges = snapshot.Charges > inFlight ? snapshot.Charges - inFlight : 0;
+        // A charge without a raiser whose spell is ready raises nobody: the last ready spell is kept as the last charge is.
+        uint32 const raisers = uint32(std::ranges::count_if(snapshot.Agents,
+            [&](BotBattleResPlan::Agent const& agent) { return agent.Party == dead.Party && !agent.ReadyInMs; }));
+        death.Charges = std::min(snapshot.Charges > inFlight ? snapshot.Charges - inFlight : 0, raisers);
         dead.Call = BotBattleResRules::CallOf(death);
         lane.Own().Calls[dead.Guid] = dead.Call;
     }
@@ -906,7 +909,7 @@ void BotRotationMgr::RunBattleResOrders(Player* bot)
             refusal = Reason::Cooldown;
         else if (!target || target->IsAlive() || target->GetMap() != bot->GetMap())
             refusal = Reason::TargetDead;
-        else if (!bot->IsWithinDistInMap(target, ResurrectRange(bot, true)) || !bot->IsWithinLOSInMap(target))
+        else if (!bot->IsWithinDistInMap(target, ResurrectRange(bot, true)) || !bot->IsWithinLOSInMap(target) || InterferenceRefuses(bot, target))
             refusal = Reason::Range;
         else if (order.State == BotOrder::OrderState::Accepted && BotOrder::Diff(now, order.StateMs) > int64(config.FireTimeoutMs))
             refusal = Reason::Busy;

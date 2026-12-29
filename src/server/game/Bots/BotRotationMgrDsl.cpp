@@ -26,6 +26,7 @@
 #include "BotConfig.h"
 #include "BotPerf.h"
 #include "BotPerfCount.h"
+#include "BotAfterTankOrders.h"
 #include "BotAI.h"
 #include "BotDungeonMgr.h"
 #include "BotGateOrders.h"
@@ -1736,6 +1737,12 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             && BotPullApproachOrders::KeepsDraw(bot, castInfo, castTarget))
         {
             noteGate("draw", "keeps_draw", 84, castId, gateSpell, rule.Line, castTarget);
+            continue;
+        }
+        // ... nor the power its battle resurrection waits for.
+        if (!orderedKick && !orderedCast && BotAfterTankOrders::KeepsRaise(bot, castInfo))
+        {
+            noteGate("battle_res", "keeps_power", 85, castId, gateSpell, rule.Line, castTarget);
             continue;
         }
         // ... nor on one whose neighbour nobody has pulled a worn proc would strike. While the puller draws a gather that holds for an

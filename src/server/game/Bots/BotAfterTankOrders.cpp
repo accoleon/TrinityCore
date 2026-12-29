@@ -463,6 +463,32 @@ bool BotAfterTankOrders::Step(BotInstanceController& controller, Player* bot, Ru
     return order.Steps = true;
 }
 
+bool BotAfterTankOrders::KeepsRaise(Player* bot, SpellInfo const* cast)
+{
+    Group const* const group = bot->GetGroup();
+    if (!group || !bot->IsInCombat() || bot->GetHealthPct() < BotBattleResRules::KEY_LOW_PCT)
+        return false;
+    bool dead = false;
+    for (GroupReference const& reference : group->GetMembers())
+        dead = dead || (reference.GetSource() && !reference.GetSource()->IsAlive() && reference.GetSource()->IsInMap(bot));
+    if (!dead)
+        return false;
+    uint32 const raise = sBotRotationMgr->BattleResSpellOf(bot);
+    SpellInfo const* const info = raise && raise != cast->Id ? sSpellMgr->GetSpellInfo(raise, DIFFICULTY_NONE) : nullptr;
+    if (!info)
+        return false;
+    std::vector<SpellPowerCost> const spends = cast->CalcPowerCost(bot, cast->GetSchoolMask());
+    bool shared = false;
+    for (SpellPowerCost const& cost : info->CalcPowerCost(bot, info->GetSchoolMask()))
+        for (SpellPowerCost const& spend : spends)
+            shared = shared || (spend.Power == cost.Power && cost.Amount > 0 && spend.Amount > 0
+                && int32(bot->GetPower(cost.Power)) - spend.Amount < cost.Amount);
+    if (!shared)
+        return false;
+    BotControllerRef const controller = BotControllerRef::OfObject(bot);
+    return controller && controller->BattleResLane().AcceptedOrderOf(bot->GetGUID());
+}
+
 bool BotAfterTankOrders::StepToCorpse(BotInstanceController& controller, Player* bot, Run const& run)
 {
     std::map<ObjectGuid, BotBattleResPlan::Approach> const& approaches = controller.BattleResLane().Own().Approaches;
