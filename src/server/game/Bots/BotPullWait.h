@@ -34,7 +34,8 @@ namespace BotPullJail
         Healer,     // the healer is out of reach behind: the puller stands until it closed up (`BotPullLead::Waits`); no answer of `Decide`
         Member,     // a member is held away from the party: the puller goes no farther until it is back (`BotHeldMember::Waits`); no answer of `Decide`
         Trail,      // a drawn creature far behind would cut past creatures nobody has pulled (`BotTrailWait::Waits`); no answer of `Decide`
-        Health      // the puller's health is low: it stands until it is back (`BotPullApproach::WaitsForHealth`); no answer of `Decide`
+        Health,     // the puller's health is low: it stands until it is back (`BotPullApproach::WaitsForHealth`); no answer of `Decide`
+        Passing     // a patrol passes the next pack, which would call it to its fight: the puller draws once it is by; no answer of `Decide`
     };
 }
 

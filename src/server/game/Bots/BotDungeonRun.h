@@ -286,6 +286,8 @@ struct BotDungeonRun
             ObjectGuid Member;          // the member held away from the party that the puller waits for (`Wait::Member`)
             uint32 MemberSinceMs = 0;
             uint32 MemberMs = 0;        // the gather's waits for one
+            uint32 PassingSinceMs = 0;  // the wait for a patrol that passes the next creature (`Wait::Passing`)
+            uint32 PassingMs = 0;       // the gather's ended ones
         };
         JailState Jail;
         /// The caster that stands off from the stand and that the puller interrupts at its feet before it goes there.

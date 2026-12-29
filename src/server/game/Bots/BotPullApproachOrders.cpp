@@ -4652,6 +4652,90 @@ bool BotPullApproachOrders::WaitsForTrail(BotOrder::Board& board, Player* tank, 
     return true;
 }
 
+namespace
+{
+    /// The patrol, no part of \a run's pack, that a creature of \a leg would call to its fight now.
+    Creature* PassesBy(Player* tank, Run const& run, WalkLeg const& leg)
+    {
+        /// What the patrol walks on until the draw's spell lands.
+        constexpr float PASSING_SLACK_YD = 3.0f;
+        std::vector<Creature*> callers;
+        auto const add = [&](ObjectGuid const& guid)
+        {
+            if (Creature* const creature = ObjectAccessor::GetCreature(*tank, guid); creature && creature->IsAlive() && !creature->IsInCombat() && creature->CallsOthers())
+                callers.push_back(creature);
+        };
+        add(leg.Target);
+        for (ObjectGuid const& guid : leg.Members)
+            add(guid);
+        float const callYd = sWorld->getFloatConfig(CONFIG_CREATURE_FAMILY_ASSISTANCE_RADIUS);
+        if (callers.empty() || callYd <= 0.0f)
+            return nullptr;
+        for (auto const& [spawnId, creature] : tank->GetMap()->GetCreatureBySpawnIdStore())
+            if (creature && creature->IsInWorld() && creature->IsAlive() && creature->HasReactState(REACT_AGGRESSIVE)
+                && std::ranges::any_of(callers, [&](Creature const* caller)
+                    {
+                        return caller != creature && caller->GetFaction() == creature->GetFaction()
+                            && caller->IsWithinDist(creature, callYd + PASSING_SLACK_YD, true, false, false) && caller->IsWithinLOSInMap(creature);
+                    })
+                && PatrolPathOf(creature) && std::ranges::find(run.Pack, creature->GetGUID()) == run.Pack.end() && IsFightableHostile(tank, creature))
+                return creature;
+        return nullptr;
+    }
+}
+
+bool BotPullApproachOrders::WaitsForPassing(BotOrder::Board& board, Player* tank, Run& run, uint32 now)
+{
+    /// All of a gather's waits together.
+    constexpr uint32 PASSING_WAITS_MS = 12000;
+    /// The puller stands this much farther off than its spell reaches.
+    constexpr float PASSING_BEGIN_YD = 6.0f;
+    auto& jail = run.Pull.Jail;
+    bool const waiting = jail.Wait == BotPullJail::Wait::Passing;
+    if (!waiting && jail.Wait != BotPullJail::Wait::None)
+        return false;
+    uint32 const waitMs = waiting ? getMSTimeDiff(jail.PassingSinceMs, now) : 0;
+    Creature* by = nullptr;
+    Creature* next = nullptr;
+    if (run.PullRoute.KeyLevel && run.Pull.WalkCarryBoss.IsEmpty() && !run.Pull.WalkRegroup && !run.Pull.WalkCollapseMs
+        && run.Pull.WalkLegIdx < run.Pull.WalkLegs.size() && jail.PassingMs + waitMs < PASSING_WAITS_MS && !tank->HasUnitState(UNIT_STATE_JUMPING)
+        && tank->GetHealthPct() >= BotTrailWait::PULLER_PCT)
+    {
+        WalkLeg const& leg = run.Pull.WalkLegs[run.Pull.WalkLegIdx];
+        next = ObjectAccessor::GetCreature(*tank, leg.Target);
+        if (next && next->IsAlive() && !next->IsInCombat() && !leg.Drawn
+            && tank->GetExactDist2d(next) <= BotTankTools::GatherTag(tank).RangeYd + PASSING_BEGIN_YD + (waiting ? PASSING_BEGIN_YD : 0.0f))
+            by = PassesBy(tank, run, leg);
+    }
+    // Nobody stands where the patrol itself comes by.
+    bool const waits = by && BotWayOrders::StandsUnnoticed(tank, tank->GetPositionX(), tank->GetPositionY(), tank->GetPositionZ(),
+        BotTrailWait::NOTICED_SEC, tank->GetCombatReach());
+    if (waiting)
+        jail.HeldMs += jail.TickMs ? getMSTimeDiff(jail.TickMs, now) : 0;
+    jail.TickMs = waiting || waits ? now : jail.TickMs;
+    if (waits != waiting)
+        RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", waits ? "passing_wait" : "passing_wait_end").UInt("chain", run.Chain.ChainId)
+            .UInt("leg", run.Pull.WalkLegIdx).UInt("legs", run.Pull.WalkLegs.size()).UInt("spawn_id", next ? uint32(next->GetSpawnId()) : 0)
+            .UInt("patrol_spawn", by ? uint32(by->GetSpawnId()) : 0).Real("next_yd", next ? tank->GetExactDist2d(next) : -1.0f).UInt("wait_ms", waitMs)
+            .Real("tank_hp_pct", tank->GetHealthPct()).Real("seconds", getMSTimeDiff(run.Chain.ChainStartMs, now) / 1000.0).Emit();
+    if (!waits)
+    {
+        if (waiting)
+        {
+            jail.Wait = BotPullJail::Wait::None;
+            jail.PassingMs += waitMs;
+        }
+        return false;
+    }
+    if (!waiting)
+    {
+        StopsOnWay(board, tank, run, false, "pull_passing_wait", now);
+        jail.Wait = BotPullJail::Wait::Passing;
+        jail.PassingSinceMs = now ? now : 1;
+    }
+    return true;
+}
+
 bool BotPullApproachOrders::SeeksInGather(BotOrder::Board& board, Player* tank, Run& run, uint32 now)
 {
     // A pack carried to a boss closes at the boss, and a puller nothing attacks walks to its shelter by its own order.
@@ -4705,8 +4789,16 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
         // The gather's bound or the puller's health stops the drawing: the creatures not drawn yet are left, and the
         // puller goes to its stand as after the last creature.
         auto const [summonerLeg, summonerYd] = SummonerLeft(tank, run);
+        // What joined on the walk is of the pack but was not drawn: the gather's time does not run for it.
+        auto const planned = [&](ObjectGuid const& guid)
+        {
+            return !run.Pull.WalkJoined || std::ranges::any_of(run.Pull.WalkLegs, [&](WalkLeg const& leg)
+                { return leg.Target == guid || std::ranges::find(leg.Members, guid) != leg.Members.end(); });
+        };
         if (!run.Chain.ContactMs && std::any_of(run.Pack.begin(), run.Pack.end(), [&](ObjectGuid const& guid)
             {
+                if (!planned(guid))
+                    return false;
                 Creature* const creature = ObjectAccessor::GetCreature(*tank, guid);
                 return creature && creature->IsAlive() && !run.Pull.Leftover.count(guid) && BotDungeonMgr::FightsParty(creature, group);
             }))
@@ -4768,7 +4860,8 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
             auto const first = run.Pull.WalkLegs.begin() + run.Pull.WalkLegIdx, leg = run.Pull.WalkLegs.begin() + summonerLeg;
             std::rotate(first, leg, leg + 1);
         }
-        if (PausesInGather(board, tank, run, now) || SeeksInGather(board, tank, run, now) || WaitsForHealth(board, tank, run, summonerYd, now) || WaitsForMember(board, tank, run, now) || WaitsForHealer(board, tank, run, now) || WaitsForTrail(board, tank, run, now))
+        if (PausesInGather(board, tank, run, now) || SeeksInGather(board, tank, run, now) || WaitsForHealth(board, tank, run, summonerYd, now) || WaitsForMember(board, tank, run, now) || WaitsForHealer(board, tank, run, now) || WaitsForTrail(board, tank, run, now)
+            || WaitsForPassing(board, tank, run, now))
             return;
     }
     else if (BringsBoss(run))

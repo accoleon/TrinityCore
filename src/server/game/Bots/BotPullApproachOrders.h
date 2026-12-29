@@ -315,6 +315,9 @@ private:
     /// Whether the puller stands on its way until a creature it left behind closed up, whose run to a place farther on would lead the strikes of the
     /// party's worn procs past a creature nobody has pulled (`BotTrailWait`, `BotPullJail::Wait::Trail`).
     static bool WaitsForTrail(BotOrder::Board& board, Player* tank, BotDungeonRun& run, uint32 now);
+    /// Whether the puller stands before its draw while a patrol passes the next pack: a creature that enters a fight calls those near it
+    /// (`CreatureFamilyAssistanceRadius`), and the patrol would come along (`BotPullJail::Wait::Passing`).
+    static bool WaitsForPassing(BotOrder::Board& board, Player* tank, BotDungeonRun& run, uint32 now);
     /// Carries out what the party's seek for shelter changes in the gather in progress (`BotShelterPlan::SeekInGather`): true when the gather ended.
     static bool SeeksInGather(BotOrder::Board& board, Player* tank, BotDungeonRun& run, uint32 now);
     /// The yards the nearest creature that is neither of \a run's pack nor of \a own is short of noticing a member at \a place (below 0: it does).

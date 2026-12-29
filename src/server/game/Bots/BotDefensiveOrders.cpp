@@ -307,7 +307,8 @@ namespace
         Group const* const group = tank->GetGroup();
         auto const* const run = group ? controller.FindRun(group->GetGUID()) : nullptr;
         return run && run->Tank == tank->GetGUID() && run->Pull.WalkGather && run->Chain.ChainGathering && !run->Pull.WalkCollapseMs
-            && (run->Pull.Jail.Wait == BotPullJail::Wait::None || run->Pull.Jail.Wait == BotPullJail::Wait::Trail);
+            && (run->Pull.Jail.Wait == BotPullJail::Wait::None || run->Pull.Jail.Wait == BotPullJail::Wait::Trail
+                || run->Pull.Jail.Wait == BotPullJail::Wait::Passing);
     }
 
     /// Reads the time until \a player's party meets the nearest pull ahead of it on its route, with \a fightLeftSec of this fight to go.

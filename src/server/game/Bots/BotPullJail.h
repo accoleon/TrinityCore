@@ -75,6 +75,7 @@ namespace BotPullJail
             case Wait::Member: return "member";
             case Wait::Trail:  return "trail";
             case Wait::Health: return "health";
+            case Wait::Passing: return "passing";
         }
         return "?";
     }
