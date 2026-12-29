@@ -94,13 +94,31 @@ struct BotTravelFlightLeg { float X = 0, Y = 0, Z = 0; bool Done = false; bool R
     float LaunchX = 0, LaunchY = 0, LaunchZ = 0;
     uint32 GateNoneMs = 0;      // when the last FindFlightGate search for this target found none, or its walk failed, 0 never
     /// The leg's end is the open-sky point beside the step's NPC inside a threat's reach (TryFlyTo `end: interact_npc`).
-    bool InteractLanding = false; };
+    bool InteractLanding = false;
+    /// Nobody wants the leg's target any more: it is flown on until a leg to another target replaces it (ReleaseFlightLeg).
+    bool Released = false;
+    /// The last target a replacement was refused for, and when (0 never).
+    float TriedX = 0, TriedY = 0;
+    uint32 TriedMs = 0; };
 /// The creatures a trip's step interacts with (the nearest of them to the trip's target is the one landed beside): the leg lands within \a RangeYd of it (BotQuestMgr::BOT_INTERACT_RANGE
 /// measured as Unit::GetDistance does, both combat reaches subtracted).
 struct BotFlightInteract { std::vector<uint32> Entries; float RangeYd = 0.0f; };
 /// The last HostilesOnWalkLine verdict for a short leg, per bot, reused for SHORT_LEG_CHECK_MS on the same
 /// target (TryFlyTo is asked every tick while the bot walks a short leg mounted).
 struct BotTravelShortLegCheck { float X = 0, Y = 0; uint32 AtMs = 0; uint32 Hostiles = 0; std::string Who; };
+
+/// The place a bot fails to leave: the refused flights and blocked walks from it, forgotten once the bot has left it or fights.
+struct BotTravelStuckPlace
+{
+    uint32 Map = 0;
+    float X = 0, Y = 0, Z = 0;
+    uint32 LastMs = 0;                                  // the last failure noted, 0 none
+    uint32 FailMs = 0;                                  // the time spent failing; a pause between two failures counts little
+    std::vector<std::pair<float, float>> Flights;       // the different targets a flight was refused for
+    std::vector<std::pair<float, float>> Walks;         // the different targets a walk was blocked for
+    uint32 TestedMs = 0;                                // the last whole test, 0 never
+    bool Stranded = false;                              // its answer
+};
 
 /// One bot's travel bookkeeping (`_flightByBot`, `_shortLegByBot`, `_mountSpellByBot`, `_nextMountCheckMs`). Owned by the bot's
 /// `BotAI` (`BotAI::TravelState`, reached through `BotTravelMgr::StateFor`) and touched only by the
@@ -115,6 +133,8 @@ struct BotTravelState
     Optional<FlightLeg> Flight;
     /// The last short-leg hostiles verdict.
     ShortLegCheck ShortLeg;
+    /// Where the bot is stuck.
+    BotTravelStuckPlace Stuck;
     /// The summon spell the bot can use here (`0` = no mount resolvable in this area yet) and when
     /// the next check may run; the AI tick fills both (`EnsureMountAbility`).
     uint32 MountSpell = 0;
@@ -379,6 +399,22 @@ public:
     /// (BotSteer's hover rule), a flight is launched from the air. Writes Travel.flight.leg result=cancelled. False when the
     /// bot had no launched leg.
     bool CancelFlightLeg(Player* bot, char const* why);
+    /// The bot's launched leg is in the air, or its launch is queued.
+    static bool FliesLeg(Player const* bot);
+    /// The leg's target is no longer wanted (\a why). In the air the bot flies on until TryFlyTo launches a leg to another
+    /// target, else to the leg's end; on the ground the leg is cancelled. Writes Travel.flight.leg result=released. False when
+    /// the bot had no launched leg.
+    bool ReleaseFlightLeg(Player* bot, char const* why);
+    /// The released leg flies on because the leg to (x, y) that should replace it was refused.
+    static bool ReplacementRefused(Player const* bot, float x, float y);
+
+    /// A flight to (x, y) was refused, or a walk there blocked, from where the bot stands.
+    static void NoteFlightRefused(Player* bot, float x, float y) { NoteStuck(bot, true, x, y); }
+    static void NoteWalkBlocked(Player* bot, float x, float y) { NoteStuck(bot, false, x, y); }
+    /// The bot can neither walk nor fly away from where it stands: it has failed there for STRANDED_MS, its navmesh island is
+    /// closed (or it stands off the navmesh, or walks to several targets are blocked), and flights to several different
+    /// targets are refused. \a detail says what was found when the test ran.
+    bool Stranded(Player* bot, std::string* detail = nullptr);
 
     /// Summon the bot's mount for a walk or fly hop of \a hopYd yards, when the bot may ride here (level, outdoors,
     /// the area's ground-mount flag) and the ride with its mount-up beats the walk. Only the mount spell is cast - the
@@ -528,6 +564,9 @@ public:
     /// `FindState`, or a per-thread scratch state reset on every call when there is none, so a caller without a
     /// `BotAI` gets the answers of a bot that has just logged in.
     static BotTravelState& StateFor(Player const* bot);
+    static void NoteStuck(Player* bot, bool flight, float x, float y);
+    /// Launch the leg to (x, y, z) in place of the released one the bot flies; refused, the released leg flies on.
+    bool ReplaceFlightLeg(Player* bot, float x, float y, float z, char const* walkBlocked, BotFlightInteract const* interact);
 
 private:
     BotTravelMgr() = default;

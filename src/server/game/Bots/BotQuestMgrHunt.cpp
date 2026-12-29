@@ -150,7 +150,7 @@ void BotQuestMgr::DropHunt(Player* bot, State& state, char const* why)
     if (!h.Active)
         return;
     if (h.Now == Phase::Fly)
-        sBotTravelMgr->CancelFlightLeg(bot, why);
+        sBotTravelMgr->ReleaseFlightLeg(bot, why);
     h.Active = false;
     HuntAgain(state, why);
     BotTargetHints& hints = state.LayerHints;
@@ -171,6 +171,8 @@ bool BotQuestMgr::HuntOwns(Player* bot, State& state, BotGuideStep const* step, 
         return no("step");
     if (bot->GetGroup() || bot->GetMap()->Instanceable() || bot->GetVehicleBase() || bot->GetTransport() || step->InVehicle)
         return no("not_solo_outdoors");
+    if (state.Trip.Mode && state.Trip.Stranded)
+        return no("stranded");
     if (hints.Grinding || hints.HoldPosition || !hints.EntryGuids.empty() || !hints.EventActors.empty() || step->HasScriptedEvent()
         || hints.Entries.empty())
         return no("own_rules");
@@ -447,7 +449,8 @@ bool BotQuestMgr::ChooseHunt(Player* bot, State& state, uint32 now)
                 walks ? Trinity::StringFormat("walk crosses {} ({} to avoid) {}", crossed, avoid, why) : "no walk " + why);
         choices[i].Skipped = true;
     }
-    if (pick == BotHuntRules::NONE && crossing != BotHuntRules::NONE)
+    // From the air no creature is walked to: the bot chooses again where it lands.
+    if (pick == BotHuntRules::NONE && crossing != BotHuntRules::NONE && !BotTravelMgr::FliesLeg(bot))
     {
         pick = crossing;
         stand = crossingStand;
@@ -486,7 +489,9 @@ bool BotQuestMgr::ChooseHunt(Player* bot, State& state, uint32 now)
     Candidate const& chosen = found[pick];
     bool const newStand = (stand - h.Stand).length() > 3.0f;
     if (h.Now != Phase::Fly || newStand || !byAir)
-        sBotTravelMgr->CancelFlightLeg(bot, "hunt chose another creature");
+        sBotTravelMgr->ReleaseFlightLeg(bot, "hunt chose another creature");
+    else
+        stand = h.Stand;        // the running leg lands beside this creature too
     h.Target = chosen.C ? chosen.C->GetGUID() : ObjectGuid::Empty;
     h.Key = chosen.Key;
     h.TargetAt = chosen.At;
@@ -619,6 +624,17 @@ bool BotQuestMgr::HuntInAir(Player* bot, State& state, uint32 now)
     state.LayerFightOrRest = true;
     if (!h.Active || !state.Route || state.Step >= state.Route->Steps.size())
         return false;
+    // The guide went on while the bot was in the air: the hunt is the new row's, or none.
+    if (h.Row != state.Step)
+    {
+        BotGuideStep const* const row = &state.Route->Steps[state.Step];
+        BuildTargetHints(bot, state, row);
+        if (!HuntOwns(bot, state, row, now))
+            return false;
+    }
+    // A leg that has come down is settled before the next one is planned, whoever it was for.
+    if (float lx = 0.0f, ly = 0.0f; !BotTravelMgr::FliesLeg(bot) && sBotTravelMgr->LaunchedFlightTarget(bot, lx, ly))
+        sBotTravelMgr->TryFlyTo(bot, lx, ly, bot->GetPositionZ(), "hunt");
     if (h.Now == Phase::Wait)
     {
         if (now >= h.NextRankMs && ChooseHunt(bot, state, now))
@@ -632,9 +648,19 @@ bool BotQuestMgr::HuntInAir(Player* bot, State& state, uint32 now)
     if (!h.Key && now >= h.NextRankMs && !ChooseHunt(bot, state, now))
         return HuntToSafety(bot, state, now, "wait");
     if (h.Now != Phase::Fly || !h.Key)
-        return h.Now == Phase::Wait && HuntToSafety(bot, state, now, "wait");
+        return (h.Now == Phase::Wait && HuntToSafety(bot, state, now, "wait")) || BotTravelMgr::FliesLeg(bot);
     if (sBotTravelMgr->TryFlyTo(bot, h.Stand.x, h.Stand.y, h.Stand.z, "hunt"))
+    {
+        // The bot flies on to where the last leg goes; the creature no leg leads to from here is left for another one.
+        if (BotTravelMgr::ReplacementRefused(bot, h.Stand.x, h.Stand.y))
+        {
+            HuntEv("no_flight", bot, state).Str("why", "leg_refused_in_air").UInt("spawn", h.Key).Real("x", h.Stand.x).Real("y", h.Stand.y).Emit();
+            HuntAgain(state, "leg_refused_in_air", uint32(sBotConfig->Target.Hunt.SkipMs));
+            h.Now = Phase::Fly;
+            h.NextRankMs = now + FLY_RETRY_MS;
+        }
         return true;
+    }
     if (sBotTravelMgr->LandedAtFlightEnd(bot, h.Stand.x, h.Stand.y))
         HuntLanded(bot, state, now);
     else if (++h.FlyTries > FLY_TRIES)
@@ -709,7 +735,7 @@ bool BotQuestMgr::HuntToSafety(Player* bot, State& state, uint32 now, char const
     BotHunt::State& h = state.Hunt;
     G3D::Vector3 const here = Vec(bot);
     bool const air = BotTravelMgr::InAir(bot);
-    if (!h.HasSafe && (air || !h.SafeCheckMs || getMSTimeDiff(h.SafeCheckMs, now) >= 2000))
+    if (!h.HasSafe && ((air && !BotTravelMgr::FliesLeg(bot)) || !h.SafeCheckMs || getMSTimeDiff(h.SafeCheckMs, now) >= 2000))
     {
         h.SafeCheckMs = now;
         BotHunt::Surroundings around = BotHunt::Look(bot, 200.0f);
@@ -722,18 +748,26 @@ bool BotQuestMgr::HuntToSafety(Player* bot, State& state, uint32 now, char const
             from.z = bot->GetMap()->GetHeight(bot->GetPhaseShift(), here.x, here.y, here.z, true, 400.0f);
         bool crosses = false;
         if (!BotHunt::FindSafePoint(bot, around, from, PATROL_REST_SEC, h.Safe, crosses) || (crosses && !air))
-            return false;
+            return BotTravelMgr::FliesLeg(bot);
         h.HasSafe = true;
         h.PhaseMs = now;
         HuntEv("safe", bot, state).Str("why", why).UInt("covered_by", by ? by->C->GetEntry() : 0).Bool("air", air)
             .Real("yards", (h.Safe - here).length()).Real("x", h.Safe.x).Real("y", h.Safe.y).Real("z", h.Safe.z).Emit();
-        sBotTravelMgr->CancelFlightLeg(bot, "hunt waits");
+        sBotTravelMgr->ReleaseFlightLeg(bot, "hunt waits");
         state.HasMoveTarget = false;
     }
     if (!h.HasSafe)
-        return false;
+        return BotTravelMgr::FliesLeg(bot);
     if (air && sBotTravelMgr->TryFlyTo(bot, h.Safe.x, h.Safe.y, h.Safe.z, "hunt"))
+    {
+        // No leg leads to the safe place from here: the bot flies on, and another place is looked for a little later.
+        if (BotTravelMgr::ReplacementRefused(bot, h.Safe.x, h.Safe.y))
+        {
+            h.HasSafe = false;
+            h.SafeCheckMs = now;
+        }
         return true;
+    }
     if ((h.Safe - here).length() <= 3.0f || getMSTimeDiff(h.PhaseMs, now) > 30000)
     {
         h.HasSafe = false;
@@ -764,9 +798,34 @@ bool BotQuestMgr::HuntLeavesCorpse(Player* bot, State& state, Creature* corpse)
     return true;
 }
 
+bool BotQuestMgr::LeaveStrandedPlace(Player* bot, State& state, BotGuideStep const& step)
+{
+    constexpr float TRIP_MIN_YD = 10.0f;        // a trip to a point beside the bot would arrive at once
+    // The way out is once per visit of a step, as every island recovery.
+    if (state.IslandRecoverStep == state.Step || state.Trip.Mode || !sBotTravelMgr->Stranded(bot))
+        return false;
+    BotHunt::State const& h = state.Hunt;
+    WorldLocation dest(bot->GetMapId(), step.WorldX, step.WorldY, 0.0f);
+    if (h.Key)
+        dest = WorldLocation(bot->GetMapId(), h.TargetAt.x, h.TargetAt.y, h.TargetAt.z);
+    else if (!step.HasWorldCoordinate)
+        return false;
+    if (bot->GetExactDist2d(dest) < TRIP_MIN_YD)
+        return false;
+    DropHunt(bot, state, "stranded");
+    BotRouterResult const r = PlanRoute(bot, state, dest);
+    TravelHost host(*this, bot, state);
+    state.TravelStartedStep = state.Step;
+    sBotTravelMgr->StartStallTrip(bot, state.Trip, host, dest, step.LocUiMap, step.TravelCfg, RowNoTravelTo(bot, state, step, dest), r);
+    state.Trip.Stranded = true;
+    return true;
+}
+
 bool BotQuestMgr::AdvanceHunt(Player* bot, State& state, BotGuideStep const& step, uint32 now)
 {
     BotHunt::State& h = state.Hunt;
+    if (LeaveStrandedPlace(bot, state, step))
+        return false;
     state.LayerFightOrRest = true;
     if (h.Now == Phase::Choose && !ChooseHunt(bot, state, now))
         state.HasMoveTarget = false;
@@ -808,7 +867,10 @@ bool BotQuestMgr::AdvanceHunt(Player* bot, State& state, BotGuideStep const& ste
                 float lx = 0.0f, ly = 0.0f, lz = 0.0f;
                 if (getMSTimeDiff(h.PhaseMs, now) < TRAVEL_MAX_MS && sBotTravelMgr->LaunchWalk(bot, h.Stand.x, h.Stand.y, lx, ly, lz))
                 {
-                    MoveToArriving(bot, state, lx, ly, lz, 1.0f, /*allowFly*/ false, "hunt");
+                    BotSteer::Issue walk;
+                    MoveToArriving(bot, state, lx, ly, lz, 1.0f, /*allowFly*/ false, "hunt", &walk);
+                    if (walk.Blocked)
+                        BotTravelMgr::NoteFlightRefused(bot, h.Stand.x, h.Stand.y);
                     return true;
                 }
                 refusal = "leg_refused";

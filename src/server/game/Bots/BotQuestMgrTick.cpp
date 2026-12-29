@@ -1139,7 +1139,8 @@ bool BotQuestMgr::TickOpenStep(QuestTick& tick)
     {
         BotGuideStep const& cur = state.Route->Steps[state.Step];
         // A flight leg launched for the step the bot left is not flown on to a target the new step does not want
-        // (TryFlyTo keeps a launched leg against every other target until it lands). It is kept when the new step's point
+        // (TryFlyTo keeps a launched leg against every other target until it lands): it is released, and a leg to the new step
+        // takes its place in the air. It is kept when the new step's point
         // lies within STEP_LEG_KEEP_YD of the leg's target, or of the previous step's point (the same destination - a
         // routed trip's fly hop goes to a point on the way, 100-3000 yd short of the step's point); a step without a point
         // ends it. A direct leg's target lies within 13 yd of its step's point (the NPC's live position, a kill spawn),
@@ -1157,7 +1158,7 @@ bool BotQuestMgr::TickOpenStep(QuestTick& tick)
                     ? &state.Route->Steps[state.EvStep] : nullptr;
                 bool const keep = within(cur, lx, ly) || (prev && prev->HasWorldCoordinate && within(cur, prev->WorldX, prev->WorldY));
                 if (!keep)
-                    sBotTravelMgr->CancelFlightLeg(bot, state.EvWhy ? state.EvWhy : "step_change");
+                    sBotTravelMgr->ReleaseFlightLeg(bot, state.EvWhy ? state.EvWhy : "step_change");
             }
         }
         // A step change no named close covered ends the previous attempt as interrupted.
@@ -2202,8 +2203,8 @@ bool BotQuestMgr::TickStepTravel(QuestTick& tick)
     // A `click` row whose object the approach lane planner already chose ends the step's walk to the guide point: the
     // click walks to that object by the lane the target layer clears. A guide point between scattered objects is
     // otherwise walked back to after every fight, away from the object the click would use. A pick only a flight
-    // reaches keeps the trip, which flies to it.
-    if (step.Action == BotGuideAction::Click && state.Trip.Mode && !state.Trip.ForRoute && !state.CrossMapActive
+    // reaches keeps the trip, which flies to it. So does a stall trip: the walk that would start over is the one that stalled.
+    if (step.Action == BotGuideAction::Click && state.Trip.Mode && !state.Trip.Stall && !state.Trip.ForRoute && !state.CrossMapActive
         && state.Trip.HopIndex < state.Trip.Hops.size() && state.Trip.Hops[state.Trip.HopIndex].Kind == "walk")
         if (ObjectGuid const planned = BotTargetMgr::ApproachPick(state.Layer, TargetHintKey(state, &step)); planned.IsGameObject())
             if (GameObject const* pick = ObjectAccessor::GetGameObject(*bot, planned); pick && pick->isSpawned()

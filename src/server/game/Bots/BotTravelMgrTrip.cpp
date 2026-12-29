@@ -467,6 +467,8 @@ void BotTravelMgr::ClearTrip(BotTravelTrip& trip, BotTravelHost& host)
     trip.Mode = 0;
     trip.ActionDone = false;
     trip.ForRoute = false;
+    trip.Stall = false;
+    trip.Stranded = false;
     trip.ActionMap = 0;
     trip.ActionMs = 0;
     trip.PendingMs = 0;
@@ -526,6 +528,8 @@ void BotTravelMgr::StartTrip(Player* bot, BotTravelTrip& trip, BotTravelHost& ho
     trip.DestUiMap = destUiMap;
     trip.TravelCfg = travelCfg;
     trip.NoTravel = noTravel;
+    trip.Stall = false;
+    trip.Stranded = false;
     trip.EdgeResolved = false;
     trip.EvTripOpen = true;
     trip.EvGuid = bot->GetGUID().GetCounter();
@@ -583,6 +587,7 @@ void BotTravelMgr::StartStallTrip(Player* bot, BotTravelTrip& trip, BotTravelHos
         plan.Hops.assign(1, hop);
     }
     StartTrip(bot, trip, host, "stall", dest, destUiMap, travelCfg, noTravel, plan, /*forRoute*/ false);
+    trip.Stall = true;
     BotRouterHop const& first = trip.Hops[0];
     if (first.Kind == "walk" && first.Dst.Map == bot->GetMapId())
     {
@@ -1412,6 +1417,12 @@ struct BotTravelMgr::RoutedTripRun
                 float lx = 0.0f, ly = 0.0f, lz = 0.0f;
                 if (mgr.LaunchWalk(bot, trip.FlyToSet ? trip.FlyToX : x, trip.FlyToSet ? trip.FlyToY : y, lx, ly, lz))
                 {
+                    // No walk leaves a stranded bot's place, the one to the launch place neither.
+                    if (mgr.Stranded(bot))
+                    {
+                        flyBlockedGiveUp("refused", "the walk to the launch place is blocked");
+                        return false;
+                    }
                     trip.FlyBlockedMs = now;
                     return false;
                 }
@@ -1511,7 +1522,10 @@ struct BotTravelMgr::RoutedTripRun
         if (!island.R.OffIsland())
             island = SearchIsland(bot, x, y, z, true);
         bool const canRecover = host.CanIslandRecover();
-        watchdogEvent("fired")
+        // A bot off the navmesh is judged from the polygon its place snaps to, so the search alone does not find it stranded.
+        std::string strandedDetail;
+        bool const stranded = mgr.Stranded(bot, &strandedDetail);
+        watchdogEvent("fired").Bool("stranded", stranded)
             .Str("island", IslandVerdict(island.R)).Int("island_searched", island.R.Searched).UInt("island_us", island.Us)
             .Int("island_searched_before", island.SearchedBefore).UInt("island_first_us", island.FirstUs)
             .UInt("island_edges_before", island.EdgesBefore).Bool("island_reload", island.Reload).UInt("island_reload_grids", island.Grids)
@@ -1585,14 +1599,23 @@ struct BotTravelMgr::RoutedTripRun
             host.TakeExitObject(exit);
             return Done(true);
         }
+        // The bot walked off the place it was stranded at, or a way out is open again: its hunt goes on.
+        if (trip.Stranded && !stranded && !island.R.OffIsland())
+        {
+            mgr.CloseTrip(bot, trip, host, "not_stranded", stall);
+            mgr.ClearTrip(trip, host);
+            return Done(false);
+        }
         // The hop's point is off the bot's navmesh island (the hilltop over Shadowthread Cave): no walk
         // gets there, so the bot leaves the island the way a player does - the Hearthstone when it is ready, the
         // homebind is off the island and no farther from the destination than the bot, else the graveyard / homebind
-        // teleport. An unknown answer stops as before.
+        // teleport. A stranded bot leaves the same way. An unknown answer stops as before.
         // Once per step (as the exit object): a second off-island stall on the same step stops hop_failed.
-        if (island.R.OffIsland() && canRecover)
+        if ((island.R.OffIsland() || stranded) && canRecover)
         {
             host.TookIslandRecovery();
+            BotEvent("Travel", "executor", "island_recovery_start").Bot(bot).Span(host.AttemptId(), trip.EvTripId).UInt("trip_no", tripNo)
+                .Str("reason", stranded ? "stranded" : "off_island").Str("detail", stranded ? strandedDetail : stall).Emit();
             BotTravelTrip::IslandRecovery& ir = trip.Island;
             ir = BotTravelTrip::IslandRecovery();
             ir.StartMs = now;

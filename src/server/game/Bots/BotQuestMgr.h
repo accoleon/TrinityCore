@@ -3300,6 +3300,9 @@ private:
     void HuntHints(Player* bot, State& state, uint32 now);
     /// What the hunt does on a tick the target layer yielded: choose, travel, wait. True when it took the tick.
     bool AdvanceHunt(Player* bot, State& state, BotGuideStep const& step, uint32 now);
+    /// A hunting bot stranded where it stands (BotTravelMgr::Stranded) gives the hunt up for a trip to its target, whose stall
+    /// handling takes it away: a flight, a teleport object, the island recovery. True when the trip started.
+    bool LeaveStrandedPlace(Player* bot, State& state, BotGuideStep const& step);
     bool ChooseHunt(Player* bot, State& state, uint32 now);
     /// The chosen creature is gone, moved off, or its spot became worse: the hunt chooses again.
     bool HuntSpotRose(Player* bot, State& state, uint32 now);

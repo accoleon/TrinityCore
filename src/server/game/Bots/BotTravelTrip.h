@@ -93,6 +93,8 @@ struct BotTravelTrip
     uint32 DestUiMap = 0;
     std::string TravelCfg;
     bool NoTravel = false;
+    bool Stall = false;                     // the trip handles a step walk that made no progress
+    bool Stranded = false;                  // the trip takes a stranded bot away from its hunt; the hunt waits for its end
     bool EdgeResolved = false;              // EdgeHop holds the current edge hop
     WorldLocation ActionPos;                // where the bot stood when the edge hop's action ran
     float WalkBest = 0.0f;                  // a walk hop's best 3D distance to its Dst so far (WalkGauge.BestD3; 0 = not measured)

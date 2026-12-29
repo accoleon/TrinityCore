@@ -1581,6 +1581,7 @@ bool BotTravelMgr::StartLaunchWalk(Player* bot, float x, float y, float z, char 
     {
         leg.GateNoneMs = std::max<uint32>(getMSTime(), 1);
         FlyLegEvent(bot, x, y, z, "refused", walkBlocked).Str("why", fmt::format("{}; no launch point: {}", why, launchWhy)).Emit();
+        NoteFlightRefused(bot, x, y);
         return false;
     }
     if (maxYd > 0.0f && (launch - here).length() > maxYd)
@@ -1619,8 +1620,12 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
     // A launched leg is the only one with a target, Done and Refused both false (a short call
     // stores (0,0), a refusal sets Refused).
     bool const legLaunched = !leg.Done && !leg.Refused && (leg.X != 0.0f || leg.Y != 0.0f);
-    if (!sameTarget && legLaunched && (!bot->movespline->Finalized() || getMSTime() - leg.AtMs < 2000))
-        return true;
+    if (legLaunched && (!bot->movespline->Finalized() || getMSTime() - leg.AtMs < 2000))
+    {
+        if (!sameTarget)
+            return leg.Released && FliesLeg(bot) ? ReplaceFlightLeg(bot, x, y, z, walkBlocked, interact) : true;
+        leg.Released = false;
+    }
     // A leg that waits for the walk to its launch point is planned again there, or once the walk takes too long; that plan
     // looks for no other launch point.
     bool launchDone = false;
@@ -1728,6 +1733,7 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
     {
         leg.Refused = true;
         flyLeg("refused").Str("why", why).Emit();
+        NoteFlightRefused(bot, x, y);
         return false;
     };
 
@@ -2021,6 +2027,35 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
         if (smooth)
             init.SetSmooth();
     }, 0, MOTION_PRIORITY_NORMAL, EFFECT_MOTION_TYPE);
+    state.Stuck = BotTravelStuckPlace();
+    return true;
+}
+
+bool BotTravelMgr::ReplaceFlightLeg(Player* bot, float x, float y, float z, char const* walkBlocked, BotFlightInteract const* interact)
+{
+    constexpr uint32 REPLACE_RETRY_MS = 10000;
+    BotTravelFlightLeg const old = *StateFor(bot).Flight;
+    if (ReplacementRefused(bot, x, y) && getMSTimeDiff(old.TriedMs, getMSTime()) < REPLACE_RETRY_MS)
+        return true;
+    // The plan starts from where the spline has carried the bot; the position is written only now and then on the way.
+    if (!bot->movespline->Finalized())
+    {
+        Movement::Location const at = bot->movespline->ComputePosition();
+        bot->UpdatePosition(at.x, at.y, at.z, at.orientation);
+    }
+    StateFor(bot).Flight->Done = true;
+    // From the air no leg is too short to fly: the alternative is a fall.
+    if (TryFlyTo(bot, x, y, z, walkBlocked ? walkBlocked : "in_air", interact))
+    {
+        FlyLegEvent(bot, old.X, old.Y, old.Z, "replaced", nullptr).Real("by_x", x).Real("by_y", y).Real("by_z", z)
+            .UInt("ms", getMSTimeDiff(old.AtMs, getMSTime())).Emit();
+        return true;
+    }
+    BotTravelFlightLeg& leg = *StateFor(bot).Flight;
+    leg = old;
+    leg.TriedX = x;
+    leg.TriedY = y;
+    leg.TriedMs = std::max<uint32>(getMSTime(), 1);
     return true;
 }
 
@@ -2140,6 +2175,148 @@ bool BotTravelMgr::FlewToFlightEnd(Player const* bot, float x, float y)
 {
     Optional<BotTravelState::FlightLeg> const& flight = StateFor(bot).Flight;
     return flight && flight->Done && flight->LandedAtEnd && !flight->Refused && LegIsTo(*flight, x, y);
+}
+
+bool BotTravelMgr::FliesLeg(Player const* bot)
+{
+    if (!bot || !bot->IsMounted() || !bot->HasUnitMovementFlag(MOVEMENTFLAG_FLYING) || bot->IsInFlight() || bot->GetTransport()
+        || bot->GetVehicle())
+        return false;
+    Optional<BotTravelState::FlightLeg> const& flight = StateFor(bot).Flight;
+    return flight && !flight->Done && !flight->Refused && (flight->X != 0.0f || flight->Y != 0.0f)
+        && (!bot->movespline->Finalized() || getMSTimeDiff(flight->AtMs, getMSTime()) < 2000);
+}
+
+bool BotTravelMgr::ReleaseFlightLeg(Player* bot, char const* why)
+{
+    if (!FliesLeg(bot))
+        return CancelFlightLeg(bot, why);
+    BotTravelFlightLeg& leg = *StateFor(bot).Flight;
+    if (leg.Released)
+        return true;
+    leg.Released = true;
+    leg.TriedMs = 0;
+    FlyLegEvent(bot, leg.X, leg.Y, leg.Z, "released", nullptr).Str("why", why ? why : "")
+        .UInt("ms", getMSTimeDiff(leg.AtMs, getMSTime())).Emit();
+    return true;
+}
+
+bool BotTravelMgr::ReplacementRefused(Player const* bot, float x, float y)
+{
+    constexpr float SAME_YD = 10.0f;        // a target that moves is asked for again only once it is somewhere else
+    Optional<BotTravelState::FlightLeg> const& flight = StateFor(bot).Flight;
+    return flight && flight->Released && flight->TriedMs && std::hypot(flight->TriedX - x, flight->TriedY - y) <= SAME_YD;
+}
+
+namespace
+{
+    constexpr float STUCK_PLACE_YD = 10.0f;             // the bot has not left the place within this of it
+    constexpr uint32 STUCK_ISLAND_POLYS = 2048;         // a navmesh island larger than this is no closed place
+    constexpr std::size_t STRANDED_TARGETS = 3;         // refused flights (or blocked walks) to this many different targets
+    constexpr uint32 STRANDED_MS = 60000;
+
+    G3D::Vector3 PlaceOf(Player const* bot) { return G3D::Vector3(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ()); }
+
+    /// The bot is still at \a place: near it, or elsewhere on the closed navmesh island it lies on.
+    bool AtStuckPlace(Player* bot, BotTravelStuckPlace const& place)
+    {
+        if (!place.LastMs || place.Map != bot->GetMapId())
+            return false;
+        if (bot->GetExactDist(place.X, place.Y, place.Z) <= STUCK_PLACE_YD)
+            return true;
+        PathGenerator path(bot);
+        PathGenerator::IslandFlood const island = path.FloodIsland(G3D::Vector3(place.X, place.Y, place.Z), STUCK_ISLAND_POLYS);
+        return island.Complete && island.Polys.contains(path.PolyOf(PlaceOf(bot)));
+    }
+
+    void AddTarget(std::vector<std::pair<float, float>>& targets, float x, float y)
+    {
+        constexpr float SAME_YD = 10.0f;
+        if (targets.size() < 8 && std::ranges::none_of(targets, [&](auto const& t) { return std::hypot(t.first - x, t.second - y) <= SAME_YD; }))
+            targets.emplace_back(x, y);
+    }
+
+    /// Whatever holds the bot for a reason of its own.
+    bool HeldElsewhere(Player* bot)
+    {
+        return !bot->IsAlive() || bot->IsInCombat() || bot->GetTransport() || bot->GetVehicle() || bot->IsBeingTeleported()
+            || bot->GetMap()->Instanceable() || BotTravelMgr::InAir(bot);
+    }
+}
+
+void BotTravelMgr::NoteStuck(Player* bot, bool flight, float x, float y)
+{
+    constexpr uint32 FAIL_GAP_MS = 5000;
+    // A leg refused in the air says nothing about the ground under it.
+    if (InAir(bot))
+        return;
+    BotTravelStuckPlace& place = StateFor(bot).Stuck;
+    if (HeldElsewhere(bot))
+    {
+        place = BotTravelStuckPlace();
+        return;
+    }
+    uint32 const now = std::max<uint32>(getMSTime(), 1);
+    if (!AtStuckPlace(bot, place))
+    {
+        place = BotTravelStuckPlace();
+        place.Map = bot->GetMapId();
+        place.X = bot->GetPositionX();
+        place.Y = bot->GetPositionY();
+        place.Z = bot->GetPositionZ();
+        place.LastMs = now;
+    }
+    place.FailMs += std::min(getMSTimeDiff(place.LastMs, now), FAIL_GAP_MS);
+    place.LastMs = now;
+    AddTarget(flight ? place.Flights : place.Walks, x, y);
+}
+
+bool BotTravelMgr::Stranded(Player* bot, std::string* detail)
+{
+    constexpr uint32 TEST_EVERY_MS = 30000;
+    BotTravelStuckPlace& place = StateFor(bot).Stuck;
+    if (place.FailMs < STRANDED_MS || HeldElsewhere(bot) || !AtStuckPlace(bot, place))
+        return false;
+    uint32 const now = std::max<uint32>(getMSTime(), 1);
+    if (!detail && place.TestedMs && getMSTimeDiff(place.TestedMs, now) < TEST_EVERY_MS)
+        return place.Stranded;
+    place.TestedMs = now;
+    place.Stranded = false;
+
+    G3D::Vector3 const here = PlaceOf(bot);
+    PathGenerator path(bot);
+    PathGenerator::IslandFlood const island = path.FloodIsland(here, STUCK_ISLAND_POLYS);
+    dtNavMeshQuery const* const query = BotSteer::NavQuery(bot->GetMap(), bot->GetPhaseShift(), here.x, here.y);
+    bool const offMesh = !query || !BotSteer::NearestPoly(query, here.x, here.y, here.z, { 3.0f }, 5.0f).Found;
+    bool const noWalk = offMesh || island.Complete || place.Walks.size() >= STRANDED_TARGETS;
+
+    // Flights the bot did not ask for make up the number of targets: one that starts is a way out.
+    uint32 probes = 0;
+    bool flightClear = false;
+    bool const flies = CanFlyByTravel(bot);
+    if (noWalk && flies)
+    {
+        constexpr float PROBE_YD = 200.0f;
+        for (uint32 i = 0; i < 4 && place.Flights.size() + probes < STRANDED_TARGETS && !flightClear; ++i)
+        {
+            float const angle = float(i) * float(M_PI) / 2.0f;
+            float const tx = here.x + std::cos(angle) * PROBE_YD, ty = here.y + std::sin(angle) * PROBE_YD;
+            float const tz = bot->GetMap()->GetGridHeight(bot->GetPhaseShift(), tx, ty);
+            if (tz <= INVALID_HEIGHT)
+                continue;
+            G3D::Vector3 launch;
+            std::string why;
+            flightClear = bot->IsOutdoors() ? PlanFlightLine(bot, tx, ty, tz, /*covered*/ true).Ok
+                : FindFlightGate(bot, here, G3D::Vector3(tx, ty, tz), /*wayOut*/ true, launch, why, /*mountable*/ true);
+            ++probes;
+        }
+    }
+    place.Stranded = noWalk && (!flies || (!flightClear && place.Flights.size() + probes >= STRANDED_TARGETS));
+    if (detail)
+        *detail = fmt::format("failed for {} s at ({:.1f}, {:.1f}, {:.1f}): off the navmesh {}, closed island {} ({} polygons), walks blocked to {} "
+            "targets, can fly {}, flights refused to {} targets and {} probes, a probe is clear {}", place.FailMs / IN_MILLISECONDS, place.X, place.Y,
+            place.Z, offMesh, island.Complete, island.Polys.size(), place.Walks.size(), flies, place.Flights.size(), probes, flightClear);
+    return place.Stranded;
 }
 
 bool BotTravelMgr::CancelFlightLeg(Player* bot, char const* why)

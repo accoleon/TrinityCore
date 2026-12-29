@@ -690,6 +690,10 @@ BotMoveOutcome BotQuestMgr::MoveToArriving(Player* bot, State& state, float x, f
     bool const walking = toLaunch ? BotSteer::MoveTo(bot, lx, ly, lz, caller, issued) : BotSteer::MoveTo(bot, x, y, z, caller, issued);
     if (toLaunch && issued->Issued)
         issued->AwayLeg = true;
+    if (issued->Blocked && toLaunch)
+        BotTravelMgr::NoteFlightRefused(bot, flyX, flyY);
+    else if (issued->Blocked)
+        BotTravelMgr::NoteWalkBlocked(bot, x, y);
     if (questWalk && (issue ? issue->Blocked : steer.Blocked))
         state.QuestWalkRefused = true;
     if (questWalk && WatchQuestWalk(bot, state, x, y, z, issue ? *issue : steer))
