@@ -19,6 +19,7 @@
 #include "BotConfig.h"
 #include "BotDungeonMgrInternal.h"
 #include "BotNavLinks.h"
+#include "BotQuestMgrInternal.h"
 #include "BotSteer.h"
 #include "CellImpl.h"
 #include "CreatureData.h"
@@ -283,6 +284,14 @@ Danger OfSpawn(Player* bot, SpawnPicture& picture, G3D::Vector3 const& p)
     }
     out.Loss = BotHuntRules::LossShare(std::move(fighters));
     return out;
+}
+
+bool Joinable(Creature const* c)
+{
+    if (c->GetTapList().size() >= CREATURE_TAPPERS_SOFT_CAP)
+        return false;
+    return c->IsElite() || std::ranges::count(BotQuestDetail::GetCreatureSpawnPoints(c->GetEntry()), c->GetMapId(),
+        &BotQuestDetail::BotCreatureSpawnPoint::Map) == 1;
 }
 
 bool Walk(Player* bot, G3D::Vector3 const& from, G3D::Vector3 const& to, std::vector<G3D::Vector3>& path)

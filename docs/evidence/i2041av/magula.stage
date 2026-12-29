@@ -1,0 +1,25 @@
+# Four bots at the cave of Magula 91130, the only one on the map (38225).
+bot Avmaga human male warrior arms
+  level 24
+  gear provision dps
+  quest 38225 held
+  at 1220 2125 7097 60
+  route "RestedXP Speed Leveling\bc) Val'sharah Speedrun Midnight (A)" step 18
+bot Avmagb human female mage frost
+  level 24
+  gear provision dps
+  quest 38225 held
+  at 1220 2127 7099 60
+  route "RestedXP Speed Leveling\bc) Val'sharah Speedrun Midnight (A)" step 18
+bot Avmagc human male hunter marksmanship
+  level 24
+  gear provision dps
+  quest 38225 held
+  at 1220 2129 7097 60
+  route "RestedXP Speed Leveling\bc) Val'sharah Speedrun Midnight (A)" step 18
+bot Avmagd human male paladin retribution
+  level 24
+  gear provision dps
+  quest 38225 held
+  at 1220 2131 7099 60
+  route "RestedXP Speed Leveling\bc) Val'sharah Speedrun Midnight (A)" step 18

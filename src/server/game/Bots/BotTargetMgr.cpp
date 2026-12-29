@@ -6,6 +6,7 @@
 #include "BotAI.h"
 #include "BotAggroMap.h"
 #include "BotEventLog.h"
+#include "BotHuntDanger.h"
 #include "BotPerf.h"
 #include "BotQuestMgr.h"
 #include "BotRotationMgr.h"
@@ -172,7 +173,8 @@ namespace
     /// the entries of the scripted event the bot is in the act phase of - those are fought even in
     /// another player's fight (the event's script credits every player on their tap lists).
     /// \a objectiveEntries: the step's objective creatures - a critter among them is fought (its
-    /// loot holds the step's item), any other critter is not.
+    /// loot holds the step's item), any other critter is not, and one of them is joined in another player's fight when
+    /// BotHunt::Joinable says so.
     bool Fightable(Player* bot, Creature* c, std::vector<uint32> const* eventActors = nullptr,
         std::vector<uint32> const* objectiveEntries = nullptr)
     {
@@ -193,7 +195,7 @@ namespace
         if (OwnedByPlayer(c) || !bot->IsValidAttackTarget(c))
             return false;
         if (Unit* const victim = c->GetVictim())
-            if (victim->GetCharmerOrOwnerPlayerOrPlayerItself() && !IsOurs(bot, victim)
+            if (victim->GetCharmerOrOwnerPlayerOrPlayerItself() && !IsOurs(bot, victim) && !(objective && BotHunt::Joinable(c))
                 && !(eventActors && std::find(eventActors->begin(), eventActors->end(), c->GetEntry()) != eventActors->end()))
                 return false;
         return true;
