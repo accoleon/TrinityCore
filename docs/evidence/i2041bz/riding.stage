@@ -1,0 +1,35 @@
+# The riding lessons of the Norwington Estate (48004, 48939, 49036) on both guide sources, and from the row after the mounting row.
+defaults
+  goal questing
+  gear provision dps
+
+bot Ridora human male mage frost
+  level 64
+  quests rewarded 48005
+  at quest 48004
+  route "RestedXP Midnight\bf) Tiragarde Sound Midnight (A) 2" step 154
+
+bot Ridoric human female warrior fury
+  level 64
+  quests rewarded 48005
+  quest 48004 held
+  at 1643 983 1173.6 39.2
+  route "RestedXP Midnight\bf) Tiragarde Sound Midnight (A) 2" step 155
+
+bot Ridulan human female paladin retribution
+  level 64
+  quests rewarded 48005
+  at quest 48004
+  route "Leveling Guides\Battle for Azeroth (10-70)\Kul Tiras\Tiragarde Sound (10-70)" step 145
+
+bot Ridelna human male mage frost
+  level 64
+  quests rewarded 48005 48004 48939
+  at quest 49036
+  route "RestedXP Midnight\bf) Tiragarde Sound Midnight (A) 2" step 201
+
+bot Ridelric human female warrior fury
+  level 64
+  quests rewarded 48005 48004 48939
+  at quest 49036
+  route "Leveling Guides\Battle for Azeroth (10-70)\Kul Tiras\Tiragarde Sound (10-70)" step 167

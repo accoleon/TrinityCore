@@ -1965,6 +1965,18 @@ bool BotQuestMgr::TickFightLayer(QuestTick& tick)
             DropHunt(bot, state, "reboard");
             return true;
         }
+    // No kill counts while the row's sequenced objective waits for an open one ahead of it: the row of that objective, when
+    // the route has passed it, is run first.
+    if ((step.Action == BotGuideAction::Kill || step.Action == BotGuideAction::Mob) && step.QuestId && step.ObjectiveIndex >= 1
+        && !bot->IsInCombat() && bot->IsAlive() && bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_INCOMPLETE)
+        if (Quest const* const quest = sObjectMgr->GetQuestTemplate(step.QuestId))
+            if (QuestObjective const* const own = GetGuideQuestObjective(quest, step.ObjectiveIndex);
+                own && !bot->IsQuestObjectiveCompletable(step.QuestId, own->ID)
+                && RewindUncreditedStep(bot, state, step.QuestId, "objective_blocked"))
+            {
+                DropHunt(bot, state, "objective_blocked");
+                return true;
+            }
     // The object that strengthens the bot is taken before the walk to an elite objective brings its fight.
     if ((step.Action == BotGuideAction::Kill || step.Action == BotGuideAction::Mob) && step.NpcId && !bot->IsInCombat() && bot->IsAlive())
         if (uint32 const questId = ResolveStepQuest(state, step); questId && bot->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE)

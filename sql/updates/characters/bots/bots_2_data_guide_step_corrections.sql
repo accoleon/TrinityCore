@@ -816,3 +816,16 @@ WHERE `source` = 'rxp' AND `quest_id` = 91831 AND `objective_index` = 1 AND `act
 UPDATE `bot_guide_step` SET `npc_id` = 257781 WHERE `source` = 'rxp' AND `quest_id` = 93050 AND `objective_index` = 4 AND `action` = 'kill' AND `npc_id` = 254146;
 UPDATE `bot_guide_step` SET `action` = 'kill', `npc_id` = ELT(`objective_index`, 257776, 257779, 257780, 257781)
 WHERE `source` = 'zygor' AND `quest_id` = 93050 AND `objective_index` BETWEEN 1 AND 4 AND `action` = 'objective';
+
+-- The riding lessons (48004, 48939, 49036): the RestedXP addon mounts Cooper in a step beside the quest's accept, which names no objective,
+-- so each accept row gets the row of the first objective behind it, at the place of the Zygor row. The ids are the accept row's plus 900000000.
+DELETE FROM `bot_guide_step` WHERE `source` = 'rxp' AND `quest_id` IN (48004, 48939, 49036) AND `id` BETWEEN 900000000 AND 999999999;
+INSERT INTO `bot_guide_step` (`id`, `source`, `guide`, `faction`, `level_min`, `level_max`, `step_order`, `action`, `quest_id`,
+    `objective_index`, `npc_id`, `npc_name`, `coord_frame`, `coord_map`, `floor`, `world_x`, `world_y`, `x`, `y`, `map_id`, `area_id`,
+    `loc_source`, `loc_uimap`, `only_cond`, `bound`)
+SELECT 900000000 + a.`id`, a.`source`, a.`guide`, a.`faction`, a.`level_min`, a.`level_max`, a.`step_order`, 'talk', a.`quest_id`,
+    1, z.`npc_id`, z.`npc_name`, z.`coord_frame`, z.`coord_map`, z.`floor`, z.`world_x`, z.`world_y`, z.`x`, z.`y`, z.`map_id`, z.`area_id`,
+    z.`loc_source`, z.`loc_uimap`, a.`only_cond`, 1
+FROM `bot_guide_step` a
+JOIN `bot_guide_step` z ON z.`id` = (SELECT MIN(m.`id`) FROM `bot_guide_step` m WHERE m.`source` = 'zygor' AND m.`npc_id` = 127718 AND m.`quest_id` = a.`quest_id` AND m.`action` = 'talk')
+WHERE a.`source` = 'rxp' AND a.`quest_id` IN (48004, 48939, 49036) AND a.`action` = 'accept';
