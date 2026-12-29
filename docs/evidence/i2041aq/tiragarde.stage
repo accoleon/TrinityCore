@@ -1,0 +1,23 @@
+# "Lucky Charm" from its first creature and "Stone Soup" from its rock, a melee and a ranged bot each.
+bot Aqlucka human male paladin retribution
+  level 50
+  gear provision dps
+  quest 48898 held
+  at 1643 1031 1181 39
+  route "RestedXP Midnight\bf) Tiragarde Sound Midnight (A) 2" step 127
+bot Aqluckb human female priest shadow
+  level 50
+  gear provision dps
+  quest 48898 held
+  at 1643 1031 1181 39
+  route "RestedXP Midnight\bf) Tiragarde Sound Midnight (A) 2" step 127
+bot Aqsoupa human male paladin retribution
+  level 50
+  gear provision dps
+  at 1643 1425 815 64.4
+  route "RestedXP Midnight\bf) Tiragarde Sound Midnight (A) 2" step 97
+bot Aqsoupb human female mage frost
+  level 50
+  gear provision dps
+  at 1643 1425 815 64.4
+  route "Leveling Guides\Battle for Azeroth (10-70)\Kul Tiras\Tiragarde Sound (10-70)" step 105
