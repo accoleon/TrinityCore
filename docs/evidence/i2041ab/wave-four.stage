@@ -1,0 +1,35 @@
+# The eight bonus objectives of the Dragon Isles whose area is new: one bot at each guide accept step, two at 70751.
+defaults
+  money 500000
+  chromietime df
+  goal questing
+  gear provision dps normal
+  level 20
+
+bot Zlbona human male hunter marksmanship
+  at 2444 905 -140 229
+  route "RestedXP Speed Leveling\bb) The Waking Shores Midnight (A)" step 188
+bot Zlbonb human male warrior fury
+  at 2444 905 -140 229
+  route "RestedXP Speed Leveling\bb) The Waking Shores Midnight (A)" step 188
+bot Zlbonc human male mage frost
+  at 2444 3560 -440 62
+  route "RestedXP Speed Leveling\bb) The Waking Shores Midnight (A)" step 64
+bot Zlbond human male paladin retribution
+  at 2444 1060 240 100
+  route "RestedXP Speed Leveling\bb) The Waking Shores Midnight (A)" step 194
+bot Zlbone human male warrior fury
+  at 2444 3420 -1800 45
+  route "RestedXP Speed Leveling\ba) DF Alliance Intro Midnight (A)" step 42
+bot Zlbonf human male hunter marksmanship
+  at 2444 -1014 -2511 1102
+  route "RestedXP Speed Leveling\bu) Thaldraszus Midnight (A)" step 62
+bot Zlbong human male mage frost
+  at 2444 -1571 -607 1186
+  route "RestedXP Speed Leveling\bu) Thaldraszus Midnight (A)" step 27
+bot Zlbonh human male paladin retribution
+  at 2444 499 1974 360
+  route "RestedXP Speed Leveling\a) Ohn'ahran Plains" step 243
+bot Zlboni human male hunter marksmanship
+  at 2444 -3963 -858 827
+  route "RestedXP Speed Leveling\bt) The Azure Span Midnight (A)" step 303
