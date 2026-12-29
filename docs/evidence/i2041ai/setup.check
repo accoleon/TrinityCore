@@ -1,0 +1,4 @@
+db world "SELECT CONCAT(position_x,' ',position_y,' ',position_z) FROM creature WHERE guid=99027845" == "1402 1617 35"
+db world "SELECT position_z FROM creature WHERE guid=99550000" == -51.2
+db world "SELECT COUNT(*) FROM conditions WHERE SourceTypeOrReferenceId=1 AND SourceGroup=237394 AND SourceEntry=253386 AND ConditionTypeOrReference=48 AND ConditionValue1=459572 AND ConditionValue3=1 AND NegativeCondition=0" == 1
+db world "SELECT COUNT(*) FROM updates WHERE state='RELEASED' AND name IN ('bots_2_data_dragon_isles_spawn_pack.sql','bots_2_data_eversong_curious_cultivation.sql','bots_2_data_midnight_quest_item_sources.sql')" == 3

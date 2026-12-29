@@ -1,0 +1,41 @@
+# Hunts from a height or beside a cave, the beavers of 49453 and the Strange Seed of 86742.
+# The bot whose name ends in "re" is logged out and in at its place, so its step is resumed.
+defaults
+  money 500000
+  goal questing
+  gear provision dps normal
+
+bot Akseva human male paladin retribution
+  level 89
+  quest 86515 held
+  at 2771 342.4 -1654.7 171.9
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 257
+bot Aksevre human female mage frost
+  level 89
+  quest 86515 held
+  at 2771 342.4 -1654.7 171.9
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 257
+bot Akkonk human male paladin retribution
+  level 28
+  chromietime df
+  quest 70185 held
+  at 2444 -374.2 670.2 526
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 50
+bot Akkonre human male mage frost
+  level 28
+  chromietime df
+  quest 70185 held
+  at 2444 -374.2 670.2 526
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 50
+bot Akmela human male warrior fury
+  level 34
+  chromietime df
+  quest 66368 held 10/10 0/1
+  at 2444 1403 1612 35
+  route "RestedXP Midnight\bb) The Waking Shores Midnight (A) 2" step 253
+bot Akmelre worgen male hunter beastmastery
+  level 34
+  chromietime df
+  quest 66368 held 10/10 0/1
+  at 2444 1403 1612 35
+  route "RestedXP Midnight\bb) The Waking Shores Midnight (A) 2" step 253
