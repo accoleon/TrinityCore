@@ -1,0 +1,73 @@
+# The retests of the second build: one bot per quest and source that the first waves left open.
+defaults
+  gear provision dps
+
+bot Kibatulo human male warrior fury
+  level 83
+  quest 91349 held
+  at 0 5422.9 -3986.4 62.1
+  route "RestedXP Midnight\a) DEversong Woods Part 2 (A)" step 143
+
+bot Kibemora human female mage frost
+  level 83
+  quest 92397 held
+  at 0 6219.5 -5667.5 205.2
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 428
+
+bot Kibidano human male warrior fury
+  level 83
+  quest 92397 held
+  at 0 6219.5 -5667.5 205.2
+  route "RestedXP Midnight\a) DEversong Woods Part 2 (A)" step 363
+
+bot Kibosera human female mage frost
+  level 83
+  skill 356 1/75
+  spells 131474
+  quest 91271 held
+  at 0 5347.3 -4447.4 59.4
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 353
+
+bot Kibulena human male warrior fury
+  level 83
+  skill 356 1/75
+  spells 131474
+  quest 91271 held
+  at 0 5347.3 -4447.4 59.4
+  route "RestedXP Midnight\a) DEversong Woods Part 2 (A)" step 317
+
+bot Kobatira human male warrior fury
+  level 83
+  quest 87400 held
+  at 0 5256.6 -4612.5 62.6
+  route "RestedXP Midnight\a) Blinding Sun (A)" step 5
+
+bot Kobemila human female mage frost
+  level 83
+  quest 87400 held
+  at 0 5256.6 -4612.5 62.6
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 379
+
+bot Kobidora human female mage frost
+  level 88
+  quest 93436 held
+  at 0 5050.4 -6562.6 219.0
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 434
+
+bot Kobosani human male warrior fury
+  level 83
+  quest 93051 held
+  at 0 4291.6 -7500.9 154.5
+  route "RestedXP Midnight\a) GZul'aman Part 1 (A)" step 97
+
+bot Kobulani human male warrior fury
+  level 83
+  quest 93181 held
+  at 0 6478.7 -8239.7 16.3
+  route "RestedXP Midnight\a) HZul'aman Part 2 & Arathor (A)" step 50
+
+bot Kubatero human female mage frost
+  level 83
+  quest 92398 held
+  at 0 6219.5 -5667.5 205.2
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 430

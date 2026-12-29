@@ -82,7 +82,7 @@ INSERT INTO `npc_spellclick_spells` (`npc_entry`, `spell_id`, `cast_flags`) VALU
 (249029, 1248063, 1),
 (257203, 1270993, 1);
 
-DELETE FROM `phase_area` WHERE `AreaId` IN (15458, 15947, 15968);
+DELETE FROM `phase_area` WHERE `AreaId` IN (15458, 15947, 15968) AND `PhaseId` IN (169, 23677);
 DELETE FROM `phase_area` WHERE `AreaId`=15355 AND `PhaseId`=169;
 INSERT INTO `phase_area` (`AreaId`, `PhaseId`, `Comment`) VALUES
 (15355, 169, 'Harandar - Prey hunt, final part'),

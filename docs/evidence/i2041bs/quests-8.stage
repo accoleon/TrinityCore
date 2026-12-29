@@ -1,0 +1,25 @@
+# The retests of the fifth build.
+defaults
+  gear provision dps
+
+bot Pafelino human male warrior fury
+  level 90
+  quest 91829 held
+  quest 91830 held
+  quest 91831 held
+  at 0 4024.2 -7262.5 338.7
+  route "RestedXP Midnight\a) HZul'aman Part 2 & Arathor (A)" step 267
+
+bot Pafeliko human female mage frost
+  level 90
+  quest 91829 held
+  quest 91830 held
+  quest 91831 held
+  at 0 4024.2 -7262.5 338.7
+  route "RestedXP Midnight\a) HZul'aman Part 2 & Arathor (A)" step 267
+
+bot Pafelusa human male warrior fury
+  level 83
+  quest 87400 held
+  at 0 5256.6 -4612.5 62.6
+  route "RestedXP Midnight\a) Blinding Sun (A)" step 5

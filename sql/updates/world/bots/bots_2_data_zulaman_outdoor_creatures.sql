@@ -3394,3 +3394,12 @@ UPDATE `creature_template_difficulty` SET `GoldMin` = 17076, `GoldMax` = 25614 W
 UPDATE `creature_template_difficulty` SET `GoldMin` = 54992, `GoldMax` = 82489 WHERE `DifficultyID` = 0 AND `Entry` = 264075;
 UPDATE `creature_template_difficulty` SET `GoldMin` = 55017, `GoldMax` = 82526 WHERE `DifficultyID` = 0 AND `Entry` = 264076;
 UPDATE `creature_template_difficulty` SET `GoldMin` = 56621, `GoldMax` = 84932 WHERE `DifficultyID` = 0 AND `Entry` = 264077;
+
+-- Lord Antenorian stands on the way to Mordrag the Tainted: only a player who has "The Call of the Void" (94530) in the log meets him (an estimate).
+UPDATE `creature` SET `PhaseId` = 26270 WHERE `guid` = 99971242;
+DELETE FROM `phase_area` WHERE `AreaId` = 15947 AND `PhaseId` = 26270;
+INSERT INTO `phase_area` (`AreaId`, `PhaseId`, `Comment`) VALUES
+(15947, 26270, 'Zul''Aman - See Lord Antenorian');
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 26 AND `SourceGroup` = 26270 AND `SourceEntry` = 15947;
+INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `ConditionStringValue1`, `Comment`) VALUES
+(26, 26270, 15947, 0, 0, 47, 0, 94530, 8, 0, '', 'See Lord Antenorian - The Call of the Void in progress');

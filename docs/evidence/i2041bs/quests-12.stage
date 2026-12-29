@@ -1,0 +1,142 @@
+# One bot per quest on the final data.
+defaults
+  gear provision dps
+
+bot Tirbalan human male warrior fury
+  level 83
+  quest 92397 held
+  at 0 6219.5 -5667.5 205.2
+  route "RestedXP Midnight\a) DEversong Woods Part 2 (A)" step 363
+
+bot Tircelan human male warrior fury
+  level 90
+  quest 91829 held
+  quest 91830 held
+  quest 91831 held
+  at 0 4024.2 -7262.5 338.7
+  route "RestedXP Midnight\a) HZul'aman Part 2 & Arathor (A)" step 267
+
+bot Tirdilan human female mage frost
+  level 83
+  quest 87402 held
+  at 0 5260.5 -4609.4 62.6
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 383
+
+bot Tirfolan human male warrior fury
+  level 83
+  quest 93181 held
+  at 0 6478.7 -8239.7 16.3
+  route "RestedXP Midnight\a) HZul'aman Part 2 & Arathor (A)" step 50
+
+bot Tirgulan human male warrior fury
+  level 83
+  quest 91349 held
+  at 0 5422.9 -3986.4 62.1
+  route "RestedXP Midnight\a) DEversong Woods Part 2 (A)" step 143
+
+bot Tirkalan human male warrior fury
+  level 90
+  quest 90554 held
+  at 0 5066.9 -4032.6 35.0
+  route "RestedXP Midnight\a) DEversong Woods Part 2 (A)" step 279
+
+bot Tirlelan human male warrior fury
+  level 88
+  quest 93436 held
+  at 0 5077.6 -6554.0 219.8
+  route "RestedXP Midnight\a) HZul'aman Part 2 & Arathor (A)" step 378
+
+bot Tirmilan human female mage frost
+  level 83
+  quests rewarded 94993 86708 86710 90749 86868 86711 86719 86717 86716 86721 86715 86718 86712 86720 86722 93051 86723 93048 93050 86652 93049 89565 89503 89506 89513 89559 89560 93047 86653 86654 86655 89334 86656 86809 89230 89231 89233 92450 92451 94867 92452 91069 91070 91071 91556 92163 92164 92165 92166 92167 92453 91206 87254 87256 87267 87268 87317 86657 86658 86660 86659 92084 93093 93094 93095 88985 88986 88987 88988 88989 86661 91406 91407 91563 93667 86808 86663 86664 86665 90772
+  quest 93178 held
+  at 0 6807.6 -6930.0 224.6
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 227
+
+bot Tirnolan human male warrior fury
+  level 83
+  quest 87400 held
+  at 0 5256.6 -4612.5 62.6
+  route "RestedXP Midnight\a) Blinding Sun (A)" step 5
+
+bot Tirpelan human male warrior fury
+  level 83
+  quests rewarded 94993 86708 86710 90749 86868 86711 86719 86717 86716 86721 86715 86718 86712 86720 86722 93051 86723 93048 93050 86652 93049 89565 89503 89506 89513 89559 89560 93047 86653 86654 86655 89334 86656 86809 89230 89231 89233 92450 92451 94867 92452 91069 91070 91071 91556 92163 92164 92165 92166 92167 92453 91206 87254 87256 87267 87268 87317 86657 86658 86660 86659 92084 93093 93094 93095 88985 88986 88987 88988 88989 86661 91406 91407 91563 93667 86808 86663 86664 86665 90772 93178 91403 91404 91405 91408 91630 91409 91411 91412 91410 90481
+  quest 90483 held
+  at 0 6840.8 -7870.3 15.7
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 293
+
+bot Tirralan human male warrior fury
+  level 83
+  quests rewarded 94993 86708 86710 90749 86868 86711 86719 86717 86716 86721 86715 86718 86712 86720 86722 93051 86723 93048 93050 86652 93049 89565 89503 89506 89513 89559 89560 93047 86653 86654 86655 89334 86656 86809 89230 89231 89233 92450 92451 94867 92452 91069 91070 91071 91556 92163 92164 92165 92166 92167 92453 91206 87254 87256 87267 87268 87317 86657 86658 86660 86659 92084 93093 93094 93095 88985 88986 88987 88988 88989 86661 91406 91407 91563 93667 86808 86663 86664 86665 90772 93178 91403 91404 91405 91408 91630 91409 91411 91412 91410 90481 90484 90483 90482 90486 90485 93179 93180 93181 90568 93182
+  quest 93096 held
+  at 0 6301.1 -6228.9 345.0
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 210
+
+bot Tirsolan human male warrior fury
+  level 83
+  skill 356 1/75
+  spells 131474
+  quest 91271 held
+  at 0 5347.3 -4447.4 59.4
+  route "RestedXP Midnight\a) DEversong Woods Part 2 (A)" step 317
+
+bot Tirtulan human male warrior fury
+  level 83
+  quest 93051 held
+  at 0 4291.6 -7500.9 154.5
+  route "RestedXP Midnight\a) GZul'aman Part 1 (A)" step 97
+
+bot Tirvalan human female mage frost
+  level 83
+  quest 93180 held
+  at 0 6379.1 -8321.6 28.8
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 318
+
+bot Tirxelan human male warrior fury
+  level 90
+  quest 92178 held
+  at 0 8556.3 -4920.2 25.8
+  route "RestedXP Midnight\a) Prey Campaign" step 8
+
+bot Tirzilan human male warrior fury
+  level 83
+  quest 92166 held
+  at 0 4709.0 -8372.9 70.2
+  route "RestedXP Midnight\a) GZul'aman Part 1 (A)" step 200
+
+bot Tirdolan human male warrior fury
+  level 88
+  quest 93437 held
+  at 0 5054.4 -6566.1 219.0
+  route "RestedXP Midnight\a) HZul'aman Part 2 & Arathor (A)" step 398
+
+bot Tirbelan human male warrior fury
+  level 88
+  quest 93432 held
+  at 0 5054.4 -6566.1 219.0
+  route "RestedXP Midnight\a) HZul'aman Part 2 & Arathor (A)" step 370
+
+bot Tirkulan human male warrior fury
+  level 90
+  quest 91835 held
+  at 0 6122.5 -7657.5 79.7
+  route "RestedXP Midnight\a) HZul'aman Part 2 & Arathor (A)" step 62
+
+bot Tirlalan human male warrior fury
+  level 83
+  quest 91407 held
+  at 0 6821.8 -6862.7 229.7
+  route "RestedXP Midnight\a) GZul'aman Part 1 (A)" step 323
+
+bot Tirmelan human male warrior fury
+  level 83
+  quest 88988 held
+  at 0 6669.1 -6181.4 382.4
+  route "RestedXP Midnight\a) GZul'aman Part 1 (A)" step 286
+
+bot Tirnilan human male warrior fury
+  level 83
+  quest 91826 held
+  at 0 5885.1 -5673.5 226.3
+  route "RestedXP Midnight\a) DEversong Woods Part 2 (A)" step 380

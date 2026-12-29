@@ -1,0 +1,9 @@
+# 93048: does the dance floor mark the player?
+defaults
+  gear provision dps
+
+bot Wevavewo human female mage frost
+  level 83
+  quest 93048 held
+  at 0 4351.5 -7828.4 164.8
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 58

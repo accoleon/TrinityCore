@@ -1,0 +1,147 @@
+# Two bots per quest, a mage and a warrior, one per guide source where both have the quest: each holds the quest at its own step.
+defaults
+  gear provision dps
+
+bot Velabafewo human female mage frost
+  level 83
+  quest 92398 held
+  at 0 6219.5 -5667.5 205.2
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 430
+
+bot Velabafemo human male warrior fury
+  level 83
+  quest 92398 held
+  at 0 6219.5 -5667.5 205.2
+  route "RestedXP Midnight\a) DEversong Woods Part 2 (A)" step 365
+
+bot Velacarowo human female mage frost
+  level 90
+  quest 90554 held
+  at 0 5066.9 -4032.6 35.0
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 504
+
+bot Velacaromo human male warrior fury
+  level 90
+  quest 90554 held
+  at 0 5066.9 -4032.6 35.0
+  route "RestedXP Midnight\a) DEversong Woods Part 2 (A)" step 279
+
+bot Veladadawo human female mage frost
+  level 90
+  quest 90555 held
+  at 0 5066.5 -4030.7 35.8
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 503
+
+bot Veladadamo human male warrior fury
+  level 90
+  quest 90555 held
+  at 0 5066.5 -4030.7 35.8
+  route "RestedXP Midnight\a) DEversong Woods Part 2 (A)" step 279
+
+bot Velafepiwo human female mage frost
+  level 83
+  quest 93096 held
+  at 0 6301.1 -6228.9 345.0
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 210
+
+bot Velafepimo human male warrior fury
+  level 83
+  quest 93096 held
+  at 0 6301.1 -6228.9 345.0
+  route "RestedXP Midnight\a) GZul'aman Part 1 (A)" step 278
+
+bot Velagecuwo human female mage frost
+  level 83
+  quest 88988 held
+  at 0 6669.1 -6181.4 382.4
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 215
+
+bot Velagecumo human male warrior fury
+  level 83
+  quest 88988 held
+  at 0 6669.1 -6181.4 382.4
+  route "RestedXP Midnight\a) GZul'aman Part 1 (A)" step 286
+
+bot Velakenewo human female mage frost
+  level 83
+  quest 93178 held
+  at 0 6807.6 -6930.0 224.6
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 225
+
+bot Velakenemo human male warrior fury
+  level 83
+  quest 93178 held
+  at 0 6807.6 -6930.0 224.6
+  route "RestedXP Midnight\a) GZul'aman Part 1 (A)" step 313
+
+bot Velalibowo human female mage frost
+  level 83
+  quest 91407 held
+  at 0 6821.8 -6862.7 229.7
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 233
+
+bot Velalibomo human male warrior fury
+  level 83
+  quest 91407 held
+  at 0 6821.8 -6862.7 229.7
+  route "RestedXP Midnight\a) GZul'aman Part 1 (A)" step 323
+
+bot Velamimawo human female mage frost
+  level 83
+  quest 93180 held
+  at 0 6379.1 -8321.6 28.8
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 318
+
+bot Velamimamo human male warrior fury
+  level 83
+  quest 93180 held
+  at 0 6379.1 -8321.6 28.8
+  route "RestedXP Midnight\a) HZul'aman Part 2 & Arathor (A)" step 3
+
+bot Velaniziwo human female mage frost
+  level 83
+  quest 93181 held
+  at 0 6478.7 -8239.7 16.3
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 324
+
+bot Velanizimo human male warrior fury
+  level 83
+  quest 93181 held
+  at 0 6478.7 -8239.7 16.3
+  route "RestedXP Midnight\a) HZul'aman Part 2 & Arathor (A)" step 28
+
+bot Velapoluwo human female mage frost
+  level 83
+  quest 90483 held
+  at 0 6840.8 -7870.3 15.7
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 293
+
+bot Velapolumo human male warrior fury
+  level 83
+  quest 90483 held
+  at 0 6840.8 -7870.3 15.7
+  route "RestedXP Midnight\a) HZul'aman Part 2 & Arathor (A)" step 11
+
+bot Velarovewo human female mage frost
+  level 83
+  quest 90486 held
+  at 0 6830.5 -7863.2 15.2
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 307
+
+bot Velarovemo human male warrior fury
+  level 83
+  quest 90486 held
+  at 0 6830.5 -7863.2 15.2
+  route "RestedXP Midnight\a) HZul'aman Part 2 & Arathor (A)" step 51
+
+bot Velasokowo human female mage frost
+  level 90
+  quest 91835 held
+  at 0 6122.5 -7657.5 79.7
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 458
+
+bot Velasokomo human male warrior fury
+  level 90
+  quest 91835 held
+  at 0 6122.5 -7657.5 79.7
+  route "RestedXP Midnight\a) HZul'aman Part 2 & Arathor (A)" step 62

@@ -1,0 +1,32 @@
+# The retests of the sixth build.
+defaults
+  gear provision dps
+
+bot Rudalino human male warrior fury
+  level 90
+  quest 91829 held
+  quest 91830 held
+  quest 91831 held
+  at 0 4024.2 -7262.5 338.7
+  route "RestedXP Midnight\a) HZul'aman Part 2 & Arathor (A)" step 267
+
+bot Rudaliko human female mage frost
+  level 90
+  quest 91829 held
+  quest 91830 held
+  quest 91831 held
+  at 0 4024.2 -7262.5 338.7
+  route "RestedXP Midnight\a) HZul'aman Part 2 & Arathor (A)" step 267
+
+bot Rudaviga human female mage frost
+  level 83
+  quests rewarded 94993 86708 86710 90749 86868 86711 86719 86717 86716 86721 86715 86718 86712 86720 86722 93051 86723 93048 93050 86652 93049 89565 89503 89506 89513 89559 89560 93047 86653 86654 86655 89334 86656 86809 89230 89231 89233 92450 92451 94867 92452 91069 91070 91071 91556 92163 92164 92165 92166 92167 92453 91206 87254 87256 87267 87268 87317 86657 86658 86660 86659 92084 93093 93094 93095 88985 88986 88987 88988 88989 86661 91406 91407 91563 93667 86808 86663 86664 86665 90772
+  quest 93178 held
+  at 0 6807.6 -6930.0 224.6
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 227
+
+bot Rudavemo human male warrior fury
+  level 83
+  quest 93048 held
+  at 0 4351.5 -7828.4 164.8
+  route "RestedXP Midnight\a) GZul'aman Part 1 (A)" step 70

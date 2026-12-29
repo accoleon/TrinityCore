@@ -718,3 +718,75 @@ SELECT 910000000 + a.`id`, a.`source`, a.`guide`, a.`faction`, a.`level_min`, a.
 FROM `bot_guide_step` a
 WHERE a.`quest_id` = 66166 AND a.`objective_index` = 2
     AND NOT EXISTS (SELECT 1 FROM `bot_guide_step` t WHERE t.`source` = a.`source` AND t.`guide` = a.`guide` AND t.`quest_id` = 66166 AND t.`objective_index` = 4);
+
+-- Eversong Woods and Zul'Aman rows that name no creature, object or item for the thing the player uses there.
+-- "The Dark Part of the Woods" (91349): the counterspell is the quest's item, used on the tested animals.
+UPDATE `bot_guide_step` SET `action` = 'use', `item_id` = 248244, `npc_id` = NULL, `npc_name` = NULL, `npc_ids` = NULL
+WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 91349 AND `objective_index` = 1 AND `action` IN ('talk', 'kill');
+-- "Dawnstar Defense" (92397) and "Leave Ashes in Your Wake" (90554): every object at the place fills the bar.
+UPDATE `bot_guide_step` SET `action` = 'click', `gameobject_id` = 572475, `npc_ids` = '572475,572477,577702'
+WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 92397 AND `objective_index` = 1 AND `action` = 'objective';
+UPDATE `bot_guide_step` SET `action` = 'click', `gameobject_id` = 549420, `npc_ids` = '549420,549421,549422,549423'
+WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 90554 AND `objective_index` = 1 AND `action` = 'objective';
+-- "And Then They Came" (92398): the talk starts the waves (first objective), the ent ends them (second).
+UPDATE `bot_guide_step` SET `objective_index` = 1 WHERE `source` = 'zygor' AND `quest_id` = 92398 AND `action` = 'talk' AND `npc_id` = 252599;
+UPDATE `bot_guide_step` SET `npc_id` = 252798, `npc_name` = 'Rampaging Lightbloom Ent', `gossip_option_id` = NULL
+WHERE `source` = 'zygor' AND `quest_id` = 92398 AND `objective_index` = 2 AND `action` = 'kill' AND `npc_id` IS NULL;
+-- "A Fish!" (91271): the guide names a fishing spell that is on no skill line; the player casts Fishing.
+UPDATE `bot_guide_step` SET `spell_id` = 131474 WHERE `source` = 'zygor' AND `quest_id` = 91271 AND `action` = 'cast' AND `spell_id` = 1239033;
+-- "Scattered in Sunbeams" (87400): the three pieces of evidence are a flower, a research log and Mirveda. RestedXP has one row for the three.
+UPDATE `bot_guide_step` SET `action` = 'click', `gameobject_id` = 516462, `bound` = 1
+WHERE `source` = 'zygor' AND `quest_id` = 87400 AND `objective_index` = 1 AND `action` = 'objective' AND `world_y` BETWEEN -4800 AND -4770;
+UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 238097, `npc_name` = 'Mirveda'
+WHERE `source` = 'zygor' AND `quest_id` = 87400 AND `objective_index` = 1 AND `action` = 'objective' AND `world_y` BETWEEN -4720 AND -4700;
+UPDATE `bot_guide_step` SET `action` = 'click', `gameobject_id` = 516462, `npc_id` = NULL, `npc_name` = NULL
+WHERE `source` = 'rxp' AND `quest_id` = 87400 AND `objective_index` = 1 AND `action` = 'kill' AND `npc_id` = 240628;
+DELETE FROM `bot_guide_step` WHERE `source` = 'rxp' AND `quest_id` = 87400 AND `id` BETWEEN 900000000 AND 999999999;
+INSERT INTO `bot_guide_step` (`id`, `source`, `guide`, `faction`, `level_min`, `level_max`, `step_order`, `action`, `quest_id`,
+    `objective_index`, `gameobject_id`, `npc_id`, `npc_name`, `coord_frame`, `coord_map`, `floor`, `world_x`, `world_y`, `x`, `y`,
+    `map_id`, `loc_source`, `loc_uimap`, `only_cond`)
+SELECT 900000000 + a.`id` + v.`n`, a.`source`, a.`guide`, a.`faction`, a.`level_min`, a.`level_max`, a.`step_order`, v.`action`, a.`quest_id`,
+    1, v.`gameobject_id`, v.`npc_id`, v.`npc_name`, a.`coord_frame`, a.`coord_map`, a.`floor`, v.`world_x`, v.`world_y`, v.`x`, v.`y`,
+    a.`map_id`, 'manual', a.`loc_uimap`, a.`only_cond`
+FROM `bot_guide_step` a
+JOIN (SELECT 0 AS `n`, 'talk' AS `action`, NULL AS `gameobject_id`, 238097 AS `npc_id`, 'Mirveda' AS `npc_name`, 5551.56 AS `world_x`, -4707.58 AS `world_y`, 51.53 AS `x`, 73.49 AS `y`
+    UNION ALL SELECT 1, 'click', 516649, NULL, NULL, 5524.57, -4866.69, 53.22, 73.92) v
+WHERE a.`source` = 'rxp' AND a.`quest_id` = 87400 AND a.`action` = 'click' AND a.`gameobject_id` = 516462;
+-- "Blessing of Freedom" (90555): the rows name the captives, whose spawns give the floor of the cellars.
+UPDATE `bot_guide_step` SET `action` = 'kill', `npc_id` = ELT(`objective_index`, 242808, 242807, 242809, 242810, 242817, 242818, 242806, 242812, 242804)
+WHERE `source` = 'zygor' AND `quest_id` = 90555 AND `objective_index` BETWEEN 1 AND 9 AND `action` = 'objective';
+-- "Dangerous Delicacies" (90486): the kelp is jumped on, the boar is a creature the player clicks and the skewer an object.
+UPDATE `bot_guide_step` SET `action` = 'kill', `npc_id` = 242776, `npc_name` = 'Blisterskin Kelp'
+WHERE `source` = 'zygor' AND `quest_id` = 90486 AND `objective_index` = 2 AND `action` = 'objective';
+UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 242780, `npc_name` = 'Prepared Saltleaf Boar', `gameobject_id` = NULL
+WHERE `source` = 'zygor' AND `quest_id` = 90486 AND `action` = 'click' AND `gameobject_id` = 242780;
+UPDATE `bot_guide_step` SET `action` = 'click', `gameobject_id` = 531184
+WHERE `source` = 'zygor' AND `quest_id` = 90486 AND `objective_index` = 4 AND `action` = 'objective';
+-- Kanza stands at her camp (258014) for the mushrooms of 93180 and at the picnic (258363) for the tea of 93181.
+UPDATE `bot_guide_step` SET `npc_id` = 258014 WHERE `source` = 'rxp' AND `quest_id` = 93180 AND `objective_index` = 2 AND `npc_id` = 254719;
+UPDATE `bot_guide_step` SET `npc_id` = 258363 WHERE `source` = 'rxp' AND `quest_id` = 93181 AND `objective_index` = 2 AND `npc_id` = 254719;
+-- The rows above that need several uses hold until their objective is complete.
+DELETE FROM `bot_condition` WHERE `owner` = 'guide' AND `cond_id` IN (328591961, 328591962, 328591963);
+INSERT INTO `bot_condition` (`owner`, `cond_id`, `alt`, `kind`, `arg1`, `arg2`, `arg3`, `op`, `negate`, `raw`) VALUES
+('guide', 328591961, 0, 'objective_remaining', 91349, 1, 0, '==', 0, NULL),
+('guide', 328591962, 0, 'objective_remaining', 92397, 1, 0, '==', 0, NULL),
+('guide', 328591963, 0, 'objective_remaining', 90554, 1, 0, '==', 0, NULL);
+UPDATE `bot_guide_step` SET `bound` = 1, `complete_cond` = 328591961 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 91349 AND `objective_index` = 1 AND `action` = 'use';
+UPDATE `bot_guide_step` SET `bound` = 1, `complete_cond` = 328591962 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 92397 AND `objective_index` = 1 AND `action` = 'click';
+UPDATE `bot_guide_step` SET `bound` = 1, `complete_cond` = 328591963 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 90554 AND `objective_index` = 1 AND `action` = 'click' AND `sticky` = 0;
+DELETE FROM `bot_condition` WHERE `owner` = 'guide' AND `cond_id` IN (328591964, 328591965, 328591966);
+INSERT INTO `bot_condition` (`owner`, `cond_id`, `alt`, `kind`, `arg1`, `arg2`, `arg3`, `op`, `negate`, `raw`) VALUES
+('guide', 328591964, 0, 'objective_remaining', 87400, 1, 2, '<=', 0, NULL),
+('guide', 328591965, 0, 'objective_remaining', 87400, 1, 1, '<=', 0, NULL),
+('guide', 328591966, 0, 'objective_remaining', 87400, 1, 0, '==', 0, NULL);
+-- Bound rows of one step complete together, so the talk between the two clicks is not bound.
+UPDATE `bot_guide_step` SET `bound` = IF(`action` = 'click', 1, 0),
+    `complete_cond` = CASE WHEN `gameobject_id` = 516462 THEN 328591964 WHEN `gameobject_id` = 516649 THEN 328591966 ELSE 328591965 END
+WHERE `source` = 'rxp' AND `quest_id` = 87400 AND `objective_index` = 1 AND `action` IN ('click', 'talk');
+-- "A Quiet Walk Interrupted" (93178): the clue at the log bridge is an object, as in the RestedXP row.
+UPDATE `bot_guide_step` SET `action` = 'click', `gameobject_id` = 616491, `npc_id` = NULL, `npc_name` = NULL, `npc_ids` = NULL
+WHERE `source` = 'zygor' AND `quest_id` = 93178 AND `objective_index` = 3 AND `action` = 'talk' AND `npc_id` = 256094;
+-- "Keys Are Optional" (91831): the credit creature has no spawn. The rows name the shackling post at their place, whose own height is the bot's goal.
+UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `npc_name` = NULL, `gameobject_id` = CASE
+    WHEN `world_y` < -7200 THEN 567168 WHEN `world_y` < -7000 THEN 572157 WHEN `world_x` > 4000 THEN 572158 ELSE 572159 END
+WHERE `source` = 'rxp' AND `quest_id` = 91831 AND `objective_index` = 1 AND `action` = 'kill' AND `npc_id` = 250710;

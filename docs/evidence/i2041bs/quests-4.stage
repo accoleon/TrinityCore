@@ -1,0 +1,115 @@
+# Two bots per quest, a mage and a warrior, one per guide source where both have the quest: each holds the quest at its own step.
+defaults
+  gear provision dps
+
+bot Tamobafewo human female mage frost
+  level 83
+  quest 91349 held
+  at 0 5422.2 -3986.4 62.0
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 288
+
+bot Tamobafemo human male warrior fury
+  level 83
+  quest 91349 held
+  at 0 5422.9 -3986.4 62.1
+  route "RestedXP Midnight\a) DEversong Woods Part 2 (A)" step 143
+
+bot Tamocarowo human female mage frost
+  level 83
+  quest 92397 held
+  at 0 6219.5 -5667.5 205.2
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 428
+
+bot Tamocaromo human male warrior fury
+  level 83
+  quest 92397 held
+  at 0 6219.5 -5667.5 205.2
+  route "RestedXP Midnight\a) DEversong Woods Part 2 (A)" step 363
+
+bot Tamodadawo human female mage frost
+  level 90
+  quest 92178 held
+  at 0 8556.3 -4920.2 25.8
+  route "RestedXP Midnight\a) Prey Campaign" step 8
+
+bot Tamodadamo human male warrior fury
+  level 90
+  quest 92178 held
+  at 0 8556.3 -4920.2 25.8
+  route "RestedXP Midnight\a) Prey Campaign" step 8
+
+bot Tamofepiwo human female mage frost
+  level 83
+  skill 356 1/75
+  spells 131474
+  quest 91271 held
+  at 0 5347.3 -4447.4 59.4
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 353
+
+bot Tamofepimo human male warrior fury
+  level 83
+  skill 356 1/75
+  spells 131474
+  quest 91271 held
+  at 0 5347.3 -4447.4 59.4
+  route "RestedXP Midnight\a) DEversong Woods Part 2 (A)" step 317
+
+bot Tamogecuwo human female mage frost
+  level 83
+  quest 87400 held
+  at 0 5256.6 -4612.5 62.6
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 376
+
+bot Tamogecumo human male warrior fury
+  level 83
+  quest 87400 held
+  at 0 5256.6 -4612.5 62.6
+  route "RestedXP Midnight\a) Blinding Sun (A)" step 3
+
+bot Tamokenewo human female mage frost
+  level 90
+  quest 90554 held
+  at 0 5066.9 -4032.6 35.0
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 504
+
+bot Tamokenemo human male warrior fury
+  level 90
+  quest 90554 held
+  at 0 5066.9 -4032.6 35.0
+  route "RestedXP Midnight\a) DEversong Woods Part 2 (A)" step 279
+
+bot Tamolibowo human female mage frost
+  level 83
+  quest 93180 held
+  at 0 6379.1 -8321.6 28.8
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 318
+
+bot Tamolibomo human male warrior fury
+  level 83
+  quest 93180 held
+  at 0 6379.1 -8321.6 28.8
+  route "RestedXP Midnight\a) HZul'aman Part 2 & Arathor (A)" step 3
+
+bot Tamomimawo human female mage frost
+  level 83
+  quest 93181 held
+  at 0 6478.7 -8239.7 16.3
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 324
+
+bot Tamomimamo human male warrior fury
+  level 83
+  quest 93181 held
+  at 0 6478.7 -8239.7 16.3
+  route "RestedXP Midnight\a) HZul'aman Part 2 & Arathor (A)" step 28
+
+bot Tamoniziwo human female mage frost
+  level 83
+  quest 90486 held
+  at 0 6830.5 -7863.2 15.2
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 307
+
+bot Tamonizimo human male warrior fury
+  level 83
+  quest 90486 held
+  at 0 6830.5 -7863.2 15.2
+  route "RestedXP Midnight\a) HZul'aman Part 2 & Arathor (A)" step 51

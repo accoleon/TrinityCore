@@ -1,0 +1,59 @@
+# The retests of the third build.
+defaults
+  gear provision dps
+
+bot Darimosa human female mage frost
+  level 90
+  quest 91829 held
+  quest 91830 held
+  quest 91831 held
+  at 0 4024.2 -7262.5 338.7
+  route "Leveling Guides\Midnight (80-90)\Extra Storylines\The Crimson Rogue" step 14
+
+bot Darimoke human male warrior fury
+  level 90
+  quest 91829 held
+  quest 91830 held
+  quest 91831 held
+  at 0 4024.2 -7262.5 338.7
+  route "RestedXP Midnight\a) HZul'aman Part 2 & Arathor (A)" step 267
+
+bot Darifena human female mage frost
+  level 83
+  skill 356 1/75
+  spells 131474
+  quest 91271 held
+  at 0 5347.3 -4447.4 59.4
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 353
+
+bot Darifogu human male warrior fury
+  level 83
+  skill 356 1/75
+  spells 131474
+  quest 91271 held
+  at 0 5347.3 -4447.4 59.4
+  route "RestedXP Midnight\a) DEversong Woods Part 2 (A)" step 317
+
+bot Darilune human female mage frost
+  level 83
+  quest 87400 held
+  at 0 5256.6 -4612.5 62.6
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 379
+
+bot Dariloba human male warrior fury
+  level 83
+  quest 87400 held
+  at 0 5256.6 -4612.5 62.6
+  route "RestedXP Midnight\a) Blinding Sun (A)" step 5
+
+bot Darupole human female mage frost
+  level 83
+  quest 93178 held
+  at 0 6807.6 -6930.0 224.6
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 227
+
+bot Darupima human female mage frost
+  level 90
+  quest 90555 held
+  at 0 5066.5 -4030.7 35.8
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 505

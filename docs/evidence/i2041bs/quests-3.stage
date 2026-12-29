@@ -1,0 +1,103 @@
+# Two bots per quest, a mage and a warrior, one per guide source where both have the quest: each holds the quest at its own step.
+defaults
+  gear provision dps
+
+bot Noribafewo human female mage frost
+  level 90
+  quest 91829 held
+  quest 91830 held
+  quest 91831 held
+  at 0 4024.2 -7262.5 338.7
+  route "Leveling Guides\Midnight (80-90)\Extra Storylines\The Crimson Rogue" step 14
+
+bot Noribafemo human male warrior fury
+  level 90
+  quest 91829 held
+  quest 91830 held
+  quest 91831 held
+  at 0 4024.2 -7262.5 338.7
+  route "RestedXP Midnight\a) HZul'aman Part 2 & Arathor (A)" step 267
+
+bot Noricarowo human female mage frost
+  level 88
+  quest 93432 held
+  at 0 5054.4 -6566.1 219.0
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 425
+
+bot Noricaromo human male warrior fury
+  level 88
+  quest 93432 held
+  at 0 5054.4 -6566.1 219.0
+  route "RestedXP Midnight\a) HZul'aman Part 2 & Arathor (A)" step 370
+
+bot Noridadawo human female mage frost
+  level 88
+  quest 93435 held
+  at 0 5054.4 -6566.1 219.0
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 433
+
+bot Noridadamo human male warrior fury
+  level 88
+  quest 93435 held
+  at 0 5054.4 -6566.1 219.0
+  route "RestedXP Midnight\a) HZul'aman Part 2 & Arathor (A)" step 378
+
+bot Norifepiwo human female mage frost
+  level 88
+  quest 93436 held
+  at 0 5050.4 -6562.6 219.0
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 434
+
+bot Norifepimo human male warrior fury
+  level 88
+  quest 93436 held
+  at 0 5077.6 -6554.0 219.8
+  route "RestedXP Midnight\a) HZul'aman Part 2 & Arathor (A)" step 378
+
+bot Norigecuwo human female mage frost
+  level 88
+  quest 93437 held
+  at 0 5054.4 -6566.1 219.0
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 451
+
+bot Norigecumo human male warrior fury
+  level 88
+  quest 93437 held
+  at 0 5054.4 -6566.1 219.0
+  route "RestedXP Midnight\a) HZul'aman Part 2 & Arathor (A)" step 398
+
+bot Norikenewo human female mage frost
+  level 83
+  quest 93048 held
+  at 0 4351.5 -7828.4 164.8
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 58
+
+bot Norikenemo human male warrior fury
+  level 83
+  quest 93048 held
+  at 0 4351.5 -7828.4 164.8
+  route "RestedXP Midnight\a) GZul'aman Part 1 (A)" step 70
+
+bot Norilibowo human female mage frost
+  level 83
+  quest 93051 held
+  at 0 4291.6 -7500.9 154.5
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 48
+
+bot Norilibomo human male warrior fury
+  level 83
+  quest 93051 held
+  at 0 4291.6 -7500.9 154.5
+  route "RestedXP Midnight\a) GZul'aman Part 1 (A)" step 58
+
+bot Norimimawo human female mage frost
+  level 83
+  quest 92166 held
+  at 0 4709.0 -8372.9 70.2
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 155
+
+bot Norimimamo human male warrior fury
+  level 83
+  quest 92166 held
+  at 0 4709.0 -8372.9 70.2
+  route "RestedXP Midnight\a) GZul'aman Part 1 (A)" step 200

@@ -1,0 +1,147 @@
+# Two bots per quest, a mage and a warrior, one per guide source where both have the quest: each holds the quest at its own step.
+defaults
+  gear provision dps
+
+bot Sorabafewo human female mage frost
+  level 83
+  quest 87402 held
+  at 0 5260.5 -4609.4 62.6
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 383
+
+bot Sorabafemo human male warrior fury
+  level 83
+  quest 87402 held
+  at 0 5260.5 -4609.4 62.6
+  route "RestedXP Midnight\a) Blinding Sun (A)" step 6
+
+bot Soracarowo human female mage frost
+  level 83
+  quest 86633 held
+  at 0 5515.6 -3338.3 41.5
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 305
+
+bot Soracaromo human male warrior fury
+  level 83
+  quest 86633 held
+  at 0 5515.6 -3338.3 41.5
+  route "RestedXP Midnight\a) DEversong Woods Part 2 (A)" step 156
+
+bot Soradadawo human female mage frost
+  level 83
+  quest 91349 held
+  at 0 5422.2 -3986.4 62.0
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 288
+
+bot Soradadamo human male warrior fury
+  level 83
+  quest 91349 held
+  at 0 5422.9 -3986.4 62.1
+  route "RestedXP Midnight\a) DEversong Woods Part 2 (A)" step 143
+
+bot Sorafepiwo human female mage frost
+  level 83
+  quest 91383 held
+  at 0 5842.5 -5449.9 178.4
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 388
+
+bot Sorafepimo human male warrior fury
+  level 83
+  quest 91383 held
+  at 0 5842.5 -5449.9 178.4
+  route "RestedXP Midnight\a) DEversong Woods Part 2 (A)" step 343
+
+bot Soragecuwo human female mage frost
+  level 83
+  quest 91385 held
+  at 0 5846.2 -5444.9 178.7
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 392
+
+bot Soragecumo human male warrior fury
+  level 83
+  quest 91385 held
+  at 0 5846.2 -5444.9 178.7
+  route "RestedXP Midnight\a) DEversong Woods Part 2 (A)" step 350
+
+bot Sorakenewo human female mage frost
+  level 83
+  quest 92397 held
+  at 0 6219.5 -5667.5 205.2
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 428
+
+bot Sorakenemo human male warrior fury
+  level 83
+  quest 92397 held
+  at 0 6219.5 -5667.5 205.2
+  route "RestedXP Midnight\a) DEversong Woods Part 2 (A)" step 363
+
+bot Soralibowo human female mage frost
+  level 83
+  quest 91823 held
+  at 0 5885.1 -5673.5 226.3
+  route "Leveling Guides\Midnight (80-90)\Extra Storylines\The Crimson Rogue" step 2
+
+bot Soralibomo human male warrior fury
+  level 83
+  quest 91823 held
+  at 0 5885.1 -5673.5 226.3
+  route "RestedXP Midnight\a) DEversong Woods Part 2 (A)" step 371
+
+bot Soramimawo human female mage frost
+  level 83
+  quest 86710 held
+  at 0 5052.4 -5515.6 167.3
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 2
+
+bot Soramimamo human male warrior fury
+  level 83
+  quest 86710 held
+  at 0 5052.4 -5515.6 167.3
+  route "RestedXP Midnight\a) DEversong Woods Part 2 (A)" step 387
+
+bot Soraniziwo human female mage frost
+  level 83
+  quest 87400 held
+  at 0 5256.6 -4612.5 62.6
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 376
+
+bot Soranizimo human male warrior fury
+  level 83
+  quest 87400 held
+  at 0 5256.6 -4612.5 62.6
+  route "RestedXP Midnight\a) Blinding Sun (A)" step 3
+
+bot Sorapoluwo human female mage frost
+  level 83
+  quest 92178 held
+  at 0 8556.3 -4920.2 25.8
+  route "RestedXP Midnight\a) Prey Campaign" step 8
+
+bot Sorapolumo human male warrior fury
+  level 83
+  quest 92178 held
+  at 0 8556.3 -4920.2 25.8
+  route "RestedXP Midnight\a) Prey Campaign" step 8
+
+bot Sorarovewo human female mage frost
+  level 83
+  quest 91271 held
+  at 0 5347.3 -4447.4 59.4
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 353
+
+bot Sorarovemo human male warrior fury
+  level 83
+  quest 91271 held
+  at 0 5347.3 -4447.4 59.4
+  route "RestedXP Midnight\a) DEversong Woods Part 2 (A)" step 317
+
+bot Sorasokowo human female mage frost
+  level 83
+  quest 91826 held
+  at 0 5885.1 -5673.5 226.3
+  route "Leveling Guides\Midnight (80-90)\Extra Storylines\The Crimson Rogue" step 6
+
+bot Sorasokomo human male warrior fury
+  level 83
+  quest 91826 held
+  at 0 5885.1 -5673.5 226.3
+  route "RestedXP Midnight\a) DEversong Woods Part 2 (A)" step 380
