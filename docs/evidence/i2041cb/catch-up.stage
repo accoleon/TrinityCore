@@ -68,11 +68,22 @@ bot Capeci human female warrior fury
   at quest 86642
   route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 418
 
-# d: 28226, whose four items nothing drops, sells or holds
+# d: 35926, whose objective nothing credits
 bot Capedo human male paladin retribution
+  level 45
+  gear provision dps
+  quests rewarded 35554 34653 36951 34655 34656 34657 34658 34659 34756 35636 34805 35668 35671 35274 35276 35286 37327 35293 35611 35329 35339 35353 35380 35407 35408 35482 35549 35619 35079 35077 36179 35080 35082 35081 35285 35090 35089 36384 35091 35211 36428 35298 34998 34884 34827 34885 34838 34886 34828 34829 36425 34830 34882 34883 34942 35257 35260 35258 35259 35261 35273 35634 35733 35734 35000 34999 35001 35002 35011 35004 35003 35013 35012 35245 35897 35895 36059 35896 37296 37329 35915 35959 36023 36029 36048 36165 34921
+  quest 34991 complete
+  chromietime 9
+  at quest 34991
+  route "Leveling Guides\Draenor (10-70)\Spires of Arak (30-70)" step 253
+
+# e: 28226 shares an exclusive group with the rewarded 28225
+bot Capelo human male paladin retribution
   level 35
   gear provision dps
   quests rewarded 28416 28174 28514 28172 28177 28178 28179 28180 28181 28182 28183 28184 28225 28254 28202 28203 28204 28205 28239 28246 28245 28252 28253 28227
+  chromietime 5
   at quest 28265
   route "Leveling Guides\Classic (1-70)\Eastern Kingdoms\Burning Steppes (15-70)" step 46
 
@@ -94,14 +105,11 @@ bot Capefo human male paladin retribution
   at quest 34991
   route "Leveling Guides\Draenor (10-70)\Spires of Arak (30-70)" step 253
 
-# g: 49451 and 49452 with no gear but a staff
-bot Capego human female mage frost
-  level 65
-  gear
-    main_hand=,id=35
-  quests rewarded 48070 51358 50699 49465 49453 48557 48369 49468 49454 49450 50058 49467 50700 49225 49229 49234 49233 49232 49260 48077 48080 48616 48965 48670 48196 48195 48778 48597 48003 48005 48898 48902 48899 48903 48004 48939
-  quest 48347 held
-  quest 51367 held
-  quest 48087 held
-  at 1643 1015.6 1156 39.3
-  route "RestedXP Speed Leveling\bf) Tiragarde Sound Midnight (A)" step 170
+# g: 26708, whose camp a level 30 elite walks
+bot Capego human male warrior fury
+  level 25
+  gear provision dps
+  quests rewarded 26651 26668 26693 26692 26694 26713 26714
+  quest 26726 complete
+  at quest 26708
+  route "RestedXP Speed Leveling\a) Redridge Mountains 2" step 41

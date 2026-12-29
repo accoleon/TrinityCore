@@ -872,11 +872,13 @@ private:
         std::map<uint32, RewindBudget> RewindBudgets;
 
         /// The catch-up (BotQuestMgrCatchUp.cpp): the route it runs on (null = none), the row the bot goes on from after it,
-        /// the cursor it last judged, the quests it went back for and those that failed on this build.
+        /// the cursor it last judged, the quests it went back for, those of them whose trip failed once, and those that
+        /// failed on this build.
         BotGuideRoute const* CatchUpRoute = nullptr;
         uint32 CatchUpReturn = UINT32_MAX;
         uint32 CatchUpAt = UINT32_MAX;
         std::set<uint32> CatchUpWorking;
+        std::set<uint32> CatchUpTripAgain;
         std::set<uint32> CatchUpTried;
 
         // Objective progress tracking: the total quest-objective

@@ -326,7 +326,8 @@ bool BotQuestMgr::TickCatchUp(QuestTick& tick)
         EndCatchUp(bot, state);
         return false;
     }
-    if (state.CatchUpAt == state.Step || bot->IsBeingTeleported())
+    // A jump chosen on leaving a step is taken before the rows after that step are read.
+    if (state.CatchUpAt == state.Step || state.PendingJump || bot->IsBeingTeleported())
         return false;
 
     std::vector<BotGuideStep> const& steps = state.Route->Steps;
@@ -364,8 +365,6 @@ bool BotQuestMgr::TickCatchUp(QuestTick& tick)
     state.TravelCheckStep = UINT32_MAX;
     state.TravelStartedStep = UINT32_MAX;
     state.GameObjectTarget.Clear();
-    state.PendingJump = nullptr;
-    state.PendingJumpRoute = nullptr;
     ClearHuntPoints(state);
     MoveCursorBack(state, to);
     state.EvWhy = "caught_up";
@@ -389,6 +388,7 @@ void BotQuestMgr::EndCatchUp(Player* bot, State& state)
         if (!bot->IsQuestRewarded(questId))
             state.CatchUpTried.insert(questId);
     state.CatchUpWorking.clear();
+    state.CatchUpTripAgain.clear();
     state.CatchUpRoute = nullptr;
     state.CatchUpReturn = UINT32_MAX;
     state.CatchUpAt = UINT32_MAX;
@@ -400,9 +400,21 @@ bool BotQuestMgr::GiveUpCaughtUpQuest(Player* bot, State& state, uint32 questId,
     if (!state.CatchUpRoute || state.CatchUpRoute != state.Route || state.Step >= state.CatchUpReturn)
         return false;
 
+    // A row that leads to a quest fails for that quest.
+    if (!questId)
+        questId = FindCatchUpStep(bot, state, *state.Route, state.Step, state.CatchUpReturn).Quest;
+
     StopCombat(bot, state);
     ClearTravelPlan(state);
     state.RouteTravelActive = false;
+    // A trip that got stuck says nothing about the quest: it is set out on once more from where the bot is now.
+    if (std::string_view(reason) == "hop_failed" && state.CatchUpTripAgain.insert(questId).second)
+    {
+        state.TravelCheckStep = UINT32_MAX;
+        state.TravelStartedStep = UINT32_MAX;
+        GuideEv("quest", "trip_again", bot, state).UInt("quest", questId).Str("reason", reason).Str("detail", detail).Emit();
+        return true;
+    }
     GuideEv("quest", "given_up", bot, state).UInt("quest", questId).Str("reason", reason).Str("then", "catch_up_goes_on")
         .UInt("return_step", state.CatchUpReturn).UInt("level", bot->GetLevel()).Str("detail", detail).Emit();
     if (questId && !bot->IsQuestRewarded(questId))
