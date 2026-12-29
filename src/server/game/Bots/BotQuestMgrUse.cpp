@@ -976,6 +976,14 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
         return;
     }
 
+    // An itemless use row whose own objective is full, whatever credited it, has nothing left to use.
+    if (questId && !guideItemId && step.Action == BotGuideAction::Use && step.QuestId == questId && step.ObjectiveIndex >= 1
+        && !step.Bound && StepOwnObjectiveFull(bot, step, questId))
+    {
+        Advance(bot, state);
+        return;
+    }
+
     // An itemless use row whose own objective the use spell of spawned objects credits: the objects around its point are
     // used one after another until the objective is full.
     if (questId && !guideItemId && step.Action == BotGuideAction::Use && step.QuestId == questId && step.ObjectiveIndex >= 1)

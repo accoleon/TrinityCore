@@ -1035,6 +1035,14 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
     // above would otherwise give the quest up at the step that loots its source.
     if (step.QuestId)
     {
+        // A row whose own open MONSTER objective the spell of an object at its point credits takes that object: the hunt
+        // for a chest item of the quest would open another row's chest first.
+        if (step.ObjectiveIndex >= 1 && !step.ItemId && !step.GameObjectId)
+            if (QuestObjective const* own = GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(step.QuestId), step.ObjectiveIndex);
+                own && own->Type == QUEST_OBJECTIVE_MONSTER && own->ObjectID > 0 && !IsGuideQuestObjectiveDone(bot, step.QuestId, *own)
+                && SpellCreditObjectAtRowPoint(bot, step, uint32(own->ObjectID)) && CreditGameObjectDeliveredObjective(bot, state, step))
+                return;
+
         uint32 itemId = 0;
         if (FindStepHuntItem(bot, step, itemId))
         {
