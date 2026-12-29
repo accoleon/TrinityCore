@@ -1,14 +1,15 @@
 -- Khaz Algar campaign: Bring the Thunder (78544), Return to the Coreway (78545), Recompense (78546), The Hallowed Path (78658),
--- Where the Light Touches (78659), A Light in the Dark (78948).
+-- Into the Machine (78761), Where the Light Touches (78659), A Light in the Dark (78948).
 -- 78544: six spots around the meadery take the Cinderhoney by a click; the spot is free again 20 s later. Baelgrim (212756) starts the
 -- defense, and the nerubians of the three kinds the progress bar counts stand on the quest's map ring.
+-- 78761: the server has no scenario for the Hall of Awakening, so coming to its portal credits the way in and the High Speaker.
 -- 78948: Anduin (214273) brings the player to Alleria's place, where the chase ends (quest_a_light_in_the_dark credits it).
 -- Estimates: number, places, health and damage of the nerubians, which of the three kinds the Saboteur and the Skyterror count as, the
 -- options' texts of Adelgonn, and the landing point of 78948.
 
-UPDATE `creature_template` SET `AIName`='SmartAI' WHERE `entry` IN (212756, 212759, 212761, 217168, 217340, 217873, 217880, 217883, 218643, 222644);
+UPDATE `creature_template` SET `AIName`='SmartAI' WHERE `entry` IN (212756, 216130, 212759, 212761, 217168, 217340, 217873, 217880, 217883, 218643, 222644);
 UPDATE `creature_template` SET `npcflag`=`npcflag`|1 WHERE `entry` IN (217340, 217883);
-UPDATE `creature_template` SET `unit_flags`=`unit_flags`|33554432 WHERE `entry` IN (217168, 217873);
+UPDATE `creature_template` SET `unit_flags`=`unit_flags`|33554432 WHERE `entry` IN (216130, 217168, 217873);
 UPDATE `creature_template` SET `faction`=35, `npcflag`=3 WHERE `entry`=212756;
 UPDATE `creature_template` SET `faction`=35, `npcflag`=3 WHERE `entry`=217880;
 UPDATE `creature_template_difficulty` SET `ContentTuningID`=2677, `HealthModifier`=1, `DamageModifier`=0.1 WHERE `Entry`=212759;
@@ -17,7 +18,7 @@ UPDATE `creature_template_difficulty` SET `ContentTuningID`=2677, `HealthModifie
 UPDATE `creature_template` SET `faction`=14, `KillCredit1`=217343 WHERE `entry`=212761;
 UPDATE `creature_template_difficulty` SET `ContentTuningID`=2677, `HealthModifier`=0.3, `DamageModifier`=0.1 WHERE `Entry`=212761;
 
-DELETE FROM `creature` WHERE `guid` BETWEEN 99640200 AND 99640233;
+DELETE FROM `creature` WHERE `guid` BETWEEN 99640200 AND 99640234;
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnDifficulties`, `modelid`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `MovementType`) VALUES
 (99640200, 217340, 2552, 0, 0, '0', 122288, 2733, -4715, 69.4, 0, 20, 0, 0),
 (99640201, 217340, 2552, 0, 0, '0', 122288, 2745, -4725, 69.4, 0, 20, 0, 0),
@@ -52,7 +53,8 @@ INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnDifficult
 (99640230, 212759, 2552, 0, 0, '0', 0, 2706.0, -4716.3, 69.4, 1.08, 60, 4, 1),
 (99640231, 217873, 2552, 0, 0, '0', 0, 2464, -2208, 182.5, 0, 60, 0, 0),
 (99640232, 217883, 2552, 0, 0, '0', 0, 2470.4, -2202.2, 182.2, 3.9, 30, 0, 0),
-(99640233, 217168, 2601, 0, 0, '0', 0, 1761, -1531, -149.7, 0, 60, 0, 0);
+(99640233, 217168, 2601, 0, 0, '0', 0, 1761, -1531, -149.7, 0, 60, 0, 0),
+(99640234, 216130, 2601, 0, 0, '0', 0, 3409.9, -2699.6, 331.6, 0, 60, 0, 0);
 
 DELETE FROM `creature_template_gossip` WHERE `CreatureID` IN (212756, 213120, 214273, 217880, 217883);
 INSERT INTO `creature_template_gossip` (`CreatureID`, `MenuID`) VALUES
@@ -77,7 +79,7 @@ INSERT INTO `gossip_menu_option` (`MenuID`, `GossipOptionID`, `OptionID`, `Optio
 (10214273, 122377, 0, 'I''m ready to catch up with Alleria. (Start the scenario).', 1, 0);
 
 DELETE FROM `smart_scripts` WHERE `source_type`=0 AND `entryorguid` IN (212759, 212761, 217168, 217873, 218643, 222644) AND `id` BETWEEN 0 AND 0;
-DELETE FROM `smart_scripts` WHERE `source_type`=0 AND `entryorguid` IN (212756, 217880) AND `id` BETWEEN 0 AND 1;
+DELETE FROM `smart_scripts` WHERE `source_type`=0 AND `entryorguid` IN (212756, 216130, 217880) AND `id` BETWEEN 0 AND 1;
 DELETE FROM `smart_scripts` WHERE `source_type`=0 AND `entryorguid` IN (217340, 217883) AND `id` BETWEEN 0 AND 2;
 DELETE FROM `smart_scripts` WHERE `source_type`=0 AND `entryorguid` IN (214273) AND `id` BETWEEN 100 AND 202;
 DELETE FROM `smart_scripts` WHERE `source_type`=0 AND `entryorguid` IN (213120) AND `id` BETWEEN 101 AND 201;
@@ -102,6 +104,8 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (217880, 0, 1, 0, 61, 0, 0, 0, 0, 0, 33, 217871, 0, 7, 0, 0, 0, 0, 'Merrix - On option selected - Quest Credit'),
 (213120, 0, 200, 201, 62, 10213120, 0, 0, 0, 0, 72, 0, 0, 7, 0, 0, 0, 0, 'Anduin Wrynn - On option selected - Close Gossip'),
 (213120, 0, 201, 0, 61, 0, 0, 0, 0, 0, 33, 218445, 0, 7, 0, 0, 0, 0, 'Anduin Wrynn - On option selected - Quest Credit'),
+(216130, 0, 0, 1, 10, 2, 8, 0, 0, 1, 33, 216130, 0, 7, 0, 0, 0, 0, 'Hall of Awakening - OOC LOS player 8 yd - Quest Credit'),
+(216130, 0, 1, 0, 61, 0, 0, 0, 0, 0, 33, 217407, 0, 7, 0, 0, 0, 0, 'Hall of Awakening - OOC LOS player 8 yd - Quest Credit'),
 (217168, 0, 0, 0, 10, 2, 30, 0, 0, 1, 33, 217168, 0, 7, 0, 0, 0, 0, 'Aegis Wall - OOC LOS player 30 yd - Quest Credit'),
 (214273, 0, 200, 201, 62, 10214273, 0, 0, 0, 0, 72, 0, 0, 7, 0, 0, 0, 0, 'Anduin Wrynn - On option selected - Close Gossip'),
 (214273, 0, 201, 202, 61, 0, 0, 0, 0, 0, 33, 229989, 0, 7, 0, 0, 0, 0, 'Anduin Wrynn - On option selected - Quest Credit'),
@@ -112,7 +116,7 @@ DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=15 AND `SourceGroup`=10
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=15 AND `SourceGroup`=10214273 AND `SourceId`=0 AND `SourceEntry` IN (0);
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=15 AND `SourceGroup`=10217880 AND `SourceId`=0 AND `SourceEntry` IN (0);
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=15 AND `SourceGroup`=10217883 AND `SourceId`=0 AND `SourceEntry` IN (0);
-DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=22 AND `SourceGroup`=1 AND `SourceId`=0 AND `SourceEntry` IN (217168, 217340, 217873);
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=22 AND `SourceGroup`=1 AND `SourceId`=0 AND `SourceEntry` IN (216130, 217168, 217340, 217873);
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `ConditionStringValue1`, `NegativeCondition`, `Comment`) VALUES
 (22, 1, 217340, 0, 0, 9, 0, 78544, 0, 0, '', 0, 'Cinderhoney spot - only while Bring the Thunder is taken'),
 (22, 1, 217340, 0, 0, 48, 0, 446543, 0, 6, '', 1, 'Cinderhoney spot - until six defenses are placed'),
@@ -124,6 +128,7 @@ INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry
 (15, 10217880, 0, 0, 0, 48, 0, 449389, 0, 0, '', 0, 'Merrix - until the Coreway is restored'),
 (15, 10213120, 0, 0, 0, 9, 0, 78658, 0, 0, '', 0, 'Anduin Wrynn - only while The Hallowed Path is taken'),
 (15, 10213120, 0, 0, 0, 48, 0, 445977, 0, 0, '', 0, 'Anduin Wrynn - until the talk is credited'),
+(22, 1, 216130, 0, 0, 9, 0, 78761, 0, 0, '', 0, 'Hall of Awakening - only while Into the Machine is taken'),
 (22, 1, 217168, 0, 0, 9, 0, 78659, 0, 0, '', 0, 'Aegis Wall - only while the quest is taken'),
 (15, 10214273, 0, 0, 0, 9, 0, 78948, 0, 0, '', 0, 'Anduin Wrynn - only while A Light in the Dark is taken'),
 (15, 10214273, 0, 0, 0, 48, 0, 448171, 0, 0, '', 0, 'Anduin Wrynn - until Xal''atath is defeated');

@@ -1750,6 +1750,10 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z, char const* 
         leg.Refused = true;
         flyLeg("refused").Str("why", why).Emit();
         NoteFlightRefused(bot, x, y);
+        // A flight that was cut short in the air (a scene, a stun) and cannot go on from there: with FLYING cleared, the
+        // walk falls to the floor under the bot first (BotSteer's hover rule).
+        if (bot->HasUnitMovementFlag(MOVEMENTFLAG_FLYING) && bot->movespline->Finalized())
+            bot->RemoveUnitMovementFlag(MOVEMENTFLAG_FLYING);
         return false;
     };
 
