@@ -1,0 +1,89 @@
+defaults
+  gear provision dps
+  goal questing
+
+# 79545
+bot Islefma human female mage frost
+  level 80
+  quest 79545 held
+  at 2552 2616 -2455 243.3
+  money 100000
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 531
+
+# 79545
+bot Islefwa human female warrior arms
+  level 80
+  quest 79545 held
+  at 2552 2616 -2455 243.3
+  money 100000
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 531
+
+# 79530
+bot Islejma human female mage frost
+  level 80
+  quest 79530 held
+  at 2601 2680 -2416 305.6
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 561
+
+# 79530
+bot Islejwa human female warrior arms
+  level 80
+  quest 79530 held
+  at 2601 2680 -2416 305.6
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 561
+
+# 80217
+bot Islerma human female mage frost
+  level 75
+  quest 80217 held
+  at 2552 3840 -3800 194.5
+  route "RestedXP Speed Leveling\a) Brotherhood in the Skolzgal Wood" step 34
+
+# 80217
+bot Islerwa human female warrior arms
+  level 75
+  quest 80217 held
+  at 2552 3840 -3800 194.5
+  route "RestedXP Speed Leveling\a) Brotherhood in the Skolzgal Wood" step 34
+
+# 83084
+bot Islesma human female mage frost
+  level 75
+  quest 83084 held
+  at 2552 3957 -2153 417.8
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 504
+
+# 83084
+bot Isleswa human female warrior arms
+  level 75
+  quest 83084 held
+  at 2552 3957 -2153 417.8
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 504
+
+# 78718
+bot Islewma human female mage frost
+  level 75
+  quest 78718 held
+  at 1220 -716 4453 733.3
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 32
+
+# 78718
+bot Islewwa human female warrior arms
+  level 75
+  quest 78718 held
+  at 1220 -716 4453 733.3
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 32
+
+# 78721
+bot Islexma human female mage frost
+  level 75
+  quest 78721 held
+  at 1220 -836 4563 728.6
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 34
+
+# 78721
+bot Islexwa human female warrior arms
+  level 75
+  quest 78721 held
+  at 1220 -836 4563 728.6
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 34

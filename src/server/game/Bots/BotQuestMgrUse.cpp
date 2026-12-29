@@ -963,6 +963,11 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
         return;
     }
 
+    // An itemless use row whose own objective an extra action button the bot holds credits: the press is the interaction.
+    if (questId && !guideItemId && step.Action == BotGuideAction::Use && step.QuestId == questId
+        && PressRowObjectiveButton(bot, state, step))
+        return;
+
     // An itemless use row whose own objective nothing in the world data credits (a client-side mechanic such as the
     // Rostrum of Transformation's appearance change): credited at the row's point.
     if (questId && !guideItemId && step.Action == BotGuideAction::Use && step.QuestId == questId
