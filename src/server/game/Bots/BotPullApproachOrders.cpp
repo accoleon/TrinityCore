@@ -2603,7 +2603,7 @@ void BotPullApproachOrders::Collapse(BotOrder::Board& board, Player* tank, Run& 
         if (able && (floor == BotBossFloorRules::Answer::Waits || (floor == BotBossFloorRules::Answer::Begins && !goesOn && spent < BotBossFloorRules::WAIT_MS)))
             return;
         goesOn = goesOn && floor == BotBossFloorRules::Answer::Begins;
-        // Only a creature the boss's door would shut out is waited for, one that does not come for the puller: the pack follows it to the boss.
+        // Only a creature the boss's door would shut out is waited for: the rest of the pack follows the puller to the boss.
         if (goesOn && spent < BotCarryRules::FOLLOW_WAIT_MS
             && std::any_of(pack.begin(), pack.end(), [&](Creature const* creature) { return BotBossFloorOrders::LeavesOutside(boss, tank, creature); }))
         {

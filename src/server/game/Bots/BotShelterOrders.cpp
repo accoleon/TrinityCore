@@ -1655,7 +1655,15 @@ bool BotShelterOrders::TimeToFree(Player* bot, Unit const* prison, double ratePe
         return false;
     float const outYd = std::max(0.0f, strikeYd + bot->GetCombatReach() + BotHazard::COMBAT_TRIGGER_MARGIN - prison->GetExactDist2d(jailer));
     uint32 const walkMs = bot->IsWithinMeleeRange(prison) ? 0 : std::max(1u, WalkMs(bot, std::max(0.0f, bot->GetExactDist2d(prison) - bot->GetMeleeRange(prison))));
-    return BotShelterPlan::FreesFromStrike(walkMs, strikeMs, WalkMs(bot, outYd), backMs, wind ? 0 : state.msUntilWind, bot->GetHealthPct());
+    // The free melee dealers strike it together.
+    uint32 strikers = 0;
+    for (GroupReference const& reference : bot->GetGroup()->GetMembers())
+        if (Player* const member = reference.GetSource(); member && member->IsAlive() && member->GetMap() == bot->GetMap() && member != prisoner
+            && !BotPullApproachOrders::Imprisoned(member) && party.RunOf().Tank != member->GetGUID() && BotAI::ResolveCombatPosture(member) == BotAI::CombatPosture::Melee)
+            ++strikers;
+    double const breaksPerSec = std::max(1.0, ratePerSec * BotShelterPlan::PRISON_RATE_SHARE * double(std::max(strikers, 1u)));
+    uint32 const breakMs = uint32(std::min(60.0, double(prison->GetHealth()) / breaksPerSec) * 1000.0);
+    return BotShelterPlan::FreesFromStrike(walkMs, strikeMs, WalkMs(bot, outYd), backMs, wind ? 0 : state.msUntilWind, bot->GetHealthPct(), breakMs);
 }
 
 void BotShelterOrders::Frees(Player* bot)

@@ -56,7 +56,7 @@ namespace BotCarryRules
 
     /// Whether the puller of a carry gather goes on from the stand to its boss before the pack has closed on it: the boss can be pulled
     /// (\a pullable), every creature of the pack that fights comes for the puller (\a loose do not), the healers begin a boss
-    /// (\a healersTake) and the puller's health lets it draw (\a draws). The pack follows it to the boss either way.
+    /// (\a healersTake) and the puller's health lets it draw (\a draws). The pack follows it to the boss once it is past his door.
     constexpr bool GoesOnToBoss(bool pullable, unsigned loose, bool healersTake, bool draws)
     {
         return pullable && !loose && healersTake && draws;

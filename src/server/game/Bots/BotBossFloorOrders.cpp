@@ -229,10 +229,7 @@ bool BotBossFloorOrders::DoorPartsFrom(Creature const* boss, Position const& pla
 bool BotBossFloorOrders::LeavesOutside(Creature const* boss, Player const* tank, Unit const* one)
 {
     BotCarryRules::Point const from{ one->GetPositionX(), one->GetPositionY(), one->GetPositionZ() };
-    Creature const* const creature = one->ToCreature();
-    // A shut door stops no creature's chase: one that comes for the tank walks through it, a caster too once the tank is out of its sight.
-    if (creature && creature->GetVictim() == tank && !creature->IsSessile())
-        return false;
+    // A shut door ends a creature's chase: one that comes for the tank stands before it and evades.
     if (one != tank)
         return DoorPartsAt(boss, from);
     float const tankYd = boss->GetExactDist2d(tank);

@@ -33,6 +33,7 @@
 #include "BotShelterOrders.h"
 #include "BotTankFacing.h"
 #include "BotShelterPlan.h"
+#include "BotWayOrders.h"
 #include <utility>
 
 namespace
@@ -688,6 +689,8 @@ bool BotAI::StandsToHeal(Unit* target, bool inReach)
 
 bool BotAI::StandsToHealOnTheWay(Player* puller, Player** goesTo)
 {
+    /// A cast and the walk out of the patrol's reach after it.
+    constexpr float WAY_HEAL_PATROL_SEC = 6.0f;
     bool const standing = _standsOnTheWay;
     _standsOnTheWay = false;
     ObjectGuid const went = std::exchange(_goesOnTheWay, ObjectGuid::Empty);
@@ -723,7 +726,9 @@ bool BotAI::StandsToHealOnTheWay(Player* puller, Player** goesTo)
         return true;
     }
     _standsOnTheWay = BotHealerReach::StandsOnTheWay(members, goesFirst, healRange, standing,
-        BotPullApproachOrders::StandsForHealer(puller));
+        BotPullApproachOrders::StandsForHealer(puller))
+        // The place of a cast is not one a patrol nobody has pulled comes to: the healer walks on with its instants.
+        && !BotWayOrders::PatrolComes(me, me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(), 0.0f, WAY_HEAL_PATROL_SEC);
     if (_standsOnTheWay != standing)
         BotEvent("Combat", "spacing", "posture").Bot(me).Str("what", _standsOnTheWay ? "way_heal_stand" : "way_heal_stand_end")
             .Str("target", puller->GetName()).Real("distance", me->GetExactDist(puller)).Emit();

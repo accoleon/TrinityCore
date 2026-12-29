@@ -535,12 +535,12 @@ namespace BotShelterPlan
     /// Whether a damage dealer first helps to break the prison of a member that the jailer's strike reaches where it is held (it lands in \a strikeMs;
     /// below 0: none is coming): that strike costs more than the hazard's first seconds. It strikes the prison for PRISON_STRIKE_MS or more when it walks
     /// there (\a walkMs, 0: it stands at it), leaves with the time its own way out of the strike takes (\a outMs), and is in its shelter (\a backMs from the
-    /// prison) not later than its health bears.
-    constexpr bool FreesFromStrike(uint32 walkMs, int32 strikeMs, uint32 outMs, uint32 backMs, uint32 untilHazardMs, float healthPct)
+    /// prison) not later than its health bears. The strikes of every dealer that goes there break the prison after \a breakMs: nobody stays longer.
+    constexpr bool FreesFromStrike(uint32 walkMs, int32 strikeMs, uint32 outMs, uint32 backMs, uint32 untilHazardMs, float healthPct, uint32 breakMs)
     {
         int64 const leavesMs = int64(strikeMs) - int64(outMs) - BotHazard::PRISON_STAY_SPARE_MS;
         return strikeMs >= 0 && leavesMs > (walkMs ? int64(walkMs) + BotHazard::PRISON_STRIKE_MS : 0)
-            && leavesMs + int64(std::max(outMs, backMs)) <= int64(untilHazardMs) + JoinLateMs(healthPct);
+            && std::min(leavesMs, int64(walkMs) + int64(breakMs)) + int64(std::max(outMs, backMs)) <= int64(untilHazardMs) + JoinLateMs(healthPct);
     }
 
     /// Whether a gather's draw goes on through a coming hazard: its stand lies in a shelter (\a standShelters), one the gather's own creatures
