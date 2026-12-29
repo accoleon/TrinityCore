@@ -632,6 +632,10 @@ WHERE a.`source` = 'rxp' AND a.`quest_id` = 65855 AND a.`action` = 'accept'
 UPDATE `bot_guide_step` SET `npc_id` = 207207, `npc_name` = 'Voidstone Monstrosity', `sticky` = 0, `map_id` = 2648, `area_id` = NULL, `loc_uimap` = 2320,
     `x` = 57.01, `y` = 59.74, `world_x` = 2775, `world_y` = -1613, `loc_source` = 'manual'
 WHERE `source` = 'rxp' AND `quest_id` = 80022 AND `action` = 'kill' AND `objective_index` = 3;
+-- Zygor's rows of the same objective name neither the Monstrosity nor its floor.
+UPDATE `bot_guide_step` SET `action` = 'kill', `npc_id` = 207207, `npc_name` = 'Voidstone Monstrosity', `map_id` = 2648, `area_id` = NULL, `loc_uimap` = 2320,
+    `x` = 57.01, `y` = 59.74, `world_x` = 2775, `world_y` = -1613, `loc_source` = 'manual'
+WHERE `source` = 'zygor' AND `quest_id` = 80022 AND `action` IN ('objective', 'kill') AND `objective_index` = 3;
 DELETE FROM `bot_condition` WHERE `owner` = 'guide' AND `cond_id` = 328591927;
 INSERT INTO `bot_condition` (`owner`, `cond_id`, `alt`, `kind`, `arg1`, `arg2`, `arg3`, `op`, `negate`, `raw`) VALUES
 ('guide', 328591927, 0, 'quest_active', 80022, NULL, NULL, NULL, 0, NULL),
