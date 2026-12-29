@@ -1,0 +1,29 @@
+# Calling the Stormriders into the pit of The Rookery and back, and the defense matrices one by one.
+bot Rookkma human female mage frost
+  level 75
+  gear provision dps
+  quest 80022 held
+  at 2552 2801 -2222 266.9
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 76
+
+bot Rookkwa human male warrior fury
+  level 75
+  gear provision dps
+  quest 80022 held
+  at 2552 2801 -2222 266.9
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 76
+
+bot Defekma human female mage frost
+  level 80
+  gear provision dps
+  quest 84862 held
+  at 2738 203.6 1340.7 257.4
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 286
+
+bot Defekwa human male warrior fury
+  level 80
+  gear provision dps
+  quest 84862 held
+  at 2738 203.6 1340.7 257.4
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 286
+

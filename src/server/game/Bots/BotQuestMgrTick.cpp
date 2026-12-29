@@ -370,6 +370,16 @@ bool BotQuestMgr::HoldsRouteInInstance(Player* bot)
         uint32 const last = std::min<uint32>(state.Step, uint32(state.Route->Steps.size()));
         for (uint32 i = last; i-- > 0 && last - i <= ROUTE_ENTRY_LOOKBACK_ROWS && !enteredOnRoute;)
             enteredOnRoute = StepTargetMap(state.Route, i) == bot->GetMapId();
+
+        // The row that takes the bot in can lie outside: Baelgrim's option (80022) credits its row on map 2552 and teleports
+        // into The Rookery, where the quest's next row is. The cursor still stands on that row when the bot arrives.
+        if (state.Step < state.Route->Steps.size())
+            if (uint32 const questId = state.Route->Steps[state.Step].QuestId; questId && bot->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE)
+            {
+                uint32 const ahead = std::min<uint32>(state.Step + ROUTE_ENTRY_LOOKBACK_ROWS, uint32(state.Route->Steps.size()));
+                for (uint32 i = state.Step + 1; i < ahead && !enteredOnRoute; ++i)
+                    enteredOnRoute = state.Route->Steps[i].QuestId == questId && StepTargetMap(state.Route, i) == bot->GetMapId();
+            }
     }
     if (state.Route && (enteredOnRoute || state.Route->MapId == bot->GetMapId() || StepTargetMap(state.Route, state.Step) == bot->GetMapId()))
     {

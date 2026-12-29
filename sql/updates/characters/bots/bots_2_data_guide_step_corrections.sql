@@ -626,10 +626,18 @@ WHERE a.`source` = 'rxp' AND a.`quest_id` = 65855 AND a.`action` = 'accept'
     AND NOT EXISTS (SELECT 1 FROM `bot_guide_step` t WHERE t.`source` = a.`source` AND t.`guide` = a.`guide`
         AND t.`quest_id` = a.`quest_id` AND t.`action` = 'talk');
 
--- Calling the Stormriders (80022): the RestedXP rows of the Voidstone Monstrosity carry the dungeon's entrance, or its map point read on
--- the Isle of Dorn. They take the Monstrosity's place inside The Rookery.
-UPDATE `bot_guide_step` SET `map_id` = 2648, `area_id` = NULL, `loc_uimap` = 2320, `x` = 57.01, `y` = 59.74, `world_x` = 2775, `world_y` = -1613, `loc_source` = 'manual'
-WHERE `source` = 'rxp' AND `quest_id` = 80022 AND `action` = 'kill' AND `npc_id` = 226951;
+-- Calling the Stormriders (80022): the RestedXP rows of the Voidstone Monstrosity name its kill credit, which has no spawn, and carry the
+-- dungeon's entrance or its map point read on the Isle of Dorn. They name the Monstrosity (207207) at its place inside The Rookery, and the
+-- first of them is done on the spot: the Stormrook Feather leads past Kyrioss and Stormguard Gorren, whose rows are for an open objective.
+UPDATE `bot_guide_step` SET `npc_id` = 207207, `npc_name` = 'Voidstone Monstrosity', `sticky` = 0, `map_id` = 2648, `area_id` = NULL, `loc_uimap` = 2320,
+    `x` = 57.01, `y` = 59.74, `world_x` = 2775, `world_y` = -1613, `loc_source` = 'manual'
+WHERE `source` = 'rxp' AND `quest_id` = 80022 AND `action` = 'kill' AND `objective_index` = 3;
+DELETE FROM `bot_condition` WHERE `owner` = 'guide' AND `cond_id` = 328591927;
+INSERT INTO `bot_condition` (`owner`, `cond_id`, `alt`, `kind`, `arg1`, `arg2`, `arg3`, `op`, `negate`, `raw`) VALUES
+('guide', 328591927, 0, 'quest_active', 80022, NULL, NULL, NULL, 0, NULL),
+('guide', 328591927, 0, 'objective_remaining', 80022, 3, 0, '==', 1, NULL);
+UPDATE `bot_guide_step` SET `only_cond` = 328591927
+WHERE `source` = 'rxp' AND `action` = 'kill' AND `quest_id` IS NULL AND `only_cond` = 2090128953 AND `npc_name` IN ('Kyrioss', 'Stormguard Gorren');
 
 -- Return to the Coreway (78545): the objective is reached in Dornogal, where the quest is turned in; some editions carry the point of the
 -- quest giver at the meadery.
