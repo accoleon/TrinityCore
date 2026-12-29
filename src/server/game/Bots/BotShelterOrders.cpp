@@ -1984,6 +1984,14 @@ bool BotShelterOrders::WindMeets(Player* tank, Unit* target, uint32 stayMs /*= 0
         : BotShelterPlan::EntersTooLate(turnInReach, neededMs, CalmMs(state), state.msUntilWind);
 }
 
+bool BotShelterOrders::HazardComes(Player* bot, Position const& at, uint32 withinMs)
+{
+    PartyRef const ref(bot);
+    BotShelterState state;
+    return ref && ReadState(bot->GetMap(), ref.RunOf(), state) && state.msUntilWind <= withinMs
+        && state.Reaches(bot->GetMap()->GetAreaId(bot->GetPhaseShift(), at), at);
+}
+
 bool BotShelterOrders::CalmHolds(Player* tank, std::vector<Position> const& way, uint32 neededMs, uint32 endMs)
 {
     PartyRef const ref(tank);

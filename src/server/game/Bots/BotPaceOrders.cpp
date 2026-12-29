@@ -459,20 +459,15 @@ namespace
         // The form is taken on the run. No other form casts Travel Form: the client leaves it first.
         if (TakesTravelForm(member))
         {
-            SpellInfo const* const info = sSpellMgr->AssertSpellInfo(SPELL_TRAVEL_FORM, DIFFICULTY_NONE);
-            if (member->GetSpellHistory()->HasGlobalCooldown(info))
+            if (member->GetSpellHistory()->HasGlobalCooldown(sSpellMgr->AssertSpellInfo(SPELL_TRAVEL_FORM, DIFFICULTY_NONE)))
             {
                 CloseRide(run, member, rider, "global_cooldown", now, true);
                 return;
             }
-            if (info->CheckShapeshift(member->GetShapeshiftForm()) != SPELL_CAST_OK)
-                member->RemoveAurasByType(SPELL_AURA_MOD_SHAPESHIFT);
-            // Left without its form the spell's own aura would only be renewed.
-            member->RemoveAura(SPELL_TRAVEL_FORM);
-            SpellCastResult const result = member->CastSpell(member, SPELL_TRAVEL_FORM);
-            if (!InTravelForm(member))
+            bool refused = false;
+            if (!BotPaceOrders::TakeTravelForm(member, &refused))
             {
-                CloseRide(run, member, rider, result == SPELL_CAST_OK ? "other_form" : "refused", now, true);
+                CloseRide(run, member, rider, refused ? "refused" : "other_form", now, true);
                 return;
             }
             rider.Open = true;
@@ -824,6 +819,23 @@ float BotPaceOrders::CatchUpSec(Player* member, float yards)
     float const runYdS = std::max(1.0f, FootSpeed(member));
     float const saves = rides ? BotPaceRules::RideSavesSec(yards, runYdS, RideSpeed(), SummonSec(member)) : 0.0f;
     return yards / runYdS - (saves >= BotPaceRules::RIDE_MIN_SAVE_SEC ? saves : 0.0f);
+}
+
+bool BotPaceOrders::TakeTravelForm(Player* member, bool* refused)
+{
+    if (!TakesTravelForm(member))
+        return false;
+    SpellInfo const* const info = sSpellMgr->AssertSpellInfo(SPELL_TRAVEL_FORM, DIFFICULTY_NONE);
+    if (member->GetSpellHistory()->HasGlobalCooldown(info))
+        return false;
+    if (info->CheckShapeshift(member->GetShapeshiftForm()) != SPELL_CAST_OK)
+        member->RemoveAurasByType(SPELL_AURA_MOD_SHAPESHIFT);
+    // Left without its form the spell's own aura would only be renewed.
+    member->RemoveAura(SPELL_TRAVEL_FORM);
+    SpellCastResult const result = member->CastSpell(member, SPELL_TRAVEL_FORM);
+    if (refused)
+        *refused = result != SPELL_CAST_OK;
+    return InTravelForm(member);
 }
 
 float BotPaceOrders::FootSpeed(Player const* bot)

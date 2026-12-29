@@ -35,6 +35,7 @@
 #include "BotRecoveryOrders.h"
 #include "BotRotationMgr.h"
 #include "BotShelterOrders.h"
+#include "BotSlowGround.h"
 #include "BotSoakOrders.h"
 #include "BotSoakPlanner.h"
 #include "BotWayOrders.h"
@@ -341,6 +342,9 @@ void BotPlaceOrders::PlanParty(BotInstanceController& controller, ObjectGuid gro
         plan.Thrown = { thrown.Caster->GetPositionX(), thrown.Caster->GetPositionY(), thrown.Yd, float(thrown.InMs) / 1000.0f };
     bool const gathers = musterMs >= 0 || thrown.InMs >= 0;
     plan.Coming = ArcOf(players.front());
+    std::vector<BotHazard::SlowArea> const slows = BotHazard::SlowingGround(asker ? asker : players.front(), BotHazard::SEARCH_RANGE);
+    for (BotHazard::SlowArea const& slow : slows)
+        plan.Slows.push_back({ slow.X, slow.Y, slow.Radius, slow.RunShare });
     std::vector<std::vector<BotHazard::Hazard>> seen(players.size());
     std::vector<BotAIDetail::VictimHold> holds(players.size());
     Player* healer = nullptr;
@@ -359,6 +363,13 @@ void BotPlaceOrders::PlanParty(BotInstanceController& controller, ObjectGuid gro
         member.X = player->GetPositionX();
         member.Y = player->GetPositionY();
         member.Speed = BotPaceOrders::SpeedOver(player, PLACE_SPEED_AHEAD_MS);
+        // The planner slows the walk itself where it leads over such ground.
+        for (BotHazard::SlowArea const& slow : slows)
+            if (player->HasAura(slow.AuraSpellId))
+            {
+                member.Speed /= slow.RunShare;
+                break;
+            }
         member.CombatReach = player->GetCombatReach();
         member.CanMove = !player->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_ROOT | UNIT_STATE_CONFUSED | UNIT_STATE_FLEEING);
         member.Asks = player == asker && need == Need::Hazard;

@@ -230,18 +230,20 @@ namespace BotAIDetail
     }
 
     /// The floor at (x, y) for a bot standing at its own height. `UpdateAllowedPositionZ` finds none above the bot's
-    /// start (`Map::GetHeight` looks a couple of yards up at most), so a spot on higher ground falls to the ADT
-    /// heightmap, 0 in a dungeon. The floor searched from as high as a walkable slope can rise over the distance is
-    /// taken too, and of the two the one nearer the bot's height is the spot's floor.
+    /// start (`Map::GetHeight` looks a couple of yards up at most): a spot on higher ground gets a floor far below, the ADT
+    /// heightmap's 0, or none and keeps the height it was asked with. The floor searched from as high as a walkable slope can
+    /// rise over the distance is taken too, and of those found the one nearer the bot's height is the spot's floor.
     float EncounterSpotFloor(Player* bot, float x, float y)
     {
         float const botZ = bot->GetPositionZ();
-        float own = botZ;
-        bot->UpdateAllowedPositionZ(x, y, own);
+        float own = botZ, ownFloor = INVALID_HEIGHT;
+        bot->UpdateAllowedPositionZ(x, y, own, &ownFloor);
         float const rise = std::min(std::hypot(x - bot->GetPositionX(), y - bot->GetPositionY()), BOT_HAZARD_SPOT_MAX_RISE_YD);
-        float high = botZ + rise;
-        bot->UpdateAllowedPositionZ(x, y, high);
-        return std::fabs(high - botZ) < std::fabs(own - botZ) ? high : own;
+        float high = botZ + rise, highFloor = INVALID_HEIGHT;
+        bot->UpdateAllowedPositionZ(x, y, high, &highFloor);
+        if (highFloor <= INVALID_HEIGHT)
+            return own;
+        return ownFloor <= INVALID_HEIGHT || std::fabs(high - botZ) < std::fabs(own - botZ) ? high : own;
     }
 
     float RadialKnock::LevelYd() const

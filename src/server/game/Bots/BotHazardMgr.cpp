@@ -30,6 +30,7 @@
 #include "BotRotationMgr.h"
 #include "BotRotationMgrInternal.h"
 #include "BotShelterOrders.h"
+#include "BotSlowGround.h"
 #include "BotSteer.h"
 #include "BotTurn.h"
 #include "DatabaseEnv.h"
@@ -827,27 +828,56 @@ bool BotHazard::IsHoldingGround(uint32 creatingSpellId)
     return g_holdAreas.contains(creatingSpellId);
 }
 
+namespace
+{
+    /// Calls \a visit with each areatrigger of a `ground_hold` row that reaches within \a radius of \a centre and the yards it holds \a bot in.
+    template <typename Visit>
+    void ForEachHoldingGround(Player const* bot, WorldObject const* centre, float radius, Visit const& visit)
+    {
+        if (g_holdAreas.empty())
+            return;
+        std::vector<WorldObject*> triggers;
+        AreaTriggerCheck check;
+        Trinity::WorldObjectListSearcher searcher(centre, triggers, check);
+        Cell::VisitGridObjects(centre, searcher, radius + BotHazard::AT_MAX_RADIUS);
+        for (WorldObject const* const object : triggers)
+        {
+            AreaTrigger const* const trigger = object->ToAreaTrigger();
+            if (!trigger || trigger->IsRemoved() || !BotHazard::IsHoldingGround(trigger->GetSpellId()))
+                continue;
+            // A sphere holds the unit's body too, every other shape its centre.
+            AreaTriggerCreateProperties const* const properties = trigger->GetCreateProperties();
+            float const holdYd = trigger->GetMaxSearchRadius()
+                + (properties && std::holds_alternative<AreaTriggerShapeInfo::Sphere>(properties->Shape.Data) ? bot->GetCombatReach() : 0.0f);
+            if (centre->GetExactDist2d(trigger) < radius + holdYd)
+                visit(*trigger, holdYd);
+        }
+    }
+}
+
 std::vector<BotHazard::HoldArea> BotHazard::HoldingGround(Player const* bot, WorldObject const* centre, float radius)
 {
     std::vector<HoldArea> areas;
-    if (g_holdAreas.empty())
-        return areas;
-    std::vector<WorldObject*> triggers;
-    AreaTriggerCheck check;
-    Trinity::WorldObjectListSearcher searcher(centre, triggers, check);
-    Cell::VisitGridObjects(centre, searcher, radius + AT_MAX_RADIUS);
-    for (WorldObject const* const object : triggers)
+    ForEachHoldingGround(bot, centre, radius, [&areas](AreaTrigger const& trigger, float holdYd)
+        { areas.push_back({ trigger.GetPositionX(), trigger.GetPositionY(), holdYd }); });
+    return areas;
+}
+
+std::vector<BotHazard::SlowArea> BotHazard::SlowingGround(Player const* bot, float radius)
+{
+    std::vector<SlowArea> areas;
+    ForEachHoldingGround(bot, bot, radius, [&areas, bot](AreaTrigger const& trigger, float holdYd)
     {
-        AreaTrigger const* const trigger = object->ToAreaTrigger();
-        if (!trigger || trigger->IsRemoved() || !IsHoldingGround(trigger->GetSpellId()))
-            continue;
-        // A sphere holds the unit's body too, every other shape its centre.
-        AreaTriggerCreateProperties const* const properties = trigger->GetCreateProperties();
-        float const holdYd = trigger->GetMaxSearchRadius()
-            + (properties && std::holds_alternative<AreaTriggerShapeInfo::Sphere>(properties->Shape.Data) ? bot->GetCombatReach() : 0.0f);
-        if (centre->GetExactDist2d(trigger) < radius + holdYd)
-            areas.push_back({ trigger->GetPositionX(), trigger->GetPositionY(), holdYd });
-    }
+        SpellInfo const* const info = sSpellMgr->GetSpellInfo(g_holdAreas.at(trigger.GetSpellId()).AreaSpellId, bot->GetMap()->GetDifficultyID());
+        if (!info)
+            return;
+        float slowPct = 0.0f;
+        for (SpellEffectInfo const& effect : info->GetEffects())
+            if (effect.IsAura(SPELL_AURA_MOD_DECREASE_SPEED))
+                slowPct = std::max(slowPct, std::fabs(float(effect.CalcValue())));
+        if (slowPct > 0.0f && slowPct < 100.0f)
+            areas.push_back({ trigger.GetPositionX(), trigger.GetPositionY(), holdYd, info->Id, 1.0f - slowPct / 100.0f });
+    });
     return areas;
 }
 

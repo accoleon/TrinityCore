@@ -163,20 +163,20 @@ namespace BotGatherKit
         return lastLeg && dashYd + drawYd > longLegYd ? dashYd + drawYd : longLegYd;
     }
 
-    /// A speed spell on the gather walk: with creatures drawn (\a drawn) once \a pack of them attack the tank within the
-    /// pack distance (\a packMin or more), or on the walk back; never on the walk to the first pack. With \a drawLeftSec, the
-    /// draw still ahead, under \a keepSec it waits for the walk back. A leg of \a legYd as long as LONG_RUN_YD to the next pack is worth it with
-    /// a single creature drawn: that pack is met sooner, and the walk back is shorter than the leg.
+    /// A speed spell on the gather walk: with creatures drawn (\a drawn) as soon as \a pack of them attack the tank within the
+    /// pack distance (\a packMin or more), for a leg of \a legYd as long as LONG_RUN_YD, or on the walk back; never on the walk to the first
+    /// pack, and never with less than SPEED_WORTH_SEC of the whole walk left (\a walkLeftSec, to the stand), which ends before the speed does.
     constexpr float LONG_RUN_YD = 35.0f;
-    inline Pace SpeedPace(bool drawn, unsigned pack, bool regroup, unsigned packMin = 2, float drawLeftSec = 60.0f, float keepSec = 10.0f, float legYd = 0.0f)
+    constexpr float SPEED_WORTH_SEC = 3.5f;
+    inline Pace SpeedPace(bool drawn, unsigned pack, bool regroup, unsigned packMin, float walkLeftSec, float legYd)
     {
-        if (!drawn)
+        if (!drawn || walkLeftSec < SPEED_WORTH_SEC)
             return Pace::Hold;
         if (regroup)
             return Pace::Regroup;
-        if (pack < packMin)
-            return legYd >= LONG_RUN_YD ? Pace::LongLeg : Pace::Hold;
-        return drawLeftSec < keepSec ? Pace::KeepCharge : Pace::Pack;
+        if (pack >= packMin)
+            return Pace::Pack;
+        return legYd >= LONG_RUN_YD ? Pace::LongLeg : Pace::Hold;
     }
 
     inline char const* PaceName(Pace pace)

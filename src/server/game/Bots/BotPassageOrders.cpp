@@ -1527,7 +1527,12 @@ bool BotPassageOrders::Lure(Player* bot, Run const& run, Active& active, uint32 
     BotLureRules::Landing const to = BotLureRules::LandingOf(way, bot->GetPositionX(), bot->GetPositionY(), leapYd,
         [bot](Point const& at) { return SeesLanding(bot, at); });
     bool const leaps = to.Yd > 0.0f && BotAI::UsePassageAbility(bot, true, 0.0f, to.To.X, to.To.Y, to.To.Z);
-    Row("leave", bot, run, active.Of).Bool("leaps", leaps).Real("leap_yd", to.Yd).Real("others_left_yd", othersLeftYd)
+    // A Druid outruns the creature in Travel Form; its tank rotation is held until the passage ends.
+    bool const form = !leaps && BotPaceOrders::TakeTravelForm(bot);
+    if (auto const own = active.Members.find(bot->GetGUID()); !leaps && own != active.Members.end())
+        own->second.Next = BotLureRules::JoinOf(way, own->second.Next, bot->GetPositionX(), bot->GetPositionY(),
+            [bot](Point const& at) { return SeesLanding(bot, at); });
+    Row("leave", bot, run, active.Of).Bool("leaps", leaps).Bool("travel_form", form).Real("leap_yd", to.Yd).Real("others_left_yd", othersLeftYd)
         .Real("health_pct", bot->GetHealthPct()).UInt("ms", getMSTimeDiff(active.NoticedMs, now)).Emit();
     if (auto const own = active.Members.find(bot->GetGUID()); leaps && own != active.Members.end())
     {

@@ -1608,20 +1608,37 @@ namespace
         return true;
     }
 
-    /// The seconds \a tank still draws: its walk over the creatures of the legs left, at its speed now. 0 on the walk back.
-    float DrawLeftSec(Player* tank, Run const& run)
+    /// The yards \a tank still draws, its walk over the creatures of the legs left, and \a end, where that ends. 0 on the walk back.
+    float DrawLeftYd(Player* tank, Run const& run, Position& end)
     {
+        end = tank->GetPosition();
         if (!run.Pull.WalkGather || run.Pull.WalkRegroup)
             return 0.0f;
-        float x = tank->GetPositionX(), y = tank->GetPositionY(), yd = 0.0f;
+        float yd = 0.0f;
         for (std::size_t i = run.Pull.WalkLegIdx; i < run.Pull.WalkLegs.size(); ++i)
             if (Creature const* const creature = ObjectAccessor::GetCreature(*tank, run.Pull.WalkLegs[i].Target);
                 creature && creature->IsAlive() && !BotDungeonMgr::FightsParty(creature, tank->GetGroup()))
             {
-                yd += std::hypot(creature->GetPositionX() - x, creature->GetPositionY() - y);
-                x = creature->GetPositionX();
-                y = creature->GetPositionY();
+                yd += creature->GetExactDist2d(end);
+                end = creature->GetPosition();
             }
+        return yd;
+    }
+
+    /// The seconds of it at the tank's speed now.
+    float DrawLeftSec(Player* tank, Run const& run)
+    {
+        Position end;
+        return DrawLeftYd(tank, run, end) / std::max(1.0f, BotPaceOrders::FootSpeed(tank));
+    }
+
+    /// The seconds of the gather's walk left: the draw and the walk back to a `Party` stand.
+    float GatherWalkLeftSec(Player* tank, Run const& run)
+    {
+        Position end;
+        float yd = DrawLeftYd(tank, run, end);
+        if (run.Pull.WalkRegroup || run.Chain.StandKind == BotDungeonMgr::ChainStandKind::Party)
+            yd += end.GetExactDist2d(run.Pull.WalkRegroup ? GatherWait(run) : run.Chain.StandPos);
         return yd / std::max(1.0f, BotPaceOrders::FootSpeed(tank));
     }
 
@@ -2991,7 +3008,10 @@ namespace
         float yd = 0.0f;
         for (std::size_t i = 1; i < way.size(); ++i)
             yd += (way[i] - way[i - 1]).length();
-        uint32 const drawMs = uint32(yd / std::max(baseMoveSpeed[MOVE_RUN], tank->GetSpeed(MOVE_RUN)) * float(IN_MILLISECONDS));
+        // The gather's walk spends the tank's speed spell at its start; its short waits for the healer cost some of that again.
+        constexpr float WAITS_SEC = 1.5f;
+        float const savedSec = std::max(0.0f, BotAI::PassageGain(tank, 0).SpeedSec - WAITS_SEC);
+        uint32 const drawMs = uint32(std::max(0.0f, yd / std::max(baseMoveSpeed[MOVE_RUN], tank->GetSpeed(MOVE_RUN)) - savedSec) * float(IN_MILLISECONDS));
         // Nothing is left of the calm at the stand: the gather is fought there or at the shelter next to it.
         if (BotShelterOrders::CalmHolds(tank, { tank->GetPosition() }, drawMs, 1))
             return std::nullopt;
@@ -3379,15 +3399,22 @@ void BotPullApproachOrders::MakePlan(BotInstanceController& controller, Player* 
         // and the one beside a place that lies on the way out (`StandPackInOrder`).
         if (stand.Place() && BotPullApproach::StandPackLast(stand.Placed(), run.PullRoute.RouteId != 0))
         {
+            // On a named route the puller comes to a pack from the one before it.
+            Position from = tank->GetPosition();
             for (WalkLeg& leg : legs)
             {
                 auto const own = [&](ObjectGuid const& guid)
                 {
                     Creature const* const creature = ObjectAccessor::GetCreature(*tank, guid);
-                    return creature && BotPullApproach::StandOwn(creature->GetExactDist2d(stand.Pos), STAND_OWN_YD,
-                        tank->GetExactDist2d(creature), tank->GetExactDist2d(stand.Pos));
+                    auto const ownFrom = [&](Position const& start)
+                    {
+                        return BotPullApproach::StandOwn(creature->GetExactDist2d(stand.Pos), STAND_OWN_YD, start.GetExactDist2d(creature), start.GetExactDist2d(stand.Pos));
+                    };
+                    return creature && ownFrom(tank->GetPosition()) && (!run.PullRoute.RouteId || ownFrom(from));
                 };
                 leg.StandOwn = own(leg.Target) || std::any_of(leg.Members.begin(), leg.Members.end(), own);
+                if (Creature const* const creature = ObjectAccessor::GetCreature(*tank, leg.Target))
+                    from = creature->GetPosition();
             }
             std::vector<WalkLeg> last = legs;
             std::stable_partition(last.begin(), last.end(), [](WalkLeg const& leg) { return !leg.StandOwn; });
@@ -4334,6 +4361,8 @@ bool BotPullApproachOrders::WaitsForHealer(BotOrder::Board& board, Player* tank,
     if (view.Healer)
     {
         view.HealerYd = tank->GetExactDist2d(healer);
+        view.Hazard = view.HealerYd > BotPullLead::HAZARD_CLOSED_YD && run.Pull.WalkLegIdx + 1 >= run.Pull.WalkLegs.size()
+            && run.Chain.StandKind == BotDungeonMgr::ChainStandKind::Party && BotShelterOrders::HazardComes(tank, run.Chain.StandPos, BotPullLead::HAZARD_SOON_MS);
         view.ApartYdS = (tank->isMoving() ? tank->GetSpeed(MOVE_RUN) : 0.0f) - (healer->isMoving() ? healer->GetSpeed(MOVE_RUN) : 0.0f);
         bool const leads = !waiting && view.HealerYd + std::max(0.0f, view.ApartYdS) * BotPullLead::AHEAD_SEC > BotPullLead::LEAD_HURT_YD;
         for (GroupReference const& reference : tank->GetGroup()->GetMembers())
@@ -4359,7 +4388,7 @@ bool BotPullApproachOrders::WaitsForHealer(BotOrder::Board& board, Player* tank,
     jail.TickMs = waiting || waits ? now : jail.TickMs;
     if (waits != waiting)
         RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", waits ? "healer_wait" : "healer_wait_end").UInt("chain", run.Chain.ChainId)
-            .UInt("leg", run.Pull.WalkLegIdx).UInt("legs", run.Pull.WalkLegs.size()).Real("healer_yd", view.HealerYd).Real("apart_yd_s", view.ApartYdS).Bool("hurt", view.Hurt).Real("lowest_hp_pct", view.LowestPct).Bool("healer_held", view.Held)
+            .UInt("leg", run.Pull.WalkLegIdx).UInt("legs", run.Pull.WalkLegs.size()).Real("healer_yd", view.HealerYd).Real("apart_yd_s", view.ApartYdS).Bool("hurt", view.Hurt).Bool("hazard", view.Hazard).Real("lowest_hp_pct", view.LowestPct).Bool("healer_held", view.Held)
             .Real("healer_hp_pct", healer ? healer->GetHealthPct() : -1.0f).Real("stand_yd", view.StandYd).UInt("wait_ms", view.WaitMs).UInt("waits_ms", view.WaitsMs)
             .Real("tank_hp_pct", view.PullerPct).Real("seconds", getMSTimeDiff(run.Chain.ChainStartMs, now) / 1000.0).Emit();
     if (!waits)
@@ -6311,7 +6340,7 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
             return finish(true);
         bool const nearsDraw = target && !order->Walk.Open && run.Pull.WalkLegIdx < run.Pull.WalkLegs.size()
             && WalksToDraw(tank, run, run.Pull.WalkLegs[run.Pull.WalkLegIdx], target);
-        if (run.Pull.WalkGather && !nearsDraw && BotAI::MayMoveBot(tank, MoveOwner::Run, "pull_walk") && BotAI::UseGatherWalkAbility(tank, p.X, p.Y, p.Z, run.Pull.WalkRegroup, DrawLeftSec(tank, run), false))
+        if (run.Pull.WalkGather && !nearsDraw && BotAI::MayMoveBot(tank, MoveOwner::Run, "pull_walk") && BotAI::UseGatherWalkAbility(tank, p.X, p.Y, p.Z, run.Pull.WalkRegroup, GatherWalkLeftSec(tank, run), false))
             return finish(true);
         bool const pointing = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE && tank->isMoving();
         if ((!pointing || order->Walk.MovedIdx != order->Walk.Next) && BotAI::MayMoveBot(tank, MoveOwner::Run, "pull_walk"))
@@ -6457,7 +6486,7 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
         return finish(true);
     else if (!(run.Pull.WalkLegIdx < run.Pull.WalkLegs.size() && WalksToDraw(tank, run, run.Pull.WalkLegs[run.Pull.WalkLegIdx], target))
         && BotAI::MayMoveBot(tank, MoveOwner::Run, "chain_gather") && (BotAI::UseGatherWalkAbility(tank, target->GetPositionX(),
-        target->GetPositionY(), target->GetPositionZ(), run.Pull.WalkRegroup, DrawLeftSec(tank, run), LastLeg(tank, run)) || BotAI::UsePullWalkAbility(tank, target)))
+        target->GetPositionY(), target->GetPositionZ(), run.Pull.WalkRegroup, GatherWalkLeftSec(tank, run), LastLeg(tank, run)) || BotAI::UsePullWalkAbility(tank, target)))
         return finish(true);
     if (BotPullApproach::WalksToPlace(tank->GetVictim() == target))
     {

@@ -188,6 +188,8 @@ public:
     /// way does not enter it.
     /// \a stayMs: how long the tank stands at the target before the walk on. \a reachYd: how far before the target it turns back.
     static bool WindMeets(Player* tank, Unit* target, uint32 stayMs = 0, float reachYd = 0.0f);
+    /// Whether \a at lies where a hazard comes over within \a withinMs, or is on.
+    static bool HazardComes(Player* bot, Position const& at, uint32 withinMs);
     /// Whether the calm holds a walk of the party along \a way that takes \a neededMs: it is over before the party would seek a shelter again. True
     /// without a hazard cycle and for a way outside the hazard's reach; false while the party seeks shelter. \a endMs: what is left of the calm at
     /// the way's end (0: the walk from there to the nearest shelter, `BotShelterPlan::PassedLeadMs`).

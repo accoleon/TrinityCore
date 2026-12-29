@@ -41,13 +41,6 @@ namespace BotTankRules
         return (tagRangeYd > 0.0f ? tagRangeYd : DEFAULT_TAG_YD) + CREATURE_REACH_YD;
     }
 
-    /// The seconds of draw left under which a speed spell waits for the walk back: \a keepSec, none with a second charge banked
-    /// (\a charges, negative for a spell without charges).
-    constexpr float SpeedKeepSec(int32 charges, float keepSec)
-    {
-        return charges >= 2 ? 0.0f : keepSec;
-    }
-
     /// What the puller of a gather draws a waiting pack with on its walk.
     enum class DrawWith : uint8
     {

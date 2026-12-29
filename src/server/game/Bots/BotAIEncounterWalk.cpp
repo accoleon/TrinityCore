@@ -111,15 +111,12 @@ namespace
     /// within GATHER_HEELS_YD (about to swing), or for a leg of GATHER_LONG_LEG_YD or more, at most once per
     /// GATHER_DASH_SPACING_MS either way; no charge is kept for the walk back (speed spells, the
     /// tank's and the party's, carry it). A speed spell waits for the pack: two or more creatures attacking it
-    /// within GATHER_PACK_YD, a leg of `BotGatherKit::LONG_RUN_YD`, or the walk back; a draw with less than GATHER_SPEED_KEEP_SEC left keeps it for the walk back,
-    /// where the whole pack is behind the tank, unless a second charge is banked. The reach the tank still draws from is its
-    /// rotation's own (`BotTankTools::GatherTag`).
+    /// within GATHER_PACK_YD, a leg of `BotGatherKit::LONG_RUN_YD`, or the walk back, each with enough of the walk left for the speed.
     constexpr float GATHER_HEELS_YD = 8.0f;
     constexpr float GATHER_LONG_LEG_YD = 20.0f;
     constexpr uint32 GATHER_DASH_SPACING_MS = 3000;
     constexpr float GATHER_PACK_YD = 12.0f;
     constexpr uint32 GATHER_PACK_MIN = 2;
-    constexpr float GATHER_SPEED_KEEP_SEC = 10.0f;
     constexpr int32 GATHER_KEEP_FOR_REGROUP = 0;
     constexpr uint64 FORMS_CAT = uint64(1) << FORM_CAT_FORM;
     constexpr uint64 FORMS_CAT_BEAR = FORMS_CAT | (uint64(1) << FORM_BEAR_FORM);
@@ -1160,7 +1157,8 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
             NoteWalkSkip(i, "not_ready", yd);
             continue;
         }
-        if (row.EndsRoot && (BotPullApproachOrders::JailerFights(me) || BotPullApproachOrders::JailerAhead(me)))
+        // The gather's walk to a creature that imprisons spends it: that is ready again soon after the creature's first prison.
+        if (row.EndsRoot && (BotPullApproachOrders::JailerFights(me) || (!gather && BotPullApproachOrders::JailerAhead(me))))
         {
             NoteWalkSkip(i, "kept_for_root", yd);
             continue;
@@ -1182,8 +1180,7 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
                 ? me->GetSpellHistory()->GetCharges(charged->ChargeCategoryId) : -1;
             BotGatherKit::Pace decided = BotGatherKit::Pace::Hold;
             if (speedCast)
-                decided = BotGatherKit::SpeedPace(gatherDrawn, pack, regroup, GATHER_PACK_MIN, _gatherDrawLeftSec,
-                    BotTankRules::SpeedKeepSec(charges, GATHER_SPEED_KEEP_SEC), yd);
+                decided = BotGatherKit::SpeedPace(gatherDrawn, pack, regroup, GATHER_PACK_MIN, _gatherWalkLeftSec, yd);
             else if (gatherDrawn)
                 decided = BotGatherKit::DashPace(heels, yd, _gatherDashMs ? getMSTimeDiff(_gatherDashMs, now) : 0, charges, regroup,
                     BotGatherKit::LongLegYd(_gatherLastLeg, GATHER_LONG_LEG_YD, row.RangeYd,
@@ -1481,7 +1478,7 @@ void BotAI::UseFollowWalkAbility(Player* bot, float x, float y, float z, bool cl
         ai->UseWalkAbility(x, y, z, clearWay ? "stand_way" : "follow", false, nullptr);
 }
 
-bool BotAI::UseGatherWalkAbility(Player* bot, float x, float y, float z, bool regroup, float drawLeftSec, bool lastLeg)
+bool BotAI::UseGatherWalkAbility(Player* bot, float x, float y, float z, bool regroup, float walkLeftSec, bool lastLeg)
 {
     BotAI* const ai = bot ? dynamic_cast<BotAI*>(bot->GetAI()) : nullptr;
     if (!ai || !sBotLfgMgr->IsPartyTank(bot))
@@ -1498,7 +1495,7 @@ bool BotAI::UseGatherWalkAbility(Player* bot, float x, float y, float z, bool re
     if (bot->GetExactDist2d(x, y) < FIGHT_WALK_MIN_YD)
         return false;
     ai->_gatherRegroup = regroup;
-    ai->_gatherDrawLeftSec = drawLeftSec;
+    ai->_gatherWalkLeftSec = walkLeftSec;
     ai->_gatherLastLeg = lastLeg;
     uint8 const used = ai->UseWalkAbility(x, y, z, "gather", false, nullptr);
     ai->_gatherRegroup = false;

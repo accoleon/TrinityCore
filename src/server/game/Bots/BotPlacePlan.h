@@ -98,7 +98,7 @@ namespace BotPlacePlan
         bool HasWay = false;            // the end of the walk it is on, which goes on after the step out
         float WayX = 0.0f;
         float WayY = 0.0f;
-        float Speed = 7.0f;             // yards a second
+        float Speed = 7.0f;             // yards a second, off slowing ground
         float CombatReach = 1.5f;
         float CarriedYd = 0.0f;         // the radius of the circle it carries (0: none)
         bool Dying = false;             // out of the healer's reach and dead without a heal: its place back there is not bound to its victim
@@ -161,9 +161,19 @@ namespace BotPlacePlan
         return part != Role::Tank && unreached && (dying || (part == Role::Ranged && !errand));
     }
 
+    /// Ground that slows whoever walks over it to \a RunShare of its speed.
+    struct Slow
+    {
+        float X = 0.0f;
+        float Y = 0.0f;
+        float Radius = 0.0f;
+        float RunShare = 1.0f;
+    };
+
     struct Party
     {
         std::vector<Member> Members;    // MAX_MEMBERS at most
+        std::vector<Slow> Slows;
         DangerMap Dangers;
         std::vector<Cloud> Clouds;
         std::vector<Sleeper> Sleepers;

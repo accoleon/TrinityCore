@@ -43,6 +43,25 @@ namespace BotLureRules
         return othersLeftYd <= ownYd - leaps + (leaps > 0.0f ? BotPassageRules::LEAP_SEC * speed : -TRAIL_YD);
     }
 
+    /// The point of \a way that a member at (\a x, \a y) beside it runs to first: of those \a seen accepts the one on the shortest way to its end;
+    /// \a next when it accepts none.
+    template <typename Seen>
+    std::size_t JoinOf(std::vector<Point> const& way, std::size_t next, float x, float y, Seen&& seen)
+    {
+        std::size_t best = next;
+        float bestYd = 0.0f;
+        for (std::size_t i = next; i < way.size(); ++i)
+        {
+            float const yd = std::hypot(way[i].X - x, way[i].Y - y) + BotPassageRules::LengthOf(way) - BotPassageRules::YardsTo(way, i);
+            if ((!bestYd || yd < bestYd) && seen(way[i]))
+            {
+                best = i;
+                bestYd = yd;
+            }
+        }
+        return best;
+    }
+
     struct Landing
     {
         Point To;

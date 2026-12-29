@@ -1253,9 +1253,9 @@ public:
     /// movement abilities (`UseWalkAbility` "gather"), paced to the drawn creatures, and the party's speed spells at the
     /// gather's start and on the walk back (\a regroup: the walk back to the stand). True when one moved it (the walk is
     /// issued again from where it lands).
-    /// \a drawLeftSec: the draw still ahead of the tank, for the speed spell kept for the walk back (`BotGatherKit::SpeedPace`);
+    /// \a walkLeftSec: the gather's walk still ahead of the tank, to its stand (`BotGatherKit::SpeedPace`);
     /// \a lastLeg: it turns back at the creature it walks to (`BotGatherKit::LongLegYd`).
-    static bool UseGatherWalkAbility(Player* bot, float x, float y, float z, bool regroup, float drawLeftSec, bool lastLeg);
+    static bool UseGatherWalkAbility(Player* bot, float x, float y, float z, bool regroup, float walkLeftSec, bool lastLeg);
     /// A speed ability of the gather's tagger on its walk to its creature at (\a x, \a y, \a z).
     static void UseTagWalkAbility(Player* bot, float x, float y, float z);
     /// A speed ability of a member that fell behind the puller of a draw, on its walk to (\a x, \a y, \a z).
@@ -1875,7 +1875,7 @@ private:
     uint32 _walkAbilityMs = 0;
     /// The gather walk of the current `UseWalkAbility` call is the walk back to the stand (`UseGatherWalkAbility`).
     bool _gatherRegroup = false;
-    float _gatherDrawLeftSec = 0.0f;
+    float _gatherWalkLeftSec = 0.0f;
     bool _gatherLastLeg = false;
     /// When the gather walk last dashed for its leg's length (the dash spacing; a creature at the tank's heels does not wait).
     uint32 _gatherDashMs = 0;

@@ -62,6 +62,12 @@ namespace BotPullLead
     /// those would find the member still low.
     constexpr float LOW_PCT = 35.0f;
     constexpr float LOW_ON_PCT = 55.0f;
+    /// On the last way to a stand that a hazard comes over soon the healer walks close behind: one that is held on the way there stands in the hazard,
+    /// out of the shelter, while the pack strikes the puller.
+    constexpr float LEAD_HAZARD_YD = 20.0f;
+    constexpr float HAZARD_CLOSED_YD = 15.0f;
+    /// How soon the hazard comes for that.
+    constexpr uint32 HAZARD_SOON_MS = 20000;
     /// The puller spends no speed spell on its draw with its healer farther behind than one that has closed up.
     constexpr float SPEED_YD = CLOSED_YD;
 
@@ -78,6 +84,7 @@ namespace BotPullLead
         float PullerPct = 100.0f;
         bool HealerAhead = false;   // the healer is nearer the stand the puller walks to: it stops for the puller (`BotHealerReach::WaitsOnWayBack`)
         float StandYd = -1.0f;      // what is left of the walk to the stand; below 0: a creature is still to be drawn
+        bool Hazard = false;        // the puller is on the last way to a stand that a hazard comes over within `HAZARD_SOON_MS`
         float LowestPct = 100.0f;   // the lowest health of the members beside the puller
         uint32 WaitMs = 0;          // this wait
         uint32 WaitsMs = 0;         // the gather's waits before it
@@ -96,8 +103,8 @@ namespace BotPullLead
         if ((view.HealerAhead || (view.Comes && !view.Hurt)) && !low)
             return false;
         if (view.Waiting)
-            return (low || view.Held || view.HealerYd > (healthy ? HEALTHY_CLOSED_YD : CLOSED_YD)) && view.WaitMs < waitMs && view.WaitsMs + view.WaitMs < waitsMs;
-        if ((view.HealerYd <= BEGIN_YD && !low) || view.WaitsMs >= waitsMs || (!view.Held && view.SinceMs && view.SinceMs < AGAIN_MS))
+            return (low || view.Held || view.HealerYd > (view.Hazard ? HAZARD_CLOSED_YD : healthy ? HEALTHY_CLOSED_YD : CLOSED_YD)) && view.WaitMs < waitMs && view.WaitsMs + view.WaitMs < waitsMs;
+        if ((view.HealerYd <= (view.Hazard ? LEAD_HAZARD_YD : BEGIN_YD) && !low) || view.WaitsMs >= waitsMs || (!view.Held && view.SinceMs && view.SinceMs < AGAIN_MS))
             return false;
         if (low || far)
             return !view.Noticed;
@@ -106,7 +113,7 @@ namespace BotPullLead
             return false;
         if ((view.Held || healthy) && view.Noticed)
             return false;
-        float const leadYd = view.Held ? LEAD_HELD_YD : healthy ? LEAD_HEALTHY_YD : view.Hurt ? LEAD_HURT_YD : LEAD_YD;
+        float const leadYd = view.Hazard ? LEAD_HAZARD_YD : view.Held ? LEAD_HELD_YD : healthy ? LEAD_HEALTHY_YD : view.Hurt ? LEAD_HURT_YD : LEAD_YD;
         return view.HealerYd + std::max(0.0f, view.ApartYdS) * AHEAD_SEC > leadYd;
     }
 

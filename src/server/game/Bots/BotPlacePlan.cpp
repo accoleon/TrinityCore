@@ -117,6 +117,41 @@ namespace
         return true;
     }
 
+    /// A straight walk as slowing ground lets it pass.
+    struct SlowedWalk
+    {
+        float Yards = 0.0f;             // the yards at the full speed that take as long as the walk
+        float Share = 1.0f;             // of the walk, done in the time asked about
+    };
+
+    /// The walk of \a walkYd to (\a x, \a y), of which \a runYd at the full speed fit into the time.
+    SlowedWalk WalkOver(Party const& party, Member const& member, float x, float y, float walkYd, float runYd)
+    {
+        constexpr float StepYd = 1.0f;
+        if (walkYd <= 0.01f)
+            return { walkYd, 1.0f };
+        if (party.Slows.empty())
+            return { walkYd, std::min(1.0f, runYd / walkYd) };
+        uint32 const steps = uint32(std::ceil(walkYd / StepYd));
+        float const step = walkYd / float(steps);
+        SlowedWalk walk;
+        float doneYd = 0.0f;
+        for (uint32 i = 0; i < steps; ++i)
+        {
+            float const along = (float(i) + 0.5f) / float(steps);
+            float const atX = member.X + (x - member.X) * along, atY = member.Y + (y - member.Y) * along;
+            float share = 1.0f;
+            for (BotPlacePlan::Slow const& slow : party.Slows)
+                if (Yd(atX, atY, slow.X, slow.Y) < slow.Radius)
+                    share = std::min(share, slow.RunShare);
+            float const takes = step / share;
+            doneYd += step * std::clamp((runYd - walk.Yards) / takes, 0.0f, 1.0f);
+            walk.Yards += takes;
+        }
+        walk.Share = std::min(1.0f, doneYd / walkYd);
+        return walk;
+    }
+
     bool Movable(Member const& member) { return member.Ordered && member.CanMove; }
 }
 
@@ -288,7 +323,7 @@ float BotPlacePlan::CostOf(Party const& party, std::size_t index, float x, float
 {
     Member const& member = party.Members[index];
     float const walkYd = Yd(member.X, member.Y, x, y);
-    float cost = walkYd;
+    float cost = WalkOver(party, member, x, y, walkYd, 0.0f).Yards;
     if (member.HasWay)
         cost += std::max(0.0f, walkYd + Yd(x, y, member.WayX, member.WayY) - Yd(member.X, member.Y, member.WayX, member.WayY)) * DETOUR_YARD_COST;
     // The tank goes back to its gather's place after a throw: it is no reason to be thrown the other way.
@@ -304,10 +339,10 @@ float BotPlacePlan::CostOf(Party const& party, std::size_t index, float x, float
         if (shape.StrikesInSec >= 0.0f)
         {
             float const runYd = member.Speed * std::max(0.0f, shape.StrikesInSec - config.ReactSec);
-            float const share = walkYd > runYd && walkYd > 0.01f ? runYd / walkYd : 1.0f;
+            auto const [slowedYd, share] = WalkOver(party, member, x, y, walkYd, runYd);
             if (Inside(shape, member.X + (x - member.X) * share, member.Y + (y - member.Y) * share, 0.0f))
             {
-                cost += inside ? LATE_COST + (walkYd - runYd) * LATE_YARD_COST : struck ? THROUGH_STRIKE_COST : ENTER_STRIKE_COST;
+                cost += inside ? LATE_COST + (slowedYd - runYd) * LATE_YARD_COST : struck ? THROUGH_STRIKE_COST : ENTER_STRIKE_COST;
                 late = late || inside;
             }
             else if (!inside && BotHazard::WalkMeetsLateImpact(shape.X, shape.Y, shape.Radius, shape.StrikesInSec, shape.StrikesInSec, member.X, member.Y, x, y,
