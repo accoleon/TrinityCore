@@ -522,7 +522,7 @@ struct BotDungeonRun
     };
     SpotState Spot;
 
-    /// The movement gates (BotDungeonMgrMoveGate.cpp) and the guide boons.
+    /// The movement gates (BotWakeGate.cpp) and the guide boons (BotBoonOrders.cpp).
     struct GateState
     {
         std::map<ObjectGuid, std::pair<uint32, uint32>> PetRefusedBy;   // bot-state: owner BotDungeonRun - pet -> (last row ms, refusals since)

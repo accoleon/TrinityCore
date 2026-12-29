@@ -21,7 +21,6 @@
 #include "BotAreaHold.h"
 #include "BotCorridorRules.h"
 #include "BotDungeonRoute.h"
-#include "BotPullChain.h"
 #include "Define.h"
 #include "ObjectGuid.h"
 #include <atomic>
@@ -89,7 +88,6 @@ struct BotPullDensity;
 /// or waypoint data - "deeper into the instance" is exactly "the nearest pack
 /// that is still alive", so a run stops where its search radius stops.
 class BotInstanceController;
-namespace BotTankOrders { struct GroundStepper; }
 
 class TC_GAME_API BotDungeonMgr
 {
@@ -632,28 +630,18 @@ private:
     friend class BotInstanceController;
     friend class BotKeystoneOrders;
     friend class BotBoonOrders;
-    friend class BotFloorOrders;
     friend class BotWayOrders;
-    friend class BotRouteView;
     friend class BotGateOrders;
-    friend class BotHoldOrders;
     friend class BotPassageOrders;
     friend class BotPullerOrders;
-    friend class BotPullChainOrders;
     friend class BotCrossOrders;
-    friend class BotBossFloorOrders;
-    friend class BotCarryOrders;
     friend class BotPullApproachOrders;
     friend class BotPatrolOrders;
     friend class BotGatherCapacity;
     friend class BotForcesOrders;
-    friend struct BotTankOrders::GroundStepper;
     friend class BotRecoveryOrders;
-    friend class BotAfterTankOrders;
     friend class BotOfferingOrders;
     friend class BotPrepOrders;
-    friend class BotPaceOrders;
-    friend class BotShelterOrders;
     /// The event-summoned bosses of every map that has rows in
     /// `world.instance_event_summoned` (map id -> the rows). Loaded once, read by
     /// `FullClear`.

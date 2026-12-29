@@ -61,10 +61,10 @@ GATES: dict[str, tuple[str, int]] = {
     # bot has not yet placed its party object (Refreshment Table / Soulwell) for the run.
     "first_gather": ("bool", 0),
     # 1 while the bot pulls a chained gather (drawing, bringing the pack back), 2 while it stands for the pack to close on
-    # it, 0 otherwise (BotDungeonMgr::PullGatherPhase).
+    # it, 0 otherwise (BotPullChainOrders::PullGatherPhase).
     "pull_gather": ("int", 0),
     # Milliseconds since the stand of the run's chained gather with a guide stand began, while that chain gathers or fights
-    # (at least 1), 0 otherwise (BotDungeonMgr::PullStandMs).
+    # (at least 1), 0 otherwise (BotPullChainOrders::PullStandMs).
     "stand_ms": ("int", 0),
     # Milliseconds until the tank that brings a drawn gather back is at its stand, -1 otherwise (BotPullApproachOrders::StandInMs).
     "stand_in_ms": ("int", 0),

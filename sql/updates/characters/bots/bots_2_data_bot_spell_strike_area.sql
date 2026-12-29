@@ -1,6 +1,6 @@
 -- The area strike a spell's script casts round the caster, or a worn proc round the target, which no effect of the spell names. The
 -- bots keep such a spell off a creature under the party's crowd control and off creatures nobody has pulled
--- (BotDungeonMgr::EnemyAreaRadius, ProcOpenAllowed). A row with needs_aura counts while the caster has that aura.
+-- (BotWakeGate::EnemyAreaRadius, ProcOpenAllowed). A row with needs_aura counts while the caster has that aura.
 
 DELETE FROM `bot_spell_strike_area` WHERE (`spell_id`, `needs_aura`) IN ((7384, 262150), (13877, 0), (26573, 0), (13877, 381878), (22568, 1263657), (163201, 444769), (281000, 444769), (441591, 1263657), (1291718, 1291718), (1310082, 1310082), (1310208, 1310208));
 INSERT INTO `bot_spell_strike_area` (`spell_id`, `strike_spell_id`, `needs_aura`, `comment`) VALUES

@@ -16,10 +16,6 @@
  */
 
 #include "BotDungeonMgrInternal.h"
-#include "BotGateOrders.h"
-#include "BotPassageOrders.h"
-#include "StringConvert.h"
-#include "Util.h"
 
 
 std::vector<BotDungeonMgr::EventSummonedBoss> const& BotDungeonMgr::EventSummoned(uint32 mapId) const
