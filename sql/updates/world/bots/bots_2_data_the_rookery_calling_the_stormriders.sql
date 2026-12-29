@@ -49,7 +49,8 @@ DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=15 AND `SourceGroup`=10
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=22 AND `SourceGroup`=1 AND `SourceId`=0 AND `SourceEntry` IN (222177);
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `ConditionStringValue1`, `NegativeCondition`, `Comment`) VALUES
 (22, 1, 222177, 0, 0, 9, 0, 80022, 0, 0, '', 0, 'Baelgrim - only while the quest is taken'),
-(15, 10222177, 0, 0, 0, 9, 0, 80022, 0, 0, '', 0, 'Baelgrim - only while Calling the Stormriders is taken');
+(15, 10222177, 0, 0, 0, 9, 0, 80022, 0, 0, '', 0, 'Baelgrim - only while Calling the Stormriders is taken'),
+(15, 10222177, 0, 0, 1, 28, 0, 80022, 0, 0, '', 0, 'Baelgrim - or while Calling the Stormriders is complete: a player sent out of the instance goes back in');
 
 UPDATE `creature_template` SET `ScriptName`='npc_baelgrim_calling_the_stormriders' WHERE `entry`=222177;
 
