@@ -595,8 +595,13 @@ struct npc_baelgrim_calling_the_stormriders : public SmartAI
 
     bool OnGossipSelect(Player* player, uint32 menuId, uint32 gossipListId) override
     {
-        if (!player->GetGroup())
+        // An earlier visit in another difficulty is reset as a player's own change of difficulty does: without it the
+        // teleport leads back into that visit.
+        if (!player->GetGroup() && player->GetDungeonDifficultyID() != TheRookery::FollowerDifficulty)
+        {
+            player->ResetInstances(InstanceResetMethod::OnChangeDifficulty);
             player->SetDungeonDifficultyID(TheRookery::FollowerDifficulty);
+        }
         return SmartAI::OnGossipSelect(player, menuId, gossipListId);
     }
 };

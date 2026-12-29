@@ -471,6 +471,9 @@ private:
         /// The current route was entered through the route-end transition (Zygor `next` chain or a
         /// step's `|next` jump), not selected; persisted with the cursor (`character_bot_route.chained`).
         bool RouteChained = false;
+        /// A step failed inside the instance its quest leads into: the next tick sets the bot down at the way in, and the
+        /// first one out there resets its instances (`RetryFromOutside`).
+        bool LeaveInstancePending = false;
         /// Guides left at a level gate (`LeaveRouteForLevel`) while the bot was level `LevelGateLevel`; a selection
         /// at that gate excludes them.
         std::vector<std::string> LevelGatedRoutes;
@@ -2303,6 +2306,13 @@ private:
     /// Holds the route while the Dungeon Finder owns the bot on a map the instance hold does not cover (queued,
     /// proposal, a pending seat or spec restore): no step runs and no clock charges. Logs both edges.
     bool HoldsRouteForFinder(Player* bot, State& state, uint32 now);
+    /// The one retry of a step that fails while the bot is alone in an instance its route walked into: the bot leaves and
+    /// takes the way in again, so the retry starts in a fresh visit and not where the last one went wrong. Counted as the
+    /// step's first attempt; its next failure stops the bot. False, and nothing changed, when the step had its retry, when
+    /// the guide's own map is the instance, or when the router knows no way into it.
+    bool RetryFromOutside(Player* bot, State& state, uint32 questId, char const* reason, std::string const& detail);
+    /// The leave RetryFromOutside asked for. True while it owns the tick.
+    bool TickLeaveInstance(Player* bot, State& state, uint32 now);
     /// Ends a running finder hold and moves the step's clocks forward by its length.
     void ReleaseFinderHold(Player* bot, State& state, uint32 now, char const* why);
     /// Moves every wall-clock stamp a give-up path compares against `now` forward by `held`, so the held

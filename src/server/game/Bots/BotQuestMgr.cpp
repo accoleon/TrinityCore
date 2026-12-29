@@ -955,6 +955,9 @@ void BotQuestMgr::FailStep(Player* bot, State& state, uint32 questId, char const
     if (!questId)
         questId = step.QuestId ? step.QuestId : ResolveStepQuest(state, step);
 
+    if (RetryFromOutside(bot, state, questId, reason, detail))
+        return;
+
     StopCombat(bot, state);
     state.Halted = true;
     state.GrindStep = UINT32_MAX;

@@ -359,6 +359,20 @@ void BotRouter::LoadAreaTriggerEntrances()
     TC_LOG_INFO("server.worldserver", "BotRouter: {} dungeon entrance edge(s) from server-side teleport areatrigger spawns", added);
 }
 
+bool BotRouter::WayIn(Player const* bot, uint32 instanceMap, WorldLocation& src)
+{
+    if (!EnsureLoaded())
+        return false;
+    uint8 const otherFaction = bot->GetTeamId() == TEAM_ALLIANCE ? 2 : 1;
+    for (EdgeRow const& e : _edges)
+        if (e.HasSrc && e.HasSrcZ && e.Faction != otherFaction && e.Src.GetMapId() != instanceMap && e.Dst.GetMapId() == instanceMap)
+        {
+            src = e.Src;
+            return true;
+        }
+    return false;
+}
+
 bool BotRouter::DungeonEntrance(uint32 instanceMap, WorldLocation& src, WorldLocation& dst, std::string* node)
 {
     if (!EnsureLoaded())

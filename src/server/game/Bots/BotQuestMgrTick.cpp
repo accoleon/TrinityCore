@@ -429,6 +429,68 @@ bool BotQuestMgr::HoldsRouteInInstance(Player* bot)
     return true;
 }
 
+bool BotQuestMgr::RetryFromOutside(Player* bot, State& state, uint32 questId, char const* reason, std::string const& detail)
+{
+    if (state.LeaveInstancePending)
+        return true;
+    if (!state.Route || state.Step >= state.Route->Steps.size() || !bot->IsInWorld() || !bot->GetMap()->IsDungeon() || bot->GetGroup()
+        || state.Route->MapId == bot->GetMapId() || (state.FailStepIndex == state.Step && state.StepAttempts)
+        || sBotLfgMgr->IsFinderOwned(bot->GetGUID()))
+        return false;
+    WorldLocation outside;
+    if (!sBotRouter->WayIn(bot, bot->GetMapId(), outside))
+        return false;
+
+    BotGuideStep const& step = state.Route->Steps[state.Step];
+    StopCombat(bot, state);
+    state.LeaveInstancePending = true;
+    state.FailStepIndex = state.Step;
+    state.StepAttempts = 1;
+    SaveRouteCursor(bot, state);
+    BotEvent("Guide", "step", "failed").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).Str("guide", state.Route->Key).UInt("step", state.Step)
+        .UInt("zygor_step", step.Order).Str("action", ActionName(step.Action)).UInt("quest_id", questId ? questId : step.QuestId)
+        .Str("reason", reason).Str("detail", detail).UInt("framework_attempts", state.StepAttempts).UInt("map", bot->GetMapId())
+        .UInt("difficulty", uint32(bot->GetMap()->GetDifficultyID())).Str("then", "leave_instance").Emit();
+    return true;
+}
+
+bool BotQuestMgr::TickLeaveInstance(Player* bot, State& state, uint32 now)
+{
+    // A dead bot is brought back first.
+    if (!state.LeaveInstancePending || !bot->IsInWorld() || !bot->IsAlive())
+        return false;
+    // Out there: "Reset all instances", or the way in leads back into the same visit.
+    if (!bot->GetMap()->IsDungeon())
+    {
+        state.LeaveInstancePending = false;
+        bot->ResetInstances(InstanceResetMethod::Manual);
+        return false;
+    }
+    if (bot->IsBeingTeleported())
+        return true;
+
+    WorldLocation outside;
+    if (!sBotRouter->WayIn(bot, bot->GetMapId(), outside))
+    {
+        state.LeaveInstancePending = false;
+        return false;
+    }
+    ClearTravelPlan(state);
+    ResetStepInteraction(state);
+    RefreshStepBudget(state, now);
+    state.AttackTarget.Clear();
+    state.HasMoveTarget = false;
+    state.HazardAvoidCount = 0;
+    state.DeathCount = 0;
+    state.OutmatchedDeaths = 0;
+    state.EventRetreats = 0;
+    state.RetreatActive = false;
+    state.RetreatCount = 0;
+    state.RouteTravelActive = false;
+    state.RouteTravelFailures = 0;
+    return bot->TeleportTo(outside);
+}
+
 void BotQuestMgr::ShiftStepClocks(State& state, uint32 held)
 {
     if (!held)
@@ -862,6 +924,9 @@ bool BotQuestMgr::TickInstanceHolds(QuestTick& tick)
     Player* const bot = tick.Bot;
     State& state = tick.BotState;
     uint32 const now = tick.Now;
+    if (TickLeaveInstance(bot, state, now))
+        return true;
+
     // Inside an instance that is not this guide's map the route is frozen (see
     // `HoldsRouteInInstance`): the steps' guide points are world coordinates
     // that cannot be reached from here, so executing them walks the bot into

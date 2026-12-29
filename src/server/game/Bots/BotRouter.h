@@ -113,6 +113,9 @@ public:
     /// The first loaded entrance (a kind 10 edge with a source) into \a instanceMap: \a src where it is entered from,
     /// \a dst where it lands. False when the router knows none.
     bool DungeonEntrance(uint32 instanceMap, WorldLocation& src, WorldLocation& dst, std::string* node = nullptr);
+    /// Where \a bot stands outside \a instanceMap to take the first loaded edge of any kind into it (a door, a creature that
+    /// takes a player on a quest in). False when the router knows no way in from another map.
+    bool WayIn(Player const* bot, uint32 instanceMap, WorldLocation& src);
 
     /// The RefType of a kind 10 edge built from a static server-side areatrigger spawn (RefId = its SpawnId), and the
     /// edge id base above every bot_travel_edge id (the edge's id is the base + the spawn id).

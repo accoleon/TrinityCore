@@ -2048,6 +2048,8 @@ void BotQuestMgr::StopForRoute(Player* bot, State& state, char const* reason, st
     }
 
     ClearTravelPlan(state);
+    if (RetryFromOutside(bot, state, 0, reason, detail))
+        return;
     CloseAttemptEvent(state, "route_stop", reason);
     StopCombat(bot, state);
     state.Halted = true;
@@ -2057,6 +2059,9 @@ void BotQuestMgr::StopForRoute(Player* bot, State& state, char const* reason, st
     bool const onStep = state.Route && state.Step < state.Route->Steps.size();
     uint32 const stepIndex = onStep ? state.Step : 0;
     uint32 const questId = onStep ? state.Route->Steps[stepIndex].QuestId : 0;
+    // A released stop has its retry again (EnsureStarted reads 2 as a cleared stop).
+    if (onStep && state.FailStepIndex == stepIndex && state.StepAttempts)
+        state.StepAttempts = 2;
     if (state.Route)
         SaveRouteCursor(bot, state);
 
