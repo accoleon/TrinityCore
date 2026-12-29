@@ -1,0 +1,273 @@
+# The quests of the Voidstorm guide whose objectives had no source: two bots together per quest, at the first repaired row.
+bot Postma human female mage frost
+  level 90
+  gear provision dps
+  at 2771 590 558 -241.5
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 151
+bot Postwa human male warrior fury
+  level 90
+  gear provision dps
+  at 2771 590 558 -241.5
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 151
+bot Kalgma human female mage frost
+  level 90
+  gear provision dps
+  quest 90910 held
+  at 2771 543 486 -236.8
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 157
+bot Kalgwa human male warrior fury
+  level 90
+  gear provision dps
+  quest 90910 held
+  at 2771 543 486 -236.8
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 157
+bot Fiendma human female mage frost
+  level 90
+  gear provision dps
+  quest 86509 held
+  at 2771 760 -470 -170.6
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 198
+bot Fiendwa human male warrior fury
+  level 90
+  gear provision dps
+  quest 86509 held
+  at 2771 760 -470 -170.6
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 198
+bot Cribma human female mage frost
+  level 90
+  gear provision dps
+  quest 91339 held
+  at 2771 329 -74 -427.8
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 179
+bot Cribwa human male warrior fury
+  level 90
+  gear provision dps
+  quest 91339 held
+  at 2771 329 -74 -427.8
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 179
+bot Drainma human female mage frost
+  level 90
+  gear provision dps
+  at 2771 75 -157 -268.3
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 188
+bot Drainwa human male warrior fury
+  level 90
+  gear provision dps
+  at 2771 75 -157 -268.3
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 188
+bot Markma human female mage frost
+  level 90
+  gear provision dps
+  quest 92508 held
+  at 2771 2076.0 1604.0 -54.6
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 457
+bot Markwa human male warrior fury
+  level 90
+  gear provision dps
+  quest 92508 held
+  at 2771 2076.0 1604.0 -54.6
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 457
+bot Starma human female mage frost
+  level 90
+  gear provision dps
+  quest 92603 held
+  at 2771 2842 168 -108.8
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 340
+bot Starwa human male warrior fury
+  level 90
+  gear provision dps
+  quest 92603 held
+  at 2771 2842 168 -108.8
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 340
+bot Giftma human female mage frost
+  level 90
+  gear provision dps
+  quest 92606 held
+  at 2771 4285 476 -219.0
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 417
+bot Giftwa human male warrior fury
+  level 90
+  gear provision dps
+  quest 92606 held
+  at 2771 4285 476 -219.0
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 417
+bot Carvema human female mage frost
+  level 90
+  gear provision dps
+  quest 92607 held
+  at 2771 4285 476 -219.0
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 421
+bot Carvewa human male warrior fury
+  level 90
+  gear provision dps
+  quest 92607 held
+  at 2771 4285 476 -219.0
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 421
+bot Condma human female mage frost
+  level 90
+  gear provision dps
+  quest 92659 held
+  at 2771 1300 1600 -330.0
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 48
+bot Condwa human male warrior fury
+  level 90
+  gear provision dps
+  quest 92659 held
+  at 2771 1300 1600 -330.0
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 48
+bot Yolkma human female mage frost
+  level 90
+  gear provision dps
+  quest 88653 held
+  at 2771 1483 619 -293.3
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 105
+bot Yolkwa human male warrior fury
+  level 90
+  gear provision dps
+  quest 88653 held
+  at 2771 1483 619 -293.3
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 105
+bot Concma human female mage frost
+  level 90
+  gear provision dps
+  quest 88708 held
+  at 2771 1483 619 -293.3
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 108
+bot Concwa human male warrior fury
+  level 90
+  gear provision dps
+  quest 88708 held
+  at 2771 1483 619 -293.3
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 108
+bot Resema human female mage frost
+  level 90
+  gear provision dps
+  quest 93970 held
+  at 2771 712 -546 -168.1
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 202
+bot Resewa human male warrior fury
+  level 90
+  gear provision dps
+  quest 93970 held
+  at 2771 712 -546 -168.1
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 202
+bot Heroma human female mage frost
+  level 90
+  gear provision dps
+  quest 91145 held
+  at 2771 1780 20 -319.9
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 313
+bot Herowa human male warrior fury
+  level 90
+  gear provision dps
+  quest 91145 held
+  at 2771 1780 20 -319.9
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 313
+bot Beastma human female mage frost
+  level 90
+  gear provision dps
+  quest 90571 held
+  at 2771 1052 -387 -133.4
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 226
+bot Beastwa human male warrior fury
+  level 90
+  gear provision dps
+  quest 90571 held
+  at 2771 1052 -387 -133.4
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 226
+bot Huntma human female mage frost
+  level 90
+  gear provision dps
+  quest 86520 held
+  at 2771 1400 -1680 -150.8
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 291
+bot Huntwa human male warrior fury
+  level 90
+  gear provision dps
+  quest 86520 held
+  at 2771 1400 -1680 -150.8
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 291
+bot Bellyma human female mage frost
+  level 90
+  gear provision dps
+  quest 91380 held
+  at 2771 1082 -489 -128.0
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 279
+bot Bellywa human male warrior fury
+  level 90
+  gear provision dps
+  quest 91380 held
+  at 2771 1082 -489 -128.0
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 279
+bot Mighma human female mage frost
+  level 90
+  gear provision dps
+  quest 91382 held
+  at 2771 640 -60 -289.7
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 286
+bot Mighwa human male warrior fury
+  level 90
+  gear provision dps
+  quest 91382 held
+  at 2771 640 -60 -289.7
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 286
+bot Wakema human female mage frost
+  level 90
+  gear provision dps
+  quest 90922 held
+  at 2771 1816 -1200 -292.9
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 303
+bot Wakewa human male warrior fury
+  level 90
+  gear provision dps
+  quest 90922 held
+  at 2771 1816 -1200 -292.9
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 303
+bot Wickma human female mage frost
+  level 90
+  gear provision dps
+  quest 90924 held
+  at 2771 2321 -5 -407.4
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 320
+bot Wickwa human male warrior fury
+  level 90
+  gear provision dps
+  quest 90924 held
+  at 2771 2321 -5 -407.4
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 320
+bot Letinma human female mage frost
+  level 90
+  gear provision dps
+  quest 92158 held
+  at 2771 3450 -952 -163.5
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 378
+bot Letinwa human male warrior fury
+  level 90
+  gear provision dps
+  quest 92158 held
+  at 2771 3450 -952 -163.5
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 378
+bot Drenma human female mage frost
+  level 90
+  gear provision dps
+  quest 90872 held
+  at 2771 2404 797 -335.9
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 428
+bot Drenwa human male warrior fury
+  level 90
+  gear provision dps
+  quest 90872 held
+  at 2771 2404 797 -335.9
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 428
+bot Violma human female mage frost
+  level 90
+  gear provision dps
+  quest 90873 held
+  at 2771 2712 391 -108.7
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 431
+bot Violwa human male warrior fury
+  level 90
+  gear provision dps
+  quest 90873 held
+  at 2771 2712 391 -108.7
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 431
