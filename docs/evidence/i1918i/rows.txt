@@ -1,0 +1,52 @@
+run 6 first pull 2026-12-29 14:49:08
+
+move_refused: 1 rows
+  instance 2 kind chase role tank: 1
+  fields (1 rows): group instance_id what kind role refused pull_n dest_x dest_y dest_z extra_yd from_yd nearest_entry nearest_name nearest_spawn nearest_yd nearest_aggro_yd margin_yd
+  first: 144.9 {"group": "Party-0-000000000002", "instance_id": 2, "what": "chase", "kind": "chase", "role": "tank", "refused": 1, "pull_n": 2, "dest_x": 4338.0673828125, "dest_y": -5016.8046875, "dest_z": 101.78516387939453, "extra_yd": 8, "from_yd": 13.33416748046875, "nearest_entry": 245855, "nearest_name": "Spirit of Hunger", "nearest_spawn": 11000504, "nearest_yd": 23.09867286682129, "nearest_aggro_yd": 13, "margin_yd": -4.936614990234375}
+
+open_refused: 2 rows
+  instance 1 kind rotation_area role healer: 1
+  instance 1 kind rotation_area role tank: 1
+  fields (2 rows): group instance_id kind role refused pull_n spell radius target entry spawn_id target_guid target_yd tank_yd in_pack in_combat
+  first: 12.7 {"group": "Party-0-000000000001", "instance_id": 1, "kind": "rotation_area", "role": "tank", "refused": 1, "pull_n": 1, "spell": 43265, "radius": 10, "target": "Spirit of Hunger", "entry": 245855, "spawn_id": 11000504, "target_guid": "Creature-0-1-2825-0-245855-000000003D", "target_yd": 17.302412033081055, "tank_yd": 38.04405975341797, "in_pack": false, "in_combat": false}
+  first: 13.3 {"group": "Party-0-000000000001", "instance_id": 1, "kind": "rotation_area", "role": "healer", "refused": 1, "pull_n": 1, "spell": 26573, "radius": 11.199999809265137, "target": "Spirit of Hunger", "entry": 245855, "spawn_id": 11000504, "target_guid": "Creature-0-1-2825-0-245855-000000003D", "target_yd": 22.527936935424805, "tank_yd": 36.43703079223633, "in_pack": false, "in_combat": false}
+
+chain gathers, clears:
+      0.1 instance 1 chain begin chain=1010 pull_n=None deaths=None
+      0.3 instance 2 chain begin chain=3010 pull_n=None deaths=None
+     19.5 instance 2 chain stand chain=3010 pull_n=None deaths=None
+     24.0 instance 2 chain gathered chain=3010 pull_n=1 deaths=None
+     34.5 instance 1 chain stand chain=1010 pull_n=None deaths=None
+     38.5 instance 1 chain gathered chain=1010 pull_n=1 deaths=None
+    105.2 instance 1 pull cleared chain=None pull_n=1 deaths=0
+    105.2 instance 1 chain begin chain=1060 pull_n=None deaths=None
+    132.1 instance 2 pull let_go chain=None pull_n=1 deaths=None
+    133.4 instance 1 chain stand chain=1060 pull_n=None deaths=None
+    142.4 instance 1 chain gathered chain=1060 pull_n=2 deaths=None
+    190.5 instance 2 pull cleared chain=None pull_n=2 deaths=6
+    195.9 instance 2 chain stand chain=1073741825 pull_n=None deaths=None
+    198.6 instance 2 chain gathered chain=1073741825 pull_n=3 deaths=None
+    199.5 instance 2 pull cleared chain=None pull_n=3 deaths=6
+    208.4 instance 2 chain stand chain=1073741828 pull_n=None deaths=None
+    208.4 instance 2 chain gathered chain=1073741828 pull_n=4 deaths=None
+    209.6 instance 1 pull cleared chain=None pull_n=2 deaths=0
+    256.4 instance 2 pull cleared chain=None pull_n=4 deaths=6
+    262.8 instance 2 chain stand chain=1073741829 pull_n=None deaths=None
+    263.0 instance 2 chain gathered chain=1073741829 pull_n=5 deaths=None
+    266.5 instance 1 chain stand chain=2147725460 pull_n=None deaths=None
+    266.5 instance 1 chain gathered chain=2147725460 pull_n=3 deaths=None
+    267.0 instance 1 pull cleared chain=None pull_n=3 deaths=0
+    301.1 instance 2 pull cleared chain=None pull_n=5 deaths=6
+    305.2 instance 2 chain stand chain=1073741829 pull_n=None deaths=None
+    306.8 instance 2 chain gathered chain=1073741829 pull_n=6 deaths=None
+    350.9 instance 2 pull cleared chain=None pull_n=6 deaths=6
+    355.7 instance 2 chain stand chain=1073741831 pull_n=None deaths=None
+    363.7 instance 2 chain gathered chain=1073741831 pull_n=7 deaths=None
+    364.5 instance 2 pull cleared chain=None pull_n=7 deaths=6
+    365.0 instance 2 chain stand chain=1073741833 pull_n=None deaths=None
+    369.0 instance 2 chain gathered chain=1073741833 pull_n=8 deaths=None
+
+member_wait during the first gather of each party (at, why):
+  instance 1 {('stand', 'ahead'): 6, ('follows', 'closes'): 3, ('stand', 'stands'): 4}
+  instance 2 {('wait_point', 'draws'): 3, ('follows', 'draws'): 4, ('stays', 'too_soon'): 4, ('stand', 'closes'): 3, ('wait_point', 'too_soon'): 1, ('follows', 'closes'): 3, ('follows', 'too_soon'): 1, ('stand', 'stands'): 4}

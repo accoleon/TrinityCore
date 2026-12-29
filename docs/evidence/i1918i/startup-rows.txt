@@ -1,0 +1,21 @@
+== slice run 6
+entry_quests framework {'payload': '{"rows":1,"maps":1}'}
+dungeon_gates framework {'payload': '{"phase":"startup","rows":7,"boon_rows":2,"passages":60}'}
+pull_chains framework {'payload': '{"phase":"startup","rows":1929}'}
+chain_stands framework {'payload': '{"phase":"startup","rows":155}'}
+route_pulls framework {'payload': '{"phase":"startup","rows":2199,"dropped":0,"routes":21}'}
+route_corridors framework {'payload': '{"phase":"startup","rows":7150,"dropped":0,"avoid":987,"corridors":19}'}
+dungeon_gates gm {'payload': '{"phase":"reload","rows":7,"boon_rows":2,"passages":60}'}
+pull_chains gm {'payload': '{"phase":"reload","rows":1929}'}
+chain_stands gm {'payload': '{"phase":"reload","rows":155}'}
+route_pulls gm {'payload': '{"phase":"reload","rows":2199,"dropped":0,"routes":21}'}
+route_corridors gm {'payload': '{"phase":"reload","rows":7150,"dropped":0,"avoid":987,"corridors":19}'}
+== live run 136
+entry_quests framework {'payload': '{"rows":1,"maps":1}'}
+dungeon_gates framework {'payload': '{"phase":"startup","rows":7,"boon_rows":2,"passages":60}'}
+pull_chains framework {'payload': '{"phase":"startup","rows":1929}'}
+chain_stands framework {'payload': '{"phase":"startup","rows":155}'}
+route_pulls framework {'payload': '{"phase":"startup","rows":2199,"dropped":0,"routes":21}'}
+route_corridors framework {'payload': '{"phase":"startup","rows":7150,"dropped":0,"avoid":987,"corridors":19}'}
+live: INFO >> Loaded 11 bot spell strike areas, 3 of worn procs
+slice: INFO >> Loaded 11 bot spell strike areas, 3 of worn procs
