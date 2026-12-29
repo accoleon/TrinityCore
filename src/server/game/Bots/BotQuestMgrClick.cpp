@@ -1660,16 +1660,30 @@ bool BotQuestMgr::WalkOutOfHeldPull(Player* bot, State& state, BotGuideStep cons
     return true;
 }
 
-// True when the bot's own GAMEOBJECT objective of the quest for this entry is already full.
+// True when the bot's own GAMEOBJECT objective of the quest for this entry is already full and using the object gives
+// no other open objective of the quest. An object whose use spell credits a kill objective some seconds later (a
+// planted seed that matures) is used again when that credit was lost, as it is by a logout in between.
 static bool GameObjectObjectiveFull(Player* bot, uint32 questId, uint32 entry)
 {
     Quest const* quest = questId ? sObjectMgr->GetQuestTemplate(questId) : nullptr;
     if (!quest || bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE)
         return false;
+    bool full = false;
     for (QuestObjective const& objective : quest->GetObjectives())
         if (objective.Type == QUEST_OBJECTIVE_GAMEOBJECT && uint32(objective.ObjectID) == entry)
-            return bot->GetQuestObjectiveData(objective) >= objective.Amount;
-    return false;
+        {
+            full = bot->GetQuestObjectiveData(objective) >= objective.Amount;
+            break;
+        }
+    GameObjectTemplate const* info = full ? sObjectMgr->GetGameObjectTemplate(entry) : nullptr;
+    if (!info)
+        return full;
+    std::vector<uint32> const spells = GameObjectUseSpells(*info);
+    return std::ranges::none_of(quest->GetObjectives(), [&](QuestObjective const& objective)
+    {
+        return objective.Type == QUEST_OBJECTIVE_MONSTER && bot->GetQuestObjectiveData(objective) < objective.Amount
+            && std::ranges::any_of(spells, [&](uint32 spell) { return SpellCreditsEntry(spell, uint32(objective.ObjectID)); });
+    });
 }
 
 namespace

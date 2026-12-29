@@ -1,0 +1,17 @@
+# A Better Start (66737) with all six seeds planted and five matured: the sixth seed's credit was lost in a logout.
+defaults
+  money 500000
+  chromietime df
+  goal questing
+  gear provision dps normal
+
+bot Ziseeda human female hunter marksmanship
+  level 24
+  quest 66737 held 5/6 6/6
+  at 2444 1982 205 92.6
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 426
+bot Ziseedb human male warrior fury
+  level 24
+  quest 66737 held
+  at 2444 1983 251 92.6
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 421
