@@ -2224,7 +2224,14 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
                 }
             }
 
-        if (sourced && !lootItem)
+        // A bound row whose own objective is a kill that the goober's use also brings on is not done with the item: the goober
+        // is used again while that objective is open.
+        QuestObjective const* const rowObjective = step.Bound && step.ObjectiveIndex >= 1 && go->GetGoType() == GAMEOBJECT_TYPE_GOOBER
+            ? GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(step.QuestId), step.ObjectiveIndex) : nullptr;
+        bool const usedForKill = rowObjective && rowObjective->Type == QUEST_OBJECTIVE_MONSTER
+            && bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_INCOMPLETE && !IsGuideQuestObjectiveDone(bot, step.QuestId, *rowObjective);
+
+        if (sourced && !lootItem && !usedForKill)
         {
             state.EvDoneWhy = "item_objectives_full";
             Advance(bot, state);
