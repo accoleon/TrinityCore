@@ -1,0 +1,23 @@
+# 66117: the hunt over the battlefield beside its elite proto-dragons.
+defaults
+  money 500000
+  chromietime df
+  goal questing
+  gear provision dps normal
+
+template field
+  quest 66117 held
+  at 2444 1190 -80 165
+
+bot Zlosth human male hunter marksmanship from field
+  level 17
+  route "RestedXP Speed Leveling\bb) The Waking Shores Midnight (A)" step 186
+bot Zlosti human male mage frost from field
+  level 17
+  route "RestedXP Speed Leveling\bb) The Waking Shores Midnight (A)" step 186
+bot Zlostj human male warrior fury from field
+  level 30
+  route "RestedXP Speed Leveling\bb) The Waking Shores Midnight (A)" step 186
+bot Zlostk human male paladin retribution from field
+  level 30
+  route "RestedXP Speed Leveling\bb) The Waking Shores Midnight (A)" step 186

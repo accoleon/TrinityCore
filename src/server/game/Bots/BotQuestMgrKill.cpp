@@ -214,6 +214,7 @@ namespace BotQuestDetail
         Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
         if (!quest)
             return;
+        std::vector<uint32> normals, elites;
         for (QuestObjective const& part : quest->GetObjectives())
         {
             if (!(part.Flags & QUEST_OBJECTIVE_FLAG_PART_OF_PROGRESS_BAR) || part.Type != QUEST_OBJECTIVE_MONSTER
@@ -222,9 +223,21 @@ namespace BotQuestDetail
             if (bot->GetQuestObjectiveData(part) >= part.Amount)
                 continue;
             for (uint32 entry : GetKillCreditCreatures(uint32(part.ObjectID)))
-                if (std::find(targets.begin(), targets.end(), entry) == targets.end())
-                    targets.push_back(entry);
+            {
+                CreatureTemplate const* const info = sObjectMgr->GetCreatureTemplate(entry);
+                bool const elite = info && (info->Classification == CreatureClassifications::Elite
+                    || info->Classification == CreatureClassifications::RareElite || info->Classification == CreatureClassifications::Obsolete);
+                std::vector<uint32>& list = elite ? elites : normals;
+                if (std::find(list.begin(), list.end(), entry) == list.end())
+                    list.push_back(entry);
+            }
         }
+        // The bar takes any mix: a bot without a group leaves its elites alone while a creature that is none fills it.
+        if (bot->GetGroup() || std::ranges::none_of(normals, [](uint32 entry) { return CreatureEntryIsSpawned(entry); }))
+            normals.insert(normals.end(), elites.begin(), elites.end());
+        for (uint32 entry : normals)
+            if (std::find(targets.begin(), targets.end(), entry) == targets.end())
+                targets.push_back(entry);
     }
 }
 
