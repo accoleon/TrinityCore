@@ -716,6 +716,7 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `Diffic
 (253343, 0, 1, 0, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 33, 253343, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Midnight talk - Orweyna - On link - Credit of quest 86912'),
 (253362, 0, 0, 1, '', 62, 0, 100, 0, 10253362, 0, 0, 0, 0, '', 72, 0, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Midnight talk - Leona Darkstrider - On gossip option 0 - Close gossip'),
 (253362, 0, 1, 0, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 33, 253358, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Midnight talk - Leona Darkstrider - On link - Credit of quest 92510'),
+(253362, 0, 2, 0, '', 62, 0, 100, 0, 10253362, 0, 0, 0, 0, '', 12, 253401, 4, 60000, 0, 4, 0, 0, NULL, 8, 0, 0, 0, 0, NULL, 2676, -1312, -438.06, 3.9, 'Midnight talk - Leona Darkstrider - On gossip option 0 - A Rabid Consumptor attacks the player'),
 (253392, 0, 0, 1, '', 62, 0, 100, 0, 10253392, 0, 0, 0, 0, '', 72, 0, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Midnight talk - Akazi - On gossip option 0 - Close gossip'),
 (253392, 0, 1, 0, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 33, 253392, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Midnight talk - Akazi - On link - Credit of quest 92882'),
 (253392, 0, 10, 11, '', 62, 0, 100, 0, 10253392, 1, 0, 0, 0, '', 72, 0, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Midnight talk - Akazi - On gossip option 1 - Close gossip'),
