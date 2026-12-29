@@ -1,4 +1,4 @@
--- One Elf's Trash, Another Elf's Treasure (91494), Daggerspine Landing: the Discarded Wand (item 247593, Siphoning 1244510) draws
+-- One Elf's Trash, Another Elf's Treasure (91494), Daggerspine Landing: the Borrowed Wand (item 247593, Siphoning 1244510) draws
 -- arcana from Captured Mana Wyrms (8 percent each), Daggerspine Infusers (12) and Arcane Cannisters (7).
 -- Sources: quest_objectives (parts and weights); Siphoning removes Arcane Stasis 1244365 ("Immune, but caged by arcane magics...")
 -- and Arcane Infused 1244355 from its target, the auras of the wyrm and the infuser; the cannister 557945 is opened by the lock
