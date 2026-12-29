@@ -472,7 +472,7 @@ struct BotDungeonRun
     };
     CarryState Carry;
 
-    /// The tank's hold spot and the sight pull (BotDungeonMgrTankSpot.cpp).
+    /// The tank's hold spot and the sight pull (BotTankOrdersSpot.cpp).
     struct SpotState
     {
         /// The hold spot the tank picked when the current pack was pulled: where it holds the fight
