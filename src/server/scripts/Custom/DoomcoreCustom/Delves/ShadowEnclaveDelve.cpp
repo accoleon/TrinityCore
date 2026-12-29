@@ -17,6 +17,7 @@
 
 #include "DelveData.h"
 #include "ScriptMgr.h"
+#include "CombatManager.h"
 #include "Creature.h"
 #include "CreatureAI.h"
 #include "DB2Stores.h"
@@ -453,6 +454,29 @@ struct npc_void_focus_se : public ScriptedAI
     {
         DoCastSelf(SPELL_RITUAL_CHANNEL_SE);
     }
+
+    void JustReachedHome() override
+    {
+        DoCastSelf(SPELL_RITUAL_CHANNEL_SE);
+    }
+
+    // A dungeon map has no leash and the focus neither moves nor fights back: without this check one it was hit by, or
+    // whose fight it was called to, stays in combat for the rest of the visit and cannot use the way out.
+    void UpdateAI(uint32 /*diff*/) override
+    {
+        if (!UpdateVictim())
+            return;
+
+        for (auto const& [guid, ref] : me->GetCombatManager().GetPvECombatRefs())
+            if (me->IsWithinDist(ref->GetOther(me), LEASH_YD))
+                return;
+
+        EnterEvadeMode(EvadeReason::Boundary);
+    }
+
+private:
+    // Past the 40 yd reach of a player's ranged spells.
+    static constexpr float LEASH_YD = 50.0f;
 };
 
 void AddSC_instance_shadow_enclave_delve()
