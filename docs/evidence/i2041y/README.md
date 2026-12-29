@@ -19,3 +19,7 @@ The databases are listed in `RAW-WINDOWS.md`.
 Cygenoth's two parts are in the client's data: Mind Flay 394167 and Worldbreaker's Wrath 394262 need aura 394166 (Infused with corrupted
 magic) on their caster, and Crimson Flame 394275 excludes it. He casts 394166 at 15 % health with the line "Witness the powers he has
 gifted me!".
+
+Two bot rules changed beside the data: what an enemy casts in its fight with the bot no longer counts toward the five ground hazards that
+end a kill step (`BotQuestMgrCombat.cpp`), and the log sweep leaves an area's quest alone (`BotQuestMgrLog.cpp`): bots whose guide does
+not name 66117 abandoned it at every area they entered.
