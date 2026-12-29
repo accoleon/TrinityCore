@@ -8,6 +8,34 @@
 -- Estimates: places inside the quests' map areas, numbers and respawn times of the clicked creatures, health and damage of Obstorn,
 -- the haulbots and Grand-Heister Bokk, which hidden tunnel objective belongs to which collapsed tunnel, and the coming-near ranges.
 
+-- Credit creatures of these quests' objectives that have no template in the data; the names are the fork's.
+DELETE FROM `creature_template` WHERE `entry` IN (220331, 221649, 218001, 219768, 219772, 219773, 219774, 219783, 219808, 219828, 219848, 220110, 220111, 220112, 220113, 220114, 220167, 220317, 220441);
+INSERT INTO `creature_template` (`entry`, `name`, `faction`, `unit_class`, `unit_flags2`, `type`, `flags_extra`) VALUES
+(220331, 'Speakeasy entrance', 35, 1, 2048, 7, 128),
+(221649, 'Vokgret met', 35, 1, 2048, 7, 128),
+(218001, 'Tremor stones placed', 35, 1, 2048, 7, 128),
+(219768, 'Merrix spoken to', 35, 1, 2048, 7, 128),
+(219772, 'Aufta spoken to', 35, 1, 2048, 7, 128),
+(219773, 'Gostrof spoken to', 35, 1, 2048, 7, 128),
+(219774, 'Trader Harthan spoken to', 35, 1, 2048, 7, 128),
+(219783, 'Trader Harthan listened to', 35, 1, 2048, 7, 128),
+(219808, 'Bevrusi spoken to', 35, 1, 2048, 7, 128),
+(219828, 'Bevrusi bargained with', 35, 1, 2048, 7, 128),
+(219848, 'Vokgret asked for liquid opal', 35, 1, 2048, 7, 128),
+(220110, 'Vokgret given cinderbrew', 35, 1, 2048, 7, 128),
+(220111, 'Loldren spoken to', 35, 1, 2048, 7, 128),
+(220112, 'Form filled out', 35, 1, 2048, 7, 128),
+(220113, 'Document signed', 35, 1, 2048, 7, 128),
+(220114, 'Magma core delivered', 35, 1, 2048, 7, 128),
+(220167, 'Sparking Haulbot destroyed', 35, 1, 2048, 7, 128),
+(220317, 'Obstorn defeated', 35, 1, 2048, 7, 128),
+(220441, 'Passrune traced', 35, 1, 2048, 7, 128);
+
+DELETE FROM `creature_template_model` WHERE `CreatureID` IN (220331, 221649);
+INSERT INTO `creature_template_model` (`CreatureID`, `Idx`, `CreatureDisplayID`, `DisplayScale`, `Probability`) VALUES
+(220331, 0, 11686, 1, 1),
+(221649, 0, 11686, 1, 1);
+
 UPDATE `creature_template` SET `AIName`='SmartAI' WHERE `entry` IN (212747, 212452, 217069, 219431, 217080, 217081, 217072, 217091, 221649, 217090, 217088, 220331, 220564, 217082, 219449, 219400, 220092, 220165, 219477, 227053, 227058, 227059, 213187, 214921, 216864, 216171, 216174, 224948, 219702, 225440, 227357);
 UPDATE `creature_template` SET `faction`=35, `npcflag`=3 WHERE `entry` IN (212747, 217069, 217091, 219400, 213187, 214921, 224948);
 UPDATE `creature_template` SET `faction`=35, `npcflag`=1 WHERE `entry` IN (212452, 219449, 220092, 219477, 216171, 216174, 219702, 225440, 220564, 217082);
@@ -18,11 +46,6 @@ UPDATE `creature_template` SET `faction`=35 WHERE `entry` IN (220191, 221649, 22
 UPDATE `creature_template` SET `faction`=14 WHERE `entry`=213679;
 UPDATE `creature_template_difficulty` SET `ContentTuningID`=2677, `HealthModifier`=1, `DamageModifier`=0.2 WHERE `Entry` IN (217082, 213679);
 UPDATE `creature_template_difficulty` SET `ContentTuningID`=2677, `HealthModifier`=0.5, `DamageModifier`=0.1 WHERE `Entry`=219497;
-
--- Obstorn's defeat: a credit creature the data has no template for.
-DELETE FROM `creature_template` WHERE `entry`=220317;
-INSERT INTO `creature_template` (`entry`, `name`, `faction`, `unit_class`, `unit_flags2`, `type`, `flags_extra`) VALUES
-(220317, 'Obstorn defeated', 35, 1, 2048, 7, 128);
 
 DELETE FROM `creature` WHERE `guid` BETWEEN 99991300 AND 99991337;
 INSERT INTO `creature` (`guid`, `id`, `map`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `MovementType`) VALUES

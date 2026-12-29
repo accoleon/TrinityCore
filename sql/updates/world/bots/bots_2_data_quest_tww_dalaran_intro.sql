@@ -6,15 +6,15 @@
 -- Estimates: display of the Chamber Console and the way back, places of the wards and residents within the guides' points, and the
 -- residents taking a click where retail gives each place its own small task.
 
-UPDATE `creature_template` SET `AIName`='SmartAI' WHERE `entry` IN (214667, 219673, 220018);
-UPDATE `creature_template` SET `faction`=35 WHERE `entry`=214667;
-UPDATE `creature_template` SET `faction`=35, `npcflag`=1 WHERE `entry` IN (219673, 220018);
-UPDATE `gameobject_template` SET `AIName`='SmartGameObjectAI' WHERE `entry`=325722;
-
 DELETE FROM `gameobject_template` WHERE `entry` IN (441051, 9121441);
 INSERT INTO `gameobject_template` (`entry`, `type`, `displayId`, `name`, `size`, `Data0`, `Data1`, `Data3`, `AIName`) VALUES
 (441051, 10, 50366, 'Chamber Console', 0.881817, 93, 78715, 3000, ''),
 (9121441, 10, 8111, 'Portal to Dalaran', 1, 0, 0, 0, 'SmartGameObjectAI');
+
+UPDATE `creature_template` SET `AIName`='SmartAI' WHERE `entry` IN (214667, 219673, 220018);
+UPDATE `creature_template` SET `faction`=35 WHERE `entry`=214667;
+UPDATE `creature_template` SET `faction`=35, `npcflag`=1 WHERE `entry` IN (219673, 220018);
+UPDATE `gameobject_template` SET `AIName`='SmartGameObjectAI' WHERE `entry`=325722;
 
 DELETE FROM `creature` WHERE `guid` BETWEEN 99991400 AND 99991411;
 INSERT INTO `creature` (`guid`, `id`, `map`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `MovementType`) VALUES
