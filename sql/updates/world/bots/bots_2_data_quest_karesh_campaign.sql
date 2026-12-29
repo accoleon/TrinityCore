@@ -1,7 +1,7 @@
 -- K'aresh campaign: The Shadowguard Shattered (84967), The Reshii Ribbon (86495), Where the Void Gathers (84856), Void Alliance
 -- (84862), Counter Measures (84863), the Ethereal Siphon (84864), To Purchase Safety (84866), Ve'nari's Reshii Ribbon (90517)
 -- and That's a Wrap (85037).
--- 84862: a placed matrix is gone for 15 s, so that the four are placed one by one.
+-- 84862: a placed matrix is gone for 5 s, so that the four are placed one by one.
 -- 84864: the server has no action button for the barrier; coming to the siphon opens it.
 -- Kill targets take the scaling of their quests (ContentTuning 3008, level 80).
 -- Estimates: number and places of the Shadowguard on the quest's map ring, their damage, the health of Al'zar and Lakheesh, and the
@@ -9,6 +9,7 @@
 
 UPDATE `creature_template` SET `AIName`='SmartAI' WHERE `entry` IN (230474, 230776, 230777, 230781, 230809, 230966, 231523, 232862, 233946, 235739, 235740);
 UPDATE `creature_template` SET `npcflag`=`npcflag`|1 WHERE `entry` IN (230809, 231523);
+UPDATE `creature_template` SET `unit_flags`=`unit_flags`|33554432 WHERE `entry` IN (235739, 235740);
 UPDATE `creature_template` SET `faction`=35, `npcflag`=3 WHERE `entry`=233946;
 UPDATE `creature_template` SET `faction`=14 WHERE `entry`=230966;
 UPDATE `creature_template_difficulty` SET `ContentTuningID`=3008, `HealthModifier`=3, `DamageModifier`=0.5 WHERE `Entry`=230966;

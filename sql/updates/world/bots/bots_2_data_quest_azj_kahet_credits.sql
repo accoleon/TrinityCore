@@ -7,6 +7,7 @@
 
 UPDATE `creature_template` SET `AIName`='SmartAI' WHERE `entry` IN (215584, 215721, 215952, 216548, 219239, 220128, 221724, 252982);
 UPDATE `creature_template` SET `npcflag`=`npcflag`|1 WHERE `entry` IN (219239, 252982);
+UPDATE `creature_template` SET `unit_flags`=`unit_flags`|33554432 WHERE `entry` IN (215584, 215721, 215952, 216548, 220128, 221724);
 
 DELETE FROM `creature` WHERE `guid` BETWEEN 99640100 AND 99640107;
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnDifficulties`, `modelid`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `MovementType`) VALUES
