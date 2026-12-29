@@ -512,6 +512,13 @@ bool BotQuestMgr::LootQuestGameObject(Player* bot, State& state, GameObject* go,
     if (bot->IsMounted())
         BotTravelMgr::Dismount(bot);
 
+    // A chest another player just emptied is not ready until its restock: waited for in place, within the step's budget.
+    if (go->GetGoType() == GAMEOBJECT_TYPE_CHEST && go->getLootState() == GO_NOT_READY)
+    {
+        BOT_QUEST_DIAG(bot, state, "waiting for gameobject '" + go->GetName() + "' (entry " + std::to_string(go->GetEntry()) + ") to restock", "");
+        return true;
+    }
+
     // In range: click it. The loot manager drives the core's own path
     // (GameObject::Use -> the loot view -> StoreLootItem), so the item objective
     // is credited exactly as it would be for a client that opened the chest.

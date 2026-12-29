@@ -1,0 +1,50 @@
+# Strung Along and Bury Me Not from the accept row.
+bot Stra human female mage frost
+  level 90
+  gear provision dps
+  quests rewarded 91147
+  at 2771 2849 -470 -156.5
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 329
+bot Strb human male warrior fury
+  level 90
+  gear provision dps
+  quests rewarded 91147
+  at 2771 2849 -470 -156.5
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 329
+# Six bots at the same funeral offerings at once.
+bot Offa human female mage frost
+  level 60
+  gear provision dps
+  quest 66210 held
+  at 2444 -4524 4052 9.7
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 227
+bot Offb human male warrior fury
+  level 60
+  gear provision dps
+  quest 66210 held
+  at 2444 -4524 4052 9.7
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 227
+bot Offc human female hunter beastmastery
+  level 60
+  gear provision dps
+  quest 66210 held
+  at 2444 -4524 4052 9.7
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 227
+bot Offd human female paladin retribution
+  level 60
+  gear provision dps
+  quest 66210 held
+  at 2444 -4524 4052 9.7
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 227
+bot Offe human female mage frost
+  level 60
+  gear provision dps
+  quest 66210 held
+  at 2444 -4524 4052 9.7
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 227
+bot Offg human male warrior fury
+  level 60
+  gear provision dps
+  quest 66210 held
+  at 2444 -4524 4052 9.7
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 227

@@ -1705,7 +1705,9 @@ void GameObject::Update(uint32 diff)
             bool isSummonedAndExpired = (GetOwner() || GetSpellId()) && m_respawnTime == 0;
             if ((GetGoType() == GAMEOBJECT_TYPE_CHEST || GetGoType() == GAMEOBJECT_TYPE_GOOBER) && !GetGOInfo()->IsDespawnAtAction() && !isSummonedAndExpired)
             {
-                if (GetGoType() == GAMEOBJECT_TYPE_CHEST && GetGOInfo()->chest.chestRestockTime > 0)
+                // Personal loot restocks for each looter on its own (OnLootRelease): the chest stays ready for the other players
+                bool const personalLootOnly = GetGoType() == GAMEOBJECT_TYPE_CHEST && GetGOInfo()->chest.chestPersonalLoot && !GetGOInfo()->GetLootId();
+                if (GetGoType() == GAMEOBJECT_TYPE_CHEST && GetGOInfo()->chest.chestRestockTime > 0 && !personalLootOnly)
                 {
                     // Start restock timer when the chest is fully looted
                     m_restockTime = GameTime::GetGameTime() + GetGOInfo()->chest.chestRestockTime;
