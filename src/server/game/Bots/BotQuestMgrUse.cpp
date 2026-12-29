@@ -1360,8 +1360,20 @@ bool BotQuestMgr::UseItemOnStepCreature(Player* bot, State& state, BotGuideStep 
         return true;
     }
 
+    // A row naming several creatures takes one use on each: those whose own MONSTER objective of the quest is full are done.
+    std::vector<uint32> entries = step.NpcEntries();
+    if (Quest const* quest = entries.size() > 1 ? sObjectMgr->GetQuestTemplate(questId) : nullptr)
+        std::erase_if(entries, [&](uint32 entry)
+        {
+            return std::ranges::any_of(quest->GetObjectives(), [&](QuestObjective const& objective)
+            {
+                return objective.Type == QUEST_OBJECTIVE_MONSTER && uint32(objective.ObjectID) == entry
+                    && bot->GetQuestObjectiveData(objective) >= objective.Amount;
+            });
+        });
+
     SyncItemUseStreak(state);
-    Creature* target = FindNearestOfEntriesExcept(bot, { step.NpcId }, BOT_QUEST_ITEM_SEARCH_RANGE, &state.ItemUseSeeded,
+    Creature* target = FindNearestOfEntriesExcept(bot, entries, BOT_QUEST_ITEM_SEARCH_RANGE, &state.ItemUseSeeded,
         &state.ItemUseUnreachable);
     if (!target)
     {

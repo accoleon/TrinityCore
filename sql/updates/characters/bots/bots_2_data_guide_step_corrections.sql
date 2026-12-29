@@ -562,3 +562,7 @@ WHERE `source` = 'rxp' AND `action` = 'use' AND `quest_id` = 70061 AND `objectiv
 -- death, so a bot that holds the locus and lost the fight (a death, a logout) uses it again.
 UPDATE `bot_guide_step` SET `objective_index` = 2
 WHERE `source` = 'zygor' AND `quest_id` = 65898 AND `action` = 'click' AND `gameobject_id` = 376121 AND `objective_index` = 1;
+
+-- "Shaky Grounds": the addon's one point is between the three Trapped Cavestones; a totem goes beside each of them.
+UPDATE `bot_guide_step` SET `npc_id` = 195224, `npc_ids` = '195224,195566,195567'
+WHERE `source` = 'rxp' AND `quest_id` = 70414 AND `action` = 'use' AND `item_id` = 198980;
