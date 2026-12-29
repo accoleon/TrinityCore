@@ -19,6 +19,11 @@ UPDATE `creature_template` SET `faction`=14 WHERE `entry`=213679;
 UPDATE `creature_template_difficulty` SET `ContentTuningID`=2677, `HealthModifier`=1, `DamageModifier`=0.2 WHERE `Entry` IN (217082, 213679);
 UPDATE `creature_template_difficulty` SET `ContentTuningID`=2677, `HealthModifier`=0.5, `DamageModifier`=0.1 WHERE `Entry`=219497;
 
+-- Obstorn's defeat: a credit creature the data has no template for.
+DELETE FROM `creature_template` WHERE `entry`=220317;
+INSERT INTO `creature_template` (`entry`, `name`, `faction`, `unit_class`, `unit_flags2`, `type`, `flags_extra`) VALUES
+(220317, 'Obstorn defeated', 35, 1, 2048, 7, 128);
+
 DELETE FROM `creature` WHERE `guid` BETWEEN 99991300 AND 99991337;
 INSERT INTO `creature` (`guid`, `id`, `map`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `MovementType`) VALUES
 (99991300, 212452, 2552, 2559, -4769, 69.4, 1, 20, 0, 0),
