@@ -853,6 +853,17 @@ void BotQuestMgr::CollectStickyEntries(Player* bot, State const& state, BotGuide
     }
 }
 
+bool BotQuestMgr::VehicleLegBefore(State const& state, uint32 questId)
+{
+    constexpr uint32 VEHICLE_LEG_ROWS = 6;
+    if (!state.Route)
+        return false;
+    for (uint32 i = state.Step; i > 0 && state.Step - i < VEHICLE_LEG_ROWS; --i)
+        if (BotGuideStep const& row = state.Route->Steps[i - 1]; row.InVehicle && row.QuestId == questId && row.NpcId)
+            return true;
+    return false;
+}
+
 void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
 {
     uint32 const questId = ResolveStepQuest(state, step);
@@ -965,6 +976,12 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
             Advance(bot, state);
             return;
         }
+
+        // The quest's `|invehicle` leg just before the row boarded the vehicle its creatures are fought from. A bot that lost the
+        // vehicle (a logout, a server restart, a death) boards it again; one that left it itself was done with it.
+        if (!bot->GetVehicle() && !bot->IsInCombat() && !state.SelfLeftVehicle && VehicleLegBefore(state, questId)
+            && ReboardQuestVehicle(bot, state, step, questId))
+            return;
 
         // An extra action button the bot holds (an OVERRIDE_SPELLS aura's spell) whose spell chain credits an open kill
         // objective of the row's quest is pressed instead of fighting the creature, and before the row is judged to have

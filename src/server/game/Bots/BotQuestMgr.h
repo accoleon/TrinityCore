@@ -2992,6 +2992,8 @@ private:
     /// `|invehicle` leg a few rows before it boarded the vehicle whose spell the row is (Deliver Stolen Horse 52264 for
     /// 12680), and the vehicle is gone (a death, a despawn). The cursor goes back to that leg. True when it rewound.
     bool RewindToVehicleLeg(Player* bot, State& state, BotGuideStep const& step, uint32 questId);
+    /// The quest has an `|invehicle` row naming the creature to board, at most a few rows before the state's row.
+    static bool VehicleLegBefore(State const& state, uint32 questId);
     /// A step with a Zygor `|petaction N` while the bot possesses a unit (Unit::isPossessed, charmer = bot):
     /// the bot's body stays put, the unit is flown to the step's point once it is controllable, and slot N of its pet
     /// bar is fired through WorldSession::HandlePetAction (the client's CMSG_PET_ACTION). Without the unit the bot

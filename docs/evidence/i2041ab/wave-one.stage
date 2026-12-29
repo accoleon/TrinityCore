@@ -1,0 +1,19 @@
+# 70061: the whelp is lost to a logout while its objectives are open, on both guide sources.
+
+defaults
+  money 500000
+  chromietime df
+  goal questing
+  gear provision dps normal
+  level 15
+
+template wings
+  quest 70061 held
+  at 2444 1571 -219 312
+
+bot Zlosta human male hunter marksmanship from wings
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 226
+bot Zlostb human male paladin retribution from wings
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Intro & The Waking Shores (Full Zone)" step 226
+bot Zlostc human male mage frost from wings
+  route "RestedXP Speed Leveling\bb) The Waking Shores Midnight (A)" step 175
