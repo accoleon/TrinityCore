@@ -14,3 +14,10 @@
 No leg was `cancelled` by a hunt or a step change on this build: each was `released` and `replaced` in the air. Every hunt landing was at its stand.
 
 Not exercised: the Hearthstone branch, a recovery from a closed navmesh island, a released leg whose replacement is refused.
+
+## Wave on the rebased tip (`stranded-tip.stage`)
+
+- Ahagdem: `island_recovery_start` (stranded) at (973.4, 159.4, 165.1), graveyard teleport, as in the first wave.
+- Ahairb: a creature chosen in the air was refused a leg (`leg_refused_in_air`); the bot flew on and chose another one.
+- No recovery started for a bot that was not stranded.
+- Not exercised: the Hearthstone branch (older code), a recovery from a closed navmesh island, one started by a step's own walk.
