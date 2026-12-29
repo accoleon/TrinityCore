@@ -1,0 +1,58 @@
+# RestedXP steps that complete objectives of two quests, played from the recompiled guide rows, and the hunt for Severum (235495).
+defaults
+  money 500000
+  goal questing
+  gear provision dps normal
+
+bot Aipesta human male mage frost
+  level 42
+  chromietime bfa
+  quest 49450 held
+  quest 49454 held
+  quest 49468 held
+  at 1643 1392.3 -211.5 9
+  route "RestedXP Speed Leveling\bf) Tiragarde Sound Midnight (A)" step 30
+bot Aipestb human female hunter beastmastery
+  level 42
+  chromietime bfa
+  quest 49450 held
+  quest 49454 held
+  quest 49468 held
+  at 1643 1392.3 -211.5 9
+  route "RestedXP Speed Leveling\bf) Tiragarde Sound Midnight (A)" step 30
+bot Aiguard human male paladin retribution
+  level 44
+  chromietime bfa
+  quest 48356 held
+  quest 48365 held
+  quest 48009 held
+  at 1643 992 2057.4 14
+  route "RestedXP Speed Leveling\bf) Tiragarde Sound Midnight (A)" step 304
+bot Aideepa dwarf male shaman enhancement
+  level 44
+  chromietime bfa
+  quest 48367 held
+  quest 48368 held
+  quest 48370 held
+  quest 48372 held
+  at 1643 1116 2371.8 6
+  route "RestedXP Speed Leveling\bf) Tiragarde Sound Midnight (A)" step 323
+bot Aideepb human female hunter marksmanship
+  level 44
+  chromietime bfa
+  quest 48367 held
+  quest 48368 held
+  quest 48370 held
+  quest 48372 held
+  at 1643 1116 2371.8 6
+  route "RestedXP Speed Leveling\bf) Tiragarde Sound Midnight (A)" step 323
+bot Aisevera human male paladin retribution
+  level 89
+  quest 86515 held
+  at 2771 342.4 -1654.7 171.9
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 257
+bot Aiseverb human female mage frost
+  level 89
+  quest 86515 held
+  at 2771 663.9 -1371.8 0
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 257
