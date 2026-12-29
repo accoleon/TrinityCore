@@ -889,3 +889,10 @@ UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `gameobject_id`
 UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 245219, `gameobject_id` = NULL, `objective_index` = 461955, `complete_cond` = NULL WHERE `quest_id` = 86642 AND `action` NOT IN ('accept', 'turnin') AND `world_y` BETWEEN -5790 AND -5787;
 UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `gameobject_id` = 525293, `objective_index` = 461954, `complete_cond` = NULL WHERE `quest_id` = 86642 AND `action` NOT IN ('accept', 'turnin') AND `world_y` BETWEEN -5705 AND -5702;
 UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `gameobject_id` = 526968, `objective_index` = 461942, `complete_cond` = NULL WHERE `quest_id` = 86642 AND `action` NOT IN ('accept', 'turnin') AND `world_y` BETWEEN -5822 AND -5818;
+
+-- Event Horizon (92511): the RestedXP rows name the credit creatures, all at the southern beacon's point, and the ritual at a point without one; the Zygor
+-- rows of two beacons name nothing. Each row gets its beacon and place.
+UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `gameobject_id` = 586801, `world_x` = 1087.7, `world_y` = -471.5 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 92511 AND `objective_index` = 1 AND `action` IN ('kill', 'objective', 'click');
+UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `gameobject_id` = 587773, `world_x` = 929.7, `world_y` = -676 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 92511 AND `objective_index` = 2 AND `action` IN ('kill', 'objective', 'click');
+UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `gameobject_id` = 587774, `world_x` = 681.5, `world_y` = -495.9 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 92511 AND `objective_index` = 3 AND `action` IN ('kill', 'objective', 'click');
+UPDATE `bot_guide_step` SET `action` = 'objective', `npc_id` = NULL, `world_x` = 935.1, `world_y` = -498 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 92511 AND `objective_index` = 5 AND `action` IN ('kill', 'objective', 'click');

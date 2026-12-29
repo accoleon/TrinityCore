@@ -1,0 +1,21 @@
+defaults
+  gear provision dps
+  level 90
+  goal questing
+
+bot Vordran human male mage frost
+  quest 92511 held
+  at quest 92511
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 467
+bot Vordric human female warrior fury
+  quest 92511 held
+  at quest 92511
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 467
+bot Vorlan human male paladin retribution
+  quest 92511 held
+  at quest 92511
+  route "RestedXP Midnight\a) A More Potent Foe (A)" step 24
+bot Vormira human female warrior fury
+  quest 92511 held
+  at quest 92511
+  route "RestedXP Midnight\a) A More Potent Foe (A)" step 24
