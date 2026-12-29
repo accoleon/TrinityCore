@@ -68,6 +68,18 @@ bot Kalbwa human male warrior fury
   quest 90910 held 1/1
   at 2771 340 -85 -422.4
   route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 178
+bot Stabma human female mage frost
+  level 90
+  gear provision dps
+  quest 92603 held 1/1 1/1
+  at 2771 4236 184 -289.0
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 413
+bot Stabwa human male warrior fury
+  level 90
+  gear provision dps
+  quest 92603 held 1/1 1/1
+  at 2771 4236 184 -289.0
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 413
 bot Wicbma human female mage frost
   level 90
   gear provision dps
