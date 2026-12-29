@@ -929,10 +929,6 @@ bool WorldObject::CanSeeOrDetect(WorldObject const* obj, CanSeeOrDetectExtraArgs
     if (!obj->IsPrivateObject() && !sConditionMgr->IsObjectMeetingVisibilityByObjectIdConditions(obj, this))
         return false;
 
-    // A creature its conditions hide from a player does not notice that player either.
-    if (IsCreature() && !IsPrivateObject() && obj->IsPlayer() && !sConditionMgr->IsObjectMeetingVisibilityByObjectIdConditions(this, obj))
-        return false;
-
     // Spawn tracking
     if (!args.IncludeHiddenBySpawnTracking)
         if (Player const* player = ToPlayer())

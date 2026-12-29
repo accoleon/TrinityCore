@@ -21,6 +21,7 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (186334, 0, 4, 0, 6, 0, 0, 0, 0, 41, 30000, 30, 1, 0, 0, 'Hypoxicron - On death - Despawn in 30 s, respawn 30 s later'),
 (186334, 0, 5, 6, 10, 2, 25, 1000, 1000, 8, 2, 0, 1, 0, 0, 'Hypoxicron - Player who used the locus within 25 yd - Set aggressive'),
 (186334, 0, 6, 0, 61, 0, 0, 0, 0, 49, 0, 0, 7, 0, 0, 'Hypoxicron - Linked - Attack that player'),
+(186334, 0, 7, 0, 11, 0, 0, 0, 0, 89, 3, 0, 1, 0, 0, 'Hypoxicron - On respawn - Move within 3 yd (estimate), so that he notices a player who stands still'),
 (186334, 0, 10000, 0, 0, 5000, 20000, 27000, 30000, 11, 387049, 0, 2, 0, 0, 'Hypoxicron - In combat - Cast Shredding Bite');
 
 -- A player who used the locus while Hypoxicron was dead is attacked when he is back: objective 427653 (the locus) is done, 431697

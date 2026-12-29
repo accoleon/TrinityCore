@@ -1,0 +1,92 @@
+Axeyela 114 start 16:26:59 | step 170 kill 26390 @ (-8918, -137, 80) | obj {"step":162,"quest":26391,"objective":266871,"objective_type":0,"object":42940,"from":7,"to":8,"required":8}
+     16:34:25 DIED by 0  att0 q26391 s162
+Axeyelb 115 start 16:26:59 | step 102 kill 28793 @ (-8814, -157, 82) | obj {"step":102,"quest":28793,"objective":259861,"objective_type":0,"object":50039,"from":1,"to":2,"required":8}
+Axeyelc 116 start 16:27:00 | step 162 use 26391 @ (-8920, -136, 81) | obj {"step":162,"quest":26391,"objective":266871,"objective_type":0,"object":42940,"from":3,"to":4,"required":8}
+     16:37:08 DIED by 0  att0 q26391 s162
+Axezela 126 start 16:29:48 | step 11 kill 49451 @ (1336, -89, 10) | obj {"step":10,"quest":49452,"objective":333137,"objective_type":1,"object":158063,"from":0,"to":1,"required":5}
+     16:29:48 accepted 49452
+     16:33:01 DIED by 134106 Lumbergrasp Sentinel att3 q49451 s11
+     16:33:49 DIED by 129768 Timberbough Invader att3 q49451 s11
+     16:37:23 DIED by 129768 Timberbough Invader att7 q49451 s11
+     16:37:27 FAILED s11 q49451 step_kills_bot died 3 time(s) at this step (kill), no progress
+Axezelb 127 start 16:29:48 | step 13 kill 49451 @ (1375, -64, 12) | obj {"step":12,"quest":49452,"objective":333137,"objective_type":1,"object":158063,"from":1,"to":2,"required":5}
+     16:29:48 accepted 49452
+Axezelc 128 start 16:29:48 | step 12 collect 49452 @ (1378, -71, 12) | obj {"step":11,"quest":49451,"objective":294642,"objective_type":0,"object":129745,"from":0,"to":1,"required":5}
+     16:29:48 accepted 49452
+     16:31:42 DIED by 134106 Lumbergrasp Sentinel att5 q49451 s11
+Batyela 111 start 16:26:59 | step 197 objective 0 @ (-9064, -374, 73) | obj {"step":197,"quest":26389,"objective":265960,"objective_type":1,"object":58361,"from":1,"to":2,"required":8}
+     16:35:14 DIED by 0  att0 q0 s195
+     16:37:20 DIED by 0  att0 q0 s197
+Batyelb 112 start 16:26:59 | step 106 kill 28793 @ (-8814, -157, 82) | obj {"step":106,"quest":28793,"objective":259861,"objective_type":0,"object":50039,"from":2,"to":3,"required":8}
+Batyelc 113 start 16:26:59 | step 197 objective 0 @ (-9063, -374, 73) | obj {"step":197,"quest":26389,"objective":265960,"objective_type":1,"object":58361,"from":2,"to":3,"required":8}
+     16:35:23 DIED by 0  att0 q0 s195
+     16:37:05 DIED by 0  att0 q0 s197
+Batzela 123 start 16:29:48 | step 289 kill 66117 @ (1335, -85, 140) | obj {"step":289,"quest":66117,"objective":427343,"objective_type":0,"object":189864,"from":20,"to":21,"required":3
+     16:30:47 DIED by 187075 Enraged Shards att6 q66117 s289
+Batzelb 124 start 16:29:48 | step 289 kill 66117 @ (1335, -85, 140) | obj {"step":289,"quest":66117,"objective":427343,"objective_type":0,"object":189864,"from":19,"to":20,"required":3
+Batzelc 125 start 16:29:48 | step 289 kill 66117 @ (1335, -85, 140) | obj {"step":289,"quest":66117,"objective":427343,"objective_type":0,"object":189864,"from":23,"to":24,"required":3
+Coryela 99 start 16:26:59 | step 461 kill 66044 @ (2368, 2416, 218) | obj {"step":458,"quest":66044,"objective":423848,"objective_type":0,"object":186948,"from":0,"to":1,"required":1}
+     16:29:44 accepted 66044
+     16:31:47 DIED by 186592 Champion Choruk att1 q66044 s461
+     16:33:07 DIED by 186592 Champion Choruk att1 q66044 s461
+Coryelb 100 start 16:26:59 | step 449 kill 65939 @ (2243, 2331, 155) | obj None
+Coryelc 101 start 16:26:59 | step 461 kill 66044 @ (2368, 2416, 218) | obj {"step":458,"quest":66044,"objective":423848,"objective_type":0,"object":186948,"from":0,"to":1,"required":1}
+     16:37:23 accepted 66044
+Cozyela 96 start 16:26:59 | step 808 talk 0 @ (2117, 2520, 262) | obj {"step":800,"quest":66044,"objective":423848,"objective_type":0,"object":186948,"from":0,"to":1,"required":1}
+     16:27:40 accepted 66044
+     16:30:42 DIED by 189768 Qalashi Flamelobber att2 q66044 s800
+     16:31:17 DIED by 190116 Qalashi Skullhauler att2 q66044 s800
+Cozyelb 97 start 16:26:59 | step 813 kill 65939 @ (2317, 2494, 212) | obj {"step":812,"quest":66044,"objective":423806,"objective_type":0,"object":186592,"from":0,"to":1,"required":1}
+     16:28:22 accepted 66044
+Cozyelc 98 start 16:26:59 | step 812 kill 66044 @ (2084, 2338, 247) | obj {"step":812,"quest":65939,"objective":423988,"objective_type":0,"object":191596,"from":0,"to":2,"required":12}
+Proyela 108 start 16:26:59 | step 267 click 65898 @ (-539, 2528, 441) | obj {"step":267,"quest":65898,"objective":427653,"objective_type":1,"object":193601,"from":0,"to":1,"required":1}
+     16:28:22 DIED by 186334 Hypoxicron att1 q65898 s267
+     16:29:16 DIED by 186334 Hypoxicron att2 q65898 s267
+     16:36:50 FAILED s267 q65898 objective_no_credit objective total 1 after 450000 ms in place
+Proyelb 109 start 16:26:59 | step 102 kill 28793 @ (-8814, -157, 82) | obj {"step":102,"quest":28793,"objective":259861,"objective_type":0,"object":50039,"from":0,"to":1,"required":8}
+Proyelc 110 start 16:26:59 | step 162 use 26391 @ (-8920, -136, 81) | obj {"step":162,"quest":26391,"objective":266871,"objective_type":0,"object":42940,"from":2,"to":3,"required":8}
+     16:36:47 DIED by 0  att0 q26391 s162
+     16:36:58 DIED by 0  att0 q26391 s162
+Prozela 120 start 16:29:48 | step 267 click 65898 @ (603, 2112, 381) | obj {"step":267,"quest":65898,"objective":427653,"objective_type":1,"object":193601,"from":0,"to":1,"required":1}
+     16:29:48 accepted 65898
+Prozelb 121 start 16:29:48 | step 290 kill 66652 @ (-1907, 3870, 510) | obj {"step":267,"quest":65898,"objective":431697,"objective_type":0,"object":186334,"from":0,"to":1,"required":1}
+     16:29:48 accepted 65898
+     16:33:10 turned_in 65898
+Prozelc 122 start 16:29:48 | step 297 kill 66655 @ (-1851, 4079, 526) | obj {"step":297,"quest":66654,"objective":427636,"objective_type":0,"object":193696,"from":3,"to":4,"required":10}
+     16:29:48 accepted 65898
+     16:31:12 turned_in 65898
+Shryela 105 start 16:26:59 | step 456 kill 65939 @ (2112, 1943, 120) | obj {"step":456,"quest":65939,"objective":423988,"objective_type":0,"object":191596,"from":0,"to":2,"required":12}
+     16:30:38 given_up 65691
+     16:30:38 given_up 65691
+     16:31:15 accepted 65939
+     16:36:17 DIED by 186892 Qalashi Necksnapper att6 q65939 s456
+     16:37:19 DIED by 186892 Qalashi Necksnapper att1 q65939 s456
+Shryelb 106 start 16:26:59 | step 451 objective 0 @ (-9041, 918, 67) | obj {"step":432,"quest":65691,"objective":423423,"objective_type":0,"object":186118,"from":0,"to":1,"required":1}
+     16:33:47 given_up 65691
+     16:33:47 given_up 65691
+     16:35:06 accepted 65939
+Shryelc 107 start 16:26:59 | step 454 kill 65939 @ (3678, -1900, 8) | obj {"step":433,"quest":65691,"objective":423207,"objective_type":0,"object":185629,"from":0,"to":1,"required":1}
+     16:33:04 turned_in 65691
+     16:33:27 accepted 65939
+Shzyela 102 start 16:26:59 | step 785 kill 65957 @ (1741, 1820, 127) | obj {"step":784,"quest":65957,"objective":423628,"objective_type":0,"object":186511,"from":0,"to":1,"required":1}
+     16:31:10 turned_in 65691
+     16:37:04 DIED by 186511 Piercer Gigra att1 q65957 s784
+Shzyelb 103 start 16:26:59 | step 784 kill 65957 @ (1817, 1269, 188) | obj {"step":777,"quest":66078,"objective":423893,"objective_type":0,"object":187158,"from":7,"to":8,"required":8}
+     16:31:02 turned_in 65691
+Shzyelc 104 start 16:26:59 | step 787 kill 65956 @ (2145, 1841, 163) | obj {"step":787,"quest":65956,"objective":423625,"objective_type":0,"object":186614,"from":5,"to":7,"required":20}
+     16:29:25 turned_in 65691
+Voiyela 117 start 16:27:00 | step 196 objective 0 @ (-9106, -328, 73) | obj {"step":124,"quest":28808,"objective":264425,"objective_type":0,"object":50047,"from":3,"to":4,"required":4}
+     16:36:47 DIED by 0  att0 q0 s195
+Voiyelb 118 start 16:27:00 | step 106 kill 28793 @ (-8814, -157, 82) | obj {"step":106,"quest":28793,"objective":259861,"objective_type":0,"object":50039,"from":5,"to":6,"required":8}
+Voiyelc 119 start 16:27:00 | step 197 objective 0 @ (-9064, -374, 73) | obj {"step":195,"quest":26389,"objective":265960,"objective_type":1,"object":58361,"from":7,"to":8,"required":8}
+     16:34:08 DIED by 0  att0 q0 s193
+     16:34:17 DIED by 0  att0 q0 s194
+Voizela 129 start 16:29:48 | step 62 talk 86536 @ (1649, 1206, 28) | obj {"step":58,"quest":86565,"objective":456983,"objective_type":0,"object":243789,"from":0,"to":1,"required":1}
+     16:29:48 accepted 86565
+     16:36:24 turned_in 86565
+Voizelb 130 start 16:29:48 | step 75 accept 86528 @ (702, 1070, -294) | obj {"step":75,"quest":86531,"objective":458683,"objective_type":0,"object":236857,"from":1,"to":2,"required":34}
+     16:29:48 accepted 86565
+     16:32:52 turned_in 86565
+Voizelc 131 start 16:29:48 | step 78 kill 86531 @ (204, 1111, -286) | obj {"step":78,"quest":86531,"objective":459811,"objective_type":0,"object":236859,"from":7,"to":8,"required":34}
+     16:29:48 accepted 86565
+     16:30:21 turned_in 86565

@@ -515,6 +515,11 @@ UPDATE `bot_guide_step` SET `world_x` = 2194.4, `world_y` = 2016
 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 86565 AND `objective_index` = 1 AND `action` = 'objective' AND `map_id` = 2771
   AND `world_x` BETWEEN 2195 AND 2198 AND `world_y` BETWEEN 2011 AND 2014;
 
+-- "The Shadow of His Wings": the addon's waypoint at Cygenoth's own place is a step of its own before the kill step there. Cygenoth
+-- attacks a player on the quest who comes near, and a bot on a travel step breaks off from him. The kill step has the same point.
+DELETE FROM `bot_guide_step` WHERE `source` = 'rxp' AND `action` = 'objective' AND `quest_id` IS NULL AND `arrive_radius` = 140
+  AND `map_id` = 2444 AND `world_x` BETWEEN 2953 AND 2954 AND `world_y` BETWEEN 1859 AND 1860;
+
 -- The addon lists Ohn'ahran Plains, The Azure Span and Thaldraszus under "Level 10-80 (W/O Chromie Time)". A bot levels in Chromie Time,
 -- whose chain goes from The Waking Shores to Val'sharah and Highmountain, so these guides are never offered to it.
 DELETE FROM `bot_condition` WHERE `owner` = 'guide' AND `cond_id` = 328591941;
