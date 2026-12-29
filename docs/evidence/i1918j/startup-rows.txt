@@ -1,0 +1,19 @@
+== slice (startup, and after .bots navlinks reload while the parties play)
+chain_stands|framework|{"phase":"startup","rows":155}
+dungeon_gates|framework|{"phase":"startup","rows":7,"boon_rows":2,"passages":60}
+entry_quests|framework|{"rows":1,"maps":1}
+pull_chains|framework|{"phase":"startup","rows":1929}
+route_corridors|framework|{"phase":"startup","rows":7150,"dropped":0,"avoid":987,"corridors":19}
+route_pulls|framework|{"phase":"startup","rows":2199,"dropped":0,"routes":21}
+chain_stands|gm|{"phase":"reload","rows":155}
+dungeon_gates|gm|{"phase":"reload","rows":7,"boon_rows":2,"passages":60}
+pull_chains|gm|{"phase":"reload","rows":1929}
+route_corridors|gm|{"phase":"reload","rows":7150,"dropped":0,"avoid":987,"corridors":19}
+route_pulls|gm|{"phase":"reload","rows":2199,"dropped":0,"routes":21}
+== live (read only)
+chain_stands|framework|{"phase":"startup","rows":155}
+dungeon_gates|framework|{"phase":"startup","rows":7,"boon_rows":2,"passages":60}
+entry_quests|framework|{"rows":1,"maps":1}
+pull_chains|framework|{"phase":"startup","rows":1929}
+route_corridors|framework|{"phase":"startup","rows":7150,"dropped":0,"avoid":987,"corridors":19}
+route_pulls|framework|{"phase":"startup","rows":2199,"dropped":0,"routes":21}

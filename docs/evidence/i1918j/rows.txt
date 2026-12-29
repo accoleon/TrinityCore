@@ -1,0 +1,236 @@
+run 3 first pull 2026-12-29 15:42:53 pull rows 3459
+
+hold_spot: 26 rows
+  instance 1 result clear: 3
+  instance 1 result dropped: 1
+  instance 2 result clear: 5
+  instance 2 result dropped: 2
+  instance 2 result returning: 1
+  instance 3 result clear: 4
+  instance 3 result dropped: 3
+  instance 4 result clear: 4
+  instance 4 result dropped: 3
+  first at 0.0 s: {"group": "Party-0-000000000003", "instance_id": 3, "result": "clear", "pull_n": 1, "spot_x": 4346.7734375, "spot_y": -5012.74951171875, "spot_z": 103.89765930175781, "back_yd": 61.732452392578125, "candidates": 1, "tried": 1, "head_yd": 0, "patrols": 0, "draw_crossed": 0, "at_head": true, "beside_head": false, "watched": 1, "patrol_reached": 0, "until_sec": 41.77513122558594, "nearest_entry": 245855, "nearest_name": "Spirit of Hunger", "nearest_spawn": 11000504, "nearest_yd": 46.948646545410156, "nearest_aggro_yd": 13, "margin_yd": 3.839620590209961}
+
+add: 12 rows
+  instance 1 result None: 2
+  instance 2 result None: 6
+  instance 3 result None: 1
+  instance 4 result None: 3
+  first at 51.7 s: {"group": "Party-0-000000000002", "instance_id": 2, "pull_n": 1, "entry": 245567, "name": "Starvation Effigy", "spawn_id": 0, "link": "none", "tank_yd": 16.24867057800293, "nearest_member_yd": 7.0403523445129395, "pack_yd": 11.035395622253418, "x": 4309.65234375, "y": -5067.9521484375, "victim": "Brelnaek"}
+
+sight_pull: 0 rows
+
+move_refused: 1 rows
+  instance 3 result None: 1
+  first at 14.3 s: {"group": "Party-0-000000000003", "instance_id": 3, "what": "hazard", "kind": "hazard", "role": "ranged", "refused": 1, "pull_n": 1, "dest_x": 4316.923828125, "dest_y": -5045.9619140625, "dest_z": 98.57256317138672, "extra_yd": 0, "from_yd": 13.049031257629395, "nearest_entry": 241814, "nearest_name": "Earthwhisper Tender", "nearest_spawn": 11000528, "nearest_yd": 17.621501922607422, "nearest_aggro_yd": 13.800000190734863, "margin_yd": -1.178497314453125}
+
+route: 8 rows
+  instance 1 result active: 1
+  instance 1 result none: 1
+  instance 2 result active: 1
+  instance 2 result none: 1
+  instance 3 result active: 1
+  instance 3 result none: 1
+  instance 4 result active: 1
+  instance 4 result none: 1
+  first at -69.0 s: {"group": "Party-0-000000000004", "instance_id": 4, "result": "none", "difficulty": 23, "route": 0, "route_name": "default", "given": true, "pulls": 0, "spawns": 0, "carry": true}
+
+route_pull: 14 rows
+  instance 1 result None: 3
+  instance 2 result None: 4
+  instance 3 result None: 3
+  instance 4 result None: 4
+  first at 0.0 s: {"group": "Party-0-000000000003", "instance_id": 3, "route_pull": 1, "previous": 0, "boss": 241812, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000473, "yd": 61.732452392578125, "pack": 2, "added": false}
+
+pull: 28 rows
+  instance 1 result cleared: 2
+  instance 1 result pulling: 3
+  instance 2 result cleared: 3
+  instance 2 result let_go: 1
+  instance 2 result pulling: 5
+  instance 3 result cleared: 3
+  instance 3 result pulling: 4
+  instance 4 result cleared: 3
+  instance 4 result pulling: 4
+  first at 0.0 s: {"group": "Party-0-000000000003", "instance_id": 3, "result": "pulling", "picker": "route", "entry": 241813, "name": "Thornclaw Gatherer", "pack": 2, "linked": 2, "linked_puller_pool": 1, "pull_n": 1, "target_x": 4346.7734375, "target_y": -5012.74951171875, "target_yd": 59.08245086669922, "tank_hp_pct": 100, "gather_worst_yd": 0.4925563335418701, "gather_worst": "Tethoua", "gather_all_sight": true, "gather_living": 5, "gather_radius": 12, "gather_timed_out": false, "pack_spawns": "11000473,11000485", "healer_mana_min": 100, "healer_mana_min_name": "", "healer_gate": "ready", "healers_not_ready": 0, "refused": {"path_short": 130}}
+
+chain: 565 rows
+  instance 1 result begin: 2
+  instance 1 result collapse_begin: 2
+  instance 1 result collapsed: 2
+  instance 1 result defer: 1
+  instance 1 result draw: 8
+  instance 1 result gathered: 2
+  instance 1 result healer_wait: 2
+  instance 1 result healer_wait_end: 2
+  instance 1 result member_wait: 49
+  instance 1 result nothing_to_gather: 1
+  instance 1 result off_walk_first: 1
+  instance 1 result regroup: 3
+  instance 1 result stand: 2
+  instance 1 result stand_area: 2
+  instance 1 result stand_clear: 2
+  instance 1 result stand_plan: 3
+  instance 1 result strike_passed: 2
+  instance 1 result target: 23
+  instance 1 result to_place: 2
+  instance 1 result trail_wait: 1
+  instance 1 result trail_wait_end: 1
+  instance 2 result begin: 4
+  instance 2 result brings_one: 1
+  instance 2 result collapse_begin: 3
+  instance 2 result collapsed: 3
+  instance 2 result defer: 1
+  instance 2 result draw: 8
+  instance 2 result draw_failed: 10
+  instance 2 result fetch: 1
+  instance 2 result fetch_end: 1
+  instance 2 result follow_held: 2
+  instance 2 result gathered: 2
+  instance 2 result healer_wait: 3
+  instance 2 result healer_wait_end: 3
+  instance 2 result joined: 2
+  instance 2 result member_to_puller: 1
+  instance 2 result member_wait: 16
+  instance 2 result pack_drawn: 1
+  instance 2 result pack_gone: 1
+  instance 2 result party_approach: 19
+  instance 2 result regroup: 1
+  instance 2 result ring: 2
+  instance 2 result stand: 3
+  instance 2 result stand_clear: 1
+  instance 2 result stand_in_ground: 1
+  instance 2 result stand_kept: 1
+  instance 2 result stand_patrol: 2
+  instance 2 result stand_plan: 5
+  instance 2 result stop: 1
+  instance 2 result tag: 5
+  instance 2 result tag_cast: 4
+  instance 2 result tag_done: 1
+  instance 2 result tag_redirect: 1
+  instance 2 result tagged: 4
+  instance 2 result target: 18
+  instance 2 result trail_wait: 2
+  instance 2 result trail_wait_end: 2
+  instance 2 result undrawn_left: 1
+  instance 3 result begin: 2
+  instance 3 result closes_up: 1
+  instance 3 result collapse_begin: 3
+  instance 3 result collapsed: 2
+  instance 3 result defer: 1
+  instance 3 result draw: 9
+  instance 3 result follow_free: 1
+  instance 3 result follow_held: 1
+  instance 3 result gathered: 3
+  instance 3 result goes_on: 1
+  instance 3 result healer_wait: 3
+  instance 3 result healer_wait_end: 3
+  instance 3 result member_to_puller: 1
+  instance 3 result member_wait: 45
+  instance 3 result nothing_to_gather: 1
+  instance 3 result off_walk_first: 1
+  instance 3 result party_approach: 15
+  instance 3 result pull_trailing: 2
+  instance 3 result regroup: 3
+  instance 3 result stand: 3
+  instance 3 result stand_area: 2
+  instance 3 result stand_clear: 3
+  instance 3 result stand_in_ground: 1
+  instance 3 result stand_plan: 3
+  instance 3 result strike_passed: 1
+  instance 3 result target: 18
+  instance 3 result to_place: 2
+  instance 3 result trail_wait: 2
+  instance 3 result trail_wait_end: 2
+  instance 4 result begin: 3
+  instance 4 result brings_one: 1
+  instance 4 result closes_up: 1
+  instance 4 result collapse_begin: 3
+  instance 4 result collapsed: 3
+  instance 4 result draw: 8
+  instance 4 result draw_failed: 5
+  instance 4 result follow_free: 1
+  instance 4 result follow_held: 1
+  instance 4 result gathered: 3
+  instance 4 result healer_wait: 3
+  instance 4 result healer_wait_end: 3
+  instance 4 result joined: 1
+  instance 4 result member_to_puller: 3
+  instance 4 result member_wait: 45
+  instance 4 result pack_drawn: 2
+  instance 4 result party_approach: 41
+  instance 4 result regroup: 3
+  instance 4 result ring: 3
+  instance 4 result stand: 3
+  instance 4 result stand_clear: 1
+  instance 4 result stand_in_ground: 1
+  instance 4 result stand_kept: 1
+  instance 4 result stand_patrol: 1
+  instance 4 result stand_plan: 4
+  instance 4 result strike_passed: 2
+  instance 4 result strike_untouched: 1
+  instance 4 result tag: 4
+  instance 4 result tag_cast: 4
+  instance 4 result tag_done: 1
+  instance 4 result tag_redirect: 1
+  instance 4 result tagged: 3
+  instance 4 result target: 15
+  instance 4 result to_place: 1
+  instance 4 result trail_wait: 2
+  instance 4 result trail_wait_end: 2
+  first at 0.0 s: {"group": "Party-0-000000000003", "instance_id": 3, "result": "begin", "chain": 1010, "spawns": 15, "living": 15, "added": 13, "pack": 15, "tank_hp_pct": 100, "x": 4349.7998046875, "y": -4951.10009765625}
+
+patrol_wait: 0 rows
+
+gathers brought to the stand, pulls cleared:
+     28.1 instance 4 chain stand chain=3010 pull_n=None deaths=None
+     30.9 instance 4 chain gathered chain=3010 pull_n=1 deaths=None
+     31.0 instance 2 chain stand chain=3010 pull_n=None deaths=None
+     34.4 instance 2 chain gathered chain=3010 pull_n=1 deaths=None
+     39.1 instance 3 chain stand chain=1010 pull_n=None deaths=None
+     41.3 instance 1 chain stand chain=1010 pull_n=None deaths=None
+     42.2 instance 1 chain gathered chain=1010 pull_n=1 deaths=None
+     44.7 instance 3 chain gathered chain=1010 pull_n=1 deaths=None
+     58.0 instance 2 pull cleared chain=None pull_n=1 deaths=0
+     58.9 instance 2 chain stand chain=1073741833 pull_n=None deaths=None
+     61.8 instance 2 chain gathered chain=1073741833 pull_n=2 deaths=None
+     66.6 instance 4 pull cleared chain=None pull_n=1 deaths=0
+     66.7 instance 4 chain stand chain=1073741833 pull_n=None deaths=None
+     68.5 instance 4 chain gathered chain=1073741833 pull_n=2 deaths=None
+     82.0 instance 3 pull cleared chain=None pull_n=1 deaths=0
+     91.7 instance 1 pull cleared chain=None pull_n=1 deaths=0
+     95.7 instance 4 pull cleared chain=None pull_n=2 deaths=0
+    116.3 instance 3 chain stand chain=1060 pull_n=None deaths=None
+    137.7 instance 4 chain stand chain=3100 pull_n=None deaths=None
+    138.5 instance 3 chain gathered chain=1060 pull_n=2 deaths=None
+    138.9 instance 1 chain stand chain=1060 pull_n=None deaths=None
+    139.1 instance 1 chain gathered chain=1060 pull_n=2 deaths=None
+    148.4 instance 4 chain gathered chain=3100 pull_n=3 deaths=None
+    149.4 instance 2 pull cleared chain=None pull_n=2 deaths=2
+    168.2 instance 2 pull let_go chain=None pull_n=3 deaths=None
+    168.6 instance 3 pull cleared chain=None pull_n=2 deaths=0
+    194.8 instance 1 pull cleared chain=None pull_n=2 deaths=0
+    204.6 instance 2 chain stand chain=3100 pull_n=None deaths=None
+    209.1 instance 3 chain stand chain=2147725460 pull_n=None deaths=None
+    209.3 instance 3 chain gathered chain=2147725460 pull_n=3 deaths=None
+    209.4 instance 3 pull cleared chain=None pull_n=3 deaths=0
+    230.1 instance 4 pull cleared chain=None pull_n=3 deaths=0
+    261.2 instance 2 pull cleared chain=None pull_n=4 deaths=2
+
+deaths and wipes:
+     88.1 Combat.death.died by=bot instance=2 {"cause":"creature","env_type":0,"killer_entry":245855,"killer_guid":"Creature-0-1-2825-0-245855-000000003D","killer_name":"Spirit of Hunger","killer_level":91,"killer_raw_level":91,"killer_max_hp":33665024,"bot_max_hp":1146068,"map":2825,"x":4317.44970703125,"y":-5068.0498046875,"z":100.23067474365
+     94.7 Combat.death.died by=bot instance=2 {"cause":"creature","env_type":0,"killer_entry":241816,"killer_guid":"Creature-0-1-2825-0-241816-000000004A","killer_name":"Keen-Eyed Striker","killer_level":90,"killer_raw_level":90,"killer_max_hp":20199016,"bot_max_hp":1003420,"map":2825,"x":4303.88427734375,"y":-5069.0263671875,"z":98.66869354248
+
+startup rows:
+   -109.9 Debug.startup.entry_quests by=framework instance=None {"rows":1,"maps":1}
+   -109.9 Debug.startup.dungeon_gates by=framework instance=None {"phase":"startup","rows":7,"boon_rows":2,"passages":60}
+   -109.8 Debug.startup.pull_chains by=framework instance=None {"phase":"startup","rows":1929}
+   -109.8 Debug.startup.chain_stands by=framework instance=None {"phase":"startup","rows":155}
+   -109.8 Debug.startup.route_pulls by=framework instance=None {"phase":"startup","rows":2199,"dropped":0,"routes":21}
+   -109.8 Debug.startup.route_corridors by=framework instance=None {"phase":"startup","rows":7150,"dropped":0,"avoid":987,"corridors":19}
+     42.5 Debug.startup.dungeon_gates by=gm instance=None {"phase":"reload","rows":7,"boon_rows":2,"passages":60}
+     42.5 Debug.startup.chain_stands by=gm instance=None {"phase":"reload","rows":155}
+     42.5 Debug.startup.pull_chains by=gm instance=None {"phase":"reload","rows":1929}
+     42.5 Debug.startup.route_pulls by=gm instance=None {"phase":"reload","rows":2199,"dropped":0,"routes":21}
+     42.5 Debug.startup.route_corridors by=gm instance=None {"phase":"reload","rows":7150,"dropped":0,"avoid":987,"corridors":19}

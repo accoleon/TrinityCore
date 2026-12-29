@@ -1,0 +1,57 @@
+equal: 22 of 27
+
+== LoadRoutes
+@@ -1 +1 @@
+-void BotDungeonMgr::LoadRoutes(bool reload)
++void BotPullerOrders::LoadRoutes(bool reload)
+@@ -29,2 +29,2 @@
+-std::lock_guard<std::recursive_mutex> tablesLock(_guideTablesMutex);
+-_routes.swap(fresh);
++std::lock_guard<std::shared_mutex> tablesLock(g_routeTablesLock);
++g_routes.swap(fresh);
+
+== LoadCorridors
+@@ -1 +1 @@
+-void BotDungeonMgr::LoadCorridors(bool reload)
++void BotPullerOrders::LoadCorridors(bool reload)
+@@ -36,2 +36,2 @@
+-std::lock_guard<std::recursive_mutex> tablesLock(_guideTablesMutex);
+-_corridors.swap(fresh);
++std::lock_guard<std::shared_mutex> tablesLock(g_routeTablesLock);
++g_corridors.swap(fresh);
+
+== CorridorOf
+@@ -1 +1 @@
+-std::shared_ptr<BotCorridorRules::Corridor const> BotDungeonMgr::CorridorOf(uint32 mapId, uint32 route)
++std::shared_ptr<BotCorridorRules::Corridor const> BotPullerOrders::CorridorOf(uint32 mapId, uint32 route)
+@@ -3,3 +3,3 @@
+-std::lock_guard<std::recursive_mutex> tablesLock(_guideTablesMutex);
+-auto const it = _corridors.find({ mapId, route });
+-return it == _corridors.end() ? nullptr : it->second;
++std::shared_lock<std::shared_mutex> tablesLock(g_routeTablesLock);
++auto const it = g_corridors.find({ mapId, route });
++return it == g_corridors.end() ? nullptr : it->second;
+
+== RouteOf
+@@ -1 +1 @@
+-std::shared_ptr<BotDungeonRoute::Route const> BotDungeonMgr::RouteOf(uint32 mapId, uint32 difficulty, uint32 route) const
++std::shared_ptr<BotDungeonRoute::Route const> BotPullerOrders::RouteOf(uint32 mapId, uint32 difficulty, uint32 route)
+@@ -3,3 +3,3 @@
+-std::lock_guard<std::recursive_mutex> tablesLock(_guideTablesMutex);
+-auto const it = _routes.find({ mapId, difficulty, route });
+-return it != _routes.end() ? it->second : nullptr;
++std::shared_lock<std::shared_mutex> tablesLock(g_routeTablesLock);
++auto const it = g_routes.find({ mapId, difficulty, route });
++return it != g_routes.end() ? it->second : nullptr;
+
+== RoutePullSpawnsOfBoss
+@@ -1 +1 @@
+-std::vector<uint64> BotDungeonMgr::RoutePullSpawnsOfBoss(uint32 mapId, uint32 difficulty, uint32 route, uint32 bossEntry)
++std::vector<uint64> BotPullerOrders::RoutePullSpawnsOfBoss(uint32 mapId, uint32 difficulty, uint32 route, uint32 bossEntry)
+@@ -4,3 +4,3 @@
+-std::lock_guard<std::recursive_mutex> tablesLock(_guideTablesMutex);
+-auto const it = _routes.find({ mapId, difficulty, route });
+-if (it == _routes.end() || !it->second)
++std::shared_lock<std::shared_mutex> tablesLock(g_routeTablesLock);
++auto const it = g_routes.find({ mapId, difficulty, route });
++if (it == g_routes.end() || !it->second)
