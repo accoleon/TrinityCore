@@ -976,6 +976,22 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
         return;
     }
 
+    // An itemless use row whose own objective the use spell of spawned objects credits: the objects around its point are
+    // used one after another until the objective is full.
+    if (questId && !guideItemId && step.Action == BotGuideAction::Use && step.QuestId == questId && step.ObjectiveIndex >= 1)
+        if (QuestObjective const* own = GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(questId), step.ObjectiveIndex);
+            own && own->Type == QUEST_OBJECTIVE_MONSTER && own->ObjectID > 0 && SpawnedGameObjectSpellCredits(uint32(own->ObjectID)))
+        {
+            if (StepOwnObjectiveFull(bot, step, questId))
+            {
+                if (!step.Bound)
+                    Advance(bot, state);
+                return;
+            }
+            if (CreditGameObjectDeliveredObjective(bot, state, step))
+                return;
+        }
+
     if (questId && !guideItemId && UseStepPointGameObject(bot, state, step, questId))
         return;
 

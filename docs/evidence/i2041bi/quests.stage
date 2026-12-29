@@ -2,7 +2,7 @@
 bot Alvama human female mage frost
   level 90
   gear provision dps
-  quest 91565 rewarded
+  quests rewarded 91565
   quest 91597 held
   quest 91583 held
   at 2771 3111 -1375 -66.8
@@ -10,7 +10,7 @@ bot Alvama human female mage frost
 bot Alvawa human male warrior fury
   level 90
   gear provision dps
-  quest 91565 rewarded
+  quests rewarded 91565
   quest 91597 held
   quest 91583 held
   at 2771 3111 -1375 -66.8
@@ -30,9 +30,7 @@ bot Hortawa orc male warrior fury
 bot Emrama orc female mage frost
   level 90
   gear provision dps
-  quest 91566 rewarded
-  quest 94844 rewarded
-  quest 94845 rewarded
+  quests rewarded 91566 94844 94845
   quest 94849 held
   quest 94848 held
   at 2771 3610 -318 -208.7
@@ -40,9 +38,7 @@ bot Emrama orc female mage frost
 bot Emrawa orc male warrior fury
   level 90
   gear provision dps
-  quest 91566 rewarded
-  quest 94844 rewarded
-  quest 94845 rewarded
+  quests rewarded 91566 94844 94845
   quest 94849 held
   quest 94848 held
   at 2771 3610 -318 -208.7
@@ -50,8 +46,7 @@ bot Emrawa orc male warrior fury
 bot Manama human female mage frost
   level 90
   gear provision dps
-  quest 91597 rewarded
-  quest 91583 rewarded
+  quests rewarded 91597 91583
   quest 91599 held
   quest 91598 held
   at 2771 3618 -325 -208.7
@@ -59,8 +54,7 @@ bot Manama human female mage frost
 bot Manawa human male warrior fury
   level 90
   gear provision dps
-  quest 91597 rewarded
-  quest 91583 rewarded
+  quests rewarded 91597 91583
   quest 91599 held
   quest 91598 held
   at 2771 3618 -325 -208.7
@@ -68,7 +62,7 @@ bot Manawa human male warrior fury
 bot Wronama human female mage frost
   level 90
   gear provision dps
-  quest 91600 rewarded
+  quests rewarded 91600
   quest 91605 held
   quest 91603 held
   at 2771 4747 -446 -62
@@ -76,7 +70,7 @@ bot Wronama human female mage frost
 bot Wronawa human male warrior fury
   level 90
   gear provision dps
-  quest 91600 rewarded
+  quests rewarded 91600
   quest 91605 held
   quest 91603 held
   at 2771 4747 -446 -62
@@ -84,16 +78,14 @@ bot Wronawa human male warrior fury
 bot Clerama human female mage frost
   level 90
   gear provision dps
-  quest 91605 rewarded
-  quest 91603 rewarded
+  quests rewarded 91605 91603
   quest 91606 held
   at 2771 5055 -450 -19.4
   route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 397
 bot Clerawa human male warrior fury
   level 90
   gear provision dps
-  quest 91605 rewarded
-  quest 91603 rewarded
+  quests rewarded 91605 91603
   quest 91606 held
   at 2771 5055 -450 -19.4
   route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 397

@@ -39,6 +39,6 @@ UPDATE `creature_template` SET `AIName`='SmartAI' WHERE `entry` IN (256885, 2569
 DELETE FROM `smart_scripts` WHERE `source_type`=0 AND `entryorguid` IN (256885, 256901);
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `target_type`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
 (256885, 0, 0, 1, 62, 0, 10256885, 0, 0, 0, 0, 72, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 'Vidious - On gossip option 0 - Close gossip'),
-(256885, 0, 1, 0, 61, 0, 0, 0, 0, 0, 0, 33, 259115, 0, 0, 0, 0, 7, 0, 0, 0, 0, 'Vidious - Linked - Credit'),
+(256885, 0, 1, 0, 61, 0, 0, 0, 0, 0, 0, 134, 1279061, 2, 0, 0, 0, 7, 0, 0, 0, 0, 'Vidious - Linked - Kill Credit (DNT), credit 259115'),
 (256901, 0, 0, 1, 62, 0, 10256901, 0, 0, 0, 0, 72, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 'Ziadan - On gossip option 0 - Close gossip'),
-(256901, 0, 1, 0, 61, 0, 0, 0, 0, 0, 0, 33, 259115, 0, 0, 0, 0, 7, 0, 0, 0, 0, 'Ziadan - Linked - Credit');
+(256901, 0, 1, 0, 61, 0, 0, 0, 0, 0, 0, 134, 1279061, 2, 0, 0, 0, 7, 0, 0, 0, 0, 'Ziadan - Linked - Kill Credit (DNT), credit 259115');

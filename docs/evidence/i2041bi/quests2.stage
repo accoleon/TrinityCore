@@ -1,0 +1,102 @@
+# The quests whose rows changed after the first wave, and the turn-ins that wave had not reached; the quests of the guide between a
+# group's objectives and its turn-in are rewarded.
+bot Altomo human female mage frost
+  level 90
+  gear provision dps
+  quests rewarded 91565 92390 92155 92156 92157 92158 92159
+  quest 91597 held
+  quest 91583 held
+  at 2771 3111 -1375 -66.8
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 349
+bot Altowo human male warrior fury
+  level 90
+  gear provision dps
+  quests rewarded 91565 92390 92155 92156 92157 92158 92159
+  quest 91597 held
+  quest 91583 held
+  at 2771 3111 -1375 -66.8
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 349
+bot Emkamo orc female mage frost
+  level 90
+  gear provision dps
+  quests rewarded 91566 94844 94845 92390 92155 92156 92157 92158 92159
+  quest 94849 held
+  quest 94848 held
+  at 2771 2900 -790 -135
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 358
+bot Emkawo orc male warrior fury
+  level 90
+  gear provision dps
+  quests rewarded 91566 94844 94845 92390 92155 92156 92157 92158 92159
+  quest 94849 held
+  quest 94848 held
+  at 2771 2900 -790 -135
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 358
+bot Wrofmo human female mage frost
+  level 90
+  gear provision dps
+  quests rewarded 91600
+  quest 91605 held
+  quest 91603 held
+  at 2771 4747 -446 -62
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 390
+bot Wrofwo human male warrior fury
+  level 90
+  gear provision dps
+  quests rewarded 91600
+  quest 91605 held
+  quest 91603 held
+  at 2771 4747 -446 -62
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 390
+bot Cleomo human female mage frost
+  level 90
+  gear provision dps
+  quests rewarded 91605 91603
+  quest 91606 held
+  at 2771 5055 -450 -19.4
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 397
+bot Cleowo human male warrior fury
+  level 90
+  gear provision dps
+  quests rewarded 91605 91603
+  quest 91606 held
+  at 2771 5055 -450 -19.4
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 397
+bot Braumo human female mage frost
+  level 90
+  gear provision dps
+  quest 86545 held
+  at 2771 590 560 -242
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 165
+bot Brauwo human male warrior fury
+  level 90
+  gear provision dps
+  quest 86545 held
+  at 2771 590 560 -242
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 165
+bot Infemo human female mage frost
+  level 90
+  gear provision dps
+  quest 92510 held
+  at 2771 2660 -1326 -438
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 462
+bot Infewo human male warrior fury
+  level 90
+  gear provision dps
+  quest 92510 held
+  at 2771 2660 -1326 -438
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 462
+bot Chanmo human female mage frost
+  level 90
+  gear provision dps
+  quests rewarded 86510
+  quest 91546 held
+  at 2771 933 -499 -128
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 505
+bot Chanwo human male warrior fury
+  level 90
+  gear provision dps
+  quests rewarded 86510
+  quest 91546 held
+  at 2771 933 -499 -128
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 505

@@ -977,15 +977,16 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
     // A row that names its open MONSTER objective and no object, whose credit entry has a spawn (a proxy creature
     // that cannot be killed for it) while a spawned object's use spell gives that credit: the object at the row's
     // point is the interaction, found by its spell only (no on-point or scripted-object guess).
-    // A kill row's object is found the same way whether or not its credit entry has a spawn: another scripted object
-    // near its point is not the row's.
+    // A kill or use row's object is found the same way whether or not its credit entry has a spawn: another scripted
+    // object near its point is not the row's.
     bool ownSpellCreditOnly = false;
     if (step.ObjectiveIndex >= 1 && !step.GameObjectId)
     {
         QuestObjective const* own = GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(step.QuestId), step.ObjectiveIndex);
         if (own && own->Type == QUEST_OBJECTIVE_MONSTER && own->ObjectID > 0
             && bot->GetQuestObjectiveData(*own) < own->Amount
-            && (step.Action == BotGuideAction::Kill || step.Action == BotGuideAction::Mob || CreatureEntryIsSpawned(uint32(own->ObjectID)))
+            && (step.Action == BotGuideAction::Kill || step.Action == BotGuideAction::Mob || step.Action == BotGuideAction::Use
+                || CreatureEntryIsSpawned(uint32(own->ObjectID)))
             && SpawnedGameObjectSpellCredits(uint32(own->ObjectID)))
         {
             spawnless = { uint32(own->ObjectID) };
