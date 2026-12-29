@@ -9,10 +9,10 @@ INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry
 (32, 5, 245060, 0, 0, 47, 0, 90924, 8, 0, 0, '', 'Decimus - visible until defeated in The Wicked End'),
 (32, 5, 245060, 0, 0, 48, 0, 465422, 0, 0, 0, '', 'Decimus - visible until defeated in The Wicked End');
 
-DELETE FROM `creature` WHERE `guid` BETWEEN 99988191 AND 99988192;
+DELETE FROM `creature` WHERE `guid` BETWEEN 99988192 AND 99988193;
 INSERT INTO `creature` (`guid`, `id`, `map`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `MovementType`) VALUES
-(99988191, 252868, 2771, 2266, 118, -390.4, 0, 30, 0, 0),
-(99988192, 245060, 2771, 2266.3, 117.5, -390.41, 5.2, 60, 0, 0);
+(99988192, 252868, 2771, 2266, 118, -390.4, 0, 30, 0, 0),
+(99988193, 245060, 2771, 2266.3, 117.5, -390.41, 5.2, 60, 0, 0);
 
 UPDATE `creature_template` SET `unit_flags`=33554944, `flags_extra`=128 WHERE `entry`=252868;
 UPDATE `creature_template` SET `AIName`='SmartAI' WHERE `entry`=252868;

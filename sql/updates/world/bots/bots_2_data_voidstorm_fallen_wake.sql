@@ -13,12 +13,12 @@ INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry
 (32, 5, 244981, 0, 0, 47, 0, 90922, 8, 0, 0, '', 'Familiar Shade - visible while The Fallen Wake is in progress'),
 (32, 5, 252455, 0, 0, 47, 0, 90922, 8, 0, 0, '', 'Glowering Shade - visible while The Fallen Wake is in progress');
 
-DELETE FROM `creature` WHERE `guid` BETWEEN 99988187 AND 99988190;
+DELETE FROM `creature` WHERE `guid` BETWEEN 99988188 AND 99988191;
 INSERT INTO `creature` (`guid`, `id`, `map`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `MovementType`) VALUES
-(99988187, 244981, 2771, 1941.5, -1080.9, -454.44, 0.6, 30, 0, 0),
-(99988188, 244981, 2771, 2393.1, -1141.9, -455.74, 2.3, 30, 0, 0),
-(99988189, 244981, 2771, 2607.4, -904.9, -448.86, 4.0, 30, 0, 0),
-(99988190, 252455, 2771, 2574.9, -329.1, -427.39, 1.5, 30, 0, 0);
+(99988188, 244981, 2771, 1941.5, -1080.9, -454.44, 0.6, 30, 0, 0),
+(99988189, 244981, 2771, 2393.1, -1141.9, -455.74, 2.3, 30, 0, 0),
+(99988190, 244981, 2771, 2607.4, -904.9, -448.86, 4.0, 30, 0, 0),
+(99988191, 252455, 2771, 2574.9, -329.1, -427.39, 1.5, 30, 0, 0);
 
 UPDATE `creature_template` SET `npcflag`=16777216 WHERE `entry`=244981;
 UPDATE `creature_template` SET `AIName`='SmartAI' WHERE `entry`=244981;

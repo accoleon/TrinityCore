@@ -1,7 +1,7 @@
 -- The Lay of the Beast (90571): the three places of the Devouring Citadel to scout. Each counts once per player, by coming near it.
 -- Points: quest_poi_points and Zygor. Ground z: the navmesh floor.
 -- Estimates: the range of 35 yards, which reaches both the floor and a flyer at the height quest_poi names, and the approach in
--- place of the flight as Decimus's pet.
+-- place of the flight as Decimus's pet. The second place has two floors, so its creature stands on both.
 
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=22 AND `SourceGroup`=1 AND `SourceEntry`=239741 AND `SourceId`=0;
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=22 AND `SourceGroup`=1 AND `SourceEntry`=239742 AND `SourceId`=0;
@@ -14,11 +14,12 @@ INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry
 (22, 1, 239743, 0, 0, 47, 0, 90571, 8, 0, 0, '', '239743 credits by approach - quest 90571 in progress'),
 (22, 1, 239743, 0, 0, 48, 0, 461133, 0, 0, 0, '', '239743 credits by approach - quest 90571 in progress');
 
-DELETE FROM `creature` WHERE `guid` BETWEEN 99988179 AND 99988181;
+DELETE FROM `creature` WHERE `guid` BETWEEN 99988179 AND 99988182;
 INSERT INTO `creature` (`guid`, `id`, `map`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `MovementType`) VALUES
 (99988179, 239741, 2771, 1484.4, -29, -304.4, 0, 30, 0, 0),
 (99988180, 239742, 2771, 1658, -213.1, -252.8, 0, 30, 0, 0),
-(99988181, 239743, 2771, 1863.5, -424.7, -282.4, 0, 30, 0, 0);
+(99988181, 239743, 2771, 1863.5, -424.7, -282.4, 0, 30, 0, 0),
+(99988182, 239742, 2771, 1658, -213.1, -297.3, 0.0, 30, 0, 0);
 
 UPDATE `creature_template` SET `unit_flags`=33554944, `flags_extra`=128 WHERE `entry`=239741;
 UPDATE `creature_template` SET `AIName`='SmartAI' WHERE `entry`=239741;

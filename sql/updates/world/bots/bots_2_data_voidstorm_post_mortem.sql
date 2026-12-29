@@ -1,5 +1,6 @@
 -- Post-Mortem (86544): the Overwhelmed Scouts of Locus Point take a click each, and the quest's hidden objective (255138)
--- is credited when the quest is taken: the quest does not complete without it and nothing shows it to the player.
+-- is credited with Maella's report, the sequenced objective before it: the quest does not complete without it and nothing shows
+-- it to the player.
 -- Points: the first three scouts stand at the Zygor rows, the others inside the quest_poi area. Ground z: the navmesh floor.
 -- Estimates: the number of scouts, the respawn, the click's spell (Assisting), the moment of the hidden credit,
 -- the name of its creature entry, which no data gives.
@@ -37,6 +38,6 @@ INSERT INTO `npc_spellclick_spells` (`npc_entry`, `spell_id`, `cast_flags`) VALU
 DELETE FROM `smart_scripts` WHERE `source_type`=0 AND `entryorguid` IN (240546);
 DELETE FROM `smart_scripts` WHERE `source_type`=5 AND `entryorguid` IN (86544);
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `action_type`, `action_param1`, `action_param2`, `target_type`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
-(86544, 5, 0, 0, 47, 0, 0, 0, 0, 0, 33, 255138, 0, 7, 0, 0, 0, 0, 'Post-Mortem - On accepted - Hidden credit'),
+(86544, 5, 0, 0, 48, 459483, 0, 0, 0, 0, 33, 255138, 0, 7, 0, 0, 0, 0, 'Post-Mortem - On objective Maella\'s Report complete - Hidden credit'),
 (240546, 0, 0, 1, 8, 1232135, 0, 0, 0, 0, 33, 240546, 0, 7, 0, 0, 0, 0, 'Overwhelmed Scout - Assisted - Credit'),
 (240546, 0, 1, 0, 61, 0, 0, 0, 0, 0, 41, 1000, 20, 1, 0, 0, 0, 0, 'Linked - Despawn and respawn');

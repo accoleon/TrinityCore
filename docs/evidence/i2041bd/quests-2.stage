@@ -1,0 +1,82 @@
+# The quests of quests.stage that needed a change, from their first repaired row, and three quests whose turn-in lies far along the guide,
+# from that row with their objectives done.
+bot Posbma human female mage frost
+  level 90
+  gear provision dps
+  at 2771 590 558 -241.5
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 151
+bot Posbwa human male warrior fury
+  level 90
+  gear provision dps
+  at 2771 590 558 -241.5
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 151
+bot Drabma human female mage frost
+  level 90
+  gear provision dps
+  at 2771 75 -157 -268.3
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 188
+bot Drabwa human male warrior fury
+  level 90
+  gear provision dps
+  at 2771 75 -157 -268.3
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 188
+bot Gifbma human female mage frost
+  level 90
+  gear provision dps
+  quest 92606 held
+  at 2771 4285 476 -219.0
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 417
+bot Gifbwa human male warrior fury
+  level 90
+  gear provision dps
+  quest 92606 held
+  at 2771 4285 476 -219.0
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 417
+bot Resbma human female mage frost
+  level 90
+  gear provision dps
+  quest 93970 held
+  at 2771 712 -546 -168.1
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 202
+bot Resbwa human male warrior fury
+  level 90
+  gear provision dps
+  quest 93970 held
+  at 2771 712 -546 -168.1
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 202
+bot Beabma human female mage frost
+  level 90
+  gear provision dps
+  quest 90571 held
+  at 2771 1052 -387 -133.4
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 226
+bot Beabwa human male warrior fury
+  level 90
+  gear provision dps
+  quest 90571 held
+  at 2771 1052 -387 -133.4
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 226
+bot Kalbma human female mage frost
+  level 90
+  gear provision dps
+  quest 90910 held 1/1
+  at 2771 340 -85 -422.4
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 178
+bot Kalbwa human male warrior fury
+  level 90
+  gear provision dps
+  quest 90910 held 1/1
+  at 2771 340 -85 -422.4
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 178
+bot Wicbma human female mage frost
+  level 90
+  gear provision dps
+  quest 90924 held 1/1 1/1 1/1
+  at 2771 1030 -410 -132.6
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 460
+bot Wicbwa human male warrior fury
+  level 90
+  gear provision dps
+  quest 90924 held 1/1 1/1 1/1
+  at 2771 1030 -410 -132.6
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 460

@@ -2,7 +2,7 @@
 -- The three hidden credits of the quest (252697, 255865, 255866) stand on one pattern each and count it once per player.
 -- Points: quest_poi_points and Zygor for the patterns, the rift and the chisel. Ground z: the navmesh floor.
 -- Estimates: the two objects (no data names their entries; they carry their own), the place of each pattern around the
--- point, their size, and the chisel's height: quest_poi places it at -115, above the walkable floor below it (-210),
+-- point, the reach of 12 yards, which counts all three from the guide's point, the size of the circles, and the chisel's height: quest_poi places it at -115, above the walkable floor below it (-210),
 -- in a space whose floor no data shows, so the rift opens the way to the chisel instead of carrying the player.
 
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=22 AND `SourceGroup`=1 AND `SourceEntry`=252697 AND `SourceId`=0;
@@ -52,11 +52,11 @@ INSERT INTO `gameobject_template` (`entry`, `type`, `displayId`, `name`, `IconNa
 DELETE FROM `smart_scripts` WHERE `source_type`=0 AND `entryorguid` IN (252697, 255865, 255866);
 DELETE FROM `smart_scripts` WHERE `source_type`=1 AND `entryorguid` IN (8392606, 8392607);
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `action_type`, `action_param1`, `action_param2`, `target_type`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
-(252697, 0, 0, 1, 10, 2, 5, 0, 0, 1, 33, 255869, 0, 7, 0, 0, 0, 0, 'Player within 5 yd - Credit'),
+(252697, 0, 0, 1, 10, 2, 12, 0, 0, 1, 33, 255869, 0, 7, 0, 0, 0, 0, 'Player within 12 yd - Credit'),
 (252697, 0, 1, 0, 61, 0, 0, 0, 0, 0, 33, 252697, 0, 7, 0, 0, 0, 0, 'Linked - Hidden credit'),
-(255865, 0, 0, 1, 10, 2, 5, 0, 0, 1, 33, 255869, 0, 7, 0, 0, 0, 0, 'Player within 5 yd - Credit'),
+(255865, 0, 0, 1, 10, 2, 12, 0, 0, 1, 33, 255869, 0, 7, 0, 0, 0, 0, 'Player within 12 yd - Credit'),
 (255865, 0, 1, 0, 61, 0, 0, 0, 0, 0, 33, 255865, 0, 7, 0, 0, 0, 0, 'Linked - Hidden credit'),
-(255866, 0, 0, 1, 10, 2, 5, 0, 0, 1, 33, 255869, 0, 7, 0, 0, 0, 0, 'Player within 5 yd - Credit'),
+(255866, 0, 0, 1, 10, 2, 12, 0, 0, 1, 33, 255869, 0, 7, 0, 0, 0, 0, 'Player within 12 yd - Credit'),
 (255866, 0, 1, 0, 61, 0, 0, 0, 0, 0, 33, 255866, 0, 7, 0, 0, 0, 0, 'Linked - Hidden credit'),
 (8392606, 1, 0, 0, 64, 1, 0, 0, 0, 0, 33, 252698, 0, 7, 0, 0, 0, 0, 'Void Rift - On use - Credit the step through the rift'),
 (8392607, 1, 0, 0, 64, 1, 0, 0, 0, 0, 56, 256549, 1, 7, 0, 0, 0, 0, 'Shadow Chisel - On use - Give the Shadow Chisel');
