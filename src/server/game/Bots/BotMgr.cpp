@@ -41,6 +41,7 @@
 #include "BotOutputModel.h"
 #include "BotPaceOrders.h"
 #include "BotPoolMgr.h"
+#include "BotPrepOrders.h"
 #include "BotPreyMgr.h"
 #include "BotPullChainOrders.h"
 #include "BotQuestMgrInternal.h"
@@ -438,7 +439,7 @@ void BotMgr::Initialize()
     // The event-summoned bosses a dungeon run's full clear excludes (`world.instance_event_summoned`, a fact about instance maps,
     // so it is loaded once here beside the routes rather than per run.
     sBotDungeonMgr->LoadEventSummoned();
-    sBotDungeonMgr->LoadEntryQuests();
+    BotPrepOrders::LoadEntryQuests();
 
     // The authored traversal links a dungeon run's march may cross:
     // `characters.bot_nav_link`, `verified = 1` only, loaded here beside the

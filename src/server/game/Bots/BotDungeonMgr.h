@@ -242,17 +242,6 @@ public:
     /// World thread, at startup: the creature spawns by map, which otherwise the first stalled run's map update builds.
     static void BuildMapSpawnIndex();
 
-    /// Load `world.bot_instance_entry_quest` (map, quest, questgiver entry): the quests a bot takes from a creature
-    /// standing at an instance's entrance while the run's party gathers for its first pull. Called once at world
-    /// init beside `LoadEventSummoned`.
-    void LoadEntryQuests();
-
-    /// A staged group that starts past the instance's earlier bosses (a stage block's `cleared`) has not walked past the
-    /// entrance's quest givers: while \a member stands at the entrance, it takes and turns in each instance-entry quest
-    /// of its map from the giver within reach, through the core's quest calls (no walk). Returns the quests rewarded
-    /// now; \a missed names each quest left unrewarded and why.
-    uint32 TakeEntryQuestsAtEntrance(Player* member, std::string& missed) const;
-
     /// A party sent to a dungeon the way players go there, with no finder: the leader \a leader sets the group's
     /// difficulty through the client's own handler (CMSG_SET_DUNGEON_DIFFICULTY / CMSG_SET_RAID_DIFFICULTY), the group
     /// is registered as a staged run on \a instanceMap with travel (`BotLfgMgr::RegisterStagedGroup`), and each member
@@ -669,14 +658,6 @@ private:
     /// `world.instance_event_summoned` (map id -> the rows). Loaded once, read by
     /// `FullClear`.
     std::map<uint32, std::vector<EventSummonedBoss>> _eventSummoned;
-    /// An instance-entry quest: the quest and the creature entry that gives and takes it.
-    struct EntryQuest
-    {
-        uint32 QuestId = 0;
-        uint32 GiverEntry = 0;
-    };
-    /// `world.bot_instance_entry_quest` by map id. Loaded once at world init, read-only after.
-    std::map<uint32, std::vector<EntryQuest>> _entryQuests;
     /// The pull routes by (map, difficulty, route id); swapped whole on reload, under `_guideTablesMutex`.
     BotDungeonRoute::Routes _routes;
     BotCorridorRules::Corridors _corridors;

@@ -39,6 +39,7 @@
 #include "BotHeldMember.h"
 #include "BotWakeGate.h"
 #include "BotWalkValidator.h"
+#include "DatabaseEnv.h"
 #include "InstanceBotInfo.h"
 #include "InstanceScript.h"
 #include "BotKeystoneOrders.h"
@@ -68,6 +69,15 @@ namespace
     using BotOrder::OrderState;
     using BotOrder::PrepStep;
     using BotOrder::Reason;
+
+    /// An instance-entry quest: the quest and the creature entry that gives and takes it.
+    struct EntryQuest
+    {
+        uint32 QuestId = 0;
+        uint32 GiverEntry = 0;
+    };
+    /// `world.bot_instance_entry_quest` by map id. Loaded once at world init, read-only after.
+    std::map<uint32, std::vector<EntryQuest>> g_entryQuests;
 
     /// The conjure search radius (Refreshment Table / Soulwell place detection and take). It
     /// is an object search, not the party's spacing: a member within the gather radius of the anchor on one side
@@ -1424,7 +1434,7 @@ Creature* BotPrepOrders::PendingEntryQuest(Player* member, Run const& run, uint3
     if (!member || !member->IsInWorld() || !member->IsAlive() || member->GetMapId() != run.MapId)
         return nullptr;
 
-    auto const& entryQuests = sBotDungeonMgr->_entryQuests;
+    auto const& entryQuests = g_entryQuests;
     auto const rows = entryQuests.find(run.MapId);
     if (rows == entryQuests.end())
         return nullptr;
@@ -1450,7 +1460,7 @@ bool BotPrepOrders::UpdateEntryQuests(BotInstanceController& controller, Player*
     BotOrder::Board& board = controller.OrderBoard();
     Party& party = PartyOf(controller, run);
 
-    if (run.Pulls || run.Wipe || run.Ending || run.Entry || sBotDungeonMgr->_entryQuests.empty() || bot->IsInCombat()
+    if (run.Pulls || run.Wipe || run.Ending || run.Entry || g_entryQuests.empty() || bot->IsInCombat()
         || party.EntryQuestDone.count(guid))
     {
         Close(board, guid, PrepStep::Quest, OrderState::Cancelled, Reason::WindowClosed, now);
@@ -1527,7 +1537,7 @@ bool BotPrepOrders::CarryOutQuest(Player* bot, Run const& run, Creature* giver, 
 bool BotPrepOrders::EntryQuestHolds(BotInstanceController& controller, Player* tank, Run& run, uint32 now, bool movementOverridden)
 {
     Party& party = PartyOf(controller, run);
-    if (run.Pulls || run.Wipe || run.Entry || party.EntryQuestTimedOut || sBotDungeonMgr->_entryQuests.empty())
+    if (run.Pulls || run.Wipe || run.Entry || party.EntryQuestTimedOut || g_entryQuests.empty())
         return false;
 
     Group* const group = tank->GetGroup();
@@ -2148,4 +2158,74 @@ bool BotPrepOrders::HealersHolding(BotInstanceController& controller, Run const&
 bool BotPrepOrders::HealersGaveUp(BotInstanceController& controller, Run const& run)
 {
     return PartyOf(controller, run).HealerHoldSpentPull + 1 == run.Pulls;
+}
+
+void BotPrepOrders::LoadEntryQuests()
+{
+    g_entryQuests.clear();
+
+    uint32 rows = 0;
+    if (QueryResult result = WorldDatabase.Query("SELECT map_id, quest_id, giver_entry FROM bot_instance_entry_quest ORDER BY map_id, quest_id"))
+    {
+        do
+        {
+            Field* const fields = result->Fetch();
+            EntryQuest row;
+            uint32 const mapId = fields[0].GetUInt32();
+            row.QuestId = fields[1].GetUInt32();
+            row.GiverEntry = fields[2].GetUInt32();
+            if (!row.QuestId || !row.GiverEntry)
+                continue;
+            g_entryQuests[mapId].push_back(row);
+            ++rows;
+        } while (result->NextRow());
+    }
+
+    BotEvent("Debug", "startup", "entry_quests").By("framework").UInt("rows", rows).UInt("maps", g_entryQuests.size()).Emit();
+}
+
+uint32 BotPrepOrders::TakeEntryQuestsAtEntrance(Player* member, std::string& missed)
+{
+    uint32 rewarded = 0;
+    auto const miss = [&](std::string const& text) { missed += (missed.empty() ? "" : ", ") + text; };
+    if (!member || !member->IsInWorld())
+        return rewarded;
+
+    std::map<uint32, std::vector<EntryQuest>>::const_iterator const rows = g_entryQuests.find(member->GetMapId());
+    if (rows == g_entryQuests.end())
+        return rewarded;
+
+    for (EntryQuest const& row : rows->second)
+    {
+        if (member->IsQuestRewarded(row.QuestId))
+            continue;
+        Quest const* const quest = sObjectMgr->GetQuestTemplate(row.QuestId);
+        if (!quest)
+        {
+            miss(Trinity::StringFormat("{} no quest template", row.QuestId));
+            continue;
+        }
+        Creature* const giver = member->FindNearestCreature(row.GiverEntry, BOT_DUNGEON_ENTRY_QUEST_RADIUS, true);
+        if (!giver)
+        {
+            miss(Trinity::StringFormat("{} no giver {} within {:.0f} yd", row.QuestId, row.GiverEntry, BOT_DUNGEON_ENTRY_QUEST_RADIUS));
+            continue;
+        }
+        if (member->GetQuestStatus(row.QuestId) == QUEST_STATUS_NONE)
+        {
+            if (!member->CanTakeQuest(quest, false) || !member->CanAddQuest(quest, false))
+            {
+                miss(Trinity::StringFormat("{} cannot be taken", row.QuestId));
+                continue;
+            }
+            member->AddQuestAndCheckCompletion(quest, giver);
+        }
+        if (member->GetQuestStatus(row.QuestId) == QUEST_STATUS_COMPLETE && member->CanRewardQuest(quest, false))
+            member->RewardQuest(quest, LootItemType::Item, 0, giver, false);
+        if (member->IsQuestRewarded(row.QuestId))
+            ++rewarded;
+        else
+            miss(Trinity::StringFormat("{} status {}", row.QuestId, uint32(member->GetQuestStatus(row.QuestId))));
+    }
+    return rewarded;
 }

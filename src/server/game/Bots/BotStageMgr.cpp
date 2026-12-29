@@ -2,6 +2,7 @@
 #include "BotEncounterBoss.h"
 #include "BotInstanceController.h"
 #include "BotNavLinks.h"
+#include "BotPrepOrders.h"
 #include "BotStageMgr.h"
 #include "MythicPlusMgr.h"
 #include "BotConfig.h"
@@ -1722,7 +1723,7 @@ bool BotStageMgr::StepClear(Lane& lane, BotStageAction const& action, uint32 /*t
         for (Player* member : OnlineMembers(a))
         {
             std::string missed;
-            entryRewarded += sBotDungeonMgr->TakeEntryQuestsAtEntrance(member, missed);
+            entryRewarded += BotPrepOrders::TakeEntryQuestsAtEntrance(member, missed);
             if (!missed.empty() && entryMissed.empty())
                 entryMissed = member->GetName() + ": " + missed;
         }

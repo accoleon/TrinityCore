@@ -58,6 +58,16 @@ namespace BotDungeonPrepRules
 class TC_GAME_API BotPrepOrders
 {
 public:
+    /// Load `world.bot_instance_entry_quest` (map, quest, questgiver entry): the quests a bot takes from a creature
+    /// standing at an instance's entrance while the run's party gathers for its first pull. Called once at world
+    /// init beside `LoadEventSummoned`.
+    static void LoadEntryQuests();
+    /// A staged group that starts past the instance's earlier bosses (a stage block's `cleared`) has not walked past the
+    /// entrance's quest givers: while \a member stands at the entrance, it takes and turns in each instance-entry quest
+    /// of its map from the giver within reach, through the core's quest calls (no walk). Returns the quests rewarded
+    /// now; \a missed names each quest left unrewarded and why.
+    static uint32 TakeEntryQuestsAtEntrance(Player* member, std::string& missed);
+
     /// An object a placer put down for the run.
     struct Placement
     {
