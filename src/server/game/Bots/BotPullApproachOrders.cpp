@@ -4704,7 +4704,8 @@ bool BotPullApproachOrders::WaitsForPassing(BotOrder::Board& board, Player* tank
         WalkLeg const& leg = run.Pull.WalkLegs[run.Pull.WalkLegIdx];
         next = ObjectAccessor::GetCreature(*tank, leg.Target);
         if (next && next->IsAlive() && !next->IsInCombat() && !leg.Drawn
-            && tank->GetExactDist2d(next) <= BotTankTools::GatherTag(tank).RangeYd + PASSING_BEGIN_YD + (waiting ? PASSING_BEGIN_YD : 0.0f))
+            && tank->GetExactDist2d(next) <= std::max(BotTankTools::GatherTag(tank).RangeYd, BotTankTools::PullRangeYd(tank))
+                + tank->GetCombatReach() + next->GetCombatReach() + PASSING_BEGIN_YD + (waiting ? PASSING_BEGIN_YD : 0.0f))
             by = PassesBy(tank, run, leg);
     }
     // Nobody stands where the patrol itself comes by.
