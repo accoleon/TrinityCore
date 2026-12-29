@@ -182,6 +182,35 @@ namespace
         return amounts;
     }
 
+    /// The health each of \a party loses a second until a heal of \a healer is in, by its projection; negative where the others' heals, the heals over
+    /// time and the totems raise it.
+    std::vector<float> NetLossPerSec(Player* healer, std::vector<Player*> const& party)
+    {
+        std::vector<float> loses(party.size(), 0.0f);
+        float const aheadSec = float(sBotHealPredict->GetPredictMs()) / 1000.0f;
+        for (std::size_t i = 0; aheadSec > 0.0f && i < party.size(); ++i)
+            loses[i] = (party[i]->GetHealthPct() - sBotRotationMgr->ProjectedHealthPct(healer, party[i])) / 100.0f * float(party[i]->GetMaxHealth()) / aheadSec;
+        return loses;
+    }
+
+    /// What a heal does on a member on average, its criticals counted, which heal twice as much.
+    struct Expected
+    {
+        float Restores = 0.0f;
+        float Whole = 0.0f;             // the overhealing with it
+    };
+    Expected ExpectedOf(Player const* member, float amount, float lossPerSec, uint32 castMs, float critShare)
+    {
+        float const health = float(member->GetHealth()), max = float(member->GetMaxHealth());
+        return { (1.0f - critShare) * BotBlowHeal::TakenIn(amount, health, max, lossPerSec, castMs) + critShare * BotBlowHeal::TakenIn(2.0f * amount, health, max, lossPerSec, castMs),
+            (1.0f + critShare) * amount };
+    }
+
+    float HealCritShare(Player const* healer, SpellInfo const* info)
+    {
+        return info->HasAttribute(SPELL_ATTR0_CU_CAN_CRIT) ? std::clamp(*healer->m_activePlayerData->SpellCritPercentage / 100.0f, 0.0f, 1.0f) : 0.0f;
+    }
+
     /// The recovery of a heal of \a bot: the charges it has (one or none without charges) and when the next is back, were it cast now.
     struct HealRecovery
     {
@@ -743,22 +772,20 @@ SpellInfo const* BotRotationDetail::BetterHeal(Player* healer, SpellInfo const* 
                 party.push_back(member);
     if (std::ranges::find(party, on) == party.end())
         return nullptr;
-    // What each loses per second until the heal lands, by its projection.
-    float const aheadSec = float(sBotHealPredict->GetPredictMs()) / 1000.0f;
-    std::vector<float> loses(party.size(), 0.0f);
-    for (std::size_t i = 0; aheadSec > 0.0f && i < party.size(); ++i)
-        loses[i] = std::max(0.0f, party[i]->GetHealthPct() - sBotRotationMgr->ProjectedHealthPct(healer, party[i])) / 100.0f * float(party[i]->GetMaxHealth()) / aheadSec;
+    std::vector<float> const loses = NetLossPerSec(healer, party);
     float const gcdMs = float(HealGcdMs(healer));
     // The health it restores for its time and the share of it that is not overhealing.
     auto const weigh = [&](SpellInfo const* heal) -> std::pair<float, float>
     {
         uint32 const castMs = HealCastMs(healer, heal);
         std::vector<float> const amounts = HealAmounts(healer, heal, on, party, castMs, castMs + 1);
+        float const critShare = HealCritShare(healer, heal);
         float restored = 0.0f, whole = 0.0f;
         for (std::size_t i = 0; i < party.size(); ++i)
         {
-            restored += BotBlowHeal::TakenIn(amounts[i], float(party[i]->GetHealth()), float(party[i]->GetMaxHealth()), loses[i], castMs);
-            whole += amounts[i];
+            Expected const expected = ExpectedOf(party[i], amounts[i], loses[i], castMs, critShare);
+            restored += expected.Restores;
+            whole += expected.Whole;
         }
         return whole > 0.0f ? std::pair(restored / std::max(float(castMs), gcdMs), restored / whole) : std::pair(0.0f, 0.0f);
     };
@@ -2093,6 +2120,7 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
         for (GroupReference const& reference : group->GetMembers())
             if (Player* const one = reference.GetSource(); one && one->IsAlive() && one->GetMap() == bot->GetMap() && std::find(party.begin(), party.end(), one) == party.end())
                 party.push_back(one);
+    std::vector<float> const partyLoses = NetLossPerSec(bot, party);
     std::vector<BotBlowHeal::Heal> heals;
     std::vector<bool> instant(members.size(), false);   // whether a heal without a cast time reaches it
     uint32 fastestMs = landMs + 1;
@@ -2104,6 +2132,7 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
             continue;
         bool const kept = HealKept(bot, info);
         float const mana = HealMana(bot, info);
+        float const critShare = HealCritShare(bot, info);
         for (std::size_t i = 0; i < members.size(); ++i)
         {
             // A kept heal is only for one that the strike itself kills: the others get it afterwards.
@@ -2113,11 +2142,10 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
             float filled = 0.0f, takenIn = 0.0f, whole = 0.0f;
             for (std::size_t k = 0; k < party.size(); ++k)
             {
-                float const health = float(party[k]->GetHealth()), max = float(party[k]->GetMaxHealth());
-                float const taken = BotBlowHeal::TakenIn(amounts[k], health, max, k < members.size() ? runs[k] : 0.0f, castMs);
-                filled += taken * (1.0f - health / max);
-                takenIn += taken;
-                whole += amounts[k];
+                Expected const expected = ExpectedOf(party[k], amounts[k], partyLoses[k], castMs, critShare);
+                filled += expected.Restores * (1.0f - party[k]->GetHealthPct() / 100.0f);
+                takenIn += expected.Restores;
+                whole += expected.Whole;
             }
             amounts.resize(members.size());
             instant[i] = instant[i] || (!castMs && amounts[i] > 0.0f);
