@@ -1,0 +1,27 @@
+# Bots on closed scraps of floor: beside the sea off the Ohn'ahran Plains, and inside a building of Highmountain.
+bot Arfana human male paladin retribution
+  level 28
+  chromietime df
+  quest 38144 held
+  quest 38145 held
+  at 2444 -27.08 4469.67 5.65
+  route "RestedXP Midnight\bc) Val'sharah Speedrun Midnight (A) 2" step 41
+bot Arfanb human male warrior fury
+  level 28
+  chromietime df
+  quest 38144 held
+  quest 38145 held
+  at 2444 -27.08 4469.67 5.65
+  route "RestedXP Midnight\bc) Val'sharah Speedrun Midnight (A) 2" step 41
+bot Arjaya human male monk windwalker
+  level 45
+  chromietime df
+  quest 40219 complete
+  at 1220 3484.42 4445.66 717.32
+  route "RestedXP Midnight\bd) Highmountain Speedrun Midnight 1 (A) 2" step 159
+bot Arjayb human female mage frost
+  level 45
+  chromietime df
+  quest 40219 complete
+  at 1220 3484.42 4445.66 717.32
+  route "RestedXP Midnight\bd) Highmountain Speedrun Midnight 1 (A) 2" step 159

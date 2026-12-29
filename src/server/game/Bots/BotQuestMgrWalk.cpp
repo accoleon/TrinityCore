@@ -632,12 +632,13 @@ BotMoveOutcome BotQuestMgr::MoveToArriving(Player* bot, State& state, float x, f
     BotGuideStep const* const current = state.Route && state.Step < state.Route->Steps.size() ? &state.Route->Steps[state.Step] : nullptr;
     // A flight leg already in the air (the walk watchdog's stuck recovery on such a row) is flown on, not walked under.
     bool const rowNoTravel = current && RowNoTravel(bot, state, *current);
-    bool const noTravel = current && (rowNoTravel || current->ForceWalk) && !BotTravelMgr::OnFlightLeg(bot);
+    bool const rowForceWalk = current && RowForceWalk(bot, *current);
+    bool const noTravel = current && (rowNoTravel || rowForceWalk) && !BotTravelMgr::OnFlightLeg(bot);
     float flyX = x, flyY = y, flyZ = z;
-    bool const farWalkRow = allowFly && current && (current->ForceWalk || rowNoTravel) && WalkRowFlyClamp(bot, state, flyX, flyY, flyZ);
+    bool const farWalkRow = allowFly && current && (rowForceWalk || rowNoTravel) && WalkRowFlyClamp(bot, state, flyX, flyY, flyZ);
     // A talk, accept or turn-in step's NPC: a trip to the step's point may land beside the NPC (TryFlyTo).
     BotFlightInteract interactNpc;
-    if (current && !rowNoTravel && !current->ForceWalk)
+    if (current && !rowNoTravel && !rowForceWalk)
     {
         if (current->Action == BotGuideAction::Talk || current->Action == BotGuideAction::Accept || current->Action == BotGuideAction::TurnIn)
         {

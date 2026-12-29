@@ -726,7 +726,7 @@ struct BotTravelMgr::RoutedTripRun
     {
         ++trip.Replans;
         BotRouterResult const r = sBotRouter->Reach(bot, trip.Dest.GetMapId(), trip.Dest.GetPositionX(), trip.Dest.GetPositionY(),
-            trip.Dest.GetPositionZ(), trip.DestUiMap, &trip.TravelCfg, trip.NoTravel);
+            trip.Dest.GetPositionZ(), trip.DestUiMap, &trip.TravelCfg, trip.WalksOn(bot->GetMapId()));
         BotEvent("Travel", "executor", "replan").Bot(bot).Span(host.AttemptId(), trip.EvTripId).UInt("trip_no", tripNo).Str("why", why).Bool("found", r.Found)
             .Real("cost_s", r.TotalS).Json("route", BotRouter::RouteJson(bot->GetName(), r)).Emit();
         trip.EvHopOpen = UINT32_MAX;
@@ -1207,7 +1207,7 @@ struct BotTravelMgr::RoutedTripRun
             if (d2 <= ROUTED_LIQUID_NEAR_YD)
                 trip.LiquidScannedNear = true;
             BotHazard::LiquidContact here;
-            if (CanFlyByTravel(bot) && !trip.NoTravel && !host.WalksOnly() && !BotHazard::InHarmfulLiquid(bot, here))
+            if (CanFlyByTravel(bot) && !trip.WalksOn(bot->GetMapId()) && !host.WalksOnly() && !BotHazard::InHarmfulLiquid(bot, here))
             {
                 BotHazard::LiquidCrossing const c = BotHazard::FindLiquidCrossing(bot, x, y, z, ROUTED_LIQUID_SCAN_YD);
                 bool const pointWet = c.Crosses && !c.Exit && BotHazard::GetLiquidContact(bot, x, y, z).Contact;
@@ -1293,7 +1293,7 @@ struct BotTravelMgr::RoutedTripRun
     bool checkWalkBlocked(char const* signal, IslandSearch const* fromBot, bool stalled)
     {
         trip.FlyBlocked = 1;
-        if (!CanFlyByTravel(bot) || trip.NoTravel || (host.WalksOnly() && !stalled) || !bot->IsAlive())
+        if (!CanFlyByTravel(bot) || trip.WalksOn(bot->GetMapId()) || (host.WalksOnly() && !stalled) || !bot->IsAlive())
             return false;
         IslandSearch const fwd = fromBot ? *fromBot : SearchIsland(bot, x, y, z, false, false, ISLAND_QUICK_NODES);
         bool off = fwd.R.OffIsland();
@@ -1357,7 +1357,7 @@ struct BotTravelMgr::RoutedTripRun
     void walksOutToFly()
     {
         BotRouterHop const& h = *hp;
-        if ((h.Kind != "walk" && h.Kind != "fly") || trip.FlyBlocked > 1 || trip.NoTravel || host.WalksOnly() || !CanFlyByTravel(bot)
+        if ((h.Kind != "walk" && h.Kind != "fly") || trip.FlyBlocked > 1 || trip.WalksOn(bot->GetMapId()) || host.WalksOnly() || !CanFlyByTravel(bot)
             || d2 < sBotConfig->Travel.Flight.MinDistance || mgr.GetLaunchState(bot, x, y) != BotTravelMgr::LaunchState::None
             || mgr.FlewToFlightEnd(bot, x, y))
             return;
@@ -1547,7 +1547,7 @@ struct BotTravelMgr::RoutedTripRun
         // pending or in the air waits for it; one whose flight came down short flies again (up to
         // ROUTED_FLY_BLOCKED_FLIGHTS); one not yet flown on this hop makes the flight pending (the stall is the
         // blocked walk's signal). Only a refused or failed flight (FlyBlocked 4), or a bot that cannot fly here, goes on.
-        if (h.Kind == "walk" && CanFlyByTravel(bot) && !trip.NoTravel && bot->IsAlive())
+        if (h.Kind == "walk" && CanFlyByTravel(bot) && !trip.WalksOn(bot->GetMapId()) && bot->IsAlive())
         {
             bool flying = false;
             char const* why = "";

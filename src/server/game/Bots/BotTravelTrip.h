@@ -93,6 +93,8 @@ struct BotTravelTrip
     uint32 DestUiMap = 0;
     std::string TravelCfg;
     bool NoTravel = false;
+    /// NoTravel speaks of the walk to a point on the destination's map: the legs on another map are flown as any other.
+    bool WalksOn(uint32 mapId) const { return NoTravel && Dest.GetMapId() == mapId; }
     bool Stall = false;                     // the trip handles a step walk that made no progress
     bool Stranded = false;                  // the trip takes a stranded bot away from its hunt; the hunt waits for its end
     bool EdgeResolved = false;              // EdgeHop holds the current edge hop

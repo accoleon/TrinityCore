@@ -2134,6 +2134,8 @@ private:
     /// point, nor, after a restart, for one that still stands at the spawn of the route's last accept: the way back is
     /// planned and flown as any other. A trip under way keeps what it was started with.
     static bool RowNoTravel(Player const* bot, State const& state, BotGuideStep const& step);
+    /// Does the row's `|walk` hold? It speaks of the walk to the row's own point: a leg on another map is flown.
+    static bool RowForceWalk(Player const* bot, BotGuideStep const& step);
     /// The same for a new trip to \a dest: the flag speaks of the walk to the row's own point, so it does not hold for a
     /// target that stands far from that point.
     static bool RowNoTravelTo(Player const* bot, State const& state, BotGuideStep const& step, WorldLocation const& dest);

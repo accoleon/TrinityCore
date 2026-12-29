@@ -1973,12 +1973,20 @@ bool BotQuestMgr::RowNoTravelTo(Player const* bot, State const& state, BotGuideS
     return RowNoTravel(bot, state, step);
 }
 
+bool BotQuestMgr::RowForceWalk(Player const* bot, BotGuideStep const& step)
+{
+    return step.ForceWalk && (!step.HasMapId || step.MapId == bot->GetMapId());
+}
+
 bool BotQuestMgr::RowNoTravel(Player const* bot, State const& state, BotGuideStep const& step)
 {
     if (!step.NoTravel)
         return false;
     if (state.Trip.Mode)
-        return state.Trip.NoTravel;
+        return state.Trip.WalksOn(bot->GetMapId());
+    // On another map the way is planned and flown as any other.
+    if (step.HasMapId && step.MapId != bot->GetMapId())
+        return false;
     if (state.Route && state.NoTravelLiftedRoute == state.Route)
     {
         if (!step.HasCoordinate() || !step.HasMapId || step.MapId != bot->GetMapId()
@@ -1986,7 +1994,7 @@ bool BotQuestMgr::RowNoTravel(Player const* bot, State const& state, BotGuideSte
             return false;
         state.NoTravelLiftedRoute = nullptr;
     }
-    if (!state.Route || !step.HasCoordinate() || !step.HasMapId || step.MapId != bot->GetMapId()
+    if (!state.Route || !step.HasCoordinate() || !step.HasMapId
         || bot->GetExactDist2d(step.WorldX, step.WorldY) <= BOT_NPC_SEARCH_RANGE)
         return true;
     for (uint32 i = std::min<uint32>(state.Step, uint32(state.Route->Steps.size())); i > 0; --i)
