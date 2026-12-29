@@ -450,7 +450,7 @@ UPDATE `creature_template` SET `KillCredit1`=101780, `faction`=7, `unit_flags2`=
 UPDATE `creature_template` SET `faction`=2799 WHERE `entry` IN (102142, 116254);
 UPDATE `creature_template` SET `faction`=2847 WHERE `entry` IN (102496, 106078, 106080, 107518, 109668);
 UPDATE `creature_template` SET `faction`=2220 WHERE `entry` IN (102515, 102516);
-UPDATE `creature_template` SET `faction`=190, `npcflag`=2 WHERE `entry` IN (102589, 104630, 158890, 177958, 179922, 179956, 179968, 181771, 182346, 184323, 202600, 210196, 230841, 246208);
+UPDATE `creature_template` SET `faction`=190, `npcflag`=2 WHERE `entry` IN (102589, 104630, 158890, 177958, 179922, 179956, 179968, 181771, 182346, 184323, 202600, 210196, 230841);
 UPDATE `creature_template` SET `faction`=2789, `npcflag`=130 WHERE `entry` IN (102641, 105986);
 UPDATE `creature_template` SET `faction`=190, `npcflag`=128 WHERE `entry` IN (102660, 158625);
 UPDATE `creature_template` SET `faction`=2824 WHERE `entry` IN (102670, 107333, 111447, 111769, 112319, 112321, 112340, 112341, 112821, 112822);

@@ -812,6 +812,31 @@ WHERE `source` = 'zygor' AND `quest_id` = 93178 AND `objective_index` = 3 AND `a
 UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `npc_name` = NULL, `gameobject_id` = CASE
     WHEN `world_y` < -7200 THEN 567168 WHEN `world_y` < -7000 THEN 572157 WHEN `world_x` > 4000 THEN 572158 ELSE 572159 END
 WHERE `source` = 'rxp' AND `quest_id` = 91831 AND `objective_index` = 1 AND `action` = 'kill' AND `npc_id` = 250710;
+-- Light Guide Us (86648): the RestedXP rows name the first officer's option, and one entry or the credit creature, for all eight officers.
+-- Each row gets the officer who stands at its point and his own option.
+UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 258559, `gossip_option_id` = 137985 WHERE `source` = 'rxp' AND `quest_id` = 86648 AND `objective_index` = 2 AND `world_y` BETWEEN -5089 AND -5083;
+UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 258560, `gossip_option_id` = 137986 WHERE `source` = 'rxp' AND `quest_id` = 86648 AND `objective_index` = 2 AND `world_y` BETWEEN -5120 AND -5114;
+UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 258561, `gossip_option_id` = 137987 WHERE `source` = 'rxp' AND `quest_id` = 86648 AND `objective_index` = 2 AND `world_y` BETWEEN -5138 AND -5132;
+UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 258562, `gossip_option_id` = 137988 WHERE `source` = 'rxp' AND `quest_id` = 86648 AND `objective_index` = 2 AND `world_y` BETWEEN -5152 AND -5146;
+UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 258563, `gossip_option_id` = 137989 WHERE `source` = 'rxp' AND `quest_id` = 86648 AND `objective_index` = 2 AND `world_y` BETWEEN -5254 AND -5248;
+UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 258564, `gossip_option_id` = 137990 WHERE `source` = 'rxp' AND `quest_id` = 86648 AND `objective_index` = 2 AND `world_y` BETWEEN -5282 AND -5276;
+UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 258565, `gossip_option_id` = 137991 WHERE `source` = 'rxp' AND `quest_id` = 86648 AND `objective_index` = 2 AND `world_y` BETWEEN -5333 AND -5327;
+UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 258566, `gossip_option_id` = 137992 WHERE `source` = 'rxp' AND `quest_id` = 86648 AND `objective_index` = 2 AND `world_y` BETWEEN -5414 AND -5408;
+
+-- Gods Before Us (86644): the riddle is done by either beast. The Zygor kill rows carry no quest and wait for an item that the quest log
+-- counts, the RestedXP rows name Arator and the scene's objective; both get the beast and the riddle's objective.
+UPDATE `bot_guide_step` SET `quest_id` = 86644, `objective_index` = 3, `complete_cond` = 2089140822 WHERE `source` = 'zygor' AND `quest_id` IS NULL AND `action` = 'kill' AND `npc_id` IN (244857, 244858);
+UPDATE `bot_guide_step` SET `quest_id` = 86644, `objective_index` = 3, `complete_cond` = 2089140822 WHERE `source` = 'zygor' AND `quest_id` IS NULL AND `action` = 'collect' AND `item_id` IN (244143, 244144);
+UPDATE `bot_guide_step` SET `npc_id` = 244858, `objective_index` = 3, `complete_cond` = 2089140822 WHERE `source` = 'rxp' AND `quest_id` = 86644 AND `npc_id` = 236610 AND `npc_name` = 'Spawn of Shadra';
+UPDATE `bot_guide_step` SET `npc_id` = 244857, `objective_index` = 3, `complete_cond` = 2089140822 WHERE `source` = 'rxp' AND `quest_id` = 86644 AND `npc_id` = 236610 AND `npc_name` = 'Child of Hir''eek';
+
+-- Tell the People What You Have Seen (86890): Halduron Brightwing takes the talk; the RestedXP rows name the credit creature.
+UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 250363, `gossip_option_id` = 135501 WHERE `source` = 'rxp' AND `quest_id` = 86890 AND `objective_index` = 2 AND `npc_id` = 241742;
+
+-- What Doesn't Kill Them (90619): the RestedXP rows name other Ziny and Tuktuk entries at Brakko's point, with Brakko's option.
+UPDATE `bot_guide_step` SET `npc_id` = 246211, `gossip_option_id` = 135666, `world_x` = -629.9, `world_y` = -1878.6 WHERE `source` = 'rxp' AND `quest_id` = 90619 AND `npc_id` = 251723;
+UPDATE `bot_guide_step` SET `npc_id` = 246210, `gossip_option_id` = 135663, `world_x` = -635.4, `world_y` = -1866.5 WHERE `source` = 'rxp' AND `quest_id` = 90619 AND `npc_id` = 251715;
+
 -- "Altar History" (93050): each row names the altar that stands at its place; the RestedXP row of the last one named the quest giver.
 UPDATE `bot_guide_step` SET `npc_id` = 257781 WHERE `source` = 'rxp' AND `quest_id` = 93050 AND `objective_index` = 4 AND `action` = 'kill' AND `npc_id` = 254146;
 UPDATE `bot_guide_step` SET `action` = 'kill', `npc_id` = ELT(`objective_index`, 257776, 257779, 257780, 257781)

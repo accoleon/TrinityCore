@@ -61,11 +61,13 @@ INSERT INTO `creature` (`guid`, `id`, `map`, `equipment_id`, `position_x`, `posi
 (99997036, 247085, 0, 0, 9238, -3950, 197.25, 0, 15, 0, 0),
 (99997037, 252177, 0, 0, 8011, -4106, 42.55, 2.3, 60, 0, 0);
 
-DELETE FROM `areatrigger` WHERE `SpawnId` IN (99997000, 99997001, 99997002);
+DELETE FROM `areatrigger` WHERE `SpawnId` BETWEEN 99997000 AND 99997004;
 INSERT INTO `areatrigger` (`SpawnId`, `AreaTriggerCreatePropertiesId`, `IsCustom`, `MapId`, `PosX`, `PosY`, `PosZ`, `Orientation`, `PhaseUseFlags`, `ScriptName`, `Comment`) VALUES
 (99997000, 99997000, 1, 0, 8584.5, -4808, 18.71, 0, 1, 'SmartAreaTriggerAI', 'The nobles talking'),
 (99997001, 99997001, 1, 0, 8638.7, -4802.5, 18.71, 0, 1, 'SmartAreaTriggerAI', 'The students talking'),
-(99997002, 99997002, 1, 0, 8701.6, -4774, 18.71, 0, 1, 'SmartAreaTriggerAI', 'The destitutes talking');
+(99997002, 99997002, 1, 0, 8701.6, -4774, 18.71, 0, 1, 'SmartAreaTriggerAI', 'The destitutes talking'),
+(99997003, 99997000, 1, 0, 8584.5, -4808, 72.3, 0, 1, 'SmartAreaTriggerAI', 'The nobles talking, the floor above'),
+(99997004, 99997002, 1, 0, 8701.6, -4774, 72.4, 0, 1, 'SmartAreaTriggerAI', 'The destitutes talking, the floor above');
 
 DELETE FROM `areatrigger_create_properties` WHERE `Id` IN (99997000, 99997001, 99997002) AND `IsCustom`=1;
 INSERT INTO `areatrigger_create_properties` (`Id`, `IsCustom`, `AreaTriggerId`, `IsAreatriggerCustom`, `ShapeData0`, `ShapeData1`) VALUES
@@ -135,13 +137,11 @@ DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=15 AND `SourceGroup`=10
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=22 AND `SourceGroup`=1 AND `SourceId`=12 AND `SourceEntry` IN (99997000, 99997001, 99997002);
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `NegativeCondition`, `Comment`) VALUES
 (22, 1, 255787, 0, 0, 47, 0, 92869, 8, 0, 0, 'Displaced Sunwhisker - while the quest needs it'),
-(22, 1, 255787, 0, 0, 48, 0, 467067, 0, 0, 0, 'Displaced Sunwhisker - while the quest needs it'),
 (22, 1, 256394, 0, 0, 47, 0, 92870, 8, 0, 0, 'Lil'' Scoots - while the quest needs it'),
 (22, 1, 256394, 0, 0, 48, 0, 467456, 0, 0, 0, 'Lil'' Scoots - while the quest needs it'),
 (32, 5, 256394, 0, 0, 47, 0, 92870, 8, 0, 0, 'Lil'' Scoots - runs around until he is caught'),
 (32, 5, 256394, 0, 0, 48, 0, 467456, 0, 0, 0, 'Lil'' Scoots - runs around until he is caught'),
 (15, 10241425, 0, 0, 0, 47, 0, 89202, 8, 0, 0, 'Row Rat - option 0 while the quest needs it'),
-(15, 10241425, 0, 0, 0, 48, 0, 460718, 0, 0, 0, 'Row Rat - option 0 while the quest needs it'),
 (15, 10247085, 0, 0, 0, 47, 0, 91291, 8, 0, 0, 'Jesthenis Sunstriker - option 0 while the quest needs it'),
 (15, 10247085, 0, 0, 0, 48, 0, 462420, 0, 0, 0, 'Jesthenis Sunstriker - option 0 while the quest needs it'),
 (22, 1, 99997000, 12, 0, 47, 0, 90818, 8, 0, 0, 'The nobles talking - until this conversation is heard'),

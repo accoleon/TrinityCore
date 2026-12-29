@@ -1,0 +1,358 @@
+# Two bots per quest, one per guide source, each at the giver with the quest in the log. Wave 2.
+defaults
+  gear provision dps
+
+bot Vebadran human male mage frost
+  level 83
+  quest 92869 held
+  at quest 92869
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 10
+  goal questing
+
+bot Vebalith human female warrior fury
+  level 83
+  quest 92869 held
+  at quest 92869
+  route "RestedXP Midnight\a) ASilvermoon & Voidstorm (A)" step 167
+  goal questing
+
+bot Vecadran human male mage frost
+  level 83
+  quest 92870 held
+  at quest 92870
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 12
+  goal questing
+
+bot Vecalith human female warrior fury
+  level 83
+  quest 92870 held
+  at quest 92870
+  route "RestedXP Midnight\a) Scootin' Through Silvermoon (A)" step 8
+  goal questing
+
+bot Vedadran human male mage frost
+  level 83
+  quest 90818 held
+  at quest 90818
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 25
+  goal questing
+
+bot Vedalith human female warrior fury
+  level 83
+  quest 90818 held
+  at quest 90818
+  route "RestedXP Midnight\a) ASilvermoon & Voidstorm (A)" step 17
+  goal questing
+
+bot Vegadran human male mage frost
+  level 83
+  quest 90821 held
+  at quest 90821
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 97
+  goal questing
+
+bot Vegalith human female warrior fury
+  level 83
+  quest 90821 held
+  at quest 90821
+  route "RestedXP Midnight\a) ASilvermoon & Voidstorm (A)" step 103
+  goal questing
+
+bot Vehadran human male mage frost
+  level 83
+  quest 89202 held
+  at quest 89202
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 68
+  goal questing
+
+bot Vehalith human female warrior fury
+  level 83
+  quest 89202 held
+  at quest 89202
+  route "RestedXP Midnight\a) ASilvermoon & Voidstorm (A)" step 155
+  goal questing
+
+bot Veladran human male mage frost
+  level 83
+  quest 91389 held
+  at quest 91389
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 143
+  goal questing
+
+bot Velalith human female warrior fury
+  level 83
+  quest 91389 held
+  at quest 91389
+  route "RestedXP Midnight\a) CEversong & Harandar Part 1 (A)" step 4
+  goal questing
+
+bot Vemadran human male mage frost
+  level 83
+  quest 86622 held
+  at quest 86622
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 269
+  goal questing
+
+bot Vemalith human female warrior fury
+  level 83
+  quest 86622 held
+  at quest 86622
+  route "RestedXP Midnight\a) DEversong Woods Part 2 (A)" step 97
+  goal questing
+
+bot Venadran human male mage frost
+  level 83
+  quest 86643 held
+  at quest 86643
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 433
+  goal questing
+
+bot Venalith human female warrior fury
+  level 83
+  quest 86643 held
+  at quest 86643
+  route "RestedXP Midnight\a) Eversong Woods Adventure Mode 2" step 225
+  goal questing
+
+bot Vepadran human male mage frost
+  level 83
+  quest 86644 held
+  at quest 86644
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 440
+  goal questing
+
+bot Vepalith human female warrior fury
+  level 83
+  quest 86644 held
+  at quest 86644
+  route "RestedXP Midnight\a) Eversong Woods Adventure Mode 2" step 231
+  goal questing
+
+bot Veradran human male mage frost
+  level 83
+  quest 86648 held
+  at quest 86648
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 459
+  goal questing
+
+bot Veralith human female warrior fury
+  level 83
+  quest 86648 held
+  at quest 86648
+  route "RestedXP Midnight\a) Eversong Woods Adventure Mode 2" step 261
+  goal questing
+
+bot Vevadran human male mage frost
+  level 83
+  quest 87254 held
+  at quest 87254
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 169
+  goal questing
+
+bot Vevalith human female warrior fury
+  level 83
+  quest 87254 held
+  at quest 87254
+  route "RestedXP Midnight\a) GZul'aman Part 1 (A)" step 225
+  goal questing
+
+bot Vewadran human male mage frost
+  level 83
+  quest 87268 held
+  at quest 87268
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 177
+  goal questing
+
+bot Vewalith human female warrior fury
+  level 83
+  quest 87268 held
+  at quest 87268
+  route "RestedXP Midnight\a) Healing the Spirit (A)" step 19
+  goal questing
+
+bot Vexadran human male mage frost
+  level 83
+  quest 87317 held
+  at quest 87317
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 179
+  goal questing
+
+bot Vexalith human female warrior fury
+  level 83
+  quest 87317 held
+  at quest 87317
+  route "RestedXP Midnight\a) Healing the Spirit (A)" step 21
+  goal questing
+
+bot Vezadran human male mage frost
+  level 83
+  quests rewarded 86657
+  quest 86660 held
+  at quest 86660
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 188
+  goal questing
+
+bot Vezalith human female warrior fury
+  level 83
+  quests rewarded 86657
+  quest 86660 held
+  at quest 86660
+  route "RestedXP Midnight\a) GZul'aman Part 1 (A)" step 253
+  goal questing
+
+bot Vecedran human male mage frost
+  level 83
+  quest 91406 held
+  at quest 91406
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 226
+  goal questing
+
+bot Vecelith human female warrior fury
+  level 83
+  quest 91406 held
+  at quest 91406
+  route "RestedXP Midnight\a) GZul'aman Part 1 (A)" step 314
+  goal questing
+
+bot Vededran human male mage frost
+  level 83
+  quest 91958 held 1/1 0/1 0/1 0/1
+  at 0 3300 -6474.4 390
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 364
+  goal questing
+
+bot Vedelith human female warrior fury
+  level 83
+  quest 91958 held 1/1 0/1 0/1 0/1
+  at 0 3300 -6474.4 390
+  route "RestedXP Midnight\a) HZul'aman Part 2 & Arathor (A)" step 142
+  goal questing
+
+bot Vefedran human male mage frost
+  level 83
+  quest 93734 held
+  at quest 93734
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 378
+  goal questing
+
+bot Vefelith human female warrior fury
+  level 83
+  quest 93734 held
+  at quest 93734
+  route "RestedXP Midnight\a) HZul'aman Part 2 & Arathor (A)" step 127
+  goal questing
+
+bot Vegedran human male mage frost
+  level 88
+  quest 94530 held
+  at 0 3881.9 -7120 335.1
+  route "Leveling Guides\Midnight (80-90)\Extra Storylines\The Curse of Ula'tek Campaign" step 244
+  goal questing
+
+bot Vegelith human female warrior fury
+  level 88
+  quest 94530 held
+  at 0 3881.9 -7120 335.1
+  route "RestedXP Midnight\f) The Call of the Void" step 36
+  goal questing
+
+bot Vehedran human male mage frost
+  level 86
+  quest 90619 held
+  at quest 90619
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Harandar (Full Zone)" step 27
+  goal questing
+
+bot Vehelith human female warrior fury
+  level 86
+  quest 90619 held
+  at quest 90619
+  route "RestedXP Midnight\a) CEversong & Harandar Part 1 (A)" step 130
+  goal questing
+
+bot Veledran human male mage frost
+  level 86
+  quest 86942 held
+  at quest 86942
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Harandar (Full Zone)" step 164
+  goal questing
+
+bot Velelith human female warrior fury
+  level 86
+  quest 86942 held
+  at quest 86942
+  route "RestedXP Midnight\a) Of Caves and Cradles (A)" step 86
+  goal questing
+
+bot Vemedran human male mage frost
+  level 86
+  quest 91360 held
+  at quest 91360
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Harandar (Full Zone)" step 290
+  goal questing
+
+bot Vemelith human female warrior fury
+  level 86
+  quest 91360 held
+  at quest 91360
+  route "RestedXP Midnight\a) EHarandar & Eversong Part 2 (A)" step 174
+  goal questing
+
+bot Venedran human male mage frost
+  level 86
+  quest 86890 held
+  at quest 86890
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Harandar (Full Zone)" step 337
+  goal questing
+
+bot Venelith human female warrior fury
+  level 86
+  quest 86890 held
+  at quest 86890
+  route "RestedXP Midnight\a) Call of the Goddess (A)" step 80
+  goal questing
+
+bot Vepedran human male mage frost
+  level 86
+  quest 86892 held
+  at quest 86892
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Harandar (Full Zone)" step 379
+  goal questing
+
+bot Vepelith human female warrior fury
+  level 86
+  quest 86892 held
+  at quest 86892
+  route "RestedXP Midnight\a) Emergence" step 17
+  goal questing
+
+bot Veredran human male mage frost
+  level 88
+  quest 91533 held
+  at quest 91533
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 479
+  goal questing
+
+bot Verelith human female warrior fury
+  level 88
+  quest 91533 held
+  at quest 91533
+  route "RestedXP Midnight\a) To Be Changed (A)" step 1
+  goal questing
+
+bot Vesedran human male mage frost
+  level 88
+  quests rewarded 92507
+  quest 92509 held
+  quest 92508 held
+  at quest 92508
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 455
+  goal questing
+
+bot Veselith human female warrior fury
+  level 88
+  quests rewarded 92507
+  quest 92508 held
+  at quest 92508
+  route "RestedXP Midnight\a) A More Potent Foe" step 13
+  goal questing

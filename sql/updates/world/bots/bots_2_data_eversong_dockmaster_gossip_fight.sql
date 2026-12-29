@@ -11,7 +11,7 @@ INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry
 
 DELETE FROM `creature` WHERE `guid`=99838000;
 INSERT INTO `creature` (`guid`, `id`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`) VALUES
-(99838000, 244474, 1, 9276, -4284.93, 5.03669, 2.97984, 60);
+(99838000, 244474, 1, 9276, -4284.93, 5.03669, 2.97984, 15);
 
 UPDATE `creature_template` SET `faction`=35, `npcflag`=1, `AIName`='SmartAI' WHERE `entry`=244474;
 
