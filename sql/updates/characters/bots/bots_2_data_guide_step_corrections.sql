@@ -644,3 +644,6 @@ WHERE `source` = 'rxp' AND `action` = 'kill' AND `quest_id` IS NULL AND `only_co
 UPDATE `bot_guide_step` s JOIN `bot_guide_step` t ON t.`source` = s.`source` AND t.`guide` = s.`guide` AND t.`quest_id` = s.`quest_id` AND t.`action` = 'turnin'
    SET s.`map_id` = t.`map_id`, s.`area_id` = t.`area_id`, s.`loc_uimap` = t.`loc_uimap`, s.`x` = t.`x`, s.`y` = t.`y`, s.`world_x` = t.`world_x`, s.`world_y` = t.`world_y`
 WHERE s.`source` = 'rxp' AND s.`quest_id` = 78545 AND s.`action` = 'kill' AND s.`npc_id` = 217873;
+
+-- Recap: Shadowy Pursuits (91868): the Tome of History offers it and takes it back, so its rows are no dead rows.
+DELETE FROM `bot_guide_step_defect` WHERE `owner` = 'guide' AND `quest_id` = 91868 AND `kind` IN ('no_starter', 'no_ender');

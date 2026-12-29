@@ -33,18 +33,21 @@ INSERT INTO `creature` (`guid`, `id`, `map`, `position_x`, `position_y`, `positi
 (99604131, 214300, 2552, 2034, -806.3, -0.8, 0, 15, 0, 0, 22642),
 (99604132, 214302, 2552, 2034, -809.7, -0.8, 0, 15, 0, 0, 22642);
 
-DELETE FROM `creature_queststarter` WHERE `id`=248956 AND `quest` IN (91843, 91864);
+DELETE FROM `creature_queststarter` WHERE `id`=248956 AND `quest` IN (91843, 91864, 91868);
 INSERT INTO `creature_queststarter` (`id`, `quest`) VALUES
 (248956, 91843),
-(248956, 91864);
+(248956, 91864),
+(248956, 91868);
 
-DELETE FROM `creature_questender` WHERE `id`=248956 AND `quest`=91843;
+DELETE FROM `creature_questender` WHERE `id`=248956 AND `quest` IN (91843, 91868);
 INSERT INTO `creature_questender` (`id`, `quest`) VALUES
-(248956, 91843);
+(248956, 91843),
+(248956, 91868);
 
-DELETE FROM `quest_template_addon` WHERE `ID`=91864;
+DELETE FROM `quest_template_addon` WHERE `ID` IN (91864, 91868);
 INSERT INTO `quest_template_addon` (`ID`, `PrevQuestID`) VALUES
-(91864, 91843);
+(91864, 91843),
+(91868, 91864);
 
 -- Khadgar's Portal
 DELETE FROM `gameobject` WHERE `guid` IN (99604100, 99604101);
