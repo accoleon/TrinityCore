@@ -1,0 +1,27 @@
+# Two casters with the eight wyrms done and the return to Ranger Astarae open; two bots outside the Scarlet Halls whose next quest is inside.
+bot Atwyra human female mage frost
+  level 85
+  gear provision dps
+  quest 91348 held 8/8
+  at 0 6629 -4419 95
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 235
+bot Atwyrb human male warrior arms
+  level 85
+  gear provision dps
+  quest 91348 held 8/8
+  at 0 6629 -4419 95
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 235
+bot Atscaa human male warrior arms
+  level 85
+  gear provision dps
+  quests rewarded 86842
+  quest 86844 complete
+  at 2552 2650 -2473 225
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Arator's Journey (Full Zone)" step 37
+bot Atscab human female priest shadow
+  level 85
+  gear provision dps
+  quests rewarded 86842
+  quest 86844 complete
+  at 0 2838 -695 140
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Arator's Journey (Full Zone)" step 37
