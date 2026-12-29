@@ -733,6 +733,58 @@ uint32 BotRotationDetail::CastStrikeInMs(Player* healer)
     return nextMs;
 }
 
+SpellInfo const* BotRotationDetail::BetterHeal(Player* healer, SpellInfo const* info, Player* on)
+{
+    // A heal over time restores past its cast: its row decides.
+    if (!IsDirectHealingSpell(info) || std::ranges::any_of(info->GetEffects(), [](SpellEffectInfo const& effect) { return effect.IsAura(); }))
+        return nullptr;
+    std::vector<Player*> party;
+    if (Group const* const group = healer->GetGroup())
+        for (GroupReference const& ref : group->GetMembers())
+            if (Player* const member = ref.GetSource(); member && member->IsAlive() && member->IsInMap(healer))
+                party.push_back(member);
+    if (std::ranges::find(party, on) == party.end())
+        return nullptr;
+    // What each loses per second until the heal lands, by its projection.
+    float const aheadSec = float(sBotHealPredict->GetPredictMs()) / 1000.0f;
+    std::vector<float> loses(party.size(), 0.0f);
+    for (std::size_t i = 0; aheadSec > 0.0f && i < party.size(); ++i)
+        loses[i] = std::max(0.0f, party[i]->GetHealthPct() - sBotRotationMgr->ProjectedHealthPct(healer, party[i])) / 100.0f * float(party[i]->GetMaxHealth()) / aheadSec;
+    float const gcdMs = float(HealGcdMs(healer));
+    // The health it restores for its time and the share of it that is not overhealing.
+    auto const weigh = [&](SpellInfo const* heal) -> std::pair<float, float>
+    {
+        uint32 const castMs = HealCastMs(healer, heal);
+        std::vector<float> const amounts = HealAmounts(healer, heal, on, party, castMs, castMs + 1);
+        float restored = 0.0f, whole = 0.0f;
+        for (std::size_t i = 0; i < party.size(); ++i)
+        {
+            restored += BotBlowHeal::TakenIn(amounts[i], float(party[i]->GetHealth()), float(party[i]->GetMaxHealth()), loses[i], castMs);
+            whole += amounts[i];
+        }
+        return whole > 0.0f ? std::pair(restored / std::max(float(castMs), gcdMs), restored / whole) : std::pair(0.0f, 0.0f);
+    };
+    auto const [ownRate, ownShare] = weigh(info);
+    if (ownShare >= BotBlowHeal::SAME_WORTH)
+        return nullptr;
+    SpellInfo const* best = nullptr;
+    float most = ownRate * ownShare;
+    uint32 const strikeMs = CastStrikeInMs(healer);
+    for (SpellInfo const* const heal : HealsOf(healer))
+    {
+        if (heal == info || sBotRotationMgr->HealKept(healer, heal, on) || BotAI::GlobalCooldownBars(healer, heal) || WaitsForStrike(healer, heal, on, strikeMs)
+            || (on != healer && !healer->IsWithinDistInMap(on, heal->GetMaxRange(true, healer))))
+            continue;
+        // In the rotation's order: a later one goes only when it does clearly better.
+        if (auto const [rate, share] = weigh(heal); rate * share * BotBlowHeal::SAME_WORTH > most)
+        {
+            best = heal;
+            most = rate * share;
+        }
+    }
+    return best;
+}
+
 uint32 BotRotationDetail::HealGcdMs(Player const* healer)
 {
     return uint32(std::max(LEAST_GCD_MS, WHOLE_GCD_MS * float(healer->m_unitData->ModSpellHaste)));
@@ -2013,10 +2065,15 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
             if (shorts[i] <= 0.0f || (kept && !falls[i]) || (members[i] != bot && (!bot->IsWithinDistInMap(members[i], info->GetMaxRange(true, bot)) || !bot->IsWithinLOSInMap(members[i]))))
                 continue;
             std::vector<float> amounts = HealAmounts(bot, info, members[i], party, castMs, landMs);
-            float filled = 0.0f;
+            float filled = 0.0f, takenIn = 0.0f, whole = 0.0f;
             for (std::size_t k = 0; fills && k < party.size(); ++k)
-                if (float const health = float(party[k]->GetHealth()), max = float(party[k]->GetMaxHealth()); party[k]->GetHealthPct() <= HEALED_PCT)
-                    filled += BotBlowHeal::TakenIn(amounts[k], health, max, k < members.size() ? runs[k] : 0.0f, castMs) * (1.0f - health / max);
+            {
+                float const health = float(party[k]->GetHealth()), max = float(party[k]->GetMaxHealth());
+                float const taken = BotBlowHeal::TakenIn(amounts[k], health, max, k < members.size() ? runs[k] : 0.0f, castMs);
+                filled += taken * (1.0f - health / max);
+                takenIn += taken;
+                whole += amounts[k];
+            }
             amounts.resize(members.size());
             instant[i] = instant[i] || (!castMs && amounts[i] > 0.0f);
             float const restores = members[i]->GetHealthPct() > BotBlowHeal::FULL_HEAL_PCT ? 0.0f
@@ -2038,7 +2095,7 @@ bool BotRotationMgr::RunBlowOrders(Player* bot, bool casting)
             // Only a member the strike itself kills, or one that falls before it, has a heal that costs the hand at the strike.
             if (!falls[i] && BotRotationDetail::WaitsForStrike(bot, info, members[i], strikeMs))
                 continue;
-            heals.push_back({ info->Id, i, castMs, std::move(amounts), kept, restores, mana, filled });
+            heals.push_back({ info->Id, i, castMs, std::move(amounts), kept, restores, mana, filled, whole > 0.0f ? std::min(1.0f, takenIn / whole) : 1.0f });
             fastestMs = std::min(fastestMs, castMs);
         }
     }

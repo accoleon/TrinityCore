@@ -510,6 +510,9 @@ namespace BotRotationDetail
     /// The ms until a cast in progress of an enemy strikes two or more members of \a healer's party for a large part of their health; 0 with none.
     /// Zero for anyone but the healer of a party.
     uint32 CastStrikeInMs(Player* healer);
+    /// The heal that \a healer casts on \a on in place of its row's direct heal \a info, part of which would be overhealing: of the heals of its rotation
+    /// ready now, the one that restores the most of the party's missing health for its time with the least overhealing. Null when none does better.
+    SpellInfo const* BetterHeal(Player* healer, SpellInfo const* info, Player* on);
     /// The global cooldown of \a healer's next heal, haste counted.
     uint32 HealGcdMs(Player const* healer);
     /// Whether a cast of \a info by \a healer waits so that its global cooldown is free as such a strike, \a strikeInMs from now, lands.

@@ -1643,6 +1643,21 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             continue;
         }
 
+        // A heal of which a part would be overhealing gives way to the rotation's heal that restores more in its time.
+        if (planned && !orderedCast && !idleState.BurstStep && action.Kind == BotRotationDsl::ActionKind::Cast && castTarget->IsPlayer() && bot->IsInCombat()
+            && sBotRotationMgr->IsPartyHealer(bot) && bot->GetGroup() && bot->GetGroup()->GetMembersCount() <= MAX_GROUP_SIZE)
+            if (SpellInfo const* const better = BotRotationDetail::BetterHeal(bot, castInfo, castTarget->ToPlayer()))
+            {
+                float const healthPct = castTarget->GetHealthPct();
+                if (bot->CastSpell(castTarget, better->Id) == SPELL_CAST_OK)
+                {
+                    ProjectionWalk::Forget();
+                    FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "better_heal").UInt("spell", better->Id).UInt("row_spell", castId)
+                        .Str("target", castTarget->GetName()).Real("hp_pct", healthPct).UInt("line", rule.Line).Emit();
+                    return true;
+                }
+            }
+
         // A major damage cooldown is kept while no damage gets through to the bot's victim (an immunity, an absorb without a
         // limit): its duration would run out on nothing. The rest of the rotation goes on.
         if (action.Kind == BotRotationDsl::ActionKind::Cast && !orderedCast && bot->IsInCombat())

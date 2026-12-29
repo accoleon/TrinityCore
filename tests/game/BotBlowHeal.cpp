@@ -68,6 +68,27 @@ TEST_CASE("BotBlowHeal: the cheaper of the heals that leave nobody short", "[Bot
     REQUIRE(Pick(shorts, { smallOnLow, largeOnLow }, 4000, CONFIG) == 1u);
 }
 
+TEST_CASE("BotBlowHeal: of the heals that are enough in time the one that restores the most without overhealing goes", "[BotBlowHeal]")
+{
+    // A member misses 170: a cast of 300 overheals, an instant of 160 does not.
+    std::vector<float> const shorts = { 100.0f };
+    Heal const large{ 1, 0, 1330, { 300.0f }, false, 0.0f, 17500.0f, 170.0f, 170.0f / 300.0f };
+    Heal const instant{ 2, 0, 0, { 160.0f }, false, 0.0f, 1500.0f, 160.0f, 1.0f };
+    CHECK(Pick(shorts, { large, instant }, 4000, CONFIG) == 1u);
+
+    // It misses 600: the large one goes in whole.
+    Heal const largeFits{ 1, 0, 1330, { 300.0f }, false, 0.0f, 17500.0f, 300.0f, 1.0f };
+    CHECK(Pick(shorts, { instant, largeFits }, 4000, CONFIG) == 1u);
+
+    // No time is left for the cast.
+    CHECK(Pick(shorts, { instant, largeFits }, 1000, CONFIG) == 0u);
+
+    // Two that do about as well go by the rotation's order.
+    Heal const close{ 3, 0, 0, { 165.0f }, false, 0.0f, 3000.0f, 165.0f, 1.0f };
+    CHECK(Pick(shorts, { instant, close }, 4000, CONFIG) == 0u);
+    CHECK(Pick(shorts, { close, instant }, 4000, CONFIG) == 0u);
+}
+
 TEST_CASE("BotBlowHeal: the member the strike itself kills is healed before one short of what follows it", "[BotBlowHeal]")
 {
     // The tank misses more than a dealer whose last health the strike takes; one heal each, two seconds before it.

@@ -2991,9 +2991,8 @@ bool BotPullApproachOrders::GoesToPlace(Player* tank, Run const& run)
 namespace
 {
     /// How long the walk of a gather's puller to its \a stand takes, when the puller stands in the hazard's reach out of combat and the hazard
-    /// comes first: the gather waits for the next calm. Nothing when it begins now. The walk is counted straight on without the drawn packs:
-    /// their detours are ridden out faster than a plain run. The wait lasts one hazard at most, however long another wait holds the pull after
-    /// it (\a sincePullMs: since the pull was chosen).
+    /// comes first: the gather waits for the next calm. Nothing when it begins now. The wait lasts one hazard at most, however long another wait
+    /// holds the pull after it (\a sincePullMs: since the pull was chosen).
     /// The gather begins all the same where the calm holds the draw of its nearest creature (\a pack) and the walk with it to a shelter beside the
     /// puller: the party fights what is drawn there through the hazard, and the puller draws the rest after it.
     std::optional<uint32> CalmEndsDraw(Player* tank, Position const* stand, std::vector<Creature*> const& pack, uint32 sincePullMs)
@@ -3011,7 +3010,20 @@ namespace
         // The gather's walk spends the tank's speed spell at its start; its short waits for the healer cost some of that again.
         constexpr float WAITS_SEC = 1.5f;
         float const savedSec = std::max(0.0f, BotAI::PassageGain(tank, 0).SpeedSec - WAITS_SEC);
-        uint32 const drawMs = uint32(std::max(0.0f, yd / std::max(baseMoveSpeed[MOVE_RUN], tank->GetSpeed(MOVE_RUN)) - savedSec) * float(IN_MILLISECONDS));
+        auto const walkMs = [&](float walkYd)
+        {
+            return uint32(std::max(0.0f, walkYd / std::max(baseMoveSpeed[MOVE_RUN], tank->GetSpeed(MOVE_RUN)) - savedSec) * float(IN_MILLISECONDS));
+        };
+        // The way over the pack, as the draw under way counts it (`BotShelterOrders::DrawsThrough`). One no calm holds is weighed by its straight way.
+        std::vector<Creature*> order = pack;
+        std::ranges::sort(order, {}, [tank](Creature const* creature) { return tank->GetExactDist2d(creature); });
+        std::vector<BotShelterPlan::Point> legs;
+        for (Creature const* const creature : order)
+            if (creature->GetExactDist2d(*stand) > BotShelterPlan::STAND_SHELTER_YD)
+                legs.push_back({ creature->GetPositionX(), creature->GetPositionY() });
+        uint32 drawMs = walkMs(BotShelterPlan::DrawYd({ tank->GetPositionX(), tank->GetPositionY() }, legs, { stand->GetPositionX(), stand->GetPositionY() }, yd));
+        if (drawMs > BotShelterOrders::LongestCalmMs(tank))
+            drawMs = walkMs(yd);
         // Nothing is left of the calm at the stand: the gather is fought there or at the shelter next to it.
         if (BotShelterOrders::CalmHolds(tank, { tank->GetPosition() }, drawMs, 1))
             return std::nullopt;
@@ -4654,6 +4666,43 @@ bool BotPullApproachOrders::WaitsForTrail(BotOrder::Board& board, Player* tank, 
 
 namespace
 {
+    /// Whether a leg after \a run's current one was not moved to the gather's end.
+    bool AnotherLegLeft(Run const& run)
+    {
+        for (std::size_t i = run.Pull.WalkLegIdx + 1; i < run.Pull.WalkLegs.size(); ++i)
+            if (!run.Pull.WalkLegs[i].Deferred)
+                return true;
+        return false;
+    }
+
+    /// Moves \a run's current leg, that of \a target, to the end of the gather. \a tried: what keeps the puller from it now.
+    void DefersLeg(BotOrder::Board& board, Player* tank, Run& run, Creature const* target, std::string const& tried, uint32 now)
+    {
+        WalkLeg moved = run.Pull.WalkLegs[run.Pull.WalkLegIdx];
+        RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", "defer").UInt("chain", run.Chain.ChainId)
+            .UInt("entry", target->GetEntry()).Str("name", target->GetName()).UInt("spawn_id", uint32(target->GetSpawnId()))
+            .UInt("leg", run.Pull.WalkLegIdx).UInt("members", moved.Members.size()).Str("tried", tried)
+            .Real("seconds", getMSTimeDiff(run.Chain.ChainStartMs, now) / 1000.0).Emit();
+        CloseOrder(board, run, OrderState::Missed, Reason::Range, now);
+        run.Pull.WalkHoldSinceMs = 0;
+        run.Pull.WalkCheckMs = 0;
+        moved.Deferred = true;
+        moved.Waypoints.clear();
+        moved.ReachYd = 0.0f;
+        run.Pull.WalkLegs.erase(run.Pull.WalkLegs.begin() + run.Pull.WalkLegIdx);
+        // A jailing creature that was moved there before stays the last: its way is looked for from the packs drawn before it.
+        auto const jails = [tank](WalkLeg const& of)
+        {
+            Creature* const creature = ObjectAccessor::GetCreature(*tank, of.Target);
+            return creature && BotPullApproachOrders::Jails(creature);
+        };
+        auto at = run.Pull.WalkLegs.end();
+        if (!jails(moved))
+            while (at != run.Pull.WalkLegs.begin() + run.Pull.WalkLegIdx && std::prev(at)->Deferred && jails(*std::prev(at)))
+                --at;
+        run.Pull.WalkLegs.insert(at, std::move(moved));
+    }
+
     /// The patrol, no part of \a run's pack, that a creature of \a leg would call to its fight now.
     Creature* PassesBy(Player* tank, Run const& run, WalkLeg const& leg)
     {
@@ -4707,6 +4756,12 @@ bool BotPullApproachOrders::WaitsForPassing(BotOrder::Board& board, Player* tank
             && tank->GetExactDist2d(next) <= std::max(BotTankTools::GatherTag(tank).RangeYd, BotTankTools::PullRangeYd(tank))
                 + tank->GetCombatReach() + next->GetCombatReach() + PASSING_BEGIN_YD + (waiting ? PASSING_BEGIN_YD : 0.0f))
             by = PassesBy(tank, run, leg);
+    }
+    // The other packs are drawn while the patrol walks by.
+    if (by && !waiting && !run.Pull.WalkLegs[run.Pull.WalkLegIdx].Deferred && AnotherLegLeft(run) && BotPrepOrders::FightsBesidesLeftover(run, tank))
+    {
+        DefersLeg(board, tank, run, next, "patrol passes by", now);
+        return true;
     }
     // Nobody stands where the patrol itself comes by.
     bool const waits = by && BotWayOrders::StandsUnnoticed(tank, tank->GetPositionX(), tank->GetPositionY(), tank->GetPositionZ(),
@@ -5451,9 +5506,7 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
     // those that stay, are taken as a pull of their own before this one. Nobody the run has not planned to fight is walked into.
     bool holdNow = replan && !way.Found && (carryBlocker || (round.Blockers.empty() && way.Roamer));
     bool leaves = false;
-    bool anotherLeg = false;
-    for (std::size_t i = run.Pull.WalkLegIdx + 1; i < run.Pull.WalkLegs.size() && !anotherLeg; ++i)
-        anotherLeg = !run.Pull.WalkLegs[i].Deferred;
+    bool const anotherLeg = AnotherLegLeft(run);
     leaves = shutByPatrol && (leg.Deferred || !anotherLeg);
     if (carryBlocker && BotPullApproach::ShutByCarry(gather, BotPrepOrders::FightsBesidesLeftover(run, tank), anotherLeg, !run.Pull.WalkCarryBoss.IsEmpty()))
         BotCarryOrders::NoteShut(run, { carryBlocker }, now);
@@ -5532,25 +5585,7 @@ void BotPullApproachOrders::Advance(BotInstanceController& controller, BotOrder:
     // legs are left the puller holds for the way to open, bounded as before, unless what closes it stands.
     if (gather && holdNow && BotPrepOrders::FightsBesidesLeftover(run, tank) && !leg.Deferred && anotherLeg)
     {
-        RunRow("pull", "chain", tank, run.Group, run.InstanceId).Str("result", "defer").UInt("chain", run.Chain.ChainId)
-            .UInt("entry", target->GetEntry()).Str("name", target->GetName()).UInt("spawn_id", uint32(target->GetSpawnId()))
-            .UInt("leg", run.Pull.WalkLegIdx).UInt("members", leg.Members.size()).Str("tried", way.Tried)
-            .Real("seconds", getMSTimeDiff(run.Chain.ChainStartMs, now) / 1000.0).Emit();
-        CloseOrder(board, run, OrderState::Missed, Reason::Range, now);
-        run.Pull.WalkHoldSinceMs = 0;
-        run.Pull.WalkCheckMs = 0;
-        WalkLeg moved = std::move(leg);
-        moved.Deferred = true;
-        moved.Waypoints.clear();
-        moved.ReachYd = 0.0f;
-        run.Pull.WalkLegs.erase(run.Pull.WalkLegs.begin() + run.Pull.WalkLegIdx);
-        // A jailing creature that was moved there before stays the last: its way is looked for from the packs drawn before it.
-        auto const jails = [tank](WalkLeg const& of) { Creature* const creature = ObjectAccessor::GetCreature(*tank, of.Target); return creature && Jails(creature); };
-        auto at = run.Pull.WalkLegs.end();
-        if (!jails(moved))
-            while (at != run.Pull.WalkLegs.begin() + run.Pull.WalkLegIdx && std::prev(at)->Deferred && jails(*std::prev(at)))
-                --at;
-        run.Pull.WalkLegs.insert(at, std::move(moved));
+        DefersLeg(board, tank, run, target, way.Tried, now);
         return;
     }
     if (leaves)

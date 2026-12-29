@@ -161,15 +161,20 @@ namespace BotShelterPlan
             && uint32(landMs) <= walkMs + PRISON_SPARE_MS;
     }
 
-    /// Whether a damage dealer breaks a member's prison before it goes into shelter: the walk to it (\a walkMs), the strikes (its \a health at
-    /// \a ratePerSec, the dealer's damage on all enemies, of which the prison gets PRISON_RATE_SHARE) and the walk from there to its shelter
-    /// (\a backMs) end PRISON_FREE_SPARE_MS before the hazard. The member it frees has about the same walk.
+    /// Whether a damage dealer helps to break a member's prison before it goes into shelter: the walk to it (\a walkMs), the strikes (its \a health at
+    /// \a ratePerSec, the damage on all enemies of every dealer that strikes it, of which the prison gets PRISON_RATE_SHARE) and the walk from there to its
+    /// shelter (\a backMs) end before the hazard. A dealer with the health for it (\a healthPct) comes in up to PRISON_FREE_LATE_MS after the hazard's start:
+    /// that costs it less than a prison only its member strikes costs that one. The member it frees has about the same walk.
     constexpr double PRISON_RATE_SHARE = 0.5;
     constexpr uint32 PRISON_FREE_SPARE_MS = 1000;
-    constexpr bool FreesFirst(uint32 walkMs, double health, double ratePerSec, uint32 backMs, uint32 untilHazardMs)
+    constexpr uint32 PRISON_FREE_LATE_MS = 2000;
+    constexpr float PRISON_FREE_LATE_PCT = 80.0f;
+    /// A dealer this near a prison strikes it with the others.
+    constexpr float PRISON_STRIKER_YD = 20.0f;
+    constexpr bool FreesFirst(uint32 walkMs, double health, double ratePerSec, uint32 backMs, uint32 untilHazardMs, float healthPct)
     {
-        return ratePerSec > 0.0 && double(walkMs) + health / (ratePerSec * PRISON_RATE_SHARE) * 1000.0 + double(backMs) + double(PRISON_FREE_SPARE_MS)
-            <= double(untilHazardMs);
+        double const lateMs = healthPct >= PRISON_FREE_LATE_PCT ? double(PRISON_FREE_LATE_MS) : -double(PRISON_FREE_SPARE_MS);
+        return ratePerSec > 0.0 && double(walkMs) + health / (ratePerSec * PRISON_RATE_SHARE) * 1000.0 + double(backMs) <= double(untilHazardMs) + lateMs;
     }
 
     /// Whether the creature whose death ends the hazard is dead before the next one starts (\a untilHazardMs).

@@ -1641,11 +1641,19 @@ bool BotShelterOrders::TimeToFree(Player* bot, Unit const* prison, double ratePe
         return false;
     uint32 const backMs = WalkMs(bot, prison->GetExactDist2d(order->Shelter.X, order->Shelter.Y));
     bool const wind = state.phase == BotShelterState::Phase::Wind;
-    if (!wind && BotShelterPlan::FreesFirst(WalkMs(bot, bot->GetExactDist2d(prison)), double(prison->GetHealth()), ratePerSec, backMs, state.msUntilWind))
-        return true;
-    // Only at arm's length: from range the prison is struck on the way and from the shelter.
     TempSummon const* const summon = prison->ToTempSummon();
     Player const* const prisoner = summon ? ObjectAccessor::GetPlayer(*bot, summon->GetSummonerGUID()) : nullptr;
+    // The dealers beside the prison strike it together, its own member too: one that leaves alone leaves it to the others.
+    uint32 dealers = 0;
+    for (GroupReference const& reference : bot->GetGroup()->GetMembers())
+        if (Player* const member = reference.GetSource(); member && member->IsAlive() && member->GetMap() == bot->GetMap()
+            && party.RunOf().Tank != member->GetGUID() && !BotAI::HoldsHealerPosture(member) && (member == prisoner || !BotPullApproachOrders::Imprisoned(member))
+            && member->GetExactDist2d(prison) <= BotShelterPlan::PRISON_STRIKER_YD)
+            ++dealers;
+    if (!wind && BotShelterPlan::FreesFirst(WalkMs(bot, bot->GetExactDist2d(prison)), double(prison->GetHealth()), ratePerSec * double(std::max(dealers, 1u)),
+            backMs, state.msUntilWind, bot->GetHealthPct()))
+        return true;
+    // Only at arm's length: from range the prison is struck on the way and from the shelter.
     Creature const* const jailer = prisoner ? BotPullApproachOrders::JailerOf(prisoner) : nullptr;
     if (!jailer || BotAI::ResolveCombatPosture(bot) != BotAI::CombatPosture::Melee)
         return false;
@@ -1769,6 +1777,13 @@ bool BotShelterOrders::DrawsThrough(Player* tank)
         ShelterRow("through", tank, run, state).Str("result", party->Through ? "goes_on" : "waits").Int("index", index).UInt("walk_ms", walkMs)
             .UInt("legs", legs.size()).Real("way_yd", wayYd).Real("tank_hp_pct", tank->GetHealthPct()).Emit();
     return party->Through;
+}
+
+uint32 BotShelterOrders::LongestCalmMs(Player* tank)
+{
+    PartyRef const party(tank);
+    BotShelterState state;
+    return party && ReadState(tank->GetMap(), party.RunOf(), state) ? CalmMs(state) : std::numeric_limits<uint32>::max();
 }
 
 uint32 BotShelterOrders::CalmInMs(Player* tank)

@@ -164,6 +164,8 @@ namespace BotTargetPlan
 
     /// A dealer ordered on a prison lands its first strike this long after: the area damage has to break it this much before its member is late.
     constexpr float PRISON_SPARE_SEC = 1.0f;
+    /// A member the strike kills waits for the area damage no longer than this share of its time: what is left is enough to break its prison by aimed strikes.
+    constexpr float STRUCK_AREA_SHARE = 0.5f;
     /// Without a strike or low health ahead of its member a prison may stand for as long as the area damage takes.
     constexpr float PRISON_WAITS_SEC = 3600.0f;
 

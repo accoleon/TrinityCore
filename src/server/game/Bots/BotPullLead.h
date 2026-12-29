@@ -53,6 +53,8 @@ namespace BotPullLead
     /// `HEALTHY_CLOSED_YD`, so that it costs the draw a second or two.
     constexpr float LEAD_HEALTHY_YD = 42.0f;
     constexpr float HEALTHY_CLOSED_YD = 33.0f;
+    /// From this health on the puller draws on ahead of a healer that closes up while both walk, with nobody hurt.
+    constexpr float DRAWS_ON_PCT = 80.0f;
     /// A healer whose way is held may be this far, and the wait for it lasts this long: a pack brought to the stand without the healer and the members
     /// held with it is not fought there either.
     constexpr float LEAD_HELD_YD = 36.0f;
@@ -105,6 +107,8 @@ namespace BotPullLead
         if (view.Waiting)
             return (low || view.Held || view.HealerYd > (view.Hazard ? HAZARD_CLOSED_YD : healthy ? HEALTHY_CLOSED_YD : CLOSED_YD)) && view.WaitMs < waitMs && view.WaitsMs + view.WaitMs < waitsMs;
         if ((view.HealerYd <= (view.Hazard ? LEAD_HAZARD_YD : BEGIN_YD) && !low) || view.WaitsMs >= waitsMs || (!view.Held && view.SinceMs && view.SinceMs < AGAIN_MS))
+            return false;
+        if (!low && !view.Hurt && !view.Held && !view.Hazard && view.ApartYdS <= 0.0f && view.PullerPct >= DRAWS_ON_PCT)
             return false;
         if (low || far)
             return !view.Noticed;

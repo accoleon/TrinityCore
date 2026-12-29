@@ -159,6 +159,8 @@ public:
     static bool GatherSpot(Player* tank, Position& spot, bool& inTime);
     /// Whether the draw of \a tank's gather goes on through the coming hazard to the shelter at its stand (`BotShelterPlan::DrawsThrough`).
     static bool DrawsThrough(Player* tank);
+    /// The length of the calm between two hazards of \a tank's instance; the largest number without a hazard.
+    static uint32 LongestCalmMs(Player* tank);
     /// The milliseconds until the instance hazard of \a tank's run has passed; 0 without one.
     static uint32 CalmInMs(Player* tank);
     /// Whether the hazard interrupts the draw of \a tank's gather, and where the tank waits it out (`BotShelterPlan::PausesDraw`). \a trail: the way

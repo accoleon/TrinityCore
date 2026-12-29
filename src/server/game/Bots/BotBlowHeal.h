@@ -177,14 +177,17 @@ namespace BotBlowHeal
         float Restores = 0.0f;          // the missing health it fills on a target below `FULL_HEAL_PCT`, past what that one is short of
         float Mana = 0.0f;              // what it costs
         float Fills = 0.0f;             // the missing health it fills in the whole party, each member's counted by the share of its health it misses
+        float Share = 1.0f;             // the share of the whole heal that is not overhealing
     };
     /// The heal to cast now, \a landMs before the blow, for the members' missing healing \a shorts: one that lands in time, first the one
     /// that brings the most members over, then the one that gives the most of what is missing for its time, on a
     /// member that stands low all it fills. Of those that each leave nobody short, first those on a member that stands low, then the one that fills the most
-    /// of the hurt party's missing health for its time; where none does, the one that costs the least mana: what the dearer one heals beyond the blow
-    /// is no use then. A kept one comes after every other that brings as many over, and is not cast when it brings nobody. The
+    /// of the party's missing health for its time, less the share of it that is overhealing; where none does, the one that costs the least mana: what the
+    /// dearer one heals beyond the blow is no use then. Of heals that do about as well (`SAME_WORTH`) the first of \a heals goes, which come in the
+    /// order of the rotation. A kept one comes after every other that brings as many over, and is not cast when it brings nobody. The
     /// healer, \a self of the members,
     /// counts twice: the others live by it. Nothing when none gives any.
+    constexpr float SAME_WORTH = 0.9f;
     TC_GAME_API std::optional<std::size_t> Pick(std::vector<float> const& shorts, std::vector<Heal> const& heals, uint32 landMs, Config const& config,
         std::size_t self = std::size_t(-1));
 

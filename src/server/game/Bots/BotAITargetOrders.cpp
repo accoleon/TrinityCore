@@ -1724,7 +1724,7 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                                 sBotRotationMgr->ProjectedHealthPct(reader, held, nullptr, uint32(std::clamp(breaksSec, 0.5f, 10.0f) * 1000.0f), false),
                                 std::clamp(breaksSec, 0.5f, 10.0f), BotRootBreak::LOW_HEALTH_PCT);
                             if (coming && !outlives)
-                                enemy.FreeInSec = std::min(enemy.FreeInSec, std::max(0.0f, enemy.DueSec - BotTargetPlan::PRISON_SPARE_SEC));
+                                enemy.FreeInSec = std::min(enemy.FreeInSec, std::max(0.0f, enemy.DueSec - BotTargetPlan::PRISON_SPARE_SEC) * BotTargetPlan::STRUCK_AREA_SHARE);
                         }
                         (away ? killFirstAway : killFirstNear) += 1;
                     }

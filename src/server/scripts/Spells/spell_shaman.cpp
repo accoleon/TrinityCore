@@ -1325,7 +1325,7 @@ class spell_sha_earth_shield : public AuraScript
 
 // 974 - Earth Shield
 // 383648 - Earth Shield (Elemental Orbit, on the shaman)
-// Damage taken heals the shielded unit with 379 (the shaman's heal, at the aura's proc cooldown); the aura keeps its stacks.
+// Damage taken, a hit absorbed whole too, heals the shielded unit with 379 (the shaman's heal, at the aura's proc cooldown); the aura keeps its stacks.
 class spell_sha_earth_shield_aura : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -1335,7 +1335,8 @@ class spell_sha_earth_shield_aura : public AuraScript
 
     bool CheckProc(ProcEventInfo const& eventInfo) const
     {
-        return eventInfo.GetDamageInfo() && eventInfo.GetDamageInfo()->GetDamage() > 0 && GetTarget()->IsAlive();
+        DamageInfo const* const damage = eventInfo.GetDamageInfo();
+        return damage && (damage->GetDamage() > 0 || damage->GetAbsorb() > 0) && GetTarget()->IsAlive();
     }
 
     void HandleProc(AuraEffect const* aurEff, ProcEventInfo const& /*eventInfo*/)
