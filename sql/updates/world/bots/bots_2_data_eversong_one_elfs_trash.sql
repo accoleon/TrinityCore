@@ -6,31 +6,32 @@
 -- Arcane Cannister"); quest_poi_points (the landing's outline). The infuser's credit is in bots_2_data_woods_eversong_creatures.sql.
 -- Siphoning takes only a target with aura 1244987 ("Dummy - Can Siphon", SpellAuraRestrictions).
 -- Part 250067 (1 percent, "Arcane cannister vfx aura") has no source here: no data says what gives it.
--- Estimates: how many wyrms and cannisters there are and where inside the outline (z from the navmesh), the respawn times.
+-- Estimates: how many wyrms and cannisters there are and where inside the outline (z from the navmesh), the respawn times (a wyrm 30
+-- seconds, a cannister 60).
 
 DELETE FROM `creature` WHERE `guid` BETWEEN 99866100 AND 99866120;
 INSERT INTO `creature` (`guid`, `id`, `map`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `MovementType`) VALUES
-(99866100, 247569, 0, 6060.0, -3305.3, 1.48, 5.52, 60, 0, 0),
-(99866101, 247569, 0, 6058.2, -3314.3, 2.08, 0.94, 60, 0, 0),
-(99866102, 247569, 0, 6063.6, -3335.7, 2.61, 2.64, 60, 0, 0),
-(99866103, 247569, 0, 6076.6, -3314.5, 1.9, 4.34, 60, 0, 0),
-(99866104, 247569, 0, 6088.2, -3330.9, 2.06, 6.04, 60, 0, 0),
-(99866105, 247569, 0, 6068.7, -3296.0, 2.11, 1.46, 60, 0, 0),
-(99866106, 247569, 0, 6310.9, -3354.7, 1.25, 3.16, 60, 0, 0),
-(99866107, 247569, 0, 6366.6, -3357.2, 2.54, 4.86, 60, 0, 0),
-(99866108, 247569, 0, 6337.7, -3373.9, 3.31, 0.28, 60, 0, 0),
-(99866109, 247569, 0, 6373.3, -3331.7, 1.14, 1.98, 60, 0, 0),
-(99866110, 247569, 0, 6062.1, -3155.7, 6.91, 3.68, 60, 0, 0),
-(99866111, 247569, 0, 6044.4, -3195.8, 3.44, 5.38, 60, 0, 0),
-(99866112, 247569, 0, 6073.4, -3158.5, 5.87, 0.8, 60, 0, 0),
-(99866113, 247569, 0, 6201.0, -3387.2, 2.16, 2.5, 60, 0, 0),
-(99866114, 247569, 0, 6228.7, -3382.8, 1.45, 4.2, 60, 0, 0),
-(99866115, 247569, 0, 6204.6, -3407.7, 2.71, 5.9, 60, 0, 0),
-(99866116, 247569, 0, 6017.7, -3321.3, 1.83, 1.32, 60, 0, 0),
-(99866117, 247569, 0, 5960.3, -3321.7, 1.57, 3.02, 60, 0, 0),
-(99866118, 247569, 0, 6013.0, -3313.2, 1.48, 4.72, 60, 0, 0),
-(99866119, 247569, 0, 5866.6, -3321.8, 1.79, 0.14, 60, 0, 0),
-(99866120, 247569, 0, 5881.7, -3311.9, 1.39, 1.84, 60, 0, 0);
+(99866100, 247569, 0, 6060.0, -3305.3, 1.48, 5.52, 30, 0, 0),
+(99866101, 247569, 0, 6058.2, -3314.3, 2.08, 0.94, 30, 0, 0),
+(99866102, 247569, 0, 6063.6, -3335.7, 2.61, 2.64, 30, 0, 0),
+(99866103, 247569, 0, 6076.6, -3314.5, 1.9, 4.34, 30, 0, 0),
+(99866104, 247569, 0, 6088.2, -3330.9, 2.06, 6.04, 30, 0, 0),
+(99866105, 247569, 0, 6068.7, -3296.0, 2.11, 1.46, 30, 0, 0),
+(99866106, 247569, 0, 6310.9, -3354.7, 1.25, 3.16, 30, 0, 0),
+(99866107, 247569, 0, 6366.6, -3357.2, 2.54, 4.86, 30, 0, 0),
+(99866108, 247569, 0, 6337.7, -3373.9, 3.31, 0.28, 30, 0, 0),
+(99866109, 247569, 0, 6373.3, -3331.7, 1.14, 1.98, 30, 0, 0),
+(99866110, 247569, 0, 6062.1, -3155.7, 6.91, 3.68, 30, 0, 0),
+(99866111, 247569, 0, 6044.4, -3195.8, 3.44, 5.38, 30, 0, 0),
+(99866112, 247569, 0, 6073.4, -3158.5, 5.87, 0.8, 30, 0, 0),
+(99866113, 247569, 0, 6201.0, -3387.2, 2.16, 2.5, 30, 0, 0),
+(99866114, 247569, 0, 6228.7, -3382.8, 1.45, 4.2, 30, 0, 0),
+(99866115, 247569, 0, 6204.6, -3407.7, 2.71, 5.9, 30, 0, 0),
+(99866116, 247569, 0, 6017.7, -3321.3, 1.83, 1.32, 30, 0, 0),
+(99866117, 247569, 0, 5960.3, -3321.7, 1.57, 3.02, 30, 0, 0),
+(99866118, 247569, 0, 6013.0, -3313.2, 1.48, 4.72, 30, 0, 0),
+(99866119, 247569, 0, 5866.6, -3321.8, 1.79, 0.14, 30, 0, 0),
+(99866120, 247569, 0, 5881.7, -3311.9, 1.39, 1.84, 30, 0, 0);
 
 DELETE FROM `gameobject` WHERE `guid` BETWEEN 99866100 AND 99866114;
 INSERT INTO `gameobject` (`guid`, `id`, `map`, `position_x`, `position_y`, `position_z`, `orientation`, `rotation2`, `rotation3`, `spawntimesecs`, `animprogress`, `state`) VALUES
@@ -64,7 +65,7 @@ INSERT INTO `npc_spellclick_spells` (`npc_entry`, `spell_id`, `cast_flags`) VALU
 DELETE FROM `smart_scripts` WHERE `source_type`=0 AND `entryorguid`=247569;
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `action_type`, `action_param1`, `action_param2`, `target_type`, `comment`) VALUES
 (247569, 0, 0, 1, 8, 1, 1244510, 0, 0, 0, 0, 33, 247954, 0, 7, 'Captured Mana Wyrm - On hit by Siphoning - Credit the player, once per spawn'),
-(247569, 0, 1, 0, 61, 0, 0, 0, 0, 0, 0, 41, 2000, 60, 1, 'Captured Mana Wyrm - On link - Despawn and respawn');
+(247569, 0, 1, 0, 61, 0, 0, 0, 0, 0, 0, 41, 2000, 30, 1, 'Captured Mana Wyrm - On link - Despawn and respawn');
 
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=18 AND `SourceGroup`=247569 AND `SourceEntry`=1244510;
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `NegativeCondition`, `Comment`) VALUES
