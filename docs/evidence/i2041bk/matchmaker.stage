@@ -1,0 +1,19 @@
+# 70739 from the matchmaker on: the elder is consulted and the tart is bought (the guide interleaves other quests between).
+
+defaults
+  level 30
+  gear provision dps
+  chromietime df
+  goal questing
+
+bot Blodaema human female mage frost
+  money 1000000
+  quest 70739 held 0/1 0/1 0/8 0/1 1/1 1/1
+  at 2444 -513 2626 419
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 119
+
+bot Blodaewa human male warrior fury
+  money 1000000
+  quest 70739 held 0/1 0/1 0/8 0/1 1/1 1/1
+  at 2444 -513 2626 419
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 119

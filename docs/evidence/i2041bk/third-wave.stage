@@ -1,0 +1,39 @@
+# Each quest held at the guide row of its first objective: one mage and one warrior; 70550 is taken from its starter.
+
+defaults
+  level 30
+  gear provision dps
+  chromietime df
+  goal questing
+
+bot Homewfma human female mage frost
+  quest 69095 held
+  at 2444 -90 2825 427.4
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 394
+
+bot Homewfwa human male warrior fury
+  quest 69095 held
+  at 2444 -90 2825 427.4
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 394
+
+bot Blodafma human female mage frost
+  money 1000000
+  quest 70739 held 0/1 0/1 0/8 0/1 1/1 1/1
+  at 2444 -513 2626 419
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 119
+
+bot Blodafwa human male warrior fury
+  money 1000000
+  quest 70739 held 0/1 0/1 0/8 0/1 1/1 1/1
+  at 2444 -513 2626 419
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 119
+
+bot Hounhfma human female mage frost
+  quest 69095 held
+  at 2444 -90 2825 427.4
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 394
+
+bot Hounhfwa human male warrior fury
+  quest 69095 held
+  at 2444 -90 2825 427.4
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 394
