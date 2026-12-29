@@ -165,6 +165,11 @@ namespace BotWayRules
     /// A member with no way round a creature on no pull passes it at its reach and the margin round any other for this long: the wider berth is
     /// for a walk that has the room.
     constexpr uint32 NARROW_MS = 10000;
+    /// A member shut off by creatures on no pull for \a shutMs passes them just past their own reach, with no margin, and after `HOLD_POCKET_MS` more
+    /// walks on through it: the pack it wakes costs the party less than a fight without the member.
+    constexpr bool PassesClose(uint32 shutMs) { return shutMs >= HOLD_POCKET_MS; }
+    constexpr bool BreaksOut(uint32 shutMs) { return shutMs >= 2 * HOLD_POCKET_MS; }
+
     /// \a bodies with the \a extraYd of the wider berth taken off the creatures that have it.
     inline std::vector<Body> Narrowed(std::vector<Body> bodies, float extraYd)
     {

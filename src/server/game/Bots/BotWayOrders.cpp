@@ -753,6 +753,10 @@ bool BotWayOrders::Owns(Player* bot)
         others = PassedBodies(unpulled, *followed, narrow);
     else if (narrow)
         others = BotWayRules::Narrowed(unpulled, BotCorridorRules::UNPLANNED_MARGIN_YD);
+    if (narrow && BotWayRules::PassesClose(member.Shut.ForMs(now)))
+        for (Body& body : others)
+            if (body.Unplanned && !body.Walks())
+                body.Radius = std::min(body.Radius, body.ReachYd + BotWayRules::PASSED_YD);
     std::vector<Body> const& bodies = puller || followed || narrow ? others : unpulled;
     // One led round a creature on the upper floor goes over the edge as soon as that is a way.
     if ((!own || !LedOverLedge(bot, run, member)) && OverLedge(bot, run, member, bodies, errand, now))
@@ -1071,7 +1075,8 @@ bool BotWayOrders::Owns(Player* bot)
     if (!blocker.Walks())
         member.Shut.Note(now, bot->GetPositionX(), bot->GetPositionY());
     uint32 const heldMs = getMSTimeDiff(blocker.Walks() ? member.HoldMs : member.Shut.SinceMs, now);
-    if ((mayPass || blocker.Walks()) && heldMs >= BotWayRules::HoldMaxMs(blocker.Walks(), member.Pocket))
+    if (((mayPass || blocker.Walks()) && heldMs >= BotWayRules::HoldMaxMs(blocker.Walks(), member.Pocket))
+        || (!puller && !blocker.Walks() && BotWayRules::BreaksOut(heldMs)))
         return letGo();
     // A patrol that walks on into the place the member stands at: it steps back to one that stays free, the nearest first.
     if (BotWayRules::PatrolReaches(bodies, { bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ() }, BotWayRules::STAND_FREE_SEC))

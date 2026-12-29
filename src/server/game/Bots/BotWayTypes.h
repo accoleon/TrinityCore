@@ -35,6 +35,9 @@ namespace BotWayRules
         uint32 SeenMs = 0;
         float X = 0.0f, Y = 0.0f;
 
+        /// How long the member has stood shut off at \a now; 0 when it no longer does.
+        uint32 ForMs(uint32 now) const { return SinceMs && now - SeenMs <= GAP_MS ? now - SinceMs : 0; }
+
         /// Noted at \a now where the member stands; true once it has been shut off for `STRANDED_MS`.
         bool Note(uint32 now, float x, float y)
         {
