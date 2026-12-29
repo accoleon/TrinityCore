@@ -509,20 +509,36 @@ void BotQuestMgr::BuildTargetHints(Player* bot, State& state, BotGuideStep const
         && StepOwnObjectiveFull(bot, *step, step->QuestId))
         hints.Entries.clear();
     // The same for each kill row of a bound group: the group's other rows are still open, and the cursor reaches them only
-    // on a tick the layer yields.
+    // on a tick the layer yields. Creatures that all count for another open objective of the row's quest stay: they are what
+    // FightBoundOpenObjective hands the layer from the full row.
     if (step && step->Bound && !hints.Entries.empty())
     {
         auto const isFullKillRow = [bot](BotGuideStep const& row)
         {
             return (row.Action == BotGuideAction::Kill || row.Action == BotGuideAction::Mob) && StepOwnObjectiveFull(bot, row, row.QuestId);
         };
+        auto const allCreditOpenObjective = [bot](BotGuideStep const& row, std::vector<uint32> const& rowEntries)
+        {
+            Quest const* const quest = sObjectMgr->GetQuestTemplate(row.QuestId);
+            return quest && BoundOtherObjectiveOpen(bot, row) && std::ranges::all_of(rowEntries, [&](uint32 entry)
+            {
+                return std::ranges::any_of(quest->GetObjectives(), [&](QuestObjective const& objective)
+                {
+                    return objective.Type == QUEST_OBJECTIVE_MONSTER && objective.ObjectID > 0 && !(objective.Flags & QUEST_OBJECTIVE_FLAG_OPTIONAL)
+                        && !IsGuideQuestObjectiveDone(bot, row.QuestId, objective)
+                        && std::ranges::find(BotQuestDetail::GetKillCreditCreatures(uint32(objective.ObjectID)), entry)
+                            != BotQuestDetail::GetKillCreditCreatures(uint32(objective.ObjectID)).end();
+                });
+            });
+        };
         std::vector<uint32> full;
         for (auto const& [row, rowEntries] : hints.RowEntries)
-            if (row < state.Route->Steps.size() && isFullKillRow(state.Route->Steps[row]))
+            if (row < state.Route->Steps.size() && isFullKillRow(state.Route->Steps[row])
+                && !allCreditOpenObjective(state.Route->Steps[row], rowEntries))
                 full.push_back(row);
         for (uint32 row : full)
             ForgetObjectiveRow(state, row);
-        if (hints.RowEntries.empty() && isFullKillRow(*step))
+        if (hints.RowEntries.empty() && isFullKillRow(*step) && !allCreditOpenObjective(*step, hints.Entries))
             hints.Entries.clear();
     }
     // A kill step's named creature is the layer's objective from the step's first tick, not only once `DoKill` runs:
