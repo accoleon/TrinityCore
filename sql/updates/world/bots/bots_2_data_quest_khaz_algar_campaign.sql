@@ -6,7 +6,7 @@
 -- Estimates: number, places, health and damage of the nerubians, which of the three kinds the Saboteur and the Skyterror count as, the
 -- options' texts of Adelgonn, and the landing point of 78948.
 
-UPDATE `creature_template` SET `AIName`='SmartAI' WHERE `entry` IN (212756, 212759, 212761, 217168, 217340, 217873, 217880, 217883, 222644);
+UPDATE `creature_template` SET `AIName`='SmartAI' WHERE `entry` IN (212756, 212759, 212761, 217168, 217340, 217873, 217880, 217883, 218643, 222644);
 UPDATE `creature_template` SET `npcflag`=`npcflag`|1 WHERE `entry` IN (217340, 217883);
 UPDATE `creature_template` SET `faction`=35, `npcflag`=3 WHERE `entry`=212756;
 UPDATE `creature_template` SET `faction`=35, `npcflag`=3 WHERE `entry`=217880;
@@ -75,7 +75,7 @@ INSERT INTO `gossip_menu_option` (`MenuID`, `GossipOptionID`, `OptionID`, `Optio
 (10213120, 120906, 0, 'I''m ready.', 1, 0),
 (10214273, 122377, 0, 'I''m ready to catch up with Alleria. (Start the scenario).', 1, 0);
 
-DELETE FROM `smart_scripts` WHERE `source_type`=0 AND `entryorguid` IN (212759, 212761, 217168, 217873, 222644) AND `id` BETWEEN 0 AND 0;
+DELETE FROM `smart_scripts` WHERE `source_type`=0 AND `entryorguid` IN (212759, 212761, 217168, 217873, 218643, 222644) AND `id` BETWEEN 0 AND 0;
 DELETE FROM `smart_scripts` WHERE `source_type`=0 AND `entryorguid` IN (212756, 217880) AND `id` BETWEEN 0 AND 1;
 DELETE FROM `smart_scripts` WHERE `source_type`=0 AND `entryorguid` IN (217340, 217883) AND `id` BETWEEN 0 AND 2;
 DELETE FROM `smart_scripts` WHERE `source_type`=0 AND `entryorguid` IN (214273) AND `id` BETWEEN 100 AND 202;
@@ -89,6 +89,7 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (217340, 0, 2, 0, 61, 0, 0, 0, 0, 0, 41, 0, 0, 1, 0, 0, 0, 0, 'Cinderhoney spot - On gossip hello - Despawn'),
 (212756, 0, 0, 1, 62, 10212756, 0, 0, 0, 0, 72, 0, 0, 7, 0, 0, 0, 0, 'Baelgrim - On option selected - Close Gossip'),
 (212756, 0, 1, 0, 61, 0, 0, 0, 0, 0, 33, 217349, 0, 7, 0, 0, 0, 0, 'Baelgrim - On option selected - Quest Credit'),
+(218643, 0, 0, 0, 37, 0, 0, 0, 0, 0, 116, 5, 0, 1, 0, 0, 0, 0, 'On AI init - Corpse Lasts 5 s'),
 (212759, 0, 0, 0, 37, 0, 0, 0, 0, 0, 116, 5, 0, 1, 0, 0, 0, 0, 'On AI init - Corpse Lasts 5 s'),
 (222644, 0, 0, 0, 37, 0, 0, 0, 0, 0, 116, 5, 0, 1, 0, 0, 0, 0, 'On AI init - Corpse Lasts 5 s'),
 (212761, 0, 0, 0, 37, 0, 0, 0, 0, 0, 116, 5, 0, 1, 0, 0, 0, 0, 'On AI init - Corpse Lasts 5 s'),

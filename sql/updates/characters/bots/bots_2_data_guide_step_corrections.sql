@@ -625,3 +625,14 @@ FROM `bot_guide_step` a
 WHERE a.`source` = 'rxp' AND a.`quest_id` = 65855 AND a.`action` = 'accept'
     AND NOT EXISTS (SELECT 1 FROM `bot_guide_step` t WHERE t.`source` = a.`source` AND t.`guide` = a.`guide`
         AND t.`quest_id` = a.`quest_id` AND t.`action` = 'talk');
+
+-- Calling the Stormriders (80022): the RestedXP rows of the Voidstone Monstrosity carry the dungeon's entrance, or its map point read on
+-- the Isle of Dorn. They take the Monstrosity's place inside The Rookery.
+UPDATE `bot_guide_step` SET `map_id` = 2648, `area_id` = NULL, `loc_uimap` = 2320, `x` = 57.01, `y` = 59.74, `world_x` = 2775, `world_y` = -1613, `loc_source` = 'manual'
+WHERE `source` = 'rxp' AND `quest_id` = 80022 AND `action` = 'kill' AND `npc_id` = 226951;
+
+-- Return to the Coreway (78545): the objective is reached in Dornogal, where the quest is turned in; some editions carry the point of the
+-- quest giver at the meadery.
+UPDATE `bot_guide_step` s JOIN `bot_guide_step` t ON t.`source` = s.`source` AND t.`guide` = s.`guide` AND t.`quest_id` = s.`quest_id` AND t.`action` = 'turnin'
+   SET s.`map_id` = t.`map_id`, s.`area_id` = t.`area_id`, s.`loc_uimap` = t.`loc_uimap`, s.`x` = t.`x`, s.`y` = t.`y`, s.`world_x` = t.`world_x`, s.`world_y` = t.`world_y`
+WHERE s.`source` = 'rxp' AND s.`quest_id` = 78545 AND s.`action` = 'kill' AND s.`npc_id` = 217873;

@@ -102,7 +102,7 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (235740, 0, 0, 1, 10, 2, 20, 0, 0, 1, 33, 235740, 0, 7, 0, 0, 0, 0, 'Shadowguard Receiver - OOC LOS player 20 yd - Quest Credit'),
 (235740, 0, 1, 0, 61, 0, 0, 0, 0, 0, 33, 235736, 0, 7, 0, 0, 0, 0, 'Shadowguard Receiver - OOC LOS player 20 yd - Quest Credit'),
 (235739, 0, 0, 0, 10, 2, 20, 0, 0, 1, 33, 235739, 0, 7, 0, 0, 0, 0, 'Manaforge entrance - OOC LOS player 20 yd - Quest Credit'),
-(495513, 1, 0, 0, 64, 0, 0, 0, 0, 0, 41, 1000, 15, 1, 0, 0, 0, 0, 'Defense Matrix - On use - Despawn'),
+(495513, 1, 0, 0, 64, 0, 0, 0, 0, 0, 41, 1, 15, 1, 0, 0, 0, 0, 'Defense Matrix - On use - Despawn'),
 (230777, 0, 0, 0, 37, 0, 0, 0, 0, 0, 116, 5, 0, 1, 0, 0, 0, 0, 'On AI init - Corpse Lasts 5 s'),
 (230776, 0, 0, 0, 37, 0, 0, 0, 0, 0, 116, 5, 0, 1, 0, 0, 0, 0, 'On AI init - Corpse Lasts 5 s'),
 (230474, 0, 0, 0, 37, 0, 0, 0, 0, 0, 116, 5, 0, 1, 0, 0, 0, 0, 'On AI init - Corpse Lasts 5 s'),
