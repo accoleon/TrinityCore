@@ -214,6 +214,10 @@ namespace BotQuestDetail
     std::unordered_map<uint32, std::vector<uint32>> const& GetSaiSpellCasterIndex();
 
     bool GossipHelloCreditsEntry(uint32 entry, uint32 creditEntry, Player const* bot = nullptr, Creature const* creature = nullptr);
+    /// The friendly creatures near \a bot whose gossip hello gives a kill row's own open objective now, for a row that names
+    /// other creatures: those drop what the hello needs (66267: Duskpaw gnolls drop the keys, the Trapped Animals are the
+    /// objective). Empty while the bot lacks it.
+    std::vector<uint32> RowHelloCreditorsNow(Player* bot, BotGuideStep const& step);
 
     /// True when the SmartAI of \a entry gives the kill credit \a creditEntry to a player who comes near it (SMART_EVENT_OOC_LOS).
     bool ApproachCreditsEntry(uint32 entry, uint32 creditEntry);

@@ -901,6 +901,33 @@ namespace BotQuestDetail
         return GossipHelloGives(entry, creditEntry, QUEST_OBJECTIVE_MONSTER, bot, creature);
     }
 
+    std::vector<uint32> RowHelloCreditorsNow(Player* bot, BotGuideStep const& step)
+    {
+        std::vector<uint32> now;
+        if ((step.Action != BotGuideAction::Kill && step.Action != BotGuideAction::Mob) || !step.QuestId || step.ObjectiveIndex < 1
+            || bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_INCOMPLETE)
+            return now;
+        Quest const* const quest = sObjectMgr->GetQuestTemplate(step.QuestId);
+        QuestObjective const* const own = quest ? GetGuideQuestObjective(quest, step.ObjectiveIndex) : nullptr;
+        if (!own || own->Type != QUEST_OBJECTIVE_MONSTER || own->ObjectID <= 0 || IsGuideQuestObjectiveDone(bot, step.QuestId, *own)
+            || !GetSaiCreditIndex().contains(uint32(own->ObjectID)))
+            return now;
+        std::vector<uint32> const& creditors = GetKillCreditCreatures(uint32(own->ObjectID));
+        std::vector<uint32> const& named = step.NpcEntries();
+        if (named.empty() || std::ranges::any_of(named, [&creditors](uint32 entry) { return std::ranges::find(creditors, entry) != creditors.end(); }))
+            return now;
+        std::vector<uint32> friendly;
+        for (uint32 entry : creditors)
+            if (GossipHelloCreditsEntry(entry, uint32(own->ObjectID)))
+                friendly.push_back(entry);
+        if (friendly.empty())
+            return now;
+        for (Creature* const creature : NearestOfEachEntry(bot, friendly, BOT_CREATURE_SEARCH_RANGE, true))
+            if (creature && !bot->IsValidAttackTarget(creature) && GossipHelloCreditsEntry(creature->GetEntry(), uint32(own->ObjectID), bot, creature))
+                now.push_back(creature->GetEntry());
+        return now;
+    }
+
     std::vector<Creature*> HelloTargetGuards(Player* bot, Creature const* target)
     {
         constexpr float GUARD_SEARCH_YD = 50.0f;

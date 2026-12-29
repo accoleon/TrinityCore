@@ -75,6 +75,7 @@
 #include <limits>
 #include <mutex>
 #include "BotQuestMgrInternal.h"
+#include "BotQuestMgrActionsShared.h"
 
 using namespace BotQuestDetail;
 
@@ -579,6 +580,11 @@ void BotQuestMgr::BuildTargetHints(Player* bot, State& state, BotGuideStep const
             hints.Entries.clear();
             NoteSequenceTriggerWalk(bot, state, *step, ahead);
         }
+
+    // The bot holds what the row's friendly creatures need: `DoKill` frees them once the layer yields, and the row's named
+    // creatures are fought only when they attack.
+    if (step && !hints.Entries.empty() && !BotQuestDetail::RowHelloCreditorsNow(bot, *step).empty())
+        hints.Entries.clear();
 
     // The hunt point: the guide's coordinate, else the nearest spawn of the step's first objective.
     if (step && (hints.ObjectiveLeg || hints.Approach))

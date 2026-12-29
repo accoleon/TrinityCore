@@ -1,0 +1,17 @@
+# "M.E.T.A." with the six keys counted and in the bags, and one bot that starts without a key.
+bot Arkeya human male warrior arms
+  level 56
+  gear provision dps
+  chromietime df
+  quest 66267 held 0/6 6/6
+  bags
+    0.0=,id=191736,count=6
+  at 2444 -3982 2839 200
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 178
+bot Arkeyb human female mage frost
+  level 56
+  gear provision dps
+  chromietime df
+  quest 66267 held
+  at 2444 -3965 2940 176
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 178
