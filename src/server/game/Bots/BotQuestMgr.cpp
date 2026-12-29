@@ -179,8 +179,8 @@ namespace
     /// budget).
     constexpr uint32 DEATH_WATCHDOG_REFRESH_MAX = 3;
 
-    /// The give-up reason of a quest left because the solo bot broke off from its elites; the only reason
-    /// `character_bot_route.giveups` carries (same text as the ledger row's `step_break_offs`).
+    /// The give-up reason of a quest left because the solo bot broke off from its elites (same text as the ledger row's
+    /// `step_break_offs`). `character_bot_route.giveups` carries it, and the reasons that note the bot's level.
     char const* const GIVEUP_OUTCLASSED = "step_break_offs";
 
     /// A level grind (a `ding` gate, or a step whose target is above the bot) - one
@@ -1546,6 +1546,8 @@ std::string BotQuestMgr::PersistedGiveUps(State const& state)
     for (auto const& [questId, note] : state.GivenUpQuests)
         if (note.Reason == GIVEUP_OUTCLASSED)
             out += Trinity::StringFormat("{}={}:{};", questId, note.Head, note.Reason);
+        else if (note.Level)
+            out += Trinity::StringFormat("{}={}:{}:{};", questId, note.Head, note.Reason, note.Level);
     return out;
 }
 
@@ -1563,9 +1565,13 @@ void BotQuestMgr::RestoreGiveUps(State& state, std::string const& stored)
             continue;
         uint32 const questId = uint32(std::strtoul(std::string(item.substr(0, eq)).c_str(), nullptr, 10));
         uint32 const head = uint32(std::strtoul(std::string(item.substr(eq + 1, colon - eq - 1)).c_str(), nullptr, 10));
-        std::string const reason(item.substr(colon + 1));
+        std::string_view const tail = item.substr(colon + 1);
+        std::string const reason(tail.substr(0, tail.find(':')));
         if (questId && reason == GIVEUP_OUTCLASSED)
             state.GivenUpQuests.emplace(questId, State::GiveUpNote{ head, reason });
+        else if (questId && tail.size() > reason.size() + 1)
+            if (uint8 const level = Trinity::StringTo<uint8>(tail.substr(reason.size() + 1)).value_or(0))
+                state.GivenUpQuests.emplace(questId, State::GiveUpNote{ head, reason, level });
     }
 }
 

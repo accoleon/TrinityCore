@@ -139,6 +139,7 @@ namespace BotHunt
         uint32 Kills = 0;
 
         std::map<uint64, uint32> SkipUntilMs;   // passed over until then; bot-state: owner State
+        std::vector<uint64> NoLeg;              // no flight leg starts toward them from here: walked to
         /// The open place a creature under a roof is walked to from, searched once a while per creature.
         struct Entrance { bool Found = false; G3D::Vector3 Of; G3D::Vector3 At; uint32 Ms = 0; };
         std::map<uint64, Entrance> Entrances;   // bot-state: owner State

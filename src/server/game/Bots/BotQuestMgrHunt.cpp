@@ -153,6 +153,7 @@ void BotQuestMgr::DropHunt(Player* bot, State& state, char const* why)
     if (h.Now == Phase::Fly)
         sBotTravelMgr->ReleaseFlightLeg(bot, why);
     h.Active = false;
+    h.NoLeg.clear();
     HuntAgain(state, why);
     BotTargetHints& hints = state.LayerHints;
     hints.Hunt = false;
@@ -432,6 +433,7 @@ bool BotQuestMgr::ChooseHunt(Player* bot, State& state, uint32 now)
             break;
         }
         float const trackSec = travelSec(c.At) + c.Risk.KillSec;
+        bool const air = flies && std::ranges::find(h.NoLeg, c.Key) == h.NoLeg.end();
         // On foot when it is near and nothing stands in between, or when nothing else works.
         G3D::Vector3 foot = c.At;
         if (standOff > 0.0f)
@@ -448,14 +450,14 @@ bool BotQuestMgr::ChooseHunt(Player* bot, State& state, uint32 now)
         if (walks)
             crossed = BotHunt::CoveringPath(bot, around, path, 0.0f, c.C, avoid);
         bool const farWalk = !bot->IsFlying() && d > FULL_WALK_YD;
-        if (walks && !crossed && (d <= cfg.WalkYd || !flies))
+        if (walks && !crossed && (d <= cfg.WalkYd || !air))
         {
             pick = i;
             stand = foot;
             risk = c.Risk;
             break;
         }
-        if (flies && BotHunt::FindLanding(bot, around, c.C, standOff, trackSec, true, stand, why))
+        if (air && BotHunt::FindLanding(bot, around, c.C, standOff, trackSec, true, stand, why))
         {
             pick = i;
             byAir = true;
@@ -476,7 +478,7 @@ bool BotQuestMgr::ChooseHunt(Player* bot, State& state, uint32 now)
             }
         }
         // Nothing beside it is open to the sky: the bot lands where a walk leads in, and chooses again there.
-        if (flies && !walks)
+        if (air && !walks)
         {
             G3D::Vector3 entrance;
             if (HuntEntrance(bot, state, c.Key, c.At, now, entrance, why))
@@ -496,7 +498,7 @@ bool BotQuestMgr::ChooseHunt(Player* bot, State& state, uint32 now)
         // No way found at all (a bot on a piece of navmesh of its own): after the wait the steering tries, which can leave such a place.
         bool const noWay = !walks && !farWalk;
         uint32 const count = farWalk ? CROSS_MAX : noWay ? CROSS_MAX + 1 : crossed;
-        if (((walks && !avoid) || (farWalk && (!flies || desperate)) || (noWay && desperate)) && count < crossingCount && (count <= CROSS_MAX || desperate))
+        if (((walks && !avoid) || (farWalk && (!air || desperate)) || (noWay && desperate)) && count < crossingCount && (count <= CROSS_MAX || desperate))
         {
             crossing = i;
             crossingCount = count;
@@ -939,12 +941,14 @@ bool BotQuestMgr::AdvanceHunt(Player* bot, State& state, BotGuideStep const& ste
             }
             if (++h.FlyTries > (std::strcmp(refusal, "leg_refused") ? FLY_TRIES : LEG_REFUSED_TRIES) || !std::strcmp(refusal, "indoors") || !std::strcmp(refusal, "mount_cannot_fly"))
             {
-                // One refused leg is that creature's; a mount that cannot fly here ends the flying for a while.
+                // One refused leg is that creature's, which is walked to; a mount that cannot fly here ends the flying for a while.
                 bool const legOnly = !std::strcmp(refusal, "leg_refused");
                 HuntEv("no_flight", bot, state).Str("why", refusal).UInt("spawn", h.Key).Real("x", h.Stand.x).Real("y", h.Stand.y).Emit();
                 if (!legOnly)
                     h.NoFlyUntilMs = now + NO_FLY_MS;
-                HuntAgain(state, refusal, legOnly ? uint32(sBotConfig->Target.Hunt.SkipMs) : 0);
+                if (legOnly && std::ranges::find(h.NoLeg, h.Key) == h.NoLeg.end())
+                    h.NoLeg.push_back(h.Key);
+                HuntAgain(state, refusal);
             }
             return true;
         }

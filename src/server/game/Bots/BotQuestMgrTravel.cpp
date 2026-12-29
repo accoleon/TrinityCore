@@ -932,8 +932,12 @@ uint32 BotQuestMgr::StepInteractionTimeout(Player* bot, BotGuideStep const& step
 {
     uint32 const normal = step.KillRowBeside
         ? std::max(StepActionTimeout(bot, step), ConfigSecondsToMs(sBotConfig->Questing.KillTimeout)) : StepActionTimeout(bot, step);
+    // A goober no use consumes is never gone, so its respawn time is no wait.
+    GameObjectTemplate const* const object = step.Action == BotGuideAction::Click && step.GameObjectId
+        ? sObjectMgr->GetGameObjectTemplate(step.GameObjectId) : nullptr;
+    bool const stays = object && object->type == GAMEOBJECT_TYPE_GOOBER && !object->IsDespawnAtAction();
     // A bound row waits for its target's respawn - at least 1.5x the respawn time.
-    if (step.Bound && step.RespawnS)
+    if (step.Bound && step.RespawnS && !stays)
         return std::max<uint32>(normal, step.RespawnS * 1500u);
     // A bound use row whose MONSTER objective a creature's gossip hello credits waits for those creatures' respawn:
     // each hello despawns the creature it greets.

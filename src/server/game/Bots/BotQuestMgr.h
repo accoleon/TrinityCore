@@ -809,6 +809,7 @@ private:
         {
             uint32      Head = 0;    // the quest whose own step produced the ledger row
             std::string Reason;      // the ledger reason key recorded for @p Head, "" when none
+            uint8       Level = 0;   // the bot's level at a give-up that is tried again higher, 0 = for good
         };
 
         std::map<uint32, GiveUpNote> GivenUpQuests;
@@ -3271,6 +3272,13 @@ private:
     /// Called when the route ends with quests still open. Bounded by
     /// MAX_ROUTE_REWINDS.
     bool RewindToUnfinishedQuest(Player* bot, State& state);
+    /// Whether a quest the route accepts from the cursor on waits, over its chain of prerequisites, on \a questId.
+    static bool LaterQuestNeeds(Player* bot, State const& state, uint32 questId);
+    /// Gives up a quest whose step killed the bot in both rounds, to be tried again some levels higher.
+    /// @return false when a later quest of the route needs it: the step's failure stops the bot.
+    bool GiveUpDeadlyQuest(Player* bot, State& state, uint32 questId, char const* reason, std::string const& detail);
+    /// Moves the cursor back to a quest given up as deadly once the bot has gained \a levels since.
+    bool RetryDeadlyQuest(Player* bot, State& state, uint8 levels);
 
     /// Zygor's `|next` jumps. Applies a pending completion jump, then the current step's entry jumps
     /// (`on_complete` 0: the first whose condition holds); repeated while a jump lands on a step with its own.

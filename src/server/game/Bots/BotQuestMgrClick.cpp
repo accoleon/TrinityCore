@@ -306,6 +306,37 @@ namespace
         }
         return nearest;
     }
+    /// The objects named as the row's own object that hold an item the quest still misses, when the row's own holds one of
+    /// the quest's items and that one is found; empty otherwise.
+    std::vector<uint32> SameNameItemSources(Player* bot, BotGuideStep const& step)
+    {
+        std::vector<uint32> missing;
+        Quest const* const quest = sObjectMgr->GetQuestTemplate(step.QuestId);
+        GameObjectTemplate const* const named = sObjectMgr->GetGameObjectTemplate(step.GameObjectId);
+        if (!quest || !named || bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_INCOMPLETE)
+            return missing;
+        bool ownFound = false;
+        for (QuestObjective const& objective : quest->GetObjectives())
+        {
+            if (objective.Type != QUEST_OBJECTIVE_ITEM || objective.ObjectID <= 0)
+                continue;
+            bool const found = bot->GetQuestObjectiveData(objective) >= objective.Amount;
+            for (uint32 entry : GetItemSourceGameObjects(uint32(objective.ObjectID)))
+            {
+                if (entry == step.GameObjectId)
+                {
+                    if (!found)
+                        return {};
+                    ownFound = true;
+                }
+                else if (GameObjectTemplate const* const info = !found ? sObjectMgr->GetGameObjectTemplate(entry) : nullptr;
+                    info && info->name == named->name && std::ranges::find(missing, entry) == missing.end())
+                    missing.push_back(entry);
+            }
+        }
+        return ownFound ? missing : std::vector<uint32>();
+    }
+
     /// The gameobjects whose use fills \a questId's progress bar when \a objective is that bar or one of its parts: for
     /// every PART_OF_PROGRESS_BAR objective still below its Amount, the object of a GAMEOBJECT part and the loot sources
     /// of an ITEM part's item, appended to \a targets after what is already there. A guide row names one object of the
@@ -1346,7 +1377,13 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
     bool const scripted = GameObjectIsScripted(go);
     if (GetQuestObjectiveTotal(bot, step.QuestId) == before && step.GameObjectId && !scripted)
     {
-        for (uint32 const entry : GetSpawnlessMonsterObjectives(bot, step.QuestId))
+        // A row that names one of them (`|q Q/N`) credits that one; another is a later row's.
+        std::vector<uint32> entries = GetSpawnlessMonsterObjectives(bot, step.QuestId);
+        QuestObjective const* const own = step.ObjectiveIndex >= 1
+            ? GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(step.QuestId), step.ObjectiveIndex) : nullptr;
+        if (own && own->Type == QUEST_OBJECTIVE_MONSTER && std::ranges::find(entries, uint32(own->ObjectID)) != entries.end())
+            entries = { uint32(own->ObjectID) };
+        for (uint32 const entry : entries)
         {
             InteractEv("use", bot, state, go->GetEntry(), go->GetGUID(), step.QuestId, "credited").Str("kind", "spawnless_objective")
                 .UInt("gameobject", go->GetEntry()).UInt("objective_entry", entry).Emit();
@@ -1783,6 +1820,18 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
     // A disguise the quest's earlier row put on is put on again before the click when it has dropped.
     if (step.TargetIds.empty() && CastOverrideSpellForAura(bot, state, step))
         return;
+
+    // A row naming one of several objects of the same name, each holding another item the quest counts: once the named
+    // one's item is found, the objects of that name whose items are still missing are clicked.
+    if (step.TargetIds.empty() && step.QuestId)
+        if (std::vector<uint32> missing = SameNameItemSources(bot, step); !missing.empty())
+        {
+            BotGuideStep other = step;
+            other.GameObjectId = missing.front();
+            other.TargetIds = std::move(missing);
+            DoClick(bot, state, other);
+            return;
+        }
 
     // A click line naming several `##ids` clicks the nearest spawned one of them (the
     // nearest one not left used by an earlier click, when one is).

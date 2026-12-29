@@ -427,6 +427,8 @@ namespace BotQuestDetail
     // waiting for the step's own timeout instead costs the whole budget per
     // attempt on a fleet that could be questing somewhere it survives.
     constexpr uint32 DEATH_GIVEUP_COUNT = 3;
+    /// The levels a bot gains before it tries a quest again that killed it in both rounds.
+    constexpr uint8 DEADLY_RETRY_LEVELS = 3;
 
     /// A step whose content killed the bot DEATH_GIVEUP_COUNT times
     /// with no objective progress in between: the corpse-recovery layer revives

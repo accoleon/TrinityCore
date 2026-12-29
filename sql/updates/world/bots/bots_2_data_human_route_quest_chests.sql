@@ -205,7 +205,7 @@ INSERT INTO `gameobject` (`guid`, `id`, `map`, `position_x`, `position_y`, `posi
 (99540654, 278777, 1643, 1412.91, 1677.86, 156.474, 0.140275, 0.560598, 0.206611, -0.064867, 0.799271, 120, 255, 1),
 (99540656, 278777, 1643, 1343.97, 1718.84, 160.816, 6.27802, -0.053565, 0.0143528, -0.0018177, 0.99846, 120, 255, 1);
 
-DELETE FROM `gameobject_loot_template` WHERE `Entry` IN (211684, 242449, 243971, 243972, 243973, 244841, 245620, 250413, 250903, 250904, 273270, 273798, 273799, 276496, 277427, 278777);
+DELETE FROM `gameobject_loot_template` WHERE `Entry` IN (211684, 242449, 243971, 243972, 243973, 244841, 245620, 250413, 250903, 250904, 250905, 273270, 273798, 273799, 276496, 277427, 278777);
 INSERT INTO `gameobject_loot_template` (`Entry`, `ItemType`, `Item`, `QuestRequired`, `Comment`) VALUES
 (211684, 0, 82298, 1, NULL),
 (242449, 0, 127005, 1, ''),
@@ -217,6 +217,7 @@ INSERT INTO `gameobject_loot_template` (`Entry`, `ItemType`, `Item`, `QuestRequi
 (250413, 0, 137566, 1, ''),
 (250903, 0, 138199, 1, ''),
 (250904, 0, 138198, 1, ''),
+(250905, 0, 138197, 1, ''),
 (273270, 0, 152401, 1, ''),
 (273798, 0, 152585, 1, ''),
 (273799, 0, 152586, 1, ''),
@@ -234,6 +235,7 @@ UPDATE `gameobject_template` SET `Data1`=245620, `Data2`=30 WHERE `entry`=245620
 UPDATE `gameobject_template` SET `Data1`=250413, `Data2`=30 WHERE `entry`=250413;
 UPDATE `gameobject_template` SET `Data1`=250903, `Data2`=30 WHERE `entry`=250903;
 UPDATE `gameobject_template` SET `Data1`=250904, `Data2`=30 WHERE `entry`=250904;
+UPDATE `gameobject_template` SET `Data1`=250905, `Data2`=30 WHERE `entry`=250905;
 UPDATE `gameobject_template` SET `Data1`=273270, `Data2`=30 WHERE `entry`=273270;
 UPDATE `gameobject_template` SET `Data1`=273798, `Data2`=30 WHERE `entry`=273798;
 UPDATE `gameobject_template` SET `Data1`=273799, `Data2`=30 WHERE `entry`=273799;

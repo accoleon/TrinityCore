@@ -640,6 +640,86 @@ bool BotQuestMgr::RetakeQuestForSourceItem(Player* bot, State& state, uint32 que
     return true;
 }
 
+bool BotQuestMgr::LaterQuestNeeds(Player* bot, State const& state, uint32 questId)
+{
+    std::set<uint32> seen;
+    std::vector<uint32> open;
+    for (uint32 i = state.Step; i < state.Route->Steps.size(); ++i)
+        if (BotGuideStep const& row = state.Route->Steps[i]; row.Action == BotGuideAction::Accept && row.QuestId
+            && row.QuestId != questId && !bot->IsQuestRewarded(row.QuestId) && seen.insert(row.QuestId).second)
+            open.push_back(row.QuestId);
+    while (!open.empty())
+    {
+        Quest const* const quest = sObjectMgr->GetQuestTemplate(open.back());
+        open.pop_back();
+        if (!quest)
+            continue;
+        std::vector<uint32> before(quest->DependentPreviousQuests.begin(), quest->DependentPreviousQuests.end());
+        if (int32 const prev = quest->GetPrevQuestId())
+            before.push_back(uint32(std::abs(prev)));
+        for (uint32 id : before)
+        {
+            if (id == questId)
+                return true;
+            if (!bot->IsQuestRewarded(id) && seen.insert(id).second)
+                open.push_back(id);
+        }
+    }
+    return false;
+}
+
+bool BotQuestMgr::GiveUpDeadlyQuest(Player* bot, State& state, uint32 questId, char const* reason, std::string const& detail)
+{
+    bool const retried = (state.FailStepIndex == state.Step && state.StepAttempts >= 1)
+        || (state.RewindBudgets.contains(questId) && RewindBudgetOf(bot, state, questId).Relogged);
+    if (!questId || !retried || bot->GetGroup() || LaterQuestNeeds(bot, state, questId))
+        return false;
+    StopCombat(bot, state);
+    GuideEv("quest", "given_up", bot, state).UInt("quest", questId).Str("reason", reason)
+        .Str("then", "retry_higher").UInt("level", bot->GetLevel()).Str("detail", detail).Emit();
+    state.GivenUpQuests.insert_or_assign(questId, State::GiveUpNote{ questId, reason, uint8(bot->GetLevel()) });
+    state.RewindBudgets.erase(questId);
+    LeaveGivenUpQuest(bot, state, questId);
+    SaveRouteCursor(bot, state);
+    return true;
+}
+
+bool BotQuestMgr::RetryDeadlyQuest(Player* bot, State& state, uint8 levels)
+{
+    if (state.GivenUpQuests.empty() || !state.Route || bot->GetGroup())
+        return false;
+    for (auto itr = state.GivenUpQuests.begin(); itr != state.GivenUpQuests.end(); ++itr)
+    {
+        auto const [questId, note] = *itr;
+        if (!note.Level || bot->GetLevel() < note.Level + levels)
+            continue;
+        QuestStatus const status = bot->GetQuestStatus(questId);
+        if (status != QUEST_STATUS_INCOMPLETE && status != QUEST_STATUS_NONE)
+            continue;
+        // On the log its first working row, off it the row that takes it.
+        auto const& steps = state.Route->Steps;
+        auto const row = std::ranges::find_if(steps, [&](BotGuideStep const& step)
+        {
+            return step.QuestId == questId && step.Action != BotGuideAction::TurnIn
+                && (step.Action == BotGuideAction::Accept) == (status == QUEST_STATUS_NONE);
+        });
+        if (row == steps.end())
+            continue;
+        uint32 const from = state.Step, to = uint32(row - steps.begin());
+        state.GivenUpQuests.erase(itr);
+        MoveCursorBack(state, to);
+        state.DeathCount = 0;
+        state.OutmatchedDeaths = 0;
+        state.EventRetreats = 0;
+        state.Finished = false;
+        SaveRouteCursor(bot, state);
+        GuideEv("cursor", "rewound", bot, state).Str("result", "retry").Str("reason", "deadly_quest_higher_level").UInt("quest", questId)
+            .UInt("from_step", from).UInt("to_step", to).UInt("given_up_level", note.Level).UInt("level", bot->GetLevel()).Emit();
+        return true;
+    }
+    return false;
+}
+
 bool BotQuestMgr::RewindToUnfinishedQuest(Player* bot, State& state)
 {
     if (!bot || !state.Route)

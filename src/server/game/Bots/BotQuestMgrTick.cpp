@@ -1243,7 +1243,7 @@ bool BotQuestMgr::TickRouteEnd(QuestTick& tick)
         // (Zygor leaves the guide at once, so no rewind to the guide's other open quests).
         std::string const jumpGuide = std::move(state.JumpGuide);
         state.JumpGuide.clear();
-        if (jumpGuide.empty() && RewindToUnfinishedQuest(bot, state))
+        if (jumpGuide.empty() && (RetryDeadlyQuest(bot, state, 1) || RewindToUnfinishedQuest(bot, state)))
             return true;
 
         // The prey goal has its own order of guides; with none left its controller takes over.
@@ -1480,6 +1480,8 @@ bool BotQuestMgr::TickDeathGiveUps(QuestTick& tick)
     State& state = tick.BotState;
     BotGuideStep const& step = *tick.Step;
     bool const objectiveLeg = tick.ObjectiveLeg;
+    if (!bot->IsInCombat() && RetryDeadlyQuest(bot, state, DEADLY_RETRY_LEVELS))
+        return true;
     // A step that keeps killing the bot cannot be executed by it: the corpse-recovery
     // layer revives the bot at full health a few seconds later, so without this the
     // deaths themselves keep the step's watchdog fed and the route never moves. The
@@ -1489,6 +1491,11 @@ bool BotQuestMgr::TickDeathGiveUps(QuestTick& tick)
     // progress above and by Advance, so only deaths that bought no progress count.
     bool const eventLost = state.EventRetreats
         && (state.EventRetreats + state.DeathCount >= EVENT_LOST_GIVEUP_COUNT || state.DeathCount >= DEATH_GIVEUP_COUNT);
+    // The bot dies on the way to the giver of a quest it does not have yet.
+    auto const untaken = [&](uint32 questId)
+    {
+        return step.Action == BotGuideAction::Accept && questId && bot->GetQuestStatus(questId) == QUEST_STATUS_NONE;
+    };
     if (state.OutmatchedDeaths >= OUTMATCHED_GIVEUP_COUNT || eventLost)
     {
         uint32 const questId = ResolveStepQuest(state, step);
@@ -1519,23 +1526,31 @@ bool BotQuestMgr::TickDeathGiveUps(QuestTick& tick)
             StopCombat(bot, state);
             GuideEv("quest", "given_up", bot, state).UInt("quest", questId).Str("reason", PROBLEM_OBJECTIVE_OUTMATCHED)
                 .Str("then", "skip_quest").Bool("recorded", recorded).Str("detail", detail).Emit();
-            state.GivenUpQuests.emplace(questId, State::GiveUpNote{ questId, PROBLEM_OBJECTIVE_OUTMATCHED });
+            state.GivenUpQuests.emplace(questId, State::GiveUpNote{ questId, PROBLEM_OBJECTIVE_OUTMATCHED, uint8(bot->GetLevel()) });
             LeaveGivenUpQuest(bot, state, questId);
             return true;
         }
+        if (untaken(questId) && GiveUpDeadlyQuest(bot, state, questId, PROBLEM_OBJECTIVE_OUTMATCHED, detail))
+            return true;
         FailStep(bot, state, questId, PROBLEM_OBJECTIVE_OUTMATCHED, detail);
         return true;
     }
 
     if (state.DeathCount >= DEATH_GIVEUP_COUNT)
     {
-        // An ordinary stop (relog retry, then `bot_stopped`), never a skip.
+        // The relog retry first; then a quest no later one needs is left until the bot is stronger, and another stops the bot.
         uint32 const questId = ResolveStepQuest(state, step);
         std::string const detail = "died " + std::to_string(state.DeathCount) + " time(s) at this step ("
             + ActionName(step.Action) + "), no progress";
 
         if (objectiveLeg && questId && bot->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE)
+        {
             RecordProblem(bot, state, questId, PROBLEM_STEP_KILLS_BOT, detail);
+            if (GiveUpDeadlyQuest(bot, state, questId, PROBLEM_STEP_KILLS_BOT, detail))
+                return true;
+        }
+        else if (untaken(questId) && GiveUpDeadlyQuest(bot, state, questId, PROBLEM_STEP_KILLS_BOT, detail))
+            return true;
         FailStep(bot, state, questId, PROBLEM_STEP_KILLS_BOT, detail);
         return true;
     }
