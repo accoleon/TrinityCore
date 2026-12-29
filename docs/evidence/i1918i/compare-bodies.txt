@@ -1,0 +1,158 @@
+equal: 36 of 52
+
+== WalkEntersUnengagedBoss
+@@ -1,2 +1,2 @@
+-Creature* BotDungeonMgr::WalkEntersUnengagedBoss(Unit* mover, std::vector<G3D::Vector3> const& points, float& outX, float& outY,
+-float& outZ, float& outMargin, Unit const* target) const
++Creature* BotWakeGate::WalkEntersUnengagedBoss(Unit* mover, std::vector<G3D::Vector3> const& points, float& outX, float& outY,
++float& outZ, float& outMargin, Unit const* target)
+
+== ClearOfUnengaged
+@@ -1,2 +1,2 @@
+-bool BotDungeonMgr::ClearOfUnengaged(Player* bot, Run const& run, float x, float y, float z, Creature*& outNearest,
+-float& outMargin, float extraYd, bool roamFar, float roamExtraYd, std::vector<ObjectGuid> const* exclude) const
++bool BotWakeGate::ClearOfUnengaged(Player* bot, Run const& run, float x, float y, float z, Creature*& outNearest,
++float& outMargin, float extraYd, bool roamFar, float roamExtraYd, std::vector<ObjectGuid> const* exclude)
+
+== KeepsUpWithDraw
+@@ -1 +1 @@
+-bool BotDungeonMgr::KeepsUpWithDraw(Player* bot) const
++bool BotPullChainOrders::KeepsUpWithDraw(Player* bot)
+@@ -3 +3 @@
+-return !sBotRotationMgr->IsPartyHealer(bot) && BehindDraw(*this, bot);
++return !sBotRotationMgr->IsPartyHealer(bot) && BehindDraw(bot);
+
+== HealerKeepsUpWithDraw
+@@ -1 +1 @@
+-bool BotDungeonMgr::HealerKeepsUpWithDraw(Player* bot) const
++bool BotPullChainOrders::HealerKeepsUpWithDraw(Player* bot)
+@@ -3 +3 @@
+-return sBotRotationMgr->IsPartyHealer(bot) && BehindDraw(*this, bot);
++return sBotRotationMgr->IsPartyHealer(bot) && BehindDraw(bot);
+
+== LoadPullChains
+@@ -1 +1 @@
+-void BotDungeonMgr::LoadPullChains(bool reload)
++void BotPullChainOrders::LoadPullChains(bool reload)
+@@ -23,3 +23,3 @@
+-std::lock_guard<std::recursive_mutex> tablesLock(_guideTablesMutex);
+-_pullChainOf.swap(freshOf);
+-_pullChains.swap(fresh);
++std::lock_guard<std::recursive_mutex> tablesLock(g_chainTablesLock);
++g_pullChainOf.swap(freshOf);
++g_pullChains.swap(fresh);
+@@ -30,2 +29,0 @@
+-LoadRoutes(reload);
+-LoadCorridors(reload);
+
+== LoadChainStands
+@@ -1 +1 @@
+-void BotDungeonMgr::LoadChainStands(bool reload)
++void BotPullChainOrders::LoadChainStands(bool reload)
+@@ -26,2 +26,2 @@
+-std::lock_guard<std::recursive_mutex> tablesLock(_guideTablesMutex);
+-_chainStands.swap(fresh);
++std::lock_guard<std::recursive_mutex> tablesLock(g_chainTablesLock);
++g_chainStands.swap(fresh);
+
+== ChainStandOf
+@@ -1 +1 @@
+-BotDungeonMgr::ChainStand BotDungeonMgr::ChainStandOf(uint32 mapId, uint32 chain) const
++BotPullChainOrders::ChainStand BotPullChainOrders::ChainStandOf(uint32 mapId, uint32 chain)
+@@ -3,2 +3,2 @@
+-std::lock_guard<std::recursive_mutex> tablesLock(_guideTablesMutex);
+-if (auto const of = _chainStands.find(mapId); of != _chainStands.end())
++std::lock_guard<std::recursive_mutex> tablesLock(g_chainTablesLock);
++if (auto const of = g_chainStands.find(mapId); of != g_chainStands.end())
+
+== PullChainSpawns
+@@ -1 +1 @@
+-std::vector<uint64> BotDungeonMgr::PullChainSpawns(uint32 mapId, uint32 chain) const
++std::vector<uint64> BotPullChainOrders::PullChainSpawns(uint32 mapId, uint32 chain)
+@@ -3,2 +3,2 @@
+-std::lock_guard<std::recursive_mutex> tablesLock(_guideTablesMutex);
+-if (auto const of = _pullChains.find(mapId); of != _pullChains.end())
++std::lock_guard<std::recursive_mutex> tablesLock(g_chainTablesLock);
++if (auto const of = g_pullChains.find(mapId); of != g_pullChains.end())
+
+== PullChainOf
+@@ -1 +1 @@
+-uint32 BotDungeonMgr::PullChainOf(uint32 mapId, uint32 route, uint64 spawnId) const
++uint32 BotPullChainOrders::PullChainOf(uint32 mapId, uint32 route, uint64 spawnId)
+@@ -3,2 +3,2 @@
+-std::lock_guard<std::recursive_mutex> tablesLock(_guideTablesMutex);
+-if (auto const of = _pullChainOf.find({ mapId, route }); of != _pullChainOf.end())
++std::lock_guard<std::recursive_mutex> tablesLock(g_chainTablesLock);
++if (auto const of = g_pullChainOf.find({ mapId, route }); of != g_pullChainOf.end())
+
+== LoadDungeonBoons
+@@ -1 +1 @@
+-void BotDungeonMgr::LoadDungeonBoons(bool reload)
++void BotBoonOrders::LoadDungeonBoons(bool reload)
+@@ -30,2 +30,2 @@
+-std::lock_guard<std::recursive_mutex> tablesLock(_guideTablesMutex);
+-_boons.swap(freshBoons);
++std::unique_lock<std::shared_mutex> const tablesLock(g_boonsLock);
++g_boons.swap(freshBoons);
+@@ -35 +34,0 @@
+-LoadPullChains(reload);
+
+== CopyDungeonBoons
+@@ -1 +1 @@
+-std::vector<BotDungeonMgr::DungeonBoon> BotDungeonMgr::CopyDungeonBoons(uint32 mapId) const
++std::vector<BotDungeonBoon> BotBoonOrders::CopyDungeonBoons(uint32 mapId)
+@@ -3,3 +3,3 @@
+-std::lock_guard<std::recursive_mutex> tablesLock(_guideTablesMutex);
+-auto const it = _boons.find(mapId);
+-return it == _boons.end() ? std::vector<DungeonBoon>() : it->second;
++std::shared_lock<std::shared_mutex> const tablesLock(g_boonsLock);
++auto const it = g_boons.find(mapId);
++return it == g_boons.end() ? std::vector<DungeonBoon>() : it->second;
+
+== BoonOf
+@@ -1 +1 @@
+-bool BotDungeonMgr::BoonOf(Player* bot, Run& run, BotGuideStep const& step, uint32 now, BoonTarget& out)
++bool BotBoonOrders::BoonOf(Player* bot, Run& run, BotGuideStep const& step, uint32 now, BotDungeonBoonTarget& out)
+@@ -10 +10 @@
+-out.Arrived = std::hypot(out.Spawn.X - bot->GetPositionX(), out.Spawn.Y - bot->GetPositionY()) <= BOT_DUNGEON_BOON_ARRIVE_YARDS;
++out.Arrived = std::hypot(out.Spawn.X - bot->GetPositionX(), out.Spawn.Y - bot->GetPositionY()) <= BOON_ARRIVE_YARDS;
+
+== BoonWalk
+@@ -1 +1 @@
+-bool BotDungeonMgr::BoonWalk(Player* bot, Run& run, BoonTarget const& boon, uint32 now, bool movementOverridden)
++bool BotBoonOrders::BoonWalk(Player* bot, Run& run, BotDungeonBoonTarget const& boon, uint32 now, bool movementOverridden)
+@@ -9 +9 @@
+-HoldAnchor(bot, movementOverridden);
++sBotDungeonMgr->HoldAnchor(bot, movementOverridden);
+
+== LoadEntryQuests
+@@ -1 +1 @@
+-void BotDungeonMgr::LoadEntryQuests()
++void BotPrepOrders::LoadEntryQuests()
+@@ -3 +3 @@
+-_entryQuests.clear();
++g_entryQuests.clear();
+@@ -17 +17 @@
+-_entryQuests[mapId].push_back(row);
++g_entryQuests[mapId].push_back(row);
+@@ -22 +22 @@
+-BotEvent("Debug", "startup", "entry_quests").By("framework").UInt("rows", rows).UInt("maps", _entryQuests.size()).Emit();
++BotEvent("Debug", "startup", "entry_quests").By("framework").UInt("rows", rows).UInt("maps", g_entryQuests.size()).Emit();
+
+== TakeEntryQuestsAtEntrance
+@@ -1 +1 @@
+-uint32 BotDungeonMgr::TakeEntryQuestsAtEntrance(Player* member, std::string& missed) const
++uint32 BotPrepOrders::TakeEntryQuestsAtEntrance(Player* member, std::string& missed)
+@@ -8,2 +8,2 @@
+-std::map<uint32, std::vector<EntryQuest>>::const_iterator const rows = _entryQuests.find(member->GetMapId());
+-if (rows == _entryQuests.end())
++std::map<uint32, std::vector<EntryQuest>>::const_iterator const rows = g_entryQuests.find(member->GetMapId());
++if (rows == g_entryQuests.end())
+
+== bool BehindDraw
+@@ -1 +1 @@
+-bool BehindDraw(BotDungeonMgr const& mgr, Player* bot)
++bool BehindDraw(Player* bot)
+@@ -5 +5 @@
+-if (mgr.PullGatherPhase(bot) != 1 || sBotLfgMgr->IsPartyTank(bot))
++if (BotPullChainOrders::PullGatherPhase(bot) != 1 || sBotLfgMgr->IsPartyTank(bot))
