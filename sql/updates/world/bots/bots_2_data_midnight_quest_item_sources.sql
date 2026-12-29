@@ -350,7 +350,7 @@ INSERT INTO `gameobject` (`guid`, `id`, `map`, `spawnDifficulties`, `phaseUseFla
 (99550284, 614503, 0, 0, 0, 0, 0, -1, 3335.91, -6654.46, 314.32, 0, 0, 0, 0, 1, 60, 255, 1);
 DELETE FROM `creature` WHERE `guid` BETWEEN 99550000 AND 99559999;
 INSERT INTO `creature` (`guid`, `id`, `map`, `spawnDifficulties`, `phaseUseFlags`, `PhaseId`, `PhaseGroup`, `terrainSwapMap`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `MovementType`) VALUES
-(99550000, 235495, 2771, 0, 0, 0, 0, -1, 528.90, -1723.80, -56.50, 4.60, 120, 0, 0),
+(99550000, 235495, 2771, 0, 0, 0, 0, -1, 528.90, -1723.80, -51.20, 4.60, 120, 0, 0),
 (99550001, 237478, 0, 0, 0, 0, 0, -1, 6561.54, -5448.51, 173.78, 4.70, 120, 5, 1),
 (99550002, 237479, 0, 0, 0, 0, 0, -1, 6461.11, -5533.24, 190.61, 4.80, 120, 5, 1),
 (99550003, 237496, 0, 0, 0, 0, 0, -1, 6548.99, -5542.66, 199.86, 4.90, 120, 5, 1),

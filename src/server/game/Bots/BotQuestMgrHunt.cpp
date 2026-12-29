@@ -440,6 +440,12 @@ bool BotQuestMgr::ChooseHunt(Player* bot, State& state, uint32 now)
         std::vector<G3D::Vector3> path;
         uint32 avoid = 0, crossed = 0;
         bool walks = !bot->IsFlying() && d <= FULL_WALK_YD && BotHunt::Walk(bot, Vec(bot), foot, path);
+        // No walk leads to the stand (a shelf beside the creature): the bot walks to the creature and opens once it is in range.
+        if (!walks && !bot->IsFlying() && d <= FULL_WALK_YD && foot != c.At && BotHunt::Walk(bot, Vec(bot), c.At, path))
+        {
+            walks = true;
+            foot = c.At;
+        }
         if (walks)
             crossed = BotHunt::CoveringPath(bot, around, path, 0.0f, c.C, avoid);
         bool const farWalk = !bot->IsFlying() && d > FULL_WALK_YD;
