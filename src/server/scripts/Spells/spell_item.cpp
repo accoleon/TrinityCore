@@ -6560,6 +6560,31 @@ class spell_item_preternatural_antivenom_buff : public AuraScript
     }
 };
 
+// 1258081 - Key to the Arcantina
+class spell_item_key_to_the_arcantina : public SpellScript
+{
+    static constexpr uint32 MAP_ARCANTINA = 2195;
+    static constexpr uint32 SPELL_TO_ARCANTINA = 1258080;
+    static constexpr uint32 SPELL_TO_SILVERMOON_CITY = 1259200;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_TO_ARCANTINA, SPELL_TO_SILVERMOON_CITY });
+    }
+
+    // the key's way back leads to the place the Arcantina's own portal leads to
+    void HandleDummy(SpellEffIndex /*effIndex*/) const
+    {
+        Unit* caster = GetCaster();
+        caster->CastSpell(caster, caster->GetMapId() == MAP_ARCANTINA ? SPELL_TO_SILVERMOON_CITY : SPELL_TO_ARCANTINA, true);
+    }
+
+    void Register() override
+    {
+        OnEffectHit += SpellEffectFn(spell_item_key_to_the_arcantina::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
+    }
+};
+
 void AddSC_item_spell_scripts()
 {
     // 23074 Arcanite Dragonling
@@ -6754,6 +6779,7 @@ void AddSC_item_spell_scripts()
     RegisterSpellScript(spell_item_luminescent_phoenixblade);
     RegisterSpellScript(spell_item_latent_purifier_heal);
     RegisterSpellScript(spell_item_arcanoweave_lining);
+    RegisterSpellScript(spell_item_key_to_the_arcantina);
     RegisterSpellScript(spell_item_zuljins_guillotine_technique);
     RegisterSpellScript(spell_item_perfected_guillotine);
     RegisterSpellScript(spell_item_venomfang);

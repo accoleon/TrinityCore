@@ -11444,6 +11444,7 @@ UPDATE `creature_template_difficulty` SET `ContentTuningID` = 3321 WHERE `Entry`
 UPDATE `creature_template_difficulty` SET `ContentTuningID` = 3321, `HealthScalingExpansion` = 11 WHERE `DifficultyID` = 0 AND `Entry` IN (242369,242382,244608,244936,247559,247625,247672,248920,253620,255680);
 -- 3084 (88-90): Wowhead's level range of these creatures and the tuning of their quest Flicker in the Dark (86542)
 UPDATE `creature_template_difficulty` SET `ContentTuningID` = 3084, `HealthScalingExpansion` = 11 WHERE `DifficultyID` = 0 AND `Entry` IN (236923,236926,240272);
+UPDATE `creature_template_difficulty` SET `ContentTuningID` = 3088, `HealthScalingExpansion` = 11 WHERE `DifficultyID` = 0 AND `Entry` IN (237322,237548,242343,248158,248159,248160);
 UPDATE `creature_template_difficulty` SET `LootID` = `Entry` WHERE `DifficultyID` = 0 AND `Entry` IN (244608,244936,247559,247625,247672,248920);
 UPDATE `creature_template_difficulty` SET `SkinLootID` = `Entry` WHERE `DifficultyID` = 0 AND `Entry` IN (247559);
 UPDATE `creature_template_difficulty` SET `GoldMin` = 16773, `GoldMax` = 25160 WHERE `DifficultyID` = 0 AND `Entry` = 244608;
