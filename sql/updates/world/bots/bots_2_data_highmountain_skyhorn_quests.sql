@@ -14,6 +14,12 @@ DELETE FROM `creature_template_addon` WHERE `entry`=95261;
 INSERT INTO `creature_template_addon` (`entry`, `auras`) VALUES
 (95261, '51195');
 
+-- The totem works inside Skyhorn (area 7726) alone and is lost on leaving it: while the quest is incomplete it is back on every
+-- return, and after a login.
+DELETE FROM `spell_area` WHERE `spell`=189182;
+INSERT INTO `spell_area` (`spell`, `area`, `quest_start`, `quest_end`, `aura_spell`, `racemask`, `gender`, `flags`, `quest_start_status`, `quest_end_status`) VALUES
+(189182, 7726, 39318, 0, 0, 0, 2, 3, 8, 0);
+
 DELETE FROM `creature_template_gossip` WHERE `CreatureID` IN (95403, 98773, 99619);
 INSERT INTO `creature_template_gossip` (`CreatureID`, `MenuID`) VALUES
 (95403, 18894),

@@ -9,15 +9,19 @@ INSERT INTO `gameobject` (`guid`, `id`, `map`, `spawnDifficulties`, `position_x`
 (99572050, 250994, 1220, '0', 3431, 4300, 704.2, 0, 0.0, 1.0, 30, 255, 1);
 
 UPDATE `gameobject_template` SET `AIName`='SmartGameObjectAI' WHERE `entry`=251031;
-UPDATE `creature_template` SET `AIName`='SmartAI' WHERE `entry` IN (108199);
+-- The objectives are sequenced, so the two credits also repeat for the players standing there: one whose vision was cut short (a
+-- logout, a server restart) finishes it by coming back.
+UPDATE `creature_template` SET `AIName`='SmartAI' WHERE `entry` IN (108199, 96270);
 
 DELETE FROM `smart_scripts` WHERE `source_type`=1 AND `entryorguid` IN (251031);
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `action_type`, `action_param1`, `action_param2`, `target_type`, `target_param1`, `target_param2`, `comment`) VALUES
 (251031, 1, 0, 0, 64, 0, 0, 0, 0, 0, 45, 1, 1, 19, 108199, 100, 'Highmountain Brazier - On use - Start the vision at Ebyssian');
 
-DELETE FROM `smart_scripts` WHERE `source_type`=0 AND `entryorguid` IN (108199);
+DELETE FROM `smart_scripts` WHERE `source_type`=0 AND `entryorguid` IN (108199, 96270);
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `action_type`, `action_param1`, `action_param2`, `target_type`, `target_param1`, `target_param2`, `comment`) VALUES
-(108199, 0, 0, 0, 38, 1, 1, 42000, 42000, 0, 80, 10819900, 0, 1, 0, 0, 'Ebyssian - On data set - Run the vision');
+(108199, 0, 0, 0, 38, 1, 1, 42000, 42000, 0, 80, 10819900, 0, 1, 0, 0, 'Ebyssian - On data set - Run the vision'),
+(108199, 0, 1, 0, 1, 60000, 60000, 60000, 60000, 0, 33, 108199, 0, 18, 30, 0, 'Ebyssian - Every 60 s out of combat - Quest credit: Defend Huln'),
+(96270, 0, 0, 0, 1, 30000, 30000, 30000, 30000, 0, 33, 96270, 0, 18, 30, 0, 'Ebyssian - Every 30 s out of combat - Quest credit: Listen to Ebonhorn');
 
 DELETE FROM `smart_scripts` WHERE `source_type`=9 AND `entryorguid` IN (10819900);
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `action_type`, `action_param1`, `action_param2`, `target_type`, `target_param1`, `target_param2`, `comment`) VALUES

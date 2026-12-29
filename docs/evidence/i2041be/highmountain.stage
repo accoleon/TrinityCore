@@ -1,0 +1,31 @@
+# Visions cut short (39577) and the totem lost outside Skyhorn (39318).
+bot Hula human female mage frost
+  level 47
+  gear provision dps
+  quest 39577 held 1 1 0
+  at 1220 3405 4186 722
+  route "RestedXP Midnight\bd) Highmountain Speedrun Midnight 1 (A) 2" step 165
+bot Hulb human male warrior fury
+  level 47
+  gear provision dps
+  quest 39577 held 1 0 0
+  at 1220 3394 4217 718
+  route "RestedXP Midnight\bd) Highmountain Speedrun Midnight 1 (A) 2" step 164
+bot Hulc human female hunter beastmastery
+  level 47
+  gear provision dps
+  quest 39577 held
+  at 1220 3424 4292 704
+  route "RestedXP Midnight\bd) Highmountain Speedrun Midnight 1 (A) 2" step 163
+bot Fira human female mage frost
+  level 47
+  gear provision dps
+  quest 39318 held 3 1
+  at 1220 4842 3822 764.2
+  route "RestedXP Midnight\be) Highmountain Speedrun 2 Midnight (A) 2" step 11
+bot Firb human male paladin retribution
+  level 47
+  gear provision dps
+  quest 39318 held
+  at 1220 4720 3890 836
+  route "RestedXP Midnight\be) Highmountain Speedrun 2 Midnight (A) 2" step 1
