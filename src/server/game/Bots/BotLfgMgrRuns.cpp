@@ -1026,6 +1026,10 @@ uint32 BotLfgMgr::ReleaseStagedRun(ObjectGuid guid, std::vector<ObjectGuid> cons
         {
             RaiseForStage(bot);
             bot->CombatStop(true);
+            // A spell still in flight resolves its target by guid on the caster's map: in the next instance it
+            // would hit the creature that has the same guid and pull it.
+            bot->InterruptNonMeleeSpells(true);
+            bot->m_Events.KillAllEvents(false);
         }
 
     LeaveDungeonRun(gguid, bots, "staged again");
