@@ -1,0 +1,13 @@
+# Two bots that search the Rumpled Papers for The Ransacked Lab (86626).
+bot Alaba human male warrior arms
+  level 90
+  gear provision dps
+  quest 86626 held
+  at 0 5788 -4345 92.2
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 273
+bot Alabb human female mage frost
+  level 90
+  gear provision dps
+  quest 86626 held
+  at 0 5788 -4345 92.2
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 273

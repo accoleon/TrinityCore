@@ -1,0 +1,25 @@
+# Four bots at Ormgul the Pestilent (39491), one spawn: the last two arrive after the kill and wait for its respawn.
+bot Bworma human male warrior arms
+  level 41
+  gear provision dps
+  quest 39491 held
+  at 1220 4180 4708 643
+  route "RestedXP Midnight\bd) Highmountain Speedrun Midnight 1 (A) 2" step 12
+bot Bwormb human female mage frost
+  level 41
+  gear provision dps
+  quest 39491 held
+  at 1220 4175 4700 643
+  route "RestedXP Midnight\bd) Highmountain Speedrun Midnight 1 (A) 2" step 12
+bot Bwormc nightelf male druid balance
+  level 41
+  gear provision dps
+  quest 39491 held
+  at 1220 4177 4705 643
+  route "RestedXP Midnight\bd) Highmountain Speedrun Midnight 1 (A) 2" step 12
+bot Bwormd human male priest shadow
+  level 41
+  gear provision dps
+  quest 39491 held
+  at 1220 4172 4698 643
+  route "RestedXP Midnight\bd) Highmountain Speedrun Midnight 1 (A) 2" step 12

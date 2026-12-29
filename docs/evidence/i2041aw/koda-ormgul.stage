@@ -1,0 +1,31 @@
+# Two bots that turn in Entangled Dreams (38147) from the barrow's upper ring; three at Ormgul the Pestilent (39491).
+bot Awkoda human male warrior arms
+  level 30
+  gear provision dps
+  quest 38147 complete
+  at 1220 1796 6906 14
+  route "RestedXP Midnight\bc) Val'sharah Speedrun Midnight (A) 2" step 54
+bot Awkodb human female mage arcane
+  level 30
+  gear provision dps
+  quest 38147 complete
+  at 1220 1831 6864 21
+  route "RestedXP Midnight\bc) Val'sharah Speedrun Midnight (A) 2" step 54
+bot Aworma nightelf male druid balance
+  level 41
+  gear provision dps
+  quest 39491 held
+  at 1220 4177 4705 643
+  route "RestedXP Midnight\bd) Highmountain Speedrun Midnight 1 (A) 2" step 12
+bot Awormb human female mage frost
+  level 41
+  gear provision dps
+  quest 39491 held
+  at 1220 4175 4700 643
+  route "RestedXP Midnight\bd) Highmountain Speedrun Midnight 1 (A) 2" step 12
+bot Awormc human male warrior arms
+  level 41
+  gear provision dps
+  quest 39491 held
+  at 1220 4180 4708 643
+  route "RestedXP Midnight\bd) Highmountain Speedrun Midnight 1 (A) 2" step 12

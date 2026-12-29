@@ -1591,6 +1591,37 @@ void BotGuideMgr::LoadRouteSteps(BotGuideRoute& route, uint8 faction)
             }
         }
 
+        // A bound kill row whose creature has one spawn waits for that spawn's respawn.
+        constexpr uint32 SINGLE_SPAWN_RESPAWN_MAX_S = 600;
+        for (BotGuideStep& step : route.Steps)
+        {
+            if (!step.Bound || step.Action != BotGuideAction::Kill || step.RespawnS)
+                continue;
+            std::vector<uint32> const entries = step.NpcEntries();
+            if (entries.size() != 1)
+                continue;
+            auto const& spawns = BotSpawnIndex::Creatures().Of(entries.front());
+            if (spawns.size() != 1)
+                continue;
+            if (CreatureData const* const data = sObjectMgr->GetCreatureData(spawns.front().SpawnId);
+                data && data->spawntimesecs > 0 && uint32(data->spawntimesecs) <= SINGLE_SPAWN_RESPAWN_MAX_S)
+                step.RespawnS = uint32(data->spawntimesecs);
+        }
+
+        // The bound rows of one objective take turns on one budget: a use or click row beside a kill row has the kill row's.
+        for (BotGuideStep& step : route.Steps)
+        {
+            if (!step.Bound || !step.QuestId || step.Action == BotGuideAction::Kill)
+                continue;
+            for (BotGuideStep const& other : route.Steps)
+                if (other.Bound && other.Action == BotGuideAction::Kill && other.Order == step.Order && other.QuestId == step.QuestId
+                    && other.ObjectiveIndex == step.ObjectiveIndex)
+                {
+                    step.KillRowBeside = true;
+                    step.RespawnS = std::max(step.RespawnS, other.RespawnS);
+                }
+        }
+
         LoadRouteJumps(route);
 
         // The guide's map: the most frequent map_id among the steps. A canonical guide
@@ -3629,6 +3660,27 @@ void BotGuideMgr::BuildSpawnIndexes()
     GetQuestCreditTriggers(0);
 }
 
+bool BotGuideMgr::PointCutOffFrom(Player* bot, BotGuideStep const& step, StepCreatureSpawn const& spawn, float floor) const
+{
+    // A search from the point that ends inside these caps has seen the whole piece it lies on.
+    constexpr uint32 SCRAP_NODES = 256;
+    constexpr uint32 SCRAP_POLYS = 256;
+    std::pair<BotGuideStep const*, uint32> const key(&step, bot->GetMapId());
+    {
+        std::lock_guard<std::mutex> lock(_snapMutex);
+        if (auto const it = _pointCutOffCache.find(key); it != _pointCutOffCache.end()
+            && it->second.SpawnX == spawn.X && it->second.SpawnY == spawn.Y && it->second.Floor == floor)
+            return it->second.CutOff;
+    }
+    bot->GetMap()->LoadGridsInRange(step.WorldX, step.WorldY, STEP_CREATURE_YD);
+    PathGenerator path(bot);
+    PathGenerator::LongPathResult const r = path.SearchLongPath(G3D::Vector3(step.WorldX, step.WorldY, floor),
+        G3D::Vector3(spawn.X, spawn.Y, spawn.Z), SCRAP_NODES, SCRAP_POLYS);
+    std::lock_guard<std::mutex> lock(_snapMutex);
+    _pointCutOffCache[key] = { spawn.X, spawn.Y, floor, r.OffIsland() };
+    return r.OffIsland();
+}
+
 /// A step naming creatures (talk, buy, accept, turnin, kill) stands on the floor its creature stands on. Of the spawns in the
 /// bot's map and phase, the step's creature (its named NPC, the quest's starter or ender) nearest the point within
 /// STEP_CREATURE_YD, else any creature within POINT_CREATURE_YD of the point, names the floor: of the floors at the
@@ -3754,6 +3806,14 @@ bool BotGuideMgr::PreferStepCreatureFloor(Player* bot, BotGuideStep const& step,
     x = sx;
     y = sy;
     z = floor;
+    // The point lies on a broken stair or ledge beside the way to the creature: the bot goes to the creature.
+    if (!atSpawn && best->Named && step.Action != BotGuideAction::Kill && step.Action != BotGuideAction::Objective
+        && PointCutOffFrom(bot, step, *best, floor))
+    {
+        x = best->X;
+        y = best->Y;
+        z = best->Z;
+    }
     if (floorCreatureOut)
         *floorCreatureOut = best->Entry;
     LogFloorChoice(bot, step, x, y, all, "step-creature", z);

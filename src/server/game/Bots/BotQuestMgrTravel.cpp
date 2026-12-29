@@ -930,7 +930,8 @@ bool BotQuestMgr::StepSplitsTravelBudget(BotGuideStep const& step) const
 
 uint32 BotQuestMgr::StepInteractionTimeout(Player* bot, BotGuideStep const& step) const
 {
-    uint32 const normal = StepActionTimeout(bot, step);
+    uint32 const normal = step.KillRowBeside
+        ? std::max(StepActionTimeout(bot, step), ConfigSecondsToMs(sBotConfig->Questing.KillTimeout)) : StepActionTimeout(bot, step);
     // A bound row waits for its target's respawn - at least 1.5x the respawn time.
     if (step.Bound && step.RespawnS)
         return std::max<uint32>(normal, step.RespawnS * 1500u);

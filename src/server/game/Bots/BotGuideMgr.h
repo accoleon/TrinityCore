@@ -202,6 +202,7 @@ struct BotGuideStep
     /// A bound kill row whose own ITEM objective is looted only from spawned gameobjects, with a click or collect row of
     /// the same objective in its Zygor step: the kill gives nothing, so the row is done from the start (IsBoundStepDone).
     bool KillGivesNoItem = false;
+    bool KillRowBeside = false;   // a bound row whose step also has a kill row for the same objective: they share one budget
     bool HasComplete = false;                           // at least one `complete` condition row
     /// The spawntimesecs of the bound action's target (`bot_guide_step.respawn_s`, 0 = none/unknown),
     /// or the longer respawn its own SmartAI gives it when it despawns it:
@@ -1094,6 +1095,10 @@ private:
     struct StepCreatureSpawn { float X = 0.0f, Y = 0.0f, Z = 0.0f, Yd = 0.0f; bool Named = false; uint8 PhaseUseFlags = 0; uint32 PhaseId = 0, PhaseGroup = 0, Entry = 0; };
     /// (step, the bot's map) -> the step's spawn list on that map; node-based so a stored list stays where it is.
     mutable std::map<std::pair<BotGuideStep const*, uint32>, std::vector<StepCreatureSpawn>> _stepCreatureCache;
+    /// Whether the floor at the step's point is a scrap of navmesh no walk joins to the creature \a spawn.
+    bool PointCutOffFrom(Player* bot, BotGuideStep const& step, StepCreatureSpawn const& spawn, float floor) const;
+    struct PointCutOff { float SpawnX = 0.0f, SpawnY = 0.0f, Floor = 0.0f; bool CutOff = false; };
+    mutable std::map<std::pair<BotGuideStep const*, uint32>, PointCutOff> _pointCutOffCache;    // guarded by _snapMutex
     /// The step's answer of TargetMeshFloors; one that is not \a Final (a search ended at its caps or at an unloaded tile) is asked again.
     struct MeshFloors { std::vector<float> Kept; uint32 AtMs = 0; bool Final = false; };
     mutable std::map<std::pair<BotGuideStep const*, uint32>, MeshFloors> _targetMeshCache;   // guarded by _floorMutex

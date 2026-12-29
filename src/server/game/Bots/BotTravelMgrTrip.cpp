@@ -771,6 +771,10 @@ struct BotTravelMgr::RoutedTripRun
             .UInt("edge_id", hop.EdgeId).Str("title", hop.Title).Str("reason", HopFailReasonName(reason)).Str("summary", summary)
             .Str("then", deterministic ? "stop" : "backoff").Emit();
         mgr.CloseHop(trip, host, "failed", HopFailReasonName(reason));
+        // Something else took the bot to another map before the hop started (its hearthstone to a vendor, a release):
+        // the edge was never tried, and the way on may cross it again.
+        if (reason == HopFailReason::BotState && hop.Src.GetMapId() != bot->GetMapId())
+            return replan("edge " + std::to_string(hop.EdgeId) + " '" + hop.Title + "' not tried: " + summary);
         trip.FailedEdges.push_back(hop.EdgeId);
         std::string const why = "edge " + std::to_string(hop.EdgeId) + " '" + hop.Title + "' (kind " + std::to_string(uint32(hop.Kind))
             + ", content_key " + (hop.ContentKey.empty() ? std::string("-") : hop.ContentKey) + ", src_line " + (hop.SrcLine.empty() ? std::string("-") : hop.SrcLine)
