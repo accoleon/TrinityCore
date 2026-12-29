@@ -1880,7 +1880,9 @@ bool BotQuestMgr::TickFightLayer(QuestTick& tick)
                     return true;
 
     bool const layerHeld = RunTargetLayer(bot, state, &step);
-    NoteLayerHold(bot, state, now, layerHeld && state.LayerFightOrRest);
+    // Nor is a fight the layer leaves to end by itself (a pet's) while a talk row stands and waits for it.
+    bool const talkWaitsFight = !layerHeld && step.Action == BotGuideAction::Talk && step.QuestId && bot->IsInCombat() && !bot->isMoving();
+    NoteLayerHold(bot, state, now, (layerHeld && state.LayerFightOrRest) || talkWaitsFight);
     if (layerHeld)
         return true;
     return false;
