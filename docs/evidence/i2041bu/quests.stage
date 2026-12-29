@@ -1,0 +1,31 @@
+# Playing in the Mud, Their Violent Ends and the vision of Deathwing, two bots each.
+
+defaults
+  gear provision dps
+  money 100000
+  goal questing
+
+template mud
+  level 75
+  quest 78755 held
+  at quest 78755
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Intro & Isle of Dorn (Full Zone)" step 403
+
+template marks
+  level 88
+  quest 90874 held
+  at quest 90874
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 434
+
+template vision
+  level 40
+  quest 39578 held 1/1
+  at quest 39578
+  route "RestedXP Midnight\bd) Highmountain Speedrun Midnight 1 (A) 2" step 161
+
+bot Mudra human male mage frost from mud
+bot Mudrin human female warrior fury from mud
+bot Markla human male mage frost from marks
+bot Marklo human female paladin retribution from marks
+bot Visra human female warrior fury from vision
+bot Visro dwarf male shaman enhancement from vision
