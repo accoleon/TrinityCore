@@ -1,0 +1,25 @@
+# The RestedXP explorer of wave.stage again, in the equipment a leveling warrior of level 87 wears: `gear provision dps normal`
+# left that bot at 184 armor with item 25 as its weapon.
+bot Aczexrx human male warrior fury
+  level 88
+  gear
+    head=,id=248053,bonus_id=13613
+    neck=,id=251076,bonus_id=13573/13668
+    shoulder=,id=256194,bonus_id=13573
+    chest=,id=263345,bonus_id=13573
+    waist=,id=260843,bonus_id=13573
+    legs=,id=256195,bonus_id=13573
+    feet=,id=256198,bonus_id=13613
+    wrist=,id=260468,bonus_id=13573
+    hands=,id=264576,bonus_id=13573
+    finger1=,id=260451,bonus_id=13573/13668
+    finger2=,id=248048,bonus_id=13573/13668
+    trinket1=,id=252957,bonus_id=13613
+    trinket2=,id=248583,bonus_id=13613/13183
+    back=,id=256227,bonus_id=13573
+    main_hand=,id=199046,bonus_id=6652/13642
+    off_hand=,id=199046,bonus_id=6652/13642
+  goal questing
+  quests rewarded 91557 91558 91559
+  at 2771 2687 1282 -246
+  route "RestedXP Midnight\a) Pathogenic Problem" step 7

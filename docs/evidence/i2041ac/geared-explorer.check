@@ -1,0 +1,4 @@
+# After geared-explorer.stage: the RestedXP route's turn-ins in leveling gear.
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Aczexrx' AND r.quest=91560" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Aczexrx' AND r.quest=93801" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Andra' AND r.quest=86742" == 1

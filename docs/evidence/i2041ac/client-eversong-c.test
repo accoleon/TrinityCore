@@ -1,0 +1,38 @@
+# A player on Curious Cultivation 86742, after client-eversong-b.test: the Grovewarden killed by the player's own attacks,
+# the seed clicked on the ground, the runestone, the turn-in.
+wth-char Andra
+expect target name == 'Lightblinded Rutaani Grovewarden'
+key 2
+sleep 2
+key 3
+sleep 2
+key 2
+sleep 2
+key 5
+sleep 2
+key 4
+sleep 2
+key 2
+sleep 2
+key 3
+sleep 2
+key 2
+sleep 2
+key 5
+sleep 2
+key 2
+sleep 2
+sleep 6
+expect 'eval local t="" for i,o in ipairs(C_QuestLog.GetQuestObjectives(86742)) do t=t..o.text..";" end return {t=t}' 'results[0].t' ~= '1/1 Lightblinded'
+expect 'eval return {s=UnitName("softinteract")}' '$ok' == 1
+type .go xyz 6609.6 -3987.0 92.6 0 5.88
+sleep 4
+expect 'eval return {s=UnitName("softinteract")}' 'results[0].s' == 'Strange Seed'
+shot seed
+key j
+sleep 4
+expect 'eval return {r=C_QuestLog.ReadyForTurnIn(86742),n=#C_QuestLog.GetQuestObjectives(86742)}' 'results[0].n' >= 5
+type .go xyz 6679.0 -4172.5 105.9 0 5.4
+sleep 10
+expect questlog '[questID=86742].isComplete' == true
+shot runestone

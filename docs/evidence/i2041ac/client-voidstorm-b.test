@@ -1,0 +1,62 @@
+# A player's clicks on Expunging Explorers 91560 (soft-target interact on J): the cured Philanas offers 93801, six scouts, Lorn.
+wth-char Andra
+expect 'eval C_CVar.SetCVar("SoftTargetInteract","3") return {ok=SetBinding("J","INTERACTTARGET")}' 'results[0].ok' == true
+type .gm off
+sleep 1
+type .cheat god on
+sleep 1
+type .go xyz 2680.1 1276.8 -246.6 2771 0.94
+sleep 4
+type "/target Scout Philanas"
+sleep 2
+expect target name == 'Scout Philanas'
+key j
+sleep 3
+expect 'eval local t={} for i=1,GetNumAvailableQuests() do t[i]=GetAvailableTitle(i) end return {t=table.concat(t),q=GetQuestID()}' 'results[0].q' == 93801
+expect 'eval AcceptQuest() return {n=1}' 'results[0].n' == 1
+sleep 2
+expect 'eval return {on=C_QuestLog.IsOnQuest(93801)}' 'results[0].on' == true
+type .go xyz 2575.3 1376.9 -271.8 2771 3.14
+sleep 4
+expect 'eval return {s=UnitName("softinteract")}' 'results[0].s' == "Infected Ren'dorei Scout"
+key j
+sleep 4
+expect questlog '[questID=91560].objectives[4].numFulfilled' == 1
+shot scout
+type .go xyz 2537.4 1347.4 -271.3 2771 3.14
+sleep 4
+expect 'eval return {s=UnitName("softinteract")}' 'results[0].s' == "Infected Ren'dorei Scout"
+key j
+sleep 4
+expect questlog '[questID=91560].objectives[4].numFulfilled' == 2
+type .go xyz 2449.2 1326.0 -271.1 2771 3.14
+sleep 4
+expect 'eval return {s=UnitName("softinteract")}' 'results[0].s' == "Infected Ren'dorei Scout"
+key j
+sleep 4
+expect questlog '[questID=91560].objectives[4].numFulfilled' == 3
+type .go xyz 2381.4 1376.9 -252.0 2771 3.14
+sleep 4
+expect 'eval return {s=UnitName("softinteract")}' 'results[0].s' == "Infected Ren'dorei Scout"
+key j
+sleep 4
+expect questlog '[questID=91560].objectives[4].numFulfilled' == 4
+type .go xyz 2448.5 1453.2 -257.1 2771 3.14
+sleep 4
+expect 'eval return {s=UnitName("softinteract")}' 'results[0].s' == "Infected Ren'dorei Scout"
+key j
+sleep 4
+expect questlog '[questID=91560].objectives[4].numFulfilled' == 5
+type .go xyz 2511.6 1430.8 -265.7 2771 3.14
+sleep 4
+expect 'eval return {s=UnitName("softinteract")}' 'results[0].s' == "Infected Ren'dorei Scout"
+key j
+sleep 4
+expect questlog '[questID=91560].objectives[4].numFulfilled' == 6
+type .go xyz 2676.5 1418.0 -271.0 2771 3.14
+sleep 4
+expect 'eval return {s=UnitName("softinteract")}' 'results[0].s' == "Riftwalker Lorn"
+key j
+sleep 4
+expect questlog '[questID=91560].objectives[5].numFulfilled' == 1
+expect questlog '[questID=91560].isComplete' == true

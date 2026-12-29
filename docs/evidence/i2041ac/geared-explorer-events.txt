@@ -1,0 +1,52 @@
+03:18:54 Aczexrx Guide.quest.accepted {"step":30,"quest":91560,"quest_level":88,"from":"npc","entry":247674}
+03:18:54 Aczexrx Guide.interact.use {"step":31,"entry":605196,"quest":91560,"result":"used","kind":"gameobject","gameobject":605196,"name":"Mature Blood Petal"}
+03:18:55 Aczexrx Guide.quest.objective quest 91560 objective 465508 object 605196 0 -> 1 of 1
+03:18:55 Aczexrx Guide.interact.use {"step":32,"entry":605198,"quest":91560,"result":"used","kind":"gameobject","gameobject":605198,"name":"Specialized Liver"}
+03:18:56 Aczexrx Guide.quest.objective quest 91560 objective 465517 object 605198 0 -> 1 of 1
+03:18:57 Aczexrx Guide.quest.objective quest 91560 objective 465518 object 253518 0 -> 1 of 1
+03:19:00 Aczexrx Guide.interact.click {"step":34,"entry":248001,"quest":91560,"result":"casting","kind":"spell_click","total_from":3,"total_to":3}
+03:19:01 Aczexrx Guide.quest.objective quest 91560 objective 466347 object 248001 0 -> 1 of 1
+03:19:01 Aczexrx Guide.quest.accepted {"step":35,"quest":93801,"quest_level":88,"from":"npc","entry":247674}
+03:19:25 Aczexrx Guide.quest.objective quest 93801 objective 467525 object 256579 0 -> 1 of 6
+03:19:29 Aczexrx Guide.quest.objective quest 93801 objective 467523 object 256577 0 -> 1 of 20
+03:19:36 Aczexrx Guide.quest.objective quest 93801 objective 467522 object 256572 0 -> 1 of 9
+03:19:52 Aczexrx Guide.interact.click {"step":39,"entry":248000,"quest":91560,"result":"casting","kind":"spell_click","total_from":4,"total_to":4}
+03:19:54 Aczexrx Guide.quest.objective quest 91560 objective 462982 object 248000 0 -> 1 of 6
+03:19:54 Aczexrx Guide.interact.click {"step":39,"entry":248000,"quest":91560,"result":"credited","kind":"spell_click","total_to":5}
+03:19:54 Aczexrx Guide.interact.click {"step":39,"entry":248000,"quest":91560,"result":"casting","kind":"spell_click","total_from":5,"total_to":5}
+03:20:12 Aczexrx Guide.quest.objective quest 93801 objective 467525 object 256579 1 -> 2 of 6
+03:20:28 Aczexrx Guide.interact.click {"step":39,"entry":248000,"quest":91560,"result":"casting","kind":"spell_click","total_from":5,"total_to":5}
+03:20:29 Aczexrx Guide.quest.objective quest 91560 objective 462982 object 248000 1 -> 2 of 6
+03:20:29 Aczexrx Guide.interact.click {"step":39,"entry":248000,"quest":91560,"result":"credited","kind":"spell_click","total_to":6}
+03:20:29 Aczexrx Guide.interact.click {"step":39,"entry":248000,"quest":91560,"result":"casting","kind":"spell_click","total_from":6,"total_to":6}
+03:20:33 Aczexrx Guide.interact.click {"step":39,"entry":248000,"quest":91560,"result":"casting","kind":"spell_click","total_from":6,"total_to":6}
+03:20:35 Aczexrx Guide.quest.objective quest 91560 objective 462982 object 248000 2 -> 3 of 6
+03:20:35 Aczexrx Guide.interact.click {"step":39,"entry":248000,"quest":91560,"result":"credited","kind":"spell_click","total_to":7}
+03:20:35 Aczexrx Guide.interact.click {"step":39,"entry":248000,"quest":91560,"result":"casting","kind":"spell_click","total_from":7,"total_to":7}
+03:20:47 Aczexrx Guide.quest.objective quest 93801 objective 467522 object 256572 1 -> 2 of 9
+03:20:52 Aczexrx Guide.interact.click {"step":39,"entry":248000,"quest":91560,"result":"casting","kind":"spell_click","total_from":7,"total_to":7}
+03:20:54 Aczexrx Guide.quest.objective quest 91560 objective 462982 object 248000 3 -> 4 of 6
+03:20:54 Aczexrx Guide.interact.click {"step":39,"entry":248000,"quest":91560,"result":"credited","kind":"spell_click","total_to":8}
+03:20:54 Aczexrx Guide.interact.click {"step":39,"entry":248000,"quest":91560,"result":"casting","kind":"spell_click","total_from":8,"total_to":8}
+03:21:09 Aczexrx Guide.interact.click {"step":39,"entry":248000,"quest":91560,"result":"casting","kind":"spell_click","total_from":8,"total_to":8}
+03:21:11 Aczexrx Guide.quest.objective quest 91560 objective 462982 object 248000 4 -> 5 of 6
+03:21:11 Aczexrx Guide.interact.click {"step":39,"entry":248000,"quest":91560,"result":"credited","kind":"spell_click","total_to":9}
+03:21:11 Aczexrx Guide.interact.click {"step":39,"entry":248000,"quest":91560,"result":"casting","kind":"spell_click","total_from":9,"total_to":9}
+03:21:15 Aczexrx Guide.interact.click {"step":39,"entry":248000,"quest":91560,"result":"casting","kind":"spell_click","total_from":9,"total_to":9}
+03:21:16 Aczexrx Guide.quest.objective quest 91560 objective 462982 object 248000 5 -> 6 of 6
+03:21:16 Aczexrx Guide.interact.click {"step":40,"entry":248000,"quest":91560,"result":"credited","kind":"spell_click","total_to":10}
+03:21:25 Aczexrx Guide.quest.objective quest 93801 objective 467523 object 256577 1 -> 2 of 20
+03:21:31 Aczexrx Guide.quest.objective quest 93801 objective 467523 object 256577 2 -> 3 of 20
+03:21:36 Aczexrx Guide.interact.click {"step":40,"entry":248039,"quest":91560,"result":"casting","kind":"spell_click","total_from":10,"total_to":10}
+03:21:38 Aczexrx Guide.quest.objective quest 91560 objective 468883 object 248039 0 -> 1 of 1
+03:21:38 Aczexrx Guide.quest.objectives_done {"step":40,"quest":91560}
+03:21:54 Aczexrx Guide.quest.objective quest 93801 objective 467522 object 256572 2 -> 3 of 9
+03:22:01 Aczexrx Guide.quest.objective quest 93801 objective 467523 object 256577 3 -> 4 of 20
+03:22:10 Aczexrx Guide.quest.objective quest 93801 objective 467523 object 256577 4 -> 5 of 20
+03:22:21 Aczexrx Guide.quest.objective quest 93801 objective 467522 object 256572 3 -> 4 of 9
+03:22:21 Aczexrx Guide.quest.objectives_done {"step":41,"quest":93801}
+03:22:29 Aczexrx Guide.quest.turned_in {"step":44,"quest":93801,"quest_level":88,"to":"npc","entry":247674,"xp":15420,"reward_item":0}
+03:22:29 Aczexrx Guide.quest.turned_in {"step":45,"quest":91560,"quest_level":88,"to":"npc","entry":247674,"xp":15420,"reward_item":0}
+03:22:29 Aczexrx Guide.quest.accepted {"step":46,"quest":91561,"quest_level":88,"from":"npc","entry":247674}
+03:23:00 Aczexrx Guide.quest.objective quest 91561 objective 462984 object 247672 0 -> 1 of 1
+03:23:00 Aczexrx Guide.quest.objectives_done {"step":47,"quest":91561}

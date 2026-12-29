@@ -1,0 +1,125 @@
+03:03:32 Acyexzy Guide.quest.accepted {"step":130,"quest":91560,"quest_level":88,"from":"npc","entry":247674}
+03:03:32 Acyexrx Guide.quest.accepted {"step":30,"quest":91560,"quest_level":88,"from":"npc","entry":247674}
+03:03:32 Acycurx Guide.quest.accepted {"step":117,"quest":86742,"quest_level":83,"from":"npc","entry":236903}
+03:03:32 Acycuzy Guide.quest.accepted {"step":361,"quest":86742,"quest_level":83,"from":"npc","entry":236903}
+03:03:33 Acyexrx Guide.interact.use {"step":31,"entry":605196,"quest":91560,"result":"used","kind":"gameobject","gameobject":605196,"name":"Mature Blood Petal"}
+03:03:33 Acyexrx Guide.quest.objective quest 91560 objective 465508 object 605196 0 -> 1 of 1
+03:03:34 Acyexrx Guide.interact.use {"step":32,"entry":605198,"quest":91560,"result":"used","kind":"gameobject","gameobject":605198,"name":"Specialized Liver"}
+03:03:34 Acyexrx Guide.quest.objective quest 91560 objective 465517 object 605198 0 -> 1 of 1
+03:03:35 Acyexrx Guide.quest.objective quest 91560 objective 465518 object 253518 0 -> 1 of 1
+03:03:38 Acyexrx Guide.interact.click {"step":34,"entry":248001,"quest":91560,"result":"casting","kind":"spell_click","total_from":3,"total_to":3}
+03:03:40 Acyexrx Guide.quest.objective quest 91560 objective 466347 object 248001 0 -> 1 of 1
+03:03:40 Acyexrx Guide.quest.accepted {"step":35,"quest":93801,"quest_level":88,"from":"npc","entry":247674}
+03:03:49 Acyexzy Guide.interact.use {"step":131,"entry":605196,"quest":91560,"result":"used","kind":"gameobject","gameobject":605196,"name":"Mature Blood Petal"}
+03:03:50 Acyexzy Guide.quest.objective quest 91560 objective 465508 object 605196 0 -> 1 of 1
+03:03:50 Acyexzy Guide.interact.use {"step":132,"entry":605198,"quest":91560,"result":"used","kind":"gameobject","gameobject":605198,"name":"Specialized Liver"}
+03:03:51 Acyexzy Guide.quest.objective quest 91560 objective 465517 object 605198 0 -> 1 of 1
+03:03:52 Acyexzy Guide.quest.objective quest 91560 objective 465518 object 253518 0 -> 1 of 1
+03:03:55 Acycurx Guide.interact.use {"step":123,"entry":508217,"quest":86742,"result":"cast_started","kind":"lock_key","spell":1229748,"cast_result":0,"total_from":0}
+03:03:57 Acycurx Guide.quest.objective quest 86742 objective 459570 object 242268 0 -> 1 of 3
+03:03:57 Acycurx Guide.quest.objective quest 86742 objective 460815 object 244430 0 -> 1 of 1
+03:04:03 Acyexzy Guide.interact.click {"step":134,"entry":248001,"quest":91560,"result":"casting","kind":"spell_click","total_from":3,"total_to":3}
+03:04:04 Acyexzy Guide.quest.objective quest 91560 objective 466347 object 248001 0 -> 1 of 1
+03:04:04 Acyexzy Guide.quest.accepted {"step":136,"quest":93801,"quest_level":88,"from":"npc","entry":254402}
+03:04:11 Acyexrx Guide.quest.objective quest 93801 objective 467525 object 256579 0 -> 1 of 6
+03:04:23 Acycuzy Guide.interact.use {"step":362,"entry":508217,"quest":86742,"result":"cast_started","kind":"lock_key","spell":1229748,"cast_result":0,"total_from":0}
+03:04:23 Acyexrx Guide.interact.click {"step":39,"entry":248000,"quest":91560,"result":"casting","kind":"spell_click","total_from":4,"total_to":4}
+03:04:24 Acycuzy Guide.quest.objective quest 86742 objective 459570 object 242268 0 -> 1 of 3
+03:04:24 Acycuzy Guide.quest.objective quest 86742 objective 460815 object 244430 0 -> 1 of 1
+03:04:25 Acyexzy Guide.quest.objective quest 93801 objective 467522 object 256572 0 -> 1 of 9
+03:04:25 Acyexrx Guide.quest.objective quest 91560 objective 462982 object 248000 0 -> 1 of 6
+03:04:25 Acyexrx Guide.interact.click {"step":39,"entry":248000,"quest":91560,"result":"credited","kind":"spell_click","total_to":5}
+03:04:34 Acyexrx Guide.quest.objective quest 93801 objective 467523 object 256577 0 -> 1 of 20
+03:04:40 Acyexzy Guide.quest.objective quest 93801 objective 467523 object 256577 0 -> 1 of 20
+03:04:45 Acycuzy Guide.interact.click {"step":363,"entry":251764,"quest":86742,"result":"casting","kind":"spell_click","total_from":2,"total_to":2}
+03:04:47 Acycuzy Guide.quest.objective quest 86742 objective 459570 object 242268 1 -> 2 of 3
+03:04:47 Acycuzy Guide.quest.objective quest 86742 objective 460817 object 244429 0 -> 1 of 1
+03:04:55 Acyexzy Guide.quest.objective quest 93801 objective 467523 object 256577 1 -> 2 of 20
+03:05:01 Acyexrx Guide.quest.objective quest 93801 objective 467522 object 256572 0 -> 1 of 9
+03:05:03 Acycuzy Guide.interact.click {"step":365,"entry":251769,"quest":86742,"result":"casting","kind":"spell_click","total_from":4,"total_to":4}
+03:05:03 Acyexzy Guide.interact.click {"step":137,"entry":248000,"quest":91560,"result":"casting","kind":"spell_click","total_from":4,"total_to":4}
+03:05:05 Acycuzy Guide.quest.objective quest 86742 objective 459570 object 242268 2 -> 3 of 3
+03:05:05 Acycuzy Guide.quest.objective quest 86742 objective 460816 object 244428 0 -> 1 of 1
+03:05:05 Acyexzy Guide.quest.objective quest 91560 objective 462982 object 248000 0 -> 1 of 6
+03:05:10 Acycurx Guide.interact.click {"step":124,"entry":251764,"quest":86742,"result":"casting","kind":"spell_click","total_from":2,"total_to":2}
+03:05:11 Acycurx Guide.quest.objective quest 86742 objective 459570 object 242268 1 -> 2 of 3
+03:05:11 Acycurx Guide.quest.objective quest 86742 objective 460817 object 244429 0 -> 1 of 1
+03:05:11 Acycurx Guide.interact.click {"step":125,"entry":251764,"quest":86742,"result":"credited","kind":"spell_click","total_to":4}
+03:05:13 Acycuzy Guide.quest.objective quest 86742 objective 459657 object 251871 0 -> 1 of 1
+03:05:27 Acyexzy Guide.interact.click {"step":137,"entry":248000,"quest":91560,"result":"casting","kind":"spell_click","total_from":5,"total_to":5}
+03:05:29 Acyexzy Guide.quest.objective quest 91560 objective 462982 object 248000 1 -> 2 of 6
+03:05:41 Acyexrx Combat.death.died {"cause":"creature","env_type":0,"killer_entry":258226,"killer_guid":"Creature-0-1-2771-0-258226-0000000076","killer_name":"Rampaging Ultradon","killer_level":87,"killer_raw_level":90,"killer_max_hp":282965,"bot_max_hp":98820,"map":2771,"x":2562.847900390625,"y":1351.02392578125,"z":-270.5429382324219,"instance":false,"attackers":1,"hp_before":0.8561019897460938,"mana_before":0,"via":"kill","spirit_ms":0,"step":39,"quest_id":91560,"dungeon_map":0,"ready":{"own":[],"externals":[]}}
+03:05:46 Acyexzy Guide.quest.objective quest 93801 objective 467525 object 256579 0 -> 1 of 6
+03:05:48 Acyexzy Guide.interact.click {"step":137,"entry":248000,"quest":91560,"result":"casting","kind":"spell_click","total_from":6,"total_to":6}
+03:05:49 Acyexzy Guide.quest.objective quest 91560 objective 462982 object 248000 2 -> 3 of 6
+03:05:56 Acyexrx Guide.interact.click {"step":39,"entry":248000,"quest":91560,"result":"casting","kind":"spell_click","total_from":5,"total_to":5}
+03:05:57 Acycurx Guide.interact.click {"step":125,"entry":251769,"quest":86742,"result":"casting","kind":"spell_click","total_from":4,"total_to":4}
+03:05:58 Acyexrx Guide.quest.objective quest 91560 objective 462982 object 248000 1 -> 2 of 6
+03:05:58 Acyexrx Guide.interact.click {"step":39,"entry":248000,"quest":91560,"result":"credited","kind":"spell_click","total_to":6}
+03:05:58 Acyexrx Guide.interact.click {"step":39,"entry":248000,"quest":91560,"result":"casting","kind":"spell_click","total_from":6,"total_to":6}
+03:05:58 Acycurx Guide.quest.objective quest 86742 objective 459570 object 242268 2 -> 3 of 3
+03:05:58 Acycurx Guide.quest.objective quest 86742 objective 460816 object 244428 0 -> 1 of 1
+03:05:58 Acycurx Guide.interact.click {"step":126,"entry":251769,"quest":86742,"result":"credited","kind":"spell_click","total_to":6}
+03:06:04 Acyexzy Guide.quest.objective quest 93801 objective 467522 object 256572 1 -> 2 of 9
+03:06:05 Acycurx Guide.quest.objective quest 86742 objective 459657 object 251871 0 -> 1 of 1
+03:06:07 Acyexzy Guide.interact.click {"step":137,"entry":248000,"quest":91560,"result":"casting","kind":"spell_click","total_from":7,"total_to":7}
+03:06:09 Acyexzy Guide.quest.objective quest 91560 objective 462982 object 248000 3 -> 4 of 6
+03:06:15 Acyexrx Guide.quest.objective quest 93801 objective 467522 object 256572 1 -> 2 of 9
+03:06:17 Acycuzy Guide.quest.objective quest 86742 objective 459572 object 237394 0 -> 1 of 1
+03:06:18 Acycuzy Guide.quest.objective quest 86742 objective 465229 object 253386 0 -> 1 of 1
+03:06:22 Acyexzy Guide.interact.click {"step":137,"entry":248000,"quest":91560,"result":"casting","kind":"spell_click","total_from":8,"total_to":8}
+03:06:23 Acyexzy Guide.quest.objective quest 91560 objective 462982 object 248000 4 -> 5 of 6
+03:06:26 Acycuzy Guide.quest.objective quest 86742 objective 465228 object 252596 0 -> 1 of 1
+03:06:26 Acycuzy Guide.quest.objectives_done {"step":372,"quest":86742}
+03:06:26 Acycuzy Guide.quest.turned_in {"step":374,"quest":86742,"quest_level":83,"to":"npc","entry":236903,"xp":14580,"reward_item":0}
+03:06:26 Acycuzy Guide.quest.accepted {"step":375,"quest":86744,"quest_level":83,"from":"npc","entry":236903}
+03:06:36 Acyexzy Guide.interact.click {"step":137,"entry":248000,"quest":91560,"result":"casting","kind":"spell_click","total_from":9,"total_to":9}
+03:06:36 Acycuzy Guide.quest.objective quest 86744 objective 459727 object 240928 0 -> 1 of 1
+03:06:38 Acyexzy Guide.quest.objective quest 91560 objective 462982 object 248000 5 -> 6 of 6
+03:06:49 Acycuzy Guide.quest.objective quest 86744 objective 459728 object 240981 0 -> 1 of 1
+03:06:49 Acycuzy Guide.quest.objectives_done {"step":378,"quest":86744}
+03:06:49 Acyexzy Guide.quest.objective quest 93801 objective 467523 object 256577 2 -> 3 of 20
+03:06:49 Acyexzy Guide.interact.click {"step":138,"entry":248039,"quest":91560,"result":"casting","kind":"spell_click","total_from":10,"total_to":10}
+03:06:51 Acyexzy Guide.quest.objective quest 91560 objective 468883 object 248039 0 -> 1 of 1
+03:06:51 Acyexzy Guide.quest.objectives_done {"step":138,"quest":91560}
+03:06:59 Acyexrx Combat.death.died {"cause":"creature","env_type":0,"killer_entry":258226,"killer_guid":"Creature-0-1-2771-0-258226-0000000073","killer_name":"Rampaging Ultradon","killer_level":87,"killer_raw_level":90,"killer_max_hp":282965,"bot_max_hp":98820,"map":2771,"x":2535.415771484375,"y":1438.95947265625,"z":-271.603515625,"instance":false,"attackers":1,"hp_before":2.7403359413146973,"mana_before":0,"via":"kill","spirit_ms":0,"step":39,"quest_id":91560,"dungeon_map":0,"ready":{"own":[],"externals":[]}}
+03:07:00 Acyexzy Guide.quest.objective quest 93801 objective 467523 object 256577 3 -> 4 of 20
+03:07:16 Acyexzy Guide.quest.objective quest 93801 objective 467523 object 256577 4 -> 5 of 20
+03:07:30 Acyexrx Guide.quest.objective quest 93801 objective 467525 object 256579 1 -> 2 of 6
+03:07:39 Acyexzy Guide.quest.objective quest 93801 objective 467523 object 256577 5 -> 6 of 20
+03:07:44 Acycuzy Guide.quest.turned_in {"step":380,"quest":86744,"quest_level":83,"to":"npc","entry":236903,"xp":18240,"reward_item":0}
+03:08:04 Acycurx Guide.quest.objective quest 86742 objective 459572 object 237394 0 -> 1 of 1
+03:08:04 Acycurx Guide.quest.objective quest 86742 objective 465229 object 253386 0 -> 1 of 1
+03:08:20 Acyexrx Combat.death.died {"cause":"creature","env_type":0,"killer_entry":253620,"killer_guid":"Creature-0-1-2771-0-253620-000000002B","killer_name":"Netherwasp Drone","killer_level":87,"killer_raw_level":90,"killer_max_hp":141483,"bot_max_hp":98820,"map":2771,"x":2537.907470703125,"y":1464.677490234375,"z":-272.6249694824219,"instance":false,"attackers":1,"hp_before":3.005464553833008,"mana_before":0,"via":"kill","spirit_ms":0,"step":39,"quest_id":91560,"dungeon_map":0,"ready":{"own":[],"externals":[]}}
+03:08:21 Acycurx Guide.quest.objective quest 86742 objective 465228 object 252596 0 -> 1 of 1
+03:08:21 Acycurx Guide.quest.objectives_done {"step":129,"quest":86742}
+03:08:21 Acycurx Guide.quest.turned_in {"step":135,"quest":86742,"quest_level":83,"to":"npc","entry":236903,"xp":14580,"reward_item":0}
+03:08:22 Acycurx Guide.quest.accepted {"step":137,"quest":86744,"quest_level":83,"from":"npc","entry":236903}
+03:08:22 Acycurx Guide.quest.objective quest 86744 objective 459727 object 240928 0 -> 1 of 1
+03:08:29 Acyexzy Guide.quest.objective quest 93801 objective 467522 object 256572 2 -> 3 of 9
+03:08:50 Acyexzy Guide.quest.objective quest 93801 objective 467522 object 256572 3 -> 4 of 9
+03:09:16 Acycurx Guide.quest.objective quest 86744 objective 459728 object 240981 0 -> 1 of 1
+03:09:16 Acycurx Guide.quest.objectives_done {"step":139,"quest":86744}
+03:09:16 Acyexzy Guide.quest.objective quest 93801 objective 467522 object 256572 4 -> 5 of 9
+03:09:16 Acyexzy Guide.quest.objectives_done {"step":139,"quest":93801}
+03:09:23 Acyexzy Guide.quest.turned_in {"step":141,"quest":91560,"quest_level":88,"to":"npc","entry":247674,"xp":15420,"reward_item":0}
+03:09:23 Acyexzy Guide.quest.turned_in {"step":142,"quest":93801,"quest_level":88,"to":"npc","entry":247674,"xp":15420,"reward_item":0}
+03:09:24 Acyexzy Guide.quest.accepted {"step":143,"quest":91561,"quest_level":88,"from":"npc","entry":247674}
+03:09:26 Acycurx Guide.quest.turned_in {"step":141,"quest":86744,"quest_level":83,"to":"npc","entry":236903,"xp":18240,"reward_item":0}
+03:09:55 Acyexrx Combat.death.died {"cause":"creature","env_type":0,"killer_entry":257110,"killer_guid":"Creature-0-1-2771-0-257110-00000001D9","killer_name":"Crystalback Klaxid","killer_level":87,"killer_raw_level":90,"killer_max_hp":141483,"bot_max_hp":98820,"map":2771,"x":2042.872314453125,"y":1394.4674072265625,"z":-117.47068786621094,"instance":false,"attackers":1,"hp_before":9.674155235290527,"mana_before":0,"via":"kill","spirit_ms":0,"step":39,"quest_id":91560,"dungeon_map":0,"ready":{"own":[],"externals":[]}}
+03:09:59 Acyexrx Guide.quest.problem {"step":39,"quest":91560,"reason":"step_kills_bot","problem_type":"quest","detail":"died 3 time(s) at this step (kill), no progress","recorded":true,"first_sighting":true}
+03:09:59 Acyexrx Guide.step.failed {"step":39,"zygor_step":14,"action":"kill","quest_id":91560,"reason":"step_kills_bot","detail":"died 3 time(s) at this step (kill), no progress","framework_attempts":1,"then":"relog"}
+03:10:56 Acyexzy Guide.quest.objective quest 91561 objective 462984 object 247672 0 -> 1 of 1
+03:10:56 Acyexzy Guide.quest.objectives_done {"step":144,"quest":91561}
+03:11:05 Acyexzy Guide.quest.turned_in {"step":146,"quest":91561,"quest_level":88,"to":"npc","entry":247674,"xp":19260,"reward_item":0}
+03:11:33 Acycuzy Guide.quest.problem {"step":392,"quest":91347,"reason":"objective_unhandled","problem_type":"quest","detail":"PROGRESS_BAR objective 463226 is not full: the core computes it from the objectives flagged PART_OF_PROGRESS_BAR","recorded":true,"first_sighting":true}
+03:11:33 Acycuzy Guide.step.failed {"step":392,"zygor_step":229,"action":"objective","quest_id":91347,"reason":"objective_unhandled","detail":"objective total 1 after 180000 ms in place","framework_attempts":1,"then":"relog"}
+03:11:33 Acyexzy Combat.death.died {"cause":"creature","env_type":0,"killer_entry":247672,"killer_guid":"Creature-0-1-2771-0-247672-0000000020","killer_name":"Mutated Pathogen","killer_level":87,"killer_raw_level":90,"killer_max_hp":424447,"bot_max_hp":103740,"map":2771,"x":1649.5699462890625,"y":1206.0364990234375,"z":34.547672271728516,"instance":false,"attackers":1,"hp_before":2.5149412155151367,"mana_before":100,"via":"kill","spirit_ms":0,"step":147,"quest_id":0,"dungeon_map":0,"ready":{"own":[[45438,66582,0]],"externals":[]}}
+03:13:49 Acyexrx Combat.death.died {"cause":"creature","env_type":0,"killer_entry":258226,"killer_guid":"Creature-0-1-2771-0-258226-000000035C","killer_name":"Rampaging Ultradon","killer_level":88,"killer_raw_level":90,"killer_max_hp":282965,"bot_max_hp":98820,"map":2771,"x":2576.6259765625,"y":1366.5301513671875,"z":-271.2705383300781,"instance":false,"attackers":1,"hp_before":7.223234176635742,"mana_before":0,"via":"kill","spirit_ms":0,"step":39,"quest_id":91560,"dungeon_map":0,"ready":{"own":[],"externals":[]}}
+03:14:11 Acyexrx Guide.quest.objective quest 93801 objective 467525 object 256579 2 -> 3 of 6
+03:15:11 Acyexrx Combat.death.died {"cause":"creature","env_type":0,"killer_entry":258226,"killer_guid":"Creature-0-1-2771-0-258226-0000000367","killer_name":"Rampaging Ultradon","killer_level":87,"killer_raw_level":90,"killer_max_hp":282965,"bot_max_hp":98820,"map":2771,"x":2566.23291015625,"y":1347.3707275390625,"z":-269.7048645019531,"instance":false,"attackers":1,"hp_before":9.1428861618042,"mana_before":0,"via":"kill","spirit_ms":0,"step":39,"quest_id":91560,"dungeon_map":0,"ready":{"own":[],"externals":[]}}
+03:17:06 Acyexrx Combat.death.died {"cause":"creature","env_type":0,"killer_entry":257110,"killer_guid":"Creature-0-1-2771-0-257110-000000006E","killer_name":"Crystalback Klaxid","killer_level":87,"killer_raw_level":90,"killer_max_hp":141483,"bot_max_hp":98820,"map":2771,"x":2225.325439453125,"y":1363.013671875,"z":-109.74693298339844,"instance":false,"attackers":1,"hp_before":9.437360763549805,"mana_before":0,"via":"kill","spirit_ms":0,"step":39,"quest_id":91560,"dungeon_map":0,"ready":{"own":[],"externals":[]}}
+03:17:10 Acyexrx Guide.quest.problem {"step":39,"quest":91560,"reason":"step_kills_bot","problem_type":"quest","detail":"died 3 time(s) at this step (kill), no progress","recorded":true,"first_sighting":false}
+03:17:10 Acyexrx Guide.step.failed {"step":39,"zygor_step":14,"action":"kill","quest_id":91560,"reason":"step_kills_bot","detail":"died 3 time(s) at this step (kill), no progress","framework_attempts":2,"then":"stop"}
+03:17:38 Acyexzy Combat.death.died {"cause":"creature","env_type":0,"killer_entry":238488,"killer_guid":"Creature-0-1-2771-0-238488-0000000544","killer_name":"Seething Shredclaw","killer_level":87,"killer_raw_level":90,"killer_max_hp":141483,"bot_max_hp":103740,"map":2771,"x":914.2725830078125,"y":975.6182861328125,"z":-290.58905029296875,"instance":false,"attackers":3,"hp_before":14.10063648223877,"mana_before":79.55957794189453,"via":"kill","spirit_ms":0,"step":159,"quest_id":87388,"dungeon_map":0,"ready":{"own":[[45438,72723,0]],"externals":[]}}
+03:22:14 Acycurx Guide.step.failed {"step":164,"zygor_step":113,"action":"objective","quest_id":86624,"reason":"walk_oscillation","detail":"the step's walk flipped 110 times in 30114 ms between (6078.2, -4349.8, 77.0) and (6050.6, -4360.2, 77.0) without arriving","framework_attempts":1,"then":"relog"}

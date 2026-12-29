@@ -1,0 +1,38 @@
+# A player's clicks on Curious Cultivation 86742 (soft-target interact on J): accept from Orweyna, flower, lynx, magister.
+wth-char Andra
+expect 'eval C_CVar.SetCVar("SoftTargetInteract","3") return {ok=SetBinding("J","INTERACTTARGET")}' 'results[0].ok' == true
+type .gm off
+sleep 1
+type .cheat god on
+sleep 1
+type .go xyz 6931.3 -3591.4 70.2 0 4.34
+sleep 15
+expect 'eval return {s=UnitName("softinteract")}' 'results[0].s' == "Orweyna"
+key j
+sleep 4
+expect 'eval C_GossipInfo.SelectAvailableQuest(86742) return {n=1}' 'results[0].n' == 1
+sleep 2
+expect 'eval if GetQuestID()==86742 then AcceptQuest() end return {n=1}' 'results[0].n' == 1
+sleep 2
+expect 'eval return {on=C_QuestLog.IsOnQuest(86742)}' 'results[0].on' == true
+type .go xyz 6836.2 -3687.8 73.3 0 3.64
+sleep 4
+expect 'eval return {s=UnitName("softinteract")}' 'results[0].s' == "Lightbloom Flower Growth"
+key j
+sleep 4
+shot growth
+expect questlog '[questID=86742].objectives[0].numFulfilled' == 1
+type .go xyz 6678.2 -3634.8 41.3 0 3.64
+sleep 4
+expect 'eval return {s=UnitName("softinteract")}' 'results[0].s' == "Infested Lynx"
+key j
+sleep 4
+shot lynx
+expect questlog '[questID=86742].objectives[0].numFulfilled' == 2
+type .go xyz 6667.2 -3839.8 71.4 0 3.64
+sleep 4
+expect 'eval return {s=UnitName("softinteract")}' 'results[0].s' == "Lightbloated Magister"
+key j
+sleep 4
+shot magister
+expect questlog '[questID=86742].objectives[0].numFulfilled' == 3

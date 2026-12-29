@@ -1,0 +1,13 @@
+# A player on Curious Cultivation 86742 (soft-target interact on J, bound by client-eversong-a.test): Arator found, the
+# Grovewarden attacked; client-eversong-c.test goes on from here.
+wth-char Andra
+type .go xyz 6602 -3978 91.5 0 5.7
+sleep 8
+expect 'eval local t="" for i,o in ipairs(C_QuestLog.GetQuestObjectives(86742)) do t=t..o.text..";" end return {t=t}' 'results[0].t' ~= '1/1 Find and meet up with Arator'
+shot arator
+type .go xyz 6614 -3985.5 92.2 0 5.5
+sleep 4
+type "/target Lightblinded Rutaani Grovewarden"
+sleep 1
+expect target name == 'Lightblinded Rutaani Grovewarden'
+type /startattack
