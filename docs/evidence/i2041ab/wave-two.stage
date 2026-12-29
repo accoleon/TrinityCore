@@ -1,0 +1,16 @@
+# 65898 with the locus's own objective credited and Hypoxicron not slain: the locus is used again and the fight comes back.
+defaults
+  money 500000
+  chromietime df
+  goal questing
+  gear provision dps normal
+  level 30
+
+bot Zlostf human male hunter marksmanship
+  quest 65898 held
+  at 2444 546 2233 396.4
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 140
+bot Zlostg human male warrior fury
+  quest 65898 held
+  at 2444 546 2233 396.4
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 140

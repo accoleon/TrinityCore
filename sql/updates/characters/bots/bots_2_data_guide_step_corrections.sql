@@ -557,3 +557,8 @@ WHERE `quest_id` = 66114 AND `objective_index` = 1 AND `map_id` = 2444
 -- 193979 is clicked, as in the other addon's step.
 UPDATE `bot_guide_step` SET `action` = 'talk', `item_id` = NULL, `npc_id` = 193979, `npc_name` = 'Ruby Whelpling', `in_vehicle` = 1
 WHERE `source` = 'rxp' AND `action` = 'use' AND `quest_id` = 70061 AND `objective_index` = 1 AND `item_id` = 202194;
+
+-- "Proto Problems": using the Black Locus also brings Hypoxicron, whose death is the quest's second objective. The locus row counts that
+-- death, so a bot that holds the locus and lost the fight (a death, a logout) uses it again.
+UPDATE `bot_guide_step` SET `objective_index` = 2
+WHERE `source` = 'zygor' AND `quest_id` = 65898 AND `action` = 'click' AND `gameobject_id` = 376121 AND `objective_index` = 1;
