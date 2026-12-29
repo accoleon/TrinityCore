@@ -26,13 +26,13 @@ INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry
 (22, 1, 246033, 0, 0, 48, 0, 465287, 0, 0, 0, '', '246033 credits by approach - quest 91145 in progress'),
 (32, 5, 246033, 0, 0, 47, 0, 91145, 8, 0, 0, '', 'Callum Ashvow - visible while The Conquered Heroes is in progress');
 
-DELETE FROM `creature` WHERE `guid` BETWEEN 99988174 AND 99988178;
+DELETE FROM `creature` WHERE `guid` BETWEEN 99988178 AND 99988182;
 INSERT INTO `creature` (`guid`, `id`, `map`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `MovementType`) VALUES
-(99988174, 253427, 2771, 1822.1, 46.3, -330.43, 0, 30, 0, 0),
-(99988175, 245982, 2771, 1822.1, 46.3, -330.43, 1.2, 20, 0, 0),
-(99988176, 252590, 2771, 1841.1, 29, -325.43, 1.2, 20, 0, 0),
-(99988177, 245987, 2771, 1859.4, 41.2, -325.12, 1.2, 20, 0, 0),
-(99988178, 246033, 2771, 1961.2, 20.9, -327.13, 3.1, 30, 0, 0);
+(99988178, 253427, 2771, 1822.1, 46.3, -330.43, 0, 30, 0, 0),
+(99988179, 245982, 2771, 1822.1, 46.3, -330.43, 1.2, 20, 0, 0),
+(99988180, 252590, 2771, 1841.1, 29, -325.43, 1.2, 20, 0, 0),
+(99988181, 245987, 2771, 1859.4, 41.2, -325.12, 1.2, 20, 0, 0),
+(99988182, 246033, 2771, 1961.2, 20.9, -327.13, 3.1, 30, 0, 0);
 
 UPDATE `creature_template` SET `unit_flags`=33554944, `flags_extra`=128 WHERE `entry`=253427;
 UPDATE `creature_template` SET `AIName`='SmartAI' WHERE `entry`=253427;

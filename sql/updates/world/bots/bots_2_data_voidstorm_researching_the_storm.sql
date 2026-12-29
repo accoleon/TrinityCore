@@ -7,9 +7,9 @@ DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=15 AND `SourceGroup`=10
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `NegativeCondition`, `ConditionStringValue1`, `Comment`) VALUES
 (15, 10257042, 0, 0, 0, 47, 0, 93970, 8, 0, 0, '', 'Research Console - option while Researching the Storm is in progress');
 
-DELETE FROM `creature` WHERE `guid` BETWEEN 99988173 AND 99988173;
+DELETE FROM `creature` WHERE `guid` BETWEEN 99988177 AND 99988177;
 INSERT INTO `creature` (`guid`, `id`, `map`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `MovementType`) VALUES
-(99988173, 257042, 2771, 715.4, -549.8, -168.39, 0, 120, 0, 0);
+(99988177, 257042, 2771, 715.4, -549.8, -168.39, 0, 120, 0, 0);
 
 UPDATE `creature_template` SET `AIName`='SmartAI' WHERE `entry`=257042;
 UPDATE `creature_template` SET `npcflag`=1 WHERE `entry`=257042;

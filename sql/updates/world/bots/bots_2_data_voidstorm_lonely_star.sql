@@ -14,9 +14,9 @@ INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry
 (32, 5, 254114, 0, 0, 47, 0, 92603, 8, 0, 0, '', 'Orin Straylight awake - visible once woken in O Lonely Star'),
 (32, 5, 254114, 0, 0, 48, 0, 466229, 0, 1, 0, '', 'Orin Straylight awake - visible once woken in O Lonely Star');
 
-DELETE FROM `creature` WHERE `guid` BETWEEN 99988110 AND 99988110;
+DELETE FROM `creature` WHERE `guid` BETWEEN 99988114 AND 99988114;
 INSERT INTO `creature` (`guid`, `id`, `map`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `MovementType`) VALUES
-(99988110, 254113, 2771, 2841.2, 171.2, -109.1, 1.0, 20, 0, 0);
+(99988114, 254113, 2771, 2841.2, 171.2, -109.1, 1.0, 20, 0, 0);
 
 UPDATE `creature_template` SET `npcflag`=16777216 WHERE `entry`=254113;
 UPDATE `creature_template` SET `AIName`='SmartAI' WHERE `entry`=254113;

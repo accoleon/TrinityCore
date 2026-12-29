@@ -10,10 +10,10 @@ INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry
 (32, 5, 241357, 0, 0, 47, 0, 90910, 8, 0, 0, '', 'Kalgorg - visible until sacrificed in Overwhelming Darkness'),
 (32, 5, 241357, 0, 0, 48, 0, 462563, 0, 0, 0, '', 'Kalgorg - visible until sacrificed in Overwhelming Darkness');
 
-DELETE FROM `creature` WHERE `guid` BETWEEN 99988152 AND 99988153;
+DELETE FROM `creature` WHERE `guid` BETWEEN 99988156 AND 99988157;
 INSERT INTO `creature` (`guid`, `id`, `map`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `MovementType`) VALUES
-(99988152, 241357, 2771, 546.6, 489.8, -237.94, 2.5, 20, 0, 0),
-(99988153, 239720, 2771, 329, -72, -428.46, 4.7, 120, 0, 0);
+(99988156, 241357, 2771, 546.6, 489.8, -237.94, 2.5, 20, 0, 0),
+(99988157, 239720, 2771, 329, -72, -428.46, 4.7, 120, 0, 0);
 
 UPDATE `creature_template` SET `npcflag`=16777216 WHERE `entry`=241357;
 UPDATE `creature_template` SET `AIName`='SmartAI' WHERE `entry`=241357;

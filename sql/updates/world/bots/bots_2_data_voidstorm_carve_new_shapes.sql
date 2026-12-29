@@ -11,9 +11,9 @@ INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry
 (32, 5, 254009, 0, 0, 47, 0, 92607, 8, 0, 0, '', 'Orin Straylight - visible until freed in And Carve New Shapes'),
 (32, 5, 254009, 0, 0, 48, 0, 465443, 0, 0, 0, '', 'Orin Straylight - visible until freed in And Carve New Shapes');
 
-DELETE FROM `creature` WHERE `guid` BETWEEN 99988114 AND 99988114;
+DELETE FROM `creature` WHERE `guid` BETWEEN 99988118 AND 99988118;
 INSERT INTO `creature` (`guid`, `id`, `map`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `MovementType`) VALUES
-(99988114, 254009, 2771, 4293.5, 482, -219.4, 1.0, 20, 0, 0);
+(99988118, 254009, 2771, 4293.5, 482, -219.4, 1.0, 20, 0, 0);
 
 UPDATE `creature_template` SET `npcflag`=16777216 WHERE `entry`=254009;
 UPDATE `creature_template` SET `AIName`='SmartAI' WHERE `entry`=254009;

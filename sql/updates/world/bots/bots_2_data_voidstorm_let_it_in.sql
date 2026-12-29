@@ -14,10 +14,10 @@ INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry
 (32, 5, 251282, 0, 0, 48, 0, 464309, 0, 1, 0, '', 'Weakened Entity - visible once the reflection is defeated, until caught'),
 (32, 5, 251282, 0, 0, 48, 0, 466839, 0, 0, 0, '', 'Weakened Entity - visible once the reflection is defeated, until caught');
 
-DELETE FROM `creature` WHERE `guid` BETWEEN 99988194 AND 99988195;
+DELETE FROM `creature` WHERE `guid` BETWEEN 99988198 AND 99988199;
 INSERT INTO `creature` (`guid`, `id`, `map`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `MovementType`) VALUES
-(99988194, 248810, 2771, 3516, -1151.7, -80.01, 2.0, 60, 0, 0),
-(99988195, 251282, 2771, 3507.9, -1154.9, -79.32, 2.0, 20, 4, 1);
+(99988198, 248810, 2771, 3516, -1151.7, -80.01, 2.0, 60, 0, 0),
+(99988199, 251282, 2771, 3507.9, -1154.9, -79.32, 2.0, 20, 4, 1);
 
 UPDATE `creature_template` SET `faction`=14, `BaseAttackTime`=2000 WHERE `entry`=248810;
 UPDATE `creature_template_difficulty` SET `ContentTuningID`=3321, `HealthScalingExpansion`=11 WHERE `Entry`=248810 AND `DifficultyID`=0;

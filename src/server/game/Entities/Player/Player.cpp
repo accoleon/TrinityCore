@@ -17578,7 +17578,8 @@ void Player::UpdateQuestObjectiveProgress(QuestObjectiveType objectiveType, int3
                 continue;
 
         bool objectiveWasComplete = IsQuestObjectiveComplete(logSlot, quest, *objective);
-        if (objectiveWasComplete && addCount >= 0)
+        // a learned spell is already in the spell book here, so its objective always reads as complete
+        if (objectiveWasComplete && addCount >= 0 && objectiveType != QUEST_OBJECTIVE_LEARNSPELL)
             continue;
 
         if (objectiveFilter && !(*objectiveFilter)(objective))

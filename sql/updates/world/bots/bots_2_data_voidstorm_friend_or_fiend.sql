@@ -6,9 +6,9 @@ INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry
 (22, 1, 241126, 0, 0, 47, 0, 86509, 8, 0, 0, '', '241126 credits by approach - quest 86509 in progress'),
 (22, 1, 241126, 0, 0, 48, 0, 459850, 0, 0, 0, '', '241126 credits by approach - quest 86509 in progress');
 
-DELETE FROM `creature` WHERE `guid` BETWEEN 99988154 AND 99988154;
+DELETE FROM `creature` WHERE `guid` BETWEEN 99988158 AND 99988158;
 INSERT INTO `creature` (`guid`, `id`, `map`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `MovementType`) VALUES
-(99988154, 241126, 2771, 714, -424, -193.1, 0, 30, 0, 0);
+(99988158, 241126, 2771, 714, -424, -193.1, 0, 30, 0, 0);
 
 UPDATE `creature_template` SET `unit_flags`=33554944, `flags_extra`=128 WHERE `entry`=241126;
 UPDATE `creature_template` SET `AIName`='SmartAI' WHERE `entry`=241126;

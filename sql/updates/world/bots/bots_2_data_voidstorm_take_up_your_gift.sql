@@ -24,11 +24,11 @@ INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry
 (32, 8, 8392607, 0, 0, 47, 0, 92606, 8, 0, 0, '', 'Shadow Chisel - visible once the rift is entered'),
 (32, 8, 8392607, 0, 0, 48, 0, 465305, 0, 1, 0, '', 'Shadow Chisel - visible once the rift is entered');
 
-DELETE FROM `creature` WHERE `guid` BETWEEN 99988111 AND 99988113;
+DELETE FROM `creature` WHERE `guid` BETWEEN 99988115 AND 99988117;
 INSERT INTO `creature` (`guid`, `id`, `map`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `MovementType`) VALUES
-(99988111, 252697, 2771, 4300, 488.5, -219.8, 0, 30, 0, 0),
-(99988112, 255865, 2771, 4290.5, 488.5, -219.4, 0, 30, 0, 0),
-(99988113, 255866, 2771, 4295, 479, -219.5, 0, 30, 0, 0);
+(99988115, 252697, 2771, 4300, 488.5, -219.8, 0, 30, 0, 0),
+(99988116, 255865, 2771, 4290.5, 488.5, -219.4, 0, 30, 0, 0),
+(99988117, 255866, 2771, 4295, 479, -219.5, 0, 30, 0, 0);
 
 DELETE FROM `gameobject` WHERE `guid` BETWEEN 99988100 AND 99988104;
 INSERT INTO `gameobject` (`guid`, `id`, `map`, `position_x`, `position_y`, `position_z`, `orientation`, `rotation2`, `rotation3`, `spawntimesecs`, `animprogress`, `state`) VALUES

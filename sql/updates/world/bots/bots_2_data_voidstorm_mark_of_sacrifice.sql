@@ -10,10 +10,10 @@ INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry
 (22, 1, 255718, 0, 0, 47, 0, 92508, 8, 0, 0, '', '255718 credits by approach - quest 92508 in progress'),
 (22, 1, 255718, 0, 0, 48, 0, 467012, 0, 0, 0, '', '255718 credits by approach - quest 92508 in progress');
 
-DELETE FROM `creature` WHERE `guid` BETWEEN 99988108 AND 99988109;
+DELETE FROM `creature` WHERE `guid` BETWEEN 99988112 AND 99988113;
 INSERT INTO `creature` (`guid`, `id`, `map`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `MovementType`) VALUES
-(99988108, 255718, 2771, 2074.4, 1632.3, -36.6, 0, 30, 0, 0),
-(99988109, 255718, 2771, 2134.1, 1827.6, -51.5, 0.0, 30, 0, 0);
+(99988112, 255718, 2771, 2074.4, 1632.3, -36.6, 0, 30, 0, 0),
+(99988113, 255718, 2771, 2134.1, 1827.6, -51.5, 0.0, 30, 0, 0);
 
 UPDATE `creature_template` SET `unit_flags`=33554944, `flags_extra`=128 WHERE `entry`=255718;
 UPDATE `creature_template` SET `AIName`='SmartAI' WHERE `entry`=255718;
@@ -22,6 +22,6 @@ UPDATE `creature_template` SET `AIName`='SmartAI' WHERE `entry`=235563;
 
 DELETE FROM `smart_scripts` WHERE `source_type`=0 AND `entryorguid` IN (235561, 235563, 255718);
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `action_type`, `action_param1`, `action_param2`, `target_type`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
-(255718, 0, 0, 0, 10, 2, 40, 0, 0, 1, 33, 255718, 0, 7, 0, 0, 0, 0, 'Player within 40 yd - Credit'),
+(255718, 0, 0, 0, 10, 2, 60, 0, 0, 1, 33, 255718, 0, 7, 0, 0, 0, 0, 'Player within 60 yd - Credit'),
 (235561, 0, 0, 0, 6, 0, 0, 0, 0, 0, 33, 256954, 0, 7, 0, 0, 0, 0, 'Clawing Voidwalker - On death - Credit Void Ink (quest 92508)'),
 (235563, 0, 0, 0, 6, 0, 0, 0, 0, 0, 33, 256954, 0, 7, 0, 0, 0, 0, 'Hovering Siphoid - On death - Credit Void Ink (quest 92508)');
