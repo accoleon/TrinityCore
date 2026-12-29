@@ -19,8 +19,6 @@
 #define TRINITYCORE_BOT_DUNGEON_MGR_H
 
 #include "BotAreaHold.h"
-#include "BotCorridorRules.h"
-#include "BotDungeonRoute.h"
 #include "Define.h"
 #include "ObjectGuid.h"
 #include <atomic>
@@ -44,7 +42,6 @@ struct BotGuideStep;
 struct DungeonEncounterEntry;
 class InstanceScript;
 struct BotInstanceRoutePoint;
-struct BotPullDensity;
 
 /// The first slice of `BotGoal::Dungeoning`: a party that is
 /// *inside* a dungeon run runs the instance.
@@ -186,9 +183,6 @@ public:
     /// last `BOT_DUNGEON_SIGHT_SEEN_MS`). The point is out of the target's sight (or beyond its spell range) and clear of
     /// every un-engaged aggro radius. False when no sight pull is on.
     bool SightPullSpot(Player* member, float& x, float& y, float& z);
-    /// The creature the run of \a member is heading for out of combat - the head of the pack it picked, alive
-    /// and not fighting - for the follow stop's sight test; nullptr when none is known (no run, no pack, a fight on).
-    Creature* FollowNextTarget(Player* member) const;
 
     /// One entry per live run, for `.bots dungeon status`.
     struct RunStatus
@@ -215,11 +209,6 @@ public:
         bool Holding = false;
     };
     std::vector<RunStatus> GetRuns() const;
-    /// Sets `Run::GatherMax` on the run of \a group (world thread). False without such a run.
-    bool SetGatherMax(ObjectGuid group, uint32 maxCreatures);
-    /// Sets `Run::CarryAllowed` on the run of \a group and reads its route again (world thread; before the run's first pull).
-    /// False without such a run.
-    bool SetCarry(ObjectGuid group, bool allowed);
 
     /// The fightable creatures already attacking \a bot - the reference's
     /// `fightable_attackers_count()`, counted with the very predicate the pull
@@ -253,21 +242,10 @@ public:
     /// there too or is inside (at most WALKIN_GATHER_MAX_MS). True when it owns the bot's tick.
     bool UpdateWalkIn(Player* bot);
 
-    /// (Re)load `characters.bot_dungeon_route_pull`: the pull routes by map and difficulty.
-    void LoadRoutes(bool reload = false);
-    /// (Re)load `characters.bot_dungeon_corridor` and `bot_dungeon_avoid`.
-    void LoadCorridors(bool reload = false);
-    /// The corridor of a route, null when it has none.
-    std::shared_ptr<BotCorridorRules::Corridor const> CorridorOf(uint32 mapId, uint32 route);
-
     /// A staged group placed at a boss's pull point (a stage group's `cleared`, `BotStageMgr::ClearPathTrash`): the
     /// group's run in \a instanceId starts its guide at \a order with the order's `path` walked up to waypoint
     /// \a pathIdx, applied once on the run's next tick (`ApplyStagedGuideStart`).
     void SetStagedGuideStart(ObjectGuid group, uint32 instanceId, uint32 order, uint32 pathIdx);
-    /// The pull route of id \a route of \a mapId at \a difficulty (null: none).
-    std::shared_ptr<BotDungeonRoute::Route const> RouteOf(uint32 mapId, uint32 difficulty, uint32 route) const;
-    /// The spawn ids of every pull of that route that precedes the guide kill \a bossEntry.
-    std::vector<uint64> RoutePullSpawnsOfBoss(uint32 mapId, uint32 difficulty, uint32 route, uint32 bossEntry);
 
     /// The next boss of \a bot's guided run (the cooldown reserve, `boss_reserve`): true when a later or current kill
     /// step names an encounter boss that is not defeated, with its distance from \a bot (2D, yards; a step on another
@@ -295,11 +273,6 @@ private:
     /// Keep the run's map/dungeon/puller and its members up to date, count the
     /// deaths the party took, and log the run's start line once.
     void SyncRun(BotInstanceController& controller, Player* bot, Run& run, uint32 now);
-
-    /// The pack's own book: the "cleared the pack, moving to the next" line and
-    /// the loot window that then ends the pack - plus the run's *kill book*
-    ///, which is credited whatever pack is open.
-    void UpdatePack(Player* bot, Run& run, uint32 now);
 
     /// Observe what the party is fighting into the run's kill book: every fightable creature of the instance within
     /// `Bot.Dungeon.KillBookRadius` of the run's march anchor is recorded once, by
@@ -376,8 +349,6 @@ private:
     /// it to the moment the dungeon is completed. This is the question `LeaveRun`
     /// and `Update` close a run on.
     bool MemberStillInRun(Player* member, Run const& run) const;
-
-    using PullDensity = BotPullDensity;
 
     /// The tankless bound. An all-bot run in which no member of the group
     /// is the party's tank (`BotLfgMgr::IsPartyTank`) for `BOT_DUNGEON_TANKLESS_SECONDS`
@@ -575,23 +546,9 @@ private:
     /// holds the tank (taunt phase: it stands facing the target; moving phase: it walks to or stands on the point).
     /// Writes `Group.pull.sight_pull` rows (started / arrived / released).
     bool TankSightPull(Player* tank, Run& run, Unit* target, bool inReach);
-    /// One `Group.pull.add` row per creature fighting the party that is not in the committed pack.
-    void NoteAdds(Player* bot, Run& run, PullDensity const& live);
 
     // Restarts a guided run's step give-up clocks while a between-fights hold holds it.
     static void KeepGuideClocks(Run& run, uint32 now);
-    /// Notes a run announcement ("Table", "Waiting", "Pull", "Wipe") with the instance controller, whose leader posts it
-    /// through the chat view (same limits, human gate and `Group.controller.chat` row as an order line).
-    void Announce(Run const& run, char const* label, std::string text, uint8 priority, bool latest = false) const;
-
-    /// Stop the puller's own walk where it stands. `WalkToGuideStep` re-issues its
-    /// point motion every tick, so a hold that only skips the *next* call would
-    /// still let the one in flight finish - and "the party stays at the landing
-    /// point" and "not move anymore until the player comes
-    /// closer" are both about the walk already running. Never while the
-    /// puller is fighting (a fight in progress is never abandoned) and never while
-    /// this tick's movement belongs to someone else (a hazard escape).
-    void HoldAnchor(Player* bot, bool movementOverridden);
 
     /// One line naming the landing point and every fightable creature whose own
     /// aggro radius already contains it (diagnostic): with one
@@ -599,16 +556,6 @@ private:
     /// and the entrance coordinate is what has to change - the log says so rather
     /// than implying the settle covers it.
     void LogEntryPocket(Player* bot, Run const& run) const;
-
-    /// Open on \a target the way the assist does (dismount, attack, take
-    /// combat), and walk to it while it is out of melee range.
-    void OpenOn(Player* bot, Unit* target, bool movementOverridden);
-
-    /// The nearest still-living member of the current pack to \a bot.
-    Creature* NearestAlivePackMember(Player* bot, Run& run) const;
-
-    /// Whether any member of the run's party is fighting a member of its pack.
-    bool PartyFightingPack(Player* bot, Run& run) const;
 
     /// The `Group.run.leave` row of \a bot giving its place in \a run up (`BotInstanceController::LeaveRun`).
     void EmitRunLeave(Player* bot, Run const& run) const;
@@ -625,7 +572,8 @@ private:
     /// The runs and each bot's place in one live in the per-instance `BotInstanceController`, reached through
     /// `BotRunRef` (the registry, then the controller's recursive mutex, held while the run is used). UpdateBot
     /// holds its run's controller across the per-bot steps, which take the run as `Run&`.
-    /// Lock order: controller -> BotCombatMetrics::_mutex -> _guideTablesMutex; nothing that holds the
+    /// Lock order: controller -> BotCombatMetrics::_mutex -> the loaded tables' locks (`g_routeTablesLock` in
+    /// BotPullerOrdersRoute.cpp, `g_chainTablesLock` in BotPullChainOrders.cpp); nothing that holds the
     /// metrics mutex calls back into this manager (BotCombatMetrics takes IsDrivingRun *before* its lock).
     friend class BotInstanceController;
     friend class BotKeystoneOrders;
@@ -646,11 +594,6 @@ private:
     /// `world.instance_event_summoned` (map id -> the rows). Loaded once, read by
     /// `FullClear`.
     std::map<uint32, std::vector<EventSummonedBoss>> _eventSummoned;
-    /// The pull routes by (map, difficulty, route id); swapped whole on reload, under `_guideTablesMutex`.
-    BotDungeonRoute::Routes _routes;
-    BotCorridorRules::Corridors _corridors;
-    /// Guards the guide tables above (swapped on reload, read from map update threads).
-    mutable std::recursive_mutex _guideTablesMutex;
 
     struct StagedGuideStart
     {

@@ -1178,7 +1178,7 @@ void BotPrepOrders::RecordPlacements(BotInstanceController& controller, Player* 
 
             RunRow("run", "conjure", placer, run.Group, run.InstanceId).Str("result", "placed").Str("object", object.Name)
                 .UInt("go", object.GoEntry).UInt("item", object.Item).Emit();
-            sBotDungeonMgr->Announce(run, "Table", placed.PlacerName + " placed " + object.Name, 4);
+            BotPullerOrders::Announce(run, "Table", placed.PlacerName + " placed " + object.Name, 4);
         }
     }
 }
@@ -1412,7 +1412,7 @@ bool BotPrepOrders::ConjureHolds(BotInstanceController& controller, Player* tank
         case Hold::Holds:
             GiveHold(controller, tank, run, HOLD_CONJURE, now);
             BotDungeonMgr::KeepGuideClocks(run, now);
-            sBotDungeonMgr->HoldAnchor(tank, movementOverridden);
+            BotPullerOrders::HoldAnchor(tank, movementOverridden);
             return true;
         case Hold::Spent:
             break;
@@ -1566,7 +1566,7 @@ bool BotPrepOrders::EntryQuestHolds(BotInstanceController& controller, Player* t
         case Hold::Holds:
             GiveHold(controller, tank, run, HOLD_ENTRY_QUEST, now);
             BotDungeonMgr::KeepGuideClocks(run, now);
-            sBotDungeonMgr->HoldAnchor(tank, movementOverridden);
+            BotPullerOrders::HoldAnchor(tank, movementOverridden);
             return true;
         case Hold::Spent:
             break;
@@ -1735,7 +1735,7 @@ bool BotPrepOrders::HealersHold(BotInstanceController& controller, Player* bot, 
                 }
                 GiveHold(controller, bot, run, HOLD_HEALERS, now);
                 BotDungeonMgr::KeepGuideClocks(run, now);
-                sBotDungeonMgr->HoldAnchor(bot, movementOverridden);
+                BotPullerOrders::HoldAnchor(bot, movementOverridden);
                 return true;
             }
     if (!stay.empty() && !BotPassageOrders::ComesNext(controller, bot, run))
@@ -1801,7 +1801,7 @@ bool BotPrepOrders::HealersHold(BotInstanceController& controller, Player* bot, 
                 .Real("seconds", getMSTimeDiff(party.HealerHoldSinceMs, now) / 1000.0).Emit();
             if (party.HealerAnnouncedPull == run.Pulls && !party.HealerAnnounceEnded)
             {
-                sBotDungeonMgr->Announce(run, "Waiting", "ready", 3, true);
+                BotPullerOrders::Announce(run, "Waiting", "ready", 3, true);
                 party.HealerAnnounceEnded = true;
             }
             party.HealerHoldSinceMs = 0;
@@ -1829,7 +1829,7 @@ bool BotPrepOrders::HealersHold(BotInstanceController& controller, Player* bot, 
             drinking += Trinity::StringFormat(" (+{} more)", waiting.size() - 3);
         if (party.HealerAnnouncedPull != run.Pulls)
         {
-            sBotDungeonMgr->Announce(run, "Waiting", std::move(drinking), 3, true);
+            BotPullerOrders::Announce(run, "Waiting", std::move(drinking), 3, true);
             party.HealerAnnouncedPull = run.Pulls;
             party.HealerAnnounceEnded = false;
         }
@@ -1842,7 +1842,7 @@ bool BotPrepOrders::HealersHold(BotInstanceController& controller, Player* bot, 
     {
         GiveHold(controller, bot, run, HOLD_HEALERS, now);
         BotDungeonMgr::KeepGuideClocks(run, now);
-        sBotDungeonMgr->HoldAnchor(bot, movementOverridden);
+        BotPullerOrders::HoldAnchor(bot, movementOverridden);
         return true;
     }
 
@@ -1851,7 +1851,7 @@ bool BotPrepOrders::HealersHold(BotInstanceController& controller, Player* bot, 
         .UInt("seconds", BOT_DUNGEON_HEALER_HOLD_MS / 1000).Str("waiting", describe()).Emit();
     if (party.HealerAnnouncedPull == run.Pulls && !party.HealerAnnounceEnded)
     {
-        sBotDungeonMgr->Announce(run, "Waiting", "pulling anyway", 3, true);
+        BotPullerOrders::Announce(run, "Waiting", "pulling anyway", 3, true);
         party.HealerAnnounceEnded = true;
     }
     party.HealerHoldSinceMs = 0;

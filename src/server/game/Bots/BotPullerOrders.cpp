@@ -17,6 +17,7 @@
 
 #include "BotAssistRules.h"
 #include "BotBoonOrders.h"
+#include "BotHazardMgr.h"
 #include "BotTravelMgr.h"
 #include "BotAI.h"
 #include "BotBossFloorOrders.h"
@@ -115,7 +116,7 @@ void BotPullerOrders::AnchorForPick(Player* tank, bool movementOverridden)
 {
     float x = 0.0f, y = 0.0f, z = 0.0f;
     if (!BotShelterOrders::WalkOnSpot(tank, x, y, z))
-        sBotDungeonMgr->HoldAnchor(tank, movementOverridden);
+        HoldAnchor(tank, movementOverridden);
 }
 
 bool BotPullerOrders::PullerPrelude(BotInstanceController& controller, Player* bot, Run& run, uint32 now)
@@ -350,11 +351,11 @@ bool BotPullerOrders::PullerFightPack(BotInstanceController& controller, Player*
     // a pack it has not reached.
     {
         PullDensity const live = MeasurePullDensity(bot, run);
-        sBotDungeonMgr->NoteAdds(bot, run, live);
+        NoteAdds(bot, run, live);
         if (BotPullerRules::EngagedElsewhere(live.Engaged, live.MaxEngaged, std::any_of(run.Pack.begin(), run.Pack.end(),
                 [&live](ObjectGuid const& guid) { return live.EngagedGuids.count(guid) != 0; })))
         {
-            Creature* const nearest = sBotDungeonMgr->NearestAlivePackMember(bot, run);
+            Creature* const nearest = NearestAlivePackMember(bot, run);
             RunRow("pull", "pull", bot, run.Group, run.InstanceId).Str("result", "gave_up").Str("why", "engaged_elsewhere")
                 .UInt("pull_n", run.Pulls).Real("seconds", (now - run.Pull.PackStartedMs) / 1000.0)
                 .UInt("engaged", live.Engaged).UInt("entry", nearest ? nearest->GetEntry() : 0)
@@ -421,7 +422,7 @@ bool BotPullerOrders::PullerFightPack(BotInstanceController& controller, Player*
 
         if (run.Pull.PackIdleMs >= timeoutMs)
         {
-            Creature* const nearest = sBotDungeonMgr->NearestAlivePackMember(bot, run);
+            Creature* const nearest = NearestAlivePackMember(bot, run);
             char const* const reason = BotPullerRules::IdleReason(nearest != nullptr, run.Pull.PackEngaged);
 
             BotEvent row = RunRow("pull", "pull", bot, run.Group, run.InstanceId);
@@ -475,16 +476,16 @@ bool BotPullerOrders::PullerFightPack(BotInstanceController& controller, Player*
         return false;
     }
 
-    if (!sBotDungeonMgr->PartyFightingPack(bot, run))
+    if (!PartyFightingPack(bot, run))
     {
-        if (Creature* const target = sBotDungeonMgr->NearestAlivePackMember(bot, run))
-            sBotDungeonMgr->OpenOn(bot, target, movementOverridden);
+        if (Creature* const target = NearestAlivePackMember(bot, run))
+            OpenOn(bot, target, movementOverridden);
         return false;
     }
 
     if (!movementOverridden)
-        if (Creature* const target = sBotDungeonMgr->NearestAlivePackMember(bot, run))
-            sBotDungeonMgr->OpenOn(bot, target, false);
+        if (Creature* const target = NearestAlivePackMember(bot, run))
+            OpenOn(bot, target, false);
 
     return false;
 }
@@ -559,7 +560,7 @@ bool BotPullerOrders::BossRoomHolds(BotInstanceController& controller, Player* b
 
     if (run.Guided)
         run.Walk.GuideProgressMs = now;
-    sBotDungeonMgr->HoldAnchor(bot, movementOverridden);
+    HoldAnchor(bot, movementOverridden);
     EmitPullHeld(controller, bot, run, now, density, "density", "boss_room", 0.0f);
     return true;
 }
@@ -626,7 +627,7 @@ std::optional<bool> BotPullerOrders::PullerPick(BotInstanceController& controlle
                 // clock is kept, as it is for a pack in hand.
                 if (run.Guided)
                     run.Walk.GuideProgressMs = now;
-                sBotDungeonMgr->HoldAnchor(bot, movementOverridden);
+                HoldAnchor(bot, movementOverridden);
                 EmitPullHeld(controller, bot, run, now, density, "engaged", "engaged", pullRangeYards);
                 return false;
             }
@@ -739,7 +740,7 @@ std::optional<bool> BotPullerOrders::PullerGuideWalk(BotInstanceController& cont
         }
         BotInstanceLog::Because("forces");
         if (!BotCrossOrders::IsCrossing(bot))
-            sBotDungeonMgr->HoldAnchor(bot, movementOverridden);
+            HoldAnchor(bot, movementOverridden);
         return false;
     }
 
@@ -817,7 +818,7 @@ std::optional<bool> BotPullerOrders::PullerGuideWalk(BotInstanceController& cont
             BotInstanceLog::Because("passage");
             run.Walk.GuideProgressMs = now;
             if (movementOverridden || !BotPassageOrders::WalksToDue(controller, bot, run))
-                sBotDungeonMgr->HoldAnchor(bot, movementOverridden);
+                HoldAnchor(bot, movementOverridden);
             return false;
         }
         // The puller left the fight for a route pull only, or for the boss of this step (`BotPrepOrders::UpdateLeftover`).
@@ -826,7 +827,7 @@ std::optional<bool> BotPullerOrders::PullerGuideWalk(BotInstanceController& cont
         if (BotPullerRules::RefusalHoldsWalk(refusedRoute, party.EngagedHold.GaveUp))
         {
             run.Walk.GuideProgressMs = now;
-            sBotDungeonMgr->HoldAnchor(bot, movementOverridden);
+            HoldAnchor(bot, movementOverridden);
             EmitPullHeld(controller, bot, run, now, density, "density", "route", 0.0f);
             return false;
         }
@@ -865,7 +866,7 @@ std::optional<bool> BotPullerOrders::PullerGuideWalk(BotInstanceController& cont
         if (BotPullerRules::RefusalHoldsWalk(refusedOnTheWay, party.EngagedHold.GaveUp))
         {
             run.Walk.GuideProgressMs = now;
-            sBotDungeonMgr->HoldAnchor(bot, movementOverridden);
+            HoldAnchor(bot, movementOverridden);
             EmitPullHeld(controller, bot, run, now, density, "density", "walk_clear", walkClearRange);
             return false;
         }
@@ -878,7 +879,7 @@ std::optional<bool> BotPullerOrders::PullerGuideWalk(BotInstanceController& cont
         BotInstanceLog::Because("shelter_wait");
         run.Walk.GuideProgressMs = now;
         if (!WalksToShelter(bot, movementOverridden))
-            sBotDungeonMgr->HoldAnchor(bot, movementOverridden);
+            HoldAnchor(bot, movementOverridden);
         return false;
     }
 
@@ -914,7 +915,7 @@ std::optional<bool> BotPullerOrders::PullerGuideWalk(BotInstanceController& cont
     // The carry lane holds a boss whose carried pulls still live (`BotCarryOrders`): their gather pulls it.
     if (target && BotCarryOrders::HoldsBoss(run, target))
     {
-        sBotDungeonMgr->HoldAnchor(bot, movementOverridden);
+        HoldAnchor(bot, movementOverridden);
         return false;
     }
     // The boss's room holds a pack the density gate refused: the boss waits with it, bounded.
@@ -946,7 +947,7 @@ bool BotPullerOrders::PullerCommit(BotInstanceController& controller, Player* bo
         if ((boss || party.RangedPullTarget == target->GetGUID())
             && BotPrepOrders::RestHolds(controller, bot, run, boss ? BotPrepOrders::RestAt::Boss : BotPrepOrders::RestAt::Place, now))
         {
-            sBotDungeonMgr->HoldAnchor(bot, movementOverridden);
+            HoldAnchor(bot, movementOverridden);
             return false;
         }
     }
@@ -985,7 +986,7 @@ bool BotPullerOrders::PullerCommit(BotInstanceController& controller, Player* bo
         if (run.Guided)
             run.Walk.GuideProgressMs = now;
         if (!WalksToShelter(bot, movementOverridden))
-            sBotDungeonMgr->HoldAnchor(bot, movementOverridden);
+            HoldAnchor(bot, movementOverridden);
         return false;
     }
 
@@ -995,7 +996,7 @@ bool BotPullerOrders::PullerCommit(BotInstanceController& controller, Player* bo
     {
         BotInstanceLog::Because("patrol");
         run.Walk.GuideProgressMs = now;
-        sBotDungeonMgr->HoldAnchor(bot, movementOverridden);
+        HoldAnchor(bot, movementOverridden);
         return false;
     }
 
@@ -1009,7 +1010,7 @@ bool BotPullerOrders::PullerCommit(BotInstanceController& controller, Player* bo
             BotInstanceLog::Because("patrol");
             if (run.Guided)
                 run.Walk.GuideProgressMs = now;
-            sBotDungeonMgr->HoldAnchor(bot, movementOverridden);
+            HoldAnchor(bot, movementOverridden);
             return false;
         }
     }
@@ -1028,7 +1029,7 @@ bool BotPullerOrders::PullerCommit(BotInstanceController& controller, Player* bo
             BotInstanceLog::Because("boss_door_member");
             if (run.Guided)
                 run.Walk.GuideProgressMs = now;
-            sBotDungeonMgr->HoldAnchor(bot, movementOverridden);
+            HoldAnchor(bot, movementOverridden);
             return false;
         }
 
@@ -1114,7 +1115,7 @@ bool BotPullerOrders::PullerCommit(BotInstanceController& controller, Player* bo
     char const* const healerGate = partyInCombat ? "in_combat" : BotPrepOrders::HealersGaveUp(controller, run) ? "gave_up" : "ready";
     // The boss pull after a countdown was announced when the countdown began.
     if (!BotPrepOrders::PrePullDone(controller, run, target->GetGUID()))
-        sBotDungeonMgr->Announce(run, "Pull", bot->GetName() + " pulls the next pack", 2);
+        Announce(run, "Pull", bot->GetName() + " pulls the next pack", 2);
     RunRow("pull", "pull", bot, run.Group, run.InstanceId).Str("result", "pulling").Str("picker", BotPullerRules::PickerName(picker)).UInt("entry", target->GetEntry())
         .Str("name", target->GetName()).UInt("pack", run.Pack.size()).UInt("linked", party.PackLinked)
         .UInt("linked_puller_pool", party.PackLinkedPuller).UInt("pull_n", run.Pulls)
@@ -1182,7 +1183,7 @@ bool BotPullerOrders::PullerCommit(BotInstanceController& controller, Player* bo
     if (walkPlan)
         return false;
 
-    sBotDungeonMgr->OpenOn(bot, target, movementOverridden);
+    OpenOn(bot, target, movementOverridden);
     return false;
 }
 
@@ -1391,4 +1392,257 @@ bool BotPullerOrders::PassesOver(Player* bot, ObjectGuid creature)
         return false;
     Party const& party = PartyOf(*entry.Controller(), *entry);
     return party.PullSkip.count(creature) || party.RangedPullDone.count(creature);
+}
+
+void BotPullerOrders::UpdatePack(Player* bot, Run& run, uint32 now)
+{
+    // The run's kill book always runs, pack or no pack: a
+    // run with no committed pack is still in a fight - the assist's own, the fight
+    // an event started, the boss that walked into the party - and those kills
+    // belong in the book exactly the same. Crediting from the book rather than
+    // from `run.Pack` counts a boss the assist picked up.
+    sBotDungeonMgr->ScanKillBook(bot, run, now);
+    // The book is the run's: every member ticks it, and the members of one instance tick in turn inside the same
+    // map update, so it is credited once per world tick (the game time stamps the tick).
+    if (uint32 const tickMs = GameTime::GetGameTimeMS(); run.KillBook.BookCreditTickMs != tickMs || !tickMs)
+    {
+        run.KillBook.BookCreditTickMs = tickMs;
+        BotPerf::Scope const creditScope(BotPerf::Id::DungeonCreditKillBook);
+        sBotDungeonMgr->CreditKillBook(bot, run);
+    }
+    sBotDungeonMgr->LootKillBook(bot, run, now);
+}
+
+bool BotPullerOrders::SetGatherMax(ObjectGuid group, uint32 maxCreatures)
+{
+    for (std::shared_ptr<BotInstanceController> const& controller : sBotMgr->GetInstanceRegistry().All())
+    {
+        BotInstanceController::Lock const controllerLock(*controller);
+        if (!controllerLock.Owns())
+            continue;
+        if (auto const it = controller->Runs.find(group); it != controller->Runs.end())
+        {
+            it->second->GatherMax = maxCreatures;
+            return true;
+        }
+    }
+    return false;
+}
+
+bool BotPullerOrders::SetCarry(ObjectGuid group, bool allowed)
+{
+    for (std::shared_ptr<BotInstanceController> const& controller : sBotMgr->GetInstanceRegistry().All())
+    {
+        BotInstanceController::Lock const controllerLock(*controller);
+        if (!controllerLock.Owns())
+            continue;
+        if (auto const it = controller->Runs.find(group); it != controller->Runs.end())
+        {
+            it->second->CarryAllowed = allowed;
+            it->second->Carry = {};
+            // No difficulty read yet: the next `RunRoute` loads the route again.
+            it->second->PullRoute.Difficulty = 0;
+            return true;
+        }
+    }
+    return false;
+}
+
+bool BotPullerOrders::PartyFightingPack(Player* bot, Run& run)
+{
+    Group* const group = bot->GetGroup();
+    if (!group)
+        return false;
+
+    for (GroupReference const& reference : group->GetMembers())
+    {
+        Player* const member = reference.GetSource();
+        if (!member || !member->IsInWorld() || member->GetMapId() != run.MapId)
+            continue;
+
+        for (ObjectGuid const& guid : run.Pack)
+        {
+            if (member->GetVictim() && member->GetVictim()->GetGUID() == guid)
+                return true;
+            if (member->getAttackers().count(ObjectAccessor::GetCreature(*member, guid)))
+                return true;
+        }
+    }
+
+    return false;
+}
+
+Creature* BotPullerOrders::NearestAlivePackMember(Player* bot, Run& run)
+{
+    Creature* best = nullptr;
+    float bestDistance = 0.0f;
+
+    for (ObjectGuid const& guid : run.Pack)
+    {
+        Creature* const creature = ObjectAccessor::GetCreature(*bot, guid);
+        if (!IsFightableHostile(bot, creature))
+            continue;
+        // A member the puller dropped as unreachable and never engaged is not re-opened on.
+        if (BotAI::HoldsUnreachable(bot, guid))
+            continue;
+
+        float const distance = bot->GetDistance(creature);
+        if (!best || distance < bestDistance)
+        {
+            best = creature;
+            bestDistance = distance;
+        }
+    }
+
+    return best;
+}
+
+void BotPullerOrders::NoteAdds(Player* bot, Run& run, PullDensity const& live)
+{
+    if (run.Pack.empty())
+        return;
+
+    float const assist = sWorld->getFloatConfig(CONFIG_CREATURE_FAMILY_ASSISTANCE_RADIUS);
+    for (ObjectGuid const& guid : live.EngagedGuids)
+    {
+        if (std::find(run.Pack.begin(), run.Pack.end(), guid) != run.Pack.end() || !run.Pull.AddsSeen.insert(guid).second)
+            continue;
+
+        Creature* const add = ObjectAccessor::GetCreature(*bot, guid);
+        if (!add)
+            continue;
+
+        // How it may have come: an assist call or a formation of a pack member (the core brings those in), else
+        // proximity (it saw a member).
+        char const* link = "none";
+        float packYd = std::numeric_limits<float>::max();
+        for (ObjectGuid const& memberGuid : run.Pack)
+            if (Creature* const member = ObjectAccessor::GetCreature(*bot, memberGuid))
+            {
+                packYd = std::min(packYd, member->GetExactDist2d(add));
+                if (member->GetFormation() && member->GetFormation() == add->GetFormation())
+                    link = "formation";
+                else if (std::string_view(link) == "none" && assist > 0.0f && member->GetFaction() == add->GetFaction()
+                    && member->IsWithinDist(add, assist, true, false, false))
+                    link = "assist";
+            }
+
+        float nearestMemberYd = bot->GetExactDist2d(add);
+        if (Group* const group = bot->GetGroup())
+            for (GroupReference const& reference : group->GetMembers())
+                if (Player* const member = reference.GetSource())
+                    if (member->IsInWorld() && member->GetMapId() == run.MapId && member->IsAlive())
+                        nearestMemberYd = std::min(nearestMemberYd, member->GetExactDist2d(add));
+
+        RunRow("pull", "add", bot, run.Group, run.InstanceId).UInt("pull_n", run.Pulls).UInt("entry", add->GetEntry())
+            .Str("name", add->GetName()).UInt("spawn_id", uint32(add->GetSpawnId())).Str("link", link)
+            .Real("tank_yd", bot->GetExactDist2d(add)).Real("nearest_member_yd", nearestMemberYd)
+            .Real("pack_yd", packYd == std::numeric_limits<float>::max() ? -1.0f : packYd)
+            .Real("x", add->GetPositionX()).Real("y", add->GetPositionY())
+            .Str("victim", add->GetVictim() ? add->GetVictim()->GetName() : std::string()).Emit();
+    }
+}
+
+void BotPullerOrders::HoldAnchor(Player* bot, bool movementOverridden)
+{
+    if (movementOverridden || bot->GetVictim())
+        return;
+
+    // A patrol that comes to the place it waits at finds the party there: it waits beside the walk.
+    if (BotRunRef const entry = BotRunRef::OfBot(bot->GetGUID()); entry && entry->Tank == bot->GetGUID() && entry->MapId == bot->GetMapId())
+        if (BotInstanceController* const controller = entry.Controller(); controller && BotPatrolOrders::HoldsAside(*controller, bot, *entry, getMSTime()))
+            return;
+
+    // An anchor walking through a hazard liquid keeps walking to its spline's end: stopped in the liquid it would step
+    // back out to the bank it came from (BotAI::UpdateLiquidHazard), and the walk would lead it in again. It holds on
+    // the dry ground at the end; a spline that ends in the liquid is the step-out's.
+    BotHazard::LiquidContact contact;
+    if (!bot->movespline->Finalized() && BotHazard::InHarmfulLiquid(bot, contact))
+        return;
+
+    if (bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE)
+    {
+        bot->GetMotionMaster()->MoveIdle();
+        bot->StopMoving();
+    }
+}
+
+void BotPullerOrders::Announce(Run const& run, char const* label, std::string text, uint8 priority, bool latest)
+{
+    if (std::shared_ptr<BotInstanceController> const controller = sBotMgr->GetInstanceRegistry().FindForGroup(run.Group))
+        controller->NoteAnnouncement(run.Group, label, std::move(text), priority, latest);
+}
+
+Creature* BotPullerOrders::FollowNextTarget(Player* member)
+{
+    if (!member || !member->GetMap() || !member->GetMap()->IsDungeon())
+        return nullptr;
+    BotRunRef const entry = BotRunRef::OfBot(member->GetGUID());
+    if (!entry.Member())
+        return nullptr;
+    if (!entry || entry->MapId != member->GetMapId() || entry->Pack.empty())
+        return nullptr;
+    Creature* const head = ObjectAccessor::GetCreature(*member, entry->Pack.front());
+    return head && head->IsAlive() && !head->IsInCombat() ? head : nullptr;
+}
+
+void BotPullerOrders::OpenOn(Player* bot, Unit* target, bool movementOverridden)
+{
+    if (!target || !target->IsAlive())
+        return;
+
+    // A mounted player cannot start an attack at all (`Unit::Attack` refuses:
+    // "player cannot attack in mount state"), and the travel layer keeps a bot
+    // mounted out of combat - the same dismount the assist makes.
+    if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
+        BotTravelMgr::Dismount(bot);
+
+    if (bot->GetVictim() != target && !bot->Attack(target, !BotAI::StealthHoldsMelee(bot, target)))
+        return;
+
+    // As in the assist: `Attack` alone does not put the attacker *in combat*
+    // with its victim, and the rotation's steps are gated on combat - a
+    // puller that only auto-attacked would close in silently and cast
+    // nothing on the way. Only within the pull range: a pack re-opened from
+    // the entrance after a wipe would otherwise be pulled from across the
+    // instance, and a boss puts the whole party in its fight at once. Beside the last creatures of a fight the puller is in
+    // combat already: a reference to a creature it has not reached would count as that creature's fight, and the puller stay where it is.
+    float const pullRange = std::max(0.0f, sBotConfig->Dungeon.PullRange);
+    if (!(bot->IsInCombat() && BotPullChainOrders::LeftoverRuns(bot)) && !bot->IsInCombatWith(target)
+        && bot->IsWithinDistInMap(target, pullRange))
+        bot->SetInCombatWith(target);
+
+    BotAI::FaceForAction(bot, target);
+
+    if (movementOverridden || bot->IsWithinMeleeRange(target))
+        return;
+
+    // Walk it in. `UpdateCombatPosture` takes this over the tick the assist
+    // holds the target (which is the moment the pack starts hitting back or a
+    // member joins); this is the approach before that, so the puller is never
+    // left standing at range with a victim.
+    MotionMaster* const motion = bot->GetMotionMaster();
+    bool const chasing = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE;
+    AbstractFollower* const chase = chasing
+        ? dynamic_cast<AbstractFollower*>(motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE))
+        : nullptr;
+
+    // Once the pack is fighting, the tank holds the fight at its hold spot instead of chasing into the
+    // room.
+    if (sBotDungeonMgr->TankHoldsSpot(bot, target))
+        return;
+
+    // The approach spends a ready gap closer or leap (Wild Charge, Charge, Infernal Strike) on the way in.
+    if (BotAI::MayMoveBot(bot, MoveOwner::Run, "OpenOn") && BotAI::UsePullWalkAbility(bot, target))
+        return;
+
+    if (chase && chase->GetTarget() == target)
+        return;
+
+    // The stand lane's step runs to its end.
+    if (BotPullApproachOrders::StandStepping(bot))
+        return;
+
+    if (BotAI::MayMoveBot(bot, MoveOwner::Run, "OpenOn") && !BotSteer::SteerBeyondHorizon(bot, target, "dungeon_chase"))
+        motion->MoveChase(target);
 }

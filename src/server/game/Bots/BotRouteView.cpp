@@ -16,13 +16,13 @@
  */
 
 #include "BotRouteView.h"
-#include "BotDungeonMgr.h"
 #include "BotEventLog.h"
 #include "BotGateOrders.h"
 #include "BotGroupEvent.h"
 #include "BotInstanceController.h"
 #include "BotLedgeRules.h"
 #include "BotPullApproachOrders.h"
+#include "BotPullerOrders.h"
 #include "BotSteer.h"
 #include "Creature.h"
 #include "Map.h"
@@ -93,7 +93,7 @@ BotCorridorRules::Corridor const* BotRouteView::CorridorOf(Run& run)
     {
         view.Resolved = true;
         view.RouteId = run.PullRoute.RouteId;
-        view.Way = sBotDungeonMgr->CorridorOf(run.MapId, view.RouteId);
+        view.Way = BotPullerOrders::CorridorOf(run.MapId, view.RouteId);
         view.Whole.clear();
         view.Drops.clear();
         view.DropsReadMs.clear();

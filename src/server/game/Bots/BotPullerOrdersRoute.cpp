@@ -20,6 +20,7 @@
 
 #include "BotCarryOrders.h"
 #include "BotAI.h"
+#include "BotCorridorRules.h"
 #include "BotCrossOrders.h"
 #include "BotDungeonMgrInternal.h"
 #include "BotEncounterBoss.h"
@@ -31,9 +32,16 @@
 #include "BotPullerOrders.h"
 #include "ChallengeModeRun.h"
 #include <algorithm>
+#include <shared_mutex>
 
 namespace
 {
+    /// Guards the two route tables below (swapped whole on reload, read from map update threads).
+    std::shared_mutex g_routeTablesLock;
+    /// The pull routes by (map, difficulty, route id).
+    BotDungeonRoute::Routes g_routes;
+    BotCorridorRules::Corridors g_corridors;
+
     /// A pending route pull is walked to when one of its creatures, or one of a later pull, stands within this of the puller.
     constexpr float BOT_DUNGEON_ROUTE_RANGE_YD = 200.0f;
     /// The pending route pulls one pick looks at, and the ones it asks `PickNextPack` about.
@@ -41,6 +49,110 @@ namespace
     constexpr uint32 BOT_DUNGEON_ROUTE_TRIES = 2;
     /// The margin past the nearest creature of the pull that the head search covers.
     constexpr float BOT_DUNGEON_ROUTE_SEARCH_MARGIN_YD = 8.0f;
+}
+
+void BotPullerOrders::LoadRoutes(bool reload)
+{
+    std::vector<BotDungeonRoute::Row> rows;
+    if (PreparedQueryResult result = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_DUNGEON_ROUTE_PULLS)))
+    {
+        do
+        {
+            Field* const fields = result->Fetch();
+            BotDungeonRoute::Row row;
+            row.MapId = fields[0].GetUInt32();
+            row.Difficulty = fields[1].GetUInt32();
+            row.Pull = fields[2].GetUInt32();
+            row.Ordinal = fields[3].GetUInt32();
+            row.SpawnId = fields[4].GetUInt64();
+            row.BossEntry = fields[5].GetUInt32();
+            row.IntoBoss = fields[6].GetUInt32();
+            row.KeyMin = fields[7].GetUInt32();
+            row.KeyMax = fields[8].GetUInt32();
+            row.Route = fields[9].GetUInt32();
+            rows.push_back(row);
+        } while (result->NextRow());
+    }
+
+    uint32 const read = uint32(rows.size());
+    uint32 dropped = 0;
+    BotDungeonRoute::Routes fresh = BotDungeonRoute::Build(std::move(rows), &dropped);
+    uint32 const routes = uint32(fresh.size());
+    {
+        std::lock_guard<std::shared_mutex> tablesLock(g_routeTablesLock);
+        g_routes.swap(fresh);
+    }
+    BotEvent("Debug", "startup", "route_pulls").By(reload ? "gm" : "framework").Str("phase", reload ? "reload" : "startup")
+        .UInt("rows", read).UInt("dropped", dropped).UInt("routes", routes).Emit();
+}
+
+void BotPullerOrders::LoadCorridors(bool reload)
+{
+    std::vector<BotCorridorRules::Row> rows;
+    std::vector<BotCorridorRules::AvoidRow> avoid;
+    uint32 dropped = 0;
+    if (PreparedQueryResult result = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_DUNGEON_CORRIDOR)))
+        do
+        {
+            Field* const fields = result->Fetch();
+            BotCorridorRules::Row row;
+            row.MapId = fields[0].GetUInt16();
+            row.Route = fields[1].GetUInt32();
+            row.Pull = fields[2].GetUInt32();
+            bool const known = BotCorridorRules::KindOf(fields[3].GetStringView(), row.Is);
+            row.Idx = fields[4].GetUInt32();
+            row.X = fields[5].GetFloat();
+            row.Y = fields[6].GetFloat();
+            row.Z = fields[7].GetFloat();
+            row.HalfWidth = fields[8].GetFloat();
+            if (known)
+                rows.push_back(row);
+            else
+                ++dropped;
+        } while (result->NextRow());
+    if (PreparedQueryResult result = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_DUNGEON_AVOID)))
+        do
+        {
+            Field* const fields = result->Fetch();
+            avoid.push_back({ fields[0].GetUInt16(), fields[1].GetUInt32(), fields[2].GetUInt64(), fields[3].GetFloat() });
+        } while (result->NextRow());
+
+    uint32 const read = uint32(rows.size()), avoids = uint32(avoid.size());
+    BotCorridorRules::Corridors fresh = BotCorridorRules::Build(std::move(rows), avoid);
+    uint32 const corridors = uint32(fresh.size());
+    {
+        std::lock_guard<std::shared_mutex> tablesLock(g_routeTablesLock);
+        g_corridors.swap(fresh);
+    }
+    BotEvent("Debug", "startup", "routeg_corridors").By(reload ? "gm" : "framework").Str("phase", reload ? "reload" : "startup")
+        .UInt("rows", read).UInt("dropped", dropped).UInt("avoid", avoids).UInt("corridors", corridors).Emit();
+}
+
+std::shared_ptr<BotCorridorRules::Corridor const> BotPullerOrders::CorridorOf(uint32 mapId, uint32 route)
+{
+    std::shared_lock<std::shared_mutex> tablesLock(g_routeTablesLock);
+    auto const it = g_corridors.find({ mapId, route });
+    return it == g_corridors.end() ? nullptr : it->second;
+}
+
+std::vector<uint64> BotPullerOrders::RoutePullSpawnsOfBoss(uint32 mapId, uint32 difficulty, uint32 route, uint32 bossEntry)
+{
+    std::vector<uint64> spawns;
+    std::shared_lock<std::shared_mutex> tablesLock(g_routeTablesLock);
+    auto const it = g_routes.find({ mapId, difficulty, route });
+    if (it == g_routes.end() || !it->second)
+        return spawns;
+    for (BotDungeonRoute::Pull const& pull : it->second->Pulls)
+        if (pull.BossEntry == bossEntry)
+            spawns.insert(spawns.end(), pull.Spawns.begin(), pull.Spawns.end());
+    return spawns;
+}
+
+std::shared_ptr<BotDungeonRoute::Route const> BotPullerOrders::RouteOf(uint32 mapId, uint32 difficulty, uint32 route)
+{
+    std::shared_lock<std::shared_mutex> tablesLock(g_routeTablesLock);
+    auto const it = g_routes.find({ mapId, difficulty, route });
+    return it != g_routes.end() ? it->second : nullptr;
 }
 
 BotDungeonRoute::Route const* BotPullerOrders::RunRoute(Player* bot, Run& run)
@@ -57,7 +169,7 @@ BotDungeonRoute::Route const* BotPullerOrders::RunRoute(Player* bot, Run& run)
         return run.PullRoute.Route.get();
 
     uint32 const routeId = BotInstanceController::RouteOfGroup(bot->GetGroup(), run.MapId, difficulty);
-    std::shared_ptr<BotDungeonRoute::Route const> route = sBotDungeonMgr->RouteOf(run.MapId, difficulty, routeId);
+    std::shared_ptr<BotDungeonRoute::Route const> route = RouteOf(run.MapId, difficulty, routeId);
     if (route && !run.CarryAllowed)
         route = std::make_shared<BotDungeonRoute::Route const>(BotDungeonRoute::WithoutCarry(*route));
     run.PullRoute.Difficulty = difficulty;

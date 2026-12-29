@@ -454,7 +454,7 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
     // party can be taken out from under it.
     {
         BotPerf::Scope const packScope(BotPerf::Id::DungeonPack);
-        UpdatePack(bot, run, now);
+        BotPullerOrders::UpdatePack(bot, run, now);
         BotPullerOrders::UpdateCommitted(*controller, bot, run, now);
     }
 
@@ -803,25 +803,6 @@ void BotDungeonMgr::SyncRun(BotInstanceController& controller, Player* bot, Run&
             .UInt("timeout_s", uint32(std::max(0, sBotConfig->Dungeon.EntrySettleTimeoutSeconds)))
             .Emit();
     }
-}
-
-void BotDungeonMgr::UpdatePack(Player* bot, Run& run, uint32 now)
-{
-    // The run's kill book always runs, pack or no pack: a
-    // run with no committed pack is still in a fight - the assist's own, the fight
-    // an event started, the boss that walked into the party - and those kills
-    // belong in the book exactly the same. Crediting from the book rather than
-    // from `run.Pack` counts a boss the assist picked up.
-    ScanKillBook(bot, run, now);
-    // The book is the run's: every member ticks it, and the members of one instance tick in turn inside the same
-    // map update, so it is credited once per world tick (the game time stamps the tick).
-    if (uint32 const tickMs = GameTime::GetGameTimeMS(); run.KillBook.BookCreditTickMs != tickMs || !tickMs)
-    {
-        run.KillBook.BookCreditTickMs = tickMs;
-        BotPerf::Scope const creditScope(BotPerf::Id::DungeonCreditKillBook);
-        CreditKillBook(bot, run);
-    }
-    LootKillBook(bot, run, now);
 }
 
 void BotDungeonMgr::ScanKillBook(Player* bot, Run& run, uint32 now)
@@ -1224,41 +1205,6 @@ std::size_t BotDungeonMgr::CountBotState(ObjectGuid guid, std::size_t& kept) con
             left += controller->CountBotState(guid, chatKept);
     }
     return left;
-}
-
-bool BotDungeonMgr::SetGatherMax(ObjectGuid group, uint32 maxCreatures)
-{
-    for (std::shared_ptr<BotInstanceController> const& controller : sBotMgr->GetInstanceRegistry().All())
-    {
-        BotInstanceController::Lock const controllerLock(*controller);
-        if (!controllerLock.Owns())
-            continue;
-        if (auto const it = controller->Runs.find(group); it != controller->Runs.end())
-        {
-            it->second->GatherMax = maxCreatures;
-            return true;
-        }
-    }
-    return false;
-}
-
-bool BotDungeonMgr::SetCarry(ObjectGuid group, bool allowed)
-{
-    for (std::shared_ptr<BotInstanceController> const& controller : sBotMgr->GetInstanceRegistry().All())
-    {
-        BotInstanceController::Lock const controllerLock(*controller);
-        if (!controllerLock.Owns())
-            continue;
-        if (auto const it = controller->Runs.find(group); it != controller->Runs.end())
-        {
-            it->second->CarryAllowed = allowed;
-            it->second->Carry = {};
-            // No difficulty read yet: the next `RunRoute` loads the route again.
-            it->second->PullRoute.Difficulty = 0;
-            return true;
-        }
-    }
-    return false;
 }
 
 std::vector<BotDungeonMgr::RunStatus> BotDungeonMgr::GetRuns() const

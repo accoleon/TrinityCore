@@ -25,11 +25,14 @@
 #include "Define.h"
 #include "ObjectGuid.h"
 #include <map>
+#include <memory>
 #include <optional>
 #include <set>
 #include <string>
 #include <utility>
 #include <vector>
+
+namespace BotCorridorRules { struct Corridor; }
 
 class BotInstanceController;
 class Creature;
@@ -230,7 +233,50 @@ public:
     /// maps its creature to; TO_BE_DECIDED when neither.
     static uint32 KillStepBossState(Player* bot, Run const& run, BotGuideStep const& step);
 
+    /// The pack's own book: the "cleared the pack, moving to the next" line and
+    /// the loot window that then ends the pack - plus the run's *kill book*
+    ///, which is credited whatever pack is open.
+    static void UpdatePack(Player* bot, Run& run, uint32 now);
+    /// Sets `Run::GatherMax` on the run of \a group (world thread). False without such a run.
+    static bool SetGatherMax(ObjectGuid group, uint32 maxCreatures);
+    /// Sets `Run::CarryAllowed` on the run of \a group and reads its route again (world thread; before the run's first pull).
+    /// False without such a run.
+    static bool SetCarry(ObjectGuid group, bool allowed);
+    /// Stop the puller's own walk where it stands. `WalkToGuideStep` re-issues its
+    /// point motion every tick, so a hold that only skips the *next* call would
+    /// still let the one in flight finish - and "the party stays at the landing
+    /// point" and "not move anymore until the player comes
+    /// closer" are both about the walk already running. Never while the
+    /// puller is fighting (a fight in progress is never abandoned) and never while
+    /// this tick's movement belongs to someone else (a hazard escape).
+    static void HoldAnchor(Player* bot, bool movementOverridden);
+    /// Notes a run announcement ("Table", "Waiting", "Pull", "Wipe") with the instance controller, whose leader posts it
+    /// through the chat view (same limits, human gate and `Group.controller.chat` row as an order line).
+    static void Announce(Run const& run, char const* label, std::string text, uint8 priority, bool latest = false);
+    /// The creature the run of \a member is heading for out of combat - the head of the pack it picked, alive
+    /// and not fighting - for the follow stop's sight test; nullptr when none is known (no run, no pack, a fight on).
+    static Creature* FollowNextTarget(Player* member);
+    /// Open on \a target the way the assist does (dismount, attack, take
+    /// combat), and walk to it while it is out of melee range.
+    static void OpenOn(Player* bot, Unit* target, bool movementOverridden);
+    /// (Re)load `characters.bot_dungeon_route_pull`: the pull routes by map and difficulty.
+    static void LoadRoutes(bool reload = false);
+    /// (Re)load `characters.bot_dungeon_corridor` and `bot_dungeon_avoid`.
+    static void LoadCorridors(bool reload = false);
+    /// The corridor of a route, null when it has none.
+    static std::shared_ptr<BotCorridorRules::Corridor const> CorridorOf(uint32 mapId, uint32 route);
+    /// The pull route of id \a route of \a mapId at \a difficulty (null: none).
+    static std::shared_ptr<BotDungeonRoute::Route const> RouteOf(uint32 mapId, uint32 difficulty, uint32 route);
+    /// The spawn ids of every pull of that route that precedes the guide kill \a bossEntry.
+    static std::vector<uint64> RoutePullSpawnsOfBoss(uint32 mapId, uint32 difficulty, uint32 route, uint32 bossEntry);
+
 private:
+    /// Whether any member of the run's party is fighting a member of its pack.
+    static bool PartyFightingPack(Player* bot, Run& run);
+    /// The nearest still-living member of the current pack to \a bot.
+    static Creature* NearestAlivePackMember(Player* bot, Run& run);
+    /// One `Group.pull.add` row per creature fighting the party that is not in the committed pack.
+    static void NoteAdds(Player* bot, Run& run, PullDensity const& live);
     struct PullPick;
     /// The boss the party's fight waits for (`Run::PullState::OverlapBoss`): picked where it stands, however far the guide's walk to it is.
     /// False, with what holds it in `OverlapHeld`, when the puller cannot open on it now.

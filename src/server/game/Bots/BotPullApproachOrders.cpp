@@ -6581,7 +6581,7 @@ bool BotPullApproachOrders::Execute(BotInstanceController& controller, Player* t
     {
         if (order->State != OrderState::Fired)
         {
-            sBotDungeonMgr->OpenOn(tank, target, movementOverridden);
+            BotPullerOrders::OpenOn(tank, target, movementOverridden);
             if (!opensFar)
             {
                 board.SetState(*order, OrderState::Fired, Reason::None, now);

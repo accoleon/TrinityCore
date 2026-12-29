@@ -102,7 +102,8 @@ struct BotTargetBoard;
 /// picks the copy and holds its lock. A controller's boards are dropped with it; its timeline fights still open
 /// are handed to the process-wide copy then, so the world thread's sweep still closes them.
 ///
-/// Lock order: controller -> BotCombatMetrics::_mutex -> BotDungeonMgr::_guideTablesMutex. The registry's mutex is a
+/// Lock order: controller -> BotCombatMetrics::_mutex -> the loaded tables' locks (`g_routeTablesLock` in
+/// BotPullerOrdersRoute.cpp, `g_chainTablesLock` in BotPullChainOrders.cpp). The registry's mutex is a
 /// leaf: it may be taken while a controller is held, and nothing is locked while it is held. A thread that
 /// holds one controller only try-locks another (`Lock`), so two map workers never wait on each other's
 /// controller; a board lookup that cannot take its controller uses the process-wide copy. The process-wide
@@ -334,6 +335,7 @@ public:
 
 private:
     friend class BotDungeonMgr;
+    friend class BotPullerOrders;
 
     /// Close every run whose party no longer holds a member in it (`BotDungeonMgr::MemberStillInRun`).
     void CloseGoneRuns(char const* gone);

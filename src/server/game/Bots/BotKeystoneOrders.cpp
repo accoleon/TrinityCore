@@ -19,6 +19,7 @@
 #include "BotGroupMembers.h"
 #include "BotDungeonMgr.h"
 #include "BotDungeonRun.h"
+#include "BotPullerOrders.h"
 #include "BotStageMgr.h"
 #include "BotAI.h"
 #include "BotConsumables.h"
@@ -965,7 +966,7 @@ bool BotKeystoneOrders::Execute(BotInstanceController& controller, Player* bot, 
             sBotRotationMgr->UsePreStartPotion(bot);
         if (!movementOverridden && StartWalk(bot, run))
             return true;
-        sBotDungeonMgr->HoldAnchor(bot, movementOverridden);
+        BotPullerOrders::HoldAnchor(bot, movementOverridden);
         return true;
     }
 
@@ -1120,7 +1121,7 @@ bool BotKeystoneOrders::Execute(BotInstanceController& controller, Player* bot, 
                 }
             }
             else
-                sBotDungeonMgr->HoldAnchor(bot, movementOverridden);
+                BotPullerOrders::HoldAnchor(bot, movementOverridden);
         }
     }
 

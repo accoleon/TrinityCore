@@ -18,6 +18,7 @@
 
 #include "GameTables.h"
 #include "BotRoutePhase.h"
+#include "BotPullerOrders.h"
 #include "BotStrikeOrder.h"
 #include "BotConfig.h"
 #include "BotTargetBoard.h"
@@ -833,7 +834,7 @@ namespace BotCommands
             Player* const member = name ? ObjectAccessor::FindConnectedPlayerByName(std::string(*name)) : nullptr;
             Group const* const group = member ? member->GetGroup() : nullptr;
             Optional<uint32> const count = value ? Trinity::StringTo<uint32>(*value) : std::nullopt;
-            if (!group || !count || !sBotDungeonMgr->SetGatherMax(group->GetGUID(), *count))
+            if (!group || !count || !BotPullerOrders::SetGatherMax(group->GetGUID(), *count))
             {
                 handler->SendSysMessage("Usage: .bots dungeon gathermax <character> <creatures, 0 for no bound>, for a member of a party with an instance run.");
                 handler->SetSentErrorMessage(true);
@@ -847,7 +848,7 @@ namespace BotCommands
             Player* const member = name ? ObjectAccessor::FindConnectedPlayerByName(std::string(*name)) : nullptr;
             Group const* const group = member ? member->GetGroup() : nullptr;
             bool const on = value && StringEqualI(*value, "on");
-            if (!group || !value || (!on && !StringEqualI(*value, "off")) || !sBotDungeonMgr->SetCarry(group->GetGUID(), on))
+            if (!group || !value || (!on && !StringEqualI(*value, "off")) || !BotPullerOrders::SetCarry(group->GetGUID(), on))
             {
                 handler->SendSysMessage("Usage: .bots dungeon carry <character> <on|off>, for a member of a party with an instance run.");
                 handler->SetSentErrorMessage(true);

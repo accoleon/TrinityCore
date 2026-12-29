@@ -1370,7 +1370,7 @@ bool BotBoonOrders::BoonWalk(Player* bot, Run& run, BotDungeonBoonTarget const& 
     BotGateSpawn const& sp = boon.Spawn;
     if (boon.Arrived)
     {
-        sBotDungeonMgr->HoldAnchor(bot, movementOverridden);
+        BotPullerOrders::HoldAnchor(bot, movementOverridden);
         return true;
     }
     if (movementOverridden)

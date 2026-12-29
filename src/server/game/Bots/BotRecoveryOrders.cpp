@@ -394,7 +394,7 @@ bool BotRecoveryOrders::UpdateWipeLatch(Run& run, Player* voice, uint32 now)
         RunRow("wipe", "wipe", voice, run.Group, run.InstanceId).Str("result", "detected").UInt("dead", run.WipeWatch.DeadOnMap)
             .Bool("called", called).UInt("members", members).UInt("window_deaths", windowDeaths).Int("window_s", wipeWindowSeconds)
             .Bool("encounter", encounter).UInt("wipe_n", run.WipeWatch.WipeRecoveries).Emit();
-        sBotDungeonMgr->Announce(run, "Wipe", "release, run back and rebuff", 1, true);
+        BotPullerOrders::Announce(run, "Wipe", "release, run back and rebuff", 1, true);
     }
 
     // The bound: a wipe may not hold the run for ever. Past `Bot.Dungeon.WipeRecoverySeconds` in the wipe, or after
@@ -917,7 +917,7 @@ bool BotRecoveryOrders::PlanRun(BotInstanceController& controller, InstanceMap* 
                 RunRow("wipe", "recover", voice, run.Group, run.InstanceId).Str("result", "regrouped")
                     .Real("seconds", run.WipeWatch.WipeSinceMs ? getMSTimeDiff(run.WipeWatch.WipeSinceMs, now) / 1000.0 : 0.0)
                     .UInt("wipe_n", run.WipeWatch.WipeRecoveries).Emit();
-                sBotDungeonMgr->Announce(run, "Wipe", "ready", 1, true);
+                BotPullerOrders::Announce(run, "Wipe", "ready", 1, true);
             }
             run.Wipe = false;
             // The deaths that opened the latch are consumed by it: the next wipe needs fresh deaths in the window.

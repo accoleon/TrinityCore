@@ -20,12 +20,12 @@
 #include "BotCarryOrders.h"
 #include "BotConfig.h"
 #include "BotCrossOrders.h"
-#include "BotDungeonMgr.h"
 #include "BotEventLog.h"
 #include "BotGroundWalk.h"
 #include "BotGroupEvent.h"
 #include "BotHazardMgr.h"
 #include "BotLfgMgr.h"
+#include "BotPullerOrders.h"
 #include "BotRotationMgr.h"
 #include "BotWakeGate.h"
 
@@ -651,7 +651,7 @@ void BotAI::PickFollowStop(Player* anchor, uint32 now, bool fresh)
                 if (Player* member = reference.GetSource())
                     if (member != me && member->IsAlive() && member->IsInMap(me))
                         members.push_back(member);
-    Creature* next = sBotDungeonMgr->FollowNextTarget(me);
+    Creature* next = BotPullerOrders::FollowNextTarget(me);
     if (next && !anchor->IsWithinLOSInMap(next))
         next = nullptr;
     auto softFails = [&](float x, float y, float z) -> char const*

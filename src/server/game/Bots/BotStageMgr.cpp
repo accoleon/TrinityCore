@@ -3,6 +3,7 @@
 #include "BotInstanceController.h"
 #include "BotNavLinks.h"
 #include "BotPrepOrders.h"
+#include "BotPullerOrders.h"
 #include "BotStageMgr.h"
 #include "MythicPlusMgr.h"
 #include "BotConfig.h"
@@ -2367,7 +2368,7 @@ void BotStageMgr::ClearPathTrash(Lane& lane, Player* leader, std::vector<Positio
                 if (kill.Order <= next.Order)
                     bosses.insert(kill.Entry);
         for (uint32 const boss : bosses)
-            for (uint64 const spawnId : sBotDungeonMgr->RoutePullSpawnsOfBoss(map->GetId(), difficulty, route, boss))
+            for (uint64 const spawnId : BotPullerOrders::RoutePullSpawnsOfBoss(map->GetId(), difficulty, route, boss))
             {
                 Creature* creature = map->GetCreatureBySpawnId(spawnId);
                 if (!isTrash(creature) || selected.count(spawnId))
@@ -2614,7 +2615,7 @@ bool BotStageMgr::StageAfterBoss(Player* leader, uint32 encounter, std::string& 
             if (script->GetBossState(kill.BossId) != DONE)
                 continue;
             lastOrder = std::max(lastOrder, kill.Order);
-            for (uint64 const spawnId : sBotDungeonMgr->RoutePullSpawnsOfBoss(map->GetId(), difficulty, route, kill.Entry))
+            for (uint64 const spawnId : BotPullerOrders::RoutePullSpawnsOfBoss(map->GetId(), difficulty, route, kill.Entry))
                 if (CreatureData const* const data = sObjectMgr->GetCreatureData(spawnId))
                 {
                     map->LoadGrid(data->spawnPoint.GetPositionX(), data->spawnPoint.GetPositionY());
@@ -2694,7 +2695,7 @@ bool BotStageMgr::StageAfterPull(Player* leader, uint32 pull, std::string& reply
         return false;
     }
     uint32 const difficulty = BotDungeonRoute::RunDifficulty(map->GetChallengeModeRun() != nullptr, uint32(map->GetDifficultyID()));
-    std::shared_ptr<BotDungeonRoute::Route const> const route = sBotDungeonMgr->RouteOf(map->GetId(), difficulty,
+    std::shared_ptr<BotDungeonRoute::Route const> const route = BotPullerOrders::RouteOf(map->GetId(), difficulty,
         BotInstanceController::RouteOfGroup(leader->GetGroup(), map->GetId(), difficulty));
     uint32 last = 0;
     if (route)

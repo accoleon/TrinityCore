@@ -2065,7 +2065,7 @@ bool BotGateOrders::CarryOut(BotInstanceController& controller, Player* puller, 
 
     // Arrived: the puller stands, the member nearest the spawn uses it.
     CloseWalk(board, run.Group, OrderState::Landed, Reason::None, now);
-    sBotDungeonMgr->HoldAnchor(puller, movementOverridden);
+    BotPullerOrders::HoldAnchor(puller, movementOverridden);
     BotInstanceLog::Else("gate_uses");
     if (target.Wait)
         return true;
@@ -2100,7 +2100,7 @@ void BotGateOrders::CarryOutWalk(BotInstanceController& controller, Party& party
         return;
     if (BotPatrolOrders::WalkHolds(controller, puller, run, sp.X, sp.Y, sp.Z, "gate", true))
     {
-        sBotDungeonMgr->HoldAnchor(puller, movementOverridden);
+        BotPullerOrders::HoldAnchor(puller, movementOverridden);
         party.MoveMs = 0;
         return;
     }

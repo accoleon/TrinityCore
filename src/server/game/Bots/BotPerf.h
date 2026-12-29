@@ -161,7 +161,7 @@ namespace BotPerf
         GatherChoose,           // BotGatherCapacity::Choose, one gather's size choice with the patrols and creatures that may join
         CooldownPlan,           // BotRotationMgr::PlanCooldownOrders, one controller tick's group cooldown plan
         DungeonCompletion,      // BotDungeonMgr::UpdateCompletion
-        DungeonPack,            // BotDungeonMgr::UpdatePack (the kill book scan, credit and loot, the pack's liveness)
+        DungeonPack,            // BotPullerOrders::UpdatePack (the kill book scan, credit and loot, the pack's liveness)
         DungeonCreditKillBook,  // BotDungeonMgr::CreditKillBook
         DungeonTail,            // BotDungeonMgr::UpdateBot after UpdatePack and before the puller: ending, shelter, entry quests, flask, conjure, cohesion
         DungeonConjure,         // the party objects of BotPrepOrders::Execute (inside dungeon_tail)

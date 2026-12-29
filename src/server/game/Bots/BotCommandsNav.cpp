@@ -21,6 +21,7 @@
 #include "BotBurstOrders.h"
 #include "BotGateOrders.h"
 #include "BotPullChainOrders.h"
+#include "BotPullerOrders.h"
 #include "BotRoutePhase.h"
 #include "BotStrikeOrder.h"
 #include "BotTargetBoard.h"
@@ -30,7 +31,6 @@
 #include "ScriptMgr.h"
 #include "AreaTrigger.h"
 #include "AreaTriggerDataStore.h"
-#include "BotDungeonMgr.h"
 #include "BotInstanceController.h"
 #include "BotGuideMgr.h"
 #include "BotNavLinks.h"
@@ -188,8 +188,8 @@ namespace BotCommands
             BotNavLinks::Load(true);
             BotBoonOrders::LoadDungeonBoons(true);
             BotPullChainOrders::LoadPullChains(true);
-            sBotDungeonMgr->LoadRoutes(true);
-            sBotDungeonMgr->LoadCorridors(true);
+            BotPullerOrders::LoadRoutes(true);
+            BotPullerOrders::LoadCorridors(true);
             BotInstanceController::LoadKillFirst(true);
             BotInstanceController::LoadReflect(true);
             BotInstanceController::LoadFocus(true);

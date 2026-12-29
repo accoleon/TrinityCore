@@ -27,6 +27,7 @@
 #include "BotLfgMgr.h"
 #include "BotPerf.h"
 #include "BotPrepOrders.h"
+#include "BotPullerOrders.h"
 #include "BotRotationMgr.h"
 #include "BotShelterOrders.h"
 #include "BotDungeonMgrInternal.h"
@@ -447,7 +448,7 @@ BotPrepOrders::Decision BotPrepOrders::PartyHolds(BotInstanceController& control
             else
             {
                 GiveHold(controller, bot, run, HOLD_ENTRY, now);
-                sBotDungeonMgr->HoldAnchor(bot, movementOverridden);
+                BotPullerOrders::HoldAnchor(bot, movementOverridden);
 
                 if (!gather.EntryLogMs || getMSTimeDiff(gather.EntryLogMs, now) >= BOT_DUNGEON_HOLD_RELOG_MS)
                 {
@@ -468,7 +469,7 @@ BotPrepOrders::Decision BotPrepOrders::PartyHolds(BotInstanceController& control
     // take from them.
     if (settleEnded && !engaged && !bot->IsInCombat())
     {
-        sBotDungeonMgr->HoldAnchor(bot, movementOverridden);
+        BotPullerOrders::HoldAnchor(bot, movementOverridden);
         return Decision::Hold;
     }
 
@@ -827,7 +828,7 @@ BotPrepOrders::Decision BotPrepOrders::GatherHolds(BotInstanceController& contro
             // The walk stands where it is while the party closes up: a point move still in flight is stopped, and
             // the walk's give-up clocks (the guide step's, the route anchor's) are the party's regroup, not a
             // stall - the hold's own bound is shorter than either.
-            sBotDungeonMgr->HoldAnchor(bot, movementOverridden);
+            BotPullerOrders::HoldAnchor(bot, movementOverridden);
             run.Walk.GuideProgressMs = now;
             if (run.Route.RouteProgressMs)
                 run.Route.RouteProgressMs = now ? now : 1;
@@ -933,7 +934,7 @@ BotPrepOrders::Decision BotPrepOrders::HoldHumanLeash(BotInstanceController& con
     // The anchor does not advance. `WalkToGuideStep` re-issues the puller's point
     // motion every tick, so returning before it only stops the *next* one - the
     // one already in flight is stopped here.
-    sBotDungeonMgr->HoldAnchor(bot, movementOverridden);
+    BotPullerOrders::HoldAnchor(bot, movementOverridden);
 
     // The calls, throttled to one line per interval and only until the
     // announcement: after it the run has said its last word, and a further
