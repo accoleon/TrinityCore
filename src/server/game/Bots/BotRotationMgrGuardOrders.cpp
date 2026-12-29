@@ -91,9 +91,6 @@ namespace
     constexpr float POTION_PCT = 60.0f;
     // A healer with this much of its mana weighs what a heal fills in the whole party; under it the cheapest that is enough goes.
     constexpr float FILL_MANA_PCT = 35.0f;
-    // A heal of a rotation row that costs mana has at least this share of it restore health, while its member stands above `SAFE_HEALTH_PCT`.
-    constexpr float LEAST_HEAL_SHARE = 0.5f;
-    constexpr float SAFE_HEALTH_PCT = 70.0f;
     // A health potion or healthstone of the plan is for a member at this health or less: above it one goes only before a death that is near.
     constexpr float ITEM_HEAL_PCT = 65.0f;
     // The healer stands for a death this near.
@@ -736,9 +733,8 @@ uint32 BotRotationDetail::CastStrikeInMs(Player* healer)
     return nextMs;
 }
 
-SpellInfo const* BotRotationDetail::BetterHeal(Player* healer, SpellInfo const* info, Player* on, bool& held)
+SpellInfo const* BotRotationDetail::BetterHeal(Player* healer, SpellInfo const* info, Player* on)
 {
-    held = false;
     // A heal over time restores past its cast: its row decides.
     if (!IsDirectHealingSpell(info) || std::ranges::any_of(info->GetEffects(), [](SpellEffectInfo const& effect) { return effect.IsAura(); }))
         return nullptr;
@@ -786,8 +782,6 @@ SpellInfo const* BotRotationDetail::BetterHeal(Player* healer, SpellInfo const* 
             most = rate * share;
         }
     }
-    held = !best && ownShare < LEAST_HEAL_SHARE && HealMana(healer, info) > 0.0f && on->GetHealthPct() > SAFE_HEALTH_PCT
-        && sBotRotationMgr->ProjectedHealthPct(healer, on) > SAFE_HEALTH_PCT;
     return best;
 }
 
