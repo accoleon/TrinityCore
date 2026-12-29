@@ -1,0 +1,75 @@
+defaults
+  gear provision dps
+  goal questing
+
+# 82478
+bot Kelbana human female mage frost
+  level 77
+  quest 82478 complete
+  at 2601 3720 262 3
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 174
+
+# 82478
+bot Kelbaric human male warrior fury
+  level 77
+  quest 82478 complete
+  at 2601 3720 262 3
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 174
+
+# 82894
+bot Keldana human female mage frost
+  level 77
+  quest 82894 held
+  at 2601 2139 1027 217.1
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 264
+
+# 82894
+bot Keldaric human male warrior fury
+  level 77
+  quest 82894 held
+  at 2601 2139 1027 217.1
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 264
+
+# 78624
+bot Kelfana human female mage frost
+  level 77
+  quest 78624 held
+  at 2601 1915 1572 63.6
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 328
+
+# 78624
+bot Kelfaric human male warrior fury
+  level 77
+  quest 78624 held
+  at 2601 1915 1572 63.6
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 328
+
+# 78393
+bot Kelgana human female mage frost
+  level 77
+  quest 78393 held
+  at quest 78393
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Azj-Kahet (Full Zone)" step 56
+
+# 78393
+bot Kelgaric human male warrior fury
+  level 77
+  quest 78393 held
+  at quest 78393
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Azj-Kahet (Full Zone)" step 56
+
+# 79711
+bot Kelkana human female mage frost
+  level 77
+  quest 79710 complete
+  quest 79711 complete
+  at 2601 -1484 -1657 -1442.1
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Azj-Kahet (Full Zone)" step 173
+
+# 79711
+bot Kelkaric human male warrior fury
+  level 77
+  quest 79710 complete
+  quest 79711 complete
+  at 2601 -1484 -1657 -1442.1
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Azj-Kahet (Full Zone)" step 173

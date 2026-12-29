@@ -1,0 +1,335 @@
+defaults
+  gear provision dps
+  goal questing
+
+# 80677
+bot Drebana human female mage frost
+  level 80
+  quest 80677 held
+  at quest 80677
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 42
+
+# 80677
+bot Drebaric human male warrior fury
+  level 80
+  quest 80677 held
+  at quest 80677
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 42
+
+# 82478
+bot Dredana human female mage frost
+  level 77
+  quest 82478 held
+  at 2601 1355 478 104
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 79
+
+# 82478
+bot Dredaric human male warrior fury
+  level 77
+  quest 82478 held
+  at 2601 1355 478 104
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 79
+
+# 79647
+bot Drefana human female mage frost
+  level 77
+  quest 79647 held
+  at quest 79647
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 146
+
+# 79647
+bot Drefaric human male warrior fury
+  level 77
+  quest 79647 held
+  at quest 79647
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 146
+
+# 80314
+bot Dregana human female mage frost
+  level 77
+  quest 80314 held
+  at 2601 3536 -123 -3
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 162
+
+# 80314
+bot Dregaric human male warrior fury
+  level 77
+  quest 80314 held
+  at 2601 3536 -123 -3
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 162
+
+# 78688
+bot Drekana human female mage frost
+  level 77
+  quest 78688 held
+  at 2601 4218 598 57.9
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 178
+
+# 78688
+bot Drekaric human male warrior fury
+  level 77
+  quest 78688 held
+  at 2601 4218 598 57.9
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 178
+
+# 78695
+bot Drelana human female mage frost
+  level 77
+  quest 78695 held
+  at 2601 4217 597 57.9
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 200
+
+# 78695
+bot Drelaric human male warrior fury
+  level 77
+  quest 78695 held
+  at 2601 4217 597 57.9
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 200
+
+# 78939
+bot Dremana human female mage frost
+  level 77
+  quest 78939 held
+  at 2601 2652 -234 -5.3
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 224
+
+# 78939
+bot Dremaric human male warrior fury
+  level 77
+  quest 78939 held
+  at 2601 2652 -234 -5.3
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 224
+
+# 78952
+bot Drenana human female mage frost
+  level 77
+  quest 78952 held
+  at quest 78952
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 233
+
+# 78952
+bot Drenaric human male warrior fury
+  level 77
+  quest 78952 held
+  at quest 78952
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 233
+
+# 82844
+bot Drepana human female mage frost
+  level 77
+  quest 82844 held
+  at quest 82844
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 249
+
+# 82844
+bot Dreparic human male warrior fury
+  level 77
+  quest 82844 held
+  at quest 82844
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 249
+
+# 82894
+bot Drerana human female mage frost
+  level 77
+  quest 82894 held
+  at 2601 2139 1027 217.1
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 264
+
+# 82894
+bot Dreraric human male warrior fury
+  level 77
+  quest 82894 held
+  at 2601 2139 1027 217.1
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 264
+
+# 79297
+bot Dresana human female mage frost
+  level 77
+  quest 79297 held
+  at 2601 1861 851 127.7
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 278
+
+# 79297
+bot Dresaric human male warrior fury
+  level 77
+  quest 79297 held
+  at 2601 1861 851 127.7
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 278
+
+# 78624
+bot Dretana human female mage frost
+  level 77
+  quest 78624 held
+  at 2601 1915 1572 63.6
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 328
+
+# 78624
+bot Dretaric human male warrior fury
+  level 77
+  quest 78624 held
+  at 2601 1915 1572 63.6
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 328
+
+# 78627
+bot Drebena human female mage frost
+  level 77
+  quest 78627 held
+  at 2601 1918 1607 62.2
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 341
+
+# 78627
+bot Dreberic human male warrior fury
+  level 77
+  quest 78627 held
+  at 2601 1918 1607 62.2
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 341
+
+# 80679
+bot Dredena human female mage frost
+  level 80
+  quests rewarded 80678
+  bags
+    0.0=,id=219809
+  at creature 218486
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 81
+
+# 80679
+bot Drederic human male warrior fury
+  level 80
+  quests rewarded 80678
+  bags
+    0.0=,id=219809
+  at creature 218486
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 81
+
+# 80680
+bot Drefena human female mage frost
+  level 80
+  quests rewarded 80678
+  bags
+    0.0=,id=219524
+  at 2601 2077 789 184
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 84
+
+# 80680
+bot Dreferic human male warrior fury
+  level 80
+  quests rewarded 80678
+  bags
+    0.0=,id=219524
+  at 2601 2077 789 184
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 84
+
+# 80681
+bot Dregena human female mage frost
+  level 80
+  quests rewarded 80678
+  bags
+    0.0=,id=219810
+  at creature 215527
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 245
+
+# 80681
+bot Dregeric human male warrior fury
+  level 80
+  quests rewarded 80678
+  bags
+    0.0=,id=219810
+  at creature 215527
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 245
+
+# 79139
+bot Drekena human female mage frost
+  level 77
+  quest 79139 held
+  at 2601 -1121 8 -1214.3
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Azj-Kahet (Full Zone)" step 31
+
+# 79139
+bot Drekeric human male warrior fury
+  level 77
+  quest 79139 held
+  at 2601 -1121 8 -1214.3
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Azj-Kahet (Full Zone)" step 31
+
+# 83632
+bot Drelena human female mage frost
+  level 77
+  at creature 227224
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Azj-Kahet (Full Zone)" step 40
+
+# 83632
+bot Dreleric human male warrior fury
+  level 77
+  at creature 227224
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Azj-Kahet (Full Zone)" step 40
+
+# 78354
+bot Dremena human female mage frost
+  level 77
+  quest 78354 held
+  at 2601 -1056 -571 -1120.9
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Azj-Kahet (Full Zone)" step 45
+
+# 78354
+bot Dremeric human male warrior fury
+  level 77
+  quest 78354 held
+  at 2601 -1056 -571 -1120.9
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Azj-Kahet (Full Zone)" step 45
+
+# 78393
+bot Drenena human female mage frost
+  level 77
+  quest 78393 held
+  at quest 78393
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Azj-Kahet (Full Zone)" step 56
+
+# 78393
+bot Dreneric human male warrior fury
+  level 77
+  quest 78393 held
+  at quest 78393
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Azj-Kahet (Full Zone)" step 56
+
+# 79711
+bot Drepena human female mage frost
+  level 77
+  quest 79710 held
+  at 2601 -1484 -1657 -1442.1
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Azj-Kahet (Full Zone)" step 171
+
+# 79711
+bot Dreperic human male warrior fury
+  level 77
+  quest 79710 held
+  at 2601 -1484 -1657 -1442.1
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Azj-Kahet (Full Zone)" step 171
+
+# 79540
+bot Drerena human female mage frost
+  level 77
+  quest 79540 held
+  at 2601 -1322 -2784 -1147.5
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Azj-Kahet (Full Zone)" step 270
+
+# 79540
+bot Drereric human male warrior fury
+  level 77
+  quest 79540 held
+  at 2601 -1322 -2784 -1147.5
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Azj-Kahet (Full Zone)" step 270
+
+# 80678
+bot Dresena human female mage frost
+  level 80
+  quest 80678 held
+  at quest 80678
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 45
+
+# 80678
+bot Dreseric human male warrior fury
+  level 80
+  quest 80678 held
+  at quest 80678
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 45

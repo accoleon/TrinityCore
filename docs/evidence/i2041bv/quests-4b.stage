@@ -1,0 +1,12 @@
+# 82478: the two bots of quests-4.stage that collected the charms go on at the guide's turn-in row, which comes after other quests
+bot Voldana human female mage frost
+  level 77
+  at 2601 3720 262 3
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 174
+  goal questing
+
+bot Voldaric human male warrior fury
+  level 77
+  at 2601 3720 262 3
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 174
+  goal questing

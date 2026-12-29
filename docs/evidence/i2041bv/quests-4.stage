@@ -1,0 +1,477 @@
+defaults
+  gear provision dps
+  goal questing
+
+# 80677
+bot Volbana human female mage frost
+  level 80
+  quest 80677 held
+  at quest 80677
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 42
+
+# 80677
+bot Volbaric human male warrior fury
+  level 80
+  quest 80677 held
+  at quest 80677
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 42
+
+# 82478
+bot Voldana human female mage frost
+  level 77
+  quest 82478 held
+  at 2601 1355 478 104
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 79
+
+# 82478
+bot Voldaric human male warrior fury
+  level 77
+  quest 82478 held
+  at 2601 1355 478 104
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 79
+
+# 79160
+bot Volfana human female mage frost
+  level 77
+  quest 79160 held
+  at 2601 1398 1123 70.8
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 98
+
+# 79160
+bot Volfaric human male warrior fury
+  level 77
+  quest 79160 held
+  at 2601 1398 1123 70.8
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 98
+
+# 80178
+bot Volgana human female mage frost
+  level 77
+  quest 80178 held
+  at quest 80178
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 116
+
+# 80178
+bot Volgaric human male warrior fury
+  level 77
+  quest 80178 held
+  at quest 80178
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 116
+
+# 79647
+bot Volkana human female mage frost
+  level 77
+  quest 79647 held
+  at quest 79647
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 146
+
+# 79647
+bot Volkaric human male warrior fury
+  level 77
+  quest 79647 held
+  at quest 79647
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 146
+
+# 80314
+bot Vollana human female mage frost
+  level 77
+  quest 80314 held
+  at 2601 3536 -123 -3
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 162
+
+# 80314
+bot Vollaric human male warrior fury
+  level 77
+  quest 80314 held
+  at 2601 3536 -123 -3
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 162
+
+# 78688
+bot Volmana human female mage frost
+  level 77
+  quest 78688 held
+  at 2601 4218 598 57.9
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 178
+
+# 78688
+bot Volmaric human male warrior fury
+  level 77
+  quest 78688 held
+  at 2601 4218 598 57.9
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 178
+
+# 78695
+bot Volnana human female mage frost
+  level 77
+  quest 78695 held
+  at 2601 4217 597 57.9
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 200
+
+# 78695
+bot Volnaric human male warrior fury
+  level 77
+  quest 78695 held
+  at 2601 4217 597 57.9
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 200
+
+# 78939
+bot Volpana human female mage frost
+  level 77
+  quest 78939 held
+  at 2601 2652 -234 -5.3
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 224
+
+# 78939
+bot Volparic human male warrior fury
+  level 77
+  quest 78939 held
+  at 2601 2652 -234 -5.3
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 224
+
+# 78952
+bot Volrana human female mage frost
+  level 77
+  quest 78952 held
+  at quest 78952
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 233
+
+# 78952
+bot Volraric human male warrior fury
+  level 77
+  quest 78952 held
+  at quest 78952
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 233
+
+# 82843
+bot Volsana human female mage frost
+  level 77
+  quest 82843 held
+  at quest 82843
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 247
+
+# 82843
+bot Volsaric human male warrior fury
+  level 77
+  quest 82843 held
+  at quest 82843
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 247
+
+# 82844
+bot Voltana human female mage frost
+  level 77
+  quest 82844 held
+  at quest 82844
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 249
+
+# 82844
+bot Voltaric human male warrior fury
+  level 77
+  quest 82844 held
+  at quest 82844
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 249
+
+# 82894
+bot Volbena human female mage frost
+  level 77
+  quest 82894 held
+  at 2601 2139 1027 217.1
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 264
+
+# 82894
+bot Volberic human male warrior fury
+  level 77
+  quest 82894 held
+  at 2601 2139 1027 217.1
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 264
+
+# 78613
+bot Voldena human female mage frost
+  level 77
+  quest 78613 held
+  at 2601 2247 792 176.7
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 273
+
+# 78613
+bot Volderic human male warrior fury
+  level 77
+  quest 78613 held
+  at 2601 2247 792 176.7
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 273
+
+# 79297
+bot Volfena human female mage frost
+  level 77
+  quest 79297 held
+  at 2601 1861 851 127.7
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 278
+
+# 79297
+bot Volferic human male warrior fury
+  level 77
+  quest 79297 held
+  at 2601 1861 851 127.7
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 278
+
+# 78615
+bot Volgena human female mage frost
+  level 77
+  quest 78615 held
+  at 2601 1870 939 128
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 318
+
+# 78615
+bot Volgeric human male warrior fury
+  level 77
+  quest 78615 held
+  at 2601 1870 939 128
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 318
+
+# 78624
+bot Volkena human female mage frost
+  level 77
+  quest 78624 held
+  at 2601 1915 1572 63.6
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 328
+
+# 78624
+bot Volkeric human male warrior fury
+  level 77
+  quest 78624 held
+  at 2601 1915 1572 63.6
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 328
+
+# 78627
+bot Vollena human female mage frost
+  level 77
+  quest 78627 held
+  at 2601 1918 1607 62.2
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 341
+
+# 78627
+bot Volleric human male warrior fury
+  level 77
+  quest 78627 held
+  at 2601 1918 1607 62.2
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 341
+
+# 82219
+bot Volmena human female mage frost
+  level 80
+  quest 82219 held
+  at quest 82219
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 376
+
+# 82219
+bot Volmeric human male warrior fury
+  level 80
+  quest 82219 held
+  at quest 82219
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 376
+
+# 82222
+bot Volnena human female mage frost
+  level 80
+  quest 82222 held
+  at 2601 2134 700 191
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 385
+
+# 82222
+bot Volneric human male warrior fury
+  level 80
+  quest 82222 held
+  at 2601 2134 700 191
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 385
+
+# 82223
+bot Volpena human female mage frost
+  level 80
+  quest 82223 held
+  at quest 82223
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 393
+
+# 82223
+bot Volperic human male warrior fury
+  level 80
+  quest 82223 held
+  at quest 82223
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 393
+
+# 80679
+bot Volrena human female mage frost
+  level 80
+  quests rewarded 80678
+  bags
+    0.0=,id=219809
+  at creature 218486
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 81
+
+# 80679
+bot Volreric human male warrior fury
+  level 80
+  quests rewarded 80678
+  bags
+    0.0=,id=219809
+  at creature 218486
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 81
+
+# 80680
+bot Volsena human female mage frost
+  level 80
+  quests rewarded 80678
+  bags
+    0.0=,id=219524
+  at 2601 2077 789 184
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 84
+
+# 80680
+bot Volseric human male warrior fury
+  level 80
+  quests rewarded 80678
+  bags
+    0.0=,id=219524
+  at 2601 2077 789 184
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 84
+
+# 80681
+bot Voltena human female mage frost
+  level 80
+  quests rewarded 80678
+  bags
+    0.0=,id=219810
+  at creature 215527
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 245
+
+# 80681
+bot Volteric human male warrior fury
+  level 80
+  quests rewarded 80678
+  bags
+    0.0=,id=219810
+  at creature 215527
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 245
+
+# 79139
+bot Volbina human female mage frost
+  level 77
+  quest 79139 held
+  at 2601 -1121 8 -1214.3
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Azj-Kahet (Full Zone)" step 31
+
+# 79139
+bot Volbiric human male warrior fury
+  level 77
+  quest 79139 held
+  at 2601 -1121 8 -1214.3
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Azj-Kahet (Full Zone)" step 31
+
+# 83632
+bot Voldina human female mage frost
+  level 77
+  at creature 227224
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Azj-Kahet (Full Zone)" step 40
+
+# 83632
+bot Voldiric human male warrior fury
+  level 77
+  at creature 227224
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Azj-Kahet (Full Zone)" step 40
+
+# 78354
+bot Volfina human female mage frost
+  level 77
+  quest 78354 held
+  at 2601 -1056 -571 -1120.9
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Azj-Kahet (Full Zone)" step 45
+
+# 78354
+bot Volfiric human male warrior fury
+  level 77
+  quest 78354 held
+  at 2601 -1056 -571 -1120.9
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Azj-Kahet (Full Zone)" step 45
+
+# 78393
+bot Volgina human female mage frost
+  level 77
+  quest 78393 held
+  at quest 78393
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Azj-Kahet (Full Zone)" step 56
+
+# 78393
+bot Volgiric human male warrior fury
+  level 77
+  quest 78393 held
+  at quest 78393
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Azj-Kahet (Full Zone)" step 56
+
+# 84664
+bot Volkina human female mage frost
+  level 77
+  quest 84664 held
+  at 2601 -460 -1365 -1096.7
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Azj-Kahet (Full Zone)" step 58
+
+# 84664
+bot Volkiric human male warrior fury
+  level 77
+  quest 84664 held
+  at 2601 -460 -1365 -1096.7
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Azj-Kahet (Full Zone)" step 58
+
+# 78231
+bot Vollina human female mage frost
+  level 77
+  quest 78231 held
+  at quest 78231
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Azj-Kahet (Full Zone)" step 138
+
+# 78231
+bot Volliric human male warrior fury
+  level 77
+  quest 78231 held
+  at quest 78231
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Azj-Kahet (Full Zone)" step 138
+
+# 79711
+bot Volmina human female mage frost
+  level 77
+  quest 79710 complete
+  quest 79711 complete
+  at 2601 -1484 -1657 -1442.1
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Azj-Kahet (Full Zone)" step 173
+
+# 79711
+bot Volmiric human male warrior fury
+  level 77
+  quest 79710 complete
+  quest 79711 complete
+  at 2601 -1484 -1657 -1442.1
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Azj-Kahet (Full Zone)" step 173
+
+# 79540
+bot Volnina human female mage frost
+  level 77
+  quest 79540 held
+  at 2601 -1322 -2784 -1147.5
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Azj-Kahet (Full Zone)" step 270
+
+# 79540
+bot Volniric human male warrior fury
+  level 77
+  quest 79540 held
+  at 2601 -1322 -2784 -1147.5
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Azj-Kahet (Full Zone)" step 270
+
+# 80678
+bot Volpina human female mage frost
+  level 80
+  quest 80678 held
+  at quest 80678
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 45
+
+# 80678
+bot Volpiric human male warrior fury
+  level 80
+  quest 80678 held
+  at quest 80678
+  route "Leveling Guides\The War Within (70-80)\Full Zones (Story + Side Quests)\Hallowfall (Full Zone)" step 45

@@ -23,6 +23,9 @@ void AddSC_zone_dornogal();
 // Zone Isle Of Dorn
 void AddSC_zone_isle_of_dorn();
 
+// Zone Hallowfall
+void AddSC_zone_hallowfall();
+
 // Zone Halls of Awakening
 void AddSC_zone_hall_of_awakening();
 
@@ -61,6 +64,9 @@ void AddKhazAlgarScripts()
 
     // Zone Isle of Dorn
     AddSC_zone_isle_of_dorn();
+
+    // Zone Hallowfall
+    AddSC_zone_hallowfall();
 
     // Campaign: Visions of a Shadowed Sun
     AddSC_campaign_visions_of_a_shadowed_sun();

@@ -12,6 +12,28 @@ UPDATE `bot_guide_step`
  WHERE `source` = 'rxp' AND `guide` LIKE 'RestedXP %ac) Elwynn Forest 1%'
    AND `map_id` = 1 AND `loc_uimap` = 57;
 
+-- "Regularly Scheduled Maintenance" lists its start item last, so the addons' first two indexes are the Crimson Charmer (224098) and
+-- the Amber Bloom (224099), the quest's second and third objective here. The RestedXP rows are told apart by the start item's row.
+UPDATE `bot_guide_step` s JOIN (SELECT DISTINCT `guide` FROM `bot_guide_step` WHERE `source` = 'rxp' AND `quest_id` = 82478 AND `item_id` = 224193) g
+    ON g.`guide` = s.`guide`
+   SET s.`objective_index` = IF(s.`item_id` = 224193, 2, 3), s.`item_id` = IF(s.`item_id` = 224193, 224098, 224099)
+ WHERE s.`source` = 'rxp' AND s.`quest_id` = 82478 AND s.`action` = 'collect' AND s.`item_id` IN (224193, 224098);
+UPDATE `bot_guide_step` SET `objective_index` = 2 WHERE `source` = 'zygor' AND `quest_id` = 82478 AND `item_id` = 224098;
+UPDATE `bot_guide_step` SET `objective_index` = 3 WHERE `source` = 'zygor' AND `quest_id` = 82478 AND (`item_id` = 224099 OR `gameobject_id` = 446363);
+
+-- "A Seeming Respite": the innkeeper of the Weaver's Lair gives the third objective, on the floor below the one the row's point resolves to.
+UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 207476, `npc_name` = 'Kex', `bound` = 1 WHERE `source` = 'zygor' AND `quest_id` = 78393 AND `objective_index` = 3;
+
+-- The owners of Time Lost's mementos take them on the spot: the guide accepts these quests and never turns them in, so each accept
+-- row gets a turn-in row behind it. The ids are the accept row's plus 900000000.
+DELETE FROM `bot_guide_step` WHERE `source` = 'zygor' AND `quest_id` IN (80679, 80680, 80681) AND `id` BETWEEN 900000000 AND 999999999;
+INSERT INTO `bot_guide_step` (`id`, `source`, `guide`, `faction`, `level_min`, `level_max`, `step_order`, `action`, `quest_id`,
+    `coord_frame`, `coord_map`, `floor`, `world_x`, `world_y`, `x`, `y`, `map_id`, `area_id`, `loc_source`, `loc_uimap`, `only_cond`)
+SELECT 900000000 + a.`id`, a.`source`, a.`guide`, a.`faction`, a.`level_min`, a.`level_max`, a.`step_order`, 'turnin', a.`quest_id`,
+    a.`coord_frame`, a.`coord_map`, a.`floor`, a.`world_x`, a.`world_y`, a.`x`, a.`y`, a.`map_id`, a.`area_id`, a.`loc_source`, a.`loc_uimap`, a.`only_cond`
+FROM `bot_guide_step` a
+WHERE a.`source` = 'zygor' AND a.`quest_id` IN (80679, 80680, 80681) AND a.`action` = 'accept';
+
 -- "Prey: Venom Ambush" in the world quest guides: every zone's row names the Eversong Woods ambusher, and the Zul'Aman row
 -- the Eversong Woods quest. Each row gets its own zone's quest and ambusher.
 UPDATE `bot_guide_step` SET `quest_id` = 95942, `npc_id` = 263086 WHERE `source` IN ('rxp', 'zygor') AND `guide` LIKE '%The Coiled Isle World Quests' AND `quest_id` IN (95942, 96591) AND `npc_id` = 266444;
