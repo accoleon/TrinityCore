@@ -1863,9 +1863,6 @@ private:
     /// The cursor's bound row has done its action (or has nothing to do now): the next bound
     /// row of its group that applies and is not a spent use row, wrapping to the first; a group of one repeats its row.
     void NextBoundRow(Player* bot, State& state);
-    /// The bags hold every reagent of the use that makes the item \a step's objective counts, and a later row of the route
-    /// uses it (86541: eight Fragmented Keystones 237895 make the Master's Override 242254).
-    static bool HoldsReagentsForLaterUse(Player* bot, State const& state, BotGuideStep const& step);
     /// A bound use row whose item landed on a creature without crediting the objective, in a group with a talk row on
     /// that creature's entry (Zygor's "use the jar near the frogs, then click the frogs"): the cursor moves to that
     /// talk row, whose interaction is what credits. True when it moved.

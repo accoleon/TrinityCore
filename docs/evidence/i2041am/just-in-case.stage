@@ -1,0 +1,16 @@
+# 86541 alone, from its accept step beside the quest giver: the two level 89 bots of quests.stage.
+defaults
+  money 500000
+  goal questing
+  gear provision dps normal
+
+bot Amkeyrxp human male paladin retribution
+  level 89
+  gear provision dps mythic
+  at 2771 83.5 792.0 -265.9
+  route "RestedXP Midnight\a) Voidstorm Route" step 160
+bot Amkeyzyg human female hunter beastmastery
+  level 89
+  gear provision dps mythic
+  at 2771 83.5 792.0 -265.9
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Voidstorm (Full Zone)" step 131

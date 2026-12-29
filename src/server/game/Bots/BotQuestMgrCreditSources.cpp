@@ -1463,7 +1463,21 @@ namespace BotQuestDetail
         QuestObjective const* objective = quest ? GetGuideQuestObjective(quest, step.ObjectiveIndex) : nullptr;
         if (!objective)
             return false;
-        return IsGuideQuestObjectiveDone(bot, questId, *objective) || StepLaterItemObjectiveFull(bot, step, questId);
+        return IsGuideQuestObjectiveDone(bot, questId, *objective) || StepLaterItemObjectiveFull(bot, step, questId)
+            || StepKillsGaveReagents(bot, step, questId);
+    }
+
+    bool StepKillsGaveReagents(Player* bot, BotGuideStep const& step, uint32 questId)
+    {
+        if ((step.Action != BotGuideAction::Kill && step.Action != BotGuideAction::Mob) || !questId || step.QuestId != questId
+            || step.ObjectiveIndex < 1)
+            return false;
+        Quest const* const quest = sObjectMgr->GetQuestTemplate(questId);
+        QuestObjective const* const own = quest ? GetGuideQuestObjective(quest, step.ObjectiveIndex) : nullptr;
+        uint32 const partId = own && own->Type == QUEST_OBJECTIVE_ITEM ? GetQuestItemMaking(quest, uint32(own->ObjectID)) : 0;
+        Item* const part = partId ? bot->GetItemByEntry(partId) : nullptr;
+        SpellInfo const* const use = part ? sSpellMgr->GetSpellInfo(GetItemOnUseSpell(part), DIFFICULTY_NONE) : nullptr;
+        return use && !SpellReagentsMissing(bot, part, use);
     }
 
     /// A `click` row whose quest has a full hidden ITEM objective for an item a later row of the same Zygor step collects or

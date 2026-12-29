@@ -2024,6 +2024,8 @@ bool BotQuestMgr::IsBoundStepDone(Player* bot, BotGuideStep const& step) const
     if (step.Action == BotGuideAction::Click && bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_INCOMPLETE
         && BotQuestDetail::StepLaterItemObjectiveFull(bot, step, step.QuestId))
         return true;
+    if (BotQuestDetail::StepKillsGaveReagents(bot, step, step.QuestId))
+        return true;
     // A row without a complete condition is done with its own objective.
     if (!step.HasComplete && BotQuestDetail::StepOwnObjectiveFull(bot, step, step.QuestId))
         return true;

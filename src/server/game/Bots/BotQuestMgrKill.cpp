@@ -877,22 +877,6 @@ bool BotQuestMgr::VehicleLegBefore(State const& state, uint32 questId)
     return false;
 }
 
-bool BotQuestMgr::HoldsReagentsForLaterUse(Player* bot, State const& state, BotGuideStep const& step)
-{
-    Quest const* const quest = sObjectMgr->GetQuestTemplate(step.QuestId);
-    QuestObjective const* const own = quest ? GetGuideQuestObjective(quest, step.ObjectiveIndex) : nullptr;
-    if (!own || own->Type != QUEST_OBJECTIVE_ITEM || !state.Route)
-        return false;
-    uint32 const partId = GetQuestItemMaking(quest, uint32(own->ObjectID));
-    Item* const part = partId ? bot->GetItemByEntry(partId) : nullptr;
-    SpellInfo const* const use = part ? sSpellMgr->GetSpellInfo(GetItemOnUseSpell(part), DIFFICULTY_NONE) : nullptr;
-    if (!use || SpellReagentsMissing(bot, part, use))
-        return false;
-    std::vector<BotGuideStep> const& rows = state.Route->Steps;
-    return std::any_of(rows.begin() + state.Step, rows.end(), [&step, partId](BotGuideStep const& row)
-        { return row.Action == BotGuideAction::Use && row.QuestId == step.QuestId && row.ItemId == partId; });
-}
-
 void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
 {
     uint32 const questId = ResolveStepQuest(state, step);
@@ -1026,17 +1010,6 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
         // the bot enters it before it fights, since a kill before that credit credits nothing.
         if (step.QuestId == questId && EnterSequenceAreaTrigger(bot, state, step))
             return;
-
-        // The row's own objective is an item that a later use row makes from what the kills drop: with every reagent in the
-        // bags the kills are done, and the cursor goes on to that row.
-        if (step.QuestId == questId && step.ObjectiveIndex >= 1 && !bot->IsInCombat() && HoldsReagentsForLaterUse(bot, state, step))
-        {
-            BOT_QUEST_DIAG(bot, state, "holds what makes the item of objective " + std::to_string(step.ObjectiveIndex) + " of quest "
-                + std::to_string(questId) + "; the kill row is done");
-            ForgetObjectiveRow(state);
-            AdvancePastBoundGroup(bot, state);
-            return;
-        }
 
         // The group's corpse-use row (its item is used beside the kills' corpses): a fresh corpse near and nothing on
         // the bot hands the cursor to it before the next pull.

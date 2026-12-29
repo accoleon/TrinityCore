@@ -1,0 +1,8 @@
+# The rows of the three quests as the server loaded them, and no load error from the changed files.
+db world "SELECT COUNT(*) FROM creature WHERE guid BETWEEN 99866000 AND 99866043" == 44
+db world "SELECT COUNT(*) FROM creature WHERE guid BETWEEN 99866100 AND 99866120 AND id=247569" == 21
+db world "SELECT COUNT(*) FROM gameobject WHERE guid BETWEEN 99866100 AND 99866114 AND id=557945" == 15
+db world "SELECT COUNT(*) FROM smart_scripts WHERE source_type=0 AND entryorguid IN (247384,247389,247391,248102,248307,247569)" == 17
+db world "SELECT COUNT(*) FROM smart_scripts WHERE source_type=0 AND entryorguid=247966 AND event_type=8 AND action_param1=247952" == 1
+db world "SELECT COUNT(*) FROM creature_template_addon WHERE entry IN (247569,247966) AND auras LIKE '%1244987%'" == 2
+log DBErrors.log "247384|247389|247391|248102|248307|247569|247966|557945|99866[01][0-9][0-9]|10248307" == 0

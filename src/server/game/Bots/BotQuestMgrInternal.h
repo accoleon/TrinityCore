@@ -272,6 +272,9 @@ namespace BotQuestDetail
     bool IsCollectSourceItemStep(BotGuideStep const& step);
     uint32 SourceItemCollectCount(BotGuideStep const& step);
     bool StepOwnObjectiveFull(Player* bot, BotGuideStep const& step, uint32 questId);
+    /// A kill row whose own objective is an item made from what the kills drop, with every reagent of it in the bags: the
+    /// kills are done, and the use row after it makes the item (86541: 8 x 237895 make 242254).
+    bool StepKillsGaveReagents(Player* bot, BotGuideStep const& step, uint32 questId);
     bool StepLaterItemObjectiveFull(Player* bot, BotGuideStep const& step, uint32 questId);
     std::vector<uint32> const& GetItemSourceCreatures(uint32 itemId, bool withoutQuest = false);
 
