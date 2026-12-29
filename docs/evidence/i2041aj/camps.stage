@@ -1,0 +1,150 @@
+# Eight bots at the quest givers of three camps, each quest held: four in Val'sharah (38144, 38145), two in the Azure Span
+# (66263) and two on the Ohn'ahran Plains (66656). Levels, routes and equipped items are those of live bots at these camps; the
+# shaman wears the evoker's mail.
+defaults
+  goal questing
+
+template Barrow
+  quests rewarded 38143
+  quest 38144 held
+  quest 38145 held
+  at 1220 1813.22 6869.72 -14.33
+
+template Gnaw
+  chromietime df
+  quests rewarded 66262 64864 65436
+  quest 66263 held
+  at 2444 -3950 3017 172
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\The Azure Span (Full Zone)" step 172
+
+template Slumber
+  chromietime df
+  quests rewarded 66654 66655 69936 65436
+  quest 66656 held
+  at creature 189858
+  route "Leveling Guides\Dragonflight (10-70)\Full Zones (Story + Side Quests)\Ohn'ahran Plains (Full Zone)" step 160
+
+bot Barrowma human male mage frost from Barrow
+  level 23
+  gear
+    head=,id=175188,bonus_id=6500,context=11
+    shoulder=,id=175197,bonus_id=6500,context=11
+    chest=,id=175176,bonus_id=6500,context=11
+    legs=,id=175192,bonus_id=6500,context=11
+    feet=,id=175181,bonus_id=6500,context=11
+    wrist=,id=175203,bonus_id=6500,context=11
+    trinket1=,id=259000,bonus_id=13617,context=11
+    back=,id=121646,bonus_id=13617,context=11
+    main_hand=,id=157642,bonus_id=3578,context=11
+  route "RestedXP Speed Leveling\bc) Val'sharah Speedrun Midnight (A)" step 40
+
+bot Barrowmb worgen male mage frost from Barrow
+  level 31
+  gear
+    head=,id=258984,bonus_id=13617,context=11
+    shoulder=,id=197997,bonus_id=13642,context=11
+    chest=,id=49399,context=75
+    waist=,id=197996,bonus_id=13642,context=11
+    finger1=,id=258990,bonus_id=13617,context=11
+    trinket2=,id=141618,bonus_id=13617,context=11
+    back=,id=121646,bonus_id=13617,context=11
+  route "RestedXP Midnight\bc) Val'sharah Speedrun Midnight (A) 2" step 40
+
+bot Barrowpa human female paladin retribution from Barrow
+  level 28
+  gear
+    chest=,id=57525,bonus_id=13617,context=11
+    waist=,id=121598,bonus_id=13617,context=11
+    feet=,id=2691,bonus_id=13617,context=11
+    wrist=,id=57397,bonus_id=13617,context=11
+    finger2=,id=257288,bonus_id=13617,context=11
+    trinket1=,id=257300,bonus_id=13617,context=11
+    trinket2=,id=141618,bonus_id=13617,context=11
+    back=,id=121646,bonus_id=13617,context=11
+    main_hand=,id=157646,bonus_id=3578,context=11
+  route "RestedXP Midnight\bc) Val'sharah Speedrun Midnight (A) 2" step 40
+
+bot Barrowwa human male warrior arms from Barrow
+  level 28
+  gear
+    head=,id=175175,bonus_id=6500,context=11
+    neck=,id=258988,bonus_id=13617,context=11
+    chest=,id=121574,bonus_id=13617/13617,context=11
+    legs=,id=175191,bonus_id=6500,context=11
+    wrist=,id=175204,bonus_id=6500,context=11
+    hands=,id=121582,bonus_id=13617,context=11
+    finger1=,id=121643,bonus_id=13617,context=11
+    trinket2=,id=258999,bonus_id=13617,context=11
+    back=,id=121646,bonus_id=13617,context=11
+    main_hand=,id=157647,bonus_id=3578,context=11
+  route "RestedXP Midnight\bc) Val'sharah Speedrun Midnight (A) 2" step 40
+
+bot Gnawev dracthyr male evoker devastation from Gnaw
+  level 53
+  gear
+    neck=,id=188814,bonus_id=11083,context=75
+    shoulder=,id=188818,bonus_id=11083,context=11
+    chest=,id=188822,bonus_id=11083,context=75
+    waist=,id=198025,bonus_id=13642,context=11
+    legs=,id=188819,bonus_id=11083,context=75
+    feet=,id=188824,bonus_id=11083,context=75
+    wrist=,id=188823,bonus_id=11083,context=75
+    hands=,id=188821,bonus_id=11083,context=75
+    finger1=,id=197989,bonus_id=13642,context=11
+    finger2=,id=188813,bonus_id=11083,context=75
+    trinket1=,id=188816,bonus_id=11083,context=75
+    trinket2=,id=188817,bonus_id=11083,context=75
+    back=,id=188815,bonus_id=11083,context=75
+    main_hand=,id=198004,bonus_id=13642,context=11
+
+bot Gnawsh dwarf male shaman elemental from Gnaw
+  level 52
+  gear
+    neck=,id=188814,bonus_id=11083,context=75
+    shoulder=,id=188818,bonus_id=11083,context=11
+    chest=,id=188822,bonus_id=11083,context=75
+    waist=,id=198025,bonus_id=13642,context=11
+    legs=,id=188819,bonus_id=11083,context=75
+    feet=,id=188824,bonus_id=11083,context=75
+    wrist=,id=188823,bonus_id=11083,context=75
+    hands=,id=188821,bonus_id=11083,context=75
+    finger1=,id=197989,bonus_id=13642,context=11
+    finger2=,id=188813,bonus_id=11083,context=75
+    trinket1=,id=188816,bonus_id=11083,context=75
+    back=,id=188815,bonus_id=11083,context=75
+    main_hand=,id=198004,bonus_id=13642,context=11
+
+bot Slumberdr worgen male druid balance from Slumber
+  level 31
+  gear
+    head=,id=4322
+    neck=,id=20967
+    shoulder=,id=7057
+    chest=,id=10007
+    waist=,id=4329
+    legs=,id=7062
+    feet=,id=4325
+    wrist=,id=7386
+    hands=,id=10003
+    finger1=,id=20958
+    finger2=,id=1993
+    trinket1=,id=157747
+    trinket2=,id=157746
+    main_hand=,id=66247,bonus_id=13617,context=11
+
+bot Slumberro human male rogue outlaw from Slumber
+  level 36
+  gear
+    head=,id=257267,bonus_id=13617,context=11
+    neck=,id=258988,bonus_id=13617,context=11
+    chest=,id=58913,bonus_id=13617,context=11
+    waist=,id=57405,bonus_id=13617,context=11
+    legs=,id=2237,bonus_id=13617,context=11
+    feet=,id=57526,bonus_id=13617,context=11
+    wrist=,id=58922,bonus_id=13617,context=11
+    hands=,id=2988,bonus_id=6654
+    finger1=,id=197989,bonus_id=13642,context=11
+    back=,id=58906,bonus_id=13617,context=11
+    main_hand=,id=3490
+    off_hand=,id=4840,bonus_id=13617,context=11
+
