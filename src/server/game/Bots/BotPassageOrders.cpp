@@ -414,6 +414,22 @@ namespace
         return ms;
     }
 
+    /// Whether a passage still to come before the same pull is one under a concealment that does not last for its walk at the party's own pace.
+    bool CoverNeedsSpeed(Player* tank, Run const& run, Party const& party, std::vector<Player*> const& members, Passage const& passage)
+    {
+        for (Passage const& other : PassagesOf(run))
+        {
+            if (other.Id == passage.Id || other.BeforePull != passage.BeforePull || !Open(tank, party, other))
+                continue;
+            for (auto const& row : other.Means)
+                if (SpellInfo const* const info = row.Kind == Means::Conceal ? sSpellMgr->GetSpellInfo(row.Spell, DIFFICULTY_NONE) : nullptr;
+                    info && std::any_of(members.begin(), members.end(), [&](Player const* member) { return member->IsAlive() && member->HasSpell(row.Spell); })
+                    && WalkMs(members, other) + BotPassageRules::CONCEAL_RESERVE_MS > uint32(std::max(0, info->GetMaxDuration())))
+                    return true;
+        }
+        return false;
+    }
+
     BotEvent Row(char const* type, Player const* bot, Run const& run, Passage const& passage)
     {
         BotEvent ev = RunRow("passage", type, bot, run.Group, run.InstanceId);
@@ -976,7 +992,8 @@ void BotPassageOrders::Advance(BotInstanceController& controller, Player* tank, 
             reading.Hazard = !BotShelterOrders::CalmHolds(tank, way, reading.WalkMs + takeMs, active.Of.CalmMs);
             active.Hurries = ObjectGuid::Empty;
             // A calm too short for the party's own pace may hold the walk with a member's speed for the party, cast before a concealment is laid.
-            if (BotPassageRules::Hurries(means.Kind, active.Leaps))
+            if (BotPassageRules::Hurries(means.Kind, active.Leaps)
+                && !BotPassageRules::KeepsSpeed(means.Kind, means.Kind == Means::Walk && CoverNeedsSpeed(tank, run, party, members, active.Of), reading.Hazard))
             {
                 uint32 const hurriedMs = active.From ? WalkMs(members, active.Of, active.From) : reading.WalkMs;
                 uint32 savesMs = 0;

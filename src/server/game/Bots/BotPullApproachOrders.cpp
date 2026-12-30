@@ -1455,11 +1455,20 @@ namespace
         return nullptr;
     }
 
-    /// \a tank strikes the creature of its gather that joined the fight with a pack drawn by a taunt on another one and that it has no threat on yet: the
-    /// first heal turns such a creature on the healer. Of several the one whose blows are the hardest.
-    bool StrikesUntouched(Player* tank, Run& run)
+    /// Whether \a creature joined the fight of \a tank's gather with a pack drawn by a taunt on another one and the tank has no threat on it yet: the first
+    /// heal turns it on the healer.
+    bool Untouched(Player* tank, Run const& run, Creature const* creature)
     {
         constexpr float AREA_MEETS_YD = 12.0f;      // one on its way to the tank from no farther meets its area strikes
+        return creature && creature->IsAlive() && creature->IsInCombat() && !IsEncounterBoss(creature) && !run.Pull.Leftover.count(creature->GetGUID())
+            && !tank->IsWithinMeleeRange(creature) && !(creature->GetVictim() == tank && tank->GetExactDist2d(creature) <= AREA_MEETS_YD)
+            && ThreatManager::CanHaveThreatList(creature) && BotWakeGate::FightsParty(creature, tank->GetGroup())
+            && creature->GetThreatManager().GetThreat(tank) <= 0.0f && !BotThreatPictures::TankStruck(tank, creature) && tank->IsValidAttackTarget(creature);
+    }
+
+    /// \a tank strikes an `Untouched` creature of its gather. Of several one that is on another member already, then the one whose blows are the hardest.
+    bool StrikesUntouched(Player* tank, Run& run)
+    {
         BotTankTools::Tag const strike = BotTankTools::GatherTag(tank);
         if (!strike.Spell || !BotTankTools::CanCast(tank, strike.Spell))
             return false;
@@ -1467,13 +1476,14 @@ namespace
         for (auto const& [guid, alive] : run.PackAlive)
         {
             Creature* const creature = alive ? ObjectAccessor::GetCreature(*tank, guid) : nullptr;
-            if (!creature || !creature->IsAlive() || !creature->IsInCombat() || IsEncounterBoss(creature) || run.Pull.Leftover.count(guid)
-                || tank->IsWithinMeleeRange(creature) || (creature->GetVictim() == tank && tank->GetExactDist2d(creature) <= AREA_MEETS_YD)
-                || !ThreatManager::CanHaveThreatList(creature) || !BotWakeGate::FightsParty(creature, tank->GetGroup())
-                || creature->GetThreatManager().GetThreat(tank) > 0.0f || BotThreatPictures::TankStruck(tank, creature) || !tank->IsValidAttackTarget(creature)
-                || !tank->IsWithinDistInMap(creature, std::max(0.0f, strike.RangeYd - DRAW_SLACK_YD)) || !tank->IsWithinLOSInMap(creature))
+            if (!Untouched(tank, run, creature) || !tank->IsWithinDistInMap(creature, std::max(0.0f, strike.RangeYd - DRAW_SLACK_YD))
+                || !tank->IsWithinLOSInMap(creature))
                 continue;
-            if (!hardest || creature->GetWeaponDamageRange(BASE_ATTACK, MAXDAMAGE) > hardest->GetWeaponDamageRange(BASE_ATTACK, MAXDAMAGE))
+            auto const rank = [tank](Creature const* of)
+            {
+                return std::make_pair(of->GetVictim() && of->GetVictim() != tank, of->GetWeaponDamageRange(BASE_ATTACK, MAXDAMAGE));
+            };
+            if (!hardest || rank(creature) > rank(hardest))
                 hardest = creature;
         }
         if (!hardest)
@@ -4284,6 +4294,22 @@ bool BotPullApproachOrders::DrawsGather(Player const* tank)
         return false;
     BotRunRef const entry = BotRunRef::OfBot(tank->GetGUID());
     return entry && entry->Tank == tank->GetGUID() && BotTankRelief::Draws(entry->Pull.WalkGather, entry->Chain.ChainGathering, entry->Pull.WalkCollapseMs != 0);
+}
+
+bool BotPullApproachOrders::StrikeAwaitsUntouched(Player* tank)
+{
+    constexpr float COMES_YD = 10.0f;       // beyond the strike's range: what a creature runs up in a second or two
+    if (!DrawsGather(tank))
+        return false;
+    BotRunRef const entry = BotRunRef::OfBot(tank->GetGUID());
+    BotTankTools::Tag const strike = BotTankTools::GatherTag(tank);
+    if (!entry || !entry->PullRoute.KeyLevel || !strike.Spell || !BotTankTools::CanCast(tank, strike.Spell))
+        return false;
+    return std::ranges::any_of(entry->PackAlive, [&](auto const& living)
+    {
+        Creature const* const creature = living.second ? ObjectAccessor::GetCreature(*tank, living.first) : nullptr;
+        return Untouched(tank, *entry, creature) && tank->IsWithinDistInMap(creature, strike.RangeYd + COMES_YD);
+    });
 }
 
 bool BotPullApproachOrders::OnReliefRun(Player const* tank)

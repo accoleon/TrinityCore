@@ -1187,6 +1187,11 @@ uint8 BotAI::UseWalkAbility(float x, float y, float z, char const* why, bool urg
                         _gatherLastLeg ? BotTankRules::DrawYd(BotTankTools::GatherTag(me).RangeYd) : 0.0f), GATHER_DASH_SPACING_MS, GATHER_KEEP_FOR_REGROUP);
             else
                 decided = BotGatherKit::Pace::Regroup;   // out of combat: the charge keep above paces it
+            if (dash && decided == BotGatherKit::Pace::LongLeg && BotPullApproachOrders::StrikeAwaitsUntouched(me))
+            {
+                NoteWalkSkip(i, "strike_first", yd);
+                continue;
+            }
             if (decided == BotGatherKit::Pace::Hold || decided == BotGatherKit::Pace::KeepCharge)
             {
                 NoteWalkSkip(i, BotGatherKit::PaceName(decided), yd);

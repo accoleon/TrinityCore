@@ -288,6 +288,10 @@ namespace BotPassageRules
     /// member's pace, and a concealment does not last long. Members that leap (\a leaps) each have a speed of their own.
     constexpr bool Hurries(Means means, bool leaps) { return (means == Means::Conceal || means == Means::Walk) && !leaps; }
 
+    /// Whether an open walk by \a means leaves the party's speed to a later passage before the same pull: a concealment there does not last for the
+    /// walk without it (\a coverNeeds), and the ability is not ready again by then. A walk the \a hazard would meet at the party's own pace takes it.
+    constexpr bool KeepsSpeed(Means means, bool coverNeeds, bool hazard) { return means == Means::Walk && coverNeeds && !hazard; }
+
     /// Whether the concealing member waits for that speed, \a ms after the party stood at the start: a member that cannot cast holds nobody up.
     constexpr uint32 HURRY_WAIT_MS = 1500;
     constexpr bool WaitsForHurry(uint32 ms) { return ms < HURRY_WAIT_MS; }

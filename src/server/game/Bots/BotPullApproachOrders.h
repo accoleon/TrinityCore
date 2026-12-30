@@ -192,6 +192,8 @@ public:
     static bool StandsForHealer(Player const* puller);
     /// Whether \a tank draws its gather, a wait on the way included (`BotTankRelief::Draws`).
     static bool DrawsGather(Player const* tank);
+    /// Whether a creature of \a tank's gather that it has no threat on comes into the reach of its strike, which is ready: a dash would leave it behind.
+    static bool StrikeAwaitsUntouched(Player* tank);
     /// Whether \a bot, the puller of a gather, leaves \a target alone until it is at the place of its stand: a creature of the pack beside that
     /// place which nobody fights yet (`BotPullApproach::StrikeAwaitsPlace`).
     static bool StrikeAwaitsPlace(Player const* bot, Unit const* target);
