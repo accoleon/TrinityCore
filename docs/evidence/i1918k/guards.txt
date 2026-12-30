@@ -1,0 +1,23 @@
+== tools/bot-race-guard
+ls: cannot access 'tools/bot-race-guard': No such file or directory
+19611b49 ThreadSanitizer gate in the integration verb, replacing bot-race-guard (item 975)
+== bot-event-log-schema.py
+PASS  trinitycore working tree vs HEAD: schema unchanged (v10)
+PASS  trinitycore bots vs bundle 17915174d4: schema unchanged (v10)
+PASS  trinitycore slice/i1903px vs merge-base with bots: schema unchanged (v10)
+PASS  trinitycore slice/i1918k vs merge-base with bots: schema unchanged (v10)
+PASS  trinitycore slice/i2041cb vs merge-base with bots: schema unchanged (v10)
+PASS  trinitycore slice/i2041cd vs merge-base with bots: schema unchanged (v10)
+bot-event-log-schema: ok (0 failing)
+exit 0
+== bot-conf-keys.py --ref slice/i1918k
+ok    309 conf keys match 293 code literals (+ runtime-built keys)
+exit 0
+== rotation-dsl-tree.py SRC=slice tree
+check-spells: 6165 literal spell id(s), 4480 class-checked; findings: no-owner 17
+ok    dslcheck.py --check-engine
+rotation migrations: bots/bots_2_data_bot_rotation_generated.sql carries all 54 row(s) of the source (sql/updates/characters)
+ok    compile_dsl.py --verify-migrations
+exit 0
+== code comment markers on the added lines, bots..HEAD
+hits: 0
