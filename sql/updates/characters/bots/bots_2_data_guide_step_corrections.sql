@@ -1004,8 +1004,6 @@ UPDATE `bot_guide_step` SET `action` = 'objective', `npc_id` = NULL, `npc_name` 
   `bound` = 0
 WHERE `source` = 'rxp' AND `quest_id` = 92618 AND `action` = 'kill' AND `objective_index` = 3;
 
--- "The War of Light and Shadow" (88696 to 88705): rows that name a credit marker, or nothing, get the creature or the object the player clicks.
-
 -- "The War of Light and Shadow" (88696 to 88705), a level 90 campaign: rows that name a credit marker, or nothing, get the creature or the object the player clicks.
 UPDATE `bot_guide_step` SET `action` = 'click', `bound` = 1, `objective_index` = 1, `npc_id` = NULL, `npc_name` = NULL, `gameobject_id` = 555560 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 88696 AND `action` IN ('objective', 'kill', 'click');
 -- The Void Scryer: a click for each view; the casts and the ways out of the vehicle between them have no counterpart.
