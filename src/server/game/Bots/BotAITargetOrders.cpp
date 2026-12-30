@@ -1625,7 +1625,9 @@ void BotAI::PlanTargetOrders(BotInstanceController& controller, Map* map)
                 enemy.HurtsParty = HurtsWholeParty(carried[i]);
                 if (enemy.HurtsParty)
                 {
-                    BotTargetPlan::Watched const watched = standLane.Watch(enemy.Guid, enemy.Health, snapshot.NowMs);
+                    for (AuraEffect const* const absorb : carried[i]->GetAuraEffectsByType(SPELL_AURA_SCHOOL_ABSORB))
+                        enemy.Shield += uint64(std::max(0.0, double(absorb->GetAmount())));
+                    BotTargetPlan::Watched const watched = standLane.Watch(enemy.Guid, enemy.Health + enemy.Shield, snapshot.NowMs);
                     enemy.WatchedSec = float(watched.AtMs - watched.SinceMs) / 1000.0f;
                     if (watched.AtMs != watched.SinceMs)
                         enemy.OwnPerSec = watched.LossPerSec;

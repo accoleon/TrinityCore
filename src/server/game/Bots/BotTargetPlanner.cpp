@@ -257,7 +257,7 @@ namespace BotTargetPlan
     bool OutlivesCleave(Enemy const& enemy, float longSec, float watchSec)
     {
         return enemy.Kind == UnitKind::Carried && enemy.HurtsParty && enemy.Health && !enemy.NoDamage && enemy.WatchedSec >= watchSec
-            && enemy.OwnPerSec >= 0.0f && float(enemy.Health) > longSec * enemy.OwnPerSec;
+            && enemy.OwnPerSec >= 0.0f && float(enemy.Health + enemy.Shield) > longSec * enemy.OwnPerSec;
     }
 
     bool NeedsGuard(Party const& party, Enemy const& enemy, float gapYd)

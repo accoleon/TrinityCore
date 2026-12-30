@@ -121,6 +121,7 @@ namespace BotTargetPlan
         float FreeInSec = 0.0f;         // Prison: the party's area damage may take this long
         float OwnPerSec = -1.0f;        // the health this one loses a second, the dealers on it included (Carried; negative: not measured yet)
         float WatchedSec = 0.0f;        // how long that has been measured
+        uint64 Shield = 0;              // Carried, HurtsParty: what its shields still absorb, lost before its health
         bool HurtsParty = false;        // Carried: a cast it repeats damages the whole party
         bool GuardCaster = false;       // Carried: it stands and has casts that heal or crowd-control; Guard: it has such casts
         uint32 Cleave = 0;              // Guard: how many of the enemies fighting the party a dealer striking it reaches with its area damage
@@ -302,9 +303,9 @@ namespace BotTargetPlan
         /// enemies' worth (cleave takes the rest: the share is this over the enemies fought, 1 at most).
         float RunYdPerSec = 7.0f;
         float FocusEnemies = 1.4f;
-        float CarriedLongSec = 30.0f;   // a carried creature that hurts the whole party and lives longer than this at its loss of health is
-                                        // struck before the boss
-        float CarriedWatchSec = 4.0f;   // its loss of health is measured this long before that is judged
+        float CarriedLongSec = 90.0f;   // a carried creature that hurts the whole party and lives longer than this at its loss of health and
+                                        // shields is struck before the boss: a shorter life ends in the cleave while the cooldowns go to the boss
+        float CarriedWatchSec = 8.0f;   // its loss of health is measured this long before that is judged
         float MaxGuardShare = 0.5f;     // of the living dealers, guards beside a priority enemy (one at least)
         float GuardMarkedYd = 8.0f;     // a dealer whose marks are on another creature than the caster counts as this much farther from it as its guard
         float GuardOffPackShare = 0.25f;    // a guard whose area damage would miss this share of the enemies fought stays with them while the
