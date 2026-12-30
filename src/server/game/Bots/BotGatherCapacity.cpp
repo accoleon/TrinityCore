@@ -1259,7 +1259,8 @@ BotGatherCapacity::Spare BotGatherCapacity::SpareOf(Player const* tank, BotDunge
     if (BotDungeonRoute::Route const* const route = run.PullRoute.Route.get())
         for (auto const& [number, sec] : pulls)
             draws.push_back({ sec, PullBegun(instance, *route, number) });
-    way.Pace = BotGatherSpare::PaceAt(way.Pace, run.PullRoute.KeyLevel);
+    for (BotGatherSpare::Place& place : way.Places)
+        place.Pace = BotGatherSpare::PaceAt(place.Pace, run.PullRoute.KeyLevel);
     uint64 forces = 0, needed = 0;
     if (!scenario->GetProgressBar(forces, needed) || !needed)
         return out;
@@ -1267,7 +1268,10 @@ BotGatherCapacity::Spare BotGatherCapacity::SpareOf(Player const* tank, BotDunge
     for (uint32 id = 0; id < script->GetEncounterCount(); ++id)
         bosses += script->GetBossState(id) == DONE ? 1 : 0;
     uint32 const enough = uint32(std::min(forces, needed));
-    double const elapsedSec = challenge->GetElapsedMs() / 1000.0, logSec = BotGatherSpare::BeforeNextDraw(BotGatherSpare::AtSec(way, enough, bosses), draws);
+    double const atSec = BotGatherSpare::AtSec(way, enough, bosses), elapsedSec = challenge->GetElapsedMs() / 1000.0;
+    bool const fights = run.Pull.PackStartedMs && !run.Pull.PackClearedLogged && !run.Pack.empty();
+    double const foughtSec = fights ? getMSTimeDiff(run.Pull.PackStartedMs, getMSTime()) / 1000.0 / std::max(BotGatherSpare::PaceFrom(way, atSec), 0.1) : 0.0;
+    double const logSec = std::min(BotGatherSpare::BeforeNextDraw(atSec, draws, foughtSec), way.Places.back().Sec);
     double const playedSec = elapsedSec - challenge->GetPenaltyMs() / 1000.0;
     out.Known = true;
     out.LeftSec = way.Places.back().Sec - logSec;
@@ -1674,8 +1678,7 @@ void BotGatherCapacity::LoadIncoming()
             {
                 Field* const f = result->Fetch();
                 BotGatherSpare::Way& way = paceWays[{ f[0].GetUInt32(), f[1].GetUInt32() }];
-                way.Places.push_back({ double(f[2].GetUInt32()), f[3].GetUInt32(), f[4].GetUInt32() });
-                way.Pace = f[5].GetFloat();
+                way.Places.push_back({ double(f[2].GetUInt32()), f[3].GetUInt32(), f[4].GetUInt32(), f[5].GetFloat() });
             } while (result->NextRow());
         ways = paceWays.size();
         paceDraws.clear();

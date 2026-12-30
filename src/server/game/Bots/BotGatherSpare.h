@@ -31,10 +31,11 @@
 namespace BotGatherSpare
 {
     /// A place on the way of the log a route is taken from: at \a Sec of its key it had \a Forces enemy forces and \a Bosses killed.
-    struct Place { double Sec = 0.0; uint32 Forces = 0; uint32 Bosses = 0; };
+    /// \a Pace: our parties' seconds from there to the end over the log's.
+    struct Place { double Sec = 0.0; uint32 Forces = 0; uint32 Bosses = 0; double Pace = 1.0; };
 
-    /// The way of one log, in the order of its seconds (the last place is its end), and \a Pace: our parties' seconds on it over the log's.
-    struct Way { std::vector<Place> Places; double Pace = 1.0; };
+    /// The way of one log, in the order of its seconds (the last place is its end).
+    struct Way { std::vector<Place> Places; };
 
     // Seconds kept back for what the pace does not hold: what one death costs a key, for a whole route ahead. The less is left of it the less can happen.
     constexpr double RESERVE_SEC = 60.0;
@@ -56,6 +57,8 @@ namespace BotGatherSpare
     constexpr double ROUTE_LEFT_LEAST = 0.2;
     // A cut or a wait is made for no less than this share of the deaths at stake.
     constexpr double LEAST_SHARE_AVOIDED = 0.25;
+    // How far the end of a key scatters around what its spare seconds say, for a whole route ahead.
+    constexpr double END_SCATTER_SEC = 80.0;
     // Between two fights, beside the walk: the party gathers and recovers.
     constexpr double BETWEEN_SEC = 4.0;
 
@@ -92,12 +95,15 @@ namespace BotGatherSpare
     struct Draw { double Sec = 0.0; bool Begun = false; };
 
     /// The second of the log a key is at, by its forces and bosses at \a atSec: no later than the log's first blow at the next gather the key has not
-    /// begun (\a draws, in the order of their seconds). The log fights a gather for many seconds before its forces count, and those are still ahead.
-    inline double BeforeNextDraw(double atSec, std::vector<Draw> const& draws)
+    /// begun (\a draws, in the order of their seconds), and as far into the last one it has begun as it fights by now (\a foughtSec, in seconds of the
+    /// log): the forces of a gather count only as it dies.
+    inline double BeforeNextDraw(double atSec, std::vector<Draw> const& draws, double foughtSec)
     {
         std::size_t next = draws.size();
         while (next && !draws[next - 1].Begun)
             --next;
+        if (next && foughtSec > 0.0)
+            atSec = std::max(atSec, draws[next - 1].Sec + foughtSec);
         return next < draws.size() ? std::min(atSec, draws[next].Sec) : atSec;
     }
 
@@ -113,13 +119,26 @@ namespace BotGatherSpare
         return way.Places.empty() ? 0.0 : way.Places.back().Sec - LogSec(way, forces, bosses);
     }
 
-    /// Our seconds over the log's for the rest of the key: the way's, moved by what this key showed over its \a playedSec (without penalties).
+    /// Our parties' seconds over the log's from \a logSec to the end: those of the last place it has passed.
+    inline double PaceFrom(Way const& way, double logSec)
+    {
+        double pace = way.Places.empty() ? 1.0 : way.Places.front().Pace;
+        for (Place const& place : way.Places)
+            if (place.Sec <= logSec)
+                pace = place.Pace;
+        return pace;
+    }
+
+    /// Our seconds over the log's for the rest of the key: the way's from there, moved by how this key's \a playedSec (without penalties) stand to what
+    /// our parties need to get there.
     inline double PaceOf(Way const& way, double playedSec, double logSec)
     {
-        if (playedSec <= 0.0 || logSec <= 0.0)
-            return way.Pace;
-        double const own = std::clamp(playedSec / logSec, PACE_LEAST, PACE_MOST), weight = logSec / (logSec + PACE_WEIGHT_SEC);
-        return way.Pace + (own - way.Pace) * weight;
+        double const rest = PaceFrom(way, logSec);
+        if (playedSec <= 0.0 || logSec <= 0.0 || way.Places.empty())
+            return rest;
+        double const endSec = way.Places.back().Sec, usualSec = endSec * way.Places.front().Pace - (endSec - logSec) * rest;
+        double const own = usualSec > 0.0 ? std::clamp(playedSec / usualSec, PACE_LEAST, PACE_MOST) : 1.0;
+        return rest * (1.0 + (own - 1.0) * logSec / (logSec + PACE_WEIGHT_SEC));
     }
 
     /// The seconds the key can spare: its limit less its clock (\a elapsedSec, penalties included), the rest of the way at \a pace and the
@@ -152,11 +171,20 @@ namespace BotGatherSpare
         return avoided <= 0.0 ? 0.0 : std::max(ShareSec(spareSec, avoided, routeLeft), CostSec(avoided, tank));
     }
 
+    /// The chance that a key ends past its limit with \a spareSec left (`SpareSec`) and the share \a routeLeft of the route ahead.
+    inline double LateChance(double spareSec, double routeLeft)
+    {
+        double const ahead = std::clamp(routeLeft, ROUTE_LEFT_LEAST, 1.0);
+        return 0.5 * std::erfc((spareSec + RESERVE_SEC * ahead) / (END_SCATTER_SEC * std::sqrt(2.0 * ahead)));
+    }
+
     /// Whether a pull waits for the end of the fight that runs: together the two hold \a with deaths, one after the other \a apart, and the one
-    /// fight saves \a savedSec.
+    /// fight saves \a savedSec. A death fails a key as its limit does: the pull waits as well while that avoids more of the one than it adds to the other.
     inline bool Waits(double with, double apart, double savedSec, double spareSec, double routeLeft)
     {
-        return with > apart && with - apart >= LEAST_SHARE_AVOIDED * with && savedSec <= WorthSec(spareSec, with - apart, routeLeft);
+        double const avoided = with - apart;
+        return avoided > 0.0 && avoided >= LEAST_SHARE_AVOIDED * with && (savedSec <= WorthSec(spareSec, avoided, routeLeft)
+            || avoided >= LateChance(spareSec - savedSec, routeLeft) - LateChance(spareSec, routeLeft));
     }
 }
 
