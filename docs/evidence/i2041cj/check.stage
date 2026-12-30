@@ -1,0 +1,44 @@
+defaults
+  gear provision dps
+  goal questing
+
+bot Noblabm human male paladin retribution 84
+  quest 90818 held 2/3 0/1 1/1 1/1
+  at quest 90818
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 25
+
+bot Noblecm human male paladin retribution 84
+  quest 90818 held 2/3 0/1 1/1 1/1
+  at quest 90818
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 25
+
+bot Noblidm human male paladin retribution 84
+  quest 90818 held 2/3 0/1 1/1 1/1
+  at quest 90818
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 25
+
+bot Noblofm human male paladin retribution 84
+  quest 90818 held 2/3 0/1 1/1 1/1
+  at quest 90818
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 25
+
+bot Noblunm human male paladin retribution 84
+  quest 90818 held 2/3 0/1 1/1 1/1
+  at quest 90818
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 25
+
+bot Noblarm human male paladin retribution 84
+  quest 90818 held 2/3 0/1 1/1 1/1
+  at quest 90818
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 25
+
+bot Orboabm human male paladin retribution 73
+  quest 79728 held
+  at 2552 3414 -4998.1 1.3
+  route "RestedXP Midnight\bv) Isle of Dorn Route (A) 2" step 242
+
+bot Orboecm human male paladin retribution 73
+  quest 79728 held
+  at 2552 3414 -4998.1 1.3
+  route "RestedXP Midnight\bv) Isle of Dorn Route (A) 2" step 242
+

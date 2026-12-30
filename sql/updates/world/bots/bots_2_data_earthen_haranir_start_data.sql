@@ -59,11 +59,11 @@ UPDATE `creature_template` SET `unit_flags3`=0, `AIName`='SmartAI' WHERE `entry`
 
 DELETE FROM `smart_scripts` WHERE `source_type`=0 AND `entryorguid` IN (222024, 223110, 224797, 224809, 224810, 246284);
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `action_type`, `action_param1`, `action_param2`, `target_type`, `comment`) VALUES
-(222024, 0, 0, 0, 10, 2, 16, 1000, 1000, 33, 223036, 0, 7, 'Diagnostics Scanner - Out of combat LOS - credit 223036 to the invoker (79200)'),
-(223110, 0, 0, 1, 10, 2, 16, 1000, 1000, 33, 223037, 0, 7, 'Cognitive Scanner - Out of combat LOS - credit 223037 to the invoker (79200)'),
+(222024, 0, 0, 0, 10, 2, 16, 0, 0, 33, 223036, 0, 7, 'Diagnostics Scanner - Out of combat LOS - credit 223036 to the invoker (79200)'),
+(223110, 0, 0, 1, 10, 2, 16, 0, 0, 33, 223037, 0, 7, 'Cognitive Scanner - Out of combat LOS - credit 223037 to the invoker (79200)'),
 (223110, 0, 1, 2, 61, 0, 0, 0, 0, 33, 225995, 0, 7, 'Cognitive Scanner - Linked - credit 225995 to the invoker (79200)'),
 (223110, 0, 2, 0, 61, 0, 0, 0, 0, 33, 223038, 0, 7, 'Cognitive Scanner - Linked - credit 223038 to the invoker (79200)'),
-(224797, 0, 0, 0, 10, 2, 16, 1000, 1000, 33, 222569, 0, 7, 'Secondary Interface - Out of combat LOS - credit 222569 to the invoker (79201/83328)'),
-(224809, 0, 0, 0, 10, 2, 16, 1000, 1000, 33, 222568, 0, 7, 'Primary Interface - Out of combat LOS - credit 222568 to the invoker (79201/83328)'),
-(224810, 0, 0, 0, 10, 2, 16, 1000, 1000, 33, 222570, 0, 7, 'Tertiary Interface - Out of combat LOS - credit 222570 to the invoker (79201/83328)'),
+(224797, 0, 0, 0, 10, 2, 16, 0, 0, 33, 222569, 0, 7, 'Secondary Interface - Out of combat LOS - credit 222569 to the invoker (79201/83328)'),
+(224809, 0, 0, 0, 10, 2, 16, 0, 0, 33, 222568, 0, 7, 'Primary Interface - Out of combat LOS - credit 222568 to the invoker (79201/83328)'),
+(224810, 0, 0, 0, 10, 2, 16, 0, 0, 33, 222570, 0, 7, 'Tertiary Interface - Out of combat LOS - credit 222570 to the invoker (79201/83328)'),
 (246284, 0, 0, 0, 10, 1, 12, 3000, 3000, 56, 246129, 1, 7, 'Outsider\'s Gear - Out of combat LOS - give item 246129 (90958 Mysterious Voice)');

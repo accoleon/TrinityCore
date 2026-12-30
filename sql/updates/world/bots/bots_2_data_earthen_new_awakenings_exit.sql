@@ -87,8 +87,8 @@ INSERT INTO `quest_template_addon` (`ID`, `PrevQuestID`) VALUES
 
 DELETE FROM `smart_scripts` WHERE `source_type`=0 AND `entryorguid` IN (221890, 221898, 227273);
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `action_type`, `action_param1`, `action_param2`, `target_type`, `comment`) VALUES
-(221890, 0, 0, 0, 10, 2, 16, 1000, 1000, 33, 223288, 0, 7, 'Dawn - Out of combat LOS - credit 223288 to the invoker (79204)'),
-(221898, 0, 0, 0, 10, 2, 16, 1000, 1000, 33, 223284, 0, 7, 'Speaker Kuldas - Out of combat LOS - credit 223284 to the invoker (79203)'),
+(221890, 0, 0, 0, 10, 2, 16, 0, 0, 33, 223288, 0, 7, 'Dawn - Out of combat LOS - credit 223288 to the invoker (79204)'),
+(221898, 0, 0, 0, 10, 2, 16, 0, 0, 33, 223284, 0, 7, 'Speaker Kuldas - Out of combat LOS - credit 223284 to the invoker (79203)'),
 (227273, 0, 0, 1, 62, 90530, 0, 0, 0, 72, 0, 0, 7, 'Awakened Machinist - On gossip option 0 selected - close gossip'),
 (227273, 0, 1, 2, 61, 0, 0, 0, 0, 2, 14, 0, 1, 'Awakened Machinist - Linked - set faction hostile'),
 (227273, 0, 2, 3, 61, 0, 0, 0, 0, 42, 0, 10, 1, 'Awakened Machinist - Linked - cannot drop below 10% health'),
