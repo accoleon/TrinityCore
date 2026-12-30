@@ -980,13 +980,13 @@ UPDATE `bot_guide_step` SET `action` = 'objective', `npc_id` = NULL, `npc_name` 
 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 92451 AND `npc_id` IN (255896, 253807, 253810);
 
 -- "Murder Row: Loose Lips" (90818): each of the three places gives its own hidden objective and one of the three counts, so a row at one
--- place works on that place's objective (named by its id) and not on the count.
-UPDATE `bot_guide_step` SET `action` = 'objective', `objective_index` = 461878, `npc_id` = 244997, `npc_name` = NULL, `npc_ids` = NULL
-WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 90818 AND `action` IN ('kill', 'objective') AND `objective_index` = 1 AND `world_x` BETWEEN 8580 AND 8590;
-UPDATE `bot_guide_step` SET `action` = 'objective', `objective_index` = 461879, `npc_id` = 244998, `npc_name` = NULL, `npc_ids` = NULL
-WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 90818 AND `action` IN ('kill', 'objective') AND `objective_index` = 1 AND `world_x` BETWEEN 8635 AND 8643;
-UPDATE `bot_guide_step` SET `action` = 'objective', `objective_index` = 461880, `npc_id` = 244999, `npc_name` = NULL, `npc_ids` = NULL
-WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 90818 AND `action` IN ('kill', 'objective') AND `objective_index` = 1 AND `world_x` BETWEEN 8700 AND 8710;
+-- place works on that place's objective (named by its id) and not on the count: a bot that has two other places still goes to this one.
+UPDATE `bot_guide_step` SET `action` = 'objective', `objective_index` = 461878, `complete_cond` = NULL, `npc_id` = 244997, `npc_name` = NULL, `npc_ids` = NULL
+WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 90818 AND `action` IN ('kill', 'objective') AND `objective_index` IN (1, 461878, 461879, 461880) AND `world_x` BETWEEN 8580 AND 8590;
+UPDATE `bot_guide_step` SET `action` = 'objective', `objective_index` = 461879, `complete_cond` = NULL, `npc_id` = 244998, `npc_name` = NULL, `npc_ids` = NULL
+WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 90818 AND `action` IN ('kill', 'objective') AND `objective_index` IN (1, 461878, 461879, 461880) AND `world_x` BETWEEN 8635 AND 8643;
+UPDATE `bot_guide_step` SET `action` = 'objective', `objective_index` = 461880, `complete_cond` = NULL, `npc_id` = 244999, `npc_name` = NULL, `npc_ids` = NULL
+WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 90818 AND `action` IN ('kill', 'objective') AND `objective_index` IN (1, 461878, 461879, 461880) AND `world_x` BETWEEN 8700 AND 8710;
 
 -- "There Can Be Only One" (92167): the suit gives the first objective, the Deepfin Tribute at the shrine the second.
 UPDATE `bot_guide_step` SET `action` = 'click', `item_id` = NULL, `gameobject_id` = 617683, `world_z` = NULL, `world_x` = 4741, `world_y` = -8781, `sticky` = 0

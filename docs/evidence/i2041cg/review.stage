@@ -1,0 +1,40 @@
+# The campaign is level 90: its quests' content tuning refuses the reward below it.
+# The War of Light and Shadow: two Zygor and two RestedXP bots a quest, the quests before it done.
+defaults
+  level 90
+  gear provision dps
+  goal questing
+
+bot Portaal human female mage frost
+  quests rewarded 90777
+  quest 88696 held
+  at 0 10712 -4630 36
+  route "Leveling Guides\Midnight (80-90)\The War of Light and Shadow Campaign" step 7
+
+bot Portabl human female mage frost
+  quests rewarded 90777
+  quest 88696 held
+  at 0 10712 -4630 36
+  route "Leveling Guides\Midnight (80-90)\The War of Light and Shadow Campaign" step 7
+
+bot Portacl human female mage frost
+  quests rewarded 90777
+  quest 88696 held
+  at 0 10712 -4630 36
+  route "Leveling Guides\Midnight (80-90)\The War of Light and Shadow Campaign" step 7
+
+bot Murmoal human male paladin retribution
+  quest 90818 held 2/3 0/1 1/1 1/1
+  at quest 90818
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 31
+
+bot Murmobl human male paladin retribution
+  quest 90818 held 2/3 0/1 1/1 1/1
+  at quest 90818
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 31
+
+bot Murmocl human male paladin retribution
+  quest 90818 held 2/3 0/1 1/1 1/1
+  at quest 90818
+  route "RestedXP Midnight\a) ASilvermoon & Voidstorm (A)" step 32
+
