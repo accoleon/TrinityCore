@@ -1,0 +1,19 @@
+# Gear Enchanting (83275) held without its items: Ringra, Ringrb and Ringrc took it before the quest handed any out.
+defaults
+  level 73
+  goal questing
+
+bot Ringra human male paladin retribution
+  quest 83275 held
+  at 2552 2616 -2619 220
+  route "RestedXP Midnight\bv) Isle of Dorn Route (A) 2" step 257
+
+bot Ringrb human female mage frost
+  quest 83275 held
+  at 2552 2616 -2619 220
+  route "RestedXP Midnight\bv) Isle of Dorn Route (A) 2" step 257
+
+bot Ringrc human female mage frost
+  quest 83275 held
+  at 2552 2616 -2619 220
+  route "RestedXP Midnight\bv) Isle of Dorn Route (A) 2" step 257

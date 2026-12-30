@@ -996,7 +996,7 @@ bool BotQuestMgr::UseOpenCounterObject(Player* bot, State& state, BotGuideStep c
     GameObjectData const* const open = OpenCounterObjectSpawn(bot, sObjectMgr->GetQuestTemplate(questId), own);
     if (!open)
         return false;
-    if (bot->GetExactDist2d(open->spawnPoint) > BOT_NPC_SEARCH_RANGE)
+    if (bot->GetExactDist2d(open->spawnPoint) > BOT_OBJECTIVE_OBJECT_RANGE)
     {
         WalkToTarget(bot, state, open->spawnPoint.GetPositionX(), open->spawnPoint.GetPositionY(), open->spawnPoint.GetPositionZ());
         return true;
