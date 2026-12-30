@@ -7,8 +7,7 @@
 -- 88702: the option of a kneeling scout calls three waves (a click alone in retail); the last one's death credits every player within 40 yd.
 -- 88704: the ambushers stand at the end of the trail; the portal's own spell teleports to the cave and credits.
 -- 88705: Nadia is freed by a click and stays in the cave: whoever comes to its exit has led her out.
--- Prerequisites: the order of quest line 5792. Seek out Arator (91417) follows Powerless: the flight of Two Tons of Metal and Holy Fire (88700)
--- has no warframe to ride.
+-- Prerequisites: the order of quest line 5792. The flight of Two Tons of Metal and Holy Fire (88700) has its own file.
 -- Places: quest_poi_points and the guides' points, heights from the navmesh where it has a floor there. Estimates: the options' texts, the cage
 -- objects, the waves' creatures, the scouts' and the mementos' places (inside the
 -- quest's area, over 50 yd from its elite creatures), the ambushers' places, the reach of each approach, every respawn, Venel's 20% and the levels of Venel and the
@@ -235,7 +234,7 @@ INSERT INTO `quest_template_addon` (`ID`, `PrevQuestID`) VALUES
 (88698, 88697),
 (88699, 88697),
 (88700, 88699),
-(91417, 88699),
+(91417, 88700),
 (88701, 91417),
 (88702, 91417),
 (91426, 88701),

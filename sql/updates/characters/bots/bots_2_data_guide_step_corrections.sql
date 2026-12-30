@@ -1012,6 +1012,9 @@ UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 242727, `npc_name` = '
 DELETE FROM `bot_guide_step` WHERE `source` = 'rxp' AND `guide` LIKE '%a) Foothold%' AND `action` = 'cast' AND `quest_id` IS NULL AND `spell_id` IN (1231305, 1242709, 1246639, 1247229);
 DELETE FROM `bot_guide_step` WHERE `source` = 'rxp' AND `guide` LIKE '%a) Foothold%' AND `action` = 'talk' AND `quest_id` IS NULL AND `npc_id` IS NULL AND `gossip_option_id` = 133258;
 UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `npc_name` = NULL, `gameobject_id` = ELT(`objective_index`, 8388699, 8388700, 8388701, 638301) WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 88699 AND `objective_index` BETWEEN 1 AND 4 AND `action` IN ('kill', 'objective');
+-- The parked Assault Warframe is clicked for the ride, and the bar is filled from the air over the ramparts.
+UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 247506, `npc_name` = 'Assault Warframe', `npc_ids` = NULL, `in_vehicle` = 1, `bound` = 1 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 88700 AND `objective_index` = 1 AND `action` IN ('kill', 'talk');
+UPDATE `bot_guide_step` SET `world_z` = NULL, `world_x` = 1692.1, `world_y` = -249.9 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 88700 AND `objective_index` = 2 AND `action` = 'objective';
 -- The scout's option starts the waves; the kill row beside it names their creatures.
 UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 239903, `npc_name` = 'Vanguard Scout' WHERE `source` = 'rxp' AND `quest_id` = 88702 AND `npc_id` = 239783 AND `npc_name` = 'Relentless Ultradon';
 UPDATE `bot_guide_step` SET `npc_id` = 243132, `npc_ids` = '243132,235637,243145' WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 88702 AND `action` = 'kill';

@@ -111,6 +111,12 @@ namespace
                 default:
                     break;
             }
+        // The spells spell_linked_spell casts with it: the Assault Warframe 247506's click, Suiting Up 1243463, is followed by
+        // the linked summon 1243465.
+        if (std::vector<int32> const* const linked = depth < 2 ? sSpellMgr->GetSpellLinked(SPELL_LINK_CAST, spellId) : nullptr)
+            for (int32 next : *linked)
+                if (next > 0 && uint32(next) != spellId && SpellSummonsVehicle(uint32(next), difficulty, depth + 1))
+                    return true;
         return false;
     }
 }

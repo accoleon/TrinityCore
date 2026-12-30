@@ -1493,6 +1493,8 @@ private:
         // open objective.
         ObjectGuid RideBoardVehicle;
         Position RideBoardPos;
+        /// The nodes left of the line SteerVehicle flies the ridden vehicle on, its end last.
+        std::vector<G3D::Vector3> RideFlightPath;
         GuidSet RideSkip;   // bot-state: owner State
         // The wait for a vehicle clear of the elites (route, step and start), once per step.
         BotGuideRoute const* RideWaitRoute = nullptr;
@@ -3056,6 +3058,9 @@ private:
     /// The bot is seated in a vehicle its seat lets it control: drive it to the step's point
     /// and leave it on arrival. False when the bot controls no vehicle.
     bool DriveControlledVehicle(Player* bot, State& state, BotGuideStep const& step);
+    /// Send the vehicle \a bot steers to (\a x, \a y, \a z), called again each time it has come to a stop on the way: straight, or
+    /// over what stands between when it flies (BotTravelMgr::PlanFlightLine).
+    static void SteerVehicle(Player* bot, State& state, Unit* vehicle, float x, float y, float z);
     /// \a vehicle, a ride summoned for \a bot, is driven over the nearest creature whose own script fills an open part of
     /// \a questId's progress bar for a player who comes near it (Strider Stampede 91347: the Saddled Hawkstrider over
     /// Untilled Earth). The bot stays seated while such a part is open. False when no part is filled that way.

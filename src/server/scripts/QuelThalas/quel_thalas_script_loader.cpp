@@ -25,6 +25,7 @@ void AddSC_quel_thalas_prey_unlock();
 
 // Voidstorm
 void AddSC_zone_voidstorm();
+void AddSC_zone_voidstorm_two_tons_of_metal_and_holy_fire();
 
 // Zul'Aman
 void AddSC_zone_zulaman_midnight();
@@ -84,6 +85,7 @@ void AddQuelThalasScripts()
 
     // Voidstorm
     AddSC_zone_voidstorm();
+    AddSC_zone_voidstorm_two_tons_of_metal_and_holy_fire();
 
     // Zul'Aman
     AddSC_zone_zulaman_midnight();

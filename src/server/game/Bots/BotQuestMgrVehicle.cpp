@@ -307,6 +307,39 @@ namespace
         return false;
     }
 
+    /// A spell of a ride and who casts it: the vehicle its own, the rider those of an override bar the ride puts on it
+    /// (the Assault Warframe 240124's Light Dart 1243733 and Purifying Blast 1247922).
+    struct RideSpell
+    {
+        Unit* Caster;
+        uint32 SpellId;
+    };
+
+    /// The spells \a bot can use from \a vehicle: the vehicle's, then the harmful aimed ones of the bot's own override
+    /// bar, the longest cooldown first (the strongest shot is used whenever it is ready).
+    std::vector<RideSpell> RideSpellsOf(Player* bot, Creature* vehicle)
+    {
+        std::vector<RideSpell> spells;
+        for (uint32 spellId : vehicle->m_spells)
+            if (spellId)
+                spells.push_back({ vehicle, spellId });
+
+        OverrideSpellDataEntry const* const bar = sOverrideSpellDataStore.LookupEntry(uint32(bot->GetOverrideSpellsId()));
+        if (!bar)
+            return spells;
+        std::vector<SpellInfo const*> own;
+        for (int32 spellId : bar->Spells)
+        {
+            SpellInfo const* const info = spellId ? sSpellMgr->GetSpellInfo(uint32(spellId), bot->GetMap()->GetDifficultyID()) : nullptr;
+            if (info && !info->IsPositive() && (info->GetExplicitTargetMask() & (TARGET_FLAG_UNIT_MASK | TARGET_FLAG_DEST_LOCATION)))
+                own.push_back(info);
+        }
+        std::ranges::stable_sort(own, std::ranges::greater(), [](SpellInfo const* info) { return info->RecoveryTime; });
+        for (SpellInfo const* info : own)
+            spells.push_back({ bot, info->Id });
+        return spells;
+    }
+
     /// A vehicle row spell's cast is held for this long while the quest's credit comes (refreshing the budget).
     constexpr uint32 BOT_VEHICLE_ROW_HOLD_MS = 20000;
 
@@ -324,6 +357,46 @@ namespace
         float const water = vehicle->GetMap()->GetWaterLevel(vehicle->GetPhaseShift(), x, y);
         return water > INVALID_HEIGHT && z < water ? water + OVER_WATER_YD : z;
     }
+
+    /// How high over the step's point a flying vehicle whose spells have no target yet waits for one.
+    constexpr float BOT_RIDE_HOVER_YD = 40.0f;
+}
+
+void BotQuestMgr::SteerVehicle(Player* bot, State& state, Unit* vehicle, float x, float y, float z)
+{
+    bool const sameEnd = state.HasMoveTarget && std::fabs(state.MoveX - x) <= 1.0f && std::fabs(state.MoveY - y) <= 1.0f
+        && std::fabs(state.MoveZ - z) <= 1.0f;
+    if (!sameEnd)
+        state.RideFlightPath.clear();
+    state.HasMoveTarget = true;
+    state.MoveX = x;
+    state.MoveY = y;
+    state.MoveZ = z;
+
+    // The next node of the line being flown, once the vehicle has come to the last one.
+    if (!state.RideFlightPath.empty())
+    {
+        G3D::Vector3 const next = state.RideFlightPath.front();
+        state.RideFlightPath.erase(state.RideFlightPath.begin());
+        vehicle->GetMotionMaster()->MovePoint(0, next.x, next.y, next.z, false);
+        return;
+    }
+
+    // A flying vehicle with something in its straight way goes over or around it, on the line a flying mount takes.
+    if (vehicle->IsFlying() && !vehicle->IsWithinLOS(x, y, z + 2.0f))
+    {
+        G3D::Vector3 const from(vehicle->GetPositionX(), vehicle->GetPositionY(), vehicle->GetPositionZ());
+        BotTravelMgr::FlightPlan const plan = sBotTravelMgr->PlanFlightLine(bot, x, y, z, false, &from);
+        InteractEv("ride", bot, state, vehicle->GetEntry(), vehicle->GetGUID(), state.CurrentQuest, plan.Ok ? "flight_line" : "no_flight_line")
+            .Str("why", plan.Refusal).Str("shape", plan.Shape).UInt("nodes", uint32(plan.Path.size())).Real("x", x).Real("y", y).Real("z", z).Emit();
+        if (plan.Ok && plan.Path.size() > 2)
+        {
+            state.RideFlightPath.assign(plan.Path.begin() + 2, plan.Path.end());
+            vehicle->GetMotionMaster()->MovePoint(0, plan.Path[1].x, plan.Path[1].y, plan.Path[1].z, false);
+            return;
+        }
+    }
+    vehicle->GetMotionMaster()->MovePoint(0, x, y, z, true);
 }
 
 bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep const& step)
@@ -516,11 +589,7 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
                     if (!state.HasMoveTarget || std::fabs(state.MoveX - home.GetPositionX()) > 1.0f
                         || std::fabs(state.MoveY - home.GetPositionY()) > 1.0f || vehicle->movespline->Finalized())
                     {
-                        state.HasMoveTarget = true;
-                        state.MoveX = home.GetPositionX();
-                        state.MoveY = home.GetPositionY();
-                        state.MoveZ = home.GetPositionZ();
-                        vehicle->GetMotionMaster()->MovePoint(0, home.GetPositionX(), home.GetPositionY(), home.GetPositionZ(), true);
+                        SteerVehicle(bot, state, vehicle, home.GetPositionX(), home.GetPositionY(), home.GetPositionZ());
                         BOT_QUEST_DIAG(bot, state, "flying quest vehicle '" + vehicle->GetName() + "' (entry " + std::to_string(vehicle->GetEntry())
                             + ") back to where it was boarded", std::to_string(uint32(vehicle->GetExactDist(home))) + " yd away");
                     }
@@ -571,16 +640,13 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
     float x = 0.0f, y = 0.0f, z = 0.0f;
     if (!(holdSeated && IsFixedPositionVehicle(vehicle)) && step.HasCoordinate() && sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z)
         && vehicle->GetMapId() == bot->GetMapId()
-        && (z = AboveWaterFor(vehicle, x, y, z), vehicle->GetDistance(x, y, z) > BOT_ARRIVE_RANGE * 2.0f))
+        && (z = AboveWaterFor(vehicle, x, y, z) + (holdSeated && vehicle->IsFlying() ? BOT_RIDE_HOVER_YD : 0.0f),
+            vehicle->GetDistance(x, y, z) > BOT_ARRIVE_RANGE * 2.0f))
     {
         if (!state.HasMoveTarget || std::fabs(state.MoveX - x) > 1.0f || std::fabs(state.MoveY - y) > 1.0f
             || vehicle->movespline->Finalized())
         {
-            state.HasMoveTarget = true;
-            state.MoveX = x;
-            state.MoveY = y;
-            state.MoveZ = z;
-            vehicle->GetMotionMaster()->MovePoint(0, x, y, z, true);
+            SteerVehicle(bot, state, vehicle, x, y, z);
             BOT_QUEST_DIAG(bot, state, "driving quest vehicle '" + vehicle->GetName() + "' (entry "
                 + std::to_string(vehicle->GetEntry()) + ") to the step's point",
                 std::to_string(uint32(vehicle->GetDistance(x, y, z))) + " yd away");
@@ -1211,7 +1277,9 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
     // One click per interval; the previous click's seat join runs on the bot's next update, so a seat that
     // comes is seen above before the next click. Each click that finds the bot still unseated counts; the fifth gives up.
     uint32 const now = getMSTime();
-    if (state.RideClickMs && getMSTimeDiff(state.RideClickMs, now) < BOT_RIDE_CLICK_INTERVAL_MS)
+    Spell const* const boarding = bot->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+    if ((state.RideClickMs && getMSTimeDiff(state.RideClickMs, now) < BOT_RIDE_CLICK_INTERVAL_MS)
+        || (boarding && boarding->GetSpellInfo()->Id == bestSpell))
     {
         BOT_QUEST_DIAG(bot, state, "waiting to re-click quest vehicle '" + best->GetName() + "' (entry " + std::to_string(best->GetEntry())
             + ") for quest " + std::to_string(questId), state.RideClickOutcome);
@@ -1849,6 +1917,7 @@ BotQuestMgr::VehicleEngage BotQuestMgr::EngageFromQuestVehicle(Player* bot, Stat
 
     Creature* driveTarget = nullptr;
     bool serves = false;
+    std::vector<RideSpell> const rideSpells = RideSpellsOf(bot, vehicle);
     bool const labelOpen = std::ranges::any_of(quest->GetObjectives(), [&](QuestObjective const& objective)
     {
         return objective.Type == QUEST_OBJECTIVE_KILL_WITH_LABEL && !(objective.Flags & QUEST_OBJECTIVE_FLAG_OPTIONAL)
@@ -1865,13 +1934,19 @@ BotQuestMgr::VehicleEngage BotQuestMgr::EngageFromQuestVehicle(Player* bot, Stat
         // The hidden kill counter of an open label objective (As Her Voice Goes Silent 90832: 245236 counts the kills that
         // complete the ritual's label 5102) names the label's creatures. A repeated event kills them again with the counter full.
         bool const countsForLabel = labelOpen && (objective.Flags & QUEST_OBJECTIVE_FLAG_HIDDEN);
-        if (!countsForLabel && ((objective.Flags & QUEST_OBJECTIVE_FLAG_OPTIONAL)
+        // A part of an open progress bar is flagged optional too. Only the rider's own shots are aimed at its creatures here: a
+        // vehicle that fills a bar with its nearness is driven over them (DriveToBarPart).
+        bool const barPart = (objective.Flags & QUEST_OBJECTIVE_FLAG_PART_OF_PROGRESS_BAR) != 0;
+        if (!countsForLabel && (((objective.Flags & QUEST_OBJECTIVE_FLAG_OPTIONAL) && !barPart)
             || bot->IsQuestObjectiveComplete(questId, objective.ID) || !bot->IsQuestObjectiveCompletable(questId, objective.ID)))
             continue;
 
-        for (uint32 spellId : vehicle->m_spells)
+        for (auto const& [caster, spellId] : rideSpells)
         {
-            SpellInfo const* const spellInfo = spellId ? sSpellMgr->GetSpellInfo(spellId, vehicle->GetMap()->GetDifficultyID()) : nullptr;
+            bool const riderCasts = caster == bot;
+            if (barPart && !riderCasts && (objective.Flags & QUEST_OBJECTIVE_FLAG_OPTIONAL) && !countsForLabel)
+                continue;
+            SpellInfo const* const spellInfo = sSpellMgr->GetSpellInfo(spellId, vehicle->GetMap()->GetDifficultyID());
             if (!spellInfo)
                 continue;
 
@@ -1954,14 +2029,14 @@ BotQuestMgr::VehicleEngage BotQuestMgr::EngageFromQuestVehicle(Player* bot, Stat
                     // Never the vehicle itself: its own entry can be the quest's credit (42601 is
                     // both the Overloaded Harvest Golem the bot rides and objective 1's entry).
                     if (candidate == vehicle || !candidate->IsAlive()
-                        || (drive && !launch && !nearTarget && candidate->GetAreaId() != vehicle->GetAreaId()))
+                        || (drive && !launch && !nearTarget && !riderCasts && candidate->GetAreaId() != vehicle->GetAreaId()))
                         continue;
                     // A creature hidden from players (a summon whose turn has not come) or private to another player is no target.
                     if (!candidate->IsVisible() || !candidate->CheckPrivateObjectOwnerVisibility(bot))
                         continue;
                     if ((!spellInfo->IsPositive() || harmfulArea) && !nearTarget
                         && std::find(conditionEntries.begin(), conditionEntries.end(), candidate->GetEntry()) == conditionEntries.end()
-                        && !vehicle->IsValidAttackTarget(candidate, spellInfo))
+                        && !caster->IsValidAttackTarget(candidate, spellInfo))
                         continue;
                     if (auto skip = state.VehicleTargetSkip.find(candidate->GetGUID());
                         skip != state.VehicleTargetSkip.end() && getMSTimeDiff(skip->second, nowMs) < BOT_VEHICLE_TARGET_SKIP_MS)
@@ -1974,7 +2049,8 @@ BotQuestMgr::VehicleEngage BotQuestMgr::EngageFromQuestVehicle(Player* bot, Stat
                     bool const inRange = nearTarget ? vehicle->GetExactDist(candidate) <= std::max(1.0f, near->second - 1.5f)
                         : launch || !aimed ? IsInSpellReach(vehicle, candidate, spellInfo, castReach)
                                              && (launch || selfReach <= 0.0f || vehicle->IsWithinLOSInMap(candidate))
-                                           : InServerSpellRange(vehicle, candidate, spellInfo);
+                                           : InServerSpellRange(caster, candidate, spellInfo)
+                                             && (!riderCasts || bot->IsWithinLOSInMap(candidate));
                     float const distSq = vehicle->GetExactDistSq(candidate);
                     if (inRange && (!target || distSq < vehicle->GetExactDistSq(target)))
                         target = candidate;
@@ -1989,7 +2065,13 @@ BotQuestMgr::VehicleEngage BotQuestMgr::EngageFromQuestVehicle(Player* bot, Stat
                     driveTarget = nearest;
                 continue;
             }
-            if (vehicle->GetSpellHistory()->HasCooldown(spellInfo) || vehicle->HasUnitState(UNIT_STATE_CASTING))
+            // A flying vehicle that has a target in the rider's range stays where it is: flown on, it would come down among them.
+            if (riderCasts && drive && vehicle->IsFlying() && !vehicle->movespline->Finalized())
+            {
+                vehicle->StopMoving();
+                state.HasMoveTarget = false;
+            }
+            if (caster->GetSpellHistory()->HasCooldown(spellInfo) || caster->HasUnitState(UNIT_STATE_CASTING))
                 continue;
             if (TurnVehicleForCone(vehicle, target, cone))
             {
@@ -2003,8 +2085,8 @@ BotQuestMgr::VehicleEngage BotQuestMgr::EngageFromQuestVehicle(Player* bot, Stat
             // a point with an arc, as the client's aim gives it: the top surface above the objective (the deck over a captain below it).
             uint64 const healthBefore = target->GetHealth();
             SpellCastResult const result = traj
-                ? vehicle->CastSpell(AimTrajectory(vehicle, target), spellId, CastSpellExtraArgs())
-                : vehicle->CastSpell(target, spellId, CastSpellExtraArgs());
+                ? caster->CastSpell(AimTrajectory(caster, target), spellId, CastSpellExtraArgs())
+                : caster->CastSpell(target, spellId, CastSpellExtraArgs());
             if (result == SPELL_FAILED_NOT_READY)
                 continue;
             // Hit by a spell whose hit is the credit, or refused (out of range, out of sight), the target is not aimed at
@@ -2016,7 +2098,7 @@ BotQuestMgr::VehicleEngage BotQuestMgr::EngageFromQuestVehicle(Player* bot, Stat
             else if (result == SPELL_CAST_OK || result == SPELL_FAILED_OUT_OF_RANGE || result == SPELL_FAILED_LINE_OF_SIGHT)
                 state.VehicleTargetSkip[target->GetGUID()] = nowMs;
             InteractEv("cast", bot, state, target->GetEntry(), target->GetGUID(), questId, result == SPELL_CAST_OK ? "cast" : "refused")
-                .Str("kind", "vehicle_target").UInt("spell", spellId).UInt("vehicle", vehicle->GetEntry()).UInt("cast_result", uint32(result))
+                .Str("kind", riderCasts ? "ride_bar_target" : "vehicle_target").UInt("spell", spellId).UInt("vehicle", vehicle->GetEntry()).UInt("cast_result", uint32(result))
                 .Real("yd", vehicle->GetDistance(target)).Real("exact_yd", vehicle->GetExactDist(target))
                 .UInt("target_hp", uint32(target->GetHealth())).UInt("target_max_hp", uint32(target->GetMaxHealth()))
                 .UInt("target_level", target->GetLevel()).Bool("target_evading", target->IsInEvadeMode())
@@ -2046,11 +2128,7 @@ BotQuestMgr::VehicleEngage BotQuestMgr::EngageFromQuestVehicle(Player* bot, Stat
     if (!state.HasMoveTarget || std::fabs(state.MoveX - driveTarget->GetPositionX()) > 1.0f
         || std::fabs(state.MoveY - driveTarget->GetPositionY()) > 1.0f || vehicle->movespline->Finalized())
     {
-        state.HasMoveTarget = true;
-        state.MoveX = driveTarget->GetPositionX();
-        state.MoveY = driveTarget->GetPositionY();
-        state.MoveZ = driveTarget->GetPositionZ();
-        vehicle->GetMotionMaster()->MovePoint(0, state.MoveX, state.MoveY, state.MoveZ, true);
+        SteerVehicle(bot, state, vehicle, driveTarget->GetPositionX(), driveTarget->GetPositionY(), driveTarget->GetPositionZ());
         BOT_QUEST_DIAG(bot, state, "driving quest vehicle '" + vehicle->GetName() + "' (entry " + std::to_string(vehicle->GetEntry())
             + ") into its spell's range of '" + driveTarget->GetName() + "' (entry " + std::to_string(driveTarget->GetEntry())
             + ") for quest " + std::to_string(questId),

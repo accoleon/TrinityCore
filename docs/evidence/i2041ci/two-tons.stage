@@ -1,0 +1,29 @@
+# Two Tons of Metal and Holy Fire (88700): a paladin and a mage per guide source.
+defaults
+  level 90
+  gear provision dps
+  goal questing
+
+bot Wcizam human male paladin retribution
+  quests rewarded 90777 88696 88697 88698 88699
+  quest 88700 held
+  at 2771 1380 186 -266
+  route "Leveling Guides\Midnight (80-90)\The War of Light and Shadow Campaign" step 23
+
+bot Wcizem human female mage frost
+  quests rewarded 90777 88696 88697 88698 88699
+  quest 88700 held
+  at 2771 1380 186 -266
+  route "Leveling Guides\Midnight (80-90)\The War of Light and Shadow Campaign" step 23
+
+bot Wciram human male paladin retribution
+  quests rewarded 90777 88696 88697 88698 88699
+  quest 88700 held
+  at 2771 1380 186 -266
+  route "RestedXP Midnight\a) Foothold (A)" step 41
+
+bot Wcirem human female mage frost
+  quests rewarded 90777 88696 88697 88698 88699
+  quest 88700 held
+  at 2771 1380 186 -266
+  route "RestedXP Midnight\a) Foothold (A)" step 41

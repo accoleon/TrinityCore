@@ -1,0 +1,16 @@
+# The War of Light and Shadow from 90777 to 88706: one bot per guide source.
+defaults
+  level 90
+  gear provision dps
+  goal questing
+
+bot Wcizkm human male paladin retribution
+  quest 90777 held
+  at 0 10712 -4630 36
+  route "Leveling Guides\Midnight (80-90)\The War of Light and Shadow Campaign" step 2
+
+bot Wcirkm human male paladin retribution
+  quest 90777 held
+  at 0 10712 -4630 36
+  route "RestedXP Midnight\a) Foothold (A)" step 3
+
