@@ -1,0 +1,24 @@
+# Two level 86 bots per quest and guide source, each holding its quest at the quest giver, at the guide row that accepts it.
+defaults
+  goal questing
+  gear provision dps
+
+bot Rxaays human male paladin retribution 86
+  quest 90621 held
+  at quest 90621
+  route "RestedXP Midnight\a) CEversong & Harandar Part 1 (A)" step 145
+
+bot Rxabys dwarf male hunter beastmastery 86
+  quest 90621 held
+  at quest 90621
+  route "RestedXP Midnight\a) CEversong & Harandar Part 1 (A)" step 145
+
+bot Zyaays human male paladin retribution 86
+  quest 90621 held
+  at quest 90621
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Harandar (Full Zone)" step 42
+
+bot Zyabys dwarf male hunter beastmastery 86
+  quest 90621 held
+  at quest 90621
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Harandar (Full Zone)" step 42
