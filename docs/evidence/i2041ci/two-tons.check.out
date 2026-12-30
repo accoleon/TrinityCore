@@ -1,0 +1,7 @@
+PASS  1  db  4 == 4  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  2  db  4 == 4  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  3  db  14 == 14  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  4  db  14 == 14  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  5  db  88700 == 88700  SELECT PrevQuestID FROM quest_template_addon WHERE ID=91417
+PASS  6  db  4 >= 2  SELECT COUNT(*) FROM bot_guide_step WHERE quest_id=88700 AND
+check: 6 passed, 0 failed

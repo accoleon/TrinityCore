@@ -1,0 +1,33 @@
+== Wcizkm
+12-29 18:04:08.615  13014  Guide.quest.turned_in              bot        318        {"step":10,"quest":90777,"quest_level":90,"to":"npc","entry":247414,"xp":0,"reward_item":0}
+12-29 18:04:14.960  13255  Guide.quest.turned_in              bot        324        {"step":14,"quest":88696,"quest_level":90,"to":"npc","entry":239810,"xp":0,"reward_item":0}
+12-29 18:05:07.092  15201  Guide.quest.turned_in              bot        374        {"step":23,"quest":88697,"quest_level":90,"to":"npc","entry":239828,"xp":0,"reward_item":0}
+12-29 18:07:02.666  20996  Guide.quest.turned_in              bot        462        {"step":32,"quest":88698,"quest_level":90,"to":"npc","entry":239828,"xp":0,"reward_item":0}
+12-29 18:07:02.916  21003  Guide.quest.turned_in              bot        463        {"step":33,"quest":88699,"quest_level":90,"to":"npc","entry":239828,"xp":0,"reward_item":0}
+12-29 18:07:50.664  23765  Guide.quest.turned_in              bot        507        {"step":39,"quest":88700,"quest_level":90,"to":"npc","entry":239810,"xp":0,"reward_item":0}
+12-29 18:08:01.492  24158  Guide.quest.turned_in              bot        525        {"step":42,"quest":91417,"quest_level":90,"to":"npc","entry":239827,"xp":0,"reward_item":0}
+12-29 18:10:56.784  30018  Guide.quest.turned_in              bot        666        {"step":49,"quest":88702,"quest_level":90,"to":"npc","entry":239827,"xp":0,"reward_item":0}
+12-29 18:11:51.890  31769  Guide.quest.turned_in              bot        709        {"step":52,"quest":88701,"quest_level":90,"to":"npc","entry":239827,"xp":0,"reward_item":0}
+12-29 18:11:59.024  31890  Guide.quest.turned_in              bot        716        {"step":55,"quest":91426,"quest_level":90,"to":"npc","entry":254884,"xp":0,"reward_item":0}
+12-29 18:12:24.893  32572  Guide.quest.turned_in              bot        740        {"step":60,"quest":88703,"quest_level":90,"to":"npc","entry":239826,"xp":0,"reward_item":0}
+12-29 18:14:08.941  35083  Guide.quest.turned_in              bot        763        {"step":69,"quest":88704,"quest_level":90,"to":"npc","entry":243886,"xp":0,"reward_item":0}
+12-29 18:14:32.401  35372  Guide.quest.turned_in              bot        775        {"step":75,"quest":88705,"quest_level":90,"to":"npc","entry":239826,"xp":0,"reward_item":0}
+12-29 18:15:01.223  35829  Guide.quest.turned_in              bot        782        {"step":80,"quest":88706,"quest_level":90,"to":"npc","entry":239810,"xp":0,"reward_item":0}
+12-29 18:15:01.723  35849  Guide.quest.problem                bot        784        {"step":82,"quest":88709,"reason":"instance_content","problem_type":"quest","detail":"guide 'Leveling Guides\\Midnight (80-90)\\The War of Light and Shadow Campaign' step 82 (accept) works dungeon or raid quest 88709 'The Voidspire' (QuestInfo 88) whose target creature(s) [] have no spawn in the world data: its ins
+12-29 18:15:01.723  35850  Guide.quest.given_up               bot        784        {"step":82,"quest":88709,"reason":"instance_content","then":"skip_quest","at":"accept","map":0,"bot_map":2771,"recorded":true,"detail":"guide 'Leveling Guides\\Midnight (80-90)\\The War of Light and Shadow Campaign' step 82 (accept) works dungeon or raid quest 88709 'The Voidspire' (QuestInfo 88) whose target creat
+12-29 18:16:16.808  37294  Guide.step.failed                  bot                   {"guide":"Leveling Guides\\Midnight (80-90)\\The War of Light and Shadow Campaign","step":87,"quest_id":90724,"reason":"no_route","detail":"from map 2771 (1392, 207) to map 2858 (10758, -4252) for guide 'Leveling Guides\\Midnight (80-90)\\The War of Light and Shadow Campaign' step 87: the router finds no route","th
+== Wcirkm
+12-29 18:03:57.843  12684  Guide.quest.turned_in              bot        303        {"step":7,"quest":90777,"quest_level":90,"to":"npc","entry":247414,"xp":0,"reward_item":0}
+12-29 18:04:03.907  12886  Guide.quest.turned_in              bot        310        {"step":13,"quest":88696,"quest_level":90,"to":"npc","entry":239810,"xp":0,"reward_item":0}
+12-29 18:04:55.762  14803  Guide.quest.turned_in              bot        366        {"step":22,"quest":88697,"quest_level":90,"to":"npc","entry":239828,"xp":0,"reward_item":0}
+12-29 18:08:15.421  24439  Guide.quest.turned_in              bot        521        {"step":37,"quest":88698,"quest_level":90,"to":"npc","entry":239828,"xp":0,"reward_item":0}
+12-29 18:08:15.675  24442  Guide.quest.turned_in              bot        542        {"step":38,"quest":88699,"quest_level":90,"to":"npc","entry":239828,"xp":0,"reward_item":0}
+12-29 18:09:02.269  26003  Guide.quest.turned_in              bot        571        {"step":43,"quest":88700,"quest_level":90,"to":"npc","entry":239810,"xp":0,"reward_item":0}
+12-29 18:09:12.603  26237  Guide.quest.turned_in              bot        590        {"step":45,"quest":91417,"quest_level":90,"to":"npc","entry":239827,"xp":0,"reward_item":0}
+12-29 18:16:02.081  37077  Guide.quest.turned_in              bot        810        {"step":62,"quest":88702,"quest_level":90,"to":"npc","entry":239827,"xp":0,"reward_item":0}
+12-29 18:16:02.341  37083  Guide.quest.turned_in              bot        812        {"step":63,"quest":88701,"quest_level":90,"to":"npc","entry":239827,"xp":0,"reward_item":0}
+12-29 18:16:09.387  37214  Guide.quest.turned_in              bot        814        {"step":65,"quest":91426,"quest_level":90,"to":"npc","entry":254884,"xp":0,"reward_item":0}
+12-29 18:16:34.893  37390  Guide.quest.turned_in              bot        819        {"step":70,"quest":88703,"quest_level":90,"to":"npc","entry":239826,"xp":0,"reward_item":0}
+12-29 18:17:40.099  38020  Guide.quest.turned_in              bot        839        {"step":79,"quest":88704,"quest_level":90,"to":"npc","entry":243886,"xp":0,"reward_item":0}
+12-29 18:18:04.529  38374  Guide.quest.turned_in              bot        850        {"step":84,"quest":88705,"quest_level":90,"to":"npc","entry":239826,"xp":0,"reward_item":0}
+12-29 18:18:33.080  38601  Guide.quest.turned_in              bot        853        {"step":87,"quest":88706,"quest_level":90,"to":"npc","entry":239810,"xp":0,"reward_item":0}

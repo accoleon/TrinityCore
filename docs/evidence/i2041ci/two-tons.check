@@ -1,0 +1,6 @@
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE r.quest=88700 AND c.name REGEXP '^Wciz[ae]m[cd]$'" == 4
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE r.quest=88700 AND c.name REGEXP '^Wcir[ae]m[cd]$'" == 4
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Wcizkm' AND r.quest IN (90777,88696,88697,88698,88699,88700,91417,88701,88702,91426,88703,88704,88705,88706)" == 14
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Wcirkm' AND r.quest IN (90777,88696,88697,88698,88699,88700,91417,88701,88702,91426,88703,88704,88705,88706)" == 14
+db world "SELECT PrevQuestID FROM quest_template_addon WHERE ID=91417" == 88700
+db "SELECT COUNT(*) FROM bot_guide_step WHERE quest_id=88700 AND action='talk' AND npc_id=247506 AND in_vehicle=1" >= 2
