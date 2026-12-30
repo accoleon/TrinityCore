@@ -1,0 +1,46 @@
+run 2 span s 423
+88706 [('Wlrjam', 15), ('Wlrjem', 15), ('Wlzjam', 24), ('Wlzjem', 24), ('Wlriem', 74), ('Wlziem', 75), ('Wlriam', 133), ('Wlziam', 134), ('Wlrhem', 175), ('Wlzhem', 220), ('Wlrgem', 261), ('Wlrham', 266), ('Wlrfam', 305), ('Wlream', 306), ('Wlrgam', 342), ('Wlzeam', 343), ('Wlzgem', 374), ('Wlzham', 377), ('Wlzgam', 420)]
+88703 [('Wlzgem', 40), ('Wlrgem', 42), ('Wlrgam', 108), ('Wlzgam', 108), ('Wlreem', 146), ('Wlream', 164), ('Wlzeam', 190), ('Wlrfam', 199), ('Wlrfem', 301)]
+88705 [('Wlriem', 44), ('Wlziem', 44), ('Wlriam', 103), ('Wlziam', 104), ('Wlrhem', 145), ('Wlzhem', 191), ('Wlrgem', 232), ('Wlrham', 236), ('Wlream', 276), ('Wlrfam', 277), ('Wlrgam', 312), ('Wlzeam', 312), ('Wlzgem', 344), ('Wlzham', 346), ('Wlzgam', 391)]
+90777 [('Wlraem', 55), ('Wlzaem', 109), ('Wlraam', 131), ('Wlrkum', 132), ('Wlzkum', 142), ('Wlzaam', 143)]
+88697 [('Wlrcem', 64), ('Wlrcam', 64), ('Wlzcem', 64), ('Wlzcam', 64), ('Wlzaem', 167), ('Wlzkum', 201), ('Wlzaam', 201)]
+88704 [('Wlrhem', 108), ('Wlzhem', 130), ('Wlrgem', 188), ('Wlrham', 190), ('Wlream', 235), ('Wlrfam', 246), ('Wlrgam', 266), ('Wlzeam', 284), ('Wlzgem', 288), ('Wlzham', 313), ('Wlzgam', 361), ('Wlrfem', 374), ('Wlreem', 393)]
+88701 [('Wlreem', 114), ('Wlream', 131), ('Wlzeam', 157), ('Wlrfam', 167), ('Wlrfem', 268)]
+88696 [('Wlzaem', 115), ('Wlzkum', 149), ('Wlzaam', 149)]
+88699 [('Wlzdem', 119), ('Wlrdem', 120), ('Wlrdam', 149), ('Wlzdam', 149), ('Wlzcem', 225), ('Wlzcam', 231), ('Wlrcem', 249), ('Wlrcam', 249), ('Wlzaem', 370), ('Wlzaam', 401), ('Wlzkum', 422)]
+91426 [('Wlreem', 121), ('Wlream', 138), ('Wlzeam', 164), ('Wlrfam', 174), ('Wlrfem', 275)]
+88698 [('Wlzcem', 225), ('Wlzcam', 231), ('Wlrcem', 249), ('Wlrcam', 249), ('Wlzaem', 370), ('Wlzaam', 401), ('Wlzkum', 422)]
+88702 [('Wlzfam', 316)]
+OTHER
+  ('Wlrcam', 'problem', 88700, 'mechanic_skip') 1
+  ('Wlrcam', 'problem', 88700, 'objective_unhandled') 1
+  ('Wlrcam', 'quest/mechanic_skip', 88700, 461578, 'credit') 1
+  ('Wlrcem', 'problem', 88700, 'mechanic_skip') 1
+  ('Wlrcem', 'problem', 88700, 'objective_unhandled') 1
+  ('Wlrcem', 'quest/mechanic_skip', 88700, 461578, 'credit') 1
+  ('Wlrdam', 'problem', 88700, 'mechanic_skip') 1
+  ('Wlrdam', 'problem', 88700, 'objective_unhandled') 1
+  ('Wlrdam', 'quest/mechanic_skip', 88700, 461578, 'credit') 1
+  ('Wlrdem', 'problem', 88700, 'mechanic_skip') 1
+  ('Wlrdem', 'problem', 88700, 'objective_unhandled') 1
+  ('Wlrdem', 'quest/mechanic_skip', 88700, 461578, 'credit') 1
+  ('Wlrfam', 'problem', 88702, 'step_break_offs') 1
+  ('Wlrfem', 'problem', 88702, 'step_break_offs') 1
+  ('Wlzaam', 'problem', 88700, 'mechanic_skip') 1
+  ('Wlzaam', 'quest/mechanic_skip', 88700, 461578, 'credit') 1
+  ('Wlzaem', 'problem', 88700, 'mechanic_skip') 1
+  ('Wlzaem', 'quest/mechanic_skip', 88700, 461578, 'credit') 1
+  ('Wlzcam', 'problem', 88700, 'mechanic_skip') 1
+  ('Wlzcam', 'problem', 88700, 'objective_unhandled') 1
+  ('Wlzcam', 'quest/mechanic_skip', 88700, 461578, 'credit') 1
+  ('Wlzcem', 'problem', 88700, 'mechanic_skip') 1
+  ('Wlzcem', 'problem', 88700, 'objective_unhandled') 1
+  ('Wlzcem', 'quest/mechanic_skip', 88700, 461578, 'credit') 1
+  ('Wlzdam', 'problem', 88700, 'mechanic_skip') 1
+  ('Wlzdam', 'problem', 88700, 'objective_unhandled') 1
+  ('Wlzdam', 'quest/mechanic_skip', 88700, 461578, 'credit') 1
+  ('Wlzdem', 'problem', 88700, 'mechanic_skip') 1
+  ('Wlzdem', 'problem', 88700, 'objective_unhandled') 1
+  ('Wlzdem', 'quest/mechanic_skip', 88700, 461578, 'credit') 1
+  ('Wlzeem', 'problem', 88701, 'step_break_offs') 1
+  ('Wlzeem', 'problem', 91426, 'prereq_missing') 1
