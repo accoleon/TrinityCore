@@ -1339,8 +1339,13 @@ std::array<SpellEffectInfo::StaticData, TOTAL_SPELL_EFFECTS> SpellEffectInfo::_d
     {EFFECT_IMPLICIT_TARGET_NONE,     TARGET_OBJECT_TYPE_NONE}, // 360 SPELL_EFFECT_360
 } };
 
-SpellInfo::SpellInfo(SpellNameEntry const* spellName, ::Difficulty difficulty, SpellInfoLoadHelper const& data)
+SpellInfo::SpellInfo(SpellNameEntry const* spellName, ::Difficulty difficulty)
     : Id(spellName->ID), Difficulty(difficulty)
+{
+    SpellName = &spellName->Name;
+}
+
+void SpellInfo::_LoadData(SpellInfoLoadHelper const& data)
 {
     _effects.reserve(32);
     for (SpellEffectEntry const* spellEffect : data.Effects)
@@ -1359,8 +1364,6 @@ SpellInfo::SpellInfo(SpellNameEntry const* spellName, ::Difficulty difficulty, S
     }
 
     _effects.shrink_to_fit();
-
-    SpellName = &spellName->Name;
 
     // SpellMiscEntry
     if (SpellMiscEntry const* _misc = data.Misc)

@@ -1451,7 +1451,7 @@ void LoadLootTemplates_Spell()
     uint32 count = LootTemplates_Spell.LoadAndCollectLootIds(lootIdSet);
 
     // remove real entries and check existence loot
-    sSpellMgr->ForEachSpellInfo([&](SpellInfo const* spellInfo)
+    sSpellMgr->ForEachSpellInfoWithEffect({ SPELL_EFFECT_LOOT, SPELL_EFFECT_CREATE_RANDOM_ITEM, SPELL_EFFECT_CREATE_LOOT }, [&](SpellInfo const* spellInfo)
     {
         // SPELL_EFFECT_LOOT tables are keyed by the effect's MiscValue
         for (SpellEffectInfo const& effect : spellInfo->GetEffects())

@@ -744,6 +744,9 @@ class TC_GAME_API SpellMgr
         }
 
         void ForEachSpellInfo(std::function<void(SpellInfo const*)> callback);
+        /// Calls callback for every spell with at least one of the effects, in the order of ForEachSpellInfo. Several threads look
+        /// for the spells, the callback runs on the calling one.
+        void ForEachSpellInfoWithEffect(std::initializer_list<SpellEffects> effects, std::function<void(SpellInfo const*)> callback);
         void ForEachSpellInfoDifficulty(uint32 spellId, std::function<void(SpellInfo const*)> callback);
 
         void LoadPetFamilySpellsStore();

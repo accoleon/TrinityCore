@@ -172,6 +172,8 @@ class TC_GAME_API UnitAI
         virtual std::string GetDebugInfo() const;
 
     private:
+        static void FillAISpellInfo(SpellInfo const* spellInfo, AISpellInfoType* AIInfo);
+
         UnitAI(UnitAI const& right) = delete;
         UnitAI& operator=(UnitAI const& right) = delete;
 

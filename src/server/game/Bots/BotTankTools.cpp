@@ -63,7 +63,7 @@ namespace
         static std::unordered_set<std::string> const names = []
         {
             std::unordered_set<std::string> found;
-            sSpellMgr->ForEachSpellInfo([&](SpellInfo const* info)
+            sSpellMgr->ForEachSpellInfoWithEffect({ SPELL_EFFECT_ATTACK_ME }, [&](SpellInfo const* info)
             {
                 if (info->HasEffect(SPELL_EFFECT_ATTACK_ME))
                     if (char const* const name = EnglishName(info); name && *name)

@@ -28,6 +28,7 @@
 #include "MapUtils.h"
 #include "MotionMaster.h"
 #include "ObjectMgr.h"
+#include "ParallelRange.h"
 #include "Player.h"
 #include "SharedDefines.h"
 #include "Spell.h"
@@ -105,6 +106,61 @@ namespace
             >
         >
     > mSpellInfoMap;
+
+    // Every spell in the order of mSpellInfoMap, filled when all of them exist: an array can be divided between threads.
+    std::vector<SpellInfo*> mSpellInfos;
+
+    constexpr std::size_t SPELL_INFO_CHUNK_SIZE = 4096;
+
+    // work(first, last, chunk) for every chunk of mSpellInfos, on several threads
+    template <typename Work>
+    void ForEachSpellInfoChunk(Work work)
+    {
+        std::size_t const chunks = (mSpellInfos.size() + SPELL_INFO_CHUNK_SIZE - 1) / SPELL_INFO_CHUNK_SIZE;
+        Trinity::ParallelRange(chunks, [&](std::size_t chunk)
+        {
+            std::size_t const begin = chunk * SPELL_INFO_CHUNK_SIZE;
+            work(mSpellInfos.data() + begin, mSpellInfos.data() + std::min(begin + SPELL_INFO_CHUNK_SIZE, mSpellInfos.size()), chunk);
+        });
+    }
+
+    // work(spellInfo) for every spell, on several threads: it must write to nothing but its spell and read of the other spells only
+    // what no call writes
+    template <typename Work>
+    void ParallelForEachSpellInfo(Work work)
+    {
+        ForEachSpellInfoChunk([&](SpellInfo* const* first, SpellInfo* const* last, std::size_t /*chunk*/)
+        {
+            for (; first != last; ++first)
+                work(**first);
+        });
+    }
+
+    // The spells filter(spellInfo) accepts, in the order of mSpellInfoMap; the filter runs on several threads and only reads
+    template <typename Filter>
+    std::vector<SpellInfo*> SelectSpellInfos(Filter filter)
+    {
+        std::vector<std::vector<SpellInfo*>> selected((mSpellInfos.size() + SPELL_INFO_CHUNK_SIZE - 1) / SPELL_INFO_CHUNK_SIZE);
+        ForEachSpellInfoChunk([&](SpellInfo* const* first, SpellInfo* const* last, std::size_t chunk)
+        {
+            std::copy_if(first, last, std::back_inserter(selected[chunk]), [&](SpellInfo const* spellInfo) { return filter(*spellInfo); });
+        });
+
+        std::vector<SpellInfo*> result;
+        for (std::vector<SpellInfo*> const& part : selected)
+            result.insert(result.end(), part.begin(), part.end());
+        return result;
+    }
+
+    bool TriggersSpell(SpellInfo const& spellInfo)
+    {
+        return std::ranges::any_of(spellInfo.GetEffects(), [](SpellEffectInfo const& effect) { return effect.TriggerSpell != 0; });
+    }
+
+    bool HasAnyEffect(SpellInfo const& spellInfo, std::initializer_list<SpellEffects> effects)
+    {
+        return std::ranges::any_of(effects, [&](SpellEffects effect) { return spellInfo.HasEffect(effect); });
+    }
 
     class ServersideSpellName
     {
@@ -199,13 +255,13 @@ namespace
         }
 
         uint32 maxId = 0;
-        for (SpellInfo const& spellInfo : mSpellInfoMap)
-            if (spellInfo.Id < MAX_DIRECT_SPELL_ID)
-                maxId = std::max(maxId, spellInfo.Id);
+        for (SpellInfo const* spellInfo : mSpellInfos)
+            if (spellInfo->Id < MAX_DIRECT_SPELL_ID)
+                maxId = std::max(maxId, spellInfo->Id);
         std::vector<uintptr_t> byId(maxId + 1);
-        for (SpellInfo const& spellInfo : mSpellInfoMap)
-            if (spellInfo.Id < byId.size())
-                byId[spellInfo.Id] |= spellInfo.Difficulty == DIFFICULTY_NONE ? reinterpret_cast<uintptr_t>(&spellInfo) : uintptr_t(1);
+        for (SpellInfo const* spellInfo : mSpellInfos)
+            if (spellInfo->Id < byId.size())
+                byId[spellInfo->Id] |= spellInfo->Difficulty == DIFFICULTY_NONE ? reinterpret_cast<uintptr_t>(spellInfo) : uintptr_t(1);
         mSpellInfoById = std::move(byId);
     }
 
@@ -864,8 +920,14 @@ auto _GetSpellInfo(uint32 spellId)
 
 void SpellMgr::ForEachSpellInfo(std::function<void(SpellInfo const*)> callback)
 {
-    for (SpellInfo const& spellInfo : mSpellInfoMap)
-        callback(&spellInfo);
+    for (SpellInfo const* spellInfo : mSpellInfos)
+        callback(spellInfo);
+}
+
+void SpellMgr::ForEachSpellInfoWithEffect(std::initializer_list<SpellEffects> effects, std::function<void(SpellInfo const*)> callback)
+{
+    for (SpellInfo const* spellInfo : SelectSpellInfos([&](SpellInfo const& spellInfo) { return HasAnyEffect(spellInfo, effects); }))
+        callback(spellInfo);
 }
 
 void SpellMgr::ForEachSpellInfoDifficulty(uint32 spellId, std::function<void(SpellInfo const*)> callback)
@@ -1110,10 +1172,9 @@ void SpellMgr::LoadSpellLearnSkills()
 
     // search auto-learned skills and add its to map also for use in unlearn spells/talents
     uint32 dbc_count = 0;
-    for (SpellInfo const& entry : mSpellInfoMap)
+    for (SpellInfo const* entryInfo : SelectSpellInfos([](SpellInfo const& spellInfo) { return spellInfo.Difficulty == DIFFICULTY_NONE && HasAnyEffect(spellInfo, { SPELL_EFFECT_SKILL, SPELL_EFFECT_DUAL_WIELD }); }))
     {
-        if (entry.Difficulty != DIFFICULTY_NONE)
-            continue;
+        SpellInfo const& entry = *entryInfo;
 
         for (SpellEffectInfo const& spellEffectInfo : entry.GetEffects())
         {
@@ -1203,10 +1264,9 @@ void SpellMgr::LoadSpellLearnSpells()
 
     // search auto-learned spells and add its to map also for use in unlearn spells/talents
     uint32 dbc_count = 0;
-    for (SpellInfo const& entry : mSpellInfoMap)
+    for (SpellInfo const* entryInfo : SelectSpellInfos([](SpellInfo const& spellInfo) { return spellInfo.Difficulty == DIFFICULTY_NONE && HasAnyEffect(spellInfo, { SPELL_EFFECT_LEARN_SPELL }); }))
     {
-        if (entry.Difficulty != DIFFICULTY_NONE)
-            continue;
+        SpellInfo const& entry = *entryInfo;
 
         for (SpellEffectInfo const& spellEffectInfo : entry.GetEffects())
         {
@@ -1919,14 +1979,13 @@ void SpellMgr::LoadSpellProcs()
 
     std::unordered_map<std::pair<uint32, Difficulty>, SpellProcEntry> generatedSpellProcMap;
 
-    for (SpellInfo const& spellInfo : mSpellInfoMap)
+    // Nothing to do if no flags set
+    for (SpellInfo const* procSpell : SelectSpellInfos([](SpellInfo const& spellInfo) { return bool(spellInfo.ProcFlags); }))
     {
+        SpellInfo const& spellInfo = *procSpell;
+
         // Data already present in DB, overwrites default proc
         if (GetSpellProcEntry(&spellInfo) != nullptr)
-            continue;
-
-        // Nothing to do if no flags set
-        if (!spellInfo.ProcFlags)
             continue;
 
         bool addTriggerFlag = false;
@@ -2430,10 +2489,9 @@ void SpellMgr::LoadPetDefaultSpells()
     oldMSTime = getMSTime();
 
     // different summon spells
-    for (SpellInfo const& spellEntry : mSpellInfoMap)
+    for (SpellInfo const* spellEntryInfo : SelectSpellInfos([](SpellInfo const& spellInfo) { return spellInfo.Difficulty == DIFFICULTY_NONE && HasAnyEffect(spellInfo, { SPELL_EFFECT_SUMMON, SPELL_EFFECT_SUMMON_PET }); }))
     {
-        if (spellEntry.Difficulty != DIFFICULTY_NONE)
-            continue;
+        SpellInfo const& spellEntry = *spellEntryInfo;
 
         for (SpellEffectInfo const& spellEffectInfo : spellEntry.GetEffects())
         {
@@ -2801,18 +2859,26 @@ void SpellMgr::LoadSpellInfoStore()
         visuals.insert(where, visual);
     }
 
-    for (auto& [key, data] : loadData)
+    struct PendingSpellInfo
     {
-        SpellNameEntry const* spellNameEntry = sSpellNameStore.LookupEntry(key.first);
-        if (!spellNameEntry)
-            continue;
+        SpellInfo* Info;
+        SpellInfoLoadHelper* Data;
+    };
 
+    std::vector<PendingSpellInfo> pending;
+    pending.reserve(loadData.size());
+    for (auto& [key, data] : loadData)
+        if (SpellNameEntry const* spellNameEntry = sSpellNameStore.LookupEntry(key.first))
+            pending.push_back({ .Info = const_cast<SpellInfo*>(&*mSpellInfoMap.emplace(spellNameEntry, key.second).first), .Data = &data });
+
+    auto const loadSpellInfo = [&loadData](SpellInfo* spellInfo, SpellInfoLoadHelper& data)
+    {
         // fill blanks
-        if (DifficultyEntry const* difficultyEntry = sDifficultyStore.LookupEntry(key.second))
+        if (DifficultyEntry const* difficultyEntry = sDifficultyStore.LookupEntry(spellInfo->Difficulty))
         {
             do
             {
-                if (SpellInfoLoadHelper const* fallbackData = Trinity::Containers::MapGetValuePtr(loadData, { key.first, Difficulty(difficultyEntry->FallbackDifficultyID) }))
+                if (SpellInfoLoadHelper const* fallbackData = Trinity::Containers::MapGetValuePtr(loadData, { spellInfo->Id, Difficulty(difficultyEntry->FallbackDifficultyID) }))
                 {
                     if (!data.AuraOptions)
                         data.AuraOptions = fallbackData->AuraOptions;
@@ -2886,8 +2952,17 @@ void SpellMgr::LoadSpellInfoStore()
             } while (difficultyEntry);
         }
 
-        mSpellInfoMap.emplace(spellNameEntry, key.second, data);
-    }
+        spellInfo->_LoadData(data);
+    };
+
+    // A difficulty reads the data of the others of its spell, so one thread takes all of them
+    constexpr std::size_t PARTITIONS = 32;
+    Trinity::ParallelRange(PARTITIONS, [&](std::size_t partition)
+    {
+        for (PendingSpellInfo const& spell : pending)
+            if (spell.Info->Id % PARTITIONS == partition)
+                loadSpellInfo(spell.Info, *spell.Data);
+    });
 
     TC_LOG_INFO("server.loading", ">> Loaded SpellInfo store in {} ms", GetMSTimeDiffToNow(oldMSTime));
 }
@@ -2895,6 +2970,7 @@ void SpellMgr::LoadSpellInfoStore()
 void SpellMgr::UnloadSpellInfoStore()
 {
     mSpellInfoById.clear();
+    mSpellInfos.clear();
     mSpellInfoMap.clear();
     mServersideSpellNames.clear();
 }
@@ -3148,6 +3224,11 @@ void SpellMgr::LoadSpellInfoServerside()
         } while (spellsResult->NextRow());
     }
 
+    // All spells exist from here on
+    mSpellInfos.reserve(mSpellInfoMap.size());
+    for (SpellInfo const& spellInfo : mSpellInfoMap)
+        mSpellInfos.push_back(const_cast<SpellInfo*>(&spellInfo));
+
     BuildSpellInfoById();
 
     TC_LOG_INFO("server.loading", ">> Loaded {} serverside spells {} ms", mServersideSpellNames.size(), GetMSTimeDiffToNow(oldMSTime));
@@ -3198,14 +3279,24 @@ void SpellMgr::LoadSpellInfoCustomAttributes()
         TC_LOG_INFO("server.loading", ">> Loaded {} spell custom attributes from DB in {} ms", count, GetMSTimeDiffToNow(oldMSTime2));
     }
 
+    std::unordered_set<uint32> triggeredSpells;
+    for (SpellInfo const* spellInfo : SelectSpellInfos(TriggersSpell))
+        for (SpellEffectInfo const& spellEffectInfo : spellInfo->GetEffects())
+            triggeredSpells.insert(spellEffectInfo.TriggerSpell);
+
+    auto const readsOrIsReadByAnother = [&](SpellInfo const& spellInfo)
+    {
+        return TriggersSpell(spellInfo) || triggeredSpells.contains(spellInfo.Id);
+    };
+
     std::set<uint32> talentSpells;
     for (uint32 i = 0; i < sTalentStore.GetNumRows(); ++i)
         if (TalentEntry const* talentInfo = sTalentStore.LookupEntry(i))
             talentSpells.insert(talentInfo->SpellID);
 
-    for (SpellInfo const& spellInfo : mSpellInfoMap)
+    ParallelForEachSpellInfo([&](SpellInfo& spellInfo)
     {
-        SpellInfo* spellInfoMutable = const_cast<SpellInfo*>(&spellInfo);
+        SpellInfo* spellInfoMutable = &spellInfo;
         for (SpellEffectInfo const& spellEffectInfo : spellInfoMutable->GetEffects())
         {
             // all bleed effects and spells ignore armor
@@ -3294,38 +3385,6 @@ void SpellMgr::LoadSpellInfoCustomAttributes()
                 case SPELL_EFFECT_PICKPOCKET:
                     spellInfoMutable->AttributesCu |= SPELL_ATTR0_CU_PICKPOCKET;
                     break;
-                case SPELL_EFFECT_ENCHANT_ITEM:
-                case SPELL_EFFECT_ENCHANT_ITEM_TEMPORARY:
-                case SPELL_EFFECT_ENCHANT_ITEM_PRISMATIC:
-                case SPELL_EFFECT_ENCHANT_HELD_ITEM:
-                {
-                    // only enchanting profession enchantments procs can stack
-                    if (IsPartOfSkillLine(SKILL_ENCHANTING, spellInfo.Id))
-                    {
-                        uint32 enchantId = spellEffectInfo.MiscValue;
-                        SpellItemEnchantmentEntry const* enchant = sSpellItemEnchantmentStore.LookupEntry(enchantId);
-                        if (!enchant)
-                            break;
-
-                        for (uint8 s = 0; s < MAX_ITEM_ENCHANTMENT_EFFECTS; ++s)
-                        {
-                            if (enchant->Effect[s] != ITEM_ENCHANTMENT_TYPE_COMBAT_SPELL)
-                                continue;
-
-                            for (SpellInfo const& procInfo : _GetSpellInfo(enchant->EffectArg[s]))
-                            {
-                                // if proced directly from enchantment, not via proc aura
-                                // NOTE: Enchant Weapon - Blade Ward also has proc aura spell and is proced directly
-                                // however its not expected to stack so this check is good
-                                if (procInfo.HasAura(SPELL_AURA_PROC_TRIGGER_SPELL))
-                                    continue;
-
-                                const_cast<SpellInfo&>(procInfo).AttributesCu |= SPELL_ATTR0_CU_ENCHANT_PROC;
-                            }
-                        }
-                    }
-                    break;
-                }
                 default:
                     break;
             }
@@ -3411,7 +3470,9 @@ void SpellMgr::LoadSpellInfoCustomAttributes()
             spellInfoMutable->AttributesCu |= SPELL_ATTR0_CU_SCHOOLMASK_NORMAL_WITH_MAGIC;
         }
 
-        spellInfoMutable->_InitializeSpellPositivity();
+        // The effects of a triggered spell decide too: these are done below, one after another
+        if (!readsOrIsReadByAnother(spellInfo))
+            spellInfoMutable->_InitializeSpellPositivity();
 
         if (talentSpells.count(spellInfoMutable->Id))
             spellInfoMutable->AttributesCu |= SPELL_ATTR0_CU_IS_TALENT;
@@ -3481,12 +3542,62 @@ void SpellMgr::LoadSpellInfoCustomAttributes()
         // Saving to DB happens before removing from world - skip saving these auras
         if (spellInfoMutable->HasAuraInterruptFlag(SpellAuraInterruptFlags::LeaveWorld))
             spellInfoMutable->AttributesCu |= SPELL_ATTR0_CU_AURA_CANNOT_BE_SAVED;
+    });
+
+    // In the order of the map: a spell sees the negative effects of the spells before it
+    for (SpellInfo* spellInfo : SelectSpellInfos(readsOrIsReadByAnother))
+        spellInfo->_InitializeSpellPositivity();
+
+    for (SpellInfo const* spellInfo : SelectSpellInfos([](SpellInfo const& spellInfo)
+        { return HasAnyEffect(spellInfo, { SPELL_EFFECT_ENCHANT_ITEM, SPELL_EFFECT_ENCHANT_ITEM_TEMPORARY, SPELL_EFFECT_ENCHANT_ITEM_PRISMATIC, SPELL_EFFECT_ENCHANT_HELD_ITEM }); }))
+    {
+        // only enchanting profession enchantments procs can stack
+        if (!IsPartOfSkillLine(SKILL_ENCHANTING, spellInfo->Id))
+            continue;
+
+        for (SpellEffectInfo const& spellEffectInfo : spellInfo->GetEffects())
+        {
+            switch (spellEffectInfo.Effect)
+            {
+                case SPELL_EFFECT_ENCHANT_ITEM:
+                case SPELL_EFFECT_ENCHANT_ITEM_TEMPORARY:
+                case SPELL_EFFECT_ENCHANT_ITEM_PRISMATIC:
+                case SPELL_EFFECT_ENCHANT_HELD_ITEM:
+                    break;
+                default:
+                    continue;
+            }
+
+            SpellItemEnchantmentEntry const* enchant = sSpellItemEnchantmentStore.LookupEntry(spellEffectInfo.MiscValue);
+            if (!enchant)
+                continue;
+
+            for (uint8 s = 0; s < MAX_ITEM_ENCHANTMENT_EFFECTS; ++s)
+            {
+                if (enchant->Effect[s] != ITEM_ENCHANTMENT_TYPE_COMBAT_SPELL)
+                    continue;
+
+                for (SpellInfo const& procInfo : _GetSpellInfo(enchant->EffectArg[s]))
+                {
+                    // if proced directly from enchantment, not via proc aura
+                    // NOTE: Enchant Weapon - Blade Ward also has proc aura spell and is proced directly
+                    // however its not expected to stack so this check is good
+                    if (procInfo.HasAura(SPELL_AURA_PROC_TRIGGER_SPELL))
+                        continue;
+
+                    const_cast<SpellInfo&>(procInfo).AttributesCu |= SPELL_ATTR0_CU_ENCHANT_PROC;
+                }
+            }
+        }
     }
 
     // addition for binary spells, omit spells triggering other spells
-    for (SpellInfo const& spellInfo : mSpellInfoMap)
+    for (SpellInfo* spellInfoMutable : SelectSpellInfos([](SpellInfo const& spellInfo)
     {
-        SpellInfo* spellInfoMutable = const_cast<SpellInfo*>(&spellInfo);
+        return spellInfo.HasAttribute(SPELL_ATTR0_CU_CAN_CRIT) || (!spellInfo.HasAttribute(SPELL_ATTR0_CU_BINARY_SPELL) && TriggersSpell(spellInfo));
+    }))
+    {
+        SpellInfo const& spellInfo = *spellInfoMutable;
         if (!spellInfoMutable->HasAttribute(SPELL_ATTR0_CU_BINARY_SPELL))
         {
             bool allNonBinary = true;
@@ -5749,13 +5860,13 @@ void SpellMgr::LoadSpellInfoCorrections()
         spellInfo->Speed = 20.0f;
     });
 
-    for (SpellInfo const& s : mSpellInfoMap)
+    // Fix range for trajectory triggered spell
+    for (SpellInfo* spellInfo : SelectSpellInfos([](SpellInfo const& spellInfo)
     {
-        SpellInfo* spellInfo = &const_cast<SpellInfo&>(s);
-        if (!spellInfo)
-            continue;
-
-        // Fix range for trajectory triggered spell
+        return std::ranges::any_of(spellInfo.GetEffects(), [](SpellEffectInfo const& effect)
+            { return effect.TargetA.GetTarget() == TARGET_DEST_TRAJ || effect.TargetB.GetTarget() == TARGET_DEST_TRAJ; });
+    }))
+    {
         for (SpellEffectInfo const& spellEffectInfo : spellInfo->GetEffects())
         {
             if (spellEffectInfo.IsEffect() && (spellEffectInfo.TargetA.GetTarget() == TARGET_DEST_TRAJ || spellEffectInfo.TargetB.GetTarget() == TARGET_DEST_TRAJ))
@@ -5771,7 +5882,15 @@ void SpellMgr::LoadSpellInfoCorrections()
                         const_cast<SpellInfo&>(spellInfoTrigger).RangeEntry = spellInfo->RangeEntry;
                 }
             }
+        }
+    }
 
+    ParallelForEachSpellInfo([](SpellInfo& spell)
+    {
+        SpellInfo* spellInfo = &spell;
+
+        for (SpellEffectInfo const& spellEffectInfo : spellInfo->GetEffects())
+        {
             switch (spellEffectInfo.Effect)
             {
                 case SPELL_EFFECT_CHARGE:
@@ -5811,7 +5930,7 @@ void SpellMgr::LoadSpellInfoCorrections()
 
         if (spellInfo->IsSingleTarget() && !spellInfo->MaxAffectedTargets)
             spellInfo->MaxAffectedTargets = 1;
-    }
+    });
 
     // Caustic Deluge (Vexhul, The Twin Fangs): every tick strikes its target and applies Envenomed; a level-based
     // spell miss would drop a tick and its Envenomed stack.
@@ -5867,12 +5986,12 @@ void SpellMgr::LoadSpellInfoSpellSpecificAndAuraState()
 {
     uint32 oldMSTime = getMSTime();
 
-    for (SpellInfo const& spellInfo : mSpellInfoMap)
+    ParallelForEachSpellInfo([](SpellInfo& spellInfo)
     {
         // AuraState depends on SpellSpecific
-        const_cast<SpellInfo&>(spellInfo)._LoadSpellSpecific();
-        const_cast<SpellInfo&>(spellInfo)._LoadAuraState();
-    }
+        spellInfo._LoadSpellSpecific();
+        spellInfo._LoadAuraState();
+    });
 
     TC_LOG_INFO("server.loading", ">> Loaded SpellInfo SpellSpecific and AuraState in {} ms", GetMSTimeDiffToNow(oldMSTime));
 }
@@ -5881,8 +6000,7 @@ void SpellMgr::LoadSpellInfoDiminishing()
 {
     uint32 oldMSTime = getMSTime();
 
-    for (SpellInfo const& spellInfo : mSpellInfoMap)
-        const_cast<SpellInfo&>(spellInfo)._LoadSpellDiminishInfo();
+    ParallelForEachSpellInfo([](SpellInfo& spellInfo) { spellInfo._LoadSpellDiminishInfo(); });
 
     TC_LOG_INFO("server.loading", ">> Loaded SpellInfo diminishing infos in {} ms", GetMSTimeDiffToNow(oldMSTime));
 }
@@ -5939,8 +6057,7 @@ void SpellMgr::LoadSpellInfoImmunities()
         while (result->NextRow());
     }
 
-    for (SpellInfo const& spellInfo : mSpellInfoMap)
-        const_cast<SpellInfo&>(spellInfo)._LoadImmunityInfo();
+    ParallelForEachSpellInfo([](SpellInfo& spellInfo) { spellInfo._LoadImmunityInfo(); });
 
     TC_LOG_INFO("server.loading", ">> Loaded SpellInfo immunity infos in {} ms", GetMSTimeDiffToNow(oldMSTime));
 }

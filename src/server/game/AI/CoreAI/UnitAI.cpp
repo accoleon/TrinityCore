@@ -21,6 +21,7 @@
 #include "CreatureAIImpl.h"
 #include "Map.h"
 #include "MotionMaster.h"
+#include "ParallelRange.h"
 #include "Spell.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
@@ -181,114 +182,126 @@ SpellCastResult UnitAI::DoCastVictim(uint32 spellId, CastSpellExtraArgs const& a
 
 void UnitAI::FillAISpellInfo()
 {
-    sSpellMgr->ForEachSpellInfo([](SpellInfo const* spellInfo)
+    std::vector<std::pair<SpellInfo const*, AISpellInfoType*>> spells;
+    sSpellMgr->ForEachSpellInfo([&](SpellInfo const* spellInfo)
     {
-        AISpellInfoType* AIInfo = &AISpellInfo[{ spellInfo->Id, spellInfo->Difficulty }];
+        spells.emplace_back(spellInfo, &AISpellInfo[{ spellInfo->Id, spellInfo->Difficulty }]);
+    });
 
-        if (spellInfo->HasAttribute(SPELL_ATTR0_ALLOW_CAST_WHILE_DEAD))
-            AIInfo->condition = AICOND_DIE;
-        else if (spellInfo->IsPassive() || spellInfo->GetDuration() == -1)
-            AIInfo->condition = AICOND_AGGRO;
-        else
-            AIInfo->condition = AICOND_COMBAT;
+    // The map has all its elements: every call fills in one of them and reads its spell
+    constexpr std::size_t CHUNK_SIZE = 4096;
+    Trinity::ParallelRange((spells.size() + CHUNK_SIZE - 1) / CHUNK_SIZE, [&](std::size_t chunk)
+    {
+        for (std::size_t i = chunk * CHUNK_SIZE; i < std::min((chunk + 1) * CHUNK_SIZE, spells.size()); ++i)
+            FillAISpellInfo(spells[i].first, spells[i].second);
+    });
+}
 
-        if (AIInfo->cooldown.count() < int32(spellInfo->RecoveryTime))
-            AIInfo->cooldown = Milliseconds(spellInfo->RecoveryTime);
+void UnitAI::FillAISpellInfo(SpellInfo const* spellInfo, AISpellInfoType* AIInfo)
+{
+    if (spellInfo->HasAttribute(SPELL_ATTR0_ALLOW_CAST_WHILE_DEAD))
+        AIInfo->condition = AICOND_DIE;
+    else if (spellInfo->IsPassive() || spellInfo->GetDuration() == -1)
+        AIInfo->condition = AICOND_AGGRO;
+    else
+        AIInfo->condition = AICOND_COMBAT;
 
-        if (spellInfo->GetMaxRange(false))
+    if (AIInfo->cooldown.count() < int32(spellInfo->RecoveryTime))
+        AIInfo->cooldown = Milliseconds(spellInfo->RecoveryTime);
+
+    if (spellInfo->GetMaxRange(false))
+    {
+        for (SpellEffectInfo const& effect : spellInfo->GetEffects())
         {
-            for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+            uint32 targetType = effect.TargetA.GetTarget();
+
+            if (targetType == TARGET_UNIT_TARGET_ENEMY
+                || targetType == TARGET_DEST_TARGET_ENEMY)
+                UPDATE_TARGET(AITARGET_VICTIM)
+            else if (targetType == TARGET_UNIT_DEST_AREA_ENEMY)
+                UPDATE_TARGET(AITARGET_ENEMY)
+
+            if (effect.Effect == SPELL_EFFECT_APPLY_AURA)
             {
-                uint32 targetType = effect.TargetA.GetTarget();
-
-                if (targetType == TARGET_UNIT_TARGET_ENEMY
-                    || targetType == TARGET_DEST_TARGET_ENEMY)
-                    UPDATE_TARGET(AITARGET_VICTIM)
-                else if (targetType == TARGET_UNIT_DEST_AREA_ENEMY)
-                    UPDATE_TARGET(AITARGET_ENEMY)
-
-                if (effect.Effect == SPELL_EFFECT_APPLY_AURA)
-                {
-                    if (targetType == TARGET_UNIT_TARGET_ENEMY)
-                        UPDATE_TARGET(AITARGET_DEBUFF)
-                    else if (spellInfo->IsPositive())
-                        UPDATE_TARGET(AITARGET_BUFF)
-                }
+                if (targetType == TARGET_UNIT_TARGET_ENEMY)
+                    UPDATE_TARGET(AITARGET_DEBUFF)
+                else if (spellInfo->IsPositive())
+                    UPDATE_TARGET(AITARGET_BUFF)
             }
         }
-        AIInfo->realCooldown = Milliseconds(spellInfo->RecoveryTime + spellInfo->StartRecoveryTime);
-        AIInfo->maxRange = spellInfo->GetMaxRange(false) * 3 / 4;
+    }
+    AIInfo->realCooldown = Milliseconds(spellInfo->RecoveryTime + spellInfo->StartRecoveryTime);
+    AIInfo->maxRange = spellInfo->GetMaxRange(false) * 3 / 4;
 
-        AIInfo->Effects = 0;
-        AIInfo->Targets = 0;
+    AIInfo->Effects = 0;
+    AIInfo->Targets = 0;
 
-        for (SpellEffectInfo const& spellEffectInfo : spellInfo->GetEffects())
-        {
-            // Spell targets self.
-            if (spellEffectInfo.TargetA.GetTarget() == TARGET_UNIT_CASTER)
-                AIInfo->Targets |= 1 << (SELECT_TARGET_SELF - 1);
+    for (SpellEffectInfo const& spellEffectInfo : spellInfo->GetEffects())
+    {
+        // Spell targets self.
+        if (spellEffectInfo.TargetA.GetTarget() == TARGET_UNIT_CASTER)
+            AIInfo->Targets |= 1 << (SELECT_TARGET_SELF - 1);
 
-            // Spell targets a single enemy.
-            if (spellEffectInfo.TargetA.GetTarget() == TARGET_UNIT_TARGET_ENEMY ||
-                spellEffectInfo.TargetA.GetTarget() == TARGET_DEST_TARGET_ENEMY)
-                AIInfo->Targets |= 1 << (SELECT_TARGET_SINGLE_ENEMY - 1);
+        // Spell targets a single enemy.
+        if (spellEffectInfo.TargetA.GetTarget() == TARGET_UNIT_TARGET_ENEMY ||
+            spellEffectInfo.TargetA.GetTarget() == TARGET_DEST_TARGET_ENEMY)
+            AIInfo->Targets |= 1 << (SELECT_TARGET_SINGLE_ENEMY - 1);
 
-            // Spell targets AoE at enemy.
-            if (spellEffectInfo.TargetA.GetTarget() == TARGET_UNIT_SRC_AREA_ENEMY ||
-                spellEffectInfo.TargetA.GetTarget() == TARGET_UNIT_DEST_AREA_ENEMY ||
-                spellEffectInfo.TargetA.GetTarget() == TARGET_SRC_CASTER ||
-                spellEffectInfo.TargetA.GetTarget() == TARGET_DEST_DYNOBJ_ENEMY)
-                AIInfo->Targets |= 1 << (SELECT_TARGET_AOE_ENEMY - 1);
+        // Spell targets AoE at enemy.
+        if (spellEffectInfo.TargetA.GetTarget() == TARGET_UNIT_SRC_AREA_ENEMY ||
+            spellEffectInfo.TargetA.GetTarget() == TARGET_UNIT_DEST_AREA_ENEMY ||
+            spellEffectInfo.TargetA.GetTarget() == TARGET_SRC_CASTER ||
+            spellEffectInfo.TargetA.GetTarget() == TARGET_DEST_DYNOBJ_ENEMY)
+            AIInfo->Targets |= 1 << (SELECT_TARGET_AOE_ENEMY - 1);
 
-            // Spell targets an enemy.
-            if (spellEffectInfo.TargetA.GetTarget() == TARGET_UNIT_TARGET_ENEMY ||
-                spellEffectInfo.TargetA.GetTarget() == TARGET_DEST_TARGET_ENEMY ||
-                spellEffectInfo.TargetA.GetTarget() == TARGET_UNIT_SRC_AREA_ENEMY ||
-                spellEffectInfo.TargetA.GetTarget() == TARGET_UNIT_DEST_AREA_ENEMY ||
-                spellEffectInfo.TargetA.GetTarget() == TARGET_SRC_CASTER ||
-                spellEffectInfo.TargetA.GetTarget() == TARGET_DEST_DYNOBJ_ENEMY)
-                AIInfo->Targets |= 1 << (SELECT_TARGET_ANY_ENEMY - 1);
+        // Spell targets an enemy.
+        if (spellEffectInfo.TargetA.GetTarget() == TARGET_UNIT_TARGET_ENEMY ||
+            spellEffectInfo.TargetA.GetTarget() == TARGET_DEST_TARGET_ENEMY ||
+            spellEffectInfo.TargetA.GetTarget() == TARGET_UNIT_SRC_AREA_ENEMY ||
+            spellEffectInfo.TargetA.GetTarget() == TARGET_UNIT_DEST_AREA_ENEMY ||
+            spellEffectInfo.TargetA.GetTarget() == TARGET_SRC_CASTER ||
+            spellEffectInfo.TargetA.GetTarget() == TARGET_DEST_DYNOBJ_ENEMY)
+            AIInfo->Targets |= 1 << (SELECT_TARGET_ANY_ENEMY - 1);
 
-            // Spell targets a single friend (or self).
-            if (spellEffectInfo.TargetA.GetTarget() == TARGET_UNIT_CASTER ||
-                spellEffectInfo.TargetA.GetTarget() == TARGET_UNIT_TARGET_ALLY ||
-                spellEffectInfo.TargetA.GetTarget() == TARGET_UNIT_TARGET_PARTY)
-                AIInfo->Targets |= 1 << (SELECT_TARGET_SINGLE_FRIEND - 1);
+        // Spell targets a single friend (or self).
+        if (spellEffectInfo.TargetA.GetTarget() == TARGET_UNIT_CASTER ||
+            spellEffectInfo.TargetA.GetTarget() == TARGET_UNIT_TARGET_ALLY ||
+            spellEffectInfo.TargetA.GetTarget() == TARGET_UNIT_TARGET_PARTY)
+            AIInfo->Targets |= 1 << (SELECT_TARGET_SINGLE_FRIEND - 1);
 
-            // Spell targets AoE friends.
-            if (spellEffectInfo.TargetA.GetTarget() == TARGET_UNIT_CASTER_AREA_PARTY ||
-                spellEffectInfo.TargetA.GetTarget() == TARGET_UNIT_LASTTARGET_AREA_PARTY ||
-                spellEffectInfo.TargetA.GetTarget() == TARGET_SRC_CASTER)
-                AIInfo->Targets |= 1 << (SELECT_TARGET_AOE_FRIEND - 1);
+        // Spell targets AoE friends.
+        if (spellEffectInfo.TargetA.GetTarget() == TARGET_UNIT_CASTER_AREA_PARTY ||
+            spellEffectInfo.TargetA.GetTarget() == TARGET_UNIT_LASTTARGET_AREA_PARTY ||
+            spellEffectInfo.TargetA.GetTarget() == TARGET_SRC_CASTER)
+            AIInfo->Targets |= 1 << (SELECT_TARGET_AOE_FRIEND - 1);
 
-            // Spell targets any friend (or self).
-            if (spellEffectInfo.TargetA.GetTarget() == TARGET_UNIT_CASTER ||
-                spellEffectInfo.TargetA.GetTarget() == TARGET_UNIT_TARGET_ALLY ||
-                spellEffectInfo.TargetA.GetTarget() == TARGET_UNIT_TARGET_PARTY ||
-                spellEffectInfo.TargetA.GetTarget() == TARGET_UNIT_CASTER_AREA_PARTY ||
-                spellEffectInfo.TargetA.GetTarget() == TARGET_UNIT_LASTTARGET_AREA_PARTY ||
-                spellEffectInfo.TargetA.GetTarget() == TARGET_SRC_CASTER)
-                AIInfo->Targets |= 1 << (SELECT_TARGET_ANY_FRIEND - 1);
+        // Spell targets any friend (or self).
+        if (spellEffectInfo.TargetA.GetTarget() == TARGET_UNIT_CASTER ||
+            spellEffectInfo.TargetA.GetTarget() == TARGET_UNIT_TARGET_ALLY ||
+            spellEffectInfo.TargetA.GetTarget() == TARGET_UNIT_TARGET_PARTY ||
+            spellEffectInfo.TargetA.GetTarget() == TARGET_UNIT_CASTER_AREA_PARTY ||
+            spellEffectInfo.TargetA.GetTarget() == TARGET_UNIT_LASTTARGET_AREA_PARTY ||
+            spellEffectInfo.TargetA.GetTarget() == TARGET_SRC_CASTER)
+            AIInfo->Targets |= 1 << (SELECT_TARGET_ANY_FRIEND - 1);
 
-            // Make sure that this spell includes a damage effect.
-            if (spellEffectInfo.Effect == SPELL_EFFECT_SCHOOL_DAMAGE ||
-                spellEffectInfo.Effect == SPELL_EFFECT_INSTAKILL ||
-                spellEffectInfo.Effect == SPELL_EFFECT_ENVIRONMENTAL_DAMAGE ||
-                spellEffectInfo.Effect == SPELL_EFFECT_HEALTH_LEECH)
-                AIInfo->Effects |= 1 << (SELECT_EFFECT_DAMAGE - 1);
+        // Make sure that this spell includes a damage effect.
+        if (spellEffectInfo.Effect == SPELL_EFFECT_SCHOOL_DAMAGE ||
+            spellEffectInfo.Effect == SPELL_EFFECT_INSTAKILL ||
+            spellEffectInfo.Effect == SPELL_EFFECT_ENVIRONMENTAL_DAMAGE ||
+            spellEffectInfo.Effect == SPELL_EFFECT_HEALTH_LEECH)
+            AIInfo->Effects |= 1 << (SELECT_EFFECT_DAMAGE - 1);
 
-            // Make sure that this spell includes a healing effect (or an apply aura with a periodic heal).
-            if (spellEffectInfo.Effect == SPELL_EFFECT_HEAL ||
-                spellEffectInfo.Effect == SPELL_EFFECT_HEAL_MAX_HEALTH ||
-                spellEffectInfo.Effect == SPELL_EFFECT_HEAL_MECHANICAL ||
-                (spellEffectInfo.Effect == SPELL_EFFECT_APPLY_AURA && spellEffectInfo.ApplyAuraName == 8))
-                AIInfo->Effects |= 1 << (SELECT_EFFECT_HEALING - 1);
+        // Make sure that this spell includes a healing effect (or an apply aura with a periodic heal).
+        if (spellEffectInfo.Effect == SPELL_EFFECT_HEAL ||
+            spellEffectInfo.Effect == SPELL_EFFECT_HEAL_MAX_HEALTH ||
+            spellEffectInfo.Effect == SPELL_EFFECT_HEAL_MECHANICAL ||
+            (spellEffectInfo.Effect == SPELL_EFFECT_APPLY_AURA && spellEffectInfo.ApplyAuraName == 8))
+            AIInfo->Effects |= 1 << (SELECT_EFFECT_HEALING - 1);
 
-            // Make sure that this spell applies an aura.
-            if (spellEffectInfo.Effect == SPELL_EFFECT_APPLY_AURA)
-                AIInfo->Effects |= 1 << (SELECT_EFFECT_AURA - 1);
-        }
-    });
+        // Make sure that this spell applies an aura.
+        if (spellEffectInfo.Effect == SPELL_EFFECT_APPLY_AURA)
+            AIInfo->Effects |= 1 << (SELECT_EFFECT_AURA - 1);
+    }
 }
 
 Unit* UnitAI::FinalizeTargetSelection(std::list<Unit*>& targetList, SelectTargetMethod targetType)

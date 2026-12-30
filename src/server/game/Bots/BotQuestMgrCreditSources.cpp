@@ -1808,7 +1808,7 @@ namespace BotQuestDetail
             std::unordered_map<uint32, std::vector<uint32>> built;
             BotPerf::Timed(BotPerf::Id::SyncSpellKillCredit, [&]
             {
-                sSpellMgr->ForEachSpellInfo([&](SpellInfo const* spellInfo)
+                sSpellMgr->ForEachSpellInfoWithEffect({ SPELL_EFFECT_KILL_CREDIT, SPELL_EFFECT_KILL_CREDIT2 }, [&](SpellInfo const* spellInfo)
                 {
                     // The list is walked, not MAX_SPELL_EFFECTS (`SpellInfo::GetEffect` asserts past the data).
                     for (SpellEffectInfo const& effect : spellInfo->GetEffects())

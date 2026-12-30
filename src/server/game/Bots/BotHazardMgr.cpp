@@ -803,7 +803,7 @@ void BotHazard::LoadSpellAreas()
     }
     // A cast_spots area lands through a missile that triggers it: the missile's delay after the launch is the time between the two.
     if (!g_spotAreas.empty())
-        sSpellMgr->ForEachSpellInfo([](SpellInfo const* missile)
+        sSpellMgr->ForEachSpellInfoWithEffect({ SPELL_EFFECT_TRIGGER_MISSILE }, [](SpellInfo const* missile)
         {
             for (SpellEffectInfo const& effect : missile->GetEffects())
                 if (effect.IsEffect(SPELL_EFFECT_TRIGGER_MISSILE))

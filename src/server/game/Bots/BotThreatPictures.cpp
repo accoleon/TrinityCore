@@ -129,7 +129,7 @@ namespace
         static std::map<std::pair<uint32, std::string>, std::vector<uint32>> const names = []
         {
             std::map<std::pair<uint32, std::string>, std::vector<uint32>> found;
-            sSpellMgr->ForEachSpellInfo([&](SpellInfo const* info)
+            sSpellMgr->ForEachSpellInfoWithEffect({ SPELL_EFFECT_SCHOOL_DAMAGE }, [&](SpellInfo const* info)
             {
                 if (info->SpellFamilyName == SPELLFAMILY_GENERIC || info->Difficulty != DIFFICULTY_NONE || !info->HasEffect(SPELL_EFFECT_SCHOOL_DAMAGE))
                     return;

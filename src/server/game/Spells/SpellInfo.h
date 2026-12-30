@@ -442,7 +442,7 @@ class TC_GAME_API SpellInfo
             int32 NumNonDiminishedTargets = 0;  // The amount of targets that still take the full amount before the damage decreases by the Square Root AOE formula
         } SqrtDamageAndHealingDiminishing;
 
-        explicit SpellInfo(SpellNameEntry const* spellName, ::Difficulty difficulty, SpellInfoLoadHelper const& data);
+        explicit SpellInfo(SpellNameEntry const* spellName, ::Difficulty difficulty);
         explicit SpellInfo(SpellNameEntry const* spellName, ::Difficulty difficulty, std::vector<SpellEffectEntry> const& effects);
         SpellInfo(SpellInfo const&) = delete;
         SpellInfo(SpellInfo&&) = delete;
@@ -621,6 +621,7 @@ class TC_GAME_API SpellInfo
 
     private:
         // loading helpers
+        void _LoadData(SpellInfoLoadHelper const& data);
         void _InitializeExplicitTargetMask();
         void _InitializeSpellPositivity();
         void _LoadSpellSpecific();

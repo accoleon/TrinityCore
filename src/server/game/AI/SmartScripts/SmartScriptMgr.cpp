@@ -2654,7 +2654,8 @@ void SmartAIMgr::LoadHelperStores()
 {
     uint32 oldMSTime = getMSTime();
 
-    sSpellMgr->ForEachSpellInfo([this](SpellInfo const* spellInfo)
+    sSpellMgr->ForEachSpellInfoWithEffect({ SPELL_EFFECT_SUMMON, SPELL_EFFECT_SUMMON_OBJECT_WILD, SPELL_EFFECT_KILL_CREDIT, SPELL_EFFECT_KILL_CREDIT2, SPELL_EFFECT_CREATE_ITEM },
+        [this](SpellInfo const* spellInfo)
     {
         for (SpellEffectInfo const& spellEffectInfo : spellInfo->GetEffects())
         {
