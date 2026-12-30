@@ -11,3 +11,14 @@ WARNING drift bots_2_data_instance_event_summoned.sql (recorded FDF7AD5EECBF95C0
 WARNING drift bots_2_data_bot_rotation_generated.sql (recorded F035D083C50A11D3ECA4693A03FBCF7C83DE1846, actual 0033376a37148450545a330c70569c989bdf2671)
 verdict: ok
 exit 0
+== git grep -n BotDungeonMgr -- . ':!docs/evidence'
+exit 1
+== files that include BotInstanceController.h: before / after
+85
+92
+== bot-conf-keys.py --ref slice/i1918l
+ok    309 conf keys match 293 code literals (+ runtime-built keys)
+== bot-event-log-schema.py
+PASS  trinitycore slice/i1918l vs merge-base with bots: schema unchanged (v10)
+== worldserver
+crash markers ASSERT / Segmentation / CRASH / ^Aborted: 0; restarts 0

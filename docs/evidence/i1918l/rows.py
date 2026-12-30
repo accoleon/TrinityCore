@@ -15,8 +15,8 @@ clock = lambda t: time.strftime('%T', time.localtime(t / 1000))
 party = {}
 for t, i, b, s, f, ty, p in rows:
     if (s, f, ty) == ('Group', 'run', 'enter') and p.get('what') == 'start':
-        party[i] = {'Kedrelsor': 'A', 'Hegei': 'B', 'Kedrelsorc': 'C', 'Torvaldeth': 'D'}.get(p.get('puller'), p.get('puller'))
-letters = ['A', 'B', 'C', 'D']
+        party[i] = {'Kedrelsor': 'A', 'Hegei': 'B', 'Kedrelsorc': 'C', 'Torvaldeth': 'D', 'Torvaldethe': 'E', '': 'E'}.get(p.get('puller'), p.get('puller'))   # E's start row has no puller: its tank was not inside yet
+letters = ['A', 'B', 'C', 'D', 'E']
 
 def key(s, f, ty, p):
     name = '%s.%s.%s' % (s, f, ty)
@@ -56,10 +56,10 @@ for t, i, b, s, f, ty, p in rows:
     if k in WANTED:
         count[k, party.get(i, '-')] += 1
 print('run', run)
-print('%-52s %6s %6s %6s %6s %6s' % tuple(['row'] + letters + ['other']))
+print('%-52s %6s %6s %6s %6s %6s %6s' % tuple(['row'] + letters + ['other']))
 for k in WANTED:
     other = sum(n for (name, who), n in count.items() if name == k and who not in letters)
-    print('%-52s %6d %6d %6d %6d %6d' % tuple([k] + [count[k, l] for l in letters] + [other]))
+    print('%-52s %6d %6d %6d %6d %6d %6d' % tuple([k] + [count[k, l] for l in letters] + [other]))
 
 print('\nfirst pull, gathers brought to the stand, pulls cleared, boss kills, ending, run end:')
 first, shown = {}, []

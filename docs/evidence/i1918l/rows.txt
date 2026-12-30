@@ -1,0 +1,140 @@
+run 2
+row                                                       A      B      C      D      E  other
+Debug.startup.map_spawn_index                             0      0      0      0      0      1
+Debug.startup.event_summoned                              0      0      0      0      0      1
+Debug.startup.event_summoned_map                          0      0      0      0      0      7
+Group.run.enter what=guide                                1      1      1      1      1      0
+Group.lead.drive result=guide_seed                        0      0      1      0      0      0
+Group.lead.drive result=guide_staged_start                0      0      1      0      0      0
+Guide.step.open                                           1      0      1      3      2      0
+Guide.step.point_z                                        1      1      4     12      4      0
+Guide.step.anchored                                       0      0      0      0      0      0
+Guide.step.done by=run                                    0      0      0      4      1      0
+Guide.step.done by=encounter                              0      0      0      0      0      0
+Guide.step.tip kind=member_tip                           25     25     17     30     12      0
+Guide.step.tip kind=party_chat                            8      8      6      8      4      0
+Guide.step.failed reason=only_false                       0      0      0      0      0      0
+Guide.step.failed reason=quest_row                        0      0      0      6      6      0
+Guide.step.failed reason=unresolved_object                0      0      0      0      0      0
+Guide.step.failed reason=outside_instance                 0      0      0      0      0      0
+Guide.step.failed reason=encounter_not_engageable         0      0      0      0      0      0
+Guide.step.failed reason=no_progress                      0      0      0      0      0      0
+Guide.step.failed reason=no_point_target_absent           0      0      0      0      0      0
+Travel.steer.path_waypoint                                0      0      2      4      1      0
+Travel.steer.path_waypoint_skipped                        0      0      1      2      1      0
+Group.lead.path_kept                                      0      0      0      0      0      0
+Group.lead.drive result=guide_end                         0      0      0      0      0      0
+Group.lead.drive result=guide_return                      0      0      0      0      0      0
+Group.lead.drive result=advancing                         0      0      0      0      0      0
+Group.lead.drive result=route_row_done                    0      0      0      0      0      0
+Group.lead.drive result=anchor_gave_up                    0      0      0      0      0      0
+Group.pull.kill                                          31     30      3     55     29      0
+Items.loot.looted from=dungeon                            0      0      0      2      0      0
+Group.lead.drive result=finder_complete                   0      0      0      0      0      0
+Group.lead.drive result=ending                            0      0      1      0      0      0
+Group.run.leave result=ending_over                        0      0      1      0      0      0
+Group.run.leave result=left_run                           5      5      1      5      4      0
+Group.run.end                                             0      0      1      0      0      0
+
+first pull, gathers brought to the stand, pulls cleared, boss kills, ending, run end:
+  16:27:18 C first pull                   {"group": "Party-0-000000000003", "instance_id": 3, "result": "pulling", "picker": "engaged", "entry": 244889, "name": "Loa Speaker Nanea", "pack": 1, "linked": 1, "linked_puller_pool": 1, "pull_n": 1, "target_x": 4986, "target_y": -4845.5, "target_yd": 28.960
+  16:27:39 C pull cleared                 {"group": "Party-0-000000000003", "instance_id": 3, "result": "cleared", "pull_n": 1, "kills": 3, "deaths": 0}
+  16:27:43 D first pull                   {"group": "Party-0-000000000005", "instance_id": 4, "result": "pulling", "picker": "walk_clear", "entry": 46382, "name": "Petty Criminal", "pack": 9, "linked": 9, "linked_puller_pool": 1, "pull_n": 1, "target_x": 93.23590087890625, "target_y": -0.0572554990649
+  16:28:00 E first pull                   {"group": "Party-0-000000000006", "instance_id": 5, "result": "pulling", "picker": "walk_clear", "entry": 46382, "name": "Petty Criminal", "pack": 8, "linked": 8, "linked_puller_pool": 1, "pull_n": 1, "target_x": 93.23590087890625, "target_y": -0.0572554990649
+  16:28:06 D pull cleared                 {"group": "Party-0-000000000005", "instance_id": 4, "result": "cleared", "pull_n": 1, "kills": 9, "deaths": 0}
+  16:28:17 C lead.drive ending            {"group": "Party-0-000000000003", "instance_id": 3, "result": "ending", "ended_by": "finished", "why": "the run's own book declared the dungeon a *full clear* - every boss encounter the map's instance script knows is DONE (3 of 3, the 0 the script summons excl
+  16:28:17 C pull cleared                 {"group": "Party-0-000000000003", "instance_id": 3, "result": "cleared", "pull_n": 2, "kills": 3, "deaths": 0}
+  16:28:22 C run.end finished             {"lfg_dungeon": 0, "map": 0, "difficulty": 0, "instance_type": "unknown", "group_size": 0, "group": "Party-0-000000000003", "instance_id": 3, "ended_by": "finished", "why": "the run's own book declared the dungeon a *full clear* - every boss encounter the map'
+  16:28:22 C run.leave ending_over        {"lfg_dungeon": 0, "map": 0, "difficulty": 0, "instance_type": "unknown", "group_size": 0, "group": "Party-0-000000000003", "instance_id": 3, "result": "ending_over", "why": "the run's own book declared the dungeon a *full clear* - every boss encounter the map
+  16:28:22 C run.leave drained            {"lfg_dungeon": 0, "map": 0, "difficulty": 0, "instance_type": "unknown", "group_size": 0, "group": "Party-0-000000000003", "instance_id": 3, "result": "drained", "why": "the run's own book declared the dungeon a *full clear* - every boss encounter the map's i
+  16:28:22 C run.leave teleported         {"lfg_dungeon": 3053, "map": 2825, "difficulty": 23, "instance_type": "dungeon", "group_size": 5, "group": "", "instance_id": 3, "result": "teleported", "why": "after the run ended", "to": "homebind", "on_map": 2825}
+  16:28:22 C run.leave left_group         {"lfg_dungeon": 0, "map": 0, "difficulty": 0, "instance_type": "unknown", "group_size": 0, "group": "Party-0-000000000003", "instance_id": 3, "result": "left_group", "why": "the run's own book declared the dungeon a *full clear* - every boss encounter the map'
+  16:28:22 C run.leave teleported         {"lfg_dungeon": 3053, "map": 2825, "difficulty": 23, "instance_type": "dungeon", "group_size": 5, "group": "", "instance_id": 3, "result": "teleported", "why": "after the run ended", "to": "homebind", "on_map": 2825}
+  16:28:22 C run.leave left_group         {"lfg_dungeon": 0, "map": 0, "difficulty": 0, "instance_type": "unknown", "group_size": 0, "group": "Party-0-000000000003", "instance_id": 3, "result": "left_group", "why": "the run's own book declared the dungeon a *full clear* - every boss encounter the map'
+  16:28:22 C run.leave teleported         {"lfg_dungeon": 3053, "map": 2825, "difficulty": 23, "instance_type": "dungeon", "group_size": 5, "group": "", "instance_id": 3, "result": "teleported", "why": "after the run ended", "to": "homebind", "on_map": 2825}
+  16:28:22 C run.leave left_group         {"lfg_dungeon": 0, "map": 0, "difficulty": 0, "instance_type": "unknown", "group_size": 0, "group": "Party-0-000000000003", "instance_id": 3, "result": "left_group", "why": "the run's own book declared the dungeon a *full clear* - every boss encounter the map'
+  16:28:22 C run.leave teleported         {"lfg_dungeon": 3053, "map": 2825, "difficulty": 23, "instance_type": "dungeon", "group_size": 5, "group": "", "instance_id": 3, "result": "teleported", "why": "after the run ended", "to": "homebind", "on_map": 2825}
+  16:28:22 C run.leave left_group         {"lfg_dungeon": 0, "map": 0, "difficulty": 0, "instance_type": "unknown", "group_size": 0, "group": "Party-0-000000000003", "instance_id": 3, "result": "left_group", "why": "the run's own book declared the dungeon a *full clear* - every boss encounter the map'
+  16:28:22 C run.leave teleported         {"lfg_dungeon": 3053, "map": 2825, "difficulty": 23, "instance_type": "dungeon", "group_size": 5, "group": "", "instance_id": 3, "result": "teleported", "why": "after the run ended", "to": "homebind", "on_map": 2825}
+  16:28:22 C run.leave left_group         {"lfg_dungeon": 0, "map": 0, "difficulty": 0, "instance_type": "unknown", "group_size": 0, "group": "Party-0-000000000003", "instance_id": 3, "result": "left_group", "why": "the run's own book declared the dungeon a *full clear* - every boss encounter the map'
+  16:28:22 C run.leave left_run           {"lfg_dungeon": 0, "map": 0, "difficulty": 0, "instance_type": "unknown", "group_size": 0, "group": "Party-0-000000000003", "instance_id": 3, "result": "left_run", "to": "map", "to_map": 609}
+  16:28:23 A first pull                   {"group": "Party-0-000000000001", "instance_id": 1, "route_pull": 1, "previous": 0, "boss": 241812, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000473, "yd": 61.85293197631836, "pack": 2, "added": false}
+  16:28:24 B first pull                   {"group": "Party-0-000000000002", "instance_id": 2, "route_pull": 1, "previous": 0, "boss": 241812, "entry": 241813, "name": "Thornclaw Gatherer", "spawn_id": 11000510, "yd": 95.15381622314453, "pack": 2, "added": false}
+  16:28:46 B chain stand                  {"group": "Party-0-000000000002", "instance_id": 2, "result": "stand", "chain": 3010, "kind": "party", "members_yd": 7.585110664367676, "wait_x": 4317, "wait_y": -5048, "x": 4314.24072265625, "y": -5055.0654296875, "fighting": 17, "tank_hp_pct": 99.68515014648
+  16:28:46 D pull cleared                 {"group": "Party-0-000000000005", "instance_id": 4, "result": "cleared", "pull_n": 2, "kills": 11, "deaths": 0}
+  16:28:51 B chain gathered               {"group": "Party-0-000000000002", "instance_id": 2, "result": "gathered", "chain": 3010, "pull_n": 1, "seconds": 27.242, "pack": 18, "alive": 18, "dropped": 0, "joined": 1, "skipped": 0, "resumes": false, "tank_hp_pct": 100, "stop_yd": 102.04650115966797, "wai
+  16:28:55 A chain stand                  {"group": "Party-0-000000000001", "instance_id": 1, "result": "stand", "chain": 1010, "kind": "party", "members_yd": 1.365604281425476, "wait_x": 4320.7001953125, "wait_y": -5168.39990234375, "x": 4321.20703125, "y": -5167.1318359375, "fighting": 15, "tank_hp_
+  16:28:57 A chain gathered               {"group": "Party-0-000000000001", "instance_id": 1, "result": "gathered", "chain": 1010, "pull_n": 1, "seconds": 34.334, "pack": 15, "alive": 15, "dropped": 0, "joined": 0, "skipped": 0, "resumes": false, "tank_hp_pct": 100, "stop_yd": 219.5048370361328, "wait
+  16:29:22 E pull cleared                 {"group": "Party-0-000000000006", "instance_id": 5, "result": "cleared", "pull_n": 1, "kills": 8, "deaths": 0}
+  16:29:33 D pull cleared                 {"group": "Party-0-000000000005", "instance_id": 4, "result": "cleared", "pull_n": 3, "kills": 18, "deaths": 0}
+  16:29:46 D pull cleared                 {"group": "Party-0-000000000005", "instance_id": 4, "result": "cleared", "pull_n": 4, "kills": 19, "deaths": 0}
+  16:29:48 A pull cleared                 {"group": "Party-0-000000000001", "instance_id": 1, "result": "cleared", "pull_n": 1, "kills": 15, "deaths": 0}
+  16:29:52 D pull cleared                 {"group": "Party-0-000000000005", "instance_id": 4, "result": "cleared", "pull_n": 5, "kills": 20, "deaths": 0}
+  16:30:08 B pull let_go                  {"group": "Party-0-000000000002", "instance_id": 2, "result": "let_go", "why": "went_home", "pull_n": 1, "living": 13}
+  16:30:09 E pull cleared                 {"group": "Party-0-000000000006", "instance_id": 5, "result": "cleared", "pull_n": 2, "kills": 12, "deaths": 0}
+  16:30:24 A chain stand                  {"group": "Party-0-000000000001", "instance_id": 1, "result": "stand", "chain": 1060, "kind": "party", "members_yd": 1.2373864650726318, "wait_x": 4129.39990234375, "wait_y": -5125.89990234375, "x": 4130.09033203125, "y": -5124.873046875, "fighting": 9, "tank_
+  16:30:24 A chain gathered               {"group": "Party-0-000000000001", "instance_id": 1, "result": "gathered", "chain": 1060, "pull_n": 2, "seconds": 34.07, "pack": 10, "alive": 10, "dropped": 0, "joined": 1, "skipped": 0, "resumes": false, "tank_hp_pct": 100.00000762939453, "stop_yd": 196.671920
+  16:30:26 D pull cleared                 {"group": "Party-0-000000000005", "instance_id": 4, "result": "cleared", "pull_n": 7, "kills": 26, "deaths": 0}
+  16:30:40 D pull cleared                 {"group": "Party-0-000000000005", "instance_id": 4, "result": "cleared", "pull_n": 8, "kills": 30, "deaths": 0}
+  16:30:57 B pull cleared                 {"group": "Party-0-000000000002", "instance_id": 2, "result": "cleared", "pull_n": 2, "kills": 6, "deaths": 6}
+  16:31:13 A pull cleared                 {"group": "Party-0-000000000001", "instance_id": 1, "result": "cleared", "pull_n": 2, "kills": 24, "deaths": 0}
+  16:31:20 B chain stand                  {"group": "Party-0-000000000002", "instance_id": 2, "result": "stand", "chain": 1073741826, "kind": "party", "members_yd": 7.4281325340271, "wait_x": 4336.0400390625, "wait_y": -5029, "x": 4333.375, "y": -5022.06640625, "fighting": 2, "tank_hp_pct": 100.000007
+  16:31:20 B chain gathered               {"group": "Party-0-000000000002", "instance_id": 2, "result": "gathered", "chain": 1073741826, "pull_n": 3, "seconds": 23.306, "pack": 2, "alive": 2, "dropped": 0, "joined": 0, "skipped": 0, "resumes": false, "tank_hp_pct": 100.00000762939453, "stop_yd": 57.54
+  16:31:36 A chain stand                  {"group": "Party-0-000000000001", "instance_id": 1, "result": "stand", "chain": 2147725460, "kind": "tank", "members_yd": 9.43027114868164, "wait_x": 4189.7744140625, "wait_y": -5081.318359375, "x": 4193.70458984375, "y": -5072.74609375, "fighting": 5, "tank_h
+  16:31:40 A chain gathered               {"group": "Party-0-000000000001", "instance_id": 1, "result": "gathered", "chain": 2147725460, "pull_n": 3, "seconds": 19.829, "pack": 5, "alive": 5, "dropped": 0, "joined": 0, "skipped": 0, "resumes": false, "tank_hp_pct": 100, "stop_yd": 86.87604522705078, "
+  16:31:45 D pull cleared                 {"group": "Party-0-000000000005", "instance_id": 4, "result": "cleared", "pull_n": 9, "kills": 31, "deaths": 0}
+  16:32:06 B pull cleared                 {"group": "Party-0-000000000002", "instance_id": 2, "result": "cleared", "pull_n": 3, "kills": 8, "deaths": 6}
+  16:32:12 E pull cleared                 {"group": "Party-0-000000000006", "instance_id": 5, "result": "cleared", "pull_n": 3, "kills": 20, "deaths": 0}
+  16:32:14 B chain stand                  {"group": "Party-0-000000000002", "instance_id": 2, "result": "stand", "chain": 1073741828, "kind": "party", "members_yd": 1.8459196090698242, "wait_x": 4280.11767578125, "wait_y": -5016.7900390625, "x": 4281.15576171875, "y": -5018.31640625, "fighting": 1, "t
+  16:32:17 B chain gathered               {"group": "Party-0-000000000002", "instance_id": 2, "result": "gathered", "chain": 1073741828, "pull_n": 4, "seconds": 10.843, "pack": 3, "alive": 3, "dropped": 0, "joined": 2, "skipped": 0, "resumes": false, "tank_hp_pct": 100, "stop_yd": 60.91413116455078, "
+  16:32:17 B pull cleared                 {"group": "Party-0-000000000002", "instance_id": 2, "result": "cleared", "pull_n": 4, "kills": 8, "deaths": 6}
+  16:32:25 E pull cleared                 {"group": "Party-0-000000000006", "instance_id": 5, "result": "cleared", "pull_n": 4, "kills": 21, "deaths": 0}
+  16:32:28 B chain stand                  {"group": "Party-0-000000000002", "instance_id": 2, "result": "stand", "chain": 1073741829, "kind": "party", "members_yd": 14.786622047424316, "wait_x": 4282.9140625, "wait_y": -5015.2548828125, "x": 4296.09033203125, "y": -5021.96533203125, "fighting": 2, "ta
+  16:32:32 B chain gathered               {"group": "Party-0-000000000002", "instance_id": 2, "result": "gathered", "chain": 1073741829, "pull_n": 5, "seconds": 14.364, "pack": 4, "alive": 4, "dropped": 0, "joined": 2, "skipped": 0, "resumes": false, "tank_hp_pct": 100, "stop_yd": 2.0964584350585938, 
+  16:32:32 B pull cleared                 {"group": "Party-0-000000000002", "instance_id": 2, "result": "cleared", "pull_n": 5, "kills": 9, "deaths": 6}
+  16:32:37 D pull cleared                 {"group": "Party-0-000000000005", "instance_id": 4, "result": "cleared", "pull_n": 11, "kills": 39, "deaths": 0}
+  16:32:38 A pull cleared                 {"group": "Party-0-000000000001", "instance_id": 1, "result": "cleared", "pull_n": 3, "kills": 30, "deaths": 0}
+  16:32:39 A run.leave left_run           {"lfg_dungeon": 0, "map": 0, "difficulty": 0, "instance_type": "unknown", "group_size": 0, "group": "Party-0-000000000001", "instance_id": 1, "result": "left_run", "to": "map", "to_map": 2825}
+  16:32:40 B chain stand                  {"group": "Party-0-000000000002", "instance_id": 2, "result": "stand", "chain": 1073741830, "kind": "party", "members_yd": 15.095854759216309, "wait_x": 4283.83837890625, "wait_y": -5014.12841796875, "x": 4286.65087890625, "y": -5028.9599609375, "fighting": 2,
+  16:32:46 B chain gathered               {"group": "Party-0-000000000002", "instance_id": 2, "result": "gathered", "chain": 1073741830, "pull_n": 6, "seconds": 13.371, "pack": 5, "alive": 5, "dropped": 0, "joined": 3, "skipped": 0, "resumes": false, "tank_hp_pct": 100, "stop_yd": 7.6450910568237305, 
+  16:32:58 D pull cleared                 {"group": "Party-0-000000000005", "instance_id": 4, "result": "cleared", "pull_n": 12, "kills": 41, "deaths": 0}
+  16:33:09 E pull cleared                 {"group": "Party-0-000000000006", "instance_id": 5, "result": "cleared", "pull_n": 5, "kills": 22, "deaths": 0}
+  16:33:17 B pull cleared                 {"group": "Party-0-000000000002", "instance_id": 2, "result": "cleared", "pull_n": 6, "kills": 13, "deaths": 6}
+  16:33:27 D pull cleared                 {"group": "Party-0-000000000005", "instance_id": 4, "result": "cleared", "pull_n": 13, "kills": 43, "deaths": 0}
+  16:33:30 E pull cleared                 {"group": "Party-0-000000000006", "instance_id": 5, "result": "cleared", "pull_n": 6, "kills": 23, "deaths": 0}
+  16:33:37 B chain stand                  {"group": "Party-0-000000000002", "instance_id": 2, "result": "stand", "chain": 1073741831, "kind": "party", "members_yd": 6.936147689819336, "wait_x": 4330.25, "wait_y": -5117.1201171875, "x": 4324.5546875, "y": -5113.1611328125, "fighting": 4, "tank_hp_pct":
+  16:33:38 B chain gathered               {"group": "Party-0-000000000002", "instance_id": 2, "result": "gathered", "chain": 1073741831, "pull_n": 7, "seconds": 20.023, "pack": 4, "alive": 4, "dropped": 0, "joined": 0, "skipped": 0, "resumes": false, "tank_hp_pct": 83.53902435302734, "stop_yd": 102.70
+  16:33:49 D pull cleared                 {"group": "Party-0-000000000005", "instance_id": 4, "result": "cleared", "pull_n": 14, "kills": 46, "deaths": 0}
+  16:33:58 B pull cleared                 {"group": "Party-0-000000000002", "instance_id": 2, "result": "cleared", "pull_n": 7, "kills": 16, "deaths": 6}
+  16:34:00 B chain stand                  {"group": "Party-0-000000000002", "instance_id": 2, "result": "stand", "chain": 1073741833, "kind": "party", "members_yd": 7.71882438659668, "wait_x": 4317.55712890625, "wait_y": -5118.94482421875, "x": 4312.08251953125, "y": -5113.50341796875, "fighting": 1, 
+  16:34:02 B chain gathered               {"group": "Party-0-000000000002", "instance_id": 2, "result": "gathered", "chain": 1073741833, "pull_n": 8, "seconds": 4.005, "pack": 5, "alive": 5, "dropped": 0, "joined": 4, "skipped": 0, "resumes": false, "tank_hp_pct": 100.00000762939453, "stop_yd": 3.9388
+  16:34:08 E pull cleared                 {"group": "Party-0-000000000006", "instance_id": 5, "result": "cleared", "pull_n": 7, "kills": 27, "deaths": 0}
+  16:34:08 D pull cleared                 {"group": "Party-0-000000000005", "instance_id": 4, "result": "cleared", "pull_n": 15, "kills": 47, "deaths": 0}
+  16:34:20 D pull cleared                 {"group": "Party-0-000000000005", "instance_id": 4, "result": "cleared", "pull_n": 16, "kills": 49, "deaths": 0}
+  16:34:39 B pull cleared                 {"group": "Party-0-000000000002", "instance_id": 2, "result": "cleared", "pull_n": 8, "kills": 22, "deaths": 6}
+  16:35:27 B chain stand                  {"group": "Party-0-000000000002", "instance_id": 2, "result": "stand", "chain": 3100, "kind": "tank", "members_yd": 8.503673553466797, "wait_x": 4143.75244140625, "wait_y": -5115.25244140625, "x": 4149.7041015625, "y": -5109.1787109375, "fighting": 13, "tank_h
+  16:35:33 D pull cleared                 {"group": "Party-0-000000000005", "instance_id": 4, "result": "cleared", "pull_n": 17, "kills": 51, "deaths": 0}
+  16:35:51 A run.leave left_run           {"lfg_dungeon": 0, "map": 0, "difficulty": 0, "instance_type": "unknown", "group_size": 0, "group": "Party-0-000000000001", "instance_id": 1, "result": "left_run", "to": "map", "to_map": 2825}
+  16:35:51 A run.leave left_run           {"lfg_dungeon": 0, "map": 0, "difficulty": 0, "instance_type": "unknown", "group_size": 0, "group": "Party-0-000000000001", "instance_id": 1, "result": "left_run", "to": "map", "to_map": 2825}
+  16:35:51 A run.leave left_run           {"lfg_dungeon": 0, "map": 0, "difficulty": 0, "instance_type": "unknown", "group_size": 0, "group": "Party-0-000000000001", "instance_id": 1, "result": "left_run", "to": "map", "to_map": 2825}
+  16:35:51 A run.leave left_run           {"lfg_dungeon": 0, "map": 0, "difficulty": 0, "instance_type": "unknown", "group_size": 0, "group": "Party-0-000000000001", "instance_id": 1, "result": "left_run", "to": "map", "to_map": 2825}
+  16:35:51 B run.leave left_run           {"lfg_dungeon": 0, "map": 0, "difficulty": 0, "instance_type": "unknown", "group_size": 0, "group": "Party-0-000000000002", "instance_id": 2, "result": "left_run", "to": "map", "to_map": 2825}
+  16:35:51 B run.leave left_run           {"lfg_dungeon": 0, "map": 0, "difficulty": 0, "instance_type": "unknown", "group_size": 0, "group": "Party-0-000000000002", "instance_id": 2, "result": "left_run", "to": "map", "to_map": 2825}
+  16:35:51 B run.leave left_run           {"lfg_dungeon": 0, "map": 0, "difficulty": 0, "instance_type": "unknown", "group_size": 0, "group": "Party-0-000000000002", "instance_id": 2, "result": "left_run", "to": "map", "to_map": 2825}
+  16:35:51 B run.leave left_run           {"lfg_dungeon": 0, "map": 0, "difficulty": 0, "instance_type": "unknown", "group_size": 0, "group": "Party-0-000000000002", "instance_id": 2, "result": "left_run", "to": "map", "to_map": 2825}
+  16:35:51 B run.leave left_run           {"lfg_dungeon": 0, "map": 0, "difficulty": 0, "instance_type": "unknown", "group_size": 0, "group": "Party-0-000000000002", "instance_id": 2, "result": "left_run", "to": "map", "to_map": 2825}
+  16:35:51 D run.leave left_run           {"lfg_dungeon": 12, "map": 34, "difficulty": 1, "instance_type": "dungeon", "group_size": 5, "group": "Party-0-000000000005", "instance_id": 4, "result": "left_run", "to": "map", "to_map": 34}
+  16:35:51 D run.leave left_run           {"lfg_dungeon": 12, "map": 34, "difficulty": 1, "instance_type": "dungeon", "group_size": 5, "group": "Party-0-000000000005", "instance_id": 4, "result": "left_run", "to": "map", "to_map": 34}
+  16:35:51 D run.leave left_run           {"lfg_dungeon": 12, "map": 34, "difficulty": 1, "instance_type": "dungeon", "group_size": 5, "group": "Party-0-000000000005", "instance_id": 4, "result": "left_run", "to": "map", "to_map": 34}
+  16:35:51 D run.leave left_run           {"lfg_dungeon": 12, "map": 34, "difficulty": 1, "instance_type": "dungeon", "group_size": 5, "group": "Party-0-000000000005", "instance_id": 4, "result": "left_run", "to": "map", "to_map": 34}
+  16:35:51 D run.leave left_run           {"lfg_dungeon": 12, "map": 34, "difficulty": 1, "instance_type": "dungeon", "group_size": 5, "group": "Party-0-000000000005", "instance_id": 4, "result": "left_run", "to": "map", "to_map": 34}
+  16:35:51 E run.leave left_run           {"lfg_dungeon": 0, "map": 0, "difficulty": 0, "instance_type": "unknown", "group_size": 0, "group": "Party-0-000000000006", "instance_id": 5, "result": "left_run", "to": "map", "to_map": 34}
+  16:35:51 E run.leave left_run           {"lfg_dungeon": 0, "map": 0, "difficulty": 0, "instance_type": "unknown", "group_size": 0, "group": "Party-0-000000000006", "instance_id": 5, "result": "left_run", "to": "map", "to_map": 34}
+  16:35:51 E run.leave left_run           {"lfg_dungeon": 0, "map": 0, "difficulty": 0, "instance_type": "unknown", "group_size": 0, "group": "Party-0-000000000006", "instance_id": 5, "result": "left_run", "to": "map", "to_map": 34}
+  16:35:51 E run.leave left_run           {"lfg_dungeon": 0, "map": 0, "difficulty": 0, "instance_type": "unknown", "group_size": 0, "group": "Party-0-000000000006", "instance_id": 5, "result": "left_run", "to": "map", "to_map": 34}
+
+kills of an encounter boss (Group.pull.kill):
+  16:31:45 D entry=46383 name=Randolph Moloch kill_n=31
+  16:35:33 D entry=46264 name=Lord Overheat kill_n=51
+
+deaths and wipes: {('-', 'Combat.death.died'): 2, ('B', 'Combat.death.died'): 6, ('B', 'Group.wipe.wipe'): 1}

@@ -1,0 +1,53 @@
+== Group.run.enter / join / leave / end per party, up to the end of the window (16:35:50 PST); later rows are the stack shutting down
+  end      finished       C 1
+  enter    entrance       A 1
+  enter    entrance       B 1
+  enter    entrance       C 1
+  enter    entrance       D 1
+  enter    entrance       E 1
+  enter    guide          A 1
+  enter    guide          B 1
+  enter    guide          C 1
+  enter    guide          D 1
+  enter    guide          E 1
+  enter    landing        A 1
+  enter    landing        B 1
+  enter    landing        C 1
+  enter    landing        D 1
+  enter    landing        E 1
+  enter    member         A 5
+  enter    member         B 5
+  enter    member         C 5
+  enter    member         D 5
+  enter    member         E 4
+  enter    start          A 1
+  enter    start          B 1
+  enter    start          C 1
+  enter    start          D 1
+  enter    start          E 1
+  leave    drained        C 1
+  leave    ending_over    C 1
+  leave    left_group     C 5
+  leave    left_run       A 1
+  leave    left_run       C 1
+  leave    teleported     C 5
+== deaths booked in the run (last pull row of each party) and walk_in rows
+  A cleared pulls 3, kills 30, deaths 0
+  B cleared pulls 7, kills 22, deaths 6
+  C cleared pulls 2, kills 3, deaths 0
+  D cleared pulls 15, kills 51, deaths 0
+  E cleared pulls 7, kills 27, deaths 0
+  16:27:13 Group.walkin.start Torvaldethe {"map":34,"difficulty":1,"difficulty_before":1,"members":5,"src_map":0,"src_x":-8763.919921875,"src_y":846.8690185546875,"src_z":0}
+  16:27:13 Group.walkin.travel Mervyndae {"map":34,"from_map":0,"x":-8835.7001953125,"y":620.5,"z":93.30000305175781,"d_entrance":255.1474609375}
+  16:27:13 Group.walkin.travel Randulfare {"map":34,"from_map":0,"x":-8835.7001953125,"y":620.5,"z":93.30000305175781,"d_entrance":255.1474609375}
+  16:27:13 Group.walkin.travel Corwennae {"map":34,"from_map":0,"x":-8835.7001953125,"y":620.5,"z":93.30000305175781,"d_entrance":255.1474609375}
+  16:27:13 Group.walkin.travel Ilsabethe {"map":34,"from_map":0,"x":-8835.7001953125,"y":620.5,"z":93.30000305175781,"d_entrance":255.1474609375}
+  16:27:13 Group.walkin.travel Torvaldethe {"map":34,"from_map":0,"x":-8835.7001953125,"y":620.5,"z":93.30000305175781,"d_entrance":255.1474609375}
+  16:27:27 Group.walkin.entered Mervyndae {"map":34,"instance":5,"difficulty":1}
+  16:27:44 Group.walkin.entered Corwennae {"map":34,"instance":5,"difficulty":1}
+  16:27:45 Group.walkin.entered Torvaldethe {"map":34,"instance":5,"difficulty":1}
+  16:27:45 Group.walkin.entered Ilsabethe {"map":34,"instance":5,"difficulty":1}
+== Pool.teardown.Dungeon rows of the run (before the shutdown)
+  16:27:13 Randulfare {"before":1,"left":0,"kept":0}
+  16:32:39 Tethou {"before":2,"left":0,"kept":0}
+  16:33:51 87 {"before":0,"left":0,"kept":0}
