@@ -17,6 +17,7 @@
 // BotQuestMgr: DoUse - the quest item used at a point, on a creature, a corpse, a summon or the bot itself.
 
 #include "BotQuestMgr.h"
+#include "CriteriaHandler.h"
 #include "BotConfig.h"
 #include "BotHazardMgr.h"
 #include "BotLootMgr.h"
@@ -888,6 +889,10 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
         if (DoSelfBuffUse(bot, state, step, questId, selfBuffSpell))
             return;
 
+    // The row's objective counts casts of a spell one of its group's items has: that item's use is the credit.
+    if (questId && guideItemId && step.QuestId == questId && UseItemForCastCriterion(bot, state, step, questId))
+        return;
+
     if (questId && UseQuestVehicleSpell(bot, state, questId))
         return;
 
@@ -1248,6 +1253,134 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
                                      : "use step without a quest to use the item on");
 
     Advance(bot, state);
+}
+
+namespace
+{
+    /// The spells whose casts the criteria of \a tree count (CriteriaType::CastSpell).
+    void CollectCastSpellCriteria(CriteriaTree const* tree, std::vector<uint32>& spells, uint32 depth = 0)
+    {
+        if (!tree || depth > 8)
+            return;
+        if (::Criteria const* criteria = tree->Criteria)
+        {
+            if (CriteriaType(criteria->Entry->Type) == CriteriaType::CastSpell && criteria->Entry->Asset.SpellID > 0)
+                spells.push_back(uint32(criteria->Entry->Asset.SpellID));
+            return;
+        }
+        for (CriteriaTree const* child : tree->Children)
+            CollectCastSpellCriteria(child, spells, depth + 1);
+    }
+
+    /// The on-use spell of item \a itemId that is one of \a spells, 0 when it has none.
+    uint32 OnUseSpellAmong(uint32 itemId, std::vector<uint32> const& spells)
+    {
+        if (ItemTemplate const* const proto = itemId ? sObjectMgr->GetItemTemplate(itemId) : nullptr)
+            for (ItemEffectEntry const* effect : proto->Effects)
+                if (effect->TriggerType == ITEM_SPELLTRIGGER_ON_USE && std::ranges::find(spells, uint32(effect->SpellID)) != spells.end())
+                    return uint32(effect->SpellID);
+        return 0;
+    }
+
+    /// The item \a spellInfo is used on: one without an enchantment before one whose enchantment would be replaced,
+    /// and one in the bags before a worn one.
+    Item* FindItemSpellTarget(Player* bot, SpellInfo const* spellInfo, Item const* used)
+    {
+        Item* best = nullptr;
+        uint32 bestRank = 0;
+        bot->ForEachItem(ItemSearchLocation::Inventory | ItemSearchLocation::Equipment, [&](Item* item)
+        {
+            if (item != used && item->GetTemplate()->GetInventoryType() != INVTYPE_NON_EQUIP && item->IsFitToSpellRequirements(spellInfo))
+            {
+                uint32 const rank = 1 + (item->GetEnchantmentId(PERM_ENCHANTMENT_SLOT) ? 0 : 2) + (item->IsEquipped() ? 0 : 1);
+                if (rank > bestRank)
+                {
+                    best = item;
+                    bestRank = rank;
+                }
+            }
+            return ItemSearchCallbackResult::Continue;
+        });
+        return best;
+    }
+}
+
+bool BotQuestMgr::UseItemForCastCriterion(Player* bot, State& state, BotGuideStep const& step, uint32 questId)
+{
+    Quest const* const quest = sObjectMgr->GetQuestTemplate(questId);
+    QuestObjective const* const own = quest && step.ObjectiveIndex >= 1 ? GetGuideQuestObjective(quest, step.ObjectiveIndex) : nullptr;
+    if (!own || own->Type != QUEST_OBJECTIVE_CRITERIA_TREE || own->ObjectID <= 0 || bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE
+        || IsGuideQuestObjectiveDone(bot, questId, *own))
+        return false;
+    std::vector<uint32> wanted;
+    CollectCastSpellCriteria(sCriteriaMgr->GetCriteriaTree(uint32(own->ObjectID)), wanted);
+    if (wanted.empty())
+        return false;
+
+    // The row's item, or the item of another row of its group: a guide lists every item the step may show.
+    uint32 itemId = step.ItemId;
+    uint32 spellId = OnUseSpellAmong(itemId, wanted);
+    if (!spellId && step.Bound && state.Route)
+    {
+        uint32 first = 0, end = 0;
+        BoundGroupRange(state, state.Step, first, end);
+        for (uint32 i = first; i < end && !spellId; ++i)
+        {
+            BotGuideStep const& row = state.Route->Steps[i];
+            if (row.Action == BotGuideAction::Use && row.QuestId == questId && row.ObjectiveIndex == step.ObjectiveIndex)
+            {
+                itemId = row.ItemId;
+                spellId = OnUseSpellAmong(itemId, wanted);
+            }
+        }
+    }
+    SpellInfo const* const spellInfo = spellId ? sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE) : nullptr;
+    if (!spellInfo)
+        return false;
+
+    if (BotTravelMgr::WaitsOutCast(bot))
+        return true;
+
+    // The accept hands the item out, and a quest taken before its data did so never got it.
+    Item* const item = bot->GetItemByEntry(itemId);
+    if (!item)
+        return RetakeQuestForSourceItem(bot, state, questId, itemId);
+
+    SpellCastTargets targets;
+    if (spellInfo->GetExplicitTargetMask() & TARGET_FLAG_ITEM)
+    {
+        Item* const target = FindItemSpellTarget(bot, spellInfo, item);
+        if (!target)
+        {
+            BOT_QUEST_DIAG(bot, state, "no carried item fits the spell of item " + std::to_string(itemId));
+            return false;
+        }
+        targets.SetItemTarget(target);
+    }
+    else
+        targets.SetUnitTarget(bot);
+
+    constexpr uint32 CAST_CRITERION_RETRY_MS = 3000;
+    uint32 const now = getMSTime();
+    if (state.LastItemUseMs && getMSTimeDiff(state.LastItemUseMs, now) < CAST_CRITERION_RETRY_MS)
+        return true;
+    if (bot->IsInCombat() && !spellInfo->CanBeUsedInCombat(bot))
+        return true;
+    if (HoldForLanding(bot, state))
+        return true;
+    if (bot->isMoving())
+        bot->StopMoving();
+    if (bot->IsMounted())
+        BotTravelMgr::Dismount(bot);
+
+    // The cast may consume the item: what the event names is read before it.
+    uint32 const targetEntry = targets.GetItemTarget() ? targets.GetItemTarget()->GetEntry() : 0;
+    SpellCastResult const result = CastItemUseSpellResult(bot, item, spellId, targets);
+    state.LastItemUseMs = now;
+    InteractEv("use", bot, state, itemId, ObjectGuid::Empty, questId, result == SPELL_CAST_OK ? "cast" : "cast_failed")
+        .Str("kind", "cast_criterion").UInt("item", itemId).UInt("spell", spellId).UInt("target_item", targetEntry)
+        .UInt("objective", own->ID).Int("cast_result", int32(result)).Emit();
+    return true;
 }
 
 bool BotQuestMgr::IsBoundUseRowSpent(Player* bot, BotGuideStep const& step)

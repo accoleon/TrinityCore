@@ -95,10 +95,10 @@ namespace
         for (QuestObjective const& objective : quest->GetObjectives())
         {
             before = before && objective.ID != own.ID;
-            if (objective.Type != QUEST_OBJECTIVE_GAMEOBJECT || objective.ObjectID <= 0 || (objective.Flags & QUEST_OBJECTIVE_FLAG_OPTIONAL)
+            if (objective.Type != QUEST_OBJECTIVE_GAMEOBJECT || objective.ObjectID <= 0
                 || bot->GetQuestObjectiveData(objective) >= objective.Amount)
                 continue;
-            if (!completable && before)
+            if (!completable && before && !(objective.Flags & QUEST_OBJECTIVE_FLAG_OPTIONAL))
                 return true;
             if (GameObjectTemplate const* const info = sObjectMgr->GetGameObjectTemplate(uint32(objective.ObjectID)))
                 if (std::ranges::any_of(GameObjectUseSpells(*info), [&](uint32 spellId) { return SpellCreditsEntry(spellId, uint32(own.ObjectID)); }))
@@ -943,6 +943,18 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
 
                         // The quest's own objects bring the credit: they are used one after another, as a player uses them,
                         // so each one's own objective is credited too.
+                        // One that stands elsewhere on the map is walked to.
+                        if (!bot->IsInCombat() && !IsGuideQuestObjectiveDone(bot, questId, *own))
+                            if (GameObjectData const* const open = OpenCounterObjectSpawn(bot, quest, *own))
+                            {
+                                if (bot->GetExactDist2d(open->spawnPoint) > BOT_NPC_SEARCH_RANGE)
+                                {
+                                    WalkToTarget(bot, state, open->spawnPoint.GetPositionX(), open->spawnPoint.GetPositionY(), open->spawnPoint.GetPositionZ());
+                                    return;
+                                }
+                                if (CreditGameObjectObjective(bot, state, questId, open->id, step.GossipOptionId, step.GossipOptionText))
+                                    return;
+                            }
                         if (!bot->IsInCombat() && !IsGuideQuestObjectiveDone(bot, questId, *own) && QuestObjectsBringObjective(bot, quest, *own)
                             && CreditGameObjectObjective(bot, state, questId, 0, step.GossipOptionId, step.GossipOptionText))
                             return;

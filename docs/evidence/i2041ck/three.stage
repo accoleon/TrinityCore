@@ -1,0 +1,76 @@
+# Brutal Feast (86656), Break and Enter (89206) and Gear Enchanting (83275), each on the sources that have it.
+defaults
+  gear provision dps
+  goal questing
+
+bot Feastra human male paladin retribution
+  level 84
+  quests rewarded 86655
+  quest 86656 held
+  at 0 3463 -8331 800
+  route "RestedXP Midnight\cb) Zul'Aman Route 4 (A)" step 175
+
+bot Feastrb human female mage frost
+  level 84
+  quests rewarded 86655
+  quest 86656 held 1/3 1/1 0/1 1/1 0/1 1/1 1/1
+  at 0 3387 -8331 799.5
+  route "RestedXP Midnight\cb) Zul'Aman Route 4 (A)" step 177
+
+bot Feastza human male paladin retribution
+  level 84
+  quests rewarded 86655
+  quest 86656 held
+  at 0 3463 -8331 800
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 120
+
+bot Feastzb human female mage frost
+  level 84
+  quests rewarded 86655
+  quest 86656 held 1/3 0/1 1/1 1/1 0/1 1/1 1/1
+  at 0 3462 -8400 800
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 122
+
+bot Wardra human male paladin retribution
+  level 82
+  quests rewarded 89200 89201 89205
+  quest 89206 held
+  at 0 9142 -4855 6.5
+  route "RestedXP Midnight\a) ASilvermoon & Voidstorm (A)" step 192
+
+bot Wardrb human female mage frost
+  level 82
+  quests rewarded 89200 89201 89205
+  quest 89206 held
+  at 0 9139 -4864 -6.9
+  route "RestedXP Midnight\a) ASilvermoon & Voidstorm (A)" step 192
+
+bot Wardza human male paladin retribution
+  level 82
+  quests rewarded 89200 89201 89205
+  quest 89206 held
+  at 0 9142 -4855 6.5
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 85
+
+bot Wardzb human female mage frost
+  level 82
+  quests rewarded 89200 89201 89205
+  quest 89206 held
+  at 0 9139 -4864 -6.9
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 85
+
+bot Ringra human male paladin retribution
+  level 73
+  at 2552 2616 -2619 220
+  route "RestedXP Midnight\bv) Isle of Dorn Route (A) 2" step 256
+
+bot Ringrb human female mage frost
+  level 73
+  quest 83275 held
+  at 2552 2616 -2619 220
+  route "RestedXP Midnight\bv) Isle of Dorn Route (A) 2" step 257
+
+bot Ringrc human female mage frost
+  level 73
+  at 2552 2616 -2619 220
+  route "RestedXP Midnight\bv) Isle of Dorn Route (A) 2" step 256

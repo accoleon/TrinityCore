@@ -3293,6 +3293,9 @@ private:
     /// The quest hands \a itemId out at its accept only, and the bot on the quest has it no more (or never had it): the quest
     /// is dropped and the cursor goes back to its accept row. Shares the quest's rewind budget. True when it moved the cursor.
     bool RetakeQuestForSourceItem(Player* bot, State& state, uint32 questId, uint32 itemId);
+    /// The row's objective counts casts of a spell (a CastSpell criterion) that an item of the row's group has on use: uses
+    /// that item, on a carried item that fits when the spell takes one. A missing item the quest hands out is taken again.
+    bool UseItemForCastCriterion(Player* bot, State& state, BotGuideStep const& step, uint32 questId);
     /// The row before \a index the bot has to do first: the earliest one of the quest, after its accept, whose own objective
     /// is open, creditable now and not that of the row at \a index; with none, the Zygor step that interacts for the quest,
     /// names no objective and so starts what credits the row at \a index. UINT32_MAX when there is none.

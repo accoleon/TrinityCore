@@ -5,7 +5,9 @@
 -- 89201 and 89206: the ward's circle gives the extra action button Exhaust Wardbreaker (1229234 and 1232113), whose spell credits the ward;
 -- the button goes with the circle or with the credit. 89206 is taken inside its circle, so accepting it gives the button too.
 -- 89205: the three items lying in the house are creatures with a spell click, the disenchanting spell of each.
--- Places: quest_poi_points, heights included. Estimates: the circles' radius of 10 yd. The attackers at the conduits, the ward's barrier and the
+-- 89206: each Coalescing Soul Shard (527392) in the cellar releases an attacker on the player who destroys it, a Released Imp (241902) or a
+-- Sayaadi Guard (241903), at the quest's own level.
+-- Places: quest_poi_points, heights included. Estimates: the circles' radius of 10 yd, which shard releases which attacker. The attackers at the conduits, the ward's barrier and the
 -- teleporters between the conduits are not there.
 
 UPDATE `gameobject_template` SET `Data10`=1229017 WHERE `entry`=527223;
@@ -92,3 +94,18 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (89201, 5, 0, 0, 48, 460640, 0, 0, 0, 28, 1229234, 0, 7, 0, 'Outschemed - Ward Destroyed - Take The Button'),
 (89206, 5, 0, 0, 47, 0, 0, 0, 0, 134, 1232113, 2, 7, 0, 'Break and Enter - Accepted Inside The Circle - Give The Button'),
 (89206, 5, 1, 0, 48, 461166, 0, 0, 0, 28, 1232113, 0, 7, 0, 'Break and Enter - Ward Destroyed - Take The Button');
+
+UPDATE `creature_template` SET `AIName`='SmartAI' WHERE `entry` IN (241902, 241903);
+UPDATE `creature_template_difficulty` SET `ContentTuningID`=3085 WHERE `Entry` IN (241902, 241903) AND `DifficultyID`=0;
+UPDATE `gameobject_template` SET `AIName`='SmartGameObjectAI' WHERE `entry`=527392;
+
+DELETE FROM `smart_scripts` WHERE (`source_type`=0 AND `entryorguid` IN (241902, 241903)) OR (`source_type`=1 AND `entryorguid` BETWEEN -99560085 AND -99560080);
+INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `target_type`, `comment`) VALUES
+(241902, 0, 0, 0, 54, 2, 14, 0, 0, 0, 1, 'Released Imp - Just Summoned - Set Faction Monster'),
+(241903, 0, 0, 0, 54, 2, 14, 0, 0, 0, 1, 'Sayaadi Guard - Just Summoned - Set Faction Monster'),
+(-99560080, 1, 0, 0, 64, 12, 241902, 4, 30000, 1, 1, 'Coalescing Soul Shard - Used - Release An Imp On The User'),
+(-99560081, 1, 0, 0, 64, 12, 241903, 4, 30000, 1, 1, 'Coalescing Soul Shard - Used - Release A Guard On The User'),
+(-99560082, 1, 0, 0, 64, 12, 241902, 4, 30000, 1, 1, 'Coalescing Soul Shard - Used - Release An Imp On The User'),
+(-99560083, 1, 0, 0, 64, 12, 241903, 4, 30000, 1, 1, 'Coalescing Soul Shard - Used - Release A Guard On The User'),
+(-99560084, 1, 0, 0, 64, 12, 241902, 4, 30000, 1, 1, 'Coalescing Soul Shard - Used - Release An Imp On The User'),
+(-99560085, 1, 0, 0, 64, 12, 241903, 4, 30000, 1, 1, 'Coalescing Soul Shard - Used - Release A Guard On The User');

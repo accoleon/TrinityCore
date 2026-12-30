@@ -253,6 +253,9 @@ namespace BotQuestDetail
     bool SpawnedGameObjectSpellCredits(uint32 entry);
     /// A spawned object at the row's own point gives \a creditEntry by its use spell and is not hidden from \a bot.
     bool SpellCreditObjectAtRowPoint(Player* bot, BotGuideStep const& step, uint32 creditEntry);
+    /// The spawn nearest \a bot of an object that credits \a own by its use and fills a hidden objective of its own that is still
+    /// open: the objects a counted objective counts, each once. Null without one.
+    GameObjectData const* OpenCounterObjectSpawn(Player* bot, Quest const* quest, QuestObjective const& own);
     std::vector<uint32> SpellTargetSaiCreditEntries(uint32 spellId);
     /// Appends to \a credits the SMART_ACTION_CALL_KILLEDMONSTER entries of the SmartAI row \a start and of the rows
     /// along its link chain.

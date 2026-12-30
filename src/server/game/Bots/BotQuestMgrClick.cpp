@@ -372,6 +372,24 @@ namespace
 
 namespace BotQuestDetail
 {
+    GameObjectData const* OpenCounterObjectSpawn(Player* bot, Quest const* quest, QuestObjective const& own)
+    {
+        if (own.Type != QUEST_OBJECTIVE_MONSTER || own.ObjectID <= 0)
+            return nullptr;
+        std::vector<uint32> open;
+        for (QuestObjective const& objective : quest->GetObjectives())
+            if (objective.Type == QUEST_OBJECTIVE_GAMEOBJECT && objective.ObjectID > 0
+                && (objective.Flags & QUEST_OBJECTIVE_FLAG_HIDDEN) && bot->GetQuestObjectiveData(objective) < objective.Amount)
+                open.push_back(uint32(objective.ObjectID));
+        GameObjectData const* nearest = nullptr;
+        if (!open.empty())
+            for (GameObjectData const* data : SpellCreditObjectSpawns(uint32(own.ObjectID)))
+                if (data->mapId == bot->GetMapId() && std::ranges::find(open, data->id) != open.end()
+                    && (!nearest || bot->GetExactDist2d(data->spawnPoint) < bot->GetExactDist2d(nearest->spawnPoint)))
+                    nearest = data;
+        return nearest;
+    }
+
     bool SpellCreditObjectAtRowPoint(Player* bot, BotGuideStep const& step, uint32 creditEntry)
     {
         float x = 0.0f, y = 0.0f, z = 0.0f;
