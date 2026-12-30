@@ -284,11 +284,11 @@ WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `faction` = 'Ho
 -- The rows of "Rupture" (79106) that end by reaching a place take the place their credit is given at: the addon's points are the turns of
 -- the way there, on another floor of the city. The city is uiMap 2305, the sewers 2306.
 DELETE p FROM `bot_guide_step_point` p JOIN `bot_guide_step` s ON s.`id` = p.`step_id`
-WHERE s.`source` = 'rxp' AND s.`guide` LIKE '%War Within Recap%' AND s.`quest_id` = 79106 AND s.`action` = 'kill' AND s.`objective_index` IN (1, 2);
+WHERE s.`source` = 'rxp' AND s.`guide` LIKE '%War Within Recap%' AND s.`quest_id` = 79106 AND s.`action` IN ('kill', 'objective') AND s.`objective_index` IN (1, 2);
 UPDATE `bot_guide_step` SET `world_x` = 2264, `world_y` = -1381, `loc_uimap` = 2305
-WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `quest_id` = 79106 AND `action` = 'kill' AND `objective_index` = 1;
+WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `quest_id` = 79106 AND `action` IN ('kill', 'objective') AND `objective_index` = 1;
 UPDATE `bot_guide_step` SET `world_x` = 2274, `world_y` = -1383, `loc_uimap` = 2306
-WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `quest_id` = 79106 AND `action` = 'kill' AND `objective_index` = 2;
+WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `quest_id` = 79106 AND `action` IN ('kill', 'objective') AND `objective_index` = 2;
 
 -- "Breach" (79105): the addon's rows name a point beside the walkway and no uiMap; the nerubians and the citizens stand around the plaza.
 UPDATE `bot_guide_step` SET `world_x` = 2259, `world_y` = -1442, `loc_uimap` = 2305
@@ -861,8 +861,8 @@ UPDATE `bot_guide_step` SET `npc_id` = 238369, `world_x` = 2134.07, `world_y` = 
 UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 250363, `gossip_option_id` = 135501 WHERE `source` = 'rxp' AND `quest_id` = 86890 AND `objective_index` = 2 AND `npc_id` = 241742;
 
 -- What Doesn't Kill Them (90619): the RestedXP rows name other Ziny and Tuktuk entries at Brakko's point, with Brakko's option.
-UPDATE `bot_guide_step` SET `npc_id` = 246211, `gossip_option_id` = 135666, `world_x` = -629.9, `world_y` = -1878.6 WHERE `source` = 'rxp' AND `quest_id` = 90619 AND `npc_id` = 251723;
-UPDATE `bot_guide_step` SET `npc_id` = 246210, `gossip_option_id` = 135663, `world_x` = -635.4, `world_y` = -1866.5 WHERE `source` = 'rxp' AND `quest_id` = 90619 AND `npc_id` = 251715;
+UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 246211, `gossip_option_id` = 135666, `world_x` = -629.9, `world_y` = -1878.6 WHERE `source` = 'rxp' AND `quest_id` = 90619 AND `npc_id` IN (251723, 246211);
+UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 246210, `gossip_option_id` = 135663, `world_x` = -635.4, `world_y` = -1866.5 WHERE `source` = 'rxp' AND `quest_id` = 90619 AND `npc_id` IN (251715, 246210);
 
 -- "Altar History" (93050): each row names the altar that stands at its place; the RestedXP row of the last one named the quest giver.
 UPDATE `bot_guide_step` SET `npc_id` = 257781 WHERE `source` = 'rxp' AND `quest_id` = 93050 AND `objective_index` = 4 AND `action` = 'kill' AND `npc_id` = 254146;
@@ -965,3 +965,16 @@ UPDATE `bot_guide_step` SET `action` = 'objective', `item_id` = NULL WHERE `sour
 -- "Interrogation" (90552): the guides' line for the bar names nobody. The row stands for one hidden part of the bar, by its id; seven of its
 -- options fill the bar.
 UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 246414, `objective_index` = 463514, `gossip_option_id` = 102464142, `bound` = 1 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 90552 AND `objective_index` IN (2, 463514);
+
+-- "Reenact the Crime" (88977): a talk with the Frozen Moment that stands at the row's point.
+UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = IF(`world_y` < -3700, 240411, IF(`world_y` < -3620, 240947, 240948)), `npc_name` = 'Magister Meledor'
+WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 88977 AND `objective_index` = 2 AND `action` = 'kill' AND `npc_id` = 240526;
+-- "Flowers for Amalthea" (92025): each of the four candles is lit by a click; the circle and the ritual are watched.
+UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `npc_name` = NULL, `gameobject_id` = 580119, `npc_ids` = '580119,581638,581639,581640'
+WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 92025 AND `objective_index` = 2 AND (`npc_id` = 253186 OR `gameobject_id` = 581640);
+UPDATE `bot_guide_step` SET `action` = 'objective', `npc_id` = NULL, `npc_name` = NULL
+WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 92025 AND `objective_index` IN (3, 4) AND `npc_id` IN (253174, 253441);
+-- 92451: the cheers and the jump are credited at the place, with the button the script gives there.
+UPDATE `bot_guide_step` SET `action` = 'objective', `npc_id` = NULL, `npc_name` = NULL, `event_trigger` = NULL, `event_trigger_id` = NULL,
+    `event_hold_ms` = NULL, `event_hold_src` = NULL, `event_end` = NULL, `event_ref` = NULL
+WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 92451 AND `npc_id` IN (255896, 253807, 253810);

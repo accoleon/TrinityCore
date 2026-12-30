@@ -27,6 +27,7 @@
 #include "Group.h"
 #include "ObjectMgr.h"
 #include "Player.h"
+#include "PreyHuntMgr.h"
 #include "QuestDef.h"
 #include "StringFormat.h"
 #include <algorithm>
@@ -85,10 +86,12 @@ namespace
         }
     }
 
-    bool HasStarter(uint32 questId)
+    /// Something gives the quest to \a bot; an adventure map gives it only while it shows it to them.
+    bool HasStarter(Player* bot, uint32 questId)
     {
         return !sBotGuideMgr->GetQuestStarters(questId).empty() || !sBotGuideMgr->GetQuestStarterGameObjects(questId).empty()
-            || sBotGuideMgr->GetQuestStarterItem(questId) || sBotGuideMgr->HasAdventureMapStarter(questId);
+            || sBotGuideMgr->GetQuestStarterItem(questId)
+            || (sBotGuideMgr->HasAdventureMapStarter(questId) && PreyHuntMgr::IsShownOnMap(bot, questId));
     }
 
     /// The jump that takes the reading off the step \a order: its completion jumps when the step is left, else its entry
@@ -196,7 +199,7 @@ bool BotQuestMgr::CatchUpGoesBackTo(Player* bot, State const& state, BotGuideRou
         return false;
     if (taking)
         row.Takeable = AwaitsTaskQuestArea(bot, step) || (row.Work == BotCatchUpRules::Kind::Accept && bot->CanTakeQuest(quest, false)
-            && HasStarter(questId) && (!IsPureTurnInQuest(quest) || bot->CanRewardQuest(quest, false)));
+            && HasStarter(bot, questId) && (!IsPureTurnInQuest(quest) || bot->CanRewardQuest(quest, false)));
     else if (step.ObjectiveIndex >= 1 && !step.Sticky)
         if (QuestObjective const* const objective = GetGuideQuestObjective(quest, step.ObjectiveIndex))
         {
