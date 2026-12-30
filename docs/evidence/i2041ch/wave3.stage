@@ -1,0 +1,64 @@
+# Two level 86 bots per quest and guide source, each holding its quest at the quest giver, at the guide row that accepts it.
+defaults
+  goal questing
+  gear provision dps
+
+bot Rxaaxt human male paladin retribution 86
+  quest 91823 held
+  at creature 248750
+  route "RestedXP Midnight\a) DEversong Woods Part 2 (A)" step 371
+
+bot Rxabxt dwarf male hunter beastmastery 86
+  quest 91823 held
+  at creature 248750
+  route "RestedXP Midnight\a) DEversong Woods Part 2 (A)" step 371
+
+bot Zyaaxt human male paladin retribution 86
+  quest 91823 held
+  at creature 248750
+  route "Leveling Guides\Midnight (80-90)\Extra Storylines\The Crimson Rogue" step 2
+
+bot Zyabxt dwarf male hunter beastmastery 86
+  quest 91823 held
+  at creature 248750
+  route "Leveling Guides\Midnight (80-90)\Extra Storylines\The Crimson Rogue" step 2
+
+bot Rxbaxt dwarf male hunter beastmastery 86
+  quest 90621 held
+  at quest 90621
+  route "RestedXP Midnight\a) CEversong & Harandar Part 1 (A)" step 145
+
+bot Rxbbxt human male warrior arms 86
+  quest 90621 held
+  at quest 90621
+  route "RestedXP Midnight\a) CEversong & Harandar Part 1 (A)" step 145
+
+bot Zybaxt dwarf male hunter beastmastery 86
+  quest 90621 held
+  at quest 90621
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Harandar (Full Zone)" step 42
+
+bot Zybbxt human male warrior arms 86
+  quest 90621 held
+  at quest 90621
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Harandar (Full Zone)" step 42
+
+bot Rxcaxt human male warrior arms 86
+  quest 90818 held
+  at quest 90818
+  route "RestedXP Midnight\a) ASilvermoon & Voidstorm (A)" step 16
+
+bot Rxcbxt gnome male mage frost 86
+  quest 90818 held
+  at quest 90818
+  route "RestedXP Midnight\a) ASilvermoon & Voidstorm (A)" step 16
+
+bot Zycaxt human male warrior arms 86
+  quest 90818 held
+  at quest 90818
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 24
+
+bot Zycbxt gnome male mage frost 86
+  quest 90818 held
+  at quest 90818
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 24

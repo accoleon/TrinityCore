@@ -647,10 +647,13 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `Diffic
 (246727, 0, 1, 0, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 33, 248544, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Midnight talk - Ravenia - On link - Credit of quest 91382'),
 (246791, 0, 0, 1, '', 62, 0, 100, 0, 10246791, 0, 0, 0, 0, '', 72, 0, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Midnight talk - Fidoficus - On gossip option 0 - Close gossip'),
 (246791, 0, 1, 0, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 33, 248259, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Midnight talk - Fidoficus - On link - Credit of quest 91380'),
-(247252, 0, 0, 0, '', 62, 0, 100, 0, 10247252, 0, 0, 0, 0, '', 33, 252657, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Midnight talk - Tuktuk - On the first answer - Credit the first fear'),
-(247252, 0, 2, 0, '', 62, 0, 100, 0, 102472521, 0, 0, 0, 0, '', 33, 252659, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Midnight talk - Tuktuk - On the second answer - Credit the second fear'),
-(247252, 0, 4, 5, '', 62, 0, 100, 0, 102472522, 0, 0, 0, 0, '', 72, 0, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Midnight talk - Tuktuk - On the third answer - Close gossip'),
-(247252, 0, 5, 7, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 33, 252658, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Midnight talk - Tuktuk - On link - Credit the third fear'),
+(247252, 0, 0, 0, '', 62, 0, 100, 0, 10247252, 0, 0, 0, 0, '', 33, 252660, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Midnight talk - Tuktuk - On the first answer - Credit a faced feeling'),
+(247252, 0, 1, 0, '', 62, 0, 100, 0, 10247252, 0, 0, 0, 0, '', 33, 252657, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Midnight talk - Tuktuk - On the first answer - Credit the first fear'),
+(247252, 0, 2, 0, '', 62, 0, 100, 0, 102472521, 0, 0, 0, 0, '', 33, 252660, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Midnight talk - Tuktuk - On the second answer - Credit a faced feeling'),
+(247252, 0, 3, 0, '', 62, 0, 100, 0, 102472521, 0, 0, 0, 0, '', 33, 252659, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Midnight talk - Tuktuk - On the second answer - Credit the second fear'),
+(247252, 0, 4, 0, '', 62, 0, 100, 0, 102472522, 0, 0, 0, 0, '', 33, 252660, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Midnight talk - Tuktuk - On the third answer - Credit a faced feeling'),
+(247252, 0, 5, 6, '', 62, 0, 100, 0, 102472522, 0, 0, 0, 0, '', 72, 0, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Midnight talk - Tuktuk - On the third answer - Close gossip'),
+(247252, 0, 6, 7, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 33, 252658, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Midnight talk - Tuktuk - On link - Credit the third fear'),
 (247252, 0, 7, 8, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 64, 1, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Midnight talk - Tuktuk - On link - Store the player'),
 (247252, 0, 8, 0, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 67, 1, 4000, 4000, 0, 0, 0, 0, NULL, 1, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Midnight talk - Tuktuk - On link - Create timed event 1'),
 (247252, 0, 9, 0, '', 59, 0, 100, 0, 1, 0, 0, 0, 0, '', 33, 254780, 0, 0, 0, 0, 0, 0, NULL, 12, 1, 0, 0, 0, NULL, 0, 0, 0, 0, 'Midnight talk - Tuktuk - On timed event 1 - Credit his return'),
@@ -742,9 +745,10 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `Diffic
 (257287, 0, 0, 1, '', 62, 0, 100, 0, 10257287, 0, 0, 0, 0, '', 72, 0, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Midnight talk - Brakko - On gossip option 0 - Close gossip'),
 (257287, 0, 1, 0, '', 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 33, 251481, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Midnight talk - Brakko - On link - Credit of quest 91270');
 
--- Mushrooming Confidence (92618): each of Tuktuk's three fears counts once, with the quest's own credit spell.
+-- Mushrooming Confidence (92618): each of Tuktuk's three fears counts once.
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId` = 22 AND `SourceId` = 0 AND `SourceEntry` = 247252 AND `SourceGroup` IN (1, 3, 5);
+INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `NegativeCondition`, `Comment`) VALUES
+(22, 1, 247252, 0, 0, 48, 0, 465267, 0, 0, 0, 'Tuktuk - the first fear is still open'),
+(22, 3, 247252, 0, 0, 48, 0, 465268, 0, 0, 0, 'Tuktuk - the second fear is still open'),
+(22, 5, 247252, 0, 0, 48, 0, 465269, 0, 0, 0, 'Tuktuk - the third fear is still open');
 DELETE FROM `quest_objectives_completion_effect` WHERE `ObjectiveID` IN (465267, 465268, 465269);
-INSERT INTO `quest_objectives_completion_effect` (`ObjectiveID`, `SpellID`) VALUES
-(465267, 1256297),
-(465268, 1256297),
-(465269, 1256297);

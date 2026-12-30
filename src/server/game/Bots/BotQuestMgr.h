@@ -2637,6 +2637,8 @@ private:
     void GoToUseTarget(Player* bot, State& state, Creature const* target);
     /// Goes to a creature's place, by air where no walk path leads to it and the bot can fly.
     void ApproachPoint(Player* bot, State& state, BotGuideStep const& step, float x, float y, float z);
+    /// WalkToTarget for a gameobject's place, by ApproachPoint when it lies on another floor than the bot.
+    void WalkToObject(Player* bot, State& state, float x, float y, float z);
     /// True for \a waitMs from the bot's arrival at \a creature, or from the last credit there.
     bool AwaitCreatureScript(Player* bot, State& state, Creature const* creature, uint32 questId, uint32 waitMs);
     /// The controller's own kill credit, for a creature beside the bot that nothing in the world credits.

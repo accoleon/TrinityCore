@@ -476,6 +476,16 @@ bool BotQuestMgr::TakeClickCastLoot(Player* bot, State& state, BotGuideStep cons
     return false;
 }
 
+void BotQuestMgr::WalkToObject(Player* bot, State& state, float x, float y, float z)
+{
+    // An object on another floor of the place (a street under its terrace) may have no way on foot.
+    constexpr float OTHER_FLOOR_YD = 10.0f;
+    if (std::fabs(z - bot->GetPositionZ()) > OTHER_FLOOR_YD && state.Route && state.Step < state.Route->Steps.size())
+        ApproachPoint(bot, state, state.Route->Steps[state.Step], x, y, z);
+    else
+        WalkToTarget(bot, state, x, y, z);
+}
+
 bool BotQuestMgr::LootQuestGameObject(Player* bot, State& state, GameObject* go, uint32 questId, uint32 itemId)
 {
     if (!bot || !go)
@@ -487,15 +497,11 @@ bool BotQuestMgr::LootQuestGameObject(Player* bot, State& state, GameObject* go,
         BOT_QUEST_DIAG(bot, state, "walking to gameobject '" + go->GetName() + "' (entry "
             + std::to_string(go->GetEntry()) + ") to loot item " + std::to_string(itemId)
             + " of quest " + std::to_string(questId), std::to_string(uint32(distance)) + " yd away");
-        // An object on another floor of the place (a street under its terrace) may have no way on foot.
-        constexpr float OTHER_FLOOR_YD = 10.0f;
-        if (std::fabs(go->GetPositionZ() - bot->GetPositionZ()) > OTHER_FLOOR_YD && state.Route && state.Step < state.Route->Steps.size())
-            ApproachPoint(bot, state, state.Route->Steps[state.Step], go->GetPositionX(), go->GetPositionY(), go->GetPositionZ());
         // The objects hunted before their item's creatures stand far apart.
-        else if (ObjectsOutyieldCreatures(itemId))
+        if (ObjectsOutyieldCreatures(itemId))
             RideToTarget(bot, state, go->GetPositionX(), go->GetPositionY(), go->GetPositionZ());
         else
-            WalkToTarget(bot, state, go->GetPositionX(), go->GetPositionY(), go->GetPositionZ());
+            WalkToObject(bot, state, go->GetPositionX(), go->GetPositionY(), go->GetPositionZ());
         return true;
     }
 
@@ -688,7 +694,7 @@ bool BotQuestMgr::CreditGameObjectObjective(Player* bot, State& state, uint32 qu
         BOT_QUEST_DIAG(bot, state, "walking to gameobject '" + go->GetName() + "' (entry "
             + std::to_string(goEntry) + ") for quest " + std::to_string(questId),
             std::to_string(uint32(bot->GetDistance(go))) + " yd away");
-        WalkToTarget(bot, state, go->GetPositionX(), go->GetPositionY(), go->GetPositionZ());
+        WalkToObject(bot, state, go->GetPositionX(), go->GetPositionY(), go->GetPositionZ());
         return true;
     }
 
@@ -1209,7 +1215,7 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
             + std::to_string(go->GetEntry()) + ") for quest " + std::to_string(step.QuestId)
             + (spellCredit ? " (its spell credits the objective)" : ""),
             std::to_string(uint32(bot->GetDistance(go))) + " yd away");
-        WalkToTarget(bot, state, go->GetPositionX(), go->GetPositionY(), go->GetPositionZ());
+        WalkToObject(bot, state, go->GetPositionX(), go->GetPositionY(), go->GetPositionZ());
         return true;
     }
 
@@ -1255,7 +1261,7 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
                 BOT_QUEST_DIAG(bot, state, "stepping up to gameobject '" + go->GetName() + "' (entry " + std::to_string(go->GetEntry())
                     + ") within its use spell " + std::to_string(useSpell->Id) + "'s range",
                     std::to_string(go->GetDistance(*bot)) + " yd away");
-                WalkToTarget(bot, state, go->GetPositionX(), go->GetPositionY(), go->GetPositionZ());
+                WalkToObject(bot, state, go->GetPositionX(), go->GetPositionY(), go->GetPositionZ());
                 return true;
             }
             if (bot->isMoving() && useSpell->CalcCastTime() > 0)
@@ -2201,7 +2207,7 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
             BOT_QUEST_DIAG(bot, state, "walking to gameobject " + std::to_string(step.GameObjectId)
                 + " for quest " + std::to_string(step.QuestId),
                 std::to_string(uint32(bot->GetDistance(x, y, z))) + " yd away");
-            WalkToTarget(bot, state, x, y, z);
+            WalkToObject(bot, state, x, y, z);
             return;
         }
 
@@ -2235,7 +2241,7 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
         BOT_QUEST_DIAG(bot, state, "walking to gameobject '" + go->GetName() + "' (entry "
             + std::to_string(go->GetEntry()) + ") to click for quest " + std::to_string(step.QuestId),
             std::to_string(uint32(bot->GetDistance(go))) + " yd away");
-        WalkToTarget(bot, state, go->GetPositionX(), go->GetPositionY(), go->GetPositionZ());
+        WalkToObject(bot, state, go->GetPositionX(), go->GetPositionY(), go->GetPositionZ());
         return;
     }
 
