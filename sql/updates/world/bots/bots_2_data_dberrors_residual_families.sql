@@ -461,7 +461,6 @@ INSERT INTO `quest_template_addon` (`ID`, `ProvidedItemCount`) VALUES
 (88903, 1),
 (88929, 1),
 (88975, 1),
-(88977, 1),
 (88986, 1),
 (89056, 1),
 (89057, 1),
@@ -578,5 +577,7 @@ INSERT INTO `quest_template_addon` (`ID`, `PrevQuestID`, `ExclusiveGroup`, `Prov
 (90826, 90824, -90826, 1),
 (86855, 86836, -86851, 1),
 (86860, 86858, -86859, 1);
+INSERT INTO `quest_template_addon` (`ID`, `ProvidedItemCount`, `ScriptName`) VALUES
+(88977, 1, 'SmartQuest');
 UPDATE `quest_template_addon` SET `ProvidedItemCount`=1 WHERE `ID` IN (14204, 36262, 36310, 47949, 56034, 59941, 88719);
 UPDATE `quest_template_addon` SET `ProvidedItemCount`=0 WHERE `ID` IN (66253, 66323, 66390, 66420);

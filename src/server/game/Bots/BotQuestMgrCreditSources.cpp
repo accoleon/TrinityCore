@@ -2286,6 +2286,39 @@ namespace BotQuestDetail
         return costs;
     }
 
+    /// A SmartAI row casts an OVERRIDE_SPELLS aura (the client's extra action button) whose spell credits \a entry.
+    /// Built once from the scripts and cached for the process lifetime.
+    bool SaiGivesCreditButton(uint32 entry)
+    {
+        static std::unordered_set<uint32> const credited = []
+        {
+            std::unordered_set<uint32> built;
+            // cast, add aura, self cast, cross cast and invoker cast
+            if (QueryResult result = BotPerf::Timed(BotPerf::Id::SyncOnceIndex, []
+                { return WorldDatabase.Query("SELECT DISTINCT action_param1 FROM smart_scripts WHERE action_type IN (11, 75, 85, 86, 134)"); }))
+                do
+                {
+                    SpellInfo const* const aura = sSpellMgr->GetSpellInfo(result->Fetch()[0].GetUInt32(), DIFFICULTY_NONE);
+                    if (!aura)
+                        continue;
+                    for (SpellEffectInfo const& given : aura->GetEffects())
+                    {
+                        OverrideSpellDataEntry const* const data = given.IsAura(SPELL_AURA_OVERRIDE_SPELLS)
+                            ? sOverrideSpellDataStore.LookupEntry(uint32(given.MiscValue)) : nullptr;
+                        if (!data)
+                            continue;
+                        for (int32 const spellId : data->Spells)
+                            if (SpellInfo const* const button = spellId ? sSpellMgr->GetSpellInfo(uint32(spellId), DIFFICULTY_NONE) : nullptr)
+                                for (SpellEffectInfo const& effect : button->GetEffects())
+                                    if ((effect.IsEffect(SPELL_EFFECT_KILL_CREDIT) || effect.IsEffect(SPELL_EFFECT_KILL_CREDIT2)) && effect.MiscValue > 0)
+                                        built.insert(uint32(effect.MiscValue));
+                    }
+                } while (result->NextRow());
+            return built;
+        }();
+        return credited.contains(entry);
+    }
+
     bool MonsterObjectiveIsUndeliverable(Player* bot, QuestObjective const& objective)
     {
         if (objective.Type != QUEST_OBJECTIVE_MONSTER || objective.ObjectID <= 0)
@@ -2305,7 +2338,8 @@ namespace BotQuestDetail
             && !SaiSummonsCreatureOnApproach(entry)            // The bot's arrival summons it
             && !SummoningTalkNpc(objective)                    // A talk of the same quest summons it
             && !GetSpellClickCreditIndex().contains(entry)     // A script-summoned creature the bot spell-clicks
-            && !SpawnedGameObjectSpellCredits(entry);          // A spawned object whose use casts a spell that credits it
+            && !SpawnedGameObjectSpellCredits(entry)           // A spawned object whose use casts a spell that credits it
+            && !SaiGivesCreditButton(entry);                   // An extra action button the bot presses
     }
     /// The give-up detail for the objectives above. A give-up row is recorded per quest, and
     /// "objective total 0 at the give-up after 3 rewind(s)" does not say which objective or why.
@@ -2569,6 +2603,7 @@ void BotQuestDetail::BuildCreatureIndexes()
     GetGameObjectSaiItemIndex();
     BuildSpellCasterIndex();
     SaiSummonsCreatureOnApproach(0);
+    SaiGivesCreditButton(0);
     GetSpellCreditIndex();
     GetSpellClickCreditIndex();
     TransportEntriesBySpawnMap();

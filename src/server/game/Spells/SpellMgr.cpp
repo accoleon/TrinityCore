@@ -5827,6 +5827,16 @@ void SpellMgr::LoadSpellInfoCorrections()
         spellInfo->AttributesEx |= SPELL_ATTR1_NO_REFLECTION;
     });
 
+    // Exhaust Wardbreaker (Outschemed, Break and Enter): the second effect only shows at the ward's object, which has no spawn. Without an
+    // object in range the cast fails and its quest credit with it.
+    ApplySpellFix({ 1229235, 1232114 }, [](SpellInfo* spellInfo)
+    {
+        ApplySpellEffectFix(spellInfo, EFFECT_1, [](SpellEffectInfo* spellEffectInfo)
+        {
+            spellEffectInfo->TargetA = SpellImplicitTargetInfo(TARGET_UNIT_CASTER);
+        });
+    });
+
     // Deathmark: the damage its caster deals more is on the marked enemy, not on the enemy's party
     ApplySpellFix({ 360194 }, [](SpellInfo* spellInfo)
     {
