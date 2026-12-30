@@ -81,6 +81,7 @@
 #include "World.h"
 #include <G3D/g3dmath.h>
 #include <algorithm>
+#include <future>
 #include <limits>
 #include <numeric>
 
@@ -4843,9 +4844,15 @@ void ObjectMgr::LoadQuests()
         { "QuestID, HouseDecorID",                                                                                                                                        "quest_reward_house_decor", "ORDER BY OrderIndex",                "house decor rewards", &Quest::LoadRewardHouseDecor }
     };
 
+    std::vector<std::future<QueryResult>> loaderResults;
     for (QuestLoaderHelper const& loader : QuestLoaderHelpers)
+        loaderResults.push_back(WorldDatabase.AsyncQuery(Trinity::StringFormat("SELECT {} FROM {} {}",
+            loader.QueryFields, loader.TableName, loader.QueryExtra).c_str()).TakeFuture<QueryResult>());
+
+    for (std::size_t i = 0; i < std::size(QuestLoaderHelpers); ++i)
     {
-        result = WorldDatabase.PQuery("SELECT {} FROM {} {}", loader.QueryFields, loader.TableName, loader.QueryExtra);
+        QuestLoaderHelper const& loader = QuestLoaderHelpers[i];
+        result = loaderResults[i].get();
 
         if (!result)
             TC_LOG_INFO("server.loading", ">> Loaded 0 quest {}. DB table `{}` is empty.", loader.TableDesc, loader.TableName);
