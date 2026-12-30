@@ -331,7 +331,9 @@ namespace
         for (int32 spellId : bar->Spells)
         {
             SpellInfo const* const info = spellId ? sSpellMgr->GetSpellInfo(uint32(spellId), bot->GetMap()->GetDifficultyID()) : nullptr;
-            if (info && !info->IsPositive() && (info->GetExplicitTargetMask() & (TARGET_FLAG_UNIT_MASK | TARGET_FLAG_DEST_LOCATION)))
+            // A missile sent to a point reads as helpful when its payload is a share of the target's health.
+            if (info && (!info->IsPositive() || info->HasEffect(SPELL_EFFECT_TRIGGER_MISSILE))
+                && (info->GetExplicitTargetMask() & (TARGET_FLAG_UNIT_MASK | TARGET_FLAG_DEST_LOCATION)))
                 own.push_back(info);
         }
         std::ranges::stable_sort(own, std::ranges::greater(), [](SpellInfo const* info) { return info->RecoveryTime; });
@@ -360,6 +362,13 @@ namespace
 
     /// How high over the step's point a flying vehicle whose spells have no target yet waits for one.
     constexpr float BOT_RIDE_HOVER_YD = 40.0f;
+
+    /// That height over (\a x, \a y): above the topmost surface, for a point whose floor \a z lies under a rampart or a roof.
+    float HoverHeight(Unit const* vehicle, float x, float y, float z)
+    {
+        constexpr float ROOF_SEARCH_YD = 150.0f;
+        return std::max(z, vehicle->GetMapHeight(x, y, z + ROOF_SEARCH_YD, true, ROOF_SEARCH_YD)) + BOT_RIDE_HOVER_YD;
+    }
 }
 
 void BotQuestMgr::SteerVehicle(Player* bot, State& state, Unit* vehicle, float x, float y, float z)
@@ -489,6 +498,7 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
     {
         state.RideBoardVehicle = vehicle->GetGUID();
         state.RideBoardPos = vehicle->GetPosition();
+        state.RideFlightPath.clear();
     }
 
     // The vehicle the step's scene item summoned for the bot (the Incense Burner's 79586 summons Vision of the
@@ -640,7 +650,7 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
     float x = 0.0f, y = 0.0f, z = 0.0f;
     if (!(holdSeated && IsFixedPositionVehicle(vehicle)) && step.HasCoordinate() && sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z)
         && vehicle->GetMapId() == bot->GetMapId()
-        && (z = AboveWaterFor(vehicle, x, y, z) + (holdSeated && vehicle->IsFlying() ? BOT_RIDE_HOVER_YD : 0.0f),
+        && (z = AboveWaterFor(vehicle, x, y, z), z = holdSeated && vehicle->IsFlying() ? HoverHeight(vehicle, x, y, z) : z,
             vehicle->GetDistance(x, y, z) > BOT_ARRIVE_RANGE * 2.0f))
     {
         if (!state.HasMoveTarget || std::fabs(state.MoveX - x) > 1.0f || std::fabs(state.MoveY - y) > 1.0f

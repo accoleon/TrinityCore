@@ -609,6 +609,12 @@ namespace
                 && SpellChainSummonsVehicle(sSpellMgr->GetSpellInfo(effect.TriggerSpell, difficulty), difficulty, depth + 1))
                 return true;
         }
+        // The spells spell_linked_spell casts with it (Suiting Up 1243463 -> the linked summon 1243465).
+        if (std::vector<int32> const* const linked = sSpellMgr->GetSpellLinked(SPELL_LINK_CAST, spellInfo->Id))
+            for (int32 next : *linked)
+                if (next > 0 && uint32(next) != spellInfo->Id
+                    && SpellChainSummonsVehicle(sSpellMgr->GetSpellInfo(uint32(next), difficulty), difficulty, depth + 1))
+                    return true;
         return false;
     }
 }
