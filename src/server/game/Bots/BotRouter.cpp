@@ -181,6 +181,11 @@ BotRouter* BotRouter::instance()
     return &inst;
 }
 
+void BotRouter::StartLoad()
+{
+    _tables = std::async(std::launch::async, [this] { return LoadTables(); });
+}
+
 void BotRouter::Load()
 {
     EnsureLoaded();
@@ -251,11 +256,10 @@ bool BotRouter::EnsureLoaded()
     if (_loadFailed)
         return false;
     uint32 const t0 = getMSTime();
-    std::string error;
-    if (!LoadTables(error))
+    if (!(_tables.valid() ? _tables.get() : LoadTables()))
     {
         _loadFailed = true;
-        TC_LOG_ERROR("server.worldserver", "BotRouter: load failed: {}", error);
+        TC_LOG_ERROR("server.worldserver", "BotRouter: load failed: {}", _error);
         return false;
     }
     _loaded = true;
@@ -401,7 +405,7 @@ uint32 BotRouter::AddNode(Node n)
     return idx;
 }
 
-bool BotRouter::LoadTables(std::string& error)
+bool BotRouter::LoadTables()
 {
     _nodes.clear(); _edges.clear(); _regions.clear(); _green.clear(); _walls.clear(); _zone.clear(); _byMap.clear(); _links.clear(); _linkGates.clear(); _greenByPair.clear(); _wallsByUi.clear(); _uiContinent.clear(); _skippedEdges = 0; _closedCrossings = 0;
 
@@ -497,7 +501,7 @@ bool BotRouter::LoadTables(std::string& error)
         "WHERE (kind IN (1,2,3,4,10,11,12,13) AND src_map IS NOT NULL) OR kind IN (8,9) ORDER BY id");
     if (!edges)
     {
-        error = "bot_travel_edge has no rows (or the walk-graph migration is missing)";
+        _error = "bot_travel_edge has no rows (or the walk-graph migration is missing)";
         return false;
     }
     do

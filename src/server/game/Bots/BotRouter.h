@@ -10,6 +10,7 @@
 #define TRINITYCORE_BOT_ROUTER_H
 
 #include "Define.h"
+#include <future>
 #include <map>
 #include <string>
 #include <unordered_map>
@@ -73,6 +74,9 @@ public:
     static BotRouter* instance();
 
     /// Loads the tables at startup (Plan() loads lazily regardless).
+    /// Reads the travel tables and the entrances' terrain on a thread; Load() waits for it. The terrain manager and the vmaps load
+    /// without a lock, so no other thread may read terrain between the two calls.
+    void StartLoad();
     void Load();
     bool EnsureLoaded();
     /// The UiMap Plan() would use for a position / the continent of a UiMap (the shadow line reports both).
@@ -173,7 +177,7 @@ private:
     struct Wall { uint32 UiMap; std::vector<std::pair<float, float>> Pts; bool Loop; bool HasGate; uint32 Gate; };
     struct ZoneMeta { bool Dark = false; bool Flyable = true; std::unordered_set<uint32> Ms; };
 
-    bool LoadTables(std::string& error);
+    bool LoadTables();
     uint32 AddNode(Node n);
     void LoadAreaTriggerEntrances();
     int32 RegionOf(Node const& n, std::string const& tag) const;
@@ -204,6 +208,8 @@ private:
     bool GateOk(PlanCtx& cx, bool has, uint32 gate) const;
     bool RestOfLink(Node const& a, Node const& b) const;
 
+    std::future<bool> _tables;              // StartLoad's result, taken by EnsureLoaded
+    std::string _error;                     // why LoadTables failed
     bool _loaded = false;
     bool _loadFailed = false;
     uint32 _skippedEdges = 0;

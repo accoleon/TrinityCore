@@ -39,6 +39,7 @@
 #include "BlackMarketMgr.h"
 #include "BotMgr.h"
 #include "BotPerf.h"
+#include "BotRouter.h"
 #include "CalendarMgr.h"
 #include "ChannelMgr.h"
 #include "CharacterCache.h"
@@ -1590,6 +1591,9 @@ bool World::SetInitialWorldSettings()
 
     TC_LOG_INFO("server.loading", "Loading Gameobject Data...");
     sObjectMgr->LoadGameObjects();
+
+    // The last loader that reads terrain is done: the bots' travel graph reads it on its own thread until BotMgr::Initialize
+    sBotRouter->StartLoad();
 
     TC_LOG_INFO("server.loading", "Loading Spawn Group Data...");
     sObjectMgr->LoadSpawnGroups();

@@ -417,11 +417,9 @@ void BotMgr::Initialize()
     BotDb::Start();
     BotWorldIndex::Build();
     BotSpawnIndex::Build();
-    // The travel graph and the spawn, credit and spell indexes load beside the guides. Each writes only what is its own and reads
-    // stores that are complete by now; the graph alone reads terrain, which the terrain manager and the vmaps load without a lock,
-    // so it is done before anything else here may. A future's destructor waits for its thread, so an exception leaves none behind,
-    // and get() throws a loader's own exception on this thread.
-    std::future<void> router = std::async(std::launch::async, [] { sBotRouter->Load(); });
+    // The spawn, credit and spell indexes load beside the guides. Each writes only what is its own and reads stores that are
+    // complete by now. A future's destructor waits for its thread, so an exception leaves none behind, and get() throws a loader's
+    // own exception on this thread.
     uint32 const indexStart = getMSTime();
     std::vector<std::future<uint32>> indexes;
     for (void (*build)() : { &BotQuestDetail::BuildCreatureIndexes, &BotGuideMgr::BuildSpawnIndexes, &BotGuideWalkOrders::BuildMapSpawnIndex,
@@ -436,7 +434,8 @@ void BotMgr::Initialize()
     for (std::future<uint32>& index : indexes)
         indexMs = std::max(indexMs, index.get());
     TC_LOG_INFO("server.loading", ">> Bot spawn, credit and spell indexes built in {} ms", indexMs);
-    router.get();
+    // The travel graph, whose tables World::SetInitialWorldSettings has let a thread read; none of the loaders above reads terrain.
+    sBotRouter->Load();
 
     // The event-summoned bosses a dungeon run's full clear excludes (`world.instance_event_summoned`, a fact about instance maps,
     // so it is loaded once here beside the routes rather than per run.
