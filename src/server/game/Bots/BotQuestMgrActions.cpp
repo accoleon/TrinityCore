@@ -1276,6 +1276,11 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
         if (QuestObjective const* own = GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(step.QuestId), step.ObjectiveIndex))
             ownOtherObjectiveOpen = own->Type != QUEST_OBJECTIVE_GAMEOBJECT && own->StorageIndex >= 0
                 && bot->GetQuestObjectiveData(*own) < own->Amount;
+
+    // The row's own objective is what an extra action button the bot holds credits: it is pressed at the row's point.
+    if (step.QuestId && ownOtherObjectiveOpen && PressRowObjectiveButton(bot, state, step))
+        return;
+
     if (step.QuestId && !ownOtherObjectiveOpen
         && CreditGameObjectObjective(bot, state, step.QuestId, 0, step.GossipOptionId, step.GossipOptionText))
         return;

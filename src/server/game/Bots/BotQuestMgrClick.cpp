@@ -991,6 +991,19 @@ namespace BotQuestDetail
     }
 }
 
+bool BotQuestMgr::UseOpenCounterObject(Player* bot, State& state, BotGuideStep const& step, uint32 questId, QuestObjective const& own)
+{
+    GameObjectData const* const open = OpenCounterObjectSpawn(bot, sObjectMgr->GetQuestTemplate(questId), own);
+    if (!open)
+        return false;
+    if (bot->GetExactDist2d(open->spawnPoint) > BOT_NPC_SEARCH_RANGE)
+    {
+        WalkToTarget(bot, state, open->spawnPoint.GetPositionX(), open->spawnPoint.GetPositionY(), open->spawnPoint.GetPositionZ());
+        return true;
+    }
+    return CreditGameObjectObjective(bot, state, questId, open->id, step.GossipOptionId, step.GossipOptionText);
+}
+
 bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, BotGuideStep const& step)
 {
     if (!bot || !step.QuestId || state.ObjectiveCreditStalled)
@@ -1206,6 +1219,11 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
 
         if (!go)
             go = FindObjectiveGameObject(bot, x, y, z, BOT_OBJECTIVE_OBJECT_RANGE);
+        // An object the quest counts by itself is that objective's, not what gives a creature credit.
+        if (Quest const* const quest = go ? sObjectMgr->GetQuestTemplate(step.QuestId) : nullptr;
+            quest && std::ranges::any_of(quest->GetObjectives(), [go](QuestObjective const& objective)
+                { return objective.Type == QUEST_OBJECTIVE_GAMEOBJECT && uint32(objective.ObjectID) == go->GetEntry(); }))
+            return false;
         if (!go)
         {
             BOT_QUEST_DIAG(bot, state, "no scripted gameobject within "
@@ -1876,6 +1894,12 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
     // ones it names: the bar takes any mix of them, and the named object alone can be a few slow respawns.
     // The picked object is passed on as the row's single target (TargetIds of one), which this expansion leaves alone.
     std::vector<uint32> clickEntries = step.TargetIds.empty() ? step.GameObjectEntries() : step.TargetIds;
+    // The row counts objects that each count once: the ones still open are clicked, wherever they stand.
+    if (clickEntries.size() > 1 && step.QuestId && step.ObjectiveIndex >= 1 && !bot->IsInCombat()
+        && bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_INCOMPLETE)
+        if (QuestObjective const* const counted = GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(step.QuestId), step.ObjectiveIndex);
+            counted && !IsGuideQuestObjectiveDone(bot, step.QuestId, *counted) && UseOpenCounterObject(bot, state, step, step.QuestId, *counted))
+            return;
     if (step.TargetIds.empty() && step.QuestId && step.ObjectiveIndex >= 1)
         if (Quest const* const barQuest = sObjectMgr->GetQuestTemplate(step.QuestId))
             AddProgressBarGatherTargets(bot, step.QuestId, GetGuideQuestObjective(barQuest, step.ObjectiveIndex), clickEntries);

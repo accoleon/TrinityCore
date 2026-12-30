@@ -945,16 +945,8 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
                         // so each one's own objective is credited too.
                         // One that stands elsewhere on the map is walked to.
                         if (!bot->IsInCombat() && !IsGuideQuestObjectiveDone(bot, questId, *own))
-                            if (GameObjectData const* const open = OpenCounterObjectSpawn(bot, quest, *own))
-                            {
-                                if (bot->GetExactDist2d(open->spawnPoint) > BOT_NPC_SEARCH_RANGE)
-                                {
-                                    WalkToTarget(bot, state, open->spawnPoint.GetPositionX(), open->spawnPoint.GetPositionY(), open->spawnPoint.GetPositionZ());
-                                    return;
-                                }
-                                if (CreditGameObjectObjective(bot, state, questId, open->id, step.GossipOptionId, step.GossipOptionText))
-                                    return;
-                            }
+                            if (UseOpenCounterObject(bot, state, step, questId, *own))
+                                return;
                         if (!bot->IsInCombat() && !IsGuideQuestObjectiveDone(bot, questId, *own) && QuestObjectsBringObjective(bot, quest, *own)
                             && CreditGameObjectObjective(bot, state, questId, 0, step.GossipOptionId, step.GossipOptionText))
                             return;

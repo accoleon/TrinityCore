@@ -1035,3 +1035,7 @@ UPDATE `bot_guide_step` SET `action` = 'objective', `npc_id` = NULL, `npc_name` 
 -- "It's Probably Nothing" (79728): the buttons of the Titan Orb's dialogue give the credit; the row names the credit marker.
 UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 217863, `npc_name` = 'Titan Orb', `gossip_option_id` = 121100, `bound` = 1
 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 79728 AND `objective_index` = 1 AND `action` IN ('kill', 'talk');
+
+-- "Break and Enter" (89206): the fel ward is on the house's entrance floor; the point's lowest floor is the cellar behind the ward.
+UPDATE `bot_guide_step` SET `world_z` = 6.3
+WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 89206 AND `objective_index` = 1 AND `action` IN ('kill', 'objective');

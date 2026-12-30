@@ -21,7 +21,7 @@ e, s = Z + r"\Eversong Woods (Full Zone)", R + r"\a) ASilvermoon & Voidstorm (A)
 Q = "quests rewarded 89200 89201 89205"
 bot("Wardra", 82, P, [Q, "quest 89206 held", "at 0 9142 -4855 6.5", f'route "{s}" step 192'])
 bot("Wardrb", 82, M, [Q, "quest 89206 held", "at 0 9139 -4864 -6.9", f'route "{s}" step 192'])
-bot("Wardza", 82, P, [Q, "quest 89206 held", "at 0 9142 -4855 6.5", f'route "{e}" step 85'])
+bot("Wardza", 82, P, [Q, "quest 89206 held", "at 0 9139 -4864 -6.9", f'route "{e}" step 85'])
 bot("Wardzb", 82, M, [Q, "quest 89206 held", "at 0 9139 -4864 -6.9", f'route "{e}" step 85'])
 d = R + r"\bv) Isle of Dorn Route (A) 2"
 bot("Ringra", 73, P, ["at 2552 2616 -2619 220", f'route "{d}" step 256'])

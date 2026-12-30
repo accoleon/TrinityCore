@@ -889,7 +889,7 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
         if (DoSelfBuffUse(bot, state, step, questId, selfBuffSpell))
             return;
 
-    // The row's objective counts casts of a spell one of its group's items has: that item's use is the credit.
+    // The row's objective counts casts of a spell a carried item has: that item's use is the credit.
     if (questId && guideItemId && step.QuestId == questId && UseItemForCastCriterion(bot, state, step, questId))
         return;
 
@@ -1317,23 +1317,18 @@ bool BotQuestMgr::UseItemForCastCriterion(Player* bot, State& state, BotGuideSte
     if (wanted.empty())
         return false;
 
-    // The row's item, or the item of another row of its group: a guide lists every item the step may show.
-    uint32 itemId = step.ItemId;
-    uint32 spellId = OnUseSpellAmong(itemId, wanted);
-    if (!spellId && step.Bound && state.Route)
+    // The item is the carried one that has the spell, whichever item the row names: a guide lists the auction house's
+    // scrolls, and the quest hands out its own.
+    Item* item = nullptr;
+    bot->ForEachItem(ItemSearchLocation::Inventory, [&](Item* carried)
     {
-        uint32 first = 0, end = 0;
-        BoundGroupRange(state, state.Step, first, end);
-        for (uint32 i = first; i < end && !spellId; ++i)
-        {
-            BotGuideStep const& row = state.Route->Steps[i];
-            if (row.Action == BotGuideAction::Use && row.QuestId == questId && row.ObjectiveIndex == step.ObjectiveIndex)
-            {
-                itemId = row.ItemId;
-                spellId = OnUseSpellAmong(itemId, wanted);
-            }
-        }
-    }
+        if (!OnUseSpellAmong(carried->GetEntry(), wanted))
+            return ItemSearchCallbackResult::Continue;
+        item = carried;
+        return ItemSearchCallbackResult::Stop;
+    });
+    uint32 const itemId = item ? item->GetEntry() : quest->GetSrcItemId();
+    uint32 const spellId = OnUseSpellAmong(itemId, wanted);
     SpellInfo const* const spellInfo = spellId ? sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE) : nullptr;
     if (!spellInfo)
         return false;
@@ -1342,7 +1337,6 @@ bool BotQuestMgr::UseItemForCastCriterion(Player* bot, State& state, BotGuideSte
         return true;
 
     // The accept hands the item out, and a quest taken before its data did so never got it.
-    Item* const item = bot->GetItemByEntry(itemId);
     if (!item)
         return RetakeQuestForSourceItem(bot, state, questId, itemId);
 
