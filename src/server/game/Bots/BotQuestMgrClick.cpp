@@ -1204,12 +1204,14 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
         // spell-credit object elsewhere in the radius (the Hastily-Prepared Antidote 414957 on Zygor's point, the
         // Tower Fragment 414919 50 yd off: using the fragment here spent the next `click` row's own object).
         constexpr float OBJECT_ON_POINT_YD = 5.0f;
+        bool guessedOnPoint = false;
         if (go && !ownSpellCreditOnly && go->GetExactDist2d(x, y) > OBJECT_ON_POINT_YD
             && bot->GetExactDist2d(x, y) <= BOT_GAMEOBJECT_SEARCH_RANGE - OBJECT_ON_POINT_YD)
             if (GameObject* onPoint = FindObjectiveGameObject(bot, x, y, z, OBJECT_ON_POINT_YD))
             {
                 go = onPoint;
                 spellCredit = false;
+                guessedOnPoint = true;
             }
         // A kill row's object is the one whose script credits the row's objective, wherever around the point it stands.
         if (!go && (step.Action == BotGuideAction::Kill || step.Action == BotGuideAction::Mob))
@@ -1217,10 +1219,12 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
         if (!go && bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
             return false;
 
+        // Only its place speaks for an object that neither a spell nor a script proves: one the quest counts by itself is that
+        // objective's, not what gives a creature credit.
+        bool const proven = go && !guessedOnPoint;
         if (!go)
             go = FindObjectiveGameObject(bot, x, y, z, BOT_OBJECTIVE_OBJECT_RANGE);
-        // An object the quest counts by itself is that objective's, not what gives a creature credit.
-        if (Quest const* const quest = go ? sObjectMgr->GetQuestTemplate(step.QuestId) : nullptr;
+        if (Quest const* const quest = go && !proven ? sObjectMgr->GetQuestTemplate(step.QuestId) : nullptr;
             quest && std::ranges::any_of(quest->GetObjectives(), [go](QuestObjective const& objective)
                 { return objective.Type == QUEST_OBJECTIVE_GAMEOBJECT && uint32(objective.ObjectID) == go->GetEntry(); }))
             return false;
