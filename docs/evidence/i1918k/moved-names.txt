@@ -1,0 +1,4 @@
+# git grep -nE "BotDungeonMgr.*\b(moved names)\b" -- . ':!docs/evidence'
+sql/updates/world/bots/bots_2_data_instance_event_summoned.sql:3:-- `BotDungeonMgr::FullClear`
+sql/updates/world/bots/bots_2_data_instance_event_summoned.sql:44:-- Consumed by `BotDungeonMgr::LoadEventSummoned()` (world init) and read by
+sql/updates/world/bots/bots_2_data_instance_event_summoned.sql:45:-- `BotDungeonMgr::FullClear(Player*, uint32&, uint32&, uint32&)`; the run's own log

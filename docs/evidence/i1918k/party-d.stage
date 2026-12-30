@@ -1,0 +1,13 @@
+# party D: The Stockade through the finder, five bots at level 30, the highest the finder admits to dungeon 12 (ContentTuning 215: levels 10-30)
+bot Torvaldeth Human Male Warrior Protection 30
+  gear provision tank normal
+bot Ilsabeth Human Female Priest Holy 30
+  gear provision healer normal
+bot Corwenna Human Female Mage Fire 30
+  gear provision dps normal
+bot Randulfar Human Male Hunter Marksmanship 30
+  gear provision dps normal
+bot Mervynda Human Female Rogue Outlaw 30
+  gear provision dps normal
+party Torvaldeth,Ilsabeth,Corwenna,Randulfar,Mervynda
+  finder 12
