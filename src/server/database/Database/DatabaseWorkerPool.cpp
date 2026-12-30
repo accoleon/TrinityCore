@@ -35,6 +35,7 @@
 #include "MySQLWorkaround.h"
 #include <boost/asio/use_future.hpp>
 #include <mysqld_error.h>
+#include <future>
 #include <utility>
 #ifdef TRINITY_DEBUG
 #include <boost/stacktrace.hpp>
@@ -222,20 +223,36 @@ void DatabaseWorkerPool<T>::Close()
 template <class T>
 bool DatabaseWorkerPool<T>::PrepareStatements()
 {
+    // Every statement costs a round trip, and a connection holds nothing another one uses
+    std::vector<std::future<bool>> prepared;
     for (auto& connections : _connections)
     {
         for (auto& connection : connections)
         {
-            connection->LockIfReady();
-            if (!connection->PrepareStatements())
+            prepared.push_back(std::async(std::launch::async, [&connection]
             {
+                connection->LockIfReady();
+                bool const success = connection->PrepareStatements();
                 connection->Unlock();
-                Close();
-                return false;
-            }
-            else
-                connection->Unlock();
+                return success;
+            }));
+        }
+    }
 
+    bool success = true;
+    for (std::future<bool>& result : prepared)
+        success = result.get() && success;
+
+    if (!success)
+    {
+        Close();
+        return false;
+    }
+
+    for (auto& connections : _connections)
+    {
+        for (auto& connection : connections)
+        {
             size_t const preparedSize = connection->m_stmts.size();
             if (_preparedStatementSize.size() < preparedSize)
                 _preparedStatementSize.resize(preparedSize);

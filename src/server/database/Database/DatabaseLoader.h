@@ -66,6 +66,7 @@ private:
     // Invokes all functions in the given queue and closes the databases on errors.
     // Returns false when there was an error.
     bool Process(std::queue<Predicate>& queue);
+    void CloseDatabases();
 
     std::string const _logger;
     bool const _autoSetup;

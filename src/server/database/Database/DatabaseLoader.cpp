@@ -21,7 +21,9 @@
 #include "DBUpdater.h"
 #include "Log.h"
 
+#include <future>
 #include <mysqld_error.h>
+#include <vector>
 
 DatabaseLoader::DatabaseLoader(std::string const& logger, uint32 const defaultUpdateMask)
     : _logger(logger), _autoSetup(sConfigMgr->GetBoolDefault("Updates.AutoSetup", true)),
@@ -155,7 +157,29 @@ bool DatabaseLoader::UpdateDatabases()
 
 bool DatabaseLoader::PrepareStatements()
 {
-    return Process(_prepare);
+    // The databases share no connection, so they prepare at the same time
+    std::vector<std::future<bool>> results;
+    for (; !_prepare.empty(); _prepare.pop())
+        results.push_back(std::async(std::launch::async, std::move(_prepare.front())));
+
+    bool success = true;
+    for (std::future<bool>& result : results)
+        success = result.get() && success;
+
+    if (!success)
+        CloseDatabases();
+
+    return success;
+}
+
+void DatabaseLoader::CloseDatabases()
+{
+    // Close all open databases which have a registered close operation
+    while (!_close.empty())
+    {
+        _close.top()();
+        _close.pop();
+    }
 }
 
 bool DatabaseLoader::Process(std::queue<Predicate>& queue)
@@ -164,13 +188,7 @@ bool DatabaseLoader::Process(std::queue<Predicate>& queue)
     {
         if (!queue.front()())
         {
-            // Close all open databases which have a registered close operation
-            while (!_close.empty())
-            {
-                _close.top()();
-                _close.pop();
-            }
-
+            CloseDatabases();
             return false;
         }
 
