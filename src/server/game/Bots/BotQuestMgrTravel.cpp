@@ -1824,6 +1824,16 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
     BotRouterResult const r = PlanRoute(bot, state, dest);
     if (!r.Found || r.Hops.empty())
     {
+        // The teleport that took the bot off the row's map also credited the row (a portal's click): it is done, and
+        // no way back to it is needed.
+        if (step.Bound && IsBoundStepDone(bot, step))
+        {
+            state.RouteTravelActive = false;
+            state.RouteTravelFailures = 0;
+            state.TravelCheckStep = UINT32_MAX;
+            Advance(bot, state);
+            return true;
+        }
         // A quest row in a dungeon or raid the bot is not running, with no way in: the quest is given up for this pass
         // and the route goes on with the rows after it.
         if (step.QuestId && InstanceOutOfReach(bot, tgtMap))

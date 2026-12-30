@@ -1,0 +1,24 @@
+run 3 span s 386
+88696 [('Wmzbem', 36), ('Wmrbem', 36), ('Wmzbam', 99), ('Wmrkum', 126), ('Wmzkum', 137)]
+88697 [('Wmrbem', 88), ('Wmzbem', 88), ('Wmzbam', 151), ('Wmrkum', 178), ('Wmzkum', 189)]
+88701 [('Wmzeem', 120), ('Wmreem', 128), ('Wmzeam', 172), ('Wmream', 184), ('Wmrfam', 251), ('Wmrfem', 277), ('Wmzfam', 285)]
+90777 [('Wmrkum', 120), ('Wmzkum', 131)]
+91426 [('Wmzeem', 128), ('Wmreem', 134), ('Wmzeam', 180), ('Wmream', 190), ('Wmrfam', 258), ('Wmrfem', 284), ('Wmzfam', 292)]
+88703 [('Wmzeem', 153), ('Wmreem', 160), ('Wmzeam', 205), ('Wmream', 216), ('Wmrfam', 283), ('Wmrfem', 309), ('Wmzfam', 318)]
+88702 [('Wmzfam', 179), ('Wmrfem', 193)]
+88698 [('Wmzbem', 219), ('Wmrbem', 245), ('Wmzbam', 310), ('Wmrkum', 346), ('Wmzkum', 362)]
+88699 [('Wmzbem', 219), ('Wmrbem', 246), ('Wmzbam', 310), ('Wmrkum', 346), ('Wmzkum', 362)]
+88704 [('Wmzeem', 248), ('Wmzeam', 269), ('Wmream', 279), ('Wmreem', 283), ('Wmrfam', 350), ('Wmzfam', 378)]
+88705 [('Wmzeem', 286), ('Wmream', 321), ('Wmzeam', 357)]
+88706 [('Wmzeem', 315), ('Wmream', 351)]
+OTHER
+  ('Wmrbem', 'problem', 88700, 'mechanic_skip') 1
+  ('Wmrbem', 'quest/mechanic_skip', 88700, 461578, 'credit') 1
+  ('Wmrfam', 'problem', 88702, 'step_break_offs') 1
+  ('Wmzbam', 'problem', 88700, 'mechanic_skip') 1
+  ('Wmzbam', 'quest/mechanic_skip', 88700, 461578, 'credit') 1
+  ('Wmzbem', 'problem', 88700, 'mechanic_skip') 1
+  ('Wmzbem', 'problem', 88700, 'objective_unhandled') 1
+  ('Wmzbem', 'quest/mechanic_skip', 88700, 461578, 'credit') 1
+  ('Wmzkum', 'problem', 88700, 'mechanic_skip') 1
+  ('Wmzkum', 'quest/mechanic_skip', 88700, 461578, 'credit') 1

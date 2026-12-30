@@ -1,0 +1,65 @@
+# The campaign is level 90: its quests' content tuning refuses the reward below it.
+# The War of Light and Shadow: two Zygor and two RestedXP bots a quest, the quests before it done.
+defaults
+  level 90
+  gear provision dps
+  goal questing
+
+bot Wnzbam human male paladin retribution
+  quests rewarded 90777
+  quest 88696 held
+  at 0 10712 -4630 36
+  route "Leveling Guides\Midnight (80-90)\The War of Light and Shadow Campaign" step 7
+
+bot Wnrbam human male paladin retribution
+  quests rewarded 90777
+  quest 88696 held
+  at 0 10712 -4630 36
+  route "RestedXP Midnight\a) Foothold (A)" step 10
+
+bot Wnzbem human female mage frost
+  quests rewarded 90777
+  quest 88696 held
+  at 0 10712 -4630 36
+  route "Leveling Guides\Midnight (80-90)\The War of Light and Shadow Campaign" step 7
+
+bot Wnrbem human female mage frost
+  quests rewarded 90777
+  quest 88696 held
+  at 0 10712 -4630 36
+  route "RestedXP Midnight\a) Foothold (A)" step 10
+
+bot Wnzfam human male paladin retribution
+  quests rewarded 90777 88696 88697 88698 88699 88700 91417
+  quest 88702 held
+  at 2771 1385 100 -266
+  route "Leveling Guides\Midnight (80-90)\The War of Light and Shadow Campaign" step 28
+
+bot Wnrfam human male paladin retribution
+  quests rewarded 90777 88696 88697 88698 88699 88700 91417
+  quest 88702 held
+  at 2771 1385 100 -266
+  route "RestedXP Midnight\a) Foothold (A)" step 49
+
+bot Wnzfem human female mage frost
+  quests rewarded 90777 88696 88697 88698 88699 88700 91417
+  quest 88702 held
+  at 2771 1385 100 -266
+  route "Leveling Guides\Midnight (80-90)\The War of Light and Shadow Campaign" step 28
+
+bot Wnrfem human female mage frost
+  quests rewarded 90777 88696 88697 88698 88699 88700 91417
+  quest 88702 held
+  at 2771 1385 100 -266
+  route "RestedXP Midnight\a) Foothold (A)" step 49
+
+bot Wnzkum human male paladin retribution
+  quest 90777 held
+  at 0 10712 -4630 36
+  route "Leveling Guides\Midnight (80-90)\The War of Light and Shadow Campaign" step 2
+
+bot Wnrkum human male paladin retribution
+  quest 90777 held
+  at 0 10712 -4630 36
+  route "RestedXP Midnight\a) Foothold (A)" step 3
+
