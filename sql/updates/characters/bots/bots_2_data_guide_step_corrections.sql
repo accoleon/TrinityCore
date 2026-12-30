@@ -961,3 +961,7 @@ UPDATE `bot_guide_step` SET `npc_id` = 61810, `npc_name` = 'Shiya Boldblade' WHE
 UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `npc_name` = NULL, `gameobject_id` = 212903 WHERE `source` = 'rxp' AND `quest_id` = 30683 AND `objective_index` = 1 AND `npc_id` = 60765;
 -- "Comin' Round the Mountain" (30487): the second objective is a place to come to.
 UPDATE `bot_guide_step` SET `action` = 'objective', `item_id` = NULL WHERE `source` = 'rxp' AND `quest_id` = 30487 AND `objective_index` = 2 AND `action` IN ('use', 'cast');
+
+-- "Interrogation" (90552): the guides' line for the bar names nobody. The row stands for one hidden part of the bar, by its id; seven of its
+-- options fill the bar.
+UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 246414, `objective_index` = 463514, `gossip_option_id` = 102464142, `bound` = 1 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 90552 AND `objective_index` IN (2, 463514);

@@ -1,0 +1,70 @@
+defaults
+  gear provision dps
+  goal questing
+
+bot Cadran human male mage frost
+  level 90
+  quest 90551 held
+  at quest 90551
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 496
+
+bot Cadric human female warrior fury
+  level 90
+  quest 90551 held
+  at quest 90551
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 496
+
+bot Cadlan human male mage frost
+  level 90
+  quest 90551 held
+  at quest 90551
+  route "RestedXP Midnight\a) DEversong Woods Part 2 (A)" step 272
+
+bot Cadosel human male mage frost
+  level 55
+  quest 48898 held
+  at quest 48898
+  route "RestedXP Speed Leveling\bf) Tiragarde Sound Midnight (A)" step 127
+
+bot Cadrosa human female warrior fury
+  level 55
+  quest 48898 held
+  at quest 48898
+  route "RestedXP Speed Leveling\bf) Tiragarde Sound Midnight (A)" step 127
+
+bot Cadelin human male mage frost
+  level 50
+  quest 39578 held
+  at quest 39578
+  route "RestedXP Midnight\bd) Highmountain Speedrun Midnight 1 (A) 2" step 160
+
+bot Cadoric human female warrior fury
+  level 50
+  quest 39578 held
+  at quest 39578
+  route "RestedXP Midnight\bd) Highmountain Speedrun Midnight 1 (A) 2" step 160
+
+bot Mulkira human female warrior fury
+  level 90
+  quest 90552 held
+  at quest 90552
+  route "RestedXP Midnight\a) DEversong Woods Part 2 (A)" step 275
+
+bot Mulkan human male mage frost
+  level 90
+  quest 90552 held
+  at quest 90552
+  route "RestedXP Midnight\a) DEversong Woods Part 2 (A)" step 275
+
+bot Mulkelin human female warrior fury
+  level 90
+  quest 90552 held
+  at quest 90552
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 499
+
+bot Mulkadan human male mage frost
+  level 90
+  quest 90552 held
+  at quest 90552
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 499
+
