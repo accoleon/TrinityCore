@@ -15,9 +15,9 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "BotGuideWalkOrders.h"
 #include "BotKeystoneOrders.h"
 #include "BotGroupMembers.h"
-#include "BotDungeonMgr.h"
 #include "BotDungeonRun.h"
 #include "BotPullerOrders.h"
 #include "BotStageMgr.h"
@@ -356,7 +356,7 @@ void BotKeystoneOrders::Plan(BotInstanceController& controller, InstanceMap* map
                     run.Keystone.KeyPhase = KEYSTONE_INSERTED;
                     run.Keystone.KeyPhaseMs = now ? now : 1;
                 }
-                sBotDungeonMgr->KeepGuideClocks(run, now);
+                BotGuideWalkOrders::KeepGuideClocks(run, now);
                 lane.Emit();
                 continue;
             }
@@ -491,7 +491,7 @@ void BotKeystoneOrders::Plan(BotInstanceController& controller, InstanceMap* map
             continue;
         }
 
-        sBotDungeonMgr->KeepGuideClocks(run, now);
+        BotGuideWalkOrders::KeepGuideClocks(run, now);
 
         // The puller and the holder walk to the Font and stand by it; the rest of the party follows the puller.
         for (Player* const walker : { holder, tank })

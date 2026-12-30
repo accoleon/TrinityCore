@@ -16,6 +16,7 @@
  */
 
 #include "BotCrossOrders.h"
+#include "BotGuideWalkOrders.h"
 #include "BotTravelMgr.h"
 #include "BotAI.h"
 #include "BotCarryOrders.h"
@@ -1285,14 +1286,14 @@ bool BotCrossOrders::StallProbe(BotInstanceController& controller, Player* bot, 
     Point to;
     if (Unit const* const victim = bot->GetVictim())
         to = At(victim);
-    else if (BotGuideStep const* const step = sBotDungeonMgr->CurrentGuideStep(run); step && step->HasWorldCoordinate && step->InstanceMap == run.MapId)
+    else if (BotGuideStep const* const step = BotGuideWalkOrders::CurrentGuideStep(run); step && step->HasWorldCoordinate && step->InstanceMap == run.MapId)
     {
         // The row the guide walk heads for (the step's next `path` waypoint, else its point, moved onto the named creature's live
         // spawn) on its floor: the guide's own point of a raid boss's kill step can lie elsewhere on the map.
-        BotGuideStep const& walkTarget = sBotDungeonMgr->GuideWalkTarget(run, sBotDungeonMgr->SpawnAnchoredStep(bot, run, *step));
+        BotGuideStep const& walkTarget = BotGuideWalkOrders::GuideWalkTarget(run, BotGuideWalkOrders::SpawnAnchoredStep(bot, run, *step));
         to.X = walkTarget.WorldX;
         to.Y = walkTarget.WorldY;
-        sBotDungeonMgr->GuideStepZ(bot, run, walkTarget, to.Z);
+        BotGuideWalkOrders::GuideStepZ(bot, run, walkTarget, to.Z);
     }
     else
         return false;

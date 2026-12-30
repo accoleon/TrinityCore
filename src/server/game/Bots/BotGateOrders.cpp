@@ -16,6 +16,7 @@
  */
 
 #include "BotGateOrders.h"
+#include "BotGuideWalkOrders.h"
 #include "BotPullChainOrders.h"
 #include "BotTravelMgr.h"
 #include "BotAI.h"
@@ -433,7 +434,7 @@ void BotGateOrders::Plan(BotInstanceController& controller, InstanceMap* map)
         Player* const puller = ObjectAccessor::GetPlayer(map, run->Tank);
         if (puller && puller->IsAlive() && !run->Wipe && !run->Ending)
             TakeUpAgain(controller, puller, *run, now);
-        BotGuideStep const* const step = run->Guided ? sBotDungeonMgr->CurrentGuideStep(*run) : nullptr;
+        BotGuideStep const* const step = run->Guided ? BotGuideWalkOrders::CurrentGuideStep(*run) : nullptr;
         std::vector<Gate> const gates = GatesOf(run->MapId);
         Gate const* const gate = step && step->Action == BotGuideAction::Kill ? GateOf(gates, *step) : nullptr;
         if (!gate || !puller || !puller->IsAlive() || run->Wipe || run->Ending || BotKeystoneOrders::Starting(*run)
@@ -748,7 +749,7 @@ void BotGateOrders::TakeUpAgain(BotInstanceController& controller, Player* pulle
         party.GaveUp.erase(gaveUp);
         party.StartMs = party.EvalMs = party.WaitMs = 0;
         if (run.Walk.GuideOrder > order)
-            sBotDungeonMgr->ReturnToGuideOrder(puller, run, order, "gate");
+            BotGuideWalkOrders::ReturnToGuideOrder(puller, run, order, "gate");
         RunRow("gate", "again", puller, run.Group, run.InstanceId).UInt("boss", gate.BossEntry).UInt("unused", unused)
             .Str("reason", "unused_spawn").Emit();
         return;

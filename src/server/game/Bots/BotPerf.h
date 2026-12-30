@@ -149,7 +149,7 @@ namespace BotPerf
         DungeonLeaveRun,        // BotDungeonMgr::UpdateBot's not-in-run exit: BotInstanceController::LeaveRun
         DungeonEnsureRun,       // BotDungeonMgr::UpdateBot: BotInstanceController::EnsureRun (the controller lock)
         DungeonSyncRun,         // BotDungeonMgr::SyncRun (the run's membership / alive / death book)
-        DungeonGuide,           // BotDungeonMgr::ResolveGuide + SeedGuideFromBosses + ApplyStagedGuideStart
+        DungeonGuide,           // BotGuideWalkOrders::ResolveGuide + SeedGuideFromBosses + ApplyStagedGuideStart
         DungeonCross,           // BotDungeonMgr::UpdateTankless + BotCrossOrders::Execute
         DungeonStallProbe,      // BotCrossOrders::StallProbe
         DungeonWipe,            // BotRecoveryOrders::Execute (a member's run-back or regroup)

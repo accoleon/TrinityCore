@@ -23,6 +23,7 @@
 #include "BotEncounterBoss.h"
 #include "BotGatherCapacity.h"
 #include "BotGuideMgr.h"
+#include "BotGuideWalkOrders.h"
 #include "BotHazardMgr.h"
 #include "BotInstanceController.h"
 #include "BotPerf.h"
@@ -1750,7 +1751,7 @@ uint32 BotPullerOrders::KillStepBossState(Player* bot, Run const& run, BotGuideS
 {
     InstanceScript* script = nullptr;
     uint32 bossIndex = 0;
-    if (sBotDungeonMgr->GuideLinkedEncounter(bot, run, step, script, bossIndex))
+    if (BotGuideWalkOrders::GuideLinkedEncounter(bot, run, step, script, bossIndex))
         return script->GetBossState(bossIndex);
     if (step.Action != BotGuideAction::Kill || !step.NpcId)
         return TO_BE_DECIDED;

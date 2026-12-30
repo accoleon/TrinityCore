@@ -811,7 +811,7 @@ struct BotDungeonRun
     };
     EndState End;
 
-    /// The guide walk's cursor, clocks and caches (BotDungeonMgrGuideWalk.cpp).
+    /// The guide walk's cursor, clocks and caches (BotGuideWalkOrders.cpp).
     struct WalkState
     {
         /// The route anchor the last `lead.drive result=advancing` row named.
@@ -891,7 +891,7 @@ struct BotDungeonRun
     };
     WalkState Walk;
 
-    /// The instance-route fallback (BotDungeonMgrGuideWalk.cpp).
+    /// The instance-route fallback (BotGuideWalkOrdersRoute.cpp).
     struct RouteState
     {
         // --- the instance-route fallback --------------------

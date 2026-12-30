@@ -17,6 +17,7 @@
 
 #include "BotAssistRules.h"
 #include "BotBoonOrders.h"
+#include "BotGuideWalkOrders.h"
 #include "BotHazardMgr.h"
 #include "BotTankOrders.h"
 #include "BotTravelMgr.h"
@@ -179,7 +180,7 @@ bool BotPullerOrders::PullerPrelude(BotInstanceController& controller, Player* b
 
     // The trash still alive round a guide order's boss as its encounter goes in progress, once per order.
     if (run.Guided && run.Guide)
-        if (BotGuideStep const* const killStep = sBotDungeonMgr->CurrentGuideStep(run))
+        if (BotGuideStep const* const killStep = BotGuideWalkOrders::CurrentGuideStep(run))
             if (killStep->Action == BotGuideAction::Kill && party.BossPullTrashOrder != killStep->Order)
             {
                 if (KillStepBossState(bot, run, *killStep) == uint32(IN_PROGRESS))
@@ -198,7 +199,7 @@ bool BotPullerOrders::PullerPrelude(BotInstanceController& controller, Player* b
         run.Pull.NextBossKnown = false;
         run.Pull.NextBossHasPoint = false;
         run.Pull.NextBossEntry = 0;
-        if (BotGuideStep const* const current = sBotDungeonMgr->CurrentGuideStep(run))
+        if (BotGuideStep const* const current = BotGuideWalkOrders::CurrentGuideStep(run))
             for (BotGuideStep const& step : run.Guide->Steps)
             {
                 if (step.Order < current->Order || step.Action != BotGuideAction::Kill || !step.NpcId)
@@ -687,8 +688,8 @@ std::optional<bool> BotPullerOrders::PullerPick(BotInstanceController& controlle
     // with `IsCrossing(bot)` true the fallback is skipped so it cannot emit its
     // own `MovePoint` over the hop's just-installed spline.
     bool leftRun = false;
-    if (!target && !BotCrossOrders::IsCrossing(bot) && !sBotDungeonMgr->CurrentGuideStep(run) && BotDungeonMgr::RouteFallbackEnabled()
-        && sBotDungeonMgr->AdvanceRoute(controller, bot, run, now, movementOverridden, leftRun))
+    if (!target && !BotCrossOrders::IsCrossing(bot) && !BotGuideWalkOrders::CurrentGuideStep(run) && BotGuideWalkOrders::RouteFallbackEnabled()
+        && BotGuideWalkOrders::AdvanceRoute(controller, bot, run, now, movementOverridden, leftRun))
         return leftRun;
 
     if (!target)
@@ -709,7 +710,7 @@ std::optional<bool> BotPullerOrders::PullerGuideWalk(BotInstanceController& cont
     PullDensity const& density = pick.Density;
     float const walkClearRange = std::max(0.0f, sBotConfig->Dungeon.WalkClearRange);
 
-    BotGuideStep const* const step = sBotDungeonMgr->OpenGuideStep(bot, run, now);
+    BotGuideStep const* const step = BotGuideWalkOrders::OpenGuideStep(bot, run, now);
     if (party.SkipOrder != run.Walk.GuideClockOrder)
     {
         party.SkipOrder = run.Walk.GuideClockOrder;
@@ -836,8 +837,8 @@ std::optional<bool> BotPullerOrders::PullerGuideWalk(BotInstanceController& cont
     bool const gateActive = !boonActive && BotGateOrders::Decide(controller, bot, run, *step, now, gate);
     bool const useActive = boonActive || gateActive;
     bool const useArrived = boonActive ? boon.Arrived : gate.Arrived;
-    BotGuideStep const& walkStep = sBotDungeonMgr->SpawnAnchoredStep(bot, run, *step);
-    if (walkClearRange > 0.0f && !BotCrossOrders::IsCrossing(bot) && (useActive ? !useArrived : sBotDungeonMgr->GuideStepAhead(bot, run, walkStep)))
+    BotGuideStep const& walkStep = BotGuideWalkOrders::SpawnAnchoredStep(bot, run, *step);
+    if (walkClearRange > 0.0f && !BotCrossOrders::IsCrossing(bot) && (useActive ? !useArrived : BotGuideWalkOrders::GuideStepAhead(bot, run, walkStep)))
     {
         uint32 refusedOnTheWay = 0;
         target = PickNextPack(controller, bot, run, density, pack, walkClearRange, /*onTheWay=*/true, &refusedOnTheWay);
@@ -888,7 +889,7 @@ std::optional<bool> BotPullerOrders::PullerGuideWalk(BotInstanceController& cont
     // inside the boss's reach, so the room's trash is pulled from where the walk is once the boss is near. The
     // step's own `path` waypoints are walked first: each leads the walk clear to a pack of its own, and the room
     // is the last leg's.
-    if (!useActive && !BotCrossOrders::IsCrossing(bot) && &sBotDungeonMgr->GuideWalkTarget(run, walkStep) == &walkStep)
+    if (!useActive && !BotCrossOrders::IsCrossing(bot) && &BotGuideWalkOrders::GuideWalkTarget(run, walkStep) == &walkStep)
     {
         bool refused = false;
         Creature* const trash = PickBossRoomTrashAhead(controller, bot, run, walkStep, density, pack, refused);
@@ -907,7 +908,7 @@ std::optional<bool> BotPullerOrders::PullerGuideWalk(BotInstanceController& cont
 
     if (boonActive ? BotBoonOrders::BoonWalk(bot, run, boon, now, movementOverridden)
         : gateActive ? BotGateOrders::CarryOut(controller, bot, run, gate, now, movementOverridden)
-        : sBotDungeonMgr->WalkToGuideStep(bot, run, walkStep, now, movementOverridden))
+        : BotGuideWalkOrders::WalkToGuideStep(bot, run, walkStep, now, movementOverridden))
         return false;
 
     bool bossRoom = false;

@@ -28,6 +28,7 @@
 #include "BotGroupEvent.h"
 #include "BotGroupStuckMgr.h"
 #include "BotGuideCondition.h"
+#include "BotGuideWalkOrders.h"
 #include "BotHazardMgr.h"
 #include "BotHealPredict.h"
 #include "BotLfgMgr.h"
@@ -423,7 +424,7 @@ void BotMgr::Initialize()
     std::future<void> router = std::async(std::launch::async, [] { sBotRouter->Load(); });
     uint32 const indexStart = getMSTime();
     std::vector<std::future<uint32>> indexes;
-    for (void (*build)() : { &BotQuestDetail::BuildCreatureIndexes, &BotGuideMgr::BuildSpawnIndexes, &BotDungeonMgr::BuildMapSpawnIndex,
+    for (void (*build)() : { &BotQuestDetail::BuildCreatureIndexes, &BotGuideMgr::BuildSpawnIndexes, &BotGuideWalkOrders::BuildMapSpawnIndex,
         &BotTankTools::BuildTauntNames, &BotThreatPictures::BuildDamageNames })
         indexes.push_back(std::async(std::launch::async, [build, indexStart]
         {

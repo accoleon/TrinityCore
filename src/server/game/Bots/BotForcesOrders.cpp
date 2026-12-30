@@ -26,6 +26,7 @@
 #include "BotGateOrders.h"
 #include "BotGatherCapacity.h"
 #include "BotGuideMgr.h"
+#include "BotGuideWalkOrders.h"
 #include "BotInstanceController.h"
 #include "BotOrderEmit.h"
 #include "BotPassageOrders.h"
@@ -564,7 +565,7 @@ bool BotForcesOrders::Measure(Party& party, Survey const& survey, Run& run, Play
             spots.push_back({ key, x, y, z });
     };
     for (BotGuideStep const& step : run.Guide->Steps)
-        if (float z = 0.0f; step.HasCoordinate() && step.MapId == run.MapId && sBotDungeonMgr->GuideStepZ(tank, run, step, z))
+        if (float z = 0.0f; step.HasCoordinate() && step.MapId == run.MapId && BotGuideWalkOrders::GuideStepZ(tank, run, step, z))
             add(GUIDE_KEY + step.Order, step.X, step.Y, z, step.Action == BotGuideAction::Kill);
     for (BotDungeonRoute::Pull const& pull : run.PullRoute.Guide->Pulls)
         for (uint64 const spawn : pull.Spawns)

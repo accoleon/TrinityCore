@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "BotGuideWalkOrders.h"
 #include "BotPrepOrders.h"
 #include "BotGuideMgr.h"
 #include "BotConfig.h"
@@ -521,7 +522,7 @@ BotPrepOrders::BesideAnswer BotPrepOrders::NextBeside(BotInstanceController& con
     // No route pull is left before the guide's kill: its boss itself may come.
     if (pending.empty())
     {
-        BotGuideStep const* const step = sBotDungeonMgr->CurrentGuideStep(run);
+        BotGuideStep const* const step = BotGuideWalkOrders::CurrentGuideStep(run);
         // The gate of a boss that is attackable at a known moment is as good as reached.
         auto const comesFree = [&](uint32 entry)
         {
@@ -1411,7 +1412,7 @@ bool BotPrepOrders::ConjureHolds(BotInstanceController& controller, Player* tank
             return false;
         case Hold::Holds:
             GiveHold(controller, tank, run, HOLD_CONJURE, now);
-            BotDungeonMgr::KeepGuideClocks(run, now);
+            BotGuideWalkOrders::KeepGuideClocks(run, now);
             BotPullerOrders::HoldAnchor(tank, movementOverridden);
             return true;
         case Hold::Spent:
@@ -1565,7 +1566,7 @@ bool BotPrepOrders::EntryQuestHolds(BotInstanceController& controller, Player* t
             return false;
         case Hold::Holds:
             GiveHold(controller, tank, run, HOLD_ENTRY_QUEST, now);
-            BotDungeonMgr::KeepGuideClocks(run, now);
+            BotGuideWalkOrders::KeepGuideClocks(run, now);
             BotPullerOrders::HoldAnchor(tank, movementOverridden);
             return true;
         case Hold::Spent:
@@ -1734,7 +1735,7 @@ bool BotPrepOrders::HealersHold(BotInstanceController& controller, Player* bot, 
                         .Str("waiting", member->GetName()).Real("hp_pct", member->GetHealthPct()).Real("loss_pct", BotRotationDetail::PeriodicLossPct(member)).Emit();
                 }
                 GiveHold(controller, bot, run, HOLD_HEALERS, now);
-                BotDungeonMgr::KeepGuideClocks(run, now);
+                BotGuideWalkOrders::KeepGuideClocks(run, now);
                 BotPullerOrders::HoldAnchor(bot, movementOverridden);
                 return true;
             }
@@ -1841,7 +1842,7 @@ bool BotPrepOrders::HealersHold(BotInstanceController& controller, Player* bot, 
     if (BotDungeonPrepRules::BoundedHold(true, getMSTimeDiff(party.HealerHoldSinceMs, now), BOT_DUNGEON_HEALER_HOLD_MS) == Hold::Holds)
     {
         GiveHold(controller, bot, run, HOLD_HEALERS, now);
-        BotDungeonMgr::KeepGuideClocks(run, now);
+        BotGuideWalkOrders::KeepGuideClocks(run, now);
         BotPullerOrders::HoldAnchor(bot, movementOverridden);
         return true;
     }
@@ -2100,7 +2101,7 @@ bool BotPrepOrders::RestHolds(BotInstanceController& controller, Player* tank, R
     }
     rest.HoldAskedMs = now;
     GiveHold(controller, tank, run, HOLD_HEALERS, now);
-    BotDungeonMgr::KeepGuideClocks(run, now);
+    BotGuideWalkOrders::KeepGuideClocks(run, now);
     return true;
 }
 

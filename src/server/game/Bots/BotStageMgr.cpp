@@ -1,5 +1,6 @@
 #include "BotDb.h"
 #include "BotEncounterBoss.h"
+#include "BotGuideWalkOrders.h"
 #include "BotInstanceController.h"
 #include "BotNavLinks.h"
 #include "BotPrepOrders.h"
@@ -2442,7 +2443,7 @@ void BotStageMgr::ClearPathTrash(Lane& lane, Player* leader, std::vector<Positio
         if (next.Guide)
             if (Group const* group = leader->GetGroup())
             {
-                sBotDungeonMgr->SetStagedGuideStart(group->GetGUID(), map->GetInstanceId(), next.Order, pullWaypoint.value_or(0));
+                BotGuideWalkOrders::SetStagedGuideStart(group->GetGUID(), map->GetInstanceId(), next.Order, pullWaypoint.value_or(0));
                 reply += Trinity::StringFormat("; the guided run starts at order {}", next.Order);
             }
     }
@@ -2634,7 +2635,7 @@ bool BotStageMgr::StageAfterBoss(Player* leader, uint32 encounter, std::string& 
                 next = step.Order;
         if (Group const* const group = leader->GetGroup(); group && next)
         {
-            sBotDungeonMgr->SetStagedGuideStart(group->GetGUID(), map->GetInstanceId(), *next, 0);
+            BotGuideWalkOrders::SetStagedGuideStart(group->GetGUID(), map->GetInstanceId(), *next, 0);
             reply += Trinity::StringFormat("; the guided run starts at order {}", *next);
         }
     }
@@ -2764,7 +2765,7 @@ bool BotStageMgr::StageAfterPull(Player* leader, uint32 pull, std::string& reply
                     waypoint = uint32(i);
                 }
         }
-        sBotDungeonMgr->SetStagedGuideStart(group->GetGUID(), map->GetInstanceId(), next->Order, waypoint);
+        BotGuideWalkOrders::SetStagedGuideStart(group->GetGUID(), map->GetInstanceId(), next->Order, waypoint);
         reply = Trinity::StringFormat("the guided run starts at order {} path waypoint {}; ", next->Order, waypoint);
     }
     PlaceParty(lane, members, leader->GetMapId());

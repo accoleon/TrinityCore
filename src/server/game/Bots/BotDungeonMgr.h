@@ -21,25 +21,16 @@
 #include "BotAreaHold.h"
 #include "Define.h"
 #include "ObjectGuid.h"
-#include <atomic>
 #include <map>
 #include <memory>
 #include <mutex>
-#include <unordered_map>
 #include <string>
 #include <vector>
 
-class Creature;
 class Group;
 class Player;
 class Unit;
-class SpellInfo;
 struct BotDungeonRun;
-struct BotGuideRoute;
-struct BotGuideStep;
-struct DungeonEncounterEntry;
-class InstanceScript;
-struct BotInstanceRoutePoint;
 
 /// The first slice of `BotGoal::Dungeoning`: a party that is
 /// *inside* a dungeon run runs the instance.
@@ -192,8 +183,6 @@ public:
     /// beside the guide routes, for the same reason - the table is a fact about
     /// instance maps, not about a run), public for that call.
     void LoadEventSummoned();
-    /// World thread, at startup: the creature spawns by map, which otherwise the first stalled run's map update builds.
-    static void BuildMapSpawnIndex();
 
     /// A party sent to a dungeon the way players go there, with no finder: the leader \a leader sets the group's
     /// difficulty through the client's own handler (CMSG_SET_DUNGEON_DIFFICULTY / CMSG_SET_RAID_DIFFICULTY), the group
@@ -207,16 +196,6 @@ public:
     /// (`BotQuestMgr::TravelToMap`), held within WALKIN_GATHER_YD of the entrance until every living member stands
     /// there too or is inside (at most WALKIN_GATHER_MAX_MS). True when it owns the bot's tick.
     bool UpdateWalkIn(Player* bot);
-
-    /// A staged group placed at a boss's pull point (a stage group's `cleared`, `BotStageMgr::ClearPathTrash`): the
-    /// group's run in \a instanceId starts its guide at \a order with the order's `path` walked up to waypoint
-    /// \a pathIdx, applied once on the run's next tick (`ApplyStagedGuideStart`).
-    void SetStagedGuideStart(ObjectGuid group, uint32 instanceId, uint32 order, uint32 pathIdx);
-
-    /// The next boss of \a bot's guided run (the cooldown reserve, `boss_reserve`): true when a later or current kill
-    /// step names an encounter boss that is not defeated, with its distance from \a bot (2D, yards; a step on another
-    /// map or without a point reads as 0, the nearest). False when \a bot holds no guided run or every boss is done.
-    bool NextBossOf(Player* bot, float& distanceYd, uint32& bossEntry) const;
 
 private:
     BotDungeonMgr() = default;
@@ -323,179 +302,6 @@ private:
     /// @return true when the run was left (`run` must not be touched again).
     bool UpdateTankless(Player* bot, Run& run, uint32 now);
 
-    // --- the compiled dungeon guide (guide slice) ---------
-
-    /// Resolve the run's compiled dungeon guide, once, and say what it is: the
-    /// guide keyed to the instance map the party is standing on
-    /// (`BotGuideMgr::GetDungeonRoute`). Sets `GuideResolved` whatever the
-    /// answer, so a map with no guide is asked about once and then keeps the
-    /// proximity pack finder.
-    void ResolveGuide(Player* bot, Run& run);
-    /// Moves `run.Walk.GuideOrder` up to the highest kill order whose boss is DONE with every earlier boss order DONE
-    /// too, so a party entering an instance whose first bosses are done (a staged clear, a lock) does not walk back
-    /// to the trash steps before them. Runs when the instance's DONE-boss count changes.
-    void SeedGuideFromBosses(Player* bot, Run& run);
-    /// The staged guide start `SetStagedGuideStart` holds for \a run's group and instance, once the guide resolved.
-    void ApplyStagedGuideStart(Player* bot, Run& run);
-
-    /// The run's guide goes back to \a order, which it gave up (\a why).
-    void ReturnToGuideOrder(Player* bot, Run& run, uint32 order, char const* why);
-
-    /// The step the guide says the party is on: the first step at or after
-    /// `run.Walk.GuideOrder` that the run can *act on* - a row with a world
-    /// coordinate, or a `kill` row. The guide's own quest interactions
-    /// (`talk`/`accept`/`turnin`) and its tactic lines (`tip`) are not steps of
-    /// the march and are never returned, whatever else they carry: a `talk` row
-    /// names a friendly NPC and has no point, so acting on it walks nowhere and
-    /// pulls nothing. Within one order a pointed row beats a
-    /// target-only `kill`, and a `kill` that names its creature entry beats one
-    /// that does not (the run can observe the former finishing).
-    BotGuideStep const* CurrentGuideStep(Run const& run) const;
-    /// `CurrentGuideStep` with the orders the run is done with stepped over first (done, outside the instance, out of reach,
-    /// given up on), the step announced and its clocks started. Null when none is left, or after 8 steps in one tick.
-    BotGuideStep const* OpenGuideStep(Player* bot, Run& run, uint32 now);
-
-    /// Walk the puller (and so the party behind it) to the current step's
-    /// compiled world point. Returns true while the bot still has to walk, in
-    /// which case the tick's pull is skipped.
-    bool WalkToGuideStep(Player* bot, Run& run, BotGuideStep const& step, uint32 now, bool movementOverridden);
-
-    /// The step's point is on this instance map and the puller is still beyond
-    /// its arrive radius - the walk `WalkToGuideStep` would make this tick
-    /// (what the walk's clear-the-way pick is asked for).
-    bool GuideStepAhead(Player* bot, Run const& run, BotGuideStep const& step) const;
-
-    /// \a step, or - for a kill order whose named creature has no live fightable spawn within
-    /// `Bot.Dungeon.PullRange` of the guide's point while one stands elsewhere on the instance map - the
-    /// order's row moved onto the spawn nearest that point (`Run::KillAnchor`, one `Guide.step.anchored` row
-    /// per order and spawn). A named creature with no fightable spawn at all (a friendly creature of the boss's
-    /// name) is stood in for by the fightable spawn the instance script maps to the same boss, the anchor's
-    /// `NpcId` being that spawn's entry. The walk, its clear-the-way pick and the guide target search use it.
-    BotGuideStep const& SpawnAnchoredStep(Player* bot, Run& run, BotGuideStep const& step);
-    BotGuideStep const& SpawnAnchoredStep(Player* bot, Run& run, BotGuideStep&& step) = delete;
-
-    /// The height of the step's point - the floor sBotGuideMgr->ResolveCoordinate resolves at (WorldX,
-    /// WorldY) on the instance map the bot stands on (cached per step in the run). False (\a z the terrain's top, the
-    /// walk's old target) when the bot is not on the step's map or the coordinate does not resolve: the step is then
-    /// judged in 2D.
-    bool GuideStepZ(Player* bot, Run const& run, BotGuideStep const& step, float& z) const;
-
-    /// The row the guide walk heads for on \a step - the order's next `path` waypoint
-    /// (`BotGuideRoute::PathAt`) not yet reached or skipped, else \a step itself.
-    BotGuideStep const& GuideWalkTarget(Run const& run, BotGuideStep const& step) const;
-    BotGuideStep const& GuideWalkTarget(Run const& run, BotGuideStep&& step) const = delete;
-    /// Move the waypoint cursor onto \a step's order (a new order starts at its first waypoint) and past
-    /// the waypoints the walk is done with: reached (`Travel.steer.path_waypoint`), or skipped
-    /// (`Travel.steer.path_waypoint_skipped`: `other_map`; `passed` - the puller stands in reach of a later waypoint or
-    /// of the step's point; `no_progress` for half the walk timeout).
-    void AdvanceGuidePath(Player* bot, Run& run, BotGuideStep const& step, uint32 now, uint32 walkTimeoutMs);
-    /// The un-engaged hostile the walk clear would pull from guide waypoint \a point (within `Bot.Dungeon.WalkClearRange`
-    /// of it and in sight of a party standing there), or null.
-    Creature* WaypointWalkClearTrash(Player* bot, Run& run, BotGuideStep const& point, float range);
-    /// The `Travel.steer.path_waypoint[_skipped]` row of waypoint \a idx of \a step's order.
-    void GuidePathRow(Player* bot, Run const& run, BotGuideStep const& point, uint32 idx, uint32 count, uint32 now,
-        char const* skipReason) const;
-
-    // --- the instance-route fallback ----------------
-
-    /// Whether the instance-route fallback is on (`Bot.Dungeon.Route.Enabled`,
-    /// default 1). The control arm turns it off, which reproduces the pre-route
-    /// hold exactly.
-    static bool RouteFallbackEnabled();
-
-    /// The route fallback itself, called where a run would otherwise hold: the
-    /// compiled guide has no actionable order (`CurrentGuideStep` is null - the
-    /// guide is exhausted, or the map has none) and `PickNextPack` found nothing
-    /// within `Bot.Dungeon.PullRange`. Picks the next anchor - the next
-    /// unconsumed `bot_instance_route` row, else the map-wide nearest live,
-    /// attackable instance spawn (an unfinished instance encounter first) - and
-    /// walks the puller to it with the same point-move and `Map::GetHeight`
-    /// mechanics `WalkToGuideStep` uses. Returns true when the tick was consumed
-    /// (walking, arrived, held for the party, or a stuck anchor given up on);
-    /// false only when there is no anchor at all, which is when the caller's old
-    /// "holds the run" line runs. \a leftRun is set when the tick's hold was the
-    /// human leash *leaving* the run (`BotPrepOrders::Decision::Left`), so the caller
-    /// stops before it reads the run again - exactly what the guided path's own
-    /// `Left` return does.
-    bool AdvanceRoute(BotInstanceController& controller, Player* bot, Run& run, uint32 now, bool movementOverridden, bool& leftRun);
-    /// The `lead.drive route_row_done` row of a route row the leader consumed or arrived at.
-    void RouteRowDone(Player* bot, Run const& run, BotInstanceRoutePoint const& row, float radius, char const* how);
-    /// Why a raid finder wing instance does not walk an instance-route row (the map entrance row, a row leading to a
-    /// boss whose encounter this instance holds out of reach), nullptr for a row it walks.
-    char const* RouteRowOutsideWing(Player* bot, BotInstanceRoutePoint const& row) const;
-
-    /// Announce \a step to the party: hand every tactic line of its order to the
-    /// members holding the role it is addressed to - the line is logged *as that
-    /// bot*, with the mechanic the framework implements for it named when there
-    /// is one (a front arc, a spread, a ground effect) - and kept in
-    /// `run.Walk.MemberTips` so the run's state says what each role was told. With
-    /// `Bot.Dungeon.GuideChat` on, the step's own guide line is said to the party
-    /// by \a voice (the puller, i.e. the tank) and each tactic line by the first
-    /// member holding its role, so a human in the group is guided through the
-    /// instance in chat. Called once per step order.
-    void AnnounceGuideStep(Run& run, BotGuideStep const& step, Player* voice);
-
-    /// Say one guide line to \a group's chat as \a speaker (party, or raid in a
-    /// raid group), and log it - the headless stacks have no chat frame to read
-    /// it from. \a role is the tactic's own role tag, empty for a step's line.
-    void GuideChat(Run const& run, Group* group, Player* speaker, BotGuideStep const& step, std::string const& role, std::string const& text);
-
-    /// Advance `run.Walk.GuideOrder` to the next order that carries a row the run can
-    /// act on (a point to walk to, or a `kill`), say so, and name the rows of the
-    /// orders the cursor steps over that the run can never satisfy (the guide's
-    /// own `talk`/`accept`/`turnin` interactions - it does not take the guide's
-    /// quests), so a skipped guide block is visible in the log.
-    void AdvanceGuide(Player* bot, Run& run);
-
-    /// One line naming a guide row the run can never satisfy (`talk`, `accept`,
-    /// `turnin`) and is therefore skipping as done, rather than waiting on it.
-    void LogSkippedGuideRow(Player* bot, Run const& run, BotGuideStep const& step) const;
-
-    /// Whether a guide row's own point lies inside the instance
-    /// the run stands in. A row that does not is *not* walked to and does not
-    /// become what the party marches to - the run names it and moves on, exactly
-    /// like the un-satisfiable rows above.
-    ///
-    /// Two facts of the row are used, each cheap: the map the compiler filed it
-    /// under (`instance_map`, which must be the map the run is on - the guide is
-    /// keyed by instance map, so a mismatch is a row from another map's body), and
-    /// its distance from the run's own entrance, bounded by
-    /// `Bot.Dungeon.GuideStepMaxDistanceYards`. The distance is a squared compare
-    /// against an already-captured point (`Run::EntranceX/Y`, the first position
-    /// this party was seen at on this map - where the finder put it in, and where
-    /// a wipe re-forms); no pathfinder, no `GetHeight`, no DB2 lookup, so it
-    /// cannot be confused by an instance whose navmesh is incomplete (Wailing
-    /// Caverns' is).
-    ///
-    /// \a outYards is the measured distance, for the log line.
-    bool GuideStepInsideInstance(Run const& run, BotGuideStep const& step, float& outYards) const;
-
-    /// One line naming the step, its target and the distance that put it outside
-    /// the instance - the shape of the skip lines above, so a run's log says what
-    /// it refused to do and why.
-    void LogOutOfInstanceGuideRow(Player* bot, Run const& run, BotGuideStep const& step, float yards) const;
-
-    /// Whether the current step is finished: a `kill` step whose creature entry
-    /// the run has killed, or a step whose outcome the run cannot observe (an
-    /// event, a talk, a click) once the party has held its point for
-    /// `GUIDE_ARRIVE_HOLD_MS`.
-    /// `encounter` is set when the order is linked to a boss of the instance's script and that boss is DONE.
-    bool GuideStepDone(Player* bot, Run const& run, BotGuideStep const& step, uint32 now,
-        DungeonEncounterEntry const*& encounter) const;
-    /// The ending phase says the done row of an order whose boss died in the run's last tick.
-    void FinishLinkedGuideSteps(Player* bot, Run& run, uint32 now);
-    /// The instance boss a `kill` order with no npc id names by name (nullptr = not linked); `bossIndex`
-    /// is its index in the InstanceScript. Read-only, nothing cached.
-    /// Whether \a step's order kills only bosses this instance holds out of reach: every kill row's creature that the
-    /// instance script maps to a boss (`InstanceScript::GetBossIdOfCreatureEntry`) is not DONE and fails
-    /// `CheckRequiredBosses` (a raid finder wing instance's bosses of other wings, a gated boss). \a bossId names one.
-    bool GuideOrderEncounterLocked(Player* bot, Run const& run, BotGuideStep const& step, uint32& bossId) const;
-    DungeonEncounterEntry const* GuideLinkedEncounter(Player* bot, Run const& run, BotGuideStep const& step,
-        InstanceScript*& script, uint32& bossIndex) const;
-
-    // Restarts a guided run's step give-up clocks while a between-fights hold holds it.
-    static void KeepGuideClocks(Run& run, uint32 now);
-
     /// One line naming the landing point and every fightable creature whose own
     /// aggro radius already contains it (diagnostic): with one
     /// of those, "nobody aggros on entry" cannot be achieved by behaviour at all
@@ -522,17 +328,11 @@ private:
     /// BotPullerOrdersRoute.cpp, `g_chainTablesLock` in BotPullChainOrders.cpp); nothing that holds the
     /// metrics mutex calls back into this manager (BotCombatMetrics takes IsDrivingRun *before* its lock).
     friend class BotInstanceController;
-    friend class BotKeystoneOrders;
-    friend class BotBoonOrders;
     friend class BotWayOrders;
-    friend class BotGateOrders;
-    friend class BotPassageOrders;
     friend class BotPullerOrders;
-    friend class BotCrossOrders;
     friend class BotPullApproachOrders;
     friend class BotPatrolOrders;
     friend class BotGatherCapacity;
-    friend class BotForcesOrders;
     friend class BotRecoveryOrders;
     friend class BotOfferingOrders;
     friend class BotPrepOrders;
@@ -541,15 +341,6 @@ private:
     /// `FullClear`.
     std::map<uint32, std::vector<EventSummonedBoss>> _eventSummoned;
 
-    struct StagedGuideStart
-    {
-        uint32 InstanceId = 0;
-        uint32 Order = 0;
-        uint32 PathIdx = 0;
-    };
-    mutable std::mutex _stagedStartMutex;
-    std::unordered_map<ObjectGuid, StagedGuideStart> _stagedStarts;   // bot-state: kept _stagedStartMutex group-keyed start hint, taken by the run it was staged for
-    std::atomic<bool> _stagedStartsPending{ false };
 };
 
 #define sBotDungeonMgr BotDungeonMgr::instance()

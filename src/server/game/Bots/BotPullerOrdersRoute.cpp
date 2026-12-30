@@ -26,6 +26,7 @@
 #include "BotEncounterBoss.h"
 #include "BotForcesOrders.h"
 #include "BotGuideMgr.h"
+#include "BotGuideWalkOrders.h"
 #include "BotInstanceController.h"
 #include "BotInstanceLog.h"
 #include "BotPassageOrders.h"
@@ -225,7 +226,7 @@ std::vector<std::size_t> BotPullerOrders::PendingRoutePulls(BotInstanceControlle
     Map* const map = bot->GetMap();
     // A route pull's guide kill is reached when the guide step the run acts on has come to that kill's order; a boss the
     // guide does not name holds nothing back.
-    BotGuideStep const* const current = sBotDungeonMgr->CurrentGuideStep(run);
+    BotGuideStep const* const current = BotGuideWalkOrders::CurrentGuideStep(run);
     uint32 const currentOrder = current ? current->Order : run.Walk.GuideOrder;
     auto const reached = [&run, currentOrder](uint32 boss)
     {

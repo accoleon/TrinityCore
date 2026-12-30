@@ -16,6 +16,7 @@
  */
 
 
+#include "BotGuideWalkOrders.h"
 #include "BotPassageOrders.h"
 #include "BotTravelMgr.h"
 #include "BotAI.h"
@@ -551,8 +552,8 @@ bool BotPassageOrders::OnWay(Player* tank, Run const& run, Party& party, Passage
                 if (Creature const* const creature = it->second; creature && creature->IsInWorld() && creature->IsAlive())
                     goal = creature->GetPosition();
         }
-    else if (BotGuideStep const* const step = sBotDungeonMgr->CurrentGuideStep(run); step && step->HasWorldCoordinate && step->InstanceMap == run.MapId)
-        if (float z = 0.0f; sBotDungeonMgr->GuideStepZ(tank, run, *step, z))
+    else if (BotGuideStep const* const step = BotGuideWalkOrders::CurrentGuideStep(run); step && step->HasWorldCoordinate && step->InstanceMap == run.MapId)
+        if (float z = 0.0f; BotGuideWalkOrders::GuideStepZ(tank, run, *step, z))
             goal = Position(step->WorldX, step->WorldY, z);
     Movement::PointsArray points;
     if (!goal || !BotSteer::WalkedPath(tank, goal->GetPositionX(), goal->GetPositionY(), goal->GetPositionZ(), points))

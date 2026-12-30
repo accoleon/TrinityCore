@@ -27,6 +27,7 @@
 #include "BotForcesOrders.h"
 #include "BotGateOrders.h"
 #include "BotGroupEvent.h"
+#include "BotGuideWalkOrders.h"
 #include "BotHoldOrders.h"
 #include "BotInstanceController.h"
 #include "BotInstanceLog.h"
@@ -259,28 +260,6 @@ bool BotDungeonMgr::IsMarchAnchor(Player* bot)
     return bot && ResolvePuller(bot) == bot;
 }
 
-void BotDungeonMgr::FinishLinkedGuideSteps(Player* bot, Run& run, uint32 now)
-{
-    // The final boss's death enters the ending phase in the same tick, before the guide loop runs again,
-    // so the order linked to that boss would never get its `done` row. The run's tank says it here.
-    if (!run.Guided || !run.Guide || run.Tank != bot->GetGUID())
-        return;
-
-    for (uint32 guard = 0; guard < 8; ++guard)
-    {
-        BotGuideStep const* step = CurrentGuideStep(run);
-        DungeonEncounterEntry const* encounter = nullptr;
-        if (!step || !GuideStepDone(bot, run, *step, now, encounter) || !encounter)
-            return;
-
-        auto doneRow = DungeonGuideRow("done", bot, run.Guide->Key, *step, run.Group, run.InstanceId);
-        doneRow.UInt("ms", run.Walk.GuideStepMs ? getMSTimeDiff(run.Walk.GuideStepMs, now) : 0);
-        doneRow.UInt("encounter", encounter->ID).Str("encounter_name", encounter->Name[LOCALE_enUS]).Str("by", "encounter");
-        doneRow.Emit();
-        AdvanceGuide(bot, run);
-    }
-}
-
 void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverridden, bool& mayHoldRunPlace)
 {
     BotPerf::Scope const perfScope(BotPerf::Id::DungeonUpdateBot);
@@ -354,9 +333,9 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
     // proximity pack finder.
     {
         BotPerf::Scope const guideScope(BotPerf::Id::DungeonGuide);
-        ResolveGuide(bot, run);
-        SeedGuideFromBosses(bot, run);
-        ApplyStagedGuideStart(bot, run);
+        BotGuideWalkOrders::ResolveGuide(bot, run);
+        BotGuideWalkOrders::SeedGuideFromBosses(bot, run);
+        BotGuideWalkOrders::ApplyStagedGuideStart(bot, run);
     }
 
     if (!bot->IsAlive())
@@ -367,7 +346,7 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
         // last pack is paid, as a party that died mid-ending has no living tick left.
         if (run.Ending)
         {
-            FinishLinkedGuideSteps(bot, run, now);
+            BotGuideWalkOrders::FinishLinkedGuideSteps(bot, run, now);
             UpdateEnding(bot, run, now);
         }
         // A bot that dies mid-hop drops the hop with its life.
@@ -438,7 +417,7 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
     if (run.Ending)
     {
         BotInstanceLog::Because("run_ending");
-        FinishLinkedGuideSteps(bot, run, now);
+        BotGuideWalkOrders::FinishLinkedGuideSteps(bot, run, now);
         UpdateEnding(bot, run, now);
         return;
     }
@@ -1211,10 +1190,7 @@ std::size_t BotDungeonMgr::CountBotState(ObjectGuid guid, std::size_t& kept) con
         controller->CountBotState(guid, chatKept);
         kept += chatKept;
     }
-    {
-        std::lock_guard<std::mutex> stagedLock(_stagedStartMutex);
-        kept += _stagedStarts.size();
-    }
+    kept += BotGuideWalkOrders::CountStagedStarts();
     for (std::shared_ptr<BotInstanceController> const& controller : sBotMgr->GetInstanceRegistry().All())
     {
         BotInstanceController::Lock const controllerLock(*controller);
@@ -1273,7 +1249,7 @@ std::vector<BotDungeonMgr::RunStatus> BotDungeonMgr::GetRuns() const
             {
                 line.Guide = run.Guide->Key;
 
-                if (BotGuideStep const* step = CurrentGuideStep(run))
+                if (BotGuideStep const* step = BotGuideWalkOrders::CurrentGuideStep(run))
                     line.GuideStep = Trinity::StringFormat("step {}: {} '{}'{} at ({:.1f}, {:.1f}), floor {}",
                         step->Order, step->Action == BotGuideAction::Kill ? "kill" : "objective",
                         step->NpcName.empty() ? "-" : step->NpcName,

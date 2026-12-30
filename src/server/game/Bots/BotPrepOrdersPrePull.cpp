@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "BotGuideWalkOrders.h"
 #include "BotPrepOrders.h"
 #include "BotAI.h"
 #include "BotEncounterBoss.h"
@@ -60,7 +61,7 @@ bool BotPrepOrders::WalkInHolds(BotInstanceController& controller, Player* bot, 
 {
     if (!run.Guided || !run.Guide)
         return false;
-    BotGuideStep const* const killStep = sBotDungeonMgr->CurrentGuideStep(run);
+    BotGuideStep const* const killStep = BotGuideWalkOrders::CurrentGuideStep(run);
     if (!killStep || killStep->Action != BotGuideAction::Kill)
         return false;
 
@@ -154,7 +155,7 @@ bool BotPrepOrders::PrePullHolds(BotInstanceController& controller, Player* bot,
     if (waitsForBoss)
     {
         GiveHold(controller, bot, run, HOLD_SETTLE, now);
-        BotDungeonMgr::KeepGuideClocks(run, now);
+        BotGuideWalkOrders::KeepGuideClocks(run, now);
         BotPullerOrders::HoldAnchor(bot, movementOverridden);
         return true;
     }
@@ -182,7 +183,7 @@ bool BotPrepOrders::PrePullHolds(BotInstanceController& controller, Player* bot,
                     .Str("name", boss->GetName()).Str("member", farthest->GetName()).Real("yd", farthestYd).Emit();
             }
             GiveHold(controller, bot, run, HOLD_SETTLE, now);
-            BotDungeonMgr::KeepGuideClocks(run, now);
+            BotGuideWalkOrders::KeepGuideClocks(run, now);
             BotPullerOrders::HoldAnchor(bot, movementOverridden);
             return true;
         }
@@ -217,7 +218,7 @@ bool BotPrepOrders::PrePullHolds(BotInstanceController& controller, Player* bot,
     {
         case Phase::Settle:
             GiveHold(controller, bot, run, HOLD_SETTLE, now);
-            BotDungeonMgr::KeepGuideClocks(run, now);
+            BotGuideWalkOrders::KeepGuideClocks(run, now);
             BotPullerOrders::HoldAnchor(bot, movementOverridden);
             return true;
         case Phase::Abort:
@@ -266,7 +267,7 @@ bool BotPrepOrders::PrePullHolds(BotInstanceController& controller, Player* bot,
         }
         case Phase::Count:
             GiveHold(controller, bot, run, HOLD_COUNTDOWN, now);
-            BotDungeonMgr::KeepGuideClocks(run, now);
+            BotGuideWalkOrders::KeepGuideClocks(run, now);
             // A boss the guide walks into: the puller takes its own spot on the edge with the members.
             if (!prePull.WalkIn || movementOverridden || !PrePullOwnsMovement(bot))
                 BotPullerOrders::HoldAnchor(bot, movementOverridden);

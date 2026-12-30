@@ -15,6 +15,8 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "BotGuideWalkOrders.h"
+#include "BotGuideWalkOrdersInternal.h"
 #include "BotCrossOrders.h"
 #include "BotTravelMgr.h"
 #include "BotAI.h"
@@ -33,17 +35,47 @@
 #include "BotRecoveryOrders.h"
 #include "BotSteer.h"
 #include "PathGenerator.h"
+#include <atomic>
+
+using namespace BotGuideWalkDetail;
+
+namespace BotGuideWalkDetail
+{
+    /// The `creature` spawn table of \a mapId, grouped by map once from the
+    /// ObjectMgr's in-memory spawn store (no per-map `WorldDatabase.Query` under a mutex on a map thread). The index
+    /// is built whole on the first call (function-static init, thread-safe), each
+    /// map's vector is in spawn-id order (as `ORDER BY guid` would give), and the index
+    /// is immutable afterwards, so a reader holds a stable reference.
+    std::vector<BotMapSpawnPoint> const& GetMapSpawnPoints(uint32 mapId)
+    {
+        static std::unordered_map<uint32, std::vector<BotMapSpawnPoint>> const index = []
+        {
+            auto const start = std::chrono::steady_clock::now();
+            std::vector<CreatureData const*> all;
+            all.reserve(sObjectMgr->GetAllCreatureData().size());
+            for (auto const& pair : sObjectMgr->GetAllCreatureData())
+                all.push_back(&pair.second);
+            std::sort(all.begin(), all.end(), [](CreatureData const* a, CreatureData const* b) { return a->spawnId < b->spawnId; });
+
+            std::unordered_map<uint32, std::vector<BotMapSpawnPoint>> built;
+            for (CreatureData const* data : all)
+                built[data->mapId].push_back({ data->spawnId, data->id, data->spawnPoint.GetPositionX(), data->spawnPoint.GetPositionY() });
+            for (auto& [map, spawns] : built)
+                spawns.shrink_to_fit();
+
+            BotEvent("Debug", "startup", "map_spawn_index").By("framework").UInt("spawns", all.size()).UInt("maps", built.size())
+                .Int("us", std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - start).count()).Emit();
+            return built;
+        }();
+
+        static std::vector<BotMapSpawnPoint> const empty;
+        auto itr = index.find(mapId);
+        return itr != index.end() ? itr->second : empty;
+    }
+}
 
 namespace
 {
-
-    /// How close the puller has to be to a guide
-    /// step's own point to count as "there" when the guide names no arrival
-    /// tolerance of its own (Zygor writes one on most `|goto` lines - `< 8` - and
-    /// a *floor change* carries a loose `< 200`).
-    constexpr float BOT_DUNGEON_GUIDE_ARRIVE_RADIUS = 8.0f;
-    // How long a guide step's resolved point height (GuideStepZ) is kept before it is resolved again.
-    constexpr uint32 BOT_DUNGEON_GUIDE_Z_MS = 2000;
     // How close the puller has to be to a Zygor `path` waypoint (which names no tolerance) to count as there.
     constexpr float BOT_DUNGEON_GUIDE_PATH_ARRIVE_RADIUS = 6.0f;
     // How far the resolved height of the row walked to has to move before a new Guide.step.point_z row.
@@ -52,9 +84,6 @@ namespace
     /// cannot observe (an event spawn, a door click, a talk) before moving on.
     /// Long enough for the event to start and its wave to be pulled.
     constexpr uint32 BOT_DUNGEON_GUIDE_ARRIVE_HOLD_MS = 25000;
-    /// How often the "walking to the guide's step N" line repeats while the walk
-    /// lasts.
-    constexpr uint32 BOT_DUNGEON_GUIDE_WALK_RELOG_MS = 20000;
 
     /// Whether the run can *act on* a guide row: it has a point to walk to, or it
     /// is a `kill`. The guide's own quest interactions (`talk`/`accept`/`turnin`
@@ -139,80 +168,24 @@ namespace
         return "carried to the bot's own log only";
     }
 
-    /// One `creature` spawn row of an instance map, for the runtime spawn-anchor
-    /// fallback of. The live creature is resolved from the map's
-    /// spawn store by id, so a dead, despawned or off-phase spawn simply does not
-    /// resolve and is skipped.
-    struct BotMapSpawnPoint
+    struct StagedGuideStart
     {
-        ObjectGuid::LowType SpawnId;
-        uint32 Entry;
-        float X;
-        float Y;
+        uint32 InstanceId = 0;
+        uint32 Order = 0;
+        uint32 PathIdx = 0;
     };
-
-    /// The `creature` spawn table of \a mapId, grouped by map once from the
-    /// ObjectMgr's in-memory spawn store (no per-map `WorldDatabase.Query` under a mutex on a map thread). The index
-    /// is built whole on the first call (function-static init, thread-safe), each
-    /// map's vector is in spawn-id order (as `ORDER BY guid` would give), and the index
-    /// is immutable afterwards, so a reader holds a stable reference.
-    std::vector<BotMapSpawnPoint> const& GetMapSpawnPoints(uint32 mapId)
-    {
-        static std::unordered_map<uint32, std::vector<BotMapSpawnPoint>> const index = []
-        {
-            auto const start = std::chrono::steady_clock::now();
-            std::vector<CreatureData const*> all;
-            all.reserve(sObjectMgr->GetAllCreatureData().size());
-            for (auto const& pair : sObjectMgr->GetAllCreatureData())
-                all.push_back(&pair.second);
-            std::sort(all.begin(), all.end(), [](CreatureData const* a, CreatureData const* b) { return a->spawnId < b->spawnId; });
-
-            std::unordered_map<uint32, std::vector<BotMapSpawnPoint>> built;
-            for (CreatureData const* data : all)
-                built[data->mapId].push_back({ data->spawnId, data->id, data->spawnPoint.GetPositionX(), data->spawnPoint.GetPositionY() });
-            for (auto& [map, spawns] : built)
-                spawns.shrink_to_fit();
-
-            BotEvent("Debug", "startup", "map_spawn_index").By("framework").UInt("spawns", all.size()).UInt("maps", built.size())
-                .Int("us", std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - start).count()).Emit();
-            return built;
-        }();
-
-        static std::vector<BotMapSpawnPoint> const empty;
-        auto itr = index.find(mapId);
-        return itr != index.end() ? itr->second : empty;
-    }
-
-    /// Whether \a creature is an encounter boss whose instance script still has
-    /// it unfinished (`GetBossState != DONE`) - the cheap "encounter-directed"
-    /// preference of the spawn-anchor fill. A creature that is not
-    /// a dungeon boss, a map with no instance script (map 34 has none), or a boss
-    /// whose AI is not mapped to an encounter answers false: the anchor is
-    /// then just another creature, which is correct.
-    bool IsUnfinishedEncounterBoss(InstanceScript* script, Creature* creature)
-    {
-        if (!script || !creature)
-            return false;
-
-        DungeonEncounterEntry const* const encounter = script->GetBossDungeonEncounter(creature);
-        if (!encounter)
-            return false;
-
-        for (uint32 id = 0; id < script->GetEncounterCount(); ++id)
-            if (script->GetBossDungeonEncounter(id) == encounter)
-                return script->GetBossState(id) != DONE;
-
-        return false;
-    }
+    std::mutex _stagedStartMutex;
+    std::unordered_map<ObjectGuid, StagedGuideStart> _stagedStarts;   // bot-state: kept _stagedStartMutex group-keyed start hint, taken by the run it was staged for
+    std::atomic<bool> _stagedStartsPending{ false };
 }
 
 
-void BotDungeonMgr::BuildMapSpawnIndex()
+void BotGuideWalkOrders::BuildMapSpawnIndex()
 {
     GetMapSpawnPoints(0);
 }
 
-void BotDungeonMgr::ResolveGuide(Player* bot, Run& run)
+void BotGuideWalkOrders::ResolveGuide(Player* bot, Run& run)
 {
     if (run.Walk.GuideResolved)
         return;
@@ -281,7 +254,7 @@ void BotDungeonMgr::ResolveGuide(Player* bot, Run& run)
         .Bool("heroic", bot->GetMap() && bot->GetMap()->IsHeroic()).Emit();
 }
 
-void BotDungeonMgr::SeedGuideFromBosses(Player* bot, Run& run)
+void BotGuideWalkOrders::SeedGuideFromBosses(Player* bot, Run& run)
 {
     if (!run.Guided || !run.Guide || run.Walk.GuideOrder == UINT32_MAX)
         return;
@@ -355,14 +328,20 @@ void BotDungeonMgr::SeedGuideFromBosses(Player* bot, Run& run)
     run.Walk.GuideClockOrder = UINT32_MAX;
 }
 
-void BotDungeonMgr::SetStagedGuideStart(ObjectGuid group, uint32 instanceId, uint32 order, uint32 pathIdx)
+void BotGuideWalkOrders::SetStagedGuideStart(ObjectGuid group, uint32 instanceId, uint32 order, uint32 pathIdx)
 {
     std::lock_guard<std::mutex> lock(_stagedStartMutex);
     _stagedStarts[group] = { instanceId, order, pathIdx };
     _stagedStartsPending.store(true, std::memory_order_release);
 }
 
-void BotDungeonMgr::ApplyStagedGuideStart(Player* bot, Run& run)
+std::size_t BotGuideWalkOrders::CountStagedStarts()
+{
+    std::lock_guard<std::mutex> lock(_stagedStartMutex);
+    return _stagedStarts.size();
+}
+
+void BotGuideWalkOrders::ApplyStagedGuideStart(Player* bot, Run& run)
 {
     if (!_stagedStartsPending.load(std::memory_order_acquire) || !run.Guided || !run.Guide)
         return;
@@ -411,7 +390,7 @@ void BotDungeonMgr::ApplyStagedGuideStart(Player* bot, Run& run)
     run.Walk.GuidePathMs = now ? now : 1;
 }
 
-BotGuideStep const* BotDungeonMgr::CurrentGuideStep(Run const& run) const
+BotGuideStep const* BotGuideWalkOrders::CurrentGuideStep(Run const& run)
 {
     if (!run.Guided || !run.Guide)
         return nullptr;
@@ -448,8 +427,8 @@ BotGuideStep const* BotDungeonMgr::CurrentGuideStep(Run const& run) const
     return best;
 }
 
-DungeonEncounterEntry const* BotDungeonMgr::GuideLinkedEncounter(Player* bot, Run const& run, BotGuideStep const& step,
-    InstanceScript*& script, uint32& bossIndex) const
+DungeonEncounterEntry const* BotGuideWalkOrders::GuideLinkedEncounter(Player* bot, Run const& run, BotGuideStep const& step,
+    InstanceScript*& script, uint32& bossIndex)
 {
     // An order with no kill row naming an npc id and a kill row naming only a boss (Zygor's
     // `Defeat Tribunal of Ages`) is linked to the instance boss whose encounter name it matches.
@@ -503,7 +482,7 @@ DungeonEncounterEntry const* BotDungeonMgr::GuideLinkedEncounter(Player* bot, Ru
     return nullptr;
 }
 
-bool BotDungeonMgr::GuideOrderEncounterLocked(Player* bot, Run const& run, BotGuideStep const& step, uint32& bossId) const
+bool BotGuideWalkOrders::GuideOrderEncounterLocked(Player* bot, Run const& run, BotGuideStep const& step, uint32& bossId)
 {
     bossId = 0;
     if (!bot || !run.Guide || step.Action != BotGuideAction::Kill)
@@ -534,8 +513,8 @@ bool BotDungeonMgr::GuideOrderEncounterLocked(Player* bot, Run const& run, BotGu
     return locked;
 }
 
-bool BotDungeonMgr::GuideStepDone(Player* bot, Run const& run, BotGuideStep const& step, uint32 now,
-    DungeonEncounterEntry const*& encounter) const
+bool BotGuideWalkOrders::GuideStepDone(Player* bot, Run const& run, BotGuideStep const& step, uint32 now,
+    DungeonEncounterEntry const*& encounter)
 {
     encounter = nullptr;
     {
@@ -580,7 +559,7 @@ bool BotDungeonMgr::GuideStepDone(Player* bot, Run const& run, BotGuideStep cons
     return false;
 }
 
-void BotDungeonMgr::AdvanceGuide(Player* bot, Run& run)
+void BotGuideWalkOrders::AdvanceGuide(Player* bot, Run& run)
 {
     if (!run.Guided || !run.Guide)
         return;
@@ -623,7 +602,7 @@ void BotDungeonMgr::AdvanceGuide(Player* bot, Run& run)
     run.Walk.GuideClockOrder = UINT32_MAX;
 }
 
-void BotDungeonMgr::ReturnToGuideOrder(Player* bot, Run& run, uint32 order, char const* why)
+void BotGuideWalkOrders::ReturnToGuideOrder(Player* bot, Run& run, uint32 order, char const* why)
 {
     RunRow("lead", "drive", bot, run.Group, run.InstanceId).Str("result", "guide_return").Str("reason", why)
         .UInt("from", run.Walk.GuideOrder).UInt("to", order).Emit();
@@ -634,7 +613,7 @@ void BotDungeonMgr::ReturnToGuideOrder(Player* bot, Run& run, uint32 order, char
     run.Walk.GuideClockOrder = UINT32_MAX;
 }
 
-void BotDungeonMgr::LogSkippedGuideRow(Player* bot, Run const& run, BotGuideStep const& step) const
+void BotGuideWalkOrders::LogSkippedGuideRow(Player* bot, Run const& run, BotGuideStep const& step)
 {
     // Two classes of row the run can never satisfy, each named for what it is: a
     // quest interaction the run does not take, and a `click` row whose object the
@@ -649,7 +628,7 @@ void BotDungeonMgr::LogSkippedGuideRow(Player* bot, Run const& run, BotGuideStep
         .Str("then", "skipped").Emit();
 }
 
-bool BotDungeonMgr::GuideStepInsideInstance(Run const& run, BotGuideStep const& step, float& outYards) const
+bool BotGuideWalkOrders::GuideStepInsideInstance(Run const& run, BotGuideStep const& step, float& outYards)
 {
     outYards = 0.0f;
 
@@ -687,14 +666,14 @@ bool BotDungeonMgr::GuideStepInsideInstance(Run const& run, BotGuideStep const& 
     return false;
 }
 
-void BotDungeonMgr::LogOutOfInstanceGuideRow(Player* bot, Run const& run, BotGuideStep const& step, float yards) const
+void BotGuideWalkOrders::LogOutOfInstanceGuideRow(Player* bot, Run const& run, BotGuideStep const& step, float yards)
 {
     DungeonGuideRow("failed", bot, run.Guide ? run.Guide->Key : std::string(), step, run.Group, run.InstanceId)
         .Str("reason", "outside_instance").Real("yards", yards).Real("step_x", step.WorldX).Real("step_y", step.WorldY)
         .Int("floor", int64(step.Floor)).Str("then", "skipped").Emit();
 }
 
-bool BotDungeonMgr::GuideStepZ(Player* bot, Run const& run, BotGuideStep const& step, float& z) const
+bool BotGuideWalkOrders::GuideStepZ(Player* bot, Run const& run, BotGuideStep const& step, float& z)
 {
     uint32 const now = getMSTime();
     // A step and its waypoints are asked about on the same tick (the walk's target, the `passed` check),
@@ -781,7 +760,7 @@ bool BotDungeonMgr::GuideStepZ(Player* bot, Run const& run, BotGuideStep const& 
     return e.HasZ;
 }
 
-BotGuideStep const& BotDungeonMgr::GuideWalkTarget(Run const& run, BotGuideStep const& step) const
+BotGuideStep const& BotGuideWalkOrders::GuideWalkTarget(Run const& run, BotGuideStep const& step)
 {
     BotGuideStep const* const original = &step;
     std::vector<BotGuideStep> const* path = run.Guide ? run.Guide->PathAt(step.Order) : nullptr;
@@ -792,8 +771,8 @@ BotGuideStep const& BotDungeonMgr::GuideWalkTarget(Run const& run, BotGuideStep 
     return idx < path->size() ? (*path)[idx] : *original;
 }
 
-void BotDungeonMgr::GuidePathRow(Player* bot, Run const& run, BotGuideStep const& point, uint32 idx, uint32 count, uint32 now,
-    char const* skipReason) const
+void BotGuideWalkOrders::GuidePathRow(Player* bot, Run const& run, BotGuideStep const& point, uint32 idx, uint32 count, uint32 now,
+    char const* skipReason)
 {
     auto const zItr = run.Walk.GuideZCache.find(&point);
     Run::WalkState::GuideZEntry const* const ze = zItr == run.Walk.GuideZCache.end() ? nullptr : &zItr->second;
@@ -811,7 +790,7 @@ void BotDungeonMgr::GuidePathRow(Player* bot, Run const& run, BotGuideStep const
     ev.Emit();
 }
 
-void BotDungeonMgr::AdvanceGuidePath(Player* bot, Run& run, BotGuideStep const& step, uint32 now, uint32 walkTimeoutMs)
+void BotGuideWalkOrders::AdvanceGuidePath(Player* bot, Run& run, BotGuideStep const& step, uint32 now, uint32 walkTimeoutMs)
 {
     std::vector<BotGuideStep> const* path = run.Guide ? run.Guide->PathAt(step.Order) : nullptr;
     if (!path)
@@ -963,7 +942,7 @@ void BotDungeonMgr::AdvanceGuidePath(Player* bot, Run& run, BotGuideStep const& 
     }
 }
 
-Creature* BotDungeonMgr::WaypointWalkClearTrash(Player* bot, Run& run, BotGuideStep const& point, float range)
+Creature* BotGuideWalkOrders::WaypointWalkClearTrash(Player* bot, Run& run, BotGuideStep const& point, float range)
 {
     float wz = 0.0f;
     bool const hasZ = GuideStepZ(bot, run, point, wz);
@@ -1004,7 +983,7 @@ Creature* BotDungeonMgr::WaypointWalkClearTrash(Player* bot, Run& run, BotGuideS
     return best;
 }
 
-bool BotDungeonMgr::GuideStepAhead(Player* bot, Run const& run, BotGuideStep const& step) const
+bool BotGuideWalkOrders::GuideStepAhead(Player* bot, Run const& run, BotGuideStep const& step)
 {
     if (!step.HasWorldCoordinate || step.InstanceMap != run.MapId)
         return false;
@@ -1022,7 +1001,7 @@ bool BotDungeonMgr::GuideStepAhead(Player* bot, Run const& run, BotGuideStep con
     return !BotTravelMgr::InReach(bot, step.WorldX, step.WorldY, z, arrive, hasZ);
 }
 
-BotGuideStep const& BotDungeonMgr::SpawnAnchoredStep(Player* bot, Run& run, BotGuideStep const& step)
+BotGuideStep const& BotGuideWalkOrders::SpawnAnchoredStep(Player* bot, Run& run, BotGuideStep const& step)
 {
     // The reference returned is the caller's own lvalue (the rvalue overload in the header is deleted), so the
     // identity the caller compares against stays &step.
@@ -1148,7 +1127,7 @@ BotGuideStep const& BotDungeonMgr::SpawnAnchoredStep(Player* bot, Run& run, BotG
     return *run.Walk.KillAnchor;
 }
 
-bool BotDungeonMgr::WalkToGuideStep(Player* bot, Run& run, BotGuideStep const& step, uint32 now,
+bool BotGuideWalkOrders::WalkToGuideStep(Player* bot, Run& run, BotGuideStep const& step, uint32 now,
     bool movementOverridden)
 {
     // A hop in flight owns the tick - the walk must not emit a
@@ -1258,383 +1237,7 @@ bool BotDungeonMgr::WalkToGuideStep(Player* bot, Run& run, BotGuideStep const& s
     return true;
 }
 
-bool BotDungeonMgr::RouteFallbackEnabled()
-{
-    return sBotConfig->Dungeon.Route.Enabled;
-}
-
-char const* BotDungeonMgr::RouteRowOutsideWing(Player* bot, BotInstanceRoutePoint const& row) const
-{
-    Map* const map = bot ? bot->GetMap() : nullptr;
-    InstanceMap* const instance = map && map->IsLFR() ? map->ToInstanceMap() : nullptr;
-    InstanceScript* const script = instance ? instance->GetInstanceScript() : nullptr;
-    if (!script)
-        return nullptr;
-    if (row.Source == "entrance")
-        return "wing_entrance";
-    if (row.Label.empty())
-        return nullptr;
-    for (BotMapSpawnPoint const& spawn : GetMapSpawnPoints(map->GetId()))
-    {
-        Optional<uint32> const boss = script->GetBossIdOfCreatureEntry(spawn.Entry);
-        if (!boss)
-            continue;
-        CreatureTemplate const* const info = sObjectMgr->GetCreatureTemplate(spawn.Entry);
-        if (!info || info->Name != row.Label)
-            continue;
-        if (script->GetBossState(*boss) != DONE && !script->CheckRequiredBosses(*boss))
-            return "not_in_wing";
-        return nullptr;
-    }
-    return nullptr;
-}
-
-void BotDungeonMgr::RouteRowDone(Player* bot, Run const& run, BotInstanceRoutePoint const& row, float radius, char const* how)
-{
-    // One row per route row the leader is done with - `consumed` (it already stood on it when the cursor
-    // reached it) or `arrived` (its walk ended there) - with the leader's gap to it: d2 within the radius, dz its height
-    // over the row's floor (NULL world_z: has_z false, judged in 2D).
-    BotTravelMgr::TargetMeasure const m = BotTravelMgr::Measure(bot, row.WorldX, row.WorldY, row.HasZ ? row.WorldZ : bot->GetPositionZ());
-    RunRow("lead", "drive", bot, run.Group, run.InstanceId).Str("result", "route_row_done").Str("how", how)
-        .UInt("ordinal", row.Ordinal).Str("anchor", row.Label).Str("source", row.Source).Real("anchor_x", row.WorldX)
-        .Real("anchor_y", row.WorldY).Real("anchor_z", row.WorldZ).Bool("has_z", row.HasZ).Real("radius", radius)
-        .Real("d2", m.D2).Real("dz", m.Dz).Bool("same_floor", m.SameFloor).Emit();
-}
-
-bool BotDungeonMgr::AdvanceRoute(BotInstanceController& controller, Player* bot, Run& run, uint32 now, bool movementOverridden, bool& leftRun)
-{
-    // A hop in flight owns the tick - the route must not emit a
-    // point move over the hop's spline.
-    if (BotCrossOrders::IsCrossing(bot))
-        return true;
-
-    // The next anchor: the authored route's next
-    // unconsumed row, else the map-wide nearest live attackable spawn.
-    float anchorX = 0.0f;
-    float anchorY = 0.0f;
-    // The floor the anchor lies on - a row's world_z, a spawn's own z; anchorHasZ false (a NULL world_z)
-    // judges the anchor in 2D and walks to the terrain's top, as before.
-    float anchorZ = 0.0f;
-    bool anchorHasZ = false;
-    float arrive = BOT_DUNGEON_GUIDE_ARRIVE_RADIUS;
-    std::string label;
-    std::string source;
-    ObjectGuid::LowType key = 0;
-    bool keyIsRow = false;
-
-    // A guided run whose guide has ended with an encounter of this instance still to fight (a kill step given up on
-    // the way to its boss) walks to that boss first: the authored route's rows lead through the whole instance, back
-    // past the bosses a raid finder wing does not hold.
-    if (run.Guided)
-        if (Map* const map = bot->GetMap())
-            if (InstanceMap* const instance = map->ToInstanceMap())
-                if (InstanceScript* const script = instance->GetInstanceScript())
-                {
-                    Creature* boss = nullptr;
-                    float bossDistSq = 0.0f;
-                    for (BotMapSpawnPoint const& spawn : GetMapSpawnPoints(run.MapId))
-                    {
-                        if (run.Route.RouteSkippedSpawns.count(spawn.SpawnId))
-                            continue;
-                        Creature* const creature = map->GetCreatureBySpawnId(spawn.SpawnId);
-                        if (!IsFightableHostile(bot, creature))
-                            continue;
-                        Optional<uint32> const bossId = script->GetBossIdOfCreatureEntry(creature->GetEntry());
-                        if (!bossId || script->GetBossState(*bossId) == DONE || !script->CheckRequiredBosses(*bossId))
-                            continue;
-                        float const distSq = bot->GetExactDist2dSq(creature);
-                        if (!boss || distSq < bossDistSq)
-                        {
-                            boss = creature;
-                            bossDistSq = distSq;
-                        }
-                    }
-                    if (boss)
-                    {
-                        anchorX = boss->GetPositionX();
-                        anchorY = boss->GetPositionY();
-                        anchorZ = boss->GetPositionZ();
-                        anchorHasZ = true;
-                        arrive = BOT_DUNGEON_GUIDE_ARRIVE_RADIUS;
-                        label = boss->GetName();
-                        source = "boss_left";
-                        key = boss->GetSpawnId();
-                    }
-                }
-
-    if (std::vector<BotInstanceRoutePoint> const* rows = key ? nullptr : sBotGuideMgr->GetInstanceRoute(run.MapId))
-    {
-        for (BotInstanceRoutePoint const& row : *rows)
-        {
-            if (row.Ordinal < run.Route.RouteOrder)
-                continue;
-
-            // A raid finder wing instance holds one wing: the raid enters at the wing's own entrance, so the map
-            // entrance row and the rows leading to bosses this instance holds out of reach are not walked.
-            if (char const* why = RouteRowOutsideWing(bot, row))
-            {
-                RouteRowDone(bot, run, row, row.ArriveRadius, why);
-                run.Route.RouteOrder = row.Ordinal + 1;
-                continue;
-            }
-
-            float const rowArrive = std::max(row.ArriveRadius, BOT_DUNGEON_GUIDE_ARRIVE_RADIUS);
-            // Within the radius and on the row's floor (BotTravelMgr::InReach); 2D for a NULL world_z.
-            if (BotTravelMgr::InReach(bot, row.WorldX, row.WorldY, row.WorldZ, rowArrive, row.HasZ))
-            {
-                // Consumed: the party already stands on it.
-                RouteRowDone(bot, run, row, rowArrive, "consumed");
-                run.Route.RouteOrder = row.Ordinal + 1;
-                continue;
-            }
-
-            anchorX = row.WorldX;
-            anchorY = row.WorldY;
-            anchorZ = row.WorldZ;
-            anchorHasZ = row.HasZ;
-            arrive = rowArrive;
-            label = row.Label.empty() ? std::string("route point") : row.Label;
-            source = row.Source;
-            key = row.Ordinal;
-            keyIsRow = true;
-            break;
-        }
-    }
-
-    if (!keyIsRow && !key)
-    {
-        // No table row left (or none at all): the runtime spawn-anchor fill -
-        // the map-wide nearest live, attackable spawn, an unfinished instance
-        // encounter first. `GetCreatureBySpawnId` resolves a spawn only while it
-        // is live on this map, so a dead, despawned or off-phase spawn is skipped
-        // and the next-nearest is tried.
-        Map* const map = bot->GetMap();
-        if (!map)
-            return false;
-
-        InstanceMap* const instance = map->ToInstanceMap();
-        InstanceScript* const script = instance ? instance->GetInstanceScript() : nullptr;
-
-        // The party's centre, exactly as `PickNextPack` measures from: a human in
-        // the party is the point the pull must not drag the party away from.
-        float sx = bot->GetPositionX();
-        float sy = bot->GetPositionY();
-        if (Group* const group = bot->GetGroup())
-            for (GroupReference const& reference : group->GetMembers())
-            {
-                Player* const member = reference.GetSource();
-                if (member && member != bot && member->IsInWorld() && member->GetMapId() == run.MapId && IsRealPlayer(member))
-                {
-                    sx = member->GetPositionX();
-                    sy = member->GetPositionY();
-                    break;
-                }
-            }
-
-        Creature* boss = nullptr;
-        float bossDistSq = 0.0f;
-        Creature* nearest = nullptr;
-        float nearestDistSq = 0.0f;
-
-        for (BotMapSpawnPoint const& spawn : GetMapSpawnPoints(run.MapId))
-        {
-            if (run.Route.RouteSkippedSpawns.count(spawn.SpawnId))
-                continue;
-
-            Creature* const creature = map->GetCreatureBySpawnId(spawn.SpawnId);
-            if (!IsFightableHostile(bot, creature))
-                continue;
-
-            float const cdx = creature->GetPositionX() - sx;
-            float const cdy = creature->GetPositionY() - sy;
-            float const distSq = cdx * cdx + cdy * cdy;
-
-            // A boss the instance holds out of reach (a raid finder wing instance's other wings, a gated encounter)
-            // is not walked to.
-            if (IsUnfinishedEncounterBoss(script, creature))
-            {
-                if (Optional<uint32> const bossId = script->GetBossIdOfCreatureEntry(creature->GetEntry());
-                    bossId && !script->CheckRequiredBosses(*bossId))
-                    continue;
-                if (!boss || distSq < bossDistSq)
-                {
-                    boss = creature;
-                    bossDistSq = distSq;
-                }
-            }
-            else if (!nearest || distSq < nearestDistSq)
-            {
-                nearest = creature;
-                nearestDistSq = distSq;
-            }
-        }
-
-        Creature* const chosen = boss ? boss : nearest;
-        if (!chosen)
-            return false;
-
-        anchorX = chosen->GetPositionX();
-        anchorY = chosen->GetPositionY();
-        anchorZ = chosen->GetPositionZ();
-        anchorHasZ = true;
-        arrive = BOT_DUNGEON_GUIDE_ARRIVE_RADIUS;
-        label = chosen->GetName();
-        source = "spawn";
-        key = chosen->GetSpawnId();
-        keyIsRow = false;
-    }
-
-    // A new anchor resets its own clocks.
-    if (!run.Route.RouteKeySet || run.Route.RouteKey != key || run.Route.RouteKeyIsRow != keyIsRow)
-    {
-        run.Route.RouteKeySet = true;
-        run.Route.RouteKey = key;
-        run.Route.RouteKeyIsRow = keyIsRow;
-        run.Route.RouteProgressMs = now ? now : 1;
-        run.Route.RouteBestDistance = 0.0f;
-        run.Route.RouteMoveLogMs = 0;
-        run.Route.RouteFloorMs = 0;
-    }
-
-    // The walk's target height: the anchor's floor. A NULL world_z is the floor at the anchor nearest the
-    // leader over the full height range (BotGuideMgr::NearestFloorAt), never the terrain's top (the ground under a
-    // building), else the leader's height; re-read every BOT_DUNGEON_GUIDE_Z_MS and when the anchor changes.
-    float destZ = anchorZ;
-    if (!anchorHasZ)
-    {
-        if (!run.Route.RouteFloorMs || getMSTimeDiff(run.Route.RouteFloorMs, now) >= BOT_DUNGEON_GUIDE_Z_MS)
-        {
-            run.Route.RouteFloorMs = now ? now : 1;
-            if (!sBotGuideMgr->NearestFloorAt(bot, anchorX, anchorY, bot->GetPositionZ(), run.Route.RouteFloorZ))
-                run.Route.RouteFloorZ = bot->GetPositionZ();
-        }
-        destZ = run.Route.RouteFloorZ;
-    }
-
-    // Arrived (within the radius and on the anchor's floor, BotTravelMgr::InReach): consume a table row, and
-    // let the next tick pick on.
-    if (BotTravelMgr::InReach(bot, anchorX, anchorY, anchorZ, arrive, anchorHasZ))
-    {
-        if (keyIsRow)
-        {
-            if (std::vector<BotInstanceRoutePoint> const* rows = sBotGuideMgr->GetInstanceRoute(run.MapId))
-                for (BotInstanceRoutePoint const& row : *rows)
-                    if (row.Ordinal == uint32(key))
-                    {
-                        RouteRowDone(bot, run, row, arrive, "arrived");
-                        break;
-                    }
-            run.Route.RouteOrder = uint32(key) + 1;
-        }
-        run.Route.RouteKeySet = false;
-        return true;
-    }
-
-    // The same progress clock `WalkToGuideStep` keeps: a point the party cannot
-    // get any closer to is given up on rather than walked at for ever. Its measures are the walk watchdog's (BotTravelMgr::ReadWalkProgress: the 3D
-    // distance, the navmesh path left while the leader is off the anchor's floor),
-    // never the flat 2D distance; a tick ROUTED_WALK_GAP_MS after the previous one
-    // (a fight, another layer's walk) restarts them from where the leader stands.
-    BotTravelMgr::WalkProgress const prog = BotTravelMgr::ReadWalkProgress(bot, anchorX, anchorY, destZ, now, run.Route.RouteGauge);
-    float const distance = prog.M.D2;
-    bool const gap = run.Route.RouteTickMs && getMSTimeDiff(run.Route.RouteTickMs, now) > BotRoutedWalk::ROUTED_WALK_GAP_MS;
-    run.Route.RouteTickMs = now ? now : 1;
-    if (run.Route.RouteBestDistance <= 0.0f || gap)
-    {
-        BotTravelMgr::RestartWalkBest(run.Route.RouteGauge, prog);
-        run.Route.RouteBestDistance = std::max(0.01f, BotTravelMgr::WalkBestInUse(run.Route.RouteGauge, prog));
-        run.Route.RouteProgressMs = now ? now : 1;
-    }
-    else if (BotTravelMgr::NoteWalkProgress(run.Route.RouteGauge, prog))
-    {
-        run.Route.RouteBestDistance = std::max(0.01f, BotTravelMgr::WalkBestInUse(run.Route.RouteGauge, prog));
-        run.Route.RouteProgressMs = now ? now : 1;
-    }
-
-    uint32 const walkTimeoutMs = uint32(std::max(0, sBotConfig->Dungeon.GuideWalkTimeoutSeconds)) * 1000u;
-    if (walkTimeoutMs && run.Route.RouteProgressMs && now - run.Route.RouteProgressMs >= walkTimeoutMs)
-    {
-        RunRow("lead", "drive", bot, run.Group, run.InstanceId).Str("result", "anchor_gave_up").Str("anchor", label)
-            .Str("source", source).Real("anchor_x", anchorX).Real("anchor_y", anchorY).Real("anchor_z", destZ)
-            .Real("seconds", (now - run.Route.RouteProgressMs) / 1000.0).Real("d3", prog.M.D3).Real("dz", prog.M.Dz)
-            .Str("measure", prog.Kind).Real("progress", prog.Value).Real("best", run.Route.RouteBestDistance).Emit();
-
-        if (keyIsRow)
-            run.Route.RouteOrder = uint32(key) + 1;
-        else
-            run.Route.RouteSkippedSpawns.insert(key);
-        run.Route.RouteKeySet = false;
-        return true;
-    }
-
-    // The party's hold, before the walk: a real player who cannot follow stops
-    // the march where it stands, exactly as it does before `WalkToGuideStep`.
-    switch (BotPrepOrders::PartyHolds(controller, bot, run, now, /*beforeWalk=*/true, movementOverridden))
-    {
-        case BotPrepOrders::Decision::Advance:
-            break;
-        case BotPrepOrders::Decision::Hold:
-            return true;
-        case BotPrepOrders::Decision::Left:
-            leftRun = true;
-            return true;
-    }
-
-    if (!run.Route.RouteMoveLogMs || getMSTimeDiff(run.Route.RouteMoveLogMs, now) >= BOT_DUNGEON_GUIDE_WALK_RELOG_MS)
-    {
-        run.Route.RouteMoveLogMs = now;
-        // A row when the anchor changes, not on every relog.
-        std::string const anchorKey = Trinity::StringFormat("{}|{}", label, source);
-        if (run.Walk.DriveAnchorLogged != anchorKey)
-        {
-            run.Walk.DriveAnchorLogged = anchorKey;
-            RunRow("lead", "drive", bot, run.Group, run.InstanceId).Str("result", "advancing").Str("anchor", label)
-                .Str("source", source).Real("anchor_x", anchorX).Real("anchor_y", anchorY).Real("anchor_z", destZ)
-                .Bool("anchor_has_z", anchorHasZ).Int("ordinal", keyIsRow ? int64(key) : -1).Real("distance", distance)
-                .Real("d3", prog.M.D3).Real("dz", prog.M.Dz).Emit();
-        }
-    }
-
-    if (movementOverridden)
-        return true;
-
-    // The same walk `WalkToGuideStep` uses: a point move to the anchor's floor (destZ above),
-    // re-issued only when this anchor is not the one already being walked.
-    // `WalkToGuideStep` keys this on the step's own order, and the route must
-    // too: the destack sweep installs its own point motions on a parked party,
-    // so testing only the motion *type* makes the walk never leave the landing
-    // point (the party steps aside for ever instead of advancing).
-
-    // Before walking the anchor, a bot standing in a link mouth
-    // whose on-mesh path to it is NOPATH/INCOMPLETE commits the authored hop. The
-    // far mouth is the route anchor beyond the split (the SFK stairs), so the
-    // route then continues on the far side.
-    if (BotCrossOrders::TryCross(bot, anchorX, anchorY, destZ, "route"))
-        return true;
-
-    // Outside every mouth, an anchor on another navmesh island (the next boss beyond a bridge) is walked over
-    // the chain of links that joins the two islands.
-    if (BotCrossOrders::TryApproach(bot, anchorX, anchorY, destZ, "route"))
-    {
-        run.Route.RouteMoveKeySet = false;
-        return true;
-    }
-
-    bool const samePath = run.Route.RouteMoveKeySet && run.Route.RouteMoveKey == key
-        && bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE;
-
-    if (!samePath)
-    {
-        run.Route.RouteMoveKey = key;
-        run.Route.RouteMoveKeySet = true;
-        if (BotAI::MayMoveBot(bot, MoveOwner::Run, "dungeon_route"))
-            BotSteer::MoveTo(bot, anchorX, anchorY, destZ, "dungeon_route");
-    }
-
-    return true;
-}
-
-void BotDungeonMgr::GuideChat(Run const& run, Group* group, Player* speaker, BotGuideStep const& step, std::string const& role,
+void BotGuideWalkOrders::GuideChat(Run const& run, Group* group, Player* speaker, BotGuideStep const& step, std::string const& role,
     std::string const& text)
 {
     if (!group || !speaker || !speaker->GetSession() || text.empty())
@@ -1653,7 +1256,7 @@ void BotDungeonMgr::GuideChat(Run const& run, Group* group, Player* speaker, Bot
         .Str("text", text).Emit();
 }
 
-void BotDungeonMgr::AnnounceGuideStep(Run& run, BotGuideStep const& step, Player* voice)
+void BotGuideWalkOrders::AnnounceGuideStep(Run& run, BotGuideStep const& step, Player* voice)
 {
     uint32 const order = step.Order;
     if (!run.Guided || !run.Guide || run.Walk.GuideTippedOrder == order)
@@ -1727,7 +1330,7 @@ void BotDungeonMgr::AnnounceGuideStep(Run& run, BotGuideStep const& step, Player
 // A between-fights hold (conjure, entry quest, healer ready) keeps the party standing by choice: the guide step it
 // holds is not a walk that got nowhere nor a target that stayed absent, so both of the step's give-up clocks
 // (`Bot.Dungeon.GuideWalkTimeoutSeconds`) restart while it holds, as the recovery lane (`BotRecoveryOrders`) and the leash hold do.
-void BotDungeonMgr::KeepGuideClocks(Run& run, uint32 now)
+void BotGuideWalkOrders::KeepGuideClocks(Run& run, uint32 now)
 {
     if (!run.Guided)
         return;
@@ -1735,7 +1338,7 @@ void BotDungeonMgr::KeepGuideClocks(Run& run, uint32 now)
     run.Walk.GuideProgressMs = now;
 }
 
-bool BotDungeonMgr::NextBossOf(Player* bot, float& distanceYd, uint32& bossEntry) const
+bool BotGuideWalkOrders::NextBossOf(Player* bot, float& distanceYd, uint32& bossEntry)
 {
     BotRunRef const run = BotRunRef::OfBot(bot->GetGUID());
     if (!run || !run->Guided || !run->Pull.NextBossKnown)
@@ -1746,7 +1349,7 @@ bool BotDungeonMgr::NextBossOf(Player* bot, float& distanceYd, uint32& bossEntry
     return true;
 }
 
-BotGuideStep const* BotDungeonMgr::OpenGuideStep(Player* bot, Run& run, uint32 now)
+BotGuideStep const* BotGuideWalkOrders::OpenGuideStep(Player* bot, Run& run, uint32 now)
 {
     BotGuideStep const* step = CurrentGuideStep(run);
     uint32 const walkTimeoutMs = uint32(std::max(0, sBotConfig->Dungeon.GuideWalkTimeoutSeconds)) * 1000u;
@@ -1876,4 +1479,26 @@ BotGuideStep const* BotDungeonMgr::OpenGuideStep(Player* bot, Run& run, uint32 n
     }
 
     return nullptr;
+}
+
+void BotGuideWalkOrders::FinishLinkedGuideSteps(Player* bot, Run& run, uint32 now)
+{
+    // The final boss's death enters the ending phase in the same tick, before the guide loop runs again,
+    // so the order linked to that boss would never get its `done` row. The run's tank says it here.
+    if (!run.Guided || !run.Guide || run.Tank != bot->GetGUID())
+        return;
+
+    for (uint32 guard = 0; guard < 8; ++guard)
+    {
+        BotGuideStep const* step = CurrentGuideStep(run);
+        DungeonEncounterEntry const* encounter = nullptr;
+        if (!step || !GuideStepDone(bot, run, *step, now, encounter) || !encounter)
+            return;
+
+        auto doneRow = DungeonGuideRow("done", bot, run.Guide->Key, *step, run.Group, run.InstanceId);
+        doneRow.UInt("ms", run.Walk.GuideStepMs ? getMSTimeDiff(run.Walk.GuideStepMs, now) : 0);
+        doneRow.UInt("encounter", encounter->ID).Str("encounter_name", encounter->Name[LOCALE_enUS]).Str("by", "encounter");
+        doneRow.Emit();
+        AdvanceGuide(bot, run);
+    }
 }

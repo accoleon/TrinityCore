@@ -17,6 +17,7 @@
 
 // BotRotationMgr: the evaluator of the rotation DSL, its gates and what they read of the bot, its group and its enemies.
 
+#include "BotGuideWalkOrders.h"
 #include "BotRotationMgr.h"
 #include "BotAI.h"
 #include "BotBurstOrders.h"
@@ -24,7 +25,6 @@
 #include "BotConsumables.h"
 #include "BotDispelPlanner.h"
 #include "BotDotAura.h"
-#include "BotDungeonMgr.h"
 #include "BotEncounter.h"
 #include "BotEncounterBoss.h"
 #include "BotGatherCapacity.h"
@@ -580,7 +580,7 @@ namespace
             cooldownMs = BOT_RESERVE_UNKNOWN_MS;
         float distanceYd = 0.0f;
         uint32 bossEntry = 0;
-        bool const bossLeft = sBotDungeonMgr->NextBossOf(bot, distanceYd, bossEntry);
+        bool const bossLeft = BotGuideWalkOrders::NextBossOf(bot, distanceYd, bossEntry);
         bool guidedRun = bossLeft;
         if (!bossLeft)
         {

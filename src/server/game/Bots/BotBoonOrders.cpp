@@ -19,7 +19,6 @@
 #include "BotCarryOrders.h"
 #include "BotAI.h"
 #include "BotCrossOrders.h"
-#include "BotDungeonMgr.h"
 #include "BotDungeonMgrInternal.h"
 #include "BotDungeonPrepRules.h"
 #include "BotDungeonRun.h"
@@ -28,6 +27,7 @@
 #include "BotGroundWalk.h"
 #include "BotGroupEvent.h"
 #include "BotGuideMgr.h"
+#include "BotGuideWalkOrders.h"
 #include "BotHazardMgr.h"
 #include "BotIds.h"
 #include "BotInstanceController.h"
@@ -814,7 +814,7 @@ void BotBoonOrders::Plan(BotInstanceController& controller, InstanceMap* map)
                 open = nullptr;
             }
         bool needGone = false;
-        BotGuideStep const* const step = run.Guided ? sBotDungeonMgr->CurrentGuideStep(run) : nullptr;
+        BotGuideStep const* const step = run.Guided ? BotGuideWalkOrders::CurrentGuideStep(run) : nullptr;
         bool const active = Decide(controller, map, run, step, group, puller, now, open, needGone);
         open = OpenOfParty(board, run.Group);
         BotPrepOrders::TrackAway(controller, map, run, puller, now);
