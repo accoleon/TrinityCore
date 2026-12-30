@@ -749,4 +749,3 @@ INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry
 (22, 1, 247252, 0, 0, 48, 0, 465267, 0, 0, 0, 'Tuktuk - the first fear is still open'),
 (22, 3, 247252, 0, 0, 48, 0, 465268, 0, 0, 0, 'Tuktuk - the second fear is still open'),
 (22, 5, 247252, 0, 0, 48, 0, 465269, 0, 0, 0, 'Tuktuk - the third fear is still open');
-DELETE FROM `quest_objectives_completion_effect` WHERE `ObjectiveID` IN (465267, 465268, 465269);

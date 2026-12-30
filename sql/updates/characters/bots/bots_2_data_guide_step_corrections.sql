@@ -989,12 +989,12 @@ UPDATE `bot_guide_step` SET `action` = 'objective', `objective_index` = 461880, 
 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 90818 AND `action` IN ('kill', 'objective') AND `objective_index` = 1 AND `world_x` BETWEEN 8700 AND 8710;
 
 -- "There Can Be Only One" (92167): the suit gives the first objective, the Deepfin Tribute at the shrine the second.
-UPDATE `bot_guide_step` SET `action` = 'click', `item_id` = NULL, `gameobject_id` = 617683, `world_x` = 4741, `world_y` = -8781, `sticky` = 0
+UPDATE `bot_guide_step` SET `action` = 'click', `item_id` = NULL, `gameobject_id` = 617683, `world_z` = NULL, `world_x` = 4741, `world_y` = -8781, `sticky` = 0
 WHERE `source` = 'rxp' AND `quest_id` = 92167 AND `action` = 'use' AND `objective_index` = 2;
 UPDATE `bot_guide_step` SET `objective_index` = 1 WHERE `source` = 'zygor' AND `quest_id` = 92167 AND `action` = 'use' AND `objective_index` = 3;
 
 -- The suit is put on beside the shrine: the way there from the guide's point runs over a seabed without navmesh.
-UPDATE `bot_guide_step` SET `world_x` = 4741, `world_y` = -8781
+UPDATE `bot_guide_step` SET `world_z` = NULL, `world_x` = 4741, `world_y` = -8781
 WHERE `source` = 'rxp' AND `quest_id` = 92167 AND `action` IN ('use', 'kill') AND `objective_index` IN (1, 3);
 
 -- "Mushrooming Confidence" (92618): Tuktuk's talk gives the feelings, and his return follows the last answer by itself.

@@ -1,0 +1,65 @@
+# Two level 86 bots per quest and guide source, each holding its quest at the quest giver, at the guide row that accepts it.
+defaults
+  goal questing
+  gear provision dps
+
+bot Morlano human male paladin retribution 86
+  quest 92167 held
+  at quest 92167
+  route "RestedXP Midnight\cb) Zul'Aman Route 4 (A)" step 127
+
+bot Morlbno dwarf male hunter beastmastery 86
+  quest 92167 held
+  at quest 92167
+  route "RestedXP Midnight\cb) Zul'Aman Route 4 (A)" step 127
+
+bot Morldno human male paladin retribution 86
+  quest 92167 held
+  at quest 92167
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 163
+
+bot Morleno dwarf male hunter beastmastery 86
+  quest 92167 held
+  at quest 92167
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 163
+
+bot Morlfno gnome male mage frost 86
+  quest 93096 held
+  at quest 93096
+  route "RestedXP Midnight\cb) Zul'Aman Route 4 (A)" step 246
+
+bot Morlgno human male paladin retribution 86
+  quest 93096 held
+  at quest 93096
+  route "RestedXP Midnight\cb) Zul'Aman Route 4 (A)" step 246
+
+bot Morlhno gnome male mage frost 86
+  quest 93096 held
+  at quest 93096
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 210
+
+bot Morlino human male paladin retribution 86
+  quest 93096 held
+  at quest 93096
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 210
+
+bot Morlkno human male paladin retribution 86
+  quest 90818 held
+  at quest 90818
+  route "RestedXP Midnight\a) ASilvermoon & Voidstorm (A)" step 16
+
+bot Morllno dwarf male hunter beastmastery 86
+  quest 90818 held
+  at quest 90818
+  route "RestedXP Midnight\a) ASilvermoon & Voidstorm (A)" step 16
+
+bot Morlaro human male paladin retribution 86
+  quest 90818 held
+  at quest 90818
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 24
+
+bot Morlbro dwarf male hunter beastmastery 86
+  quest 90818 held
+  at quest 90818
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 24
+# Mages that Blink on the way over the plaza of map 2731.
