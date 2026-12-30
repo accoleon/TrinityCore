@@ -3845,6 +3845,11 @@ bool BotGuideMgr::PreferStepCreatureFloor(Player* bot, BotGuideStep const& step,
     if (!best)
         return false;
 
+    // The quest's ender only guesses the floor of an objective: on another floor than the row's own height, that height holds.
+    constexpr float SAME_FLOOR_YD = 5.0f;
+    if (namedAtPointOnly && !talkTo && step.WorldZ && std::fabs(best->Z - *step.WorldZ) > SAME_FLOOR_YD)
+        return false;
+
     // An `accept` row of an adventure map quest has no starter to name: the creature at its point is the map object the
     // quest is taken at, and the bot stands on its floor.
     bool const atMapObject = step.Action == BotGuideAction::Accept && step.QuestId && HasAdventureMapStarter(step.QuestId);

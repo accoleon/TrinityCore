@@ -1,0 +1,15 @@
+# Then away from the circle, which takes the button.
+defaults
+  level 82
+  gear provision dps
+  goal none
+
+bot Nobutr human male paladin retribution
+  quests rewarded 89200 89201 89205
+  quest 89206 held
+  at 0 9139 -4920 20
+
+bot Nobutz human male paladin retribution
+  quests rewarded 89200 89201 89205
+  quest 89206 held
+  at 0 9139 -4920 20

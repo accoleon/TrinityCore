@@ -1,0 +1,17 @@
+# Then in the cellar with the quest and no button, as the live bots.
+defaults
+  level 82
+  gear provision dps
+  goal questing
+
+bot Nobutr human male paladin retribution
+  quests rewarded 89200 89201 89205
+  quest 89206 held
+  at 0 9139 -4864 -6.9
+  route "RestedXP Midnight\a) ASilvermoon & Voidstorm (A)" step 192
+
+bot Nobutz human male paladin retribution
+  quests rewarded 89200 89201 89205
+  quest 89206 held
+  at 0 9139 -4864 -6.9
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 85
