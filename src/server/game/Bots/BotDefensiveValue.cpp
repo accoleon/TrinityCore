@@ -360,6 +360,23 @@ namespace BotDefensiveValue
         return outlook;
     }
 
+    bool WearsStance(Outlook const& outlook, Effect const& stance, float healthPct, bool worn, uint32 changeMs)
+    {
+        constexpr uint32 STEP_MS = 500;
+        float const taken = worn ? 1.0f - stance.Share : 1.0f;
+        for (uint32 fromMs = 0; fromMs <= (worn ? changeMs : 0); fromMs += STEP_MS)
+        {
+            float blow = 0.0f, loss = 0.0f;
+            Walk(outlook, fromMs, STANCE_LEAD_MS, [&](Incoming const& hit, float pct) { blow += stance.Answers(hit) ? pct / taken : 0.0f; });
+            if (blow < STANCE_BLOW_PCT)
+                continue;
+            Walk(outlook, fromMs, BLOW_MS, [&](Incoming const& hit, float pct) { loss += stance.Answers(hit) ? pct / taken : pct; });
+            if (healthPct - loss <= STANCE_LEAVES_PCT)
+                return true;
+        }
+        return false;
+    }
+
     std::optional<uint32> KeepsHealth(float healthPct, Outlook const& outlook)
     {
         if (healthPct < RETURN_HEALTH_PCT)

@@ -409,6 +409,8 @@ namespace BotRotationDsl
         // `defensive_held`: the rule's own defensive is kept for the party's next raid damage window, which comes before
         // the defensive's cooldown would end, while the bot is not projected to die before it (`DefensiveHeldForWindow`).
         { "defensive_held",          G_DefensiveHeld,        false },
+        // `stance_due(ID)`: a blow ahead of the bot in a party of five would leave it near death without its stance ID (`BotDefensiveOrders::WearsStance`).
+        { "stance_due",              G_StanceDue,            false, 1 },
         // `aura_loss_pct(N)`: what the enemy periodic damage on the bot of dispel type N (0: any) takes, % of its maximum health,
         // until each aura ends or the dispel plan expects it gone; `aura_lowest_pct`: the lowest health % all of it leaves the
         // bot, the healing it receives counted (`AuraLossOf`).

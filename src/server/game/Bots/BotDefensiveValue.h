@@ -296,6 +296,14 @@ namespace BotDefensiveValue
     std::optional<Choice> Choose(Facts const& facts, Outlook const& outlook, std::vector<Effect> const& options, Track const& track, Verdict* verdict = nullptr,
         Ahead const& ahead = { });
 
+    /// Whether a member at \a healthPct stands in \a stance, which costs it damage of its own for as long as it stands and can be changed again after
+    /// \a changeMs: only for a blow of `STANCE_BLOW_PCT` within `STANCE_LEAD_MS` that, with what follows it within `BLOW_MS`, would leave it at
+    /// `STANCE_LEAVES_PCT` or less without the stance. One that is \a worn is left once no such blow comes before the change back is over. What \a outlook
+    /// expects under a worn stance is smaller by its share already.
+    constexpr float STANCE_LEAVES_PCT = 10.0f, STANCE_BLOW_PCT = 25.0f;
+    constexpr uint32 STANCE_LEAD_MS = 1500;
+    bool WearsStance(Outlook const& outlook, Effect const& stance, float healthPct, bool worn, uint32 changeMs);
+
     /// A defensive that keeps its caster's health and gives it back at the second press takes a blow off whole, and nothing of what comes after it:
     /// it goes up right before a blow of `RETURN_BLOW_PCT` and more, swings apart, that finds its caster at `RETURN_HEALTH_PCT` at least.
     constexpr float RETURN_BLOW_PCT = 40.0f, RETURN_HEALTH_PCT = 80.0f;

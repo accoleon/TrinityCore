@@ -23,6 +23,7 @@
 #include "BotBurstOrders.h"
 #include "BotConfig.h"
 #include "BotConsumables.h"
+#include "BotDefensiveOrders.h"
 #include "BotDispelPlanner.h"
 #include "BotDotAura.h"
 #include "BotEncounter.h"
@@ -2162,6 +2163,8 @@ namespace BotRotationDsl
                 }
                 case G_GroupCooldownClaimed:
                     return Value::Num(sBotRotationMgr->GroupCooldownBlocked(bot, ctx.StepSpell) ? 1 : 0);
+                case G_StanceDue:
+                    return Value::Num(!node.Args.empty() && BotDefensiveOrders::WearsStance(bot, uint32(EvalNumber(*node.Args[0], ctx, element))) ? 1 : 0);
                 case G_DefensiveHeld:
                     return Value::Num(sBotRotationMgr->DefensiveHeldForWindow(bot, ctx.StepSpell) ? 1 : 0);
                 case G_AuraLossPct:

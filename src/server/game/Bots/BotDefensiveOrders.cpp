@@ -1065,6 +1065,18 @@ float BotDefensiveOrders::AheadPctOf(Player const* bot, uint32 lengthMs)
     return plan ? Value::LossPct(plan->Near, 0, lengthMs) : 0.0f;
 }
 
+bool BotDefensiveOrders::WearsStance(Player* bot, uint32 stance)
+{
+    Value::Effect const effect = EffectOf(bot, stance);
+    SpellInfo const* const info = effect.Any() ? sSpellMgr->GetSpellInfo(stance, DIFFICULTY_NONE) : nullptr;
+    BotControllerRef const controller = info ? BotControllerRef::OfObject(bot) : BotControllerRef();
+    MemberState const* const plan = controller ? PlanOf(*controller, bot) : nullptr;
+    if (!plan)
+        return false;
+    return Value::WearsStance(plan->Near, effect, bot->GetHealthPct(), bot->HasAura(stance, bot->GetGUID()),
+        std::max(info->RecoveryTime, info->CategoryRecoveryTime));
+}
+
 float BotDefensiveOrders::LostPctOf(Player const* player)
 {
     BotControllerRef const controller = BotControllerRef::OfObject(player);
