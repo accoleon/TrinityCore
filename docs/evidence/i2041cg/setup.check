@@ -1,0 +1,5 @@
+db "SELECT COUNT(*) FROM bot_guide_step WHERE quest_id=88702 AND action='talk' AND npc_id=239903 AND gossip_option_id=102399030 AND event_trigger='talk'" >= 2
+db "SELECT COUNT(*) FROM bot_guide_step WHERE quest_id=88702 AND action='kill' AND npc_ids='243132,235637,243145'" >= 2
+db "SELECT COUNT(*) FROM bot_guide_step WHERE quest_id=88697 AND action='talk' AND npc_id=242727" >= 8
+db world "SELECT COUNT(*) FROM creature WHERE guid BETWEEN 99998700 AND 99998749" == 24
+db world "SELECT COUNT(*) FROM gameobject WHERE guid BETWEEN 99945500 AND 99945529" == 16

@@ -175,7 +175,6 @@ INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry
 (22, 1, 536313, 1, 0, 48, 0, 459043, 0, 0, 0, 'Bloody Trail: credits once'),
 (22, 1, 243886, 0, 0, 47, 0, 88705, 8, 0, 0, 'Nadia Brighton: credits while the quest is in progress'),
 (22, 1, 243886, 0, 0, 48, 0, 463623, 0, 0, 0, 'Nadia Brighton: credits once'),
-(15, 10239903, 0, 0, 0, 47, 0, 88702, 8, 0, 0, '88702: option while the quest is in progress'),
 (15, 10239903, 0, 0, 0, 47, 0, 88702, 8, 0, 0, '88702: option while the quest is in progress');
 
 DELETE FROM `smart_scripts` WHERE (`entryorguid`, `source_type`) IN ((239790, 0), (239810, 0), (239828, 0), (239903, 0), (240264, 0), (242727, 0), (243683, 0), (243733, 0), (243826, 0), (243886, 0), (247304, 0), (247305, 0), (247306, 0), (247414, 0), (536313, 1), (8388699, 1), (8388700, 1), (8388701, 1));
