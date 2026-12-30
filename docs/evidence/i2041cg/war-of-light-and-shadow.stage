@@ -1,0 +1,242 @@
+# The War of Light and Shadow: two Zygor and two RestedXP bots a quest, the quests before it done.
+defaults
+  level 85
+  gear provision dps
+  goal questing
+
+bot Wlzaam human male paladin retribution
+  quest 90777 held
+  at 0 10712 -4630 36
+  route "Leveling Guides\Midnight (80-90)\The War of Light and Shadow Campaign" step 2
+
+bot Wlraam human male paladin retribution
+  quest 90777 held
+  at 0 10712 -4630 36
+  route "RestedXP Midnight\a) Foothold (A)" step 3
+
+bot Wlzaem human female mage frost
+  quest 90777 held
+  at 0 10712 -4630 36
+  route "Leveling Guides\Midnight (80-90)\The War of Light and Shadow Campaign" step 2
+
+bot Wlraem human female mage frost
+  quest 90777 held
+  at 0 10712 -4630 36
+  route "RestedXP Midnight\a) Foothold (A)" step 3
+
+bot Wlzbam human male paladin retribution
+  quests rewarded 90777
+  quest 88696 held
+  at 0 10712 -4630 36
+  route "Leveling Guides\Midnight (80-90)\The War of Light and Shadow Campaign" step 7
+
+bot Wlrbam human male paladin retribution
+  quests rewarded 90777
+  quest 88696 held
+  at 0 10712 -4630 36
+  route "RestedXP Midnight\a) Foothold (A)" step 10
+
+bot Wlzbem human female mage frost
+  quests rewarded 90777
+  quest 88696 held
+  at 0 10712 -4630 36
+  route "Leveling Guides\Midnight (80-90)\The War of Light and Shadow Campaign" step 7
+
+bot Wlrbem human female mage frost
+  quests rewarded 90777
+  quest 88696 held
+  at 0 10712 -4630 36
+  route "RestedXP Midnight\a) Foothold (A)" step 10
+
+bot Wlzcam human male paladin retribution
+  quests rewarded 90777 88696
+  quest 88697 held
+  at 2771 1377 189 -266
+  route "Leveling Guides\Midnight (80-90)\The War of Light and Shadow Campaign" step 9
+
+bot Wlrcam human male paladin retribution
+  quests rewarded 90777 88696
+  quest 88697 held
+  at 2771 1377 189 -266
+  route "RestedXP Midnight\a) Foothold (A)" step 12
+
+bot Wlzcem human female mage frost
+  quests rewarded 90777 88696
+  quest 88697 held
+  at 2771 1377 189 -266
+  route "Leveling Guides\Midnight (80-90)\The War of Light and Shadow Campaign" step 9
+
+bot Wlrcem human female mage frost
+  quests rewarded 90777 88696
+  quest 88697 held
+  at 2771 1377 189 -266
+  route "RestedXP Midnight\a) Foothold (A)" step 12
+
+bot Wlzdam human male paladin retribution
+  quests rewarded 90777 88696 88697 88698
+  quest 88699 held
+  at 2771 1377 189 -266
+  route "Leveling Guides\Midnight (80-90)\The War of Light and Shadow Campaign" step 16
+
+bot Wlrdam human male paladin retribution
+  quests rewarded 90777 88696 88697 88698
+  quest 88699 held
+  at 2771 1377 189 -266
+  route "RestedXP Midnight\a) Foothold (A)" step 31
+
+bot Wlzdem human female mage frost
+  quests rewarded 90777 88696 88697 88698
+  quest 88699 held
+  at 2771 1377 189 -266
+  route "Leveling Guides\Midnight (80-90)\The War of Light and Shadow Campaign" step 16
+
+bot Wlrdem human female mage frost
+  quests rewarded 90777 88696 88697 88698
+  quest 88699 held
+  at 2771 1377 189 -266
+  route "RestedXP Midnight\a) Foothold (A)" step 31
+
+bot Wlzeam human male paladin retribution
+  quests rewarded 90777 88696 88697 88698 88699 88700 91417
+  quest 88701 held
+  at 2771 1385 100 -266
+  route "Leveling Guides\Midnight (80-90)\The War of Light and Shadow Campaign" step 30
+
+bot Wlream human male paladin retribution
+  quests rewarded 90777 88696 88697 88698 88699 88700 91417
+  quest 88701 held
+  at 2771 1385 100 -266
+  route "RestedXP Midnight\a) Foothold (A)" step 50
+
+bot Wlzeem human female mage frost
+  quests rewarded 90777 88696 88697 88698 88699 88700 91417
+  quest 88701 held
+  at 2771 1385 100 -266
+  route "Leveling Guides\Midnight (80-90)\The War of Light and Shadow Campaign" step 30
+
+bot Wlreem human female mage frost
+  quests rewarded 90777 88696 88697 88698 88699 88700 91417
+  quest 88701 held
+  at 2771 1385 100 -266
+  route "RestedXP Midnight\a) Foothold (A)" step 50
+
+bot Wlzfam human male paladin retribution
+  quests rewarded 90777 88696 88697 88698 88699 88700 91417
+  quest 88702 held
+  at 2771 1385 100 -266
+  route "Leveling Guides\Midnight (80-90)\The War of Light and Shadow Campaign" step 28
+
+bot Wlrfam human male paladin retribution
+  quests rewarded 90777 88696 88697 88698 88699 88700 91417
+  quest 88702 held
+  at 2771 1385 100 -266
+  route "RestedXP Midnight\a) Foothold (A)" step 49
+
+bot Wlzfem human female mage frost
+  quests rewarded 90777 88696 88697 88698 88699 88700 91417
+  quest 88702 held
+  at 2771 1385 100 -266
+  route "Leveling Guides\Midnight (80-90)\The War of Light and Shadow Campaign" step 28
+
+bot Wlrfem human female mage frost
+  quests rewarded 90777 88696 88697 88698 88699 88700 91417
+  quest 88702 held
+  at 2771 1385 100 -266
+  route "RestedXP Midnight\a) Foothold (A)" step 49
+
+bot Wlzgam human male paladin retribution
+  quests rewarded 90777 88696 88697 88698 88699 88700 91417 88701 88702 91426
+  quest 88703 held
+  at 2771 1251 -440 -277
+  route "Leveling Guides\Midnight (80-90)\The War of Light and Shadow Campaign" step 33
+
+bot Wlrgam human male paladin retribution
+  quests rewarded 90777 88696 88697 88698 88699 88700 91417 88701 88702 91426
+  quest 88703 held
+  at 2771 1251 -440 -277
+  route "RestedXP Midnight\a) Foothold (A)" step 53
+
+bot Wlzgem human female mage frost
+  quests rewarded 90777 88696 88697 88698 88699 88700 91417 88701 88702 91426
+  quest 88703 held
+  at 2771 1251 -440 -277
+  route "Leveling Guides\Midnight (80-90)\The War of Light and Shadow Campaign" step 33
+
+bot Wlrgem human female mage frost
+  quests rewarded 90777 88696 88697 88698 88699 88700 91417 88701 88702 91426
+  quest 88703 held
+  at 2771 1251 -440 -277
+  route "RestedXP Midnight\a) Foothold (A)" step 53
+
+bot Wlzham human male paladin retribution
+  quests rewarded 90777 88696 88697 88698 88699 88700 91417 88701 88702 91426 88703
+  quest 88704 held
+  at 2771 1251 -448 -277
+  route "Leveling Guides\Midnight (80-90)\The War of Light and Shadow Campaign" step 36
+
+bot Wlrham human male paladin retribution
+  quests rewarded 90777 88696 88697 88698 88699 88700 91417 88701 88702 91426 88703
+  quest 88704 held
+  at 2771 1251 -448 -277
+  route "RestedXP Midnight\a) Foothold (A)" step 58
+
+bot Wlzhem human female mage frost
+  quests rewarded 90777 88696 88697 88698 88699 88700 91417 88701 88702 91426 88703
+  quest 88704 held
+  at 2771 1251 -448 -277
+  route "Leveling Guides\Midnight (80-90)\The War of Light and Shadow Campaign" step 36
+
+bot Wlrhem human female mage frost
+  quests rewarded 90777 88696 88697 88698 88699 88700 91417 88701 88702 91426 88703
+  quest 88704 held
+  at 2771 1251 -448 -277
+  route "RestedXP Midnight\a) Foothold (A)" step 58
+
+bot Wlziam human male paladin retribution
+  quests rewarded 90777 88696 88697 88698 88699 88700 91417 88701 88702 91426 88703 88704
+  quest 88705 held
+  at 2771 1243 -919 -247
+  route "Leveling Guides\Midnight (80-90)\The War of Light and Shadow Campaign" step 43
+
+bot Wlriam human male paladin retribution
+  quests rewarded 90777 88696 88697 88698 88699 88700 91417 88701 88702 91426 88703 88704
+  quest 88705 held
+  at 2771 1243 -919 -247
+  route "RestedXP Midnight\a) Foothold (A)" step 65
+
+bot Wlziem human female mage frost
+  quests rewarded 90777 88696 88697 88698 88699 88700 91417 88701 88702 91426 88703 88704
+  quest 88705 held
+  at 2771 1243 -919 -247
+  route "Leveling Guides\Midnight (80-90)\The War of Light and Shadow Campaign" step 43
+
+bot Wlriem human female mage frost
+  quests rewarded 90777 88696 88697 88698 88699 88700 91417 88701 88702 91426 88703 88704
+  quest 88705 held
+  at 2771 1243 -919 -247
+  route "RestedXP Midnight\a) Foothold (A)" step 65
+
+bot Wlzjam human male paladin retribution
+  quests rewarded 90777 88696 88697 88698 88699 88700 91417 88701 88702 91426 88703 88704 88705
+  quest 88706 held
+  at 2771 1377 189 -266
+  route "Leveling Guides\Midnight (80-90)\The War of Light and Shadow Campaign" step 47
+
+bot Wlrjam human male paladin retribution
+  quests rewarded 90777 88696 88697 88698 88699 88700 91417 88701 88702 91426 88703 88704 88705
+  quest 88706 held
+  at 2771 1377 189 -266
+  route "RestedXP Midnight\a) Foothold (A)" step 69
+
+bot Wlzjem human female mage frost
+  quests rewarded 90777 88696 88697 88698 88699 88700 91417 88701 88702 91426 88703 88704 88705
+  quest 88706 held
+  at 2771 1377 189 -266
+  route "Leveling Guides\Midnight (80-90)\The War of Light and Shadow Campaign" step 47
+
+bot Wlrjem human female mage frost
+  quests rewarded 90777 88696 88697 88698 88699 88700 91417 88701 88702 91426 88703 88704 88705
+  quest 88706 held
+  at 2771 1377 189 -266
+  route "RestedXP Midnight\a) Foothold (A)" step 69
+

@@ -717,7 +717,8 @@ UPDATE `creature_template` SET `KillCredit1`=0, `faction`=14 WHERE `entry` IN (2
 UPDATE `creature_template` SET `KillCredit1`=0, `faction`=190 WHERE `entry`=228558;
 UPDATE `creature_template` SET `faction`=2189 WHERE `entry`=230977;
 UPDATE `creature_template` SET `KillCredit1`=0, `KillCredit2`=0, `faction`=14 WHERE `entry`=234440;
-UPDATE `creature_template` SET `faction`=3521, `npcflag`=2 WHERE `entry` IN (235486, 239810);
+UPDATE `creature_template` SET `faction`=3521, `npcflag`=2 WHERE `entry`=235486;
+UPDATE `creature_template` SET `faction`=3521, `npcflag`=3 WHERE `entry`=239810;
 UPDATE `creature_template` SET `faction`=1665, `npcflag`=1, `AIName`='SmartAI' WHERE `entry` IN (236657, 238756, 240074);
 UPDATE `creature_template` SET `KillCredit1`=253508, `faction`=3522, `npcflag`=2 WHERE `entry`=236734;
 UPDATE `creature_template` SET `KillCredit1`=240870, `faction`=14 WHERE `entry` IN (238768, 238769, 238770, 238771, 238772, 238773, 239208, 240375, 241234, 242859);

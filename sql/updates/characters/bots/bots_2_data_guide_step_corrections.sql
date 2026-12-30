@@ -1003,3 +1003,20 @@ WHERE `source` = 'rxp' AND `quest_id` = 92618 AND `action` = 'kill' AND `objecti
 UPDATE `bot_guide_step` SET `action` = 'objective', `npc_id` = NULL, `npc_name` = NULL, `npc_ids` = NULL, `gossip_option_id` = NULL, `gossip_option_text` = NULL,
   `bound` = 0
 WHERE `source` = 'rxp' AND `quest_id` = 92618 AND `action` = 'kill' AND `objective_index` = 3;
+
+-- "The War of Light and Shadow" (88696 to 88705): rows that name a credit marker, or nothing, get the creature or the object the player clicks.
+UPDATE `bot_guide_step` SET `action` = 'click', `objective_index` = 1, `npc_id` = NULL, `npc_name` = NULL, `gameobject_id` = 555560 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 88696 AND `action` IN ('objective', 'kill');
+-- The Void Scryer: a click for each view; the casts and the ways out of the vehicle between them have no counterpart.
+UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 239828, `npc_name` = 'Magister Umbric', `gossip_option_id` = 133258, `bound` = 1 WHERE `source` = 'rxp' AND `quest_id` = 88697 AND `objective_index` = 1 AND `action` = 'kill';
+UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 242727, `npc_name` = 'Void Scryer', `bound` = 1, `map_id` = 2771, `world_x` = 1371.5, `world_y` = 190.5 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 88697 AND `objective_index` BETWEEN 2 AND 5 AND `action` IN ('kill', 'objective');
+DELETE FROM `bot_guide_step` WHERE `source` = 'rxp' AND `guide` LIKE '%a) Foothold%' AND `action` = 'cast' AND `quest_id` IS NULL AND `spell_id` IN (1231305, 1242709, 1246639, 1247229);
+UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `npc_name` = NULL, `gameobject_id` = ELT(`objective_index`, 8388699, 8388700, 8388701, 638301) WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 88699 AND `objective_index` BETWEEN 1 AND 4 AND `action` IN ('kill', 'objective');
+UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 239903, `npc_name` = 'Vanguard Scout', `world_x` = 1520.4, `world_y` = 48.3 WHERE `source` = 'rxp' AND `quest_id` = 88702 AND `action` = 'kill' AND `npc_id` = 239783;
+UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 240264, `npc_name` = 'Voidstalker', `bound` = 1 WHERE `source` = 'rxp' AND `quest_id` = 88703 AND `action` = 'kill' AND `npc_id` = 247225;
+UPDATE `bot_guide_step` SET `action` = 'talk' WHERE `source` = 'rxp' AND `quest_id` = 88704 AND `action` = 'kill' AND `npc_id` IN (243683, 243733);
+UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `npc_name` = NULL, `gameobject_id` = 536313 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 88704 AND `objective_index` = 3 AND `action` IN ('kill', 'objective');
+UPDATE `bot_guide_step` SET `action` = 'objective', `npc_id` = NULL, `npc_name` = NULL, `world_x` = 1299.3, `world_y` = -812 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 88704 AND `objective_index` = 4 AND `action` IN ('kill', 'objective');
+UPDATE `bot_guide_step` SET `npc_id` = 248926, `npc_name` = 'Voidstalker' WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 88704 AND `objective_index` = 5 AND `action` = 'kill';
+UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `npc_name` = NULL, `gameobject_id` = 8388704 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 88704 AND `objective_index` = 6 AND `action` IN ('kill', 'objective');
+UPDATE `bot_guide_step` SET `action` = 'talk' WHERE `source` = 'rxp' AND `quest_id` = 88705 AND `action` = 'kill' AND `npc_id` = 243886;
+UPDATE `bot_guide_step` SET `action` = 'objective', `npc_id` = NULL, `npc_name` = NULL, `world_x` = 1225.4, `world_y` = -911 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 88705 AND `objective_index` = 2 AND `action` IN ('kill', 'objective');
