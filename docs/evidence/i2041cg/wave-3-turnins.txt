@@ -1,0 +1,23 @@
+run 4 span s 667
+88696 [('Wnrbam', 100), ('Wnzbam', 100), ('Wnrkum', 131), ('Wnzkum', 142)]
+90777 [('Wnrkum', 125), ('Wnzkum', 135)]
+88702 [('Wnzfam', 136), ('Wnrfem', 137), ('Wnzfem', 144), ('Wnrfam', 183)]
+88697 [('Wnrbam', 152), ('Wnzbam', 152), ('Wnrkum', 183), ('Wnzkum', 194)]
+88701 [('Wnzfem', 230), ('Wnrfem', 234), ('Wnzfam', 239), ('Wnrfam', 289)]
+91426 [('Wnzfem', 237), ('Wnrfem', 241), ('Wnzfam', 246), ('Wnrfam', 296)]
+88703 [('Wnzfem', 263), ('Wnrfem', 266), ('Wnzfam', 272), ('Wnrfam', 321)]
+88698 [('Wnrbam', 314), ('Wnzkum', 327), ('Wnrkum', 353)]
+88699 [('Wnrbam', 315), ('Wnzkum', 327), ('Wnrkum', 353)]
+88704 [('Wnzfem', 369), ('Wnrfem', 394), ('Wnrfam', 407), ('Wnzfam', 432)]
+88705 [('Wnzfem', 395), ('Wnrfam', 434), ('Wnrfem', 470), ('Wnzfam', 474)]
+88706 [('Wnzfem', 423), ('Wnrfam', 464), ('Wnrfem', 500), ('Wnzfam', 503)]
+OTHER
+  ('Wnrbam', 'problem', 88700, 'mechanic_skip') 1
+  ('Wnrbam', 'problem', 88700, 'objective_unhandled') 1
+  ('Wnrbam', 'quest/mechanic_skip', 88700, 461578, 'credit') 1
+  ('Wnrkum', 'problem', 88700, 'mechanic_skip') 1
+  ('Wnrkum', 'problem', 88700, 'objective_unhandled') 1
+  ('Wnrkum', 'quest/mechanic_skip', 88700, 461578, 'credit') 1
+  ('Wnzkum', 'problem', 88700, 'mechanic_skip') 1
+  ('Wnzkum', 'problem', 88700, 'objective_unhandled') 1
+  ('Wnzkum', 'quest/mechanic_skip', 88700, 461578, 'credit') 1
