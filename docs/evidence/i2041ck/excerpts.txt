@@ -1,0 +1,50 @@
+== Nobutz
+12-29 18:45:18.108  31281  Guide.interact.cast                  bot         911        {"step":144,"entry":243009,"guid":"0000000000000000","quest":89206,"result":"cast","kind":"override_spell","spell":1232114,"override":3291,"aura":1232113,"objective":461166,"cast_result":0}
+12-29 18:45:21.140  31324  Guide.quest.objective                bot         911        {"step":144,"quest":89206,"objective":461166,"objective_type":0,"object":243009,"from":0,"to":1,"required":1}
+12-29 18:45:27.927  31470  Guide.interact.use                   bot         932        {"step":145,"entry":527392,"guid":"GameObject-0-1-0-0-527392-0000000008","quest":89206,"result":"used","kind":"gameobject","gameobject":527392,"name":"Coalescing Soul Shard"}
+12-29 18:45:28.176  31474  Guide.quest.objective                bot         932        {"step":145,"quest":89206,"objective":461167,"objective_type":2,"object":527392,"from":0,"to":1,"required":6}
+12-29 18:45:28.688  31491  Guide.interact.use                   bot         934        {"step":146,"entry":527392,"guid":"GameObject-0-1-0-0-527392-000000000D","quest":89206,"result":"used","kind":"gameobject","gameobject":527392,"name":"Coalescing Soul Shard"}
+12-29 18:45:28.938  31493  Guide.quest.objective                bot         934        {"step":146,"quest":89206,"objective":461167,"objective_type":2,"object":527392,"from":1,"to":2,"required":6}
+12-29 18:45:29.944  31542  Guide.interact.use                   bot         935        {"step":147,"entry":527392,"guid":"GameObject-0-1-0-0-527392-000000000C","quest":89206,"result":"used","kind":"gameobject","gameobject":527392,"name":"Coalescing Soul Shard"}
+12-29 18:45:30.194  31544  Guide.quest.objective                bot         935        {"step":147,"quest":89206,"objective":461167,"objective_type":2,"object":527392,"from":2,"to":3,"required":6}
+12-29 18:45:30.950  31595  Guide.interact.use                   bot         936        {"step":148,"entry":527392,"guid":"GameObject-0-1-0-0-527392-000000000B","quest":89206,"result":"used","kind":"gameobject","gameobject":527392,"name":"Coalescing Soul Shard"}
+12-29 18:45:31.200  31607  Guide.quest.objective                bot         936        {"step":148,"quest":89206,"objective":461167,"objective_type":2,"object":527392,"from":3,"to":4,"required":6}
+12-29 18:45:32.207  31637  Guide.interact.use                   bot         937        {"step":149,"entry":527392,"guid":"GameObject-0-1-0-0-527392-000000000A","quest":89206,"result":"used","kind":"gameobject","gameobject":527392,"name":"Coalescing Soul Shard"}
+12-29 18:45:32.460  31642  Guide.quest.objective                bot         937        {"step":149,"quest":89206,"objective":461167,"objective_type":2,"object":527392,"from":4,"to":5,"required":6}
+12-29 18:45:33.225  31707  Guide.interact.use                   bot         938        {"step":150,"entry":527392,"guid":"GameObject-0-1-0-0-527392-0000000009","quest":89206,"result":"used","kind":"gameobject","gameobject":527392,"name":"Coalescing Soul Shard"}
+12-29 18:45:33.475  31713  Guide.quest.objective                bot         938        {"step":150,"quest":89206,"objective":461167,"objective_type":2,"object":527392,"from":5,"to":6,"required":6}
+12-29 18:45:33.475  31714  Guide.quest.objectives_done          bot         938        {"step":150,"quest":89206}
+12-29 18:45:34.731  31751  Guide.quest.turned_in                bot         943        {"step":152,"quest":89206,"quest_level":82,"to":"npc","entry":241403,"xp":15062,"reward_item":0}
+== Nobutr
+12-29 18:45:16.884  31262  Guide.interact.cast              bot         912        {"step":237,"entry":243009,"guid":"0000000000000000","quest":89206,"result":"cast","kind":"override_spell","spell":1232114,"override":3291,"aura":1232113,"objective":461166,"cast_result":0}
+12-29 18:45:19.940  31299  Guide.quest.objective            bot         912        {"step":237,"quest":89206,"objective":461166,"objective_type":0,"object":243009,"from":0,"to":1,"required":1}
+12-29 18:45:38.828  31834  Guide.interact.use               bot         933        {"step":241,"entry":527392,"guid":"GameObject-0-1-0-0-527392-000000000D","quest":89206,"result":"used","kind":"gameobject","gameobject":527392,"name":"Coalescing Soul Shard"}
+12-29 18:45:39.078  31849  Guide.quest.objective            bot         933        {"step":241,"quest":89206,"objective":461167,"objective_type":2,"object":527392,"from":0,"to":1,"required":6}
+12-29 18:45:39.078  31850  Guide.interact.use               bot         933        {"step":241,"entry":527392,"guid":"GameObject-0-1-0-0-527392-0000000008","quest":89206,"result":"used","kind":"gameobject","gameobject":527392,"name":"Coalescing Soul Shard"}
+12-29 18:45:39.332  31861  Guide.quest.objective            bot         933        {"step":241,"quest":89206,"objective":461167,"objective_type":2,"object":527392,"from":1,"to":2,"required":6}
+12-29 18:45:53.198  32318  Guide.interact.use               bot         933        {"step":241,"entry":527392,"guid":"GameObject-0-1-0-0-527392-000000000C","quest":89206,"result":"used","kind":"gameobject","gameobject":527392,"name":"Coalescing Soul Shard"}
+12-29 18:45:53.449  32321  Guide.quest.objective            bot         933        {"step":241,"quest":89206,"objective":461167,"objective_type":2,"object":527392,"from":2,"to":3,"required":6}
+12-29 18:45:58.480  32429  Guide.interact.use               bot         933        {"step":241,"entry":527392,"guid":"GameObject-0-1-0-0-527392-000000000B","quest":89206,"result":"used","kind":"gameobject","gameobject":527392,"name":"Coalescing Soul Shard"}
+12-29 18:45:58.734  32436  Guide.quest.objective            bot         933        {"step":241,"quest":89206,"objective":461167,"objective_type":2,"object":527392,"from":3,"to":4,"required":6}
+12-29 18:46:03.784  32595  Guide.interact.use               bot         933        {"step":241,"entry":527392,"guid":"GameObject-0-1-0-0-527392-000000000A","quest":89206,"result":"used","kind":"gameobject","gameobject":527392,"name":"Coalescing Soul Shard"}
+12-29 18:46:04.034  32601  Guide.quest.objective            bot         933        {"step":241,"quest":89206,"objective":461167,"objective_type":2,"object":527392,"from":4,"to":5,"required":6}
+12-29 18:46:07.085  32680  Guide.interact.use               bot         933        {"step":241,"entry":527392,"guid":"GameObject-0-1-0-0-527392-0000000009","quest":89206,"result":"used","kind":"gameobject","gameobject":527392,"name":"Coalescing Soul Shard"}
+12-29 18:46:07.335  32682  Guide.quest.objective            bot         933        {"step":241,"quest":89206,"objective":461167,"objective_type":2,"object":527392,"from":5,"to":6,"required":6}
+12-29 18:46:07.335  32683  Guide.quest.objectives_done      bot         933        {"step":241,"quest":89206}
+12-29 18:46:09.095  32732  Guide.quest.turned_in            bot         963        {"step":242,"quest":89206,"quest_level":82,"to":"npc","entry":241403,"xp":15062,"reward_item":0}
+== Feastzbw
+12-29 18:45:39.884  31890  Guide.interact.use                 bot         916        {"step":213,"entry":546885,"guid":"GameObject-0-1-0-0-546885-0000000032","quest":86656,"result":"used","kind":"gameobject","gameobject":546885,"name":"Gnarldin Head"}
+12-29 18:45:40.135  31909  Guide.quest.objective              bot         916        {"step":213,"quest":86656,"objective":461926,"objective_type":2,"object":546885,"from":0,"to":1,"required":1}
+12-29 18:45:41.401  31977  Guide.quest.objective              bot         916        {"step":213,"quest":86656,"objective":461613,"objective_type":0,"object":244356,"from":1,"to":2,"required":3}
+12-29 18:46:04.635  32627  Guide.interact.use                 bot         949        {"step":214,"entry":539214,"guid":"GameObject-0-1-0-0-539214-0000000030","quest":86656,"result":"used","kind":"gameobject","gameobject":539214,"name":"Gnarldin Head"}
+12-29 18:46:04.895  32640  Guide.quest.objective              bot         949        {"step":214,"quest":86656,"objective":461839,"objective_type":2,"object":539214,"from":0,"to":1,"required":1}
+12-29 18:46:06.161  32657  Guide.quest.objective              bot         949        {"step":214,"quest":86656,"objective":461613,"objective_type":0,"object":244356,"from":2,"to":3,"required":3}
+12-29 18:46:06.161  32658  Guide.quest.objectives_done        bot         949        {"step":214,"quest":86656}
+12-29 18:46:13.462  32916  Guide.quest.turned_in              bot         970        {"step":216,"quest":86656,"quest_level":84,"to":"npc","entry":244422,"xp":7687,"reward_item":0}
+== Ringrb
+12-29 18:36:04.957  17918  Guide.cursor.rewound              bot        664        {"step":373,"result":"retake","reason":"source_item_missing","quest":83275,"item":225652,"from_step":374,"to_step":373,"attempt":1}
+12-29 18:36:05.461  17946  Guide.interact.use                bot        670        {"step":374,"entry":225652,"guid":"0000000000000000","quest":83275,"result":"cast_failed","kind":"cast_criterion","item":225652,"spell":455488,"target_item":226245,"objective":450848,"cast_result":75}
+12-29 18:36:08.496  17961  Guide.interact.use                bot        670        {"step":374,"entry":225652,"guid":"0000000000000000","quest":83275,"result":"cast","kind":"cast_criterion","item":225652,"spell":455488,"target_item":226245,"objective":450848,"cast_result":0}
+12-29 18:36:12.044  17990  Guide.quest.objective             bot        670        {"step":374,"quest":83275,"objective":450848,"objective_type":14,"object":163548,"from":0,"to":1,"required":1}
+12-29 18:36:12.044  17991  Guide.quest.objectives_done       bot        670        {"step":374,"quest":83275}
+12-29 18:36:12.046  18000  Guide.quest.turned_in             bot        673        {"step":379,"quest":83275,"quest_level":73,"to":"npc","entry":226287,"xp":6187,"reward_item":0}
