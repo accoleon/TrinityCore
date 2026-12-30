@@ -1,0 +1,18 @@
+# party E: The Stockade without the finder: five level-30 bots in the Trade District, about 220 yd from the entrance, who walk in
+bot Torvaldethe Human Male Warrior Protection 30
+  at 0 -8835.7 620.5 93.3
+  gear provision tank normal
+bot Ilsabethe Human Female Priest Holy 30
+  at 0 -8835.7 620.5 93.3
+  gear provision healer normal
+bot Corwennae Human Female Mage Fire 30
+  at 0 -8835.7 620.5 93.3
+  gear provision dps normal
+bot Randulfare Human Male Hunter Marksmanship 30
+  at 0 -8835.7 620.5 93.3
+  gear provision dps normal
+bot Mervyndae Human Female Rogue Outlaw 30
+  at 0 -8835.7 620.5 93.3
+  gear provision dps normal
+party Torvaldethe,Ilsabethe,Corwennae,Randulfare,Mervyndae
+  travel 34 normal

@@ -1,0 +1,162 @@
+equal: 17 of 21
+
+== IsDrivingRun
+@@ -1 +1 @@
+-bool BotDungeonMgr::IsDrivingRun(Player* bot) const
++bool BotInstanceController::IsDrivingRun(Player* bot)
+@@ -33 +33 @@
+-// run this manager is already driving stays its own until the party is really
++// run that is already driven stays its own until the party is really
+
+== LogEntryPocket
+@@ -1 +1 @@
+-void BotDungeonMgr::LogEntryPocket(Player* bot, Run const& run) const
++void BotInstanceController::LogEntryPocket(Player* bot, Run const& run)
+
+== StopBot
+@@ -1 +1 @@
+-void BotDungeonMgr::StopBot(ObjectGuid guid)
++void BotInstanceController::StopBot(ObjectGuid guid)
+@@ -4,2 +4 @@
+-std::lock_guard<std::mutex> lock(_walkInMutex);
+-_walkIn.erase(guid);
++BotWalkInOrders::StopBot(guid);
+
+== CountBotState
+@@ -1 +1 @@
+-std::size_t BotDungeonMgr::CountBotState(ObjectGuid guid, std::size_t& kept) const
++std::size_t BotInstanceController::CountRunBotState(ObjectGuid guid, std::size_t& kept)
+@@ -6,4 +6 @@
+-{
+-std::lock_guard<std::mutex> lock(_walkInMutex);
+-left += _walkIn.count(guid);
+-}
++left += BotWalkInOrders::CountBotState(guid);
+
+== code lines only before (the class headers left out)
+  1 x #defineTRINITYCORE_BOT_DUNGEON_MGR_INTERNAL_H
+  1 x #ifndefTRINITYCORE_BOT_DUNGEON_MGR_INTERNAL_H
+  1 x BotDungeonMgr*instance()
+  1 x BotDungeonPrepRules::BossDemandBotGatherCapacity::DemandOf(BotInstanceController&controller,Player*tank,Runconst&run,
+  1 x BotGatherCapacity::BossFitBotGatherCapacity::FitsBoss(BotInstanceController&controller,Player*tank,Runconst&run,
+  1 x BotGatherCapacity::SpareBotGatherCapacity::SpareOf(Playerconst*tank,Runconst&run)
+  1 x BotOfferingOrders::ChoiceBotOfferingOrders::Pick(Player*puller,Runconst&run,BotDungeonRoute::Routeconst*route,
+  1 x BotPatrolOrders::FightPlaceBotPatrolOrders::PlaceOf(Player*tank,Runconst&run,std::vector<Position>const&places,
+  1 x BotPatrolRules::PassingBotPatrolOrders::PassingOn(Player*tank,Runconst&run,std::vector<BotPatrolRules::TrackPoint>const&way,Creature*&by)
+  1 x BotPatrolRules::RunBackBotPatrolOrders::RunBackAnswer(BotInstanceController&controller,Player*member,Runconst&run,
+  1 x BotPullApproach::RoundWayBotPullApproachOrders::CorridorRound(Player*walker,Run&run,BotPullApproach::WalkPointconst&to,
+  1 x Creature*BotPatrolOrders::ComesBy(Player*member,Runconst&run,floatx,floaty,floatz,floatradius,floatsec)
+  1 x Creature*BotPatrolOrders::OverWalk(BotInstanceController&controller,Player*member,Runconst&run,floatx,floaty,floatz,floatradius)
+  1 x PositionBotPullApproachOrders::TrimmedStand(Player*tank,Runconst&run,Positionconst&stand,std::vector<Creature*>const&creatures,
+  1 x Run&run=*entry;
+  1 x Run*construn=controller.FindRun(group);
+  1 x Run::PullRouteState&state=run.PullRoute;
+  2 x Runconst&r=*entry;
+  1 x [](ObjectGuidguid,std::size_t&kept){returnCountBotState(guid,kept);}},
+  1 x boolBotGatherCapacity::Choose(BotInstanceController&controller,Player*tank,Run&run,uint32chain,std::vector<uint64>&spawns,
+  1 x boolBotGatherCapacity::FitsBeside(BotInstanceController&controller,Player*tank,Runconst&run,
+  1 x boolBotGatherCapacity::FitsCalled(BotInstanceController&controller,Player*tank,Runconst&run,uint32entry,doublearriveSec,
+  1 x boolBotPatrolOrders::BackHolds(BotInstanceController&controller,Player*tank,Run&run,uint32now)
+  1 x boolBotPatrolOrders::DrawHolds(BotInstanceController&controller,Player*tank,Run&run,std::vector<Position>const&ahead,uint32now,
+  1 x boolBotPatrolOrders::FetchMeets(Player*puller,Runconst&run,std::vector<BotPatrolRules::Point>const&way)
+  1 x boolBotPatrolOrders::FightClear(Player*tank,Runconst&run,Positionconst&place)
+  1 x boolBotPatrolOrders::GatherHolds(BotInstanceController&controller,Player*tank,Runconst&run,std::vector<Creature*>const&pack,
+  1 x boolBotPatrolOrders::HoldsAside(BotInstanceController&controller,Player*tank,Runconst&run,uint32now)
+  1 x boolBotPatrolOrders::TimesDraw(Player*tank,Runconst&run)
+  1 x boolBotPatrolOrders::WalkHolds(BotInstanceController&controller,Player*puller,Runconst&run,floatx,floaty,floatz,
+  1 x boolBotPatrolOrders::WalkMeets(Player*puller,Runconst&run,floatx,floaty)
+  1 x boolBotPullApproachOrders::ClearStandSpot(Player*tank,Runconst&run,std::initializer_list<Position>centres,Position&spot,
+  1 x boolBotPullApproachOrders::WaitPlaceMoves(Player*tank,Runconst&run,Positionconst&place,Position&spot)
+  1 x boolHoldsRunOnMap(Player*bot)const
+  1 x boolIsDrivingGroup(ObjectGuidgroup)const
+  1 x boolIsDrivingRun(Player*bot)const
+  1 x boolIsRefillState(Group*group,uint8state)const
+  1 x boolIsRunEnding(ObjectGuidgroup)const
+  1 x boolMemberStillInRun(Player*member,Runconst&run)const
+  1 x doubleBotGatherCapacity::PullCost(BotInstanceController&controller,Player*tank,Runconst&run,Creatureconst*creature)
+  1 x doubleBotOfferingOrders::FightSec(BotInstanceController&controller,Player*puller,Runconst&run,
+  1 x left+=_walkIn.count(guid);
+  1 x return&instance;
+  1 x staticBotDungeonMgrinstance;
+  1 x std::size_tBotGatherCapacity::LivingAtArrival(BotInstanceController&controller,Player*tank,Runconst&run,
+  1 x std::size_tCountBotState(ObjectGuidguid,std::size_t&kept)const
+  1 x std::vector<BotDungeonRoute::Threat>BotOfferingOrders::Threats(Player*puller,Runconst&run,
+  1 x std::vector<BotGateRules::Wakes>BotOfferingOrders::WakesOf(Player*puller,Runconst&run,BotDungeonRoute::Routeconst*route,
+  1 x std::vector<BotGatherProjection::TankSecond>BotGatherCapacity::TankAhead(BotInstanceController&controller,Player*tank,Runconst&run,
+  1 x std::vector<BotWayRules::Body>BotWayOrders::Unpulled(Player*tank,Run&run,uint32now)
+  1 x std::vector<PatrolJoin>BotPatrolOrders::DrawPatrols(Player*bot,Runconst&run,Creature*head)
+  1 x std::vector<PatrolJoin>BotPatrolOrders::Joiners(Player*tank,Runconst&run,std::vector<Creature*>const&pack,
+  1 x std::vector<RunStatus>GetRuns()const
+  1 x std::vector<std::vector<BotPatrolRules::TrackPoint>>BotPatrolOrders::BacksOf(BotInstanceController&controller,Runconst&run,Positionconst&from)
+  1 x uint32GetRunInstanceId(ObjectGuidgroup)const
+  1 x voidBotGatherCapacity::Forecast(Party&party,Player*tank,Run&run,uint32now)
+  1 x voidBotGatherCapacity::Learn(Party&party,Player*tank,Run&run,uint32now)
+  1 x voidBotGatherCapacity::Sample(Party&party,Player*tank,Run&run,uint32now)
+  1 x voidBotPatrolOrders::PlaceParty(Player*tank,Run&run,Passconst&pass)
+  1 x voidLogEntryPocket(Player*bot,Runconst&run)const
+
+== code lines only after (the class headers left out)
+  1 x #defineTRINITYCORE_BOT_DUNGEON_DETAIL_H
+  1 x #ifndefTRINITYCORE_BOT_DUNGEON_DETAIL_H
+  1 x BotDungeonPrepRules::BossDemandBotGatherCapacity::DemandOf(BotInstanceController&controller,Player*tank,BotDungeonRunconst&run,
+  1 x BotDungeonRun&run=*entry;
+  1 x BotDungeonRun*construn=controller.FindRun(group);
+  1 x BotDungeonRun::PullRouteState&state=run.PullRoute;
+  2 x BotDungeonRunconst&r=*entry;
+  1 x BotGatherCapacity::BossFitBotGatherCapacity::FitsBoss(BotInstanceController&controller,Player*tank,BotDungeonRunconst&run,
+  1 x BotGatherCapacity::SpareBotGatherCapacity::SpareOf(Playerconst*tank,BotDungeonRunconst&run)
+  1 x BotOfferingOrders::ChoiceBotOfferingOrders::Pick(Player*puller,BotDungeonRunconst&run,BotDungeonRoute::Routeconst*route,
+  1 x BotPatrolOrders::FightPlaceBotPatrolOrders::PlaceOf(Player*tank,BotDungeonRunconst&run,std::vector<Position>const&places,
+  1 x BotPatrolRules::PassingBotPatrolOrders::PassingOn(Player*tank,BotDungeonRunconst&run,std::vector<BotPatrolRules::TrackPoint>const&way,Creature*&by)
+  1 x BotPatrolRules::RunBackBotPatrolOrders::RunBackAnswer(BotInstanceController&controller,Player*member,BotDungeonRunconst&run,
+  1 x BotPullApproach::RoundWayBotPullApproachOrders::CorridorRound(Player*walker,BotDungeonRun&run,BotPullApproach::WalkPointconst&to,
+  1 x Creature*BotPatrolOrders::ComesBy(Player*member,BotDungeonRunconst&run,floatx,floaty,floatz,floatradius,floatsec)
+  1 x Creature*BotPatrolOrders::OverWalk(BotInstanceController&controller,Player*member,BotDungeonRunconst&run,floatx,floaty,floatz,floatradius)
+  1 x PositionBotPullApproachOrders::TrimmedStand(Player*tank,BotDungeonRunconst&run,Positionconst&stand,std::vector<Creature*>const&creatures,
+  1 x StopBot(guid);
+  1 x [](ObjectGuidguid,std::size_t&kept){returnCountRunBotState(guid,kept);}},
+  1 x boolBotGatherCapacity::Choose(BotInstanceController&controller,Player*tank,BotDungeonRun&run,uint32chain,std::vector<uint64>&spawns,
+  1 x boolBotGatherCapacity::FitsBeside(BotInstanceController&controller,Player*tank,BotDungeonRunconst&run,
+  1 x boolBotGatherCapacity::FitsCalled(BotInstanceController&controller,Player*tank,BotDungeonRunconst&run,uint32entry,doublearriveSec,
+  1 x boolBotPatrolOrders::BackHolds(BotInstanceController&controller,Player*tank,BotDungeonRun&run,uint32now)
+  1 x boolBotPatrolOrders::DrawHolds(BotInstanceController&controller,Player*tank,BotDungeonRun&run,std::vector<Position>const&ahead,uint32now,
+  1 x boolBotPatrolOrders::FetchMeets(Player*puller,BotDungeonRunconst&run,std::vector<BotPatrolRules::Point>const&way)
+  1 x boolBotPatrolOrders::FightClear(Player*tank,BotDungeonRunconst&run,Positionconst&place)
+  1 x boolBotPatrolOrders::GatherHolds(BotInstanceController&controller,Player*tank,BotDungeonRunconst&run,std::vector<Creature*>const&pack,
+  1 x boolBotPatrolOrders::HoldsAside(BotInstanceController&controller,Player*tank,BotDungeonRunconst&run,uint32now)
+  1 x boolBotPatrolOrders::TimesDraw(Player*tank,BotDungeonRunconst&run)
+  1 x boolBotPatrolOrders::WalkHolds(BotInstanceController&controller,Player*puller,BotDungeonRunconst&run,floatx,floaty,floatz,
+  1 x boolBotPatrolOrders::WalkMeets(Player*puller,BotDungeonRunconst&run,floatx,floaty)
+  1 x boolBotPullApproachOrders::ClearStandSpot(Player*tank,BotDungeonRunconst&run,std::initializer_list<Position>centres,Position&spot,
+  1 x boolBotPullApproachOrders::WaitPlaceMoves(Player*tank,BotDungeonRunconst&run,Positionconst&place,Position&spot)
+  1 x boolHoldsRunOnMap(Player*bot)
+  1 x boolIsDrivingGroup(ObjectGuidgroup)
+  1 x boolIsDrivingRun(Player*bot)
+  1 x boolIsRefillState(Group*group,uint8state)
+  1 x boolIsRunEnding(ObjectGuidgroup)
+  1 x boolMemberStillInRun(Player*member,Runconst&run)
+  1 x doubleBotGatherCapacity::PullCost(BotInstanceController&controller,Player*tank,BotDungeonRunconst&run,Creatureconst*creature)
+  1 x doubleBotOfferingOrders::FightSec(BotInstanceController&controller,Player*puller,BotDungeonRunconst&run,
+  1 x left+=CountBotState(guid);
+  1 x return_walkIn.count(guid);
+  1 x std::map<ObjectGuid,WalkInState>_walkIn;
+  1 x std::mutex_walkInMutex;
+  1 x std::size_tBotGatherCapacity::LivingAtArrival(BotInstanceController&controller,Player*tank,BotDungeonRunconst&run,
+  1 x std::size_tCountBotState(ObjectGuidguid)
+  1 x std::size_tCountRunBotState(ObjectGuidguid,std::size_t&kept)
+  1 x std::vector<BotDungeonRoute::Threat>BotOfferingOrders::Threats(Player*puller,BotDungeonRunconst&run,
+  1 x std::vector<BotGateRules::Wakes>BotOfferingOrders::WakesOf(Player*puller,BotDungeonRunconst&run,BotDungeonRoute::Routeconst*route,
+  1 x std::vector<BotGatherProjection::TankSecond>BotGatherCapacity::TankAhead(BotInstanceController&controller,Player*tank,BotDungeonRunconst&run,
+  1 x std::vector<BotWayRules::Body>BotWayOrders::Unpulled(Player*tank,BotDungeonRun&run,uint32now)
+  1 x std::vector<PatrolJoin>BotPatrolOrders::DrawPatrols(Player*bot,BotDungeonRunconst&run,Creature*head)
+  1 x std::vector<PatrolJoin>BotPatrolOrders::Joiners(Player*tank,BotDungeonRunconst&run,std::vector<Creature*>const&pack,
+  1 x std::vector<RunStatus>GetRuns()
+  1 x std::vector<std::vector<BotPatrolRules::TrackPoint>>BotPatrolOrders::BacksOf(BotInstanceController&controller,BotDungeonRunconst&run,Positionconst&from)
+  1 x structWalkInState{uint32GatherSinceMs=0;uint32FailMs=0;boolGatherLogged=false;boolGatherDone=false;boolStartLogged=false;};
+  1 x uint32GetRunInstanceId(ObjectGuidgroup)
+  1 x voidBotGatherCapacity::Forecast(Party&party,Player*tank,BotDungeonRun&run,uint32now)
+  1 x voidBotGatherCapacity::Learn(Party&party,Player*tank,BotDungeonRun&run,uint32now)
+  1 x voidBotGatherCapacity::Sample(Party&party,Player*tank,BotDungeonRun&run,uint32now)
+  1 x voidBotPatrolOrders::PlaceParty(Player*tank,BotDungeonRun&run,Passconst&pass)
+  1 x voidLogEntryPocket(Player*bot,Runconst&run)
+  1 x voidStopBot(ObjectGuidguid)

@@ -1,0 +1,24 @@
+Randomness seeded to: 2696088987
+rotation files parsed: strategy rows 54, shared 20, targeting 6; empower rules needing spell data (not checked offline): 2; rows with an interrupt rule 34
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+tests is a Catch2 v3.15.2 host application.
+Run with -? for options
+
+-------------------------------------------------------------------------------
+Target planner: the dealers divide the prisons so that every one is open before
+                the strike
+-------------------------------------------------------------------------------
+/src/tests/game/BotTargetOrders.cpp:289
+...............................................................................
+
+/src/tests/game/BotTargetOrders.cpp:320: FAILED:
+  CHECK( targetOf(12.0f, 1300, 1400) == beside )
+with expansion:
+  {?} == {?}
+
+===============================================================================
+test cases:     463 |     462 passed | 1 failed
+assertions: 1836309 | 1836308 passed | 1 failed
+
+exit 42
