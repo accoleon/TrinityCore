@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "BotCompletionOrders.h"
 #include "BotRecoveryOrders.h"
 #include "BotGroupMembers.h"
 #include "BotAfterTankOrders.h"
@@ -431,7 +432,7 @@ bool BotRecoveryOrders::UpdateWipeLatch(Run& run, Player* voice, uint32 now)
         run.End.EndedBy = "wipe_policy";
         RunRow("wipe", "recover", voice, run.Group, run.InstanceId).Str("result", "stood_down").Str("why", why)
             .UInt("members", present.size()).UInt("wipe_n", run.WipeWatch.WipeRecoveries).Bool("out_of_wipes", outOfWipes).Emit();
-        sBotDungeonMgr->WriteRunEnd(run, why, voice);
+        BotCompletionOrders::WriteRunEnd(run, why, voice);
     }
     sBotLfgMgr->QueueLeaveDungeonRun(groupGuid, present, why);
     return true;

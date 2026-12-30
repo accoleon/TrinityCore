@@ -17,6 +17,7 @@
 
 #include "BotAssistRules.h"
 #include "BotBoonOrders.h"
+#include "BotCompletionOrders.h"
 #include "BotGuideWalkOrders.h"
 #include "BotHazardMgr.h"
 #include "BotTankOrders.h"
@@ -1403,16 +1404,16 @@ void BotPullerOrders::UpdatePack(Player* bot, Run& run, uint32 now)
     // an event started, the boss that walked into the party - and those kills
     // belong in the book exactly the same. Crediting from the book rather than
     // from `run.Pack` counts a boss the assist picked up.
-    sBotDungeonMgr->ScanKillBook(bot, run, now);
+    BotCompletionOrders::ScanKillBook(bot, run, now);
     // The book is the run's: every member ticks it, and the members of one instance tick in turn inside the same
     // map update, so it is credited once per world tick (the game time stamps the tick).
     if (uint32 const tickMs = GameTime::GetGameTimeMS(); run.KillBook.BookCreditTickMs != tickMs || !tickMs)
     {
         run.KillBook.BookCreditTickMs = tickMs;
         BotPerf::Scope const creditScope(BotPerf::Id::DungeonCreditKillBook);
-        sBotDungeonMgr->CreditKillBook(bot, run);
+        BotCompletionOrders::CreditKillBook(bot, run);
     }
-    sBotDungeonMgr->LootKillBook(bot, run, now);
+    BotCompletionOrders::LootKillBook(bot, run, now);
 }
 
 bool BotPullerOrders::SetGatherMax(ObjectGuid group, uint32 maxCreatures)

@@ -535,7 +535,7 @@ public:
     /// A dead bot a stage takes over stands up at full health, without resurrection sickness.
     static void RaiseForStage(Player* bot);
 
-    /// The map-thread entry point (BotDungeonMgr::UpdateEnding/LeaveOnHumanLeash, BotRecoveryOrders' wipe bound
+    /// The map-thread entry point (BotCompletionOrders::UpdateEnding/LeaveOnHumanLeash, BotRecoveryOrders' wipe bound
     /// run on MapUpdate.Threads workers). `LeaveDungeonRun` writes `_assignment`, `_staleDungeonSinceMs`
     /// and `_fills` and removes group members, so the map side only appends the request here and
     /// `WorldTick` drains it on the world thread (one tick later). Safe from any thread.

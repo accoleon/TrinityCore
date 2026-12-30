@@ -160,9 +160,9 @@ namespace BotPerf
         MemberWait,             // BotPullChainOrders::MemberWaitOf, where one member of a gather waits now; count = members asked for
         GatherChoose,           // BotGatherCapacity::Choose, one gather's size choice with the patrols and creatures that may join
         CooldownPlan,           // BotRotationMgr::PlanCooldownOrders, one controller tick's group cooldown plan
-        DungeonCompletion,      // BotDungeonMgr::UpdateCompletion
+        DungeonCompletion,      // BotCompletionOrders::UpdateCompletion
         DungeonPack,            // BotPullerOrders::UpdatePack (the kill book scan, credit and loot, the pack's liveness)
-        DungeonCreditKillBook,  // BotDungeonMgr::CreditKillBook
+        DungeonCreditKillBook,  // BotCompletionOrders::CreditKillBook
         DungeonTail,            // BotDungeonMgr::UpdateBot after UpdatePack and before the puller: ending, shelter, entry quests, flask, conjure, cohesion
         DungeonConjure,         // the party objects of BotPrepOrders::Execute (inside dungeon_tail)
         DungeonCohesion,        // BotPrepOrders::LogCohesion (inside dungeon_tail)
@@ -176,7 +176,7 @@ namespace BotPerf
         DungeonRunLookup,       // count only: one BotRunRef::OfBot; acted = answered from the bot's per-tick view (no registry mutex)
         DungeonRunLock,         // count only: an OfBot answered from the view with a controller; acted = this thread already held it (no controller lock)
         DungeonSyncGate,        // count only: a member's tick reaching BotDungeonMgr::SyncRun; acted = it ran (first in the world tick, or the member's own death, return or arrival)
-        DungeonCompletionGate,  // count only: a member's tick reaching BotDungeonMgr::UpdateCompletion; acted = it ran (first in the world tick)
+        DungeonCompletionGate,  // count only: a member's tick reaching BotCompletionOrders::UpdateCompletion; acted = it ran (first in the world tick)
         DungeonPackGate,        // count only: a member's tick reaching UpdatePack's pack liveness and clear; acted = it ran (first in the world tick)
         RotationOrders,         // BotRotationMgr::UpdateBot, the engaged-party block: kick assignments and the Run*Orders acknowledgements
         RotationInterruptRanks, // BotRotationMgr::UpdateBot: RefreshInterruptRanks + ReleaseStaleInterruptClaims

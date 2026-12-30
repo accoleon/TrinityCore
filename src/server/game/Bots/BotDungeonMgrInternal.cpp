@@ -22,6 +22,7 @@
 #include "BotGuideMgr.h"
 #include "BotLfgMgr.h"
 #include "BotRotationMgr.h"
+#include "BotStageMgr.h"
 #include "BotTurnMemo.h"
 #include "BotWayRules.h"
 #include "InstanceBotInfo.h"
@@ -105,6 +106,15 @@ namespace BotDungeonDetail
             case GUIDE_ROLE_HEALER: return "healer";
             default:                return "damage";
         }
+    }
+
+    bool GroupHasRealPlayer(Group* group)
+    {
+        for (GroupReference const& reference : group->GetMembers())
+            if (Player* const member = reference.GetSource(); IsRealPlayer(member) && !sBotStageMgr->IsCameraHandover(member->GetGUID()))
+                return true;
+
+        return false;
     }
 
     /// The creature is a shape the party can actually fight: alive, and not a

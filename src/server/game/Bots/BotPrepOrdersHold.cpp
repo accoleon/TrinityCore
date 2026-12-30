@@ -18,6 +18,7 @@
 #include "BotBoonOrders.h"
 #include "BotAI.h"
 #include "BotCarryOrders.h"
+#include "BotCompletionOrders.h"
 #include "BotConfig.h"
 #include "BotCrossOrders.h"
 #include "BotEncounterBoss.h"
@@ -1044,7 +1045,7 @@ BotPrepOrders::Decision BotPrepOrders::LeaveOnHumanLeash(Player* bot, Run& run, 
         run.End.EndedBy = "human_leash";
         RunRow("lead", "leash", bot, run.Group, run.InstanceId).Str("result", "stood_down").Str("human", human->GetName())
             .Str("why", why).UInt("members", present.size()).Emit();
-        sBotDungeonMgr->WriteRunEnd(run, why, bot);
+        BotCompletionOrders::WriteRunEnd(run, why, bot);
     }
 
     // The run's *existing* exit, taken exactly as the wipe bound (R8) and the

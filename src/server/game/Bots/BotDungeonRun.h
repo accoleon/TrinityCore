@@ -141,7 +141,7 @@ struct BotDungeonRun
     bool Guided = false;
     BotGuideRoute const* Guide = nullptr;
 
-    /// The kill book and the loot pass (BotDungeonMgr.cpp).
+    /// The kill book and the loot pass (BotCompletionOrders.cpp).
     struct KillBookState
     {
         /// The run's *kill book*: what the party actually
@@ -772,7 +772,7 @@ struct BotDungeonRun
     };
     WayState Way;
 
-    /// The run's start and end rows and the ending phase's clocks (BotDungeonMgr.cpp).
+    /// The run's start and end rows and the ending phase's clocks (BotDungeonMgr.cpp, BotCompletionOrders.cpp).
     struct EndState
     {
         /// How the run ended, latched where the end is decided (finished / finder_complete / wipe_policy /

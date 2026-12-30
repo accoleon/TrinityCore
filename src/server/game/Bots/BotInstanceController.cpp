@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "BotCompletionOrders.h"
 #include "BotInstanceController.h"
 #include "BotAfterTankOrders.h"
 #include "BotCooldownBoard.h"
@@ -663,7 +664,7 @@ void BotInstanceController::LeaveRun(ObjectGuid guid, Player* bot)
     run.Alive.erase(guid);
 
     if (bot)
-        sBotDungeonMgr->EmitRunLeave(bot, run);
+        BotCompletionOrders::EmitRunLeave(bot, run);
 
     // The run is over when no member of its group is still driving it - the LFG manager's own teardown takes the
     // members out of the dungeon state one by one, and this is the line that closes the books. A member in the
@@ -676,7 +677,7 @@ void BotInstanceController::LeaveRun(ObjectGuid guid, Player* bot)
                 return;
 
     if (run.Ending)
-        controller->EndRun(run, BotDungeonMgr::EndedReason(run), bot);
+        controller->EndRun(run, BotCompletionOrders::EndedReason(run), bot);
     else if (group && sLFGMgr->GetState(groupGuid) == lfg::LFG_STATE_FINISHED_DUNGEON)
     {
         // A run a real player is in stands down on the finder's own completion (`IsDrivingRun`): the final
@@ -695,7 +696,7 @@ void BotInstanceController::EndRun(Run& run, std::string const& why, Player* by)
     Lock lock(*this);
     uint32 const ranSeconds = run.StartedMs ? getMSTimeDiff(run.StartedMs, getMSTime()) / 1000 : 0;
 
-    sBotDungeonMgr->WriteRunEnd(run, why, by);
+    BotCompletionOrders::WriteRunEnd(run, why, by);
 
     // The run's own end is the metrics report's boundary too (Bot.Debug.CombatMetrics): one summary per run, written
     // exactly where the run's own summary is, before the book is dropped. The manager gates itself, so this call is
@@ -772,7 +773,7 @@ void BotInstanceController::CloseGoneRuns(char const* gone)
 
         // A run in its ending phase did not lose its party - it *finished* the dungeon and took the party out; its
         // summary says so.
-        EndRun(*run, run->Ending ? BotDungeonMgr::EndedReason(*run) : std::string(gone));
+        EndRun(*run, run->Ending ? BotCompletionOrders::EndedReason(*run) : std::string(gone));
     }
 }
 
@@ -1308,7 +1309,7 @@ void BotInstanceController::OnInstanceMapUnload(InstanceMap* map)
             groups.push_back(entry.first);
         for (ObjectGuid const& groupGuid : groups)
             if (Run* const run = controller->FindRun(groupGuid))
-                controller->EndRun(*run, run->Ending ? BotDungeonMgr::EndedReason(*run)
+                controller->EndRun(*run, run->Ending ? BotCompletionOrders::EndedReason(*run)
                     : std::string("the instance map unloaded with the run still open"));
     }
     Registry().Remove(controller.get());

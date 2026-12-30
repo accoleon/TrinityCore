@@ -135,6 +135,12 @@ namespace BotDungeonDetail
     /// The run's search point and its march anchor both have to know a real player: a human in the party stays
     /// the centre (the party never pulls away from her).
     using BotIds::IsRealPlayer;
+    /// Whether any member of `group` is a *real* player's session - the finder
+    /// janitor's own question (`IsRealPlayer`). A run a human is in is hers to end
+    /// through the finder's own UI, so the ending phase's departure is reserved for
+    /// the all-bot parties this process drives. A staged camera is the bot AI's, also
+    /// while the client takes it over.
+    bool GroupHasRealPlayer(Group* group);
     bool IsFightableHostile(Player* bot, Creature* creature);
     /// `IsFightableHostile`, or an encounter's boss no player can attack yet that the instance lets go within \a withinMs
     /// (`InstanceBotInfo::GetBossAttackableInMs`).

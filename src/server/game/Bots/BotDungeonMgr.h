@@ -177,13 +177,6 @@ public:
     };
     std::vector<RunStatus> GetRuns() const;
 
-    /// Load `world.instance_event_summoned` (map, entry, source_script): the bosses
-    /// a run's full clear excludes, because the instance script summons them and no
-    /// static spawn places them. Called once at world init (`BotMgr::Initialize`,
-    /// beside the guide routes, for the same reason - the table is a fact about
-    /// instance maps, not about a run), public for that call.
-    void LoadEventSummoned();
-
     /// A party sent to a dungeon the way players go there, with no finder: the leader \a leader sets the group's
     /// difficulty through the client's own handler (CMSG_SET_DUNGEON_DIFFICULTY / CMSG_SET_RAID_DIFFICULTY), the group
     /// is registered as a staged run on \a instanceMap with travel (`BotLfgMgr::RegisterStagedGroup`), and each member
@@ -219,76 +212,6 @@ private:
     /// deaths the party took, and log the run's start line once.
     void SyncRun(BotInstanceController& controller, Player* bot, Run& run, uint32 now);
 
-    /// Observe what the party is fighting into the run's kill book: every fightable creature of the instance within
-    /// `Bot.Dungeon.KillBookRadius` of the run's march anchor is recorded once, by
-    /// guid, with the entry and name it was first seen with. Throttled per run.
-    void ScanKillBook(Player* bot, Run& run, uint32 now);
-
-    /// Credit the book's dead creatures: `run.Kills`, the `killed '<name>'` line,
-    /// the guide's own `GuideKilled` entry, and the loot list. This *is* the kill
-    /// book - the committed pack is credited like anything else in the
-    /// book, and the assist's own pickups with it.
-    void CreditKillBook(Player* bot, Run& run);
-
-    /// The party's own "everyone loots" over the book's credited corpses
-    /// (`BotLootMgr::LootCreature`), throttled per run. A corpse the *assist's*
-    /// fight left behind is looted like a pulled pack's, which is what makes the
-    /// book's credit → loot → leave cover the last kill whatever killed it.
-    void LootKillBook(Player* bot, Run& run, uint32 now);
-
-    /// The finder's own completion signal: the `LFG_STATE_FINISHED_DUNGEON` every
-    /// member is flipped to on the tick of the final encounter's killing blow. No
-    /// longer the trigger of the ending phase (that is `FullClear`) - it is the
-    /// fallback for a map whose instance script has no boss list, and the clock for
-    /// `Bot.Dungeon.CompletionGraceSeconds`.
-    bool IsRunFinished(Player* bot) const;
-
-    /// Whether the run's dungeon is a *full clear*: every
-    /// boss encounter the map's instance script knows is DONE, minus the ones the
-    /// script summons - the map's `world.instance_event_summoned` rows, bosses
-    /// whose creature no static spawn places and which a clientless party can never
-    /// trigger. \a outDone, \a outTotal and \a outExcluded carry the numbers the
-    /// decision was made on, for the log. False when the map's script has no boss
-    /// list at all (the run cannot decide) and false while any required encounter
-    /// is unfinished.
-    bool FullClear(Player* bot, uint32& outDone, uint32& outTotal, uint32& outExcluded) const;
-
-    /// The run's completion decision: a full clear minus
-    /// the script's event-summoned bosses starts the ending phase. The finder's own
-    /// completion is the fallback (a map with no boss list) and the clock for the
-    /// grace that bounds a full clear that never comes, so a boss the party cannot
-    /// reach cannot hold the instance for ever either.
-    void UpdateCompletion(BotInstanceController& controller, Player* bot, Run& run, uint32 now);
-
-    /// One event-summoned boss of a map: the creature entry and the source that
-    /// summons it (a script path and class, a `smart_scripts` row, or the reason
-    /// the boss cannot be reached at all) - the provenance that makes the row
-    /// checkable, the way every SQL fix row carries its own.
-    struct EventSummonedBoss
-    {
-        uint32 Entry = 0;
-        std::string Source;
-    };
-
-    /// The event-summoned bosses of `mapId`, empty for a map with none.
-    std::vector<EventSummonedBoss> const& EventSummoned(uint32 mapId) const;
-
-    /// ... and their one-line rendering, for the completion lines: the map's own
-    /// set, named, or the fact that the map has no row at all.
-    std::string EventSummonedText(uint32 mapId) const;
-
-    /// Start the ending phase: the run stops advancing but keeps its book alive, so
-    /// the kill that completed the dungeon is still credited, logged and looted
-    /// before the party leaves. \a reason is the completion's own words - it is
-    /// what the summary and the finder departure carry.
-    void EnterEnding(Player* bot, Run& run, uint32 now, std::string const& reason, char const* endedBy = "finished");
-
-    /// The ending phase's own tick: hold while the last pack's loot window is
-    /// open, then have every member leave the finder group and be returned out of
-    /// the instance. The departure is started once - by whichever member ticks
-    /// first after the wait is over.
-    void UpdateEnding(Player* bot, Run& run, uint32 now);
-
     /// Whether `member` is still *in* `run`: on its map and in the finder's dungeon
     /// state, or - while the run is ending - in the finished state the core flips
     /// it to the moment the dungeon is completed. This is the question `LeaveRun`
@@ -309,18 +232,6 @@ private:
     /// than implying the settle covers it.
     void LogEntryPocket(Player* bot, Run const& run) const;
 
-    /// The `Group.run.leave` row of \a bot giving its place in \a run up (`BotInstanceController::LeaveRun`).
-    void EmitRunLeave(Player* bot, Run const& run) const;
-    /// The run's one `Group.run.end` row, written where the run's departure is started (the ending phase's
-    /// end, the wipe policy's or the human leash's stand-down: the kills are final there and the members' `run.leave`
-    /// rows follow), or by `EndRun` for a run that closed without one. No-op once written.
-    void WriteRunEnd(Run& run, std::string const& why, Player* by);
-
-    /// What a run's summary line and its finder departure carry as the reason it
-    /// ended: the ending phase's own words when it has them (a full clear, or the
-    /// grace's bound on one), and the generic completion text otherwise.
-    static std::string const& EndedReason(Run const& run);
-
     /// The runs and each bot's place in one live in the per-instance `BotInstanceController`, reached through
     /// `BotRunRef` (the registry, then the controller's recursive mutex, held while the run is used). UpdateBot
     /// holds its run's controller across the per-bot steps, which take the run as `Run&`.
@@ -329,18 +240,10 @@ private:
     /// metrics mutex calls back into this manager (BotCombatMetrics takes IsDrivingRun *before* its lock).
     friend class BotInstanceController;
     friend class BotWayOrders;
-    friend class BotPullerOrders;
     friend class BotPullApproachOrders;
     friend class BotPatrolOrders;
     friend class BotGatherCapacity;
-    friend class BotRecoveryOrders;
     friend class BotOfferingOrders;
-    friend class BotPrepOrders;
-    /// The event-summoned bosses of every map that has rows in
-    /// `world.instance_event_summoned` (map id -> the rows). Loaded once, read by
-    /// `FullClear`.
-    std::map<uint32, std::vector<EventSummonedBoss>> _eventSummoned;
-
 };
 
 #define sBotDungeonMgr BotDungeonMgr::instance()

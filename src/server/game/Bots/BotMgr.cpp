@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "BotCompletionOrders.h"
 #include "BotDb.h"
 #include "BotAI.h"
 #include "BotArchaeologyMgr.h"
@@ -440,7 +441,7 @@ void BotMgr::Initialize()
 
     // The event-summoned bosses a dungeon run's full clear excludes (`world.instance_event_summoned`, a fact about instance maps,
     // so it is loaded once here beside the routes rather than per run.
-    sBotDungeonMgr->LoadEventSummoned();
+    BotCompletionOrders::LoadEventSummoned();
     BotPrepOrders::LoadEntryQuests();
 
     // The authored traversal links a dungeon run's march may cross:
