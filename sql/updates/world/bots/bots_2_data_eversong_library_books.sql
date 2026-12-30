@@ -1,6 +1,7 @@
 -- Eversong library: three books are chests whose loot is a quest item, and a fourth book is read where it lies.
 -- Range of Knowledge (91452): the library gives the extra action button Return Books (1258408), whose spell credits the return; the button goes with
--- the library or with the credit. The circle's radius of 10 yd is an estimate.
+-- the library or with the credit. The circle's radius, 20 yd, takes in both
+-- guides' points for the return (an estimate).
 
 DELETE FROM `gameobject` WHERE `guid` IN (99898200, 99898201, 99898202, 99898203);
 INSERT INTO `gameobject` (`guid`, `id`, `position_x`, `position_y`, `position_z`, `orientation`, `rotation2`, `rotation3`, `spawntimesecs`, `animprogress`, `state`) VALUES
@@ -25,7 +26,7 @@ INSERT INTO `areatrigger` (`SpawnId`, `AreaTriggerCreatePropertiesId`, `IsCustom
 
 DELETE FROM `areatrigger_create_properties` WHERE `Id` IN (99945405) AND `IsCustom`=1;
 INSERT INTO `areatrigger_create_properties` (`Id`, `IsCustom`, `AreaTriggerId`, `IsAreatriggerCustom`, `ShapeData0`, `ShapeData1`) VALUES
-(99945405, 1, 99945405, 1, 10, 10);
+(99945405, 1, 99945405, 1, 20, 20);
 
 DELETE FROM `areatrigger_template` WHERE `Id` IN (99945405) AND `IsCustom`=1;
 INSERT INTO `areatrigger_template` (`Id`, `IsCustom`, `Flags`) VALUES

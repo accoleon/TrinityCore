@@ -4237,7 +4237,7 @@ bool BotSteer::IndoorsAt(Map* map, PhaseShift const& phaseShift, float x, float 
     return status.wmoLocation && !status.outdoors;
 }
 
-bool BotSteer::IndoorColumn(Map* map, PhaseShift const& phaseShift, float x, float y, float z)
+bool BotSteer::IndoorColumn(Map* map, PhaseShift const& phaseShift, float x, float y, float z, float maxBelowYd)
 {
     constexpr float LANDING_YD = 3.0f;      // the first surface this close under the point makes it a landing point
     float const top = map->GetHeight(phaseShift, x, y, z + SURFACE_LIFT_YD, true, 50.0f);
@@ -4247,7 +4247,7 @@ bool BotSteer::IndoorColumn(Map* map, PhaseShift const& phaseShift, float x, flo
     for (uint32 i = 0; i < 16; ++i)
     {
         float const h = map->GetHeight(phaseShift, x, y, from, true, 200.0f);
-        if (!(h > INVALID_HEIGHT) || h >= from)
+        if (!(h > INVALID_HEIGHT) || h >= from || top - h > maxBelowYd)
             return false;
         from = h - SURFACE_EPS_YD;
         if (!HasHeadroom(map, phaseShift, x, y, h))

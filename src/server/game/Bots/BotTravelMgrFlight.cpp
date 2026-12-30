@@ -277,7 +277,7 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanFlightLine(Player const* bot, float x
         plan.StartCovered = true;
         return fail("the start is inside a building");
     }
-    if (BotSteer::IndoorColumn(map, ps, x, y, z))
+    if (BotSteer::IndoorColumn(map, ps, x, y, z, BotSteer::INDOOR_COLUMN_LANDING_YD))
     {
         plan.TargetIndoors = true;
         return fail("the target is inside a building or on top of one");
@@ -1078,7 +1078,7 @@ bool BotTravelMgr::CutBackToOpenSky(Player* bot, G3D::Vector3 const& from, float
                     ++fCovered;
                     continue;
                 }
-                if (BotSteer::IndoorColumn(map, ps, px, py, top))
+                if (BotSteer::IndoorColumn(map, ps, px, py, top, BotSteer::INDOOR_COLUMN_LANDING_YD))
                 {
                     ++fIndoor;
                     continue;

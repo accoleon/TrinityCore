@@ -192,8 +192,11 @@ namespace BotSteer
     /// (x, y, z) is a landing point (a surface within SURFACE_LIFT_YD of it) inside a building or on top of
     /// one: a standable surface of the column at (x, y), from z + SURFACE_LIFT_YD down through the building's WMO
     /// surfaces to the first surface outside any WMO, reads indoors. A roof over a room or the arch over a doorway is
-    /// such a point; open ground or an air point is not.
-    TC_GAME_API bool IndoorColumn(Map* map, PhaseShift const& phaseShift, float x, float y, float z);
+    /// such a point; open ground or an air point is not. The search ends \a maxBelowYd under the first surface.
+    TC_GAME_API bool IndoorColumn(Map* map, PhaseShift const& phaseShift, float x, float y, float z, float maxBelowYd = 100000.0f);
+    /// The \a maxBelowYd of a flight's landing: a room farther than this under the floor is not the one the floor is the
+    /// roof of (a tower's open top, whose hall lies at the tower's foot).
+    inline constexpr float INDOOR_COLUMN_LANDING_YD = 40.0f;
     /// A model surface more than this over a place is a sky or a zone's canopy, not a roof: no flight reaches it (a flight
     /// line rises at most this much over its higher end).
     constexpr float SKY_MODEL_YD = 400.0f;
