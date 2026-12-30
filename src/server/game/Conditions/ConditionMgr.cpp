@@ -52,6 +52,7 @@
 #include "SpellAuraEffects.h"
 #include "SpellAuras.h"
 #include "SpellMgr.h"
+#include "StartupQuery.h"
 #include "World.h"
 #include "WorldSession.h"
 #include "WorldStateMgr.h"
@@ -1451,6 +1452,11 @@ ConditionMgr* ConditionMgr::instance()
     return &instance;
 }
 
+static StartupQuery<WorldDatabaseConnection> ConditionQuery(WorldDatabase, 30,
+    "SELECT SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, "
+    "ConditionValue1, ConditionValue2, ConditionValue3, ConditionStringValue1, "
+    "NegativeCondition, ErrorType, ErrorTextId, ScriptName FROM conditions");
+
 void ConditionMgr::LoadConditions(bool isReload)
 {
     uint32 oldMSTime = getMSTime();
@@ -1477,9 +1483,7 @@ void ConditionMgr::LoadConditions(bool isReload)
         sObjectMgr->UnloadPhaseConditions();
     }
 
-    QueryResult result = WorldDatabase.Query("SELECT SourceTypeOrReferenceId, SourceGroup, SourceEntry, SourceId, ElseGroup, ConditionTypeOrReference, ConditionTarget, "
-                                             "ConditionValue1, ConditionValue2, ConditionValue3, ConditionStringValue1, "
-                                             "NegativeCondition, ErrorType, ErrorTextId, ScriptName FROM conditions");
+    QueryResult result = ConditionQuery.Get();
 
     if (!result)
     {

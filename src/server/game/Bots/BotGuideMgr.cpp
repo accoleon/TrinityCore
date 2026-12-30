@@ -49,6 +49,7 @@
 #include "MoveSpline.h"
 #include "ObjectMgr.h"
 #include "PathGenerator.h"
+#include "StartupQuery.h"
 #include "Timer.h"
 #include "BotRouter.h"
 #include "BotTravelMgr.h"
@@ -394,17 +395,25 @@ namespace
     }
 }
 
+static StartupQuery<CharacterDatabaseConnection> GuideSourceQuery(CharacterDatabase, 70,
+    "SELECT DISTINCT source, guide FROM bot_guide_step");
+
+static StartupQuery<CharacterDatabaseConnection> GuideContentQuery(CharacterDatabase, 120,
+    "SELECT guide, quest_id, npc_id, id, bound FROM bot_guide_step "
+    "WHERE quest_id IS NOT NULL OR (npc_id IS NOT NULL AND action IN ('kill', 'collect', 'mob'))");
+
+static StartupQuery<CharacterDatabaseConnection> GuideStepPointQuery(CharacterDatabase, 90,
+    "SELECT step_id, idx, map_id, x, y, z, source FROM bot_guide_step_point ORDER BY step_id, idx");
+
+static StartupStatement<CharacterDatabaseConnection> GuideStartMapsStatement(CharacterDatabase, 560, [] { return CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_GUIDE_START_MAPS); });
+
+static StartupStatement<CharacterDatabaseConnection> GuideMapsStatement(CharacterDatabase, 200, [] { return CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_GUIDE_MAPS); });
+
 void BotGuideMgr::Load()
 {
     if (_loaded)
         return;
     _loaded = true;
-
-    // The slowest statement of this load runs on the pool's second connection beside the others; only the query is off this thread.
-    std::future<PreparedQueryResult> startMaps = std::async(std::launch::async, []
-    {
-        return CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_GUIDE_START_MAPS));
-    });
 
     if (QueryResult result = WorldDatabase.Query("SELECT DISTINCT QuestId FROM areatrigger_task_quest"))
         do
@@ -491,7 +500,7 @@ void BotGuideMgr::Load()
     // The source of every guide key. Keys are disjoint across sources, so a route asked for by key alone (a chain
     // successor, a jump target, a persisted cursor) is loaded from its own source's steps.
     _guideSource.clear();
-    if (QueryResult sourceResult = CharacterDatabase.Query("SELECT DISTINCT source, guide FROM bot_guide_step"))
+    if (QueryResult sourceResult = GuideSourceQuery.Get())
     {
         std::map<std::string, uint32> perSource;
         do
@@ -532,8 +541,7 @@ void BotGuideMgr::Load()
     // chain successors of a candidate are not loaded at selection time - and
     // knowing their map is exactly what lets a bot stay on its own continent
     // instead of chaining into a guide it cannot walk to.
-    CharacterDatabasePreparedStatement* mapsStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_GUIDE_MAPS);
-    if (PreparedQueryResult mapsResult = CharacterDatabase.Query(mapsStmt))
+    if (PreparedQueryResult mapsResult = GuideMapsStatement.Get())
     {
         std::map<std::string, std::map<uint32, uint32>> guides;            // guide -> map -> step count
         do
@@ -574,7 +582,7 @@ void BotGuideMgr::Load()
     }
 
     // Start map per guide: the map of the first located step.
-    if (PreparedQueryResult startResult = startMaps.get())
+    if (PreparedQueryResult startResult = GuideStartMapsStatement.Get())
     {
         do
         {
@@ -626,8 +634,7 @@ void BotGuideMgr::Load()
     // (quest, creature) pairs are told apart here, and the same rows give the dead share its unbound quest steps.
     std::unordered_map<std::string, std::unordered_set<uint64>> contentPairs;
     std::vector<QuestStepRef> questSteps;
-    if (QueryResult contentResult = CharacterDatabase.Query("SELECT guide, quest_id, npc_id, id, bound FROM bot_guide_step "
-        "WHERE quest_id IS NOT NULL OR (npc_id IS NOT NULL AND action IN ('kill', 'collect', 'mob'))"))
+    if (QueryResult contentResult = GuideContentQuery.Get())
     {
         constexpr uint32 NO_ID = std::numeric_limits<uint32>::max();
         uint32 rows = 0;
@@ -853,8 +860,7 @@ void BotGuideMgr::Load()
     // and an older characters DB without the table must not fail the prepared-statement pass.
     uint32 huntZygor = 0;
     uint32 huntSpawns = 0;
-    if (QueryResult huntResult = CharacterDatabase.Query(
-        "SELECT step_id, idx, map_id, x, y, z, source FROM bot_guide_step_point ORDER BY step_id, idx"))
+    if (QueryResult huntResult = GuideStepPointQuery.Get())
     {
         do
         {
@@ -1097,6 +1103,13 @@ bool BotGuideMgr::DefectContradictedByLoadedWorld(BotGuideStepDefect const& defe
     return false;
 }
 
+static StartupQuery<CharacterDatabaseConnection> GuideStepDefectQuery(CharacterDatabase, 30,
+    "SELECT d.ref_id, d.kind, d.quest_id AS row_quest, d.entry, d.src_line, d.detail, s.id AS step_id, s.guide, "
+    "s.step_order, s.quest_id AS step_quest "
+    "FROM bot_guide_step_defect d LEFT JOIN bot_guide_step s ON s.id = d.ref_id "
+    "WHERE d.owner = 'guide' AND d.kind IN ('quest_missing', 'no_starter', 'no_ender', 'starter_unspawned', 'ender_unspawned') "
+    "ORDER BY d.ref_id, d.kind");
+
 void BotGuideMgr::LoadStepDefects(std::vector<QuestStepRef> const& questSteps)
 {
     // The compiler's dead guide targets (tools/tc-probe, imported by import-routes.sh from the same build as
@@ -1105,12 +1118,7 @@ void BotGuideMgr::LoadStepDefects(std::vector<QuestStepRef> const& questSteps)
     uint32 accepted = 0;
     uint32 stale = 0;
     uint32 contradicted = 0;
-    if (QueryResult result = CharacterDatabase.Query(
-        "SELECT d.ref_id, d.kind, d.quest_id AS row_quest, d.entry, d.src_line, d.detail, s.id AS step_id, s.guide, "
-        "s.step_order, s.quest_id AS step_quest "
-        "FROM bot_guide_step_defect d LEFT JOIN bot_guide_step s ON s.id = d.ref_id "
-        "WHERE d.owner = 'guide' AND d.kind IN ('quest_missing', 'no_starter', 'no_ender', 'starter_unspawned', 'ender_unspawned') "
-        "ORDER BY d.ref_id, d.kind"))
+    if (QueryResult result = GuideStepDefectQuery.Get())
     {
         do
         {

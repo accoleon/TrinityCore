@@ -47,6 +47,10 @@ public:
     // returns true when completed
     bool InvokeIfReady();
 
+    // Gives up the pending result, for a caller that waits for it instead of setting a callback
+    template<typename Result>
+    std::future<Result> TakeFuture() { return std::get<std::future<Result>>(std::move(_query)); }
+
 private:
     QueryCallback(QueryCallback const& right) = delete;
     QueryCallback& operator=(QueryCallback const& right) = delete;

@@ -67,6 +67,7 @@
 #include "SpellInfo.h"
 #include "SpellMgr.h"
 #include "SpellScript.h"
+#include "StartupQuery.h"
 #include "StringConvert.h"
 #include "TemporarySummon.h"
 #include "TerrainMgr.h"
@@ -381,6 +382,14 @@ void ObjectMgr::LoadPointOfInterestLocales()
     TC_LOG_INFO("server.loading", ">> Loaded {} points_of_interest locale strings in {} ms", uint32(_pointOfInterestLocaleStore.size()), GetMSTimeDiffToNow(oldMSTime));
 }
 
+static StartupStatement<WorldDatabaseConnection> CreatureTemplateStatement(WorldDatabase, 370, []
+{
+    WorldDatabasePreparedStatement* stmt = WorldDatabase.GetPreparedStatement(WORLD_SEL_CREATURE_TEMPLATE);
+    stmt->setUInt32(0, 0);
+    stmt->setUInt32(1, 1);
+    return stmt;
+});
+
 void ObjectMgr::LoadCreatureTemplates()
 {
     uint32 oldMSTime = getMSTime();
@@ -404,11 +413,7 @@ void ObjectMgr::LoadCreatureTemplates()
     //                                        43          44
     //                                       "ScriptName, StringId FROM creature_template WHERE entry = ? OR 1 = ?");
 
-    WorldDatabasePreparedStatement* stmt = WorldDatabase.GetPreparedStatement(WORLD_SEL_CREATURE_TEMPLATE);
-    stmt->setUInt32(0, 0);
-    stmt->setUInt32(1, 1);
-
-    PreparedQueryResult result = WorldDatabase.Query(stmt);
+    PreparedQueryResult result = CreatureTemplateStatement.Get();
     if (!result)
     {
         TC_LOG_INFO("server.loading", ">> Loaded 0 creature template definitions. DB table `creature_template` is empty.");
@@ -681,12 +686,15 @@ void ObjectMgr::LoadCreatureTemplateSpells()
     TC_LOG_INFO("server.loading", ">> Loaded {} creature template spells in {} ms", count, GetMSTimeDiffToNow(oldMSTime));
 }
 
+static StartupQuery<WorldDatabaseConnection> CreatureTemplateModelQuery(WorldDatabase, 140,
+    //      0           1                  2             3
+    "SELECT CreatureID, CreatureDisplayID, DisplayScale, Probability FROM creature_template_model ORDER BY Idx ASC");
+
 void ObjectMgr::LoadCreatureTemplateModels()
 {
     uint32 oldMSTime = getMSTime();
 
-    //                                               0           1                  2             3
-    QueryResult result = WorldDatabase.Query("SELECT CreatureID, CreatureDisplayID, DisplayScale, Probability FROM creature_template_model ORDER BY Idx ASC");
+    QueryResult result = CreatureTemplateModelQuery.Get();
 
     if (!result)
     {
@@ -835,12 +843,15 @@ void ObjectMgr::LoadCreatureSummonedData()
     TC_LOG_INFO("server.loading", ">> Loaded {} creature summoned data definitions in {} ms", _creatureSummonedDataStore.size(), GetMSTimeDiffToNow(oldMSTime));
 }
 
+static StartupQuery<WorldDatabaseConnection> CreatureTemplateAddonQuery(WorldDatabase, 20,
+    //      0      1        2      3           4         5         6            7         8      9          10               11            12                      13
+    "SELECT entry, PathId, mount, StandState, AnimTier, VisFlags, SheathState, PvPFlags, emote, aiAnimKit, movementAnimKit, meleeAnimKit, visibilityDistanceType, auras FROM creature_template_addon");
+
 void ObjectMgr::LoadCreatureTemplateAddons()
 {
     uint32 oldMSTime = getMSTime();
 
-    //                                               0      1        2      3           4         5         6            7         8      9          10               11            12                      13
-    QueryResult result = WorldDatabase.Query("SELECT entry, PathId, mount, StandState, AnimTier, VisFlags, SheathState, PvPFlags, emote, aiAnimKit, movementAnimKit, meleeAnimKit, visibilityDistanceType, auras FROM creature_template_addon");
+    QueryResult result = CreatureTemplateAddonQuery.Get();
 
     if (!result)
     {
@@ -1014,19 +1025,22 @@ void ObjectMgr::LoadCreatureTemplateSparring()
     TC_LOG_INFO("server.loading", ">> Loaded {} creature template sparring rows in {} ms", count, GetMSTimeDiffToNow(oldMSTime));
 }
 
+static StartupQuery<WorldDatabaseConnection> CreatureTemplateDifficultyQuery(WorldDatabase, 280,
+    //      0      1             2                     3                     4                5
+    "SELECT Entry, DifficultyID, LevelScalingDeltaMin, LevelScalingDeltaMax, ContentTuningID, HealthScalingExpansion, "
+    // 6               7             8              9               10                    11         12          13
+    "HealthModifier, ManaModifier, ArmorModifier, DamageModifier, CreatureDifficultyID, TypeFlags, TypeFlags2, TypeFlags3, "
+    // 14      15                16          17       18
+    "LootID, PickPocketLootID, SkinLootID, GoldMin, GoldMax,"
+    // 19            20            21            22            23            24            25            26
+    "StaticFlags1, StaticFlags2, StaticFlags3, StaticFlags4, StaticFlags5, StaticFlags6, StaticFlags7, StaticFlags8 "
+    "FROM creature_template_difficulty ORDER BY Entry");
+
 void ObjectMgr::LoadCreatureTemplateDifficulty()
 {
     uint32 oldMSTime = getMSTime();
 
-    //                                               0      1             2                     3                     4                5
-    QueryResult result = WorldDatabase.Query("SELECT Entry, DifficultyID, LevelScalingDeltaMin, LevelScalingDeltaMax, ContentTuningID, HealthScalingExpansion, "
-    //   6               7             8              9               10                    11         12          13
-        "HealthModifier, ManaModifier, ArmorModifier, DamageModifier, CreatureDifficultyID, TypeFlags, TypeFlags2, TypeFlags3, "
-    //   14      15                16          17       18
-        "LootID, PickPocketLootID, SkinLootID, GoldMin, GoldMax,"
-    //   19            20            21            22            23            24            25            26
-        "StaticFlags1, StaticFlags2, StaticFlags3, StaticFlags4, StaticFlags5, StaticFlags6, StaticFlags7, StaticFlags8 "
-        "FROM creature_template_difficulty ORDER BY Entry");
+    QueryResult result = CreatureTemplateDifficultyQuery.Get();
 
     if (!result)
     {
@@ -1263,12 +1277,15 @@ void ObjectMgr::CheckCreatureMovement(char const* table, uint64 id, CreatureMove
     }
 }
 
+static StartupQuery<WorldDatabaseConnection> CreatureAddonQuery(WorldDatabase, 30,
+    //      0     1        2      3           4         5         6            7         8      9          10               11            12                      13
+    "SELECT guid, PathId, mount, StandState, AnimTier, VisFlags, SheathState, PvPFlags, emote, aiAnimKit, movementAnimKit, meleeAnimKit, visibilityDistanceType, auras FROM creature_addon");
+
 void ObjectMgr::LoadCreatureAddons()
 {
     uint32 oldMSTime = getMSTime();
 
-    //                                               0     1        2      3           4         5         6            7         8      9          10               11            12                      13
-    QueryResult result = WorldDatabase.Query("SELECT guid, PathId, mount, StandState, AnimTier, VisFlags, SheathState, PvPFlags, emote, aiAnimKit, movementAnimKit, meleeAnimKit, visibilityDistanceType, auras FROM creature_addon");
+    QueryResult result = CreatureAddonQuery.Get();
 
     if (!result)
     {
@@ -1408,12 +1425,15 @@ void ObjectMgr::LoadCreatureAddons()
     TC_LOG_INFO("server.loading", ">> Loaded {} creature addons in {} ms", count, GetMSTimeDiffToNow(oldMSTime));
 }
 
+static StartupQuery<WorldDatabaseConnection> GameObjectAddonQuery(WorldDatabase, 20,
+    //      0     1                 2                 3                 4                 5                 6                  7              8
+    "SELECT guid, parent_rotation0, parent_rotation1, parent_rotation2, parent_rotation3, invisibilityType, invisibilityValue, WorldEffectID, AIAnimKitID FROM gameobject_addon");
+
 void ObjectMgr::LoadGameObjectAddons()
 {
     uint32 oldMSTime = getMSTime();
 
-    //                                               0     1                 2                 3                 4                 5                 6                  7              8
-    QueryResult result = WorldDatabase.Query("SELECT guid, parent_rotation0, parent_rotation1, parent_rotation2, parent_rotation3, invisibilityType, invisibilityValue, WorldEffectID, AIAnimKitID FROM gameobject_addon");
+    QueryResult result = GameObjectAddonQuery.Get();
 
     if (!result)
     {
@@ -1778,11 +1798,14 @@ CreatureModelInfo const* ObjectMgr::GetCreatureModelRandomGender(CreatureModel* 
     return modelInfo;
 }
 
+static StartupQuery<WorldDatabaseConnection> CreatureModelInfoQuery(WorldDatabase, 20,
+    "SELECT DisplayID, BoundingRadius, CombatReach, DisplayID_Other_Gender FROM creature_model_info");
+
 void ObjectMgr::LoadCreatureModelInfo()
 {
     uint32 oldMSTime = getMSTime();
 
-    QueryResult result = WorldDatabase.Query("SELECT DisplayID, BoundingRadius, CombatReach, DisplayID_Other_Gender FROM creature_model_info");
+    QueryResult result = CreatureModelInfoQuery.Get();
 
     if (!result)
     {
@@ -2217,19 +2240,22 @@ std::vector<Difficulty> ObjectMgr::ParseSpawnDifficulties(std::string_view diffi
     return difficulties;
 }
 
+static StartupQuery<WorldDatabaseConnection> CreatureQuery(WorldDatabase, 1100,
+    //      0              1   2    3           4           5           6            7        8             9              10
+    "SELECT creature.guid, id, map, position_x, position_y, position_z, orientation, modelid, equipment_id, spawntimesecs, wander_distance, "
+    // 11               12            13            14                 15          16           17                18                   19                    20
+    "currentwaypoint, curHealthPct, MovementType, spawnDifficulties, eventEntry, poolSpawnId, creature.npcflag, creature.unit_flags, creature.unit_flags2, creature.unit_flags3, "
+    // 21                      22                23                   24                       25                   26
+    "creature.phaseUseFlags, creature.phaseid, creature.phasegroup, creature.terrainSwapMap, creature.ScriptName, creature.StringId "
+    "FROM creature "
+    "LEFT OUTER JOIN game_event_creature ON creature.guid = game_event_creature.guid "
+    "LEFT OUTER JOIN pool_members ON pool_members.type = 0 AND creature.guid = pool_members.spawnId");
+
 void ObjectMgr::LoadCreatures()
 {
     uint32 oldMSTime = getMSTime();
 
-    //                                               0              1   2    3           4           5           6            7        8             9              10
-    QueryResult result = WorldDatabase.Query("SELECT creature.guid, id, map, position_x, position_y, position_z, orientation, modelid, equipment_id, spawntimesecs, wander_distance, "
-    //   11               12            13            14                 15          16           17                18                   19                    20
-        "currentwaypoint, curHealthPct, MovementType, spawnDifficulties, eventEntry, poolSpawnId, creature.npcflag, creature.unit_flags, creature.unit_flags2, creature.unit_flags3, "
-    //   21                      22                23                   24                       25                   26
-        "creature.phaseUseFlags, creature.phaseid, creature.phasegroup, creature.terrainSwapMap, creature.ScriptName, creature.StringId "
-        "FROM creature "
-        "LEFT OUTER JOIN game_event_creature ON creature.guid = game_event_creature.guid "
-        "LEFT OUTER JOIN pool_members ON pool_members.type = 0 AND creature.guid = pool_members.spawnId");
+    QueryResult result = CreatureQuery.Get();
 
     if (!result)
     {
@@ -2577,18 +2603,21 @@ void ObjectMgr::RemoveCreatureFromGrid(CreatureData const* data)
     RemoveSpawnDataFromGrid<&GridObjectGuids::creatures>(data);
 }
 
+static StartupQuery<WorldDatabaseConnection> GameObjectQuery(WorldDatabase, 230,
+    //       0                1   2    3           4           5           6
+    "SELECT gameobject.guid, id, map, position_x, position_y, position_z, orientation, "
+    // 7          8          9          10         11             12            13     14                 15          16
+    "rotation0, rotation1, rotation2, rotation3, spawntimesecs, animprogress, state, spawnDifficulties, eventEntry, poolSpawnId, "
+    // 17             18       19          20              21          22
+    "phaseUseFlags, phaseid, phasegroup, terrainSwapMap, ScriptName, StringId "
+    "FROM gameobject LEFT OUTER JOIN game_event_gameobject ON gameobject.guid = game_event_gameobject.guid "
+    "LEFT OUTER JOIN pool_members ON pool_members.type = 1 AND gameobject.guid = pool_members.spawnId");
+
 void ObjectMgr::LoadGameObjects()
 {
     uint32 oldMSTime = getMSTime();
 
-    //                                                0                1   2    3           4           5           6
-    QueryResult result = WorldDatabase.Query("SELECT gameobject.guid, id, map, position_x, position_y, position_z, orientation, "
-    //   7          8          9          10         11             12            13     14                 15          16
-        "rotation0, rotation1, rotation2, rotation3, spawntimesecs, animprogress, state, spawnDifficulties, eventEntry, poolSpawnId, "
-    //   17             18       19          20              21          22
-        "phaseUseFlags, phaseid, phasegroup, terrainSwapMap, ScriptName, StringId "
-        "FROM gameobject LEFT OUTER JOIN game_event_gameobject ON gameobject.guid = game_event_gameobject.guid "
-        "LEFT OUTER JOIN pool_members ON pool_members.type = 1 AND gameobject.guid = pool_members.spawnId");
+    QueryResult result = GameObjectQuery.Get();
 
     if (!result)
     {
@@ -2883,12 +2912,15 @@ void ObjectMgr::LoadSpawnGroupTemplates()
     return;
 }
 
+static StartupQuery<WorldDatabaseConnection> SpawnGroupQuery(WorldDatabase, 20,
+    //      0        1          2
+    "SELECT groupId, spawnType, spawnId FROM spawn_group");
+
 void ObjectMgr::LoadSpawnGroups()
 {
     uint32 oldMSTime = getMSTime();
 
-    //                                               0        1          2
-    QueryResult result = WorldDatabase.Query("SELECT groupId, spawnType, spawnId FROM spawn_group");
+    QueryResult result = SpawnGroupQuery.Get();
 
     if (!result)
     {
@@ -4688,6 +4720,30 @@ std::span<int32 const> ObjectMgr::GetCreatureQuestCurrencyList(uint32 creatureId
     return {};
 }
 
+static StartupQuery<WorldDatabaseConnection> QuestTemplateQuery(WorldDatabase, 170,
+    "SELECT "
+    "ID, QuestType, QuestLevel, QuestPackageID, MinLevel, ContentTuningID, QuestSortID, QuestInfoID, SuggestedGroupNum, RewardNextQuest, "
+    "RewardXPDifficulty, RewardXPMultiplier, RewardMoneyDifficulty, RewardMoneyMultiplier, RewardBonusMoney, RewardSpell, RewardHonor, RewardKillHonor, RewardFavor, "
+    "StartItem, RewardArtifactXPDifficulty, RewardArtifactXPMultiplier, RewardArtifactCategoryID, Flags, FlagsEx, FlagsEx2, FlagsEx3, "
+    "RewardItem1, RewardAmount1, ItemDrop1, ItemDropQuantity1, RewardItem2, RewardAmount2, ItemDrop2, ItemDropQuantity2, "
+    "RewardItem3, RewardAmount3, ItemDrop3, ItemDropQuantity3, RewardItem4, RewardAmount4, ItemDrop4, ItemDropQuantity4, "
+    "RewardChoiceItemID1, RewardChoiceItemQuantity1, RewardChoiceItemDisplayID1, RewardChoiceItemID2, RewardChoiceItemQuantity2, RewardChoiceItemDisplayID2, "
+    "RewardChoiceItemID3, RewardChoiceItemQuantity3, RewardChoiceItemDisplayID3, RewardChoiceItemID4, RewardChoiceItemQuantity4, RewardChoiceItemDisplayID4, "
+    "RewardChoiceItemID5, RewardChoiceItemQuantity5, RewardChoiceItemDisplayID5, RewardChoiceItemID6, RewardChoiceItemQuantity6, RewardChoiceItemDisplayID6, "
+    "POIContinent, POIx, POIy, POIPriority, RewardTitle, RewardArenaPoints, RewardSkillLineID, RewardNumSkillUps, "
+    "PortraitGiver, PortraitGiverMount, PortraitGiverModelSceneID, PortraitTurnIn, "
+    "RewardFactionID1, RewardFactionValue1, RewardFactionOverride1, RewardFactionCapIn1, RewardFactionID2, RewardFactionValue2, RewardFactionOverride2, RewardFactionCapIn2, "
+    "RewardFactionID3, RewardFactionValue3, RewardFactionOverride3, RewardFactionCapIn3, RewardFactionID4, RewardFactionValue4, RewardFactionOverride4, RewardFactionCapIn4, "
+    "RewardFactionID5, RewardFactionValue5, RewardFactionOverride5, RewardFactionCapIn5, RewardFactionFlags, "
+    "RewardCurrencyID1, RewardCurrencyQty1, RewardCurrencyID2, RewardCurrencyQty2, RewardCurrencyID3, RewardCurrencyQty3, RewardCurrencyID4, RewardCurrencyQty4, "
+    "AcceptedSoundKitID, CompleteSoundKitID, AreaGroupID, TimeAllowed, AllowableRaces, ResetByScheduler, Expansion, ManagedWorldStateID, QuestSessionBonus, "
+    "LogTitle, LogDescription, QuestDescription, AreaDescription, PortraitGiverText, PortraitGiverName, PortraitTurnInText, PortraitTurnInName, QuestCompletionLog "
+    "FROM quest_template");
+
+static StartupQuery<WorldDatabaseConnection> QuestVisualEffectQuery(WorldDatabase, 30,
+    //              0            1    2          3        4
+    "SELECT v.ID AS vID, o.ID AS oID, o.QuestID, v.Index, v.VisualEffect FROM quest_visual_effect AS v LEFT JOIN quest_objectives AS o ON v.ID = o.ID ORDER BY v.Index DESC");
+
 void ObjectMgr::LoadQuests()
 {
     uint32 oldMSTime = getMSTime();
@@ -4698,24 +4754,7 @@ void ObjectMgr::LoadQuests()
 
     _exclusiveQuestGroups.clear();
 
-    QueryResult result = WorldDatabase.Query("SELECT "
-        "ID, QuestType, QuestLevel, QuestPackageID, MinLevel, ContentTuningID, QuestSortID, QuestInfoID, SuggestedGroupNum, RewardNextQuest, "
-        "RewardXPDifficulty, RewardXPMultiplier, RewardMoneyDifficulty, RewardMoneyMultiplier, RewardBonusMoney, RewardSpell, RewardHonor, RewardKillHonor, RewardFavor, "
-        "StartItem, RewardArtifactXPDifficulty, RewardArtifactXPMultiplier, RewardArtifactCategoryID, Flags, FlagsEx, FlagsEx2, FlagsEx3, "
-        "RewardItem1, RewardAmount1, ItemDrop1, ItemDropQuantity1, RewardItem2, RewardAmount2, ItemDrop2, ItemDropQuantity2, "
-        "RewardItem3, RewardAmount3, ItemDrop3, ItemDropQuantity3, RewardItem4, RewardAmount4, ItemDrop4, ItemDropQuantity4, "
-        "RewardChoiceItemID1, RewardChoiceItemQuantity1, RewardChoiceItemDisplayID1, RewardChoiceItemID2, RewardChoiceItemQuantity2, RewardChoiceItemDisplayID2, "
-        "RewardChoiceItemID3, RewardChoiceItemQuantity3, RewardChoiceItemDisplayID3, RewardChoiceItemID4, RewardChoiceItemQuantity4, RewardChoiceItemDisplayID4, "
-        "RewardChoiceItemID5, RewardChoiceItemQuantity5, RewardChoiceItemDisplayID5, RewardChoiceItemID6, RewardChoiceItemQuantity6, RewardChoiceItemDisplayID6, "
-        "POIContinent, POIx, POIy, POIPriority, RewardTitle, RewardArenaPoints, RewardSkillLineID, RewardNumSkillUps, "
-        "PortraitGiver, PortraitGiverMount, PortraitGiverModelSceneID, PortraitTurnIn, "
-        "RewardFactionID1, RewardFactionValue1, RewardFactionOverride1, RewardFactionCapIn1, RewardFactionID2, RewardFactionValue2, RewardFactionOverride2, RewardFactionCapIn2, "
-        "RewardFactionID3, RewardFactionValue3, RewardFactionOverride3, RewardFactionCapIn3, RewardFactionID4, RewardFactionValue4, RewardFactionOverride4, RewardFactionCapIn4, "
-        "RewardFactionID5, RewardFactionValue5, RewardFactionOverride5, RewardFactionCapIn5, RewardFactionFlags, "
-        "RewardCurrencyID1, RewardCurrencyQty1, RewardCurrencyID2, RewardCurrencyQty2, RewardCurrencyID3, RewardCurrencyQty3, RewardCurrencyID4, RewardCurrencyQty4, "
-        "AcceptedSoundKitID, CompleteSoundKitID, AreaGroupID, TimeAllowed, AllowableRaces, ResetByScheduler, Expansion, ManagedWorldStateID, QuestSessionBonus, "
-        "LogTitle, LogDescription, QuestDescription, AreaDescription, PortraitGiverText, PortraitGiverName, PortraitTurnInText, PortraitTurnInName, QuestCompletionLog "
-        "FROM quest_template");
+    QueryResult result = QuestTemplateQuery.Get();
     if (!result)
     {
         TC_LOG_INFO("server.loading", ">> Loaded 0 quests definitions. DB table `quest_template` is empty.");
@@ -4827,8 +4866,7 @@ void ObjectMgr::LoadQuests()
     }
 
     // Load `quest_visual_effect` join table with quest_objectives because visual effects are based on objective ID (core stores objectives by their index in quest)
-    //                                           0            1    2          3        4
-    result = WorldDatabase.Query("SELECT v.ID AS vID, o.ID AS oID, o.QuestID, v.Index, v.VisualEffect FROM quest_visual_effect AS v LEFT JOIN quest_objectives AS o ON v.ID = o.ID ORDER BY v.Index DESC");
+    result = QuestVisualEffectQuery.Get();
 
     if (!result)
         TC_LOG_INFO("server.loading", ">> Loaded 0 quest visual effects. DB table `quest_visual_effect` is empty.");
@@ -7731,6 +7769,17 @@ inline void CheckGOConsumable(GameObjectTemplate const* goInfo, uint32 dataN, ui
         goInfo->entry, goInfo->type, N, dataN);
 }
 
+static StartupQuery<WorldDatabaseConnection> GameObjectTemplateQuery(WorldDatabase, 110,
+    //      0      1     2          3     4         5               6     7
+    "SELECT entry, type, displayId, name, IconName, castBarCaption, unk1, size, "
+    // 8      9      10     11     12     13     14     15     16     17     18      19      20
+    "Data0, Data1, Data2, Data3, Data4, Data5, Data6, Data7, Data8, Data9, Data10, Data11, Data12, "
+    // 21      22      23      24      25      26      27      28      29      30      31      32      33      34      35      36
+    "Data13, Data14, Data15, Data16, Data17, Data18, Data19, Data20, Data21, Data22, Data23, Data24, Data25, Data26, Data27, Data28, "
+    // 37      38       39     40      41      42      43               44             45      46          47
+    "Data29, Data30, Data31, Data32, Data33, Data34, ContentTuningId, RequiredLevel, AIName, ScriptName, StringId "
+    "FROM gameobject_template");
+
 void ObjectMgr::LoadGameObjectTemplate()
 {
     uint32 oldMSTime = getMSTime();
@@ -7750,15 +7799,7 @@ void ObjectMgr::LoadGameObjectTemplate()
         go.ScriptId = 0;
     }
 
-    //                                               0      1     2          3     4         5               6     7
-    QueryResult result = WorldDatabase.Query("SELECT entry, type, displayId, name, IconName, castBarCaption, unk1, size, "
-    //                                        8      9      10     11     12     13     14     15     16     17     18      19      20
-                                             "Data0, Data1, Data2, Data3, Data4, Data5, Data6, Data7, Data8, Data9, Data10, Data11, Data12, "
-    //                                        21      22      23      24      25      26      27      28      29      30      31      32      33      34      35      36
-                                             "Data13, Data14, Data15, Data16, Data17, Data18, Data19, Data20, Data21, Data22, Data23, Data24, Data25, Data26, Data27, Data28, "
-    //                                        37      38       39     40      41      42      43               44             45      46          47
-                                             "Data29, Data30, Data31, Data32, Data33, Data34, ContentTuningId, RequiredLevel, AIName, ScriptName, StringId "
-                                             "FROM gameobject_template");
+    QueryResult result = GameObjectTemplateQuery.Get();
 
     if (!result)
     {
@@ -7953,12 +7994,15 @@ void ObjectMgr::LoadGameObjectTemplate()
     TC_LOG_INFO("server.loading", ">> Loaded {} game object templates in {} ms", _gameObjectTemplateStore.size(), GetMSTimeDiffToNow(oldMSTime));
 }
 
+static StartupQuery<WorldDatabaseConnection> GameObjectTemplateAddonQuery(WorldDatabase, 20,
+    //      0       1       2      3        4        5        6        7        8        9        10             11
+    "SELECT entry, faction, flags, mingold, maxgold, artkit0, artkit1, artkit2, artkit3, artkit4, WorldEffectID, AIAnimKitID FROM gameobject_template_addon");
+
 void ObjectMgr::LoadGameObjectTemplateAddons()
 {
     uint32 oldMSTime = getMSTime();
 
-    //                                               0       1       2      3        4        5        6        7        8        9        10             11
-    QueryResult result = WorldDatabase.Query("SELECT entry, faction, flags, mingold, maxgold, artkit0, artkit1, artkit2, artkit3, artkit4, WorldEffectID, AIAnimKitID FROM gameobject_template_addon");
+    QueryResult result = GameObjectTemplateAddonQuery.Get();
 
     if (!result)
     {
@@ -8520,22 +8564,28 @@ void ObjectMgr::LoadPointsOfInterest()
     TC_LOG_INFO("server.loading", ">> Loaded {} Points of Interest definitions in {} ms", count, GetMSTimeDiffToNow(oldMSTime));
 }
 
+static StartupQuery<WorldDatabaseConnection> QuestPOIQuery(WorldDatabase, 70,
+    //      0        1          2     3               4                 5              6      7        8         9      10             11                 12                           13               14
+    "SELECT QuestID, BlobIndex, Idx1, ObjectiveIndex, QuestObjectiveID, QuestObjectID, MapID, UiMapID, Priority, Flags, WorldEffectID, PlayerConditionID, NavigationPlayerConditionID, SpawnTrackingID, AlwaysAllowMergingBlobs FROM quest_poi order by QuestID, Idx1");
+
+static StartupQuery<WorldDatabaseConnection> QuestPOIPointsQuery(WorldDatabase, 100,
+    //         0       1   2  3  4
+    "SELECT QuestID, Idx1, X, Y, Z FROM quest_poi_points ORDER BY QuestID DESC, Idx1, Idx2");
+
 void ObjectMgr::LoadQuestPOI()
 {
     uint32 oldMSTime = getMSTime();
 
     _questPOIStore.clear();                              // need for reload case
 
-    //                                               0        1          2     3               4                 5              6      7        8         9      10             11                 12                           13               14
-    QueryResult result = WorldDatabase.Query("SELECT QuestID, BlobIndex, Idx1, ObjectiveIndex, QuestObjectiveID, QuestObjectID, MapID, UiMapID, Priority, Flags, WorldEffectID, PlayerConditionID, NavigationPlayerConditionID, SpawnTrackingID, AlwaysAllowMergingBlobs FROM quest_poi order by QuestID, Idx1");
+    QueryResult result = QuestPOIQuery.Get();
     if (!result)
     {
         TC_LOG_INFO("server.loading", ">> Loaded 0 quest POI definitions. DB table `quest_poi` is empty.");
         return;
     }
 
-    //                                                        0       1   2  3  4
-    QueryResult pointsResult = WorldDatabase.Query("SELECT QuestID, Idx1, X, Y, Z FROM quest_poi_points ORDER BY QuestID DESC, Idx1, Idx2");
+    QueryResult pointsResult = QuestPOIPointsQuery.Get();
 
     std::unordered_map<int32, std::map<int32, std::vector<QuestPOIBlobPoint>>> allPoints;
 
@@ -9659,6 +9709,9 @@ uint32 ObjectMgr::LoadReferenceVendor(int32 vendor, int32 item, std::set<uint32>
     return count;
 }
 
+static StartupQuery<WorldDatabaseConnection> VendorQuery(WorldDatabase, 120,
+    "SELECT entry, item, maxcount, incrtime, ExtendedCost, type, BonusListIDs, PlayerConditionID, IgnoreFiltering FROM npc_vendor ORDER BY entry, slot ASC");
+
 void ObjectMgr::LoadVendors()
 {
     uint32 oldMSTime = getMSTime();
@@ -9670,7 +9723,7 @@ void ObjectMgr::LoadVendors()
 
     std::set<uint32> skip_vendors;
 
-    QueryResult result = WorldDatabase.Query("SELECT entry, item, maxcount, incrtime, ExtendedCost, type, BonusListIDs, PlayerConditionID, IgnoreFiltering FROM npc_vendor ORDER BY entry, slot ASC");
+    QueryResult result = VendorQuery.Get();
     if (!result)
     {
         TC_LOG_ERROR("server.loading", ">>  Loaded 0 Vendors. DB table `npc_vendor` is empty!");
@@ -11030,12 +11083,15 @@ void ObjectMgr::LoadGameObjectQuestItems()
     TC_LOG_INFO("server.loading", ">> Loaded {} gameobject quest items in {} ms", count, GetMSTimeDiffToNow(oldMSTime));
 }
 
+static StartupQuery<WorldDatabaseConnection> CreatureQuestItemQuery(WorldDatabase, 50,
+    //      0              1             2       3
+    "SELECT CreatureEntry, DifficultyID, ItemId, Idx FROM creature_questitem ORDER BY Idx ASC");
+
 void ObjectMgr::LoadCreatureQuestItems()
 {
     uint32 oldMSTime = getMSTime();
 
-    //                                               0              1             2       3
-    QueryResult result = WorldDatabase.Query("SELECT CreatureEntry, DifficultyID, ItemId, Idx FROM creature_questitem ORDER BY Idx ASC");
+    QueryResult result = CreatureQuestItemQuery.Get();
 
     if (!result)
     {

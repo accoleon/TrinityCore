@@ -30,6 +30,7 @@
 #include "ObjectMgr.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
+#include "StartupQuery.h"
 #include "StringConvert.h"
 #include "Timer.h"
 #include "UnitDefines.h"
@@ -101,6 +102,8 @@ SmartAIMgr* SmartAIMgr::instance()
     return &instance;
 }
 
+static StartupStatement<WorldDatabaseConnection> SmartScriptStatement(WorldDatabase, 115, [] { return WorldDatabase.GetPreparedStatement(WORLD_SEL_SMART_SCRIPTS); });
+
 void SmartAIMgr::LoadSmartAIFromDB()
 {
     LoadHelperStores();
@@ -113,8 +116,7 @@ void SmartAIMgr::LoadSmartAIFromDB()
     for (SmartAIEventMap& eventmap : mEventMap)
         eventmap.clear();  //Drop Existing SmartAI List
 
-    WorldDatabasePreparedStatement* stmt = WorldDatabase.GetPreparedStatement(WORLD_SEL_SMART_SCRIPTS);
-    PreparedQueryResult result = WorldDatabase.Query(stmt);
+    PreparedQueryResult result = SmartScriptStatement.Get();
 
     if (!result)
     {

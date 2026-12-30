@@ -23,6 +23,7 @@
 #include "ObjectAccessor.h"
 #include "Optional.h"
 #include "QueryResultStructured.h"
+#include "StartupQuery.h"
 #include "TemporarySummon.h"
 #include "Unit.h"
 
@@ -68,15 +69,19 @@ void WaypointMgr::_LoadPaths()
     TC_LOG_INFO("server.loading", ">> Loaded {} waypoint paths in {} ms", count, GetMSTimeDiffToNow(oldMSTime));
 }
 
+static StartupStatement<WorldDatabaseConnection> PathNodeStatement(WorldDatabase, 75, []
+{
+    WorldDatabasePreparedStatement* stmt = WorldDatabase.GetPreparedStatement(WORLD_SEL_WAYPOINT_PATH_NODE);
+    stmt->setUInt32(0, 0);
+    stmt->setUInt32(1, 1);
+    return stmt;
+});
+
 void WaypointMgr::_LoadPathNodes()
 {
     uint32 oldMSTime = getMSTime();
 
-    WorldDatabasePreparedStatement* stmt = WorldDatabase.GetPreparedStatement(WORLD_SEL_WAYPOINT_PATH_NODE);
-    stmt->setUInt32(0, 0);
-    stmt->setUInt32(1, 1);
-
-    PreparedQueryResult result = WorldDatabase.Query(stmt);
+    PreparedQueryResult result = PathNodeStatement.Get();
 
     if (!result)
     {

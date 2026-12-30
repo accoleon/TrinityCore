@@ -29,6 +29,7 @@
 #include "Random.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
+#include "StartupQuery.h"
 #include "World.h"
 
 static constexpr Rates QualityToRate[MAX_ITEM_QUALITY] =
@@ -133,6 +134,9 @@ void LootStore::Verify() const
         lootTemplate->Verify(*this, lootId);
 }
 
+static StartupQuery<WorldDatabaseConnection> CreatureLootQuery(WorldDatabase, 430,
+    "SELECT Entry, ItemType, Item, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount FROM creature_loot_template");
+
 // Loads a *_loot_template DB table into loot store
 // All checks of the loaded template are called from here, no error reports at loot generation required
 uint32 LootStore::LoadLootTable()
@@ -141,7 +145,8 @@ uint32 LootStore::LoadLootTable()
     Clear();
 
     //                                                    0         1     2       3              4         5        6         7         8
-    QueryResult result = WorldDatabase.PQuery("SELECT Entry, ItemType, Item, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount FROM {}", GetName());
+    QueryResult result = this == &LootTemplates_Creature ? CreatureLootQuery.Get()
+        : WorldDatabase.PQuery("SELECT Entry, ItemType, Item, Chance, QuestRequired, LootMode, GroupId, MinCount, MaxCount FROM {}", GetName());
 
     if (!result)
         return 0;

@@ -41,6 +41,7 @@
 #include "SpellInfo.h"
 #include "SpellMgr.h"
 #include "BotTravelMgr.h"
+#include "StartupQuery.h"
 #include "Vehicle.h"
 #include "WorldSession.h"
 #include "StringFormat.h"
@@ -127,15 +128,17 @@ std::size_t BotVendorMgr::CountBotState(ObjectGuid guid, std::size_t& kept) cons
     return _state.count(guid);
 }
 
+static StartupQuery<WorldDatabaseConnection> VendorSpawnQuery(WorldDatabase, 370,
+    "SELECT c.guid, c.id, c.map, c.position_x, c.position_y, c.position_z, ct.faction, COALESCE(c.npcflag, ct.npcflag), c.MovementType "
+    "FROM creature c JOIN creature_template ct ON ct.entry = c.id "
+    "WHERE (COALESCE(c.npcflag, ct.npcflag) & 4224) != 0");
+
 void BotVendorMgr::Load()
 {
     _byMap.clear();
     uint32 total = 0, repair = 0, moving = 0;
 
-    QueryResult result = WorldDatabase.Query(
-        "SELECT c.guid, c.id, c.map, c.position_x, c.position_y, c.position_z, ct.faction, COALESCE(c.npcflag, ct.npcflag), c.MovementType "
-        "FROM creature c JOIN creature_template ct ON ct.entry = c.id "
-        "WHERE (COALESCE(c.npcflag, ct.npcflag) & 4224) != 0");
+    QueryResult result = VendorSpawnQuery.Get();
     if (result)
     {
         do

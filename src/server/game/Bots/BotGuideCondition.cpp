@@ -35,6 +35,7 @@
 #include "ReputationMgr.h"
 #include "Scenario.h"
 #include "SpellAuras.h"
+#include "StartupQuery.h"
 #include "StringFormat.h"
 #include "Timer.h"
 #include <algorithm>
@@ -385,6 +386,9 @@ namespace
     std::array<std::unordered_map<uint32, BotConditionRows>, 2> ConditionStore;   // [owner][cond_id]
 }
 
+static StartupQuery<CharacterDatabaseConnection> BotConditionQuery(CharacterDatabase, 65,
+    "SELECT owner, cond_id, alt, kind, arg1, arg2, arg3, op, negate, raw FROM bot_condition ORDER BY owner, cond_id, alt");
+
 void LoadBotConditions()
 {
     uint32 const t0 = getMSTime();
@@ -393,7 +397,7 @@ void LoadBotConditions()
     std::array<uint64, 2> rows{};
     std::map<std::string, uint64> unknownKinds;
     std::map<std::string, uint64> unknownOwners;
-    if (QueryResult r = CharacterDatabase.Query("SELECT owner, cond_id, alt, kind, arg1, arg2, arg3, op, negate, raw FROM bot_condition ORDER BY owner, cond_id, alt"))
+    if (QueryResult r = BotConditionQuery.Get())
     {
         do
         {

@@ -25,8 +25,10 @@
 #include "Log.h"
 #include "MapDefines.h"
 #include "MapUtils.h"
+#include "ParallelRange.h"
 #include "Random.h"
 #include "Regex.h"
+#include "StartupQuery.h"
 #include "Timer.h"
 #include "Util.h"
 #include "World.h"
@@ -35,6 +37,7 @@
 #include <bitset>
 #include <boost/filesystem/directory.hpp>
 #include <boost/filesystem/operations.hpp>
+#include <future>
 #include <numeric>
 #include <cctype>
 #include <cmath>
@@ -601,8 +604,14 @@ namespace
     std::unordered_map<uint32, std::unordered_set<uint32>> _pvpStatIdsByMap;
 }
 
-static void LoadDB2(std::bitset<TOTAL_LOCALES>& availableDb2Locales, std::vector<std::string>& errlist, StorageMap& stores, DB2StorageBase* storage, std::string const& db2Path,
-    LocaleConstant defaultLocale, std::size_t cppRecordSize)
+struct DB2FileLoadResult
+{
+    std::string Error;
+    bool Usable = true;     ///< False when the store cannot take rows from the database either
+};
+
+// Reads the file of one store. It touches nothing but the store, so the files are read on several threads.
+static DB2FileLoadResult LoadDB2File(DB2StorageBase* storage, std::string const& db2Path, LocaleConstant defaultLocale, std::size_t cppRecordSize)
 {
     // validate structure
     {
@@ -642,18 +651,22 @@ static void LoadDB2(std::bitset<TOTAL_LOCALES>& availableDb2Locales, std::vector
     catch (std::system_error const& e)
     {
         if (e.code() == std::errc::no_such_file_or_directory)
-        {
-            errlist.push_back(Trinity::StringFormat("File {}{}/{} does not exist", db2Path, localeNames[defaultLocale], storage->GetFileName()));
-        }
-        else
-            throw;
+            return { .Error = Trinity::StringFormat("File {}{}/{} does not exist", db2Path, localeNames[defaultLocale], storage->GetFileName()) };
+
+        throw;
     }
     catch (std::exception const& e)
     {
-        errlist.emplace_back(e.what());
-        return;
+        return { .Error = e.what(), .Usable = false };
     }
 
+    return { };
+}
+
+// Adds the rows and strings of the database and of the other locales to a store whose file is read
+static void CompleteDB2(std::bitset<TOTAL_LOCALES>& availableDb2Locales, std::vector<std::string>& errlist, StorageMap& stores, DB2StorageBase* storage, std::string const& db2Path,
+    LocaleConstant defaultLocale)
+{
     // load additional data and enUS strings from db
     storage->LoadFromDB();
 
@@ -717,9 +730,12 @@ uint32 DB2Manager::LoadStores(std::string const& dataPath, LocaleConstant defaul
     if (!availableDb2Locales[defaultLocale])
         return 0;
 
+    std::vector<DB2StorageBase*> storages;
+    std::vector<std::packaged_task<DB2FileLoadResult()>> fileLoads;
     auto LOAD_DB2 = [&]<typename T>(DB2Storage<T>& store)
     {
-        LoadDB2(availableDb2Locales, loadErrors, _stores, &store, db2Path, defaultLocale, sizeof(T));
+        storages.push_back(&store);
+        fileLoads.emplace_back([storage = &store, &db2Path, defaultLocale] { return LoadDB2File(storage, db2Path, defaultLocale, sizeof(T)); });
     };
 
     LOAD_DB2(sAchievementStore);
@@ -1121,6 +1137,26 @@ uint32 DB2Manager::LoadStores(std::string const& dataPath, LocaleConstant defaul
     LOAD_DB2(sWorldEffectStore);
     LOAD_DB2(sWorldMapOverlayStore);
     LOAD_DB2(sWorldStateExpressionStore);
+
+    // The files are read by several threads. This thread takes the stores in the order above and alone uses the hotfix database,
+    // the store map and the error list.
+    {
+        std::vector<std::future<DB2FileLoadResult>> files;
+        for (std::packaged_task<DB2FileLoadResult()>& fileLoad : fileLoads)
+            files.push_back(fileLoad.get_future());
+
+        Trinity::ParallelRange readers(fileLoads.size(), [&](std::size_t file) { fileLoads[file](); });
+
+        for (std::size_t i = 0; i < storages.size(); ++i)
+        {
+            DB2FileLoadResult result = files[i].get();
+            if (!result.Error.empty())
+                loadErrors.push_back(std::move(result.Error));
+
+            if (result.Usable)
+                CompleteDB2(availableDb2Locales, loadErrors, _stores, storages[i], db2Path, defaultLocale);
+        }
+    }
 
     // error checks
 
@@ -1942,11 +1978,14 @@ void DB2Manager::LoadHotfixData(uint32 localeMask)
     TC_LOG_INFO("server.loading", ">> Loaded {} hotfix records in {} ms", count, GetMSTimeDiffToNow(oldMSTime));
 }
 
+static StartupQuery<HotfixDatabaseConnection> HotfixBlobQuery(HotfixDatabase, 50,
+    "SELECT TableHash, RecordId, locale, `Blob` FROM hotfix_blob ORDER BY TableHash");
+
 void DB2Manager::LoadHotfixBlob(uint32 localeMask)
 {
     uint32 oldMSTime = getMSTime();
 
-    QueryResult result = HotfixDatabase.Query("SELECT TableHash, RecordId, locale, `Blob` FROM hotfix_blob ORDER BY TableHash");
+    QueryResult result = HotfixBlobQuery.Get();
 
     if (!result)
     {
@@ -1994,6 +2033,9 @@ bool ValidateBroadcastTextTactKeyOptionalData(std::vector<uint8> const& data)
     return data.size() == 8 + 16;
 }
 
+static StartupQuery<HotfixDatabaseConnection> HotfixOptionalDataQuery(HotfixDatabase, 80,
+    "SELECT TableHash, RecordId, locale, `Key`, `Data` FROM hotfix_optional_data ORDER BY TableHash");
+
 void DB2Manager::LoadHotfixOptionalData(uint32 localeMask)
 {
     // Register allowed optional data keys
@@ -2001,7 +2043,7 @@ void DB2Manager::LoadHotfixOptionalData(uint32 localeMask)
 
     uint32 oldMSTime = getMSTime();
 
-    QueryResult result = HotfixDatabase.Query("SELECT TableHash, RecordId, locale, `Key`, `Data` FROM hotfix_optional_data ORDER BY TableHash");
+    QueryResult result = HotfixOptionalDataQuery.Get();
 
     if (!result)
     {

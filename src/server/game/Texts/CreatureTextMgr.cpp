@@ -29,6 +29,7 @@
 #include "Log.h"
 #include "MiscPackets.h"
 #include "ObjectMgr.h"
+#include "StartupQuery.h"
 #include "World.h"
 
 CreatureTextMgr::CreatureTextMgr() = default;
@@ -40,6 +41,8 @@ CreatureTextMgr* CreatureTextMgr::instance()
     return &instance;
 }
 
+static StartupStatement<WorldDatabaseConnection> CreatureTextStatement(WorldDatabase, 45, [] { return WorldDatabase.GetPreparedStatement(WORLD_SEL_CREATURE_TEXT); });
+
 void CreatureTextMgr::LoadCreatureTexts()
 {
     uint32 oldMSTime = getMSTime();
@@ -47,8 +50,7 @@ void CreatureTextMgr::LoadCreatureTexts()
     mTextMap.clear(); // for reload case
     //all currently used temp texts are NOT reset
 
-    WorldDatabasePreparedStatement* stmt = WorldDatabase.GetPreparedStatement(WORLD_SEL_CREATURE_TEXT);
-    PreparedQueryResult result = WorldDatabase.Query(stmt);
+    PreparedQueryResult result = CreatureTextStatement.Get();
 
     if (!result)
     {

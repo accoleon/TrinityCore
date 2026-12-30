@@ -22,6 +22,7 @@
 #include "World.h"
 #include "BotConfig.h"
 #include "SeasonCrests.h"
+#include "StartupQuery.h"
 #include "WeeklyRewards.h"
 #include "AccountMgr.h"
 #include "AchievementMgr.h"
@@ -119,6 +120,7 @@
 #include "WorldQuestMgr.h"
 #include "WorldSession.h"
 #include "WorldStateMgr.h"
+#include <future>
 #include <zlib.h>
 
 TC_GAME_API std::atomic<bool> World::m_stopEvent(false);
@@ -1263,9 +1265,13 @@ bool World::SetInitialWorldSettings()
     ///- Server startup begin
     uint32 startupBegin = getMSTime();
 
+    // The large tables are read while the data stores load
+    StartupQueries startupQueries;
+
     ///- Initialize the random number generator
     srand((unsigned int)GameTime::GetGameTime());
-    PreloadPseudoRandomDistributionChances();
+    // The first roll waits for the table when it is not complete by then
+    std::future<void> randomDistributionChances = std::async(std::launch::async, &PreloadPseudoRandomDistributionChances);
 
     ///- Initialize detour memory management
     dtAllocSetCustom(dtCustomAlloc, dtCustomFree);
