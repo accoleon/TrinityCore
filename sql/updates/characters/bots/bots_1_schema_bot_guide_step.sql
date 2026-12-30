@@ -56,6 +56,7 @@ CREATE TABLE IF NOT EXISTS `bot_guide_step` (
   `gossip_option_id` int DEFAULT NULL,
   `item_count` int unsigned DEFAULT NULL,
   `gossip_option_text` varchar(255) DEFAULT NULL,
+  `world_z` float DEFAULT NULL COMMENT 'the height of the point (world_x, world_y), NULL = unproven',
   PRIMARY KEY (`id`),
   KEY `idx_bot_guide_step_guide` (`source`,`guide`,`step_order`),
   KEY `idx_bot_guide_step_quest` (`quest_id`),
@@ -64,3 +65,8 @@ CREATE TABLE IF NOT EXISTS `bot_guide_step` (
   KEY `idx_bot_guide_step_level` (`level_min`,`level_max`),
   KEY `idx_bot_guide_step_instance_map` (`instance_map`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+SET @ddl := IF((SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'bot_guide_step' AND COLUMN_NAME = 'world_z') = 0,
+  'ALTER TABLE `bot_guide_step` ADD COLUMN `world_z` float DEFAULT NULL COMMENT ''the height of the point (world_x, world_y), NULL = unproven'' AFTER `gossip_option_text`', 'DO 0');
+PREPARE stmt FROM @ddl;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;

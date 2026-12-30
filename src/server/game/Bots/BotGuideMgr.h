@@ -23,6 +23,7 @@
 #include "ObjectGuid.h"
 #include <deque>
 #include <map>
+#include <optional>
 #include <set>
 #include <unordered_map>
 #include <mutex>
@@ -208,6 +209,7 @@ struct BotGuideStep
     /// or the longer respawn its own SmartAI gives it when it despawns it:
     /// a bound row with no living target waits up to 1.5x this for a respawn.
     uint32 RespawnS = 0;
+    uint32 LoneRespawnS = 0;        // Kill row whose creatures have one or two spawns: the respawn of the slowest one
     /// The gameobject a `click` step clicks (`click Kurzen Cage##4154` -> 204828),
     /// from the same-named column. Zygor's own `##<id>` is resolved against
     /// `gameobject_template` by the compiler (it may be a Cata-era id the world no
@@ -287,6 +289,8 @@ struct BotGuideStep
     bool HasWorldCoordinate = false;
     float WorldX = 0.0f;
     float WorldY = 0.0f;
+    /// The height the compiler proved for the point from the target's spawn, the quest data or the navmesh.
+    std::optional<float> WorldZ;
     /// The arrival tolerance Zygor writes after the coordinate
     /// (`|goto Gnomeregan/1 72.60,69.50 < 8`); 0 = the guide names none.
     float ArriveRadius = 0.0f;

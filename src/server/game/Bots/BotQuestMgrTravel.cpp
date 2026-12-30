@@ -939,6 +939,9 @@ uint32 BotQuestMgr::StepInteractionTimeout(Player* bot, BotGuideStep const& step
     // A bound row waits for its target's respawn - at least 1.5x the respawn time.
     if (step.Bound && step.RespawnS && !stays)
         return std::max<uint32>(normal, step.RespawnS * 1500u);
+    // A lone creature somebody else just killed is back within its respawn time.
+    if (step.LoneRespawnS)
+        return std::max<uint32>(normal, step.LoneRespawnS * 1500u);
     // A bound use row whose MONSTER objective a creature's gossip hello credits waits for those creatures' respawn:
     // each hello despawns the creature it greets.
     if (step.Bound && step.Action == BotGuideAction::Use && step.QuestId && step.ObjectiveIndex > 0)

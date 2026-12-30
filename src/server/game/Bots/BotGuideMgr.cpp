@@ -1410,6 +1410,8 @@ void BotGuideMgr::LoadRouteSteps(BotGuideRoute& route, uint8 faction)
             step.GossipOptionId  = f[48].IsNull() ? 0 : f[48].GetInt32();        // Zygor's `|gossip N`
             step.ItemCount      = f[50].IsNull() ? 0u : f[50].GetUInt32();
             step.ForceWalk       = !f[49].IsNull() && f[49].GetUInt8() != 0;     // Zygor's `|walk`
+            if (!f[53].IsNull())
+                step.WorldZ = f[53].GetFloat();
             step.GossipOptionText = f[52].IsNull() ? std::string() : f[52].GetString();  // Zygor's `Select _"<text>"_`
             // The copy the row belongs to (a dungeon guide carries one per faction where they differ).
             if (!f[51].IsNull())
@@ -1629,6 +1631,29 @@ void BotGuideMgr::LoadRouteSteps(BotGuideRoute& route, uint8 faction)
             if (CreatureData const* const data = sObjectMgr->GetCreatureData(spawns.front().SpawnId);
                 data && data->spawntimesecs > 0 && uint32(data->spawntimesecs) <= SINGLE_SPAWN_RESPAWN_MAX_S)
                 step.RespawnS = uint32(data->spawntimesecs);
+        }
+
+        // A kill row whose creatures have one or two spawns in all: another player's kill leaves nothing to hunt until one is back.
+        constexpr uint32 LONE_RESPAWN_MAX_S = 600;
+        constexpr size_t LONE_SPAWNS_MAX = 2;
+        for (BotGuideStep& step : route.Steps)
+        {
+            if (step.Action != BotGuideAction::Kill || !step.QuestId)
+                continue;
+            size_t spawned = 0;
+            uint32 respawnS = 0;
+            for (uint32 const entry : step.NpcEntries())
+            {
+                auto const& spawns = BotSpawnIndex::Creatures().Of(entry);
+                spawned += spawns.size();
+                if (spawned > LONE_SPAWNS_MAX)
+                    break;
+                for (auto const& spawn : spawns)
+                    if (CreatureData const* const data = sObjectMgr->GetCreatureData(spawn.SpawnId); data && data->spawntimesecs > 0)
+                        respawnS = std::max(respawnS, uint32(data->spawntimesecs));
+            }
+            if (spawned && spawned <= LONE_SPAWNS_MAX && respawnS <= LONE_RESPAWN_MAX_S)
+                step.LoneRespawnS = respawnS;
         }
 
         // The bound rows of one objective take turns on one budget: a use or click row beside a kill row has the kill row's.
@@ -4010,6 +4035,21 @@ bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float
 
     x = step.WorldX;
     y = step.WorldY;
+
+    // Rule 0c: the floor at the height the compiler proved for the point. A target in the air or under water has no
+    // floor near that height, and a point the corrections moved keeps the rules below.
+    if (step.WorldZ && step.HasWorldCoordinate && (!step.HasMapId || step.MapId == bot->GetMapId()))
+    {
+        constexpr float COMPILED_FLOOR_YD = 5.0f;
+        float floor = 0.0f;
+        if (NearestFloorAt(bot, x, y, *step.WorldZ, floor) && std::fabs(floor - *step.WorldZ) <= COMPILED_FLOOR_YD)
+        {
+            z = floor;
+            if (ruleOut)
+                *ruleOut = "compiled";
+            return true;
+        }
+    }
 
     // Rule 1: a step with a UiMap takes a floor at (x, y) the client maps to that UiMap. A zone UiMap
     // (Acherus, map 609 = UiMap 124 at every height) matches the terrain, each deck and the roof alike: of

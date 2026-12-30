@@ -8,7 +8,7 @@
 -- guides have legitimate steps at the replaced point, so the guide name is matched.
 UPDATE `bot_guide_step`
    SET `map_id` = 0, `area_id` = 12, `loc_uimap` = 37, `x` = 43.77, `y` = 65.80,
-       `world_x` = -9462.6, `world_y` = 16.233
+       `world_z` = NULL, `world_x` = -9462.6, `world_y` = 16.233
  WHERE `source` = 'rxp' AND `guide` LIKE 'RestedXP %ac) Elwynn Forest 1%'
    AND `map_id` = 1 AND `loc_uimap` = 57;
 
@@ -48,7 +48,7 @@ VALUES ('guide', 328591926, 0, 'objective_remaining', 96590, 2, 0, '==', 0, NULL
 UPDATE `bot_guide_step` SET `complete_cond` = 328591926 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 96590 AND `complete_cond` = 328591925;
 
 -- The Horde editions take "Midnight" and the summon from the image of Lady Liadrin in Orgrimmar, not the one in Stormwind.
-UPDATE `bot_guide_step` SET `map_id` = 1, `area_id` = 1637, `loc_uimap` = 85, `world_x` = 1590.14, `world_y` = -4435.73
+UPDATE `bot_guide_step` SET `map_id` = 1, `area_id` = 1637, `loc_uimap` = 85, `world_z` = NULL, `world_x` = 1590.14, `world_y` = -4435.73
 WHERE `source` = 'rxp' AND `faction` = 'Horde' AND `map_id` = 0 AND `world_x` < -8600
   AND ((`quest_id` = 91281 AND `action` IN ('accept', 'kill')) OR (`quest_id` = 88719 AND `action` = 'talk' AND `objective_index` = 1));
 DELETE p FROM `bot_guide_step_point` p JOIN `bot_guide_step` s ON s.`id` = p.`step_id`
@@ -75,9 +75,9 @@ WHERE `source` = 'rxp' AND `action` = 'use' AND `quest_id` = 86805 AND `objectiv
 DELETE p FROM `bot_guide_step_point` p JOIN `bot_guide_step` s ON s.`id` = p.`step_id`
 WHERE s.`source` = 'rxp' AND s.`quest_id` = 86806 AND s.`objective_index` = 3;
 UPDATE `bot_guide_step` SET `action` = 'objective', `npc_id` = NULL, `npc_name` = NULL, `npc_ids` = NULL, `bound` = 0, `complete_cond` = NULL,
-  `respawn_s` = NULL, `world_x` = 10366.5, `world_y` = -3959.57
+  `respawn_s` = NULL, `world_z` = NULL, `world_x` = 10366.5, `world_y` = -3959.57
 WHERE `source` = 'rxp' AND `action` = 'kill' AND `quest_id` = 86806 AND `objective_index` = 3;
-UPDATE `bot_guide_step` SET `quest_id` = 86806, `world_x` = 10745.3, `world_y` = -4246.93
+UPDATE `bot_guide_step` SET `quest_id` = 86806, `world_z` = NULL, `world_x` = 10745.3, `world_y` = -4246.93
 WHERE `source` = 'rxp' AND `action` = 'objective' AND `quest_id` IS NULL AND `map_id` = 2858
   AND `world_x` BETWEEN 10755.1 AND 10755.3 AND `world_y` BETWEEN -4255.6 AND -4255.5;
 
@@ -234,7 +234,7 @@ DELETE p FROM `bot_guide_step_point` p LEFT JOIN `bot_guide_step` s ON s.`id` = 
 
 -- The RestedXP rows of the talk with Flight Master Doecha carry the point of the slope that leads down to her, over which the ground a
 -- walk can end on lies 25 yd higher. They take the place she stands at.
-UPDATE `bot_guide_step` SET `map_id` = 2694, `area_id` = 15355, `loc_uimap` = 2413, `x` = 54.20, `y` = 53.23, `world_x` = -160.03, `world_y` = -517.88
+UPDATE `bot_guide_step` SET `map_id` = 2694, `area_id` = 15355, `loc_uimap` = 2413, `x` = 54.20, `y` = 53.23, `world_z` = NULL, `world_x` = -160.03, `world_y` = -517.88
 WHERE `source` = 'rxp' AND `quest_id` = 86864 AND `action` = 'kill' AND `npc_id` = 255056;
 
 -- "The Sunwalker Path" (86845): the Faol who opens the portal is the one in the Court of the Phoenix, the guide's item there is a mount and
@@ -252,7 +252,7 @@ WHERE `source` = 'rxp' AND `quest_id` = 92695 AND `action` = 'kill' AND `npc_id`
 
 -- "To the Dragon Isles!" (65444): two of the guides' points of the crossing lie on the zeppelin's deck in the air. Every row of it
 -- gets the credit and the point of the RestedXP rows at the portal beside the zeppelin on the tower.
-UPDATE `bot_guide_step` SET `action` = 'kill', `npc_id` = 184805, `x` = 55.77, `y` = 12.63, `world_x` = 1363.12, `world_y` = -4911.34
+UPDATE `bot_guide_step` SET `action` = 'kill', `npc_id` = 184805, `x` = 55.77, `y` = 12.63, `world_z` = NULL, `world_x` = 1363.12, `world_y` = -4911.34
 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 65444 AND `action` IN ('kill', 'objective') AND `objective_index` = 1 AND `map_id` = 1;
 
 -- "Adventuring in the Dragon Isles" (72293) is offered only after "Moving On" (66221). The Horde introduction and the two Waking Shores
@@ -274,10 +274,10 @@ UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 193450, `npc_name` = '
 DELETE p FROM `bot_guide_step_point` p JOIN `bot_guide_step` s ON s.`id` = p.`step_id`
 WHERE s.`source` = 'rxp' AND s.`guide` LIKE '%War Within Recap%'
   AND (s.`quest_id` IN (91843, 93929) OR (s.`quest_id` = 91864 AND (s.`action` = 'accept' OR s.`objective_index` = 1)));
-UPDATE `bot_guide_step` SET `map_id` = 0, `area_id` = 1519, `loc_uimap` = 84, `x` = 64.17, `y` = 16.65, `world_x` = -8188.7, `world_y` = 607.96
+UPDATE `bot_guide_step` SET `map_id` = 0, `area_id` = 1519, `loc_uimap` = 84, `x` = 64.17, `y` = 16.65, `world_z` = NULL, `world_x` = -8188.7, `world_y` = 607.96
 WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `faction` <> 'Horde'
   AND (`quest_id` IN (91843, 93929) OR (`quest_id` = 91864 AND (`action` = 'accept' OR `objective_index` = 1)));
-UPDATE `bot_guide_step` SET `map_id` = 1, `area_id` = 1637, `loc_uimap` = 85, `x` = 53.53, `y` = 58.42, `world_x` = 1827, `world_y` = -4455
+UPDATE `bot_guide_step` SET `map_id` = 1, `area_id` = 1637, `loc_uimap` = 85, `x` = 53.53, `y` = 58.42, `world_z` = NULL, `world_x` = 1827, `world_y` = -4455
 WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `faction` = 'Horde'
   AND (`quest_id` IN (91843, 93929) OR (`quest_id` = 91864 AND (`action` = 'accept' OR `objective_index` = 1)));
 
@@ -285,13 +285,13 @@ WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `faction` = 'Ho
 -- the way there, on another floor of the city. The city is uiMap 2305, the sewers 2306.
 DELETE p FROM `bot_guide_step_point` p JOIN `bot_guide_step` s ON s.`id` = p.`step_id`
 WHERE s.`source` = 'rxp' AND s.`guide` LIKE '%War Within Recap%' AND s.`quest_id` = 79106 AND s.`action` IN ('kill', 'objective') AND s.`objective_index` IN (1, 2);
-UPDATE `bot_guide_step` SET `world_x` = 2264, `world_y` = -1381, `loc_uimap` = 2305
+UPDATE `bot_guide_step` SET `world_z` = NULL, `world_x` = 2264, `world_y` = -1381, `loc_uimap` = 2305
 WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `quest_id` = 79106 AND `action` IN ('kill', 'objective') AND `objective_index` = 1;
-UPDATE `bot_guide_step` SET `world_x` = 2274, `world_y` = -1383, `loc_uimap` = 2306
+UPDATE `bot_guide_step` SET `world_z` = NULL, `world_x` = 2274, `world_y` = -1383, `loc_uimap` = 2306
 WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `quest_id` = 79106 AND `action` IN ('kill', 'objective') AND `objective_index` = 2;
 
 -- "Breach" (79105): the addon's rows name a point beside the walkway and no uiMap; the nerubians and the citizens stand around the plaza.
-UPDATE `bot_guide_step` SET `world_x` = 2259, `world_y` = -1442, `loc_uimap` = 2305
+UPDATE `bot_guide_step` SET `world_z` = NULL, `world_x` = 2259, `world_y` = -1442, `loc_uimap` = 2305
 WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `quest_id` = 79105 AND `action` IN ('kill', 'talk') AND `map_id` = 2731;
 DELETE p FROM `bot_guide_step_point` p JOIN `bot_guide_step` s ON s.`id` = p.`step_id`
 WHERE s.`source` = 'rxp' AND s.`guide` LIKE '%War Within Recap%' AND s.`quest_id` = 79105 AND s.`action` = 'kill';
@@ -315,25 +315,25 @@ WHERE `source` = 'rxp' AND `quest_id` = 78459 AND `action` = 'talk' AND `objecti
 
 -- "Breach" (79105), "Citizens saved": the ten citizens on the plaza with their own points. The addon gives names only, four of them of citizens who
 -- stand nowhere on this map; three of those rows take the other citizens, the fourth goes.
-UPDATE `bot_guide_step` SET `npc_id` = 222425, `world_x` = 2318, `world_y` = -1528
+UPDATE `bot_guide_step` SET `npc_id` = 222425, `world_z` = NULL, `world_x` = 2318, `world_y` = -1528
 WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `quest_id` = 79105 AND `action` = 'talk' AND `npc_name` = 'Professor Pallin';
-UPDATE `bot_guide_step` SET `npc_id` = 222424, `world_x` = 2303, `world_y` = -1519
+UPDATE `bot_guide_step` SET `npc_id` = 222424, `world_z` = NULL, `world_x` = 2303, `world_y` = -1519
 WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `quest_id` = 79105 AND `action` = 'talk' AND `npc_name` = 'Sabriana Sorrowgaze';
-UPDATE `bot_guide_step` SET `npc_id` = 222426, `world_x` = 2294, `world_y` = -1529
+UPDATE `bot_guide_step` SET `npc_id` = 222426, `world_z` = NULL, `world_x` = 2294, `world_y` = -1529
 WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `quest_id` = 79105 AND `action` = 'talk' AND `npc_name` = 'Lianna Tai';
-UPDATE `bot_guide_step` SET `npc_id` = 222474, `world_x` = 2277, `world_y` = -1521
+UPDATE `bot_guide_step` SET `npc_id` = 222474, `world_z` = NULL, `world_x` = 2277, `world_y` = -1521
 WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `quest_id` = 79105 AND `action` = 'talk' AND `npc_name` = 'Glaciela Rimebang';
-UPDATE `bot_guide_step` SET `npc_id` = 222446, `world_x` = 2299, `world_y` = -1480, `npc_name` = 'Sandra Bartan'
+UPDATE `bot_guide_step` SET `npc_id` = 222446, `world_z` = NULL, `world_x` = 2299, `world_y` = -1480, `npc_name` = 'Sandra Bartan'
 WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `quest_id` = 79105 AND `action` = 'talk' AND `npc_name` IN ('Imindril Spearsong', 'Sandra Bartan');
-UPDATE `bot_guide_step` SET `npc_id` = 222447, `world_x` = 2301, `world_y` = -1467, `npc_name` = 'Ol\' Toomba'
+UPDATE `bot_guide_step` SET `npc_id` = 222447, `world_z` = NULL, `world_x` = 2301, `world_y` = -1467, `npc_name` = 'Ol\' Toomba'
 WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `quest_id` = 79105 AND `action` = 'talk' AND `npc_name` IN ('Tassia Whisperglen', 'Ol\' Toomba');
-UPDATE `bot_guide_step` SET `npc_id` = 222445, `world_x` = 2277, `world_y` = -1464, `npc_name` = 'Amisi Azuregaze'
+UPDATE `bot_guide_step` SET `npc_id` = 222445, `world_z` = NULL, `world_x` = 2277, `world_y` = -1464, `npc_name` = 'Amisi Azuregaze'
 WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `quest_id` = 79105 AND `action` = 'talk' AND `npc_name` IN ('Aerith Primrose', 'Amisi Azuregaze');
-UPDATE `bot_guide_step` SET `npc_id` = 222473, `world_x` = 2247, `world_y` = -1459
+UPDATE `bot_guide_step` SET `npc_id` = 222473, `world_z` = NULL, `world_x` = 2247, `world_y` = -1459
 WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `quest_id` = 79105 AND `action` = 'talk' AND `npc_name` = 'Fialla Sweetberry';
-UPDATE `bot_guide_step` SET `npc_id` = 222433, `world_x` = 2225, `world_y` = -1462
+UPDATE `bot_guide_step` SET `npc_id` = 222433, `world_z` = NULL, `world_x` = 2225, `world_y` = -1462
 WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `quest_id` = 79105 AND `action` = 'talk' AND `npc_name` = 'Lucian Trias';
-UPDATE `bot_guide_step` SET `npc_id` = 222449, `world_x` = 2220, `world_y` = -1479
+UPDATE `bot_guide_step` SET `npc_id` = 222449, `world_z` = NULL, `world_x` = 2220, `world_y` = -1479
 WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `quest_id` = 79105 AND `action` = 'talk' AND `npc_name` = 'Kizi Copperclip';
 DELETE FROM `bot_guide_step`
 WHERE `source` = 'rxp' AND `guide` LIKE '%War Within Recap%' AND `quest_id` = 79105 AND `action` = 'talk' AND `npc_name` = 'Mei Francis';
@@ -474,26 +474,26 @@ WHERE `source` = 'zygor' AND `quest_id` = 65451 AND `action` = 'kill' AND `npc_i
 
 -- "Core Collapse": both guides point the defense at the far end of the bridge, where this server's map has only the ground 55 yards below
 -- the bridge. The rows take the middle of the four defenses, an estimate.
-UPDATE `bot_guide_step` SET `x` = 31.64, `y` = 68.46, `world_x` = 1013.8, `world_y` = 1585.5
+UPDATE `bot_guide_step` SET `x` = 31.64, `y` = 68.46, `world_z` = NULL, `world_x` = 1013.8, `world_y` = 1585.5
 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 92662 AND `action` = 'objective' AND `objective_index` = 3;
 
 -- "Mystic Mystery": RestedXP's row of the Unidentified Centaur names the Nokhud Marauders beside it and a point 80 yards away. The row
 -- takes the centaur, its option and its place, as Zygor's does.
 UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 190486, `npc_ids` = NULL, `npc_name` = 'Unidentified Centaur', `item_id` = NULL,
-       `gossip_option_id` = 55390, `x` = 46.52, `y` = 63.25, `world_x` = -1810.7, `world_y` = 3229.3
+       `gossip_option_id` = 55390, `x` = 46.52, `y` = 63.25, `world_z` = NULL, `world_x` = -1810.7, `world_y` = 3229.3
 WHERE `source` = 'rxp' AND `quest_id` = 66224 AND `objective_index` = 4 AND `action` IN ('kill', 'collect');
 -- Its rows of Boku's Belongings collect the item from no creature: they take the bag, its option and its place, as Zygor's do.
-UPDATE `bot_guide_step` SET `action` = 'click', `gameobject_id` = 376461, `item_id` = NULL, `gossip_option_id` = 56253, `x` = 44.55, `y` = 61.94, `world_x` = -1706.6, `world_y` = 3447.1
+UPDATE `bot_guide_step` SET `action` = 'click', `gameobject_id` = 376461, `item_id` = NULL, `gossip_option_id` = 56253, `x` = 44.55, `y` = 61.94, `world_z` = NULL, `world_x` = -1706.6, `world_y` = 3447.1
 WHERE `source` = 'rxp' AND `quest_id` = 66224 AND `objective_index` = 2 AND `action` = 'collect';
 
 -- "I'll Huff, I'll Puff...": the addon names no point for the Pufferfish, and the quest's own point has two of them. The rows take the
 -- pool with seven.
-UPDATE `bot_guide_step` SET `world_x` = 6461.0, `world_y` = 4507.0
+UPDATE `bot_guide_step` SET `world_z` = NULL, `world_x` = 6461.0, `world_y` = 4507.0
 WHERE `source` = 'rxp' AND `quest_id` = 40047 AND `action` = 'kill' AND `map_id` = 1220;
 
 -- "Legion: The Legion Returns": the addon shows this step beside the way out of the Mage Tower, and the import gave it the first point of
 -- that way, where nothing starts the quest. It takes the place of the Hero's Call Board, as the later step of the same quest does.
-UPDATE `bot_guide_step` SET `x` = 62.21, `y` = 29.84, `world_x` = -8341.48, `world_y` = 642.018
+UPDATE `bot_guide_step` SET `x` = 62.21, `y` = 29.84, `world_z` = NULL, `world_x` = -8341.48, `world_y` = 642.018
 WHERE `source` = 'rxp' AND `quest_id` = 40519 AND `action` = 'accept' AND `map_id` = 0 AND `world_x` BETWEEN -9002.5 AND -9000.5
   AND `world_y` BETWEEN 863 AND 866;
 
@@ -513,7 +513,7 @@ WHERE `source` = 'rxp' AND `quest_id` = 86739 AND `objective_index` = 4 AND `act
 
 -- "Unlimited": the bar's Void Power comes from the Void Tears, which the addons name in their text only. The
 -- addons' point lies over a floor nothing can stand on; the rows take the lowest tear's.
-UPDATE `bot_guide_step` SET `action` = 'kill', `npc_id` = 247110, `npc_name` = 'Void Tear', `item_id` = NULL, `world_x` = 280, `world_y` = -20
+UPDATE `bot_guide_step` SET `action` = 'kill', `npc_id` = 247110, `npc_name` = 'Void Tear', `item_id` = NULL, `world_z` = NULL, `world_x` = 280, `world_y` = -20
 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 91341 AND `objective_index` = 1 AND `action` IN ('collect', 'objective', 'talk');
 
 -- "The Dragon Isles Await": the Lost Dragonscale is an optional way to Wrathion that only a player with the item has; its credit 228215 is
@@ -527,13 +527,13 @@ WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 65939 AND `objective_index` 
 
 -- "No Prayer for the Wicked": over the addons' point for the Stellar Vortex the height probe finds a surface 7 yd above the floor.
 -- The row's point is on the way from Sinewshredder, 7 yd before the vortex.
-UPDATE `bot_guide_step` SET `world_x` = 2182, `world_y` = 2115.4
+UPDATE `bot_guide_step` SET `world_z` = NULL, `world_x` = 2182, `world_y` = 2115.4
 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 86565 AND `objective_index` = 3 AND `action` IN ('objective', 'kill') AND `map_id` = 2771
   AND `world_x` BETWEEN 2186 AND 2189 AND `world_y` BETWEEN 2117 AND 2120;
 
 -- "No Prayer for the Wicked": the addons' point for the first objective is at the edge of a roof, from under which a bot cannot take
 -- off for Sinewshredder, who stands 30 yd above. The row's point is 4 yd nearer to Lothraxion, under open sky.
-UPDATE `bot_guide_step` SET `world_x` = 2194.4, `world_y` = 2016
+UPDATE `bot_guide_step` SET `world_z` = NULL, `world_x` = 2194.4, `world_y` = 2016
 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 86565 AND `objective_index` = 1 AND `action` = 'objective' AND `map_id` = 2771
   AND `world_x` BETWEEN 2195 AND 2198 AND `world_y` BETWEEN 2011 AND 2014;
 
@@ -571,7 +571,7 @@ DELETE FROM `bot_guide_step` WHERE `source` = 'rxp' AND `action` = 'objective' A
 -- "For the Benefit of the Queen": the addons' step for the ride waits at the ride's end. A bot that loses the ride (a logout, a server
 -- restart) starts it again at Majordomo Selistra: the step is the talk with her that starts it, and ends with the ride's credit.
 UPDATE `bot_guide_step` SET `action` = 'talk', `bound` = 1, `npc_id` = 186795, `npc_name` = 'Majordomo Selistra', `gossip_option_id` = 54941,
-  `world_x` = 3721.86, `world_y` = 258.581
+  `world_z` = NULL, `world_x` = 3721.86, `world_y` = 258.581
 WHERE `quest_id` = 66114 AND `objective_index` = 1 AND `map_id` = 2444
   AND ((`source` = 'rxp' AND `action` = 'kill' AND `gossip_option_id` = 54941) OR (`source` = 'zygor' AND `action` = 'objective'));
 
@@ -652,11 +652,11 @@ WHERE a.`source` = 'rxp' AND a.`quest_id` = 65855 AND a.`action` = 'accept'
 -- dungeon's entrance or its map point read on the Isle of Dorn. They name the Monstrosity (207207) at its place inside The Rookery, and the
 -- first of them is done on the spot: the Stormrook Feather leads past Kyrioss and Stormguard Gorren, whose rows are for an open objective.
 UPDATE `bot_guide_step` SET `npc_id` = 207207, `npc_name` = 'Voidstone Monstrosity', `sticky` = 0, `map_id` = 2648, `area_id` = NULL, `loc_uimap` = 2320,
-    `x` = 57.01, `y` = 59.74, `world_x` = 2775, `world_y` = -1613, `loc_source` = 'manual'
+    `x` = 57.01, `y` = 59.74, `world_z` = NULL, `world_x` = 2775, `world_y` = -1613, `loc_source` = 'manual'
 WHERE `source` = 'rxp' AND `quest_id` = 80022 AND `action` = 'kill' AND `objective_index` = 3;
 -- Zygor's rows of the same objective name neither the Monstrosity nor its floor.
 UPDATE `bot_guide_step` SET `action` = 'kill', `npc_id` = 207207, `npc_name` = 'Voidstone Monstrosity', `map_id` = 2648, `area_id` = NULL, `loc_uimap` = 2320,
-    `x` = 57.01, `y` = 59.74, `world_x` = 2775, `world_y` = -1613, `loc_source` = 'manual'
+    `x` = 57.01, `y` = 59.74, `world_z` = NULL, `world_x` = 2775, `world_y` = -1613, `loc_source` = 'manual'
 WHERE `source` = 'zygor' AND `quest_id` = 80022 AND `action` IN ('objective', 'kill') AND `objective_index` = 3;
 DELETE FROM `bot_condition` WHERE `owner` = 'guide' AND `cond_id` = 328591927;
 INSERT INTO `bot_condition` (`owner`, `cond_id`, `alt`, `kind`, `arg1`, `arg2`, `arg3`, `op`, `negate`, `raw`) VALUES
@@ -668,7 +668,7 @@ WHERE `source` = 'rxp' AND `action` = 'kill' AND `quest_id` IS NULL AND `only_co
 -- Return to the Coreway (78545): the objective is reached in Dornogal, where the quest is turned in; some editions carry the point of the
 -- quest giver at the meadery.
 UPDATE `bot_guide_step` s JOIN `bot_guide_step` t ON t.`source` = s.`source` AND t.`guide` = s.`guide` AND t.`quest_id` = s.`quest_id` AND t.`action` = 'turnin'
-   SET s.`map_id` = t.`map_id`, s.`area_id` = t.`area_id`, s.`loc_uimap` = t.`loc_uimap`, s.`x` = t.`x`, s.`y` = t.`y`, s.`world_x` = t.`world_x`, s.`world_y` = t.`world_y`
+   SET s.`map_id` = t.`map_id`, s.`area_id` = t.`area_id`, s.`loc_uimap` = t.`loc_uimap`, s.`x` = t.`x`, s.`y` = t.`y`, s.`world_z` = NULL, s.`world_x` = t.`world_x`, s.`world_y` = t.`world_y`
 WHERE s.`source` = 'rxp' AND s.`quest_id` = 78545 AND s.`action` = 'kill' AND s.`npc_id` = 217873;
 
 -- Recap: Shadowy Pursuits (91868): the Tome of History offers it and takes it back, so its rows are no dead rows.
@@ -685,7 +685,7 @@ INSERT INTO `bot_condition` (`owner`, `cond_id`, `alt`, `kind`, `arg1`, `arg2`, 
 ('guide', 328591951, 0, 'quest_active', 86636, NULL, NULL, NULL, 0, NULL),
 ('guide', 328591951, 0, 'objective_remaining', 86636, 1, 0, '==', 1, NULL);
 UPDATE `bot_guide_step` SET `map_id` = 2952, `area_id` = NULL, `loc_uimap` = 2502, `loc_source` = 'manual',
-    `x` = 19.74, `y` = 66.83, `world_x` = -17.399, `world_y` = 233.831
+    `x` = 19.74, `y` = 66.83, `world_z` = NULL, `world_x` = -17.399, `world_y` = 233.831
 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 86636 AND `action` = 'objective' AND `objective_index` = 1;
 UPDATE `bot_guide_step` SET `only_cond` = 328591951
 WHERE `source` = 'zygor' AND `quest_id` = 86636 AND `action` = 'objective' AND `objective_index` IS NULL;
@@ -694,7 +694,7 @@ WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 86636 AND `action` IN ('kill
 UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 248567, `npc_name` = 'Valeera Sanguinar', `gossip_option_id` = -63633152
 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 86636 AND `action` = 'objective' AND `objective_index` = 3;
 UPDATE `bot_guide_step` SET `action` = 'collect', `item_id` = 253153, `npc_id` = 246717, `npc_name` = 'Lord Antenorian', `map_id` = 2952, `area_id` = NULL,
-    `loc_uimap` = 2502, `loc_source` = 'manual', `x` = 61.81, `y` = 35.33, `world_x` = 127.482, `world_y` = -56.489
+    `loc_uimap` = 2502, `loc_source` = 'manual', `x` = 61.81, `y` = 35.33, `world_z` = NULL, `world_x` = 127.482, `world_y` = -56.489
 WHERE `source` = 'zygor' AND `quest_id` = 86636 AND `action` = 'objective' AND `objective_index` = 5;
 -- The RestedXP guides without a delve section send the player in and wait for the turn-in: they get the four rows of the visit after
 -- their entry row. The ids are the entry row's plus 900000000 and up.
@@ -723,10 +723,10 @@ UPDATE `bot_guide_step` SET `gameobject_id` = 380872 WHERE `source` = 'zygor' AN
 -- Resistance Isn't Futile (66030): the pocketwatch row heals the fighters; they have nothing to say, so the talk row beside it goes.
 DELETE FROM `bot_guide_step` WHERE `source` = 'zygor' AND `quest_id` = 66030 AND `action` = 'talk' AND `npc_id` = 187341;
 -- A Claw in Need (71095): the artifact is one of the things on the floor of the tower's top, where the guide's own point has no floor.
-UPDATE `bot_guide_step` SET `action` = 'click', `gameobject_id` = 381952, `gossip_option_id` = NULL, `world_x` = -2792, `world_y` = 502
+UPDATE `bot_guide_step` SET `action` = 'click', `gameobject_id` = 381952, `gossip_option_id` = NULL, `world_z` = NULL, `world_x` = -2792, `world_y` = 502
  WHERE `source` = 'zygor' AND `quest_id` = 71095 AND `objective_index` = 2 AND `action` = 'objective';
 -- Race Through Time! (66038): the third time's point is its portal.
-UPDATE `bot_guide_step` SET `world_x` = 960.6, `world_y` = 2096.7 WHERE `source` = 'rxp' AND `quest_id` IS NULL AND `loc_uimap` = 2088 AND `map_id` = 2512;
+UPDATE `bot_guide_step` SET `world_z` = NULL, `world_x` = 960.6, `world_y` = 2096.7 WHERE `source` = 'rxp' AND `quest_id` IS NULL AND `loc_uimap` = 2088 AND `map_id` = 2512;
 -- Eyes and Ears (66166): the first credit is a click on the Consortium Ledger, whose table stands over another floor.
 UPDATE `bot_guide_step` SET `action` = 'click', `gameobject_id` = 377118, `npc_id` = NULL, `npc_name` = 'Consortium Ledger'
  WHERE `source` = 'rxp' AND `quest_id` = 66166 AND `objective_index` = 1 AND `action` = 'kill';
@@ -834,7 +834,7 @@ UPDATE `bot_guide_step` SET `objective_index` = 3, `complete_cond` = 2089140822 
 UPDATE `bot_guide_step` SET `action` = 'kill', `npc_id` = 240667, `quest_id` = 86644, `objective_index` = 5, `complete_cond` = 1538356574 WHERE `source` = 'zygor' AND `action` = 'talk' AND `npc_id` IN (236650, 240685, 240697, 240707, 240708, 240709, 240710, 240711);
 
 -- Rescue from the Shadows (86660): the RestedXP routes name two turn-in points; Zul'jarra (244588) stands at the second only.
-UPDATE `bot_guide_step` SET `world_x` = 6213.46, `world_y` = -6931.69 WHERE `source` = 'rxp' AND `quest_id` = 86660 AND `action` = 'turnin' AND `world_y` BETWEEN -7001 AND -6999;
+UPDATE `bot_guide_step` SET `world_z` = NULL, `world_x` = 6213.46, `world_y` = -6931.69 WHERE `source` = 'rxp' AND `quest_id` = 86660 AND `action` = 'turnin' AND `world_y` BETWEEN -7001 AND -6999;
 
 -- The Call of the Void (94530): the way out of the tomb is a click on Umbric's Portal (9121601). The named object gives the point its floor;
 -- without it the point is taken at the surface height, which no walk out of the tomb reaches.
@@ -852,17 +852,17 @@ UPDATE `bot_guide_step` SET `action` = 'kill', `npc_id` = 245813, `gameobject_id
 
 -- The Mark of Sacrifice (92508): the RestedXP rows name the credit creature for each beast that carries the ink, at the giver's point.
 -- Each row gets its beast's entry and the point of the Zygor row, which stands among them.
-UPDATE `bot_guide_step` SET `npc_id` = 235560, `world_x` = 2134.07, `world_y` = 1827.57 WHERE `source` = 'rxp' AND `quest_id` = 92508 AND `objective_index` = 2 AND `npc_id` = 256954 AND `npc_name` = 'Duskcry Voidwalker';
-UPDATE `bot_guide_step` SET `npc_id` = 235561, `world_x` = 2134.07, `world_y` = 1827.57 WHERE `source` = 'rxp' AND `quest_id` = 92508 AND `objective_index` = 2 AND `npc_id` = 256954 AND `npc_name` = 'Clawing Voidwalker';
-UPDATE `bot_guide_step` SET `npc_id` = 235563, `world_x` = 2134.07, `world_y` = 1827.57 WHERE `source` = 'rxp' AND `quest_id` = 92508 AND `objective_index` = 2 AND `npc_id` = 256954 AND `npc_name` = 'Hovering Siphoid';
-UPDATE `bot_guide_step` SET `npc_id` = 238369, `world_x` = 2134.07, `world_y` = 1827.57 WHERE `source` = 'rxp' AND `quest_id` = 92508 AND `objective_index` = 2 AND `npc_id` = 256954 AND `npc_name` = 'Whipwind Shredclaw';
+UPDATE `bot_guide_step` SET `npc_id` = 235560, `world_z` = NULL, `world_x` = 2134.07, `world_y` = 1827.57 WHERE `source` = 'rxp' AND `quest_id` = 92508 AND `objective_index` = 2 AND `npc_id` = 256954 AND `npc_name` = 'Duskcry Voidwalker';
+UPDATE `bot_guide_step` SET `npc_id` = 235561, `world_z` = NULL, `world_x` = 2134.07, `world_y` = 1827.57 WHERE `source` = 'rxp' AND `quest_id` = 92508 AND `objective_index` = 2 AND `npc_id` = 256954 AND `npc_name` = 'Clawing Voidwalker';
+UPDATE `bot_guide_step` SET `npc_id` = 235563, `world_z` = NULL, `world_x` = 2134.07, `world_y` = 1827.57 WHERE `source` = 'rxp' AND `quest_id` = 92508 AND `objective_index` = 2 AND `npc_id` = 256954 AND `npc_name` = 'Hovering Siphoid';
+UPDATE `bot_guide_step` SET `npc_id` = 238369, `world_z` = NULL, `world_x` = 2134.07, `world_y` = 1827.57 WHERE `source` = 'rxp' AND `quest_id` = 92508 AND `objective_index` = 2 AND `npc_id` = 256954 AND `npc_name` = 'Whipwind Shredclaw';
 
 -- Tell the People What You Have Seen (86890): Halduron Brightwing takes the talk; the RestedXP rows name the credit creature.
 UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 250363, `gossip_option_id` = 135501 WHERE `source` = 'rxp' AND `quest_id` = 86890 AND `objective_index` = 2 AND `npc_id` = 241742;
 
 -- What Doesn't Kill Them (90619): the RestedXP rows name other Ziny and Tuktuk entries at Brakko's point, with Brakko's option.
-UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 246211, `gossip_option_id` = 135666, `world_x` = -629.9, `world_y` = -1878.6 WHERE `source` = 'rxp' AND `quest_id` = 90619 AND `npc_id` IN (251723, 246211);
-UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 246210, `gossip_option_id` = 135663, `world_x` = -635.4, `world_y` = -1866.5 WHERE `source` = 'rxp' AND `quest_id` = 90619 AND `npc_id` IN (251715, 246210);
+UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 246211, `gossip_option_id` = 135666, `world_z` = NULL, `world_x` = -629.9, `world_y` = -1878.6 WHERE `source` = 'rxp' AND `quest_id` = 90619 AND `npc_id` IN (251723, 246211);
+UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 246210, `gossip_option_id` = 135663, `world_z` = NULL, `world_x` = -635.4, `world_y` = -1866.5 WHERE `source` = 'rxp' AND `quest_id` = 90619 AND `npc_id` IN (251715, 246210);
 
 -- "Altar History" (93050): each row names the altar that stands at its place; the RestedXP row of the last one named the quest giver.
 UPDATE `bot_guide_step` SET `npc_id` = 257781 WHERE `source` = 'rxp' AND `quest_id` = 93050 AND `objective_index` = 4 AND `action` = 'kill' AND `npc_id` = 254146;
@@ -892,10 +892,10 @@ UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `gameobject_id`
 
 -- Event Horizon (92511): the RestedXP rows name the credit creatures, all at the southern beacon's point, and the ritual at a point without one; the Zygor
 -- rows of two beacons name nothing. Each row gets its beacon and place.
-UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `gameobject_id` = 586801, `world_x` = 1087.7, `world_y` = -471.5 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 92511 AND `objective_index` = 1 AND `action` IN ('kill', 'objective', 'click');
-UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `gameobject_id` = 587773, `world_x` = 929.7, `world_y` = -676 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 92511 AND `objective_index` = 2 AND `action` IN ('kill', 'objective', 'click');
-UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `gameobject_id` = 587774, `world_x` = 681.5, `world_y` = -495.9 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 92511 AND `objective_index` = 3 AND `action` IN ('kill', 'objective', 'click');
-UPDATE `bot_guide_step` SET `action` = 'objective', `npc_id` = NULL, `world_x` = 935.1, `world_y` = -498 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 92511 AND `objective_index` = 5 AND `action` IN ('kill', 'objective', 'click');
+UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `gameobject_id` = 586801, `world_z` = NULL, `world_x` = 1087.7, `world_y` = -471.5 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 92511 AND `objective_index` = 1 AND `action` IN ('kill', 'objective', 'click');
+UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `gameobject_id` = 587773, `world_z` = NULL, `world_x` = 929.7, `world_y` = -676 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 92511 AND `objective_index` = 2 AND `action` IN ('kill', 'objective', 'click');
+UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `gameobject_id` = 587774, `world_z` = NULL, `world_x` = 681.5, `world_y` = -495.9 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 92511 AND `objective_index` = 3 AND `action` IN ('kill', 'objective', 'click');
+UPDATE `bot_guide_step` SET `action` = 'objective', `npc_id` = NULL, `world_z` = NULL, `world_x` = 935.1, `world_y` = -498 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 92511 AND `objective_index` = 5 AND `action` IN ('kill', 'objective', 'click');
 -- "Complete Your Training: The Final Test" (31944): the Master Hight beside the gong (66744) takes the challenge, not the one in the temple.
 UPDATE `bot_guide_step` SET `npc_id` = 66744 WHERE `source` = 'rxp' AND `action` = 'talk' AND `gossip_option_id` = 41235 AND `npc_id` = 66260;
 -- "Practice Makes Perfect: Master Cheng" (31844): Master Cheng at the training ground takes the challenge.
@@ -903,7 +903,7 @@ UPDATE `bot_guide_step` SET `npc_id` = IF(`action` = 'kill', 66180, 66256) WHERE
 -- "Your Next Adventure" (90911): the giver's own option credits the choice, and nobody takes the quest in the guides, so each of these rows
 -- gets a turn-in row behind it. The ids are the row's plus 900000000.
 UPDATE `bot_guide_step` SET `action` = 'talk', `bound` = 1, `npc_name` = IF(`world_y` < -3000, 'Thrall', 'Lady Jaina Proudmoore'), `npc_id` = IF(`world_y` < -3000, 244715, 244714),
-    `gossip_option_id` = IF(`world_y` < -3000, 133894, 133893), `world_x` = IF(`world_y` < -3000, `world_x`, -1569.8), `world_y` = IF(`world_y` < -3000, `world_y`, -1806.5)
+    `gossip_option_id` = IF(`world_y` < -3000, 133894, 133893), `world_z` = NULL, `world_x` = IF(`world_y` < -3000, `world_x`, -1569.8), `world_y` = IF(`world_y` < -3000, `world_y`, -1806.5)
 WHERE `source` = 'rxp' AND `quest_id` = 90911 AND `objective_index` = 1 AND `npc_id` IN (244885, 244714, 244715);
 DELETE FROM `bot_guide_step` WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 90911 AND `id` BETWEEN 900000000 AND 999999999;
 INSERT INTO `bot_guide_step` (`id`, `source`, `guide`, `faction`, `level_min`, `level_max`, `step_order`, `action`, `quest_id`,
@@ -914,7 +914,7 @@ FROM `bot_guide_step` a
 WHERE a.`source` IN ('rxp', 'zygor') AND a.`quest_id` = 90911 AND a.`objective_index` = 1 AND a.`action` = 'talk';
 -- "To Go'shek Farm" (90883): the ride is credited at the farm. "My Beautiful Pumpkins" (90885) and "Catapult Bombardment" (90895): the pumpkin
 -- and the catapult are creatures the player clicks, as in the RestedXP rows.
-UPDATE `bot_guide_step` SET `world_x` = -1522, `world_y` = -3089.2 WHERE `source` = 'zygor' AND `quest_id` = 90883 AND `objective_index` = 1 AND `action` = 'objective';
+UPDATE `bot_guide_step` SET `world_z` = NULL, `world_x` = -1522, `world_y` = -3089.2 WHERE `source` = 'zygor' AND `quest_id` = 90883 AND `objective_index` = 1 AND `action` = 'objective';
 UPDATE `bot_guide_step` SET `action` = 'kill', `npc_id` = 244956, `npc_name` = 'Prized Pumpkin' WHERE `source` = 'zygor' AND `quest_id` = 90885 AND `objective_index` = 1 AND `action` = 'objective';
 UPDATE `bot_guide_step` SET `action` = 'kill', `npc_id` = 249269, `npc_name` = 'Worn Catapult' WHERE `source` = 'zygor' AND `quest_id` = 90895 AND `objective_index` = 1 AND `action` = 'objective';
 UPDATE `bot_guide_step` SET `action` = 'kill', `npc_id` = 249351, `npc_name` = 'Fightbot Version 11.2.7', `gameobject_id` = NULL WHERE `source` = 'zygor' AND `quest_id` = 92028 AND `objective_index` = 1 AND `action` = 'click';
@@ -933,7 +933,7 @@ WHERE b.`source` = 'rxp' AND b.`action` = 'turnin' AND b.`quest_id` IN (49394, 4
 
 -- "Roughneck Riders" (49417): the Tether Shot row of the guide names no quest and stands out of sight of Greatfeather; it is the quest's
 -- objective, at the northern of his places.
-UPDATE `bot_guide_step` SET `quest_id` = 49417, `objective_index` = 1, `bound` = 1, `world_x` = 1385, `world_y` = 1402 WHERE `source` = 'rxp' AND `action` = 'use' AND `item_id` = 153679 AND `step_order` = 236;
+UPDATE `bot_guide_step` SET `quest_id` = 49417, `objective_index` = 1, `bound` = 1, `world_z` = NULL, `world_x` = 1385, `world_y` = 1402 WHERE `source` = 'rxp' AND `action` = 'use' AND `item_id` = 153679 AND `step_order` = 236;
 
 -- Rows that name a credit marker nobody can meet: the object or the creature the player clicks (Kun-Lai Summit, Tiragarde Sound).
 UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 59408, `npc_name` = 'Dead Packer' WHERE `source` = 'rxp' AND `quest_id` = 30600 AND `objective_index` = 1 AND `npc_id` IS NULL;
@@ -951,7 +951,7 @@ UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `npc_name` = NU
 -- An oil rig is destroyed with a barrel set down beside it; the row at the barrels' own place waits for that.
 UPDATE `bot_guide_step` SET `action` = 'objective', `npc_id` = NULL, `npc_name` = NULL WHERE `source` = 'rxp' AND `quest_id` = 30651 AND `npc_id` IN (60096, 60098) AND `world_x` > 2305;
 UPDATE `bot_guide_step` SET `action` = 'use', `npc_id` = NULL, `npc_name` = NULL, `item_id` = 80528 WHERE `source` = 'rxp' AND `quest_id` = 30651 AND `npc_id` IN (60096, 60098, 60099);
-UPDATE `bot_guide_step` SET `action` = 'objective', `npc_id` = NULL, `npc_name` = NULL, `world_x` = 2788.3, `world_y` = 1605.9 WHERE `source` = 'rxp' AND `quest_id` = 30592 AND `npc_id` IN (59526, 59527, 59593);
+UPDATE `bot_guide_step` SET `action` = 'objective', `npc_id` = NULL, `npc_name` = NULL, `world_z` = NULL, `world_x` = 2788.3, `world_y` = 1605.9 WHERE `source` = 'rxp' AND `quest_id` = 30592 AND `npc_id` IN (59526, 59527, 59593);
 UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `npc_name` = NULL, `gameobject_id` = 211594 WHERE `source` = 'rxp' AND `quest_id` = 30801 AND `objective_index` = 1 AND `npc_id` = 61316;
 UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `npc_name` = NULL, `gameobject_id` = 211545 WHERE `source` = 'rxp' AND `quest_id` = 30820 AND `objective_index` = 1 AND `npc_id` = 60883;
 UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `npc_name` = NULL, `gameobject_id` = 282438 WHERE `source` = 'rxp' AND `quest_id` = 48793 AND `npc_id` = 128392;
