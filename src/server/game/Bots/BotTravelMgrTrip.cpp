@@ -931,6 +931,9 @@ struct BotTravelMgr::RoutedTripRun
                         return Done(false);
                 }
             }
+            // A movement spell on the way (Blink, Shimmer) is part of the walk: the hop goes on from where the bot landed.
+            if (!planned && !trip.ActionDone && host.WalkOnAfterShortTeleport())
+                return false;
             if (!planned)
             {
                 uint32 const hopNo = trip.HopIndex + 1, hops = uint32(trip.Hops.size());

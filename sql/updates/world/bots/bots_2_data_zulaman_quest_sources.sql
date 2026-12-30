@@ -2,11 +2,12 @@
 -- Walk Interrupted (93178), The Eye of the Loa (91407), Shrine Preparations (93180), Temple and a Teapot (93181), A Witherbark Story (90483),
 -- Dangerous Delicacies (90486), Send Dem Home (91835), One by One (91829), Intercepted (91830), Keys Are Optional (91831), Swords to
 -- Plowshares (93432), Four Instigators (93435), Hex the Innocent, Disrupt the Guilty (93436), In Their Own Blood (93437), Got No Rhythm
--- (93048), The Final Exam (93051) and Following Suit (92166). The first talk of Shrine Preparations is in bots_2_data_zulaman_quest_talks.sql,
+-- (93048), The Final Exam (93051), Following Suit (92166) and There Can Be Only One (92167). The first talk of Shrine Preparations is in bots_2_data_zulaman_quest_talks.sql,
 -- the echoes' health in bots_2_data_lw_quest_item_creature_loot.sql, the turn-ins at Valeera (on retail she walks along with the player) in
 -- bots_2_data_lw_quest_relations.sql.
 -- Places: quest_poi_points and the guides' points; heights from the navmesh. Gossip options: the guides' ids and texts.
 -- 93436, 93437: the hexes and the avatars' vehicles are client button spells; an avatar is taken by coming to its shrine.
+-- 92167: the tribute calls the leader when he is not at the shrine already.
 -- 88988: the oil is a second use of the bound javelin.
 -- Estimates: the number and places of the echoes, spiderlings and thorncaps, every health and damage value of the fights, the reach of the
 -- come-near credits, the bout's end at a quarter of the health and every respawn time.
@@ -22,7 +23,7 @@ UPDATE `creature_template` SET `faction`=14 WHERE `entry`=254135;
 UPDATE `creature_template_difficulty` SET `ContentTuningID`=3321, `HealthModifier`=3, `DamageModifier`=0.8 WHERE `Entry`=254135;
 UPDATE `creature_template` SET `faction`=35, `npcflag`=3 WHERE `entry` IN (255907, 258014, 258363);
 UPDATE `creature_template` SET `npcflag`=1 WHERE `entry` IN (242392, 242778, 242780, 248785, 250292, 253999, 254861, 254862, 254871, 254872, 254873, 254878, 254879, 256027, 257807);
-UPDATE `gameobject_template` SET `AIName`='SmartGameObjectAI' WHERE `entry` IN (527679, 531184, 567168, 572157, 572158, 572159, 617497, 617500);
+UPDATE `gameobject_template` SET `AIName`='SmartGameObjectAI' WHERE `entry` IN (527679, 531184, 567168, 572157, 572158, 572159, 617497, 617500, 617683);
 UPDATE `creature_template` SET `AIName`='SmartAI' WHERE `entry` IN (241336, 242392, 242776, 242778, 242780, 247233, 247589, 248785, 250292, 253999, 254135, 254861, 254862, 254871, 254872, 254873, 254878, 254879, 254911, 255907, 256027, 256780, 256884, 257807, 257889, 258014, 258363);
 
 DELETE FROM `creature` WHERE `guid` BETWEEN 99993700 AND 99994099;
@@ -216,7 +217,8 @@ INSERT INTO `gameobject` (`guid`, `id`, `map`, `position_x`, `position_y`, `posi
 (99941644, 572158, 0, 4037.0, -6893.0, 295.01, 0.0, 0.0, 1.0, 60, 255, 1),
 (99941645, 572159, 0, 3914.0, -6916.0, 321.01, 0.0, 0.0, 1.0, 60, 255, 1),
 (99941646, 617497, 0, 4562.0, -8165.0, 41.31, 0.0, 0.0, 1.0, 60, 255, 1),
-(99941647, 617500, 0, 4729.0, -8102.0, 25.46, 0.0, 0.0, 1.0, 60, 255, 1);
+(99941647, 617500, 0, 4729.0, -8102.0, 25.46, 0.0, 0.0, 1.0, 60, 255, 1),
+(99941700, 617683, 0, 4741.0, -8781.0, -56.0, 0, 0, 1, 10, 255, 1);
 
 DELETE FROM `gameobject_loot_template` WHERE (`Entry`, `ItemType`, `Item`) IN ((138510, 0, 265341), (134650, 0, 248928));
 INSERT INTO `gameobject_loot_template` (`Entry`, `ItemType`, `Item`, `Chance`, `QuestRequired`, `LootMode`, `GroupId`, `MinCount`, `MaxCount`, `Comment`) VALUES
@@ -269,8 +271,9 @@ INSERT INTO `gossip_menu_option` (`MenuID`, `GossipOptionID`, `OptionID`, `Optio
 (10250292, 137485, 0, 'King Mrgl-Mrgl is safe at the top of the temple.', 1, 0);
 
 DELETE FROM `smart_scripts` WHERE `source_type`=0 AND `entryorguid` IN (241336, 242392, 242776, 242778, 242780, 247233, 247589, 248785, 250292, 253999, 254135, 254861, 254862, 254871, 254872, 254873, 254878, 254879, 254911, 255907, 256027, 256780, 256884, 257807, 257889, 258014, 258363);
-DELETE FROM `smart_scripts` WHERE `source_type`=1 AND `entryorguid` IN (527679, 531184, 567168, 572157, 572158, 572159, 617497, 617500);
+DELETE FROM `smart_scripts` WHERE `source_type`=1 AND `entryorguid` IN (527679, 531184, 567168, 572157, 572158, 572159, 617497, 617500, 617683);
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `target_type`, `target_param1`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
+(617683, 1, 0, 0, 64, 0, 1, 0, 0, 0, 0, 12, 250204, 4, 120000, 1, 0, 0, 8, 0, 4746, -8771, -55.9, 1.19, 'Deepfin Tribute - Placed - Summon the leader'),
 (253999, 0, 0, 1, 62, 0, 10253999, 0, 0, 0, 0, 72, 0, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 'Kel''vujo - Option selected - Close Gossip'),
 (253999, 0, 1, 2, 61, 0, 0, 0, 0, 0, 0, 33, 254285, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 'Kel''vujo - Option selected - Quest Credit'),
 (253999, 0, 2, 3, 61, 0, 0, 0, 0, 0, 0, 83, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 'Kel''vujo - Option selected - No gossip in the fight'),
@@ -443,10 +446,12 @@ DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=15 AND `SourceGroup`=10
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=15 AND `SourceGroup`=10258363 AND `SourceId`=0 AND `SourceEntry` IN (0);
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=17 AND `SourceGroup`=0 AND `SourceId`=0 AND `SourceEntry` IN (1247603, 1265382);
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=22 AND `SourceGroup`=1 AND `SourceId`=0 AND `SourceEntry` IN (241336, 242778, 242780, 247233, 247589, 248785, 254861, 254862, 254871, 254872, 254873, 254878, 254879, 254911, 256780, 256884, 257889);
-DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=22 AND `SourceGroup`=1 AND `SourceId`=1 AND `SourceEntry` IN (527679, 531184, 567168, 572157, 572158, 572159, 617497, 617500);
+DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=22 AND `SourceGroup`=1 AND `SourceId`=1 AND `SourceEntry` IN (527679, 531184, 567168, 572157, 572158, 572159, 617497, 617500, 617683);
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=22 AND `SourceGroup`=4 AND `SourceId`=0 AND `SourceEntry` IN (248785, 254861, 254862, 254871, 254872, 254873, 254878, 254879);
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=32 AND `SourceGroup`=5 AND `SourceId`=0 AND `SourceEntry` IN (247233, 254534, 254731, 254734, 254851, 254861, 254862, 254871, 254872, 254873, 254878, 254879, 254902, 255251, 255254, 255255);
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `NegativeCondition`, `Comment`) VALUES
+(22, 1, 617683, 1, 0, 47, 0, 92167, 8, 0, 0, 'Deepfin Tribute - summons only for a player on the quest'),
+(22, 1, 617683, 1, 0, 29, 1, 250204, 40, 0, 1, 'Deepfin Tribute - summons only while the leader is away'),
 (15, 10253999, 0, 0, 0, 47, 0, 93096, 8, 0, 0, 'Kel''vujo - option 0 while the quest needs it'),
 (15, 10253999, 0, 0, 0, 48, 0, 466118, 0, 0, 0, 'Kel''vujo - option 0 while the quest needs it'),
 (15, 10253999, 0, 0, 0, 15, 0, 2048, 0, 0, 0, 'Kel''vujo - option 0 for its class'),

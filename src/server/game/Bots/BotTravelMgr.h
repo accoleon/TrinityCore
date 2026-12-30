@@ -650,6 +650,9 @@ public:
     virtual void TookIslandRecovery() = 0;
     /// Read and clear the bot's teleport notice (BotMgr::AcknowledgeTeleport).
     virtual bool TakeTeleport() = 0;
+    /// Whether the notice TakeTeleport read was a movement spell's reach (Blink). True drops the move target the
+    /// teleport cancelled, so the walk paths again from the landing.
+    virtual bool WalkOnAfterShortTeleport() = 0;
     /// The step's diagnostic line (Bot.Questing.Debug).
     virtual void Diag(std::string const& reason) = 0;
     /// The open guide-step attempt row (0 = none): the span every trip event carries.

@@ -487,8 +487,12 @@ bool BotQuestMgr::LootQuestGameObject(Player* bot, State& state, GameObject* go,
         BOT_QUEST_DIAG(bot, state, "walking to gameobject '" + go->GetName() + "' (entry "
             + std::to_string(go->GetEntry()) + ") to loot item " + std::to_string(itemId)
             + " of quest " + std::to_string(questId), std::to_string(uint32(distance)) + " yd away");
+        // An object on another floor of the place (a street under its terrace) may have no way on foot.
+        constexpr float OTHER_FLOOR_YD = 10.0f;
+        if (std::fabs(go->GetPositionZ() - bot->GetPositionZ()) > OTHER_FLOOR_YD && state.Route && state.Step < state.Route->Steps.size())
+            ApproachPoint(bot, state, state.Route->Steps[state.Step], go->GetPositionX(), go->GetPositionY(), go->GetPositionZ());
         // The objects hunted before their item's creatures stand far apart.
-        if (ObjectsOutyieldCreatures(itemId))
+        else if (ObjectsOutyieldCreatures(itemId))
             RideToTarget(bot, state, go->GetPositionX(), go->GetPositionY(), go->GetPositionZ());
         else
             WalkToTarget(bot, state, go->GetPositionX(), go->GetPositionY(), go->GetPositionZ());

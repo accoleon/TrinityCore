@@ -1,0 +1,349 @@
+# Two level 86 bots per quest and guide source, each holding its quest at the quest giver, at the guide row that accepts it.
+defaults
+  goal questing
+  gear provision dps
+
+bot Rxaaqh human male paladin retribution 86
+  quest 91349 held
+  at quest 91349
+  route "RestedXP Midnight\a) DEversong Woods Part 2 (A)" step 143
+
+bot Rxabqh dwarf male hunter beastmastery 86
+  quest 91349 held
+  at quest 91349
+  route "RestedXP Midnight\a) DEversong Woods Part 2 (A)" step 143
+
+bot Zyaaqh human male paladin retribution 86
+  quest 91349 held
+  at quest 91349
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 288
+
+bot Zyabqh dwarf male hunter beastmastery 86
+  quest 91349 held
+  at quest 91349
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 288
+
+bot Rxbaqh dwarf male hunter beastmastery 86
+  quest 86633 held
+  at quest 86633
+  route "RestedXP Midnight\a) DEversong Woods Part 2 (A)" step 156
+
+bot Rxbbqh human male warrior arms 86
+  quest 86633 held
+  at quest 86633
+  route "RestedXP Midnight\a) DEversong Woods Part 2 (A)" step 156
+
+bot Zybaqh dwarf male hunter beastmastery 86
+  quest 86633 held
+  at quest 86633
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 305
+
+bot Zybbqh human male warrior arms 86
+  quest 86633 held
+  at quest 86633
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 305
+
+bot Rxcaqh human male warrior arms 86
+  quest 91383 held
+  at quest 91383
+  route "RestedXP Midnight\a) DEversong Woods Part 2 (A)" step 343
+
+bot Rxcbqh gnome male mage frost 86
+  quest 91383 held
+  at quest 91383
+  route "RestedXP Midnight\a) DEversong Woods Part 2 (A)" step 343
+
+bot Zycaqh human male warrior arms 86
+  quest 91383 held
+  at quest 91383
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 388
+
+bot Zycbqh gnome male mage frost 86
+  quest 91383 held
+  at quest 91383
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 388
+
+bot Rxdaqh gnome male mage frost 86
+  quest 91385 held
+  at quest 91385
+  route "RestedXP Midnight\a) DEversong Woods Part 2 (A)" step 350
+
+bot Rxdbqh human male paladin retribution 86
+  quest 91385 held
+  at quest 91385
+  route "RestedXP Midnight\a) DEversong Woods Part 2 (A)" step 350
+
+bot Zydaqh gnome male mage frost 86
+  quest 91385 held
+  at quest 91385
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 392
+
+bot Zydbqh human male paladin retribution 86
+  quest 91385 held
+  at quest 91385
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 392
+
+bot Rxeaqh human male paladin retribution 86
+  quest 92397 held
+  at quest 92397
+  route "RestedXP Midnight\a) DEversong Woods Part 2 (A)" step 363
+
+bot Rxebqh dwarf male hunter beastmastery 86
+  quest 92397 held
+  at quest 92397
+  route "RestedXP Midnight\a) DEversong Woods Part 2 (A)" step 363
+
+bot Zyeaqh human male paladin retribution 86
+  quest 92397 held
+  at quest 92397
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 428
+
+bot Zyebqh dwarf male hunter beastmastery 86
+  quest 92397 held
+  at quest 92397
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 428
+
+bot Rxfaqh dwarf male hunter beastmastery 86
+  quest 92398 held
+  at quest 92398
+  route "RestedXP Midnight\a) DEversong Woods Part 2 (A)" step 365
+
+bot Rxfbqh human male warrior arms 86
+  quest 92398 held
+  at quest 92398
+  route "RestedXP Midnight\a) DEversong Woods Part 2 (A)" step 365
+
+bot Zyfaqh dwarf male hunter beastmastery 86
+  quest 92398 held
+  at quest 92398
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 430
+
+bot Zyfbqh human male warrior arms 86
+  quest 92398 held
+  at quest 92398
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 430
+
+bot Rxgaqh human male warrior arms 86
+  quest 91823 held
+  at quest 91823
+  route "RestedXP Midnight\a) DEversong Woods Part 2 (A)" step 371
+
+bot Rxgbqh gnome male mage frost 86
+  quest 91823 held
+  at quest 91823
+  route "RestedXP Midnight\a) DEversong Woods Part 2 (A)" step 371
+
+bot Zygaqh human male warrior arms 86
+  quest 91823 held
+  at quest 91823
+  route "Leveling Guides\Midnight (80-90)\Extra Storylines\The Crimson Rogue" step 2
+
+bot Zygbqh gnome male mage frost 86
+  quest 91823 held
+  at quest 91823
+  route "Leveling Guides\Midnight (80-90)\Extra Storylines\The Crimson Rogue" step 2
+
+bot Rxhaqh gnome male mage frost 86
+  quest 91826 held
+  at quest 91826
+  route "RestedXP Midnight\a) DEversong Woods Part 2 (A)" step 380
+
+bot Rxhbqh human male paladin retribution 86
+  quest 91826 held
+  at quest 91826
+  route "RestedXP Midnight\a) DEversong Woods Part 2 (A)" step 380
+
+bot Zyhaqh gnome male mage frost 86
+  quest 91826 held
+  at quest 91826
+  route "Leveling Guides\Midnight (80-90)\Extra Storylines\The Crimson Rogue" step 6
+
+bot Zyhbqh human male paladin retribution 86
+  quest 91826 held
+  at quest 91826
+  route "Leveling Guides\Midnight (80-90)\Extra Storylines\The Crimson Rogue" step 6
+
+bot Rxiaqh human male paladin retribution 86
+  quest 86710 held
+  at quest 86710
+  route "RestedXP Midnight\cb) Zul'Aman Route 4 (A)" step 6
+
+bot Rxibqh dwarf male hunter beastmastery 86
+  quest 86710 held
+  at quest 86710
+  route "RestedXP Midnight\cb) Zul'Aman Route 4 (A)" step 6
+
+bot Zyiaqh human male paladin retribution 86
+  quest 86710 held
+  at quest 86710
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 2
+
+bot Zyibqh dwarf male hunter beastmastery 86
+  quest 86710 held
+  at quest 86710
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 2
+
+bot Rxjaqh dwarf male hunter beastmastery 86
+  quest 90620 held
+  at quest 90620
+  route "RestedXP Midnight\a) CEversong & Harandar Part 1 (A)" step 139
+
+bot Rxjbqh human male warrior arms 86
+  quest 90620 held
+  at quest 90620
+  route "RestedXP Midnight\a) CEversong & Harandar Part 1 (A)" step 139
+
+bot Zyjaqh dwarf male hunter beastmastery 86
+  quest 90620 held
+  at quest 90620
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Harandar (Full Zone)" step 38
+
+bot Zyjbqh human male warrior arms 86
+  quest 90620 held
+  at quest 90620
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Harandar (Full Zone)" step 38
+
+bot Rxkaqh human male warrior arms 86
+  quest 90621 held
+  at quest 90621
+  route "RestedXP Midnight\a) CEversong & Harandar Part 1 (A)" step 145
+
+bot Rxkbqh gnome male mage frost 86
+  quest 90621 held
+  at quest 90621
+  route "RestedXP Midnight\a) CEversong & Harandar Part 1 (A)" step 145
+
+bot Zykaqh human male warrior arms 86
+  quest 90621 held
+  at quest 90621
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Harandar (Full Zone)" step 42
+
+bot Zykbqh gnome male mage frost 86
+  quest 90621 held
+  at quest 90621
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Harandar (Full Zone)" step 42
+
+bot Rxlaqh gnome male mage frost 86
+  quest 93051 held
+  at quest 93051
+  route "RestedXP Midnight\cb) Zul'Aman Route 4 (A)" step 94
+
+bot Rxlbqh human male paladin retribution 86
+  quest 93051 held
+  at quest 93051
+  route "RestedXP Midnight\cb) Zul'Aman Route 4 (A)" step 94
+
+bot Zylaqh gnome male mage frost 86
+  quest 93051 held
+  at quest 93051
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 48
+
+bot Zylbqh human male paladin retribution 86
+  quest 93051 held
+  at quest 93051
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 48
+
+bot Rxmaqh human male paladin retribution 86
+  quest 92167 held
+  at quest 92167
+  route "RestedXP Midnight\cb) Zul'Aman Route 4 (A)" step 127
+
+bot Rxmbqh dwarf male hunter beastmastery 86
+  quest 92167 held
+  at quest 92167
+  route "RestedXP Midnight\cb) Zul'Aman Route 4 (A)" step 127
+
+bot Zymaqh human male paladin retribution 86
+  quest 92167 held
+  at quest 92167
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 163
+
+bot Zymbqh dwarf male hunter beastmastery 86
+  quest 92167 held
+  at quest 92167
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 163
+
+bot Rxnaqh dwarf male hunter beastmastery 86
+  quest 91407 held
+  at quest 91407
+  route "RestedXP Midnight\cb) Zul'Aman Route 4 (A)" step 193
+
+bot Rxnbqh human male warrior arms 86
+  quest 91407 held
+  at quest 91407
+  route "RestedXP Midnight\cb) Zul'Aman Route 4 (A)" step 193
+
+bot Zynaqh dwarf male hunter beastmastery 86
+  quest 91407 held
+  at quest 91407
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 233
+
+bot Zynbqh human male warrior arms 86
+  quest 91407 held
+  at quest 91407
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 233
+
+bot Rxoaqh human male warrior arms 86
+  quest 88988 held
+  at quest 88988
+  route "RestedXP Midnight\cb) Zul'Aman Route 4 (A)" step 226
+
+bot Rxobqh gnome male mage frost 86
+  quest 88988 held
+  at quest 88988
+  route "RestedXP Midnight\cb) Zul'Aman Route 4 (A)" step 226
+
+bot Zyoaqh human male warrior arms 86
+  quest 88988 held
+  at quest 88988
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 215
+
+bot Zyobqh gnome male mage frost 86
+  quest 88988 held
+  at quest 88988
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 215
+
+bot Rxpaqh gnome male mage frost 86
+  quest 93096 held
+  at quest 93096
+  route "RestedXP Midnight\cb) Zul'Aman Route 4 (A)" step 246
+
+bot Rxpbqh human male paladin retribution 86
+  quest 93096 held
+  at quest 93096
+  route "RestedXP Midnight\cb) Zul'Aman Route 4 (A)" step 246
+
+bot Zypaqh gnome male mage frost 86
+  quest 93096 held
+  at quest 93096
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 210
+
+bot Zypbqh human male paladin retribution 86
+  quest 93096 held
+  at quest 93096
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Zul'Aman (Full Zone)" step 210
+
+bot Rxqaqh human male paladin retribution 86
+  quest 90818 held
+  at quest 90818
+  route "RestedXP Midnight\a) ASilvermoon & Voidstorm (A)" step 16
+
+bot Rxqbqh dwarf male hunter beastmastery 86
+  quest 90818 held
+  at quest 90818
+  route "RestedXP Midnight\a) ASilvermoon & Voidstorm (A)" step 16
+
+bot Zyqaqh human male paladin retribution 86
+  quest 90818 held
+  at quest 90818
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 24
+
+bot Zyqbqh dwarf male hunter beastmastery 86
+  quest 90818 held
+  at quest 90818
+  route "Leveling Guides\Midnight (80-90)\Full Zones (Story + Side Quests)\Eversong Woods (Full Zone)" step 24
+# Mages that Blink on the way over the plaza of map 2731.
+bot Rxzaqh,Rxzbqh gnome male mage arcane 71
+  quest 80321 held 1/1
+  at 2731 2364 -1364 2004.5
+  route "RestedXP Midnight\bw) War Within Recap (A) 2" step 24

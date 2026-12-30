@@ -978,3 +978,28 @@ WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 92025 AND `objective_index` 
 UPDATE `bot_guide_step` SET `action` = 'objective', `npc_id` = NULL, `npc_name` = NULL, `event_trigger` = NULL, `event_trigger_id` = NULL,
     `event_hold_ms` = NULL, `event_hold_src` = NULL, `event_end` = NULL, `event_ref` = NULL
 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 92451 AND `npc_id` IN (255896, 253807, 253810);
+
+-- "Murder Row: Loose Lips" (90818): each of the three places gives its own hidden objective and one of the three counts, so a row at one
+-- place works on that place's objective (named by its id) and not on the count.
+UPDATE `bot_guide_step` SET `action` = 'objective', `objective_index` = 461878, `npc_id` = 244997, `npc_name` = NULL, `npc_ids` = NULL
+WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 90818 AND `action` IN ('kill', 'objective') AND `objective_index` = 1 AND `world_x` BETWEEN 8580 AND 8590;
+UPDATE `bot_guide_step` SET `action` = 'objective', `objective_index` = 461879, `npc_id` = 244998, `npc_name` = NULL, `npc_ids` = NULL
+WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 90818 AND `action` IN ('kill', 'objective') AND `objective_index` = 1 AND `world_x` BETWEEN 8635 AND 8643;
+UPDATE `bot_guide_step` SET `action` = 'objective', `objective_index` = 461880, `npc_id` = 244999, `npc_name` = NULL, `npc_ids` = NULL
+WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 90818 AND `action` IN ('kill', 'objective') AND `objective_index` = 1 AND `world_x` BETWEEN 8700 AND 8710;
+
+-- "There Can Be Only One" (92167): the suit gives the first objective, the Deepfin Tribute at the shrine the second.
+UPDATE `bot_guide_step` SET `action` = 'click', `item_id` = NULL, `gameobject_id` = 617683, `world_x` = 4741, `world_y` = -8781, `sticky` = 0
+WHERE `source` = 'rxp' AND `quest_id` = 92167 AND `action` = 'use' AND `objective_index` = 2;
+UPDATE `bot_guide_step` SET `objective_index` = 1 WHERE `source` = 'zygor' AND `quest_id` = 92167 AND `action` = 'use' AND `objective_index` = 3;
+
+-- The suit is put on beside the shrine: the way there from the guide's point runs over a seabed without navmesh.
+UPDATE `bot_guide_step` SET `world_x` = 4741, `world_y` = -8781
+WHERE `source` = 'rxp' AND `quest_id` = 92167 AND `action` IN ('use', 'kill') AND `objective_index` IN (1, 3);
+
+-- "Mushrooming Confidence" (92618): Tuktuk's talk gives the feelings, and his return follows the last answer by itself.
+UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 247252, `npc_name` = 'Tuktuk', `npc_ids` = NULL, `bound` = 1
+WHERE `source` = 'rxp' AND `quest_id` = 92618 AND `action` = 'kill' AND `objective_index` = 2;
+UPDATE `bot_guide_step` SET `action` = 'objective', `npc_id` = NULL, `npc_name` = NULL, `npc_ids` = NULL, `gossip_option_id` = NULL, `gossip_option_text` = NULL,
+  `bound` = 0
+WHERE `source` = 'rxp' AND `quest_id` = 92618 AND `action` = 'kill' AND `objective_index` = 3;

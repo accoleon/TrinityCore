@@ -2638,7 +2638,7 @@ private:
     /// Goes to a creature's place, by air where no walk path leads to it and the bot can fly.
     void ApproachPoint(Player* bot, State& state, BotGuideStep const& step, float x, float y, float z);
     /// True for \a waitMs from the bot's arrival at \a creature, or from the last credit there.
-    static bool AwaitCreatureScript(Player* bot, State& state, Creature const* creature, uint32 questId, uint32 waitMs);
+    bool AwaitCreatureScript(Player* bot, State& state, Creature const* creature, uint32 questId, uint32 waitMs);
     /// The controller's own kill credit, for a creature beside the bot that nothing in the world credits.
     static void CreditKillDirectly(Player* bot, State& state, Creature const* creature, uint32 questId, char const* kind);
     /// The Guide.quest.direct_credit event of a credit the controller gave itself (\a before: the total before it).

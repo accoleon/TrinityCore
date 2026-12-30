@@ -187,7 +187,14 @@ void BotQuestMgr::GoToUseTarget(Player* bot, State& state, Creature const* targe
 
 bool BotQuestMgr::AwaitCreatureScript(Player* bot, State& state, Creature const* creature, uint32 questId, uint32 waitMs)
 {
+    // A creature whose script took its gossip away is busy with another player (a bout): its talk comes back afterwards.
+    constexpr uint32 BUSY_CREATURE_WAIT_MS = 120000;
     uint32 const now = getMSTime();
+    if ((creature->GetCreatureTemplate()->npcflag & UNIT_NPC_FLAG_GOSSIP) && !creature->HasNpcFlag(UNIT_NPC_FLAG_GOSSIP))
+    {
+        waitMs = std::max(waitMs, BUSY_CREATURE_WAIT_MS);
+        RefreshStepBudget(state, now);
+    }
     int32 const total = GetQuestObjectiveTotal(bot, questId);
     if (state.ApproachCreditGuid != creature->GetGUID() || state.ApproachCreditTotal != total)
     {
