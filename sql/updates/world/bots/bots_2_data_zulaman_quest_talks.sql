@@ -148,7 +148,7 @@ INSERT INTO `npc_text` (`ID`, `Probability0`, `BroadcastTextID0`) VALUES
 
 DELETE FROM `smart_scripts` WHERE `source_type`=0 AND `entryorguid` IN (236140, 236590, 236591, 237301, 240033, 240216, 240975, 242464, 244479, 244562, 244591, 245512, 245589, 245646, 245664, 247201, 247254, 250068, 253326, 253604, 254719, 254828, 254830, 254834, 254842);
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param6`, `target_type`, `target_param1`, `comment`) VALUES
-(236140, 0, 100, 101, 10, 1, 20, 1000, 1000, 1, 33, 236140, 0, 0, 0, 7, 0, 'Quest talk - Zul\'jarra - A player on quest 86653 within 20 yd - Arrival credit'),
+(236140, 0, 100, 101, 10, 1, 20, 0, 0, 1, 33, 236140, 0, 0, 0, 7, 0, 'Quest talk - Zul\'jarra - A player on quest 86653 within 20 yd - Arrival credit'),
 (236140, 0, 101, 0, 61, 0, 0, 0, 0, 0, 67, 1, 10000, 10000, 100, 1, 0, 'Quest talk - Zul\'jarra - On link - Start the stay timer'),
 (236140, 0, 102, 0, 59, 1, 0, 0, 0, 0, 33, 245697, 0, 0, 0, 18, 30, 'Quest talk - Zul\'jarra - On stay timer - Credit the players still near'),
 (236590, 0, 0, 1, 62, 10236590, 0, 0, 0, 0, 72, 0, 0, 0, 0, 7, 0, 'Quest talk - Elder Doru - On gossip option 0 - Close gossip'),
@@ -160,10 +160,10 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (237301, 0, 0, 1, 62, 10237301, 0, 0, 0, 0, 72, 0, 0, 0, 0, 7, 0, 'Quest talk - Loa Speaker Kinduru - On gossip option 0 - Close gossip'),
 (237301, 0, 1, 0, 61, 0, 0, 0, 0, 0, 33, 237301, 0, 0, 0, 7, 0, 'Quest talk - Loa Speaker Kinduru - On link - Credit of quest 86719'),
 (237301, 0, 10, 0, 62, 10237301, 0, 0, 0, 0, 143, 978619, 0, 0, 0, 7, 0, 'Quest talk - Loa Speaker Kinduru - On gossip option 0 - Start \'I need my staff\''),
-(240033, 0, 100, 0, 10, 1, 20, 1000, 1000, 1, 33, 245600, 0, 0, 0, 7, 0, 'Quest talk - Zul\'jarra - A player on quest 86684 within 20 yd - Arrival credit'),
+(240033, 0, 100, 0, 10, 1, 20, 0, 0, 1, 33, 245600, 0, 0, 0, 7, 0, 'Quest talk - Zul\'jarra - A player on quest 86684 within 20 yd - Arrival credit'),
 (240216, 0, 0, 1, 62, 10240216, 0, 0, 0, 0, 72, 0, 0, 0, 0, 7, 0, 'Quest talk - Zul\'jarra - On gossip option 0 - Close gossip'),
 (240216, 0, 1, 0, 61, 0, 0, 0, 0, 0, 33, 240934, 0, 0, 0, 7, 0, 'Quest talk - Zul\'jarra - On link - Credit of quest 86683'),
-(240216, 0, 100, 0, 10, 1, 20, 1000, 1000, 1, 33, 245606, 0, 0, 0, 7, 0, 'Quest talk - Zul\'jarra - A player on quest 86683 within 20 yd - Arrival credit'),
+(240216, 0, 100, 0, 10, 1, 20, 0, 0, 1, 33, 245606, 0, 0, 0, 7, 0, 'Quest talk - Zul\'jarra - A player on quest 86683 within 20 yd - Arrival credit'),
 (240975, 0, 0, 1, 62, 10240975, 0, 0, 0, 0, 72, 0, 0, 0, 0, 7, 0, 'Quest talk - Namaji - On gossip option 0 - Close gossip'),
 (240975, 0, 1, 0, 61, 0, 0, 0, 0, 0, 33, 249288, 0, 0, 0, 7, 0, 'Quest talk - Namaji - On link - Credit of quest 89233'),
 (242464, 0, 0, 1, 62, 10242464, 0, 0, 0, 0, 72, 0, 0, 0, 0, 7, 0, 'Quest talk - Elder Ren\'zen - On gossip option 0 - Close gossip'),

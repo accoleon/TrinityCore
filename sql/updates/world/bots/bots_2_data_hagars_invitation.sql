@@ -18,4 +18,4 @@ UPDATE `creature_template` SET `AIName`='SmartAI' WHERE `entry`=253654;
 
 DELETE FROM `smart_scripts` WHERE `source_type`=0 AND `entryorguid`=-99482816;
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `action_type`, `action_param1`, `target_type`, `comment`) VALUES
-(-99482816, 0, 0, 0, 10, 1, 20, 1000, 1000, 1, 33, 254857, 7, 'Orweyna - A player on the quest within 20 yd - Arrival credit');
+(-99482816, 0, 0, 0, 10, 1, 20, 0, 0, 1, 33, 254857, 7, 'Orweyna - A player on the quest within 20 yd - Arrival credit');

@@ -78,7 +78,7 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (248307, 0, 0, 1, 62, 0, 10248307, 0, 0, 0, 0, 72, 0, 0, 7, 'Ranger Valsarin - On gossip option 0 - Close gossip'),
 (248307, 0, 1, 2, 61, 0, 0, 0, 0, 0, 0, 33, 248080, 0, 7, 'Ranger Valsarin - On link - Credit the talk of Strider Stampede'),
 (248307, 0, 2, 0, 61, 0, 0, 0, 0, 0, 0, 134, 1244807, 2, 7, 'Ranger Valsarin - On link - Player casts Mount Saddled Hawkstrider'),
-(248307, 0, 3, 0, 10, 0, 1, 10, 1000, 1000, 1, 33, 248307, 0, 7, 'Ranger Valsarin - A player on Strider Stampede within 10 yards - Credit the return (counts once the bar is full)'),
+(248307, 0, 3, 0, 10, 0, 1, 10, 0, 0, 1, 33, 248307, 0, 7, 'Ranger Valsarin - A player on Strider Stampede within 10 yards - Credit the return (counts once the bar is full)'),
 (247384, 0, 0, 1, 54, 0, 0, 0, 0, 0, 0, 8, 0, 0, 1, 'Saddled Hawkstrider - Just summoned - Set passive'),
 (247384, 0, 1, 0, 61, 0, 0, 0, 0, 0, 0, 134, 46598, 2, 1, 'Saddled Hawkstrider - On link - Summoner casts Ride Vehicle Hardcoded'),
 (247384, 0, 2, 0, 27, 512, 0, 0, 0, 0, 0, 134, 1245649, 2, 7, 'Saddled Hawkstrider - Passenger boarded (while charmed) - Rider casts Saddled Up!'),

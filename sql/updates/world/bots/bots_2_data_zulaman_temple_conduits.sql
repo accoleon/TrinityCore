@@ -47,6 +47,6 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (244883, 0, 0, 0, 73, 0, 0, 0, 0, 0, 41, 3000, 0, 1, 'Void Conduit near Halazzi - On spell click - Despawn after the channel'),
 (244882, 0, 0, 0, 73, 0, 0, 0, 0, 0, 41, 3000, 0, 1, 'Void Conduit near Akil\'zon - On spell click - Despawn after the channel'),
 (244880, 0, 0, 0, 73, 0, 0, 0, 0, 0, 41, 3000, 0, 1, 'Void Conduit near Nalorakk - On spell click - Despawn after the channel'),
-(240034, 0, 0, 0, 10, 1, 20, 1000, 1000, 1, 33, 249415, 0, 7, 'Zul\'jarra - A player on quest 91001 within 20 yd - Arrival credit'),
+(240034, 0, 0, 0, 10, 1, 20, 0, 0, 1, 33, 249415, 0, 7, 'Zul\'jarra - A player on quest 91001 within 20 yd - Arrival credit'),
 (240034, 0, 1, 2, 62, 10240034, 0, 0, 0, 0, 72, 0, 0, 7, 'Zul\'jarra - On gossip option 0 - Close gossip'),
 (240034, 0, 2, 0, 61, 0, 0, 0, 0, 0, 33, 249419, 0, 7, 'Zul\'jarra - On link - Credit of quest 86692');

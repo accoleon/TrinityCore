@@ -115,11 +115,11 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (247085, 0, 6, 7, 2, 1, 0, 25, 0, 0, 0, 33, 245200, 0, 0, 0, 0, 0, 27, 0, 0, 0, 0, 0, 'Jesthenis Sunstriker - Under 25% health - Quest Credit'),
 (247085, 0, 7, 0, 61, 0, 0, 0, 0, 0, 0, 41, 100, 15, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 'Jesthenis Sunstriker - Under 25% health - The bout is over'),
 (252177, 0, 0, 0, 60, 0, 0, 1000, 1000, 1000, 1000, 33, 252177, 0, 0, 0, 0, 0, 18, 12, 0, 0, 0, 0, 'Gaari - Every 1 s, players within 12 yd - Quest Credit'),
-(244997, 0, 0, 1, 10, 0, 1, 14, 1000, 1000, 1, 33, 245000, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 'The nobles talking - A player within 14 yd - Quest Credit'),
+(244997, 0, 0, 1, 10, 0, 1, 14, 0, 0, 1, 33, 245000, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 'The nobles talking - A player within 14 yd - Quest Credit'),
 (244997, 0, 1, 0, 61, 0, 0, 0, 0, 0, 0, 33, 244997, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 'The nobles talking - A player within 14 yd - This conversation is heard'),
-(244998, 0, 0, 1, 10, 0, 1, 14, 1000, 1000, 1, 33, 245000, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 'The students talking - A player within 14 yd - Quest Credit'),
+(244998, 0, 0, 1, 10, 0, 1, 14, 0, 0, 1, 33, 245000, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 'The students talking - A player within 14 yd - Quest Credit'),
 (244998, 0, 1, 0, 61, 0, 0, 0, 0, 0, 0, 33, 244998, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 'The students talking - A player within 14 yd - This conversation is heard'),
-(244999, 0, 0, 1, 10, 0, 1, 14, 1000, 1000, 1, 33, 245000, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 'The destitutes talking - A player within 14 yd - Quest Credit'),
+(244999, 0, 0, 1, 10, 0, 1, 14, 0, 0, 1, 33, 245000, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 'The destitutes talking - A player within 14 yd - Quest Credit'),
 (244999, 0, 1, 0, 61, 0, 0, 0, 0, 0, 0, 33, 244999, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 'The destitutes talking - A player within 14 yd - This conversation is heard');
 
 DELETE FROM `conditions` WHERE `SourceTypeOrReferenceId`=22 AND `SourceGroup`=1 AND `SourceId`=0 AND `SourceEntry` IN (255787, 256394, 244997, 244998, 244999);

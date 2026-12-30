@@ -109,10 +109,10 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (249372, 0, 0, 0, 8, 1248995, 0, 0, 0, 0, 85, 1239624, 2, 7, 'Lynx Hash\'ey Shrine 01 - On spell hit - The player casts the credit of the lit shrine'),
 (249375, 0, 0, 0, 8, 1248998, 0, 0, 0, 0, 85, 1239624, 2, 7, 'Lynx Hash\'ey Shrine 02 - On spell hit - The player casts the credit of the lit shrine'),
 (249377, 0, 0, 0, 8, 1249004, 0, 0, 0, 0, 85, 1239624, 2, 7, 'Lynx Hash\'ey Shrine 03 - On spell hit - The player casts the credit of the lit shrine'),
-(244422, 0, 0, 0, 10, 1, 20, 1000, 1000, 1, 33, 236138, 0, 7, 'Zul\'jarra - A player on quest 86656 within 20 yd - Arrival credit'),
-(244991, 0, 0, 0, 10, 1, 10, 1000, 1000, 1, 33, 244991, 0, 7, 'Zul\'jarra on the ledge - A player on quest 86809 within 10 yd - Arrival credit'),
-(244438, 0, 0, 0, 10, 1, 20, 1000, 1000, 1, 33, 236148, 0, 7, 'Zul\'jarra - A player on quest 86657 within 20 yd - Arrival credit'),
-(236162, 0, 0, 0, 10, 1, 20, 1000, 1000, 1, 33, 245483, 0, 7, 'Zul\'jarra - A player on quest 86808 within 20 yd - Arrival credit'),
+(244422, 0, 0, 0, 10, 1, 20, 0, 0, 1, 33, 236138, 0, 7, 'Zul\'jarra - A player on quest 86656 within 20 yd - Arrival credit'),
+(244991, 0, 0, 0, 10, 1, 10, 0, 0, 1, 33, 244991, 0, 7, 'Zul\'jarra on the ledge - A player on quest 86809 within 10 yd - Arrival credit'),
+(244438, 0, 0, 0, 10, 1, 20, 0, 0, 1, 33, 236148, 0, 7, 'Zul\'jarra - A player on quest 86657 within 20 yd - Arrival credit'),
+(236162, 0, 0, 0, 10, 1, 20, 0, 0, 1, 33, 245483, 0, 7, 'Zul\'jarra - A player on quest 86808 within 20 yd - Arrival credit'),
 (99864020, 12, 0, 1, 46, 0, 0, 0, 0, 0, 85, 1237296, 2, 7, 'Temple jump - On enter - The player casts the credit of the jump');
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `action_type`, `action_param1`, `target_type`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
 (99864020, 12, 1, 0, 61, 62, 0, 7, 3467.5, -8325, 795, 4.2, 'Temple jump - On link - The player is set down in the temple');

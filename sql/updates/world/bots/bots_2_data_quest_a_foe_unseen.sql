@@ -21,7 +21,7 @@ INSERT INTO `gameobject_loot_template` (`Entry`, `ItemType`, `Item`, `Chance`, `
 DELETE FROM `smart_scripts` WHERE `source_type`=0 AND `entryorguid` IN (240865, 245219);
 DELETE FROM `smart_scripts` WHERE `source_type`=1 AND `entryorguid` IN (525293, 525307, 526968);
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `action_type`, `action_param1`, `action_param2`, `target_type`, `comment`) VALUES
-(240865, 0, 0, 1, 10, 1, 12, 1000, 1000, 1, 33, 245221, 0, 7, 'Vanatha''s trail - A player within 12 yd - Quest Credit'),
+(240865, 0, 0, 1, 10, 1, 12, 0, 0, 1, 33, 245221, 0, 7, 'Vanatha''s trail - A player within 12 yd - Quest Credit'),
 (240865, 0, 1, 0, 61, 0, 0, 0, 0, 0, 33, 240865, 0, 7, 'Vanatha''s trail - A player within 12 yd - This trace is found'),
 (245219, 0, 0, 1, 64, 0, 0, 0, 0, 0, 72, 0, 0, 7, 'Dead Amani Feller - Clicked - Close Gossip'),
 (245219, 0, 1, 2, 61, 0, 0, 0, 0, 0, 33, 245221, 0, 7, 'Dead Amani Feller - Clicked - Quest Credit'),

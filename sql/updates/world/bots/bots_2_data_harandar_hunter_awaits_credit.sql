@@ -17,7 +17,7 @@ UPDATE `creature_template` SET `faction`=35, `npcflag`=2, `AIName`='SmartAI' WHE
 
 DELETE FROM `smart_scripts` WHERE `source_type`=0 AND `entryorguid` IN (-99482443, -99402029);
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `action_type`, `action_param1`, `target_type`, `comment`) VALUES
-(-99482443, 0, 0, 0, 10, 1, 20, 1000, 1000, 1, 33, 241070, 7, 'Orweyna - A player on the quest within 20 yd - Arrival credit'),
+(-99482443, 0, 0, 0, 10, 1, 20, 0, 0, 1, 33, 241070, 7, 'Orweyna - A player on the quest within 20 yd - Arrival credit'),
 (-99482443, 0, 1, 0, 19, 86857, 0, 0, 0, 0, 143, 979935, 7, 'Orweyna - On quest 86857 accepted - conversation'),
 (-99482443, 0, 2, 0, 10, 1, 20, 60000, 60000, 1, 143, 982096, 7, 'Orweyna - A player with both quests complete within 20 yd - conversation'),
 (-99402029, 0, 0, 0, 64, 0, 0, 0, 0, 0, 33, 259090, 7, 'Orweyna - On gossip hello - Credit of the talk');

@@ -1028,3 +1028,7 @@ UPDATE `bot_guide_step` SET `npc_id` = 248926, `npc_name` = 'Voidstalker' WHERE 
 UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `npc_name` = NULL, `gameobject_id` = 8388704 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 88704 AND `objective_index` = 6 AND `action` IN ('kill', 'objective');
 UPDATE `bot_guide_step` SET `action` = 'talk' WHERE `source` = 'rxp' AND `quest_id` = 88705 AND `action` = 'kill' AND `npc_id` = 243886;
 UPDATE `bot_guide_step` SET `action` = 'objective', `npc_id` = NULL, `npc_name` = NULL, `world_z` = NULL, `world_x` = 1225.4, `world_y` = -911 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 88705 AND `objective_index` = 2 AND `action` IN ('kill', 'objective');
+
+-- "It's Probably Nothing" (79728): the buttons of the Titan Orb's dialogue give the credit; the row names the credit marker.
+UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 217863, `npc_name` = 'Titan Orb', `gossip_option_id` = 121100, `bound` = 1
+WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 79728 AND `objective_index` = 1 AND `action` IN ('kill', 'talk');

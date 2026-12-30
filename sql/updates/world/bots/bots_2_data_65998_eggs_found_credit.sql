@@ -30,5 +30,5 @@ UPDATE `creature_template` SET `faction`=35, `AIName`='SmartAI' WHERE `entry`=19
 
 DELETE FROM `smart_scripts` WHERE `source_type`=0 AND `entryorguid` IN (186822, 191904);
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `action_type`, `action_param1`, `target_type`, `comment`) VALUES
-(186822, 0, 0, 0, 10, 0, 30, 1000, 1000, 1, 33, 191884, 7, 'Infused Ruby Whelpling - OOC LOS hostile player 30 yd - Kill Credit: Find Eggs 191884 (quest 65998)'),
+(186822, 0, 0, 0, 10, 0, 30, 0, 0, 1, 33, 191884, 7, 'Infused Ruby Whelpling - OOC LOS hostile player 30 yd - Kill Credit: Find Eggs 191884 (quest 65998)'),
 (191904, 0, 0, 0, 10, 2, 15, 1000, 1000, 1, 33, 191884, 7, 'Ruby Dragon Eggs - OOC LOS player 15 yd - Kill Credit: Find Eggs 191884 (quest 65998)');
