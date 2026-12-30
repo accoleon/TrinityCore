@@ -1010,8 +1010,14 @@ UPDATE `bot_guide_step` SET `action` = 'click', `objective_index` = 1, `npc_id` 
 UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 239828, `npc_name` = 'Magister Umbric', `gossip_option_id` = 133258, `bound` = 1 WHERE `source` = 'rxp' AND `quest_id` = 88697 AND `objective_index` = 1 AND `action` = 'kill';
 UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 242727, `npc_name` = 'Void Scryer', `bound` = 1, `map_id` = 2771, `world_x` = 1371.5, `world_y` = 190.5 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 88697 AND `objective_index` BETWEEN 2 AND 5 AND `action` IN ('kill', 'objective');
 DELETE FROM `bot_guide_step` WHERE `source` = 'rxp' AND `guide` LIKE '%a) Foothold%' AND `action` = 'cast' AND `quest_id` IS NULL AND `spell_id` IN (1231305, 1242709, 1246639, 1247229);
+DELETE FROM `bot_guide_step` WHERE `source` = 'rxp' AND `guide` LIKE '%a) Foothold%' AND `action` = 'talk' AND `quest_id` IS NULL AND `npc_id` IS NULL AND `gossip_option_id` = 133258;
 UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `npc_name` = NULL, `gameobject_id` = ELT(`objective_index`, 8388699, 8388700, 8388701, 638301) WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 88699 AND `objective_index` BETWEEN 1 AND 4 AND `action` IN ('kill', 'objective');
-UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 239903, `npc_name` = 'Vanguard Scout', `world_x` = 1520.4, `world_y` = 48.3 WHERE `source` = 'rxp' AND `quest_id` = 88702 AND `action` = 'kill' AND `npc_id` = 239783;
+-- The scout's option starts the waves; the kill row beside it names their creatures.
+UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 239903, `world_x` = 1520.4, `world_y` = 48.3 WHERE `source` = 'rxp' AND `quest_id` = 88702 AND `action` = 'kill' AND `npc_id` = 239783 AND `npc_name` = 'Relentless Ultradon';
+DELETE FROM `bot_guide_step` WHERE `source` = 'rxp' AND `quest_id` = 88702 AND (`npc_id` = 239783 AND `npc_name` = 'Obscurion Stalker' OR `npc_id` = 239903 AND `npc_name` <> 'Relentless Ultradon');
+UPDATE `bot_guide_step` SET `npc_id` = 243132, `npc_ids` = '243132,235637,243145', `world_x` = 1520.4, `world_y` = 48.3 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 88702 AND `action` = 'kill';
+UPDATE `bot_guide_step` SET `npc_name` = 'Vanguard Scout', `gossip_option_id` = 102399030 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 88702 AND `action` = 'talk' AND `npc_id` = 239903;
+UPDATE `bot_guide_step` SET `event_trigger` = 'talk', `event_trigger_id` = 239903 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 88702 AND `objective_index` = 1;
 UPDATE `bot_guide_step` SET `action` = 'talk', `npc_id` = 240264, `npc_name` = 'Voidstalker', `bound` = 1 WHERE `source` = 'rxp' AND `quest_id` = 88703 AND `action` = 'kill' AND `npc_id` = 247225;
 UPDATE `bot_guide_step` SET `action` = 'talk' WHERE `source` = 'rxp' AND `quest_id` = 88704 AND `action` = 'kill' AND `npc_id` IN (243683, 243733);
 UPDATE `bot_guide_step` SET `action` = 'click', `npc_id` = NULL, `npc_name` = NULL, `gameobject_id` = 536313 WHERE `source` IN ('rxp', 'zygor') AND `quest_id` = 88704 AND `objective_index` = 3 AND `action` IN ('kill', 'objective');

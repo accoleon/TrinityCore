@@ -4,7 +4,7 @@
 -- 90777: Venel fights until 20% of his health, yields to everyone who fought him, and is back 30 s later.
 -- 88696: the portal's own spell teleports and credits; its destination is the muster point, with the arrival's areatrigger.
 -- 88697: each use of the Void Scryer shows the next view; the camera flights are not played.
--- 88702: a kneeling scout calls three waves; the last one's death credits every player within 40 yd.
+-- 88702: the option of a kneeling scout calls three waves (a click alone in retail); the last one's death credits every player within 40 yd.
 -- 88704: the ambushers stand at the end of the trail; the portal's own spell teleports to the cave and credits.
 -- 88705: Nadia is freed by a click and stays in the cave: whoever comes to its exit has led her out.
 -- Prerequisites: the order of quest line 5792. Seek out Arator (91417) follows Powerless: the flight of Two Tons of Metal and Holy Fire (88700)
@@ -104,34 +104,37 @@ DELETE FROM `areatrigger_template` WHERE `Id`=37375 AND `IsCustom`=0;
 INSERT INTO `areatrigger_template` (`Id`, `IsCustom`) VALUES
 (37375, 0);
 
-DELETE FROM `creature_template_gossip` WHERE `CreatureID` IN (247414, 247304, 247306, 247305, 239828, 239810);
+DELETE FROM `creature_template_gossip` WHERE `CreatureID` IN (247414, 247304, 247306, 247305, 239828, 239810, 239903);
 INSERT INTO `creature_template_gossip` (`CreatureID`, `MenuID`) VALUES
 (247414, 10247414),
 (247304, 10247304),
 (247306, 10247306),
 (247305, 10247305),
 (239828, 10239828),
-(239810, 10239810);
+(239810, 10239810),
+(239903, 10239903);
 
-DELETE FROM `gossip_menu` WHERE `MenuID` IN (10247414, 10247304, 10247306, 10247305, 10239828, 10239810);
+DELETE FROM `gossip_menu` WHERE `MenuID` IN (10247414, 10247304, 10247306, 10247305, 10239828, 10239810, 10239903);
 INSERT INTO `gossip_menu` (`MenuID`, `TextID`) VALUES
 (10247414, 16777215),
 (10247304, 16777215),
 (10247306, 16777215),
 (10247305, 16777215),
 (10239828, 16777215),
-(10239810, 16777215);
+(10239810, 16777215),
+(10239903, 16777215);
 
-DELETE FROM `gossip_menu_option` WHERE `MenuID` IN (10247414, 10247304, 10247306, 10247305, 10239828, 10239810);
+DELETE FROM `gossip_menu_option` WHERE `MenuID` IN (10247414, 10247304, 10247306, 10247305, 10239828, 10239810, 10239903);
 INSERT INTO `gossip_menu_option` (`MenuID`, `GossipOptionID`, `OptionID`, `OptionText`) VALUES
 (10247414, 133700, 0, 'How does the Sunwell fare, Liadrin?'),
 (10247304, 134577, 0, 'Are the warframes prepared, Commander?'),
 (10247306, 134509, 0, 'Will you bless me, Chaplain?'),
 (10247305, 134511, 0, 'Let\'s give these recruits something to aspire to.'),
 (10239828, 133258, 0, 'Scrying platform?'),
-(10239810, 138593, 0, 'Let\'s move on. <Skip.>');
+(10239810, 138593, 0, 'Let\'s move on. <Skip.>'),
+(10239903, 102399030, 0, '<Defend the wounded scout.>');
 
-DELETE FROM `conditions` WHERE (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`) IN ((15, 10239810, 0, 0), (15, 10239828, 0, 0), (15, 10247304, 0, 0), (15, 10247305, 0, 0), (15, 10247306, 0, 0), (15, 10247414, 0, 0), (22, 1, 240264, 0), (22, 1, 242727, 0), (22, 1, 243683, 0), (22, 1, 243733, 0), (22, 1, 243886, 0), (22, 1, 536313, 1), (22, 1, 8388699, 1), (22, 1, 8388700, 1), (22, 1, 8388701, 1), (22, 2, 239903, 0), (22, 2, 242727, 0), (22, 3, 242727, 0), (22, 4, 242727, 0));
+DELETE FROM `conditions` WHERE (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`) IN ((15, 10239810, 0, 0), (15, 10239828, 0, 0), (15, 10239903, 0, 0), (15, 10247304, 0, 0), (15, 10247305, 0, 0), (15, 10247306, 0, 0), (15, 10247414, 0, 0), (22, 1, 240264, 0), (22, 1, 242727, 0), (22, 1, 243683, 0), (22, 1, 243733, 0), (22, 1, 243886, 0), (22, 1, 536313, 1), (22, 1, 8388699, 1), (22, 1, 8388700, 1), (22, 1, 8388701, 1), (22, 2, 242727, 0), (22, 3, 242727, 0), (22, 4, 242727, 0));
 INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry`, `SourceId`, `ElseGroup`, `ConditionTypeOrReference`, `ConditionTarget`, `ConditionValue1`, `ConditionValue2`, `ConditionValue3`, `NegativeCondition`, `Comment`) VALUES
 (15, 10247414, 0, 0, 0, 47, 0, 90777, 8, 0, 0, '90777: option while the quest is in progress'),
 (15, 10247414, 0, 0, 0, 48, 0, 461547, 0, 0, 0, '90777: option until its objective is done'),
@@ -172,7 +175,8 @@ INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry
 (22, 1, 536313, 1, 0, 48, 0, 459043, 0, 0, 0, 'Bloody Trail: credits once'),
 (22, 1, 243886, 0, 0, 47, 0, 88705, 8, 0, 0, 'Nadia Brighton: credits while the quest is in progress'),
 (22, 1, 243886, 0, 0, 48, 0, 463623, 0, 0, 0, 'Nadia Brighton: credits once'),
-(22, 2, 239903, 0, 0, 47, 0, 88702, 8, 0, 0, 'Vanguard Scout: calls the waves while the quest is in progress');
+(15, 10239903, 0, 0, 0, 47, 0, 88702, 8, 0, 0, '88702: option while the quest is in progress'),
+(15, 10239903, 0, 0, 0, 47, 0, 88702, 8, 0, 0, '88702: option while the quest is in progress');
 
 DELETE FROM `smart_scripts` WHERE (`entryorguid`, `source_type`) IN ((239790, 0), (239810, 0), (239828, 0), (239903, 0), (240264, 0), (242727, 0), (243683, 0), (243733, 0), (243826, 0), (243886, 0), (247304, 0), (247305, 0), (247306, 0), (247414, 0), (536313, 1), (8388699, 1), (8388700, 1), (8388701, 1));
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `target_type`, `target_param1`, `target_x`, `target_y`, `comment`) VALUES
@@ -213,10 +217,11 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (243826, 0, 0, 0, 60, 0, 1000, 1000, 1000, 1000, 33, 243826, 0, 0, 0, 0, 0, 18, 15, 0, 0, 'The pursuit - Every 1 s, players within 15 yd - Quest Credit'),
 (239790, 0, 0, 0, 60, 0, 1000, 1000, 1000, 1000, 33, 239790, 0, 0, 0, 0, 0, 18, 12, 0, 0, 'The way out - Every 1 s, players within 12 yd - Quest Credit'),
 (239903, 0, 0, 0, 25, 0, 0, 0, 0, 0, 22, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 'Vanguard Scout - On Reset - Set Phase 1'),
-(239903, 0, 1, 2, 64, 1, 0, 0, 0, 0, 22, 2, 0, 0, 0, 0, 0, 1, 0, 0, 0, 'Vanguard Scout - Clicked - Set Phase 2'),
-(239903, 0, 2, 3, 61, 0, 0, 0, 0, 0, 83, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 'Vanguard Scout - Clicked - Remove Gossip Flag'),
-(239903, 0, 3, 4, 61, 0, 0, 0, 0, 0, 12, 243132, 4, 180000, 0, 0, 0, 1, 0, 6, 0, 'Vanguard Scout - Clicked - First Wave'),
-(239903, 0, 4, 0, 61, 0, 0, 0, 0, 0, 12, 243132, 4, 180000, 0, 0, 0, 1, 0, -6, 0, 'Vanguard Scout - Clicked - First Wave'),
+(239903, 0, 1, 2, 62, 1, 10239903, 0, 0, 0, 22, 2, 0, 0, 0, 0, 0, 1, 0, 0, 0, 'Vanguard Scout - Option Selected - Set Phase 2'),
+(239903, 0, 2, 12, 61, 0, 0, 0, 0, 0, 83, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 'Vanguard Scout - Option Selected - Remove Gossip Flag'),
+(239903, 0, 12, 3, 61, 0, 0, 0, 0, 0, 72, 0, 0, 0, 0, 0, 0, 7, 0, 0, 0, 'Vanguard Scout - Option Selected - Close Gossip'),
+(239903, 0, 3, 4, 61, 0, 0, 0, 0, 0, 12, 243132, 4, 180000, 0, 0, 0, 1, 0, 6, 0, 'Vanguard Scout - Option Selected - First Wave'),
+(239903, 0, 4, 0, 61, 0, 0, 0, 0, 0, 12, 243132, 4, 180000, 0, 0, 0, 1, 0, -6, 0, 'Vanguard Scout - Option Selected - First Wave'),
 (239903, 0, 5, 0, 82, 2, 0, 0, 0, 0, 63, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 'Vanguard Scout - An Attacker Dies - Count It'),
 (239903, 0, 6, 7, 77, 2, 1, 2, 0, 0, 12, 235637, 4, 180000, 0, 0, 0, 1, 0, 0, 6, 'Vanguard Scout - Two Dead - Second Wave'),
 (239903, 0, 7, 0, 61, 0, 0, 0, 0, 0, 12, 235637, 4, 180000, 0, 0, 0, 1, 0, 0, -6, 'Vanguard Scout - Two Dead - Second Wave'),

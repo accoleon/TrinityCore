@@ -1,6 +1,7 @@
+# The campaign is level 90: its quests' content tuning refuses the reward below it.
 # The War of Light and Shadow: two Zygor and two RestedXP bots a quest, the quests before it done.
 defaults
-  level 85
+  level 90
   gear provision dps
   goal questing
 
@@ -239,4 +240,14 @@ bot Wlrjem human female mage frost
   quest 88706 held
   at 2771 1377 189 -266
   route "RestedXP Midnight\a) Foothold (A)" step 69
+
+bot Wlzkum human male paladin retribution
+  quest 90777 held
+  at 0 10712 -4630 36
+  route "Leveling Guides\Midnight (80-90)\The War of Light and Shadow Campaign" step 2
+
+bot Wlrkum human male paladin retribution
+  quest 90777 held
+  at 0 10712 -4630 36
+  route "RestedXP Midnight\a) Foothold (A)" step 3
 
