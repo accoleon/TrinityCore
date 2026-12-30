@@ -1,0 +1,67 @@
+| loader | before ms | after ms |
+|---|---:|---:|
+| TOTAL first line to World initialized | 11709 | 5259 |
+| Initialize Bot framework... | 2275 | 692 |
+| Initialize data stores... | 1334 | 759 |
+| Loading Creature Data... | 1056 | 258 |
+| Updating Hotfixes database... | 773 | 117 |
+| Loading SpellInfo store... | 751 | 705 |
+| Loading Creature templates... | 571 | 117 |
+| Loading creature loot templates... | 473 | 123 |
+| Loading Quests... | 380 | 184 |
+| Loading SpellInfo custom attributes... | 341 | 320 |
+| Loading Creature template difficulty... | 293 | 68 |
+| Loading C++ scripts | 292 | 126 |
+| Loading Gameobject Data... | 237 | 60 |
+| Loading SmartAI scripts... | 187 | 54 |
+| Loading Quest POI | 156 | 41 |
+| Loading Items... | 148 | 153 |
+| Loading serverside spells... | 140 | 108 |
+| Loading Game Object Templates... | 104 | 34 |
+| Loading Vendors... | 94 | 10 |
+| Loading hotfix optional data... | 92 | 11 |
+| start to first loader line | 89 | 90 |
+| Loading SpellInfo corrections... | 88 | 16 |
+| Loading spell loot templates... | 87 | 10 |
+| Loading Waypoint paths... | 85 | 14 |
+| Loading Spell Proc conditions and data... | 80 | 11 |
+| Loading SpellInfo SpellSpecific and AuraState... | 79 | 10 |
+| Loading SpellInfo immunity infos... | 78 | 10 |
+| Loading Spell Learn Skills... | 77 | 6 |
+| Loading Spell Learn Spells... | 76 | 6 |
+| Loading summonable creature templates... | 75 | 12 |
+| Initialize query data... | 72 | 86 |
+| Loading SpellInfo diminishing infos... | 69 | 7 |
+| Indexing loaded data stores... | 67 | 81 |
+| Updating World database... | 61 | 66 |
+| Loading Creature Quest Items... | 50 | 15 |
+| Loading Creature Texts... | 47 | 6 |
+| Loading Creature Addon Data... | 42 | 11 |
+| Loading hotfix blobs... | 39 | 5 |
+| Loading Conditions... | 32 | 9 |
+| Loading Creature Model Based Info Data... | 29 | 10 |
+| Loading gameobject loot templates... | 28 | 29 |
+| Loading Creature End Quest Data... | 24 | 24 |
+| Loading Creature template addons... | 24 | 5 |
+| Loading Spawn Group Data... | 23 | 7 |
+| Loading Criteria Lists... | 22 | 24 |
+| Loading Creature Start Quest Data... | 20 | 19 |
+| Loading GameObject Addon Data... | 20 | 5 |
+| Loading Skill Discovery Table... | 20 | 20 |
+| Initializing PlayerDump tables... | 20 | 27 |
+| Loading reference loot templates... | 19 | 19 |
+| Loading Equipment templates... | 19 | 24 |
+| Loading the quest equipment rewards... | 18 | 19 |
+| Loading Game Object template addons... | 18 | 5 |
+| Loading pickpocketing loot templates... | 17 | 18 |
+| Loading Creature Quest Currencies... | 17 | 17 |
+| Loading Autobroadcasts... | 16 | 16 |
+| Loading skinning loot templates... | 15 | 15 |
+| Loading item loot templates... | 14 | 14 |
+| Loading hotfix info... | 13 | 15 |
+| Loading Creature Template Gossip... | 13 | 12 |
+| Loading Gossip menu options... | 12 | 12 |
+| Loading GameObjects for quests... | 11 | 12 |
+| Loading Spawn Tracking Templates... | 11 | 11 |
+| Loading NPC Texts... | 10 | 18 |
+| 213 others below 10 ms | 295 | 330 |

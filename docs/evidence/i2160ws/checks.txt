@@ -1,0 +1,101 @@
+== cmp.py per pair (before N, after N)
+-- pair 1
+console 15791 15791 same multiset False same order False
+   before only 1 TrinityCore rev. 0a106a6d0024 2026-12-29 17:30:45 -0800 (bots branch) (Linux, x86_64, Release, Static) (worldserver-daemon)
+   before only 1 >> Loaded 0 garrison plot finalize entries in 0.
+   before only 1 World initialized in 0 minutes 11 seconds
+   after only 1 TrinityCore rev. 8ca75e1ce00f 2026-12-29 18:00:12 -0800 (slice/i2160ws branch) (Linux, x86_64, Release, Static) (worldserver-daemon)
+   after only 1 >> Loaded 0 garrison plot finalize entries in 1.
+   after only 1 World initialized in 0 minutes 5 seconds
+DBErrors 5053 5053 same multiset True same order True
+Loaded lines 288 288 equal in order False
+-- pair 2
+console 15791 15791 same multiset False same order False
+   before only 1 TrinityCore rev. 0a106a6d0024 2026-12-29 17:30:45 -0800 (bots branch) (Linux, x86_64, Release, Static) (worldserver-daemon)
+   before only 1 World initialized in 0 minutes 12 seconds
+   after only 1 TrinityCore rev. 8ca75e1ce00f 2026-12-29 18:00:12 -0800 (slice/i2160ws branch) (Linux, x86_64, Release, Static) (worldserver-daemon)
+   after only 1 World initialized in 0 minutes 5 seconds
+DBErrors 5053 5053 same multiset True same order True
+Loaded lines 288 288 equal in order False
+-- pair 3
+console 15791 15791 same multiset False same order False
+   before only 1 TrinityCore rev. 0a106a6d0024 2026-12-29 17:30:45 -0800 (bots branch) (Linux, x86_64, Release, Static) (worldserver-daemon)
+   before only 1 World initialized in 0 minutes 11 seconds
+   after only 1 TrinityCore rev. 8ca75e1ce00f 2026-12-29 18:00:12 -0800 (slice/i2160ws branch) (Linux, x86_64, Release, Static) (worldserver-daemon)
+   after only 1 World initialized in 0 minutes 4 seconds
+DBErrors 5053 5053 same multiset True same order True
+Loaded lines 288 288 equal in order False
+-- pair 4
+console 15791 15791 same multiset False same order False
+   before only 1 TrinityCore rev. 0a106a6d0024 2026-12-29 17:30:45 -0800 (bots branch) (Linux, x86_64, Release, Static) (worldserver-daemon)
+   before only 1 World initialized in 0 minutes 11 seconds
+   after only 1 TrinityCore rev. 8ca75e1ce00f 2026-12-29 18:00:12 -0800 (slice/i2160ws branch) (Linux, x86_64, Release, Static) (worldserver-daemon)
+   after only 1 World initialized in 0 minutes 4 seconds
+DBErrors 5053 5053 same multiset True same order True
+Loaded lines 288 288 equal in order False
+-- pair 5
+console 15791 15791 same multiset False same order False
+   before only 1 TrinityCore rev. 0a106a6d0024 2026-12-29 17:30:45 -0800 (bots branch) (Linux, x86_64, Release, Static) (worldserver-daemon)
+   before only 1 World initialized in 0 minutes 11 seconds
+   after only 1 TrinityCore rev. 8ca75e1ce00f 2026-12-29 18:00:12 -0800 (slice/i2160ws branch) (Linux, x86_64, Release, Static) (worldserver-daemon)
+   after only 1 World initialized in 0 minutes 4 seconds
+DBErrors 5053 5053 same multiset True same order True
+Loaded lines 288 288 equal in order False
+-- pair 6
+console 15791 15791 same multiset False same order False
+   before only 1 TrinityCore rev. 0a106a6d0024 2026-12-29 17:30:45 -0800 (bots branch) (Linux, x86_64, Release, Static) (worldserver-daemon)
+   before only 1 World initialized in 0 minutes 11 seconds
+   after only 1 TrinityCore rev. 8ca75e1ce00f 2026-12-29 18:00:12 -0800 (slice/i2160ws branch) (Linux, x86_64, Release, Static) (worldserver-daemon)
+   after only 1 World initialized in 0 minutes 5 seconds
+DBErrors 5053 5053 same multiset True same order True
+Loaded lines 288 288 equal in order False
+
+== spells.dump: every spell's attributes, negative effects, proc, targets, range, specific, aura state, diminishing, school, effects and AI data, in map order
+md5 without SPELL_ATTR0_CU_BINARY_SPELL
+before 1753e0adadc785e554eb60ecad0c1c02  -
+before2 1753e0adadc785e554eb60ecad0c1c02  -
+after 1753e0adadc785e554eb60ecad0c1c02  -
+lines that differ in that bit: before/before2 253, before/after 246 (SpellEffectInfo::CalcValue rolls the effect's Variance)
+
+== missing DB2 files
+-- before (exit 1)
+Loading GameObject models...
+>> Loaded 18199 GameObject models in 1 ms
+Initialize data stores...
+File /logs/data/dbc/enUS/BroadcastText.db2 does not exist
+File /logs/data/dbc/enUS/SpellName.db2 does not exist
+Unable to load db2 files for enUS locale specified in DBC.Locale config!
+-- after (exit 1)
+Loading GameObject models...
+>> Loaded 18199 GameObject models in 2 ms
+Initialize data stores...
+File /logs/data/dbc/enUS/BroadcastText.db2 does not exist
+File /logs/data/dbc/enUS/SpellName.db2 does not exist
+Unable to load db2 files for enUS locale specified in DBC.Locale config!
+
+== a startup query with an unknown column (after)
+BotRouter: 58 dungeon entrance edge(s) from server-side teleport areatrigger spawns
+
+/src/src/server/database/Database/MySQLConnection.cpp:601 in _HandleMySQLErrno ABORTED.
+/home/accoleon/wowmidnight/stacks/active/i2160ws/logs/worldserver/DBErrors.log:[1054] Unknown column 'QuestTypo' in 'field list'
+/home/accoleon/wowmidnight/stacks/active/i2160ws/logs/worldserver/DBErrors.log:Your database structure is not up to date. Please make sure you've executed all queries in the sql/updates folders.
+/home/accoleon/wowmidnight/stacks/active/i2160ws/logs/worldserver/SqlDetail.log:SQL: SELECT ID, QuestTypo, QuestLevel, QuestPackageID, MinLevel, ContentTuningID, QuestSortID, QuestInfoID, SuggestedGro
+/home/accoleon/wowmidnight/stacks/active/i2160ws/logs/worldserver/SqlDetail.log:[1054] Unknown column 'QuestTypo' in 'field list'
+exit 139
+
+== 4-bot window: DBErrors.log before/after, Server.log ERROR lines
+DBErrors.log identical (5053 lines)
+0a1
+> ERRORAreaTrigger (AreaTriggerCreatePropertiesId: (Id: 34996, IsCustom: 0)) not created. Invalid areatrigger create properties id
+
+== tools/tsan/tsan gate --rev 8ca75e1ce00 --seconds 60 --bots 4
+tsan: stack 'tsan' on 8ca75e1ce00f (4 pool bots, 60 s after ready)
+tsan: built and booted in 245 s; running 60 s
+tsan: 58 report(s), 5 distinct: 0 in the bot framework, 0 suppressed, 5 upstream only
+tsan: upstream: data race: Movement::counter<unsigned int, 4294967295u>::Increase()  server/game/Movement/Spline/MovementTypedefs.h:0 | Movement::counter<unsigned int, 4294967295u>::Increase()  server/game/Movement/Spline/MovementTypedefs.h:0
+tsan: upstream: data race: MovementGenerator::HasFlag(unsigned short) const  server/game/Movement/MovementGenerator.h:81 | MovementGenerator::AddFlag(unsigned short)  server/game/Movement/MovementGenerator.h:80
+tsan: upstream: data race: MovementGenerator::AddFlag(unsigned short)  server/game/Movement/MovementGenerator.h:80 | MovementGenerator::AddFlag(unsigned short)  server/game/Movement/MovementGenerator.h:80
+tsan: upstream: data race: RealmList::UpdateRealms()  server/shared/Realm/RealmList.cpp:198 | RealmList::GetCurrentRealmId() const  server/shared/Realm/RealmList.cpp:222
+tsan: upstream: data race: MovementGenerator::AddFlag(unsigned short)  server/game/Movement/MovementGenerator.h:80 | MovementGenerator::HasFlag(unsigned short) const  server/game/Movement/MovementGenerator.h:81
+tsan: stack 'tsan' kept (./stack.sh rm tsan removes it)
+exit 0
