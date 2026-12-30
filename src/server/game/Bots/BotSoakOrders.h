@@ -47,6 +47,10 @@ namespace BotSoakOrders
     /// soaker for every living member): no hazard to it.
     bool IsWholePartyCircle(Player const* bot, uint32 spellId);
 
+    /// Whether \a bot stands in such a circle, one that stands, is being cast or is due before a leap out of it and the way back are over, and (\a x, \a y)
+    /// is outside it.
+    bool LeavesWholePartyCircle(Player const* bot, float x, float y);
+
     /// Whether \a spellId is the cast of a soak rule of any encounter (an areatrigger rule's spell is not: its circles land
     /// through `NoteCastLanded` from the areatrigger's script).
     bool IsSoakCast(uint32 spellId);

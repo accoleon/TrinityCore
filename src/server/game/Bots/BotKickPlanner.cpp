@@ -890,6 +890,7 @@ namespace BotKickPlan
             Kicker const* inRange = nullptr;
             Kicker const* stepIn = nullptr;
             bool stepInFree = false;            // its walk is short and it is alone near no other grave caster
+            bool stepInLast = false;            // a tank's long walk: anybody else goes before it
             bool stepInGround = false;          // its walk leads through lasting ground: one with a clear walk goes before it
             Kicker const* fallback = nullptr;
             bool fallbackInRange = false;
@@ -1068,10 +1069,11 @@ namespace BotKickPlan
                     passed(kicker, waitForPlanned ? "wait_planned" : "out_of_reach");
                     continue;
                 }
-                if (canStepIn && (!stepIn || (stepInGround && !reach->Ground)))
+                if (canStepIn && (!stepIn || (stepInLast && !reach->LastResort) || (stepInLast == reach->LastResort && stepInGround && !reach->Ground)))
                 {
                     stepIn = kicker;
                     stepInGround = reach->Ground;
+                    stepInLast = reach->LastResort;
                     stepInFree = Near(reach, need.Cost) && !soleFor(*kicker, need);
                 }
                 else if (!canStepIn)
@@ -1080,9 +1082,10 @@ namespace BotKickPlan
             if (waitForPlanned)
                 continue;
             // The one in range is left to the grave cast that only it is near.
-            if (inRange && inRangeSole && stepIn && stepInFree && !stepInGround && !inRange->Healer && inRange->Bot != need.Planned)
+            if (inRange && inRangeSole && stepIn && stepInFree && !stepInGround && !stepInLast && !inRange->Healer && inRange->Bot != need.Planned)
                 inRange = nullptr;
-            Kicker const* const chosen = kept ? kept : inRange ? inRange : stepIn ? stepIn : taken ? taken : fallback;
+            Kicker const* const instead = taken ? taken : fallback;
+            Kicker const* const chosen = kept ? kept : inRange ? inRange : stepIn && !(stepInLast && instead) ? stepIn : instead;
             if (!chosen)
             {
                 if (unable)

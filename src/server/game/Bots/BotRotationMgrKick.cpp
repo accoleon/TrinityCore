@@ -134,6 +134,8 @@ namespace
     constexpr float BOT_KICK_TANK_STEP_IN_YD = 5.0f;
     /// ... and this far to a grave cast (`BOT_KICK_GRAVE_COST`).
     constexpr float BOT_KICK_TANK_GRAVE_STEP_IN_YD = 10.0f;
+    /// ... and this far to one no other member takes (`BotKickPlan::Reach::LastResort`): the pack follows the tank for a few seconds.
+    constexpr float BOT_KICK_TANK_LAST_STEP_IN_YD = 20.0f;
     /// A kick that charges or reaches up to this far (Skull Bash 13 yd) also steps in, to its own range.
     constexpr float BOT_KICK_SHORT_KICK_RANGE = 15.0f;
     /// The kick plan counts as this old once an order was refused.
@@ -178,8 +180,13 @@ namespace
         return BotShelterOrders::HoldsMember(bot) || bot->HasUnitState(UNIT_STATE_ROOT) || bot->HasUnitMovementFlag(MOVEMENTFLAG_ROOT) || !BotAI::WouldMoveBot(bot, MoveOwner::Kick);
     }
 
-    /// Whether another order of \a bot (a boon's use, a gate, a hold) keeps its casts back.
-    bool CastsHeld(Player* bot) { return BotBoonOrders::HoldsBot(bot) || BotGateOrders::HoldsBot(bot) || BotHoldOrders::HoldsBot(bot) || BotPassageOrders::HoldsBot(bot); }
+    /// Whether another order of \a bot (a boon's use, a gate, a hold) keeps its casts back. One that fights and only walks to a gate's use interrupts
+    /// what stands in its reach on the way (`KickReachOf`).
+    bool CastsHeld(Player* bot)
+    {
+        return BotBoonOrders::HoldsBot(bot) || BotHoldOrders::HoldsBot(bot) || BotPassageOrders::HoldsBot(bot)
+            || (BotGateOrders::HoldsBot(bot) && (!bot->IsInCombat() || bot->HasUnitState(UNIT_STATE_CASTING)));
+    }
 
     /// How long the cast of \a bot still runs that no kick breaks: a resurrection, or an item's, whose use is spent.
     uint32 KeptCastLeftMs(Player const* bot)
@@ -286,7 +293,7 @@ namespace
         return BotPullApproachOrders::AtGatherStand(bot) ? std::max(yards, BOT_KICK_STAND_STEP_IN_YD) : yards;
     }
 
-    float TankStepInYards(float cost) { return cost >= BOT_KICK_GRAVE_COST ? BOT_KICK_TANK_GRAVE_STEP_IN_YD : BOT_KICK_TANK_STEP_IN_YD; }
+    float TankStepInYards(float cost) { return cost >= BOT_KICK_GRAVE_COST ? BOT_KICK_TANK_LAST_STEP_IN_YD : BOT_KICK_TANK_STEP_IN_YD; }
 
     /// The farthest place from \a caster, \a fromYd or less from its centre on the straight way to \a bot, that sees it: a corner between them is
     /// passed long before the caster is reached. The caster's own place when none does.
@@ -1158,6 +1165,8 @@ namespace
             return reach;
         }
         reach.StepIn = true;
+        reach.LastResort = sBotLfgMgr->IsPartyTank(bot) && distance > BOT_KICK_TANK_GRAVE_STEP_IN_YD;
+        reach.GraveOnly = reach.GraveOnly || reach.LastResort;
         reach.TravelMs = KickTravelMs(caster, bot, walkYd, cost);
         reach.Ground = BotAI::WalkMeetsGround(bot, toX, toY)
             || (bot->IsInCombat() && bot->GetMap()->IsDungeon() && BotHazard::WalkMeetsWanderer(bot, BotHazard::CollectShared(bot, BotHazard::SEARCH_RANGE), toX, toY));

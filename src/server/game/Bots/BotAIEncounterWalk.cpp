@@ -46,6 +46,7 @@
 #include "BotPaceOrders.h"
 #include "BotRotationMgr.h"
 #include "BotShelterOrders.h"
+#include "BotSoakOrders.h"
 #include "BotTankRules.h"
 #include "BotTankTools.h"
 #include "BotWakeGate.h"
@@ -912,6 +913,8 @@ char const* BotLeapLanding::Refused(Player* bot, SpellInfo const* info, Ask cons
             return "through_front_shape";
         if (BotHazard::LandsInCastArea(bot, x, y))
             return "lands_in_cast_area";
+        if (!ask.Escapes && BotSoakOrders::LeavesWholePartyCircle(bot, x, y))
+            return "leaves_circle";
         if (!bot->IsImmuneToEnvironmentalDamage())
             if (BotHazard::LiquidContact const liquid = BotHazard::GetLiquidContact(bot, x, y, z); liquid.Contact && liquid.Harmful)
                 return "lands_in_liquid";

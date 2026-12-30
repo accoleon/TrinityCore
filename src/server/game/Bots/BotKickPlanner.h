@@ -74,6 +74,7 @@ namespace BotKickPlan
         float Cost = 0.0f;              // the dearest cast of the caster, which says how far a kicker walks to it
         bool Ground = false;            // the straight walk leads through lasting ground, at which it is turned back
         bool GraveOnly = false;         // a reason of its own keeps it from the walk (`OwnReasonBars`): it makes it for a grave cast only
+        bool LastResort = false;        // a tank's long walk, which takes its pack along: any other member that arrives goes before it
         std::string Why;                // what stands against the walk, or the reason of its own
     };
 

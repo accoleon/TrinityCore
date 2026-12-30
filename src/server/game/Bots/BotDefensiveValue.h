@@ -298,7 +298,8 @@ namespace BotDefensiveValue
 
     /// Whether a member at \a healthPct stands in \a stance, which costs it damage of its own for as long as it stands and can be changed again after
     /// \a changeMs: only for a blow of `STANCE_BLOW_PCT` within `STANCE_LEAD_MS` that, with what follows it within `BLOW_MS`, would leave it at
-    /// `STANCE_LEAVES_PCT` or less without the stance. One that is \a worn is left once no such blow comes before the change back is over. What \a outlook
+    /// `STANCE_LEAVES_PCT` or less without the stance. One that is \a worn is left once no such blow comes before the change back is over
+    /// and what comes within `BLOW_MS` by itself leaves the member above that health. What \a outlook
     /// expects under a worn stance is smaller by its share already.
     constexpr float STANCE_LEAVES_PCT = 10.0f, STANCE_BLOW_PCT = 25.0f;
     constexpr uint32 STANCE_LEAD_MS = 1500;

@@ -423,6 +423,46 @@ namespace BotSoakOrders
             { return rule.CastSpell == spellId && (rule.AtCaster || rule.AtAreaTrigger) && rule.Soakers > 1 && rule.Soakers >= alive; });
     }
 
+    bool LeavesWholePartyCircle(Player const* bot, float x, float y)
+    {
+        constexpr uint32 LEAP_AND_BACK_MS = 3000;
+        constexpr float INSIDE_YD = 1.0f;       // this far inside its edge at the least
+        BotEncounter::Policy const* const policy = BotEncounter::ActivePolicy(bot);
+        if (!policy)
+            return false;
+        auto const leaves = [&](Position const& centre, float radius)
+        {
+            return bot->GetExactDist2d(centre) <= radius && centre.GetExactDist2d(x, y) > radius - INSIDE_YD;
+        };
+        for (BotEncounter::SoakRule const& rule : policy->Soaks)
+        {
+            if (!IsWholePartyCircle(bot, rule.CastSpell))
+                continue;
+            std::list<Creature*> found;
+            bot->GetCreatureListWithEntryInGrid(found, rule.CasterEntry, BOT_SOAK_SEARCH_YD);
+            for (Creature* const caster : found)
+            {
+                if (!caster->IsAlive())
+                    continue;
+                if (rule.AtAreaTrigger)
+                {
+                    for (AreaTrigger const* const circle : caster->GetAreaTriggers(rule.CastSpell))
+                        if (circle->IsInWorld() && !circle->IsRemoved() && leaves(*circle, rule.Radius))
+                            return true;
+                    continue;
+                }
+                if (!leaves(*caster, rule.Radius))
+                    continue;
+                if (SoakCastOf(caster, rule.CastSpell))
+                    return true;
+                for (BotTankAt::CastDue const& due : BotTankOrders::CastsDue(caster))
+                    if (due.Spell == rule.CastSpell && due.InMs <= LEAP_AND_BACK_MS)
+                        return true;
+            }
+        }
+        return false;
+    }
+
     bool IsSoakCast(uint32 spellId)
     {
         for (BotEncounter::Policy const& policy : BotEncounter::Policies())

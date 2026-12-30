@@ -33,6 +33,7 @@
 #include "BotShelterOrders.h"
 #include "BotTankFacing.h"
 #include "BotShelterPlan.h"
+#include "BotStandOpener.h"
 #include "BotTankOrders.h"
 #include "BotWakeGate.h"
 #include "BotWayOrders.h"
@@ -1385,7 +1386,12 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
                     wantTolerance = _meleeFallback.Tolerance;
                 }
             }
-            if (StandsToHeal(target, inReach))
+            // The tank at its stand lets a creature that runs at it come: a walk out to it ends the stand away from the party, with the rest of the pack
+            // still on its way. One that stops to cast is gone to.
+            Unit const* const tanked = target->GetVictim();
+            bool const comes = isTank && !inReach && target->IsCreature() && BotPullChainOrders::PullGatherPhase(me) == 2
+                && BotStandOpener::WaitsForCreature(tanked == me, target->isMoving() && !target->HasUnitState(UNIT_STATE_CASTING), me->GetExactDist2d(target), me->GetMeleeRange(target));
+            if (comes || StandsToHeal(target, inReach))
             {
                 MovementGeneratorType const active = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
                 if ((active == CHASE_MOTION_TYPE || (_meleeGroundWalkMs && active == POINT_MOTION_TYPE)) && MayMove(MoveOwner::Assist, "posture_chase"))

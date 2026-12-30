@@ -368,7 +368,8 @@ namespace BotDefensiveValue
         {
             float blow = 0.0f, loss = 0.0f;
             Walk(outlook, fromMs, STANCE_LEAD_MS, [&](Incoming const& hit, float pct) { blow += stance.Answers(hit) ? pct / taken : 0.0f; });
-            if (blow < STANCE_BLOW_PCT)
+            // What a blow leaves behind, a bleed most of all, kills after it: the stance stays on for that too.
+            if (blow < STANCE_BLOW_PCT && (!worn || fromMs))
                 continue;
             Walk(outlook, fromMs, BLOW_MS, [&](Incoming const& hit, float pct) { loss += stance.Answers(hit) ? pct / taken : pct; });
             if (healthPct - loss <= STANCE_LEAVES_PCT)
