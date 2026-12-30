@@ -314,7 +314,7 @@ public:
     /// and writes the order rows.
     static void Plan(BotInstanceController& controller, InstanceMap* map);
 
-    /// \a bot's tick before the first pull (`BotDungeonMgr::UpdateBot`, the controller held): its entry quests, its drinks and
+    /// \a bot's tick before the first pull (`BotInstanceController::UpdateBot`, the controller held): its entry quests, its drinks and
     /// carried consumables, then the party's objects. Returns true while an order owns the bot's movement.
     static bool Execute(BotInstanceController& controller, Player* bot, BotDungeonRun& run, uint32 now, bool movementOverridden);
 

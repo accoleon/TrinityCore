@@ -79,7 +79,7 @@ enum class BotCastSite : uint8
     Other     = 0,   // no scope: a core path (an autorepeat shot, a trigger) or an untagged layer
     Rotation  = 1,   // BotRotationMgr::UpdateBot
     Quest     = 2,   // BotQuestMgr::UpdateBot (quest items, spell clicks, emotes)
-    Dungeon   = 3,   // BotDungeonMgr::UpdateBot
+    Dungeon   = 3,   // BotInstanceController::UpdateBot
     Resurrect = 4,   // the rotation's resurrection of a dead party member
     Assist    = 5,   // BotAI's party assist / combat posture
 };
@@ -112,7 +112,7 @@ enum class MoveOwner : uint8
     Stand     = 10,  // the combat posture's stands, spacing
     Assist    = 11,  // the party assist's and the rotation's engage chase
     FaceHold  = 12,  // RestoreFaceHoldChase
-    Run       = 13,  // BotDungeonMgr's march, holds, pulls, crossings
+    Run       = 13,  // the dungeon run's march, holds, pulls, crossings
     Follow    = 14,  // FollowPartyAnchor
     Cover     = 15,  // UpdateEncounterCover
     Boon      = 16,  // BotBoonOrders: the walk to a boon and its use at a gather's stand
@@ -124,7 +124,7 @@ enum class MoveOwner : uint8
 TC_GAME_API uint8 MoveOwnerRank(MoveOwner owner);
 TC_GAME_API char const* MoveOwnerName(MoveOwner owner);
 /// Whether a live claim of \a owner refuses \a asker: the rank, less the chases that still replace the
-/// intercept, arena, hazard and tank swap moves (a soak refuses all but the kick), and the run's moves, which stand down through BotDungeonMgr's movementOverridden.
+/// intercept, arena, hazard and tank swap moves (a soak refuses all but the kick), and the run's moves, which stand down through BotInstanceController::UpdateBot's movementOverridden.
 /// \a carriedHold: the hazard owner is a bearer waiting at its drop for its dispel, which those chases do not replace either.
 /// \a strikeDue: the hazard owner leaves a place a strike is due on (`BotAI::EscapesStrike`): nothing below its rank replaces that walk.
 TC_GAME_API bool MoveOwnerRefuses(MoveOwner owner, MoveOwner asker, bool carriedHold = false, bool strikeDue = false);
@@ -657,7 +657,7 @@ private:
     ///
     /// One state comes before all of them: while the run's
     /// *human leash* holds - the party's real player stands outside
-    /// `Bot.Dungeon.HumanLeashYards`, measured by `BotDungeonMgr` - nobody is the
+    /// `Bot.Dungeon.HumanLeashYards`, measured by `BotPrepOrders` - nobody is the
     /// anchor at all. The leash exists to stop the party for someone who cannot
     /// follow, and with the shipped `Bot.Follow.Enabled = 1` the branch below
     /// would walk everyone (the puller included) back onto her and reset the very
@@ -1438,7 +1438,7 @@ private:
     /// its goal is, and when there is no member to follow - no group at all, an
     /// all-bot party's own leader, or a target on another map - it holds where
     /// it stands (the run's own puller is the third case: the
-    /// `BotDungeonMgr` moves it, so it follows nobody and advances instead). All
+    /// dungeon run moves it (`BotPullerOrders`), so it follows nobody and advances instead). All
     /// three are logged once per transition, because "nobody to follow" is the
     /// interesting state when a party is supposed to be running a dungeon.
     void UpdateInstanceParty();
@@ -2433,7 +2433,7 @@ private:
     int64 _rootHeldMs = 0;              // when the enemy root that holds the bot took it; 0: none holds it
     int64 _rootEndedMs = 0;             // when the last one ended
     uint32 _hazardStayMs = 0;                    // when it last stayed in a cast area to break a member's prison
-    /// The bot may still hold a run place in `BotInstanceRegistry` (or nav state with it): `BotDungeonMgr::UpdateBot`
+    /// The bot may still hold a run place in `BotInstanceRegistry` (or nav state with it): `BotInstanceController::UpdateBot`
     /// keeps it; true at login so the first tick outside a run gives up whatever a previous session left.
     bool _dungeonMayHoldRunPlace = true;
     /// The liquid step-out episode (UpdateLiquidHazard).

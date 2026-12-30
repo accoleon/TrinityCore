@@ -534,7 +534,7 @@ bool MoveOwnerRefuses(MoveOwner owner, MoveOwner asker, bool carriedHold, bool s
             default:
                 break;
         }
-    // The run's own moves stand down through BotDungeonMgr's movementOverridden (hazard, walk-out); a move the run
+    // The run's own moves stand down through BotInstanceController::UpdateBot's movementOverridden (hazard, walk-out); a move the run
     // issues outside it (the tank's hold-spot stop) still replaces the mechanic's move, as only the liquid and breath
     // step-outs, which end the tick before the run, refuse it.
     // The way round a creature nobody has pulled refuses them too: they are the walk it leads round. So does a mount's summon, which a step

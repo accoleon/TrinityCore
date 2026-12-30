@@ -17,7 +17,7 @@
 
 // The dungeon run's pack and patrol geometry as free functions of plain numbers: the nearest point of a path
 // segment, a roamer's margin to the spots a pull plans to use, the patrol course walk, the cluster radius test and
-// the density gate's order. BotDungeonMgr*.cpp call them; tests/game/BotDungeonPackMath.cpp checks them offline.
+// the density gate's order. BotInstanceController's lanes call them; tests/game/BotDungeonPackMath.cpp checks them offline.
 
 #ifndef TRINITYCORE_BOT_DUNGEON_PACK_MATH_H
 #define TRINITYCORE_BOT_DUNGEON_PACK_MATH_H

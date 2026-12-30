@@ -115,7 +115,7 @@ public:
 
     /// The controller's tick: every run of the instance.
     static void Plan(BotInstanceController& controller, InstanceMap* map);
-    /// \a bot's tick (`BotDungeonMgr::UpdateBot`, the controller held, \a bot alive): carries out its open shelter order.
+    /// \a bot's tick (`BotInstanceController::UpdateBot`, the controller held, \a bot alive): carries out its open shelter order.
     /// True when the order owns the member's movement for the tick (a member fighting a target is left to its posture).
     static bool Execute(BotInstanceController& controller, Player* bot, BotDungeonRun& run, uint32 now, bool movementOverridden);
 

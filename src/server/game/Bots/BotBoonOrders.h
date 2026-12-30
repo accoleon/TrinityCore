@@ -72,10 +72,10 @@ public:
     static bool OnErrand(BotInstanceController& controller, BotDungeonRun const& run, Player const* member);
     /// Where \a member walks to use a boon, for the lane that lets it ride there: nothing once the use is cast.
     static std::optional<Position> WalksTo(BotInstanceController& controller, BotDungeonRun const& run, Player const* member);
-    /// \a bot's tick (`BotDungeonMgr::UpdateBot`, the controller held): carries out its open boon order. Returns true
+    /// \a bot's tick (`BotInstanceController::UpdateBot`, the controller held): carries out its open boon order. Returns true
     /// while the order owns the bot's movement.
     static bool Execute(BotInstanceController& controller, Player* bot, BotDungeonRun& run, uint32 now, bool movementOverridden);
-    /// Whether \a run follows a keystone route (`BotDungeonMgr::RunRoute`), read from its puller.
+    /// Whether \a run follows a keystone route (`BotPullerOrders::RunRoute`), read from its puller.
     static bool OnRoute(Player* puller, BotDungeonRun& run);
 };
 

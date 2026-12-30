@@ -2002,7 +2002,7 @@ BotStagePlan BotStageMgr::ParseStructured(std::string const& file, std::vector<s
                 continue;
             }
             // `travel <mapId> <difficulty>`: the group is not placed; the leader sets the difficulty through the
-            // client's handler and the members travel to the map's entrance and walk in (BotDungeonMgr::StartWalkIn).
+            // client's handler and the members travel to the map's entrance and walk in (BotWalkInOrders::StartWalkIn).
             if ((prop.Key == "instance" || prop.Key == "travel") && prop.Nested.empty())
             {
                 if (instance)

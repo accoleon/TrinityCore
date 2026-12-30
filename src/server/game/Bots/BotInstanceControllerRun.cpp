@@ -166,7 +166,7 @@ bool BotInstanceController::IsDrivingRun(Player* bot)
 
     // `FINISHED_DUNGEON` is the *ending phase* (`Run::Ending`): the finder flips
     // every member to it on the tick of the final encounter's killing blow, and a
-    // run this manager is already driving stays its own until the party is really
+    // run that is already driven stays its own until the party is really
     // out. Standing down on that state is exactly what lost the kill that ended
     // the dungeon, its loot and the departure. A group this process never drove is
     // not entered here - a run always starts in the `dungeon` state.

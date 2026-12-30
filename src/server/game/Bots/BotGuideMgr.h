@@ -1128,7 +1128,7 @@ private:
     /// The instance maps with at least one raid finder wing guide.
     std::set<uint32> _wingGuideMaps;
     /// instance map -> the loaded dungeon route. A `std::deque` so the pointers
-    /// handed to `BotDungeonMgr` stay valid when another map's guide is loaded.
+    /// handed to the dungeon runs (`BotDungeonRun::Guide`) stay valid when another map's guide is loaded.
     std::deque<BotGuideRoute> _dungeonRoutes;
     std::map<std::tuple<uint32, uint8, uint32>, std::size_t> _dungeonRouteIndex;     // (instance map, faction, wing) -> _dungeonRoutes
     /// Bot_guide_step.id -> its `path` waypoints (`bot_guide_step_path`), loaded once by `Load`.

@@ -328,10 +328,10 @@ public:
 
     /// The groups a stage file formed, by group guid: a `finder` group (`instanceMap` 0) and an `instance` group
     /// (the map its line entered). The all-bot teardown of `CheckHumanDungeonRuns` skips them, and an `instance`
-    /// group's run is driven without an LFG state (`BotDungeonMgr::IsDrivingRun`). An entry is dropped when its
+    /// group's run is driven without an LFG state (`BotInstanceController::IsDrivingRun`). An entry is dropped when its
     /// group disbands (`CheckHumanDungeonRuns`' sweep) or its run ends (`BotInstanceController::EndRun`). Each
     /// add and drop writes one `bots` log line. Any thread.
-    /// \a travel: the group is not placed; its members travel to the map's entrance and walk in (`BotDungeonMgr::UpdateWalkIn`).
+    /// \a travel: the group is not placed; its members travel to the map's entrance and walk in (`BotWalkInOrders::UpdateWalkIn`).
     void RegisterStagedGroup(ObjectGuid group, uint32 instanceMap, std::string const& how, bool travel = false);
     void DropStagedGroup(ObjectGuid group, std::string const& why);
     bool IsStagedGroup(ObjectGuid group) const;
@@ -502,7 +502,7 @@ public:
     /// The runs this acts on are decided from evidence the sweep can recompute,
     /// never from a bookkeeping flag: every member is a bot this process drives,
     /// the finder's state is `DUNGEON`/`FINISHED_DUNGEON`, no driver owns the group
-    /// (`BotDungeonMgr::IsDrivingGroup`), and no real player *session* is in the
+    /// (`BotInstanceController::IsDrivingGroup`), and no real player *session* is in the
     /// party. A run a real player is connected to - live, or a restored one they
     /// are rejoining - is left alone, wherever they stand; the rest are torn down
     /// through the core's own roll-out (`LeaveDungeonRun`, which also sends the
@@ -527,7 +527,7 @@ public:
     /// into every member's own leave line.
     ///
     /// The finder janitor's teardown of an abandoned run calls this; so does
-    /// `BotDungeonMgr`'s ending phase, which is the same departure for a run that
+    /// `BotCompletionOrders`' ending phase, which is the same departure for a run that
     /// *finished* its dungeon (leaving a run is one path, and a completion must not
     /// need a second one).
     void LeaveDungeonRun(ObjectGuid ggroupId, std::vector<ObjectGuid> const& bots, std::string const& why);

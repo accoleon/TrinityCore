@@ -109,7 +109,7 @@ namespace BotPerf
         AICombatFacing,         // BotAI::UpdateCombatFacing (the tail of every UpdateAI)
         GearUpdateBot,          // BotGearMgr::UpdateBot (map threads)
         RotationUpdateBot,      // BotRotationMgr::UpdateBot, whole body (map threads)
-        DungeonUpdateBot,       // BotDungeonMgr::UpdateBot, whole body (map threads)
+        DungeonUpdateBot,       // BotInstanceController::UpdateBot, whole body (map threads)
         QuestTargetLayer,       // BotQuestMgr::RunTargetLayer (map threads)
         QuestRouteTravel,       // BotQuestMgr::UpdateRouteTravel (map threads)
         QuestSkipSteps,         // BotQuestMgr::SkipSatisfiedSteps (map threads)
@@ -145,12 +145,12 @@ namespace BotPerf
         LfgHumanQueues,         // BotLfgMgr::UpdateHumanQueues (world thread)
         LfgQueueParty,          // BotLfgMgr::QueueParty, the all-bot party fill (world thread); acted = past its attempt throttle
         LfgQueuePartyFor,       // BotLfgMgr::QueuePartyFor, one dungeon's candidate scan and fill (world thread)
-        DungeonDrivingCheck,    // BotDungeonMgr::UpdateBot's IsDrivingRun test (map threads)
-        DungeonLeaveRun,        // BotDungeonMgr::UpdateBot's not-in-run exit: BotInstanceController::LeaveRun
-        DungeonEnsureRun,       // BotDungeonMgr::UpdateBot: BotInstanceController::EnsureRun (the controller lock)
-        DungeonSyncRun,         // BotDungeonMgr::SyncRun (the run's membership / alive / death book)
+        DungeonDrivingCheck,    // BotInstanceController::UpdateBot's IsDrivingRun test (map threads)
+        DungeonLeaveRun,        // BotInstanceController::UpdateBot's not-in-run exit: BotInstanceController::LeaveRun
+        DungeonEnsureRun,       // BotInstanceController::UpdateBot: BotInstanceController::EnsureRun (the controller lock)
+        DungeonSyncRun,         // BotInstanceController::SyncRun (the run's membership / alive / death book)
         DungeonGuide,           // BotGuideWalkOrders::ResolveGuide + SeedGuideFromBosses + ApplyStagedGuideStart
-        DungeonCross,           // BotDungeonMgr::UpdateTankless + BotCrossOrders::Execute
+        DungeonCross,           // BotInstanceController::UpdateTankless + BotCrossOrders::Execute
         DungeonStallProbe,      // BotCrossOrders::StallProbe
         DungeonWipe,            // BotRecoveryOrders::Execute (a member's run-back or regroup)
         FloorStep,              // BotFloor::StepRefused, the floor test of a small step
@@ -163,11 +163,11 @@ namespace BotPerf
         DungeonCompletion,      // BotCompletionOrders::UpdateCompletion
         DungeonPack,            // BotPullerOrders::UpdatePack (the kill book scan, credit and loot, the pack's liveness)
         DungeonCreditKillBook,  // BotCompletionOrders::CreditKillBook
-        DungeonTail,            // BotDungeonMgr::UpdateBot after UpdatePack and before the puller: ending, shelter, entry quests, flask, conjure, cohesion
+        DungeonTail,            // BotInstanceController::UpdateBot after UpdatePack and before the puller: ending, shelter, entry quests, flask, conjure, cohesion
         DungeonConjure,         // the party objects of BotPrepOrders::Execute (inside dungeon_tail)
         DungeonCohesion,        // BotPrepOrders::LogCohesion (inside dungeon_tail)
-        DungeonPuller,          // BotDungeonMgr::UpdatePuller (the tank's tick)
-        DungeonPickNextPack,    // BotDungeonMgr::PickNextPack, one call; acted = it returned a head
+        DungeonPuller,          // BotPullerOrders::UpdatePuller (the tank's tick)
+        DungeonPickNextPack,    // BotPullerOrders::PickNextPack, one call; acted = it returned a head
         DungeonHeadReach,       // PickNextPack's path test, one head; acted = the answer was reused (Run::HeadReachCache)
         DungeonNearBossGather,  // PickNextPack's near-boss gather, one per call that asks it
         DungeonPickRefusals,    // PickNextPack's per-candidate refusal tests (later step, density, near boss), one candidate
@@ -175,7 +175,7 @@ namespace BotPerf
         DungeonRunView,         // count only: one BotRunRef::TickScope registry lookup (one per bot's instance tick); acted = it found a controller
         DungeonRunLookup,       // count only: one BotRunRef::OfBot; acted = answered from the bot's per-tick view (no registry mutex)
         DungeonRunLock,         // count only: an OfBot answered from the view with a controller; acted = this thread already held it (no controller lock)
-        DungeonSyncGate,        // count only: a member's tick reaching BotDungeonMgr::SyncRun; acted = it ran (first in the world tick, or the member's own death, return or arrival)
+        DungeonSyncGate,        // count only: a member's tick reaching BotInstanceController::SyncRun; acted = it ran (first in the world tick, or the member's own death, return or arrival)
         DungeonCompletionGate,  // count only: a member's tick reaching BotCompletionOrders::UpdateCompletion; acted = it ran (first in the world tick)
         DungeonPackGate,        // count only: a member's tick reaching UpdatePack's pack liveness and clear; acted = it ran (first in the world tick)
         RotationOrders,         // BotRotationMgr::UpdateBot, the engaged-party block: kick assignments and the Run*Orders acknowledgements

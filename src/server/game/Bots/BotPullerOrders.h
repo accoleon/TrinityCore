@@ -216,7 +216,7 @@ public:
     /// per-boss tests are `NearUnengagedBoss`'s own (the creature's phase, distance, attackability, height, aggro).
     static bool NearUnengagedBossAmong(Player* bot, Creature* creature, std::vector<Creature*> const& bosses);
 
-    /// The committed pack's liveness, its clear and the loot window after it (`BotDungeonMgr::UpdateBot`, once per world tick).
+    /// The committed pack's liveness, its clear and the loot window after it (`BotInstanceController::UpdateBot`, once per world tick).
     static void UpdateCommitted(BotInstanceController& controller, Player* bot, Run& run, uint32 now);
     /// The controller's tick: cancels the pull orders of runs that are gone or let their pack go, and drops the closed ones.
     static void Plan(BotInstanceController& controller, InstanceMap* map);

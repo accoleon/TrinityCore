@@ -33,7 +33,7 @@ struct BotDungeonRun;
 /// (alive, out of combat, not immune to players: its gate is open): the carried pulls' creatures, every creature standing
 /// beside one (its pull would wake the carried pack), and the route pulls deferred behind the carry because the walk to
 /// them has no way round a waiting creature (they wait until the boss fights the party or dies). The decision is the
-/// run's `Carry` state: the pickers walk past a waiting creature (`BotDungeonMgr::RouteWalksPast` reads `Waits`), the pull
+/// run's `Carry` state: the pickers walk past a waiting creature (`BotPullerOrders::RouteWalksPast` reads `Waits`), the pull
 /// walk (`BotPullApproachOrders`) gathers the carried pulls as one pull once the boss is ready (`ReadyBoss`) and fights them
 /// at a stand before the boss; the puller pulls the boss with the ones still alive (`BotPrepOrders::UpdateLeftover`).
 /// A carried creature that stands off from its boss, out of the cleave, is pulled in beside him (`pull carry pull_in`).

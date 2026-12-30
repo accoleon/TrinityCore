@@ -178,7 +178,7 @@ void BotGroupStuckMgr::Update(uint32 now)
     float const pullRange = sBotConfig->Dungeon.PullRange;
 
     // Step 1: bucket every grouped bot on a dungeon map - *all* of them, not only
-    // the runs BotDungeonMgr drives (Voidspark's own bucketing, so a human premade
+    // the runs BotInstanceController drives (Voidspark's own bucketing, so a human premade
     // with bots in it is watched too).
     struct Bucket
     {

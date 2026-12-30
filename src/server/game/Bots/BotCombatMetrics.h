@@ -108,7 +108,7 @@ public:
     void OnDamage(Unit* attacker, Unit* victim, uint32 damage, DamageEffectType damagetype, SpellInfo const* spell);
 
     /// The per-tick book-keeping of the run \a bot is in, called from
-    /// `BotDungeonMgr::UpdateBot` (so it is only ever ticked for a bot inside a
+    /// `BotInstanceController::UpdateBot` (so it is only ever ticked for a bot inside a
     /// dungeon run this framework drives): membership, the strategy each member
     /// is playing, per-bot deaths, and the fixed-interval threat block.
     void UpdateRun(Player* bot);
@@ -162,7 +162,7 @@ private:
         uint32 Deaths = 0;
     };
 
-    /// One run's book, keyed by its group (the same key `BotDungeonMgr` uses).
+    /// One run's book, keyed by its group (the same key `BotInstanceController` keys its runs by).
     struct RunMetrics
     {
         uint32 MapId = 0;
@@ -217,9 +217,9 @@ private:
     bool _enabled = false;
     bool _empowerDebug = false;
     bool _spellHitsDebug = false;
-    /// OnDamage (Unit::DealDamage), UpdateRun (BotDungeonMgr::UpdateBot) and EndRun (BotInstanceController) run on
+    /// OnDamage (Unit::DealDamage), UpdateRun (BotInstanceController::UpdateBot) and EndRun (BotInstanceController) run on
     /// map worker threads (EndRun also on the world thread, at a logout or a map unload); this guards `_runs`/`_botRun` and everything a RunMetrics& points into.
-    /// Never held while calling into BotDungeonMgr (it is taken *after* the run's BotInstanceController lock).
+    /// Never held while calling into BotInstanceController (it is taken *after* the run's BotInstanceController lock).
     mutable std::recursive_mutex _mutex;
     // bot-state: lock _mutex
     std::map<ObjectGuid, RunMetrics> _runs;   // group guid -> the run's book

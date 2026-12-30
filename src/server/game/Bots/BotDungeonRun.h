@@ -176,7 +176,7 @@ struct BotDungeonRun
     KillBookState KillBook;
 
     /// The world tick each piece of the run's own bookkeeping last ran in (`BotRunTick::Stamp`): the first
-    /// member to reach it in a world tick does it for the run (BotDungeonMgr.cpp).
+    /// member to reach it in a world tick does it for the run (BotInstanceControllerRun.cpp).
     struct TickStamps
     {
         BotRunTick::Stamp Sync;         // SyncRun
@@ -185,7 +185,7 @@ struct BotDungeonRun
     };
     TickStamps Tick;
 
-    /// The committed pack's clocks, the pull row's counts and the puller's holds (BotDungeonMgrPuller.cpp).
+    /// The committed pack's clocks, the pull row's counts and the puller's holds (BotPullerOrders.cpp).
     struct PullState
     {
         bool PackClearedLogged = false;
@@ -344,7 +344,7 @@ struct BotDungeonRun
     /// The chained pull (`BotPullChainOrders`).
     BotPullChain::State Chain;
 
-    /// The pull route the run follows (BotDungeonMgrRoute.cpp, `bot_dungeon_route_pull`).
+    /// The pull route the run follows (BotPullerOrdersRoute.cpp, `bot_dungeon_route_pull`).
     struct PullRouteState
     {
         /// The run difficulty the route was last resolved for (`BotDungeonRoute::RunDifficulty`; 0 = never) and its
@@ -772,7 +772,7 @@ struct BotDungeonRun
     };
     WayState Way;
 
-    /// The run's start and end rows and the ending phase's clocks (BotDungeonMgr.cpp, BotCompletionOrders.cpp).
+    /// The run's start and end rows and the ending phase's clocks (BotInstanceControllerRun.cpp, BotCompletionOrders.cpp).
     struct EndState
     {
         /// How the run ended, latched where the end is decided (finished / finder_complete / wipe_policy /

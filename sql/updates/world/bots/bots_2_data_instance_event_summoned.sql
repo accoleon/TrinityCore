@@ -1,6 +1,6 @@
 -- / 210: the bosses a dungeon run's *full clear* excludes.
 -- A run completes on "a full clear minus the script's event-summoned bosses"
--- `BotDungeonMgr::FullClear`
+-- `BotCompletionOrders::FullClear`
 -- counts the boss encounters the map's `InstanceScript` knows
 -- (`GetEncounterCount()` / `GetBossState(i)`), skips the ones the script has never
 -- decided (`TO_BE_DECIDED`), and completes when the unfinished ones are covered by
@@ -41,8 +41,8 @@
 -- and everything on the maps whose Map.db2 InstanceType is not 1. A map whose rows
 -- do not cover every unkillable encounter simply never reports a full clear: the
 -- run keeps clearing, which is the safe direction (no premature completion).
--- Consumed by `BotDungeonMgr::LoadEventSummoned()` (world init) and read by
--- `BotDungeonMgr::FullClear(Player*, uint32&, uint32&, uint32&)`; the run's own log
+-- Consumed by `BotCompletionOrders::LoadEventSummoned()` (world init) and read by
+-- `BotCompletionOrders::FullClear(Player*, uint32&, uint32&, uint32&)`; the run's own log
 -- line names the map's rows, so a decision can always be read back.
 -- map 90 Gnomeregan: Grubbis (7361) arrives only from Blastmaster Emi Shortfuse's
 -- escort (gnomeregan.cpp: me->SummonCreature(NPC_GRUBBIS, SpawnPosition[15], ...),

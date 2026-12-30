@@ -884,7 +884,7 @@ public:
     float ResurrectRange(Player* bot, bool inCombat);
 
     /// (re)assign the interrupt ranks of \a bot's party when it
-    /// is inside a `BotDungeonMgr`-driven run, and clear them when it is not.
+    /// is inside a driven dungeon run, and clear them when it is not.
     /// Called at the top of `UpdateBot`, so every member's rank is known before
     /// any member's rotation asks `IsCastingInterruptible`. The rank list is the
     /// party's interrupt-capable members (a rule whose action target is
@@ -911,7 +911,7 @@ public:
     /// not in a driven run, off the interrupt rotation, or before the first
     /// tick assigned one. The ranks are the party's interrupt-capable members in
     /// a stable guid order, assigned by `RefreshInterruptRanks` at the top of
-    /// `UpdateBot` whenever the bot is inside a `BotDungeonMgr`-driven run.
+    /// `UpdateBot` whenever the bot is inside a driven dungeon run.
     uint8 GetInterruptRank(Player const* bot) const;
 
     /// Whether \a cast - the enemy cast instance

@@ -220,7 +220,7 @@ public:
     struct
     {
         /// Bot.Dungeon.BossRoomClearRange's default: the trash around a boss head that is pulled before it.
-        /// The defaults of the run's own pull reach (`BotDungeonMgr`): the proximity picker's range round the party and
+        /// The defaults of the run's own pull reach (`BotPullerOrders`): the proximity picker's range round the party and
         /// the boss room's range round the boss, which the cleared ground covers round the pull point and the next boss.
         float BossRoomClearRange = 0.0f; // Bot.Dungeon.BossRoomClearRange
         /// How long the run keeps clearing *after* the finder's own completion signal
@@ -369,7 +369,7 @@ public:
         /// segmentation (`Voidspark`'s `State_Idle.cpp`: `pack_clear_0c =
         /// fightable_attackers_count() < 3 && near_real_hostiles_0c < 4 &&
         /// hp_pct() > 35`). The three caps of the one gate both pull paths ask
-        /// (`BotDungeonMgr::PullDensity`):
+        /// (`BotPullerOrders::MeasurePullDensity`):
         ///
         ///   * `Bot.Dungeon.PullMaxEngaged` - how many fightable creatures may
         ///     already be *fighting the party* before the run stops opening new pulls

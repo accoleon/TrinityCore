@@ -17,8 +17,8 @@
 
 // A dungeon's pull route (`bot_dungeon_route_pull`, the guide's `route` lines): the creature spawns a run of one
 // difficulty pulls, grouped into ordered route pulls, each bound to the guide kill it precedes. The run pulls the
-// route's packs in order and walks past every other spawn. Free functions of plain numbers: BotDungeonMgrRoute.cpp
-// calls them; tests/game/BotDungeonRoute.cpp checks them offline.
+// route's packs in order and walks past every other spawn. Free functions of plain numbers: BotInstanceController's
+// lanes call them; tests/game/BotDungeonRoute.cpp checks them offline.
 
 #ifndef TRINITYCORE_BOT_DUNGEON_ROUTE_H
 #define TRINITYCORE_BOT_DUNGEON_ROUTE_H

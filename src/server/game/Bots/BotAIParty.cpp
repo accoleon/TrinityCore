@@ -377,7 +377,7 @@ Player* BotAI::ResolveFollowTarget()
     if (!group)
         return nullptr;
 
-    // The human leash's *suspension* of this layer. `BotDungeonMgr`
+    // The human leash's *suspension* of this layer. `BotPrepOrders`
     // holds its party for the real player inside the run who cannot follow: she
     // stands past `Bot.Dungeon.HumanLeashYards` behind the puller, the run calls
     // her back in party chat and waits `Bot.Dungeon.HumanLeashWaitSeconds` for her.
@@ -397,7 +397,7 @@ Player* BotAI::ResolveFollowTarget()
     // because the party's own in-run rule is to walk behind the puller, and the
     // puller is the one standing still for her. Nothing outside a driven dungeon
     // run reaches this: `HumanLeashHolds` answers from the run's own leash state,
-    // which only exists while `BotDungeonMgr` is driving the party's run.
+    // which only exists while the party's run is driven (`BotInstanceController::IsDrivingRun`).
     if (BotPrepOrders::HumanLeashHolds(me))
         return nullptr;
 
@@ -442,7 +442,7 @@ Player* BotAI::ResolveFollowTarget()
     // (the live Wailing Caverns run). In a run the tank is the one that walks:
     // it is what the others follow, and it follows nobody itself
     // (`GetMarchAnchor` answers nullptr for it), which is exactly the state
-    // `BotDungeonMgr` moves it out of.
+    // the puller (`BotPullerOrders`) moves it out of.
     if (BotInstanceController::IsDrivingRun(me))
         return BotInstanceController::GetMarchAnchor(me);
 
@@ -693,7 +693,7 @@ void BotAI::UpdateInstanceParty()
     }
 
     // The run's puller follows nobody - it is the one that
-    // walks, and `BotDungeonMgr` moves it to the next pack. Its state is its own
+    // walks, and `BotPullerOrders` moves it to the next pack. Its state is its own
     // so the log says which of the two "no anchor" cases is true, instead of
     // blaming a missing real player for it.
     //

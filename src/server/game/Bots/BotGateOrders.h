@@ -171,7 +171,7 @@ public:
     /// Whether \a member channels a held use it started: it is rooted by it, and the party's walk does not wait for it.
     static bool HeldAtUse(BotInstanceController& controller, BotDungeonRun const& run, Player const* member);
 
-    /// \a bot's tick (`BotDungeonMgr::UpdateBot`, the controller held): carries out its errand, and stands for a use's cast.
+    /// \a bot's tick (`BotInstanceController::UpdateBot`, the controller held): carries out its errand, and stands for a use's cast.
     /// True while the order owns the bot's movement.
     static bool Execute(BotInstanceController& controller, Player* bot, BotDungeonRun& run, uint32 now, bool movementOverridden);
     /// Whether \a bot is on an errand or casts a use: the party layer gives the order its movement and the rotation holds.

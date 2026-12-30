@@ -30,7 +30,7 @@ struct BotDungeonRun;
 class TC_GAME_API BotFloorOrders
 {
 public:
-    /// \a bot's tick (`BotDungeonMgr::UpdateBot`, the controller held, \a bot alive and not crossing a nav link). True while the
+    /// \a bot's tick (`BotInstanceController::UpdateBot`, the controller held, \a bot alive and not crossing a nav link). True while the
     /// lane owns the bot's movement (its jump).
     static bool Execute(Player* bot, BotDungeonRun& run, uint32 now);
 };

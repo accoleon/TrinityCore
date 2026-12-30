@@ -45,7 +45,7 @@ class TC_GAME_API BotKeystoneOrders
 public:
     /// The controller's tick: every run of the instance.
     static void Plan(BotInstanceController& controller, InstanceMap* map);
-    /// \a bot's tick (`BotDungeonMgr::UpdateBot`, the controller held): carries out its open keystone orders. Returns true
+    /// \a bot's tick (`BotInstanceController::UpdateBot`, the controller held): carries out its open keystone orders. Returns true
     /// when the keystone start owns the bot's movement this tick (a walker by the Font, every member during the
     /// challenge mode's own countdown).
     static bool Execute(BotInstanceController& controller, Player* bot, BotDungeonRun& run, uint32 now, bool movementOverridden);

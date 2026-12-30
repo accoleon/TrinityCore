@@ -106,7 +106,7 @@ struct BotStageAction
     /// entrance (the alternative to `finder`).
     bool Instance = false;
     /// Group: `travel <mapId> <difficulty>` - the leader sets the difficulty through the client's handler and the
-    /// members travel to the map's entrance and walk in (`BotDungeonMgr::StartWalkIn`); InstanceMap/InstanceDifficulty
+    /// members travel to the map's entrance and walk in (`BotWalkInOrders::StartWalkIn`); InstanceMap/InstanceDifficulty
     /// carry the map and the difficulty.
     bool Travel = false;
     uint32 InstanceMap = 0;
