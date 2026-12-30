@@ -33,7 +33,7 @@
 #include "BotCarryRules.h"
 #include "BotCrossOrders.h"
 #include "BotPatrolOrders.h"
-#include "BotDungeonMgrInternal.h"
+#include "BotDungeonDetail.h"
 #include "BotDungeonPrepRules.h"
 #include "BotFinishRules.h"
 #include "BotGateOrders.h"

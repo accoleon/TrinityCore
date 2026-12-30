@@ -17,7 +17,7 @@
 #include "BotHuntDanger.h"
 #include "BotAggroMap.h"
 #include "BotConfig.h"
-#include "BotDungeonMgrInternal.h"
+#include "BotDungeonDetail.h"
 #include "BotNavLinks.h"
 #include "BotQuestMgrInternal.h"
 #include "BotSteer.h"

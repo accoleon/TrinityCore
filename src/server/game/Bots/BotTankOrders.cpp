@@ -19,7 +19,7 @@
 #include "BotAI.h"
 #include "BotAIInternal.h"
 #include "BotBurstOrders.h"
-#include "BotDungeonMgrInternal.h"
+#include "BotDungeonDetail.h"
 #include "BotEncounter.h"
 #include "BotEventLog.h"
 #include "BotFloor.h"

@@ -21,7 +21,6 @@
 #include "BotCooldownBoard.h"
 #include "BotCrossOrders.h"
 #include "BotDispelPlanner.h"
-#include "BotDungeonMgr.h"
 #include "BotEncounterBoard.h"
 #include "BotExternalPlanner.h"
 #include "BotForcesOrders.h"
@@ -673,7 +672,7 @@ void BotInstanceController::LeaveRun(ObjectGuid guid, Player* bot)
     Group* const group = sGroupMgr->GetGroupByGUID(groupGuid);
     if (group)
         for (GroupReference const& reference : group->GetMembers())
-            if (sBotDungeonMgr->MemberStillInRun(reference.GetSource(), run))
+            if (MemberStillInRun(reference.GetSource(), run))
                 return;
 
     if (run.Ending)
@@ -755,7 +754,7 @@ void BotInstanceController::CloseGoneRuns(char const* gone)
 
         if (group)
             for (GroupReference const& reference : group->GetMembers())
-                if (sBotDungeonMgr->MemberStillInRun(reference.GetSource(), run))
+                if (MemberStillInRun(reference.GetSource(), run))
                 {
                     anyMember = true;
                     break;

@@ -18,7 +18,7 @@
 #include "BotEventLog.h"
 #include "BotConfig.h"
 #include "BotCombatMetrics.h"
-#include "BotDungeonMgr.h"
+#include "BotInstanceController.h"
 #include "BotMgr.h"
 #include "BotRotationMgr.h"
 #include "Creature.h"
@@ -147,7 +147,7 @@ ObjectGuid BotCombatMetrics::TrackedBot(Unit* unit)
     // tick registers it, and the tick can produce its first hit first - a pull's
     // opening blow is exactly the hit an undercount would hide).
     Player* const player = unit->ToPlayer();
-    if (!sBotMgr->IsBotLoggedIn(guid) || !sBotDungeonMgr->IsDrivingRun(player))
+    if (!sBotMgr->IsBotLoggedIn(guid) || !BotInstanceController::IsDrivingRun(player))
         return ObjectGuid::Empty;
 
     Group* const group = player->GetGroup();
@@ -258,7 +258,7 @@ void BotCombatMetrics::UpdateRun(Player* bot)
         return;
 
     Group* const group = bot->GetGroup();
-    if (!group || !sBotDungeonMgr->IsDrivingRun(bot))
+    if (!group || !BotInstanceController::IsDrivingRun(bot))
         return;
 
     ObjectGuid const guid = bot->GetGUID();

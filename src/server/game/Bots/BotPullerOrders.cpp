@@ -32,7 +32,7 @@
 #include "BotInstanceController.h"
 #include "BotInstanceLog.h"
 #include "BotCrossOrders.h"
-#include "BotDungeonMgrInternal.h"
+#include "BotDungeonDetail.h"
 #include "BotGateOrders.h"
 #include "BotMgr.h"
 #include "BotOrderEmit.h"

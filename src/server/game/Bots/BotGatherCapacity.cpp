@@ -27,7 +27,7 @@
 #include "BotGatherSpare.h"
 #include "BotPatrolOrders.h"
 #include "BotDungeonPrepRules.h"
-#include "BotDungeonMgrInternal.h"
+#include "BotDungeonDetail.h"
 #include "BotHealPredict.h"
 #include "BotInstanceController.h"
 #include "BotLfgMgr.h"
@@ -1195,7 +1195,7 @@ bool BotGatherCapacity::TakesWholePool(Unit const* creature, Group const* group)
     return false;
 }
 
-double BotGatherCapacity::PullCost(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run, Creature const* creature)
+double BotGatherCapacity::PullCost(BotInstanceController& controller, Player* tank, BotDungeonRun const& run, Creature const* creature)
 {
     Party& party = controller.GatherCapacity().Parties[run.Group];
     SeedModel(party.Fit, tank, run.PullRoute.KeyLevel ? run.PullRoute.KeyLevel : 2);
@@ -1235,7 +1235,7 @@ namespace
     }
 }
 
-BotGatherCapacity::Spare BotGatherCapacity::SpareOf(Player const* tank, BotDungeonMgr::Run const& run)
+BotGatherCapacity::Spare BotGatherCapacity::SpareOf(Player const* tank, BotDungeonRun const& run)
 {
     Spare out;
     InstanceMap* const instance = tank->GetMap()->ToInstanceMap();
@@ -1277,7 +1277,7 @@ BotGatherCapacity::Spare BotGatherCapacity::SpareOf(Player const* tank, BotDunge
     return out;
 }
 
-bool BotGatherCapacity::FitsBeside(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run,
+bool BotGatherCapacity::FitsBeside(BotInstanceController& controller, Player* tank, BotDungeonRun const& run,
     std::vector<Creature*> const& fighting, std::vector<Creature*> const& next, double& killSec, Position const* place, double* survSec, bool* partySpikes, EitherWay* either)
 {
     Party& party = controller.GatherCapacity().Parties[run.Group];
@@ -1340,7 +1340,7 @@ bool BotGatherCapacity::FitsBeside(BotInstanceController& controller, Player* ta
     return proj.Killed && proj.Min < 0.0;
 }
 
-std::size_t BotGatherCapacity::LivingAtArrival(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run,
+std::size_t BotGatherCapacity::LivingAtArrival(BotInstanceController& controller, Player* tank, BotDungeonRun const& run,
     std::vector<Creature*> const& fighting, Creature const* next)
 {
     Party& party = controller.GatherCapacity().Parties[run.Group];
@@ -1352,7 +1352,7 @@ std::size_t BotGatherCapacity::LivingAtArrival(BotInstanceController& controller
         BotGatherProjection::WalkSec(tank->GetExactDist2d(next), BotTankTools::GatherTag(tank).RangeYd, GATHER_YD_PER_SEC));
 }
 
-BotGatherCapacity::BossFit BotGatherCapacity::FitsBoss(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run,
+BotGatherCapacity::BossFit BotGatherCapacity::FitsBoss(BotInstanceController& controller, Player* tank, BotDungeonRun const& run,
     std::vector<Creature*> const& pack, Creature const* boss, double arriveSec, bool ahead)
 {
     BossFit out;
@@ -1409,7 +1409,7 @@ BotGatherCapacity::BossFit BotGatherCapacity::FitsBoss(BotInstanceController& co
     return out;
 }
 
-BotDungeonPrepRules::BossDemand BotGatherCapacity::DemandOf(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run,
+BotDungeonPrepRules::BossDemand BotGatherCapacity::DemandOf(BotInstanceController& controller, Player* tank, BotDungeonRun const& run,
     Creature const* boss, std::vector<Creature*> const& pack)
 {
     /// The least share of the projected damage on one creature a party keeps up over a whole boss: its cooldowns run out, it moves and it breaks off.
@@ -1440,7 +1440,7 @@ BotDungeonPrepRules::BossDemand BotGatherCapacity::DemandOf(BotInstanceControlle
     return demand;
 }
 
-bool BotGatherCapacity::FitsCalled(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run, uint32 entry, double arriveSec,
+bool BotGatherCapacity::FitsCalled(BotInstanceController& controller, Player* tank, BotDungeonRun const& run, uint32 entry, double arriveSec,
     uint32 now, double& killSec, double& survSec)
 {
     Party& party = controller.GatherCapacity().Parties[run.Group];
@@ -1574,7 +1574,7 @@ double BotGatherCapacity::EndSec(Player* tank, std::vector<Creature*> const& cre
     return BotFinish::EndSec(std::move(healths), SeedDamage(dealers, nullptr) * mult, exponent);
 }
 
-std::vector<BotGatherProjection::TankSecond> BotGatherCapacity::TankAhead(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run,
+std::vector<BotGatherProjection::TankSecond> BotGatherCapacity::TankAhead(BotInstanceController& controller, Player* tank, BotDungeonRun const& run,
     std::map<ObjectGuid, float> const& joins, double standSec, uint32 now, std::vector<ObjectGuid>* bodies /*= nullptr*/)
 {
     std::vector<BotGatherProjection::TankSecond> out;
@@ -1719,7 +1719,7 @@ void BotGatherCapacity::LoadIncoming()
         .UInt("tank_rows", tanks).UInt("healer_rows", healers).UInt("shield_rows", shields).UInt("pace_routes", ways).Emit();
 }
 
-bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, uint32 chain, std::vector<uint64>& spawns,
+bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, BotDungeonRun& run, uint32 chain, std::vector<uint64>& spawns,
     BotDungeonRoute::Route const* route, uint32 now, Asked* asked)
 {
     if (!route || spawns.empty())
@@ -2280,7 +2280,7 @@ bool BotGatherCapacity::Choose(BotInstanceController& controller, Player* tank, 
     return trimmed;
 }
 
-void BotGatherCapacity::Learn(Party& party, Player* tank, BotDungeonMgr::Run& run, uint32 now)
+void BotGatherCapacity::Learn(Party& party, Player* tank, BotDungeonRun& run, uint32 now)
 {
     Segment& s = party.Fight;
     Model& fit = party.Fit;
@@ -2503,7 +2503,7 @@ void BotGatherCapacity::Learn(Party& party, Player* tank, BotDungeonMgr::Run& ru
     s = Segment();
 }
 
-void BotGatherCapacity::Sample(Party& party, Player* tank, BotDungeonMgr::Run& run, uint32 now)
+void BotGatherCapacity::Sample(Party& party, Player* tank, BotDungeonRun& run, uint32 now)
 {
     Map* const map = tank->GetMap();
     Group* const group = tank->GetGroup();
@@ -2796,7 +2796,7 @@ void BotGatherCapacity::Track(BotInstanceController& controller, InstanceMap* ma
         it = controller.FindRun(it->first) ? std::next(it) : board.Parties.erase(it);
     for (ObjectGuid const& group : controller.RunGroups())
     {
-        BotDungeonMgr::Run* const run = controller.FindRun(group);
+        BotDungeonRun* const run = controller.FindRun(group);
         if (!run || run->MapId != map->GetId())
             continue;
         Player* const tank = ObjectAccessor::GetPlayer(map, run->Tank);
@@ -2857,7 +2857,7 @@ double BotGatherCapacity::OthersOwnHealing(BotInstanceController& controller, Ob
     return OwnHealing(d1, d1) * it->second.Fit.OtherOwn;
 }
 
-void BotGatherCapacity::Forecast(Party& party, Player* tank, BotDungeonMgr::Run& run, uint32 now)
+void BotGatherCapacity::Forecast(Party& party, Player* tank, BotDungeonRun& run, uint32 now)
 {
     Ahead& ahead = party.Forecast;
     ahead.ComputedMs = now ? now : 1;

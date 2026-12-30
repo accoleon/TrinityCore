@@ -21,7 +21,7 @@
 #include "BotLfgMgr.h"
 #include "BotConfig.h"
 #include "BotDb.h"
-#include "BotDungeonMgr.h"
+#include "BotInstanceController.h"
 #include "BotEventLog.h"
 #include "BotGroupEvent.h"
 #include "BotLfgMgrInternal.h"
@@ -263,7 +263,7 @@ BotEvent GroupRowOf(char const* feature, char const* type, ObjectGuid const& gui
 
 uint32 RunInstanceOf(ObjectGuid const& group, uint32 dungeonId, std::vector<ObjectGuid> const& members)
 {
-    if (uint32 const id = sBotDungeonMgr->GetRunInstanceId(group))
+    if (uint32 const id = BotInstanceController::GetRunInstanceId(group))
         return id;
     uint32 const mapId = GroupDungeonMapOf(dungeonId);
     for (ObjectGuid const& member : members)

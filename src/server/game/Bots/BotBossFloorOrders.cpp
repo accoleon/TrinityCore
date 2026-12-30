@@ -19,7 +19,7 @@
 #include "BotAI.h"
 #include "BotAreaReach.h"
 #include "BotCarryRules.h"
-#include "BotDungeonMgrInternal.h"
+#include "BotDungeonDetail.h"
 #include "BotEncounter.h"
 #include "BotEncounterBoss.h"
 #include "BotInstanceController.h"

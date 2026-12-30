@@ -21,7 +21,7 @@
 #include "BotAI.h"
 #include "BotCarryOrders.h"
 #include "BotConfig.h"
-#include "BotDungeonMgrInternal.h"
+#include "BotDungeonDetail.h"
 #include "BotGuideMgr.h"
 #include "BotHealerReach.h"
 #include "BotInstanceController.h"

@@ -20,7 +20,7 @@
 #include "BotAI.h"
 #include "BotArchaeologyMgr.h"
 #include "BotConfig.h"
-#include "BotDungeonMgr.h"
+#include "BotWalkInOrders.h"
 #include "BotEncounter.h"
 #include "BotGearMgr.h"
 #include "BotInstanceController.h"
@@ -297,7 +297,7 @@ void BotAI::UpdateAI(uint32 diff)
     if (!me->IsAlive())
     {
         BotCastSiteScope const castSite(BotCastSite::Dungeon);
-        sBotDungeonMgr->UpdateBot(me, diff, true, _dungeonMayHoldRunPlace);
+        BotInstanceController::UpdateBot(me, diff, true, _dungeonMayHoldRunPlace);
     }
 
     // Corpse recovery is goal-independent: a dead/ghost bot must come back
@@ -626,13 +626,13 @@ void BotAI::UpdateAI(uint32 diff)
         if (slowDue || EngagedThisTick(now) || me->GetMap()->Instanceable())
         {
             BotCastSiteScope const castSite(BotCastSite::Dungeon);
-            sBotDungeonMgr->UpdateBot(me, _dungeonExitLayerClock.Take(), _hazardAvoidActive, _dungeonMayHoldRunPlace);
+            BotInstanceController::UpdateBot(me, _dungeonExitLayerClock.Take(), _hazardAvoidActive, _dungeonMayHoldRunPlace);
         }
     }
 
     // A member of a party sent to a dungeon by its entrance travels there and walks in, whatever its goal (on the
     // instance map the call only notes the arrival and returns false).
-    if (sBotDungeonMgr->UpdateWalkIn(me))
+    if (BotWalkInOrders::UpdateWalkIn(me))
     {
         StopFollow();
         return;
@@ -717,7 +717,7 @@ void BotAI::UpdateAI(uint32 diff)
             {
                 // The target of an encounter's walk-out cast is not walked back into its victim's reach by the run's chase.
                 BotCastSiteScope const castSite(BotCastSite::Dungeon);
-                sBotDungeonMgr->UpdateBot(me, diff, _hazardAvoidActive || StrikeHolds() || _encounterWalkOut || _wayHolds, _dungeonMayHoldRunPlace);
+                BotInstanceController::UpdateBot(me, diff, _hazardAvoidActive || StrikeHolds() || _encounterWalkOut || _wayHolds, _dungeonMayHoldRunPlace);
             }
 
             // The *strategy* owns the out-of-melee rule now.

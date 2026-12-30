@@ -22,7 +22,7 @@
 #include "BotAI.h"
 #include "BotCorridorRules.h"
 #include "BotCrossOrders.h"
-#include "BotDungeonMgrInternal.h"
+#include "BotDungeonDetail.h"
 #include "BotEncounterBoss.h"
 #include "BotForcesOrders.h"
 #include "BotGuideMgr.h"

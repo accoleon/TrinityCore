@@ -19,7 +19,7 @@
 
 #include "BotLfgMgr.h"
 #include "BotConfig.h"
-#include "BotDungeonMgr.h"
+#include "BotInstanceController.h"
 #include "BotEventLog.h"
 #include "BotGroupEvent.h"
 #include "BotLfgMgrInternal.h"
@@ -1445,7 +1445,7 @@ void BotLfgMgr::RefillShortDungeonRuns(uint32 dungeonId, uint32 groupSize, uint3
 
         char const* result = "requeued";
         uint32 backoffS = 0;
-        if (sBotDungeonMgr->IsRunEnding(gguid))
+        if (BotInstanceController::IsRunEnding(gguid))
         {
             result = "skipped_ending";
             _refillBackoffMs[gguid] = now + BOT_LFG_REFUSED_BACKOFF_MS;

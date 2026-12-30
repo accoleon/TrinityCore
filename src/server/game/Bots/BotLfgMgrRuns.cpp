@@ -19,7 +19,7 @@
 
 #include "BotLfgMgr.h"
 #include "BotConfig.h"
-#include "BotDungeonMgr.h"
+#include "BotInstanceController.h"
 #include "BotEventLog.h"
 #include "BotGroupEvent.h"
 #include "BotGroupStuckMgr.h"
@@ -588,7 +588,7 @@ void BotLfgMgr::CheckResurrectedLfgRuns()
         // LFG-group guid can still carry a persisted claim from an earlier
         // process), and a party that pauses to gather for longer than
         // `Bot.Dungeon.StuckSeconds` looks motionless without being abandoned.
-        if (sBotDungeonMgr->IsDrivingGroup(gguid))
+        if (BotInstanceController::IsDrivingGroup(gguid))
         {
             _resurrectedRuns.erase(gguid);
             continue;
@@ -928,7 +928,7 @@ void BotLfgMgr::ResolveHeadlessDungeonRun(Group* group, std::string const& human
 
     // One `run.end` per run - a run the dungeon manager drives writes it itself (with its counts) when its
     // departure starts, so the end is latched there; a run no driver owns gets the sweep's own row.
-    if (!sBotDungeonMgr->LatchRunEnd(gguid, "no_human", why))
+    if (!BotInstanceController::LatchRunEnd(gguid, "no_human", why))
         GroupRowOf("run", "end", ObjectGuid::Empty, dungeonId, gguid, RunInstanceOf(gguid, dungeonId, bots))
             .Str("ended_by", "no_human").Str("why", why).Str("human", humanName).UInt("bots", bots.size())
             .Bool("requeue", requeue).Emit();

@@ -16,7 +16,7 @@
  */
 
 #include "BotRoutePhase.h"
-#include "BotDungeonMgrInternal.h"
+#include "BotDungeonDetail.h"
 #include "BotEncounterBoss.h"
 #include "BotEventLog.h"
 #include "BotInstanceController.h"

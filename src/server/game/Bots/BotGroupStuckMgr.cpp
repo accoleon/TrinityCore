@@ -18,8 +18,8 @@
 #include "BotGroupStuckMgr.h"
 #include "BotConfig.h"
 #include "BotPerf.h"
-#include "BotDungeonMgr.h"
-#include "BotDungeonMgrInternal.h"
+#include "BotInstanceController.h"
+#include "BotDungeonDetail.h"
 #include "BotEventLog.h"
 #include "BotGroupEvent.h"
 #include "BotLfgMgr.h"
@@ -211,7 +211,7 @@ void BotGroupStuckMgr::Update(uint32 now)
             ++it;
 
     // Decision 1: enrich from the run bookkeeping once per scan, not per bucket.
-    std::vector<BotDungeonMgr::RunStatus> const runs = sBotDungeonMgr->GetRuns();
+    std::vector<BotInstanceController::RunStatus> const runs = BotInstanceController::GetRuns();
 
     for (auto const& [key, bucket] : buckets)
     {
@@ -336,7 +336,7 @@ void BotGroupStuckMgr::Update(uint32 now)
         }
 
         // A run that holds its pull on purpose (the healers' bounded `ready` hold) is waiting, not stuck.
-        if (std::any_of(runs.begin(), runs.end(), [group](BotDungeonMgr::RunStatus const& candidate)
+        if (std::any_of(runs.begin(), runs.end(), [group](BotInstanceController::RunStatus const& candidate)
             { return candidate.Group == group->GetGUID() && candidate.Holding; }))
         {
             state.ProgressMs = now;
@@ -410,8 +410,8 @@ void BotGroupStuckMgr::Update(uint32 now)
             continue;
 
         // Decision 1: the group's run, when this process drives one.
-        BotDungeonMgr::RunStatus const* run = nullptr;
-        for (BotDungeonMgr::RunStatus const& candidate : runs)
+        BotInstanceController::RunStatus const* run = nullptr;
+        for (BotInstanceController::RunStatus const& candidate : runs)
             if (candidate.Group == group->GetGUID())
             {
                 run = &candidate;

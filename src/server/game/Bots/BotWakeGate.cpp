@@ -28,7 +28,7 @@
 #include "BotPrepOrders.h"
 #include "BotPullApproachOrders.h"
 #include "BotPullChainOrders.h"
-#include "BotDungeonMgrInternal.h"
+#include "BotDungeonDetail.h"
 #include "BotPullJail.h"
 #include "BotRotationMgrInternal.h"
 #include "BotWayRules.h"

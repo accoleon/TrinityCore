@@ -49,7 +49,6 @@ namespace BotSoakPlan { class Lane; }
 namespace BotTacticPlan { class Lane; }
 namespace BotTargetPlan { class Lane; }
 namespace BotTankOrders { struct State; }
-class BotDungeonMgr;
 class Group;
 class InstanceMap;
 class Player;
@@ -103,7 +102,8 @@ struct BotTargetBoard;
 /// are handed to the process-wide copy then, so the world thread's sweep still closes them.
 ///
 /// Lock order: controller -> BotCombatMetrics::_mutex -> the loaded tables' locks (`g_routeTablesLock` in
-/// BotPullerOrdersRoute.cpp, `g_chainTablesLock` in BotPullChainOrders.cpp). The registry's mutex is a
+/// BotPullerOrdersRoute.cpp, `g_chainTablesLock` in BotPullChainOrders.cpp); nothing that holds the metrics mutex
+/// calls back into a controller (`BotCombatMetrics` asks `IsDrivingRun` before its own lock). The registry's mutex is a
 /// leaf: it may be taken while a controller is held, and nothing is locked while it is held. A thread that
 /// holds one controller only try-locks another (`Lock`), so two map workers never wait on each other's
 /// controller; a board lookup that cannot take its controller uses the process-wide copy. The process-wide
@@ -232,7 +232,7 @@ public:
 
     /// The run of \a bot's group on the instance \a bot stands on, created on first sight, and \a bot's place in
     /// it. A group whose run lives on another instance (it moved) has that run moved here. Called on the instance
-    /// map's worker from `BotDungeonMgr::UpdateBot`, with no controller held. The returned reference is valid
+    /// map's worker from `UpdateBot`, with no controller held. The returned reference is valid
     /// while \a lock is held.
     static Run* EnsureRun(Player* bot, Group* group, std::shared_ptr<BotInstanceController>& controller, Lock& lock);
 
@@ -249,6 +249,105 @@ public:
     /// (`BotRotationMgr::PlanKickOrders`), their tactic orders (`BotRotationMgr::PlanTacticOrders`) and their group cooldown
     /// orders (`BotRotationMgr::PlanCooldownOrders`) and their external orders (`BotRotationMgr::PlanExternalOrders`) and dispel orders (`BotRotationMgr::PlanDispelOrders`) and soak orders (`BotSoakOrders::Plan`) and walk-out and stand orders (`BotPositionOrders::Plan`) and tank orders (`BotTankOrders::Plan`) and the damage dealers' target orders (`BotAI::PlanTargetOrders`) and the battle res and personal defensive orders (`BotRotationMgr::PlanResourceOrders`) and the keystone start's orders (`BotKeystoneOrders::Plan`) and the guide boons' orders (`BotBoonOrders::Plan`) and the dungeon gates' orders (`BotGateOrders::Plan`) and the crowd control holds' orders (`BotHoldOrders::Plan`) and the pull orders (`BotPullerOrders::Plan`) and the enemy forces' orders (`BotForcesOrders::Plan`) and the carry decisions (`BotCarryOrders::Plan`) and the pull walk's orders (`BotPullApproachOrders::Plan`) and the pull chain's orders (`BotPullChainOrders::Plan`) and the death and wipe recovery's orders (`BotRecoveryOrders::Plan`) and the preparation's orders (`BotPrepOrders::Plan`) and the shelter orders (`BotShelterOrders::Plan`) and the nav-link crossings' orders (`BotCrossOrders::Plan`), and closes the runs whose party is gone, throttled to one check every two seconds.
     void Update(InstanceMap* map, uint32 diff);
+
+    // ---- the dungeon run --------------------------------------------------------------------------------------
+    //
+    // A bot whose LFG state is `dungeon` and that stands on that dungeon's own map (or a member of a staged group on its
+    // instance map) is in a run, keyed by its group. The party's tank is the march anchor: the other members follow it
+    // and it follows nobody. `UpdateBot` is each member's tick in the run: it keeps the run's book (members, pulls,
+    // kills, deaths) and hands the tick to the lanes in their order of precedence, the tank's ending with the puller.
+
+    /// Called every tick for every in-world bot, from the in-instance branch of
+    /// `BotAI::UpdateAI` (after the party layer, so a hazard escape that
+    /// consumed the tick is not stomped by the puller's chase).
+    /// @param movementOverridden true while the combat-hazard avoidance owns the
+    ///        bot's movement this tick (`BotAI::_hazardAvoidActive`): the pull
+    ///        still counts and logs, only its chase stands down - a mechanic
+    ///        always outranks the march.
+    /// @param mayHoldRunPlace the caller's per-bot flag: true while the bot may still hold a place in a run (or the
+    ///        nav state that goes with one). A bot outside a run gives its place up once and the flag drops to false
+    ///        when the registry holds no place for it; while it stays false the outside-a-run tick touches no lock.
+    ///        Taking the run's path sets it again.
+    static void UpdateBot(Player* bot, uint32 diff, bool movementOverridden, bool& mayHoldRunPlace);
+
+    /// Forget a bot (it logged out): its membership and its alive flag go with
+    /// it, so the run stops counting a bot that is gone. Its walk-in record goes too (`BotWalkInOrders`).
+    static void StopBot(ObjectGuid guid);
+    /// How many teardown-tagged members still hold \a guid (its place in a run, through the registry, its walk-in record
+    /// and its record in the crossing lane of any instance); \a kept receives the kept-tagged ones. The
+    /// registry, then one controller at a time, never nested.
+    static std::size_t CountRunBotState(ObjectGuid guid, std::size_t& kept);
+
+    /// Whether `bot` is a member of a driven dungeon run:
+    /// `Bot.Dungeon.Goal.Enabled`, an LFG state of `dungeon`, a group, and the
+    /// map it stands on being that group's own dungeon.
+    static bool IsDrivingRun(Player* bot);
+
+    /// Whether `group` is a driven run right now - the question
+    /// the LFG sweep asks before it calls a party an abandoned, persisted run.
+    /// A group this process drives is not abandoned whatever its `lfg_data` row
+    /// says: the all-bot self-queue forms its own run, a reused LFG-group guid can
+    /// still carry a stale `IsRestoredFromDB` claim, and a party that pauses to
+    /// gather stands still for longer than `Bot.Dungeon.StuckSeconds` without
+    /// being abandoned at all.
+    static bool IsDrivingGroup(ObjectGuid group);
+
+    /// Whether `bot`'s group holds a live driven run on the map the bot
+    /// stands on (the run's own map and the finder's dungeon map for the bot). A bot of such a
+    /// run leaves it only through the run's departure (`BotLfgMgr::QueueLeaveDungeonRun`),
+    /// never by walking into the instance's exit teleport trigger.
+    static bool HoldsRunOnMap(Player* bot);
+
+    /// The instance id of `group`'s run (0 = no run, or no member seen on its map yet): the join key of
+    /// the structured log's Group rows written outside the run.
+    static uint32 GetRunInstanceId(ObjectGuid group);
+
+    /// The finder sweep ends `group`'s driven run (`no_human`): latch it and write the run's one
+    /// `Group.run.end` row now, with the run's counts, before the members' departure rows. false = no driven run
+    /// for the group (the sweep writes the row itself).
+    static bool LatchRunEnd(ObjectGuid group, char const* endedBy, std::string const& why);
+
+    /// Whether `group`'s driven all-bot run is not ending and `state` is one of the finder's re-queue states
+    /// (role check, queued, proposal): the refill of a short run, which the run goes on through.
+    static bool IsRefillState(Group* group, uint8 state);
+
+    /// Whether `group` holds a driven run that is completing or has ended (`run.end` latched).
+    static bool IsRunEnding(ObjectGuid group);
+
+    /// The bot the party's march follows in `bot`'s run: the run's puller (the
+    /// party's tank). nullptr when `bot` is not in a driven run, when it *is* the
+    /// puller (it follows nobody - it is the one that walks), or when the party
+    /// has no tank at all.
+    static Player* GetMarchAnchor(Player* bot);
+
+    /// Whether `bot` is the puller of the run it is in.
+    static bool IsMarchAnchor(Player* bot);
+
+    /// One entry per live run, for `.bots dungeon status`.
+    struct RunStatus
+    {
+        ObjectGuid Group;
+        uint32 MapId = 0;
+        uint32 DungeonId = 0;
+        std::string Puller;
+        /// The pack the run is on, "<name> (entry N, K alive)", or empty.
+        std::string Pack;
+        uint32 Members = 0;
+        uint32 Pulls = 0;
+        uint32 Kills = 0;
+        uint32 Deaths = 0;
+        /// The compiled dungeon guide the run follows, or empty (a map with no
+        /// guide runs the proximity pack finder). `GuideStep` is the step the
+        /// party is on ("step 7: kill 'Electrocutioner 6000' (entry 6235) at
+        /// (-551.3, 509.5), floor 2").
+        std::string Guide;
+        std::string GuideStep;
+        /// The tactic line each member was last handed, "Bot (role): tip".
+        std::vector<std::string> Tips;
+        /// The run holds the pull on purpose, bounded: the healers' `ready` hold (`BotPrepOrders::HealersHold`).
+        bool Holding = false;
+    };
+    static std::vector<RunStatus> GetRuns();
 
     // ---- InstanceMap hooks --------------------------------------------------------------------------------------
     static void OnInstanceMapUpdate(InstanceMap* map, uint32 diff);
@@ -334,10 +433,39 @@ public:
     bool HumanPresent() const { return _chatHuman; }
 
 private:
-    friend class BotDungeonMgr;
     friend class BotPullerOrders;
 
-    /// Close every run whose party no longer holds a member in it (`BotDungeonMgr::MemberStillInRun`).
+    /// The party's tank in `bot`'s run: the finder's role for this run, else the
+    /// specialization's (`BotLfgMgr::IsPartyTank`). nullptr when `bot` is not in a
+    /// driven run, or when the party has no tank at all - which is why a party
+    /// with no tank advances nowhere, and says so.
+    static Player* ResolvePuller(Player* bot);
+
+    /// Keep the run's map/dungeon/puller and its members up to date, count the
+    /// deaths the party took, and log the run's start line once.
+    static void SyncRun(BotInstanceController& controller, Player* bot, Run& run, uint32 now);
+
+    /// Whether `member` is still *in* `run`: on its map and in the finder's dungeon
+    /// state, or - while the run is ending - in the finished state the core flips
+    /// it to the moment the dungeon is completed. This is the question `LeaveRun`
+    /// and `Update` close a run on.
+    static bool MemberStillInRun(Player* member, Run const& run);
+
+    /// The tankless bound. An all-bot run in which no member of the group
+    /// is the party's tank (`BotLfgMgr::IsPartyTank`) for `BOT_DUNGEON_TANKLESS_SECONDS`
+    /// ends through the run's own departure (`BotLfgMgr::QueueLeaveDungeonRun`): it can
+    /// never pull (`ResolvePuller`), and the bots are free to queue again.
+    /// @return true when the run was left (`run` must not be touched again).
+    static bool UpdateTankless(Player* bot, Run& run, uint32 now);
+
+    /// One line naming the landing point and every fightable creature whose own
+    /// aggro radius already contains it (diagnostic): with one
+    /// of those, "nobody aggros on entry" cannot be achieved by behaviour at all
+    /// and the entrance coordinate is what has to change - the log says so rather
+    /// than implying the settle covers it.
+    static void LogEntryPocket(Player* bot, Run const& run);
+
+    /// Close every run whose party no longer holds a member in it (`MemberStillInRun`).
     void CloseGoneRuns(char const* gone);
     /// Add \a bot to \a group's run here (the run exists), indexing it in the registry.
     void AddMember(ObjectGuid bot, ObjectGuid group);
@@ -355,7 +483,7 @@ private:
     mutable std::recursive_mutex _mutex;
     uint32 _nextCloseMs = 0;
 
-    // A bot's place is dropped by `LeaveRun` (`BotDungeonMgr::StopBot` at logout) and `EndRun`.
+    // A bot's place is dropped by `LeaveRun` (`StopBot` at logout) and `EndRun`.
     std::map<ObjectGuid, std::unique_ptr<Run>> Runs;   // bot-state: lock _mutex
     std::map<ObjectGuid, ObjectGuid> BotRun;  // bot-state: lock _mutex
 

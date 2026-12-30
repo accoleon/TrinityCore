@@ -21,7 +21,7 @@
 #include "BotEncounterBoss.h"
 #include "BotFinishRules.h"
 #include "BotCarryOrders.h"
-#include "BotDungeonMgrInternal.h"
+#include "BotDungeonDetail.h"
 #include "BotGuideMgr.h"
 #include "BotInstanceController.h"
 #include "BotPrePull.h"

@@ -15,7 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
-#include "BotDungeonMgrInternal.h"
+#include "BotDungeonDetail.h"
 #include "BotAI.h"
 #include "BotEncounterBoss.h"
 #include "BotGroupEvent.h"

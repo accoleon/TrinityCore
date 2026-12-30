@@ -20,7 +20,7 @@
 #include "BotBoonOrders.h"
 #include "BotCarryOrders.h"
 #include "BotConfig.h"
-#include "BotDungeonMgrInternal.h"
+#include "BotDungeonDetail.h"
 #include "BotDungeonPrepRules.h"
 #include "BotEncounterBoss.h"
 #include "BotGateOrders.h"

@@ -21,7 +21,7 @@
 #include "BotTravelMgr.h"
 #include "BotAI.h"
 #include "BotConfig.h"
-#include "BotDungeonMgrInternal.h"
+#include "BotDungeonDetail.h"
 #include "BotEncounterBoss.h"
 #include "BotGroupEvent.h"
 #include "BotGuideCondition.h"

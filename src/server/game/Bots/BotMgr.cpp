@@ -38,7 +38,6 @@
 #include "BotMgrInternal.h"
 #include "BotInstanceLog.h"
 #include "BotAfterTankOrders.h"
-#include "BotDungeonMgr.h"
 #include "BotGuideMgr.h"
 #include "BotOutputModel.h"
 #include "BotPaceOrders.h"
@@ -199,8 +198,8 @@ namespace
             [](BotTeardownContext const& ctx) { sBotLfgMgr->StopBot(ctx.Guid, ctx.Shutdown); },
             [](ObjectGuid guid, std::size_t& kept) { return sBotLfgMgr->CountBotState(guid, kept); } },
         { "Dungeon",
-            [](BotTeardownContext const& ctx) { sBotDungeonMgr->StopBot(ctx.Guid); },
-            [](ObjectGuid guid, std::size_t& kept) { return sBotDungeonMgr->CountBotState(guid, kept); } },
+            [](BotTeardownContext const& ctx) { BotInstanceController::StopBot(ctx.Guid); },
+            [](ObjectGuid guid, std::size_t& kept) { return BotInstanceController::CountRunBotState(guid, kept); } },
         { "Vendor",
             [](BotTeardownContext const& ctx) { sBotVendorMgr->StopBot(ctx.Guid); },
             [](ObjectGuid guid, std::size_t& kept) { return sBotVendorMgr->CountBotState(guid, kept); } },

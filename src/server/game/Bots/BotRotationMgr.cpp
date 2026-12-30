@@ -23,7 +23,6 @@
 #include "BotAI.h"
 #include "BotConfig.h"
 #include "BotDb.h"
-#include "BotDungeonMgr.h"
 #include "BotInstanceController.h"
 #include "BotKickBoard.h"
 #include "BotMgr.h"
@@ -86,7 +85,7 @@ namespace BotRotationDetail
         scheduled = false;
         if (Player* const botPlayer = bot->ToPlayer())
         {
-            if (!botPlayer->InBattleground() && sBotDungeonMgr->IsDrivingRun(botPlayer))
+            if (!botPlayer->InBattleground() && BotInstanceController::IsDrivingRun(botPlayer))
             {
                 rank = sBotRotationMgr->GetInterruptRank(botPlayer);
                 scheduled = true;
@@ -1123,7 +1122,7 @@ void BotRotationMgr::RefreshInterruptRanks(Player* bot)
     // The schedule is a property of a driven run, and only ever a PvE one: a
     // battleground is never the family's `pve_order`, so its members keep the
     // window.
-    bool const inRun = !bot->InBattleground() && sBotDungeonMgr->IsDrivingRun(bot);
+    bool const inRun = !bot->InBattleground() && BotInstanceController::IsDrivingRun(bot);
 
     // Every member of a party ticks in the same map update: the first member's refresh of a world tick writes the
     // party's ranks, and a member with the same run state in the same tick would write the same ones.

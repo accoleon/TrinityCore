@@ -14,8 +14,8 @@
 #include "BotGearMgr.h"
 #include "BotLfgMgr.h"
 #include "BotGuideMgr.h"
-#include "BotDungeonMgr.h"
-#include "BotDungeonMgrInternal.h"
+#include "BotWalkInOrders.h"
+#include "BotDungeonDetail.h"
 #include "BotOmniumFolio.h"
 #include "BotPoolMgr.h"
 #include "BotSteer.h"
@@ -2998,7 +2998,7 @@ void BotStageMgr::Execute(BotStageAction const& action, Lane& lane)
             {
                 Player* leader = ObjectAccessor::FindConnectedPlayerByName(action.Members.front());
                 std::string walkIn = "walk-in refused: the leader is not online";
-                ok = leader && sBotDungeonMgr->StartWalkIn(leader, action.InstanceMap, action.InstanceDifficulty, walkIn);
+                ok = leader && BotWalkInOrders::StartWalkIn(leader, action.InstanceMap, action.InstanceDifficulty, walkIn);
                 reply += "; " + walkIn;
             }
             if (ok && (action.Instance || !action.Cleared.empty()))

@@ -20,7 +20,7 @@
 #include "BotAIInternal.h"
 #include "BotBoonOrders.h"
 #include "BotCrossOrders.h"
-#include "BotDungeonMgrInternal.h"
+#include "BotDungeonDetail.h"
 #include "BotEventLog.h"
 #include "BotGroupEvent.h"
 #include "BotInstanceController.h"

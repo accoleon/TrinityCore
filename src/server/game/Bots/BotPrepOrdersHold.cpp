@@ -31,7 +31,7 @@
 #include "BotPullerOrders.h"
 #include "BotRotationMgr.h"
 #include "BotShelterOrders.h"
-#include "BotDungeonMgrInternal.h"
+#include "BotDungeonDetail.h"
 #include "BotDungeonPrepRules.h"
 #include "BotSteer.h"
 

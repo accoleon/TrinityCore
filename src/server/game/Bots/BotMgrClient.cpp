@@ -17,7 +17,7 @@
 
 #include "BotMapTick.h"
 #include "BotGuideMgr.h"
-#include "BotDungeonMgr.h"
+#include "BotInstanceController.h"
 #include "BotMgrInternal.h"
 #include "BotPerf.h"
 #include "BotQuestMgr.h"
@@ -714,7 +714,7 @@ void BotMgr::ReportAreaTriggers(Player* bot, WorldSession* session)
         // departure (`BotLfgMgr::QueueLeaveDungeonRun`); the instance's exit trigger would put it
         // on its LFG return point mid-run and split the party. The enter is not sent and the
         // trigger stays in `Inside`, so the refusal is said once per entry.
-        if (teleportTrigger && teleport->Loc.GetMapId() != mapId && sBotDungeonMgr->HoldsRunOnMap(bot))
+        if (teleportTrigger && teleport->Loc.GetMapId() != mapId && BotInstanceController::HoldsRunOnMap(bot))
         {
             BotEvent("Travel", "navlink", "areatrigger").Bot(bot).Str("what", "refused_run").UInt("trigger", id).UInt("map", mapId)
                 .UInt("to_map", teleport->Loc.GetMapId()).Real("to_x", teleport->Loc.GetPositionX()).Real("to_y", teleport->Loc.GetPositionY())

@@ -19,7 +19,7 @@
 #include "BotOfferingOrders.h"
 #include "BotAggroMap.h"
 #include "BotCarryOrders.h"
-#include "BotDungeonMgrInternal.h"
+#include "BotDungeonDetail.h"
 #include "BotDungeonRoute.h"
 #include "BotGateOrders.h"
 #include "BotGateRules.h"
@@ -81,7 +81,7 @@ namespace
     }
 }
 
-double BotOfferingOrders::FightSec(BotInstanceController& controller, Player* puller, BotDungeonMgr::Run const& run,
+double BotOfferingOrders::FightSec(BotInstanceController& controller, Player* puller, BotDungeonRun const& run,
     std::vector<BotDungeonRoute::Threat> const& threats, std::vector<Creature*> const& creatures, std::vector<std::size_t> const& on,
     std::map<std::vector<std::size_t>, double>& known)
 {
@@ -109,7 +109,7 @@ double BotOfferingOrders::FightSec(BotInstanceController& controller, Player* pu
     return sec;
 }
 
-std::vector<BotDungeonRoute::Threat> BotOfferingOrders::Threats(Player* puller, BotDungeonMgr::Run const& run,
+std::vector<BotDungeonRoute::Threat> BotOfferingOrders::Threats(Player* puller, BotDungeonRun const& run,
     BotDungeonRoute::Route const* route, bool costs, std::set<ObjectGuid> const& without, std::vector<Creature*>* creatures)
 {
     // Percent of the party's health, so a creature's cost is a whole number of at least 1.
@@ -133,7 +133,7 @@ std::vector<BotDungeonRoute::Threat> BotOfferingOrders::Threats(Player* puller, 
     return threats;
 }
 
-std::vector<BotGateRules::Wakes> BotOfferingOrders::WakesOf(Player* puller, BotDungeonMgr::Run const& run, BotDungeonRoute::Route const* route,
+std::vector<BotGateRules::Wakes> BotOfferingOrders::WakesOf(Player* puller, BotDungeonRun const& run, BotDungeonRoute::Route const* route,
     std::vector<BotGateSpawn const*> const& spawns)
 {
     std::vector<BotGateRules::Wakes> wakes(spawns.size(), BotGateRules::Wakes::Nothing);
@@ -154,7 +154,7 @@ std::vector<BotGateRules::Wakes> BotOfferingOrders::WakesOf(Player* puller, BotD
     return wakes;
 }
 
-BotOfferingOrders::Choice BotOfferingOrders::Pick(Player* puller, BotDungeonMgr::Run const& run, BotDungeonRoute::Route const* route,
+BotOfferingOrders::Choice BotOfferingOrders::Pick(Player* puller, BotDungeonRun const& run, BotDungeonRoute::Route const* route,
     std::vector<BotGateSpawn const*> const& open, std::vector<BotGateRules::Part> const& parts,
     std::optional<Position> const& spendsAt)
 {

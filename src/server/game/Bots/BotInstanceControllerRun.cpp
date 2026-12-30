@@ -15,8 +15,11 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+// The dungeon run of `BotInstanceController`: which bots a run drives, a member's tick in it and the run's own book.
+
+#include "BotInstanceController.h"
+#include "BotDungeonDetail.h"
 #include "BotCompletionOrders.h"
-#include "BotDungeonMgrInternal.h"
 #include "BotGuideMgr.h"
 #include "BotBoonOrders.h"
 #include "BotCombatMetrics.h"
@@ -30,7 +33,6 @@
 #include "BotGroupEvent.h"
 #include "BotGuideWalkOrders.h"
 #include "BotHoldOrders.h"
-#include "BotInstanceController.h"
 #include "BotInstanceLog.h"
 #include "BotLfgMgr.h"
 #include "BotLootMgr.h"
@@ -46,14 +48,11 @@
 #include "BotShelterOrders.h"
 #include "BotStageMgr.h"
 #include "BotRecoveryOrders.h"
-#include "BotRouter.h"
-#include "BotQuestMgr.h"
-#include "MiscPackets.h"
-#include "WorldSession.h"
+#include "BotMgr.h"
+#include "BotWalkInOrders.h"
 
 namespace
 {
-
     /// A group a stage file's `instance` line put into an instance (`BotLfgMgr::RegisterStagedGroup`) holds its
     /// run on `map` with no LFG record: the stage registered it for that map, the bot stands on it, and every
     /// member online is a bot. A finder group is not one of these; it is driven by its LFG state.
@@ -76,14 +75,7 @@ namespace
     constexpr float BOT_DUNGEON_ENTRY_POCKET_YARDS = 45.0f;
 }
 
-
-BotDungeonMgr* BotDungeonMgr::instance()
-{
-    static BotDungeonMgr instance;
-    return &instance;
-}
-
-bool BotDungeonMgr::IsRefillState(Group* group, uint8 state) const
+bool BotInstanceController::IsRefillState(Group* group, uint8 state)
 {
     if (state != lfg::LFG_STATE_ROLECHECK && state != lfg::LFG_STATE_QUEUED && state != lfg::LFG_STATE_PROPOSAL)
         return false;
@@ -93,18 +85,18 @@ bool BotDungeonMgr::IsRefillState(Group* group, uint8 state) const
     return run && !run->Ending && run->End.EndedBy.empty();
 }
 
-bool BotDungeonMgr::IsRunEnding(ObjectGuid group) const
+bool BotInstanceController::IsRunEnding(ObjectGuid group)
 {
     BotRunRef const run = BotRunRef::OfGroup(group);
     return run && (run->Ending || !run->End.EndedBy.empty() || run->End.EndWritten);
 }
 
-bool BotDungeonMgr::IsDrivingGroup(ObjectGuid group) const
+bool BotInstanceController::IsDrivingGroup(ObjectGuid group)
 {
     return !group.IsEmpty() && BotRunRef::OfGroup(group);
 }
 
-bool BotDungeonMgr::HoldsRunOnMap(Player* bot) const
+bool BotInstanceController::HoldsRunOnMap(Player* bot)
 {
     if (!bot || !bot->IsInWorld())
         return false;
@@ -125,13 +117,13 @@ bool BotDungeonMgr::HoldsRunOnMap(Player* bot) const
     return map && sLFGMgr->inLfgDungeonMap(bot->GetGUID(), map->GetId(), map->GetDifficultyID());
 }
 
-uint32 BotDungeonMgr::GetRunInstanceId(ObjectGuid group) const
+uint32 BotInstanceController::GetRunInstanceId(ObjectGuid group)
 {
     BotRunRef const run = BotRunRef::OfGroup(group);
     return run ? run->InstanceId : 0;
 }
 
-bool BotDungeonMgr::LatchRunEnd(ObjectGuid group, char const* endedBy, std::string const& why)
+bool BotInstanceController::LatchRunEnd(ObjectGuid group, char const* endedBy, std::string const& why)
 {
     BotRunRef const run = BotRunRef::OfGroup(group);
     if (!run)
@@ -142,7 +134,7 @@ bool BotDungeonMgr::LatchRunEnd(ObjectGuid group, char const* endedBy, std::stri
     return true;
 }
 
-bool BotDungeonMgr::IsDrivingRun(Player* bot) const
+bool BotInstanceController::IsDrivingRun(Player* bot)
 {
     if (!bot || !bot->IsInWorld())
         return false;
@@ -187,7 +179,7 @@ bool BotDungeonMgr::IsDrivingRun(Player* bot) const
     return IsDrivingGroup(group->GetGUID()) && !GroupHasRealPlayer(group);
 }
 
-Player* BotDungeonMgr::ResolvePuller(Player* bot)
+Player* BotInstanceController::ResolvePuller(Player* bot)
 {
     if (!IsDrivingRun(bot))
         return nullptr;
@@ -215,7 +207,7 @@ Player* BotDungeonMgr::ResolvePuller(Player* bot)
     return nullptr;
 }
 
-Player* BotDungeonMgr::GetMarchAnchor(Player* bot)
+Player* BotInstanceController::GetMarchAnchor(Player* bot)
 {
     if (!bot)
         return nullptr;
@@ -224,12 +216,12 @@ Player* BotDungeonMgr::GetMarchAnchor(Player* bot)
     return (puller && puller != bot) ? puller : nullptr;
 }
 
-bool BotDungeonMgr::IsMarchAnchor(Player* bot)
+bool BotInstanceController::IsMarchAnchor(Player* bot)
 {
     return bot && ResolvePuller(bot) == bot;
 }
 
-void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverridden, bool& mayHoldRunPlace)
+void BotInstanceController::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverridden, bool& mayHoldRunPlace)
 {
     BotPerf::Scope const perfScope(BotPerf::Id::DungeonUpdateBot);
     if (!bot || !bot->IsInWorld())
@@ -437,7 +429,7 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
             return;
 }
 
-bool BotDungeonMgr::UpdateTankless(Player* bot, Run& run, uint32 now)
+bool BotInstanceController::UpdateTankless(Player* bot, Run& run, uint32 now)
 {
     Group* const group = bot->GetGroup();
     if (!group || run.Ending || run.End.EndWritten || GroupHasRealPlayer(group))
@@ -504,7 +496,7 @@ bool BotDungeonMgr::UpdateTankless(Player* bot, Run& run, uint32 now)
     return true;
 }
 
-bool BotDungeonMgr::MemberStillInRun(Player* member, Run const& run) const
+bool BotInstanceController::MemberStillInRun(Player* member, Run const& run)
 {
     if (!member || !member->IsInWorld() || member->GetMapId() != run.MapId)
         return false;
@@ -536,7 +528,7 @@ bool BotDungeonMgr::MemberStillInRun(Player* member, Run const& run) const
     return group && !GroupHasRealPlayer(group);
 }
 
-void BotDungeonMgr::SyncRun(BotInstanceController& controller, Player* bot, Run& run, uint32 now)
+void BotInstanceController::SyncRun(BotInstanceController& controller, Player* bot, Run& run, uint32 now)
 {
     Group* const group = bot->GetGroup();
     if (!group)
@@ -658,7 +650,7 @@ void BotDungeonMgr::SyncRun(BotInstanceController& controller, Player* bot, Run&
     }
 }
 
-void BotDungeonMgr::LogEntryPocket(Player* bot, Run const& run) const
+void BotInstanceController::LogEntryPocket(Player* bot, Run const& run)
 {
     struct PocketCheck
     {
@@ -700,22 +692,18 @@ void BotDungeonMgr::LogEntryPocket(Player* bot, Run const& run) const
         .Real("y", run.EntranceY).Real("z", run.EntranceZ).UInt("aggro_count", found.size()).Str("aggro_names", names).Emit();
 }
 
-void BotDungeonMgr::StopBot(ObjectGuid guid)
+void BotInstanceController::StopBot(ObjectGuid guid)
 {
     BotInstanceController::LeaveRun(guid, ObjectAccessor::FindConnectedPlayer(guid));
-    std::lock_guard<std::mutex> lock(_walkInMutex);
-    _walkIn.erase(guid);
+    BotWalkInOrders::StopBot(guid);
 }
 
-std::size_t BotDungeonMgr::CountBotState(ObjectGuid guid, std::size_t& kept) const
+std::size_t BotInstanceController::CountRunBotState(ObjectGuid guid, std::size_t& kept)
 {
     kept = 0;
     std::size_t left = 0;
     left += sBotMgr->GetInstanceRegistry().CountBot(guid);
-    {
-        std::lock_guard<std::mutex> lock(_walkInMutex);
-        left += _walkIn.count(guid);
-    }
+    left += BotWalkInOrders::CountBotState(guid);
     if (std::shared_ptr<BotInstanceController> const controller = sBotMgr->GetInstanceRegistry().FindForBot(guid))
     {
         std::size_t chatKept = 0;
@@ -733,7 +721,7 @@ std::size_t BotDungeonMgr::CountBotState(ObjectGuid guid, std::size_t& kept) con
     return left;
 }
 
-std::vector<BotDungeonMgr::RunStatus> BotDungeonMgr::GetRuns() const
+std::vector<BotInstanceController::RunStatus> BotInstanceController::GetRuns()
 {
     // Every controller in turn, one lock at a time (world thread: GM status, the stuck watchdog), in group order
     // as the single run map listed them.
@@ -802,191 +790,4 @@ std::vector<BotDungeonMgr::RunStatus> BotDungeonMgr::GetRuns() const
     std::sort(status.begin(), status.end(), [](RunStatus const& a, RunStatus const& b) { return a.Group < b.Group; });
 
     return status;
-}
-
-namespace
-{
-    /// The walk-in's gather: a member within this many yards (3D) of the entrance's centre holds there for the party.
-    constexpr float WALKIN_GATHER_YD = 60.0f;
-    /// The longest a member holds at the entrance for a member that does not come.
-    constexpr uint32 WALKIN_GATHER_MAX_MS = 180000;
-    /// How long a member whose trip to the entrance failed waits before it asks the router again.
-    constexpr uint32 WALKIN_RETRY_MS = 30000;
-}
-
-bool BotDungeonMgr::StartWalkIn(Player* leader, uint32 instanceMap, uint8 difficulty, std::string& reply)
-{
-    Group* group = leader ? leader->GetGroup() : nullptr;
-    MapEntry const* mapEntry = sMapStore.LookupEntry(instanceMap);
-    if (!group || !group->IsLeader(leader->GetGUID()))
-    {
-        reply = "walk-in refused: the leader leads no group";
-        return false;
-    }
-    if (group->isLFGGroup())
-    {
-        reply = "walk-in refused: the group is a finder group";
-        return false;
-    }
-    WorldLocation src, dst;
-    std::string entranceNode;
-    if (!mapEntry || !sBotRouter->DungeonEntrance(instanceMap, src, dst, &entranceNode))
-    {
-        reply = Trinity::StringFormat("walk-in refused: the router knows no entrance into map {}", instanceMap);
-        return false;
-    }
-
-    // The leader's client asks for the difficulty; the handler sets it on the group (and resets the group's
-    // instances of the old difficulty), as for a player.
-    Difficulty const before = mapEntry->IsRaid() ? group->GetRaidDifficultyID() : group->GetDungeonDifficultyID();
-    if (mapEntry->IsRaid())
-    {
-        WorldPackets::Misc::SetRaidDifficulty packet{ WorldPacket(CMSG_SET_RAID_DIFFICULTY) };
-        packet.DifficultyID = int16(difficulty);
-        packet.Legacy = 0;
-        leader->GetSession()->HandleSetRaidDifficultyOpcode(packet);
-    }
-    else
-    {
-        WorldPackets::Misc::SetDungeonDifficulty packet{ WorldPacket(CMSG_SET_DUNGEON_DIFFICULTY) };
-        packet.DifficultyID = int16(difficulty);
-        leader->GetSession()->HandleSetDungeonDifficultyOpcode(packet);
-    }
-    Difficulty const after = mapEntry->IsRaid() ? group->GetRaidDifficultyID() : group->GetDungeonDifficultyID();
-    if (uint32(after) != difficulty)
-    {
-        reply = Trinity::StringFormat("walk-in refused: the difficulty handler left the group on difficulty {} (asked {})", uint32(after), uint32(difficulty));
-        return false;
-    }
-
-    sBotLfgMgr->RegisterStagedGroup(group->GetGUID(), instanceMap, Trinity::StringFormat("travel {} difficulty {}", instanceMap, uint32(difficulty)), true);
-    {
-        std::lock_guard<std::mutex> lock(_walkInMutex);
-        for (GroupReference const& ref : group->GetMembers())
-            if (Player const* member = ref.GetSource())
-                _walkIn.erase(member->GetGUID());
-    }
-    // The walk-in is a new travel order: a member's earlier stop (a trip that found no route) would leave its travel state
-    // halted, and every trip it opens would report failed.
-    for (GroupReference const& ref : group->GetMembers())
-        if (Player const* member = ref.GetSource())
-            if (sBotQuestMgr->IsStepStopped(member->GetGUID()))
-                sBotQuestMgr->ResumeStopped(member->GetGUID(), "walk_in");
-    TC_LOG_INFO("bots", "Walk-in: group {} led by {} set difficulty {} -> {} through the client handler; members travel to map {}'s entrance "
-        "(map {} {:.1f} {:.1f} {:.1f}, lands map {} {:.1f} {:.1f} {:.1f}; {}); the leader may enter: transfer abort {}", group->GetGUID().ToString(), leader->GetName(), uint32(before), uint32(after),
-        instanceMap, src.GetMapId(), src.GetPositionX(), src.GetPositionY(), src.GetPositionZ(), dst.GetMapId(), dst.GetPositionX(), dst.GetPositionY(), dst.GetPositionZ(),
-        entranceNode, uint32(Map::PlayerCannotEnter(instanceMap, leader).Reason));
-    BotEvent("Group", "walkin", "start").Bot(leader).UInt("map", instanceMap).UInt("difficulty", uint32(after)).UInt("difficulty_before", uint32(before))
-        .UInt("members", group->GetMembersCount()).UInt("src_map", src.GetMapId()).Real("src_x", src.GetPositionX()).Real("src_y", src.GetPositionY())
-        .Real("src_z", src.GetPositionZ()).Emit();
-    reply = Trinity::StringFormat("walk-in: difficulty {} set by the leader's handler (was {}); the members travel to map {}'s entrance at map {} ({:.1f} {:.1f} {:.1f})",
-        uint32(after), uint32(before), instanceMap, src.GetMapId(), src.GetPositionX(), src.GetPositionY(), src.GetPositionZ());
-    return true;
-}
-
-bool BotDungeonMgr::UpdateWalkIn(Player* bot)
-{
-    Group* group = bot ? bot->GetGroup() : nullptr;
-    if (!group)
-        return false;
-    uint32 const instanceMap = sBotLfgMgr->GetStagedTravelMap(group->GetGUID());
-    if (!instanceMap || !bot->IsInWorld() || !bot->IsAlive())
-        return false;
-    uint32 const now = getMSTime();
-    if (bot->GetMapId() == instanceMap)
-    {
-        std::lock_guard<std::mutex> lock(_walkInMutex);
-        if (_walkIn.erase(bot->GetGUID()))
-            BotEvent("Group", "walkin", "entered").Bot(bot).UInt("map", instanceMap).UInt("instance", bot->GetInstanceId())
-                .UInt("difficulty", uint32(bot->GetMap()->GetDifficultyID())).Emit();
-        return false;
-    }
-    // The fight is the rotation's (it ran before this layer); the trip waits for it to end.
-    if (bot->IsInCombat())
-        return true;
-
-    WorldLocation src, dst;
-    if (!sBotRouter->DungeonEntrance(instanceMap, src, dst))
-        return false;
-
-    WalkInState state;
-    {
-        std::lock_guard<std::mutex> lock(_walkInMutex);
-        state = _walkIn[bot->GetGUID()];
-    }
-    auto store = [&]()
-    {
-        std::lock_guard<std::mutex> lock(_walkInMutex);
-        _walkIn[bot->GetGUID()] = state;
-    };
-    if (!state.StartLogged)
-    {
-        state.StartLogged = true;
-        BotEvent("Group", "walkin", "travel").Bot(bot).UInt("map", instanceMap).UInt("from_map", bot->GetMapId()).Real("x", bot->GetPositionX())
-            .Real("y", bot->GetPositionY()).Real("z", bot->GetPositionZ()).Real("d_entrance", bot->GetMapId() == src.GetMapId() ? bot->GetExactDist(src) : -1.0f).Emit();
-    }
-    if (state.FailMs && getMSTimeDiff(state.FailMs, now) < WALKIN_RETRY_MS)
-    {
-        store();
-        return true;
-    }
-
-    // The party gathers at the entrance and walks in together.
-    if (!state.GatherDone && bot->GetMapId() == src.GetMapId() && bot->GetExactDist(src) <= WALKIN_GATHER_YD)
-    {
-        std::string missing;
-        for (GroupReference const& ref : group->GetMembers())
-        {
-            Player const* member = ref.GetSource();
-            if (!member || member == bot || !member->IsInWorld() || !member->IsAlive() || member->GetMapId() == instanceMap)
-                continue;
-            if (member->GetMapId() == src.GetMapId() && member->GetExactDist(src) <= WALKIN_GATHER_YD)
-                continue;
-            missing += (missing.empty() ? "" : ",") + member->GetName();
-        }
-        if (!missing.empty())
-        {
-            if (!state.GatherSinceMs)
-            {
-                state.GatherSinceMs = now ? now : 1;
-                bot->GetMotionMaster()->Clear();
-                bot->StopMoving();
-            }
-            if (getMSTimeDiff(state.GatherSinceMs, now) < WALKIN_GATHER_MAX_MS)
-            {
-                if (!state.GatherLogged)
-                {
-                    state.GatherLogged = true;
-                    BotEvent("Group", "walkin", "gather").Bot(bot).UInt("map", instanceMap).Str("waiting_for", missing)
-                        .Real("d_entrance", bot->GetExactDist(src)).Emit();
-                }
-                store();
-                return true;
-            }
-        }
-        if (state.GatherSinceMs)
-            BotEvent("Group", "walkin", "gathered").Bot(bot).UInt("map", instanceMap).UInt("held_ms", getMSTimeDiff(state.GatherSinceMs, now))
-                .Str("missing", missing).Emit();
-        // The gather ends once: a member that left the ring again (a fight, a knock-back) does not hold the party a second time.
-        state.GatherDone = true;
-    }
-
-    switch (sBotQuestMgr->TravelToMap(bot, dst))
-    {
-        case BotQuestMgr::CrossMapTravel::Travelling:
-            break;
-        case BotQuestMgr::CrossMapTravel::Failed:
-            state.FailMs = now ? now : 1;
-            // The entrance edge is usable only when the instance lets the bot in (BotRouter's kind 10 rule).
-            BotEvent("Group", "walkin", "travel_failed").Bot(bot).UInt("map", instanceMap).UInt("from_map", bot->GetMapId())
-                .UInt("cannot_enter", uint32(Map::PlayerCannotEnter(instanceMap, bot).Reason))
-                .Int("cannot_enter_condition", Map::PlayerCannotEnter(instanceMap, bot).MapDifficultyXConditionId)
-                .Real("x", bot->GetPositionX()).Real("y", bot->GetPositionY()).Real("z", bot->GetPositionZ()).UInt("retry_s", WALKIN_RETRY_MS / IN_MILLISECONDS).Emit();
-            break;
-        case BotQuestMgr::CrossMapTravel::Arrived:
-            store();
-            return false;
-    }
-    store();
-    return true;
 }

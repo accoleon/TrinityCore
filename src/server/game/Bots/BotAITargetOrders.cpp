@@ -54,7 +54,7 @@
 #include "BotCasterEscort.h"
 #include "BotBoonOrders.h"
 #include "BotBossFloorOrders.h"
-#include "BotDungeonMgrInternal.h"
+#include "BotDungeonDetail.h"
 #include "BotDungeonPrepRules.h"
 #include "BotOutputModel.h"
 #include "BotPriorityEnemy.h"

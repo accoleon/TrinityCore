@@ -21,7 +21,7 @@
 #include "BotAreaReach.h"
 #include "BotBoonOrders.h"
 #include "BotBossFloorOrders.h"
-#include "BotDungeonMgrInternal.h"
+#include "BotDungeonDetail.h"
 #include "BotEventLog.h"
 #include "BotGateOrders.h"
 #include "BotHealerReach.h"

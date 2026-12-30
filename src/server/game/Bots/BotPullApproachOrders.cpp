@@ -24,7 +24,7 @@
 #include "BotCarryRules.h"
 #include "BotChainValues.h"
 #include "BotConfig.h"
-#include "BotDungeonMgrInternal.h"
+#include "BotDungeonDetail.h"
 #include "BotDungeonPrepRules.h"
 #include "BotEncounterBoss.h"
 #include "BotForcesOrders.h"
@@ -2046,7 +2046,7 @@ namespace
 bool BotPullApproachOrders::WayRound(Player* tank, Run& run, Creature* target, std::vector<ObjectGuid> const& pack)
 {
     uint32 const now = getMSTime();
-    BotDungeonMgr::Run::PullRouteState& state = run.PullRoute;
+    BotDungeonRun::PullRouteState& state = run.PullRoute;
     if (state.WayHead == target->GetGUID() && state.WayMs && getMSTimeDiff(state.WayMs, now) < WAY_KEEP_MS)
         return state.WayFound;
 
@@ -2105,7 +2105,7 @@ BotPullApproach::RoundWay BotPullApproachOrders::FloorRound(Player* walker, BotP
     return way;
 }
 
-BotPullApproach::RoundWay BotPullApproachOrders::CorridorRound(Player* walker, BotDungeonMgr::Run& run, BotPullApproach::WalkPoint const& to,
+BotPullApproach::RoundWay BotPullApproachOrders::CorridorRound(Player* walker, BotDungeonRun& run, BotPullApproach::WalkPoint const& to,
     std::vector<BotPullApproach::Threat> const& disks)
 {
     LegWay const way = CorridorWay(walker, run, { walker->GetPositionX(), walker->GetPositionY(), walker->GetPositionZ() }, { to.X, to.Y, to.Z }, disks, 0);
@@ -2650,7 +2650,7 @@ void BotPullApproachOrders::Collapse(BotOrder::Board& board, Player* tank, Run& 
     EndPlan(board, tank, run, now, why.c_str(), OrderState::Landed, Reason::None, why.c_str());
 }
 
-bool BotPullApproachOrders::ClearStandSpot(Player* tank, BotDungeonMgr::Run const& run, std::initializer_list<Position> centres, Position& spot,
+bool BotPullApproachOrders::ClearStandSpot(Player* tank, BotDungeonRun const& run, std::initializer_list<Position> centres, Position& spot,
     uint32& tested, Creature*& blocker, float& blockerMargin, float minYd, BotPatrolOrders::StandWatch const* watch, float maxYd,
     std::vector<ObjectGuid> const* own, bool straight)
 {
@@ -2707,7 +2707,7 @@ bool BotPullApproachOrders::ClearStandSpot(Player* tank, BotDungeonMgr::Run cons
     return false;
 }
 
-bool BotPullApproachOrders::WaitPlaceMoves(Player* tank, BotDungeonMgr::Run const& run, Position const& place, Position& spot)
+bool BotPullApproachOrders::WaitPlaceMoves(Player* tank, BotDungeonRun const& run, Position const& place, Position& spot)
 {
     if (!run.PullRoute.KeyLevel)
         return false;
@@ -2779,7 +2779,7 @@ bool BotPullApproachOrders::LeaveDrawPlace(BotInstanceController& controller, Pl
     return true;
 }
 
-Position BotPullApproachOrders::TrimmedStand(Player* tank, BotDungeonMgr::Run const& run, Position const& stand, std::vector<Creature*> const& creatures,
+Position BotPullApproachOrders::TrimmedStand(Player* tank, BotDungeonRun const& run, Position const& stand, std::vector<Creature*> const& creatures,
     std::vector<ObjectGuid> const* own, bool& found, uint32& tested, Creature*& blocker, float& blockerMargin)
 {
     found = true;
@@ -6050,7 +6050,7 @@ bool BotPullApproachOrders::PackStacked(Player* bot, float yd, float pct)
     if (!entry)
         return true;
 
-    BotDungeonMgr::Run const& r = *entry;
+    BotDungeonRun const& r = *entry;
     if (r.MapId != bot->GetMapId())
         return true;
     bool const gathering = r.Pull.WalkGather && r.Chain.ChainGathering;
@@ -6101,7 +6101,7 @@ uint32 BotPullApproachOrders::StandWalkMs(Player* bot)
     if (!entry)
         return 0;
 
-    BotDungeonMgr::Run const& r = *entry;
+    BotDungeonRun const& r = *entry;
     if (r.Chain.StandKind != BotPullChainOrders::ChainStandKind::Party)
         return 0;
     float const speed = std::max(1.0f, BotPaceOrders::FootSpeed(bot));

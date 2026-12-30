@@ -16,7 +16,7 @@
  */
 
 #include "BotCompletionOrders.h"
-#include "BotDungeonMgrInternal.h"
+#include "BotDungeonDetail.h"
 #include "BotConfig.h"
 #include "BotEncounter.h"
 #include "BotEndChest.h"

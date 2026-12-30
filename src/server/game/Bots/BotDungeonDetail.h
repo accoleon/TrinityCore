@@ -15,15 +15,13 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
-// The constants, types and helpers more than one BotDungeonMgr*.cpp part uses: the types, templates and constants
-// are defined here, the functions are declared here and defined in BotDungeonMgrInternal.cpp. Only
-// BotDungeonMgr*.cpp include this header.
+// The constants, types and helpers the lanes of `BotInstanceController` share: the types, templates and constants
+// are defined here, the functions are declared here and defined in BotDungeonDetail.cpp.
 
-#ifndef TRINITYCORE_BOT_DUNGEON_MGR_INTERNAL_H
-#define TRINITYCORE_BOT_DUNGEON_MGR_INTERNAL_H
+#ifndef TRINITYCORE_BOT_DUNGEON_DETAIL_H
+#define TRINITYCORE_BOT_DUNGEON_DETAIL_H
 
 #include "BotIds.h"
-#include "BotDungeonMgr.h"
 #include "BotDungeonRun.h"
 #include "BotDungeonPackMath.h"
 #include "BotPatrolRules.h"

@@ -28,7 +28,7 @@
 #include "BotPerfCount.h"
 #include "BotAfterTankOrders.h"
 #include "BotAI.h"
-#include "BotDungeonMgr.h"
+#include "BotInstanceController.h"
 #include "BotGateOrders.h"
 #include "BotHealerReach.h"
 #include "BotLeapLanding.h"
@@ -1227,7 +1227,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         auto const strikesHeld = [&]()
         {
             Player* const tank = castTarget && castTarget != bot && castTarget->IsCreature() && !movesCaster && !castInfo->IsChanneled() && !castInfo->CalcCastTime()
-                ? sBotDungeonMgr->GetMarchAnchor(bot) : nullptr;
+                ? BotInstanceController::GetMarchAnchor(bot) : nullptr;
             return tank && BotThreatPictures::Covers(bot) && BotThreatPictures::TankStruck(tank, castTarget);
         };
         if (!orderedCast && !idleState.BurstStep && (!castInfo->IsPositive() || SpellNeedsEnemyTarget(castInfo)) && !castInfo->HasEffect(SPELL_EFFECT_INTERRUPT_CAST)

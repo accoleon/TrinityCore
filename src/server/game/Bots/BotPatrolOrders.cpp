@@ -17,7 +17,7 @@
 
 #include "BotPatrolOrders.h"
 #include "BotAI.h"
-#include "BotDungeonMgrInternal.h"
+#include "BotDungeonDetail.h"
 #include "BotDungeonRoute.h"
 #include "BotEncounterBoss.h"
 #include "BotGatherCapacity.h"
@@ -236,7 +236,7 @@ std::vector<PatrolJoin> BotPatrolOrders::Reaching(Player* bot, float x, float y,
     return out;
 }
 
-std::vector<PatrolJoin> BotPatrolOrders::DrawPatrols(Player* bot, BotDungeonMgr::Run const& run, Creature* head)
+std::vector<PatrolJoin> BotPatrolOrders::DrawPatrols(Player* bot, BotDungeonRun const& run, Creature* head)
 {
     if (!head)
         return {};
@@ -337,7 +337,7 @@ std::vector<Position> BotPatrolOrders::PlacesOf(std::vector<Creature*> const& pa
     return places;
 }
 
-BotPatrolOrders::FightPlace BotPatrolOrders::PlaceOf(Player* tank, BotDungeonMgr::Run const& run, std::vector<Position> const& places,
+BotPatrolOrders::FightPlace BotPatrolOrders::PlaceOf(Player* tank, BotDungeonRun const& run, std::vector<Position> const& places,
     std::vector<ObjectGuid> const& own, bool walks, double fightSec)
 {
     auto const pulled = [&](Creature const* creature)
@@ -664,7 +664,7 @@ namespace
     }
 }
 
-bool BotPatrolOrders::GatherHolds(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run, std::vector<Creature*> const& pack,
+bool BotPatrolOrders::GatherHolds(BotInstanceController& controller, Player* tank, BotDungeonRun const& run, std::vector<Creature*> const& pack,
     Position const* stand, uint32 now)
 {
     if (!run.PullRoute.KeyLevel || pack.empty() || tank->IsInCombat())
@@ -679,7 +679,7 @@ bool BotPatrolOrders::GatherHolds(BotInstanceController& controller, Player* tan
     });
 }
 
-void BotPatrolOrders::PlaceParty(Player* tank, BotDungeonMgr::Run& run, Pass const& pass)
+void BotPatrolOrders::PlaceParty(Player* tank, BotDungeonRun& run, Pass const& pass)
 {
     if (!pass.BacksFound || pass.Out.empty() || run.Chain.PartyPlaceSet
         || (run.Chain.PartyPlaceAsked && run.Chain.PartyPlaceDraw.GetExactDist2d(pass.BacksFrom) <= BACKS_APART_YD))
@@ -808,13 +808,13 @@ namespace
     }
 }
 
-bool BotPatrolOrders::TimesDraw(Player* tank, BotDungeonMgr::Run const& run)
+bool BotPatrolOrders::TimesDraw(Player* tank, BotDungeonRun const& run)
 {
     std::vector<Creature*> pack;
     return FetchesToParty(run) && AsksDraw(tank, run, pack);
 }
 
-bool BotPatrolOrders::DrawHolds(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, std::vector<Position> const& ahead, uint32 now,
+bool BotPatrolOrders::DrawHolds(BotInstanceController& controller, Player* tank, BotDungeonRun& run, std::vector<Position> const& ahead, uint32 now,
     std::vector<Position>& taken)
 {
     std::vector<Creature*> pack;
@@ -850,14 +850,14 @@ bool BotPatrolOrders::DrawHolds(BotInstanceController& controller, Player* tank,
         [&] { return DrawCourse(tank, run.Pull.WalkLegs, run.Pull.WalkLegIdx, ahead, place); });
 }
 
-bool BotPatrolOrders::BackHolds(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run& run, uint32 now)
+bool BotPatrolOrders::BackHolds(BotInstanceController& controller, Player* tank, BotDungeonRun& run, uint32 now)
 {
     if (!run.PullRoute.KeyLevel || !run.PullRoute.Route)
         return false;
     return FetchWaits(controller.PatrolState().Backs[run.Group], tank, run, {}, 0.0f, run.Chain.StandPos, "back", now, BACK_WAIT_MS, nullptr);
 }
 
-std::vector<std::vector<BotPatrolRules::TrackPoint>> BotPatrolOrders::BacksOf(BotInstanceController& controller, BotDungeonMgr::Run const& run, Position const& from)
+std::vector<std::vector<BotPatrolRules::TrackPoint>> BotPatrolOrders::BacksOf(BotInstanceController& controller, BotDungeonRun const& run, Position const& from)
 {
     auto const& backs = controller.PatrolState().Backs;
     auto const it = backs.find(run.Group);
@@ -867,7 +867,7 @@ std::vector<std::vector<BotPatrolRules::TrackPoint>> BotPatrolOrders::BacksOf(Bo
     return it->second.Backs;
 }
 
-Creature* BotPatrolOrders::OverWalk(BotInstanceController& controller, Player* member, BotDungeonMgr::Run const& run, float x, float y, float z, float radius)
+Creature* BotPatrolOrders::OverWalk(BotInstanceController& controller, Player* member, BotDungeonRun const& run, float x, float y, float z, float radius)
 {
     if (!run.PullRoute.KeyLevel)
         return nullptr;
@@ -891,7 +891,7 @@ Creature* BotPatrolOrders::OverWalk(BotInstanceController& controller, Player* m
     return nullptr;
 }
 
-bool BotPatrolOrders::HoldsAside(BotInstanceController& controller, Player* tank, BotDungeonMgr::Run const& run, uint32 now)
+bool BotPatrolOrders::HoldsAside(BotInstanceController& controller, Player* tank, BotDungeonRun const& run, uint32 now)
 {
     constexpr uint32 ASIDE_TEST_MS = 1000;
     constexpr double ASIDE_LOOK_SEC = 15.0;
@@ -916,7 +916,7 @@ bool BotPatrolOrders::HoldsAside(BotInstanceController& controller, Player* tank
     return true;
 }
 
-Creature* BotPatrolOrders::ComesBy(Player* member, BotDungeonMgr::Run const& run, float x, float y, float z, float radius, float sec)
+Creature* BotPatrolOrders::ComesBy(Player* member, BotDungeonRun const& run, float x, float y, float z, float radius, float sec)
 {
     if (!run.PullRoute.KeyLevel)
         return nullptr;
@@ -935,7 +935,7 @@ Creature* BotPatrolOrders::ComesBy(Player* member, BotDungeonMgr::Run const& run
     return nullptr;
 }
 
-BotPatrolRules::Passing BotPatrolOrders::PassingOn(Player* tank, BotDungeonMgr::Run const& run, std::vector<BotPatrolRules::TrackPoint> const& way, Creature*& by)
+BotPatrolRules::Passing BotPatrolOrders::PassingOn(Player* tank, BotDungeonRun const& run, std::vector<BotPatrolRules::TrackPoint> const& way, Creature*& by)
 {
     float const pace = std::max(1.0f, BotPaceOrders::FootSpeed(tank));
     BotPatrolRules::Fetch const fetch{ {}, 0.0f, way, FETCH_PACK_YD,
@@ -953,14 +953,14 @@ BotPatrolRules::Passing BotPatrolOrders::PassingOn(Player* tank, BotDungeonMgr::
     return least;
 }
 
-bool BotPatrolOrders::FightClear(Player* tank, BotDungeonMgr::Run const& run, Position const& place)
+bool BotPatrolOrders::FightClear(Player* tank, BotDungeonRun const& run, Position const& place)
 {
     StandWatch const watch = WatchOf(tank, place, [&](Creature const* creature)
         { return std::find(run.Pack.begin(), run.Pack.end(), creature->GetGUID()) != run.Pack.end(); }, 0.0f, 0.0);
     return ReachedAt(tank, watch, place.GetPositionX(), place.GetPositionY(), place.GetPositionZ()) < 0.0f;
 }
 
-BotPatrolRules::RunBack BotPatrolOrders::RunBackAnswer(BotInstanceController& controller, Player* member, BotDungeonMgr::Run const& run,
+BotPatrolRules::RunBack BotPatrolOrders::RunBackAnswer(BotInstanceController& controller, Player* member, BotDungeonRun const& run,
     std::vector<BotPatrolRules::Point> const& way, uint32 now)
 {
     using BotPatrolRules::RunBack;
@@ -1009,7 +1009,7 @@ BotPatrolRules::RunBack BotPatrolOrders::RunBackAnswer(BotInstanceController& co
     return answer;
 }
 
-std::vector<PatrolJoin> BotPatrolOrders::Joiners(Player* tank, BotDungeonMgr::Run const& run, std::vector<Creature*> const& pack,
+std::vector<PatrolJoin> BotPatrolOrders::Joiners(Player* tank, BotDungeonRun const& run, std::vector<Creature*> const& pack,
     Position const* stand, double fightSec, bool walks)
 {
     std::vector<PatrolJoin> out;
@@ -1089,7 +1089,7 @@ bool BotPatrolOrders::StandSpot(Player* member, float& x, float& y, float& z)
     BotRunRef const entry = BotRunRef::OfBot(member->GetGUID());
     if (!entry.Member() || !entry)
         return false;
-    BotDungeonMgr::Run& run = *entry;
+    BotDungeonRun& run = *entry;
     if (run.Wipe || run.Ending || run.MapId != member->GetMapId() || run.Tank == member->GetGUID())
         return false;
     Player* const tank = ObjectAccessor::GetPlayer(*member, run.Tank);
@@ -1222,7 +1222,7 @@ bool BotPatrolOrders::StandSpot(Player* member, float& x, float& y, float& z)
     return true;
 }
 
-bool BotPatrolOrders::WalkMeets(Player* puller, BotDungeonMgr::Run const& run, float x, float y)
+bool BotPatrolOrders::WalkMeets(Player* puller, BotDungeonRun const& run, float x, float y)
 {
     std::vector<BotPatrolRules::Point> const way{ { puller->GetPositionX(), puller->GetPositionY() }, { x, y } };
     float const speed = std::max(1.0f, puller->GetSpeed(MOVE_RUN));
@@ -1234,7 +1234,7 @@ bool BotPatrolOrders::WalkMeets(Player* puller, BotDungeonMgr::Run const& run, f
     return false;
 }
 
-bool BotPatrolOrders::FetchMeets(Player* puller, BotDungeonMgr::Run const& run, std::vector<BotPatrolRules::Point> const& way)
+bool BotPatrolOrders::FetchMeets(Player* puller, BotDungeonRun const& run, std::vector<BotPatrolRules::Point> const& way)
 {
     std::vector<BotPatrolRules::Point> const both = BotPatrolRules::OutAndBack(way);
     float const speed = std::max(1.0f, puller->GetSpeed(MOVE_RUN));
@@ -1245,7 +1245,7 @@ bool BotPatrolOrders::FetchMeets(Player* puller, BotDungeonMgr::Run const& run, 
     return false;
 }
 
-bool BotPatrolOrders::WalkHolds(BotInstanceController& controller, Player* puller, BotDungeonMgr::Run const& run, float x, float y, float z,
+bool BotPatrolOrders::WalkHolds(BotInstanceController& controller, Player* puller, BotDungeonRun const& run, float x, float y, float z,
     char const* walk, bool walksOn)
 {
     if (!run.PullRoute.KeyLevel || !run.Guided

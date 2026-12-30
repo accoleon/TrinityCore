@@ -27,7 +27,7 @@
 #include "BotAggroMap.h"
 #include "BotCarryOrders.h"
 #include "BotCrossOrders.h"
-#include "BotDungeonMgrInternal.h"
+#include "BotDungeonDetail.h"
 #include "BotDungeonPrepRules.h"
 #include "BotGateRules.h"
 #include "BotHoldOrders.h"

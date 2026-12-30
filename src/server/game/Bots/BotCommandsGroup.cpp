@@ -28,7 +28,6 @@
 #include "ScriptMgr.h"
 #include "AreaTrigger.h"
 #include "AreaTriggerDataStore.h"
-#include "BotDungeonMgr.h"
 #include "BotInstanceController.h"
 #include "BotEncounter.h"
 #include "BotGuideMgr.h"
@@ -989,12 +988,12 @@ namespace BotCommands
         // is driving through an instance (the bots above are in LFG_STATE_DUNGEON;
         // these are the ones its own map agrees about, i.e. the runs the
         // controller actually drives).
-        std::vector<BotDungeonMgr::RunStatus> const runs = sBotDungeonMgr->GetRuns();
+        std::vector<BotInstanceController::RunStatus> const runs = BotInstanceController::GetRuns();
         handler->PSendSysMessage("Instance runs driven by Bot.Dungeon.Goal.Enabled = %s: %u (compiled dungeon guides keyed by instance map: %u).",
             sBotConfig->Dungeon.Goal.Enabled ? "1" : "0", uint32(runs.size()),
             sBotGuideMgr->GetDungeonGuideCount());
 
-        for (BotDungeonMgr::RunStatus const& run : runs)
+        for (BotInstanceController::RunStatus const& run : runs)
         {
             handler->PSendSysMessage("| %-24.24s | dungeon %-5u map %-6u | puller %-14.14s | %u member(s) | pack %-30.30s | %u pull(s), %u kill(s), %u death(s) |",
                 run.Group.ToString().c_str(), run.DungeonId, run.MapId,

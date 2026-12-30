@@ -19,7 +19,7 @@
 #include "BotBurstOrders.h"
 #include "BotDefensiveOrders.h"
 #include "BotDefensiveValue.h"
-#include "BotDungeonMgrInternal.h"
+#include "BotDungeonDetail.h"
 #include "BotEventLog.h"
 #include "BotGateOrders.h"
 #include "BotGroundWalk.h"
@@ -1387,7 +1387,7 @@ bool BotWayOrders::StandsUnnoticed(Player* bot, float x, float y, float z, float
         + reachYd - bot->GetCombatReach(), sec);
 }
 
-std::vector<BotWayRules::Body> BotWayOrders::Unpulled(Player* tank, BotDungeonMgr::Run& run, uint32 now)
+std::vector<BotWayRules::Body> BotWayOrders::Unpulled(Player* tank, BotDungeonRun& run, uint32 now)
 {
     std::vector<Body> bodies = Bodies(tank, run, now);
     std::erase_if(bodies, [&](Body& body)

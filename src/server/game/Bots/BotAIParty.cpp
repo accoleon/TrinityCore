@@ -18,7 +18,6 @@
 #include "BotAIInternal.h"
 #include "BotAI.h"
 #include "BotConfig.h"
-#include "BotDungeonMgr.h"
 #include "BotEncounter.h"
 #include "BotHoldOrders.h"
 #include "BotInstanceController.h"
@@ -407,7 +406,7 @@ Player* BotAI::ResolveFollowTarget()
     // measures the player from it), so a puller that walks back onto that player
     // between its guide moves undoes every walk while the player follows it, and
     // the run stands still.
-    if (sBotDungeonMgr->IsMarchAnchor(me))
+    if (BotInstanceController::IsMarchAnchor(me))
         return nullptr;
 
     ObjectGuid const leaderGuid = group->GetLeaderGUID();
@@ -444,8 +443,8 @@ Player* BotAI::ResolveFollowTarget()
     // it is what the others follow, and it follows nobody itself
     // (`GetMarchAnchor` answers nullptr for it), which is exactly the state
     // `BotDungeonMgr` moves it out of.
-    if (sBotDungeonMgr->IsDrivingRun(me))
-        return sBotDungeonMgr->GetMarchAnchor(me);
+    if (BotInstanceController::IsDrivingRun(me))
+        return BotInstanceController::GetMarchAnchor(me);
 
     // No real player in the party at all (an all-bot dungeon party): its own
     // leader is still the one thing the party can hold on to, so everyone but
@@ -709,7 +708,7 @@ void BotAI::UpdateInstanceParty()
     // blame the suspension on a missing real player (there is one: she is the
     // reason the layer is standing down).
     bool const suspended = BotPrepOrders::HumanLeashHolds(me);
-    bool const puller = sBotDungeonMgr->IsMarchAnchor(me);
+    bool const puller = BotInstanceController::IsMarchAnchor(me);
     int8 const partyState = suspended ? 3 : (anchor ? 1 : (puller ? 2 : 0));
 
     // The quad-state (nothing logged yet) is why this is not a plain bool: the
